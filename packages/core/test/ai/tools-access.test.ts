@@ -37,11 +37,15 @@ const NEEDS: Record<string, AccessLevel> = {
   list_collections: "edit",
   list_entries: "edit",
   read_entry: "edit",
+  entry_for_url: "edit",
   search_content: "edit",
   update_entry: "edit",
   create_entry: "edit",
+  duplicate_entry: "edit",
   delete_entry: "edit",
   list_media: "edit",
+  media_usage: "edit",
+  delete_media: "edit",
   generate_image: "edit",
   validate: "edit",
   ask_user: "edit",
@@ -49,7 +53,16 @@ const NEEDS: Record<string, AccessLevel> = {
   audit_entry: "edit",
   get_brand: "edit",
   check_brand: "edit",
+  list_redirects: "edit",
+  add_redirect: "edit",
+  remove_redirect: "edit",
   check_redirects: "edit",
+  list_languages: "edit",
+  translation_status: "edit",
+  list_glossary: "edit",
+  set_glossary_term: "edit",
+  list_forms: "edit",
+  read_form: "edit",
   list_files: "publish",
   read_file: "publish",
   write_file: "publish",
@@ -65,11 +78,15 @@ function inputFor(name: string, who: Who, config: GalleyConfig): unknown {
     list_collections: {},
     list_entries: { collection: "pages" },
     read_entry: { path: "src/content/pages/about.md" },
+    entry_for_url: { url: "/about/" },
     search_content: { query: "studio" },
     update_entry: { path: "src/content/pages/about.md", ops: [{ op: "set", path: "title", value: `About (${tag})` }] },
     create_entry: { collection: "blog", slug: `a-post-by-${tag}`, data: { title: `A post by ${tag}` } },
+    duplicate_entry: { path: "src/content/pages/about.md", slug: `about-copy-${tag}`, overrides: { title: `About copy (${tag})` } },
     delete_entry: { path: "src/content/blog/measured-survey.md" },
     list_media: {},
+    media_usage: { media: "/images/share.png" },
+    delete_media: { path: "public/images/unused-test.png" },
     generate_image: { prompt: "A quiet studio with a long table" },
     validate: {},
     ask_user: { question: "Which page did you mean?", options: [{ label: "About" }, { label: "Services" }] },
@@ -77,7 +94,16 @@ function inputFor(name: string, who: Who, config: GalleyConfig): unknown {
     audit_entry: { path: "src/content/pages/about.md" },
     get_brand: {},
     check_brand: {},
+    list_redirects: {},
+    add_redirect: { from: `/old-${tag}/`, to: "/about/" },
+    remove_redirect: { from: `/old-${tag}/` },
     check_redirects: {},
+    list_languages: {},
+    translation_status: {},
+    list_glossary: {},
+    set_glossary_term: { term: `Term ${tag}`, doNotTranslate: true },
+    list_forms: {},
+    read_form: { id: "contact" },
     list_files: { glob: "src/content/pages/*.md", limit: 5 },
     read_file: { path: "package.json" },
     write_file: { path: `src/components/Note-${tag}.astro`, content: "<p>Note</p>\n" },
@@ -100,6 +126,10 @@ async function starter(who: Who = null) {
 
   writeFileSync(join(root, "galley.config.json"), JSON.stringify({ ...config, build: { command: "node --version" } }, null, 2));
   writeFileSync(join(root, "src", "components", "Edit.astro"), "<p>before</p>\n");
+  writeFileSync(
+    join(root, "public", "images", "unused-test.png"),
+    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64")
+  );
   sh(root, "add", "-A");
   sh(root, "commit", "-q", "-m", "A quick build");
   const { site } = await openSite(root);
@@ -163,7 +193,7 @@ describe("every assistant tool, by role", () => {
         }
       }
     }
-  });
+  }, 180_000);
 
   it("with the tool layer's own check stepped round, the engine still refuses every write the role can't make", async () => {
     for (const who of ["editor", "contributor"] as const) {

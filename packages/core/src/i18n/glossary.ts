@@ -5,7 +5,7 @@
  * language, and formats matching rules into every AI translation prompt.
  */
 import { randomUUID } from "node:crypto";
-import type { SiteModel, SiteService } from "../types";
+import type { ChangeOrigin, SiteModel, SiteService } from "../types";
 import type { GlossaryFile, GlossaryTerm } from "./types";
 
 export const I18N_GLOSSARY_PATH = "galley/i18n/glossary.json";
@@ -47,7 +47,11 @@ export async function readGlossary(site: Pick<SiteService, "readFile">): Promise
   }
 }
 
-export async function writeGlossary(site: Pick<SiteService, "writeFile">, glossary: GlossaryFile): Promise<void> {
+export async function writeGlossary(
+  site: Pick<SiteService, "writeFile">,
+  glossary: GlossaryFile,
+  options: { origin?: ChangeOrigin } = {}
+): Promise<void> {
   const cleaned: GlossaryTerm[] = glossary.terms
     .filter((item) => item.term.trim().length > 0)
     .map((item) => ({
@@ -59,7 +63,7 @@ export async function writeGlossary(site: Pick<SiteService, "writeFile">, glossa
     }));
   const text = `${JSON.stringify({ version: 1, terms: cleaned }, null, 2)}\n`;
 
-  await site.writeFile(I18N_GLOSSARY_PATH, text, { origin: "user", mode: "content" });
+  await site.writeFile(I18N_GLOSSARY_PATH, text, { origin: options.origin ?? "user", mode: "content" });
 }
 
 /**

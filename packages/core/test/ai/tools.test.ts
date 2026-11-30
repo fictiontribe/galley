@@ -47,8 +47,8 @@ describe("tool set", () => {
     expect(content).toContain("update_entry");
     expect(build).toEqual(expect.arrayContaining(["write_file", "edit_file", "read_file", "list_files", "run_build", "save_site_config"]));
     expect(content).toEqual(expect.arrayContaining(["audit_site", "audit_entry"]));
-    // 19, plus check_redirects (redirects), get_brand and check_brand (the site's brand).
-    expect(ALL_TOOLS).toHaveLength(22);
+    // 15 content + 2 seo + 2 brand + 4 redirects + 4 i18n + 2 forms + 6 build = 35.
+    expect(ALL_TOOLS).toHaveLength(35);
   });
 
   it("parses dotted and array field paths", () => {

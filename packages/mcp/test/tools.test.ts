@@ -53,16 +53,48 @@ describe("which tools a connection offers", () => {
     const list = await names(engine, { readOnly: true, mode: "build" });
 
     expect(list.sort()).toEqual(
-      ["audit_entry", "audit_site", "check_brand", "check_redirects", "find_text", "get_brand", "get_changes", "get_diff", "get_history", "get_site", "list_entries", "list_files", "list_media", "read_entry", "read_file", "search_content", "validate"].sort()
+      [
+        "audit_entry",
+        "audit_site",
+        "check_brand",
+        "check_redirects",
+        "entry_for_url",
+        "find_text",
+        "get_brand",
+        "get_changes",
+        "get_diff",
+        "get_history",
+        "get_site",
+        "git_status",
+        "list_entries",
+        "list_files",
+        "list_forms",
+        "list_glossary",
+        "list_languages",
+        "list_media",
+        "list_redirects",
+        "list_schedules",
+        "media_usage",
+        "read_entry",
+        "read_file",
+        "read_form",
+        "search_content",
+        "translation_status",
+        "validate",
+      ].sort()
     );
   });
 
-  it("with publishing off, publish and undo_publish are not listed (history is)", async () => {
+  it("with publishing off, publish, undo_publish, schedule_publish and cancel_schedule are not listed (history, git_status and list_schedules are)", async () => {
     const list = await names(engine, { allowPublish: false });
 
     expect(list).not.toContain("publish");
     expect(list).not.toContain("undo_publish");
+    expect(list).not.toContain("schedule_publish");
+    expect(list).not.toContain("cancel_schedule");
     expect(list).toContain("get_history");
+    expect(list).toContain("git_status");
+    expect(list).toContain("list_schedules");
   });
 
   it("generate_image only with an image provider", async () => {
@@ -546,5 +578,347 @@ describe("the catalog", () => {
     expect(new Set(all).size).toBe(all.length);
     for (const name of all) expect(name).toMatch(/^[a-z]+(_[a-z]+)*$/);
     expect(createMcpServer).toBeTypeOf("function");
+  });
+});
+
+describe("content, media & git utilities", () => {
+  it("entry_for_url resolves live URL paths and full URLs", async () => {
+    const engine = await openEngine(makeSite());
+    const { client, close } = await connect(engine);
+
+    const about = (await callTool(client, "entry_for_url", { url: "/about/" })).json();
+
+    expect(about).toMatchObject({ found: true, path: "src/content/pages/about.md", collection: "pages" });
+
+    const full = (await callTool(client, "entry_for_url", { url: "https://example.com/about/?utm_source=test" })).json();
+
+    expect(full).toMatchObject({ found: true, path: "src/content/pages/about.md" });
+
+    const missing = (await callTool(client, "entry_for_url", { url: "/does-not-exist/" })).json();
+
+    expect(missing).toMatchObject({ found: false, entry: null });
+
+    await close();
+    await engine.site.dispose();
+  });
+
+  it("duplicate_entry clones fields and body with optional overrides", async () => {
+    const engine = await openEngine(makeSite());
+    const { client, close } = await connect(engine);
+
+    const dup = await callTool(client, "duplicate_entry", {
+      path: "src/content/pages/about.md",
+      slug: "about-dup",
+      overrides: { title: "About — Duplicate" },
+    });
+
+    expect(dup.isError).toBe(false);
+    expect(dup.json()).toMatchObject({
+      source: "src/content/pages/about.md",
+      path: "src/content/pages/about-dup.md",
+      title: "About — Duplicate",
+    });
+
+    const read = (await callTool(client, "read_entry", { path: "src/content/pages/about-dup.md" })).json();
+
+    expect(read.title).toBe("About — Duplicate");
+    expect(Array.isArray(read.data.sections)).toBe(true);
+    expect(read.data.sections.length).toBeGreaterThan(0);
+
+    await close();
+    await engine.site.dispose();
+  });
+
+  it("media_usage finds referencing entries and delete_media protects used, non-media, and secret paths", async () => {
+    const root = makeSite();
+
+    writeFileSync(join(root, "public/images/unused.png"), PNG);
+    writeFileSync(join(root, ".env"), "SECRET=1\n");
+    git(root, "add", "public/images/unused.png");
+    git(root, "commit", "-q", "-m", "Add unused image");
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+
+    // Find a media image that is actually referenced in the starter.
+    const mediaList = (await callTool(client, "list_media", { limit: 100 })).json();
+    const galleryItem = mediaList.items.find((item: { path: string }) => item.path.startsWith("public/images/gallery/")) as { path: string; url: string };
+
+    expect(galleryItem).toBeDefined();
+    const used = (await callTool(client, "media_usage", { media: galleryItem.path })).json();
+
+    expect(used.used).toBe(true);
+    expect(used.workingCount).toBeGreaterThan(0);
+
+    // delete_media refuses to delete referenced media without force: true.
+    const refused = await callTool(client, "delete_media", { path: galleryItem.path });
+
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain("still referenced");
+
+    // Refuses paths outside media folders and secret files.
+    expect((await callTool(client, "delete_media", { path: ".env" })).isError).toBe(true);
+    expect((await callTool(client, "delete_media", { path: "galley.config.json" })).isError).toBe(true);
+    expect((await callTool(client, "delete_media", { path: "../outside.png" })).isError).toBe(true);
+
+    // Unused image deletes cleanly.
+    const unusedUsage = (await callTool(client, "media_usage", { media: "/images/unused.png" })).json();
+
+    expect(unusedUsage.used).toBe(false);
+    const deleted = await callTool(client, "delete_media", { path: "public/images/unused.png" });
+
+    expect(deleted.isError).toBe(false);
+    expect(deleted.json()).toMatchObject({ deleted: "public/images/unused.png", url: "/images/unused.png" });
+
+    // force: true allows deleting referenced media when explicitly requested.
+    const forced = await callTool(client, "delete_media", { path: galleryItem.path, force: true });
+
+    expect(forced.isError).toBe(false);
+    expect(forced.json()).toMatchObject({ deleted: galleryItem.path, forced: true });
+
+    await close();
+    await engine.site.dispose();
+  });
+
+  it("git_status returns branch, remote, clean state and pending count", async () => {
+    const engine = await openEngine(makeSite());
+    const { client, close } = await connect(engine);
+
+    const before = (await callTool(client, "git_status")).json();
+
+    expect(before).toMatchObject({ branch: "main", detached: false, hasRemote: false, clean: true, pendingChanges: 0 });
+
+    const entry = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
+
+    await callTool(client, "update_entry", { path: entry.path, baseHash: entry.hash, ops: [{ op: "set", path: "title", value: "About edited" }] });
+    const after = (await callTool(client, "git_status")).json();
+
+    expect(after).toMatchObject({ branch: "main", clean: false, pendingChanges: 1 });
+
+    await close();
+    await engine.site.dispose();
+  });
+});
+
+describe("scheduled publishing over MCP", () => {
+  it("schedule_publish, list_schedules, and cancel_schedule restore held changes", async () => {
+    const root = makeSite();
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+
+    expect((await callTool(client, "list_schedules")).json()).toMatchObject({ count: 0, schedules: [] });
+
+    const about = (await callTool(client, "read_entry", { path: "src/content/pages/about.md" })).json();
+
+    await callTool(client, "update_entry", {
+      path: about.path,
+      baseHash: about.hash,
+      ops: [{ op: "set", path: "title", value: "Scheduled About Title" }],
+    });
+
+    const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const scheduled = await callTool(client, "schedule_publish", {
+      scheduledAt: future,
+      message: "Launch updated About page",
+      timezone: "UTC",
+    });
+
+    expect(scheduled.isError).toBe(false);
+    const sched = scheduled.json().schedule;
+
+    expect(sched).toMatchObject({ state: "scheduled", message: "Launch updated About page", timezone: "UTC" });
+    expect(sched.files[0]).toMatchObject({ path: "src/content/pages/about.md" });
+    // Raw file snapshot bytes are never leaked over MCP.
+    expect(sched.files[0].contentBase64).toBeUndefined();
+    // Held out of working tree by default.
+    expect(git(root, "status", "--porcelain")).toBe("");
+
+    const listed = (await callTool(client, "list_schedules", { state: "scheduled" })).json();
+
+    expect(listed.count).toBe(1);
+    expect(listed.schedules[0].id).toBe(sched.id);
+
+    const cancelled = await callTool(client, "cancel_schedule", { id: sched.id, restoreToProof: true });
+
+    expect(cancelled.isError).toBe(false);
+    expect(cancelled.json()).toMatchObject({ cancelled: true, restoredToProof: true });
+    expect(cancelled.json().schedule.state).toBe("cancelled");
+    expect(readFileSync(join(root, "src/content/pages/about.md"), "utf8")).toContain("Scheduled About Title");
+
+    await close();
+    await engine.site.dispose();
+  });
+});
+
+describe("multilingual / i18n tools", () => {
+  it("list_languages, translation_status, list_glossary, and set_glossary_term work end to end", async () => {
+    const root = makeSite();
+    const cfg = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8"));
+
+    writeFileSync(
+      join(root, "galley.config.json"),
+      JSON.stringify(
+        {
+          ...cfg,
+          i18n: {
+            defaultLocale: "en",
+            locales: [
+              { code: "en", label: "English" },
+              { code: "es", label: "Español" },
+            ],
+            strategy: "folder",
+            prefixDefaultLocale: false,
+            localizeSlugs: true,
+          },
+        },
+        null,
+        2
+      )
+    );
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "Enable Spanish");
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+
+    const langs = (await callTool(client, "list_languages")).json();
+
+    expect(langs).toMatchObject({ configured: true, defaultLocale: "en", strategy: "folder" });
+    expect(langs.languages.map((l: { code: string }) => l.code)).toEqual(["en", "es"]);
+    expect(langs.languages.find((l: { code: string }) => l.code === "es").missing).toBeGreaterThan(0);
+
+    const status = (await callTool(client, "translation_status", { locale: "es", collection: "pages" })).json();
+
+    expect(status.configured).toBe(true);
+    expect(status.totalItems).toBeGreaterThan(0);
+    expect(status.items.every((item: { locale: string; state: string }) => item.locale === "es" && item.state === "missing")).toBe(true);
+
+    // Unknown locale is refused cleanly.
+    expect((await callTool(client, "translation_status", { locale: "zz" })).isError).toBe(true);
+
+    // Glossary CRUD.
+    expect((await callTool(client, "list_glossary")).json()).toMatchObject({ count: 0, terms: [] });
+    const added = await callTool(client, "set_glossary_term", {
+      term: "Lowfield Studio",
+      doNotTranslate: true,
+      note: "Brand name",
+    });
+
+    expect(added.isError).toBe(false);
+    expect(added.json()).toMatchObject({ action: "added", totalTerms: 1 });
+
+    const updated = await callTool(client, "set_glossary_term", {
+      term: "Lowfield Studio",
+      translations: { es: "Lowfield Studio" },
+    });
+
+    expect(updated.isError).toBe(false);
+    expect(updated.json()).toMatchObject({ action: "updated", totalTerms: 1 });
+
+    const glossary = (await callTool(client, "list_glossary", { search: "Lowfield" })).json();
+
+    expect(glossary.count).toBe(1);
+    expect(glossary.terms[0]).toMatchObject({ term: "Lowfield Studio", doNotTranslate: true, note: "Brand name" });
+
+    await close();
+    await engine.site.dispose();
+  });
+});
+
+describe("redirects CRUD tools", () => {
+  it("list_redirects, add_redirect, remove_redirect validate inputs and sync derived _redirects", async () => {
+    const root = makeSite();
+    const cfg = JSON.parse(readFileSync(join(root, "galley.config.json"), "utf8"));
+
+    writeFileSync(join(root, "galley.config.json"), JSON.stringify({ ...cfg, redirects: { file: "src/data/redirects.json", host: "cloudflare" } }, null, 2));
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "Configure cloudflare redirects");
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+
+    expect((await callTool(client, "list_redirects")).json()).toMatchObject({ total: 0, redirects: [] });
+
+    // Self-loop refused.
+    const selfLoop = await callTool(client, "add_redirect", { from: "/about/", to: "/about/" });
+
+    expect(selfLoop.isError).toBe(true);
+    expect(selfLoop.text).toContain("redirect to itself");
+
+    // Add valid redirect and verify public/_redirects synced.
+    const added = await callTool(client, "add_redirect", { from: "/old-about/", to: "/about/", status: 301, note: "Moved" });
+
+    expect(added.isError).toBe(false);
+    expect(added.json()).toMatchObject({ action: "added", count: 1, derivedFile: "public/_redirects" });
+    expect(readFileSync(join(root, "public/_redirects"), "utf8")).toMatch(/\/old-about\/\s+\/about\/\s+301/);
+
+    // Duplicate refused without replace: true; accepted with replace: true.
+    expect((await callTool(client, "add_redirect", { from: "/old-about/", to: "/contact/" })).isError).toBe(true);
+    const replaced = await callTool(client, "add_redirect", { from: "/old-about/", to: "/contact/", status: 302, replace: true });
+
+    expect(replaced.isError).toBe(false);
+    expect(replaced.json()).toMatchObject({ action: "updated", count: 1 });
+
+    // Circular chain refused.
+    expect((await callTool(client, "add_redirect", { from: "/contact/", to: "/old-about/" })).isError).toBe(true);
+
+    const listed = (await callTool(client, "list_redirects", { search: "old-about" })).json();
+
+    expect(listed.filtered).toBe(1);
+    expect(listed.redirects[0]).toMatchObject({ from: "/old-about/", to: "/contact/", status: 302 });
+
+    // Remove redirect and verify derived file updated.
+    const removed = await callTool(client, "remove_redirect", { from: "/old-about/" });
+
+    expect(removed.isError).toBe(false);
+    expect(removed.json()).toMatchObject({ count: 0, derivedFile: "public/_redirects" });
+    expect(readFileSync(join(root, "public/_redirects"), "utf8")).not.toContain("/old-about/");
+
+    await close();
+    await engine.site.dispose();
+  });
+});
+
+describe("forms tools", () => {
+  it("list_forms and read_form return form definitions and redact sensitive destination settings", async () => {
+    const root = makeSite();
+    const formPath = join(root, "src/content/forms/contact.json");
+    const form = JSON.parse(readFileSync(formPath, "utf8"));
+
+    form.destinations.push({
+      provider: "webhook",
+      settings: {
+        url: "https://user:superpass@hooks.example.com/submit?api_key=topsecret123",
+        apiKey: "sk-live-never-expose",
+        webhookSecret: "whsec_123456",
+      },
+    });
+    writeFileSync(formPath, JSON.stringify(form, null, 2));
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "Add webhook destination to test redaction");
+    const engine = await openEngine(root);
+    const { client, close } = await connect(engine);
+
+    const listed = (await callTool(client, "list_forms")).json();
+
+    expect(listed.count).toBe(1);
+    expect(listed.forms[0]).toMatchObject({ id: "contact", capturesInGalley: true });
+
+    const read = await callTool(client, "read_form", { id: "contact" });
+
+    expect(read.isError).toBe(false);
+    expect(read.text).not.toContain("sk-live-never-expose");
+    expect(read.text).not.toContain("whsec_123456");
+    expect(read.text).not.toContain("topsecret123");
+    expect(read.text).not.toContain("superpass");
+    const parsed = read.json();
+
+    expect(parsed.fields.length).toBeGreaterThan(0);
+    const webhook = parsed.destinations.find((d: { provider: string }) => d.provider === "webhook");
+
+    expect(webhook.settings.apiKey).toBe("[redacted]");
+    expect(webhook.settings.webhookSecret).toBe("[redacted]");
+
+    expect((await callTool(client, "read_form", { id: "missing-form" })).isError).toBe(true);
+
+    await close();
+    await engine.site.dispose();
   });
 });

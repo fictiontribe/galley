@@ -7,3 +7,4 @@ export * from "./glossary";
 export * from "./extract";
 export * from "./translate";
 export * from "./service";
+export * from "./tools";

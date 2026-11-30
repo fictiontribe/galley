@@ -396,6 +396,16 @@ Read one entry: its fields, its main text, the fields its collection defines, an
 | `field` | string or list of string or number | no | Where in the entry. A dotted path such as "title", "hero.heading" or "sections.2.heading" (numbers are positions in a list, counting from 0), or the same as an array: ["sections", 2, "heading"]. |
 | `bodyOffset` | number | no | Start reading the main text at this character position. |
 
+#### `entry_for_url` — Find an entry by URL
+
+*read-only* · shared with the built-in assistant
+
+Resolve a live site URL path (such as "/blog/hello/" or a full page URL) to the source entry that generates it, returning its file path, collection, slug, title and URL. Use it when someone gives you a page address and you want to read or edit its entry.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `url` | string | yes | The page URL or path, e.g. "/about/" or "https://example.com/blog/hello/". |
+
 #### `search_content` — Search the content
 
 *read-only* · shared with the built-in assistant
@@ -446,6 +456,19 @@ Create a new entry (a page, a post, a team member…) in a collection that allow
 | `data` | object | yes | The fields, by key. |
 | `body` | string | no | The main text, in markdown. |
 
+#### `duplicate_entry` — Duplicate an entry
+
+*writes* · shared with the built-in assistant
+
+Copy an existing entry (its fields, page sections and main text) to a new slug in the same collection, optionally overriding fields such as title, date or draft. Useful for creating a new page or post from an existing one without retyping every section.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes | The existing entry's path, as listed by list_entries or read_entry. |
+| `slug` | string | yes | Slug for the new copy, e.g. "summer-landing". May contain "/" for nested entries. |
+| `overrides` | object | no | Optional field values to replace on the copy (such as title, date or draft). |
+| `body` | string | no | Optional replacement main text (markdown). Leave out to keep the source entry's body. |
+
 #### `delete_entry` — Delete an entry
 
 *destructive, idempotent* · shared with the built-in assistant
@@ -468,6 +491,16 @@ List the images and files in the site's media library, with their site URLs and 
 | `limit` | number | no | Default 40. |
 | `offset` | number | no |  |
 
+#### `media_usage` — Find where a media file is used
+
+*read-only* · shared with the built-in assistant
+
+Find every entry and file in the site that references a given media path or URL (both in the working copy and in the last published version). Use it before deleting or replacing an image to see which pages depend on it.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `media` | string | yes | The media file path (e.g. "public/images/hero.jpg") or URL (e.g. "/images/hero.jpg" or "https://…") from list_media. |
+
 #### `add_media` — Add a file to the media library
 
 *writes* · stdio form; over HTTP it takes `data` (base64) and `filename` instead of `file`
@@ -479,6 +512,17 @@ Copy an image (PNG, JPG, WebP, AVIF, GIF, SVG), a PDF or an MP4 video from this 
 | `file` | string | yes | The file's full location on this computer, e.g. /Users/ana/Pictures/team.jpg. |
 | `filename` | string | no | A name for it in the site, e.g. "team-at-work". Default: the file's own name. |
 | `directory` | string | no | A folder inside the site's media folder (see get_site). Default: the media folder itself. |
+
+#### `delete_media` — Delete a media file
+
+*destructive, idempotent* · shared with the built-in assistant
+
+Delete an unused media file from the site's repository media folder (e.g. public/images/…). Refuses if any page, post, data file or published file still references it, unless force: true is passed. Never deletes files outside the site's media folders or remote storage files. It can be undone until published.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes | The repository media file path from list_media, e.g. "public/images/old-banner.jpg". |
+| `force` | boolean | no | Delete even if entries or files still reference this media. Default false. |
 
 #### `generate_image` — Generate an image
 
@@ -503,16 +547,6 @@ Check entries for problems: missing required fields, wrong types, images that do
 | --- | --- | --- | --- |
 | `paths` | list of string | no |  |
 
-#### `audit_entry` — Check one page's search and AI visibility
-
-*read-only* · shared with the built-in assistant
-
-Check one entry: how it would likely show in search results (title, address, description — an approximation), and its findings with evidence, judged against the whole site (duplicates, links). Uses the rendered page when the preview is running or a build exists. Each finding says what kind of statement it is: "measurable" (a fact anyone can check), "documented" (the search engine or AI provider says so; `source` links its page) or "judgement" (plausible, not proven — say so if you mention it). Findings with `fix` list ready edits: apply each exactly as given with update_entry (its `path` and `ops`), after reading the entry. Findings with `write` need text: write it only from what the page (and the site) already says — never invent a fact, figure, name, price or date; if the page doesn't say it, leave it and tell the person what's missing. Never promise rankings or citations.
-
-| Argument | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `path` | string | yes | The entry's path, as listed by list_entries or search_content. |
-
 #### `audit_site` — Check search and AI visibility
 
 *read-only* · shared with the built-in assistant
@@ -527,25 +561,15 @@ Check the whole site for what is wrong or missing for search engines and AI assi
 | `offset` | number | no |  |
 | `rendered` | boolean | no | Use the running preview or existing build too (default true). False checks the content files only. |
 
-#### `check_brand` — Check changes against the brand
+#### `audit_entry` — Check one page's search and AI visibility
 
 *read-only* · shared with the built-in assistant
 
-Check the changes waiting to be published against the site's brand: colours or fonts that aren't the brand's, text that has become hard to read, and words the brand guide says not to use. Read-only; it returns suggestions with the file and line, and never blocks anything. Run it after changing styles or writing a lot of copy.
+Check one entry: how it would likely show in search results (title, address, description — an approximation), and its findings with evidence, judged against the whole site (duplicates, links). Uses the rendered page when the preview is running or a build exists. Each finding says what kind of statement it is: "measurable" (a fact anyone can check), "documented" (the search engine or AI provider says so; `source` links its page) or "judgement" (plausible, not proven — say so if you mention it). Findings with `fix` list ready edits: apply each exactly as given with update_entry (its `path` and `ops`), after reading the entry. Findings with `write` need text: write it only from what the page (and the site) already says — never invent a fact, figure, name, price or date; if the page doesn't say it, leave it and tell the person what's missing. Never promise rankings or citations.
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `paths` | list of string | no | Only these pending files. Default: every pending change. |
-
-#### `check_redirects` — Check the redirects
-
-*read-only* · shared with the built-in assistant
-
-Check the site's redirects (old addresses sent to new ones): duplicates, conflicts, chains, loops, old addresses that are still live pages, new addresses with nothing there, and the host's limits. Optionally trace up to 20 addresses to say where a visitor ends up. The list is a data file (its path is in the result): to change it, read it with read_entry and edit its `redirects` list with update_entry — one object per redirect: `from` (a path, may end in `*`), `to` (a path or https:// address, may end in `:splat`), `status` (301 or 308 permanent, 302 or 307 temporary). The app regenerates the host's redirect file after each edit; never edit that file.
-
-| Argument | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `addresses` | list of string | no |  |
+| `path` | string | yes | The entry's path, as listed by list_entries or search_content. |
 
 #### `get_brand` — Read the site's brand
 
@@ -556,6 +580,123 @@ Read the site's brand: its colours (with roles, values and the CSS property that
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `part` | "all" \| "look" \| "voice" \| "sections" | no | Only part of it: look (colours, fonts, sizes, logo, imagery), voice (the guide), or sections. Default all. |
+
+#### `check_brand` — Check changes against the brand
+
+*read-only* · shared with the built-in assistant
+
+Check the changes waiting to be published against the site's brand: colours or fonts that aren't the brand's, text that has become hard to read, and words the brand guide says not to use. Read-only; it returns suggestions with the file and line, and never blocks anything. Run it after changing styles or writing a lot of copy.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `paths` | list of string | no | Only these pending files. Default: every pending change. |
+
+#### `list_redirects` — List the redirects
+
+*read-only* · shared with the built-in assistant
+
+List all redirect rules on the site (from, to, status, note) along with the redirects file path and host information. Results are paged: pass offset for more.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `search` | string | no | Only redirects whose from, to or note contains this text. |
+| `limit` | number | no | How many redirects to return (default 50, at most 200). |
+| `offset` | number | no |  |
+
+#### `add_redirect` — Add a redirect
+
+*writes* · shared with the built-in assistant
+
+Add a redirect rule from an old path to a new path or URL, validating inputs, preventing self-loops and circular chains, and syncing the host's derived redirect file (such as public/_redirects or vercel.json) when safe. Pass replace: true to update an existing redirect with the same from path.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `from` | string | yes | The old path, starting with "/" (may end in "/*", e.g. "/old-blog/*"). |
+| `to` | string | yes | The destination path starting with "/" or an https:// URL (may end in ":splat"). |
+| `status` | number or number or number or number | no | HTTP redirect status: 301 or 308 permanent, 302 or 307 temporary. Default 301. |
+| `note` | string | no | Optional short note explaining why the redirect exists. |
+| `replace` | boolean | no | Replace an existing redirect with the same from path. Default false. |
+
+#### `remove_redirect` — Remove a redirect
+
+*destructive, idempotent* · shared with the built-in assistant
+
+Remove a redirect rule by its from path and update the host's derived redirect file (such as public/_redirects or vercel.json) when safe.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `from` | string | yes | The old path of the redirect to remove, e.g. "/old-page/". |
+
+#### `check_redirects` — Check the redirects
+
+*read-only* · shared with the built-in assistant
+
+Check the site's redirects (old addresses sent to new ones): duplicates, conflicts, chains, loops, old addresses that are still live pages, new addresses with nothing there, and the host's limits. Optionally trace up to 20 addresses to say where a visitor ends up. Use list_redirects, add_redirect and remove_redirect to inspect or manage rules — the app keeps the host's derived redirect file in step automatically.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `addresses` | list of string | no |  |
+
+#### `list_languages` — List the site's languages
+
+*read-only* · shared with the built-in assistant
+
+Show the site's configured languages, default locale, URL strategy (folder vs suffix, whether the default locale is prefixed, whether slugs are localized), and translation coverage counts per language.
+
+#### `translation_status` — Check translation status
+
+*read-only* · shared with the built-in assistant
+
+Show missing, out-of-sync (outdated) or translated entries across the site's configured languages. Filter by locale, collection, path or state (default: missing and outdated only so you can see what needs translating).
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `locale` | string | no | Only this target language code or prefix, e.g. "es" or "fr". |
+| `collection` | string | no | Only entries in this collection id, e.g. "pages" or "blog". |
+| `path` | string | no | Only this source entry path (or one of its translated paths). |
+| `state` | "needs_work" \| "missing" \| "outdated" \| "translated" \| "all" | no | Which translation states to include. Default "needs_work" (missing and outdated). |
+| `limit` | number | no | Maximum rows to return (default 50, at most 200). |
+
+#### `list_glossary` — List the translation glossary
+
+*read-only* · shared with the built-in assistant
+
+Read the site's translation glossary (galley/i18n/glossary.json): brand terms, per-language preferred translations, do-not-translate entries, and translator notes.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `search` | string | no | Only terms whose text, translation or note contains this text. |
+
+#### `set_glossary_term` — Add or update a glossary term
+
+*writes, idempotent* · shared with the built-in assistant
+
+Add a new term or update an existing term in the site's translation glossary (galley/i18n/glossary.json). Use it to keep brand or product names verbatim across languages (doNotTranslate: true), or to record preferred per-language translations and translator notes.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `term` | string | yes | The source term, e.g. "Galley" or "Proof". |
+| `doNotTranslate` | boolean | no | Keep this term verbatim in every language. |
+| `translations` | object | no | Preferred translations keyed by locale code, e.g. { "es": "Prueba", "fr": "Épreuve" }. |
+| `note` | string | no | Optional context or guidance for translators. |
+| `id` | string | no | Existing term id to update. Omit to match case-insensitively by term or create a new entry. |
+
+#### `list_forms` — List the site's forms
+
+*read-only* · shared with the built-in assistant
+
+List all forms defined on the site (from its forms collection): each form's id, name, file path, field count, destination providers, and whether it captures submissions into Galley's inbox.
+
+#### `read_form` — Read a form definition
+
+*read-only* · shared with the built-in assistant
+
+Read one form's full definition: its fields, types, options, validation rules, conditional visibility, multi-step layout, after-submit actions, spam settings and destination configuration (with any secret tokens or keys redacted).
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | The form id from list_forms, e.g. "contact". |
+| `version` | "working" \| "published" | no | Read the working copy (default) or the last published version. |
 
 ### Proof
 
@@ -594,6 +735,12 @@ Throw away pending changes, putting files back the way they were at the last pub
 
 ### Publish
 
+#### `git_status` — Show repository git status
+
+*read-only*
+
+Return the site repository's current git status: branch, whether HEAD is detached, remote name and URL, commits ahead/behind the remote, whether the working tree is clean, pending change count, and last commit.
+
 #### `publish` — Publish the changes
 
 *destructive* · not listed with publishing turned off
@@ -625,6 +772,42 @@ Undo one published version by publishing a new version that reverses it (history
 | --- | --- | --- | --- |
 | `commit` | string | yes | The version's commit id from get_history. |
 
+#### `list_schedules` — List scheduled publishes
+
+*read-only*
+
+List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | "all" \| "scheduled" \| "publishing" \| "published" \| "failed" \| "cancelled" | no | Filter by release state. Default "all". |
+
+#### `schedule_publish` — Schedule a publish
+
+*writes* · not listed with publishing turned off
+
+Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `scheduledAt` | string | yes | Future ISO-8601 date-time when the changes should publish, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00". |
+| `message` | string | no | One plain sentence saying what changes. Generated from the pending changes when left out. |
+| `paths` | list of string | no | Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change. |
+| `timezone` | string | no | Optional IANA timezone for display, e.g. "America/Los_Angeles". |
+| `deployAfterPublish` | boolean | no | Also trigger a deploy after publishing when hosting is configured. |
+| `holdOutOfWorkingTree` | boolean | no | Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true. |
+
+#### `cancel_schedule` — Cancel a scheduled publish
+
+*destructive, idempotent* · not listed with publishing turned off
+
+Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | The scheduled release id from list_schedules. |
+| `restoreToProof` | boolean | no | Restore the sealed files back into the working tree so they reappear in Proof. Default true. |
+
 ### Preview
 
 #### `start_preview` — Start the preview
@@ -640,19 +823,6 @@ Start the site's own development server so the pending changes can be seen in a 
 Stop the site's development server started by start_preview. Pending changes are kept.
 
 ### Build mode only
-
-#### `edit_file` — Edit a source file
-
-*destructive* · shared with the built-in assistant
-
-Change part of a source file by exact replacement: old_string must appear exactly once (include enough surrounding lines to make it unique), or set replace_all to change every occurrence. Copy old_string from read_file without the line numbers.
-
-| Argument | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `path` | string | yes |  |
-| `old_string` | string | yes |  |
-| `new_string` | string | yes |  |
-| `replace_all` | boolean | no |  |
 
 #### `list_files` — List source files
 
@@ -677,6 +847,30 @@ Read a source file, with line numbers. Files longer than 400 lines come back in 
 | `startLine` | number | no |  |
 | `endLine` | number | no |  |
 
+#### `write_file` — Write a source file
+
+*destructive, idempotent* · shared with the built-in assistant
+
+Create a source file, or replace one completely. A file that is already there must have been read with read_file in this conversation, and is replaced only if it is still what you read: when it has changed since, read it again first. For changes to an existing file prefer edit_file, which changes only the part you name. Content files (pages, posts) are changed with update_entry, not here.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes |  |
+| `content` | string | yes |  |
+
+#### `edit_file` — Edit a source file
+
+*destructive* · shared with the built-in assistant
+
+Change part of a source file by exact replacement: old_string must appear exactly once (include enough surrounding lines to make it unique), or set replace_all to change every occurrence. Copy old_string from read_file without the line numbers.
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | string | yes |  |
+| `old_string` | string | yes |  |
+| `new_string` | string | yes |  |
+| `replace_all` | boolean | no |  |
+
 #### `run_build` — Build the site
 
 *writes, idempotent* · shared with the built-in assistant
@@ -692,17 +886,6 @@ Replace the site's configuration file (galley.config.json) with a new version �
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `config` | object | yes | The complete configuration object. |
-
-#### `write_file` — Write a source file
-
-*destructive, idempotent* · shared with the built-in assistant
-
-Create a source file, or replace one completely. A file that is already there must have been read with read_file in this conversation, and is replaced only if it is still what you read: when it has changed since, read it again first. For changes to an existing file prefer edit_file, which changes only the part you name. Content files (pages, posts) are changed with update_entry, not here.
-
-| Argument | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `path` | string | yes |  |
-| `content` | string | yes |  |
 
 Over HTTP, `add_media` takes:
 
@@ -743,6 +926,18 @@ same way: call `get_site` first; read an entry before editing it; make the
 smallest change; never invent facts, links or image paths; check
 `get_changes` and say what changed in plain words before publishing; publish
 only when asked; in content mode, say plainly when a request needs build mode.
+
+## Agent skills
+
+Galley ships five official [Agent Skills](https://agentskills.io) under
+`skills/` (`building-galley-site`, `galley-mcp`, `galley-cli`,
+`creating-galley-plugins`, and `wordpress-to-galley`) so AI coding tools know
+Galley's conventions, CLI workflows, plugin API, and MCP safety rules out of
+the box. Install them with:
+
+```sh
+npx skills add fictiontribe/galley
+```
 
 ## Three open doors
 

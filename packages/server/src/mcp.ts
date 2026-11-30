@@ -52,6 +52,8 @@ export function createMcpMount(services: Services, options: McpMountOptions): Mc
         mode: options.mode,
         allowPublish: options.allowPublish,
         ...(images ? { images } : {}),
+        ...(services.schedules ? { schedules: services.schedules } : {}),
+        home: options.home,
         // The same summary the app's Publish button proposes.
         describeChanges: (siteId, changes) => services.agent.describeChanges(siteId, changes),
         transport: "http",

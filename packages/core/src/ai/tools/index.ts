@@ -23,9 +23,19 @@ import { CONTENT_TOOLS } from "./content";
 import { SEO_TOOLS } from "./seo";
 import { SITE_BRAND_TOOLS } from "../../sitebrand/tools";
 import { REDIRECT_TOOLS } from "../../redirects/tools";
+import { I18N_TOOLS } from "../../i18n/tools";
+import { FORM_TOOLS } from "../../forms/tools";
 import type { AssistantTool, ToolContext, ToolOutcome } from "./types";
 
-export const ALL_TOOLS: AssistantTool[] = [...CONTENT_TOOLS, ...SEO_TOOLS, ...SITE_BRAND_TOOLS, ...REDIRECT_TOOLS, ...BUILD_TOOLS].sort((a, b) => a.name.localeCompare(b.name));
+export const ALL_TOOLS: AssistantTool[] = [
+  ...CONTENT_TOOLS,
+  ...SEO_TOOLS,
+  ...SITE_BRAND_TOOLS,
+  ...REDIRECT_TOOLS,
+  ...I18N_TOOLS,
+  ...FORM_TOOLS,
+  ...BUILD_TOOLS,
+].sort((a, b) => a.name.localeCompare(b.name));
 export const BUILD_TOOL_NAMES: string[] = BUILD_TOOLS.map((tool) => tool.name).sort();
 const BY_NAME = new Map(ALL_TOOLS.map((tool) => [tool.name, tool]));
 

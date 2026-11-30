@@ -55,4 +55,5 @@ export { campaignOf, storedPage, trimPageUrl } from "./page";
 export { CaptureSettingsStore, defaultCaptureSettings, normaliseOrigin, type StoredCaptureSettings } from "./settings";
 export { DEFAULT_RATE_LIMITS, DuplicateGuard, localSpamReason, RateLimiter, verifyTurnstile, TURNSTILE_VERIFY_URL, type RateLimits, type SpamReason } from "./spam";
 export { checkFormId, checkSiteId, SubmissionStore } from "./store";
+export { FORM_TOOLS } from "./tools";
 export { FREE_MAILBOXES, isLayoutField, ruleHolds, TICKED, validateSubmission, type Answer, type Answers, type ValidationOutcome } from "./validate";
