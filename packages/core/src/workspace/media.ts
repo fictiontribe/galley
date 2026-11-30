@@ -226,7 +226,55 @@ export interface CheckedUpload {
   height?: number;
 }
 
-/** The library's checks for any upload, wherever it is kept: a known type, at most 25 MB, not empty, a real image. */
+/** Verify non-raster media formats so arbitrary text, HTML, JSON or binary cannot be uploaded under a media extension. */
+function isValidSvg(data: Uint8Array): boolean {
+  if (data.includes(0)) return false;
+  let text: string;
+
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(data);
+  } catch {
+    return false;
+  }
+  let rest = text.replace(/^\uFEFF/, "").trimStart();
+
+  // Strip allowed XML prolog elements (XML declaration, processing instructions, comments, SVG DOCTYPE).
+  for (let i = 0; i < 64; i += 1) {
+    if (rest.startsWith("<?")) {
+      const end = rest.indexOf("?>");
+
+      if (end < 0) return false;
+      rest = rest.slice(end + 2).trimStart();
+      continue;
+    }
+    if (rest.startsWith("<!--")) {
+      const end = rest.indexOf("-->");
+
+      if (end < 0) return false;
+      rest = rest.slice(end + 3).trimStart();
+      continue;
+    }
+    if (/^<!DOCTYPE\s+svg(?=[\s>[])/i.test(rest)) {
+      const end = rest.indexOf(">");
+
+      if (end < 0) return false;
+      rest = rest.slice(end + 1).trimStart();
+      continue;
+    }
+    break;
+  }
+  return /^<svg(?=[\s/>])/i.test(rest);
+}
+
+function isValidPdf(data: Uint8Array): boolean {
+  return data.length >= 5 && Buffer.from(data.subarray(0, 5)).toString("latin1") === "%PDF-";
+}
+
+function isValidMp4(data: Uint8Array): boolean {
+  return data.length >= 12 && Buffer.from(data.subarray(4, 8)).toString("latin1") === "ftyp";
+}
+
+/** The library's checks for any upload, wherever it is kept: a known type, at most 25 MB, not empty, a real image, PDF or MP4. */
 export function checkUpload(input: { filename: string; data: Uint8Array }): CheckedUpload {
   const { base, ext } = sanitizeMediaName(input.filename);
 
@@ -250,6 +298,12 @@ export function checkUpload(input: { filename: string; data: Uint8Array }): Chec
       ok = false;
     }
     if (!ok) throw new GalleyError("invalid", "That file doesn't look like a valid image.", input.filename);
+  } else if (ext === "pdf") {
+    if (!isValidPdf(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid PDF.", input.filename);
+  } else if (ext === "mp4") {
+    if (!isValidMp4(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid MP4 video.", input.filename);
+  } else if (ext === "svg") {
+    if (!isValidSvg(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid SVG image.", input.filename);
   }
   let dims: { width?: number; height?: number } = {};
 

@@ -30,7 +30,7 @@ export interface ResolvedAddress {
 export type Resolver = (hostname: string) => Promise<ResolvedAddress[]>;
 
 export interface OutboundRequest {
-  method?: "GET" | "POST";
+  method?: "GET" | "HEAD" | "POST";
   headers?: Record<string, string>;
   body?: string;
 }
@@ -51,6 +51,8 @@ export interface GuardOptions {
   allowPrivate?: boolean;
   /** When set, the host name must pass this test (vendor domains). */
   allowHost?: (hostname: string) => boolean;
+  /** Follow redirects across different hosts (still re-checking every hop with DNS pinning and stripping credentials). */
+  allowCrossHostRedirects?: boolean;
   /** Only the scheme's default port. */
   defaultPortOnly?: boolean;
   timeoutMs?: number;
@@ -65,7 +67,10 @@ export class OutboundRefused extends GalleyError {
   }
 }
 
-const BLOCKED = new BlockList();
+// Separate IPv4 and IPv6 BlockLists: Node's BlockList maps IPv4 checks through ::ffff:0:0/96,
+// so keeping ::ffff:0:0/96 in a shared list would block all public IPv4 addresses too.
+const BLOCKED_V4 = new BlockList();
+const BLOCKED_V6 = new BlockList();
 
 for (const [net, prefix] of [
   ["0.0.0.0", 8],
@@ -84,11 +89,13 @@ for (const [net, prefix] of [
   ["224.0.0.0", 4],
   ["240.0.0.0", 4],
 ] as const) {
-  BLOCKED.addSubnet(net, prefix, "ipv4");
+  BLOCKED_V4.addSubnet(net, prefix, "ipv4");
 }
 for (const [net, prefix] of [
+  ["::", 96],
   ["::", 128],
   ["::1", 128],
+  ["::ffff:0:0", 96],
   ["64:ff9b::", 96],
   ["64:ff9b:1::", 48],
   ["100::", 64],
@@ -100,7 +107,7 @@ for (const [net, prefix] of [
   ["fec0::", 10],
   ["ff00::", 8],
 ] as const) {
-  BLOCKED.addSubnet(net, prefix, "ipv6");
+  BLOCKED_V6.addSubnet(net, prefix, "ipv6");
 }
 
 /** Whether an IP address is one a request from the server may go to. */
@@ -122,9 +129,9 @@ export function isPublicAddress(address: string): boolean {
 
       return isPublicAddress(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
     }
-    return !BLOCKED.check(bare, "ipv6");
+    return !BLOCKED_V6.check(bare, "ipv6");
   }
-  return !BLOCKED.check(bare, "ipv4");
+  return !BLOCKED_V4.check(bare, "ipv4");
 }
 
 export const systemResolver: Resolver = async (hostname) => {
@@ -255,7 +262,19 @@ export function createGuardedFetch(deps: { resolve?: Resolver; transport?: Trans
       const next = new URL(response.headers.location, url);
 
       if (describeHost(next).toLowerCase() !== firstHost) {
-        throw new OutboundRefused(`The address redirected to another site (${describeHost(next)}), so it wasn't followed.`, next.origin);
+        if (!options.allowCrossHostRedirects) {
+          throw new OutboundRefused(`The address redirected to another site (${describeHost(next)}), so it wasn't followed.`, next.origin);
+        }
+        if (init.headers) {
+          const scrubbed: Record<string, string> = {};
+
+          for (const [key, value] of Object.entries(init.headers)) {
+            const lower = key.toLowerCase();
+
+            if (lower !== "authorization" && lower !== "cookie") scrubbed[key] = value;
+          }
+          init = { ...init, headers: scrubbed };
+        }
       }
       url = next;
       // A redirect turns a POST into a GET only for 301–303; never resend a body to a new place.

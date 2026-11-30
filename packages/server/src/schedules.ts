@@ -4,7 +4,7 @@
  * workflow.
  */
 import { z } from "zod";
-import { createScheduleService, type ScheduleService } from "@galley/core/schedules";
+import { createScheduleService, type ScheduledRelease, type ScheduleService } from "@galley/core/schedules";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
@@ -77,34 +77,42 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
   return site;
 }
 
+/** Never expose raw file snapshot bytes (`contentBase64`) over HTTP responses. */
+function redactSchedule(release: ScheduledRelease): ScheduledRelease {
+  return {
+    ...release,
+    files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
+  };
+}
+
 export const scheduleRoutes: Pick<RouteTable, ScheduleRouteKey> = {
   "GET /api/sites/:siteId/schedules": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return { items: await schedulesOf(ctx).list(site) };
+    return { items: (await schedulesOf(ctx).list(site)).map(redactSchedule) };
   },
   "POST /api/sites/:siteId/schedules": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const body = await v.body(c, createScheduleBody);
 
-    return schedulesOf(ctx).create(site, body);
+    return redactSchedule(await schedulesOf(ctx).create(site, body));
   },
   "PATCH /api/sites/:siteId/schedules/:scheduleId": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const body = await v.body(c, updateScheduleBody);
 
-    return schedulesOf(ctx).update(site, c.req.param("scheduleId") ?? "", body);
+    return redactSchedule(await schedulesOf(ctx).update(site, c.req.param("scheduleId") ?? "", body));
   },
   "POST /api/sites/:siteId/schedules/:scheduleId/run": async (c, ctx) => {
     const site = await siteOf(c, ctx);
 
-    return schedulesOf(ctx).runNow(site, c.req.param("scheduleId") ?? "");
+    return redactSchedule(await schedulesOf(ctx).runNow(site, c.req.param("scheduleId") ?? ""));
   },
   "POST /api/sites/:siteId/schedules/:scheduleId/cancel": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const body = await v.body(c, cancelScheduleBody);
 
-    return schedulesOf(ctx).cancel(site, c.req.param("scheduleId") ?? "", body);
+    return redactSchedule(await schedulesOf(ctx).cancel(site, c.req.param("scheduleId") ?? "", body));
   },
   "POST /api/sites/:siteId/schedules/workflow": async (c, ctx) => {
     const site = await siteOf(c, ctx);

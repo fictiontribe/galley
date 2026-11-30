@@ -232,8 +232,20 @@ function kebab(text: string): string {
     .replace(/-+$/g, "");
 }
 
+const UNSAFE_GIT_REF = /[\s\x00-\x1f\x7f]/;
+
+function isSafeGitRef(value: string): boolean {
+  return value.length > 0 && !value.startsWith("-") && !UNSAFE_GIT_REF.test(value);
+}
+
+function assertSafeGitRef(kind: "remote" | "branch", value: string): void {
+  if (!isSafeGitRef(value)) {
+    throw new GalleyError("invalid", `That ${kind} name isn't valid for git.`, value);
+  }
+}
+
 async function remoteFor(repo: Git, config: PublishConfig): Promise<string | null> {
-  if (!config.remote) return null;
+  if (!config.remote || !isSafeGitRef(config.remote)) return null;
   const remotes = await repo.remotes();
 
   return remotes.includes(config.remote) ? config.remote : null;
@@ -246,7 +258,9 @@ interface PushOutcome {
 }
 
 async function push(repo: Git, remote: string, source: string, target: string): Promise<PushOutcome> {
-  const result = await repo.run(["push", remote, `${source}:refs/heads/${target}`], {
+  assertSafeGitRef("remote", remote);
+  assertSafeGitRef("branch", target);
+  const result = await repo.run(["push", "--", remote, `${source}:refs/heads/${target}`], {
     allowFailure: true,
     timeoutMs: GIT_NETWORK_TIMEOUT_MS,
   });
@@ -265,7 +279,8 @@ async function push(repo: Git, remote: string, source: string, target: string): 
  * reports whatever is wrong.
  */
 async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
-  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", remote, `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`], {
+  if (!isSafeGitRef(remote) || !isSafeGitRef(branch)) return 0;
+  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", remote, `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`], {
     config: NO_HOOKS,
     allowFailure: true,
     timeoutMs: GIT_NETWORK_TIMEOUT_MS,
@@ -852,7 +867,10 @@ export async function look(host: RepoHost): Promise<Look | null> {
   const source = await sourceOf(repo, await repo.currentBranch());
 
   if (!source) return null;
-  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", source.remote, `+refs/heads/${source.branch}:${source.ref}`], {
+  if (!isSafeGitRef(source.remote) || !isSafeGitRef(source.branch)) {
+    throw new GalleyError("invalid", "That remote or branch name isn't valid for git.");
+  }
+  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", source.remote, `+refs/heads/${source.branch}:${source.ref}`], {
     config: NO_HOOKS,
     allowFailure: true,
     timeoutMs: GIT_NETWORK_TIMEOUT_MS,

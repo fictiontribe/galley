@@ -2,7 +2,9 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { requireCallerForGuardedWork } from "../../src/install/caller";
 import { agentView, checkExternalLinks } from "../../src/seo/external";
+import { findRenderSource } from "../../src/seo/render";
 import { disposeAll, openSite } from "../site/helpers";
 import { cleanFiles, cleanRendered, distFiles, makeFixture } from "./fixture";
 
@@ -89,5 +91,83 @@ describe("what an agent reads", () => {
 
     expect(content.kind).toBe("content");
     expect(content.text).toMatch(/converted net loft/);
+  });
+
+  it("refuses cross-origin redirects and scheme-relative paths in previewSource", async () => {
+    const otherHits: string[] = [];
+    const other = createServer((req, res) => {
+      otherHits.push(req.url ?? "/");
+      res.writeHead(200, { "content-type": "text/plain" }).end("INTERNAL-SECRET");
+    });
+
+    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+    const otherOrigin = `http://127.0.0.1:${(other.address() as AddressInfo).port}`;
+    const preview = createServer((req, res) => {
+      if (req.url === "/redirect-out") return void res.writeHead(302, { location: `${otherOrigin}/secret` }).end();
+      if (req.url === "/redirect-in") return void res.writeHead(302, { location: "/target" }).end();
+      if (req.url === "/target") return void res.writeHead(200, { "content-type": "text/html" }).end("<html><body><h1>Safe target</h1></body></html>");
+      res.writeHead(404).end();
+    });
+
+    await new Promise<void>((resolve) => preview.listen(0, "127.0.0.1", resolve));
+    const previewOrigin = `http://127.0.0.1:${(preview.address() as AddressInfo).port}`;
+
+    try {
+      const { site } = await openSite(makeFixture(cleanFiles()));
+      const model = await site.model();
+      const fakeSite = {
+        ...site,
+        preview: () => ({
+          ...site.preview(),
+          status: () => ({ state: "ready" as const, url: previewOrigin, port: (preview.address() as AddressInfo).port, baselineUrl: null, baselineSource: null, log: [] }),
+        }),
+      };
+      const source = await findRenderSource(fakeSite, model, 0);
+
+      expect(source?.kind).toBe("preview");
+      // Same-origin redirect works.
+      const safe = await source!.get("/redirect-in");
+
+      expect(safe?.body).toContain("Safe target");
+      expect(safe?.finalPath).toBe("/target");
+      // Cross-origin redirect and scheme-relative paths never reach the other origin.
+      expect(await source!.get("/redirect-out")).toBeNull();
+      expect(await source!.get(`//127.0.0.1:${(other.address() as AddressInfo).port}/secret`)).toBeNull();
+      expect(await source!.size("/redirect-out")).toBeNull();
+      expect(await source!.size(`//127.0.0.1:${(other.address() as AddressInfo).port}/secret`)).toBeNull();
+      expect(otherHits).toEqual([]);
+    } finally {
+      await Promise.all([
+        new Promise((resolve) => other.close(resolve)),
+        new Promise((resolve) => preview.close(resolve)),
+      ]);
+    }
+  });
+
+  it("blocks private/loopback URLs in checkExternalLinks when hosted mode is active", async () => {
+    const before = seen.length;
+    const files = cleanFiles();
+
+    files["src/content/pages/about.md"] = String(files["src/content/pages/about.md"]).replace(
+      "Read [the journal](/blog/)",
+      `Secret [internal](${origin}/ok). Read [the journal](/blog/)`
+    );
+    const { site } = await openSite(makeFixture(files));
+    const byMode = await checkExternalLinks(site, { limit: 10, mode: "hosted" });
+
+    expect(byMode.checked).toBe(1);
+    expect(byMode.findings).toHaveLength(1);
+    expect(seen.length).toBe(before);
+
+    requireCallerForGuardedWork(true);
+    try {
+      const byHostedFlag = await checkExternalLinks(site, { limit: 10 });
+
+      expect(byHostedFlag.checked).toBe(1);
+      expect(byHostedFlag.findings).toHaveLength(1);
+      expect(seen.length).toBe(before);
+    } finally {
+      requireCallerForGuardedWork(false);
+    }
   });
 });

@@ -5,10 +5,13 @@
  * due releases (even alongside unrelated dirty files in Proof).
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, relative, resolve, sep } from "node:path";
 import { GalleyError } from "../errors";
-import type { EventBus, SettingsService, SiteRegistry, SiteService } from "../types";
+import { currentCaller, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
+import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
+import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
+import { deniedReason, mayBeShown, writeRefusal } from "../workspace/policy";
 import { normalizeFutureSchedule } from "./dates";
 import { createScheduleStore, type ScheduleStore } from "./store";
 import type {
@@ -21,14 +24,24 @@ import type {
 } from "./types";
 import { setupScheduleWorkflow } from "./workflow";
 
+/**
+ * Optional authorization check evaluated before executing a scheduled release.
+ * Return `true` to allow publishing, or `false` / a refusal message to fail it.
+ */
+export type SchedulePublishGuard = (schedule: ScheduledRelease) => Promise<boolean | string> | boolean | string;
+
+export interface ScheduleRunOptions {
+  canPublish?: SchedulePublishGuard;
+}
+
 export interface ScheduleService {
   list(site: SiteService): Promise<ScheduledRelease[]>;
   create(site: SiteService, input: CreateScheduleInput): Promise<ScheduledRelease>;
   update(site: SiteService, scheduleId: string, input: UpdateScheduleInput): Promise<ScheduledRelease>;
   cancel(site: SiteService, scheduleId: string, input?: CancelScheduleInput): Promise<ScheduledRelease>;
-  runNow(site: SiteService, scheduleId: string): Promise<ScheduledRelease>;
-  runDueForSite(site: SiteService, now?: Date): Promise<ScheduledRelease[]>;
-  runDueAll(now?: Date): Promise<ScheduledRelease[]>;
+  runNow(site: SiteService, scheduleId: string, options?: ScheduleRunOptions): Promise<ScheduledRelease>;
+  runDueForSite(site: SiteService, now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
+  runDueAll(now?: Date, options?: ScheduleRunOptions): Promise<ScheduledRelease[]>;
   setupWorkflow(site: SiteService, cron?: string): Promise<ScheduleWorkflowResult>;
   dispose(): void;
 }
@@ -40,11 +53,16 @@ export interface ScheduleServiceOptions {
   events?: EventBus;
   /** Optional hook invoked after a scheduled publish succeeds when `deployAfterPublish` is true. */
   deploySite?: (site: SiteService) => Promise<{ url?: string } | void>;
+  /** Optional authorization guard run before executing a scheduled release (e.g. verify the creator is still active and permitted). */
+  canPublishSchedule?: SchedulePublishGuard;
   now?: () => Date;
   logger?: (line: string) => void;
 }
 
 async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService, "get">): Promise<{ name: string; email: string }> {
+  const account = currentAccountAuthor();
+
+  if (account?.name && account.email) return { name: account.name, email: account.email };
   const git = await site.gitStatus().catch(() => null);
 
   if (git?.author?.name && git.author.email) return { name: git.author.name, email: git.author.email };
@@ -54,17 +72,92 @@ async function resolveAuthor(site: SiteService, settings?: Pick<SettingsService,
   return { name: "Galley", email: "galley@localhost" };
 }
 
-async function writeSnapshotsToWorkingTree(site: SiteService, files: ScheduledFileSnapshot[]): Promise<void> {
+function assertAllowedSnapshotPath(path: string): void {
+  if (!mayBeShown(path)) {
+    throw new GalleyError("forbidden", "That file is protected and can't be included in a scheduled release.", path);
+  }
+  const denied = deniedReason(path, "build");
+
+  if (denied !== null) {
+    throw new GalleyError("forbidden", denied, path);
+  }
+}
+
+async function assertNoSymlinkPath(siteRoot: string, absTarget: string): Promise<void> {
+  const root = resolve(siteRoot);
+  const target = resolve(absTarget);
+  const rel = relative(root, target);
+
+  if (!rel || rel.startsWith("..") || rel.includes(`..${sep}`)) {
+    throw new GalleyError("forbidden", "Scheduled publishing can only access files inside the site folder.", rel);
+  }
+  const parts = rel.split(sep).filter(Boolean);
+  let cursor = root;
+
+  for (const part of parts) {
+    cursor = resolve(cursor, part);
+    try {
+      const info = await lstat(cursor);
+
+      if (info.isSymbolicLink()) {
+        throw new GalleyError("forbidden", "Scheduled publishing can't read or write through a symbolic link.", rel);
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") break;
+      throw error;
+    }
+  }
+}
+
+function enforceScheduleFileAccess(paths: string[], model: SiteModel): { touchesSiteSettings: boolean } {
+  let touchesSiteSettings = false;
+  let needsBuildMode = false;
+
+  for (const path of paths) {
+    assertAllowedSnapshotPath(path);
+    if (isSiteSettingsPath(path)) touchesSiteSettings = true;
+    else if (writeRefusal(path, model.writable, "content") !== null) needsBuildMode = true;
+  }
+  if (touchesSiteSettings) requireSiteSettings();
+  if (needsBuildMode) requireBuildMode();
+  return { touchesSiteSettings };
+}
+
+async function writeSnapshotsToWorkingTree(site: SiteService, files: ScheduledFileSnapshot[], model: SiteModel): Promise<void> {
   for (const file of files) {
+    assertAllowedSnapshotPath(file.path);
     const abs = site.resolvePath(file.path);
 
+    await assertNoSymlinkPath(site.root, abs);
+    const isContent = !isSiteSettingsPath(file.path) && writeRefusal(file.path, model.writable, "content") === null;
+    const mode = isContent ? "content" : "build";
+
     if (file.status === "deleted") {
-      await rm(abs, { force: true });
+      if (mode === "content" || model.ai.allowBuild) {
+        try {
+          await site.deleteFile(file.path, { origin: "user", mode });
+        } catch (error) {
+          if (!(error instanceof GalleyError && error.code === "not-found")) throw error;
+        }
+      } else {
+        requireBuildMode();
+        if (isSiteSettingsPath(file.path)) requireSiteSettings();
+        await assertNoSymlinkPath(site.root, abs);
+        await rm(abs, { force: true });
+      }
     } else {
-      await mkdir(dirname(abs), { recursive: true });
       const bytes = Buffer.from(file.contentBase64 ?? "", "base64");
 
-      await writeFile(abs, bytes);
+      if (mode === "content" || model.ai.allowBuild) {
+        await site.writeFile(file.path, bytes, { origin: "user", mode });
+      } else {
+        requireBuildMode();
+        if (isSiteSettingsPath(file.path)) requireSiteSettings();
+        await assertNoSymlinkPath(site.root, abs);
+        await mkdir(dirname(abs), { recursive: true });
+        await assertNoSymlinkPath(site.root, abs);
+        await writeFile(abs, bytes);
+      }
     }
   }
 }
@@ -75,12 +168,29 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
   const log = options.logger ?? ((line: string) => process.stderr.write(`[schedules] ${line}\n`));
   const inFlight = new Set<string>();
 
-  async function executeRelease(site: SiteService, schedule: ScheduledRelease): Promise<ScheduledRelease> {
+  async function executeRelease(site: SiteService, schedule: ScheduledRelease, runOptions?: ScheduleRunOptions): Promise<ScheduledRelease> {
     const lockKey = `${site.id}:${schedule.id}`;
 
     if (inFlight.has(lockKey)) {
       throw new GalleyError("busy", "That scheduled release is already publishing.");
     }
+    const guard = runOptions?.canPublish ?? options.canPublishSchedule;
+
+    if (guard) {
+      const verdict = await guard(schedule);
+
+      if (verdict !== true) {
+        const failed: ScheduledRelease = {
+          ...schedule,
+          state: "failed",
+          error: typeof verdict === "string" && verdict.trim() ? verdict.trim() : "The account that scheduled this release no longer has permission to publish it.",
+        };
+
+        await store.upsert(site.id, failed);
+        return failed;
+      }
+    }
+
     inFlight.add(lockKey);
     const publishing: ScheduledRelease = { ...schedule, state: "publishing", error: undefined };
 
@@ -90,9 +200,13 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     const backup = new Map<string, Buffer | null>();
 
     try {
+      const model = await site.model();
+
       for (const file of schedule.files) {
+        assertAllowedSnapshotPath(file.path);
         const abs = site.resolvePath(file.path);
 
+        await assertNoSymlinkPath(site.root, abs);
         try {
           backup.set(file.path, await readFile(abs));
         } catch {
@@ -100,9 +214,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         }
       }
 
-      await writeSnapshotsToWorkingTree(site, schedule.files);
+      await writeSnapshotsToWorkingTree(site, schedule.files, model);
       const paths = schedule.files.map((file) => file.path);
-      const result = await site.publish({ message: schedule.message, paths });
+      const result = await withAccountAuthor(schedule.author, () => site.publish({ message: schedule.message, paths }));
 
       if (!result.ok) {
         throw new Error(result.error ?? "Publish was refused.");
@@ -132,15 +246,22 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       options.events?.emit({ type: "changes.updated", siteId: site.id, paths, origin: "publish" });
       return done;
     } catch (error) {
-      // Restore overlapping working-tree files on failure so nothing is corrupted.
+      // Restore overlapping working-tree files on failure so nothing is corrupted (refusing symlinks).
       for (const [relPath, bytes] of backup.entries()) {
-        const abs = site.resolvePath(relPath);
+        try {
+          assertAllowedSnapshotPath(relPath);
+          const abs = site.resolvePath(relPath);
 
-        if (bytes === null) {
-          await rm(abs, { force: true }).catch(() => undefined);
-        } else {
-          await mkdir(dirname(abs), { recursive: true }).catch(() => undefined);
-          await writeFile(abs, bytes).catch(() => undefined);
+          await assertNoSymlinkPath(site.root, abs);
+          if (bytes === null) {
+            await rm(abs, { force: true });
+          } else {
+            await mkdir(dirname(abs), { recursive: true });
+            await assertNoSymlinkPath(site.root, abs);
+            await writeFile(abs, bytes);
+          }
+        } catch {
+          // Best-effort rollback on failure.
         }
       }
       const failed: ScheduledRelease = {
@@ -163,7 +284,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
 
       if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
-      const changes = await site.changes();
+      const [changes, model] = await Promise.all([site.changes(), site.model()]);
       const wanted = input.paths?.length ? new Set(input.paths) : null;
       const selected = changes.files.filter((file) => !wanted || wanted.has(file.path));
 
@@ -171,13 +292,22 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         throw new GalleyError("invalid", "There are no pending changes selected to schedule.");
       }
 
+      // Enforce secrets/protected-file rules, site-settings ownership, and build-mode access BEFORE sealing or persisting.
+      const { touchesSiteSettings } = enforceScheduleFileAccess(
+        selected.map((file) => file.path),
+        model
+      );
+
       const files: ScheduledFileSnapshot[] = [];
 
       for (const file of selected) {
         if (file.status === "deleted") {
           files.push({ path: file.path, status: "deleted", summary: file.summary });
         } else {
-          const bytes = await readFile(site.resolvePath(file.path));
+          const abs = site.resolvePath(file.path);
+
+          await assertNoSymlinkPath(site.root, abs);
+          const bytes = await readFile(abs);
 
           files.push({
             path: file.path,
@@ -188,7 +318,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         }
       }
 
-      const [author, model] = await Promise.all([resolveAuthor(site, options.settings), site.model()]);
+      const author = await resolveAuthor(site, options.settings);
+      const caller = currentCaller();
       const defaultMessage =
         selected.length === 1
           ? selected[0]!.summary || `Update ${selected[0]!.path}`
@@ -201,6 +332,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         ...(input.timezone?.trim() ? { timezone: input.timezone.trim() } : {}),
         message: input.message?.trim() || defaultMessage,
         author,
+        ...(caller?.accountId ? { createdByAccountId: caller.accountId } : {}),
+        ...(touchesSiteSettings ? { touchesSiteSettings: true } : {}),
         deployAfterPublish: input.deployAfterPublish ?? Boolean(model.deploy?.autoDeploy ?? model.deploy),
         state: "scheduled",
         files,
@@ -221,6 +354,9 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
       if (existing.state !== "scheduled" && existing.state !== "failed") {
         throw new GalleyError("invalid", "Only upcoming or failed scheduled releases can be rescheduled.");
+      }
+      if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
+        requireSiteSettings();
       }
       let nextScheduledAt = existing.scheduledAt;
 
@@ -253,12 +389,24 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (existing.state === "publishing") {
         throw new GalleyError("busy", "That scheduled release is currently publishing.");
       }
+      const model = await site.model();
+
+      if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
+        requireSiteSettings();
+      }
+      if (input.restoreToProof !== false && existing.files.length > 0) {
+        enforceScheduleFileAccess(
+          existing.files.map((file) => file.path),
+          model
+        );
+      }
+
       const cancelled: ScheduledRelease = { ...existing, state: "cancelled" };
 
       await store.upsert(site.id, cancelled);
 
       if (input.restoreToProof !== false && existing.files.length > 0) {
-        await writeSnapshotsToWorkingTree(site, existing.files);
+        await writeSnapshotsToWorkingTree(site, existing.files, model);
         const paths = existing.files.map((f) => f.path);
 
         await site.changes().catch(() => undefined);
@@ -268,7 +416,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       return cancelled;
     },
 
-    async runNow(site, scheduleId) {
+    async runNow(site, scheduleId, runOptions) {
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
@@ -276,22 +424,31 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       if (existing.state === "cancelled") {
         throw new GalleyError("invalid", "That scheduled release was cancelled.");
       }
-      return executeRelease(site, existing);
+      const model = await site.model();
+
+      if (existing.touchesSiteSettings || existing.files.some((file) => isSiteSettingsPath(file.path))) {
+        requireSiteSettings();
+      }
+      enforceScheduleFileAccess(
+        existing.files.map((file) => file.path),
+        model
+      );
+      return executeRelease(site, existing, runOptions);
     },
 
-    async runDueForSite(site, at = now()) {
+    async runDueForSite(site, at = now(), runOptions) {
       const list = await store.list(site.id);
       const nowMs = at.getTime();
       const due = list.filter((item) => item.state === "scheduled" && Date.parse(item.scheduledAt) <= nowMs);
       const results: ScheduledRelease[] = [];
 
       for (const item of due) {
-        results.push(await executeRelease(site, item));
+        results.push(await executeRelease(site, item, runOptions));
       }
       return results;
     },
 
-    async runDueAll(at = now()) {
+    async runDueAll(at = now(), runOptions) {
       if (!options.registry) return [];
       const siteIds = await store.listAllSiteIds();
       const results: ScheduledRelease[] = [];
@@ -300,7 +457,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         const site = await options.registry.get(siteId).catch(() => null);
 
         if (!site) continue;
-        const ran = await this.runDueForSite(site, at).catch(() => []);
+        const ran = await this.runDueForSite(site, at, runOptions).catch(() => []);
 
         results.push(...ran);
       }

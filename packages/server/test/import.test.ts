@@ -164,6 +164,70 @@ describe("hosted mode", () => {
     expect(body.problem!.message).toMatch(/private or local network address/);
     expect(fake.requests.length).toBe(before);
   });
+
+  it("blocks SSRF to loopback/private attachment URLs during WXR file import and sanitizes non-http originalUrl", { timeout: 60_000 }, async () => {
+    const siteId = hosted.install!.siteId()!;
+    const before = fake.requests.length;
+    const hostileWxr = Buffer.from(
+      `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>Hostile WXR</title>
+  <link>https://example.invalid</link>
+  <wp:wxr_version>1.2</wp:wxr_version>
+  <item>
+    <title>SSRF Probe</title>
+    <link>${fake.url}/wp-content/uploads/probe.svg</link>
+    <wp:post_id>1</wp:post_id>
+    <wp:post_type>attachment</wp:post_type>
+    <wp:status>inherit</wp:status>
+    <wp:attachment_url>${fake.url}/wp-content/uploads/probe.svg</wp:attachment_url>
+  </item>
+  <item>
+    <title>Builder Page</title>
+    <link>javascript:alert(1)</link>
+    <dc:creator>admin</dc:creator>
+    <wp:post_id>2</wp:post_id>
+    <wp:post_name>builder-page</wp:post_name>
+    <wp:post_type>page</wp:post_type>
+    <wp:status>publish</wp:status>
+    <content:encoded><![CDATA[<div class="elementor-section"><div class="elementor-widget-heading"><h2>Hello</h2></div><img src="${fake.url}/wp-content/uploads/inline.png" alt="probe"/></div>]]></content:encoded>
+    <wp:postmeta>
+      <wp:meta_key>_elementor_edit_mode</wp:meta_key>
+      <wp:meta_value>builder</wp:meta_value>
+    </wp:postmeta>
+  </item>
+</channel>
+</rss>`,
+      "utf8"
+    );
+    const uploaded = await call<{ uploadId: string }>(hosted, "POST", `/api/sites/${siteId}/import/upload`, {
+      name: "hostile.xml",
+      total: hostileWxr.length,
+      offset: 0,
+      chunk: hostileWxr.toString("base64"),
+    });
+
+    expect(uploaded.status).toBe(200);
+    const started = await call<ImportRunStatus>(hosted, "POST", `/api/sites/${siteId}/import/run`, {
+      source: { kind: "file", uploadId: uploaded.body.uploadId },
+    });
+
+    expect(started.status).toBe(200);
+    let finalStatus = started.body;
+
+    for (let i = 0; i < 200 && finalStatus.state === "running"; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      finalStatus = (await call<ImportRunStatus>(hosted, "GET", `/api/sites/${siteId}/import/runs/${started.body.id}`)).body;
+    }
+    expect(finalStatus.state).toBe("done");
+    // Guarded fetch must block every loopback request from WXR attachments and inline images.
+    expect(fake.requests.length).toBe(before);
+    // Any non-http(s) link on a rebuild item is sanitized to "".
+    for (const rebuild of finalStatus.report?.rebuilds ?? []) {
+      expect(rebuild.originalUrl).not.toMatch(/^javascript:/i);
+    }
+  });
 });
 
 describe("steps 2–4: plan, bring it over, report", () => {

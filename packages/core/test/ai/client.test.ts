@@ -30,5 +30,19 @@ describe("the assistant's API client", () => {
     const client = createApiClient("sk-ant-test", { GALLEY_ANTHROPIC_BASE_URL: " https://gateway.example.com " }, 0);
 
     expect(client.baseURL).toBe("https://gateway.example.com");
+    expect(createApiClient("sk-ant-test", { GALLEY_ANTHROPIC_BASE_URL: "http://127.0.0.1:8080" }, 0).baseURL).toBe("http://127.0.0.1:8080");
+    expect(createApiClient("sk-ant-test", { GALLEY_ANTHROPIC_BASE_URL: "http://localhost:8080" }, 0).baseURL).toBe("http://localhost:8080");
+    expect(createApiClient("sk-ant-test", { GALLEY_ANTHROPIC_BASE_URL: "http://[::1]:8080" }, 0).baseURL).toBe("http://[::1]:8080");
+  });
+
+  it("refuses plaintext remote, credentialed, or non-http GALLEY_ANTHROPIC_BASE_URL values", () => {
+    for (const bad of [
+      "http://gateway.example.com",
+      "https://user:pass@gateway.example.com",
+      "ftp://gateway.example.com",
+      "not-a-url",
+    ]) {
+      expect(() => createApiClient("sk-ant-test", { GALLEY_ANTHROPIC_BASE_URL: bad }, 0), bad).toThrow(/GALLEY_ANTHROPIC_BASE_URL/);
+    }
   });
 });

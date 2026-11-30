@@ -109,6 +109,21 @@ describe("media library", () => {
       message: expect.stringContaining("25 MB"),
     });
     await expect(saveMedia(ws, MEDIA, { filename: "fake.png", data: Buffer.from("<script>") })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "fake.pdf", data: Buffer.from('{"secret":"metadata"}') })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "fake.mp4", data: Buffer.from("not-an-mp4-video-header") })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "short.mp4", data: Buffer.from("0000ftyp") })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "fake.svg", data: Buffer.from('{"iam":"creds"}') })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "html.svg", data: Buffer.from("<html><script>alert(1)</script></html>") })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "bin.svg", data: Buffer.from([0x3c, 0x73, 0x76, 0x67, 0x00, 0x3e]) })).rejects.toMatchObject({ code: "invalid" });
+    await expect(saveMedia(ws, MEDIA, { filename: "badutf8.svg", data: Buffer.from([0xff, 0xfe, 0x3c, 0x73, 0x76, 0x67, 0x3e]) })).rejects.toMatchObject({ code: "invalid" });
+    // Valid PDF, MP4, and XML-prolog SVG still pass.
+    const validPdf = await saveMedia(ws, MEDIA, { filename: "ok.pdf", data: Buffer.from("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n") });
+    const validMp4 = await saveMedia(ws, MEDIA, { filename: "ok.mp4", data: Buffer.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]) });
+    const validSvg = await saveMedia(ws, MEDIA, { filename: "prolog.svg", data: Buffer.from(`<?xml version="1.0"?><!-- logo -->${SVG}`) });
+
+    expect(validPdf.type).toBe("application/pdf");
+    expect(validMp4.type).toBe("video/mp4");
+    expect(validSvg.type).toBe("image/svg+xml");
     await expect(saveMedia(ws, MEDIA, { filename: "a.png", directory: "src/components", data: pngHeader(1, 1) })).rejects.toMatchObject({ code: "forbidden" });
     await expect(saveMedia(ws, MEDIA, { filename: "a.png", directory: "../outside", data: pngHeader(1, 1) })).rejects.toMatchObject({ code: "forbidden" });
     await expect(saveMedia(ws, MEDIA, { filename: "a.png", directory: "public/imagesX", data: pngHeader(1, 1) })).rejects.toMatchObject({ code: "forbidden" });

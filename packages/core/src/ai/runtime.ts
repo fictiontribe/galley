@@ -21,6 +21,7 @@ import type {
   ToolActivity,
 } from "../types";
 import { briefToPrompt } from "./brief";
+import { safeAiUrl } from "./credits";
 import { describeChangeSet } from "./describe";
 import { DEFAULT_API_BASE_URL, noKeyError, safeDetail, scrubSecrets } from "./errors";
 import { PLACEHOLDER_PROVIDER } from "./images/catalog";
@@ -141,8 +142,12 @@ export { DEFAULT_API_BASE_URL };
  * through a gateway.
  */
 export function createApiClient(apiKey: string, env: NodeJS.ProcessEnv, maxRetries: number): Anthropic {
-  const override = env.GALLEY_ANTHROPIC_BASE_URL?.trim() || process.env.GALLEY_ANTHROPIC_BASE_URL?.trim();
+  const raw = env.GALLEY_ANTHROPIC_BASE_URL?.trim() || process.env.GALLEY_ANTHROPIC_BASE_URL?.trim();
+  const override = raw ? safeAiUrl(raw) : null;
 
+  if (raw && !override) {
+    throw new GalleyError("invalid", "GALLEY_ANTHROPIC_BASE_URL must use https:// (or loopback http://) without embedded credentials.");
+  }
   return new Anthropic({ apiKey, authToken: null, baseURL: override || DEFAULT_API_BASE_URL, maxRetries });
 }
 

@@ -60,7 +60,7 @@ function asList(value: Answer | undefined): string[] {
 
 /** Whether a field's "show only when…" rule holds — the builder's semantics exactly. */
 export function ruleHolds(rule: NonNullable<FormField["showWhen"]>, answers: Answers): boolean {
-  const given = asList(answers[rule.field]);
+  const given = asList(Object.hasOwn(answers, rule.field) ? answers[rule.field] : undefined);
 
   if (rule.equals !== undefined) return given.includes(rule.equals);
   if (rule.notEquals !== undefined) return !given.includes(rule.notEquals);
@@ -153,8 +153,8 @@ function check(field: FormField, value: Answer | undefined): string | null {
 export function validateSubmission(form: FormDefinition, raw: unknown): ValidationOutcome {
   const input = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   const known = new Map(form.fields.filter((field) => !isLayoutField(field)).map((field) => [field.id, field]));
-  const errors: ValidationOutcome["errors"] = {};
-  const normalised: Answers = {};
+  const errors: ValidationOutcome["errors"] = Object.create(null);
+  const normalised: Answers = Object.create(null);
   let dropped = 0;
 
   for (const key of Object.keys(input)) {
@@ -171,20 +171,23 @@ export function validateSubmission(form: FormDefinition, raw: unknown): Validati
   }
 
   const hidden = hiddenFields([...known.values()], normalised);
-  const values: Answers = {};
+  const values: Answers = Object.create(null);
   let ignored = 0;
 
   for (const field of known.values()) {
+    const hasAnswer = Object.hasOwn(normalised, field.id);
+
     if (hidden.has(field.id)) {
-      if (normalised[field.id] !== undefined) ignored += 1;
+      if (hasAnswer) ignored += 1;
       delete errors[field.id];
       continue;
     }
-    if (errors[field.id]) continue;
-    const message = field.type === "hidden" ? hiddenCheck(field, normalised[field.id]) : check(field, normalised[field.id]);
+    if (Object.hasOwn(errors, field.id)) continue;
+    const current = hasAnswer ? normalised[field.id] : undefined;
+    const message = field.type === "hidden" ? hiddenCheck(field, current) : check(field, current);
 
     if (message) errors[field.id] = message;
-    else if (normalised[field.id] !== undefined) values[field.id] = normalised[field.id]!;
+    else if (current !== undefined) values[field.id] = current;
   }
   return { values, errors, dropped, ignored };
 }
@@ -198,7 +201,7 @@ function hiddenFields(fields: FormField[], answers: Answers): Set<string> {
   let hidden = new Set<string>();
 
   for (let round = 0; round <= fields.length; round += 1) {
-    const visible: Answers = {};
+    const visible: Answers = Object.create(null);
 
     for (const [id, value] of Object.entries(answers)) if (!hidden.has(id)) visible[id] = value;
     const next = new Set(fields.filter((field) => field.showWhen && !ruleHolds(field.showWhen, visible)).map((field) => field.id));

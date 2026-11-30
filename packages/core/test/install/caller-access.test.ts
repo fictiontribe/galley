@@ -324,4 +324,33 @@ describe("long-lived things made during someone's request", () => {
       await registry.dispose();
     }
   });
+
+  it("refuses discarding uncommitted build-mode changes for a caller below build level", async () => {
+    const { site } = await openSite(makeSite());
+
+    await as("owner", () => site.writeFile("src/components/Pending.astro", "<p>Build</p>\n", { origin: "user", mode: "build" }));
+    await as("owner", () => site.writeFile("src/content/pages/about.md", "---\ntitle: Draft\n---\nHello\n", { origin: "user", mode: "content" }));
+
+    expect(await as("contributor", () => refusalOf(site.discard()))).toBe(BUILD_MODE_REFUSAL);
+    expect(await as("contributor", () => refusalOf(site.discard(["src/components/Pending.astro"])))).toBe(BUILD_MODE_REFUSAL);
+    // Content changes can still be discarded by a contributor.
+    expect(await as("contributor", () => refusalOf(site.discard(["src/content/pages/about.md"])))).toBeNull();
+    // Editors and owners can discard build-mode changes.
+    expect(await as("editor", () => refusalOf(site.discard(["src/components/Pending.astro"])))).toBeNull();
+  });
+
+  it("requires publish level for brand mutation routes in ROUTE_ACCESS", () => {
+    for (const route of [
+      "POST /api/sites/:siteId/brand/analyse",
+      "POST /api/sites/:siteId/brand/sources",
+      "PUT /api/sites/:siteId/brand/proposal",
+      "DELETE /api/sites/:siteId/brand/proposal",
+      "POST /api/sites/:siteId/brand/ask",
+      "POST /api/sites/:siteId/brand/import",
+      "POST /api/sites/:siteId/brand/save",
+      "POST /api/sites/:siteId/brand/apply",
+    ] as const) {
+      expect(ROUTE_ACCESS[route], route).toBe("publish");
+    }
+  });
 });

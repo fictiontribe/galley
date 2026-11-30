@@ -23,6 +23,10 @@ export interface ScheduledRelease {
   timezone?: string;
   message: string;
   author: { name: string; email: string };
+  /** Hosted account ID that scheduled this release (checked before background publish). */
+  createdByAccountId?: string;
+  /** True when any file in this release modifies site settings (galley.config.json). */
+  touchesSiteSettings?: boolean;
   deployAfterPublish: boolean;
   state: ScheduledReleaseState;
   files: ScheduledFileSnapshot[];

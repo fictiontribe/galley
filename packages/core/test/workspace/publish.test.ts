@@ -699,4 +699,15 @@ describe("the words for a look and a bring-in that didn't work", () => {
       expect(said).toMatch(/\.$/);
     }
   });
+
+  it("refuses leading-dash remote names instead of passing them as git options", async () => {
+    const root = makeRepo({ "src/content/a.md": "a\n" });
+
+    writeFileSync(join(root, "src/content/a.md"), "b\n");
+    const ws = await workspaceFor(root);
+    const result = await ws.publish({ message: "Edit" }, { ...PUBLISH, remote: "--upload-pack=evil" });
+
+    expect(result.ok).toBe(true);
+    expect(result.pushed).toBe(false);
+  });
 });

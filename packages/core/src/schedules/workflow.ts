@@ -10,8 +10,29 @@ export const SCHEDULE_WORKFLOW_PATH = ".github/workflows/galley-schedule.yml";
 export const DEFAULT_SCHEDULE_CRON = "0 * * * *";
 
 const CRON_PATTERN = /^[\d*,/-]+\s+[\d*,/-]+\s+[\d*,/-]+\s+[\d*,/-]+\s+[\d*,/-]+$/;
+const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
+
+function assertSafeBranch(branch: string): string {
+  const clean = branch.trim();
+
+  if (!clean || clean.startsWith("-") || CONTROL_CHARS.test(clean) || /\s/.test(clean)) {
+    throw new GalleyError("invalid", "That branch name isn't valid for a workflow file.");
+  }
+  return clean;
+}
+
+function assertSafeBuildCommand(command: string): string {
+  const clean = command.trim();
+
+  if (!clean || CONTROL_CHARS.test(clean)) {
+    throw new GalleyError("invalid", "That build command contains unsupported control characters.");
+  }
+  return clean;
+}
 
 export function renderScheduleWorkflow(options: { cron: string; branch: string; packageManager: string; buildCommand: string }): string {
+  const branch = assertSafeBranch(options.branch);
+  const buildCommand = assertSafeBuildCommand(options.buildCommand);
   const pm = options.packageManager;
   const setupStep =
     pm === "pnpm"
@@ -39,9 +60,9 @@ export function renderScheduleWorkflow(options: { cron: string; branch: string; 
     "    steps:",
     "      - uses: actions/checkout@v4",
     "        with:",
-    `          ref: ${options.branch}`,
+    `          ref: ${JSON.stringify(branch)}`,
     setupStep,
-    `      - run: ${options.buildCommand}`,
+    `      - run: ${JSON.stringify(buildCommand)}`,
     "      # Optional: trigger your static host's deploy hook when configured:",
     "      - name: Trigger deploy hook (if configured)",
     "        if: ${{ secrets.GALLEY_DEPLOY_HOOK_URL != '' }}",

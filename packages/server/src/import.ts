@@ -520,7 +520,7 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
       title: rebuild.title,
       path: rebuild.path,
       url: rebuild.url,
-      originalUrl: oldUrl.get(rebuild.path) ?? "",
+      originalUrl: safeHttpUrl(oldUrl.get(rebuild.path)),
       builder: BUILDER_NAMES[rebuild.builder] ?? rebuild.builder,
       sections: rebuild.outline.sections.length,
       matched: rebuild.suggestions.filter((suggestion) => suggestion.blockType).length,
@@ -529,6 +529,17 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
     seo: report.seo,
     files: report.files,
   };
+}
+
+function safeHttpUrl(raw: string | undefined): string {
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? raw : "";
+  } catch {
+    return "";
+  }
 }
 
 async function saveReport(service: ImportService, siteId: string, stored: Stored): Promise<void> {
@@ -634,7 +645,7 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
         signal: run.controller.signal,
         writeRedirects: true,
         redirectFiles: "import-folder",
-        ...(source.kind === "address" ? { fetch: fetchFor(mode) } : {}),
+        fetch: fetchFor(mode),
         onProgress: (event) => {
           if (event.phase === "media") step("media", { state: "running", done: event.done, total: event.total });
           else if (event.phase === "entries") step(event.kind === "pages" ? "pages" : "posts", { state: "running", done: event.done, total: event.total });
