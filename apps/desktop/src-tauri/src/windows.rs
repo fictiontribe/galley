@@ -14,7 +14,7 @@
 //! and then go through `POST /api/sites/open`, exactly like the folder
 //! picker's choice; only a site the server accepted gets a window.
 
-use crate::{brand, bridge, http, menu, nav, shell};
+use crate::{brand, bridge, http, menu, nav, server, shell};
 use std::{
     path::PathBuf,
     sync::atomic::{AtomicU32, Ordering},
@@ -25,7 +25,7 @@ use tauri::{
     webview::{NewWindowResponse, PageLoadEvent},
     AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
 pub const SITE_PREFIX: &str = "site-";
@@ -286,7 +286,33 @@ pub fn handle_open_requests(app: &AppHandle, requests: Vec<String>) {
         let app = app.clone();
 
         thread::spawn(move || match nav::open_request(&request) {
-            Ok(folder) => open_folder(&app, &folder),
+            Ok(folder) => {
+                if nav::is_scheme_open_request(&request) {
+                    let canonical = std::fs::canonicalize(&folder).unwrap_or_else(|_| folder.clone());
+                    let display = server::plain_path(&canonical);
+                    let confirmed = app
+                        .dialog()
+                        .message(format!(
+                            "An external link asked to open this folder in {}:\n\n{}\n\nOnly open folders you trust.",
+                            brand::PRODUCT_NAME,
+                            display.display()
+                        ))
+                        .title(format!("Open folder in {}?", brand::PRODUCT_NAME))
+                        .kind(MessageDialogKind::Warning)
+                        .buttons(MessageDialogButtons::OkCancelCustom(
+                            "Open Folder".into(),
+                            "Cancel".into(),
+                        ))
+                        .blocking_show();
+
+                    if !confirmed {
+                        return;
+                    }
+                    open_folder(&app, &display);
+                } else {
+                    open_folder(&app, &folder);
+                }
+            }
             Err(message) => tell(&app, "Couldn't open that", message),
         });
     }

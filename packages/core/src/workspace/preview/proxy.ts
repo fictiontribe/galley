@@ -21,11 +21,12 @@
  */
 import http, { type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
 import https from "node:https";
-import net from "node:net";
+import net, { type LookupFunction } from "node:net";
 import { pipeline, type Duplex } from "node:stream";
 import zlib from "node:zlib";
 import { OVERLAY_SCRIPT_PATH, PROXY_HEALTH_PATH } from "../../api";
 import { PRODUCT } from "../../brand";
+import { checkTarget, systemResolver, type ResolvedAddress, type Resolver } from "../../forms/net";
 import { mayBeShown } from "../policy";
 import type { PortPool } from "./ports";
 
@@ -39,6 +40,8 @@ export interface ProxyHandlers {
 export interface PreviewGateway {
   /** Mounts a proxy under the gateway's address for `kind`; returns that address (an origin, no trailing slash) and how to take it down. */
   mount(kind: "preview" | "baseline", handlers: ProxyHandlers): { url: string; unmount(): void };
+  /** The editor's origin allowed to frame proxied pages and receive overlay messages. */
+  readonly editorOrigin?: string;
 }
 
 /**
@@ -114,6 +117,14 @@ export function overlayTagWithStatus(tag: string, status: number, unavailable = 
   return tag.replace(/^<script\b/i, (start) => start + attributes);
 }
 
+/** Adds `data-galley-origin="<editorOrigin>"` to the overlay `<script>` tag so the overlay pins its parent origin. */
+export function overlayTagWithOrigin(tag: string, editorOrigin: string | undefined): string {
+  if (!editorOrigin) return tag;
+  const safe = editorOrigin.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+  return tag.replace(/^<script\b/i, (start) => `${start} data-galley-origin="${safe}"`);
+}
+
 /** Removes `frame-ancestors` from a CSP value and keeps every other directive. */
 export function stripFrameAncestors(policy: string): string {
   return policy
@@ -124,10 +135,11 @@ export function stripFrameAncestors(policy: string): string {
 }
 
 /**
- * Response headers with frame blocking removed. Empty CSPs are dropped
- * entirely (an empty header is not the same as no header to every browser).
+ * Response headers with frame blocking removed. When `editorOrigin` is known,
+ * enforces `frame-ancestors 'self' <editorOrigin>` so third-party origins
+ * cannot frame proxied preview/baseline pages. Empty CSPs are dropped.
  */
-export function framableHeaders(headers: IncomingHttpHeaders): Record<string, string | string[]> {
+export function framableHeaders(headers: IncomingHttpHeaders, editorOrigin?: string): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {};
 
   for (const [name, value] of Object.entries(headers)) {
@@ -143,7 +155,87 @@ export function framableHeaders(headers: IncomingHttpHeaders): Record<string, st
     }
     out[lower] = value;
   }
+  if (editorOrigin) {
+    const directive = `frame-ancestors 'self' ${editorOrigin}`;
+    const existing = out["content-security-policy"];
+
+    if (Array.isArray(existing) && existing.length > 0) {
+      out["content-security-policy"] = existing.map((policy) => `${policy}; ${directive}`);
+    } else if (typeof existing === "string" && existing) {
+      out["content-security-policy"] = `${existing}; ${directive}`;
+    } else {
+      out["content-security-policy"] = directive;
+    }
+  }
   return out;
+}
+
+function pinnedLookup(pinned: ResolvedAddress): LookupFunction {
+  return ((_host, options, callback) => {
+    const done = callback as (...args: unknown[]) => void;
+
+    if ((options as { all?: boolean } | undefined)?.all) done(null, [{ address: pinned.address, family: pinned.family }]);
+    else done(null, pinned.address, pinned.family);
+  }) as LookupFunction;
+}
+
+function parseHostHeader(raw: string | undefined): { hostname: string; port: string | null } | null {
+  if (!raw) return null;
+  const value = raw.trim();
+
+  if (!value || /[\s/@\\]/.test(value)) return null;
+  if (value.startsWith("[")) {
+    const end = value.indexOf("]");
+
+    if (end < 0) return null;
+    const hostname = value.slice(1, end).toLowerCase();
+    const rest = value.slice(end + 1);
+
+    if (rest === "") return { hostname, port: null };
+    if (!/^:\d+$/.test(rest)) return null;
+    return { hostname, port: rest.slice(1) };
+  }
+  const colon = value.indexOf(":");
+
+  if (colon < 0) return { hostname: value.toLowerCase().replace(/\.$/, ""), port: null };
+  if (value.indexOf(":", colon + 1) >= 0) return null;
+  const port = value.slice(colon + 1);
+
+  if (!/^\d+$/.test(port)) return null;
+  return { hostname: value.slice(0, colon).toLowerCase().replace(/\.$/, ""), port };
+}
+
+function isAllowedLocalHost(raw: string | undefined, allowedHosts: ReadonlySet<string>, boundPort: number): boolean {
+  const parsed = parseHostHeader(raw);
+
+  if (!parsed || !allowedHosts.has(parsed.hostname)) return false;
+  if (parsed.port !== null && boundPort > 0 && parsed.port !== String(boundPort)) return false;
+  return true;
+}
+
+function isAllowedUpgradeOrigin(
+  raw: string | undefined,
+  proxyOrigin: string,
+  editorOrigin: string | undefined,
+  allowedLocalHosts: ReadonlySet<string> | null,
+  boundPort: number
+): boolean {
+  if (raw === undefined) return true;
+  let parsed: URL;
+
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (parsed.origin === proxyOrigin) return true;
+  if (editorOrigin && parsed.origin === editorOrigin) return true;
+  if (allowedLocalHosts) {
+    const host = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+
+    if (allowedLocalHosts.has(host) && (!parsed.port || boundPort === 0 || parsed.port === String(boundPort))) return true;
+  }
+  return false;
 }
 
 /**
@@ -386,6 +478,10 @@ interface ProxyOptions {
   pageAttributes?: () => Record<string, string>;
   /** Mount on this gateway instead of listening; `host`, `publicHost`, `publicProtocol` and `ports` are then unused. */
   gateway?: PreviewGateway;
+  /** The editor origin permitted to frame proxied responses and talk to the injected overlay. */
+  editorOrigin?: string;
+  /** Validated resolved IP to pin outbound connections to (prevents DNS rebinding on baseline proxies). */
+  pinned?: ResolvedAddress | null;
 }
 
 /** A port pool and the preview that will hold the port (its two proxies share one owner). */
@@ -396,8 +492,13 @@ export interface ProxyPorts {
 
 async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
   const { target, kind, gateway } = options;
+  const editorOrigin = options.editorOrigin ?? gateway?.editorOrigin;
   const transport = target.protocol === "https:" ? https : http;
-  const agent = new transport.Agent({ keepAlive: true, maxSockets: 64 });
+  const agent = new transport.Agent({ keepAlive: true, maxSockets: 64, ...(options.pinned ? { lookup: pinnedLookup(options.pinned) } : {}) });
+  const allowedLocalHosts =
+    !gateway && kind === "preview"
+      ? new Set(["localhost", "127.0.0.1", "::1", options.publicHost.replace(/^\[|\]$/g, "").toLowerCase()])
+      : null;
   /** Sockets this proxy owns: its listener's connections, piped upgrades and their upstream ends. */
   const sockets = new Set<Duplex>();
   const track = (socket: Duplex) => {
@@ -405,8 +506,13 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     socket.on("close", () => sockets.delete(socket));
   };
   let proxyOrigin = "";
+  let boundPort = 0;
 
   const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
+    if (allowedLocalHosts && !isAllowedLocalHost(req.headers.host, allowedLocalHosts, boundPort)) {
+      sendError(res, 403, "That host can't reach this preview.", false);
+      return;
+    }
     const url = req.url ?? "/";
     const pathname = url.split("?")[0];
 
@@ -463,7 +569,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     }
     // Only GET/HEAD responses can be HTML we would inject into; the request
     // encoding is adjusted up front because we cannot know the response type yet.
-    const overlayTag = options.overlayScript ? options.overlayTag : undefined;
+    const overlayTag = options.overlayScript && options.overlayTag ? overlayTagWithOrigin(options.overlayTag, editorOrigin) : undefined;
     const mayInject = overlayTag !== undefined && (req.method === "GET" || req.method === "HEAD");
     const upstream = transport.request({
       protocol: target.protocol,
@@ -492,7 +598,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     });
 
     upstream.on("response", (upstreamRes) => {
-      const headers = framableHeaders(upstreamRes.headers);
+      const headers = framableHeaders(upstreamRes.headers, editorOrigin);
       const status = upstreamRes.statusCode ?? 502;
 
       if (typeof headers.location === "string") headers.location = rewriteLocation(headers.location, target.origins, proxyOrigin);
@@ -555,6 +661,14 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
     socket.on("error", () => socket.destroy());
     if (kind !== "preview") {
       socket.destroy();
+      return;
+    }
+    if (allowedLocalHosts && !isAllowedLocalHost(req.headers.host, allowedLocalHosts, boundPort)) {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+      return;
+    }
+    if (!isAllowedUpgradeOrigin(req.headers.origin, proxyOrigin, editorOrigin, allowedLocalHosts, boundPort)) {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
       return;
     }
     // The same question as for a plain request: a dev server with nothing listening for upgrades answers one as it
@@ -697,6 +811,7 @@ async function startProxy(options: ProxyOptions): Promise<ProxyHandle> {
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
 
+  boundPort = port;
   proxyOrigin = `${options.publicProtocol ?? "http"}://${formatHost(options.publicHost)}:${port}`;
 
   return {
@@ -730,12 +845,15 @@ export function startPreviewProxy(options: {
   onTakenOver?: () => void;
   /** Mount on the server's one address instead of listening on a port (see PreviewGateway). */
   gateway?: PreviewGateway;
+  /** Editor origin allowed to frame proxied pages and pin the overlay origin. */
+  editorOrigin?: string;
 }): Promise<ProxyHandle> {
   const port = options.upstreamPort;
 
   return startProxy({
     kind: "preview",
     ...(options.gateway ? { gateway: options.gateway } : {}),
+    ...(options.editorOrigin ? { editorOrigin: options.editorOrigin } : {}),
     ...(options.pageAttributes ? { pageAttributes: options.pageAttributes } : {}),
     host: options.host,
     publicHost: options.publicHost,
@@ -758,7 +876,7 @@ export function startPreviewProxy(options: {
   });
 }
 
-export function startBaselineProxy(options: {
+export async function startBaselineProxy(options: {
   url: string;
   host: string;
   publicHost: string;
@@ -768,15 +886,34 @@ export function startBaselineProxy(options: {
   publicProtocol?: "http" | "https";
   /** Mount on the server's one address instead of listening on a port (see PreviewGateway). */
   gateway?: PreviewGateway;
+  /** Editor origin allowed to frame proxied pages and pin the overlay origin. */
+  editorOrigin?: string;
+  /** Refuse private/loopback/link-local/metadata upstream IPs and pin DNS resolution. Defaults to true on a gateway. */
+  guardPrivate?: boolean;
+  /** Test seam: allow a private/loopback baseline target even when mounted on a gateway. */
+  allowPrivateBaseline?: boolean;
+  /** Already-validated resolved address to pin connections to. */
+  pinned?: ResolvedAddress | null;
+  /** Test seam for DNS resolution during SSRF checks. */
+  resolve?: Resolver;
 }): Promise<ProxyHandle> {
   const upstream = new URL(options.url);
   const protocol = upstream.protocol === "http:" ? "http:" : "https:";
   const port = upstream.port ? Number(upstream.port) : protocol === "https:" ? 443 : 80;
   const hostname = upstream.hostname.replace(/^\[|\]$/g, "");
+  const allowPrivateTest = (globalThis as Record<symbol, unknown>)[Symbol.for("galley.test.allowPrivateBaseline")] === true;
+  const shouldGuard = options.guardPrivate ?? (Boolean(options.gateway) && !options.allowPrivateBaseline && !allowPrivateTest);
+  let pinned = options.pinned ?? null;
+
+  if (shouldGuard && pinned === null) {
+    pinned = await checkTarget(upstream, { allowHttp: true, allowPrivate: false }, options.resolve ?? systemResolver);
+  }
 
   return startProxy({
     kind: "baseline",
     ...(options.gateway ? { gateway: options.gateway } : {}),
+    ...(options.editorOrigin ? { editorOrigin: options.editorOrigin } : {}),
+    ...(pinned ? { pinned } : {}),
     host: options.host,
     publicHost: options.publicHost,
     ...(options.publicProtocol ? { publicProtocol: options.publicProtocol } : {}),
@@ -794,7 +931,7 @@ export function startBaselineProxy(options: {
 }
 
 /** One request to see whether an upstream answers at all, and how. */
-export function probe(url: string, timeoutMs: number): Promise<number | null> {
+export function probe(url: string, timeoutMs: number, options?: { pinned?: ResolvedAddress | null }): Promise<number | null> {
   return new Promise((resolve) => {
     let parsed: URL;
 
@@ -815,6 +952,7 @@ export function probe(url: string, timeoutMs: number): Promise<number | null> {
         headers: { host: parsed.host, "user-agent": "Mozilla/5.0 (preview check)", accept: "text/html" },
         timeout: timeoutMs,
         agent: false,
+        ...(options?.pinned ? { lookup: pinnedLookup(options.pinned) } : {}),
       },
       (res) => {
         resolve(res.statusCode ?? 0);

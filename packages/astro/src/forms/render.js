@@ -11,6 +11,7 @@
 // inline subset in shared/markdown.js.
 
 import { escapeHtml as esc, inlineMarkdown as inlineMd, markdownParagraphs as paragraphsMd, withBase } from "../shared/markdown.js";
+import { isSafeHref, safeHref } from "../shared/url.js";
 import { isServerSide, LAYOUT } from "./logic.js";
 import { FREE_EMAIL_DOMAINS } from "./free-email-domains.js";
 import { fill, resolveMessages } from "./messages.js";
@@ -103,14 +104,17 @@ export function nativeTarget(destinations, endpoint, pageUrl = "", formId = "") 
 
     switch (destination.provider) {
       case "galley": {
-        const url = str("endpoint") || endpoint;
+        const url = safeHref(str("endpoint") || endpoint, { mode: "http-or-path" });
 
         if (url) return { index, action: url, hidden: { _galley_form: formId, ...(sent ? { _galley_return: sent } : {}) } };
         break;
       }
-      case "webhook":
-        if (str("format") === "form" && str("url")) return { index, action: str("url"), hidden: {} };
+      case "webhook": {
+        const url = safeHref(str("url"), { mode: "http-or-path" });
+
+        if (str("format") === "form" && url) return { index, action: url, hidden: {} };
         break;
+      }
       case "salesforce":
         if (str("orgId")) {
           return {
@@ -120,9 +124,12 @@ export function nativeTarget(destinations, endpoint, pageUrl = "", formId = "") 
           };
         }
         break;
-      case "pardot":
-        if (str("handlerUrl")) return { index, action: str("handlerUrl"), hidden: {} };
+      case "pardot": {
+        const url = safeHref(str("handlerUrl"), { mode: "http-or-path" });
+
+        if (url) return { index, action: url, hidden: {} };
         break;
+      }
       case "mailto":
         if (str("to")) {
           const subject = str("subject");
@@ -413,7 +420,12 @@ export function renderForm(definition, formId, options = {}) {
       ? `${message.title ? `<p class="galley-form__success-title">${inlineMarkdown(message.title)}</p>` : ""}<div class="galley-form__success-text">${markdownParagraphs(message.text)}</div>`
       : `<p class="galley-form__success-title">${esc(messages.thanksTitle)}</p><div class="galley-form__success-text"><p>${esc(mailtoPrimary ? messages.mailtoText : messages.thanksText)}</p></div>`) +
     downloads
-      .map((action) => (action.type === "download" ? `<p class="galley-form__download"><a href="${esc(withBase(action.url, base))}" download>${esc(action.label ?? messages.download)}</a></p>` : ""))
+      .map((action) => {
+        if (action.type !== "download") return "";
+        const href = safeHref(action.url, { mode: "http-or-path" });
+
+        return href ? `<p class="galley-form__download"><a href="${esc(withBase(href, base))}" download>${esc(action.label ?? messages.download)}</a></p>` : "";
+      })
       .join("");
   const successStart = `<div class="galley-form__success" id="galley-sent-${formId}${options.instance ? `-${options.instance}` : ""}" tabindex="-1" data-galley-success hidden>`;
   const successEnd = "</div>";
@@ -444,7 +456,13 @@ export function renderForm(definition, formId, options = {}) {
     // Server-side destinations are the capture server's to forward: their addresses stay out of the page.
     destinations: definition.destinations.filter((destination) => !isServerSide(destination)),
     // A redirect written from the site root ("/thanks/") goes to the page under the base path.
-    afterSubmit: definition.afterSubmit.filter((action) => action.type !== "script" || options.allowFormScripts).map((action) => (action.type === "redirect" ? { ...action, url: withBase(action.url, base) } : action)),
+    afterSubmit: definition.afterSubmit
+      .filter((action) => {
+        if (action.type === "script") return Boolean(options.allowFormScripts);
+        if (action.type === "download" || action.type === "redirect") return isSafeHref(action.url, "http-or-path");
+        return true;
+      })
+      .map((action) => (action.type === "redirect" ? { ...action, url: withBase(action.url, base) } : action)),
     spam: { honeypot: definition.spam?.honeypot !== false, minSeconds: definition.spam?.minSeconds ?? 0, turnstile: Boolean(definition.spam?.turnstileSiteKey) },
     native: native?.index ?? -1,
     messages: {

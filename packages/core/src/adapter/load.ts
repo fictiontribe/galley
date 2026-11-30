@@ -106,7 +106,17 @@ export function packageEntry(dir: string): string | null {
   const target = pick(pkg.exports) ?? (typeof pkg.module === "string" ? pkg.module : null) ?? (typeof pkg.main === "string" ? pkg.main : null) ?? "index.js";
   const file = resolvePath(dir, target);
 
-  return inside(dir, file) && existsSync(file) ? file : null;
+  if (!inside(dir, file) || !existsSync(file)) return null;
+  let realDir: string;
+  let realFile: string;
+
+  try {
+    realDir = realpathSync(dir);
+    realFile = realpathSync(file);
+  } catch {
+    return null;
+  }
+  return inside(realDir, realFile) && statSync(realFile).isFile() ? realFile : null;
 }
 
 export interface Resolved {
@@ -145,7 +155,16 @@ export function resolveSpecifier(root: string, specifier: string, noun = "adapte
   if (!existsSync(join(dir, "package.json"))) return `the package “${specifier}” is not installed in this site. Add it to the site's devDependencies and install.`;
   const file = packageEntry(dir);
 
-  return file ? { file, url: pathToFileURL(file).href } : `the package “${specifier}” has no entry file to load.`;
+  if (!file) return `the package “${specifier}” has no entry file to load.`;
+  let realRoot: string;
+
+  try {
+    realRoot = realpathSync(root);
+  } catch {
+    return `the package “${specifier}” could not be opened.`;
+  }
+  if (!inside(realRoot, file)) return `the package “${specifier}” points outside the site folder, and ${noun} are only loaded from inside it.`;
+  return { file, url: pathToFileURL(file).href };
 }
 
 export interface LoadedAdapters {

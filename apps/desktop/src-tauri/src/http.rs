@@ -33,6 +33,15 @@ pub fn request(
     json: Option<&str>,
     timeout: Duration,
 ) -> Result<Response, String> {
+    send(port, &encode_request(port, method, path, token, json), timeout)
+}
+
+/// An unauthenticated GET request, used to probe `/api/meta` without sending the session token.
+pub fn get_public(port: u16, path: &str, timeout: Duration) -> Result<Response, String> {
+    send(port, &encode_public_get(port, path), timeout)
+}
+
+fn send(port: u16, payload: &[u8], timeout: Duration) -> Result<Response, String> {
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
     let mut stream = TcpStream::connect_timeout(&address, timeout).map_err(|e| e.to_string())?;
 
@@ -42,13 +51,18 @@ pub fn request(
     stream
         .set_write_timeout(Some(timeout))
         .map_err(|e| e.to_string())?;
-    stream
-        .write_all(&encode_request(port, method, path, token, json))
-        .map_err(|e| e.to_string())?;
+    stream.write_all(payload).map_err(|e| e.to_string())?;
     let mut raw = Vec::new();
 
     stream.read_to_end(&mut raw).map_err(|e| e.to_string())?;
     parse_response(&raw)
+}
+
+pub fn encode_public_get(port: u16, path: &str) -> Vec<u8> {
+    format!(
+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAccept: application/json\r\nConnection: close\r\n\r\n"
+    )
+    .into_bytes()
 }
 
 pub fn encode_request(
@@ -189,5 +203,13 @@ mod tests {
         assert!(text.starts_with("POST /api/sites/open HTTP/1.1\r\nHost: 127.0.0.1:4455\r\n"));
         assert!(text.contains("Authorization: Bearer tok\r\n"));
         assert!(text.ends_with("Content-Length: 13\r\n\r\n{\"path\":\"/x\"}"));
+    }
+
+    #[test]
+    fn public_probes_never_carry_a_bearer_token() {
+        let bytes = encode_public_get(4455, "/api/meta");
+        let text = String::from_utf8(bytes).unwrap();
+        assert!(text.starts_with("GET /api/meta HTTP/1.1\r\nHost: 127.0.0.1:4455\r\n"));
+        assert!(!text.to_ascii_lowercase().contains("authorization"));
     }
 }

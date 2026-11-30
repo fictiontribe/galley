@@ -59,7 +59,7 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
       archives: ${{ steps.downloaded.outputs.archives }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Packed files go in the runner's temp folder: outside the repository, so the
       # site made from them cannot see the workspace, and a path the artifact upload accepts.
@@ -68,7 +68,7 @@ jobs:
 
       # Node 22: the starters are Astro 7 sites (22.23.4+); registry-url writes
       # the .npmrc that reads NODE_AUTH_TOKEN when publishing.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
@@ -148,14 +148,16 @@ jobs:
       # From the tarballs, outside the repository, with nothing else installed:
       # make a site, install it, start Galley on it and ask for the site list.
       - name: Make and open a site from the tarballs
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           try="$RUNNER_TEMP/try"
           mkdir -p "$try/tools" "$try/home"
           cd "$try/tools"
           npm init -y > /dev/null
-          npm install --no-audit --no-fund "$PACK/galley-cms-${{ steps.version.outputs.version }}.tgz" "$PACK/create-galley-${{ steps.version.outputs.version }}.tgz" "$PACK/galleycms-${{ steps.version.outputs.version }}.tgz"
-          "$try/tools/node_modules/.bin/galleycms" version --json | grep -q '"version":"${{ steps.version.outputs.version }}"'
+          npm install --no-audit --no-fund "$PACK/galley-cms-${RELEASE_VERSION}.tgz" "$PACK/create-galley-${RELEASE_VERSION}.tgz" "$PACK/galleycms-${RELEASE_VERSION}.tgz"
+          "$try/tools/node_modules/.bin/galleycms" version --json | grep -Fq "\"version\":\"${RELEASE_VERSION}\""
           cd "$try"
           export HOME="$try/home" GALLEY_TOKEN="release-check-token-0123456789" GALLEY_PREVIEW_PORTS="4785-4789"
           "$try/tools/node_modules/.bin/create-galley" ci-site --starter caddow --no-open --port 4780 > galley.log 2>&1 &
@@ -193,13 +195,13 @@ jobs:
           done
           kill "$server"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: starter-archives-${{ steps.version.outputs.version }}
           path: packages/cli/starter-assets/*.tgz
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: npm-tarballs-${{ steps.version.outputs.version }}
           path: ${{ env.PACK }}/*.tgz
@@ -219,7 +221,7 @@ jobs:
       contents: write
     steps:
       # With no starter downloaded when used there is no archive, and nothing to make: the job passes, so npm goes on.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: needs.release.outputs.archives == 'yes'
         with:
           name: starter-archives-${{ needs.release.outputs.version }}
@@ -230,15 +232,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
         run: |
           set -euo pipefail
           assets="$RUNNER_TEMP/archives"
           if ! ls "$assets"/starters-*.tgz > /dev/null 2>&1; then echo "::error::The release job made starter archives, and none arrived here."; exit 1; fi
-          release="starters-v${{ needs.release.outputs.version }}"
+          release="starters-v${RELEASE_VERSION}"
           if ! gh release view "$release" > /dev/null 2>&1; then
             gh release create "$release" "$assets"/starters-*.tgz --target "$GITHUB_SHA" --prerelease \
-              --title "Starters for ${{ needs.release.outputs.version }}" \
-              --notes "The starters that galley-cms ${{ needs.release.outputs.version }} downloads each time a site is made from one. Each archive's SHA-256 is recorded in galley-cms and checked after download."
+              --title "Starters for ${RELEASE_VERSION}" \
+              --notes "The starters that galley-cms ${RELEASE_VERSION} downloads each time a site is made from one. Each archive's SHA-256 is recorded in galley-cms and checked after download."
             exit 0
           fi
           have="$RUNNER_TEMP/have"
@@ -277,13 +280,13 @@ jobs:
         run: echo "PACK=${RUNNER_TEMP}/pack" >> "$GITHUB_ENV"
 
       # registry-url writes the .npmrc that reads NODE_AUTH_TOKEN.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
       # Exactly the tarballs the release job checked.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: npm-tarballs-${{ needs.release.outputs.version }}
           path: ${{ runner.temp }}/pack
@@ -291,11 +294,13 @@ jobs:
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+          RELEASE_DIST_TAG: ${{ needs.release.outputs.dist-tag }}
         run: |
           set -euo pipefail
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::error::The NPM_TOKEN secret isn't set (RELEASING.md)."; exit 1; fi
-          version="${{ needs.release.outputs.version }}"
-          tag="${{ needs.release.outputs.dist-tag }}"
+          version="$RELEASE_VERSION"
+          tag="$RELEASE_DIST_TAG"
           tarball="https://registry.npmjs.org/galley-cms/-/galley-cms-$version.tgz"
           listed() { [ -n "$(npm view "$1@$version" version 2> /dev/null)" ]; }
           answers() { [ "$(curl -s -o /dev/null -w '%{http_code}' -I "$tarball" || true)" = "200" ]; }
@@ -364,15 +369,17 @@ jobs:
     env:
       PUBLISH: ${{ (github.event_name == 'push' || inputs.dry-run == false) && github.ref_type == 'tag' }}
       IMAGE: ghcr.io/fictiontribe/galley
+      RELEASE_VERSION: ${{ needs.release.outputs.version }}
+      RELEASE_PRERELEASE: ${{ needs.release.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       # Build the native linux/amd64 image and load it locally to smoke-test /healthz
       # before pushing anything (and on dry runs to prove Dockerfile builds and boots).
       - name: Build linux/amd64 image for smoke test
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           platforms: linux/amd64
@@ -385,7 +392,7 @@ jobs:
       - name: Smoke-test container /healthz
         run: |
           set -euo pipefail
-          image_tag="${IMAGE}:${{ needs.release.outputs.version }}"
+          image_tag="${IMAGE}:${RELEASE_VERSION}"
           cleanup() {
             docker rm -f galley-smoke >/dev/null 2>&1 || true
           }
@@ -414,7 +421,7 @@ jobs:
 
       - name: Log in to GitHub Container Registry
         if: env.PUBLISH == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -425,7 +432,7 @@ jobs:
         if: env.PUBLISH == 'true'
         run: |
           set -euo pipefail
-          ref="${IMAGE}:${{ needs.release.outputs.version }}"
+          ref="${IMAGE}:${RELEASE_VERSION}"
           if out="$(docker buildx imagetools inspect "$ref" 2>/dev/null)" && echo "$out" | grep -q "linux/amd64" && echo "$out" | grep -q "linux/arm64"; then
             echo "$ref is already published for linux/amd64 and linux/arm64; skipping push so existing tags are left untouched."
             echo "published=true" >> "$GITHUB_OUTPUT"
@@ -438,8 +445,8 @@ jobs:
         if: env.PUBLISH == 'true' && steps.existing.outputs.published != 'true'
         run: |
           set -euo pipefail
-          version="${{ needs.release.outputs.version }}"
-          prerelease="${{ needs.release.outputs.prerelease }}"
+          version="$RELEASE_VERSION"
+          prerelease="$RELEASE_PRERELEASE"
           {
             echo "tags<<EOF"
             echo "${IMAGE}:${version}"
@@ -455,11 +462,11 @@ jobs:
 
       - name: Set up QEMU
         if: env.PUBLISH == 'true' && steps.existing.outputs.published != 'true'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
 
       - name: Build and push multi-arch image to GHCR
         if: env.PUBLISH == 'true' && steps.existing.outputs.published != 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64

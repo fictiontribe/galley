@@ -527,9 +527,19 @@ function setUp(root) {
           case "redirect":
             if (!leaving) redirect = action;
             break;
-          case "download":
-            if (action.auto && !leaving) /** @type {HTMLAnchorElement | null} */ (success.querySelector(".galley-form__download a"))?.click();
+          case "download": {
+            if (action.auto && !leaving) {
+              const link = /** @type {HTMLAnchorElement | null} */ (success.querySelector(".galley-form__download a"));
+              const raw = link?.getAttribute("href")?.trim() ?? "";
+
+              if (link && raw && !raw.startsWith("//") && !raw.startsWith("/\\")) {
+                const resolved = new URL(raw, location.href);
+
+                if (/^https?:$/.test(resolved.protocol)) link.click();
+              }
+            }
             break;
+          }
           case "event": {
             /** @type {Record<string, string>} */
             const params = {};

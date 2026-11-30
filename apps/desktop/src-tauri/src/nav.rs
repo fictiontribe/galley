@@ -170,6 +170,15 @@ pub fn site_window_request(url: &Url, port: u16) -> Option<String> {
     (path.len() <= MAX_URL_LENGTH).then_some(path)
 }
 
+/// Whether `input` arrived via our custom URL scheme (`galley://…`, case-insensitive).
+pub fn is_scheme_open_request(input: &str) -> bool {
+    let prefix = OPEN_SCHEME.as_bytes();
+
+    input.len() > prefix.len()
+        && input.as_bytes()[..prefix.len()].eq_ignore_ascii_case(prefix)
+        && input.as_bytes()[prefix.len()] == b':'
+}
+
 /// A request to open a folder as a site that arrived from outside the app: a
 /// `galley://open?path=/abs/folder` link, a folder dropped on the Dock icon
 /// (`file:///abs/folder/`), or a folder path given on the command line. Only
@@ -181,7 +190,7 @@ pub fn open_request(input: &str) -> Result<PathBuf, String> {
     if input.len() > MAX_URL_LENGTH {
         return Err("That request is too long.".into());
     }
-    let candidate = if input.starts_with(&format!("{OPEN_SCHEME}:")) {
+    let candidate = if is_scheme_open_request(input) {
         let url = Url::parse(input).map_err(|_| "That link isn't one this app understands.".to_string())?;
         let action = url.host_str().unwrap_or_else(|| url.path().trim_start_matches('/'));
 
@@ -385,6 +394,11 @@ mod tests {
 
         assert_eq!(open_request(&shown).unwrap(), site);
         assert_eq!(open_request(&format!("galley://open?path={encoded}")).unwrap(), site);
+        assert_eq!(open_request(&format!("GALLEY://open?path={encoded}")).unwrap(), site);
+        assert!(is_scheme_open_request(&format!("galley://open?path={encoded}")));
+        assert!(is_scheme_open_request(&format!("GALLEY://open?path={encoded}")));
+        assert!(!is_scheme_open_request(&shown));
+        assert!(!is_scheme_open_request(Url::from_directory_path(&site).unwrap().as_str()));
         assert_eq!(open_request(Url::from_directory_path(&site).unwrap().as_str()).unwrap(), site);
         for bad in [
             "galley://delete?path=/tmp".to_string(),

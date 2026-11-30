@@ -291,6 +291,7 @@ export function createPreviewGateway(options: GatewayOptions): ServerGateway {
 
   return {
     origins,
+    editorOrigin: editor.origin,
     owns: (host) => kindOf(host) !== null,
     mount(kind, handlers) {
       const entry = { handlers };

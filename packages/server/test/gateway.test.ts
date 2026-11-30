@@ -321,7 +321,8 @@ describe("a viewer", () => {
     const page = await get(port, PREVIEW_HOST, "/", { cookie: `${cookie}; theme=dark` });
 
     expect(page.status).toBe(200);
-    expect(page.body).toContain(`<script src="${OVERLAY_SCRIPT_PATH}" defer></script></head>`);
+    expect(page.body).toContain(`<script data-galley-origin="${EDITOR}" src="${OVERLAY_SCRIPT_PATH}" defer></script></head>`);
+    expect(page.headers["content-security-policy"]).toContain(`frame-ancestors 'self' ${EDITOR}`);
     expect(page.headers["x-robots-tag"]).toBe("noindex");
     expect(await get(port, PREVIEW_HOST, "/echo", { cookie: `theme=dark; ${cookie}; ${PRODUCT.slug}_session_4400=s` }).then((a) => JSON.parse(a.body))).toEqual({ cookie: "theme=dark" });
     expect((await get(port, PREVIEW_HOST, OVERLAY_SCRIPT_PATH, { cookie })).body).toBe("window.__overlay = 1;");
@@ -396,7 +397,7 @@ describe("a viewer", () => {
   it("reaches the live comparison only on the live hostname", async () => {
     const site = await siteServer();
     const { gateway, port, tickets } = await setup();
-    const baseline = await startBaselineProxy({ url: `http://127.0.0.1:${site.port}`, host: "127.0.0.1", publicHost: "127.0.0.1", overlayScript: () => "x", gateway });
+    const baseline = await startBaselineProxy({ url: `http://127.0.0.1:${site.port}`, host: "127.0.0.1", publicHost: "127.0.0.1", overlayScript: () => "x", gateway, allowPrivateBaseline: true });
 
     closers.push(() => baseline.close());
     expect(baseline.url).toBe(`https://${LIVE_HOST}`);
@@ -404,8 +405,12 @@ describe("a viewer", () => {
     const page = await get(port, LIVE_HOST, "/", { cookie });
 
     expect(page.body).toContain('data-galley-role="follow"');
+    expect(page.body).toContain(`data-galley-origin="${EDITOR}"`);
+    expect(page.headers["content-security-policy"]).toContain(`frame-ancestors 'self' ${EDITOR}`);
     // Nothing is mounted for the preview hostname.
     expect((await get(port, PREVIEW_HOST, "/", { cookie })).status).toBe(503);
+    // Without allowPrivateBaseline, a gateway baseline refuses metadata / loopback URLs.
+    await expect(startBaselineProxy({ url: "http://169.254.169.254/latest/meta-data/", host: "127.0.0.1", publicHost: "127.0.0.1", gateway })).rejects.toThrow(/private or local network/i);
   });
 });
 

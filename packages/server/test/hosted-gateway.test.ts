@@ -73,6 +73,12 @@ describe("the preview through the server's one address", () => {
   it(
     "sign in → start → entry → the page with the overlay, the live site beside it, hot reload piped; strangers and the editor's cookie are turned away",
     async () => {
+      const allowKey = Symbol.for("galley.test.allowPrivateBaseline");
+      const globals = globalThis as Record<symbol, unknown>;
+      const prevAllowPrivate = globals[allowKey];
+
+      globals[allowKey] = true;
+      try {
       const ready = await readyInstall();
       const { port, siteId } = ready;
       const cookie = await signIn(port);
@@ -143,6 +149,10 @@ describe("the preview through the server's one address", () => {
       expect(scripted.status).toBe(403);
       expect(scripted.body.error.message).toBe("A preview can only be opened from a signed-in browser, not with an access token. Sign in to the editor and open it there.");
       await ready.live.close();
+      } finally {
+        if (prevAllowPrivate === undefined) delete globals[allowKey];
+        else globals[allowKey] = prevAllowPrivate;
+      }
     },
     180_000
   );
@@ -323,8 +333,12 @@ describe("a hosted install leaves the site's files as the person left them", () 
       writeFileSync(join(bin, "npm"), `#!/bin/sh\necho "$*" >> "${calls}"\nfor a in "$@"; do [ "$a" = "--no-package-lock" ] && exit 0; done\necho '{"lockfileVersion":3}' > package-lock.json\n`);
       chmodSync(join(bin, "npm"), 0o755);
       const path = process.env.PATH;
+      const allowKey = Symbol.for("galley.test.allowPrivateBaseline");
+      const globals = globalThis as Record<symbol, unknown>;
+      const prevAllowPrivate = globals[allowKey];
 
       process.env.PATH = `${bin}:${path}`;
+      globals[allowKey] = true;
       try {
         const started = await startHosted(box, home, {
           GALLEY_PUBLIC_URL: EDITOR,
@@ -371,6 +385,8 @@ describe("a hosted install leaves the site's files as the person left them", () 
         expect((await call<CaptureSettings>(port, "GET", `/api/sites/${siteId}/capture`, { cookie })).body.origins.site).toEqual(["https://www.example.com", "https://example.com"]);
       } finally {
         process.env.PATH = path;
+        if (prevAllowPrivate === undefined) delete globals[allowKey];
+        else globals[allowKey] = prevAllowPrivate;
         await live.close();
       }
     },

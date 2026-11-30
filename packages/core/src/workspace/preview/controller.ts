@@ -25,6 +25,7 @@ import http from "node:http";
 import net from "node:net";
 import { join } from "node:path";
 import { GalleyError } from "../../errors";
+import { checkTarget, OutboundRefused, systemResolver, type ResolvedAddress, type Resolver } from "../../forms/net";
 import { SITE_CLOSED } from "../closed";
 import type { PackageManager, PreviewController, PreviewPause, PreviewState, PreviewStatus } from "../../types";
 import { installDependencies } from "../build";
@@ -66,6 +67,10 @@ export interface PreviewOptions {
    * `ports` are then unused, and the status's URLs are the gateway's.
    */
   gateway?: PreviewGateway;
+  /** Test seam: allow private/loopback baseline targets even when mounted on a gateway. */
+  allowPrivateBaseline?: boolean;
+  /** Test seam: DNS resolver for baseline SSRF checks. */
+  resolveBaseline?: Resolver;
   onStatus?: (status: PreviewStatus) => void;
   /** How long to wait for the dev server to answer. Default 120 s. */
   readyTimeoutMs?: number;
@@ -917,27 +922,49 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
           : "The preview is ready.";
 
       if (baselineTarget && baselineSource) {
-        baseline = await startBaselineProxy({
-          url: baselineTarget,
-          host,
-          publicHost,
-          overlayScript: options.overlayScript,
-          ...(ports ? { ports } : {}),
-          ...(options.publicProtocol ? { publicProtocol: options.publicProtocol } : {}),
-          ...(options.gateway ? { gateway: options.gateway } : {}),
-        });
-        if (stale()) {
-          await teardown();
-          return snapshot();
-        }
-        // A gateway lets only signed-in browsers through (and its public
-        // address may not even resolve from here), so the deployed site is asked directly.
-        const answer = await probe(options.gateway ? new URL("/", baselineTarget).href : baseline.url + "/", 8000);
+        let baselinePinned: ResolvedAddress | null = null;
+        let baselineRefused = false;
 
-        if (answer === 401 || answer === 403) {
-          detail += " The deployed site asks for a password, so you may need to sign in to see it side by side.";
-        } else if (answer === null || answer >= 500) {
-          detail += " The deployed site isn't answering right now, so the side-by-side view may be empty.";
+        const allowPrivate =
+          options.allowPrivateBaseline === true || (globalThis as Record<symbol, unknown>)[Symbol.for("galley.test.allowPrivateBaseline")] === true;
+
+        if (options.gateway && !allowPrivate) {
+          try {
+            baselinePinned = await checkTarget(new URL(baselineTarget), { allowHttp: true, allowPrivate: false }, options.resolveBaseline ?? systemResolver);
+          } catch (error) {
+            baselineRefused = true;
+            if (error instanceof OutboundRefused) {
+              detail += " The deployed site address isn't a public web address, so the side-by-side view isn't shown.";
+            } else {
+              detail += " The deployed site address isn't valid, so the side-by-side view isn't shown.";
+            }
+          }
+        }
+        if (!baselineRefused) {
+          baseline = await startBaselineProxy({
+            url: baselineTarget,
+            host,
+            publicHost,
+            overlayScript: options.overlayScript,
+            ...(ports ? { ports } : {}),
+            ...(options.publicProtocol ? { publicProtocol: options.publicProtocol } : {}),
+            ...(options.gateway ? { gateway: options.gateway } : {}),
+            ...(options.allowPrivateBaseline ? { allowPrivateBaseline: true } : {}),
+            ...(baselinePinned ? { pinned: baselinePinned } : {}),
+          });
+          if (stale()) {
+            await teardown();
+            return snapshot();
+          }
+          // A gateway lets only signed-in browsers through (and its public
+          // address may not even resolve from here), so the deployed site is asked directly.
+          const answer = await probe(options.gateway ? new URL("/", baselineTarget).href : baseline.url + "/", 8000, baselinePinned ? { pinned: baselinePinned } : undefined);
+
+          if (answer === 401 || answer === 403) {
+            detail += " The deployed site asks for a password, so you may need to sign in to see it side by side.";
+          } else if (answer === null || answer >= 500) {
+            detail += " The deployed site isn't answering right now, so the side-by-side view may be empty.";
+          }
         }
       }
       // Nothing is awaited between this check and "ready", so a stop() that

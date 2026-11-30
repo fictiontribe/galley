@@ -1,8 +1,8 @@
 // Small helpers shared by layouts and sections. Site settings and navigation
 // are read from src/data/*.json — components never hard-code copy.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
 import { Marked } from "marked";
 import { scripts, utm } from "../galley/runtime/site-config.js";
 import { planPage, resolveEntries } from "../galley/scripts/plan.js";
@@ -156,23 +156,34 @@ export function slugify(text: string): string {
  * Returns undefined for anything else (rasters, remote files, missing
  * files), and the caller falls back to an <img>.
  */
+const UNSAFE_SVG_TAG = /<(?:script|foreignobject|iframe|object|embed)\b/i;
+const UNSAFE_SVG_ATTR = /\bon[a-z]+\s*=|(?:xlink:)?href\s*=\s*(?:"[^"]*(?:javascript|vbscript|data):|'[^']*(?:javascript|vbscript|data):|\s*(?:javascript|vbscript|data):)/i;
+
 const svgCache = new Map<string, string | undefined>();
 export function inlineSvg(src: string): string | undefined {
   if (!src.startsWith("/") || src.startsWith("//") || !src.toLowerCase().endsWith(".svg")) return undefined;
   if (svgCache.has(src)) return svgCache.get(src);
   let markup: string | undefined;
   try {
-    const text = readFileSync(join(process.cwd(), "public", decodeURIComponent(src)), "utf8");
+    const decoded = decodeURIComponent(src);
+    if (decoded.includes("\0") || decoded.includes("\\")) return undefined;
+    const publicDir = realpathSync(resolve(process.cwd(), "public"));
+    const target = realpathSync(resolve(publicDir, `.${decoded}`));
+    const rel = relative(publicDir, target);
+    if (!rel || rel.startsWith("..") || isAbsolute(rel)) return undefined;
+    const text = readFileSync(target, "utf8");
     // Keep the <svg> element only: no XML prolog, comments or the file's own
-    // <style> (its stand-alone colours; global.css supplies the look's).
+    // <style> (its stand-alone colours; global.css supplies the look's), and
+    // never inline active/scripted SVG markup.
     const start = text.indexOf("<svg");
-    markup =
+    const candidate =
       start >= 0 && text.length < 80_000
         ? text
             .slice(start)
             .replace(/<!--[\s\S]*?-->/g, "")
-            .replace(/<style[\s\S]*?<\/style>/g, "")
+            .replace(/<style[\s\S]*?<\/style>/gi, "")
         : undefined;
+    markup = candidate && !UNSAFE_SVG_TAG.test(candidate) && !UNSAFE_SVG_ATTR.test(candidate) ? candidate : undefined;
   } catch {
     markup = undefined;
   }

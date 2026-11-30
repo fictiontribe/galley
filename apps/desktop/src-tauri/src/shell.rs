@@ -317,60 +317,79 @@ fn boot(app: AppHandle, generation: u64) {
         Ok(launch) => launch,
         Err(detail) => return fail(&app, generation, "missing", detail, Vec::new()),
     };
-    let port = match net::pick_port(saved_port(&app)) {
-        Ok(port) => port,
-        Err(e) => {
-            return fail(
-                &app,
-                generation,
-                "spawn",
-                format!("No free port on 127.0.0.1: {e}"),
-                Vec::new(),
-            )
-        }
-    };
     let token = net::mint_token();
-    let process = match ServerProcess::spawn(&launch, &path, port, &token) {
-        Ok(process) => process,
-        Err(StartError::Spawn(detail)) => {
-            return fail(&app, generation, "spawn", detail, Vec::new())
-        }
-        Err(other) => return fail(&app, generation, "spawn", format!("{other:?}"), Vec::new()),
+    // Try the saved port directly (keeping the same UI origin across restarts),
+    // and if it fails to bind (busy or squatted), fall back to port 0 so the OS
+    // atomically assigns an uncontested loopback port inside the server itself.
+    let candidates: Vec<u16> = match saved_port(&app) {
+        Some(saved) => vec![saved, 0],
+        None => vec![0],
     };
+    let mut bound_port = None;
+    let mut last_failure: Option<(&'static str, String, Vec<String>)> = None;
 
-    crate::debug_log!(
-        "[desktop] server pid {} on port {port}: {}",
-        process.pid(),
-        launch.describe()
-    );
-    let log = process.log.clone();
+    for (idx, requested) in candidates.iter().copied().enumerate() {
+        let has_fallback = idx + 1 < candidates.len();
+        let process = match ServerProcess::spawn(&launch, &path, requested, &token) {
+            Ok(process) => process,
+            Err(StartError::Spawn(detail)) => {
+                return fail(&app, generation, "spawn", detail, Vec::new());
+            }
+            Err(other) => {
+                return fail(&app, generation, "spawn", format!("{other:?}"), Vec::new());
+            }
+        };
 
-    *state.server.lock().unwrap() = Some(process);
-    match server::wait_ready(&state.server, port, &token, server::READY_TIMEOUT) {
-        Ok(_) => {}
-        Err(StartError::Exited { status }) => {
-            return fail(
-                &app,
-                generation,
-                "exited",
-                status,
-                log.last(LOG_LINES_SHOWN),
-            );
-        }
-        Err(StartError::Timeout) => {
-            let seconds = server::READY_TIMEOUT.as_secs();
-            return fail(
-                &app,
-                generation,
-                "timeout",
-                format!("No answer after {seconds} seconds."),
-                log.last(LOG_LINES_SHOWN),
-            );
-        }
-        Err(StartError::Spawn(detail)) => {
-            return fail(&app, generation, "spawn", detail, log.last(LOG_LINES_SHOWN))
+        crate::debug_log!(
+            "[desktop] server pid {} (requested port {requested}): {}",
+            process.pid(),
+            launch.describe()
+        );
+        let log = process.log.clone();
+
+        *state.server.lock().unwrap() = Some(process);
+        match server::wait_ready(&state.server, &token, server::READY_TIMEOUT) {
+            Ok(port) => {
+                bound_port = Some(port);
+                break;
+            }
+            Err(StartError::Exited { status }) if has_fallback && state.current(generation) => {
+                if let Some(failed) = state.server.lock().unwrap().take() {
+                    failed.stop(server::STOP_GRACE);
+                }
+                last_failure = Some(("exited", status, log.last(LOG_LINES_SHOWN)));
+                continue;
+            }
+            Err(StartError::Exited { status }) => {
+                last_failure = Some(("exited", status, log.last(LOG_LINES_SHOWN)));
+                break;
+            }
+            Err(StartError::Timeout) => {
+                let seconds = server::READY_TIMEOUT.as_secs();
+                last_failure = Some((
+                    "timeout",
+                    format!("No answer after {seconds} seconds."),
+                    log.last(LOG_LINES_SHOWN),
+                ));
+                break;
+            }
+            Err(StartError::Spawn(detail)) => {
+                last_failure = Some(("spawn", detail, log.last(LOG_LINES_SHOWN)));
+                break;
+            }
         }
     }
+    let port = match bound_port {
+        Some(port) => port,
+        None => {
+            let (reason, detail, log) = last_failure.unwrap_or((
+                "spawn",
+                "The server didn't report a listening port.".into(),
+                Vec::new(),
+            ));
+            return fail(&app, generation, reason, detail, log);
+        }
+    };
     if !state.current(generation) {
         return;
     }

@@ -5,6 +5,7 @@ use std::net::{Ipv4Addr, TcpListener};
 /// Ports below this need privileges, or belong to well-known services.
 const MIN_PORT: u16 = 1024;
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn port_is_free(port: u16) -> bool {
     TcpListener::bind((Ipv4Addr::LOCALHOST, port)).is_ok()
 }
@@ -12,6 +13,7 @@ pub fn port_is_free(port: u16) -> bool {
 /// The preferred port when it is usable and free, otherwise one the OS
 /// hands out. Reusing the same port across launches keeps the UI on the same
 /// origin, so what it keeps in the browser's storage survives a restart.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn pick_port(preferred: Option<u16>) -> std::io::Result<u16> {
     if let Some(port) = preferred.filter(|port| *port >= MIN_PORT) {
         if port_is_free(port) {

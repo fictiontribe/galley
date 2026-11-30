@@ -240,7 +240,7 @@ describe("a preview proxy mounted on a gateway", () => {
   it("mounts the baseline on its own origin: redirects rewritten, Domain cut, the app's cookies kept back, no upgrades", async () => {
     const site = await upstream();
     const { gateway, mounted, origins } = await fakeGateway();
-    const proxy = await startBaselineProxy({ url: `http://127.0.0.1:${site.port}`, host: "127.0.0.1", publicHost: "127.0.0.1", overlayScript: () => "x", gateway });
+    const proxy = await startBaselineProxy({ url: `http://127.0.0.1:${site.port}`, host: "127.0.0.1", publicHost: "127.0.0.1", overlayScript: () => "x", gateway, allowPrivateBaseline: true });
 
     expect(proxy.url).toBe(origins.baseline);
     expect(mounted.baseline).not.toBeNull();
@@ -301,6 +301,7 @@ server.listen(0, "127.0.0.1", () => console.log("Local http://localhost:" + serv
       settings: () => ({ dev: { command: "node dev-server.mjs", port: null }, packageManager: null, installed: true, urls: { staging: `http://127.0.0.1:${deployed.port}` } }),
       overlayScript: () => "window.__overlay = true;",
       gateway,
+      allowPrivateBaseline: true,
     });
 
     controllers.push(controller);
@@ -376,6 +377,100 @@ server.listen(port, "127.0.0.1", () => console.log("Local http://localhost:" + p
     } finally {
       await controller.stop();
       await new Promise((done) => other.close(done));
+    }
+  });
+
+  it("refuses private, loopback, and cloud-metadata baseline targets on a gateway (SSRF guard)", async () => {
+    const deployed = await upstream();
+    const { gateway, mounted } = await fakeGateway();
+
+    for (const target of [`http://169.254.169.254/latest/meta-data/`, `http://127.0.0.1:${deployed.port}`, `http://[::1]:${deployed.port}`, "http://10.0.0.1/"]) {
+      await expect(startBaselineProxy({ url: target, host: "127.0.0.1", publicHost: "127.0.0.1", gateway })).rejects.toThrow(/private or local network/i);
+    }
+    await expect(
+      startBaselineProxy({
+        url: "https://metadata.example.com/",
+        host: "127.0.0.1",
+        publicHost: "127.0.0.1",
+        gateway,
+        resolve: async () => [{ address: "169.254.169.254", family: 4 }],
+      })
+    ).rejects.toThrow(/private or local network/i);
+
+    const root = tempDir("ws-gateway-ssrf-");
+
+    writeTree(root, { "dev-server.mjs": DEV_SERVER });
+    const controller = createPreviewController({
+      root,
+      settings: () => ({ dev: { command: "node dev-server.mjs", port: null }, packageManager: null, installed: true, urls: { staging: `http://127.0.0.1:${deployed.port}` } }),
+      overlayScript: () => "window.__overlay = true;",
+      gateway,
+    });
+
+    controllers.push(controller);
+    const status = await controller.start();
+
+    expect(status.state).toBe("ready");
+    expect(status.baselineUrl).toBeNull();
+    expect(mounted.baseline).toBeNull();
+    expect(deployed.seen).toHaveLength(0);
+    expect(status.detail).toContain("isn't a public web address");
+  });
+});
+
+describe("local preview host, WebSocket origin, and frame-ancestors hardening", () => {
+  it("rejects DNS-rebinding Host headers and cross-origin WebSocket upgrades in local mode", async () => {
+    const site = await upstream();
+    const proxy = await startPreviewProxy({
+      upstreamHost: "127.0.0.1",
+      upstreamPort: site.port,
+      host: "127.0.0.1",
+      publicHost: "127.0.0.1",
+      overlayScript: () => "window.__overlay = true;",
+      editorOrigin: "http://127.0.0.1:4400",
+    });
+
+    try {
+      const evilHttp = await new Promise<number>((resolve, reject) => {
+        const req = http.request({ host: "127.0.0.1", port: proxy.port, path: "/", headers: { host: `evil.example:${proxy.port}` }, agent: false }, (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        });
+
+        req.on("error", reject);
+        req.end();
+      });
+
+      expect(evilHttp).toBe(403);
+      expect(site.seen).toHaveLength(0);
+
+      const good = await fetch(`${proxy.url}/`);
+
+      expect(good.status).toBe(200);
+      expect(good.headers.get("content-security-policy")).toContain("frame-ancestors 'self' http://127.0.0.1:4400");
+      expect(await good.text()).toContain('data-galley-origin="http://127.0.0.1:4400"');
+
+      // Cross-origin WebSocket upgrade is refused with 403.
+      const wsStatus = await new Promise<string>((resolve, reject) => {
+        const socket = net.connect(proxy.port, "127.0.0.1");
+        let buf = "";
+
+        socket.on("error", reject);
+        socket.on("data", (chunk) => {
+          buf += chunk.toString();
+          if (buf.includes("\r\n")) {
+            resolve(buf.split("\r\n")[0]!);
+            socket.destroy();
+          }
+        });
+        socket.write(
+          `GET /hmr HTTP/1.1\r\nHost: 127.0.0.1:${proxy.port}\r\nOrigin: https://evil.example\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n`
+        );
+      });
+
+      expect(wsStatus).toMatch(/^HTTP\/1\.1 403/);
+    } finally {
+      await proxy.close();
     }
   });
 });
