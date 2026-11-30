@@ -9,11 +9,11 @@ This page is for developers. A starter is a complete Astro site that `galley new
 
 | Starter | Site | For | Sections | Looks | Folder |
 | --- | --- | --- | --- | --- | --- |
-| `caddow` | Caddow | A small fashion label: campaign, lookbooks, journal, stockists, atelier | 20 | Chalk, Paper, Night | `starters/astro-editorial` |
-| `ferrow` | Ferrow | A B2B software company: customer stories, changelog, blog, team | 29 | Signal, Meridian, Night shift | `starters/astro-saas` |
-| `lowfield` | Lowfield Studio | A small studio or local business: services, about, pricing, contact, journal, team | 17 | Lowfield, Sage, Evening | `starters/astro-starter` |
-| `sarking` | Sarking | A blog for long-form writing with charts, comparison tables, verdicts and timelines in plain Markdown | 18 | Ledger, Fieldbook, Almanac (each light and dark) | `starters/astro-blog` |
-| `storefront` | Caddow (shop) | A shop whose products, prices, stock, cart and checkout come from Shopify | 24 | Chalk, Paper, Night | `starters/astro-storefront` |
+| `caddow` | [Caddow](https://caddow.galleycms.com/) | A small fashion label: campaign, lookbooks, journal, stockists, atelier | 20 | Chalk, Paper, Night | `starters/astro-editorial` |
+| `ferrow` | [Ferrow](https://ferrow.galleycms.com/) | A B2B software company: customer stories, changelog, blog, team | 29 | Signal, Meridian, Night shift | `starters/astro-saas` |
+| `lowfield` | [Lowfield Studio](https://lowfield.galleycms.com/) | A small studio or local business: services, about, pricing, contact, journal, team | 17 | Lowfield, Sage, Evening | `starters/astro-starter` |
+| `sarking` | [Sarking](https://sarking.galleycms.com/) | A blog for long-form writing with charts, comparison tables, verdicts and timelines in plain Markdown | 18 | Ledger, Fieldbook, Almanac (each light and dark) | `starters/astro-blog` |
+| `storefront` | [Caddow (shop)](https://storefront.galleycms.com/) | A shop whose products, prices, stock, cart and checkout come from Shopify | 24 | Chalk, Paper, Night | `starters/astro-storefront` |
 
 *Status:* the first four are built. **The Shopify storefront is in progress**: `galley starters` lists it, and it works with a demo catalogue, but it isn't finished ([Shopify](/docs/plugins/shopify/)). Sarking is downloaded and verified against its SHA-256 the first time it is used (`"download": true` in `starter.json`), so the `galley-cms` package stays small.
 

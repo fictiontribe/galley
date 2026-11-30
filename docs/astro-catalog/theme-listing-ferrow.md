@@ -52,11 +52,10 @@ Svelte, Tailwind, TypeScript, UnoCSS, Vue; price Free / Paid.
 
 | Field | Value |
 | --- | --- |
-| Repository / "Get started" | https://github.com/fictiontribe/galley-astro-saas |
-| Live demo | https://fictiontribe.github.io/galley-astro-saas/ |
+| Repository / "Get started" | https://github.com/fictiontribe/galley/tree/main/starters/astro-saas |
+| Live demo | https://ferrow.galleycms.com/ |
 
-Both are placeholders until the repository is public and the Pages workflow
-has run once. Open both in a private window before you submit.
+Both URLs are live and public (`200 OK`). Open both in a private window before you submit.
 
 ## Images
 
