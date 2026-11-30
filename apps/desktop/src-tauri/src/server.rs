@@ -1,7 +1,7 @@
 //! The server process: where it comes from, starting it, knowing when it is
 //! ready, and stopping it — with everything it started — on every way out.
 
-use crate::{brand, http};
+use crate::{brand, http, net};
 use std::{
     collections::VecDeque,
     ffi::OsString,
@@ -209,9 +209,31 @@ impl LogTail {
     }
 }
 
-fn pump(stream: impl Read + Send + 'static, log: LogTail) {
+/// Extracts the bound loopback port from the server's own stdout announcement
+/// (`Galley is running at http://127.0.0.1:<port>`). Only our spawned child
+/// holds the write end of stdout, so this proves our child bound the port.
+pub fn parse_running_port(line: &str) -> Option<u16> {
+    let rest = line.split("is running at http://127.0.0.1:").nth(1)?;
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    let after = &rest[digits.len()..];
+
+    if !after.is_empty() && !after.starts_with('/') && !after.starts_with(char::is_whitespace) {
+        return None;
+    }
+    net::parse_port(&digits)
+}
+
+fn pump(stream: impl Read + Send + 'static, log: LogTail, ready_port: Option<Arc<Mutex<Option<u16>>>>) {
     thread::spawn(move || {
         for line in BufReader::new(stream).lines().map_while(Result::ok) {
+            if let Some(ref slot) = ready_port {
+                if let Some(port) = parse_running_port(&line) {
+                    let mut guard = slot.lock().unwrap();
+                    if guard.is_none() {
+                        *guard = Some(port);
+                    }
+                }
+            }
             crate::debug_log!("[server] {line}");
             log.push(line);
         }
@@ -232,6 +254,8 @@ pub struct ServerProcess {
     /// reads EOF and stops (`--exit-with-parent`).
     stdin: Option<ChildStdin>,
     pub log: LogTail,
+    /// The loopback port our child reported on stdout once `listen()` succeeded.
+    ready_port: Arc<Mutex<Option<u16>>>,
 }
 
 impl ServerProcess {
@@ -271,20 +295,30 @@ impl ServerProcess {
             .spawn()
             .map_err(|e| StartError::Spawn(format!("{}: {e}", program.display())))?;
         let log = LogTail::default();
+        let ready_port = Arc::new(Mutex::new(None));
 
         if let Some(out) = child.stdout.take() {
-            pump(out, log.clone());
+            pump(out, log.clone(), Some(ready_port.clone()));
         }
         if let Some(err) = child.stderr.take() {
-            pump(err, log.clone());
+            pump(err, log.clone(), None);
         }
         let stdin = child.stdin.take();
 
-        Ok(ServerProcess { child, stdin, log })
+        Ok(ServerProcess {
+            child,
+            stdin,
+            log,
+            ready_port,
+        })
     }
 
     pub fn pid(&self) -> u32 {
         self.child.id()
+    }
+
+    pub fn announced_port(&self) -> Option<u16> {
+        *self.ready_port.lock().unwrap()
     }
 
     /// Some(description) once the process has exited.
@@ -346,41 +380,72 @@ impl ServerProcess {
     }
 }
 
-/// Polls `GET /api/meta` until the server in `slot` answers as a desktop
-/// server, exits, or time runs out. The slot is only locked for a moment at a
-/// time, so quitting meanwhile can take the process and stop it.
+/// Waits for the spawned server in `slot` to announce its bound loopback port
+/// on stdout, then verifies `/api/meta` (probing unauthenticated first before
+/// sending `GALLEY_TOKEN`). Never sends `token` before our own child confirms
+/// over its stdout pipe that it bound the port, preventing local port-squatter
+/// token disclosure.
 pub fn wait_ready(
     slot: &Mutex<Option<ServerProcess>>,
-    port: u16,
     token: &str,
     timeout: Duration,
-) -> Result<(), StartError> {
+) -> Result<u16, StartError> {
     let deadline = Instant::now() + timeout;
 
     loop {
-        let exited = match slot.lock().unwrap().as_mut() {
-            Some(process) => process.exit_status(),
-            None => Some("stopped".into()),
+        let (exited, announced) = match slot.lock().unwrap().as_mut() {
+            Some(process) => (process.exit_status(), process.announced_port()),
+            None => (Some("stopped".into()), None),
         };
         if let Some(status) = exited {
             return Err(StartError::Exited { status });
         }
-        if let Ok(response) = http::request(
-            port,
-            "GET",
-            "/api/meta",
-            token,
-            None,
-            Duration::from_secs(2),
-        ) {
-            if response.ok() && response.json().is_ok_and(|meta| meta["desktop"] == true) {
-                return Ok(());
+        if let Some(port) = announced {
+            let public_ok = http::get_public(port, "/api/meta", Duration::from_secs(2))
+                .ok()
+                .is_some_and(|response| {
+                    response.ok() && response.json().is_ok_and(|meta| meta["mode"] == "local")
+                });
+
+            if public_ok {
+                let still_alive = match slot.lock().unwrap().as_mut() {
+                    Some(process) => process.exit_status().is_none(),
+                    None => false,
+                };
+                if !still_alive {
+                    return Err(StartError::Exited {
+                        status: "exited".into(),
+                    });
+                }
+                if let Ok(response) = http::request(
+                    port,
+                    "GET",
+                    "/api/meta",
+                    token,
+                    None,
+                    Duration::from_secs(2),
+                ) {
+                    let authed = response.ok()
+                        && response.json().is_ok_and(|meta| {
+                            meta["desktop"] == true && meta["authenticated"] == true
+                        });
+                    if authed {
+                        let exited = match slot.lock().unwrap().as_mut() {
+                            Some(process) => process.exit_status(),
+                            None => Some("stopped".into()),
+                        };
+                        if let Some(status) = exited {
+                            return Err(StartError::Exited { status });
+                        }
+                        return Ok(port);
+                    }
+                }
             }
         }
         if Instant::now() >= deadline {
             return Err(StartError::Timeout);
         }
-        thread::sleep(Duration::from_millis(150));
+        thread::sleep(Duration::from_millis(50));
     }
 }
 
@@ -570,6 +635,7 @@ mod tests {
             child,
             stdin: None,
             log: LogTail::default(),
+            ready_port: Arc::new(Mutex::new(None)),
         };
         let started = Instant::now();
         process.stop(Duration::from_millis(500));
@@ -583,5 +649,41 @@ mod tests {
         }]) {
             assert!(!now.iter().any(|p| p.pid == info.pid), "{info:?} survived");
         }
+    }
+
+    #[test]
+    fn parses_the_loopback_port_from_the_servers_ready_line() {
+        assert_eq!(
+            parse_running_port("Galley is running at http://127.0.0.1:45123"),
+            Some(45123)
+        );
+        assert_eq!(
+            parse_running_port("Galley is running at http://127.0.0.1:45123/"),
+            Some(45123)
+        );
+        assert_eq!(parse_running_port("Galley is running at http://127.0.0.1:80"), None);
+        assert_eq!(parse_running_port("Galley is running at http://0.0.0.0:45123"), None);
+        assert_eq!(parse_running_port("Galley is running at http://127.0.0.1:45123evil"), None);
+        assert_eq!(parse_running_port("Starting up..."), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn wait_ready_never_sends_token_before_child_announces_a_port() {
+        let child = Command::new("/bin/sh")
+            .args(["-c", "exit 1"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let slot = Mutex::new(Some(ServerProcess {
+            child,
+            stdin: None,
+            log: LogTail::default(),
+            ready_port: Arc::new(Mutex::new(None)),
+        }));
+        let outcome = wait_ready(&slot, "secret-token-should-not-leak", Duration::from_secs(2));
+        assert!(matches!(outcome, Err(StartError::Exited { .. })));
     }
 }

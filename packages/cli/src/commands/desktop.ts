@@ -34,10 +34,12 @@ export async function desktopCommand(argv: string[], io: Io): Promise<number> {
   let server;
 
   try {
+    const port = values.port === "0" ? 0 : portOption(values.port);
+
     server = await io.startServer({
       mode: "local",
       host: io.env.GALLEY_HOST?.trim() || "127.0.0.1",
-      port: portOption(values.port),
+      port,
       findFreePort: false,
       desktop: true,
       env: io.env,

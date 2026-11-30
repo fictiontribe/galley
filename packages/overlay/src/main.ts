@@ -22,9 +22,17 @@ function boot(): void {
   }
   const script = document.currentScript;
   const role = script?.getAttribute("data-galley-role") === "follow" ? "follow" : "edit";
+  const expectedOrigin = script?.getAttribute("data-galley-origin")?.trim() || null;
   const ancestors = win.location.ancestorOrigins;
   const ancestorOrigin = ancestors && ancestors.length > 0 ? (ancestors[0] ?? null) : null;
-  win.__galleyOverlay = createOverlay({ win, parent: win.parent, ancestorOrigin: ancestorOrigin === "null" ? null : ancestorOrigin, role, arrival: readArrival(script) });
+  win.__galleyOverlay = createOverlay({
+    win,
+    parent: win.parent,
+    expectedOrigin: expectedOrigin === "null" ? null : expectedOrigin,
+    ancestorOrigin: ancestorOrigin === "null" ? null : ancestorOrigin,
+    role,
+    arrival: readArrival(script),
+  });
 }
 
 boot();

@@ -9,6 +9,7 @@
 // tag in the page.
 
 import { SCRIPT_INTEGRATIONS } from "../catalog-data.js";
+import { isSafeHref } from "../shared/url.js";
 
 /** @typedef {import("../kit").ScriptEntry} ScriptEntry */
 /**
@@ -30,6 +31,27 @@ function setting(entry, key) {
   return value === undefined || value === null ? "" : String(value);
 }
 
+/** Checks `src` and `attributes` for custom and unknown (plugin-provided) script kinds. */
+function checkCustomSettings(/** @type {ScriptEntry} */ entry) {
+  const src = setting(entry, "src");
+
+  if (src && !isSafeHref(src, "script-src")) {
+    throw new ScriptSettingsError(`“${entry.id}”: settings.src must start with https://, http://, or /.`);
+  }
+  const attributes = entry.settings.attributes;
+
+  if (attributes !== undefined) {
+    if (typeof attributes !== "object" || attributes === null || Array.isArray(attributes) || Object.values(attributes).some((value) => typeof value !== "string" && typeof value !== "boolean")) {
+      throw new ScriptSettingsError(`“${entry.id}”: settings.attributes must be a map of attribute names to strings or booleans.`);
+    }
+    for (const name of Object.keys(attributes)) {
+      if (!/^[a-z][a-z0-9-]*$/i.test(name) || /^on/i.test(name) || name.toLowerCase() === "src" || name.toLowerCase() === "type") {
+        throw new ScriptSettingsError(`“${entry.id}”: settings.attributes can't set src, type or on… handlers.`);
+      }
+    }
+  }
+}
+
 /**
  * Checks the entry's settings against its integration's patterns.
  *
@@ -46,8 +68,10 @@ export function checkSettings(entry) {
     if (!setting(entry, "src") && !setting(entry, "inline")) {
       throw new ScriptSettingsError(`“${entry.id}” is a “${entry.kind}” script, which this version of the kit can't write by itself. Give it settings.src (the script's address) or settings.inline (its code).`);
     }
+    checkCustomSettings(entry);
     return;
   }
+  if (entry.kind === "custom") checkCustomSettings(entry);
   for (const field of info.settings) {
     const value = setting(entry, field.key);
 
@@ -217,7 +241,12 @@ export const BUILDERS = {
     const attrs = {};
 
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      for (const [name, value] of Object.entries(raw)) if (value !== false && value !== null) attrs[name.toLowerCase()] = value === true ? true : String(value);
+      for (const [name, value] of Object.entries(raw)) {
+        const lower = name.toLowerCase();
+
+        if (!/^[a-z][a-z0-9-]*$/.test(lower) || lower.startsWith("on") || lower === "src" || lower === "type") continue;
+        if (value !== false && value !== null) attrs[lower] = value === true ? true : String(value);
+      }
     }
     /** @type {ScriptPart[]} */
     const parts = [];

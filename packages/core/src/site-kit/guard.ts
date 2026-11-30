@@ -17,6 +17,93 @@ import { SCRIPTS_FILE } from "./detect";
 
 type Json = Record<string, unknown>;
 
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+
+/** Whether `raw` is a safe web or root-relative URL (never `javascript:`, `data:`, `vbscript:`, `file:`, `//`, or `/\`). */
+function isSafeSiteUrl(raw: unknown, allowAnchor = false): boolean {
+  if (typeof raw !== "string") return true;
+  const value = raw.trim();
+
+  if (!value) return true;
+  if (CONTROL_CHARS.test(value)) return false;
+  if (value.startsWith("/")) return !value.startsWith("//") && !value.startsWith("/\\");
+  if (allowAnchor && value.startsWith("#")) return true;
+  try {
+    const parsed = new URL(value);
+
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function unsafeFormUrls(text: string | null): string[] {
+  if (text === null) return [];
+  let data: unknown;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return [];
+  const doc = data as Json;
+  const found: string[] = [];
+
+  if (Array.isArray(doc.afterSubmit)) {
+    for (const action of doc.afterSubmit) {
+      if (!action || typeof action !== "object") continue;
+      const item = action as Json;
+
+      if ((item.type === "download" || item.type === "redirect") && !isSafeSiteUrl(item.url)) {
+        found.push(`afterSubmit:${String(item.type)}:${String(item.url ?? "")}`);
+      }
+    }
+  }
+  if (Array.isArray(doc.destinations)) {
+    for (const destination of doc.destinations) {
+      if (!destination || typeof destination !== "object") continue;
+      const dest = destination as Json;
+      const settings = dest.settings;
+
+      if (settings && typeof settings === "object" && !Array.isArray(settings)) {
+        const endpoint = (settings as Json).endpoint;
+
+        if (!isSafeSiteUrl(endpoint)) found.push(`destination:endpoint:${String(endpoint ?? "")}`);
+      }
+    }
+  }
+  return found;
+}
+
+function addedUnsafeFormUrls(before: string | null, after: string): string[] {
+  const left = [...unsafeFormUrls(before)];
+
+  return unsafeFormUrls(after).filter((entry) => {
+    const at = left.indexOf(entry);
+
+    if (at === -1) return true;
+    left.splice(at, 1);
+    return false;
+  });
+}
+
+function unsafePolicyUrl(text: string | null): string | null {
+  if (text === null) return null;
+  let data: unknown;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const consent = data && typeof data === "object" && !Array.isArray(data) ? (data as Json).consent : undefined;
+  const banner = consent && typeof consent === "object" && !Array.isArray(consent) ? (consent as Json).banner : undefined;
+  const policyUrl = banner && typeof banner === "object" && !Array.isArray(banner) ? (banner as Json).policyUrl : undefined;
+
+  return typeof policyUrl === "string" && policyUrl.trim() !== "" && !isSafeSiteUrl(policyUrl, true) ? policyUrl : null;
+}
+
 function scriptCodes(text: string | null): string[] {
   if (text === null) return [];
   let data: unknown;
@@ -46,11 +133,18 @@ export function addedFormCode(before: string | null, after: string): string[] {
 
 /** Why this write of a form file may not add custom code, or null when it may. */
 export function formCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): string | null {
-  if (addedFormCode(before, after).length === 0) return null;
+  const unsafeUrls = addedUnsafeFormUrls(before, after);
+  const addsScript = addedFormCode(before, after).length > 0;
+
+  if (!addsScript && unsafeUrls.length === 0) return null;
   // A save the previewed page asked for is the page's, not the person's: held to the lowest level whoever is signed in.
   if (callerViaPreview()) return pageSaveRefusal();
   const mode = who.mode ?? (who.origin === "agent" ? "content" : undefined);
 
+  if (unsafeUrls.length > 0 && (mode === "content" || !callerMay(BUILD_MODE_LEVEL))) {
+    return "Form action and download addresses must use https://, http://, or a site path starting with /. Nothing was changed.";
+  }
+  if (!addsScript) return null;
   if (mode === "content") return "Custom code in a form runs in every visitor's browser, so it can only be added in build mode. Nothing was changed.";
   // The person in the app counts as build mode here, so their account must allow build mode too.
   if (!callerMay(BUILD_MODE_LEVEL)) return callerRefusal(BUILD_MODE_REFUSAL);
@@ -126,13 +220,23 @@ export function isScriptsFile(path: string, collection: Collection | null): bool
  * off, removing it, or editing its label, placement or consent is content.
  */
 export function scriptCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): string | null {
-  if (addedScripts(before, after).length === 0) return null;
+  const beforePolicy = unsafePolicyUrl(before);
+  const afterPolicy = unsafePolicyUrl(after);
+  const addsUnsafePolicy = afterPolicy !== null && afterPolicy !== beforePolicy;
+  const addsScripts = addedScripts(before, after).length > 0;
+
+  if (!addsScripts && !addsUnsafePolicy) return null;
   if (callerViaPreview()) return pageSaveRefusal();
+  const mode = who.mode ?? (who.origin === "agent" ? "content" : undefined);
+
+  if (addsUnsafePolicy && (mode === "content" || !callerMay(BUILD_MODE_LEVEL))) {
+    return "The consent banner's privacy policy link must use https://, http://, /, or #. Nothing was changed.";
+  }
+  if (!addsScripts) return null;
   // Each sentence says why and what the person can do instead. Where the site keeps build mode off nobody may, so that
   // comes first (asking someone with build mode wouldn't help); then the account's level; then the mode.
   if (!who.allowBuild) return SCRIPT_BUILD_OFF_REFUSAL;
   if (!callerMay(BUILD_MODE_LEVEL)) return callerRefusal(SCRIPT_LEVEL_REFUSAL);
-  const mode = who.mode ?? (who.origin === "agent" ? "content" : undefined);
 
   return mode === "content" ? SCRIPT_CONTENT_MODE_REFUSAL : null;
 }

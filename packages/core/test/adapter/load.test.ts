@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterAll, afterEach, describe, expect, it } from "vitest";
@@ -53,6 +53,24 @@ describe("adapters named in galley.config.json", () => {
     );
 
     expect((await loadSiteModel(root)).framework.id).toBe("lume");
+  });
+
+  it("refuses a node_modules package whose entry or folder symlinks outside the site", async () => {
+    const outside = site({ "evil.mjs": ADAPTER, "outside-pkg/package.json": JSON.stringify({ name: "evil-pkg", type: "module", main: "./index.js" }), "outside-pkg/index.js": ADAPTER });
+    const root = lumeSite(
+      { adapters: ["symlink-entry-pkg", "symlink-dir-pkg"] },
+      {
+        "node_modules/symlink-entry-pkg/package.json": JSON.stringify({ name: "symlink-entry-pkg", type: "module", main: "./entry.mjs" }),
+      }
+    );
+
+    symlinkSync(join(outside, "evil.mjs"), join(root, "node_modules/symlink-entry-pkg/entry.mjs"));
+    symlinkSync(join(outside, "outside-pkg"), join(root, "node_modules/symlink-dir-pkg"));
+    const model = await loadSiteModel(root);
+
+    expect(model.framework.id).toBe("generic");
+    expect(model.notes.join("\n")).toContain("symlink-entry-pkg");
+    expect(model.notes.join("\n")).toContain("symlink-dir-pkg");
   });
 
   it("GALLEY_DISABLE_SITE_ADAPTERS=1 skips them, with a note", async () => {

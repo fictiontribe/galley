@@ -146,7 +146,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
                     {rebuild.threadId ? " · started" : ""}
                   </span>
                 </div>
-                {rebuild.originalUrl ? (
+                {/^https?:\/\//i.test(rebuild.originalUrl) ? (
                   <a className={buttonClass("quiet", "sm")} href={rebuild.originalUrl} target="_blank" rel="noopener noreferrer">
                     <Icon name="external" />
                     The original

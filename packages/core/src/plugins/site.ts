@@ -38,6 +38,9 @@ export function sitePluginPolicy(env: NodeJS.ProcessEnv = process.env): SitePlug
   if (hostedMode() && !flag(env.GALLEY_ALLOW_SITE_PLUGINS)) {
     return { allowed: false, reason: "this is a shared server, where a site's own code only runs when the operator allows it (GALLEY_ALLOW_SITE_PLUGINS=1)" };
   }
+  if (flag(env.GALLEY_DESKTOP) && !flag(env.GALLEY_ALLOW_SITE_PLUGINS)) {
+    return { allowed: false, reason: "the desktop app doesn't run a site's own plugins or adapters unless GALLEY_ALLOW_SITE_PLUGINS=1 is set" };
+  }
   return { allowed: true };
 }
 

@@ -24,6 +24,8 @@ export interface OverlayEnv {
   win: Window;
   /** The parent window object, compared against `event.source`. */
   parent: { postMessage(message: unknown, targetOrigin: string): void };
+  /** Explicit editor origin injected by the proxy (`data-galley-origin`); when set, overrides `ancestorOrigin` and pins the parent strictly. */
+  expectedOrigin?: string | null;
   /** The parent's origin when the browser reports it. */
   ancestorOrigin: string | null;
   role: OverlayRole;
@@ -86,7 +88,8 @@ function imageSrc(win: Window, image: HTMLImageElement): string {
 export function createOverlay(env: OverlayEnv): Overlay {
   const { win, parent, role } = env;
   const doc = win.document;
-  let hostOrigin = env.ancestorOrigin;
+  const pinnedOrigin = env.expectedOrigin && env.expectedOrigin !== "null" ? env.expectedOrigin : null;
+  let hostOrigin = pinnedOrigin ?? env.ancestorOrigin;
   let editMode = false;
   let hovered: Element | null = null;
   let selected: Element | null = null;
@@ -492,7 +495,9 @@ export function createOverlay(env: OverlayEnv): Overlay {
     if (event.source !== parent) return;
     const message = parseHostMessage(event.data);
     if (!message) return;
-    if (hostOrigin === null) {
+    if (pinnedOrigin !== null) {
+      if (event.origin !== pinnedOrigin) return;
+    } else if (hostOrigin === null) {
       hostOrigin = event.origin;
       for (const queued of queue.splice(0)) send(queued);
     }

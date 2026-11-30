@@ -112,6 +112,21 @@ describe("galley desktop", () => {
     expect(io.stdout).toContain("Galley is running at http://127.0.0.1:4555");
   });
 
+  it("accepts --port 0 so the desktop shell can let the OS bind an ephemeral loopback port atomically", async () => {
+    let received: ServerOptions = {};
+    const io = fakeIo({
+      startServer: async (options) => {
+        received = { ...options };
+        return { url: "http://127.0.0.1:51234", close: async () => {} } as unknown as RunningServer;
+      },
+      waitForStop: async () => {},
+    });
+
+    expect(await main(["desktop", "--port", "0"], io)).toBe(0);
+    expect(received).toMatchObject({ mode: "local", host: "127.0.0.1", port: 0, findFreePort: false, desktop: true });
+    expect(io.stdout).toContain("Galley is running at http://127.0.0.1:51234");
+  });
+
   it("doesn't watch the parent without --exit-with-parent", async () => {
     let watched = false;
     const io = fakeIo({

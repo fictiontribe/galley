@@ -95,12 +95,18 @@ export default function galleyScripts(C) {
     var s = d.createElement("script");
     var attrs = JSON.parse(b.getAttribute("data-attrs") || "{}");
 
-    for (var k in attrs) s.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    for (var k in attrs) {
+      if (/^[a-z][a-z0-9-]*$/i.test(k) && !/^on/i.test(k) && k.toLowerCase() !== "src") {
+        s.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+      }
+    }
     if (attrs.async === true) s.async = true;
     var src = b.getAttribute("data-src");
 
-    if (src) s.src = src;
-    else s.text = b.text;
+    if (src) {
+      if (!/^(https?:\/\/|\/(?![/\\])|\/\/[a-z0-9.-]+\/)/i.test(src.trim())) return;
+      s.src = src;
+    } else s.text = b.text;
     b.parentNode.insertBefore(s, b.nextSibling);
   }
   var idle = [];

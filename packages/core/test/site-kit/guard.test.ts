@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { addedFormCode, wireContentConfig } from "../../src/site-kit/index";
+import { scriptCodeRefusal } from "../../src/site-kit/guard";
 import { disposeAll, openSite, sh, tempDir, writeTree } from "../site/helpers";
 
 const FIXTURE = fileURLToPath(new URL("../fixtures/pre-kit-astro", import.meta.url));
@@ -75,5 +76,34 @@ describe("a form's custom code is build-mode-only", () => {
     expect(addedFormCode(before, JSON.stringify({ ...CONTACT, name: "Other", afterSubmit: [SCRIPT] }))).toEqual([]);
     expect(addedFormCode(before, JSON.stringify({ ...CONTACT, afterSubmit: [] }))).toEqual([]);
     expect(addedFormCode(before, JSON.stringify({ ...CONTACT, afterSubmit: [{ type: "script", code: "x()" }] }))).toEqual(["x()"]);
+  });
+
+  it("refuses unsafe javascript:/data: URLs in form download, redirect, endpoint, and consent policyUrl for held writes", async () => {
+    const root = site();
+    const { site: service } = await openSite(root);
+
+    for (const bad of [
+      { ...CONTACT, afterSubmit: [{ type: "download", url: "javascript:alert(1)", auto: true }] },
+      { ...CONTACT, afterSubmit: [{ type: "redirect", url: "data:text/html,<svg onload=1>" }] },
+      { ...CONTACT, destinations: [{ provider: "galley", settings: { endpoint: "javascript:alert(1)" } }] },
+    ]) {
+      await expect(service.writeFile(PATH, JSON.stringify(bad), { origin: "agent", mode: "content" })).rejects.toThrow(/https:\/\/, http:\/\/, or a site path/);
+    }
+    // Safe URLs remain ordinary content edits.
+    await expect(
+      service.writeFile(
+        PATH,
+        JSON.stringify({ ...CONTACT, afterSubmit: [{ type: "download", url: "/files/guide.pdf", auto: true }] }),
+        { origin: "agent", mode: "content" }
+      )
+    ).resolves.toBeUndefined();
+
+    // Consent banner policyUrl in scripts.json is also guarded against unsafe URL schemes.
+    const beforeScripts = JSON.stringify({ scripts: [], consent: { mode: "banner", banner: { policyUrl: "/privacy/" } } });
+    const badScripts = JSON.stringify({ scripts: [], consent: { mode: "banner", banner: { policyUrl: "javascript:alert(1)" } } });
+    const goodScripts = JSON.stringify({ scripts: [], consent: { mode: "banner", banner: { policyUrl: "https://example.com/privacy" } } });
+
+    expect(scriptCodeRefusal(beforeScripts, badScripts, { origin: "agent", mode: "content", allowBuild: true })).toMatch(/privacy policy link/);
+    expect(scriptCodeRefusal(beforeScripts, goodScripts, { origin: "agent", mode: "content", allowBuild: true })).toBeNull();
   });
 });

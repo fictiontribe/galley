@@ -17,7 +17,7 @@ if [ "$(id -u)" = "0" ]; then
   mkdir -p "$DATA"
   # Only when the folder isn't node's yet: a restart must not walk a large checkout.
   if [ "$(stat -c %u "$DATA")" != "$(id -u node)" ]; then
-    chown -R node:node "$DATA"
+    chown -Rh node:node "$DATA"
   fi
   exec setpriv --reuid=node --regid=node --init-groups --no-new-privs --inh-caps=-all --bounding-set=-all -- "$@"
 fi

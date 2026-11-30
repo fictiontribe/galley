@@ -100,6 +100,26 @@ describe("talking to the host", () => {
     expect(sent().map((message) => message.type)).toEqual(["ready", "page-state"]);
   });
 
+  it("pins strictly to expectedOrigin (data-galley-origin), ignoring ancestorOrigin and foreign senders", () => {
+    parent = { postMessage: vi.fn<PostMessage>() };
+    overlay = createOverlay({
+      win: window,
+      parent,
+      expectedOrigin: "https://cms.example.com",
+      ancestorOrigin: "https://evil.example",
+      role: "edit",
+    });
+    // Ready goes ONLY to expectedOrigin, never to ancestorOrigin.
+    expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "ready" }), "https://cms.example.com");
+    expect(parent.postMessage).not.toHaveBeenCalledWith(expect.anything(), "https://evil.example");
+    // Messages from ancestorOrigin are rejected.
+    fromHost({ galley: 1, type: "mode", edit: true }, { origin: "https://evil.example" });
+    expect(click($("#p")).defaultPrevented).toBe(false);
+    // Messages from expectedOrigin work.
+    fromHost({ galley: 1, type: "mode", edit: true }, { origin: "https://cms.example.com" });
+    expect(click($("#p")).defaultPrevented).toBe(true);
+  });
+
   it("reports in-site navigation, including router transitions and hash changes", async () => {
     vi.useFakeTimers();
     start();

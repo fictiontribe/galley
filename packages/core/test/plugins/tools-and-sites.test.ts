@@ -239,6 +239,22 @@ describe("plugins a site names", () => {
     expect(registry.tools(root).map((tool) => tool.name)).toEqual(["local_hello"]);
   });
 
+  it("are off in desktop mode (GALLEY_DESKTOP=1) unless GALLEY_ALLOW_SITE_PLUGINS=1 is set", async () => {
+    const root = makeSite();
+
+    siteWithPlugin(root);
+    writeFileSync(join(root, "galley.config.json"), JSON.stringify({ plugins: ["./tools/plugin.mjs"], adapters: ["./tools/adapter.mjs"] }));
+    const { site } = await openSite(root);
+    const registry = createPluginRegistry();
+
+    await ensureSitePlugins(registry, site, { GALLEY_DESKTOP: "1" });
+    expect(registry.tools(root)).toEqual([]);
+    expect((await registry.list(root)).map((item) => item.problems[0]).join(" ")).toContain("GALLEY_ALLOW_SITE_PLUGINS=1");
+
+    await ensureSitePlugins(registry, site, { GALLEY_DESKTOP: "1", GALLEY_ALLOW_SITE_PLUGINS: "1" });
+    expect(registry.tools(root).map((tool) => tool.name)).toEqual(["local_hello"]);
+  });
+
   it("keep the `adapters` key working: each adapter is listed as a plugin contributing one adapter", async () => {
     const root = makeSite();
 
