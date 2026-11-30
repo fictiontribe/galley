@@ -327,4 +327,102 @@ describe("hostile archives", () => {
     expect(error.problem).toBe("newer-schema");
     expect(error.message).toMatch(/made by a newer version/);
   });
+
+  it("refuses PAX global headers, conflicting or invalid pax.size, and archives exceeding the 2 GB decompressed cap, while honoring valid pax.size", async () => {
+    const paxRecord = (key: string, value: string): Buffer => {
+      const base = ` ${key}=${value}\n`;
+      let len = base.length + String(base.length).length;
+
+      while (String(len).length + base.length !== len) len = String(len).length + base.length;
+      return Buffer.from(`${len}${base}`, "utf8");
+    };
+    const rawHeader = (opts: { name: string; type?: string; octalSize?: number; link?: string }): Buffer => {
+      const header = Buffer.alloc(512);
+
+      header.write(opts.name, 0, 100, "utf8");
+      header.write("0000644\0", 100);
+      header.write("0000000\0", 108);
+      header.write("0000000\0", 116);
+      header.write(`${(opts.octalSize ?? 0).toString(8).padStart(11, "0")}\0`, 124);
+      header.write("00000000000\0", 136);
+      header.write(opts.type ?? "0", 156);
+      if (opts.link) header.write(opts.link, 157, 100, "utf8");
+      header.write("ustar\0", 257);
+      header.write("00", 263);
+      header.fill(" ", 148, 156);
+      let sum = 0;
+
+      for (const byte of header) sum += byte;
+      header.write(`${sum.toString(8).padStart(6, "0")}\0 `, 148);
+      return header;
+    };
+    const dir = tempDir("backup-pax-");
+    const writeGz = (name: string, buf: Buffer) => {
+      const p = join(dir, name);
+
+      writeFileSync(p, gzipSync(buf));
+      return p;
+    };
+
+    // 1. Global PAX extended header ('g') is rejected as unsafe.
+    const gBody = paxRecord("path", "evil.txt");
+    const gTar = Buffer.concat([rawHeader({ name: "pax_global_header", type: "g", octalSize: gBody.length }), gBody, Buffer.alloc((512 - (gBody.length % 512)) % 512), Buffer.alloc(1024)]);
+
+    await expect(listArchive(writeGz("global.tar.gz", gTar))).rejects.toMatchObject({ problem: "unsafe" });
+
+    // 2. Conflicting ustar octal size vs pax.size is rejected as unsafe (desync prevention).
+    const conflictBody = paxRecord("size", "512");
+    const conflictTar = Buffer.concat([
+      rawHeader({ name: "pax", type: "x", octalSize: conflictBody.length }),
+      conflictBody,
+      Buffer.alloc((512 - (conflictBody.length % 512)) % 512),
+      rawHeader({ name: "file.txt", type: "0", octalSize: 10 }),
+      Buffer.alloc(512),
+      Buffer.alloc(1024),
+    ]);
+
+    await expect(listArchive(writeGz("conflict.tar.gz", conflictTar))).rejects.toMatchObject({ problem: "unsafe" });
+
+    // 3. Non-numeric pax.size is rejected as damaged.
+    const badSizeBody = paxRecord("size", "not-a-number");
+    const badSizeTar = Buffer.concat([
+      rawHeader({ name: "pax", type: "x", octalSize: badSizeBody.length }),
+      badSizeBody,
+      Buffer.alloc((512 - (badSizeBody.length % 512)) % 512),
+      rawHeader({ name: "file.txt", type: "0", octalSize: 0 }),
+      Buffer.alloc(1024),
+    ]);
+
+    await expect(listArchive(writeGz("badsize.tar.gz", badSizeTar))).rejects.toMatchObject({ problem: "damaged" });
+
+    // 4. Valid pax.size with ustar octal size 0 advances accurately and exposes trailing hostile entry!
+    const validPax = paxRecord("size", "600");
+    const validTar = Buffer.concat([
+      rawHeader({ name: "pax", type: "x", octalSize: validPax.length }),
+      validPax,
+      Buffer.alloc((512 - (validPax.length % 512)) % 512),
+      rawHeader({ name: "install.json", type: "0", octalSize: 0 }),
+      Buffer.alloc(1024), // 600 bytes padded to 1024
+      rawHeader({ name: "escape", type: "2", octalSize: 0, link: "/etc/passwd" }),
+      Buffer.alloc(1024),
+    ]);
+    const listed = await listArchive(writeGz("valid-pax.tar.gz", validTar));
+
+    expect(listed).toEqual([
+      { path: "install.json", type: "file", link: null },
+      { path: "escape", type: "symlink", link: "/etc/passwd" },
+    ]);
+
+    // 5. Huge pax.size exceeding 2 GB decompressed cap fails immediately as damaged.
+    const bombPax = paxRecord("size", String(3 * 1024 * 1024 * 1024));
+    const bombTar = Buffer.concat([
+      rawHeader({ name: "pax", type: "x", octalSize: bombPax.length }),
+      bombPax,
+      Buffer.alloc((512 - (bombPax.length % 512)) % 512),
+      rawHeader({ name: "huge.bin", type: "0", octalSize: 0 }),
+      Buffer.alloc(1024),
+    ]);
+
+    await expect(listArchive(writeGz("bomb.tar.gz", bombTar))).rejects.toMatchObject({ problem: "damaged" });
+  });
 });

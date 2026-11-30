@@ -1,11 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { asEngine, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL, withCaller } from "../../src/install/caller";
 import { createEventBus, createSiteService } from "../../src/site";
-import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt } from "../../src/schedules";
+import { createScheduleService, isEntryLiveAt, normalizeFutureSchedule, parsePublishAt, renderScheduleWorkflow } from "../../src/schedules";
+import { withAccountAuthor } from "../../src/workspace/author";
 
 const starter = fileURLToPath(new URL("../../../../starters/astro-starter", import.meta.url));
 const dirs: string[] = [];
@@ -177,5 +179,138 @@ describe("ScheduleService", () => {
     } finally {
       await site.dispose();
     }
+  });
+
+  it("blocks .env secrets, enforces owner-only site settings and build-mode RBAC, refuses symlinks, preserves git author, and checks revoked accounts", async () => {
+    const { root, home, site, events, git } = await makeSite();
+
+    try {
+      let clock = new Date("2026-12-01T12:00:00.000Z");
+      let allowPublish: boolean | string = true;
+      const schedules = createScheduleService({
+        home,
+        events,
+        now: () => clock,
+        canPublishSchedule: () => allowPublish,
+      });
+
+      // 1. Secret files (.env) can never be scheduled.
+      writeFileSync(join(root, ".env"), "SECRET=super-secret\n", "utf8");
+      const fakeChangesSite = {
+        ...site,
+        changes: async () => ({
+          ...(await site.changes()),
+          files: [{ path: ".env", status: "added" as const, kind: "other" as const, binary: false, additions: 1, deletions: 0, summary: "Add .env" }],
+        }),
+      };
+
+      await expect(
+        schedules.create(fakeChangesSite, {
+          paths: [".env"],
+          scheduledAt: "2026-12-02T12:00:00.000Z",
+        })
+      ).rejects.toMatchObject({ code: "forbidden" });
+      rmSync(join(root, ".env"), { force: true });
+
+      // 2. Editor cannot schedule galley.config.json even with holdOutOfWorkingTree: false.
+      const cfgPath = join(root, "galley.config.json");
+      const origCfg = readFileSync(cfgPath, "utf8");
+
+      writeFileSync(cfgPath, origCfg.replace('"Lowfield Studio"', '"Hijacked Studio"'), "utf8");
+      await expect(
+        withCaller({ accountId: "ed-1", role: "editor" }, () =>
+          schedules.create(site, {
+            paths: ["galley.config.json"],
+            scheduledAt: "2026-12-02T12:00:00.000Z",
+            holdOutOfWorkingTree: false,
+          })
+        )
+      ).rejects.toMatchObject({ code: "forbidden", message: SITE_SETTINGS_REFUSAL });
+      expect(await schedules.list(site)).toHaveLength(0);
+      writeFileSync(cfgPath, origCfg, "utf8");
+
+      // 3. Contributor cannot schedule build-mode files (e.g. src/components/*).
+      const buildFile = "src/components/ScheduleTest.astro";
+
+      writeFileSync(join(root, buildFile), "<p>hi</p>\n", "utf8");
+      await expect(
+        withCaller({ accountId: "contrib-1", role: "contributor" }, () =>
+          schedules.create(site, {
+            paths: [buildFile],
+            scheduledAt: "2026-12-02T12:00:00.000Z",
+            holdOutOfWorkingTree: false,
+          })
+        )
+      ).rejects.toMatchObject({ code: "forbidden", message: BUILD_MODE_REFUSAL });
+      rmSync(join(root, buildFile), { force: true });
+
+      // 4. Symlinks are refused during create and execution.
+      const outside = join(root, "..", "outside-secret.txt");
+
+      writeFileSync(outside, "OUTSIDE-DATA\n", "utf8");
+      symlinkSync(outside, join(root, "src/content/pages/linked.md"));
+      await expect(
+        schedules.create(site, {
+          paths: ["src/content/pages/linked.md"],
+          scheduledAt: "2026-12-02T12:00:00.000Z",
+        })
+      ).rejects.toMatchObject({ code: "forbidden" });
+      rmSync(join(root, "src/content/pages/linked.md"), { force: true });
+
+      // 5. Account author & createdByAccountId are recorded; revoked account is refused on due run; active account preserves Git author under asEngine().
+      const target = "src/content/pages/about.md";
+      const edited = `${readFileSync(join(root, target), "utf8")}\nAttributed copy.\n`;
+
+      writeFileSync(join(root, target), edited, "utf8");
+      const created = await withCaller({ accountId: "ed-42", role: "editor" }, () =>
+        withAccountAuthor({ name: "Maya Editor", email: "maya@example.org" }, () =>
+          schedules.create(site, {
+            message: "Attributed release",
+            paths: [target],
+            scheduledAt: "2026-12-01T13:00:00.000Z",
+          })
+        )
+      );
+
+      expect(created.createdByAccountId).toBe("ed-42");
+      expect(created.author).toEqual({ name: "Maya Editor", email: "maya@example.org" });
+
+      // Revoke the scheduling account before due time → fails without publishing.
+      clock = new Date("2026-12-01T13:05:00.000Z");
+      allowPublish = "The account that scheduled this release is no longer active.";
+      const denied = await asEngine(() => schedules.runDueForSite(site));
+
+      expect(denied).toHaveLength(1);
+      expect(denied[0]!.state).toBe("failed");
+      expect(denied[0]!.error).toMatch(/no longer active/);
+      expect(git("log", "-1", "--format=%s").trim()).toBe("Initial");
+
+      // Re-enable and reschedule → publishes under asEngine() with Maya's exact Git author.
+      allowPublish = true;
+      await schedules.update(site, created.id, { scheduledAt: "2026-12-01T14:00:00.000Z" });
+      clock = new Date("2026-12-01T14:05:00.000Z");
+      const published = await asEngine(() => schedules.runDueForSite(site));
+
+      expect(published).toHaveLength(1);
+      expect(published[0]!.state).toBe("published");
+      expect(git("log", "-1", "--format=%an <%ae>").trim()).toBe("Maya Editor <maya@example.org>");
+    } finally {
+      await site.dispose();
+    }
+  });
+
+  it("safely quotes branch and buildCommand in renderScheduleWorkflow and rejects control characters or leading dashes", () => {
+    const yaml = renderScheduleWorkflow({
+      cron: "0 * * * *",
+      branch: "release/v1",
+      packageManager: "pnpm",
+      buildCommand: "pnpm run build",
+    });
+
+    expect(yaml).toContain('ref: "release/v1"');
+    expect(yaml).toContain('- run: "pnpm run build"');
+    expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "main\n      - run: evil", packageManager: "npm", buildCommand: "npm run build" })).toThrow();
+    expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "--upload-pack=evil", packageManager: "npm", buildCommand: "npm run build" })).toThrow();
+    expect(() => renderScheduleWorkflow({ cron: "0 * * * *", branch: "main", packageManager: "npm", buildCommand: "npm run build\n      - run: pwn" })).toThrow();
   });
 });

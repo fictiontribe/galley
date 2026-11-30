@@ -131,10 +131,10 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
   return site;
 }
 
-function jobOf(ctx: RouteContext, jobId: string) {
+function jobOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = i18nOf(ctx).translationStatus(jobId);
 
-  if (!status) throw notFound("That translation run isn't known here. Finished pages are waiting in Proof.");
+  if (!status || status.job.siteId !== siteId) throw notFound("That translation run isn't known here. Finished pages are waiting in Proof.");
   return status;
 }
 
@@ -185,13 +185,16 @@ export const i18nRoutes: Pick<RouteTable, I18nRouteKey> = {
     return i18nOf(ctx).startTranslation(site, body);
   },
   "GET /api/sites/:siteId/i18n/translate/:jobId": async (c, ctx) => {
-    await siteOf(c, ctx);
-    return jobOf(ctx, c.req.param("jobId") ?? "");
+    const site = await siteOf(c, ctx);
+
+    return jobOf(ctx, site.id, c.req.param("jobId") ?? "");
   },
   "POST /api/sites/:siteId/i18n/translate/:jobId/cancel": async (c, ctx) => {
-    await siteOf(c, ctx);
-    jobOf(ctx, c.req.param("jobId") ?? "");
-    i18nOf(ctx).cancelTranslation(c.req.param("jobId") ?? "");
+    const site = await siteOf(c, ctx);
+    const jobId = c.req.param("jobId") ?? "";
+
+    jobOf(ctx, site.id, jobId);
+    i18nOf(ctx).cancelTranslation(jobId);
     return { ok: true as const };
   },
 };

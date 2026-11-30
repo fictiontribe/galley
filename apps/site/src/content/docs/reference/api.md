@@ -360,23 +360,23 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/sites/:siteId/brand` | The saved brand, the material, the proposal under review, the analysis in progress, and what the assistant receives. | — | `SiteBrandState` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/analyse` | Read the brand: from the site (`measurements` are the overlay's `measure` answers for a few pages) or from the added material. | `{ from, measurements?, sources? }` | `Job` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/cancel` | Stop reading the brand. | — | `Ok` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/sources` | Add material, one chunk at a time (base64, at most 8 MB each). | `{ uploadId?, name, note?, total, offset, chunk, preview? }` | `{ uploadId, received, source }` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/website` | Read a website's address as material (public https addresses only). | `{ url }` | `BrandSource` | Any signed-in person |
-| `PATCH /api/sites/:siteId/brand/sources/:sourceId` | Change a piece of material's note, or leave it out of the reading. | `{ note?, ignored? }` | `BrandSource` | Any signed-in person |
-| `DELETE /api/sites/:siteId/brand/sources/:sourceId` | Remove a piece of material. | — | `Ok` | Any signed-in person |
+| `POST /api/sites/:siteId/brand/analyse` | Read the brand: from the site (`measurements` are the overlay's `measure` answers for a few pages) or from the added material. | `{ from, measurements?, sources? }` | `Job` | Editors and owners |
+| `POST /api/sites/:siteId/brand/cancel` | Stop reading the brand. | — | `Ok` | Editors and owners |
+| `POST /api/sites/:siteId/brand/sources` | Add material, one chunk at a time (base64, at most 8 MB each). | `{ uploadId?, name, note?, total, offset, chunk, preview? }` | `{ uploadId, received, source }` | Editors and owners |
+| `POST /api/sites/:siteId/brand/website` | Read a website's address as material (public https addresses only). | `{ url }` | `BrandSource` | Editors and owners |
+| `PATCH /api/sites/:siteId/brand/sources/:sourceId` | Change a piece of material's note, or leave it out of the reading. | `{ note?, ignored? }` | `BrandSource` | Editors and owners |
+| `DELETE /api/sites/:siteId/brand/sources/:sourceId` | Remove a piece of material. | — | `Ok` | Editors and owners |
 | `GET /api/sites/:siteId/brand/sources/:sourceId/file` | The file (`kind=original`) or the picture the model saw (`kind=picture`). | `?kind?` | a file | Any signed-in person |
-| `PUT /api/sites/:siteId/brand/proposal` | Change the proposal (an edited brand) and answer its questions (question id → option value). | `{ brand?, answers? }` | `BrandProposal` | Any signed-in person |
-| `DELETE /api/sites/:siteId/brand/proposal` | Throw the proposal away. | — | `Ok` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/ask` | Change the proposal in words; contrast is measured again afterwards. | `{ text }` | `{ proposal, reply }` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/save` | Save the proposal as the brand's files: pending changes, shown in Proof. | — | `{ paths }` | Any signed-in person |
+| `PUT /api/sites/:siteId/brand/proposal` | Change the proposal (an edited brand) and answer its questions (question id → option value). | `{ brand?, answers? }` | `BrandProposal` | Editors and owners |
+| `DELETE /api/sites/:siteId/brand/proposal` | Throw the proposal away. | — | `Ok` | Editors and owners |
+| `POST /api/sites/:siteId/brand/ask` | Change the proposal in words; contrast is measured again afterwards. | `{ text }` | `{ proposal, reply }` | Editors and owners |
+| `POST /api/sites/:siteId/brand/save` | Save the proposal as the brand's files: pending changes, shown in Proof. | — | `{ paths }` | Editors and owners |
 | `GET /api/sites/:siteId/brand/apply` | What "Apply to the site" would change in the tokens file. | — | `ApplyPlan` | Any signed-in person |
-| `POST /api/sites/:siteId/brand/apply` | Write the brand's values into the site's tokens file, as pending changes. | — | `{ plan, paths }` | Any signed-in person |
+| `POST /api/sites/:siteId/brand/apply` | Write the brand's values into the site's tokens file, as pending changes. | — | `{ plan, paths }` | Editors and owners |
 | `POST /api/sites/:siteId/brand/check` | The pending changes against the brand: suggestions, never a block. | `{ paths? }` | `{ items }` | Any signed-in person |
 | `POST /api/sites/:siteId/brand/drift` | The site re-measured against the brand. | `{ measurements }` | `DriftReport` | Any signed-in person |
 | `GET /api/sites/:siteId/brand/export` | Download: `format=brand` (the bundle) or `format=tokens` (W3C design tokens). | `?format?` | a file | Any signed-in person |
-| `POST /api/sites/:siteId/brand/import` | A bundle exported from another site, as a proposal to review. | `{ bundle }` | `BrandProposal` | Any signed-in person |
+| `POST /api/sites/:siteId/brand/import` | A bundle exported from another site, as a proposal to review. | `{ bundle }` | `BrandProposal` | Editors and owners |
 | `GET /api/sites/:siteId/brand/fonts/:fontId` | One of the site's own web fonts, for the specimen. | — | a file | Any signed-in person |
 | `POST /api/sites/:siteId/preview/entry` | The addresses to load the two preview frames from, right now. | — | `{ preview, baseline }` | Any signed-in person |
 

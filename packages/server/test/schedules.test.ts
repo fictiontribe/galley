@@ -109,10 +109,13 @@ describe("scheduled publishing HTTP routes", () => {
 
     expect(created.status).toBe(200);
     expect(created.body.state).toBe("scheduled");
+    // Raw file snapshot bytes must never be exposed over HTTP.
+    expect(created.body.files.every((f) => f.contentBase64 === undefined)).toBe(true);
 
     const listed = await api<{ items: ScheduledRelease[] }>("GET", `/api/sites/${siteId}/schedules`);
 
     expect(listed.body.items.map((item) => item.id)).toContain(created.body.id);
+    expect(listed.body.items.every((item) => item.files.every((f) => f.contentBase64 === undefined))).toBe(true);
 
     const future2 = new Date(Date.now() + 2 * 86_400_000).toISOString();
     const patched = await api<ScheduledRelease>("PATCH", `/api/sites/${siteId}/schedules/${created.body.id}`, {
@@ -122,6 +125,7 @@ describe("scheduled publishing HTTP routes", () => {
 
     expect(patched.status).toBe(200);
     expect(patched.body.message).toBe("Spring update v2");
+    expect(patched.body.files.every((f) => f.contentBase64 === undefined)).toBe(true);
 
     const cancelled = await api<ScheduledRelease>("POST", `/api/sites/${siteId}/schedules/${created.body.id}/cancel`, {
       restoreToProof: true,
@@ -129,6 +133,7 @@ describe("scheduled publishing HTTP routes", () => {
 
     expect(cancelled.status).toBe(200);
     expect(cancelled.body.state).toBe("cancelled");
+    expect(cancelled.body.files.every((f) => f.contentBase64 === undefined)).toBe(true);
     expect(readFileSync(join(siteRoot, target), "utf8")).toContain("HTTP scheduled update.");
 
     // Schedule again and publish now
@@ -142,6 +147,7 @@ describe("scheduled publishing HTTP routes", () => {
     expect(ran.status).toBe(200);
     expect(ran.body.state).toBe("published");
     expect(ran.body.commit).toBeTruthy();
+    expect(ran.body.files.every((f) => f.contentBase64 === undefined)).toBe(true);
 
     // Workflow generation
     const workflow = await api<ScheduleWorkflowResult>("POST", `/api/sites/${siteId}/schedules/workflow`, {

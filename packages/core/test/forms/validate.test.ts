@@ -128,4 +128,24 @@ describe("validateSubmission — rules", () => {
     expect(errorFor({ id: "n", type: "text" }, { $gt: "" })).toBe("This takes one answer.");
     expect(errorFor({ id: "n", type: "text" }, 42)).toBe("This takes one answer.");
   });
+
+  it("handles field IDs matching Object.prototype names without hitting prototype properties", () => {
+    const fields: FormField[] = [
+      { id: "constructor", type: "text", required: true },
+      { id: "toString", type: "text", showWhen: { field: "constructor", equals: "go" } },
+      { id: "hasOwnProperty", type: "text" },
+    ];
+    const empty = validateSubmission(form(fields), {});
+
+    expect(empty.errors.constructor).toBe("Fill this in.");
+    expect(Object.hasOwn(empty.values, "constructor")).toBe(false);
+    expect(Object.hasOwn(empty.values, "toString")).toBe(false);
+    expect(Object.getPrototypeOf(empty.values)).toBeNull();
+    expect(Object.getPrototypeOf(empty.errors)).toBeNull();
+
+    const filled = validateSubmission(form(fields), { constructor: "go", toString: "hello", hasOwnProperty: "yes" });
+
+    expect(filled.errors).toEqual({});
+    expect(filled.values).toEqual({ constructor: "go", toString: "hello", hasOwnProperty: "yes" });
+  });
 });

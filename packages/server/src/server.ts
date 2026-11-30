@@ -26,9 +26,11 @@ import {
   createInstallRegistry,
   holdDataFolder,
   isSingleSiteRegistry,
+  isSiteSettingsPath,
   LINK_PATHS,
   openInstallState,
   readStartingValues,
+  roleMay,
   SITE_FOLDER,
   type DataFolderHold,
   type Install,
@@ -1277,10 +1279,29 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       : null);
 
   // Background scheduled publishing loop: checks due releases every 15 seconds.
+  const canPublishSchedule = install
+    ? (schedule: import("@galley/core/schedules").ScheduledRelease): boolean | string => {
+        if (!schedule.createdByAccountId) return true;
+        const account = install!.people.get(schedule.createdByAccountId);
+
+        if (!account || account.disabled) {
+          return "The account that scheduled this release is no longer active.";
+        }
+        if (!roleMay(account.role, "publish")) {
+          return "The account that scheduled this release no longer has permission to publish.";
+        }
+        const touchesSettings = schedule.touchesSiteSettings || schedule.files.some((file) => isSiteSettingsPath(file.path));
+
+        if (touchesSettings && !roleMay(account.role, "manage")) {
+          return "The account that scheduled this release no longer has permission to publish site settings.";
+        }
+        return true;
+      }
+    : undefined;
   const scheduleTimer = services.schedules
     ? setInterval(() => {
         if (draining || phase !== "running") return;
-        void asEngine(() => services.schedules!.runDueAll()).catch((error) => {
+        void asEngine(() => services.schedules!.runDueAll(undefined, canPublishSchedule ? { canPublish: canPublishSchedule } : undefined)).catch((error) => {
           out.log(`Scheduled publish check failed: ${error instanceof Error ? error.message : String(error)}`);
         });
       }, 15_000)

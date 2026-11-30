@@ -31,7 +31,8 @@ import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths"
 import { deniedReason, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
 import { chooseAuthor, currentAccountAuthor, type AuthorLayers, type ChosenAuthor } from "./author";
-import { isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
+import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
+import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { watchTree, type TreeWatcher, type WatchBatch } from "./watch";
 import { realpathSync, statSync } from "node:fs";
 
@@ -825,6 +826,12 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
         if (targets.length === 0) return [];
         // Discarding a pending change to the settings file changes the file back: the same level as changing it.
         if (targets.some(isSiteSettingsPath)) requireSiteSettings();
+        // A caller below build level may only discard changes in content-writable paths (matching undoTurn).
+        if (!callerMay(BUILD_MODE_LEVEL)) {
+          const writable = options.writable();
+
+          if (targets.some((p) => writeRefusal(p, writable, "content") !== null)) requireBuildMode();
+        }
         await restoreToHead(targets);
         await changed(targets, "discard");
         return targets;

@@ -41,6 +41,11 @@ describe("isPublicAddress", () => {
     ["::ffff:127.0.0.1", false],
     ["::ffff:7f00:1", false],
     ["::ffff:10.0.0.1", false],
+    ["::127.0.0.1", false],
+    ["::7f00:1", false],
+    ["::169.254.169.254", false],
+    ["0:0:0:0:0:ffff:7f00:1", false],
+    ["0:0:0:0:0:ffff:127.0.0.1", false],
     ["93.184.216.34", true],
     ["104.16.0.1", true],
     ["2606:4700::6810:1", true],
@@ -115,6 +120,40 @@ describe("createGuardedFetch — the SSRF guards", () => {
     const loop = harness({ "go.example.com": ["93.184.216.34"] }, [{ status: 302, headers: { location: "/again" } }]);
 
     await expect(loop.fetcher("https://go.example.com/a", {}, { maxRedirects: 2 })).rejects.toThrow(/kept redirecting/);
+  });
+
+  it("supports HEAD and cross-host redirects when opted in, still blocking private targets and stripping auth/cookie", async () => {
+    const seenHeaders: Array<Record<string, string> | undefined> = [];
+    const fetcher = createGuardedFetch({
+      resolve: async (host) => {
+        if (host === "a.example") return [{ address: "93.184.216.34", family: 4 }];
+        if (host === "b.example") return [{ address: "104.16.0.1", family: 4 }];
+        if (host === "internal.example") return [{ address: "169.254.169.254", family: 4 }];
+        throw new Error("ENOTFOUND");
+      },
+      transport: async (url, init) => {
+        seenHeaders.push(init.headers);
+        if (url.hostname === "a.example" && url.pathname === "/public") {
+          return { status: 302, headers: { location: "https://b.example/done" }, body: "" };
+        }
+        if (url.hostname === "a.example" && url.pathname === "/priv") {
+          return { status: 302, headers: { location: "http://internal.example/latest/meta-data" }, body: "" };
+        }
+        return { status: 200, headers: {} as Record<string, string>, body: "" };
+      },
+    });
+
+    const ok = await fetcher(
+      "https://a.example/public",
+      { method: "HEAD", headers: { Authorization: "Bearer secret", Cookie: "s=1", "User-Agent": "check" } },
+      { allowHttp: true, allowCrossHostRedirects: true }
+    );
+
+    expect(ok.status).toBe(200);
+    expect(seenHeaders[1]).toEqual({ "User-Agent": "check" });
+    await expect(
+      fetcher("https://a.example/priv", { method: "HEAD" }, { allowHttp: true, allowCrossHostRedirects: true })
+    ).rejects.toThrow(/private or local network/);
   });
 });
 

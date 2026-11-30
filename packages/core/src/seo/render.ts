@@ -60,8 +60,52 @@ function stripOverlay(html: string): string {
   return html.replace(new RegExp(`<script[^>]*${OVERLAY_SCRIPT_PATH.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[^>]*>\\s*</script>`, "g"), "");
 }
 
+const MAX_PREVIEW_REDIRECTS = 5;
+
 function previewSource(origin: string, base: string): RenderSource {
+  const expectedOrigin = new URL(origin).origin;
   const cache = new Map<string, Promise<Fetched | null>>();
+
+  async function fetchSameOrigin(
+    urlPath: string,
+    init: { method?: "GET" | "HEAD"; timeout: number; headers?: Record<string, string> }
+  ): Promise<{ response: Response; finalUrl: URL } | null> {
+    let current: URL;
+
+    try {
+      current = new URL(`${base}${urlPath}`, origin);
+    } catch {
+      return null;
+    }
+    if (current.origin !== expectedOrigin) return null;
+    for (let hop = 0; hop <= MAX_PREVIEW_REDIRECTS; hop += 1) {
+      const response = await fetch(current, {
+        method: init.method ?? "GET",
+        signal: AbortSignal.timeout(init.timeout),
+        redirect: "manual",
+        ...(init.headers ? { headers: init.headers } : {}),
+      });
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+
+        if (!location) return { response, finalUrl: current };
+        if (hop >= MAX_PREVIEW_REDIRECTS) return null;
+        let next: URL;
+
+        try {
+          next = new URL(location, current);
+        } catch {
+          return null;
+        }
+        if (next.origin !== expectedOrigin) return null;
+        current = next;
+        continue;
+      }
+      return { response, finalUrl: current };
+    }
+    return null;
+  }
 
   async function get(input: string, options: { patient?: boolean } = {}): Promise<Fetched | null> {
     const urlPath = stripBase(input, base);
@@ -78,11 +122,14 @@ function previewSource(origin: string, base: string): RenderSource {
 
       hit = (async () => {
         try {
-          const response = await fetch(new URL(`${base}${urlPath}`, origin), { signal: AbortSignal.timeout(timeout), redirect: "follow", headers: { accept: "text/html,text/plain,*/*" } });
+          const fetched = await fetchSameOrigin(urlPath, { timeout, headers: { accept: "text/html,text/plain,*/*" } });
+
+          if (!fetched) return null;
+          const { response, finalUrl } = fetched;
           const type = response.headers.get("content-type") ?? "";
           const body = /text|xml|json|markdown/.test(type) ? await response.text() : "";
 
-          return { status: response.status, body: /html/.test(type) ? stripOverlay(body) : body, type, finalPath: stripBase(new URL(response.url).pathname, base) };
+          return { status: response.status, body: /html/.test(type) ? stripOverlay(body) : body, type, finalPath: stripBase(finalUrl.pathname, base) };
         } catch {
           return null;
         }
@@ -100,7 +147,10 @@ function previewSource(origin: string, base: string): RenderSource {
     get,
     async size(urlPath) {
       try {
-        const response = await fetch(new URL(`${base}${stripBase(urlPath, base)}`, origin), { method: "HEAD", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+        const fetched = await fetchSameOrigin(stripBase(urlPath, base), { method: "HEAD", timeout: FETCH_TIMEOUT_MS });
+
+        if (!fetched) return null;
+        const { response } = fetched;
         const length = Number(response.headers.get("content-length"));
 
         return response.ok && Number.isFinite(length) && length > 0 ? length : null;

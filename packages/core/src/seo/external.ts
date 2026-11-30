@@ -5,6 +5,8 @@
  * AI agent receives for one page.
  */
 import { PRODUCT } from "../brand";
+import { createGuardedFetch } from "../forms/net";
+import { guardedWorkNeedsCaller } from "../install/caller";
 import type { SiteService } from "../types";
 import { readContentPage } from "./content";
 import { finding } from "./finding";
@@ -17,6 +19,8 @@ export interface ExternalOptions {
   limit?: number;
   concurrency?: number;
   timeoutMs?: number;
+  /** Server mode: hosted installs guard outbound link checks against private/loopback/link-local addresses. */
+  mode?: "local" | "hosted";
   /** Test seam. */
   fetch?: typeof fetch;
 }
@@ -56,22 +60,38 @@ async function externalLinks(site: SiteService): Promise<Map<string, Array<{ pat
 
 /** Links to other sites that answer 404/410 or not at all. HEAD first, GET when HEAD isn't allowed. */
 export async function checkExternalLinks(site: SiteService, options: ExternalOptions = {}): Promise<{ checked: number; total: number; findings: Finding[] }> {
+  const hosted = options.mode === "hosted" || guardedWorkNeedsCaller();
+  const guarded = !options.fetch && hosted ? createGuardedFetch() : null;
   const doFetch = options.fetch ?? fetch;
   const links = [...(await externalLinks(site)).entries()];
   const limit = options.limit ?? 50;
   const chosen = links.slice(0, limit);
   const findings: Finding[] = [];
   let next = 0;
+  const timeoutMs = options.timeoutMs ?? 8_000;
   const headers = { "user-agent": `${PRODUCT.name}-link-check/1.0 (a site owner checking their own links)` };
 
+  const requestStatus = async (url: string, method: "HEAD" | "GET"): Promise<number> => {
+    if (guarded) {
+      const response = await guarded(
+        url,
+        { method, headers },
+        { allowHttp: true, allowCrossHostRedirects: true, maxRedirects: 5, timeoutMs, maxBytes: 1024 * 1024 }
+      );
+
+      return response.status;
+    }
+    const response = await doFetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(timeoutMs), headers });
+
+    return response.status;
+  };
+
   const one = async (url: string): Promise<{ status: number | null }> => {
-    const signal = AbortSignal.timeout(options.timeoutMs ?? 8_000);
-
     try {
-      let response = await doFetch(url, { method: "HEAD", redirect: "follow", signal, headers });
+      let status = await requestStatus(url, "HEAD");
 
-      if (response.status === 405 || response.status === 501 || response.status === 403) response = await doFetch(url, { method: "GET", redirect: "follow", signal, headers });
-      return { status: response.status };
+      if (status === 405 || status === 501 || status === 403) status = await requestStatus(url, "GET");
+      return { status };
     } catch {
       return { status: null };
     }

@@ -616,8 +616,13 @@ function octal(block: Buffer, offset: number, length: number): number {
   return text ? parseInt(text, 8) : 0;
 }
 
+/** Maximum total decompressed bytes inspected while reading an archive (2 GB). */
+export const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024;
+/** Maximum entry count allowed in a single backup archive. */
+export const MAX_ARCHIVE_ENTRIES = 100_000;
+
 function paxRecords(data: Buffer): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   let at = 0;
 
   while (at < data.length) {
@@ -642,7 +647,12 @@ export async function listArchive(archive: string): Promise<ArchiveEntry[]> {
   const reader = new ByteReader(createReadStream(archive).pipe(createGunzip()));
   let longName: string | null = null;
   let longLink: string | null = null;
-  let pax: Record<string, string> = {};
+  let pax: Record<string, string> = Object.create(null);
+  let totalBytes = 0;
+  const accountBytes = (n: number) => {
+    totalBytes += n;
+    if (totalBytes > MAX_ARCHIVE_BYTES) fail("damaged");
+  };
 
   try {
     for (;;) {
@@ -650,6 +660,7 @@ export async function listArchive(archive: string): Promise<ArchiveEntry[]> {
 
       if (block.length === 0) break;
       if (block.length < 512) fail("damaged");
+      accountBytes(512);
       if (block.every((byte) => byte === 0)) break;
       let sum = 0;
 
@@ -658,20 +669,43 @@ export async function listArchive(archive: string): Promise<ArchiveEntry[]> {
       const size = octal(block, 124, 12);
       const type = String.fromCharCode(block[156]!);
       const padded = Math.ceil(size / 512) * 512;
-      const meta = type === "x" || type === "g" || type === "L" || type === "K";
+
+      // Global PAX headers apply to every following entry and can desynchronise tar verification.
+      if (type === "g") fail("unsafe");
+      const meta = type === "x" || type === "L" || type === "K";
 
       if (meta && size > 1024 * 1024) fail("damaged");
-      const data = meta ? await reader.read(padded) : null;
-
       if (meta) {
-        if (data!.length < padded) fail("damaged");
-        const body = data!.subarray(0, size);
+        accountBytes(padded);
+        const data = await reader.read(padded);
 
-        if (type === "x") pax = { ...pax, ...paxRecords(body) };
+        if (data.length < padded) fail("damaged");
+        const body = data.subarray(0, size);
+
+        if (type === "x") pax = Object.assign(Object.create(null), pax, paxRecords(body));
         else if (type === "L") longName = field(body, 0, body.length);
         else if (type === "K") longLink = field(body, 0, body.length);
         continue;
       }
+
+      let entrySize = size;
+
+      if (Object.hasOwn(pax, "size")) {
+        const rawPaxSize = pax.size!;
+
+        if (!/^\d+$/.test(rawPaxSize)) fail("damaged");
+        const paxSize = Number(rawPaxSize);
+
+        if (!Number.isSafeInteger(paxSize) || paxSize < 0) fail("damaged");
+        // Reject conflicting ustar octal size vs PAX size (unless ustar is 0 or max-octal overflow).
+        if (size !== 0 && size !== 0o77777777777 && paxSize !== size) fail("unsafe");
+        entrySize = paxSize;
+      }
+      const entryPadded = Math.ceil(entrySize / 512) * 512;
+
+      if (entries.length >= MAX_ARCHIVE_ENTRIES) fail("damaged");
+      accountBytes(entryPadded);
+
       const prefix = block.subarray(257, 263).toString("latin1").startsWith("ustar") ? field(block, 345, 155) : "";
       const name = pax.path ?? longName ?? (prefix ? `${prefix}/${field(block, 0, 100)}` : field(block, 0, 100));
       const link = pax.linkpath ?? longLink ?? field(block, 157, 100);
@@ -679,11 +713,11 @@ export async function listArchive(archive: string): Promise<ArchiveEntry[]> {
         type === "0" || type === "\0" || type === "7" ? "file" : type === "5" ? "directory" : type === "2" ? "symlink" : type === "1" ? "hardlink" : "other";
 
       entries.push({ path: name, type: kind, link: kind === "symlink" || kind === "hardlink" ? link : null });
-      pax = {};
+      pax = Object.create(null);
       longName = null;
       longLink = null;
       // Skip the entry's data without holding it.
-      for (let left = padded; left > 0; ) {
+      for (let left = entryPadded; left > 0; ) {
         const skipped = await reader.read(Math.min(left, 1 << 20));
 
         if (skipped.length === 0) fail("damaged");

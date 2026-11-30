@@ -41,7 +41,9 @@ export const entryAuditQuery = z.object({ path: z.string().min(1).max(1024), ren
 export const fixBody = z.object({ ids: z.array(z.string().min(1).max(2048)).min(1).max(500) }).strict();
 export const undoFixBody = z.object({ undoId: z.string().min(1).max(100) }).strict();
 export const crawlersBody = z.object({ choices: z.record(z.string().min(1).max(60), z.enum(["allow", "block"])) }).strict();
-export const agentViewQuery = z.object({ url: z.string().min(1).max(2048).startsWith("/", "it must be an address on the site, starting with /") });
+export const agentViewQuery = z.object({
+  url: z.string().min(1).max(2048).regex(/^\/(?![/\\])/, "it must be an address on the site, starting with /"),
+});
 export const writePlanBody = z.object({ kind: writeKind, paths }).strict();
 export const writeStartBody = z.object({ kind: writeKind, paths, limit: z.number().int().min(1).max(200).optional() }).strict();
 export const externalBody = z.object({ limit: z.number().int().min(1).max(200).optional() }).strict();
@@ -80,10 +82,10 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
   return site;
 }
 
-function batchOf(ctx: RouteContext, jobId: string) {
+function batchOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = visibilityOf(ctx).writeStatus(jobId);
 
-  if (!status) throw notFound("That batch isn't known here. It may have finished before the app restarted; its results are in Proof.");
+  if (!status || status.job.siteId !== siteId) throw notFound("That batch isn't known here. It may have finished before the app restarted; its results are in Proof.");
   return status;
 }
 
@@ -134,20 +136,23 @@ export const visibilityRoutes: Pick<RouteTable, VisibilityRouteKey> = {
     return visibilityOf(ctx).startWrite(site, body.kind, { ...(body.paths ? { paths: body.paths } : {}), ...(body.limit ? { limit: body.limit } : {}) });
   },
   "GET /api/sites/:siteId/visibility/write/:jobId": async (c, ctx) => {
-    await siteOf(c, ctx);
-    return batchOf(ctx, c.req.param("jobId") ?? "");
+    const site = await siteOf(c, ctx);
+
+    return batchOf(ctx, site.id, c.req.param("jobId") ?? "");
   },
   "POST /api/sites/:siteId/visibility/write/:jobId/cancel": async (c, ctx) => {
-    await siteOf(c, ctx);
-    batchOf(ctx, c.req.param("jobId") ?? "");
-    visibilityOf(ctx).cancelWrite(c.req.param("jobId") ?? "");
+    const site = await siteOf(c, ctx);
+    const jobId = c.req.param("jobId") ?? "";
+
+    batchOf(ctx, site.id, jobId);
+    visibilityOf(ctx).cancelWrite(jobId);
     return { ok: true as const };
   },
   "POST /api/sites/:siteId/visibility/external-links": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const { limit } = await v.body(c, externalBody);
 
-    return visibilityOf(ctx).externalLinks(site, { ...(limit ? { limit } : {}) });
+    return visibilityOf(ctx).externalLinks(site, { ...(limit ? { limit } : {}), mode: ctx.options.mode });
   },
   "GET /api/sites/:siteId/visibility/intelligence": async (c, ctx) => visibilityOf(ctx).intelligence(await siteOf(c, ctx)),
   "POST /api/sites/:siteId/visibility/intelligence/refresh": async (c, ctx) => {
