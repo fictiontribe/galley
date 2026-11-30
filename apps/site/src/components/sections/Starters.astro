@@ -42,7 +42,7 @@ const items = s.items.map((item: { starter?: string; tall?: string; status?: str
       : { ...look, src: look.preview, srcset: undefined };
   });
   const run = st ? starterCommand({ short: st.short, dir: st.id }) : null;
-  return { ...item, looks, tall, badge: badgeOf(item.status), run, inside: st ? fill(`{repository}/tree/${site.repositoryBranch}/starters/${st.id}`) : null };
+  return { ...item, looks, tall, badge: badgeOf(item.status), run, demo: st?.demo ?? null, inside: st ? fill(`{repository}/tree/${site.repositoryBranch}/starters/${st.id}`) : null };
 });
 const shown = items.filter((item: any) => item.looks.length);
 const others = items.filter((item: any) => !item.looks.length);
@@ -90,13 +90,19 @@ const sizes = (tall: boolean) =>
               </div>
             </div>
             <p class="starter__meta">{fill(item.text)}</p>
-            {item.run && s.layout !== "row" && s.layout !== "stage" && (
+            {item.run && s.layout !== "row" && s.layout !== "stage" ? (
               <div class="starter__run">
                 <Command lines={[item.run.command]} label={`${item.run.note}: ${item.name}`} />
                 <p class="starter__foot">
+                  {item.demo && <a class="link link--accent" href={item.demo} target="_blank" rel="noopener">{t.liveDemo}<span class="sr">: {item.name}</span></a>}
                   <a class="link" href={item.inside}>{t.inside}<span class="sr">: {item.name}</span></a>
                 </p>
               </div>
+            ) : item.demo && (
+              <p class="starter__foot">
+                <a class="link link--accent" href={item.demo} target="_blank" rel="noopener">{t.liveDemo}<span class="sr">: {item.name}</span></a>
+                {item.inside && <a class="link" href={item.inside}>{t.inside}<span class="sr">: {item.name}</span></a>}
+              </p>
             )}
           </div>
         </article>

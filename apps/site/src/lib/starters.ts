@@ -11,7 +11,7 @@ import { repoRoot } from "./site";
 import { webpSize } from "./media";
 
 export interface Look { id: string; label: string; swatches: string[]; preview: string; file: string; width: number; height: number }
-export interface Starter { id: string; short: string; sections: number; templates: number; looks: Look[] }
+export interface Starter { id: string; short: string; demo: string; sections: number; templates: number; looks: Look[] }
 
 /** Short names until each starter.json carries its own (`short`). */
 const SHORT: Record<string, string> = { "astro-editorial": "caddow", "astro-saas": "ferrow", "astro-starter": "lowfield", "astro-storefront": "storefront" };
@@ -33,9 +33,11 @@ export function getStarter(id: string): Starter | null {
     if (!existsSync(file)) continue;
     looks.push({ id: look.id, label: look.label, swatches: look.swatches ?? [], preview: `/starters/previews/${id}-${look.id}.webp`, file, ...webpSize(file) });
   }
+  const short = meta.short ?? meta.slug ?? SHORT[id] ?? id;
   return {
     id,
-    short: meta.short ?? meta.slug ?? SHORT[id] ?? id,
+    short,
+    demo: `https://${short}.galleycms.com/`,
     sections: count(join(dir, id, "galley", "sections"), ".webp"),
     templates: count(join(dir, id, "galley", "templates"), ".md"),
     looks,

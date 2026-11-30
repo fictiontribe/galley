@@ -75,6 +75,7 @@
     "output": "You’ll see",
     "starterToday": "Works today with Astro’s installer",
     "starterPublished": "Creates the site and opens Galley",
+    "liveDemo": "Live demo",
     "inside": "What’s inside",
     "commandLabel": "Command to copy",
     "stronger": "{name} stronger",
