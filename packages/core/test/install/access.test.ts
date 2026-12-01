@@ -6,17 +6,16 @@
  * own commands.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
-import { accessEnv, ensureDeployKey, fingerprintOf, keysDir, readDeployKey, sshCommand, storeAccessToken } from "../../src/install/access";
+import { accessEnv, ensureDeployKey, fingerprintOf, keysDir, readDeployKey, sshCommand } from "../../src/install/access";
 import { deployKeyPage, normalizeRepository, redactAddress } from "../../src/install/address";
 import { APP_SECRET_ENV_NAMES } from "../../src/install/starting";
 import { hideFromSiteCommands, resolveCommand } from "../../src/workspace/command";
-import { cloneRepository } from "../../src/workspace/scaffold";
-import { gitEnv, registerGitAccess, runGit } from "../../src/workspace/git";
-import { bareRepository, httpGitHost, recordingGit, sh, tempDir } from "./helpers";
+import { gitEnv } from "../../src/workspace/git";
+import { tempDir } from "./helpers";
 
 const TOKEN = "fake-access-key-THIS-IS-A-TEST-0123456789";
 
@@ -111,71 +110,8 @@ describe("repository addresses", () => {
   });
 });
 
-describe("an access key over HTTPS", () => {
-  it("reaches git through askpass only: never in an argument list, the address or .git/config", async () => {
-    const root = tempDir("install-host-");
-    const bare = bareRepository(root, "site", { "index.md": "# Home\n" });
-    const host = await httpGitHost(root, { user: "x-access-token", password: TOKEN });
-    const home = tempDir("install-home-");
-    const target = join(home, "site");
-    const recorder = recordingGit();
-    const path = process.env.PATH;
-    let unregister = () => {};
-
-    try {
-      await storeAccessToken(home, TOKEN);
-      expect(statSync(join(keysDir(home), "site-token")).mode & 0o777).toBe(0o600);
-      const env = await accessEnv(home, "token", null);
-
-      expect(JSON.stringify(env)).not.toContain(TOKEN);
-      expect(statSync(env.GIT_ASKPASS!).mode & 0o777).toBe(0o700);
-      expect(readFileSync(env.GIT_ASKPASS!, "utf8")).not.toContain(TOKEN);
-      unregister = registerGitAccess(target, env);
-      process.env.PATH = `${recorder.dir}:${path}`;
-
-      await cloneRepository({ url: host.url("site"), directory: target });
-      expect(readFileSync(join(target, "index.md"), "utf8")).toBe("# Home\n");
-      // A publish's push goes the same way.
-      sh(target, "commit", "-q", "--allow-empty", "-m", "Second");
-      expect((await runGit(target, ["push", "origin", "main"], { allowFailure: true })).code).toBe(0);
-      expect(sh(bare, "log", "--format=%s", "-1")).toBe("Second");
-
-      expect(host.credentials).toContain(`x-access-token:${TOKEN}`);
-      expect(readFileSync(join(target, ".git", "config"), "utf8")).not.toContain(TOKEN);
-      expect(sh(target, "remote", "get-url", "origin")).toBe(host.url("site"));
-      const calls = recorder.calls();
-
-      expect(calls.length).toBeGreaterThan(0);
-      for (const args of calls) expect(args.join(" ")).not.toContain(TOKEN);
-      // Without the registered access, git in that folder is refused: the key really came from askpass.
-      unregister();
-      sh(target, "commit", "-q", "--allow-empty", "-m", "Third");
-      expect((await runGit(target, ["push", "origin", "main"], { allowFailure: true })).code).not.toBe(0);
-    } finally {
-      unregister();
-      process.env.PATH = path;
-      await host.close();
-    }
-  });
-
-  it("is registered for the site's folder only", async () => {
-    const home = tempDir("install-home-");
-    const site = join(home, "site");
-    const unregister = registerGitAccess(site, { GIT_SSH_COMMAND: "ssh -i only-for-the-site" });
-
-    try {
-      expect(gitEnv(undefined, false, join(site, "src")).GIT_SSH_COMMAND).toBe("ssh -i only-for-the-site");
-      expect(gitEnv(undefined, false, site).GIT_SSH_COMMAND).toBe("ssh -i only-for-the-site");
-      expect(gitEnv(undefined, false, home).GIT_SSH_COMMAND).toBe(process.env.GIT_SSH_COMMAND);
-      expect(gitEnv(undefined, false, join(home, "site-other")).GIT_SSH_COMMAND).toBe(process.env.GIT_SSH_COMMAND);
-      expect(gitEnv().GIT_SSH_COMMAND).toBe(process.env.GIT_SSH_COMMAND);
-    } finally {
-      unregister();
-    }
-    expect(gitEnv(undefined, false, site).GIT_SSH_COMMAND).toBe(process.env.GIT_SSH_COMMAND);
-    expect(existsSync(site)).toBe(false);
-  });
-});
+// An access key over HTTPS, and the deploy key over SSH, now reach the code host only from the editor's own copy of the repository,
+// through a credential helper written for one call: reach-*.test.ts prove it against real git and fake HTTPS hosts.
 
 describe("the site's own commands", () => {
   it("never inherit this app's secrets once a hosted server hides them; locally the shell passes through", () => {

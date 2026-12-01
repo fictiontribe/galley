@@ -22,6 +22,10 @@ import {
   APP_SECRET_ENV_NAMES,
   asEngine,
   createInstall,
+  createKeyFolder,
+  readReach,
+  REACH_ENV_NAMES,
+  type ReachSettings,
   requireCallerForGuardedWork,
   createInstallRegistry,
   holdDataFolder,
@@ -130,6 +134,8 @@ export interface ResolvedConfig {
   syncMinutes: number | null;
   /** Hosted: the identity provider people may sign in through (GALLEY_OIDC_*), from the environment only. Null: none. */
   oidc: OidcConfig | null;
+  /** Hosted: how the site's repository is reached (GALLEY_SITE_TOKEN_COMMAND, GALLEY_MIRROR_DIR, the environment's address), from the environment only. */
+  reach: ReachSettings | null;
 }
 
 function wholeNumber(raw: string | number | undefined, name: string, min: number, max: number): number | null {
@@ -313,6 +319,16 @@ export function resolveConfig(options: ServerOptions = {}): ResolvedConfig {
   if (tokenInput !== null && tokenInput.length < 16) throw new StartupError("GALLEY_TOKEN must be at least 16 characters long.");
   const token = tokenInput ?? (mode === "local" ? mintToken() : null);
   const home = resolve(options.home ?? defaultHome(env));
+  // How the site's repository is reached: checked now, before the server listens; the program isn't run.
+  let reach: ReachSettings | null = null;
+
+  if (mode === "hosted") {
+    try {
+      reach = readReach(env, home);
+    } catch (error) {
+      throw new StartupError(isGalleyError(error) ? error.message : String(error));
+    }
+  }
   const rawPreviewPorts = (options.previewPorts ?? env.GALLEY_PREVIEW_PORTS)?.trim();
   let previewPorts: PortRange | null = null;
 
@@ -351,6 +367,8 @@ export function resolveConfig(options: ServerOptions = {}): ResolvedConfig {
 
   if (mode === "hosted" && publicUrl) fixed.push("address");
   if (mode === "hosted" && (env.ANTHROPIC_API_KEY?.trim() ?? "") !== "") fixed.push("assistantKey");
+  // With a program for the key, the repository is the operator's: first run doesn't ask for it or for a key.
+  if (reach?.command) fixed.push("site");
 
   return {
     mode,
@@ -388,6 +406,7 @@ export function resolveConfig(options: ServerOptions = {}): ResolvedConfig {
     previewMemoryMb,
     syncMinutes,
     oidc,
+    reach,
   };
 }
 
@@ -852,7 +871,9 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
     throw error;
   });
   // GALLEY_SOCKET isn't a secret, but the site's own commands have no business knowing where the proxy's way in is.
-  const hideSecrets = () => hideFromSiteCommands([...APP_SECRET_ENV_NAMES, ...pluginSecretEnv, ...extensionSecretEnv, "GALLEY_SOCKET"]);
+  // The repository key program's settings and the variables it alone gets: hidden too (where the keys come from is nobody else's business).
+  const reachNames = [...REACH_ENV_NAMES, ...(config.reach?.command?.envNames ?? [])];
+  const hideSecrets = () => hideFromSiteCommands([...APP_SECRET_ENV_NAMES, ...pluginSecretEnv, ...extensionSecretEnv, ...reachNames, "GALLEY_SOCKET"]);
 
   // A shared server only runs a site's own plugins when the operator allows it (GALLEY_ALLOW_SITE_PLUGINS=1).
   setHostedMode(hosted);
@@ -1068,9 +1089,16 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
     }
     if (store) {
       if (!isSingleSiteRegistry(services.registry)) throw new Error("A hosted install needs its one-site registry.");
+      // The folder in memory where an access key waits for its one git call: with the program, a start without one is refused.
+      const keyFolder = config.reach ? await createKeyFolder(config.home) : undefined;
+
+      if (config.reach?.command && keyFolder && !keyFolder.ok) {
+        throw new StartupError(`GALLEY_SITE_TOKEN_COMMAND needs a folder outside the data folder, in memory where the system has one, to hand git its access key: ${keyFolder.problem}.`);
+      }
       install = createInstall({
         store,
         registry: services.registry,
+        ...(config.reach ? { reach: { settings: config.reach, handedEnv: env, ...(keyFolder ? { keyFolder } : {}), log: notice } } : {}),
         settings: services.settings,
         events: services.events,
         startersDir: config.startersDir,

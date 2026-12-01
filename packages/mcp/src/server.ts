@@ -12,6 +12,7 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mc
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { GalleyError } from "@galley/core";
+import { cutKeptKeys, cutKeyShapes } from "@galley/core/workspace";
 import { buildSiteCard, deterministicSummary, executeTool, loadInstructionFiles, type GalleyImageService, type ToolContext } from "@galley/core/ai";
 import { createScheduleService, type ScheduleService } from "@galley/core/schedules";
 import type { AgentMode, ChangeSet, SiteModel, SiteService } from "@galley/core/types";
@@ -65,11 +66,16 @@ function text(content: string, isError = false, structured?: Record<string, unkn
   return { content: [{ type: "text", text: content }], ...(isError ? { isError: true } : {}), ...(structured ? { structuredContent: structured } : {}) };
 }
 
-function failure(error: unknown): CallToolResult {
-  if (error instanceof GalleyError) return text(error.message, true);
+/** An AI tool's caller is told no key the editor holds, and no key of a shape it can tell, whatever the failure carried. */
+function scrubbedText(content: string): string {
+  return cutKeyShapes(cutKeptKeys(content), "[redacted]");
+}
+
+export function failure(error: unknown): CallToolResult {
+  if (error instanceof GalleyError) return text(scrubbedText(error.message), true);
   const detail = error instanceof Error ? error.message : String(error);
 
-  return text(`That didn't work because of an unexpected problem (${detail.slice(0, 300)}).`, true);
+  return text(scrubbedText(`That didn't work because of an unexpected problem (${detail.slice(0, 300)}).`), true);
 }
 
 /** Build mode applies only where the server allows it and the site's own settings do too. */

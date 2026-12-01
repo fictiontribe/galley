@@ -3,12 +3,15 @@
  * into it from file writes, the watcher, preview status changes and jobs.
  */
 import type { EventBus, ServerEvent } from "../types";
+import { cutKeptKeysDeep } from "../workspace/key-shapes";
 
 export function createEventBus(): EventBus {
   const listeners = new Set<(event: ServerEvent) => void>();
 
   return {
-    emit(event) {
+    emit(raw) {
+      // No key the editor holds for the site's repository rides along in an event.
+      const event = cutKeptKeysDeep(raw);
       // Copy first: a listener that unsubscribes while being called must not
       // make the loop skip the next one.
       for (const listener of [...listeners]) {

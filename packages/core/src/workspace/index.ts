@@ -37,7 +37,8 @@ export { AGENT_ENV_NAMES, AGENT_ENV_PREFIXES, hideFromSiteCommands, limitSiteCom
 export { listMedia, saveMedia, sanitizeMediaName, isMediaFile, MAX_UPLOAD_BYTES } from "./media";
 export { cloneRepository, scaffoldFromStarter, isGitRepository, parseCloneProgress, packageName } from "./scaffold";
 
-export { git, runGit, registerGitAccess, GitCommandError } from "./git";
+export { cutKeptKeys, cutKeptKeysDeep, cutKeyShapes, KEY_SHAPES, rememberRepositoryKey, setCutValues } from "./key-shapes";
+export { git, runGit, runGitAt, registerSiteRemote, siteRemoteFor, GitCommandError, type SiteRemote, type SitePush, type SiteRemoteLook } from "./git";
 export type { Git, GitResult, GitRunOptions, RepoInfo } from "./git";
 export { hashContent, isBinary } from "./files";
 export { normalizeRepoPath } from "./paths";

@@ -30,7 +30,7 @@ node packages/cli/bin/galley.js host recipe --name acme --address cms.example.co
 ✓ Wrote compose.yaml, Caddyfile, .env to …/acme
 ```
 
-`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.4.9`.
+`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume for its data and one for its own copy of the repository, and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.4.9`.
 
 Copy the folder to the server. Then, in that folder there:
 
@@ -117,7 +117,7 @@ Or, on the first screen, **Restore from a backup**. First run leaves nothing to 
 
 ### Start it unattended
 
-Everything first run asks can be given up front as **starting values**: `GALLEY_PASSWORD` with `GALLEY_OWNER_NAME` and `GALLEY_OWNER_EMAIL` (the first owner), `GALLEY_SITE_REPOSITORY`, `GALLEY_SITE_BRANCH`, `GALLEY_SITE_FOLDER`, `GALLEY_SITE_ACCESS`, `GALLEY_SITE_TOKEN`, `GALLEY_SITE_STARTER`, `GALLEY_AUTHOR_NAME`, `GALLEY_AUTHOR_EMAIL`, `GALLEY_SITE_LIVE_URL`, `ANTHROPIC_API_KEY` — or one JSON file named by `GALLEY_INSTALL_CONFIG` (readable by the server's user only):
+Everything first run asks can be given up front as **starting values**: `GALLEY_PASSWORD` with `GALLEY_OWNER_NAME` and `GALLEY_OWNER_EMAIL` (the first owner), `GALLEY_SITE_REPOSITORY`, `GALLEY_SITE_BRANCH`, `GALLEY_SITE_FOLDER`, `GALLEY_SITE_ACCESS`, `GALLEY_SITE_TOKEN`, `GALLEY_SITE_STARTER` (with `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`), `GALLEY_AUTHOR_NAME`, `GALLEY_AUTHOR_EMAIL`, `GALLEY_SITE_LIVE_URL`, `ANTHROPIC_API_KEY` — or one JSON file named by `GALLEY_INSTALL_CONFIG` (readable by the server's user only):
 
 ```json
 {
@@ -132,6 +132,46 @@ Everything first run asks can be given up front as **starting values**: `GALLEY_
 ```
 
 Each starting value is used once, only while the install lacks that thing, so restarting with the same values changes nothing, and what someone changes in the app afterwards stays changed. With a password, a repository and the publishing name, first run finishes by itself. Without the owner's name and e-mail, the owner signs in with the password alone and the app asks them for the rest once; without `GALLEY_PASSWORD`, the owner's name and e-mail are ignored (a notice says so) and first run asks. To keep the setup code out of the log, give your own with `GALLEY_SETUP_TOKEN` (24+ characters), or only its SHA-256 with `GALLEY_SETUP_TOKEN_SHA256`.
+
+### Access tokens that expire
+
+An access token that never expires is the easiest thing to steal from a server. If your code host or your secret store can issue short-lived tokens (an app's installation tokens, a deployment token, a token from a secrets manager), give the editor a program that prints one, instead of a token:
+
+```text
+GALLEY_SITE_REPOSITORY=https://git.example.com/example/site.git
+GALLEY_SITE_TOKEN_COMMAND=["/usr/local/bin/site-token", "--site", "example"]
+GALLEY_SITE_TOKEN_COMMAND_ENV=VAULT_TOKEN
+GALLEY_MIRROR_DIR=/mirror
+```
+
+The editor runs it when it is about to reach the repository and has no fresh token: when it copies the site, looks for newer versions and publishes. It is run as the server's user, without a shell, from `/`, with 10 seconds to answer. It gets only `PATH`, the locale, the time zone, proxy and certificate settings, the variables you name in `GALLEY_SITE_TOKEN_COMMAND_ENV`, and `HOME` set to `GALLEY_SITE_TOKEN_COMMAND_HOME` (`/nonexistent` unless you set it). On its standard input it gets `protocol=https`, `host=…` and `path=…`, as git gives a credential helper.
+
+It prints either the token alone on one line, or git's credential format: `password=<token>`, and optionally `username=<name>` and `password_expiry_utc=<seconds since 1970>`. With an expiry, the editor keeps the token until five minutes before it, for an hour at most (by the server's clock: keep it right); without one, for five minutes. When the code host refuses a token, the editor asks for a new one once. So a credential helper's `get` works as it is: for example `["/usr/bin/gh", "auth", "git-credential", "get"]`, with `gh` signed in under a home folder outside the data folder that you name in `GALLEY_SITE_TOKEN_COMMAND_HOME` (checked like the program, at every run).
+
+- Name the program itself first, not an interpreter and a script. The program, every path in its arguments, and the interpreter on its `#!` line must be **outside the data folder**, and they and their folders writable by their owner only; root is the best owner. `#!/usr/bin/env` is refused. They are checked at start and again at every run.
+- The site's own code runs where the editor runs. Anything it can change, it can make print what it likes or keep what it is given. Give the program its own credential through the variables you name in `GALLEY_SITE_TOKEN_COMMAND_ENV`, which nothing else gets, or better, in a file only the server's user can read. Every value of a named variable is cut out of every log line, so name the secret, and give settings that aren't secret (an address, a region) through the program's own configuration.
+- Put no secret in its arguments: anyone who can list the server's processes can read them while it runs.
+- Make the tokens it prints as narrow as your code host allows: this one repository, its contents only, an hour or less.
+- Nothing it prints is logged, and every token it gave is cut out of what the editor writes and shows. When it fails, the log says which program, why, and the last line of its error output, with anything that looks like a token cut out.
+- No token is written to the data folder, so none is in a backup. A backup put back on another server needs the program set there too.
+- Git calls that use the token run none of the site's hooks. The site's pre-push hook is run by the editor just before the push, with no token in reach, as `git push` would run it (on git 2.54 and later, config-defined pre-push hooks too). The push then replaces exactly the branch the hook was told about, or is refused.
+- Git settings you give the server (`GIT_CONFIG_*`, proxy and certificate variables) stay in force in the calls that use the token. Settings in the system's `/etc/gitconfig`, and the server user's own `~/.gitconfig` and `~/.netrc`, are not read there: move a proxy, a CA bundle or a sign-in into `GIT_CONFIG_*` or the environment. One floor: `http.sslVerify=false` is refused with the program.
+- With the program set, `GALLEY_SITE_REPOSITORY` and `GALLEY_MIRROR_DIR` are required at every start: the address the token goes to is the one you give, never one read from the data folder. The first-run screen then doesn't ask for the repository or a token.
+- If the install had a stored token, it is removed at the first start with the program: revoke it at your code host as well; backups made before still hold it. To go back, remove the program and set `GALLEY_SITE_TOKEN` in the environment; it is stored at the next start.
+- Run the server under an init (the image's `tini`), not as PID 1, so that anything the program leaves behind is reaped. Turn core dumps off (`ulimit -c 0`): the editor keeps tokens in memory.
+
+### The editor's own copy of the repository
+
+A hosted editor reaches its site's repository on the code host only from a copy of its own: a bare repository in `GALLEY_MIRROR_DIR`, outside the data folder. Git there reads no system or global settings and no `~/.netrc`, only a settings file the editor writes before each call, so nothing the site's code wrote in its own repository (its settings, hooks, or where it says the code host is) takes part when the editor's key or token is used. The address it uses is **pinned** beside the copy: taken from `GALLEY_SITE_REPOSITORY` (or, for an install with a stored token or deploy key, from its record the first time, and said in the log), and changed only by setting `GALLEY_SITE_REPOSITORY` again. If the install's record in the data folder ever names another address (edited, or a backup of another site put back), the editor stops reaching the code host and says so, until you set the address or start once with `GALLEY_SITE_REPOSITORY_REPIN` set to the pinned address.
+
+The site's repository and the copy exchange versions as a git pack on a pipe the editor holds, on the same machine, with no key in reach, no folder they share, and neither running git in the other; what reaches the copy is checked object by object (`index-pack --strict`) and limited in size; the site's `origin` still names the code host, for you and your tools, but the editor doesn't fetch or push through it. When the code host redirects to a new address on the same host (a renamed repository), the editor follows it and says once in the log where to point `GALLEY_SITE_REPOSITORY`; a redirect to another host gets no token. If your code host serves other people's content under its own host name (pages, raw files behind one proxy), set `http.followRedirects=false` in `GIT_CONFIG_*`.
+
+- Put `GALLEY_MIRROR_DIR` on a disk that lasts (the generated compose files add a volume for it, at `/mirror`), outside the data folder, writable by the server's user alone. It is required with `GALLEY_SITE_TOKEN_COMMAND`. Without it, an install with a stored token or deploy key uses a folder under the system's temporary folder, makes the copy again whenever that is cleared (trusting `GALLEY_SITE_REPOSITORY`, or else its record, again each time), and can be blocked by another user making that folder first.
+- Change the address only with `GALLEY_SITE_REPOSITORY` in the server's environment: the same name in the `GALLEY_INSTALL_CONFIG` file never moves it. Don't load the server's environment from a file in the data folder.
+- If the copy goes missing or is damaged, the editor makes it again from the pinned address. If the pinned address itself goes missing, the editor stops and says so rather than guess: remove `GALLEY_MIRROR_DIR/state` (with `GALLEY_SITE_REPOSITORY` set) to have both made again.
+- It needs room for one more copy of the repository's history, packed. It is made the first time it's needed, mostly from the site's own copy, so only what that lacks is downloaded.
+- It is not in backups; it is made again from the code host on another server.
+- The editor runs the site's side of each exchange and the copy's side as separate steps that share only a pipe, so a setup that runs the site's code as another user than the server can keep `GALLEY_MIRROR_DIR` readable by the server's user only. (Running the site's code as another user is not something this version does for you.)
 
 ## People and roles
 
@@ -244,7 +284,7 @@ Two rules hold in People: the last owner who can still sign in stays an owner an
 
 ### What is kept where
 
-All of it is in the data folder (`/data` in the image, one volume): `install.json` (the install's state: the accounts with their password hashes, open invitations and links as hashes of their codes, the site's repository and live address), `install.json.schema-<n>.bak` (after an upgrade of its layout: the state file as it was before, until the next upgrade), `session.key`, `settings.json` and `secrets.json`, `keys/` (the deploy key, an access token, `known_hosts`), `site/` (the repository's copy, with unpublished changes), `state/<siteId>/` (the inbox, conversations, brand material), `plugins/`, `home/` (package caches, rebuilt when needed), and `backups/` (backups you keep on the volume; never part of a backup).
+All of it is in the data folder (`/data` in the image, one volume): `install.json` (the install's state: the accounts with their password hashes, open invitations and links as hashes of their codes, the site's repository and live address), `install.json.schema-<n>.bak` (after an upgrade of its layout: the state file as it was before, until the next upgrade), `session.key`, `settings.json` and `secrets.json`, `keys/` (the deploy key, an access token, `known_hosts`), `site/` (the repository's copy, with unpublished changes), `state/<siteId>/` (the inbox, conversations, brand material), `plugins/`, `home/` (package caches, rebuilt when needed), and `backups/` (backups you keep on the volume; never part of a backup). The editor's own copy of the site's repository is outside it, in `GALLEY_MIRROR_DIR` (`/mirror`, a volume of its own in the compose files), and is never part of a backup: it is made again from the code host.
 
 ## Back it up
 
@@ -318,7 +358,7 @@ A hosted install at a public `https://` address is what lets the live site's for
 
 ## What it can reach
 
-The install reaches the site's git host (SSH on port 22 with the deploy key, or HTTPS with a token), the package registry when it installs the site's dependencies, the live site (the comparison) and, when keys are set, the AI providers, and the mail server when one is set. Nothing else, and nothing to Fiction Tribe. The site's own preview and build are code from the repository running in the container, by design: the container is the boundary ([Security model](/docs/running/security/#a-hosted-install)).
+The install reaches the site's git host (SSH on port 22 with the deploy key, or HTTPS with a token; with `GALLEY_SITE_TOKEN_COMMAND`, the program reaches whatever it is written to), the package registry when it installs the site's dependencies, the live site (the comparison) and, when keys are set, the AI providers, and the mail server when one is set. Nothing else, and nothing to Fiction Tribe. The site's own preview and build are code from the repository running in the container, by design: the container is the boundary ([Security model](/docs/running/security/#a-hosted-install)).
 
 ## Next
 
