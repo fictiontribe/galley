@@ -15,9 +15,8 @@ export const ACCENT_ON = "#FEFEFE";
 const INK_DARK = "#14130F";
 
 export const STYLE_ID = "__galley-overlay-style";
-export const HOVER_CLASS = "__galley-hover";
-export const ACTIVE_CLASS = "__galley-active";
 export const EDITING_CLASS = "__galley-editing";
+export const OVERLAY_ATTR = "data-galley-overlay";
 export const TAG_ATTR = "data-galley-tag";
 export const TAG_ACTION_ATTR = "data-galley-tag-action";
 /** Arrange mode: a section root the chrome manages (focusable, no native focus ring). */
@@ -56,14 +55,20 @@ export function inkOn(accent: string): string {
   return luminance(accent) > 0.45 ? INK_DARK : ACCENT_ON;
 }
 
-export function overlayCss({ accent, theme }: Appearance = { accent: ACCENT, theme: "light" }): string {
+function resolvedLook({ accent, theme }: Appearance = { accent: ACCENT, theme: "light" }) {
   const colour = isHexColor(accent) ? accent : ACCENT;
   const outline = `color-mix(in oklab, ${colour} 75%, ${theme === "dark" ? "#fff" : "#000"})`;
-  const ink = inkOn(colour);
+  return { colour, outline, ink: inkOn(colour) };
+}
+
+export function outlineCss(appearance?: Appearance): string {
+  const { outline } = resolvedLook(appearance);
+  return `:host{all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483646}[hidden]{display:none!important}.hover,.active{position:fixed;box-sizing:border-box;border-radius:2px;pointer-events:none}.hover{outline:1.5px dashed ${outline};outline-offset:3px}.active{outline:2px solid ${outline};outline-offset:3px}`;
+}
+
+export function overlayCss(appearance?: Appearance): string {
+  const { colour, outline, ink } = resolvedLook(appearance);
   return `
-.${HOVER_CLASS}{outline:1.5px dashed ${outline}!important;outline-offset:3px!important;border-radius:2px;cursor:text!important}
-img.${HOVER_CLASS}{cursor:pointer!important}
-.${ACTIVE_CLASS}{outline:2px solid ${outline}!important;outline-offset:3px!important;border-radius:2px}
 .${EDITING_CLASS}{outline:2px solid ${outline}!important;outline-offset:3px!important;border-radius:2px;cursor:text!important;caret-color:${outline}}
 [${TAG_ATTR}]{all:initial;position:fixed;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:2px;box-sizing:border-box;padding:3px;border-radius:999px;background:${colour};color:${ink};font:600 11px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.14);opacity:0;transition:opacity .12s ease}
 [${TAG_ATTR}][data-theme=dark]{box-shadow:0 0 0 1px rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.4)}

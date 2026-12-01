@@ -437,3 +437,91 @@ describe("section marks", () => {
     expect(document.querySelector("[data-galley-marks]")).toBeNull();
   });
 });
+
+describe("shadow-root hover and active outlines", () => {
+  const outlineRoot = () => document.querySelector("[data-galley-overlay]")?.shadowRoot ?? null;
+  const hoverBox = () => outlineRoot()?.querySelector(".hover") as HTMLElement | null;
+  const activeBox = () => outlineRoot()?.querySelector(".active") as HTMLElement | null;
+
+  it("renders hover and active outlines in shadow chrome without mutating host-element classes or attributes", () => {
+    document.body.innerHTML = `<main><p id="lead" class="lead">Hello hydrated world.</p></main>`;
+    const lead = $("#lead");
+    vi.spyOn(lead, "getBoundingClientRect").mockReturnValue({
+      left: 24,
+      top: 48,
+      width: 300,
+      height: 28,
+      right: 324,
+      bottom: 76,
+      x: 24,
+      y: 48,
+      toJSON: () => ({}),
+    } as DOMRect);
+    const beforeHtml = lead.outerHTML;
+
+    start();
+    fromHost({ galley: 1, type: "mode", edit: true });
+    expect(document.querySelector("[data-galley-overlay]")).toBeNull();
+
+    // Pointer hover shows the shadow-root hover box and tag, leaving <p class="lead"> untouched.
+    lead.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    expect(lead.outerHTML).toBe(beforeHtml);
+    expect(lead.getAttribute("class")).toBe("lead");
+    expect(hoverBox()?.hidden).toBe(false);
+    expect(hoverBox()?.style.cssText).toContain("left: 24px");
+    expect(hoverBox()?.style.cssText).toContain("top: 48px");
+    expect(hoverBox()?.style.cssText).toContain("width: 300px");
+    expect(hoverBox()?.style.cssText).toContain("height: 28px");
+
+    // Clicking selects the element in .active shadow chrome without mutating host classes.
+    click(lead);
+    expect(lead.outerHTML).toBe(beforeHtml);
+    expect(hoverBox()?.hidden).toBe(true);
+    expect(activeBox()?.hidden).toBe(false);
+    expect(activeBox()?.style.left).toBe("24px");
+
+    // Highlight in non-edit mode also uses .active shadow chrome without touching host classes.
+    fromHost({ galley: 1, type: "mode", edit: false });
+    expect(activeBox()?.hidden).toBe(true);
+    fromHost({ galley: 1, type: "highlight", text: "Hello hydrated world.", occurrence: 0 });
+    expect(lead.outerHTML).toBe(beforeHtml);
+    expect(activeBox()?.hidden).toBe(false);
+
+    // Cancel clears .active; dispose removes the shadow host.
+    fromHost({ galley: 1, type: "cancel-edit" });
+    expect(activeBox()?.hidden).toBe(true);
+    overlay?.dispose();
+    expect(document.querySelector("[data-galley-overlay]")).toBeNull();
+  });
+
+  it("updates shadow outline colour on appearance and repositions or clears on scroll/disconnect", () => {
+    start();
+    fromHost({ galley: 1, type: "mode", edit: true });
+    const p = $("#p");
+    let top = 40;
+    vi.spyOn(p, "getBoundingClientRect").mockImplementation(() => ({
+      left: 10,
+      top,
+      width: 200,
+      height: 20,
+      right: 210,
+      bottom: top + 20,
+      x: 10,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect);
+
+    p.dispatchEvent(new Event("pointerover", { bubbles: true }));
+    fromHost({ galley: 1, type: "appearance", accent: "#E4572E", theme: "dark" });
+    expect(outlineRoot()?.querySelector("style")?.textContent).toContain("#E4572E");
+
+    top = 12;
+    window.dispatchEvent(new Event("scroll"));
+    expect(hoverBox()?.style.top).toBe("12px");
+
+    // If React replaces/removes the hovered element during hydration/HMR, viewport sync clears the stale box.
+    p.remove();
+    window.dispatchEvent(new Event("resize"));
+    expect(hoverBox()?.hidden).toBe(true);
+  });
+});
