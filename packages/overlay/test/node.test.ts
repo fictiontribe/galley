@@ -11,7 +11,9 @@ describe("overlaySource()", () => {
     await rm(outFile, { force: true });
     const source = await overlaySource();
     expect(source.startsWith("/* galley overlay */")).toBe(true);
-    expect(source).toContain("__galley-hover");
+    expect(source).toContain("__galley-editing");
+    expect(source).not.toContain("__galley-hover");
+    expect(source).not.toContain("__galley-active");
     expect(source).not.toMatch(/\bimport\s|\brequire\(/);
     // Click to edit was ~15 KB; Arrange (section mapping, the chrome in its shadow root, drag
     // and drop, keyboard) brought it to ~41 KB minified, ~15 KB gzipped. Measure (read-only style
