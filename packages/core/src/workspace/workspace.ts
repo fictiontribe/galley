@@ -26,7 +26,7 @@ import { buildChangeSet, buildDiff, readBaseBlob, readStatus, type ChangeContext
 import { SITE_CLOSED } from "./closed";
 import { CheckpointManager, type WorkspaceCheckpoint } from "./checkpoint";
 import { atomicWrite, bytesEqual, hashContent, isTempFile, listWithoutGit, readIfExists, toBytes } from "./files";
-import { git as createGit, splitNul, type Git, type RepoInfo } from "./git";
+import { git as createGit, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
 import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths";
 import { deniedReason, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
@@ -288,7 +288,11 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
   /** One look at the code host, with no save lock held. Whoever asks while it is going gets the same look. */
   function sharedLook(): Promise<publishing.Look | null> {
-    looking ??= turn(() => quietGit(() => publishing.look(host)))
+    // Through a hosted install's own copy of the repository (git.ts), a look takes the copy's turn, not the site's:
+    // it isn't held back while a publish runs the site's hooks, and it never moves anything but the record of the code host.
+    const take = siteRemoteFor(root) ? <T>(task: () => Promise<T>) => task() : turn;
+
+    looking ??= take(() => quietGit(() => publishing.look(host)))
       .then((look) => {
         if (look) heard(look);
         return look;

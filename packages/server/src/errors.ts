@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { GalleyError, isGalleyError } from "@galley/core";
 import type { GalleyErrorShape } from "@galley/core/types";
+import { cutKeptKeys } from "@galley/core/workspace";
 
 /** Per brand/voice.md: what didn't happen and what to do — no "we", no "something went wrong". */
 export const INTERNAL_MESSAGE = "That couldn't be done because of an unexpected problem. Try again.";
@@ -35,8 +36,12 @@ export class RateLimitError extends Error {
   }
 }
 
+/** Every key the editor holds for the site's repository is cut out of what an error tells the app. */
 export function errorBody(code: GalleyErrorShape["code"], message: string, detail?: string): { error: GalleyErrorShape } {
-  return { error: detail ? { code, message, detail } : { code, message } };
+  const said = cutKeptKeys(message);
+  const more = detail ? cutKeptKeys(detail) : undefined;
+
+  return { error: more ? { code, message: said, detail: more } : { code, message: said } };
 }
 
 /**

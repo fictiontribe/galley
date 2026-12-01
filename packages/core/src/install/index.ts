@@ -25,10 +25,15 @@ export { normalizeRepository, redactAddress, deployKeyPage, tokenUserName, type 
 export { accessEnv, ensureDeployKey, readDeployKey, fingerprintOf, sshCommand, storeAccessToken, keysDir, KEYS_DIR } from "./access";
 export { createSingleSiteRegistry, isSingleSiteRegistry, oneSiteOnly, ONE_SITE_MESSAGE, type SingleSiteRegistry } from "./single-site";
 export { readStartingValues, APP_SECRET_ENV_NAMES, MIN_SETUP_TOKEN_LENGTH, type StartingSite, type StartingValues, type StartingValuesResult } from "./starting";
-export { createInstall, createInstallRegistry, validFolder, type Install, type InstallOptions, type StartOptions, type StartResult } from "./install";
+export { createInstall, createInstallRegistry, validFolder, type Install, type InstallOptions, type InstallReach, type StartOptions, type StartResult } from "./install";
 export { BACKUP_CHUNK_BYTES, BACKUP_FORMAT_VERSION, BACKUP_MAGIC, BACKUP_SCRYPT, BackupError, RESTORE_STAGING_PREFIX, RESTORE_UPLOADS, SERVER_LOCK_FILE, backupEntries, backupFileStream, checkEntries, createBackupStream, sealArchive, listArchive, openBackup, safeArchivePath, stageRestore, tarFlavour, writeBackupFile, type AppliedRestore, type ArchiveEntry, type BackupManifest, type BackupProblem, type BackupStream, type CreateBackupOptions, type OpenedBackup, type StagedRestore } from "./backup";
 export { HOLD_BEAT_MS, holdDataFolder, lockFile, serverHolding, type DataFolderHold, type HoldOptions, type ServerLock } from "./lock";
 export { createStorageMeter, STORAGE_MAX_AGE_MS, type StorageMeter } from "./storage";
 export { rememberSecret, scrubLine, MIN_SCRUBBED_LENGTH } from "./secrets";
+export { readReach, fallbackMirrorDir, REACH_ENV_NAMES, REPIN, type ReachSettings } from "./reach";
+export { createKeyFolder, type KeyFolder, type KeyFolderResult } from "./key-folder";
+export { createTokenSource, readTokenCommand, checkProgram, parseCommandOutput, stderrTail, commandEnvironment, KEY_UNAVAILABLE, RepositoryKeyError, TOKEN_COMMAND, TOKEN_COMMAND_ENV, TOKEN_COMMAND_HOME, type TokenCommandSettings, type TokenSource, type KeySource, type RepositoryKey } from "./token-command";
+export { createEditorCopy, copyEnvironment, fixedConfig, isObjectId, listenToCopy, pinDiffers, readRecordAddress, CopyRefusal, COPY_REFUSED, KEY_REFUSED, NO_KEY, NOWHERE_FOR_COPY, MIRROR_DIR, type EditorCopy, type Pin, type CopyEvent } from "./copy";
+export { hookRoute, setHookRoute, runPrePush, type HookRoute } from "./prepush";
 /** The install's own jobs (a restore) are tracked like every other job. */
 export { createJobTracker } from "../site/jobs";
