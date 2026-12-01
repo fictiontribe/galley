@@ -49,6 +49,7 @@ import { findFrontMatter } from "../content/document/front-matter";
 import { ASSISTANT_INSTRUCTION_FILES } from "../content/detect/detect";
 import { listFileOf } from "../redirects/locate";
 import { isGeneratedRedirectsWrite } from "../redirects/generated";
+import { I18N_GLOSSARY_PATH } from "../i18n/glossary";
 import { DEFAULT_BRAND_DIR } from "../sitebrand/files";
 import { isMediaFile } from "../workspace/media";
 import { mayBeShown } from "../workspace/policy";
@@ -333,6 +334,7 @@ function allowedBelowBuild(path: string, model: SiteModel, context: GuardContext
 
   if (runsAsModule(model.framework.id, ext)) return false;
   if (path === normalizePath(listFileOf(model))) return true;
+  if (path === I18N_GLOSSARY_PATH) return true;
   if (isMediaPlace(path, model)) return true;
   const owning = collectionForPath(model, path);
 

@@ -51,27 +51,63 @@ function groupOf(tool: SiteTool): ToolGroup {
 }
 
 const GROUP_ORDER: ToolGroup[] = ["orientation", "content", "proof", "publish", "preview", "build"];
-/** Inside a group: the order a person would reach for them — find, read, change, then media. */
+/** Inside a group: the order a person would reach for them — find, read, change, media, audits, redirects, i18n, forms. */
 const NAME_ORDER = [
   "list_sites",
   "get_site",
   "list_entries",
   "read_entry",
+  "entry_for_url",
   "search_content",
   "find_text",
   "update_entry",
   "create_entry",
+  "duplicate_entry",
   "delete_entry",
   "list_media",
+  "media_usage",
   "add_media",
+  "delete_media",
   "generate_image",
   "validate",
+  "audit_site",
+  "audit_entry",
+  "get_brand",
+  "check_brand",
+  "list_redirects",
+  "add_redirect",
+  "remove_redirect",
+  "check_redirects",
+  "list_languages",
+  "translation_status",
+  "list_glossary",
+  "set_glossary_term",
+  "list_forms",
+  "read_form",
+  "get_changes",
+  "get_diff",
+  "discard_changes",
+  "git_status",
+  "publish",
+  "get_history",
+  "undo_publish",
+  "list_schedules",
+  "schedule_publish",
+  "cancel_schedule",
+  "start_preview",
+  "stop_preview",
+  "list_files",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "run_build",
+  "save_site_config",
 ];
 
 function rank(entry: CatalogEntry): number {
   const index = NAME_ORDER.indexOf(entry.name);
 
-  return GROUP_ORDER.indexOf(entry.group) * 100 + (index === -1 ? 50 : index);
+  return GROUP_ORDER.indexOf(entry.group) * 1000 + (index === -1 ? 500 : index);
 }
 
 export function toolCatalog(options: CatalogOptions): CatalogEntry[] {

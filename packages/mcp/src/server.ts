@@ -13,6 +13,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { GalleyError } from "@galley/core";
 import { buildSiteCard, deterministicSummary, executeTool, loadInstructionFiles, type GalleyImageService, type ToolContext } from "@galley/core/ai";
+import { createScheduleService, type ScheduleService } from "@galley/core/schedules";
 import type { AgentMode, ChangeSet, SiteModel, SiteService } from "@galley/core/types";
 import { inputFor, toolCatalog, type CatalogEntry, type CatalogOptions } from "./catalog";
 import { editPagePrompt, PROMPTS, reviewPrompt, serverInstructions, writePostPrompt } from "./instructions";
@@ -36,6 +37,10 @@ export interface McpServerOptions {
   brand: { name: string; version: string };
   /** The one site's folder, when there is exactly one: its own plugins' tools are listed too. */
   siteRoot?: string;
+  /** Shared schedule service (HTTP server / CLI). Absent: uses a schedule store backed by `home` (or in-memory if omitted). */
+  schedules?: ScheduleService;
+  /** Galley home directory for the fallback schedule store when `schedules` is omitted. */
+  home?: string;
 }
 
 /** Used when no image provider is configured; generate_image isn't listed then, so this only guards direct calls. */
@@ -84,6 +89,7 @@ export function createMcpServer(options: McpServerOptions): McpServer {
     ...(options.siteRoot ? { siteRoot: options.siteRoot } : {}),
   };
   const describeChanges = options.describeChanges ?? (async (_siteId: string, changes: ChangeSet) => deterministicSummary(changes));
+  const schedules = options.schedules ?? createScheduleService(options.home ? { home: options.home } : {});
   /** Titles seen on this connection, so activity labels in errors can name things. */
   const titles = new Map<string, string>();
   /** Source files as this session last read or wrote them (ToolContext.read). */
@@ -164,6 +170,7 @@ export function createMcpServer(options: McpServerOptions): McpServer {
         readOnly,
         transport: options.transport,
         productName: options.brand.name,
+        schedules,
         describeChanges,
         signal,
       };

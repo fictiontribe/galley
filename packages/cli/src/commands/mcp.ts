@@ -227,6 +227,7 @@ async function serveCommand(argv: string[], io: Io): Promise<number> {
       allowPublish,
       readOnly,
       ...(settings?.images.provider ? { images: engine.images } : {}),
+      home: homeOf(io),
       transport: "stdio",
       brand: { name: brand.productName, version: VERSION },
       siteRoot: engine.site.root,

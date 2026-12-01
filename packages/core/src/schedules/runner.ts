@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { GalleyError } from "../errors";
-import { currentCaller, isSiteSettingsPath, requireBuildMode, requireSiteSettings } from "../install/caller";
+import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
 import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
 import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
 import { deniedReason, mayBeShown, writeRefusal } from "../workspace/policy";
@@ -297,6 +297,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
         selected.map((file) => file.path),
         model
       );
+      requireLevel("publish");
 
       const files: ScheduledFileSnapshot[] = [];
 
@@ -349,6 +350,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     },
 
     async update(site, scheduleId, input) {
+      requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
@@ -380,6 +382,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     },
 
     async cancel(site, scheduleId, input = {}) {
+      requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
@@ -417,6 +420,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
     },
 
     async runNow(site, scheduleId, runOptions) {
+      requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
       if (!existing) throw new GalleyError("not-found", "That scheduled release doesn't exist.");
