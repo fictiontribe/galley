@@ -5,6 +5,46 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Added
+
+- **Access tokens that expire.** A hosted install can get the site's
+  repository token from a program (`GALLEY_SITE_TOKEN_COMMAND`, with
+  `GALLEY_SITE_TOKEN_COMMAND_ENV` and `GALLEY_SITE_TOKEN_COMMAND_HOME`), set
+  in the server's environment only: run without a shell, from `/`, with a
+  short list of environment variables, 10 seconds and 16 KB of output, its
+  paths checked at start and at every run. It prints the token alone or in
+  git's credential format; the editor keeps the token in memory until shortly
+  before its stated expiry (an hour at most), runs the program at most once
+  at a time, and asks again once when the code host refuses a token.
+- **The editor's own copy of the repository** (`GALLEY_MIRROR_DIR`). A hosted
+  editor now reaches the code host only from its own copy of the repository,
+  outside the data folder, where git reads no system or global settings, no
+  `~/.netrc` and none of the site's, at an address pinned beside it that only
+  `GALLEY_SITE_REPOSITORY` in the environment changes
+  (`GALLEY_SITE_REPOSITORY_REPIN` confirms the pin when the install's record
+  differs). The site's repository exchanges versions with that copy as a pack
+  on a pipe, checked with `index-pack --strict`, with no key in reach. The
+  site's pre-push hook is run by the editor before a push, which then carries a
+  lease on what the hook was told. The generated compose files add a volume
+  for it.
+- `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`: a starter's look
+  and name from the environment.
+
+### Changed
+
+- Settings in `GIT_CONFIG_*` given to the server are no longer replaced in the
+  calls with the code host; settings in `/etc/gitconfig` are no longer read in
+  them. The key or token is handed to git by a credential helper written for
+  one call, in memory outside the data folder, instead of an askpass program
+  in the data folder.
+- `gh` no longer gets the server's secrets or runs in the checkout.
+- Current GitHub token shapes are cut out of logs, and kept tokens out of
+  every message the app shows.
+- A program the editor runs can no longer hold it up by leaving a process
+  behind that keeps its output open.
+
 ## 0.4.9 — 2026-11-26
 
 **Full built-in adapters for seven more frameworks, putting an earlier version

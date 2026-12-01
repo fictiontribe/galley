@@ -19,6 +19,14 @@ if [ "$(id -u)" = "0" ]; then
   if [ "$(stat -c %u "$DATA")" != "$(id -u node)" ]; then
     chown -Rh node:node "$DATA"
   fi
+  # The editor's own copy of the repository, when it has a folder of its own: node's alone.
+  if [ -n "${GALLEY_MIRROR_DIR:-}" ]; then
+    mkdir -p "$GALLEY_MIRROR_DIR"
+    if [ "$(stat -c %u "$GALLEY_MIRROR_DIR")" != "$(id -u node)" ]; then
+      chown -Rh node:node "$GALLEY_MIRROR_DIR"
+    fi
+    chmod 700 "$GALLEY_MIRROR_DIR"
+  fi
   exec setpriv --reuid=node --regid=node --init-groups --no-new-privs --inh-caps=-all --bounding-set=-all -- "$@"
 fi
 
