@@ -16,7 +16,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import { constants, existsSync, lstatSync, readdirSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, open, readFile, rm, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { shellQuote } from "./access";
@@ -63,8 +63,44 @@ export interface KeyFolder {
 
 export type KeyFolderResult = { ok: true; folder: KeyFolder } | { ok: false; problem: string };
 
+function installHash(dataDir: string): string {
+  return createHash("sha256").update(dataDir).digest("hex").slice(0, 12);
+}
+
 function prefixFor(dataDir: string): string {
-  return `galley-k-${createHash("sha256").update(dataDir).digest("hex").slice(0, 12)}-`;
+  return `galley-k-${installHash(dataDir)}-`;
+}
+
+/** The pre-push input folders of this install: `galley-p-<hash>-`, so its leftovers can be told from another install's. */
+function inputPrefixFor(dataDir: string): string {
+  return `galley-p-${installHash(dataDir)}-`;
+}
+
+/**
+ * A folder for one pre-push run's input: 0711, under `base` (in memory,
+ * outside the data folder), the server's user's. Removed by the caller.
+ */
+export async function makeInputFolder(base: string, dataDir: string): Promise<string> {
+  const made = await mkdtemp(join(base, inputPrefixFor(dataDir)));
+
+  // Readable by the site's user (under two users, its group), writable by the editor alone.
+  await chmod(made, 0o711);
+  const info = await lstat(made);
+
+  if (info.isSymbolicLink() || !info.isDirectory() || info.uid !== serverUid()) throw new Error(`${made} isn't a folder of the server's user's.`);
+  return made;
+}
+
+/**
+ * A pre-push input folder when there is no key folder (an install reached
+ * with its deploy key, where no key file is ever written): under the same
+ * base, outside the data folder.
+ */
+export async function inputFolderWithoutKeys(dataDir: string, env: NodeJS.ProcessEnv = process.env): Promise<string> {
+  const base = keyFolderBase(dataDir, env);
+
+  if (!base) throw new Error("neither /dev/shm nor the system's temporary folder is outside the data folder");
+  return makeInputFolder(base, dataDir);
 }
 
 /** Where key files can live for this data folder: in memory first, never inside the data folder. */
@@ -84,7 +120,7 @@ export function keyFolderBase(dataDir: string, env: NodeJS.ProcessEnv = process.
   return null;
 }
 
-/** Rule 10's programs: they exist and nobody but root (or the server's user) can change them. Null, or why not. */
+/** The programs the per-call helper names (/bin/sh, mv, cat, rm): they exist, and nobody but root (or the server's user) can change them. Null, or why not. */
 export function helperProgramsProblem(): string | null {
   for (const program of HELPER_PROGRAMS) {
     if (!existsSync(program)) return `${program} doesn't exist`;
@@ -109,9 +145,11 @@ export async function createKeyFolder(dataDir: string, env: NodeJS.ProcessEnv = 
 
   if (programs) return { ok: false, problem: programs };
   const prefix = prefixFor(dataDir);
+  const inputPrefix = inputPrefixFor(dataDir);
 
+  // This install's leftovers of a crash: key folders and pre-push input folders.
   for (const name of readdirSafe(base)) {
-    if (!name.startsWith(prefix)) continue;
+    if (!name.startsWith(prefix) && !name.startsWith(inputPrefix)) continue;
     const path = join(base, name);
 
     try {
@@ -199,15 +237,8 @@ export async function createKeyFolder(dataDir: string, env: NodeJS.ProcessEnv = 
         dispose: () => rm(call, { recursive: true, force: true }),
       };
     },
-    async inputFolder() {
-      const made = await mkdtemp(join(base, "galley-p-"));
-
-      // Readable by the site's user (under two users, its group), writable by the editor alone.
-      await chmod(made, 0o711);
-      const info = await stat(made);
-
-      if (info.uid !== serverUid()) throw new Error(`${made} isn't the server's user's.`);
-      return made;
+    inputFolder() {
+      return makeInputFolder(base, dataDir);
     },
     async dispose() {
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);

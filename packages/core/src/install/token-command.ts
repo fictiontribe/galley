@@ -20,7 +20,7 @@ import { basename, isAbsolute, resolve } from "node:path";
 import { GalleyError } from "../errors";
 import { runCommand } from "../workspace/exec";
 import { rememberRepositoryKey, setCutValues } from "../workspace/key-shapes";
-import { checkOwnedPath, insideDataFolder, isRunnableFile, realPathNearest } from "./owned-path";
+import { checkOwnedPath, insideDataFolder, isRunnableFile, NOT_ON_WINDOWS, realPathNearest } from "./owned-path";
 import { scrubLine } from "./secrets";
 
 export const TOKEN_COMMAND = "GALLEY_SITE_TOKEN_COMMAND";
@@ -142,7 +142,7 @@ interface PathProblem {
   message: string;
 }
 
-/** The checks a path the command names must pass: rules 4 and 5. Returns a problem, or null; adds a notice when it belongs to the server's user. */
+/** What a path the command names must be: outside the data folder, and changeable by its owner alone (owned-path.ts). Returns a problem, or null; notes when it belongs to the server's user. */
 function checkNamedPath(path: string, dataDir: string, what: string, ownedByServer: { value: boolean }, options: { missingOk?: boolean } = {}): PathProblem | null {
   if (insideDataFolder(path, dataDir)) return { message: `${what} ${path} is inside the data folder (${dataDir}), which the site's code can write` };
   const owned = checkOwnedPath(path, { missingOk: options.missingOk ?? true });
@@ -176,9 +176,11 @@ export interface ProgramCheck {
 }
 
 /**
- * Rules 1 to 5 for the program, every path it names, its `#!` chain, and its
- * home folder. Run at start and again before every run. Throws a GalleyError
- * whose message says which and why.
+ * The program is an absolute path to a regular file the server's user may
+ * run, and it, every path it names, its `#!` chain and its home folder are
+ * outside the data folder and changeable by their owner alone. Run at start
+ * and again before every run. Throws a GalleyError whose message says which
+ * and why.
  */
 export function checkProgram(settings: TokenCommandSettings, dataDir: string): ProgramCheck {
   const [program, ...args] = settings.argv;
@@ -192,6 +194,10 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
   const programProblem = checkNamedPath(program, dataDir, `${TOKEN_COMMAND}'s program`, owned, { missingOk: false });
 
   if (programProblem) throw refused(`${programProblem.message}.`);
+  // What runs is where the walk of the configured path ended, every link on the way checked.
+  const walked = checkOwnedPath(program);
+
+  if (!walked.ok || !walked.real) throw refused(`${TOKEN_COMMAND}'s program ${program} ${walked.reason ?? "can't be checked"}.`);
   for (const element of args) {
     for (const path of namedPathsOf(element)) {
       const problem = checkNamedPath(path, dataDir, `${TOKEN_COMMAND} names`, owned);
@@ -200,7 +206,7 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
     }
   }
   // The `#!` chain: an interpreter, its arguments, and its own `#!` if it is a script, four levels at most.
-  let current = real.real;
+  let current = walked.real;
 
   for (let level = 0; level < SHEBANG_LEVELS; level += 1) {
     const line = shebangOf(current);
@@ -209,8 +215,12 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
     const [interpreter, ...rest] = line;
 
     if (!interpreter || !isAbsolute(interpreter)) throw refused(`${TOKEN_COMMAND}'s program ${program} starts with a #! line whose interpreter isn't an absolute path.`);
-    if (basename(interpreter) === "env") throw refused(`${TOKEN_COMMAND}'s program ${program} starts with #!${interpreter}, which looks its interpreter up on PATH. Name the interpreter by its absolute path.`);
     const interpreterReal = realPathNearest(interpreter);
+
+    // `env` by its name, or by where a link to it leads: it looks the real interpreter up on PATH.
+    if (basename(interpreter) === "env" || basename(interpreterReal.real) === "env") {
+      throw refused(`${TOKEN_COMMAND}'s program ${program} starts with #!${interpreter}, which is env: it looks its interpreter up on PATH. Name the interpreter by its absolute path.`);
+    }
 
     if (!interpreterReal.exists || !isRunnableFile(interpreterReal.real)) throw refused(`${TOKEN_COMMAND}'s program ${program} names an interpreter, ${interpreter}, that isn't a file this server's user may run.`);
     const problem = checkNamedPath(interpreter, dataDir, `The interpreter of ${TOKEN_COMMAND}'s program,`, owned, { missingOk: false });
@@ -225,11 +235,11 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
     }
     current = interpreterReal.real;
   }
-  if (shebangOf(current) && current !== real.real) throw refused(`${TOKEN_COMMAND}'s program has a #! chain longer than ${SHEBANG_LEVELS} levels.`);
+  if (shebangOf(current) && current !== walked.real) throw refused(`${TOKEN_COMMAND}'s program has a #! chain longer than ${SHEBANG_LEVELS} levels.`);
   const homeProblem = checkHome(settings.home, dataDir, owned);
 
   if (homeProblem) throw refused(homeProblem);
-  return { resolved: real.real, ownedByServerUser: owned.value };
+  return { resolved: walked.real, ownedByServerUser: owned.value };
 }
 
 function checkHome(home: string, dataDir: string, owned: { value: boolean }): string | null {
@@ -254,7 +264,7 @@ export function readTokenCommand(env: NodeJS.ProcessEnv, dataDir: string, platfo
     if (envRaw || homeRaw) notices.push(`${envRaw ? TOKEN_COMMAND_ENV : TOKEN_COMMAND_HOME} is set, but ${TOKEN_COMMAND} isn't, so it is ignored.`);
     return { settings: null, notices };
   }
-  if (platform === "win32") throw refused(`${TOKEN_COMMAND} isn't available on Windows: its checks rest on file modes and process groups Windows doesn't have. Use GALLEY_SITE_TOKEN, or run the editor on Linux or macOS.`);
+  if (platform === "win32") throw refused(`${TOKEN_COMMAND} isn't available on Windows. ${NOT_ON_WINDOWS}`);
   const argv = parseCommandValue(raw);
 
   checkElements(argv);

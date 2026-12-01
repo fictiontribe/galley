@@ -650,7 +650,8 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
     return failure(
       touched,
       "That version can't be undone automatically, because later changes edited the same lines. Nothing was changed. Edit the content back by hand instead.",
-      applied.stderr.trim()
+      // git quotes the version's subject, which anyone who published could have written: no key rides along.
+      hookFailureDetail("", applied.stderr)
     );
   }
   const identity = await host.identity();

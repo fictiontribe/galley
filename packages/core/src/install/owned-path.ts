@@ -12,7 +12,7 @@
  *   nearest existing parent, so nobody but that parent's owner can make it
  *   later (as a link into the data folder, say).
  */
-import { accessSync, constants, lstatSync, realpathSync, statSync, type Stats } from "node:fs";
+import { accessSync, constants, lstatSync, readlinkSync, realpathSync, statSync, type Stats } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export interface OwnedPathResult {
@@ -71,84 +71,109 @@ export function insideDataFolder(path: string, dataDir: string): boolean {
   return isInsideOrSame(real, data) || isInsideOrSame(resolve(path), resolve(dataDir));
 }
 
-/** Every folder from `/` down to `path` (inclusive), as given. */
-function chain(path: string): string[] {
-  const out: string[] = [];
-  let current = path;
-
-  for (;;) {
-    out.unshift(current);
-    const parent = dirname(current);
-
-    if (parent === current) return out;
-    current = parent;
-  }
-}
-
 function describeOwnerProblem(info: Stats, uid: number): string | null {
   if (info.uid !== 0 && info.uid !== uid) return "belongs to another user";
   if ((info.mode & 0o022) !== 0) return (info.mode & 0o002) !== 0 ? "is writable by others" : "is writable by its group";
   return null;
 }
 
+/** The most links followed on the way to one path, as the system's own limit (ELOOP) about. */
+export const MAX_LINK_HOPS = 40;
+
+/** What the editor tells an operator on Windows, where none of these checks mean anything. */
+export const NOT_ON_WINDOWS = "On Windows this editor can't check who may change the files it trusts (file modes and owners aren't kept there), so it doesn't use them. Run it on Linux or macOS; the container image is Linux.";
+
 /**
- * Rule 5: `path` (links followed) and every folder on its way belong to root
- * or to the server's user and aren't writable by group or others. With
- * `missingOk`, a path that doesn't exist is judged by its nearest existing
- * parent. With `stickyParentOk`, that nearest parent may be root's with the
- * sticky bit (the system's temporary folder): only for a folder the editor
- * makes itself and checks again once made (and, once made, it may stand above
- * it).
+ * Nobody but its owner can change `path`: the path **as given** is walked
+ * from `/`, one name at a time, and every folder passed through and every
+ * link followed (to {@link MAX_LINK_HOPS}) must belong to root or to the
+ * server's user, and every folder must be writable by its owner alone. A link
+ * is followed where it points, from the folder it sits in, and that way is
+ * walked the same. So a link anyone else could swap, or a folder on the
+ * configured way that anyone else could write, fails, whatever it resolves
+ * to now. A root-owned link in a root-owned folder (`/bin -> /usr/bin`,
+ * `/tmp -> /private/tmp`) passes.
+ *
+ * With `missingOk`, a path that doesn't exist is judged by the walk up to its
+ * nearest existing folder. With `stickyParentOk`, a folder of root's with the
+ * sticky bit (the system's temporary folder) may stand on the way above the
+ * path: only for a folder the editor makes itself and checks again once made.
  */
 export function checkOwnedPath(path: string, options: { missingOk?: boolean; stickyParentOk?: boolean } = {}): OwnedPathResult {
-  if (process.platform === "win32") return { ok: false, reason: "can't be checked on Windows" };
+  if (process.platform === "win32") return { ok: false, reason: NOT_ON_WINDOWS };
   const uid = serverUid();
-  const { real, exists } = realPathNearest(path);
-
-  if (!exists && !options.missingOk) return { ok: false, reason: "doesn't exist" };
-  let existing = real;
-
-  if (!exists) {
-    // The nearest parent that exists.
-    while (!pathExists(existing)) {
-      const parent = dirname(existing);
-
-      if (parent === existing) break;
-      existing = parent;
-    }
-  }
+  const fail = (reason: string, at?: string): OwnedPathResult => ({ ok: false, reason: at ? `${reason} (${at})` : reason });
   let ownedByServerUser = false;
+  /** A sticky, everyone-writable folder of root's passed with `stickyParentOk`: allowed above the path, never as the path itself. */
+  let stickyTarget: string | null = null;
+  const judge = (at: string, info: Stats): string | null => {
+    if (info.uid === uid && uid !== 0) ownedByServerUser = true;
+    if (info.isSymbolicLink()) return info.uid !== 0 && info.uid !== uid ? "belongs to another user" : null;
+    const problem = describeOwnerProblem(info, uid);
 
-  for (const step of chain(existing)) {
+    if (!problem) return null;
+    if (options.stickyParentOk && info.isDirectory() && info.uid === 0 && (info.mode & 0o1000) !== 0) {
+      stickyTarget = at;
+      return null;
+    }
+    return problem;
+  };
+  let rootInfo: Stats;
+
+  try {
+    rootInfo = lstatSync("/");
+  } catch {
+    return fail("can't be read", "/");
+  }
+  const rootProblem = judge("/", rootInfo);
+
+  if (rootProblem) return fail(rootProblem, "/");
+  let current = "/";
+  const todo = resolve(path).split("/").filter(Boolean);
+  let hops = 0;
+
+  while (todo.length > 0) {
+    const name = todo.shift()!;
+
+    if (name === ".") continue;
+    if (name === "..") {
+      current = dirname(current);
+      continue;
+    }
+    const next = join(current, name);
     let info: Stats;
 
     try {
-      info = lstatSync(step);
+      info = lstatSync(next);
     } catch {
-      return { ok: false, reason: `can't be read (${step})`, real };
+      if (!options.missingOk) return fail("doesn't exist", next);
+      // Missing from here on: nobody but the owner of `current` (checked) can make it.
+      return { ok: true, ownedByServerUser, real: join(next, ...todo) };
     }
-    if (info.isSymbolicLink()) return { ok: false, reason: `has a link on its way (${step})`, real };
-    const problem = describeOwnerProblem(info, uid);
-    const sticky = (info.mode & 0o1000) !== 0 && info.uid === 0;
+    const problem = judge(next, info);
 
-    // The system's temporary folder (root's, sticky) may stand above a folder the editor makes and owns itself: nobody else can replace what is in it.
-    const stickyAllowed = options.stickyParentOk && sticky && problem !== "belongs to another user" && (exists ? step !== real : step === existing);
+    if (problem) return fail(problem, next);
+    if (info.isSymbolicLink()) {
+      hops += 1;
+      if (hops > MAX_LINK_HOPS) return fail(`has more than ${MAX_LINK_HOPS} links on its way`, next);
+      let target: string;
 
-    if (problem && !stickyAllowed) {
-      return { ok: false, reason: step === real ? problem : `${problem} (${step})`, real };
+      try {
+        target = readlinkSync(next);
+      } catch {
+        return fail("can't be read", next);
+      }
+      // Where the link points, walked from the folder it sits in (or from `/`).
+      if (isAbsolute(target)) current = "/";
+      todo.unshift(...target.split("/").filter(Boolean));
+      continue;
     }
-    if (info.uid === uid && uid !== 0) ownedByServerUser = true;
+    if (todo.length > 0 && !info.isDirectory()) return fail("isn't a folder", next);
+    current = next;
   }
-  return { ok: true, ownedByServerUser, real };
-}
-
-function pathExists(path: string): boolean {
-  try {
-    lstatSync(path);
-    return true;
-  } catch {
-    return false;
-  }
+  // The path itself may never be the everyone-writable folder: only stand above it.
+  if (stickyTarget === current) return fail("is writable by others", current);
+  return { ok: true, ownedByServerUser, real: current };
 }
 
 /** The path as the operator would recognise it in a sentence: the real one, when it differs. */
@@ -169,8 +194,9 @@ export function ownPrivateFolderProblem(path: string): string | null {
   }
   if (info.isSymbolicLink()) return "is a link";
   if (!info.isDirectory()) return "isn't a folder";
-  if (process.platform !== "win32" && info.uid !== serverUid()) return "belongs to another user";
-  if (process.platform !== "win32" && (info.mode & 0o777) !== 0o700) return `has mode ${(info.mode & 0o777).toString(8)}, not 700`;
+  if (process.platform === "win32") return NOT_ON_WINDOWS;
+  if (info.uid !== serverUid()) return "belongs to another user";
+  if ((info.mode & 0o777) !== 0o700) return `has mode ${(info.mode & 0o777).toString(8)}, not 700`;
   return null;
 }
 

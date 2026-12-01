@@ -33,8 +33,8 @@ import { killTree, runCommand, spawnOptions, type RunResult } from "../workspace
 import { runGitAt, gitEnv, type SitePush, type SiteRemote, type SiteRemoteLook } from "../workspace/git";
 import { classifyPushError, parseRemoteUrl, redactRemoteUrl } from "../workspace/remote";
 import { tokenUserName, redactAddress } from "./address";
-import { NOWHERE_SAFE, writeExclusive, type KeyFolder } from "./key-folder";
-import { checkOwnedPath, insideDataFolder, ownPrivateFolderProblem, serverUid } from "./owned-path";
+import { inputFolderWithoutKeys, NOWHERE_SAFE, writeExclusive, type KeyFolder } from "./key-folder";
+import { checkOwnedPath, insideDataFolder, NOT_ON_WINDOWS, ownPrivateFolderProblem, serverUid } from "./owned-path";
 import { runPrePush } from "./prepush";
 import { describeAddress, KEY_UNAVAILABLE, RepositoryKeyError, type KeyPurpose, type KeySource } from "./token-command";
 
@@ -55,7 +55,7 @@ export const PRE_PUSH_STOPPED =
 export const BEHIND_AT_PUSH =
   "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.";
 
-/** Section 8's sentence: the record in the data folder names another address than the pin. */
+/** What every refused call says when the install's record in the data folder names another address than the pin. */
 export function pinDiffers(pinned: string, record: string | null): string {
   return `This editor is pinned to ${pinned}, but the record in its data folder, which the site's code can write, now ${record ? `names ${record}` : "names no repository, or can't be read"}. Nothing was sent to either. If ${pinned} is right, start it once with GALLEY_SITE_REPOSITORY_REPIN=${pinned}. If the repository really moved, set GALLEY_SITE_REPOSITORY to its new address yourself; don't copy ${record ? "that address" : "anything"} from here.`;
 }
@@ -350,7 +350,7 @@ export function copyEnvironment(input: {
 /** The operator's `http.sslVerify=false` (in GIT_CONFIG_*), or GIT_SSL_NO_VERIFY: a server that turned off checking who it talks to. */
 export function sslVerifyOff(env: NodeJS.ProcessEnv): boolean {
   if (env.GIT_SSL_NO_VERIFY !== undefined && env.GIT_SSL_NO_VERIFY !== "") return true;
-  return operatorConfig(env).some(([key, value]) => /^http\.(.*\.)?sslverify$/i.test(key) && /^(false|no|off|0)$/i.test(value.trim()));
+  return operatorConfig(env).some(([key, value]) => /^http\.(.*\.)?sslverify$/i.test(key) && /^(|false|no|off|0)$/i.test(value.trim()));
 }
 
 // ─────────────────────────────────────────────────────────────── the copy
@@ -375,6 +375,8 @@ export interface EditorCopyOptions {
   log(line: string): void;
   /** The process's environment the calls are built from. Default: process.env. */
   env?: NodeJS.ProcessEnv;
+  /** Tests: the platform to behave as. */
+  platform?: NodeJS.Platform;
   limits?: { maxInputSize?: number; now?: () => number; tidyEvery?: number };
 }
 
@@ -474,6 +476,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
   }
 
   function requireDir(): string {
+    // Every check of the copy rests on owners and modes, which Windows doesn't keep: said plainly, before anything else.
+    if ((options.platform ?? process.platform) === "win32") throw new CopyRefusal(NOT_ON_WINDOWS);
     if (!dir) throw new CopyRefusal(NOWHERE_FOR_COPY);
     return dir;
   }
@@ -1237,12 +1241,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
         remote: input.remote,
         address: pin.address,
         lines: [{ localRef: input.localRef, localOid: input.commit, remoteRef: `refs/heads/${input.branch}`, remoteOid: record ?? zeros(pin.objectFormat) }],
-        inputBase: async () => {
-          const folder = options.keyFolder();
-
-          if (!folder) throw new RepositoryKeyError(NOWHERE_SAFE);
-          return folder.inputFolder();
-        },
+        // The input file needs a folder outside the data folder, never a key: without a key folder (a deploy key's install), one of its own.
+        inputBase: () => options.keyFolder()?.inputFolder() ?? inputFolderWithoutKeys(dataDir, baseEnv()),
       });
 
       if (!hook.ok) return { pushed: false, pushError: PRE_PUSH_STOPPED, ...(hook.output ? { detail: redactRemoteUrl(hook.output) } : {}) };
@@ -1317,12 +1317,17 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
   const copy: EditorCopy = {
     dir,
     readPin() {
-      if (!dir || !existsSync(stateDir)) return null;
-      if (!existsSync(state.pinPath) && !isLink(state.pinPath)) throw new CopyRefusal(COPY_REFUSED, "its pinned address is missing");
+      if (!dir || (!existsSync(stateDir) && !isLink(stateDir))) return null;
+      const why = (reason: string): never => {
+        sayOnce(`pin:${reason}`, `The editor's copy of the repository was refused: ${reason}. Nothing was sent to the code host.`);
+        throw new CopyRefusal(COPY_REFUSED, reason);
+      };
+
+      if (!existsSync(state.pinPath) && !isLink(state.pinPath)) why("its pinned address is missing (a copy without its pin is never re-pinned: remove state/, with GALLEY_SITE_REPOSITORY set, to start again)");
       try {
         return readPinFile(state.pinPath);
       } catch (error) {
-        throw new CopyRefusal(COPY_REFUSED, (error as Error).message);
+        return why((error as Error).message);
       }
     },
     hasState: () => Boolean(dir) && (existsSync(stateDir) || isLink(stateDir)),

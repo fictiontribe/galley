@@ -563,10 +563,14 @@ export function createInstall(options: InstallOptions): Install {
         throw new GalleyError("invalid", "Paste the access key this editor should use for the repository.");
       }
     }
-    // A pin means "connected": no other address is checked or connected while one exists.
-    const pinned = usesCopy(address.url) ? pinnedNow() : null;
+    // A pin means "connected": no other address, not even a folder on this server, is checked or connected while one
+    // exists. And a copy whose pin can't be read (missing, a link, another mode, damaged) refuses here, before anything
+    // is recorded or the site's folder is emptied: it is never connected over.
+    if (copy.hasState()) {
+      const pinned = copy.readPin();
 
-    if (pinned && pinForm(address.url) !== pinned.address) throw new CopyRefusal(pinDiffers(pinned.address, pinForm(address.url)));
+      if (pinned && (!usesCopy(address.url) || pinForm(address.url) !== pinned.address)) throw new CopyRefusal(pinDiffers(pinned.address, redactAddress(address.url)));
+    }
     return { address, access, token, branch, folder };
   }
 

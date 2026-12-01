@@ -37,8 +37,9 @@ export const NEWEST_GIT = major > 2 || (major === 2 && minor >= 54);
 
 /**
  * Where programs, homes and copies live in these tests: outside the data
- * folder, and in folders nobody but this user (or root) can change, as rule 5
- * asks. Not the system's temporary folder: on Linux it is everyone's.
+ * folder, and in folders nobody but this user (or root) can change, as the
+ * editor's checks of the paths it trusts ask. Not the system's temporary
+ * folder: on Linux it is everyone's.
  */
 const programsRoot = (() => {
   const base = process.env.GALLEY_TEST_PROGRAMS ?? resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", ".test-programs");
@@ -409,6 +410,10 @@ export async function reachInstall(options: {
   processEnv?: NodeJS.ProcessEnv;
   limits?: InstallReach["limits"];
   start?: boolean;
+  /** GALLEY_ALLOW_LOCAL_REPOSITORIES. */
+  allowLocal?: boolean;
+  /** The key folder as start-up made it (default: made now). */
+  keyFolder?: Awaited<ReturnType<typeof createKeyFolder>>;
 }): Promise<ReachInstall> {
   const home = options.home ?? tempDir("reach-home-");
   const mirror = options.mirror === null ? null : (options.mirror ?? mirrorDir());
@@ -435,7 +440,7 @@ export async function reachInstall(options: {
   const notices: string[] = [];
   const settingsRead = readReach(env, home);
   const mirrorUsed = settingsRead.mirror.dir ?? "";
-  const keyFolder = await createKeyFolder(home);
+  const keyFolder = options.keyFolder ?? (await createKeyFolder(home));
 
   install = createInstall({
     store,
@@ -445,6 +450,7 @@ export async function reachInstall(options: {
     startersDir,
     installDependencies: async () => {},
     notice: (line) => notices.push(line),
+    ...(options.allowLocal ? { allowLocalRepositories: true } : {}),
     reach: {
       settings: settingsRead,
       handedEnv: env,

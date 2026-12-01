@@ -184,6 +184,10 @@ describe.runIf(POSIX)("the repository key's program at the server", () => {
     expect(lines.join("\n")).not.toContain(key.slice(0, 30));
     expect(lines.join("\n")).not.toContain(key.slice(-30));
     // Values only known by value: cut in an error's message and detail.
+    // A key of a known shape that this editor never held is cut too (a code host's error can quote one).
+    const shaped = `ghs_7654321_${"eyJ0eXAiOiJKV1QifQ"}.${"Qm9keQ".repeat(10)}.sig_-x`;
+
+    expect(JSON.stringify(errorBody("git", `failed: ${shaped}`, `remote: ${shaped}`))).not.toContain(shaped.slice(0, 24));
     rememberRepositoryKey("opaque-key-no-shape-0067");
     expect(JSON.stringify(errorBody("git", "failed with opaque-key-no-shape-0067", "detail opaque-key-no-shape-0067"))).not.toContain("opaque-key-no-shape-0067");
   });
