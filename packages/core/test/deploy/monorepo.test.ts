@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 afterAll(cleanupAll);
 
-function makeMonorepo(): string {
+function makeMonorepo(next = false): string {
   const root = tempDir("deploy-mono-");
 
   writeTree(root, {
@@ -59,6 +59,21 @@ function makeMonorepo(): string {
   symlinkSync("./.pnpm/root-tool@1.0.0/node_modules/root-tool", join(root, "node_modules/root-tool"), "dir");
   mkdirSync(join(root, "apps/site/node_modules/@demo"), { recursive: true });
   symlinkSync("../../../../packages/greeting", join(root, "apps/site/node_modules/@demo/greeting"), "dir");
+  if (next) {
+    writeTree(root, {
+      "apps/site/next.config.mjs": 'export default { output: "export" };\n',
+      "apps/site/build.mjs": readFileSync(join(root, "apps/site/build.mjs"), "utf8") + [
+        'import { realpathSync } from "node:fs";',
+        'import { createRequire } from "node:module";',
+        'import { resolve, sep } from "node:path";',
+        'const require = createRequire(import.meta.url);',
+        'const root = realpathSync("../..");',
+        'for (const file of [require.resolve("root-tool"), require.resolve("@demo/greeting"), "../../packages/greeting/node_modules/shout-dep/index.mjs"]) {',
+        '  if (!realpathSync(resolve(file)).startsWith(root + sep)) throw new Error("Dependency escaped the build root");',
+        '}',
+      ].join("\n"),
+    });
+  }
   sh(root, "init", "-q", "-b", "main");
   sh(root, "add", "-A");
   sh(root, "commit", "-q", "-m", "Published");
@@ -66,8 +81,8 @@ function makeMonorepo(): string {
 }
 
 describe("a site in a monorepo sub-folder", () => {
-  it("goes live with the published workspace package and shared files; a preview with the edited ones", async () => {
-    const root = makeMonorepo();
+  it.each([false, true])("goes live with published workspace code; a preview with edits (Next.js: %s)", async (next) => {
+    const root = makeMonorepo(next);
     const siteRoot = join(root, "apps/site");
 
     fake = await startFakeCloudflare();
