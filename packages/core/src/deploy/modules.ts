@@ -14,9 +14,11 @@
  * `node_modules` (`@acme/ui -> ../../packages/ui`) — it is rebuilt entry by
  * entry: links to workspace packages point at the worktree's copy (the
  * published one), everything else at the installed package as it is.
+ * Next.js builds instead copy the installed files inside the worktree so
+ * Turbopack can resolve them without crossing its filesystem root.
  */
-import { existsSync } from "node:fs";
-import { lstat, mkdir, readdir, readlink, realpath, symlink } from "node:fs/promises";
+import { constants, existsSync } from "node:fs";
+import { copyFile, lstat, mkdir, readdir, readlink, realpath, symlink } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** Folders never searched for `node_modules`: version history, build caches, build output. */
@@ -124,4 +126,79 @@ export async function linkInstalledPackages(top: string, worktree: string): Prom
     linked += 1;
   }
   return linked;
+}
+
+/**
+ * Turbopack cannot resolve packages through links outside its filesystem root.
+ * Copy installed files into the checkout, retaining links within that copy and
+ * redirecting workspace packages to their published source. Copy-on-write is
+ * used where supported; hard links would let a build change the live install.
+ */
+export async function copyInstalledPackages(top: string, worktree: string): Promise<number> {
+  top = await realpath(top);
+  const folders = (await findModuleFolders(top)).filter((rel) => existsSync(dirname(join(worktree, rel))) && !existsSync(join(worktree, rel)));
+  const copies = new Map<string, string>();
+
+  // Register every module folder before copying: pnpm links can reach another
+  // workspace's store, and a site's whole node_modules may itself be a link.
+  for (const rel of folders) {
+    copies.set(join(top, rel), join(worktree, rel));
+    copies.set(await realpath(join(top, rel)), join(worktree, rel));
+  }
+
+  function copiedPath(target: string): string | null {
+    for (const [source, destination] of [...copies].sort(([a], [b]) => b.length - a.length)) {
+      const rel = relative(source, target);
+
+      if (rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))) return join(destination, rel);
+    }
+    return null;
+  }
+
+  async function copy(from: string, to: string): Promise<void> {
+    const info = await lstat(from);
+
+    if (info.isSymbolicLink()) {
+      const target = resolve(dirname(from), await readlink(from));
+      const workspace = workspacePath(top, target);
+      const destination = workspace !== null ? join(worktree, workspace) : copiedPath(target);
+
+      if (destination !== null) {
+        await symlink(relative(dirname(to), destination), to, (await lstat(target).catch(() => null))?.isDirectory() ? "dir" : "file");
+        return;
+      }
+      // An external package store: bring it inside too. Register it first so
+      // repeated references and dependency cycles become internal links.
+      const actual = await realpath(from);
+      const existing = copiedPath(actual);
+
+      if (existing !== null) {
+        await symlink(relative(dirname(to), existing), to, (await lstat(actual)).isDirectory() ? "dir" : "file");
+      } else {
+        // A pnpm package's dependencies live beside it in its virtual store's
+        // node_modules, not inside the package. Copy that resolution context.
+        let container = dirname(actual);
+
+        while (dirname(container) !== container && container.split(sep).at(-1) !== "node_modules") container = dirname(container);
+        if (container.split(sep).at(-1) === "node_modules") {
+          const into = join(dirname(to), ".galley-dependencies", String(copies.size), "node_modules");
+
+          copies.set(container, into);
+          await copy(container, into);
+          await symlink(relative(dirname(to), join(into, relative(container, actual))), to, (await lstat(actual)).isDirectory() ? "dir" : "file");
+        } else {
+          copies.set(actual, to);
+          await copy(actual, to);
+        }
+      }
+    } else if (info.isDirectory()) {
+      await mkdir(to, { recursive: true });
+      for (const name of await readdir(from)) await copy(join(from, name), join(to, name));
+    } else {
+      await copyFile(from, to, constants.COPYFILE_FICLONE);
+    }
+  }
+
+  for (const rel of folders) await copy(await realpath(join(top, rel)), join(worktree, rel));
+  return folders.length;
 }
