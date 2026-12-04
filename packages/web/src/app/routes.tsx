@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { LINK_PATHS } from "@galley/core/install/accounts";
 import { useHostedInstall } from "@/lib/stores/meta";
-import { Allowed } from "@/features/accounts/NotYours";
+import { Allowed, SidebarAllowed } from "@/features/accounts/NotYours";
 import { LoginScreen } from "@/screens/login/LoginScreen";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { SitesScreen } from "@/screens/sites/SitesScreen";
@@ -74,23 +74,23 @@ export function AppRoutes() {
       </Route>
       <Route path="/sites/:siteId" element={<SiteFrame />}>
         <Route index element={<SiteHomeScreen />} />
-        <Route path="c/:collectionId" element={<CollectionScreen />} />
+        <Route path="c/:collectionId" element={<SidebarAllowed item="content" collectionParam><CollectionScreen /></SidebarAllowed>} />
         <Route path="edit" element={<EditorScreen />} />
-        <Route path="proof" element={<ProofScreen />} />
-        <Route path="media" element={<MediaScreen />} />
-        <Route path="forms" element={<FormsScreen />} />
-        <Route path="forms/:formId" element={<FormsScreen />} />
-        <Route path="scripts" element={<ScriptsScreen />} />
-        <Route path="brand" element={<BrandScreen />} />
-        <Route path="visibility" element={<VisibilityScreen />} />
-        <Route path="languages" element={<LanguagesScreen />} />
-        <Route path="inbox" element={<Allowed route="GET /api/sites/:siteId/inbox"><InboxScreen /></Allowed>} />
-        <Route path="history" element={<HistoryScreen />} />
-        <Route path="online" element={<OnlineScreen />} />
-        <Route path="redirects" element={<RedirectsScreen />} />
-        <Route path="import" element={<ImportScreen />} />
-        <Route path="settings" element={<Allowed route="PUT /api/sites/:siteId/config"><SiteSettingsScreen /></Allowed>} />
-        <Route path="plugins" element={<Allowed route="POST /api/plugins/enabled"><SitePluginsScreen /></Allowed>} />
+        <Route path="proof" element={<SidebarAllowed item="proof"><ProofScreen /></SidebarAllowed>} />
+        <Route path="media" element={<SidebarAllowed item="media"><MediaScreen /></SidebarAllowed>} />
+        <Route path="forms" element={<SidebarAllowed item="forms"><FormsScreen /></SidebarAllowed>} />
+        <Route path="forms/:formId" element={<SidebarAllowed item="forms"><FormsScreen /></SidebarAllowed>} />
+        <Route path="scripts" element={<SidebarAllowed item="scripts"><ScriptsScreen /></SidebarAllowed>} />
+        <Route path="brand" element={<SidebarAllowed item="brand"><BrandScreen /></SidebarAllowed>} />
+        <Route path="visibility" element={<SidebarAllowed item="visibility"><VisibilityScreen /></SidebarAllowed>} />
+        <Route path="languages" element={<SidebarAllowed item="languages"><LanguagesScreen /></SidebarAllowed>} />
+        <Route path="inbox" element={<Allowed route="GET /api/sites/:siteId/inbox"><SidebarAllowed item="inbox"><InboxScreen /></SidebarAllowed></Allowed>} />
+        <Route path="history" element={<SidebarAllowed item="history"><HistoryScreen /></SidebarAllowed>} />
+        <Route path="online" element={<SidebarAllowed item="online"><OnlineScreen /></SidebarAllowed>} />
+        <Route path="redirects" element={<SidebarAllowed item="redirects"><RedirectsScreen /></SidebarAllowed>} />
+        <Route path="import" element={<SidebarAllowed item="content"><ImportScreen /></SidebarAllowed>} />
+        <Route path="settings" element={<Allowed route="PUT /api/sites/:siteId/config"><SidebarAllowed item="settings"><SiteSettingsScreen /></SidebarAllowed></Allowed>} />
+        <Route path="plugins" element={<Allowed route="POST /api/plugins/enabled"><SidebarAllowed item="settings"><SitePluginsScreen /></SidebarAllowed></Allowed>} />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>
     </Routes>

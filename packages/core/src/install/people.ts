@@ -15,7 +15,30 @@
 import { PRODUCT } from "../brand";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { GalleyError } from "../errors";
-import { ACCOUNT_ROLES, INVITATION_DAYS, PASSWORD_LINK_MINUTES, ROLE_ACCESS, type Account, type AccountRole, type AccountSession, type Invitation, type LinkPreview, type OperatorAccount, type PeopleAccount } from "./accounts";
+import {
+  ACCOUNT_ROLES,
+  INVITATION_DAYS,
+  MAX_CUSTOM_ROLES,
+  normalizeSidebarPolicy,
+  normalizeUserSidebarPreference,
+  PASSWORD_LINK_MINUTES,
+  ROLE_ACCESS,
+  ROLE_DESCRIPTION_MAX,
+  ROLE_NAME_MAX,
+  ROLE_NAMES,
+  type Account,
+  type AccountRole,
+  type AccountSession,
+  type CustomRole,
+  type CustomRoleInput,
+  type CustomRolePatch,
+  type Invitation,
+  type LinkPreview,
+  type OperatorAccount,
+  type PeopleAccount,
+  type RoleSidebarPolicy,
+  type UserSidebarPreference,
+} from "./accounts";
 import { nameKey, tidyName } from "./names";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 import { hasOwner, otherIssuer, PROVIDER_LOGOUT_KEPT_MS, PROVIDER_LOGOUTS_KEPT, sha256Hex, signsInWithPassword, spendSetupCode, TOMBSTONES_KEPT, type InstallStateFile, type InstallStore, type StoredAccount, type StoredLink, type StoredTombstone } from "./state";
@@ -206,7 +229,10 @@ export interface PeopleService {
   /** A starting value (GALLEY_OWNER_NAME / GALLEY_OWNER_EMAIL): fills in what the owner is missing. False when nothing was missing or the e-mail is taken. */
   completeOwner(input: { name?: string; email?: string }): Promise<boolean>;
 
-  invite(byId: string, input: { email: string; role: AccountRole }): Promise<{ invitation: Invitation; link: MadeLink }>;
+  invite(
+    byId: string,
+    input: { email: string; role: AccountRole; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null }
+  ): Promise<{ invitation: Invitation; link: MadeLink }>;
   /** Takes an invitation back; its link stops working. Returns what it was. */
   cancelInvitation(byId: string, invitationId: string): Promise<Invitation>;
   /** Writes down whether a link's e-mail went out. */
@@ -217,7 +243,28 @@ export interface PeopleService {
    * their open links (each was made for the old one).
    */
   /** `byId` null: the server's access token, which may only switch an account off. */
-  change(byId: string | null, accountId: string, input: { role?: AccountRole; disabled?: boolean; email?: string }): Promise<{ before: Account; after: Account }>;
+  change(
+    byId: string | null,
+    accountId: string,
+    input: {
+      role?: AccountRole;
+      disabled?: boolean;
+      email?: string;
+      customRoleId?: string | null;
+      customRoleName?: string | null;
+      sidebarPolicy?: RoleSidebarPolicy | null;
+    }
+  ): Promise<{ before: Account; after: Account }>;
+  /** Lists all custom roles configured on this install. */
+  listRoles(): CustomRole[];
+  /** Creates a new custom role (owner / manage only). */
+  createRole(byId: string | null, input: CustomRoleInput): Promise<CustomRole>;
+  /** Updates a custom role and keeps assigned accounts' base roles synced (preserving the last-owner invariant). */
+  updateRole(byId: string | null, roleId: string, patch: CustomRolePatch): Promise<CustomRole>;
+  /** Deletes a custom role, reverting assigned accounts to their built-in base role. */
+  deleteRole(byId: string | null, roleId: string): Promise<void>;
+  /** Saves a user's own sidebar layout preference (order, hidden items, active mode, saved custom modes). */
+  setSidebarPreference(accountId: string, pref: UserSidebarPreference): Promise<UserSidebarPreference>;
   /** Removes someone: their sessions and open links end at once. */
   /**
    * Deletes an account. One that signs in through the identity provider is
@@ -296,7 +343,11 @@ function operatorAccount(stored: StoredAccount, issuer: string): OperatorAccount
   return { id: stored.id, role: stored.role, disabled: stored.disabled, subject: stored.identity?.issuer === issuer ? stored.identity.subject : null };
 }
 
-export function publicAccount(stored: StoredAccount): Account {
+export function publicAccount(stored: StoredAccount, customRoles?: CustomRole[]): Account {
+  const resolvedRole = stored.customRoleId ? (customRoles?.find((candidate) => candidate.id === stored.customRoleId) ?? null) : null;
+  const customRoleId = stored.customRoleId ?? undefined;
+  const customRoleName = stored.customRoleName ?? resolvedRole?.name ?? undefined;
+
   return {
     id: stored.id,
     name: stored.name,
@@ -306,11 +357,61 @@ export function publicAccount(stored: StoredAccount): Account {
     lastSeenAt: stored.lastSeenAt,
     disabled: stored.disabled,
     ...(stored.incomplete ? { incomplete: true } : {}),
+    ...(customRoleId ? { customRoleId } : {}),
+    ...(customRoleName ? { customRoleName } : {}),
   };
 }
 
-function publicInvitation(link: StoredLink): Invitation {
-  return { id: link.id, email: link.email, role: link.role ?? "contributor", invitedBy: link.createdByName, createdAt: link.createdAt, expiresAt: link.expiresAt, emailed: link.emailed };
+function publicInvitation(link: StoredLink, customRoles?: CustomRole[]): Invitation {
+  const resolvedRole = link.customRoleId ? (customRoles?.find((candidate) => candidate.id === link.customRoleId) ?? null) : null;
+  const customRoleId = link.customRoleId ?? undefined;
+  const customRoleName = link.customRoleName ?? resolvedRole?.name ?? undefined;
+
+  return {
+    id: link.id,
+    email: link.email,
+    role: link.role ?? "contributor",
+    ...(customRoleId ? { customRoleId } : {}),
+    ...(customRoleName ? { customRoleName } : {}),
+    invitedBy: link.createdByName,
+    createdAt: link.createdAt,
+    expiresAt: link.expiresAt,
+    emailed: link.emailed,
+  };
+}
+
+const BUILTIN_ROLE_KEYS = new Set(ACCOUNT_ROLES.map((role) => ROLE_NAMES[role].toLowerCase()));
+
+function cleanRoleName(raw: unknown): string {
+  const name = typeof raw === "string" ? tidyName(raw) : "";
+
+  if (!name) throw new GalleyError("invalid", "Give this role a name.");
+  if ([...name].length > ROLE_NAME_MAX) throw new GalleyError("invalid", `Keep the role name under ${ROLE_NAME_MAX} characters.`);
+  if (/[<>]/.test(name)) throw new GalleyError("invalid", "A role name can't contain < or >.");
+  if (BUILTIN_ROLE_KEYS.has(name.toLowerCase())) {
+    throw new GalleyError("conflict", `“${name}” is a built-in role name. Choose a different name.`);
+  }
+  return name;
+}
+
+function cleanRoleDescription(raw: unknown): string {
+  if (raw === undefined || raw === null) return "";
+  const text = typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
+
+  if ([...text].length > ROLE_DESCRIPTION_MAX) {
+    throw new GalleyError("invalid", `Keep the role description under ${ROLE_DESCRIPTION_MAX} characters.`);
+  }
+  return text;
+}
+
+function cleanOptionalRoleName(raw: unknown): string | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const name = typeof raw === "string" ? tidyName(raw) : "";
+
+  if (!name) return undefined;
+  if ([...name].length > ROLE_NAME_MAX) throw new GalleyError("invalid", `Keep the role name under ${ROLE_NAME_MAX} characters.`);
+  if (/[<>]/.test(name)) throw new GalleyError("invalid", "A role name can't contain < or >.");
+  return name;
 }
 
 /** An e-mail address as it is kept and compared: trimmed and lower-case. Throws a plain refusal for one that can't be an address. */
@@ -487,28 +588,45 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     list() {
       const state = store.read();
       const at = now();
+      const customRoles = state.customRoles ?? [];
 
       return {
         // Owners see how each signs in: the subject at the provider, for those who sign in through it.
-        accounts: state.accounts.map((account) => ({ ...publicAccount(account), ...(account.identity ? { subject: account.identity.subject } : {}) })),
+        accounts: state.accounts.map((account) => ({ ...publicAccount(account, customRoles), ...(account.identity ? { subject: account.identity.subject } : {}) })),
         invitations: state.links
           .filter((link) => link.kind === "invitation" && Date.parse(link.expiresAt) > at)
-          .map(publicInvitation)
+          .map((link) => publicInvitation(link, customRoles))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       };
     },
 
     get(id) {
-      const account = ID.test(id) ? store.account(id) : null;
+      if (!ID.test(id)) return null;
+      const state = store.read();
+      const account = state.accounts.find((candidate) => candidate.id === id);
 
-      return account ? publicAccount(account) : null;
+      return account ? publicAccount(account, state.customRoles ?? []) : null;
     },
 
     session(id) {
-      const stored = ID.test(id) ? store.account(id) : null;
+      if (!ID.test(id)) return null;
+      const state = store.read();
+      const stored = state.accounts.find((candidate) => candidate.id === id);
+
+      if (!stored) return null;
+      const customRoles = state.customRoles ?? [];
+      const customRole = stored.customRoleId ? customRoles.find((candidate) => candidate.id === stored.customRoleId) : undefined;
+      const sidebarPolicy = stored.sidebarPolicy ?? customRole?.sidebar ?? null;
+      const sidebarPreference = stored.sidebarPreference ?? null;
 
       // Whether they sign in through the provider is theirs to know (no password to change, a name the only thing to add); never which subject.
-      return stored ? { ...publicAccount(stored), access: [...ROLE_ACCESS[stored.role]], ...(stored.identity ? { viaProvider: true as const } : {}) } : null;
+      return {
+        ...publicAccount(stored, customRoles),
+        access: [...ROLE_ACCESS[stored.role]],
+        ...(stored.identity ? { viaProvider: true as const } : {}),
+        ...(sidebarPolicy ? { sidebarPolicy: structuredClone(sidebarPolicy) } : {}),
+        ...(sidebarPreference ? { sidebarPreference: structuredClone(sidebarPreference) } : {}),
+      };
     },
 
     signInWith() {
@@ -951,6 +1069,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       const email = normalizeEmail(input.email);
 
       if (!ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
+      const customRoleName = cleanOptionalRoleName(input.customRoleName);
+      const sidebarPolicy = input.sidebarPolicy ? normalizeSidebarPolicy(input.sidebarPolicy) : undefined;
       let result: { invitation: Invitation; link: MadeLink } | null = null;
 
       await store.update((draft) => {
@@ -964,10 +1084,34 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (draft.links.some((link) => link.kind === "invitation" && link.email === email)) {
           throw new GalleyError("conflict", "That e-mail has an open invitation already. Take it back first to make a new one.");
         }
-        const { stored, made } = mintLink({ kind: "invitation", email, role: input.role, accountId: null, createdBy: by.id, createdByName: by.name }, INVITATION_DAYS * 24 * 60 * 60_000);
+        const customRoles = draft.customRoles ?? [];
+        let effectiveRole: AccountRole = input.role;
+        let customRoleId: string | undefined;
+
+        if (typeof input.customRoleId === "string" && input.customRoleId.trim()) {
+          const found = customRoles.find((candidate) => candidate.id === input.customRoleId);
+
+          if (!found) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+          customRoleId = found.id;
+          effectiveRole = found.baseRole;
+        }
+        const { stored, made } = mintLink(
+          {
+            kind: "invitation",
+            email,
+            role: effectiveRole,
+            ...(customRoleId ? { customRoleId } : {}),
+            ...(!customRoleId && customRoleName ? { customRoleName } : {}),
+            ...(!customRoleId && sidebarPolicy ? { sidebarPolicy } : {}),
+            accountId: null,
+            createdBy: by.id,
+            createdByName: by.name,
+          },
+          INVITATION_DAYS * 24 * 60 * 60_000
+        );
 
         draft.links.push(stored);
-        result = { invitation: publicInvitation(stored), link: made };
+        result = { invitation: publicInvitation(stored, customRoles), link: made };
       });
       return result!;
     },
@@ -981,7 +1125,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (!link) throw new GalleyError("not-found", "That invitation isn't open any more: it was used, taken back or it ran out.");
         draft.links = draft.links.filter((candidate) => candidate !== link);
-        removed = publicInvitation(link);
+        removed = publicInvitation(link, draft.customRoles ?? []);
       });
       return removed!;
     },
@@ -997,19 +1141,81 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     async change(byId, accountId, input) {
       if (input.role !== undefined && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
       const email = input.email === undefined ? undefined : normalizeEmail(input.email);
+      const customRoleName = input.customRoleName === undefined ? undefined : (cleanOptionalRoleName(input.customRoleName) ?? null);
+      const normalizedPolicy = input.sidebarPolicy === undefined ? undefined : input.sidebarPolicy === null ? null : normalizeSidebarPolicy(input.sidebarPolicy);
       let before: Account | null = null;
       let after: Account | null = null;
-      let ended = false;
+      let changedSessions = false;
 
       // The token ends access, never grants it: no role, no e-mail, never switching someone on.
-      if (byId === null && (input.role !== undefined || input.email !== undefined || input.disabled !== true)) throw new GalleyError("forbidden", TOKEN_ONLY_SWITCHES_OFF);
+      if (
+        byId === null &&
+        (input.role !== undefined ||
+          input.email !== undefined ||
+          input.customRoleId !== undefined ||
+          input.customRoleName !== undefined ||
+          input.sidebarPolicy !== undefined ||
+          input.disabled !== true)
+      ) {
+        throw new GalleyError("forbidden", TOKEN_ONLY_SWITCHES_OFF);
+      }
       await store.update((draft) => {
         const target = accountOf(draft, accountId);
 
         if (!target) throw notHere();
         if (target.id === byId) throw new GalleyError("conflict", ASK_ANOTHER_OWNER);
-        before = publicAccount(target);
-        const role = input.role ?? target.role;
+        const customRoles = draft.customRoles ?? [];
+
+        before = publicAccount(target, customRoles);
+        let role: AccountRole = input.role ?? target.role;
+        let nextCustomRoleId: string | null | undefined = target.customRoleId;
+        let nextCustomRoleName: string | null | undefined = target.customRoleName;
+        let nextSidebarPolicy: RoleSidebarPolicy | null | undefined = target.sidebarPolicy;
+
+        if (input.customRoleId !== undefined) {
+          if (input.customRoleId === null || input.customRoleId === "") {
+            nextCustomRoleId = undefined;
+            if (normalizedPolicy !== undefined) {
+              if (normalizedPolicy === null) {
+                nextSidebarPolicy = undefined;
+                nextCustomRoleName = undefined;
+              } else {
+                nextSidebarPolicy = normalizedPolicy;
+                nextCustomRoleName = customRoleName ?? undefined;
+              }
+            } else {
+              if (customRoleName === undefined) nextCustomRoleName = undefined;
+              nextSidebarPolicy = undefined;
+            }
+          } else {
+            const found = customRoles.find((candidate) => candidate.id === input.customRoleId);
+
+            if (!found) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+            nextCustomRoleId = found.id;
+            nextCustomRoleName = undefined;
+            nextSidebarPolicy = undefined;
+            role = found.baseRole;
+          }
+        } else if (normalizedPolicy !== undefined) {
+          if (normalizedPolicy === null) {
+            nextCustomRoleId = undefined;
+            nextSidebarPolicy = undefined;
+            nextCustomRoleName = undefined;
+          } else {
+            nextCustomRoleId = undefined;
+            nextSidebarPolicy = normalizedPolicy;
+            nextCustomRoleName = customRoleName ?? undefined;
+          }
+        } else if (input.role !== undefined) {
+          // Assigning a built-in role clears any custom role or Cloud policy override.
+          nextCustomRoleId = undefined;
+          nextCustomRoleName = undefined;
+          nextSidebarPolicy = undefined;
+        }
+        if (customRoleName !== undefined && !nextCustomRoleId) {
+          nextCustomRoleName = customRoleName ?? undefined;
+        }
+
         const disabled = input.disabled ?? target.disabled;
 
         if (target.role === "owner" && !target.disabled && (role !== "owner" || disabled) && enabledOwners(draft, target.id) === 0) {
@@ -1025,14 +1231,148 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (disabled && !target.disabled) {
           endSessions(target);
           dropPasswordLinks(draft, target.id);
-          ended = true;
+          changedSessions = true;
+        }
+        if (
+          target.role !== role ||
+          target.customRoleId !== nextCustomRoleId ||
+          target.customRoleName !== nextCustomRoleName ||
+          JSON.stringify(target.sidebarPolicy ?? null) !== JSON.stringify(nextSidebarPolicy ?? null)
+        ) {
+          changedSessions = true;
         }
         target.role = role;
         target.disabled = disabled;
-        after = publicAccount(target);
+        if (nextCustomRoleId) target.customRoleId = nextCustomRoleId;
+        else delete target.customRoleId;
+        if (nextCustomRoleName) target.customRoleName = nextCustomRoleName;
+        else delete target.customRoleName;
+        if (nextSidebarPolicy) target.sidebarPolicy = nextSidebarPolicy;
+        else delete target.sidebarPolicy;
+        after = publicAccount(target, customRoles);
       });
-      if (ended) store.sessionsChanged();
+      if (changedSessions) store.sessionsChanged();
       return { before: before!, after: after! };
+    },
+
+    listRoles() {
+      return structuredClone(store.read().customRoles ?? []);
+    },
+
+    async createRole(byId, input) {
+      const name = cleanRoleName(input.name);
+      const description = cleanRoleDescription(input.description);
+
+      if (!ACCOUNT_ROLES.includes(input.baseRole)) throw new GalleyError("invalid", "Choose a base access level: Owner, Editor or Contributor.");
+      const sidebar = normalizeSidebarPolicy(input.sidebar);
+      let created: CustomRole | null = null;
+
+      await store.update((draft) => {
+        if (byId !== null && !accountOf(draft, byId)) throw notHere();
+        draft.customRoles ??= [];
+        if (draft.customRoles.length >= MAX_CUSTOM_ROLES) {
+          throw new GalleyError("conflict", `This editor can hold at most ${MAX_CUSTOM_ROLES} custom roles. Delete one before creating another.`);
+        }
+        if (draft.customRoles.some((candidate) => candidate.name.toLowerCase() === name.toLowerCase())) {
+          throw new GalleyError("conflict", `A custom role named “${name}” already exists. Choose a different name.`);
+        }
+        const at = iso(now());
+
+        created = { id: newId(), name, description, baseRole: input.baseRole, sidebar, createdAt: at, updatedAt: at };
+        draft.customRoles.push(created);
+      });
+      return structuredClone(created!);
+    },
+
+    async updateRole(byId, roleId, patch) {
+      if (!ID.test(roleId)) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+      const nextName = patch.name !== undefined ? cleanRoleName(patch.name) : undefined;
+      const nextDescription = patch.description !== undefined ? cleanRoleDescription(patch.description) : undefined;
+
+      if (patch.baseRole !== undefined && !ACCOUNT_ROLES.includes(patch.baseRole)) {
+        throw new GalleyError("invalid", "Choose a base access level: Owner, Editor or Contributor.");
+      }
+      const nextSidebar = patch.sidebar !== undefined ? normalizeSidebarPolicy(patch.sidebar) : undefined;
+      let updated: CustomRole | null = null;
+      let affectedAccounts = false;
+
+      await store.update((draft) => {
+        if (byId !== null && !accountOf(draft, byId)) throw notHere();
+        draft.customRoles ??= [];
+        const existing = draft.customRoles.find((candidate) => candidate.id === roleId);
+
+        if (!existing) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+        if (nextName !== undefined && draft.customRoles.some((candidate) => candidate.id !== roleId && candidate.name.toLowerCase() === nextName.toLowerCase())) {
+          throw new GalleyError("conflict", `A custom role named “${nextName}” already exists. Choose a different name.`);
+        }
+        const targetBaseRole = patch.baseRole ?? existing.baseRole;
+
+        if (existing.baseRole === "owner" && targetBaseRole !== "owner") {
+          const assignedEnabled = draft.accounts.filter((account) => account.customRoleId === roleId && !account.disabled);
+          const otherEnabledOwners = draft.accounts.filter((account) => account.role === "owner" && !account.disabled && account.customRoleId !== roleId);
+
+          if (assignedEnabled.length > 0 && otherEnabledOwners.length === 0) {
+            throw new GalleyError("conflict", LAST_OWNER);
+          }
+        }
+        if (nextName !== undefined) existing.name = nextName;
+        if (nextDescription !== undefined) existing.description = nextDescription;
+        if (patch.baseRole !== undefined) existing.baseRole = patch.baseRole;
+        if (nextSidebar !== undefined) existing.sidebar = nextSidebar;
+        existing.updatedAt = iso(now());
+        // Keep every assigned account and open invitation synced to the role's baseRole.
+        for (const account of draft.accounts) {
+          if (account.customRoleId !== roleId) continue;
+          account.role = existing.baseRole;
+          affectedAccounts = true;
+        }
+        for (const link of draft.links) {
+          if (link.kind === "invitation" && link.customRoleId === roleId) link.role = existing.baseRole;
+        }
+        updated = structuredClone(existing);
+      });
+      if (affectedAccounts) store.sessionsChanged();
+      return updated!;
+    },
+
+    async deleteRole(byId, roleId) {
+      if (!ID.test(roleId)) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+      let affectedAccounts = false;
+
+      await store.update((draft) => {
+        if (byId !== null && !accountOf(draft, byId)) throw notHere();
+        draft.customRoles ??= [];
+        const index = draft.customRoles.findIndex((candidate) => candidate.id === roleId);
+
+        if (index < 0) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
+        draft.customRoles.splice(index, 1);
+        // Reset any accounts assigned to this custom role back to their built-in baseRole.
+        for (const account of draft.accounts) {
+          if (account.customRoleId !== roleId) continue;
+          delete account.customRoleId;
+          delete account.customRoleName;
+          affectedAccounts = true;
+        }
+        for (const link of draft.links) {
+          if (link.kind === "invitation" && link.customRoleId === roleId) {
+            delete link.customRoleId;
+            delete link.customRoleName;
+          }
+        }
+      });
+      if (affectedAccounts) store.sessionsChanged();
+    },
+
+    async setSidebarPreference(accountId, pref) {
+      const normalized = normalizeUserSidebarPreference(pref);
+
+      await store.update((draft) => {
+        const target = accountOf(draft, accountId);
+
+        if (!target) throw notHere();
+        target.sidebarPreference = normalized;
+      });
+      return structuredClone(normalized);
     },
 
     async remove(byId, accountId) {
@@ -1141,11 +1481,16 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (link.kind === "invitation") {
           if (draft.accounts.some((account) => account.email === link.email)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here. Sign in instead.");
+          const customRoles = draft.customRoles ?? [];
+          const activeCustomRole = link.customRoleId ? customRoles.find((candidate) => candidate.id === link.customRoleId) : undefined;
           const created: StoredAccount = {
             id: newId(),
             name: nameless ? "" : name!,
             email: link.email,
-            role: link.role ?? "contributor",
+            role: activeCustomRole ? activeCustomRole.baseRole : (link.role ?? "contributor"),
+            ...(activeCustomRole ? { customRoleId: activeCustomRole.id } : {}),
+            ...(!activeCustomRole && link.customRoleName ? { customRoleName: link.customRoleName } : {}),
+            ...(!activeCustomRole && link.sidebarPolicy ? { sidebarPolicy: link.sidebarPolicy } : {}),
             passwordHash: hash,
             passwordChangedAt: at,
             createdAt: at,
@@ -1156,7 +1501,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           };
 
           draft.accounts.push(created);
-          result = { kind: "invitation", account: publicAccount(created) };
+          result = { kind: "invitation", account: publicAccount(created, customRoles) };
           return;
         }
         const currentKind = kindOf(draft, link);

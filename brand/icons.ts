@@ -89,6 +89,7 @@ export const ICONS = {
   more: `<circle class="i-f" cx="3.25" cy="8" r="1.25"/><circle class="i-f" cx="7.75" cy="8" r="1.25"/><circle class="i-f" cx="12.25" cy="8" r="1.25"/>`,
   grip: `<circle class="i-f" cx="5.75" cy="3.75" r="1"/><circle class="i-f" cx="9.75" cy="3.75" r="1"/><circle class="i-f" cx="5.75" cy="8" r="1"/><circle class="i-f" cx="9.75" cy="8" r="1"/><circle class="i-f" cx="5.75" cy="12.25" r="1"/><circle class="i-f" cx="9.75" cy="12.25" r="1"/>`,
   eye: `<path class="i-t" d="M1.5 8S3.75 3.75 8 3.75 14.5 8 14.5 8 12.25 12.25 8 12.25 1.5 8 1.5 8z"/><path d="M1.5 8S3.75 3.75 8 3.75 14.5 8 14.5 8 12.25 12.25 8 12.25 1.5 8 1.5 8z"/><circle class="i-af" cx="8" cy="8" r="2"/>`,
+  "eye-off": `<path d="M2.25 2.25 13.75 13.75"/><path d="M6.25 4a6.4 6.4 0 0 1 1.75-.25c4.25 0 6.5 4.25 6.5 4.25a11.4 11.4 0 0 1-2.1 2.55M9.75 12a6.4 6.4 0 0 1-1.75.25C3.75 12.25 1.5 8 1.5 8a11.4 11.4 0 0 1 2.1-2.55"/>`,
   pin: `<path d="M5.5 2.25h4.5M6.5 2.25v3.5l-2 3.5h6.5l-2-3.5v-3.5"/><path class="i-a" d="M7.75 9.25v5"/>`,
   expand: `<path d="M2.25 6V2.25H6M9.5 2.25h3.75V6M13.25 9.5v3.75H9.5M6 13.25H2.25V9.5"/>`,
   warning: `<path class="i-t" d="M7.75 1.75 14.25 13.25h-13z"/><path d="M7.75 1.75 14.25 13.25h-13z"/><path class="i-a" d="M7.75 6v3.5"/><circle class="i-af" cx="7.75" cy="11.25" r=".9"/>`,

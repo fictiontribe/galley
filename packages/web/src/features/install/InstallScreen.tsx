@@ -14,7 +14,7 @@ import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
 import { disconnectEvents } from "@/lib/events";
 import { absoluteTime, bytes, relativeTime } from "@/lib/format";
-import { clearQueries, setQueryData, useQuery } from "@/lib/query";
+import { clearQueries, invalidate, setQueryData, useQuery } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
@@ -23,7 +23,8 @@ import { accessWords, isFixed, passphraseProblem, passwordProblem } from "./logi
 import { KeySteps, Problem, RestoreFlow } from "./parts";
 import { downloadBackup } from "./transport";
 import { useAccount } from "@/lib/may";
-import { PeopleSection } from "@/features/accounts/People";
+import { peopleKey, PeopleSection } from "@/features/accounts/People";
+import { RolesSection } from "@/features/accounts/RolesManager";
 import "./install.css";
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: ReactNode; children: ReactNode }) {
@@ -416,7 +417,10 @@ export function InstallScreen() {
             <Repository info={info.data} onKey={(deployKey) => info.data && setQueryData(keys.install(), { ...info.data, site: { ...info.data.site, deployKey } })} />
             <Author info={info.data} />
             {accounts ? (
-              <PeopleSection />
+              <>
+                <PeopleSection />
+                <RolesSection onRolesChanged={() => void invalidate(peopleKey())} />
+              </>
             ) : (
               <>
                 <Password info={info.data} onChanged={refresh} />

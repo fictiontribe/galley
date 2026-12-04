@@ -8,7 +8,7 @@
  */
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ACCOUNT_ROLES, type Account, type AccountRole, type Invitation, type OneTimeLink, type PeopleAccount, type RemovedPerson } from "@galley/core/install/accounts";
+import { ACCOUNT_ROLES, SIDEBAR_ITEM_IDS, type Account, type AccountRole, type CustomRole, type Invitation, type OneTimeLink, type PeopleAccount, type RemovedPerson } from "@galley/core/install/accounts";
 import { hostedInstall } from "@/lib/hosted";
 import { api, errorShape } from "@/lib/api";
 import { disconnectEvents } from "@/lib/events";
@@ -21,14 +21,13 @@ import { Badge, Button, ConfirmDialog, Dialog, ErrorState, Field, IconButton, In
 import { Problem } from "@/features/install/parts";
 import { emailProblem, personLabel, timeLeft } from "./logic";
 import { LinkOnce, Section } from "./parts";
+import { formatAccountRole, roleSelectOptions, rolesKey } from "./RolesManager";
 import "./accounts.css";
 
 export const peopleKey = () => ["people"] as const;
 
 /** People.emailAvailable is false: the server can't e-mail links (it needs outgoing e-mail and its own public address, which is what the guide covers). True for either one missing. */
 export const NO_EMAIL_LINE = "This server doesn’t e-mail links, so copy each one and send it yourself. Whoever runs the server can have it e-mail them — the guide to running this editor says how.";
-
-const ROLE_OPTIONS = ACCOUNT_ROLES.map((role) => ({ value: role, label: roleName(role) }));
 
 /** A one-time link that has just been made, to show once. */
 interface Shown {
@@ -127,11 +126,19 @@ function EmailDialog({ person, onClose, onChanged }: { person: Account | null; o
   );
 }
 
-function InviteForm({ onInvited }: { onInvited: (invitation: Invitation, link: OneTimeLink) => void }) {
+function InviteForm({ customRoles, onInvited }: { customRoles: CustomRole[]; onInvited: (invitation: Invitation, link: OneTimeLink) => void }) {
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<AccountRole>("editor");
+  const [selection, setSelection] = useState<string>("editor");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // If a previously selected custom role was deleted, fall back to built-in Editor.
+  useEffect(() => {
+    if (selection.startsWith("custom:")) {
+      const id = selection.slice("custom:".length);
+      if (!customRoles.some((r) => r.id === id)) setSelection("editor");
+    }
+  }, [customRoles, selection]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -143,7 +150,11 @@ function InviteForm({ onInvited }: { onInvited: (invitation: Invitation, link: O
     setBusy(true);
     setProblem(null);
     try {
-      const made = await api("POST /api/people/invitations", { body: { email: email.trim().toLowerCase(), role } });
+      const customRole = selection.startsWith("custom:") ? customRoles.find((r) => r.id === selection.slice("custom:".length)) : undefined;
+      const body = customRole
+        ? { email: email.trim().toLowerCase(), role: customRole.baseRole, customRoleId: customRole.id }
+        : { email: email.trim().toLowerCase(), role: selection as AccountRole };
+      const made = await api("POST /api/people/invitations", { body });
       setEmail("");
       onInvited(made.invitation, made.link);
     } catch (caught) {
@@ -162,14 +173,28 @@ function InviteForm({ onInvited }: { onInvited: (invitation: Invitation, link: O
         <legend className="g-label">Role</legend>
         <div className="accounts-roles">
           {ACCOUNT_ROLES.map((candidate) => (
-            <label key={candidate} className={cx("app-model", role === candidate && "app-model--checked")}>
-              <input type="radio" name="invite-role" value={candidate} className="app-model__radio" checked={role === candidate} onChange={() => setRole(candidate)} />
+            <label key={candidate} className={cx("app-model", selection === candidate && "app-model--checked")}>
+              <input type="radio" name="invite-role" value={candidate} className="app-model__radio" checked={selection === candidate} onChange={() => setSelection(candidate)} />
               <span className="app-model__text">
                 <span className="app-model__name">{roleName(candidate)}</span>
                 <span className="app-model__blurb">{ROLE_LINES[candidate]}</span>
               </span>
             </label>
           ))}
+          {customRoles.map((custom) => {
+            const value = `custom:${custom.id}`;
+            return (
+              <label key={custom.id} className={cx("app-model", selection === value && "app-model--checked")}>
+                <input type="radio" name="invite-role" value={value} className="app-model__radio" checked={selection === value} onChange={() => setSelection(value)} />
+                <span className="app-model__text">
+                  <span className="app-model__name">{`${custom.name} (${roleName(custom.baseRole)})`}</span>
+                  <span className="app-model__blurb">
+                    {custom.description || `${custom.sidebar.allowedItems.length} of ${SIDEBAR_ITEM_IDS.length} sidebar tools.`}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
       {problem ? <Problem>{problem}</Problem> : null}
@@ -191,6 +216,7 @@ interface Ways {
 interface RowProps {
   person: PeopleAccount;
   ways: Ways;
+  customRoles: CustomRole[];
   me: boolean;
   onChanged: () => void;
   onProblem: (message: string | null) => void;
@@ -199,11 +225,13 @@ interface RowProps {
   onEmail: (person: Account) => void;
 }
 
-function PersonRow({ person, ways, me, onChanged, onProblem, onLink, onRemove, onEmail }: RowProps) {
+function PersonRow({ person, ways, customRoles, me, onChanged, onProblem, onLink, onRemove, onEmail }: RowProps) {
   const [busy, setBusy] = useState(false);
   const name = personLabel(person);
   // Someone who signs in through the provider: their role and e-mail come from it, and they never get a password here.
   const viaProvider = Boolean(ways.provider && person.subject);
+  const roleOptions = roleSelectOptions(customRoles);
+  const currentRoleValue = person.customRoleId && customRoles.some((r) => r.id === person.customRoleId) ? `custom:${person.customRoleId}` : person.role;
 
   /** Run an action; the server's refusal is shown in its words, and the list is read again either way. */
   const run = async (action: () => Promise<void>) => {
@@ -219,10 +247,19 @@ function PersonRow({ person, ways, me, onChanged, onProblem, onLink, onRemove, o
     }
   };
 
-  const changeRole = (role: AccountRole) =>
+  const changeRole = (value: string) =>
     run(async () => {
-      await api("PATCH /api/people/:accountId", { params: { accountId: person.id }, body: { role } });
-      notify({ tone: "success", title: `${name}’s role is ${roleName(role)} now` });
+      if (value.startsWith("custom:")) {
+        const customId = value.slice("custom:".length);
+        const found = customRoles.find((r) => r.id === customId);
+        if (!found) return;
+        await api("PATCH /api/people/:accountId", { params: { accountId: person.id }, body: { role: found.baseRole, customRoleId: found.id } });
+        notify({ tone: "success", title: `${name}’s role is ${found.name} (${roleName(found.baseRole)}) now` });
+      } else {
+        const nextRole = value as AccountRole;
+        await api("PATCH /api/people/:accountId", { params: { accountId: person.id }, body: { role: nextRole } });
+        notify({ tone: "success", title: `${name}’s role is ${roleName(nextRole)} now` });
+      }
     });
 
   return (
@@ -241,14 +278,14 @@ function PersonRow({ person, ways, me, onChanged, onProblem, onLink, onRemove, o
         {me ? (
           // Your own role, switching yourself off and removing yourself are another owner's to do: the server refuses them from you.
           <span className="accounts-own-role" title={viaProvider ? `Set at ${ways.provider}` : "Another owner can change your role"}>
-            {roleName(person.role)}
+            {formatAccountRole(person.role, person.customRoleName)}
           </span>
         ) : viaProvider ? (
           <span className="accounts-own-role" title={`${ways.provider} sets it with each sign-in`}>
-            {`${roleName(person.role)}, set at ${ways.provider}`}
+            {`${formatAccountRole(person.role, person.customRoleName)}, set at ${ways.provider}`}
           </span>
         ) : (
-          <Select aria-label={`Role of ${name}`} value={person.role} options={ROLE_OPTIONS} disabled={busy} onChange={(value) => void changeRole(value as AccountRole)} />
+          <Select aria-label={`Role of ${name}`} value={currentRoleValue} options={roleOptions} disabled={busy} onChange={(value) => void changeRole(value)} />
         )}
       </td>
       <td className="accounts-when">{person.lastSeenAt ? relativeTime(person.lastSeenAt) : "Not yet"}</td>
@@ -320,7 +357,7 @@ function InvitationRow({ invitation, onChanged, onProblem }: { invitation: Invit
     <li className="accounts-invitation">
       <span className="accounts-person">
         <span className="accounts-person__name">{invitation.email}</span>
-        <span className="accounts-person__email">{`${roleName(invitation.role)} · invited by ${invitation.invitedBy} ${relativeTime(invitation.createdAt)} · ${invitation.emailed ? "e-mailed" : "sent by hand"} · stops working ${timeLeft(invitation.expiresAt)}`}</span>
+        <span className="accounts-person__email">{`${formatAccountRole(invitation.role, invitation.customRoleName)} · invited by ${invitation.invitedBy} ${relativeTime(invitation.createdAt)} · ${invitation.emailed ? "e-mailed" : "sent by hand"} · stops working ${timeLeft(invitation.expiresAt)}`}</span>
       </span>
       <Button
         size="sm"
@@ -412,13 +449,18 @@ function SignEveryoneOut() {
 export function PeopleSection() {
   const me = useAccount();
   const people = useQuery(peopleKey(), () => api("GET /api/people"));
+  const rolesQuery = useQuery(rolesKey(), () => api("GET /api/roles"));
+  const customRoles = rolesQuery.data?.roles ?? [];
   const [problem, setProblem] = useState<string | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   const [removing, setRemoving] = useState<PeopleAccount | null>(null);
   const [emailing, setEmailing] = useState<Account | null>(null);
   const install = hostedInstall(useMeta((s) => s.meta));
   const ways: Ways = { provider: install?.provider?.name ?? null, passwordsOff: install?.signInWith === "provider" };
-  const refresh = () => void people.refetch();
+  const refresh = () => {
+    void people.refetch();
+    void rolesQuery.refetch();
+  };
   const data = people.data;
   const removingViaProvider = Boolean(ways.provider && removing?.subject);
   const howTheySignIn = ways.passwordsOff
@@ -450,7 +492,7 @@ export function PeopleSection() {
             </thead>
             <tbody>
               {data.accounts.map((person) => (
-                <PersonRow key={person.id} person={person} ways={ways} me={person.id === me?.id} onChanged={refresh} onProblem={setProblem} onLink={setShown} onRemove={setRemoving} onEmail={setEmailing} />
+                <PersonRow key={person.id} person={person} ways={ways} customRoles={customRoles} me={person.id === me?.id} onChanged={refresh} onProblem={setProblem} onLink={setShown} onRemove={setRemoving} onEmail={setEmailing} />
               ))}
             </tbody>
           </table>
@@ -474,6 +516,7 @@ export function PeopleSection() {
             <>
               <h3 className="accounts-subtitle">Invite someone</h3>
               <InviteForm
+                customRoles={customRoles}
                 onInvited={(invitation, link) => {
                   refresh();
                   setShown({ title: `An invitation for ${invitation.email}`, who: invitation.email, link, again: "to send a new one, take this invitation back and invite them again." });
