@@ -274,17 +274,40 @@ describe("custom roles and sidebar preferences in install.people", () => {
     expect(afterDelete?.sidebarPolicy).toBeUndefined();
     expect(afterDelete?.sidebarPreference).toEqual(savedPref);
 
-    // Cloud direct sidebarPolicy override works on change().
+    // Cloud direct sidebarPolicy override works on change() even when customRoleId: null is explicitly passed.
     const cloudPolicy = policyForPreset("publisher", false);
     await people.change(owner.id, joined.account.id, {
       role: "editor",
+      customRoleId: null,
       customRoleName: "Cloud Publisher",
       sidebarPolicy: cloudPolicy,
     });
     const cloudSession = people.session(joined.account.id);
     expect(cloudSession?.role).toBe("editor");
+    expect(cloudSession?.customRoleId).toBeUndefined();
     expect(cloudSession?.customRoleName).toBe("Cloud Publisher");
     expect(cloudSession?.sidebarPolicy).toEqual(cloudPolicy);
+
+    // Reverting to a built-in role with customRoleId: null, customRoleName: null, sidebarPolicy: null clears all three.
+    await people.change(owner.id, joined.account.id, {
+      role: "editor",
+      customRoleId: null,
+      customRoleName: null,
+      sidebarPolicy: null,
+    });
+    const clearedSession = people.session(joined.account.id);
+    expect(clearedSession?.role).toBe("editor");
+    expect(clearedSession?.customRoleId).toBeUndefined();
+    expect(clearedSession?.customRoleName).toBeUndefined();
+    expect(clearedSession?.sidebarPolicy).toBeUndefined();
+
+    // Re-apply cloudPolicy before testing reload persistence.
+    await people.change(owner.id, joined.account.id, {
+      role: "editor",
+      customRoleId: null,
+      customRoleName: "Cloud Publisher",
+      sidebarPolicy: cloudPolicy,
+    });
 
     // Reopening from disk preserves custom roles and preferences.
     const reloaded = createPeople(await openInstallState(home));

@@ -1175,8 +1175,18 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (input.customRoleId !== undefined) {
           if (input.customRoleId === null || input.customRoleId === "") {
             nextCustomRoleId = undefined;
-            if (customRoleName === undefined) nextCustomRoleName = undefined;
-            if (normalizedPolicy === undefined) nextSidebarPolicy = undefined;
+            if (normalizedPolicy !== undefined) {
+              if (normalizedPolicy === null) {
+                nextSidebarPolicy = undefined;
+                nextCustomRoleName = undefined;
+              } else {
+                nextSidebarPolicy = normalizedPolicy;
+                nextCustomRoleName = customRoleName ?? undefined;
+              }
+            } else {
+              if (customRoleName === undefined) nextCustomRoleName = undefined;
+              nextSidebarPolicy = undefined;
+            }
           } else {
             const found = customRoles.find((candidate) => candidate.id === input.customRoleId);
 
@@ -1188,6 +1198,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           }
         } else if (normalizedPolicy !== undefined) {
           if (normalizedPolicy === null) {
+            nextCustomRoleId = undefined;
             nextSidebarPolicy = undefined;
             nextCustomRoleName = undefined;
           } else {
@@ -1222,7 +1233,12 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           dropPasswordLinks(draft, target.id);
           changedSessions = true;
         }
-        if (target.role !== role || target.customRoleId !== nextCustomRoleId || target.sidebarPolicy !== nextSidebarPolicy) {
+        if (
+          target.role !== role ||
+          target.customRoleId !== nextCustomRoleId ||
+          target.customRoleName !== nextCustomRoleName ||
+          JSON.stringify(target.sidebarPolicy ?? null) !== JSON.stringify(nextSidebarPolicy ?? null)
+        ) {
           changedSessions = true;
         }
         target.role = role;
