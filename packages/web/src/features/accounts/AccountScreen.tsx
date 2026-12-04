@@ -110,10 +110,11 @@ function You({ account }: { account: AccountSession }) {
 }
 
 function Role({ account }: { account: AccountSession }) {
+  const badgeLabel = account.customRoleName ? `${account.customRoleName} (${roleName(account.role)})` : roleName(account.role);
   return (
     <Section id="role" title="Role" description="An owner of this editor chooses each person’s role.">
       <p className="accounts-role">
-        <Badge mark={null}>{roleName(account.role)}</Badge>
+        <Badge mark={null}>{badgeLabel}</Badge>
         <span>{ROLE_LINES[account.role]}</span>
       </p>
     </Section>

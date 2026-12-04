@@ -1,13 +1,15 @@
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import type { ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
+import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
+import { SIDEBAR_ITEM_META, type SidebarItemId } from "@galley/core/install/accounts";
 import { collectionForPath, collectionIcon, visibleCollections } from "@/lib/collections";
 import { usePendingCount } from "@/lib/stores/changes";
 import { useHostedInstall, useInstallSiteId, useMeta } from "@/lib/stores/meta";
+import { useEffectiveSidebar, useSidebarStore } from "@/lib/stores/sidebar";
 import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
 import { useUi } from "@/lib/stores/ui";
 import { collectionNouns, count } from "@/lib/format";
-import { Count, Icon, IconButton, Kbd, Logo, Menu, Skeleton, type IconName, type MenuItem } from "@/ui";
+import { Count, Icon, IconButton, Kbd, Logo, Skeleton, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { InboxNavBadge } from "@/features/inbox/InboxNavBadge";
 import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
@@ -15,6 +17,7 @@ import { useSiteSession } from "@/features/sites/session";
 import { useTwinLine } from "@/features/sites/store";
 import { useAccount, useMay } from "@/lib/may";
 import { useChrome } from "./chrome";
+import { SidebarCustomizeList, SidebarModeControl } from "./SidebarCustomize";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 interface NavItemProps {
@@ -188,7 +191,7 @@ function SiteSwitcher({ siteId }: { siteId: string }) {
   return hosted ? <SiteHeader siteId={siteId} /> : <SiteSwitcherButton />;
 }
 
-/** Sidebar inside a site, per the specimen: site, Proof, CONTENT collections, Media, SITE history + settings. */
+/** Sidebar inside a site: respects workspace mode, custom role policy, and user drag-and-drop ordering. */
 export function SiteSidebar({ siteId }: { siteId: string }) {
   const detail = useSite((s) => s.detail);
   const pending = usePendingCount();
@@ -200,74 +203,154 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
   const hosted = useHostedInstall();
   const may = useMay();
   const account = useAccount();
+  const collapsed = useUi((s) => s.sidebarCollapsed);
+  const effective = useEffectiveSidebar();
+  const customizing = useSidebarStore((s) => s.customizing);
+  const setCustomizing = useSidebarStore((s) => s.setCustomizing);
+
+  useEffect(() => {
+    if ((collapsed || !effective.canCustomize) && customizing) setCustomizing(false);
+  }, [collapsed, effective.canCustomize, customizing, setCustomizing]);
+
+  const itemPermittedByRole = (id: SidebarItemId): boolean => {
+    if (id === "inbox") return may("GET /api/sites/:siteId/inbox");
+    if (id === "settings") return may("PUT /api/sites/:siteId/config");
+    return true;
+  };
+
+  const visibleItems = effective.visible.filter(itemPermittedByRole);
+  const hiddenItems = effective.hidden.filter(itemPermittedByRole);
+
+  // Permitted collections, ordered by user preference (then site default order).
+  const rawCollections = detail ? visibleCollections(detail.model).filter((collection) => !isKitFile(collection)) : [];
+  const allowedCollections =
+    effective.allowedCollections === null
+      ? rawCollections
+      : rawCollections.filter((collection) => effective.allowedCollections!.includes(collection.id));
+  const orderedCollections = [
+    ...effective.collectionOrder
+      .map((id) => allowedCollections.find((collection) => collection.id === id))
+      .filter((collection): collection is NonNullable<typeof collection> => collection !== undefined),
+    ...allowedCollections.filter((collection) => !effective.collectionOrder.includes(collection.id)),
+  ];
+  const hiddenCollectionSet = new Set(effective.hiddenCollections);
+  const shownCollections = orderedCollections.filter((collection) => !hiddenCollectionSet.has(collection.id));
+  const hiddenCollectionItems = orderedCollections.filter((collection) => hiddenCollectionSet.has(collection.id));
+  const allCollectionIds = allowedCollections.map((collection) => collection.id);
+
+  // Keep the classic "Site" section label whenever core items precede site items cleanly.
+  const firstSiteIndex = visibleItems.findIndex((id) => SIDEBAR_ITEM_META[id].group === "site");
+  const lastCoreIndex = visibleItems.reduce((last, id, index) => (SIDEBAR_ITEM_META[id].group === "core" ? index : last), -1);
+  const showSiteHeading = firstSiteIndex >= 0 && lastCoreIndex < firstSiteIndex;
+
+  const renderItem = (id: SidebarItemId): ReactNode => {
+    switch (id) {
+      case "home":
+        return <NavItem to={base} end icon="home" label="Site home" />;
+      case "proof":
+        return (
+          <NavItem
+            to={`${base}/proof`}
+            icon="proof"
+            label="Proof"
+            trailing={
+              pending > 0 ? (
+                <span className="app-nav__count">
+                  <Count value={pending} label={count(pending, "unpublished change")} />
+                </span>
+              ) : null
+            }
+          />
+        );
+      case "content":
+        return (
+          <>
+            <NavLabel>Content</NavLabel>
+            {detail
+              ? shownCollections.map((collection) => (
+                  <NavItem
+                    key={collection.id}
+                    to={`${base}/c/${encodeURIComponent(collection.id)}`}
+                    icon={collectionIcon(collection)}
+                    label={collection.label}
+                    current={editingCollection?.id === collection.id}
+                    trailing={
+                      collection.kind === "entries" ? (
+                        <span className="g-nav__meta app-nav__text" aria-label={count(collection.count, collection.singular, collectionNouns(collection).many)}>
+                          {collection.count.toLocaleString()}
+                        </span>
+                      ) : null
+                    }
+                  />
+                ))
+              : [0, 1, 2].map((index) => (
+                  <span key={index} className="g-nav__item app-nav__item" aria-hidden="true">
+                    <Skeleton width={16} height={16} />
+                    <Skeleton width={90 - index * 14} height={12} className="app-nav__text" />
+                  </span>
+                ))}
+          </>
+        );
+      case "media":
+        return <NavItem to={`${base}/media`} icon="image" label="Media" />;
+      case "forms":
+        return <NavItem to={`${base}/forms`} icon="form" label="Forms" />;
+      case "inbox":
+        return <NavItem to={`${base}/inbox`} icon="inbox" label="Inbox" trailing={<InboxNavBadge siteId={siteId} />} />;
+      case "scripts":
+        return <NavItem to={`${base}/scripts`} icon="scripts" label="Scripts" />;
+      case "brand":
+        return <NavItem to={`${base}/brand`} icon="brand" label="Brand" />;
+      case "visibility":
+        return <NavItem to={`${base}/visibility`} icon="visibility" label="Search & AI" />;
+      case "languages":
+        return <NavItem to={`${base}/languages`} icon="languages" label="Languages" />;
+      case "history":
+        return <NavItem to={`${base}/history`} icon="history" label="Version history" />;
+      case "online":
+        return <NavItem to={`${base}/online`} icon="globe" label="Online" />;
+      case "redirects":
+        return <NavItem to={`${base}/redirects`} icon="link" label="Redirects" />;
+      case "settings":
+        return <NavItem to={`${base}/settings`} icon="settings" label="Settings" />;
+    }
+  };
 
   return (
     <nav className="g-sidebar app-sidebar" aria-label="Site">
       <SiteSwitcher siteId={siteId} />
       <div className="g-nav">
         <SearchButton />
-        <NavItem to={base} end icon="home" label="Site home" />
-        <NavItem
-          to={`${base}/proof`}
-          icon="proof"
-          label="Proof"
-          trailing={
-            pending > 0 ? (
-              <span className="app-nav__count">
-                <Count value={pending} label={count(pending, "unpublished change")} />
-              </span>
-            ) : null
-          }
-        />
-        <NavLabel>Content</NavLabel>
-        {detail
-          ? visibleCollections(detail.model)
-              .filter((collection) => !isKitFile(collection))
-              .map((collection) => (
-              <NavItem
-                key={collection.id}
-                to={`${base}/c/${encodeURIComponent(collection.id)}`}
-                icon={collectionIcon(collection)}
-                label={collection.label}
-                current={editingCollection?.id === collection.id}
-                trailing={
-                  collection.kind === "entries" ? (
-                    <span className="g-nav__meta app-nav__text" aria-label={count(collection.count, collection.singular, collectionNouns(collection).many)}>
-                      {collection.count.toLocaleString()}
-                    </span>
-                  ) : null
-                }
-              />
-            ))
-          : [0, 1, 2].map((index) => (
-              <span key={index} className="g-nav__item app-nav__item" aria-hidden="true">
-                <Skeleton width={16} height={16} />
-                <Skeleton width={90 - index * 14} height={12} className="app-nav__text" />
-              </span>
-            ))}
-        <NavItem to={`${base}/media`} icon="image" label="Media" />
-        <NavLabel>Site</NavLabel>
-        <NavItem to={`${base}/forms`} icon="form" label="Forms" />
-        {/* The inbox is what visitors sent: not loaded at all for someone who may not read it. */}
-        {may("GET /api/sites/:siteId/inbox") ? <NavItem to={`${base}/inbox`} icon="inbox" label="Inbox" trailing={<InboxNavBadge siteId={siteId} />} /> : null}
-        <NavItem to={`${base}/scripts`} icon="scripts" label="Scripts" />
-        <NavItem to={`${base}/brand`} icon="brand" label="Brand" />
-        <NavItem to={`${base}/visibility`} icon="visibility" label="Search & AI" />
-        <NavItem to={`${base}/languages`} icon="languages" label="Languages" />
-        <NavItem to={`${base}/history`} icon="history" label="Version history" />
-        <NavItem to={`${base}/online`} icon="globe" label="Online" />
-        <NavItem to={`${base}/redirects`} icon="link" label="Redirects" />
-        {may("PUT /api/sites/:siteId/config") ? <NavItem to={`${base}/settings`} icon="settings" label="Settings" /> : null}
-        {hosted ? (
+        {customizing && effective.canCustomize ? (
+          <SidebarCustomizeList
+            visibleItems={visibleItems}
+            hiddenItems={hiddenItems}
+            visibleCollections={shownCollections}
+            hiddenCollections={hiddenCollectionItems}
+            allCollectionIds={allCollectionIds}
+            onDone={() => setCustomizing(false)}
+          />
+        ) : (
           <>
-            <NavLabel>Editor</NavLabel>
-            {may("GET /api/install") ? <NavItem to="/install" icon="install" label="Install" /> : null}
-            {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label="App settings" /> : null}
-            {account ? <NavItem to="/account" icon="person" label="Your account" /> : null}
+            {visibleItems.map((id, index) => (
+              <Fragment key={id}>
+                {showSiteHeading && index === firstSiteIndex ? <NavLabel>Site</NavLabel> : null}
+                {renderItem(id)}
+              </Fragment>
+            ))}
+            {hosted ? (
+              <>
+                <NavLabel>Editor</NavLabel>
+                {may("GET /api/install") ? <NavItem to="/install" icon="install" label="Install" /> : null}
+                {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label="App settings" /> : null}
+                {account ? <NavItem to="/account" icon="person" label="Your account" /> : null}
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
       </div>
       <div className="app-sidebar__foot">
+        <SidebarModeControl collapsed={collapsed} />
         <SidebarTools />
       </div>
     </nav>
