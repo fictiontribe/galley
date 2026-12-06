@@ -19,11 +19,31 @@ import { PreviewTabLink, siteHomePreviewTarget } from "@/features/hosting/previe
 import { useMeta } from "@/lib/stores/meta";
 import { usePlaceWords } from "@/lib/where";
 import { useWhoPublishes } from "@/lib/may";
+import { useManagedAi } from "@/lib/credits";
+import { SettingsLink } from "@/features/accounts/SettingsLink";
+import { useAssistantReady } from "@/features/forms/file/assistant";
+
+/** Without the assistant, one line where the ask box would be: asking would only lead to a locked chat. */
+function AskOff() {
+  const { managed, disabled } = useManagedAi();
+  if (managed) return <p className="app-home__lede">{disabled ? "AI is switched off for this site." : "The assistant isn’t connected for this site yet. A workspace manager can connect it in Galley Cloud."}</p>;
+  return (
+    <p className="app-home__lede">
+      The assistant isn’t connected.{" "}
+      <SettingsLink route="PUT /api/secrets/:name" to="/settings#assistant" className="g-link" fallback="Ask an owner to connect it.">
+        Connect it
+      </SettingsLink>
+    </p>
+  );
+}
 
 function AskBox({ siteId }: { siteId: string }) {
   const navigate = useNavigate();
   const publishes = useWhoPublishes();
+  const ready = useAssistantReady();
+  const { disabled } = useManagedAi();
   const [text, setText] = useState("");
+  if (ready === false || disabled) return <AskOff />;
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     const request = text.trim();

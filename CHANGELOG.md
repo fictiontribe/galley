@@ -12,6 +12,9 @@ entry says how.
 - **A new site without the assistant asks only for a name and a starter.** The
   brief and look steps are skipped, since nothing would read them, and the
   Starter step creates the site as the starter is.
+- **Site home says when the assistant isn't connected.** Instead of an ask box
+  that led to a locked chat, one line links to where the key goes, or says to
+  ask an owner.
 
 ## 0.4.9 — 2026-11-26
 
