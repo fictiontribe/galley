@@ -81,7 +81,7 @@ export function sampleWords(rendering: { sampled: number; total: number }): stri
   return `${rendering.sampled} of ${rendering.total} ${rendering.total === 1 ? "page" : "pages"} ${rendering.sampled === 1 ? "was" : "were"} checked as sent.`;
 }
 
-/** The findings' tally as one sentence: "1 must fix, 1 should fix and 2 ideas.", leaving out what there is none of. */
+/** The findings' tally as one sentence: "1 must fix, 1 should fix, and 2 ideas.", leaving out what there is none of. */
 export function tallyWords(counts: Readonly<Record<FindingSeverity, number>>): string {
   const parts = [
     counts.must ? `${counts.must} must fix` : null,
@@ -92,10 +92,11 @@ export function tallyWords(counts: Readonly<Record<FindingSeverity, number>>): s
   return parts.length ? `${listed(parts)}.` : "Nothing to fix.";
 }
 
-/** "A, B and C", or the first three "and N more". */
+/** "A and B", "A, B, and C" (brand/voice.md keeps the Oxford comma), or the first three "and N more". */
 function listed(names: readonly string[]): string {
   const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : [...names];
-  return shown.length === 1 ? shown[0]! : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
+  if (shown.length < 3) return shown.join(" and ");
+  return `${shown.slice(0, -1).join(", ")}, and ${shown[shown.length - 1]}`;
 }
 
 /**

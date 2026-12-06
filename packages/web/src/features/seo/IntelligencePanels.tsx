@@ -253,7 +253,7 @@ export function OverviewIntelligencePanel({
         <div className="seo-kpi">
           <span className="seo-kpi__value">{fmtNum(snapshot.tallies.rankingKeywords)}</span>
           <span className="seo-kpi__label">Ranking keywords</span>
-          <span className="seo-kpi__sub">{fmtNum(snapshot.tallies.top3Count)} in Top 3</span>
+          <span className="seo-kpi__sub">{fmtNum(snapshot.tallies.top3Count)} in the top 3</span>
         </div>
         <div className="seo-kpi">
           <span className="seo-kpi__value">{fmtNum(snapshot.tallies.estimatedMonthlyVisits)}</span>
@@ -302,7 +302,7 @@ export function OverviewIntelligencePanel({
                   <th scope="col">Query</th>
                   <th scope="col">Pos</th>
                   <th scope="col">Vol / mo</th>
-                  <th scope="col">Page in Galley</th>
+                  <th scope="col">Page</th>
                   <th scope="col" className="seo-table__right">Action</th>
                 </tr>
               </thead>
@@ -405,7 +405,7 @@ export function OverviewIntelligencePanel({
           <header className="seo-card-section__head">
             <div>
               <h2 className="seo-card-section__title">Top competitor content gaps</h2>
-              <p className="seo-card-section__desc">Topics where rivals rank Top 10 and {snapshot.domain} has no ranking page yet.</p>
+              <p className="seo-card-section__desc">Topics where rivals rank in the top 10 and {snapshot.domain} has no ranking page yet.</p>
             </div>
             <Button size="sm" variant="quiet" onClick={() => onSwitchTab("gaps")}>
               View all {snapshot.competitorGaps.length}
@@ -627,7 +627,7 @@ export function RankingsExplorerPanel({
         <header className="seo-card-section__head">
           <div>
             <h2 className="seo-card-section__title">Domain rankings ({filteredRankings.length})</h2>
-            <p className="seo-card-section__desc">Every organic keyword your domain ranks for, matched to the Galley content file behind it.</p>
+            <p className="seo-card-section__desc">Every organic keyword your domain ranks for, matched to the page behind it.</p>
           </div>
           <div className="seo-filter-row">
             <Input
@@ -755,7 +755,7 @@ export function CompetitorGapsPanel({
         <header className="seo-card-section__head">
           <div>
             <h2 className="seo-card-section__title">Competitor domains (up to 3)</h2>
-            <p className="seo-card-section__desc">Find high-intent keywords where competitors rank Top 10 and your site has no ranking page yet.</p>
+            <p className="seo-card-section__desc">Find high-intent keywords where competitors rank in the top 10 and your site has no ranking page yet.</p>
           </div>
         </header>
         <div className="seo-comp-bar">
@@ -807,7 +807,7 @@ export function CompetitorGapsPanel({
           <p className="seo-card-section__empty">
             {competitors.length === 0
               ? "Add a competitor domain above to uncover content gaps."
-              : "No Top-10 competitor gaps found in the latest snapshot."}
+              : "No top-10 competitor gaps found in the latest snapshot."}
           </p>
         ) : (
           <div className="seo-table-wrap">

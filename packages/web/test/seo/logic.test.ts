@@ -4,7 +4,7 @@ import { audienceChoice, AUDIENCE_OF, batchesFor, crawlerChangeWords, kindLabel,
 
 describe("Search & AI copy", () => {
   it("says the findings' tally in one line, leaving out what there is none of", () => {
-    expect(tallyWords({ must: 1, should: 1, idea: 2 })).toBe("1 must fix, 1 should fix and 2 ideas.");
+    expect(tallyWords({ must: 1, should: 1, idea: 2 })).toBe("1 must fix, 1 should fix, and 2 ideas.");
     expect(tallyWords({ must: 0, should: 3, idea: 1 })).toBe("3 should fix and 1 idea.");
     expect(tallyWords({ must: 0, should: 0, idea: 0 })).toBe("Nothing to fix.");
   });
@@ -66,6 +66,8 @@ describe("crawler choices waiting to be confirmed", () => {
     expect(many?.title).toBe("3 rules will change");
     expect(many?.detail).toBe("Block OpenAI's training crawler and Anthropic's training crawler; allow Common Crawl's crawler. Nothing changes until you confirm.");
     expect(many?.confirm).toBe("Change 3 rules");
+    const four = crawlerChangeWords(["OpenAI's training crawler", "Anthropic's training crawler", "Google's Gemini training control", "Apple's AI training control"].map((label) => ({ label, to: "block" as const })));
+    expect(four?.detail).toBe("Block OpenAI's training crawler, Anthropic's training crawler, Google's Gemini training control, and 1 more. Nothing changes until you confirm.");
   });
 
   it("keeps a choice not yet confirmed when the audit is read again", () => {
