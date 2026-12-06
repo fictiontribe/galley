@@ -44,3 +44,25 @@ describe("the notifications' live regions", () => {
     expect(toast("Saved").parentElement?.parentElement).toBe(region);
   });
 });
+
+/** The words a control's aria-describedby points at, in order. */
+const description = (element: Element) =>
+  (element.getAttribute("aria-describedby") ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .map((id) => document.getElementById(id)?.textContent)
+    .join(" ");
+
+describe("a toast's actions", () => {
+  it("are described by the toast's title and body, so Undo says what it undoes", async () => {
+    await act(async () => {
+      notify({ tone: "success", title: "Published", body: "1 change is live.", action: { label: "Undo", onClick: () => {} }, also: { label: "Version history", onClick: () => {} } });
+      notify({ tone: "neutral", title: "Copied", action: { label: "Open", onClick: () => {} } });
+    });
+    const button = (title: string, label: string) => [...toast(title).querySelectorAll("button")].find((element) => element.textContent === label)!;
+
+    expect(description(button("Published", "Undo"))).toBe("Published 1 change is live.");
+    expect(description(button("Published", "Version history"))).toBe("Published 1 change is live.");
+    expect(description(button("Copied", "Open"))).toBe("Copied");
+  });
+});

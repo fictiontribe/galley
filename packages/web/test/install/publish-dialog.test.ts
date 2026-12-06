@@ -114,6 +114,8 @@ describe("the Publish dialog", () => {
     expect(openDialog()).toBeNull();
     expect(byText(document, ".g-toast button", "Version history")).not.toBeNull();
     expect(document.activeElement?.closest('[aria-live="polite"]')?.parentElement?.classList.contains("g-toast-region")).toBe(true);
+    const describedBy = document.activeElement?.getAttribute("aria-describedby")?.split(" ") ?? [];
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent).join(" ")).toMatch(/^Published 1 change is live\. /);
     expect(document.querySelector('.g-toast[role="status"]')).toBeNull();
   });
 
