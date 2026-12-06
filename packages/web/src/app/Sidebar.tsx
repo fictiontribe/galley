@@ -6,7 +6,7 @@ import { usePendingCount } from "@/lib/stores/changes";
 import { useHostedInstall, useInstallSiteId, useMeta } from "@/lib/stores/meta";
 import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
-import { useUi } from "@/lib/stores/ui";
+import { useSidebarRail } from "./rail";
 import { collectionNouns, count } from "@/lib/format";
 import { Icon, IconButton, Kbd, Logo, Skeleton, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
@@ -68,8 +68,7 @@ function SearchButton() {
 }
 
 function CollapseButton() {
-  const collapsed = useUi((s) => s.sidebarCollapsed);
-  const toggle = useUi((s) => s.toggleSidebar);
+  const { rail: collapsed, toggle } = useSidebarRail();
   return (
     <IconButton
       className="app-sidebar__collapse"

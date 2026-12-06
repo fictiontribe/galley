@@ -129,7 +129,7 @@ entry says how.
   with live site** switch, shown once the site has a live address, replaces
   Proposed, Live site and Side by side.
 - Below 1200 pixels the editor, Proof and the form builder open with the
-  sidebar as its icon rail.
+  sidebar as its icon rail; its expand button still opens the full sidebar.
 - Without an assistant key the assistant starts folded, and opened shows only
   how to connect it.
 - **Edited** is marked with the transpose, in the change color, in the form

@@ -5,7 +5,7 @@ import { hostedHome } from "@/lib/hosted";
 import { useChanges } from "@/lib/stores/changes";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
 import { useSite } from "@/lib/stores/site";
-import { useUi } from "@/lib/stores/ui";
+import { useSidebarRail } from "./rail";
 import { EmptyState, ErrorState, Skeleton, buttonClass, cx } from "@/ui";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -76,7 +76,7 @@ export function useNoSiteOpen(): void {
 export function HomeFrame() {
   useFramePresence();
   useNoSiteOpen();
-  const collapsed = useUi((s) => s.sidebarCollapsed);
+  const collapsed = useSidebarRail().rail;
   return (
     <div className={cx("g-app app-frame", collapsed && "app-frame--collapsed")}>
       <SkipLink />
@@ -193,7 +193,7 @@ function MissingFolder({ name, root }: { name: string; root: string }) {
 export function SiteFrame() {
   useFramePresence();
   const { siteId = "" } = useParams();
-  const collapsed = useUi((s) => s.sidebarCollapsed);
+  const collapsed = useSidebarRail().rail;
   const open = useSite((s) => s.open);
   const status = useSite((s) => s.status);
   const error = useSite((s) => s.error);

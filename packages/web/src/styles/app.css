@@ -103,17 +103,6 @@ html, body { overflow: hidden; }
 .app-frame--collapsed .app-sidebar__foot { justify-content: center; padding-inline: 0; }
 .app-frame--collapsed .app-nav__label { display: none; }
 .app-frame--collapsed .g-nav__label + .app-nav__item, .app-frame--collapsed .app-nav__label + * { margin-block-start: var(--space-3); }
-/* The editor, Proof and the form builder need the width more than the sidebar's words: below 1200 px they open with the rail. */
-@media (max-width: 1199px) {
-  .app-frame:has(.app-editor, .proof, .kit-builder) { grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr); }
-  .app-frame:has(.app-editor, .proof, .kit-builder) .app-sidebar__collapse { display: none; }
-  .app-frame:has(.app-editor, .proof, .kit-builder) :is(.app-nav__text, .app-nav__label, .app-nav__meta-kbd, .app-nav__count, .app-sidebar__byline) {
-    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .app-frame:has(.app-editor, .proof, .kit-builder) :is(.app-nav__item, .app-brand) { justify-content: center; padding: 0; }
-  .app-frame:has(.app-editor, .proof, .kit-builder) .app-sidebar__foot { justify-content: center; padding-inline: 0; }
-  .app-frame:has(.app-editor, .proof, .kit-builder) .app-sidebar__tools { flex-direction: column; margin-inline: auto; }
-}
 
 .app-toolbar { gap: var(--space-2); }
 .app-toolbar .g-crumbs { flex: 0 1 auto; }
