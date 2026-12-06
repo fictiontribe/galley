@@ -161,7 +161,7 @@ export function CommandPalette() {
       list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`) });
       for (const screen of siteScreens(may, hasHost)) list.push({ id: `site-${screen.id}`, group: "Go to", label: screen.label, hint: screen.hint, icon: screen.icon, run: go(`${base}/${screen.path}`) });
       list.push(
-        { id: "site-plugins", group: "Go to", label: "Plugins for this site", hint: "What’s active here", icon: "plugin", run: go(`${base}/plugins`), route: "POST /api/plugins/enabled" },
+        { id: "site-plugins", group: "Go to", label: "Plugins for this site", hint: "What’s active here", icon: "plugin", run: go(`/plugins?site=${encodeURIComponent(siteId)}`), route: "POST /api/plugins/enabled" },
         { id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`) },
       );
       if (pending > 0) list.push({ id: "publish", group: "Actions", label: "Publish changes", hint: count(pending, "change"), icon: "publish", run: () => setPublishOpen(true), route: "POST /api/sites/:siteId/publish" });

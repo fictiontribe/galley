@@ -321,7 +321,7 @@ export function DataSourceOffNote({ sourceId }: { sourceId: string }) {
     <>
       {/* The source's own id is the one name known while its plugin is off; it rides along for whoever sets plugins up. */}
       <span title={`Data source: ${sourceId}`}>Its choices come from a plugin that’s switched off here, so type the value. </span>
-      <Link to={`/sites/${siteId}/plugins`}>Open Plugins</Link>
+      <Link to={`/plugins?site=${encodeURIComponent(siteId)}`}>Open Plugins</Link>
     </>
   );
 }
