@@ -21,6 +21,8 @@ entry says how.
 - **"Needs attention" no longer counts the site you're in, or changes being
   made.** Inside a site, the status bar counts only the other sites, and
   unpublished changes alone don't make a site need attention.
+- **Your account › Connect with nothing waiting** shows "Nothing to connect."
+  and the way back to your account, instead of a red "Not found."
 
 ## 0.4.9 — 2026-11-26
 
