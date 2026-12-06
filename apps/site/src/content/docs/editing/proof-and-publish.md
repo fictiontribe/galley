@@ -10,7 +10,7 @@ For people who edit a site. Every change — yours, a colleague's, the assistant
 ## Check your changes
 
 1. Press **Proof** in the top bar (its number is how many changes are waiting).
-2. The list on the left has one row per page or file: **Edited**, **New** or **Deleted**, with how much changed. Choose one.
+2. The list on the left has one row per page or file: **Edited**, **New** or **Deleted**, and for a code file how many lines changed. Choose one.
 3. **What changed** shows each field in the site's own words — the section and field, the old words struck through and the new ones written in.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/proof-what-changed@1x.webp" srcset="/docs/proof-what-changed@1x.webp 1x, /docs/proof-what-changed.webp 2x" alt="Proof's detail for The atelier, Edited — Changed the heading: under What changed, Photo and text › Heading with the word three struck through and two written in, beside the Show as stored and Put back buttons." width="870" height="260" loading="lazy" decoding="async"></figure>

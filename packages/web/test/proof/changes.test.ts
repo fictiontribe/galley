@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, FileChange, PublishResult } from "@galley/core/types";
-import { bodyOf, changeBadge, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
+import { bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
 import { publishOutcome, sendOutcome } from "../../src/features/proof/publishOutcome";
 
 const change = (patch: Partial<FileChange> & Pick<FileChange, "path" | "kind">): FileChange => ({ status: "modified", binary: false, additions: 1, deletions: 1, summary: "", ...patch });
@@ -45,6 +45,18 @@ describe("grouping changes", () => {
   it("names files by what people know them as", () => {
     expect(titleOf(change({ path: "src/content/blog/living-through-a-renovation.md", kind: "content" }))).toBe("Living through a renovation");
     expect(titleOf(change({ path: "public/images/a b.png", kind: "media" }))).toBe("a b.png");
+  });
+});
+
+describe("line tallies", () => {
+  it("count lines only for code: a page, a settings entry and an image say what changed in words", () => {
+    expect(showsLineTally(change({ path: "src/content/pages/index.md", kind: "content", summary: "Changed the eyebrow." }))).toBe(false);
+    expect(showsLineTally(change({ path: "src/data/site.json", kind: "content", collection: "site", summary: "Changed the title." }))).toBe(false);
+    expect(showsLineTally(change({ path: "public/images/logo.svg", kind: "media", summary: "Replaced the image logo.svg" }))).toBe(false);
+    expect(showsLineTally(change({ path: "public/images/hero.webp", kind: "media", binary: true }))).toBe(false);
+    expect(showsLineTally(change({ path: "src/styles/tokens.css", kind: "code", summary: "Changed tokens.css" }))).toBe(true);
+    expect(showsLineTally(change({ path: "galley.config.json", kind: "config" }))).toBe(true);
+    expect(showsLineTally(change({ path: "public/fonts/body.woff2", kind: "other", binary: true }))).toBe(false);
   });
 });
 

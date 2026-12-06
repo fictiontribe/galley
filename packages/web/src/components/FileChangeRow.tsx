@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FileChange } from "@galley/core/types";
 import { dirName, fileName, friendlyLabel, mediaFacts } from "@/lib/format";
+import { showsLineTally } from "@/features/proof/changes";
 import { Badge, ChangeCount, type BadgeTone } from "@/ui";
 
 const STATUS: Record<FileChange["status"], { label: string; tone: BadgeTone }> = {
@@ -17,7 +18,7 @@ export interface FileChangeRowProps {
   current?: boolean;
 }
 
-/** One pending file, per the specimen: status badge, title over path, tally, actions. */
+/** One pending file, per the specimen: status badge, title over path, a line tally for code, actions. */
 export function FileChangeRow({ change, actions, current }: FileChangeRowProps) {
   const status = STATUS[change.status];
   return (
@@ -32,13 +33,7 @@ export function FileChangeRow({ change, actions, current }: FileChangeRowProps) 
           {change.summary ? <span className="app-file__summary"> · {change.summary}</span> : null}
         </span>
       </div>
-      {change.binary ? (
-        <span className="g-tally">
-          <span className="g-tally__chg">image</span>
-        </span>
-      ) : (
-        <ChangeCount additions={change.additions} deletions={change.deletions} />
-      )}
+      {showsLineTally(change) ? <ChangeCount additions={change.additions} deletions={change.deletions} /> : <span />}
       {actions ? <div className="app-file__actions">{actions}</div> : <span />}
     </div>
   );
