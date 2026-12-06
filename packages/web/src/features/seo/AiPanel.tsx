@@ -123,9 +123,9 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
   return (
     <section className="app-card seo-panel seo-panel--crawlers" aria-labelledby="seo-crawlers-title">
       <header className="seo-panel__head">
-        <h2 id="seo-crawlers-title" className="seo-panel__title">
+        <h3 id="seo-crawlers-title" className="seo-panel__title">
           AI crawlers
-        </h2>
+        </h3>
         <p className="seo-panel__lede">Following these rules is up to each crawler: reputable ones say they do.</p>
       </header>
       {report.readable ? (
@@ -139,7 +139,7 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
             <summary>{editable ? "Choose crawler by crawler" : "Crawler by crawler"}</summary>
             {vendors.map((vendor) => (
               <div key={vendor} className="seo-crawlers">
-                <h3 className="seo-crawlers__vendor">{vendor}</h3>
+                <h4 className="seo-crawlers__vendor">{vendor}</h4>
                 <ul className="seo-crawlers__list">
                   {report.crawlers
                     .filter((c) => c.vendor === vendor)
@@ -213,9 +213,9 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
   return (
     <section className="app-card seo-panel" aria-labelledby="seo-agent-title">
       <header className="seo-panel__head">
-        <h2 id="seo-agent-title" className="seo-panel__title">
+        <h3 id="seo-agent-title" className="seo-panel__title">
           What an AI agent reads
-        </h2>
+        </h3>
         {/* On a kit site the note below says what is published; the lede keeps only what was found served. */}
         <p className="seo-panel__lede">{report.kit ? (report.summary.split(`${report.kit.file}. `)[1] ?? report.summary) : report.summary}</p>
       </header>

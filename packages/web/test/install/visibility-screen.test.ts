@@ -39,6 +39,14 @@ describe("Search & AI without search data", () => {
     expect(page!.text()).not.toMatch(/search intelligence/i);
   });
 
+  it("says the tally in one line, and heads the AI column like every section", async () => {
+    const server = await startServer({ mode: "local" });
+    await open(server);
+    expect(document.querySelector(".seo-tally")).toBeNull();
+    expect(document.querySelector(".seo-overview")?.textContent).toMatch(/^(Nothing to fix\.|.*(fix|ideas?)\.) Checked /);
+    expect(document.querySelector(".seo-layout__side > h2")?.className).toBe("app-section__title");
+  });
+
   it("shows the five tabs by their short names once search data is connected", async () => {
     const server = await startServer({ mode: "local" });
     await server.handle({ method: "PUT", url: "/api/secrets/search_data", headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ value: "login:password" })) });

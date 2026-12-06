@@ -81,6 +81,17 @@ export function sampleWords(rendering: { sampled: number; total: number }): stri
   return `${rendering.sampled} of ${rendering.total} ${rendering.total === 1 ? "page" : "pages"} ${rendering.sampled === 1 ? "was" : "were"} checked as sent.`;
 }
 
+/** The findings' tally as one sentence: "1 must fix, 1 should fix and 2 ideas.", leaving out what there is none of. */
+export function tallyWords(counts: Readonly<Record<FindingSeverity, number>>): string {
+  const parts = [
+    counts.must ? `${counts.must} must fix` : null,
+    counts.should ? `${counts.should} should fix` : null,
+    counts.idea ? count(counts.idea, "idea") : null,
+  ].filter((part): part is string => part !== null);
+
+  return parts.length ? `${listed(parts)}.` : "Nothing to fix.";
+}
+
 /** "A, B and C", or the first three "and N more". */
 function listed(names: readonly string[]): string {
   const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : [...names];

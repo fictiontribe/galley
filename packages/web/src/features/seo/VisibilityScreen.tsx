@@ -25,7 +25,7 @@ import {
   SearchDataLine,
   TuneResultDialog,
 } from "./IntelligencePanels";
-import { batchesFor, count, sampleWords, SEVERITY, WRITE_LABEL } from "./logic";
+import { batchesFor, count, sampleWords, SEVERITY, tallyWords, WRITE_LABEL } from "./logic";
 import { useFixes, useSearchIntelligence, useSiteAudit, visibilityKeys } from "./useVisibility";
 import { isVisibilitySettings } from "@/features/forms/logic/locate";
 
@@ -63,19 +63,6 @@ function siteAddress(production: string | undefined): string {
   } catch {
     return "your-site";
   }
-}
-
-function Tally({ audit }: { audit: SiteAudit }) {
-  return (
-    <div className="seo-tally" role="group" aria-label="Findings by severity">
-      {(["must", "should", "idea"] as const).map((severity) => (
-        <div key={severity} className="seo-tally__item" data-severity={severity}>
-          <span className="seo-tally__value">{audit.counts[severity]}</span>
-          <span className="seo-tally__label">{severity === "idea" ? (audit.counts.idea === 1 ? "Idea" : "Ideas") : SEVERITY[severity].label}</span>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 interface GroupProps {
@@ -314,11 +301,10 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
 
   const checks = (
     <>
-      <div className="seo-overview">
-        <Tally audit={audit} />
-        {/* The counts are in the tallies; the summary's first sentence says what was checked. */}
-        <p className="seo-overview__summary">{audit.summary.split(/(?<=\.)\s/)[0]}</p>
-      </div>
+      {/* The summary's first sentence says what was checked; its counts are in the tally before it. */}
+      <p className="seo-overview">
+        <b>{tallyWords(audit.counts)}</b> {audit.summary.split(/(?<=\.)\s/)[0]}
+      </p>
       <RenderNote siteId={siteId} audit={audit} />
       <div className="seo-layout">
         <div className="seo-layout__main">
@@ -342,7 +328,7 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
           </p>
         </div>
         <aside className="seo-layout__side" aria-label="How AI systems see this site">
-          <h2 className="seo-side__title">How AI systems see this site</h2>
+          <h2 className="app-section__title">How AI systems see this site</h2>
           <CrawlerPanel siteId={siteId} report={audit.crawlers} onSaved={(next: CrawlerReport) => setQueryData(visibilityKeys.site(siteId), { ...audit, crawlers: next })} />
           <AgentPanel siteId={siteId} report={audit.agentReadable} />
         </aside>

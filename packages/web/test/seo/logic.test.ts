@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CRAWLERS, finding } from "@galley/core/seo";
-import { audienceChoice, AUDIENCE_OF, batchesFor, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, WRITE_LABEL } from "@/features/seo/logic";
+import { audienceChoice, AUDIENCE_OF, batchesFor, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
 
 describe("Search & AI copy", () => {
+  it("says the findings' tally in one line, leaving out what there is none of", () => {
+    expect(tallyWords({ must: 1, should: 1, idea: 2 })).toBe("1 must fix, 1 should fix and 2 ideas.");
+    expect(tallyWords({ must: 0, should: 3, idea: 1 })).toBe("3 should fix and 1 idea.");
+    expect(tallyWords({ must: 0, should: 0, idea: 0 })).toBe("Nothing to fix.");
+  });
+
   it("says how many rendered pages were checked in good grammar", () => {
     expect(sampleWords({ sampled: 1, total: 14 })).toBe("1 of 14 pages was checked as sent.");
     expect(sampleWords({ sampled: 3, total: 14 })).toBe("3 of 14 pages were checked as sent.");

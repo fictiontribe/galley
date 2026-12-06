@@ -3,16 +3,9 @@
    two boxes deep at most. Light and dark come from the tokens.
    ========================================================================== */
 
-/* Overview: three tallies and the honest summary — never a score. */
-.seo-overview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-block-end: var(--space-4); }
-.seo-tally { display: flex; gap: var(--space-2); }
-.seo-tally__item { display: grid; gap: 2px; min-inline-size: 104px; padding: var(--space-3) var(--space-4); border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-raised); }
-.seo-tally__value { font: var(--weight-semibold) var(--text-2xl) / 1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink-primary); }
-.seo-tally__item[data-severity="must"] .seo-tally__value { color: var(--danger-ink); }
-.seo-tally__item[data-severity="should"] .seo-tally__value { color: var(--warning-ink); }
-.seo-tally__item[data-severity="idea"] .seo-tally__value { color: var(--info-ink); }
-.seo-tally__label { font-size: var(--text-xs); color: var(--ink-secondary); }
-.seo-overview__summary { flex: 1 1 320px; margin: 0; max-inline-size: 60ch; color: var(--ink-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+/* Overview: the tally and the honest summary in one line — never a score. */
+.seo-overview { margin: 0 0 var(--space-4); max-inline-size: 72ch; font-size: var(--text-sm); line-height: var(--leading-body); color: var(--ink-secondary); }
+.seo-overview > b { font-weight: var(--weight-semibold); color: var(--ink-primary); }
 
 .seo-note { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-6); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink-secondary); font-size: var(--text-sm); }
 .seo-note > .g-icon { flex: none; color: var(--ink-tertiary); }
@@ -24,7 +17,6 @@
 @container page (max-width: 899px) {
   .seo-layout { grid-template-columns: minmax(0, 1fr); }
 }
-.seo-side__title { margin: 0; font: var(--weight-semibold) var(--text-md) / var(--leading-heading) var(--font-text); color: var(--ink-primary); }
 .seo-loading { display: grid; gap: var(--space-3); }
 .seo-fineprint { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--ink-tertiary); max-inline-size: 72ch; }
 
@@ -177,7 +169,7 @@
 .seo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: var(--space-3); }
 .seo-kpi { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-raised); }
 .seo-kpi--accent { border-color: var(--border-strong); }
-.seo-kpi__value { font: var(--weight-semibold) var(--text-2xl) / 1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink-primary); }
+.seo-kpi__value { font: var(--weight-regular) var(--text-2xl) / 1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink-primary); }
 .seo-kpi--accent .seo-kpi__value { color: var(--accent-text); }
 .seo-kpi__label { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--ink-primary); }
 .seo-kpi__sub { font-size: var(--text-xs); color: var(--ink-tertiary); }
