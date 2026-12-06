@@ -6,21 +6,21 @@ group: editing
 order: 9
 ---
 
-For everyone who uses the app. A **theme** sets the app's paper, ink and pencil colors and a few materials: whether the sidebar is paper, a toned desk or a dark plate, and how far things stand off the page. **Light or dark** is separate: that's the appearance, the switch beside the theme picker. Themes change the app only, never your site.
+For everyone who uses the app. A **theme** sets the app's paper, ink and pencil colors and a few materials: whether the sidebar is paper, a toned desk or a dark plate, and how far things stand off the page. **Light or dark** is separate: that's the appearance, the sun or moon at the foot of the sidebar. Themes change the app only, never your site.
 
 *Status: new, in final checks. Quiet, Plate and Desk come with the app; you can make your own and share it.*
 
 ## Choose one
 
-1. At the foot of the sidebar (or the top corner of the sign-in screen), press the small swatch beside the sun or moon.
-2. Every theme is drawn as a swatch with its name. Choose one: the app changes at once.
-3. **Browse community themes** lists the ones other people made. They come with the app, so nothing is downloaded.
+1. Open **App settings › Themes**.
+2. Every theme is drawn as a swatch with its name. Press **Use** beside one: the app changes at once.
+3. Community themes, the ones other people made, are listed there too. They come with the app, so nothing is downloaded.
 
 On your own computer, the theme is the app's. On an editor your team shares, each person chooses their own, kept in their browser; until you choose, you see the one the editor's owner set for someone new.
 
 ## Make one
 
-1. Open **Settings › Themes** (or **Make a theme…** in the picker).
+1. Open **App settings › Themes**.
 2. Choose **Make a theme from this one** beside the theme closest to what you want.
 3. Change the five colors with the color picker or by typing a value:
    - **Paper**: the ground everything sits on.
@@ -44,7 +44,7 @@ The colors that mean something (insertions, deletions, changes, warnings, the co
 - On your own computer: **Save**. It's kept with the app's settings, never in a site.
 - On a shared editor: **Save for me** keeps it in this browser. People who can manage the editor also have **Save for everyone here**, and can make a theme the one someone new sees (**Make it the default**, or **App settings › Theme for someone new**).
 
-In **Settings › Themes** you can use, edit, duplicate, export or delete the themes you saved.
+In **App settings › Themes** you can use, edit, duplicate, export or delete the themes you saved.
 
 ## Share it
 

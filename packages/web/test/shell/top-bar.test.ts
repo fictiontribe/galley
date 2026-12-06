@@ -57,3 +57,12 @@ describe("breadcrumbs inside a site", () => {
     expect(trail()).toBe(crumbs);
   });
 });
+
+describe("the sidebar's foot", () => {
+  it("has the light/dark switch and no theme picker", async () => {
+    await openSite();
+    const tools = document.querySelector(".app-sidebar__tools");
+    expect(tools?.querySelector(".app-theme-switch")).not.toBeNull();
+    expect(tools?.querySelector(".app-look-button")).toBeNull();
+  });
+});
