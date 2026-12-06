@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * The Scripts screen's rows: an off script reads in plain text with an "Off"
- * tag, no lettered tile, and the list is reordered from each row's drag handle.
+ * tag, no lettered tile. The list is reordered by dragging a row's handle, or
+ * with Alt and the arrow keys on the row, which says where the script went.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { renderApp, settle, startServer, until, type Rendered } from "./harness";
@@ -31,7 +32,7 @@ async function open(): Promise<void> {
 
 const rows = () => [...document.querySelectorAll<HTMLElement>("section.kit-script")];
 const names = () => rows().map((row) => row.getAttribute("aria-label"));
-const grip = (row: HTMLElement | undefined) => row?.querySelector<HTMLElement>('[role="button"][aria-keyshortcuts]') ?? null;
+const opener = (row: HTMLElement | undefined) => row?.querySelector<HTMLButtonElement>("button.kit-script__open") ?? null;
 
 describe("script rows", () => {
   it("tag an off script “Off” instead of fading it, with no lettered tile", async () => {
@@ -43,23 +44,25 @@ describe("script rows", () => {
     expect(document.querySelector("section.kit-script .kit-mark")).toBeNull();
   });
 
-  it("move from the handle with Alt and the arrow keys, with no up and down buttons, and focus follows the script", async () => {
+  it("move with Alt and the arrow keys on the row, with no up and down buttons; focus follows the script and the move is announced", async () => {
     await open();
     const before = names();
     expect(document.querySelectorAll('section.kit-script button[aria-label^="Move "]')).toHaveLength(0);
-    const handle = grip(rows()[0]);
-    expect(handle?.getAttribute("aria-label")).toBe(`Move ${before[0]}, script 1 of 2`);
-    expect(handle?.tabIndex).toBe(0);
-    expect(handle?.title).toMatch(/Alt and the arrow keys/);
+    expect(document.querySelector('section.kit-script [role="button"]')).toBeNull();
+    expect(rows()[0]!.querySelector(".kit-dest__grip")?.getAttribute("aria-hidden")).toBe("true");
+    const row = opener(rows()[0]);
+    expect(row?.getAttribute("aria-keyshortcuts")).toBe("Alt+ArrowUp Alt+ArrowDown");
+    expect(row?.textContent).toContain("script 1 of 2. Alt and arrow keys move it.");
 
     const { act } = await import("react");
-    handle!.focus();
+    row!.focus();
     await act(async () => {
-      handle!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }));
+      row!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }));
     });
     await until(() => expect(names()).toEqual([before[1], before[0]]));
-    expect(document.activeElement).toBe(grip(rows()[1]));
-    expect(document.activeElement?.getAttribute("aria-label")).toBe(`Move ${before[0]}, script 2 of 2`);
+    expect(document.activeElement).toBe(opener(rows()[1]));
+    await until(() => expect(page?.text()).toContain(`${before[0]} moved`));
+    expect(page?.text()).toContain("Now 2 of 2.");
 
     await act(async () => {
       document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }));

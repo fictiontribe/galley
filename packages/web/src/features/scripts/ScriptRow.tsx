@@ -2,6 +2,7 @@ import { memo, useRef, type KeyboardEvent } from "react";
 import { useChangeKind, useEditCount, useFormValue } from "@/features/content/form/context";
 import { FormIcon } from "@/ui/form/FormIcon";
 import { Badge, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
+import { notify, useToasts } from "@/lib/stores/toasts";
 import { useEdits } from "@/features/forms/file/hooks";
 import { useChangeMarks } from "@/features/forms/file/KitFile";
 import type { ListDrag } from "@/features/forms/file/useListDrag";
@@ -37,6 +38,15 @@ function EditMark({ index }: { index: number }) {
 }
 
 /** One installed script: name and id, on/off, where and when it loads, its consent — and its details when open. */
+/** The last keyboard move's notice: moving one script again replaces it rather than stacking another. */
+let moveNotice: number | null = null;
+
+/** Says where a script moved by keyboard went, through the notices' live region, as the form builder does. */
+function announceMove(name: string, to: number, total: number): void {
+  if (moveNotice !== null) useToasts.getState().dismiss(moveNotice);
+  moveNotice = notify({ tone: "neutral", title: `${name} moved`, body: `Now ${to + 1} of ${total}.` });
+}
+
 export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, drag, onToggle, onMove, onRemove }: ScriptRowProps) {
   const raw = useFormValue(["scripts", index]);
   const edits = useEdits();
@@ -49,31 +59,23 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
   const name = scriptName(entry);
   const id = primarySetting(entry);
   const consent = consentOf(entry);
-  const onGripKey = (event: KeyboardEvent) => {
+  const onKey = (event: KeyboardEvent) => {
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
     event.preventDefault();
     const to = index + (event.key === "ArrowUp" ? -1 : 1);
     if (to < 0 || to >= total) return;
     onMove(index, to);
-    // Rows are keyed by place, so focus moves to the grip at the script’s new place.
-    card.current?.parentElement?.children[to]?.querySelector<HTMLElement>(".kit-dest__grip")?.focus();
+    announceMove(name, to, total);
+    // Rows are keyed by place, so focus moves to the row at the script’s new place.
+    card.current?.parentElement?.children[to]?.querySelector<HTMLElement>(".kit-script__open")?.focus();
   };
   return (
     <section ref={card} className={cx("g-block kit-script", !entry.enabled && "kit-script--off", marks.has(`script:${entry.id}`) && "kit-script--flash", warned && "kit-script--warned")} aria-label={name} {...drag.card(index)}>
       <div className="kit-script__row">
-        <span
-          className="kit-dest__grip"
-          role="button"
-          tabIndex={0}
-          aria-label={`Move ${name}, script ${index + 1} of ${total}`}
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          title="Drag, or use Alt and the arrow keys, to change the order"
-          onKeyDown={onGripKey}
-          {...drag.grip(index, () => card.current)}
-        >
+        <span className="kit-dest__grip" aria-hidden="true" title="Drag to change the order" {...drag.grip(index, () => card.current)}>
           <FormIcon name="grip" />
         </span>
-        <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)}>
+        <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)} onKeyDown={onKey} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="kit-script__titles">
             <span className="kit-script__head">
@@ -81,6 +83,9 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
               {entry.enabled ? null : <Tag variant="outline">Off</Tag>}
             </span>
             <span className="kit-script__id g-mono">{id ?? (entry.kind === "custom" ? "Code written into the page" : integrationOf(entry.kind) ? "Not set up yet" : inactiveKindLine(entry.kind))}</span>
+          </span>
+          <span className="g-sr">
+            , script {index + 1} of {total}. Alt and arrow keys move it.
           </span>
         </button>
         <span className="kit-script__facts">
