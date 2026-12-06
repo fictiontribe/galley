@@ -4,6 +4,7 @@ import { MediaPicker } from "@/features/media/MediaPicker";
 import { useSite } from "@/lib/stores/site";
 import { Button, Popover, ProofMark, Textarea } from "@/ui";
 import { matchLabel } from "./clickToEdit";
+import { sheetScale } from "./fit";
 import type { Assist, ImageSpot } from "./useClickToEdit";
 
 export interface EditAssistProps {
@@ -27,14 +28,16 @@ export interface EditAssistProps {
  */
 function anchorStyle(frame: HTMLIFrameElement | null, rect: OverlayRect | null): CSSProperties {
   const box = frame?.getBoundingClientRect();
-  if (!box || !rect) return { display: "none" };
-  const left = Math.min(Math.max(box.left + rect.x, box.left), box.right - 8);
-  const top = Math.min(Math.max(box.top + rect.y, box.top), box.bottom - 8);
+  if (!frame || !box || !rect) return { display: "none" };
+  // The page may be shrunk to fit the pane: its coordinates, scaled, are the screen's.
+  const scale = sheetScale(frame);
+  const left = Math.min(Math.max(box.left + rect.x * scale, box.left), box.right - 8);
+  const top = Math.min(Math.max(box.top + rect.y * scale, box.top), box.bottom - 8);
   return {
     left,
     top,
-    width: Math.max(1, Math.min(rect.width, box.right - left)),
-    height: Math.max(1, Math.min(rect.height, box.bottom - top)),
+    width: Math.max(1, Math.min(rect.width * scale, box.right - left)),
+    height: Math.max(1, Math.min(rect.height * scale, box.bottom - top)),
   };
 }
 

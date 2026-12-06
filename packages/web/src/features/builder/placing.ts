@@ -13,6 +13,7 @@
  * replies `place` with the gap it showed, and the app inserts there.
  */
 
+import { sheetScale } from "@/features/preview/fit";
 import { frameLocal, startsDrag } from "./drag";
 
 export interface PaletteDragOptions {
@@ -64,7 +65,7 @@ export function followPaletteDrag(start: PointerEvent, options: PaletteDragOptio
     event.preventDefault();
     place(event.clientX, event.clientY);
     const frame = options.frame();
-    const point = frame ? frameLocal(frame.getBoundingClientRect(), event.clientX, event.clientY) : null;
+    const point = frame ? frameLocal(frame.getBoundingClientRect(), event.clientX, event.clientY, sheetScale(frame)) : null;
     ghost?.classList.toggle("builder-ghost--over", point !== null);
     if (point || over) options.onPoint(point);
     over = point;

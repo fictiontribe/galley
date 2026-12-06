@@ -5,6 +5,9 @@ import type { ThemeSetting } from "../theme";
 
 export type { ThemeSetting } from "../theme";
 export type PreviewMode = "proposed" | "live" | "split";
+/** The width the preview draws a page at (features/preview/PreviewToolbar WIDTHS). */
+export type PreviewWidth = "desktop" | "tablet" | "phone";
+const PREVIEW_WIDTHS: readonly PreviewWidth[] = ["desktop", "tablet", "phone"];
 
 /** Where these preferences are kept; public/theme.js reads the theme from it before the app paints. */
 export const UI_STORAGE_KEY = "galley.ui";
@@ -33,6 +36,7 @@ interface UiStore {
   /** Collapsed panes, keyed "splitId.paneId". */
   collapsed: Record<string, boolean>;
   previewMode: PreviewMode;
+  previewWidth: PreviewWidth;
   /** The person chose a theme. */
   setTheme: (theme: ThemeSetting) => void;
   /** Show the theme the server's settings hold, without making it this browser's own choice. */
@@ -45,6 +49,7 @@ interface UiStore {
   setPaneSize: (key: string, size: number) => void;
   setCollapsed: (key: string, collapsed: boolean) => void;
   setPreviewMode: (mode: PreviewMode) => void;
+  setPreviewWidth: (width: PreviewWidth) => void;
 }
 
 /** Local preferences, persisted to localStorage so the app opens the way it was left. */
@@ -59,6 +64,7 @@ export const useUi = create<UiStore>()(
       paneSizes: {},
       collapsed: {},
       previewMode: "proposed",
+      previewWidth: "desktop",
       setTheme: (theme) => set({ theme, themeChosen: true }),
       followTheme: (theme) => set({ theme }),
       setLook: (look) => set({ look, lookChosen: look !== null }),
@@ -67,6 +73,7 @@ export const useUi = create<UiStore>()(
       setPaneSize: (key, size) => set({ paneSizes: { ...get().paneSizes, [key]: Math.round(size) } }),
       setCollapsed: (key, collapsed) => set({ collapsed: { ...get().collapsed, [key]: collapsed } }),
       setPreviewMode: (previewMode) => set({ previewMode }),
+      setPreviewWidth: (previewWidth) => set({ previewWidth }),
     }),
     {
       name: UI_STORAGE_KEY,
@@ -78,7 +85,8 @@ export const useUi = create<UiStore>()(
       merge: (persisted, current) => {
         const stored = (typeof persisted === "object" && persisted !== null ? persisted : {}) as Partial<UiStore>;
         const look = isThemeId(stored.look) ? stored.look : null;
-        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true };
+        const previewWidth = PREVIEW_WIDTHS.includes(stored.previewWidth as PreviewWidth) ? (stored.previewWidth as PreviewWidth) : current.previewWidth;
+        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true, previewWidth };
       },
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<UiStore>;

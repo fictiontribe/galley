@@ -1,13 +1,15 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { cx } from "@/ui";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { fitSheet } from "./fit";
 
 export interface SheetProps {
   frameRef: RefObject<HTMLIFrameElement | null>;
   /** Address the frame starts at. Later moves go through the frame's own location, so this is read once. */
   src: string;
   title: string;
-  /** Pixel width of the page, or null for the full width of the table. */
-  width: number | null;
+  /** Pixel width the page is drawn at. */
+  width: number;
+  /** Draw it wider when the table has the room (the desktop layout). */
+  grow?: boolean;
   caption?: ReactNode;
   /** The frame finished loading a page (the host greets its overlay then). */
   onLoad?: () => void;
@@ -21,15 +23,41 @@ export interface SheetProps {
   cover?: ReactNode;
 }
 
-/** One page on the proofing table: the site's own page in a frame, set like a sheet. */
-export function Sheet({ frameRef, src, title, width, caption, onLoad, name, cover }: SheetProps) {
+/** The content box of `element`, kept current. */
+function useRoom(element: RefObject<HTMLElement | null>): { width: number; height: number } | null {
+  const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const target = element.current;
+    if (!target) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setRoom({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [element]);
+  return room;
+}
+
+/** One page on the proofing table: the site's own page in a frame, set like a sheet, shrunk to fit. */
+export function Sheet({ frameRef, src, title, width, grow, caption, onLoad, name, cover }: SheetProps) {
   const [initial] = useState(src);
+  const table = useRef<HTMLDivElement>(null);
+  const room = useRoom(table);
+  const fit = room ? fitSheet(width, room, grow) : null;
   return (
     <div className="preview-side">
       {caption ? <p className="g-eyebrow preview-side__caption">{caption}</p> : null}
-      <div className="g-preview preview-table">
-        <div className={cx("g-preview__frame g-crop preview-sheet", width !== null && "preview-sheet--fixed")} style={width !== null ? { inlineSize: width } : undefined}>
-          <iframe ref={frameRef} name={name} className="preview-sheet__iframe" src={initial} title={title} onLoad={onLoad} />
+      <div ref={table} className="g-preview preview-table">
+        <div className="g-preview__frame g-crop preview-sheet" style={fit ? { inlineSize: fit.width * fit.scale, blockSize: fit.height * fit.scale } : undefined}>
+          <iframe
+            ref={frameRef}
+            name={name}
+            className="preview-sheet__iframe"
+            src={initial}
+            title={title}
+            onLoad={onLoad}
+            style={fit ? { inlineSize: fit.width, blockSize: fit.height, transform: fit.scale < 1 ? `scale(${fit.scale})` : undefined } : undefined}
+          />
         </div>
         {cover ? <div className="app-preview-state preview-cover">{cover}</div> : null}
       </div>

@@ -7,23 +7,18 @@ import { ChatPanel } from "@/features/chat/ChatPanel";
 import { useChatUi } from "@/features/chat/store";
 import { EntryForm } from "@/features/content/EntryForm";
 import { PreviewPane } from "@/features/preview/PreviewPane";
+import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
 import { fileName, friendlyLabel } from "@/lib/format";
 import { useSite } from "@/lib/stores/site";
-import type { PreviewMode } from "@/lib/stores/ui";
-import { EmptyState, ErrorState, IconButton, SegmentedControl, Skeleton, SplitPane, Tag, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
+import { usePreviewStatus } from "@/lib/stores/preview";
+import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Tag, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
 const PANES: PaneSpec[] = [
   { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true },
   { id: "preview", label: "Preview", min: 320, collapsible: true },
   { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true },
-];
-
-const MODES: Array<{ value: PreviewMode; label: string; title: string }> = [
-  { value: "proposed", label: "Proposed", title: "Your site with the unpublished changes" },
-  { value: "live", label: "Live site", title: "What visitors see now" },
-  { value: "split", label: "Side by side", title: "Proposed next to the live site" },
 ];
 
 function CollapseButton({ paneId, side }: { paneId: string; side: "left" | "right" }) {
@@ -140,6 +135,8 @@ function FormPane() {
 
 function PreviewPaneShell() {
   const { siteId, urlPath, navigate, previewMode, setPreviewMode, setSelection, entry, formStore } = useEditor();
+  const hasLive = Boolean(usePreviewStatus(siteId)?.baselineUrl);
+  const compare = hasLive && previewMode === "split";
   const chat = usePaneControls("chat");
   const form = usePaneControls("form");
   // Text (or an image) that is part of the design goes to the assistant, with the selection as its context.
@@ -173,13 +170,18 @@ function PreviewPaneShell() {
     [entry, formStore, form],
   );
   return (
-    <section className="g-pane app-pane" aria-label="Preview">
+    <section className="g-pane app-pane app-pane--preview" aria-label="Preview">
       <PaneHead paneId="preview" side="right">
-        <SegmentedControl label="Preview mode" options={MODES} value={previewMode} onChange={setPreviewMode} />
+        <WidthControl />
+        {hasLive ? (
+          <span className="app-compare" title="Your changes beside the site visitors see now">
+            <Toggle label="Compare with live site" checked={compare} onChange={(on) => setPreviewMode(on ? "split" : "proposed")} />
+          </span>
+        ) : null}
         <span className="g-toolbar__spacer" />
       </PaneHead>
       <div className="app-pane__fill">
-        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={previewMode} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} />
+        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={compare ? "split" : "proposed"} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} widths={false} />
       </div>
     </section>
   );
