@@ -32,7 +32,7 @@ export function SitePluginsSummary({ siteId }: { siteId: string }) {
         ) : (
           <p className="plg-summary__text">The plugin list can’t be read right now.</p>
         )}
-        <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/plugins`}>
+        <Link className={buttonClass("secondary", "sm")} to="/plugins">
           See plugins
         </Link>
       </div>
