@@ -14,7 +14,7 @@ import { Button, ConfirmDialog, EmptyState, ErrorState, Icon, Input, Menu, PageH
 import { AddFromFolderDialog, addedMessage } from "@/features/sites/AddFromFolderDialog";
 import { fileSite } from "@/features/sites/actions";
 import { DetailsDialog, GroupDialog, MoveDialog, NoteDialog } from "@/features/sites/dialogs";
-import { NO_FILTER, counted, filterSites, frameworksOf, groupSites, isFiltered, needsAttention, type SiteFilter } from "@/features/sites/logic";
+import { NO_FILTER, filterSites, frameworksOf, groupSites, isFiltered, needsAttention, type SiteFilter } from "@/features/sites/logic";
 import { Glyph } from "@/features/sites/parts";
 import { useGroups, useSitesView } from "@/features/sites/store";
 import { CloneDialog } from "./CloneDialog";
@@ -98,6 +98,9 @@ function FirstRun({ ways }: { ways: Way[] }) {
     </section>
   );
 }
+
+/** Below this many sites the list fits on a screen: no search, filters or view switch. */
+const FEW_SITES = 6;
 
 function usageBySite() {
   return api("GET /api/usage/sites");
@@ -224,6 +227,9 @@ export function SitesScreen() {
   }, [visible, groupList, filter]);
   const attention = list.filter(needsAttention).length;
   const frameworks = frameworksOf(list);
+  // A filter arriving with the address (the status bar's "needs attention") keeps its controls, so it can be cleared.
+  const toolbar = list.length >= FEW_SITES || isFiltered(filter);
+  const shownView = toolbar ? view : "cards";
   const usageFor = (siteId: string) => usage.data?.sites.find((entry) => entry.siteId === siteId);
 
   const actions: SiteMenuActions = {
@@ -262,80 +268,78 @@ export function SitesScreen() {
       <>
         <PageHeader
           title="Your sites"
-          description={`${counted(list.length, "site")}${groupList.length ? `, ${counted(groupList.length, "group")}` : ""}. ${attention > 0 ? `${counted(attention, "site")} ${attention === 1 ? "has" : "have"} something waiting.` : "Nothing is waiting on any site."}`}
           actions={
-            <>
-              <Button variant="quiet" icon="plus" onClick={() => setEditingGroup("new")}>
-                New group
-              </Button>
-              <Menu
-                label="Add sites"
-                placement="bottom-end"
-                items={[
-                  { id: "folder-of-sites", label: "Add sites from a folder…", icon: "sites", onSelect: () => void addFromFolder() },
-                  { id: "folder", label: "Open one folder…", icon: "folder", onSelect: () => void openFolder() },
-                  { id: "clone", label: "Clone a site…", icon: "clone", onSelect: () => setCloning(true) },
-                  { id: "new", label: "Create a new site…", icon: "plus", onSelect: () => navigate("/new") },
-                ]}
-                trigger={(props) => (
-                  <button type="button" className="g-btn g-btn--primary" {...props}>
-                    <Icon name="plus" />
-                    Add sites
-                    <Icon name="chevron-down" />
-                  </button>
-                )}
-              />
-            </>
+            <Menu
+              label="Add sites"
+              placement="bottom-end"
+              items={[
+                { id: "folder-of-sites", label: "Add sites from a folder…", icon: "sites", onSelect: () => void addFromFolder() },
+                { id: "folder", label: "Open one folder…", icon: "folder", onSelect: () => void openFolder() },
+                { id: "clone", label: "Clone a site…", icon: "clone", onSelect: () => setCloning(true) },
+                { id: "new", label: "Create a new site…", icon: "plus", onSelect: () => navigate("/new") },
+                { kind: "separator", id: "sep" },
+                { id: "group", label: "New group…", icon: "plus", onSelect: () => setEditingGroup("new") },
+              ]}
+              trigger={(props) => (
+                <button type="button" className="g-btn g-btn--primary" {...props}>
+                  <Icon name="plus" />
+                  Add sites
+                  <Icon name="chevron-down" />
+                </button>
+              )}
+            />
           }
         />
-        <div className="sites-toolbar" role="search">
-          <label className="sites-search">
-            <Icon name="search" />
-            <span className="g-sr">Search sites</span>
-            <Input
-              size="sm"
-              type="search"
-              value={filter.query}
-              placeholder="Search by name, client, note or address"
-              onChange={(event) => setFilter({ ...filter, query: event.target.value })}
+        {toolbar ? (
+          <div className="sites-toolbar" role="search">
+            <label className="sites-search">
+              <Icon name="search" />
+              <span className="g-sr">Search sites</span>
+              <Input
+                size="sm"
+                type="search"
+                value={filter.query}
+                placeholder="Search by name, client, note or address"
+                onChange={(event) => setFilter({ ...filter, query: event.target.value })}
+              />
+            </label>
+            {groupList.length > 0 ? (
+              <Select
+                aria-label="Group"
+                value={filter.group}
+                onChange={(group) => setFilter({ ...filter, group })}
+                options={[{ value: "all", label: "Every group" }, ...groupList.map((group) => ({ value: group.id, label: group.name })), { value: "none", label: "Not in a group" }]}
+              />
+            ) : null}
+            {frameworks.length > 1 ? (
+              <Select
+                aria-label="Kind of site"
+                value={filter.framework}
+                onChange={(framework) => setFilter({ ...filter, framework })}
+                options={[{ value: "all", label: "Every kind" }, ...frameworks.map((entry) => ({ value: entry.id, label: `${entry.name} (${entry.count})` }))]}
+              />
+            ) : null}
+            <button type="button" className={cx("g-chip sites-attention-chip", filter.attention && "sites-attention-chip--on")} aria-pressed={filter.attention} onClick={() => setFilter({ ...filter, attention: !filter.attention })}>
+              <ProofMark kind="bang" />
+              Needs attention{attention ? ` · ${attention}` : ""}
+            </button>
+            {isFiltered(filter) ? (
+              <Button size="sm" variant="quiet" onClick={() => setFilter(NO_FILTER)}>
+                Clear
+              </Button>
+            ) : null}
+            <span className="g-toolbar__spacer" />
+            <SegmentedControl
+              label="Show sites as"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: "cards", label: <Glyph name="cards" />, title: "Cards" },
+                { value: "list", label: <Glyph name="rows" />, title: "List" },
+              ]}
             />
-          </label>
-          {groupList.length > 0 ? (
-            <Select
-              aria-label="Group"
-              value={filter.group}
-              onChange={(group) => setFilter({ ...filter, group })}
-              options={[{ value: "all", label: "Every group" }, ...groupList.map((group) => ({ value: group.id, label: group.name })), { value: "none", label: "Not in a group" }]}
-            />
-          ) : null}
-          {frameworks.length > 1 ? (
-            <Select
-              aria-label="Kind of site"
-              value={filter.framework}
-              onChange={(framework) => setFilter({ ...filter, framework })}
-              options={[{ value: "all", label: "Every kind" }, ...frameworks.map((entry) => ({ value: entry.id, label: `${entry.name} (${entry.count})` }))]}
-            />
-          ) : null}
-          <button type="button" className={cx("g-chip sites-attention-chip", filter.attention && "sites-attention-chip--on")} aria-pressed={filter.attention} onClick={() => setFilter({ ...filter, attention: !filter.attention })}>
-            <ProofMark kind="bang" />
-            Needs attention{attention ? ` · ${attention}` : ""}
-          </button>
-          {isFiltered(filter) ? (
-            <Button size="sm" variant="quiet" onClick={() => setFilter(NO_FILTER)}>
-              Clear
-            </Button>
-          ) : null}
-          <span className="g-toolbar__spacer" />
-          <SegmentedControl
-            label="Show sites as"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "cards", label: <Glyph name="cards" />, title: "Cards" },
-              { value: "list", label: <Glyph name="rows" />, title: "List" },
-            ]}
-          />
-        </div>
+          </div>
+        ) : null}
         {visible.length === 0 ? (
           <EmptyState
             compact
@@ -348,9 +352,9 @@ export function SitesScreen() {
             }
           />
         ) : (
-          <div className={cx("sites-sections", `sites-sections--${view}`, dragging && "sites-sections--dragging")}>
+          <div className={cx("sites-sections", `sites-sections--${shownView}`, dragging && "sites-sections--dragging")}>
             {sections.map((section) => (
-              <GroupSection key={section.group?.id ?? "none"} section={section} view={view} actions={actions} groupActions={groupActions} dragging={dragging} />
+              <GroupSection key={section.group?.id ?? "none"} section={section} view={shownView} actions={actions} groupActions={groupActions} dragging={dragging} headless={groupList.length === 0} />
             ))}
           </div>
         )}

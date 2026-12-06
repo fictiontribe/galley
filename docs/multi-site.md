@@ -38,7 +38,7 @@ clone a site, create a new one.
 
 ## Groups, pins and notes
 
-- **Groups** are for clients. **New group** names one and gives it a colour;
+- **Groups** are for clients. **Add sites › New group…** names one and gives it a color;
   a group's menu renames, recolours, folds or removes it (removing a group
   never removes its sites — they become "Not in a group"). Drag a site onto a
   group to move it, or use the site's menu › **Move to group…**.
@@ -69,7 +69,8 @@ The list is ordered: pinned first, then by what is waiting, then by when you
 last used each site. **Needs attention** shows only the sites with something
 waiting; the status bar says how many there are on every screen (apart from
 the site you're in) and leads there. Search looks at names, groups, notes, live addresses and folders;
-filters narrow by group and kind of site. Cards or a compact list — your
+filters narrow by group and kind of site (search and filters appear from six
+sites on, or when a link asks for a filter). Cards or a compact list — your
 choice is remembered.
 
 The picture on each card is the site's own share image (the one it gives

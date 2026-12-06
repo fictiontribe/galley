@@ -28,6 +28,9 @@ entry says how.
 - **The sidebar's Settings is called Site settings**, as its page is, and the
   command palette now offers every screen the sidebar does (Search & AI,
   Languages, Online, Redirects and Inbox were missing), by the same names.
+- **The Sites screen is plainer with a few sites.** Search, the filters and the
+  cards-or-list switch appear from six sites on; a group heading appears once
+  there is a group; New group is in the Add sites menu.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

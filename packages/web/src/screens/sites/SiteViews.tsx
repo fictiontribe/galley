@@ -217,12 +217,15 @@ export function GroupSection({
   actions,
   groupActions,
   dragging,
+  headless,
 }: {
   section: SiteSection;
   view: "cards" | "list";
   actions: SiteMenuActions;
   groupActions: { rename: (group: SiteGroup) => void; remove: (group: SiteGroup) => void; toggle: (group: SiteGroup) => void; drop: (siteId: string, group: SiteGroup | null) => void } | null;
   dragging: boolean;
+  /** No groups to tell apart: the sites without a heading over them. */
+  headless?: boolean;
 }) {
   const [over, setOver] = useState(false);
   const group = section.group;
@@ -252,7 +255,7 @@ export function GroupSection({
   return (
     <section
       className={cx("sites-section", over && "sites-section--over", collapsed && "sites-section--collapsed")}
-      aria-label={title}
+      aria-label={headless ? undefined : title}
       onDragOver={(event) => {
         if (!groupActions || !accepts(event)) return;
         event.preventDefault();
@@ -270,38 +273,40 @@ export function GroupSection({
         groupActions.drop(id, group);
       }}
     >
-      <header className="sites-section__head">
-        {group && groupActions ? (
-          <button type="button" className="sites-section__fold" aria-expanded={!collapsed} onClick={() => groupActions.toggle(group)}>
-            <Icon name={collapsed ? "chevron-right" : "chevron-down"} />
-            <span className="g-sr">{collapsed ? `Show ${title}` : `Fold ${title}`}</span>
-          </button>
-        ) : (
-          <span className="sites-section__fold sites-section__fold--none" aria-hidden="true" />
-        )}
-        <GroupDot group={group} />
-        <h2 className="sites-section__title">{title}</h2>
-        <span className="sites-section__count">{counted(section.sites.length, "site")}</span>
-        {section.attention > 0 ? <span className="sites-section__attention">{section.attention} {section.attention === 1 ? "needs" : "need"} attention</span> : null}
-        <span className="g-toolbar__spacer" />
-        {group && groupActions ? (
-          <Menu
-            label={`${title} options`}
-            placement="bottom-end"
-            items={[
-              { id: "rename", label: "Rename or recolour…", icon: "settings", onSelect: () => groupActions.rename(group) },
-              { id: "fold", label: collapsed ? "Show its sites" : "Fold it away", icon: collapsed ? "chevron-down" : "chevron-up-down", onSelect: () => groupActions.toggle(group) },
-              { kind: "separator", id: "s" },
-              { id: "remove", label: "Remove the group…", icon: "trash", tone: "danger", onSelect: () => groupActions.remove(group) },
-            ]}
-            trigger={(props) => (
-              <button type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={`${title} options`} {...props}>
-                <Icon name="more" />
-              </button>
-            )}
-          />
-        ) : null}
-      </header>
+      {headless ? null : (
+        <header className="sites-section__head">
+          {group && groupActions ? (
+            <button type="button" className="sites-section__fold" aria-expanded={!collapsed} onClick={() => groupActions.toggle(group)}>
+              <Icon name={collapsed ? "chevron-right" : "chevron-down"} />
+              <span className="g-sr">{collapsed ? `Show ${title}` : `Fold ${title}`}</span>
+            </button>
+          ) : (
+            <span className="sites-section__fold sites-section__fold--none" aria-hidden="true" />
+          )}
+          <GroupDot group={group} />
+          <h2 className="sites-section__title">{title}</h2>
+          <span className="sites-section__count">{counted(section.sites.length, "site")}</span>
+          {section.attention > 0 ? <span className="sites-section__attention">{section.attention} {section.attention === 1 ? "needs" : "need"} attention</span> : null}
+          <span className="g-toolbar__spacer" />
+          {group && groupActions ? (
+            <Menu
+              label={`${title} options`}
+              placement="bottom-end"
+              items={[
+                { id: "rename", label: "Rename or recolor…", icon: "settings", onSelect: () => groupActions.rename(group) },
+                { id: "fold", label: collapsed ? "Show its sites" : "Fold it away", icon: collapsed ? "chevron-down" : "chevron-up-down", onSelect: () => groupActions.toggle(group) },
+                { kind: "separator", id: "s" },
+                { id: "remove", label: "Remove the group…", icon: "trash", tone: "danger", onSelect: () => groupActions.remove(group) },
+              ]}
+              trigger={(props) => (
+                <button type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={`${title} options`} {...props}>
+                  <Icon name="more" />
+                </button>
+              )}
+            />
+          ) : null}
+        </header>
+      )}
       {collapsed ? null : body}
     </section>
   );
