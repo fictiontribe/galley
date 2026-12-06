@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { PRODUCT } from "@galley/core/brand";
 import type { GalleyConfig, PublishMode, SiteModel } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
 import { count } from "@/lib/format";
 import { invalidate, setQueryData, useQuery } from "@/lib/query";
+import { useChanges } from "@/lib/stores/changes";
 import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { Badge, Button, ErrorState, Field, Input, PageHeader, Skeleton, Textarea, Toggle, cx } from "@/ui";
-import { OnlineCard } from "@/features/deploy/Online";
+import { Badge, Button, ErrorState, Field, Input, PageHeader, ProofMark, Skeleton, Textarea, Toggle, cx } from "@/ui";
 import { ConnectionsSection } from "./ConnectionsSection";
 import { SitePluginsSummary } from "@/features/plugins/SitePluginsSummary";
 import { useScrollToHash } from "@/lib/hashScroll";
@@ -105,7 +105,10 @@ function PublishModeChoice({ value, detected, onChange }: { value: PublishMode |
 /** The form's id, for the Save button that sits outside it, below the scrolling part of the screen. */
 const SETTINGS_FORM = "site-settings-form";
 
-function SettingsForm({ siteId, model, config, hash, foot }: { siteId: string; model: SiteModel; config: GalleyConfig | null; hash: string | null; foot: HTMLElement | null }) {
+/** Sections in the Advanced fold that other screens link to (…/settings#connections): such a link opens it. */
+const ADVANCED = new Set(["connections", "site-usage"]);
+
+function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId: string; model: SiteModel; config: GalleyConfig | null; hash: string | null; foot: HTMLElement | null; advanced: ReactNode }) {
   // `model` is what detection found, before the settings file is applied.
   const initial = useMemo<Draft>(() => config ?? {}, [config]);
   const [draft, setDraft] = useState<Draft>(initial);
@@ -113,6 +116,9 @@ function SettingsForm({ siteId, model, config, hash, foot }: { siteId: string; m
   const [saveError, setSaveError] = useState<unknown>(null);
   const [portText, setPortText] = useState(initial.dev?.port?.toString() ?? "");
   const [portError, setPortError] = useState<string | null>(null);
+  const { hash: linkedTo } = useLocation();
+  const [advancedOpen, setAdvancedOpen] = useState(() => ADVANCED.has(decodeURIComponent(linkedTo.slice(1))));
+  const inProof = useChanges((s) => Boolean(s.changes?.files.some((file) => file.path === PRODUCT.configFile)));
   useEffect(() => {
     setDraft(initial);
     setPortText(initial.dev?.port?.toString() ?? "");
@@ -142,122 +148,143 @@ function SettingsForm({ siteId, model, config, hash, foot }: { siteId: string; m
 
   const instructions = draft.ai?.instructions;
   return (
-    <form id={SETTINGS_FORM} className="app-settings__sections" onSubmit={save}>
-      <Group title="Addresses" description="Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.">
-        <Field label="Live site" fieldKey="urls.production" hint={<OverrideHint overridden={draft.urls?.production !== undefined} detected={model.urls.production} onClear={() => set(["urls", "production"], undefined)} hint="The address visitors use" />}>
-          <Input type="url" mono value={draft.urls?.production ?? ""} placeholder={model.urls.production ?? "https://www.example.com"} onChange={(event) => set(["urls", "production"], event.target.value.trim())} />
-        </Field>
-        <Field label="Staging site" fieldKey="urls.staging" hint={<OverrideHint overridden={draft.urls?.staging !== undefined} detected={model.urls.staging} onClear={() => set(["urls", "staging"], undefined)} hint="Optional. Used for comparisons when present; otherwise the live site is used" />}>
-          <Input type="url" mono value={draft.urls?.staging ?? ""} placeholder={model.urls.staging ?? "https://staging.example.com"} onChange={(event) => set(["urls", "staging"], event.target.value.trim())} />
-        </Field>
-      </Group>
-
-      <Group title="Online" description="Where the site is put online and whether publishing puts changes live by itself. Saved as it changes.">
-        <OnlineCard siteId={siteId} variant="settings" />
-      </Group>
-
-      <Group title="Publishing">
-        <PublishModeChoice value={draft.publish?.mode} detected={model.publish.mode} onChange={(mode) => set(["publish", "mode"], mode)} />
-      </Group>
-
-      <Group title="Preview" description="How the site’s own dev server is started for the preview.">
-        <div className="app-form-row app-form-row--wide-first">
-          <Field label="Start command" fieldKey="dev.command" hint={<OverrideHint overridden={draft.dev?.command !== undefined} detected={model.dev?.command} onClear={() => set(["dev", "command"], undefined)} />}>
-            <Input mono value={draft.dev?.command ?? ""} placeholder={model.dev?.command ?? "npm run dev"} onChange={(event) => set(["dev", "command"], event.target.value)} />
+    <>
+      <form id={SETTINGS_FORM} className="app-settings__sections" onSubmit={save}>
+        <Group title="Addresses" description="Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.">
+          <Field label="Live site" hint={<OverrideHint overridden={draft.urls?.production !== undefined} detected={model.urls.production} onClear={() => set(["urls", "production"], undefined)} hint="The address visitors use" />}>
+            <Input type="url" mono value={draft.urls?.production ?? ""} placeholder={model.urls.production ?? "https://www.example.com"} onChange={(event) => set(["urls", "production"], event.target.value.trim())} />
           </Field>
-          <Field
-            label="Port"
-            fieldKey="dev.port"
-            error={portError ?? undefined}
-            hint={
-              <OverrideHint
-                overridden={draft.dev?.port !== undefined}
-                detected={model.dev?.port?.toString()}
-                onClear={() => {
-                  setPortText("");
-                  setPortError(null);
-                  set(["dev", "port"], undefined);
-                }}
-              />
-            }
-          >
-            <Input
-              mono
-              inputMode="numeric"
-              value={portText}
-              placeholder={model.dev?.port?.toString() ?? "auto"}
-              onChange={(event) => {
-                const raw = event.target.value.trim();
-                setPortText(event.target.value);
-                const port = Number(raw);
-                if (raw && (!Number.isInteger(port) || port < 1 || port > 65535)) {
-                  setPortError("Ports are whole numbers from 1 to 65535.");
-                  return;
-                }
-                setPortError(null);
-                set(["dev", "port"], raw ? port : undefined);
-              }}
-            />
+          <Field label="Staging site" hint={<OverrideHint overridden={draft.urls?.staging !== undefined} detected={model.urls.staging} onClear={() => set(["urls", "staging"], undefined)} hint="Optional. Used for comparisons when present; otherwise the live site is used" />}>
+            <Input type="url" mono value={draft.urls?.staging ?? ""} placeholder={model.urls.staging ?? "https://staging.example.com"} onChange={(event) => set(["urls", "staging"], event.target.value.trim())} />
           </Field>
-        </div>
-      </Group>
+        </Group>
 
-      <Group title="Media">
-        <div className="app-form-row">
-          <Field label="Folder for new images" fieldKey="media.dir" hint={<OverrideHint overridden={draft.media?.dir !== undefined} detected={model.media.dir} onClear={() => set(["media", "dir"], undefined)} />}>
-            <Input mono value={draft.media?.dir ?? ""} placeholder={model.media.dir} onChange={(event) => set(["media", "dir"], event.target.value.trim())} />
-          </Field>
-          <Field label="Served from" fieldKey="media.publicPath" hint={<OverrideHint overridden={draft.media?.publicPath !== undefined} detected={model.media.publicPath} onClear={() => set(["media", "publicPath"], undefined)} hint="The address that folder has on the site" />}>
-            <Input mono value={draft.media?.publicPath ?? ""} placeholder={model.media.publicPath} onChange={(event) => set(["media", "publicPath"], event.target.value.trim())} />
-          </Field>
-        </div>
-      </Group>
+        <Group title="Publishing">
+          <PublishModeChoice value={draft.publish?.mode} detected={model.publish.mode} onChange={(mode) => set(["publish", "mode"], mode)} />
+        </Group>
 
-      <Group id="assistant" title="Assistant" description="Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.">
-        <Field label="Instructions files" fieldKey="ai.instructions" hint={<OverrideHint overridden={instructions !== undefined} detected={model.ai.instructions.join(", ") || null} onClear={() => set(["ai", "instructions"], undefined)} />}>
-          <Textarea
-            mono
-            rows={2}
-            value={(instructions ?? []).join("\n")}
-            placeholder={model.ai.instructions.join("\n") || "CONTENT-GUIDE.md"}
-            onChange={(event) =>
-              set(
-                ["ai", "instructions"],
-                event.target.value
-                  .split("\n")
-                  .map((line) => line.trim())
-                  .filter(Boolean),
-              )
-            }
+        <Group id="assistant" title="Assistant">
+          <Toggle
+            checked={draft.ai?.allowBuild ?? model.ai.allowBuild}
+            onChange={(checked) => set(["ai", "allowBuild"], checked === model.ai.allowBuild && draft.ai?.allowBuild === undefined ? undefined : checked)}
+            label="Allow build mode"
+            description="Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included."
           />
-        </Field>
-        <Toggle
-          checked={draft.ai?.allowBuild ?? model.ai.allowBuild}
-          onChange={(checked) => set(["ai", "allowBuild"], checked === model.ai.allowBuild && draft.ai?.allowBuild === undefined ? undefined : checked)}
-          label="Allow build mode"
-          description="Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included."
-        />
-      </Group>
-
-      <Group title="Settings file" description="What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.">
-        <div className="app-config-file">
-          <div className="app-config-file__head">
-            <span className="g-mono">{PRODUCT.configFile}</span>
-            {dirty ? <Badge tone="change">Not saved</Badge> : config ? <Badge tone="success">Saved</Badge> : <Badge mark={null}>Not created yet</Badge>}
-          </div>
-          <pre className="app-config-file__body" aria-label="Settings file contents">
-            {Object.keys(draft).length > 0 ? JSON.stringify(draft, null, 2) : "{}  — everything comes from what was detected"}
-          </pre>
-        </div>
-      </Group>
+        </Group>
+      </form>
 
       {saveError ? <ErrorState compact title="Couldn’t save the settings" error={saveError} /> : null}
+
+      <details className="app-details app-settings__advanced" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
+        <summary>Advanced</summary>
+        {/* A second form for the fields folded away: Enter in any of them saves, like the fields above. */}
+        <form className="app-settings__sections" onSubmit={save}>
+          <Group title="Preview" description="How the site’s own dev server is started for the preview.">
+            <div className="app-form-row app-form-row--wide-first">
+              <Field label="Start command" hint={<OverrideHint overridden={draft.dev?.command !== undefined} detected={model.dev?.command} onClear={() => set(["dev", "command"], undefined)} />}>
+                <Input mono value={draft.dev?.command ?? ""} placeholder={model.dev?.command ?? "npm run dev"} onChange={(event) => set(["dev", "command"], event.target.value)} />
+              </Field>
+              <Field
+                label="Port"
+                error={portError ?? undefined}
+                hint={
+                  <OverrideHint
+                    overridden={draft.dev?.port !== undefined}
+                    detected={model.dev?.port?.toString()}
+                    onClear={() => {
+                      setPortText("");
+                      setPortError(null);
+                      set(["dev", "port"], undefined);
+                    }}
+                  />
+                }
+              >
+                <Input
+                  mono
+                  inputMode="numeric"
+                  value={portText}
+                  placeholder={model.dev?.port?.toString() ?? "auto"}
+                  onChange={(event) => {
+                    const raw = event.target.value.trim();
+                    setPortText(event.target.value);
+                    const port = Number(raw);
+                    if (raw && (!Number.isInteger(port) || port < 1 || port > 65535)) {
+                      setPortError("Ports are whole numbers from 1 to 65535.");
+                      return;
+                    }
+                    setPortError(null);
+                    set(["dev", "port"], raw ? port : undefined);
+                  }}
+                />
+              </Field>
+            </div>
+          </Group>
+
+          <Group title="Media">
+            <div className="app-form-row">
+              <Field label="Folder for new images" hint={<OverrideHint overridden={draft.media?.dir !== undefined} detected={model.media.dir} onClear={() => set(["media", "dir"], undefined)} />}>
+                <Input mono value={draft.media?.dir ?? ""} placeholder={model.media.dir} onChange={(event) => set(["media", "dir"], event.target.value.trim())} />
+              </Field>
+              <Field label="Served from" hint={<OverrideHint overridden={draft.media?.publicPath !== undefined} detected={model.media.publicPath} onClear={() => set(["media", "publicPath"], undefined)} hint="The address that folder has on the site" />}>
+                <Input mono value={draft.media?.publicPath ?? ""} placeholder={model.media.publicPath} onChange={(event) => set(["media", "publicPath"], event.target.value.trim())} />
+              </Field>
+            </div>
+          </Group>
+
+          <Group title="Assistant instructions" description="Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.">
+            <Field label="Instructions files" hint={<OverrideHint overridden={instructions !== undefined} detected={model.ai.instructions.join(", ") || null} onClear={() => set(["ai", "instructions"], undefined)} />}>
+              <Textarea
+                mono
+                rows={2}
+                value={(instructions ?? []).join("\n")}
+                placeholder={model.ai.instructions.join("\n") || "CONTENT-GUIDE.md"}
+                onChange={(event) =>
+                  set(
+                    ["ai", "instructions"],
+                    event.target.value
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter(Boolean),
+                  )
+                }
+              />
+            </Field>
+          </Group>
+
+          <Group title="Settings file" description="What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.">
+            <div className="app-config-file">
+              <div className="app-config-file__head">
+                <span className="g-mono">{PRODUCT.configFile}</span>
+                {dirty ? <Badge tone="change">Not saved</Badge> : inProof ? <Badge tone="change">In Proof</Badge> : config ? null : <Badge mark={null}>Not created yet</Badge>}
+              </div>
+              <pre className="app-config-file__body" tabIndex={0} aria-label="Settings file contents">
+                {Object.keys(draft).length > 0 ? JSON.stringify(draft, null, 2) : "{}  — everything comes from what was detected"}
+              </pre>
+            </div>
+          </Group>
+
+          {model.notes.length > 0 ? (
+            <Group title="How this site was read">
+              <ul className="app-notes">
+                {model.notes.map((note) => (
+                  <li key={note} className="g-margin-note">
+                    <ProofMark kind="stet" />
+                    <span>{note}</span>
+                  </li>
+                ))}
+              </ul>
+            </Group>
+          ) : null}
+        </form>
+        {advanced}
+      </details>
+
       {/* The bar lives below the scrolling part, not over it (see .app-screen-frame): no heading ever rests under it. */}
       {foot
         ? createPortal(
             <div className="app-savebar" role="region" aria-label="Save the site settings">
               <div className="app-savebar__inner">
-                <span className="g-hint">{dirty ? "You have unsaved settings." : "Everything is saved."}</span>
+                <span className="g-hint">{dirty ? "You have unsaved settings." : "Saved settings wait in Proof."}</span>
                 <Button
                   variant="quiet"
                   disabled={!dirty || saving}
@@ -277,14 +304,14 @@ function SettingsForm({ siteId, model, config, hash, foot }: { siteId: string; m
             foot,
           )
         : null}
-    </form>
+    </>
   );
 }
 
 /** /sites/:siteId/settings — overrides on top of detection, written to the site's settings file. */
 export function SiteSettingsScreen() {
   const { siteId = "" } = useParams();
-  useTopBar({ crumbs: [{ label: "Settings" }] });
+  useTopBar({ crumbs: [{ label: "Site settings" }] });
   const detail = useSite((s) => s.detail);
   const config = useQuery(keys.config(siteId), () => api("GET /api/sites/:siteId/config", { params: { siteId } }));
   useScrollToHash(Boolean(config.data));
@@ -328,11 +355,21 @@ export function SiteSettingsScreen() {
             <ErrorState title="Couldn’t read the site’s settings file" error={config.error} onRetry={() => void config.refetch()} />
           ) : (
             // Older servers send no `detected`; the site's model is the closest stand-in.
-            <SettingsForm siteId={siteId} model={config.data?.detected ?? detail.model} config={config.data?.config ?? null} hash={config.data?.hash ?? null} foot={foot} />
+            <SettingsForm
+              siteId={siteId}
+              model={config.data?.detected ?? detail.model}
+              config={config.data?.config ?? null}
+              hash={config.data?.hash ?? null}
+              foot={foot}
+              advanced={
+                // Saved as it changes, outside the settings file: keys never go into the site.
+                <>
+                  <ConnectionsSection siteId={siteId} />
+                  <SitePluginsSummary siteId={siteId} />
+                </>
+              }
+            />
           )}
-          {/* Saved as it changes, outside the settings file: keys never go into the site. */}
-          {detail ? <ConnectionsSection siteId={siteId} /> : null}
-          {detail ? <SitePluginsSummary siteId={siteId} /> : null}
         </div>
       </div>
       <div className="app-screen-frame__foot" ref={setFoot} />
