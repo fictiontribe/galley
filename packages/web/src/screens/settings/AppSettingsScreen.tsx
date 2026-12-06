@@ -544,7 +544,7 @@ function AccountAuthor() {
   const account = useAccount();
   if (!account) return null;
   return (
-    <SettingsSection id="you" title="You" description="Each version is recorded with the name and e-mail of the person who published it, shown in Version history.">
+    <SettingsSection id="you" title="You" description="Each version is recorded with the name and email of the person who published it, shown in Version history.">
       <p>
         Yours is {account.name || "not set yet"}
         {account.email ? <span className="g-mono"> &lt;{account.email}&gt;</span> : null}. Change it in{" "}
