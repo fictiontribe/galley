@@ -131,8 +131,8 @@ otherwise, so a form tried in the preview reaches this app's inbox — kept as
 a test — with nothing in the site's files.
 
 **For the live site**, while a form sends to the inbox and `forms.endpoint`
-is empty, the Forms screen asks "Where should the live site send
-submissions?": when this app is reachable from the internet it offers its
+is empty, the form's Where it goes asks where the live site should send
+submissions: when this app is reachable from the internet it offers its
 address and writes it into `src/galley/settings.json` as a pending change
 (`POST /api/sites/:siteId/kit/endpoint`, which takes no address from the
 request); on a computer of one's own it says visitors can't reach the inbox

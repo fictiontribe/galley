@@ -37,6 +37,6 @@ Press **Use this form**, choose a page under **Add it as a … section to**, and
 
 ## If something's different
 
-- **"Where should the live site send submissions?"** Galley on your own computer can't receive visitors' submissions: the live site's visitors can't reach it. Forms still send to it from the preview, for testing. For the live site, run Galley on a server, or choose a CRM or webhook destination — [See who wrote in](/docs/editing/inbox/#on-the-live-site).
+- **The live site can't send to the inbox.** Galley on your own computer can't receive visitors' submissions: the live site's visitors can't reach it. Forms still send to it from the preview, for testing. A form's **Where it goes** says so; for the live site, run Galley on a server, or choose a CRM or webhook destination — [See who wrote in](/docs/editing/inbox/#on-the-live-site).
 - **The Forms screen offers "Set it up for me".** The site doesn't have Galley's site kit yet. The button adds it as pending changes for you to check; whoever looks after the site's code should look them over. [Forms, for developers](/docs/forms/).
 - **The CRM didn't receive anything.** Check the destination's settings against the CRM's form; the CRM's own documentation is linked beside each one. The docs haven't sent to a real CRM.

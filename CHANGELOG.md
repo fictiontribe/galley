@@ -46,6 +46,8 @@ entry says how.
   has it).
 - **In Forms, "Inbox" beside a form opens its submissions**, with how many are
   unread.
+- **The Forms list no longer opens with a banner** about where the live site
+  can send submissions; each form's Where it goes says it.
 - **The sidebar's foot keeps only the light/dark switch.** Themes are chosen
   in App settings › Themes.
 - **Site home says when the assistant isn't connected.** Instead of an ask box

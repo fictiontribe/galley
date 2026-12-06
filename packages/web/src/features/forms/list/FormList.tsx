@@ -12,7 +12,6 @@ import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton } f
 import { readForm, toJson, type JsonObject } from "../logic/json";
 import { formIdOf } from "../logic/locate";
 import { AiReadableOffer } from "../file/AiReadable";
-import { InboxAddressStep } from "../file/InboxAddress";
 import { FormRow } from "./FormRow";
 import { NewFormDialog } from "./NewFormDialog";
 import { useMay, useWhoPublishes } from "@/lib/may";
@@ -139,7 +138,6 @@ export function FormList({ siteId, collection }: { siteId: string; collection: C
             ) : null
           }
         />
-        <InboxAddressStep />
         {body}
         <AiReadableOffer />
       </div>

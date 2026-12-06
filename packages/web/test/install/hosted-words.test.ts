@@ -118,32 +118,11 @@ describe("the inbox's note about visitors", () => {
   });
 });
 
-describe("the Forms screen's “Where should the live site send submissions?”", () => {
-  const LOCAL = "This app runs on this computer, so visitors’ browsers can’t reach its inbox. In the preview, forms still send here, so you can test them. For the live site, run this app on a server with a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.";
-
-  it("names the editor's own address on a hosted install whose address is a private name", async () => {
-    const server = await startServer({ mode: "hosted", setup: "done", address: "https://cms.localhost" });
-    server.backend.authenticated = true;
-    page = await renderApp(server, `/sites/${siteOf(server)}/forms`);
-    await until(() => expect(page?.text()).toContain("Where should the live site send submissions?"));
-    expect(page.text()).toContain("This editor’s address, https://cms.localhost, isn’t one visitors’ browsers can reach, so the live site can’t send its forms here.");
-    expect(page.text()).toContain("give the editor a public address, or send each form somewhere else under “Where it goes”");
-    expect(page.text()).not.toContain("this computer");
-  });
-
-  it("offers the inbox on a hosted install visitors can reach", async () => {
-    const server = await startServer({ mode: "hosted", setup: "done" });
-    server.backend.authenticated = true;
-    page = await renderApp(server, `/sites/${siteOf(server)}/forms`);
-    await until(() => expect(page?.text()).toContain("Where should the live site send submissions?"));
-    expect(page.text()).toContain("Visitors’ browsers can reach this app’s inbox at https://cms.example.com/f/");
-    expect(page.text()).not.toContain("can’t reach");
-  });
-
-  it("keeps its words locally", async () => {
+describe("the Forms screen", () => {
+  it("leaves where the live site's submissions can go to each form's Where it goes", async () => {
     const server = await startServer({ mode: "local" });
     page = await renderApp(server, `/sites/${siteOf(server)}/forms`);
-    await until(() => expect(page?.text()).toContain("Where should the live site send submissions?"));
-    expect(page.text()).toContain(LOCAL);
+    await until(() => expect(document.querySelector(".kit-row__goes")).not.toBeNull());
+    expect(page.text()).not.toContain("Where should the live site send submissions?");
   });
 });
