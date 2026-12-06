@@ -145,7 +145,12 @@ entry says how.
 - The editor names the home page **Home page**, as Proof does.
 - **The Publish dialog asks one question.** One change reads as a line, not a
   checkbox; scheduling sits behind **Schedule…**; Enter in the note publishes;
-  and a successful publish closes the dialog with a toast offering Undo.
+  and a successful publish closes the dialog with a toast offering **Undo**
+  and **Version history**, with focus on Undo. The Undo belongs to the site
+  it was published on and goes when another site opens. On a site whose host
+  waits to be told, the result stays open with **Put live**.
+- In the shrunk desktop preview, Arrange's toolbar, labels and add buttons
+  and click to edit's tag and outlines keep their real size.
 - Pages and images in Proof and on site home say what changed in words; only
   code files show line counts. Site home names pages the way Proof does.
 - Proof's **What changed** drops the wordless mark beside each change, and
@@ -154,7 +159,8 @@ entry says how.
 - **Media** leads with **Upload**, shows a file's details once one is chosen,
   and says where new files are kept without the word "repository"; its
   storage button is **Storage settings**.
-- The image picker opens on the field's current image.
+- The image picker opens on the field's current image, and choosing that
+  same image again changes nothing.
 
 ### Fixed
 
