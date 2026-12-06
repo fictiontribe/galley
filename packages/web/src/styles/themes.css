@@ -78,7 +78,6 @@
   background: var(--plate); color: var(--on-plate-3); border-block-start-color: var(--plate-edge);
 }
 [data-look-sidebar="plate"] .g-root .app-statusbar .g-kbd { background: var(--plate-raised); border-color: var(--plate-edge); color: var(--on-plate-2); }
-[data-look-sidebar="plate"] .g-root .app-strip__cell { inline-size: 8px; block-size: 8px; }
 
 /* --------------------------------------------------------------------------
    data-look-assist="washed": Blue Pencil at work. Where the assistant works

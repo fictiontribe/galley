@@ -16,6 +16,10 @@ entry says how.
   top bar no longer has Discard (Proof's Discard all does it), the Proof
   button isn't shown on Proof itself, and the sidebar's count is as quiet as
   a collection's.
+- **The status bar says when the site was last published, and what needs a
+  look.** It no longer repeats the pending count or "⌘K to jump", shows the
+  preview only when it isn't running, and shows whether the site is online
+  only once it has a host.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

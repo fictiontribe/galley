@@ -101,7 +101,6 @@ html, body { overflow: hidden; }
 .app-crumb-link:hover { color: var(--ink-primary); text-decoration: underline; text-underline-offset: 0.2em; }
 .app-statusbar { min-inline-size: 0; overflow: hidden; }
 .app-status__mark { color: var(--ink-tertiary); }
-.app-status--ready .app-status__mark { color: var(--success); }
 .app-status--error { color: var(--danger); }
 .app-status--offline { color: var(--warning); }
 .app-status--unsent { color: var(--warning); }

@@ -80,9 +80,12 @@ export function DeployStatusItem({ siteId }: { siteId: string }) {
     if (job) notify({ tone: "danger", title: jobFailureTitle(job), body: job.detail, detail: job.output });
   };
 
+  // Until the site has a host the line would only repeat the setup offer Site home and the Online page make.
+  const shown = Boolean(status.data?.config) || line.tone === "danger" || line.tone === "busy";
+
   return (
     <>
-      {status.data || status.status !== "error" ? (
+      {shown ? (
         <span className={`g-statusbar__item deploy-status deploy-status--${line.tone}`} title={line.href}>
           {line.tone === "busy" ? <Spinner label={line.text} /> : <ProofMark kind={line.tone === "danger" || line.tone === "warning" ? "bang" : line.tone === "success" ? "reg" : "stet"} className="app-status__mark" />}
           {line.href && line.tone === "success" ? (

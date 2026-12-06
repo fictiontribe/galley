@@ -41,7 +41,7 @@ The site's name at the top of the sidebar switches between sites. **Search** (‚å
 
 ## The status bar
 
-The line along the bottom says whether the preview is running, how many changes are unpublished, when the site was last published and whether it is online.
+The line along the bottom says when the site was last published. It also says what needs a look: the preview not running, versions not sent, and, once the site has a host, whether it is live.
 
 ## If something's different
 
