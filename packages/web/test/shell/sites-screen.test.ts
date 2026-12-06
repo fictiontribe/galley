@@ -34,5 +34,7 @@ describe("the Sites screen with a few sites", () => {
     await settle(300);
     expect(document.querySelector(".sites-section__head")).toBeNull();
     expect(page.text()).not.toContain("Not in a group");
+    // The cards' names stay a level under a heading screen readers find.
+    expect(document.querySelector(".sites-section h2.g-sr")?.textContent).toBe("All sites");
   });
 });

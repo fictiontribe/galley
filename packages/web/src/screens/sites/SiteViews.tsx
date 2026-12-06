@@ -273,7 +273,8 @@ export function GroupSection({
         groupActions.drop(id, group);
       }}
     >
-      {headless ? null : (
+      {/* Without a heading to see, one for screen readers keeps the headings in order (the cards' names are a level below). */}
+      {headless ? <h2 className="g-sr">All sites</h2> : (
         <header className="sites-section__head">
           {group && groupActions ? (
             <button type="button" className="sites-section__fold" aria-expanded={!collapsed} onClick={() => groupActions.toggle(group)}>
