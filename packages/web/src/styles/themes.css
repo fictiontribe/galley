@@ -106,7 +106,7 @@
 /* data-look-icons="duotone": icons draw their tint at rest in the lists that
    name places — the sidebar, the palette, the site's collections. On the
    plate the tint is mixed into the plate. */
-[data-look-icons="duotone"] .g-root .app-sidebar, [data-look-icons="duotone"] .g-root .app-palette__option, [data-look-icons="duotone"] .g-root .app-collection-row { --icon-tint: var(--icon-tint-rest); }
+[data-look-icons="duotone"] .g-root .app-sidebar, [data-look-icons="duotone"] .g-root .app-palette__option { --icon-tint: var(--icon-tint-rest); }
 [data-look-icons="duotone"][data-look-sidebar="plate"] .g-root .app-sidebar { --icon-tint: var(--plate-tint); }
 
 /* --------------------------------------------------------------------------
