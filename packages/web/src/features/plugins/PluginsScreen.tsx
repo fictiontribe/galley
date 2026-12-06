@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import type { PluginList } from "@galley/core/api";
 import type { PluginInfo, PluginSource } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
@@ -276,20 +276,22 @@ function PluginsContent({ siteId, linkSiteId, onFor, title, description, extraAc
 }
 
 /**
- * /plugins — the one Plugins page. Read for the site opened last, so its
- * own plugins are here and the cards on for it say so.
+ * /plugins — the one Plugins page. Read for a site, so its own plugins are
+ * here and the cards on for it say so: the one a link names (`?site=`, from
+ * inside a site), else the one opened last.
  */
 export function PluginsScreen() {
   useTopBar({ crumbs: [{ label: "Plugins" }] });
   const hosted = useHostedInstall();
-  const sites = useSites((s) => s.sites);
-  const recent = sites?.find((site) => !site.missing) ?? null;
+  const sites = useSites((s) => s.sites)?.filter((site) => !site.missing);
+  const [params] = useSearchParams();
+  const site = sites?.find((candidate) => candidate.id === params.get("site")) ?? sites?.[0] ?? null;
 
   return (
     <PluginsContent
-      siteId={recent?.id}
-      linkSiteId={recent?.id ?? null}
-      onFor={recent?.name}
+      siteId={site?.id}
+      linkSiteId={site?.id ?? null}
+      onFor={site?.name}
       title="Plugins"
       description={`Plugins add image and video models, form destinations, scripts, importers, and assistant tools to ${hosted ? "this editor" : "every site you open here"}.`}
     />

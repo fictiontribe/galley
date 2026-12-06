@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 /**
  * The one Plugins page. Its one action, Add plugin, opens a menu that holds
- * Create with AI; the page has no blue button of its own. With a site
- * opened lately, the cards that are on for it say so and the plugins that
- * site names sit under its name. A short list has no search or filter, and
- * a card that needs setup says so once.
+ * Create with AI; the page has no blue button of its own. It is read for
+ * the site a link names, or else the one opened last: the cards that are on
+ * for it say so and the plugins that site names sit under its name. A short
+ * list has no search or filter, and a card that needs setup says so once.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { byText, click, renderApp, settle, startServer, until, type MockServer, type Rendered } from "./harness";
@@ -65,6 +65,16 @@ describe("the Plugins page", () => {
     const headings = [...document.querySelectorAll(".plg-group h2")].map((heading) => heading.textContent);
     expect(headings).toContain(`Named by ${site}`);
     for (const heading of document.querySelectorAll(".plg-group h2")) expect(heading.className).toBe("app-section__title");
+  });
+
+  it("reads the plugins for the site a link names", async () => {
+    const server = await startServer({ mode: "local" });
+    const other = [...server.backend.sites.values()][1]!;
+    page = await renderApp(server, `/plugins?site=${other.id}`);
+    await until(() => expect(document.querySelectorAll(".plg-card").length).toBeGreaterThan(0));
+    await settle();
+    expect(card("WordPress importer").querySelector(".g-tag")?.textContent).toBe(`On for ${other.name}`);
+    expect(server.log.some((entry) => entry.path === `/api/sites/${other.id}/plugins`)).toBe(true);
   });
 
   it("says a card needs setup once: the badge and the button", async () => {
