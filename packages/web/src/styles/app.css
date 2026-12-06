@@ -69,7 +69,8 @@ html, body { overflow: hidden; }
 .app-frame--collapsed .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); }
 @media (max-width: 1023px) { .app-frame .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); } }
 .app-nav__chevron { display: inline-flex; color: var(--ink-tertiary); }
-.app-sidebar__foot { margin-block-start: auto; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) 0; }
+/* The foot stays in view when the list is taller than the window (Site settings open at 768px high): it sticks to the bottom over the sidebar's own padding. */
+.app-sidebar__foot { position: sticky; inset-block-end: 0; margin-block: auto calc(-1 * var(--space-3)); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3); background: inherit; }
 .app-sidebar__byline { flex: 1; font-size: var(--text-xs); color: var(--ink-tertiary); }
 .app-sidebar__collapse { margin-inline-start: auto; }
 /* The theme switch and the collapse control, kept together at the foot's end; stacked when the sidebar is narrow. */
