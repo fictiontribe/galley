@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { fitSheet } from "./fit";
 
 export interface SheetProps {
@@ -21,6 +21,8 @@ export interface SheetProps {
   name: string;
   /** Shown over the page (a page that couldn't be drawn); the frame stays loaded underneath. */
   cover?: ReactNode;
+  /** How much the page is shrunk to fit, each time that changes (the overlay draws its controls that much larger). */
+  onScale?: (scale: number) => void;
 }
 
 /** The content box of `element`, kept current. */
@@ -39,11 +41,16 @@ function useRoom(element: RefObject<HTMLElement | null>): { width: number; heigh
 }
 
 /** One page on the proofing table: the site's own page in a frame, set like a sheet, shrunk to fit. */
-export function Sheet({ frameRef, src, title, width, grow, caption, onLoad, name, cover }: SheetProps) {
+export function Sheet({ frameRef, src, title, width, grow, caption, onLoad, name, cover, onScale }: SheetProps) {
   const [initial] = useState(src);
   const table = useRef<HTMLDivElement>(null);
   const room = useRoom(table);
   const fit = room ? fitSheet(width, room, grow) : null;
+  const scale = fit?.scale;
+  useEffect(() => {
+    if (scale !== undefined) onScale?.(scale);
+    // The callback is the pane's; only a new scale is news.
+  }, [scale]);
   return (
     <div className="preview-side">
       {caption ? <p className="g-eyebrow preview-side__caption">{caption}</p> : null}

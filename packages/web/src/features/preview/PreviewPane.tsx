@@ -173,6 +173,14 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
     for (const role of ROLES) if (ready.current[role]) sendAppearance(role);
   }, [appearance?.accent, appearance?.theme, sendAppearance]);
 
+  // How much the proposed page is shrunk to fit; its overlay draws click to edit and Arrange that much larger.
+  const scale = useRef(1);
+  const sendScale = () => post("proposed", toOverlay({ type: "scale", scale: scale.current }));
+  const onProposedScale = (next: number) => {
+    scale.current = next;
+    if (ready.current.proposed) sendScale();
+  };
+
   // Whether the proposed page was drawn, as its overlay says (page-state), and when it last was.
   const [page, setPage] = useState<PageReport | null>(null);
   const [drawnAt, setDrawnAt] = useState<number | null>(null);
@@ -229,7 +237,10 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         arrived(role, message.path);
         // Give the page a moment to lay out before scrolling to the changed text.
         if (role === "proposed" && highlight) setTimeout(() => post("proposed", toOverlay({ type: "highlight", text: highlight })), 400);
-        if (role === "proposed") arrangeRef.current.resend();
+        if (role === "proposed") {
+          sendScale();
+          arrangeRef.current.resend();
+        }
         return;
       case "navigate":
         arrived(role, message.path);
@@ -371,7 +382,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         ) : null}
         {mode === "split" ? <Divider key="divider" ratio={ratio} onRatio={setRatio} stage={stage} /> : null}
         {mode !== "live" && origins.proposed ? (
-          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title="Proposed page" width={pixel} grow={width === "desktop"} caption={mode === "split" ? "Proposed · your changes" : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
+          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title="Proposed page" width={pixel} grow={width === "desktop"} onScale={onProposedScale} caption={mode === "split" ? "Proposed · your changes" : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
         ) : null}
       </div>
       </div>

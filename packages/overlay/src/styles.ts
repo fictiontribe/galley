@@ -61,16 +61,22 @@ function resolvedLook({ accent, theme }: Appearance = { accent: ACCENT, theme: "
   return { colour, outline, ink: inkOn(colour) };
 }
 
-export function outlineCss(appearance?: Appearance): string {
+/**
+ * A length that keeps its size on screen in a frame the app shrinks to fit
+ * its pane: `zoom` is the inverse of the frame's scale (1 when unshrunk).
+ */
+export const px = (length: number, zoom = 1): string => `${+(length * zoom).toFixed(2)}px`;
+
+export function outlineCss(appearance?: Appearance, zoom = 1): string {
   const { outline } = resolvedLook(appearance);
-  return `:host{all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483646}[hidden]{display:none!important}.hover,.active{position:fixed;box-sizing:border-box;border-radius:2px;pointer-events:none}.hover{outline:1.5px dashed ${outline};outline-offset:3px}.active{outline:2px solid ${outline};outline-offset:3px}`;
+  return `:host{all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483646}[hidden]{display:none!important}.hover,.active{position:fixed;box-sizing:border-box;border-radius:2px;pointer-events:none}.hover{outline:${px(1.5, zoom)} dashed ${outline};outline-offset:${px(3, zoom)}}.active{outline:${px(2, zoom)} solid ${outline};outline-offset:${px(3, zoom)}}`;
 }
 
-export function overlayCss(appearance?: Appearance): string {
+export function overlayCss(appearance?: Appearance, zoom = 1): string {
   const { colour, outline, ink } = resolvedLook(appearance);
   return `
-.${EDITING_CLASS}{outline:2px solid ${outline}!important;outline-offset:3px!important;border-radius:2px;cursor:text!important;caret-color:${outline}}
-[${TAG_ATTR}]{all:initial;position:fixed;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:2px;box-sizing:border-box;padding:3px;border-radius:999px;background:${colour};color:${ink};font:600 11px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.14);opacity:0;transition:opacity .12s ease}
+.${EDITING_CLASS}{outline:${px(2, zoom)} solid ${outline}!important;outline-offset:${px(3, zoom)}!important;border-radius:2px;cursor:text!important;caret-color:${outline}}
+[${TAG_ATTR}]{all:initial;position:fixed;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:2px;box-sizing:border-box;padding:3px;border-radius:999px;background:${colour};color:${ink};font:600 11px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.14);opacity:0;transition:opacity .12s ease;transform-origin:0 0;scale:${zoom}}
 [${TAG_ATTR}][data-theme=dark]{box-shadow:0 0 0 1px rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.4)}
 [${TAG_ATTR}][data-show]{opacity:1}
 [${TAG_ATTR}] span{all:unset;padding:2px 5px}
@@ -99,8 +105,8 @@ export function injectStyles(doc: Document): Element {
   return style;
 }
 
-/** Recolour the overlay to the app's accent and theme. */
-export function applyAppearance(doc: Document, appearance: Appearance): void {
+/** Recolour the overlay to the app's accent and theme, at the frame's zoom. */
+export function applyAppearance(doc: Document, appearance: Appearance | undefined, zoom = 1): void {
   const style = injectStyles(doc);
-  style.textContent = overlayCss(appearance);
+  style.textContent = overlayCss(appearance, zoom);
 }

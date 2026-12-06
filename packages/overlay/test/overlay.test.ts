@@ -342,6 +342,18 @@ describe("the app's look", () => {
     expect(parseHostMessage({ galley: 1, type: "appearance", accent: "#fff", theme: "sepia" })).toBeNull();
   });
 
+  it("draws the tag and outlines at their real size in a frame the app shrinks, and takes only a scale it can use", () => {
+    start();
+    fromHost({ galley: 1, type: "scale", scale: 0.5 });
+    const css = document.getElementById(STYLE_ID)?.textContent ?? "";
+    expect(css).toContain("transform-origin:0 0;scale:2}");
+    expect(css).toContain("outline:4px solid");
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 0 })).toBeNull();
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 1.5 })).toBeNull();
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: "0.5" })).toBeNull();
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 0.34 })).toEqual({ galley: 1, type: "scale", scale: 0.34 });
+  });
+
   it("picks readable ink for light accents", () => {
     expect(inkOn("#FFE45C")).not.toBe(inkOn("#2E2BFF"));
   });

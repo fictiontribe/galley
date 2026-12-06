@@ -196,6 +196,25 @@ describe("Arrange mode in the page", () => {
     }
   });
 
+  it("draws its toolbar, labels and add buttons at their real size when the app shows the page shrunk", async () => {
+    start();
+    arrange({ selected: "sections.1" });
+    fromHost({ type: "scale", scale: 0.5 });
+    await flush();
+    const bar = inLayer(".bar");
+    expect(bar.style.transform).toMatch(/scale\(2\)$/);
+    // Right-aligned to the section by its drawn width (320 px here, twice over) and twice its height above it, so it still clears the box.
+    expect(bar.style.transform).toContain("translate(160px,228px)");
+    const css = layer().shadowRoot?.querySelector("style")?.textContent ?? "";
+    expect(css).toContain(".tab{transform-origin:0 100%;scale:2}");
+    expect(css).toContain(".gap .add{scale:2}");
+    expect(css).toContain(".sel{outline:4px solid");
+
+    fromHost({ type: "scale", scale: 1 });
+    await flush();
+    expect(inLayer(".bar").style.transform).not.toContain("scale(");
+  });
+
   it("from the keyboard: arrows change the selection, Alt+arrows move, Delete removes, Enter edits", () => {
     start();
     arrange({ selected: "sections.0" });
