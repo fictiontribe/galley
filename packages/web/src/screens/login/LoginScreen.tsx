@@ -52,7 +52,7 @@ export function LoginScreen() {
   const notSetUp = Boolean(install?.setupNeeded) && !unfinished && !signInAnyway;
   if (notSetUp) {
     return (
-      <div className="app-login">
+      <main className="app-login">
         <div className="g-sheet g-crop app-login__sheet">
           <div className="app-login__brand">
             <Logo />
@@ -69,7 +69,7 @@ export function LoginScreen() {
             </button>
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -104,7 +104,7 @@ export function LoginScreen() {
   // Passwords off: the provider's button is the one way in.
   if (provider && signInWith === "provider") {
     return (
-      <div className="app-login">
+      <main className="app-login">
         <div className="g-sheet g-crop app-login__sheet">
           <div className="app-login__brand">
             <Logo />
@@ -121,13 +121,13 @@ export function LoginScreen() {
             Sign in with {provider.name}
           </a>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (forgot && byEmail) {
     return (
-      <div className="app-login">
+      <main className="app-login">
         <div className="g-sheet g-crop app-login__sheet">
           <div className="app-login__brand">
             <Logo />
@@ -135,12 +135,12 @@ export function LoginScreen() {
           </div>
           <ForgotPassword emailAvailable={Boolean(install?.passwordEmail)} initialEmail={email} onBack={() => setForgot(false)} />
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-login">
+    <main className="app-login">
       <form className="g-sheet g-crop app-login__sheet" onSubmit={submit} noValidate>
         <div className="app-login__brand">
           <Logo />
@@ -197,6 +197,6 @@ export function LoginScreen() {
           </p>
         ) : null}
       </form>
-    </div>
+    </main>
   );
 }

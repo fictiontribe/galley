@@ -23,6 +23,9 @@ entry says how.
   unpublished changes alone don't make a site need attention.
 - **Your account › Connect with nothing waiting** shows "Nothing to connect."
   and the way back to your account, instead of a red "Not found."
+- **Screen readers find the sign-in, first-run, one-time link and open
+  screens' content as the main part of the page**, and notifications as a
+  named region.
 
 ## 0.4.9 — 2026-11-26
 

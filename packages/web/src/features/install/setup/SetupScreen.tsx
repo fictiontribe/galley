@@ -304,7 +304,7 @@ export function SetupScreen() {
 
   const step = status && !notYours && !block && !restoring && status.step !== "done" ? status.step : null;
   return (
-    <div className="setup">
+    <main className="setup">
       <div className="setup__brand">
         <Logo />
         <span className="g-brand__name">{meta.brand.productName}</span>
@@ -313,6 +313,6 @@ export function SetupScreen() {
         {step ? <StepList current={step} /> : null}
         {body}
       </div>
-    </div>
+    </main>
   );
 }
