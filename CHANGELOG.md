@@ -22,6 +22,8 @@ entry says how.
   only once it has a host.
 - **Breadcrumbs inside a site no longer start with its name**, which the
   sidebar already shows. They show depth only ("Forms › Become a stockist").
+- **Version history marks only the latest version.** The "Published here" and
+  "First version" tags and the row's "Put this site online" button are gone.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

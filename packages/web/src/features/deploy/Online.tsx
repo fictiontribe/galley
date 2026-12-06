@@ -119,21 +119,13 @@ export function OnlineCard({ siteId, variant = "home", listLink = true }: { site
   );
 }
 
-/** Version history: beside the newest version. */
+/** Version history: beside the newest version, once the site has a host (putting it online is set up elsewhere). */
 export function PutLiveButton() {
   const { siteId = "" } = useParams();
   const status = useDeployStatus(siteId);
   const may = useMay();
   const data = status.data;
-  if (!data) return null;
-  if (!data.config) {
-    if (!may("PUT /api/sites/:siteId/deploy")) return null;
-    return (
-      <Button size="sm" variant="quiet" icon="globe" onClick={() => useDeployUi.getState().openSetup()}>
-        Put this site online
-      </Button>
-    );
-  }
+  if (!data?.config) return null;
   if (status.job?.state === "running") return <Badge tone="info">Putting it live…</Badge>;
   if (data.production && data.behind === 0) return <Badge tone="success">Live</Badge>;
   if (!may("POST /api/sites/:siteId/deploy")) return null;
