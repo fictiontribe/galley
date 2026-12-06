@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { count } from "@/lib/format";
-import { ProofMark, cx } from "@/ui";
+import { EditMark, ProofMark, cx } from "@/ui";
 import { FieldList } from "./fields/FieldList";
 import { useEditCountIn, useFormState, useFormValue } from "./form/context";
 import type { SharingSplit } from "./form/sharing";
@@ -35,10 +35,7 @@ export function SharingCard({ split, panel }: { split: SharingSplit; panel: Reac
           </span>
         </button>
         {edits > 0 ? (
-          <span className="g-field__state app-card-mark">
-            <ProofMark kind="caret" />
-            {edits === 1 ? "Edited" : count(edits, "edit")}
-          </span>
+          <EditMark className="app-card-mark">{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
         ) : null}
       </div>
       {open ? (

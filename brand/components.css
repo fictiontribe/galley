@@ -239,13 +239,14 @@
   color: var(--ink-tertiary);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.g-field__state {           /* "Edited" marker — mark + word, never colour alone */
+.g-field__state {           /* "Edited" marker — mark + word, never colour alone; transpose in the change colour */
   margin-inline-start: auto;
   display: inline-flex; align-items: center; gap: 4px;
   font: var(--weight-medium) var(--text-2xs) / 1 var(--font-mono);
-  color: var(--proof-insert);
+  color: var(--proof-change);
   white-space: nowrap;
 }
+.g-field__state--new { color: var(--proof-insert); }  /* "New" — the caret, in the insert colour */
 .g-hint { font-size: var(--text-xs); line-height: var(--leading-xs); color: var(--ink-tertiary); }
 .g-error-text {
   display: flex; gap: 6px; align-items: flex-start;

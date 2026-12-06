@@ -88,7 +88,7 @@ export function FieldShell({ field, path, children, showKey, group, id, note, cl
         </>
       }
       fieldKey={showKey ? field.key : undefined}
-      edited={edits > 0 ? (kind === "added" ? "New" : "Edited") : undefined}
+      edited={edits > 0 ? (kind === "added" ? "new" : "edited") : undefined}
       error={error}
       hint={hint}
       aside={

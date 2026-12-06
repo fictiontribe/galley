@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Field, FieldPath, JsonValue } from "@galley/core/types";
 import { count } from "@/lib/format";
 import type { DataSourceSummary } from "@galley/core/api";
-import { Button, IconButton, Input, ProofMark, Skeleton } from "@/ui";
+import { Button, EditMark, IconButton, Input, Skeleton } from "@/ui";
 import { ToolButton } from "@/ui/form/ToolButton";
 import { useEditCount, useForm, useFormValue } from "../form/context";
 import { insertId, moveId, newItemId, removeId } from "../form/ids";
@@ -148,10 +148,7 @@ function CardList({ field, path, showKey }: FieldProps) {
         {showKey ? <span className="g-field__key">{field.key}</span> : null}
         <span className="g-hint">{count(length, noun)}</span>
         {edits > 0 ? (
-          <span className="g-field__state">
-            <ProofMark kind="caret" />
-            {edits === 1 ? "Edited" : count(edits, "edit")}
-          </span>
+          <EditMark>{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
         ) : null}
       </div>
       <ItemCards path={path} noun={noun} describe={describe} renderBody={renderBody} onAdd={onAdd} added={added} />

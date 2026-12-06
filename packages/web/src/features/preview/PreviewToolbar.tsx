@@ -126,8 +126,8 @@ export function PreviewToolbar({ path, onGo, canBack, canForward, onBack, onForw
           value={tool.value}
           onChange={tool.onChange}
           options={[
-            { value: "edit", label: toolLabel("caret", "Click to edit"), title: `Click to edit: click text or an image on the page to change it. On a link, Enter edits it and ${keyName("mod") === "⌘" ? "⌘Enter" : "Ctrl+Enter"} follows it.` },
-            ...(tool.arrange ? [{ value: "arrange" as const, label: toolLabel("transpose", "Arrange"), title: "Arrange: move, add and remove the page’s sections, and switch their options, right on the page." }] : []),
+            { value: "edit", label: toolLabel("heading", "Click to edit"), title: `Click to edit: click text or an image on the page to change it. On a link, Enter edits it and ${keyName("mod") === "⌘" ? "⌘Enter" : "Ctrl+Enter"} follows it.` },
+            ...(tool.arrange ? [{ value: "arrange" as const, label: toolLabel("rows", "Arrange"), title: "Arrange: move, add and remove the page’s sections, and switch their options, right on the page." }] : []),
             { value: "browse", label: toolLabel("eye", "Browse"), title: "Browse: click links and buttons as a visitor would." },
           ]}
         />

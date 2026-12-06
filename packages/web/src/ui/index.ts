@@ -4,7 +4,7 @@ export { ChangeCount, type ChangeCountProps } from "./ChangeCount";
 export { ConfirmDialog, Dialog, type ConfirmDialogProps, type DialogProps } from "./Dialog";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { ErrorState, type ErrorStateProps } from "./ErrorState";
-export { Field, useFieldControl, type FieldProps } from "./Field";
+export { EditMark, Field, useFieldControl, type EditKind, type FieldProps } from "./Field";
 export { Icon, type IconName, type IconProps } from "./Icon";
 export { Input, Select, Textarea, type InputProps, type SelectOption, type SelectProps, type TextareaProps } from "./Input";
 export { Kbd, keyName, type KbdProps } from "./Kbd";

@@ -1,7 +1,7 @@
 import { memo, useRef, type KeyboardEvent } from "react";
 import { useChangeKind, useEditCount, useFormValue } from "@/features/content/form/context";
 import { FormIcon } from "@/ui/form/FormIcon";
-import { Badge, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
+import { Badge, EditMark, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
 import { notify, useToasts } from "@/lib/stores/toasts";
 import { useEdits } from "@/features/forms/file/hooks";
 import { useChangeMarks } from "@/features/forms/file/KitFile";
@@ -24,17 +24,12 @@ export interface ScriptRowProps {
   onRemove: (index: number) => void;
 }
 
-function EditMark({ index }: { index: number }) {
+function ScriptEditMark({ index }: { index: number }) {
   const path = ["scripts", index];
   const edits = useEditCount(path);
   const kind = useChangeKind(path);
   if (edits === 0) return null;
-  return (
-    <span className="g-field__state">
-      <ProofMark kind="caret" />
-      {kind === "added" ? "New" : "Edited"}
-    </span>
-  );
+  return <EditMark kind={kind === "added" ? "new" : "edited"} />;
 }
 
 /** One installed script: name and id, on/off, where and when it loads, its consent — and its details when open. */
@@ -95,7 +90,7 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
             {CONSENT_WORDS[consent].label}
           </Badge>
         </span>
-        <EditMark index={index} />
+        <ScriptEditMark index={index} />
         <span className="kit-script__switch">
           <Toggle checked={entry.enabled} disabled={!entry.enabled && !mayTurnOn} aria-label={entry.enabled ? `${name} is on` : `${name} is off`} onChange={(next) => edits.choose(["scripts", index, "enabled"], next)} />
         </span>

@@ -6,7 +6,7 @@ import { invalidate, useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { usePlaceWords } from "@/lib/where";
 import { keys } from "@/lib/sync";
-import { ConfirmDialog, EmptyState, ErrorState, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Icon, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
 import { checkAttachments } from "./attachments";
 import { useAssistantReady } from "./ready";
 import { useThreads } from "./ChatHeadActions";
@@ -281,7 +281,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
       ) : null}
       {effective.selection ? (
         <span className="chat-chip" title="The text you picked on the page">
-          <ProofMark kind="caret" />
+          <Icon name="quote" />
           <span className="chat-chip__text">“{effective.selection.text}”</span>
           <IconButton icon="close" label="Don’t mention the selected text" size="sm" tooltip={false} onClick={() => setDropped((current) => ({ ...current, selection: effective.selection?.text ?? null }))} />
         </span>

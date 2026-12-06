@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { BlockType, Field, FieldPath, JsonValue } from "@galley/core/types";
 import { count } from "@/lib/format";
-import { Button, ProofMark } from "@/ui";
+import { Button, EditMark } from "@/ui";
 import { useEditCount, useForm, useFormValue } from "../form/context";
 import { addSection } from "../form/addSection";
 import { blockLabel, blockTypeOf, itemSummary } from "../form/summary";
@@ -74,10 +74,7 @@ export function BlocksField({ field, path, showKey }: FieldProps) {
         {showKey ? <span className="g-field__key">{field.key}</span> : null}
         <span className="g-hint">{count(items.length, "section")}</span>
         {edits > 0 ? (
-          <span className="g-field__state">
-            <ProofMark kind="caret" />
-            {edits === 1 ? "Edited" : count(edits, "edit")}
-          </span>
+          <EditMark>{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
         ) : null}
       </div>
       {items.length === 0 ? <p className="app-sections__empty">No sections yet. Add the first one from the types this site already uses.</p> : null}

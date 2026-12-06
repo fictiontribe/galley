@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Field } from "@galley/core/types";
 import { count } from "@/lib/format";
-import { ProofMark, cx } from "@/ui";
+import { EditMark, ProofMark, cx } from "@/ui";
 import { useEditCount, useFormState, useIssues } from "../form/context";
 import { pathKey, startsWith } from "../form/paths";
 import { type FieldProps } from "./common";
@@ -40,10 +40,7 @@ export function ObjectField({ field, path, showKey }: FieldProps) {
           {!open ? <span className="g-hint">{count(fields.length, "field")}</span> : null}
         </button>
         {edits > 0 ? (
-          <span className="g-field__state">
-            <ProofMark kind="caret" />
-            {edits === 1 ? "Edited" : count(edits, "edit")}
-          </span>
+          <EditMark>{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
         ) : null}
         {edits > 0 ? <PutBack path={path} label={field.label} /> : null}
       </div>

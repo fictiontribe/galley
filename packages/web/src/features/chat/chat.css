@@ -53,7 +53,7 @@
   background: var(--surface-sunken); color: var(--ink-secondary);
   font-size: var(--text-xs); font-weight: var(--weight-medium);
 }
-.chat-chip > .g-mark { font-size: 10px; color: var(--ink-tertiary); }
+.chat-chip > .g-mark, .chat-chip > .g-icon { font-size: 10px; color: var(--ink-tertiary); }
 .chat-chip__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 22ch; }
 .chat-chip .g-btn--icon { --_h: 20px; }
 .chat-composer textarea { max-block-size: 220px; }

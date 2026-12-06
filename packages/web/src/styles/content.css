@@ -185,7 +185,6 @@
 .app-card__summary--empty { color: var(--ink-tertiary); font-style: italic; }
 .app-card__key { flex: none; max-inline-size: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-card-mark { flex: none; }
-.app-card-mark--new { color: var(--proof-insert); }
 .app-card__actions { flex: none; display: inline-flex; align-items: center; opacity: 0.6; transition: opacity var(--duration-fast) var(--ease-standard); }
 .app-card__head:hover .app-card__actions, .app-card__head:focus-within .app-card__actions { opacity: 1; }
 .app-card__actions .g-btn:disabled { opacity: 0.3; }

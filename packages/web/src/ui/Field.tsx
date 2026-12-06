@@ -24,8 +24,8 @@ export interface FieldProps {
   hint?: ReactNode;
   /** What's wrong and, when known, how to fix it. */
   error?: ReactNode;
-  /** Show the "Edited" proof state beside the label. */
-  edited?: boolean | string;
+  /** Show the field's proof state beside the label: changed since the live site, or new. */
+  edited?: EditKind;
   /** Visually hide the label (it's still the accessible name). */
   hideLabel?: boolean;
   /** Use a group (fieldset/legend) instead of label-for, for radio sets and toggles. */
@@ -41,6 +41,25 @@ export interface FieldProps {
   id?: string;
   className?: string;
   children: ReactNode;
+}
+
+export type EditKind = "edited" | "new" | "moved";
+
+const EDIT_WORDS: Record<EditKind, string> = { edited: "Edited", new: "New", moved: "Moved" };
+
+/**
+ * What changed since the live site, beside a field or a card: a mark and a
+ * word, never colour alone. Edited and moved take the transpose in the change
+ * colour, as Proof shows them; only something new takes the caret, in the
+ * insert colour. `children` replaces the word ("3 edits").
+ */
+export function EditMark({ kind = "edited", children, className }: { kind?: EditKind; children?: ReactNode; className?: string }) {
+  return (
+    <span className={cx("g-field__state", kind === "new" && "g-field__state--new", className)}>
+      <ProofMark kind={kind === "new" ? "caret" : "transpose"} />
+      {children ?? EDIT_WORDS[kind]}
+    </span>
+  );
 }
 
 /** Label + hint + error around one control, wired for screen readers. */
@@ -61,12 +80,7 @@ export function Field({ label, fieldKey, hint, error, edited, hideLabel, group, 
         </label>
       )}
       {fieldKey ? <span className="g-field__key">{fieldKey}</span> : null}
-      {edited ? (
-        <span className="g-field__state">
-          <ProofMark kind="caret" />
-          {typeof edited === "string" ? edited : "Edited"}
-        </span>
-      ) : null}
+      {edited ? <EditMark kind={edited} /> : null}
       {aside ? <span className="app-field-aside">{aside}</span> : null}
       {tools ? <span className="app-field-tools">{tools}</span> : null}
     </div>
