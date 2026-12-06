@@ -25,7 +25,7 @@ function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement 
 export function NameStep({ draft, update, heading }: StepProps) {
   return (
     <>
-      <Head heading={heading} title="What’s the site called?" lede="Usually the organisation’s name. You can change it later." />
+      <Head heading={heading} title="What’s the site called?" lede="Usually the organization’s name. You can change it later." />
       <Field label="Site name">
         <Input value={draft.name} onChange={(event) => update({ name: event.target.value })} placeholder="e.g. Harbour Dental" autoComplete="organization" maxLength={100} data-autofocus />
       </Field>
@@ -76,7 +76,7 @@ export function StarterStep({ draft, update, heading, starters, noKey }: StepPro
 export function AboutStep({ draft, update, heading }: StepProps) {
   return (
     <>
-      <Head heading={heading} title={`What does ${draft.name.trim() || "the organisation"} do?`} lede="A few plain sentences are enough. The assistant writes every page from them." />
+      <Head heading={heading} title={`What does ${draft.name.trim() || "the organization"} do?`} lede="A few plain sentences are enough. The assistant writes every page from them." />
       <Field label="What it is and does" hint="Who you are, what you offer, where">
         <Textarea
           value={draft.description}
@@ -142,9 +142,9 @@ export function StyleStep({ draft, update, heading }: StepProps) {
           </span>
         </div>
       </Field>
-      <Field label="Brand colour" hint="A hex value, like #2F5D50">
+      <Field label="Brand color" hint="A hex value, like #2F5D50">
         <span className="wizard-color">
-          <input type="color" className="wizard-color__swatch" value={color} aria-label="Pick the brand colour" onChange={(event) => update({ brandColor: event.target.value.toUpperCase() })} />
+          <input type="color" className="wizard-color__swatch" value={color} aria-label="Pick the brand color" onChange={(event) => update({ brandColor: event.target.value.toUpperCase() })} />
           <Input mono value={draft.brandColor} onChange={(event) => update({ brandColor: event.target.value })} maxLength={7} />
         </span>
       </Field>
@@ -178,7 +178,7 @@ export function CreateStep({ draft, heading }: Omit<StepProps, "update">) {
         <dd>{joinWords(draft.pages)}</dd>
         {isHexColor(draft.brandColor) ? (
           <>
-            <dt>Colour</dt>
+            <dt>Color</dt>
             <dd className="wizard-summary__color">
               <span className="wizard-summary__swatch" style={{ background: draft.brandColor }} aria-hidden="true" />
               <span className="g-mono">{draft.brandColor}</span>

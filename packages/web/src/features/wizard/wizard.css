@@ -1,5 +1,7 @@
 /* New-site wizard. Tokens and brand classes only. */
-.wizard { display: grid; align-content: start; justify-items: center; }
+/* A page of its own, outside the app's frame, like first run. */
+.wizard { display: grid; justify-items: center; align-content: start; block-size: 100vh; overflow-y: auto; padding: var(--space-12) var(--space-6) var(--space-16); background: var(--surface-paper); }
+.wizard__brand { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
 .wizard-sheet {
   --crop-o: 14px;
   inline-size: min(100%, 640px);
@@ -71,6 +73,3 @@
 .wizard-phase--running, .wizard-phase--done { color: var(--ink-primary); }
 .wizard-phase__dot { inline-size: 8px; block-size: 8px; margin-inline: 3px; border-radius: 50%; border: var(--border-hair) solid var(--border-strong); }
 .wizard-detail { margin: 0; font-size: var(--text-2xs); color: var(--ink-tertiary); max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A new site's last screen: hosting the editor online, chosen while the site is set up. */
-.wizard-host { display: grid; gap: var(--space-1-5); justify-items: start; padding-block-start: var(--space-4); border-block-start: var(--border-hair) solid var(--border-subtle); inline-size: 100%; }
-.wizard-host .g-hint { margin: 0; }

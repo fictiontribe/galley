@@ -40,6 +40,10 @@ entry says how.
   sidebar no longer has an Editor group below the fold. The Install page is
   now called **People and server**, with People first; the publishing name
   that repeated your own account's is gone from it.
+- **A new site is made on a page of its own**, outside the app's sidebar and
+  bars, like first run. Its look step is called "Sound and look", and the
+  offer to host the editor while the site is set up is gone (the Online page
+  has it).
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

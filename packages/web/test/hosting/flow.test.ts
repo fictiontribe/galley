@@ -601,7 +601,7 @@ describe("other ways in", () => {
     expect(editorCalls(hosted)).toEqual([]);
   });
 
-  it("a new site's last screen can lead to its Online screen with the flow open", async () => {
+  it("a new site opens in the editor, with no offer on the way to host the editor (the Online screen has that)", async () => {
     const server = await startServer({ mode: "local" });
     page = await renderApp(server, "/new");
     await until(() => expect(page?.text()).toContain("What’s the site called?"));
@@ -618,12 +618,8 @@ describe("other ways in", () => {
     await click(byText(document, "button", "Create the site"));
 
     await until(() => expect(page?.text()).toContain("Setting up Harbour Dental…"));
-    const action = byText<HTMLButtonElement>(document, "button", "Host the editor online");
-    expect(action?.getAttribute("aria-pressed")).toBe("false");
-    await click(action);
-    expect(action?.getAttribute("aria-pressed")).toBe("true");
-    await until(() => expect(window.location.pathname).toMatch(/^\/sites\/[^/]+\/online$/), 15_000);
-    await until(() => expect(dialogText()).toContain("Choose where the editor runs."));
+    expect(page.text()).not.toContain("Host the editor online");
+    await until(() => expect(window.location.pathname).toMatch(/^\/sites\/[^/]+\/edit$/), 15_000);
   }, 25_000);
 });
 

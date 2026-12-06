@@ -41,10 +41,12 @@ const ConnectScreen = lazy(() => import("@/features/accounts/ConnectScreen").the
 /**
  * A hosted install has one site: no Sites screen, no /new or /open (their
  * addresses fall through to "not found"), and screens of its own — first
- * run at /setup, the Install page, Your account, and the pages a one-time
- * link opens. With accounts, a screen whose reason to exist is a route the
- * signed-in person may not call shows "this isn't part of your account"
- * (`Allowed`); everywhere else every screen is there, as before.
+ * run at /setup, People and server (/install), Your account, and the pages
+ * a one-time link opens. With accounts, a screen whose reason to exist is a
+ * route the signed-in person may not call shows "this isn't part of your
+ * account" (`Allowed`); everywhere else every screen is there, as before.
+ * Opening a site and making a new one are focused tasks, on pages of their
+ * own outside the app's frame.
  */
 export function AppRoutes() {
   const hosted = useHostedInstall();
@@ -58,11 +60,13 @@ export function AppRoutes() {
           <Route path={LINK_PATHS.password} element={<Suspense fallback={null}><LinkScreen /></Suspense>} />
         </>
       ) : (
-        <Route path="/open" element={<Suspense fallback={null}><OpenScreen /></Suspense>} />
+        <>
+          <Route path="/open" element={<Suspense fallback={null}><OpenScreen /></Suspense>} />
+          <Route path="/new" element={<Suspense fallback={null}><NewSiteScreen /></Suspense>} />
+        </>
       )}
       <Route element={<HomeFrame />}>
         <Route index element={hosted ? <HostedHome /> : <SitesScreen />} />
-        {hosted ? null : <Route path="new" element={<NewSiteScreen />} />}
         <Route path="settings" element={<Allowed route="PATCH /api/settings"><AppSettingsScreen /></Allowed>} />
         {/* Everyone's: anyone signed in chooses and makes their own theme; saving one for everyone is checked where it happens. */}
         <Route path="settings/themes" element={<ThemesScreen />} />

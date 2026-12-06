@@ -62,16 +62,21 @@ function SkipLink() {
   );
 }
 
-/** Sidebar + top bar + content + status bar for screens outside a site. */
-export function HomeFrame() {
-  useFramePresence();
-  const collapsed = useUi((s) => s.sidebarCollapsed);
+/** Outside a site no site stays open: the palette and the publish flow would still act on it. */
+export function useNoSiteOpen(): void {
   const closeSite = useSite((s) => s.close);
   const clearChanges = useChanges((s) => s.clear);
   useEffect(() => {
     closeSite();
     clearChanges();
   }, [closeSite, clearChanges]);
+}
+
+/** Sidebar + top bar + content + status bar for screens outside a site. */
+export function HomeFrame() {
+  useFramePresence();
+  useNoSiteOpen();
+  const collapsed = useUi((s) => s.sidebarCollapsed);
   return (
     <div className={cx("g-app app-frame", collapsed && "app-frame--collapsed")}>
       <SkipLink />

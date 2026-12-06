@@ -25,3 +25,14 @@ describe("the screens outside the app frame", () => {
     expect(region?.getAttribute("aria-label")).toBe("Notifications");
   });
 });
+
+describe("a new site", () => {
+  it("is made on a page of its own, without the app's sidebar, top bar or status bar", async () => {
+    const server = await startServer({ mode: "local" });
+    page = await renderApp(server, "/new");
+    await until(() => expect(page?.text()).toContain("What’s the site called?"));
+    expect(document.querySelector("main.wizard")).not.toBeNull();
+    expect(document.querySelector("nav.app-sidebar, header.app-toolbar, footer.app-statusbar")).toBeNull();
+    expect([...document.querySelectorAll(".wizard-step__label")].map((step) => step.textContent)).toEqual(["Name", "Starter", "About", "Sound and look", "Create"]);
+  });
+});

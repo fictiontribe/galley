@@ -65,10 +65,10 @@ export function stepProblem(step: WizardStep, draft: BriefDraft): string | null 
     case "starter":
       return draft.starter ? null : "Choose a starter to begin from.";
     case "about":
-      return draft.description.trim().length < 12 ? "Say what the organisation is and does in a sentence or two." : null;
+      return draft.description.trim().length < 12 ? "Say what the organization is and does in a sentence or two." : null;
     case "style":
       if (draft.pages.length === 0) return "Add at least one page.";
-      if (draft.brandColor.trim() && !isHexColor(draft.brandColor)) return "The brand colour should be a hex value like #2F5D50.";
+      if (draft.brandColor.trim() && !isHexColor(draft.brandColor)) return "The brand color should be a hex value like #2F5D50.";
       return null;
     case "create":
       return STEPS.slice(0, -1)

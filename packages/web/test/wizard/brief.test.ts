@@ -13,10 +13,10 @@ describe("the new-site brief", () => {
     const draft = emptyDraft("astro-starter");
     expect(stepProblem("name", draft)).toBe("Give the site a name with at least one letter or number.");
     expect(stepProblem("name", { ...draft, name: "Harbour" })).toBeNull();
-    expect(stepProblem("about", { ...draft, description: "Shop" })).toBe("Say what the organisation is and does in a sentence or two.");
-    expect(stepProblem("style", { ...draft, brandColor: "green" })).toBe("The brand colour should be a hex value like #2F5D50.");
+    expect(stepProblem("about", { ...draft, description: "Shop" })).toBe("Say what the organization is and does in a sentence or two.");
+    expect(stepProblem("style", { ...draft, brandColor: "green" })).toBe("The brand color should be a hex value like #2F5D50.");
     expect(stepProblem("style", { ...draft, pages: [] })).toBe("Add at least one page.");
-    expect(stepProblem("create", { ...draft, name: "Harbour" })).toBe("Say what the organisation is and does in a sentence or two.");
+    expect(stepProblem("create", { ...draft, name: "Harbour" })).toBe("Say what the organization is and does in a sentence or two.");
   });
 
   it("asks for the brief only when the assistant can read it", () => {
