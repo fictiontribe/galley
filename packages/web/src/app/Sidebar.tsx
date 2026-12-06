@@ -15,6 +15,7 @@ import { useSiteSession } from "@/features/sites/session";
 import { useTwinLine } from "@/features/sites/store";
 import { useAccount, useMay } from "@/lib/may";
 import { useHasHost } from "@/features/deploy/useDeploy";
+import { serverPageName } from "@/features/install/logic";
 import { useChrome } from "./chrome";
 import { siteScreens } from "./nav";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -101,8 +102,8 @@ function RecentSite({ id, name }: { id: string; name: string }) {
 }
 
 /**
- * A hosted install's sidebar outside the site (App settings, Plugins, the
- * Install page): the way back to its one site, and nothing about others.
+ * A hosted install's sidebar outside the site (App settings, Plugins,
+ * People and server): the way back to its one site, and nothing about others.
  */
 function HostedHomeSidebar() {
   const brand = useMeta((s) => s.meta?.brand);
@@ -118,7 +119,7 @@ function HostedHomeSidebar() {
       </Link>
       <div className="g-nav">
         {site ? <NavItem to={`/sites/${site.id}`} icon="folder-site" label={site.name} /> : null}
-        {may("GET /api/install") ? <NavItem to="/install" icon="install" label="Install" /> : null}
+        {may("GET /api/install") ? <NavItem to="/install" icon="install" label={serverPageName(account !== null)} /> : null}
         {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label="App settings" /> : null}
         {may("POST /api/plugins/enabled") ? <NavItem to="/plugins" icon="plugin" label="Plugins" /> : null}
         {account ? <NavItem to="/account" icon="person" label="Your account" /> : null}
@@ -259,12 +260,12 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
             trailing={screen.id === "inbox" ? <InboxNavBadge siteId={siteId} /> : undefined}
           />
         ))}
-        {hosted ? (
+        {/* With accounts the editor's own pages are in the avatar menu; an install from before accounts has no menu, so they stay here. */}
+        {hosted && !account ? (
           <>
             <NavLabel>Editor</NavLabel>
-            {may("GET /api/install") ? <NavItem to="/install" icon="install" label="Install" /> : null}
-            {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label="App settings" /> : null}
-            {account ? <NavItem to="/account" icon="person" label="Your account" /> : null}
+            <NavItem to="/install" icon="install" label={serverPageName(false)} />
+            <NavItem to="/settings" icon="settings" label="App settings" />
           </>
         ) : null}
       </div>

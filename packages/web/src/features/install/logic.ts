@@ -149,6 +149,11 @@ export function detailsProblems(status: Pick<SetupStatus, "fixed">, form: { name
 
 // ─────────────────────────────────────────────────────────────── the Install page
 
+/** The Install page's name: with accounts it is first where people are invited, so it says so. */
+export function serverPageName(accounts: boolean): string {
+  return accounts ? "People and server" : "Server";
+}
+
 /** "site-backup-2026-11-23.bin" when the server doesn't name the file. */
 export function backupFileName(disposition: string | null, slug: string, now: Date = new Date()): string {
   const match = disposition ? /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition) : null;

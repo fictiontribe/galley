@@ -503,7 +503,7 @@ describe("what removing says", () => {
     // The confirm field has the focus, not "Keep it".
     await until(() => expect(document.activeElement).toBe(field(dialog(), "Type handbook.example.com to confirm")));
     // The backup the warning speaks of is one click away.
-    expect(byText<HTMLAnchorElement>(dialog(), "a", "Open its Install page")?.href).toBe("https://handbook.example.com/install");
+    expect(byText<HTMLAnchorElement>(dialog(), "a", "Open its server page")?.href).toBe("https://handbook.example.com/install");
 
     await type(field(dialog(), "Type handbook.example.com to confirm"), "handbook.example.com");
     await click(dialogButton("Remove the hosted editor"));

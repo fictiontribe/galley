@@ -161,10 +161,10 @@ export function RemoveEditorDialog({ siteId, address, hostId, hostName, open, on
           <ProofMark kind="bang" />
           <div className="host-warning__body">
             <span>{removal.warning}</span>
-            {/* Every hosted editor's own backup is downloaded from its Install page, whatever its host can copy: so the way to it is offered right here. */}
+            {/* Every hosted editor's own backup is downloaded from its server page (People and server), whatever its host can copy: so the way to it is offered right here. */}
             <a className={buttonClass("secondary", "sm")} href={`https://${address}/install`} target="_blank" rel="noopener noreferrer">
               <Icon name="external" />
-              Open its Install page
+              Open its server page
             </a>
           </div>
         </div>

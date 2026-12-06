@@ -36,17 +36,17 @@ function dialog(): HTMLDialogElement {
 }
 
 describe("the Install page", () => {
-  it("shows the address, version, repository and key, the publishing name, and what is stored where", async () => {
+  it("shows People first, the address, version, repository and key, and what is stored where", async () => {
     const server = await open();
     const text = page?.text() ?? "";
     expect(text).toContain("https://cms.example.com");
     expect(text).toContain("git@github.com:example/site.git");
     expect(text).toContain("This editor’s own key");
     expect((document.querySelector('textarea[aria-label="This editor’s public key"]') as HTMLTextAreaElement).value).toMatch(/^ssh-ed25519 /);
-    // Each person publishes under their own name, changed in Your account.
-    expect(text).toContain("the name and e-mail of the person who published it");
-    expect(byText(document, "a", "Your account")?.getAttribute("href")).toBe("/account");
-    expect(text).toContain("People");
+    // Each person publishes under their own name, kept in Your account: no publishing name of the editor's here.
+    expect(text).not.toContain("Publishing name");
+    expect(document.querySelector("h1")?.textContent).toBe("People and server");
+    expect(document.querySelector(".app-settings__sections h2")?.textContent).toBe("People");
     expect(text).toContain("/data");
     expect(text).toContain("Previews are the site’s own code, running on this server.");
     const rows = [...document.querySelectorAll(".install-table tbody tr")];

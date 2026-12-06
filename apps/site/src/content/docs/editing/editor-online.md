@@ -33,14 +33,14 @@ Prices are rough, for one editor a month, from each provider's own page as read 
 5. **What the new editor gets from this site**: the repository's address, the publishing name and e-mail, the live address. Keys are copied only if you tick each one; none is ticked to start with. The editor gets its own accounts and its own key for the repository — this computer's aren't copied.
 6. **Read the plan**: everything that will be created, what it costs a month, what is handed over, and what you'll do by hand (DNS names, files to start). Nothing has been created yet. Then say yes.
 
-When the editor answers at its address, the site is handed over and this site's settings note where its editor lives (`editor` in `galley.config.json`). That change shows in Proof here, to publish like any other. Then **Finish setting it up** opens the editor's first run: create your account there (you become its owner) and add its key to the repository, with write access. Invite everyone else from its Install page ([Sign in to a hosted editor](/docs/editing/signing-in/#for-owners)).
+When the editor answers at its address, the site is handed over and this site's settings note where its editor lives (`editor` in `galley.config.json`). That change shows in Proof here, to publish like any other. Then **Finish setting it up** opens the editor's first run: create your account there (you become its owner) and add its key to the repository, with write access. Invite everyone else from its People and server page ([Sign in to a hosted editor](/docs/editing/signing-in/#for-owners)).
 
 ## Afterwards
 
 The **Editor online** card shows whether the editor answers and its version.
 
 - **Upgrade to …** — when this app is newer, moves the editor to the new version. Its disk and everything on it stay as they are. On Google Cloud the virtual machine is shut down cleanly and started again, which takes a minute or two.
-- **Back up** — on Fly.io, a copy of the editor's disk that Fly.io keeps for 7 days; on Google Cloud, a snapshot of its disk that stays in the project until you delete it (removing the editor leaves it). To keep a backup of your own, download one from the editor's Install page.
+- **Back up** — on Fly.io, a copy of the editor's disk that Fly.io keeps for 7 days; on Google Cloud, a snapshot of its disk that stays in the project until you delete it (removing the editor leaves it). To keep a backup of your own, download one from the editor's People and server page.
 - **Remove the hosted editor** — lists exactly what will be deleted and leaves alone anything changed since it was created. Changes on the editor that were never published go with it. The site, its repository and its live address stay.
 
 An editor set up from another computer can be opened from here, but upgraded or removed only from there or on the host itself.

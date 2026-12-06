@@ -16,6 +16,7 @@ import { useSites } from "@/lib/stores/sites";
 import { Dialog, Icon, Kbd, Spinner, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { useHasHost } from "@/features/deploy/useDeploy";
+import { serverPageName } from "@/features/install/logic";
 import { useChrome } from "./chrome";
 import { siteScreens } from "./nav";
 import { chooseTheme } from "./theme";
@@ -182,7 +183,7 @@ export function CommandPalette() {
     }
     if (hosted) {
       list.push(
-        { id: "install", group: "Go to", label: "Install", hint: account ? "Address, people and backups" : "Address, password and backups", icon: "install", run: go("/install"), route: "GET /api/install" },
+        { id: "install", group: "Go to", label: serverPageName(account !== null), hint: account ? "People, address and backups" : "Address, password and backups", icon: "install", run: go("/install"), route: "GET /api/install" },
         { id: "settings", group: "Go to", label: "App settings", icon: "settings", run: go("/settings"), route: "PATCH /api/settings" },
         { id: "plugins", group: "Go to", label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin", run: go("/plugins"), route: "POST /api/plugins/enabled" },
       );

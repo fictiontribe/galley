@@ -153,7 +153,7 @@ function DoneStep({ status, heading }: Pick<StepProps, "status" | "heading">) {
       <StepHead
         heading={heading}
         title="The editor is ready."
-        lede={`${status.site.name ?? "The site"} is connected. From now on, sign in with your e-mail and password. Invite the people who work on the site from the Install page.`}
+        lede={`${status.site.name ?? "The site"} is connected. From now on, sign in with your e-mail and password. Invite the people who work on the site from People and server, in the menu under your name.`}
       />
       <div className="wizard-actions">
         <span className="g-toolbar__spacer" />

@@ -36,7 +36,7 @@ export const BACKUP_HELP = `Usage: ${PRODUCT.slug} backup create --out <file>
 
 Back up a hosted ${PRODUCT.name}'s data folder (GALLEY_HOME), or put a backup
 back in its place, with the server stopped. The file is the same one the app's
-Install page downloads: the site with its history and unpublished changes, the
+People and server page downloads: the site with its history and unpublished changes, the
 settings, the keys and the sign-in, sealed with a passphrase.
 
 Options

@@ -87,7 +87,7 @@ export function HomeFrame() {
 
 /**
  * `/` on a hosted install: straight to the site (or first run). With no site
- * to open, the Install page is the one place that can say why.
+ * to open, the server page is the one place that can say why.
  */
 export function HostedHome() {
   const meta = useMeta((s) => s.meta);
@@ -98,11 +98,11 @@ export function HostedHome() {
     <div className="app-screen app-screen--center">
       <EmptyState
         title="This editor has no site yet."
-        body="Its site isn’t connected. The Install page shows what this editor is connected to."
+        body="Its site isn’t connected. The server page shows what this editor is connected to."
         mark="pilcrow"
         actions={
           <SettingsLink route="GET /api/install" className={buttonClass("primary")} to="/install" fallback="An owner of this editor can see why there.">
-            Open the Install page
+            Open the server page
           </SettingsLink>
         }
       />
@@ -153,11 +153,11 @@ function MissingFolder({ name, root }: { name: string; root: string }) {
       <div className="app-screen app-screen--center">
         <EmptyState
           title="This site’s files are missing."
-          body="The copy of the site this editor keeps on the server isn’t where it should be. The Install page shows what is stored where."
+          body="The copy of the site this editor keeps on the server isn’t where it should be. The server page shows what is stored where."
           mark="bang"
           actions={
             <SettingsLink route="GET /api/install" className={buttonClass("primary")} to="/install" fallback="An owner of this editor can see why there.">
-              Open the Install page
+              Open the server page
             </SettingsLink>
           }
         />

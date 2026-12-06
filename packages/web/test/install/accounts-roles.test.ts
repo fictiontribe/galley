@@ -82,7 +82,6 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     // Every role: the site, Proof, and who is signed in.
     expect(navLink("Proof")?.getAttribute("href")).toBe(`${base}/proof`);
     expect(byText(topBar(), "button", /^Proof/)).not.toBeNull();
-    expect(navLink("Your account")?.getAttribute("href")).toBe("/account");
     expect(topBar().querySelector(".accounts-menu")?.getAttribute("aria-label")).toMatch(/^Signed in as /);
 
     expect(Boolean(byText(topBar(), "button", "Publish"))).toBe(mayPublish);
@@ -90,8 +89,17 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     expect(Boolean(navLink("Inbox"))).toBe(mayInbox);
     expect(calledInbox(server)).toBe(mayInbox);
     expect(Boolean(navLink("Site settings"))).toBe(mayManage);
-    expect(Boolean(navLink("Install"))).toBe(mayManage);
-    expect(Boolean(navLink("App settings"))).toBe(mayManage);
+    // The editor's own pages are in the avatar menu, not the site's sidebar.
+    expect(navLink("Your account")).toBeNull();
+    expect(navLink("App settings")).toBeNull();
+    await click(topBar().querySelector(".accounts-menu"));
+    const menu = () => [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent ?? "");
+    await until(() => expect(menu()).toContain("Your account"));
+    expect(menu().includes("People and server")).toBe(mayManage);
+    expect(menu().includes("App settings")).toBe(mayManage);
+    expect(menu().includes("Plugins")).toBe(mayManage);
+    expect(menu()).toContain("Sign out");
+    await click(topBar().querySelector(".accounts-menu"));
 
     // The palette offers the same.
     const { act } = await import("react");
@@ -100,7 +108,7 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     });
     await until(() => expect(document.querySelector('[role="listbox"][aria-label="Results"]')).not.toBeNull());
     const palette = document.querySelector('[role="listbox"][aria-label="Results"]')?.textContent ?? "";
-    expect(palette.includes("Install")).toBe(mayManage);
+    expect(palette.includes("People and server")).toBe(mayManage);
     expect(palette.includes("Site settings")).toBe(mayManage);
     expect(palette).toContain("Your account");
     expect(refusals(server)).toEqual([]);

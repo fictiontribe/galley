@@ -45,7 +45,7 @@ A new-password link looks like `https://cms.example.com/new-password#…`. It op
 
 ## Your account
 
-Your name and initials are at the right of the top bar. Its menu shows your name and role, **Your account** and **Sign out**. **Your account** is in the sidebar too.
+Your name and initials are at the right of the top bar. Its menu shows your name and role, **Your account**, the editor's own pages your role includes (**App settings**, **People and server**, **Plugins**) and **Sign out**.
 
 - **You**: your name and e-mail. Change your name here. The e-mail is an owner's to change: an owner changes their own here, with their current password (it's where a new-password link goes); editors and contributors see theirs with *An owner of this editor can change it* and ask an owner. An account with no e-mail yet adds one here. If your role publishes, your publishes carry your name and e-mail from then on; a contributor's name is how the others who use the editor know them.
 - **Role**: your role, and what it allows. Only another owner can change it.
@@ -64,7 +64,7 @@ Your name and initials are at the right of the top bar. Its menu shows your name
 | Publish, Undo this publish, Get latest, Send now | yes | yes | — |
 | Put the site live, share a preview link, set redirects on Cloudflare | yes | yes | — |
 | The inbox (what visitors sent through the site's forms) | yes | yes | — |
-| The Install page and People, App settings, Plugins, the site's Settings, where the site is hosted and where its redirects take effect | yes | — | — |
+| People and server, App settings, Plugins, the site's Settings, where the site is hosted and where its redirects take effect | yes | — | — |
 | Change an e-mail address — your own, or someone else's in People | yes | — | — |
 
 The assistant offers you only what your role includes, and the editor itself checks every change against your role, whichever way you ask — a screen, the assistant, a file.
@@ -81,7 +81,7 @@ The assistant has no **Build** switch for you: it works in Content mode. Where t
 
 ## For owners
 
-An owner sees everything, plus **People** on the Install page:
+An owner sees everything, plus **People** on the People and server page:
 
 - **Invite someone**: an e-mail and a role. The link is shown once, with **Copy link**; the dialog says whether it was also e-mailed and when it stops working. Open invitations are listed with a **Take back** button. To send a new link, take the invitation back and invite again.
 - **For each other person** (the **…** menu): **Change e-mail…** (the address they sign in with; their open new-password link stops working), **New-password link** (works for 1 hour, once), **Sign out**, **Switch off** or **Switch on**, and **Remove…** — what they published keeps their name.

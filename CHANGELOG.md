@@ -35,6 +35,11 @@ entry says how.
   the Online row, Site home's Online card and its "an owner can put it
   online" line are only an owner's; an editor gets Online once there is a
   host to put the site live on, and a contributor never does.
+- **On a hosted editor, the avatar menu holds the editor's own pages**: Your
+  account, App settings, People and server, Plugins and Sign out. The site's
+  sidebar no longer has an Editor group below the fold. The Install page is
+  now called **People and server**, with People first; the publishing name
+  that repeated your own account's is gone from it.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

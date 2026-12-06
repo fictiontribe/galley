@@ -156,7 +156,7 @@ Secrets are read from the environment or that file only, so they never show up i
 
 ## `galley backup`
 
-Backs up a hosted install's data folder into one file sealed with a passphrase, or puts such a file back — the same file the Install page downloads. Stop the server first. In a container whose only volume is `/data`, write to `/data/backups/`: no backup includes it and no restore replaces it. What a backup holds: [Run a hosted install](/docs/running/hosted/#back-it-up).
+Backs up a hosted install's data folder into one file sealed with a passphrase, or puts such a file back — the same file the People and server page downloads. Stop the server first. In a container whose only volume is `/data`, write to `/data/backups/`: no backup includes it and no restore replaces it. What a backup holds: [Run a hosted install](/docs/running/hosted/#back-it-up).
 
 ```sh
 GALLEY_HOME=/data galley backup create --out /data/backups/site.bak
@@ -169,7 +169,7 @@ Usage: galley backup create --out <file>
        galley backup restore <file>
 Back up a hosted Galley's data folder (GALLEY_HOME), or put a backup
 back in its place, with the server stopped. The file is the same one the app's
-Install page downloads: the site with its history and unpublished changes, the
+People and server page downloads: the site with its history and unpublished changes, the
 settings, the keys and the sign-in, sealed with a passphrase.
 Options
       --out <file>          Where to write the backup (create). Inside the data
