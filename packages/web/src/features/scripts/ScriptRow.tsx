@@ -2,7 +2,7 @@ import { memo, useRef, type KeyboardEvent } from "react";
 import { useChangeKind, useEditCount, useFormValue } from "@/features/content/form/context";
 import { FormIcon } from "@/ui/form/FormIcon";
 import { ToolButton } from "@/ui/form/ToolButton";
-import { Badge, IconButton, ProofMark, Toggle, cx } from "@/ui";
+import { Badge, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
 import { useEdits } from "@/features/forms/file/hooks";
 import { useChangeMarks } from "@/features/forms/file/KitFile";
 import { Mark } from "@/features/forms/file/Mark";
@@ -67,7 +67,10 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
         <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="kit-script__titles">
-            <span className="kit-script__name">{name}</span>
+            <span className="kit-script__head">
+              <span className="kit-script__name">{name}</span>
+              {entry.enabled ? null : <Tag variant="outline">Off</Tag>}
+            </span>
             <span className="kit-script__id g-mono">{id ?? (entry.kind === "custom" ? "Code written into the page" : integrationOf(entry.kind) ? "Not set up yet" : inactiveKindLine(entry.kind))}</span>
           </span>
           <span className="g-sr">
