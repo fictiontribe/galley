@@ -526,7 +526,7 @@ name, five colours per mode, four switches; nothing else). The app's own
 legibility check runs on each when the plugin loads: a theme it would refuse
 is a problem and the plugin doesn't load; a theme it would adjust is a
 warning — ship the adjusted values (`galley theme check` prints them). The
-themes appear in everyone's theme picker while the plugin is on.
+themes appear in everyone's list of themes while the plugin is on.
 
 <!-- include: packages/plugin-kit/test/samples/theme-plugin.mjs#theme -->
 ```js

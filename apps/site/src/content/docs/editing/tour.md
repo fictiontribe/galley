@@ -21,29 +21,25 @@ Open **Pages** (or any other collection) and choose a page. The editor shows thr
 
 ## The top bar
 
-Whatever screen you're on, the top right shows **Discard**, **Proof** with the number of changes waiting, and **Publish**. Nothing you change is live until you press **Publish**.
+Whatever screen you're on, the top right shows **Proof** with the number of changes waiting, and **Publish**. Nothing you change is live until you press **Publish**. To throw every change away, use **Discard all** in Proof.
 
 ## The sidebar
 
-- **Site home** — what's waiting, what's on the site, and the quick ways in.
+- **Site home** — a place to ask for a change, what's waiting to be published, and what's left to set up.
 - **Proof** — every change waiting to be published: [Check and publish](/docs/editing/proof-and-publish/).
-- **Your content** — **Pages**, **Journal** and the rest, in the site's own names.
-- **Media** — pictures, videos and documents: [Add images and video](/docs/editing/media/).
-- **Forms** and **Inbox** — [Make a form](/docs/editing/forms/), [See who wrote in](/docs/editing/inbox/).
-- **Scripts** — [Add Google Analytics](/docs/editing/scripts/).
-- **Brand** — [Set up the brand](/docs/editing/brand/).
-- **Search & AI** — [Search and AI checks](/docs/editing/search-and-ai/).
 - **Version history** — [Undo a publish](/docs/editing/history/).
-- **Online** and **Redirects** — [Put the site online](/docs/editing/online/), [Move a page safely](/docs/editing/redirects/).
-- **Settings** — the site's addresses, publishing, preview and keys.
+- **Your content** — **Pages**, **Journal** and the rest, in the site's own names, with **Media** ([Add images and video](/docs/editing/media/)) and **Forms** ([Make a form](/docs/editing/forms/); each form's **Inbox** shows [who wrote in](/docs/editing/inbox/)).
+- **Search & AI** — [Search and AI checks](/docs/editing/search-and-ai/).
+- **Languages** — [Translate the site](/docs/editing/languages/).
+- **Site settings** — opens the screens you set once: **Online** ([Put the site online](/docs/editing/online/)), **Brand** ([Set up the brand](/docs/editing/brand/)), **Redirects** ([Move a page safely](/docs/editing/redirects/)), **Scripts** ([Add Google Analytics](/docs/editing/scripts/)), **Plugins**, and **Advanced**: the site's addresses, publishing, preview and keys.
 
 The site's name at the top of the sidebar switches between sites. **Search** (⌘K, or Ctrl+K) jumps to any page, screen or site.
 
 ## The status bar
 
-The line along the bottom says whether the preview is running, how many changes are unpublished, when the site was last published and whether it is online.
+The line along the bottom says when the site was last published. It also says what needs a look: the preview not running, versions not sent, and, once the site has a host, whether it is live.
 
 ## If something's different
 
-- **The middle pane is blank or says the preview stopped.** The preview is your site running on this computer; open **Site home** and press **Start preview**, or see [When something goes wrong](/docs/editing/troubleshooting/).
+- **The middle pane is blank or says the preview stopped.** The preview is your site running on this computer; open a page and press **Start preview**, or see [When something goes wrong](/docs/editing/troubleshooting/).
 - **The assistant says "Connect the assistant."** It needs a key; until someone adds one in **App settings**, you can still change everything in the form and on the page.

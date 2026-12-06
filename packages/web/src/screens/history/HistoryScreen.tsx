@@ -126,11 +126,6 @@ function VersionRow({ item, onUndo, latest, first }: { item: HistoryEntry; onUnd
         <div className="app-version__head">
           <h3 className="app-version__message">{note.title}</h3>
           {latest ? <Badge tone="success">Latest</Badge> : null}
-          {item.viaGalley ? (
-            <Badge tone="accent" mark={null}>
-              Published here
-            </Badge>
-          ) : null}
         </div>
         <p className="app-version__meta">
           <span>{item.author}</span>
@@ -163,9 +158,7 @@ function VersionRow({ item, onUndo, latest, first }: { item: HistoryEntry; onUnd
       <div className="app-version__actions">
         {latest ? <PutLiveButton /> : null}
         {/* The very first version is the site itself; undoing it would empty the site. */}
-        {first ? (
-          <Badge mark={null}>First version</Badge>
-        ) : may("POST /api/sites/:siteId/revert") ? (
+        {!first && may("POST /api/sites/:siteId/revert") ? (
           <Button size="sm" variant="quiet" icon="undo" onClick={() => onUndo(item)}>
             Undo this publish
           </Button>

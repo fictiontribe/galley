@@ -43,7 +43,7 @@ function BackupResult({ result }: { result: HostedEditorBackup }) {
       {result.kind === "page" && result.url ? (
         <a className={buttonClass("secondary", "sm")} href={result.url} target="_blank" rel="noopener noreferrer">
           <Icon name="external" />
-          Open the Install page
+          Open the server page
         </a>
       ) : null}
     </p>

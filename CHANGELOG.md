@@ -9,6 +9,70 @@ entry says how.
 
 ### Changed
 
+- **Site home is three things**: a place to ask for a change, what's waiting
+  to be published (with the way to Version history), and a short **Set up**
+  list (put the site online; on a new site, bring a WordPress site) that is
+  gone once it's done. The list of
+  collections, the preview card, the WordPress card and the recent versions
+  are gone; the preview can still be stopped from Search (⌘K).
+- **A new site without the assistant asks only for a name and a starter.** The
+  brief and look steps are skipped, since nothing would read them, and the
+  Starter step creates the site as the starter is, with a link to connect
+  the assistant.
+- **The number of waiting changes has one home: Proof, beside Publish.** The
+  top bar no longer has Discard (Proof's Discard all does it), the Proof
+  button isn't shown on Proof itself, and the sidebar's count is as quiet as
+  a collection's.
+- **The status bar says when the site was last published, and what needs a
+  look.** It no longer repeats the pending count or "⌘K to jump", shows the
+  preview only when it isn't running (with **Details** when it stopped on a
+  problem), and shows whether the site is online only once it has a host.
+- **Breadcrumbs inside a site no longer start with its name**, which the
+  sidebar already shows. They show depth only ("Forms › Become a stockist").
+- **Version history marks only the latest version.** The "Published here" and
+  "First version" tags and the row's "Put this site online" button are gone.
+- **"Preview running" is green everywhere**, the Sites screen included.
+- **The sidebar's Settings is called Site settings**, as its page is, and the
+  command palette now offers every screen the sidebar does (Search & AI,
+  Languages, Online, Redirects and Inbox were missing), by the same names.
+- **The Sites screen is plainer with a few sites.** Search, the filters and the
+  cards-or-list switch appear from six sites on; a group heading appears once
+  there is a group; New group is in the Add sites menu.
+- **Online is offered to whoever can use it.** Until the site has a host,
+  only an owner sees the Online row and the offer to put the site online; an
+  editor gets Online once there is a host to put the site live on, and a
+  contributor never does.
+- **On a hosted editor, the avatar menu holds the editor's own pages**: Your
+  account, App settings, People and server, Plugins and Sign out. The site's
+  sidebar no longer has an Editor group below the fold. The Install page is
+  now called **People and server**, with People first; the publishing name
+  that repeated your own account's is gone from it.
+- **A new site is made on a page of its own**, outside the app's sidebar and
+  bars, like first run. Its look step is called "Sound and look", and the
+  offer to host the editor while the site is set up is gone (the Online page
+  has it).
+- **In Forms, "Inbox" beside a form opens its submissions**, with how many are
+  unread.
+- **On your own computer the Forms list no longer opens with a banner**
+  saying the live site can't reach the inbox; each form's Where it goes says
+  it. A hosted editor still offers its inbox address for the live site there.
+- **The inbox's Capture settings no longer ask for the Turnstile secret**; it
+  sits beside the site key in the form builder.
+- **Words.** Online's list of what was put online is called History, and two
+  account messages say "email".
+- **Plugins is one page for the app and each site.** A site's Plugins (in
+  its sidebar, the palette, or an old link) opens it showing what is on for
+  that site.
+- **A shorter site sidebar.** Version history sits under Proof; Forms joins
+  the content and carries the inbox's unread count (each form's Inbox opens
+  its submissions); Online, Brand, Redirects, Scripts, Plugins and the site's
+  own settings (Advanced) are under one **Site settings** row that opens when
+  you need them.
+- **The sidebar's foot keeps only the light/dark switch.** Themes are chosen
+  in App settings › Themes.
+- **Site home says when the assistant isn't connected.** Instead of an ask box
+  that led to a locked chat, one line links to where the key goes, or says to
+  ask an owner.
 - **Site settings** shows what people change: addresses, publishing and
   build mode. Everything set once (the preview, media folders, assistant
   instructions, the settings file, how the site was read, connections,
@@ -94,6 +158,17 @@ entry says how.
 
 ### Fixed
 
+- **"Needs attention" no longer counts the site you're in, or changes being
+  made.** Inside a site, the status bar counts only the other sites, and
+  unpublished changes alone don't make a site need attention.
+- **Your account › Connect with nothing waiting** shows "Nothing to connect."
+  and the way back to your account, instead of a red "Not found."
+- **Screen readers find the sign-in, first-run, one-time link and open
+  screens' content as the main part of the page**, and notifications as a
+  named region.
+- **First run on a hosted editor scrolls** in a short window: the site step's
+  last fields and its button were out of reach at 768 pixels high. The
+  sign-in and open screens scroll too.
 - Off scripts no longer fail color contrast.
 - The page select on Search & AI has a name for screen readers, and the
   settings file's contents in Site settings can be scrolled by keyboard.

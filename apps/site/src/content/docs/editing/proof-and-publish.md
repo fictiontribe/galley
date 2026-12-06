@@ -15,7 +15,7 @@ For people who edit a site. Every change — yours, a colleague's, the assistant
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/proof-what-changed@1x.webp" srcset="/docs/proof-what-changed@1x.webp 1x, /docs/proof-what-changed.webp 2x" alt="Proof's detail for The atelier, Edited — Changed the heading: under What changed, Photo and text › Heading with the word three struck through and two written in, beside the Show as stored and Put back buttons." width="870" height="260" loading="lazy" decoding="async"></figure>
 
-4. **On the page** shows the page with your changes beside the live site — once the site's live or staging address is set in **Settings › Addresses**. Until then it says **No live site to compare with.** **Source** shows the file itself.
+4. **On the page** shows the page with your changes beside the live site — once the site's live or staging address is set in **Site settings › Addresses**. Until then it says **No live site to compare with.** **Source** shows the file itself.
 
 ## Put back what you don't want
 

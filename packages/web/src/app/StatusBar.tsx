@@ -1,35 +1,49 @@
 import type { PreviewState } from "@galley/core/types";
 import { useConnection } from "@/lib/events";
 import { count, relativeTime } from "@/lib/format";
-import { useChanges, usePendingCount } from "@/lib/stores/changes";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { useSite } from "@/lib/stores/site";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { sendNowWithToast } from "@/features/proof/sendNow";
+import { notify } from "@/lib/stores/toasts";
 import { useMay } from "@/lib/may";
-import { Kbd, ProofMark, Spinner } from "@/ui";
+import { ProofMark, Spinner } from "@/ui";
 import { DeployStatusItem } from "@/features/deploy/DeployStatusItem";
 import { AttentionIndicator } from "@/features/sites/AttentionIndicator";
 
-const PREVIEW_TEXT: Record<PreviewState, string> = {
+const PREVIEW_TEXT: Record<Exclude<PreviewState, "ready">, string> = {
   idle: "Preview off",
   stopped: "Preview off",
   installing: "Preparing preview",
   starting: "Preview starting",
-  ready: "Preview running",
   error: "Preview stopped",
 };
 
+/**
+ * The preview only while it isn't running: running is the normal state, and
+ * the editor shows it. When it stopped on a problem, Details says what the
+ * site's own build reported, for the keyboard and screen readers too.
+ */
 function PreviewItem({ siteId }: { siteId: string }) {
   const status = usePreviewStatus(siteId);
   const state = status?.state ?? "idle";
+  if (state === "ready") return null;
   const working = state === "installing" || state === "starting";
+  const detail = state === "error" ? status?.detail : undefined;
   return (
     <span className={`g-statusbar__item app-status--${state}`} title={status?.detail}>
       {working ? <Spinner label={PREVIEW_TEXT[state]} /> : <ProofMark kind={state === "error" ? "bang" : "reg"} className="app-status__mark" />}
       {PREVIEW_TEXT[state]}
+      {detail ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="app-link-button app-status__action" onClick={() => notify({ tone: "danger", title: "The preview stopped", body: detail })}>
+            Details
+          </button>
+        </>
+      ) : null}
     </span>
   );
 }
@@ -95,30 +109,6 @@ function UnsentItem({ siteId }: { siteId: string }) {
   );
 }
 
-const STRIP_ORDER = { added: 0, modified: 1, deleted: 2 } as const;
-const STRIP_WORD = { added: "new", modified: "edited", deleted: "removed" } as const;
-const STRIP_MAX = 12;
-
-/** The control strip: one cell per unpublished file, drawn by what happened to it. The words beside it carry the count. */
-function ProofStrip() {
-  const files = useChanges((s) => s.changes?.files);
-  if (!files || files.length === 0) return null;
-  const sorted = [...files].sort((a, b) => STRIP_ORDER[a.status] - STRIP_ORDER[b.status]);
-  const tally = (["added", "modified", "deleted"] as const)
-    .map((status) => [status, files.filter((file) => file.status === status).length] as const)
-    .filter(([, n]) => n > 0)
-    .map(([status, n]) => `${n} ${STRIP_WORD[status]}`)
-    .join(" · ");
-  return (
-    <span className="app-strip" aria-hidden="true" title={tally}>
-      {sorted.slice(0, STRIP_MAX).map((file) => (
-        <i key={file.path} className={`app-strip__cell app-strip__cell--${file.status}`} />
-      ))}
-      {files.length > STRIP_MAX ? <span className="app-strip__more">+{files.length - STRIP_MAX}</span> : null}
-    </span>
-  );
-}
-
 /**
  * "Newer versions are waiting", to Version history — only when something
  * needs a person: a hosted editor brings newer versions in by itself, so
@@ -137,24 +127,19 @@ function WaitingItem({ siteId }: { siteId: string }) {
   );
 }
 
-/** Bottom status line: preview, unpublished changes, last publish, connection. */
+/** Bottom status line: the last publish, and only what needs a look. The pending count is Proof's, in the top bar. */
 export function SiteStatusBar({ siteId }: { siteId: string }) {
-  const pending = usePendingCount();
   const lastCommit = useSite((s) => s.detail?.git.lastCommit);
   return (
     <footer className="g-statusbar app-statusbar">
+      {lastCommit ? <span className="g-statusbar__item">Last published {relativeTime(lastCommit.date)}</span> : null}
       <PreviewItem siteId={siteId} />
-      <span className="g-statusbar__item app-hide-narrow">{pending > 0 ? <ProofStrip /> : null}{pending > 0 ? count(pending, "unpublished change") : "Everything is published"}</span>
-      {lastCommit ? <span className="g-statusbar__item app-hide-narrow">Last published {relativeTime(lastCommit.date)}</span> : null}
       <UnsentItem siteId={siteId} />
       <WaitingItem siteId={siteId} />
       <DeployStatusItem siteId={siteId} />
       <span className="g-toolbar__spacer" />
       <OtherSitesItem />
       <ConnectionItem />
-      <span className="g-statusbar__item app-hide-narrow">
-        <Kbd keys={["mod", "K"]} /> to jump
-      </span>
     </footer>
   );
 }
@@ -165,9 +150,6 @@ export function HomeStatusBar() {
       <span className="g-toolbar__spacer" />
       <OtherSitesItem />
       <ConnectionItem />
-      <span className="g-statusbar__item">
-        <Kbd keys={["mod", "K"]} /> to jump
-      </span>
     </footer>
   );
 }

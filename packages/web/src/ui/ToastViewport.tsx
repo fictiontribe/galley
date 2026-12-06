@@ -100,7 +100,7 @@ export function ToastViewport({ children }: ToastViewportProps) {
   const region = useRef<HTMLDivElement>(null);
   useToastRoom(region);
   return (
-    <div ref={region} className="g-toast-region app-toast-region" aria-label="Notifications">
+    <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label="Notifications">
       {children}
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />

@@ -10,7 +10,7 @@ For people who look after a site. **Scripts** lists the analytics, tags and widg
 
 ## Add Google Analytics 4
 
-1. Open **Scripts** in the sidebar and press **Add a script**.
+1. Open **Site settings › Scripts** in the sidebar and press **Add a script**.
 2. Choose **Google Analytics 4** (or search — *analytics, chat, ads…*). The list also has Google Tag Manager, Plausible, Segment, Hotjar, Microsoft Clarity, Meta Pixel, LinkedIn Insight Tag, the HubSpot tracking code, Marketo Munchkin, Intercom, and **Custom script** for anything else.
 3. Paste your **Measurement ID** — it looks like `G-XXXXXXXXXX`. Once it's added, **Where to find these in Google Analytics 4** links to Google's own instructions.
 

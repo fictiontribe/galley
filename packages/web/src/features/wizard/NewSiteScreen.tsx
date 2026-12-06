@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTopBar } from "@/app/chrome";
+import { useNoSiteOpen } from "@/app/Frames";
 import { useChatUi } from "@/features/chat/store";
-import { useEditorHostingUi } from "@/features/hosting/useHosting";
 import { api, errorShape } from "@/lib/api";
 import { useQuery } from "@/lib/query";
 import { useJob, useJobs, useShowingJob } from "@/lib/stores/jobs";
-import { useHostedInstall } from "@/lib/stores/meta";
+import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { Button, ErrorState, ProofMark, Spinner, buttonClass } from "@/ui";
-import { STEPS, briefMessage, emptyDraft, stepProblem, toBrief, type BriefDraft, type WizardStep } from "./brief";
+import { Button, ErrorState, Logo, ProofMark, Spinner, buttonClass } from "@/ui";
+import { briefMessage, emptyDraft, stepProblem, stepsFor, toBrief, type BriefDraft, type WizardStep } from "./brief";
 import { AboutStep, CreateStep, NameStep, StarterStep, StyleStep } from "./steps";
 import "./wizard.css";
 
 const SAVED = "galley.newSite";
-const STEP_LABEL: Record<WizardStep, string> = { name: "Name", starter: "Starter", about: "About", style: "Look and pages", create: "Create" };
+const STEP_LABEL: Record<WizardStep, string> = { name: "Name", starter: "Starter", about: "About", style: "Sound and look", create: "Create" };
 
 function loadDraft(): BriefDraft {
   try {
@@ -32,11 +32,6 @@ function Progress({ jobId, draft, withBrief, onBack }: { jobId: string; draft: B
   const job = useJob(jobId);
   useShowingJob(jobId);
   const opened = useRef(false);
-  const hosted = useHostedInstall();
-  /** "Host the editor online" was chosen: the site's Online screen opens next, with the guided flow. Read when the site is ready. */
-  const [hostNext, setHostNext] = useState(false);
-  const hostNextRef = useRef(false);
-  hostNextRef.current = hostNext;
 
   useEffect(() => {
     if (!job || job.state !== "done" || !job.siteId || opened.current) return;
@@ -45,14 +40,7 @@ function Progress({ jobId, draft, withBrief, onBack }: { jobId: string; draft: B
     useJobs.getState().dismiss(job.id);
     sessionStorage.removeItem(SAVED);
     if (job.detail && job.detail !== "The site is ready.") notify({ tone: "warning", title: "Created, with one problem", body: job.detail });
-    const open = () => {
-      if (!hostNextRef.current) {
-        navigate(`/sites/${siteId}/edit`);
-        return;
-      }
-      useEditorHostingUi.getState().open(siteId);
-      navigate(`/sites/${siteId}/online`);
-    };
+    const open = () => navigate(`/sites/${siteId}/edit`);
     // Starting from WordPress: the content comes from the old site, so the next stop is the import.
     if (draft.fromWordPress) {
       navigate(`/sites/${siteId}/import?from=new`);
@@ -95,7 +83,13 @@ function Progress({ jobId, draft, withBrief, onBack }: { jobId: string; draft: B
     <div className="wizard-progress" aria-busy="true">
       <p className="g-eyebrow">New site</p>
       <h1 className="wizard-title">{`Setting up ${draft.name.trim()}…`}</h1>
-      <p className="wizard-lede">The first install can take a few minutes. You can leave this screen; the site appears in Sites when it’s ready.</p>
+      <p className="wizard-lede">
+        The first install can take a few minutes. You can leave this screen; the site appears in{" "}
+        <Link className="g-link" to="/">
+          Sites
+        </Link>{" "}
+        when it’s ready.
+      </p>
       <ol className="wizard-phases">
         {phases.map((phase, index) => {
           const running = !phase.done && (index === 0 ? true : Boolean(phase.active));
@@ -111,29 +105,35 @@ function Progress({ jobId, draft, withBrief, onBack }: { jobId: string; draft: B
         <span className="app-progress__bar" style={{ inlineSize: `${Math.max(4, Math.round(progress * 100))}%` }} />
       </div>
       {job?.detail ? <p className="wizard-detail g-mono">{job.detail}</p> : null}
-      {/* Local mode only: a hosted install never makes other installs. From WordPress, the import comes next instead. */}
-      {!hosted && !draft.fromWordPress ? (
-        <div className="wizard-host">
-          <Button variant="secondary" size="sm" icon="globe" aria-pressed={hostNext} onClick={() => setHostNext((value) => !value)}>
-            Host the editor online
-          </Button>
-          <p className="g-hint">{hostNext ? "Once the site is ready, its Online screen opens to host the editor. Choose again to open the editor instead." : "Edit this site from any browser, not just this computer."}</p>
-        </div>
-      ) : null}
     </div>
+  );
+}
+
+/** The page around the wizard: a focused task, outside the app's frame, like first run. The product's name leads back to the sites. */
+function Page({ children }: { children: ReactNode }) {
+  const product = useMeta((s) => s.meta?.brand.productName);
+  useNoSiteOpen();
+  return (
+    <main className="wizard">
+      <Link to="/" className="wizard__brand" aria-label={`${product ?? ""} — your sites`}>
+        <Logo />
+        <span className="g-brand__name">{product}</span>
+      </Link>
+      {children}
+    </main>
   );
 }
 
 /** /new — a short brief, a starter copied, and the assistant builds the site while the preview fills in. */
 export function NewSiteScreen() {
-  useTopBar({ crumbs: [{ label: "Sites", to: "/" }, { label: "New site" }] });
+  useTopBar({ crumbs: [{ label: "New site" }] });
   const starters = useQuery(keys.starters(), () => api("GET /api/starters"));
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
   const keyReady = settings.data ? settings.data.secrets.some((secret) => secret.name === "anthropic" && secret.configured) : null;
   const [draft, setDraft] = useState<BriefDraft>(loadDraft);
   const [step, setStep] = useState<WizardStep>("name");
   const [problem, setProblem] = useState<string | null>(null);
-  const [creating, setCreating] = useState<"brief" | "plain" | null>(null);
+  const [creating, setCreating] = useState(false);
   const [job, setJob] = useState<{ id: string; withBrief: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -155,30 +155,36 @@ export function NewSiteScreen() {
     setProblem(null);
     setDraft((current) => ({ ...current, ...patch }));
   };
-  const index = STEPS.indexOf(step);
+  const steps = stepsFor(draft, keyReady);
+  // Whether there is a key can be known only after the first steps (or change): a step no longer in the flow gives way to its last.
+  useEffect(() => {
+    if (!steps.includes(step)) setStep(steps[steps.length - 1] ?? "name");
+  }, [steps, step]);
+  const index = steps.indexOf(step);
+  const last = index === steps.length - 1;
   const next = () => {
     const issue = stepProblem(step, draft);
     if (issue) {
       setProblem(issue);
       return;
     }
-    // From WordPress, the brief steps are skipped: the old site's content takes their place.
-    const following = step === "starter" && draft.fromWordPress ? "create" : STEPS[index + 1];
+    const following = steps[index + 1];
     if (following) setStep(following);
   };
   const back = () => {
     setProblem(null);
-    const previous = step === "create" && draft.fromWordPress ? "starter" : STEPS[index - 1];
+    const previous = steps[index - 1];
     if (previous) setStep(previous);
   };
+  const withBrief = keyReady !== false && !draft.fromWordPress;
 
-  const create = async (withBrief: boolean) => {
+  const create = async () => {
     const issue = withBrief ? stepProblem("create", draft) : (stepProblem("name", draft) ?? stepProblem("starter", draft));
     if (issue) {
       setProblem(issue);
       return;
     }
-    setCreating(withBrief ? "brief" : "plain");
+    setCreating(true);
     try {
       const started = await api("POST /api/sites/create", { body: { name: draft.name.trim(), starter: draft.starter, ...(withBrief ? { brief: toBrief(draft) } : {}) } });
       useJobs.getState().upsert(started);
@@ -186,17 +192,23 @@ export function NewSiteScreen() {
     } catch (error) {
       setProblem(errorShape(error).message);
     } finally {
-      setCreating(null);
+      setCreating(false);
     }
   };
 
-  if (job) return <Progress jobId={job.id} draft={draft} withBrief={job.withBrief} onBack={() => setJob(null)} />;
+  if (job) {
+    return (
+      <Page>
+        <Progress jobId={job.id} draft={draft} withBrief={job.withBrief} onBack={() => setJob(null)} />
+      </Page>
+    );
+  }
 
   return (
-    <div className="app-screen wizard">
+    <Page>
       <div className="wizard-sheet">
         <ol className="wizard-steps" aria-label="Steps">
-          {STEPS.map((item, at) => (
+          {steps.map((item, at) => (
             <li key={item} className={at === index ? "wizard-step wizard-step--current" : at < index ? "wizard-step wizard-step--done" : "wizard-step"} aria-current={at === index ? "step" : undefined}>
               <span className="wizard-step__number">{at + 1}</span>
               <span className="wizard-step__label">{STEP_LABEL[item]}</span>
@@ -207,15 +219,15 @@ export function NewSiteScreen() {
           className="wizard-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (step === "create") void create(keyReady !== false && !draft.fromWordPress);
+            if (last) void create();
             else next();
           }}
         >
           {step === "name" ? <NameStep draft={draft} update={update} heading={heading} /> : null}
-          {step === "starter" ? <StarterStep draft={draft} update={update} heading={heading} starters={starters} /> : null}
+          {step === "starter" ? <StarterStep draft={draft} update={update} heading={heading} starters={starters} noKey={keyReady === false} /> : null}
           {step === "about" ? <AboutStep draft={draft} update={update} heading={heading} /> : null}
           {step === "style" ? <StyleStep draft={draft} update={update} heading={heading} /> : null}
-          {step === "create" && !draft.fromWordPress ? <CreateStep draft={draft} heading={heading} keyReady={keyReady} /> : null}
+          {step === "create" && !draft.fromWordPress ? <CreateStep draft={draft} heading={heading} /> : null}
           {step === "create" && draft.fromWordPress ? (
             <header className="wizard-head">
               <h1 ref={heading} tabIndex={-1} className="wizard-title">{`Create ${draft.name.trim()}, then bring your WordPress site in`}</h1>
@@ -239,31 +251,18 @@ export function NewSiteScreen() {
               </Link>
             )}
             <span className="g-toolbar__spacer" />
-            {step !== "create" ? (
+            {!last ? (
               <Button type="submit" variant="primary">
                 Continue
               </Button>
-            ) : draft.fromWordPress ? (
-              <Button type="submit" variant="primary" busy={creating === "plain"} busyLabel="Creating…">
-                Create and continue
-              </Button>
-            ) : keyReady === false ? (
-              <>
-                <Button type="button" variant="secondary" busy={creating === "plain"} busyLabel="Creating…" onClick={() => void create(false)}>
-                  Create the starter as it is
-                </Button>
-                <Link className={buttonClass("primary", "md")} to="/settings">
-                  Add a key first
-                </Link>
-              </>
             ) : (
-              <Button type="submit" variant="primary" busy={creating === "brief"} busyLabel="Creating…" disabled={keyReady === null}>
-                Create site
+              <Button type="submit" variant="primary" busy={creating} busyLabel="Creating…" disabled={withBrief && keyReady === null}>
+                {draft.fromWordPress ? "Create and continue" : "Create the site"}
               </Button>
             )}
           </div>
         </form>
       </div>
-    </div>
+    </Page>
   );
 }

@@ -26,21 +26,21 @@ Prices are rough, for one editor a month, from each provider's own page as read 
 
 ## Put it online
 
-1. Open **Online** in the sidebar. Under **Editor online**, choose **Host the editor online**.
+1. Open **Site settings › Online** in the sidebar. Under **Editor online**, choose **Host the editor online**.
 2. **Where the editor runs**: choose one of the four.
 3. **Connect** the host: make an access key on its site with the permissions listed, in that order, and paste it. It is checked with the host before it is kept — on this computer only — and the app then asks the host what the key can do. If something is missing, it says exactly what and where to add it. For Google Cloud the key is a key file from Google Cloud (a service account's JSON key): turn on the Compute Engine API in the project, create a service account with the roles **Compute Instance Admin (v1)**, **Compute Network Admin** and **Compute Security Admin**, then **Keys › Add key › Create new key › JSON**, and paste the whole file.
 4. **The editor's address**, like `cms.example.com`, on a domain that's yours. The editor uses three names: its own, one for the preview of your changes (`cms-preview.example.com`) and one to compare with the live site (`cms-live.example.com`). **Change these names** sets the other two yourself — needed for an address like `example.co.uk`, whose worked-out names would be someone else's. Choose the account, where it runs, and the host's own choices (memory, sleeping while unused).
 5. **What the new editor gets from this site**: the repository's address, the publishing name and e-mail, the live address. Keys are copied only if you tick each one; none is ticked to start with. The editor gets its own accounts and its own key for the repository — this computer's aren't copied.
 6. **Read the plan**: everything that will be created, what it costs a month, what is handed over, and what you'll do by hand (DNS names, files to start). Nothing has been created yet. Then say yes.
 
-When the editor answers at its address, the site is handed over and this site's settings note where its editor lives (`editor` in `galley.config.json`). That change shows in Proof here, to publish like any other. Then **Finish setting it up** opens the editor's first run: create your account there (you become its owner) and add its key to the repository, with write access. Invite everyone else from its Install page ([Sign in to a hosted editor](/docs/editing/signing-in/#for-owners)).
+When the editor answers at its address, the site is handed over and this site's settings note where its editor lives (`editor` in `galley.config.json`). That change shows in Proof here, to publish like any other. Then **Finish setting it up** opens the editor's first run: create your account there (you become its owner) and add its key to the repository, with write access. Invite everyone else from its People and server page ([Sign in to a hosted editor](/docs/editing/signing-in/#for-owners)).
 
 ## Afterwards
 
 The **Editor online** card shows whether the editor answers and its version.
 
 - **Upgrade to …** — when this app is newer, moves the editor to the new version. Its disk and everything on it stay as they are. On Google Cloud the virtual machine is shut down cleanly and started again, which takes a minute or two.
-- **Back up** — on Fly.io, a copy of the editor's disk that Fly.io keeps for 7 days; on Google Cloud, a snapshot of its disk that stays in the project until you delete it (removing the editor leaves it). To keep a backup of your own, download one from the editor's Install page.
+- **Back up** — on Fly.io, a copy of the editor's disk that Fly.io keeps for 7 days; on Google Cloud, a snapshot of its disk that stays in the project until you delete it (removing the editor leaves it). To keep a backup of your own, download one from the editor's People and server page.
 - **Remove the hosted editor** — lists exactly what will be deleted and leaves alone anything changed since it was created. Changes on the editor that were never published go with it. The site, its repository and its live address stay.
 
 An editor set up from another computer can be opened from here, but upgraded or removed only from there or on the host itself.

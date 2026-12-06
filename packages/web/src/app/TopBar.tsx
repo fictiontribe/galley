@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useMatch, useNavigate } from "react-router-dom";
 import type { FileChange } from "@galley/core/types";
 import { count, joinWords } from "@/lib/format";
 import { useNameOf } from "@/lib/names";
@@ -15,11 +15,12 @@ import { useChrome } from "./chrome";
 const loadPublishDialog = () => import("@/features/proof/PublishDialog");
 const PublishDialog = lazy(() => loadPublishDialog().then((m) => ({ default: m.PublishDialog })));
 
-function Crumbs() {
+/** Inside a site (`siteHome` set) its name is never a crumb: the sidebar's header carries it, so crumbs show only depth. */
+function Crumbs({ siteHome }: { siteHome?: string }) {
   const { crumbs, tag } = useChrome((s) => s.topBar);
   return (
     <>
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={siteHome ? crumbs.filter((crumb) => crumb.to !== siteHome) : crumbs} />
       {tag ? (
         <Badge tone={tag.tone} className="app-hide-narrow">
           {tag.label}
@@ -60,9 +61,15 @@ function describeFiles(names: string[]): string {
 export const NO_PUBLISH_LINE = "You can change the site and see Proof. An editor or owner publishes.";
 export const NO_PUBLISH_SHORT = "An editor or owner publishes.";
 
-/** Top bar inside a site: breadcrumbs, status tag, then Discard · Proof n · Publish. */
+/**
+ * Top bar inside a site: breadcrumbs, status tag, then Proof n · Publish. The
+ * pending count lives here, beside Publish; on Proof itself the button would
+ * lead where you are, so it goes. Discarding everything is Proof's "Discard
+ * all"; its confirmation lives here with the other site-wide dialog.
+ */
 export function SiteTopBar({ siteId }: { siteId: string }) {
   const navigate = useNavigate();
+  const onProof = useMatch("/sites/:siteId/proof") !== null;
   const pending = usePendingCount();
   const files = useChanges((s) => s.changes?.files) ?? NO_FILES;
   const discard = useChanges((s) => s.discard);
@@ -79,14 +86,13 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
 
   return (
     <header className="g-toolbar app-toolbar">
-      <Crumbs />
+      <Crumbs siteHome={`/sites/${siteId}`} />
       <span className="g-toolbar__spacer" />
-      <Button variant="quiet" size="sm" className="app-hide-narrow" disabled={pending === 0} onClick={() => setDiscardOpen(true)}>
-        Discard
-      </Button>
-      <Button variant="secondary" size="sm" onClick={() => navigate(`/sites/${siteId}/proof`)}>
-        Proof <Count value={pending} quiet label={`${changesWord} to proof`} />
-      </Button>
+      {onProof ? null : (
+        <Button variant="secondary" size="sm" onClick={() => navigate(`/sites/${siteId}/proof`)}>
+          Proof <Count value={pending} quiet label={`${changesWord} to proof`} />
+        </Button>
+      )}
       {mayPublish ? (
         <Button
           variant="primary"

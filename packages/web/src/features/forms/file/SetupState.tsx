@@ -238,7 +238,7 @@ export function SetupState({ feature }: SetupStateProps) {
             ? `The live site’s forms will send to this app’s inbox at ${kit.inbox.address}.`
             : hosted
               ? `Forms in the preview send to this editor’s inbox. This editor’s address${kit.inbox.address ? `, ${editorAddress(kit.inbox.address)},` : ""} isn’t one visitors’ browsers can reach, so the Forms screen then asks where the live site should send submissions.`
-              : "Forms in the preview send to this app’s inbox. Visitors can’t reach it from this computer, so the Forms screen then asks where the live site should send submissions."}
+              : "Forms in the preview send to this app’s inbox. Visitors can’t reach it from this computer, so each form’s Where it goes says where else the live site can send."}
         </p>
       ) : null}
     </EmptyState>

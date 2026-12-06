@@ -19,7 +19,7 @@ import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
 import { Badge, Button, ConfirmDialog, Dialog, ErrorState, Field, Input, PageHeader, ProofMark, Skeleton } from "@/ui";
-import { accessWords, isFixed, passphraseProblem, passwordProblem } from "./logic";
+import { accessWords, isFixed, passphraseProblem, passwordProblem, serverPageName } from "./logic";
 import { KeySteps, Problem, RestoreFlow } from "./parts";
 import { downloadBackup } from "./transport";
 import { useAccount } from "@/lib/may";
@@ -111,22 +111,8 @@ function Repository({ info, onKey }: { info: InstallInfo; onKey: (key: DeployKey
   );
 }
 
+/** Without accounts: the one name versions are published under. With accounts each person's own is used, and Your account has it. */
 function Author({ info }: { info: InstallInfo }) {
-  const account = useAccount();
-  if (account) {
-    return (
-      <Section id="author" title="Publishing name" description="Each version is recorded with the name and e-mail of the person who published it.">
-        <p className="install-note">
-          Yours is {account.name || "not set yet"}
-          {account.email ? <span className="g-mono"> &lt;{account.email}&gt;</span> : null}. Change it in{" "}
-          <Link className="g-link" to="/account">
-            Your account
-          </Link>
-          .
-        </p>
-      </Section>
-    );
-  }
   return (
     <Section id="author" title="Publishing name" description="Recorded with each version published from this editor.">
       {info.author ? (
@@ -394,14 +380,15 @@ function Storage({ info }: { info: InstallInfo }) {
 }
 
 export function InstallScreen() {
-  useTopBar({ crumbs: [{ label: "Install" }] });
   const accounts = useAccount() !== null;
+  const name = serverPageName(accounts);
+  useTopBar({ crumbs: [{ label: name }] });
   const info = useQuery(keys.install(), () => api("GET /api/install"));
   const refresh = () => void info.refetch();
   return (
     <div className="app-screen">
       <div className="app-screen__inner app-settings">
-        <PageHeader title="Install" description="This editor on its server: where it is, the repository it works on, who can sign in, and its backups." />
+        <PageHeader title={name} description={accounts ? "Who can sign in, and this editor on its server: where it is, the repository it works on, and its backups." : "This editor on its server: where it is, the repository it works on, its password, and its backups."} />
         {info.loading ? (
           <div aria-busy="true">
             {[0, 1, 2].map((index) => (
@@ -412,13 +399,12 @@ export function InstallScreen() {
           <ErrorState title="Couldn’t load the install’s details" error={info.error} onRetry={refresh} />
         ) : info.data ? (
           <div className="app-settings__sections">
+            {accounts ? <PeopleSection /> : null}
             <Where info={info.data} />
             <Repository info={info.data} onKey={(deployKey) => info.data && setQueryData(keys.install(), { ...info.data, site: { ...info.data.site, deployKey } })} />
-            <Author info={info.data} />
-            {accounts ? (
-              <PeopleSection />
-            ) : (
+            {accounts ? null : (
               <>
+                <Author info={info.data} />
                 <Password info={info.data} onChanged={refresh} />
                 <SignOutEverywhere />
               </>

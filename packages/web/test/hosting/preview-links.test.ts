@@ -12,7 +12,6 @@ import {
   enteredPreviewAddress,
   measureTarget,
   openPreviewTarget,
-  siteHomePreviewTarget,
   thumbPreviewTarget,
 } from "../../src/features/hosting/previewLinks";
 
@@ -24,14 +23,6 @@ const ENTRY = `${GATEWAY}/__galley/enter?ticket=t1`;
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("Site home › Open in a new tab", () => {
-  it("is the preview's address here, and the entry on a hosted install", () => {
-    expect(siteHomePreviewTarget(LOCAL, PROXY)).toEqual({ kind: "direct", href: PROXY });
-    expect(siteHomePreviewTarget(null, PROXY)).toEqual({ kind: "direct", href: PROXY });
-    expect(siteHomePreviewTarget(HOSTED, GATEWAY)).toEqual({ kind: "entry", path: "/" });
-  });
 });
 
 describe("a collection's Open on the site", () => {

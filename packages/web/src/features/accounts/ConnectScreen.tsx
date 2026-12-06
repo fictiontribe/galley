@@ -3,33 +3,42 @@
  * comes back to: whom the provider signed in (the e-mail only when it
  * confirmed it; otherwise its name for the person and their subject), and
  * Connect or Cancel. Nothing is bound until Connect; two accounts are never
- * merged.
+ * merged. With no provider set up, or nothing waiting, there is nothing to
+ * connect: an empty page with the way back, and no request at all without a
+ * provider.
  */
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { PendingLinkView } from "@galley/core/install/accounts";
 import { useTopBar } from "@/app/chrome";
-import { api, errorShape } from "@/lib/api";
+import { api, errorShape, isApiFailure } from "@/lib/api";
 import { disconnectEvents } from "@/lib/events";
+import { hostedInstall } from "@/lib/hosted";
 import { clearQueries } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
-import { Button, PageHeader } from "@/ui";
+import { Button, EmptyState, PageHeader, buttonClass } from "@/ui";
 import { Problem } from "@/features/install/parts";
 import { roleName } from "@/lib/may";
 
 export function ConnectScreen() {
   useTopBar({ crumbs: [{ label: "Your account", to: "/account" }, { label: "Connect" }] });
   const navigate = useNavigate();
+  const provider = hostedInstall(useMeta((s) => s.meta))?.provider?.name ?? null;
   const [pending, setPending] = useState<PendingLinkView | null>(null);
+  const [nothingWaiting, setNothingWaiting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState<"connect" | "cancel" | null>(null);
 
   useEffect(() => {
+    if (!provider) return;
     api("GET /api/auth/oidc/link/pending")
       .then(setPending)
-      .catch((caught: unknown) => setProblem(errorShape(caught).message));
-  }, []);
+      .catch((caught: unknown) => {
+        if (isApiFailure(caught) && caught.status === 404) setNothingWaiting(true);
+        else setProblem(errorShape(caught).message);
+      });
+  }, [provider]);
 
   const answer = async (connect: boolean) => {
     setBusy(connect ? "connect" : "cancel");
@@ -49,6 +58,23 @@ export function ConnectScreen() {
       setBusy(null);
     }
   };
+
+  if (!provider || nothingWaiting) {
+    return (
+      <div className="app-screen app-screen--center">
+        <EmptyState
+          title="Nothing to connect."
+          body="No sign-in is waiting to be connected to your account."
+          mark="reg"
+          actions={
+            <Link className={buttonClass("secondary")} to="/account">
+              Back to your account
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="app-screen">

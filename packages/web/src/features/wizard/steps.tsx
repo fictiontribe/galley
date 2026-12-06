@@ -1,8 +1,9 @@
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import type { StarterInfo } from "@galley/core/types";
 import { joinWords } from "@/lib/format";
 import type { QueryResult } from "@/lib/query";
 import { ErrorState, Field, IconButton, Input, ProofMark, Skeleton, Textarea, cx } from "@/ui";
+import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { DEFAULT_COLOR, MAX_PAGES, TONES, addPage, isHexColor, type BriefDraft } from "./brief";
 
 interface StepProps {
@@ -11,7 +12,7 @@ interface StepProps {
   heading: RefObject<HTMLHeadingElement | null>;
 }
 
-function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement | null>; title: string; lede: string }) {
+function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement | null>; title: string; lede: ReactNode }) {
   return (
     <header className="wizard-head">
       <h1 ref={heading} tabIndex={-1} className="wizard-title">
@@ -25,7 +26,7 @@ function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement 
 export function NameStep({ draft, update, heading }: StepProps) {
   return (
     <>
-      <Head heading={heading} title="What’s the site called?" lede="Usually the organisation’s name. You can change it later." />
+      <Head heading={heading} title="What’s the site called?" lede="Usually the organization’s name. You can change it later." />
       <Field label="Site name">
         <Input value={draft.name} onChange={(event) => update({ name: event.target.value })} placeholder="e.g. Harbour Dental" autoComplete="organization" maxLength={100} data-autofocus />
       </Field>
@@ -33,10 +34,25 @@ export function NameStep({ draft, update, heading }: StepProps) {
   );
 }
 
-export function StarterStep({ draft, update, heading, starters }: StepProps & { starters: QueryResult<StarterInfo[]> }) {
+export function StarterStep({ draft, update, heading, starters, noKey }: StepProps & { starters: QueryResult<StarterInfo[]>; noKey: boolean }) {
   return (
     <>
-      <Head heading={heading} title="Start from…" lede="A starter is a complete site with sample pages. The assistant rewrites it for you." />
+      <Head
+        heading={heading}
+        title="Start from…"
+        lede={
+          noKey ? (
+            <>
+              The assistant isn’t connected, so the starter opens as it is.{" "}
+              <SettingsLink route="PUT /api/secrets/:name" to="/settings#assistant" className="g-link" fallback="Ask an owner to connect it.">
+                Connect it
+              </SettingsLink>
+            </>
+          ) : (
+            "A starter is a complete site with sample pages. The assistant rewrites it for you."
+          )
+        }
+      />
       {starters.loading ? (
         <div aria-busy="true" className="wizard-starters">
           <Skeleton height={96} />
@@ -72,7 +88,7 @@ export function StarterStep({ draft, update, heading, starters }: StepProps & { 
 export function AboutStep({ draft, update, heading }: StepProps) {
   return (
     <>
-      <Head heading={heading} title={`What does ${draft.name.trim() || "the organisation"} do?`} lede="A few plain sentences are enough. The assistant writes every page from them." />
+      <Head heading={heading} title={`What does ${draft.name.trim() || "the organization"} do?`} lede="A few plain sentences are enough. The assistant writes every page from them." />
       <Field label="What it is and does" hint="Who you are, what you offer, where">
         <Textarea
           value={draft.description}
@@ -138,9 +154,9 @@ export function StyleStep({ draft, update, heading }: StepProps) {
           </span>
         </div>
       </Field>
-      <Field label="Brand colour" hint="A hex value, like #2F5D50">
+      <Field label="Brand color" hint="A hex value, like #2F5D50">
         <span className="wizard-color">
-          <input type="color" className="wizard-color__swatch" value={color} aria-label="Pick the brand colour" onChange={(event) => update({ brandColor: event.target.value.toUpperCase() })} />
+          <input type="color" className="wizard-color__swatch" value={color} aria-label="Pick the brand color" onChange={(event) => update({ brandColor: event.target.value.toUpperCase() })} />
           <Input mono value={draft.brandColor} onChange={(event) => update({ brandColor: event.target.value })} maxLength={7} />
         </span>
       </Field>
@@ -151,14 +167,10 @@ export function StyleStep({ draft, update, heading }: StepProps) {
   );
 }
 
-export function CreateStep({ draft, heading, keyReady }: Omit<StepProps, "update"> & { keyReady: boolean | null }) {
+export function CreateStep({ draft, heading }: Omit<StepProps, "update">) {
   return (
     <>
-      <Head
-        heading={heading}
-        title={`Ready to create ${draft.name.trim()}.`}
-        lede={keyReady === false ? "One thing first: the assistant isn’t connected yet." : "The starter is copied, then the assistant builds the site from your brief while the preview fills in."}
-      />
+      <Head heading={heading} title={`Ready to create ${draft.name.trim()}.`} lede="The starter is copied, then the assistant builds the site from your brief while the preview fills in." />
       <dl className="wizard-summary">
         <dt>About</dt>
         <dd>{draft.description.trim()}</dd>
@@ -178,7 +190,7 @@ export function CreateStep({ draft, heading, keyReady }: Omit<StepProps, "update
         <dd>{joinWords(draft.pages)}</dd>
         {isHexColor(draft.brandColor) ? (
           <>
-            <dt>Colour</dt>
+            <dt>Color</dt>
             <dd className="wizard-summary__color">
               <span className="wizard-summary__swatch" style={{ background: draft.brandColor }} aria-hidden="true" />
               <span className="g-mono">{draft.brandColor}</span>
@@ -186,15 +198,6 @@ export function CreateStep({ draft, heading, keyReady }: Omit<StepProps, "update
           </>
         ) : null}
       </dl>
-      {keyReady === false ? (
-        <div className="wizard-nokey" role="note">
-          <ProofMark kind="reg" />
-          <p>
-            Without it, the site is created exactly as the starter is, and you edit it by hand — in the form, or by clicking text on the page. Add an API key in Settings first and
-            the assistant will build it from this brief. The brief is kept while you’re away.
-          </p>
-        </div>
-      ) : null}
     </>
   );
 }

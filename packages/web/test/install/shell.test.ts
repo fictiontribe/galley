@@ -52,16 +52,18 @@ describe("a hosted install's shell", () => {
     const text = page.text();
     for (const words of MULTI_SITE_WORDS) expect(text).not.toContain(words);
     expect(document.querySelector('[aria-haspopup="dialog"][title="Switch site"]')).toBeNull();
-    // The sidebar leads to the Install page and App settings instead.
-    expect(byText(document, "a", "Install")?.getAttribute("href")).toBe("/install");
-    expect(byText(document, "a", "App settings")?.getAttribute("href")).toBe("/settings");
+    // The avatar menu leads to People and server and App settings instead.
+    await click(document.querySelector(".accounts-menu"));
+    await until(() => expect(byText(document, '[role="menuitem"]', "People and server")).not.toBeNull());
+    expect(byText(document, '[role="menuitem"]', "App settings")).not.toBeNull();
+    await click(document.querySelector(".accounts-menu"));
 
     await openPalette();
     const palette = paletteText();
     for (const words of ["All sites", "Create a new site", "Add sites from a folder", "in a new window"]) expect(palette).not.toContain(words);
     // "Switch to" a site, that is: the palette’s appearance rows ("Switch to dark appearance") are everyone's.
     expect(palette.replace(/Switch to (dark|light) appearance/g, "")).not.toContain("Switch to");
-    expect(palette).toContain("Install");
+    expect(palette).toContain("People and server");
     expect(palette).toContain("App settings");
 
     // ⌘1 jumps to nothing: there are no other sites.
@@ -90,7 +92,7 @@ describe("a hosted install's shell", () => {
     expect(document.querySelector(".app-nav__label")).toBeNull();
     expect(text).not.toContain("this computer");
     for (const words of MULTI_SITE_WORDS) expect(text).not.toContain(words);
-    expect(byText(document, "a", "Install")).not.toBeNull();
+    expect(byText(document, "a", "People and server")).not.toBeNull();
     expect(multiSiteCalls(server)).toEqual([]);
   });
 
@@ -137,14 +139,14 @@ describe("the same screens in local mode", () => {
     page = await renderApp(server, `/sites/${first.id}`);
     await until(() => expect(page?.text()).toContain("Site home"));
     expect(document.querySelector('[title="Switch site"]')).not.toBeNull();
-    expect(byText(document, "a", "Install")).toBeNull();
+    expect(byText(document, "a", "People and server")).toBeNull();
 
     await openPalette();
     const palette = paletteText();
     expect(palette).toContain("All sites");
     expect(palette).toContain("Create a new site");
     expect(palette).toContain("Add sites from a folder");
-    expect(palette).not.toContain("Install");
+    expect(palette).not.toContain("People and server");
     // A site's name finds the switch to it.
     await type(document.querySelector('input[role="combobox"]'), "handbook");
     await until(() => expect(paletteText()).toContain("Switch to Team handbook"));

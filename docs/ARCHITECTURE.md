@@ -425,7 +425,7 @@ Hono on Node. Implements `ApiRoutes` from `api.ts` exactly, plus:
 - Errors: every thrown `GalleyError` becomes `{ error }` with its status;
   anything else is logged and returned as a generic `internal`.
 - **Hosted only:** the multi-site routes answer 403 and the "Host the editor
-  online" routes 404 (`hosted-refusals.ts`); first run and the Install page
+  online" routes 404 (`hosted-refusals.ts`); first run and the People and server page
   (`install-routes.ts`, `ops.ts`); people, your own account and one-time
   links (`accounts-routes.ts`), e-mailed when `GALLEY_SMTP_URL` is set;
   `GET /healthz` and `GET /readyz`; the preview gateway on the preview's and
@@ -514,7 +514,7 @@ from `ApiRoutes` and one SSE subscription. Brand tokens come from
 `brand/tokens.css`. Screens:
 
 - **Sites** — open a folder, clone a repository, or create a new site.
-- **Site home** — collections with counts, pending changes, recent history.
+- **Site home** — the ask box, pending changes, and a set-up list (put it online, bring a WordPress site) that empties as it's done.
 - **Collection** — searchable, sortable list; new item.
 - **Editor** — the centre of the product. Three resizable regions: the
   **form** (fields generated from the collection's schema; blocks editor for

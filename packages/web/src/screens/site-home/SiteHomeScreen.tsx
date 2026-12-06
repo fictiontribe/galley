@@ -4,21 +4,32 @@ import { ListRowAdditions, useHasListRowAdditions } from "@/additions/places";
 import { useTopBar } from "@/app/chrome";
 import { FileChangeRow } from "@/components/FileChangeRow";
 import { pendingSummary } from "@/features/proof/changes";
-import { PreviewActions, PreviewBadge } from "@/components/PreviewControls";
 import { api } from "@/lib/api";
-import { collectionIcon, visibleCollections } from "@/lib/collections";
-import { collectionNouns, count, relativeTime } from "@/lib/format";
+import { count } from "@/lib/format";
 import { useQuery } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
-import { usePreviewStatus } from "@/lib/stores/preview";
 import { useSite } from "@/lib/stores/site";
 import { keys } from "@/lib/sync";
-import { Badge, Button, EmptyState, ErrorState, Icon, Kbd, ProofMark, Skeleton, buttonClass } from "@/ui";
-import { OnlineCard } from "@/features/deploy/Online";
-import { PreviewTabLink, siteHomePreviewTarget } from "@/features/hosting/previewLinks";
-import { useMeta } from "@/lib/stores/meta";
-import { usePlaceWords } from "@/lib/where";
-import { useWhoPublishes } from "@/lib/may";
+import { Button, EmptyState, ErrorState, Kbd, Skeleton, buttonClass } from "@/ui";
+import { useDeployStatus, useDeployUi } from "@/features/deploy/useDeploy";
+import { useMay, useWhoPublishes } from "@/lib/may";
+import { useManagedAi } from "@/lib/credits";
+import { SettingsLink } from "@/features/accounts/SettingsLink";
+import { useAssistantReady } from "@/features/forms/file/assistant";
+
+/** Without the assistant, one line where the ask box would be: asking would only lead to a locked chat. */
+function AskOff() {
+  const { managed, disabled } = useManagedAi();
+  if (managed) return <p className="app-home__lede">{disabled ? "AI is switched off for this site." : "The assistant isn’t connected for this site yet. A workspace manager can connect it in Galley Cloud."}</p>;
+  return (
+    <p className="app-home__lede">
+      The assistant isn’t connected.{" "}
+      <SettingsLink route="PUT /api/secrets/:name" to="/settings#assistant" className="g-link" fallback="Ask an owner to connect it.">
+        Connect it
+      </SettingsLink>
+    </p>
+  );
+}
 
 function AskBox({ siteId }: { siteId: string }) {
   const navigate = useNavigate();
@@ -135,100 +146,79 @@ function PendingSection({ siteId }: { siteId: string }) {
           ) : null}
         </>
       )}
-    </Section>
-  );
-}
-
-function HistorySection({ siteId }: { siteId: string }) {
-  const history = useQuery(keys.history(siteId, 4), () => api("GET /api/sites/:siteId/history", { params: { siteId }, query: { limit: 4 } }));
-  const items = history.data?.items ?? [];
-  return (
-    <Section
-      id="home-history"
-      title="Recently published"
-      action={
-        <Link className={buttonClass("quiet", "sm")} to={`/sites/${siteId}/history`}>
+      {/* When the site was last published is the status bar's, just below. */}
+      <p className="app-section__foot">
+        <Link className="g-link" to={`/sites/${siteId}/history`}>
           Version history
         </Link>
-      }
-    >
-      {history.loading ? (
-        <ul className="app-timeline" aria-busy="true">
-          {[0, 1, 2].map((index) => (
-            <li key={index} className="app-timeline__item">
-              <Skeleton width={220 - index * 30} height={14} />
-              <Skeleton width={120} height={11} />
-            </li>
-          ))}
-        </ul>
-      ) : history.status === "error" && !history.data ? (
-        <ErrorState compact title="Couldn’t load recent versions" error={history.error} onRetry={() => void history.refetch()} />
-      ) : items.length === 0 ? (
-        <p className="g-hint">Nothing published yet. Each publish appears here.</p>
-      ) : (
-        <ul className="app-timeline">
-          {items.map((item) => (
-            <li key={item.commit} className="app-timeline__item">
-              <span className="app-timeline__message">{item.message}</span>
-              <span className="app-timeline__meta">
-                {item.author} · {relativeTime(item.date)}
-                {item.viaGalley ? <span className="g-sr"> · published from this app</span> : null}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      </p>
     </Section>
   );
 }
 
-function PreviewSection({ siteId }: { siteId: string }) {
-  const status = usePreviewStatus(siteId);
-  // On a hosted install the preview opens through its entry (features/hosting/previewLinks.tsx).
-  const meta = useMeta((s) => s.meta);
+/** What's left to set up, each for whoever can do it; nothing at all once it's done. */
+function SetUpSection({ siteId }: { siteId: string }) {
+  const may = useMay();
+  const deploy = useDeployStatus(siteId);
+  const history = useQuery(keys.history(siteId, 2), () => api("GET /api/sites/:siteId/history", { params: { siteId }, query: { limit: 2 } }));
+  const steps: Array<{ id: string; title: string; body: string; action: ReactNode }> = [];
+  if (deploy.data && !deploy.data.config && may("PUT /api/sites/:siteId/deploy")) {
+    steps.push({
+      id: "online",
+      title: "Put it online",
+      body: "A real address for the site, with Cloudflare or Vercel.",
+      action: (
+        <Button size="sm" variant="secondary" onClick={() => useDeployUi.getState().openSetup()}>
+          Put this site online
+        </Button>
+      ),
+    });
+  }
+  // Only its first version: a new site, where an old site's content is what usually comes next.
+  if (history.data && history.data.items.length <= 1 && may("POST /api/sites/:siteId/import/run")) {
+    steps.push({
+      id: "wordpress",
+      title: "Moving from WordPress?",
+      body: "Its posts, pages and images arrive as changes you check.",
+      action: (
+        <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/import`}>
+          Bring your WordPress site
+        </Link>
+      ),
+    });
+  }
+  if (steps.length === 0) return null;
   return (
-    <Section id="home-preview" title="Preview" action={<PreviewBadge siteId={siteId} />}>
-      <div className="app-card app-card--pad app-preview-card">
-        <p className="app-preview-card__text">
-          {status?.state === "ready"
-            ? "Your site is running with your changes, so the editor can show every page as visitors will see it."
-            : status?.state === "error"
-              ? (status.detail ?? "The preview stopped. The site’s own build reported a problem.")
-              : status?.state === "starting" || status?.state === "installing"
-                ? (status.detail ?? "Starting the site’s own dev server…")
-                : "The preview runs your site with your changes. It starts when you open the editor, or now."}
-        </p>
-        {status?.baselineSource ? (
-          <p className="g-hint">
-            Compared against the {status.baselineSource === "staging" ? "staging site" : "live site"}.
-          </p>
-        ) : null}
-        <div className="app-preview-card__actions">
-          <PreviewActions siteId={siteId} />
-          {status?.state === "ready" && status.url ? (
-            <PreviewTabLink siteId={siteId} target={siteHomePreviewTarget(meta, status.url)} className={buttonClass("quiet", "sm")}>
-              <Icon name="external" />
-              Open in a new tab
-            </PreviewTabLink>
-          ) : null}
-        </div>
-      </div>
+    <Section id="home-setup" title="Set up">
+      <ul className="app-card app-setup">
+        {steps.map((step) => (
+          <li key={step.id} className="app-setup__step">
+            <span className="app-setup__text">
+              <span className="app-setup__title">{step.title}</span>
+              <span className="app-setup__body">{step.body}</span>
+            </span>
+            {step.action}
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }
 
-/** /sites/:siteId — what was found, what's pending, what was published, the preview, and a place to ask. */
+/** /sites/:siteId — a place to ask, what's waiting to be published, and what's left to set up. */
 export function SiteHomeScreen() {
   const { siteId = "" } = useParams();
   const detail = useSite((s) => s.detail);
-  const where = usePlaceWords();
-  useTopBar({ crumbs: [{ label: detail?.name ?? "Site" }, { label: "Site home" }] });
+  const ready = useAssistantReady();
+  const { disabled } = useManagedAi();
+  // Without the assistant, its one line goes under the title instead of an ask box.
+  const askOff = ready === false || disabled;
+  useTopBar({ crumbs: [{ label: "Site home" }] });
 
   if (!detail) {
     return (
       <div className="app-screen" aria-busy="true">
         <div className="app-screen__inner">
-          <Skeleton width={90} height={12} />
           <Skeleton width={260} height={30} style={{ marginBlock: "var(--space-3) var(--space-8)" }} />
           <Skeleton height={96} />
         </div>
@@ -236,74 +226,20 @@ export function SiteHomeScreen() {
     );
   }
 
-  const { model } = detail;
-  const collections = visibleCollections(model);
-  const framework = model.framework.version ? `${model.framework.name} ${model.framework.version}` : model.framework.name;
-  const pages = collections.filter((c) => c.kind === "entries").reduce((sum, c) => sum + c.count, 0);
-
   return (
     <div className="app-screen">
       <div className="app-screen__inner app-home">
         <header className="app-home__head">
           <h1 className="app-home__title">{detail.name}</h1>
-          <p className="app-home__lede">
-            {/^[aeiou]/i.test(framework) ? "An" : "A"} {framework} site: {count(collections.length, "collection")} and {count(pages, "page")} ready to edit.
-            {detail.git.hasRemote ? null : ` Its versions are kept ${where.recorded} only — not backed up or shared anywhere yet.`}
-          </p>
+          {askOff ? <AskOff /> : null}
         </header>
-
-        <AskBox siteId={siteId} />
-
+        {askOff ? null : <AskBox siteId={siteId} />}
         <div className="app-home__grid">
           <div className="app-home__main">
             <PendingSection siteId={siteId} />
-            <Section id="home-found" title="What’s on this site">
-              <ul className="app-collections">
-                {collections.map((collection) => (
-                  <li key={collection.id}>
-                    <Link className="app-collection-row" to={`/sites/${siteId}/c/${encodeURIComponent(collection.id)}`}>
-                      <Icon name={collectionIcon(collection)} />
-                      <span className="app-collection-row__label">{collection.label}</span>
-                      <span className="app-collection-row__path g-mono">{collection.path}</span>
-                      <span className="app-collection-row__count">
-                        {collection.kind === "entries" ? count(collection.count, collection.singular, collectionNouns(collection).many) : <Badge mark={null}>Settings file</Badge>}
-                      </span>
-                      <Icon name="chevron-right" className="app-collection-row__go" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {model.notes.length > 0 ? (
-                <details className="app-details app-notes">
-                  <summary>How this site was read</summary>
-                  <ul>
-                    {model.notes.map((note) => (
-                      <li key={note} className="g-margin-note">
-                        <ProofMark kind="stet" />
-                        <span>{note}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </Section>
           </div>
           <div className="app-home__side">
-            <Section id="home-online" title="Online">
-              <OnlineCard siteId={siteId} />
-            </Section>
-            <Section id="home-import" title="Moving from WordPress?">
-              <div className="app-card app-card--pad app-preview-card">
-                <p className="app-preview-card__text">Bring its posts, pages, images and SEO details here, as changes you check before anything goes live.</p>
-                <div className="app-preview-card__actions">
-                  <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/import`}>
-                    Bring your WordPress site
-                  </Link>
-                </div>
-              </div>
-            </Section>
-            <PreviewSection siteId={siteId} />
-            <HistorySection siteId={siteId} />
+            <SetUpSection siteId={siteId} />
           </div>
         </div>
       </div>
