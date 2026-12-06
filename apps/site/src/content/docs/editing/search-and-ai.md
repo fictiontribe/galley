@@ -34,7 +34,7 @@ Without search data, **Search & AI** shows the site checks, with one line on top
 
 - **Overview** — live organic ranking counts, estimated monthly visits, striking-distance opportunities (`#4–#20`), keyword cannibalization alerts, and broken backlink callouts. Click **Tune in Proof** on any matched page to compare against the top live results and stage title, description, or opening improvements in Proof.
 - **Rankings** — filter every ranking query by position or route, and explore new seed topics for search volume, keyword difficulty, CPC, search intent, and whether the site already covers the topic.
-- **Competitors** — add up to three competitor domains to surface topics where rivals rank in the Top 10 and your site has no ranking page yet, paired with a suggested collection and section list from your schema and a 1-click **Draft page → Proof** action.
+- **Competitors** — add up to three competitor domains to surface topics where rivals rank in the top 10 and your site has no ranking page yet, paired with a suggested collection and section list from your schema and a 1-click **Draft page → Proof** action.
 - **Backlinks** — view referring domains and spot missing URLs that still hold live external links, with 1-click **Add 301 → Proof** recovery into your redirects list.
 - **Site checks** — the built-in checks and AI crawler choices, with the prompts in ChatGPT and Google AI Overviews where your domain or brand appears.
 

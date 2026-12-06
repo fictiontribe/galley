@@ -32,22 +32,22 @@ entry says how.
   quote the site, may AI companies train on it), shows a split set as mixed,
   and keeps the per-crawler choices in a fold.
 - Search data has one name everywhere.
-- **Redirects** shows the host it found in one line and saves it with the
-  first redirect; **Try an address** appears once there is a redirect.
-- **Plugins** is one page. With a site open, the cards that are on for it
-  say so and its own plugins sit under its name. **Create with AI** is in
-  the **Add plugin** menu, search and filters show only on a long list, and
-  a card that needs setup says so once.
+- **Redirects** says in one line where redirects are written for the host
+  it found, and saves that host with the first redirect; **Try an address** appears once there is a redirect.
+- The **Plugins** page shows which plugins are on for the open site, and
+  that site's own plugins sit under its name. **Create with AI** is in the
+  **Add plugin** menu, search and filters show only on a long list, and a
+  card that needs setup says so once.
 - **App settings** shows "Saved" for a moment beside each setting that saves
-  by itself. Your name and email save when you leave the field. Preview
-  limits are folded away, and usage says "No assistant use yet." until
-  there is some.
-- A theme row shows **Use**, and its menu holds the rest. Themes bundled
-  with the app say "Comes with the app".
+  by itself. Your name and email save together when you leave them or press
+  Enter, once both are filled (or both cleared). Preview limits are folded
+  away, and usage says "No assistant use yet." until there is some.
+- A theme row shows **Use**, and its menu holds the rest.
 - **Brand**'s start screen drops its repeated introduction, eyebrows and
   file-size note.
-- **Scripts**: move a script by its handle (drag it, or focus it and press
-  Alt with an arrow key); the up and down buttons are gone. Off scripts say
+- **Scripts**: move a script by dragging its handle, or with Alt and an
+  arrow key on its row, which says where it went; the up and down buttons
+  are gone. Off scripts say
   Off, the lettered tiles are gone, and the consent card shows one preview.
 - **Form builder**: Appearance and Spam protection start folded, and Spam
   protection says On or Off. The Turnstile secret key can be set beside the

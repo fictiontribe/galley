@@ -28,7 +28,7 @@ Nothing is guessed: a line that isn't plainly one redirect comes back with its l
 
 ## Where they take effect
 
-The screen says which host it found, such as *Redirects go in Netlify's _redirects file*, and saves that choice with the first redirect. **Change** offers the others — **Cloudflare**, **Netlify**, **Vercel** or **Another host**. Galley then writes the file that host reads and keeps it in step with the list.
+The screen says which host it found, such as *Redirects are written where Netlify reads them*, and saves that choice with the first redirect. **Change** offers the others — **Cloudflare**, **Netlify**, **Vercel** or **Another host**. Galley then writes the file that host reads and keeps it in step with the list.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/redirects-list@1x.webp" srcset="/docs/redirects-list@1x.webp 1x, /docs/redirects-list.webp 2x" alt="The Redirects screen: eight redirects listed by old address, new address, kind and where they came from, one (/winter-sale/ → /sale/) marked with a warning sign; beside them, Cloudflare as the host, the file public/_redirects In step with the list, 7 of 2,000 exact addresses and 1 of 100 wildcards, and Set them on Cloudflare…" width="1122" height="515" loading="lazy" decoding="async"></figure>
 

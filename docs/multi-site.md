@@ -106,8 +106,7 @@ this site…** gives it its own:
 
 - the assistant's key (Anthropic),
 - image keys (OpenAI, Google),
-- the keys used to put it online (Cloudflare, Vercel — and any host added
-  later, with no change here),
+- the keys used to put it online (Cloudflare, Vercel),
 - and its own **publishing author** (the name and email its versions are
   recorded under).
 
