@@ -286,7 +286,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         ? createPortal(
             <div className="app-savebar" role="region" aria-label="Save the site settings">
               <div className="app-savebar__inner">
-                <span className="g-hint">{dirty ? "You have unsaved settings." : "Saved settings wait in Proof."}</span>
+                <span className="g-hint">{dirty ? "You have unsaved settings." : inProof ? "Saved settings wait in Proof." : "Everything is saved."}</span>
                 <Button
                   variant="quiet"
                   disabled={!dirty || saving}

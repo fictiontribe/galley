@@ -36,7 +36,19 @@ describe("site settings", () => {
     expect(advanced()?.open).toBe(false);
     expect(advanced()?.querySelector("summary")?.textContent).toBe("Advanced");
     expect(page.text()).not.toContain("urls.production");
-    expect(page.text()).toContain("Saved settings wait in Proof.");
+    expect(page.text()).toContain("Everything is saved.");
+  });
+
+  it("say saved settings wait in Proof once a save is waiting there", async () => {
+    const server = await startServer({ mode: "local", setup: "done" });
+    page = await renderApp(server, `/sites/${siteOf(server)}/settings`);
+    await until(() => expect(field(document, "Live site")).not.toBeNull());
+    expect(page.text()).not.toContain("Saved settings wait in Proof.");
+
+    await type(field(document, "Live site"), "https://www.example.com");
+    await submit(field(document, "Live site"));
+    await until(() => expect(page?.text()).toContain("Saved settings wait in Proof."));
+    expect(document.querySelector(".app-config-file__head")?.textContent).toContain("In Proof");
   });
 
   it("open the fold when a link points into it", async () => {
