@@ -1,8 +1,9 @@
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import type { StarterInfo } from "@galley/core/types";
 import { joinWords } from "@/lib/format";
 import type { QueryResult } from "@/lib/query";
 import { ErrorState, Field, IconButton, Input, ProofMark, Skeleton, Textarea, cx } from "@/ui";
+import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { DEFAULT_COLOR, MAX_PAGES, TONES, addPage, isHexColor, type BriefDraft } from "./brief";
 
 interface StepProps {
@@ -11,7 +12,7 @@ interface StepProps {
   heading: RefObject<HTMLHeadingElement | null>;
 }
 
-function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement | null>; title: string; lede: string }) {
+function Head({ heading, title, lede }: { heading: RefObject<HTMLHeadingElement | null>; title: string; lede: ReactNode }) {
   return (
     <header className="wizard-head">
       <h1 ref={heading} tabIndex={-1} className="wizard-title">
@@ -39,7 +40,18 @@ export function StarterStep({ draft, update, heading, starters, noKey }: StepPro
       <Head
         heading={heading}
         title="Start from…"
-        lede={noKey ? "The assistant isn’t connected, so the starter opens as it is." : "A starter is a complete site with sample pages. The assistant rewrites it for you."}
+        lede={
+          noKey ? (
+            <>
+              The assistant isn’t connected, so the starter opens as it is.{" "}
+              <SettingsLink route="PUT /api/secrets/:name" to="/settings#assistant" className="g-link" fallback="Ask an owner to connect it.">
+                Connect it
+              </SettingsLink>
+            </>
+          ) : (
+            "A starter is a complete site with sample pages. The assistant rewrites it for you."
+          )
+        }
       />
       {starters.loading ? (
         <div aria-busy="true" className="wizard-starters">

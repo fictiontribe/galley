@@ -20,6 +20,7 @@ describe("a new site without the assistant", () => {
     await until(() => expect(page?.text()).toContain("The assistant isn’t connected, so the starter opens as it is."));
 
     expect([...document.querySelectorAll(".wizard-step__label")].map((step) => step.textContent)).toEqual(["Name", "Starter"]);
+    expect(byText(document, "a", "Connect it")?.getAttribute("href")).toBe("/settings#assistant");
     expect(byText(document, "button", "Continue")).toBeNull();
     await click(byText(document, "button", "Create the site"));
     await until(() => expect(page?.text()).toContain("Setting up Harbour Dental…"));

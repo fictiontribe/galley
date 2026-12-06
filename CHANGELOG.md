@@ -17,7 +17,8 @@ entry says how.
   are gone; the preview can still be stopped from Search (⌘K).
 - **A new site without the assistant asks only for a name and a starter.** The
   brief and look steps are skipped, since nothing would read them, and the
-  Starter step creates the site as the starter is.
+  Starter step creates the site as the starter is, with a link to connect
+  the assistant.
 - **The number of waiting changes has one home: Proof, beside Publish.** The
   top bar no longer has Discard (Proof's Discard all does it), the Proof
   button isn't shown on Proof itself, and the sidebar's count is as quiet as
