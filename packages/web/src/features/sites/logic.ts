@@ -82,7 +82,7 @@ export function attentionChips(site: SiteSummary): AttentionChip[] {
     chips.push({ kind: "changes", label: counted(site.pendingChanges, "change"), title: `${counted(site.pendingChanges, "change")} waiting to be published.`, tone: "change", attention: false });
   }
   if (site.previewState === "ready" || site.previewState === "starting" || site.previewState === "installing") {
-    chips.push({ kind: "preview", label: site.previewState === "ready" ? "Preview running" : "Preview starting", title: "This site’s preview is running on this computer.", tone: "neutral", attention: false });
+    chips.push({ kind: "preview", label: site.previewState === "ready" ? "Preview running" : "Preview starting", title: "This site’s preview is running on this computer.", tone: "success", attention: false });
   }
   return chips;
 }

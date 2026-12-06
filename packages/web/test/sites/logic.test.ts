@@ -39,7 +39,7 @@ describe("what needs attention", () => {
     const busy = site("a", { pendingChanges: 1, facts: facts({ unsent: 2, notLive: 1, unread: 4, pendingChanges: 1 }), previewState: "ready" });
 
     expect(attentionChips(busy).map((chip) => chip.label)).toEqual(["2 versions not sent", "1 version not live", "4 unread", "1 change", "Preview running"]);
-    expect(attentionChips(busy).find((chip) => chip.kind === "preview")?.attention).toBe(false);
+    expect(attentionChips(busy).find((chip) => chip.kind === "preview")).toMatchObject({ attention: false, tone: "success" });
     expect(attentionChips(site("b", { missing: true, pendingChanges: 3 })).map((chip) => chip.label)).toEqual(["Folder missing"]);
     expect(attentionChips(site("c"))).toEqual([]);
     expect(needsAttention(site("d", { previewState: "ready" }))).toBe(false);
