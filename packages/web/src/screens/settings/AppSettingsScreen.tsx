@@ -567,8 +567,7 @@ function YouSection({ settings }: { settings: Settings }) {
   const [name, setName] = useState(saved.name);
   const [email, setEmail] = useState(saved.email);
   const [error, setError] = useState<string | null>(null);
-  const [nameMark, nameSaved] = useSavedMark();
-  const [emailMark, emailSaved] = useSavedMark();
+  const [mark, markSaved] = useSavedMark();
   useEffect(() => {
     setName(saved.name);
     setEmail(saved.email);
@@ -576,17 +575,25 @@ function YouSection({ settings }: { settings: Settings }) {
   const dirty = name !== saved.name || email !== saved.email;
   if (account) return <AccountAuthor />;
 
-  /** Leaving either field saves both, once they read as a name and an address. */
-  const save = async (markSaved: () => void) => {
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+  /**
+   * Saves the pair when it is left or Enter is pressed, once it is whole: both filled, or both cleared (versions then
+   * use the computer's own name, which the line above says). Half a pair isn't saved; it says what is missing.
+   */
+  const save = async () => {
+    const next = { name: name.trim(), email: email.trim() };
+    if (Boolean(next.name) !== Boolean(next.email)) {
+      setError(next.name ? "Add your email too. Versions record both." : "Add your name too. Versions record both.");
+      return;
+    }
+    if (next.email && !/^\S+@\S+\.\S+$/.test(next.email)) {
       setError("That email address is missing something. It should look like name@example.com.");
       return;
     }
     setError(null);
     if (!dirty) return;
     try {
-      await patchSettings({ author: { name: name.trim(), email: email.trim() } });
-      markSaved();
+      await patchSettings({ author: next });
+      if (next.name) markSaved();
     } catch (caught) {
       setError(errorShape(caught).message);
     }
@@ -610,17 +617,32 @@ function YouSection({ settings }: { settings: Settings }) {
           <span className="g-hint">Set by whoever runs the server, so it can’t be changed here.</span>
         </div>
       ) : (
-      <div className="app-form-stack">
+      <form
+        className="app-form-stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) void save();
+        }}
+        onKeyDown={(event) => {
+          // Two fields and no Save button: browsers don't submit such a form on Enter by themselves.
+          if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
+          event.preventDefault();
+          event.currentTarget.requestSubmit();
+        }}
+      >
         {machine ? <p className="g-hint">{`Not set here yet, so versions use ${placeWords(hosted).machines} name: ${machine.name} (${machine.email}).`}</p> : null}
         <div className="app-form-row">
-          <Field label="Name" aside={nameMark}>
-            <Input value={name} placeholder={machine?.name} onChange={(event) => setName(event.target.value)} onBlur={() => void save(nameSaved)} autoComplete="name" />
+          <Field label="Name" aside={error ? null : mark}>
+            <Input value={name} placeholder={machine?.name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
           </Field>
-          <Field label="Email" aside={emailMark} error={error ?? undefined}>
-            <Input type="email" value={email} placeholder={machine?.email} onChange={(event) => setEmail(event.target.value)} onBlur={() => void save(emailSaved)} autoComplete="email" />
+          <Field label="Email" error={error ?? undefined}>
+            <Input type="email" value={email} placeholder={machine?.email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
           </Field>
         </div>
-      </div>
+      </form>
       )}
     </SettingsSection>
   );

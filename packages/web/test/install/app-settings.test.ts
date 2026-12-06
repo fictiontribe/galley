@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 /**
  * App settings saves as you change things. Each control that saves on its
- * own says "Saved" beside it for a moment and then nothing; You saves when
- * you leave a field, with no Save button. Preview limits are folded away,
- * and with no use yet Usage is one line.
+ * own says "Saved" beside it for a moment and then nothing. You saves when
+ * the name and email are left whole, or with Enter, with no Save button.
+ * Preview limits are folded away, and with no use yet Usage is one line.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { byText, click, field, renderApp, settle, startServer, type, until, type MockServer, type Rendered } from "./harness";
+import { byText, click, field, renderApp, settle, startServer, submit, type, until, type MockServer, type Rendered } from "./harness";
 
 let page: Rendered | null = null;
 afterEach(async () => {
@@ -64,23 +64,48 @@ describe("App settings", () => {
     await until(() => expect(savedBeside("Model").textContent).toBe("Saved"));
   });
 
-  it("saves You when a field is left, with no Save button", async () => {
+  it("saves You when the pair is left whole, with no Save button", async () => {
     const server = await openSettings();
     const you = document.querySelector("#you")!;
     expect(byText(you, "button", "Save")).toBeNull();
 
     const name = field(you, "Name");
-    await type(name, "Ada Lovelace");
-    await blur(name);
-    await until(() => expect(patches(server)).toContainEqual(expect.objectContaining({ author: expect.objectContaining({ name: "Ada Lovelace" }) })));
-    await until(() => expect(savedBeside("Name").textContent).toBe("Saved"));
-
     const email = field(you, "Email");
+    await type(name, "Ada Lovelace");
+    await type(email, "ada@example.com");
+    await blur(email);
+    await until(() => expect(patches(server)).toContainEqual({ author: { name: "Ada Lovelace", email: "ada@example.com" } }));
+    await until(() => expect(savedBeside("Name").textContent).toBe("Saved"));
+    expect(you.textContent).not.toContain("Not set here yet");
+
     await type(email, "not-an-address");
     await blur(email);
     await settle();
     expect(you.textContent).toContain("missing something");
     expect(patches(server).filter((body) => JSON.stringify(body).includes("not-an-address"))).toEqual([]);
+  });
+
+  it("keeps half a pair until it is whole, and says what is missing when it is left", async () => {
+    const server = await openSettings();
+    const you = document.querySelector("#you")!;
+    const name = field(you, "Name");
+    const email = field(you, "Email");
+    await type(name, "Ada Lovelace");
+    await type(email, "");
+    await blur(name);
+    await settle();
+    expect(you.textContent).toContain("Add your email too.");
+    expect(patches(server).filter((body) => JSON.stringify(body).includes("Ada Lovelace"))).toEqual([]);
+    expect(you.textContent).not.toContain("Saved");
+  });
+
+  it("saves You with Enter", async () => {
+    const server = await openSettings();
+    const you = document.querySelector("#you")!;
+    await type(field(you, "Name"), "Grace Hopper");
+    await type(field(you, "Email"), "grace@example.com");
+    await submit(field(you, "Name"));
+    await until(() => expect(patches(server)).toContainEqual({ author: { name: "Grace Hopper", email: "grace@example.com" } }));
   });
 
   it("folds the preview limits away, and opens them for a link to them", async () => {
