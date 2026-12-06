@@ -26,11 +26,9 @@ function ToastItem({ toast }: { toast: Toast }) {
   }, [paused, dismiss, toast.id]);
 
   const urgent = toast.tone === "danger";
-  // An error interrupts (role="alert"); anything else is read out by the viewport's standing live region.
   return (
     <div
       className={cx("g-toast", toast.tone !== "neutral" && `g-toast--${toast.tone}`, "app-toast")}
-      role={urgent ? "alert" : undefined}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -108,14 +106,17 @@ export function ToastViewport({ children }: ToastViewportProps) {
   const toasts = useToasts((s) => s.toasts);
   const region = useRef<HTMLDivElement>(null);
   useToastRoom(region);
-  // The toasts go into a live region that is always there: a status node added together with its words is often not read out.
+  // The toasts go into live regions that are always there: a status node added together with its words is often not read out.
+  // Errors interrupt from one beside the polite one, never inside it: a live region in another is read twice or not at all.
+  const list = (urgent: boolean) => toasts.filter((toast) => (toast.tone === "danger") === urgent).map((toast) => <ToastItem key={toast.id} toast={toast} />);
   return (
     <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label="Notifications">
       {children}
+      <div className="app-toast-list" aria-live="assertive">
+        {list(true)}
+      </div>
       <div className="app-toast-list" aria-live="polite">
-        {toasts.map((toast) => (
-          <ToastItem key={toast.id} toast={toast} />
-        ))}
+        {list(false)}
       </div>
     </div>
   );
