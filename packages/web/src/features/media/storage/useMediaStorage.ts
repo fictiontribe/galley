@@ -29,11 +29,11 @@ export function useUsage(siteId: string, item: MediaItem | null) {
   return useQuery(storageKeys.usage(siteId, url), () => api("GET /api/sites/:siteId/media/usage", { params: { siteId }, query: { url } }), { enabled: Boolean(item?.location && item.location !== "repository") });
 }
 
-/** "the bucket" / "Cloudflare Images": how a place is said in a sentence. */
+/** "the bucket" / "Cloudflare Images" / "the site": how a place is said in a sentence. */
 export function placeWords(item: Pick<MediaItem, "location">, status?: MediaStorageStatus | null): string {
   if (item.location === "images") return "Cloudflare Images";
   if (item.location === "bucket") return status?.bucket.store ? `the bucket (${status.bucket.store.name})` : "the bucket";
-  return "the repository";
+  return "the site";
 }
 
 export function isStored(item: Pick<MediaItem, "location"> | null | undefined): boolean {
