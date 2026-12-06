@@ -15,8 +15,7 @@ export interface ThemePickerProps {
 }
 
 function Option({ entry, current, mode, onChoose }: { entry: ListedTheme; current: boolean; mode: "light" | "dark"; onChoose: (entry: ListedTheme) => void }) {
-  // The community's themes are bundled when the app is built: like the built-ins, they need no note.
-  const note = entry.origin === "builtin" || entry.origin === "community" ? null : ORIGIN_WORDS[entry.origin];
+  const note = entry.origin === "builtin" ? null : entry.origin === "community" && entry.theme.author ? `By ${entry.theme.author}` : ORIGIN_WORDS[entry.origin];
   return (
     <li>
       <button type="button" className="theme-option" aria-pressed={current} onClick={() => onChoose(entry)}>

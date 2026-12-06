@@ -662,7 +662,7 @@ export function ThemesScreen() {
                   const own = entry.origin === "mine" || (entry.origin === "saved" && canManage);
                   const isDefault = hosted && entry.theme.id === server.data.defaultId;
                   // The community's themes are bundled when the app is built: they come with it, like the built-ins.
-                  const note = [ORIGIN_WORDS[entry.origin === "community" ? "builtin" : entry.origin], isDefault ? "the theme for someone new" : ""].filter(Boolean).join(" · ");
+                  const note = [entry.origin === "community" && entry.theme.author ? `By ${entry.theme.author}` : ORIGIN_WORDS[entry.origin], isDefault ? "the theme for someone new" : ""].filter(Boolean).join(" · ");
                   const more: MenuItem[] = [
                     ...(hosted && canDefault && !isDefault && entry.origin !== "community" && entry.origin !== "mine" ? [{ id: "default", label: "Make it the default", onSelect: () => void setDefault(entry) }] : []),
                     ...(own ? [{ id: "edit", label: "Edit", onSelect: () => start(entry, true) }] : []),

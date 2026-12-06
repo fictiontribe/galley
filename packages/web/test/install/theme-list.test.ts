@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * The list of themes. A row shows its one main action, Use, and keeps the
- * rest (make a theme from it, export) in a row menu. Every theme bundled
- * with the app says so in the same words, never in the product's name.
+ * rest (make a theme from it, export) in a row menu. A built-in theme says
+ * it comes with the app; a community theme names its author.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { byText, click, renderApp, settle, startServer, until, type Rendered } from "./harness";
@@ -42,11 +42,10 @@ describe("the list of themes", () => {
     await until(() => expect(document.querySelector(".theme-editor")).not.toBeNull());
   });
 
-  it("says every theme bundled with the app comes with it", async () => {
+  it("says the built-in themes come with the app, and names a community theme's author", async () => {
     await openThemes();
-    const notes = [...document.querySelectorAll(".theme-list__note")].map((note) => note.textContent ?? "");
-    expect(notes.length).toBeGreaterThan(3);
-    for (const note of notes) expect(note).toMatch(/Comes with the app$/);
-    expect(document.body.textContent).not.toContain("By Galley");
+    const note = (name: string) => row(name).querySelector(".theme-list__note")?.textContent ?? "";
+    for (const name of ["Quiet", "Plate", "Desk"]) expect(note(name)).toMatch(/Comes with the app$/);
+    expect(note("Harbour")).toBe("By Galley");
   });
 });
