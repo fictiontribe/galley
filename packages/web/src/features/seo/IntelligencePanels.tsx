@@ -8,8 +8,8 @@ import type {
   SearchIntent,
   TuneEntryResult,
 } from "@galley/core/seo/types";
-import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { api, errorShape } from "@/lib/api";
+import { useMay } from "@/lib/may";
 import { setQueryData } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, EmptyState, Icon, Input, Select, buttonClass } from "@/ui";
@@ -56,49 +56,24 @@ function posDelta(item: RankedKeywordItem): { text: string; tone: "up" | "down" 
   return diff > 0 ? { text: `+${diff}`, tone: "up" } : { text: `${diff}`, tone: "down" };
 }
 
-/** Shown on self-hosted / local installs before a live search data key is saved. */
-export function SearchDataConnectCard({ disabledManaged }: { disabledManaged?: boolean }) {
-  if (disabledManaged) {
-    return (
-      <section className="app-card seo-connect" aria-label="Search intelligence switched off">
-        <div className="seo-connect__body">
-          <div className="seo-connect__head">
-            <Icon name="visibility" />
-            <h2 className="seo-connect__title">Live search intelligence is switched off for this site</h2>
-          </div>
-          <p className="seo-connect__text">
-            A workspace manager can turn live search intelligence back on for this site in Galley Cloud. Your built-in site checks and AI crawler controls continue to work as usual.
-          </p>
-        </div>
-      </section>
-    );
-  }
+/** Before search data is connected: one line over the site checks, saying what it adds and where it is connected. */
+export function SearchDataLine({ off }: { off: boolean }) {
+  const mayConnect = useMay()("PUT /api/secrets/:name");
+
+  if (off) return <p className="seo-connect-line">Search data is switched off for this site.</p>;
   return (
-    <section className="app-card seo-connect" aria-label="Connect live search data">
-      <div className="seo-connect__body">
-        <div className="seo-connect__head">
-          <Icon name="visibility" />
-          <h2 className="seo-connect__title">Connect live search intelligence</h2>
-          <Badge tone="neutral">Bring your own key</Badge>
-        </div>
-        <p className="seo-connect__text">
-          See live Google rankings, striking-distance quick wins (#4–#20), keyword difficulty &amp; intent, competitor content gaps, broken 404 backlinks, and AI answer citations — mapped directly to your site’s pages with 1-click actions into Proof.
-        </p>
-        <p className="seo-connect__hint">
-          Add a live search data key in App settings (or set <code className="g-mono">GALLEY_SEARCH_DATA_KEY</code> in your environment). Included automatically on Galley Cloud plans.
-        </p>
-      </div>
-      <div className="seo-connect__actions">
-        <SettingsLink
-          route="PUT /api/secrets/:name"
-          className={buttonClass("primary", "sm")}
-          to="/settings#search-data"
-          fallback="Ask an owner of this editor to add a live search data key in App settings."
-        >
-          Connect in App settings
-        </SettingsLink>
-      </div>
-    </section>
+    <p className="seo-connect-line">
+      {mayConnect ? (
+        <>
+          <Link className="g-link" to="/settings#search-data">
+            Connect search data
+          </Link>{" "}
+          to see rankings, competitors and backlinks.
+        </>
+      ) : (
+        "Ask an owner to connect search data to see rankings, competitors and backlinks."
+      )}
+    </p>
   );
 }
 
@@ -1098,7 +1073,7 @@ export function BacklinksRecoveryPanel({ siteId, state }: BacklinksProps) {
   );
 }
 
-/** Live AI answer citations card rendered inside the AI citations & site checks tab. */
+/** Live AI answer citations, at the top of the Site checks tab. */
 export function AiCitationsCard({ siteId, state }: { siteId: string; state: SearchIntelligenceState | undefined }) {
   if (!state || (!state.status.configured && !state.status.managed)) return null;
   const ai = state.snapshot?.aiCitations;
@@ -1115,7 +1090,7 @@ export function AiCitationsCard({ siteId, state }: { siteId: string; state: Sear
         {ai?.available ? <Badge tone="accent">{ai.items.length} citations</Badge> : null}
       </header>
       {!state.snapshot ? (
-        <p className="seo-card-section__empty">Fetch live data from Overview &amp; quick wins to check AI answer citations.</p>
+        <p className="seo-card-section__empty">Fetch live data from Overview to check AI answer citations.</p>
       ) : !ai?.available ? (
         <p className="seo-card-section__empty">{ai?.note ?? "AI answer citation tracking isn't enabled on this search data account."}</p>
       ) : ai.items.length === 0 ? (

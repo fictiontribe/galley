@@ -157,16 +157,8 @@
 /* Search & AI Intelligence tabs and panels (tokens only) */
 .seo-tabs { margin-block-end: var(--space-5); }
 .seo-tabpanel { display: grid; gap: var(--space-4); }
-.seo-overview--spaced { margin-block-start: var(--space-2); }
 
-.seo-connect { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
-.seo-connect__body { display: grid; gap: var(--space-1-5); max-inline-size: 68ch; }
-.seo-connect__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.seo-connect__head > .g-icon { color: var(--accent-text); }
-.seo-connect__title { margin: 0; font: var(--weight-semibold) var(--text-md) / var(--leading-heading) var(--font-text); color: var(--ink-primary); }
-.seo-connect__text, .seo-connect__hint { margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); color: var(--ink-secondary); }
-.seo-connect__hint { font-size: var(--text-xs); color: var(--ink-tertiary); }
-.seo-connect__actions { flex: none; }
+.seo-connect-line { margin: 0 0 var(--space-4); font-size: var(--text-sm); color: var(--ink-secondary); }
 
 .seo-intel-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-4); padding: var(--space-3) var(--space-4); }
 .seo-intel-bar__fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); flex: 1 1 320px; }

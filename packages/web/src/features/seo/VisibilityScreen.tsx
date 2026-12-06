@@ -22,7 +22,7 @@ import {
   IntelligenceControlsBar,
   OverviewIntelligencePanel,
   RankingsExplorerPanel,
-  SearchDataConnectCard,
+  SearchDataLine,
   TuneResultDialog,
 } from "./IntelligencePanels";
 import { batchesFor, count, sampleWords, SEVERITY, WRITE_LABEL } from "./logic";
@@ -235,8 +235,7 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
 
   const intelState = intel.data;
   const intelReady = Boolean(intelState && (intelState.status.configured || (intelState.status.managed && !intelState.status.disabled)));
-  const defaultTab = intelReady ? "overview" : "checks";
-  const activeTab = chosenTab ?? defaultTab;
+  const activeTab = chosenTab ?? "overview";
 
   const toggle = (group: FindingGroup) => {
     const next = new Set(open);
@@ -313,143 +312,147 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
     }
   };
 
+  const checks = (
+    <>
+      <div className="seo-overview">
+        <Tally audit={audit} />
+        {/* The counts are in the tallies; the summary's first sentence says what was checked. */}
+        <p className="seo-overview__summary">{audit.summary.split(/(?<=\.)\s/)[0]}</p>
+      </div>
+      <RenderNote siteId={siteId} audit={audit} />
+      <div className="seo-layout">
+        <div className="seo-layout__main">
+          {GROUP_ORDER.map((group) => (
+            <Group
+              key={group}
+              siteId={siteId}
+              group={group}
+              findings={byGroup.get(group) ?? []}
+              open={open.has(group)}
+              onToggle={() => toggle(group)}
+              connected={connected}
+              address={address}
+              fixing={busy}
+              onFix={(items) => void fix(items)}
+              onWrite={(kind, paths) => setBatch({ kind, ...(paths ? { paths } : {}) })}
+            />
+          ))}
+          <p className="seo-fineprint">
+            Each item says whether it is measured on the site, documented by the search engine or AI provider (with a link to their page), or a judgement.
+          </p>
+        </div>
+        <aside className="seo-layout__side" aria-label="How AI systems see this site">
+          <h2 className="seo-side__title">How AI systems see this site</h2>
+          <CrawlerPanel siteId={siteId} report={audit.crawlers} onSaved={(next: CrawlerReport) => setQueryData(visibilityKeys.site(siteId), { ...audit, crawlers: next })} />
+          <AgentPanel siteId={siteId} report={audit.agentReadable} />
+        </aside>
+      </div>
+    </>
+  );
+  const batchDialog = (
+    <BatchDialog siteId={siteId} open={batch !== null} kind={batch?.kind ?? null} {...(batch?.paths ? { paths: batch.paths } : {})} onClose={() => setBatch(null)} onFinished={() => void refetch()} />
+  );
+
+  // Without search data, the checks are the whole screen: no tabs that would each say "connect it first".
+  if (!intelReady || !intelState) {
+    return (
+      <>
+        {intelState ? <SearchDataLine off={Boolean(intelState.status.managed && intelState.status.disabled)} /> : null}
+        {checks}
+        {batchDialog}
+      </>
+    );
+  }
+
   const tabItems = [
     {
       id: "overview",
-      label: "Overview & quick wins",
-      ...(intelState?.snapshot?.tallies.strikingDistanceCount ? { count: intelState.snapshot.tallies.strikingDistanceCount } : {}),
+      label: "Overview",
+      ...(intelState.snapshot?.tallies.strikingDistanceCount ? { count: intelState.snapshot.tallies.strikingDistanceCount } : {}),
     },
     {
       id: "rankings",
-      label: "Rankings & explorer",
-      ...(intelState?.snapshot?.tallies.rankingKeywords ? { count: intelState.snapshot.tallies.rankingKeywords, quietCount: true } : {}),
+      label: "Rankings",
+      ...(intelState.snapshot?.tallies.rankingKeywords ? { count: intelState.snapshot.tallies.rankingKeywords, quietCount: true } : {}),
     },
     {
       id: "gaps",
-      label: "Competitor gaps",
-      ...(intelState?.snapshot?.competitorGaps.length ? { count: intelState.snapshot.competitorGaps.length, quietCount: true } : {}),
+      label: "Competitors",
+      ...(intelState.snapshot?.competitorGaps.length ? { count: intelState.snapshot.competitorGaps.length, quietCount: true } : {}),
     },
     {
       id: "backlinks",
-      label: "Backlinks & 404s",
-      ...(intelState?.snapshot?.tallies.brokenBacklinkTargets ? { count: intelState.snapshot.tallies.brokenBacklinkTargets } : {}),
+      label: "Backlinks",
+      ...(intelState.snapshot?.tallies.brokenBacklinkTargets ? { count: intelState.snapshot.tallies.brokenBacklinkTargets } : {}),
     },
     {
       id: "checks",
-      label: "AI citations & site checks",
+      label: "Site checks",
       ...(audit.counts.must + audit.counts.should > 0 ? { count: audit.counts.must + audit.counts.should, quietCount: true } : {}),
     },
   ];
-
-  const renderConnectOrControls = () => {
-    if (!intelState) return null;
-    if (!intelReady) return <SearchDataConnectCard disabledManaged={Boolean(intelState.status.managed && intelState.status.disabled)} />;
-    return <IntelligenceControlsBar siteId={siteId} state={intelState} refreshing={refreshingIntel} onRefresh={refreshIntel} />;
-  };
+  const controls = <IntelligenceControlsBar siteId={siteId} state={intelState} refreshing={refreshingIntel} onRefresh={refreshIntel} />;
 
   return (
     <>
       <Tabs label="Search and AI sections" idBase="seo-view" items={tabItems} value={activeTab} onChange={setChosenTab} className="seo-tabs" />
 
       <TabPanel idBase="seo-view" id="overview" value={activeTab} className="seo-tabpanel">
-        {renderConnectOrControls()}
-        {intelReady && intelState ? (
-          <OverviewIntelligencePanel
-            siteId={siteId}
-            state={intelState}
-            aiConnected={connected}
-            tuningKey={tuningKey}
-            draftingKey={draftingKey}
-            onTune={(path, keyword) => void handleTune(path, keyword)}
-            onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
-            onSwitchTab={setChosenTab}
-          />
-        ) : (
-          <div className="seo-overview seo-overview--spaced">
-            <Tally audit={audit} />
-            <p className="seo-overview__summary">{audit.summary.split(/(?<=\.)\s/)[0]}</p>
-          </div>
-        )}
+        {controls}
+        <OverviewIntelligencePanel
+          siteId={siteId}
+          state={intelState}
+          aiConnected={connected}
+          tuningKey={tuningKey}
+          draftingKey={draftingKey}
+          onTune={(path, keyword) => void handleTune(path, keyword)}
+          onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
+          onSwitchTab={setChosenTab}
+        />
       </TabPanel>
 
       <TabPanel idBase="seo-view" id="rankings" value={activeTab} className="seo-tabpanel">
-        {renderConnectOrControls()}
-        {intelReady && intelState ? (
-          <RankingsExplorerPanel
-            siteId={siteId}
-            state={intelState}
-            aiConnected={connected}
-            tuningKey={tuningKey}
-            draftingKey={draftingKey}
-            onTune={(path, keyword) => void handleTune(path, keyword)}
-            onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
-          />
-        ) : null}
+        {controls}
+        <RankingsExplorerPanel
+          siteId={siteId}
+          state={intelState}
+          aiConnected={connected}
+          tuningKey={tuningKey}
+          draftingKey={draftingKey}
+          onTune={(path, keyword) => void handleTune(path, keyword)}
+          onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
+        />
       </TabPanel>
 
       <TabPanel idBase="seo-view" id="gaps" value={activeTab} className="seo-tabpanel">
-        {renderConnectOrControls()}
-        {intelReady && intelState ? (
-          <CompetitorGapsPanel
-            state={intelState}
-            refreshing={refreshingIntel}
-            aiConnected={connected}
-            draftingKey={draftingKey}
-            onUpdateCompetitors={(competitors) =>
-              refreshIntel({
-                domain: intelState.config.domain || undefined,
-                locationCode: intelState.config.locationCode,
-                competitors,
-              })
-            }
-            onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
-          />
-        ) : null}
+        {controls}
+        <CompetitorGapsPanel
+          state={intelState}
+          refreshing={refreshingIntel}
+          aiConnected={connected}
+          draftingKey={draftingKey}
+          onUpdateCompetitors={(competitors) =>
+            refreshIntel({
+              domain: intelState.config.domain || undefined,
+              locationCode: intelState.config.locationCode,
+              competitors,
+            })
+          }
+          onDraftGap={(keyword, collection) => void handleDraftGap(keyword, collection)}
+        />
       </TabPanel>
 
       <TabPanel idBase="seo-view" id="backlinks" value={activeTab} className="seo-tabpanel">
-        {renderConnectOrControls()}
-        {intelReady && intelState ? <BacklinksRecoveryPanel siteId={siteId} state={intelState} /> : null}
+        {controls}
+        <BacklinksRecoveryPanel siteId={siteId} state={intelState} />
       </TabPanel>
 
       <TabPanel idBase="seo-view" id="checks" value={activeTab} className="seo-tabpanel">
         <AiCitationsCard siteId={siteId} state={intelState} />
-        <div className="seo-overview">
-          <Tally audit={audit} />
-          {/* The counts are in the tallies; the summary's first sentence says what was checked. */}
-          <p className="seo-overview__summary">{audit.summary.split(/(?<=\.)\s/)[0]}</p>
-        </div>
-        <RenderNote siteId={siteId} audit={audit} />
-        <div className="seo-layout">
-          <div className="seo-layout__main">
-            {GROUP_ORDER.map((group) => (
-              <Group
-                key={group}
-                siteId={siteId}
-                group={group}
-                findings={byGroup.get(group) ?? []}
-                open={open.has(group)}
-                onToggle={() => toggle(group)}
-                connected={connected}
-                address={address}
-                fixing={busy}
-                onFix={(items) => void fix(items)}
-                onWrite={(kind, paths) => setBatch({ kind, ...(paths ? { paths } : {}) })}
-              />
-            ))}
-            <p className="seo-fineprint">
-              Each item says whether it is measured on the site, documented by the search engine or AI provider (with a link to their page), or a judgement.
-            </p>
-          </div>
-          <aside className="seo-layout__side" aria-label="How AI systems see this site">
-            <h2 className="seo-side__title">How AI systems see this site</h2>
-            <CrawlerPanel siteId={siteId} report={audit.crawlers} onSaved={(next: CrawlerReport) => setQueryData(visibilityKeys.site(siteId), { ...audit, crawlers: next })} />
-            <AgentPanel siteId={siteId} report={audit.agentReadable} />
-          </aside>
-        </div>
+        {checks}
       </TabPanel>
 
-      <BatchDialog siteId={siteId} open={batch !== null} kind={batch?.kind ?? null} {...(batch?.paths ? { paths: batch.paths } : {})} onClose={() => setBatch(null)} onFinished={() => void refetch()} />
+      {batchDialog}
       <TuneResultDialog siteId={siteId} result={tuneResult} onClose={() => setTuneResult(null)} />
     </>
   );
