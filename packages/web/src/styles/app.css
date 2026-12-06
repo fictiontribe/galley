@@ -581,7 +581,8 @@ html, body { overflow: hidden; }
 /* --------------------------------------------------------------------------
    Login
    -------------------------------------------------------------------------- */
-.app-login { display: grid; place-items: center; min-block-size: 100vh; padding: var(--space-6); background: var(--surface-paper); }
+/* The page itself scrolls: the document never does (html and body clip). */
+.app-login { display: grid; place-items: center; block-size: 100vh; overflow-y: auto; padding: var(--space-6); background: var(--surface-paper); }
 .app-login__sheet { --crop-o: 16px; display: grid; gap: var(--space-4); inline-size: min(100%, 420px); padding: var(--space-10) var(--space-8) var(--space-8); }
 .app-login__brand { display: flex; align-items: center; gap: var(--space-2); }
 .app-login__title { margin: var(--space-4) 0 0; font: var(--weight-regular) var(--text-2xl) / var(--leading-2xl) var(--font-display); letter-spacing: var(--tracking-heading); }

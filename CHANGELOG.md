@@ -62,6 +62,9 @@ entry says how.
 - **Screen readers find the sign-in, first-run, one-time link and open
   screens' content as the main part of the page**, and notifications as a
   named region.
+- **First run on a hosted editor scrolls** in a short window: the site step's
+  last fields and its button were out of reach at 768 pixels high. The
+  sign-in and open screens scroll too.
 
 ## 0.4.9 — 2026-11-26
 
