@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RedirectIssue } from "@galley/core/redirects-info";
-import { importToOpen, issuesByRow, kindWord, matchesSearch, newAddressParts, oldAddressParts, problemFilters, share, sourceLabel, visibleWindow, waitingImports, WORDPRESS_IMPORT } from "@/features/redirects/words";
+import { detectedHost, hostLine, importToOpen, issuesByRow, kindWord, matchesSearch, newAddressParts, oldAddressParts, problemFilters, share, sourceLabel, visibleWindow, waitingImports, WORDPRESS_IMPORT } from "@/features/redirects/words";
 
 describe("redirect words", () => {
   it("open the WordPress import's list from the report's link, and keep offering it until it is in", () => {
@@ -51,5 +51,21 @@ describe("redirect words", () => {
     expect(visibleWindow(0, 520, 52, 3)).toEqual({ start: 0, end: 3 });
     expect(share(3000, 2000)).toBe(1);
     expect(share(5, null)).toBeNull();
+  });
+
+  it("show the detected host as the choice only before the first redirect, and only when nothing was chosen", () => {
+    const suggestion = { id: "netlify" as const, reason: "This site has a netlify.toml file, so it looks like it's on Netlify." };
+    const one = [{ from: "/a/", to: "/b/", status: 301 as const }];
+
+    expect(detectedHost({ host: { id: null, from: null, suggestion }, redirects: [] })).toBe("netlify");
+    expect(detectedHost({ host: { id: null, from: null, suggestion }, redirects: one })).toBeNull();
+    expect(detectedHost({ host: { id: "vercel", from: "config" }, redirects: [] })).toBeNull();
+    expect(detectedHost({ host: { id: null, from: null }, redirects: [] })).toBeNull();
+  });
+
+  it("say where the redirects go in one line", () => {
+    expect(hostLine("netlify")).toBe("Redirects go in Netlify’s _redirects file.");
+    expect(hostLine("vercel")).toBe("Redirects go in Vercel’s vercel.json file.");
+    expect(hostLine("other")).toBe("Redirects are downloaded in the host’s own format.");
   });
 });

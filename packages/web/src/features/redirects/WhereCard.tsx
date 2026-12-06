@@ -14,8 +14,8 @@ import { api, errorShape, rawFileUrl } from "@/lib/api";
 import { relativeTime } from "@/lib/format";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ConfirmDialog, Dialog, Icon, ProofMark, buttonClass, cx } from "@/ui";
-import { exportUrl, setOverview } from "./data";
-import { redirectsCount, share } from "./words";
+import { chooseHost, exportUrl, setOverview } from "./data";
+import { hostLine, redirectsCount, share } from "./words";
 import { BUILD_MODE_LEVEL, SITE_SETTINGS_LEVEL } from "@galley/core/install/route-access";
 import { useMay, useMayBuild, useMaySiteSettings, whoMayFirst } from "@/lib/may";
 
@@ -40,18 +40,9 @@ const EXPORTS: Array<{ format: "csv" | "redirects-file" | "vercel-json" | "cloud
   { format: "apache", label: "Apache (.htaccess)" },
 ];
 
-async function choose(siteId: string, host: RedirectHostId | null) {
-  try {
-    setOverview(siteId, await api("PUT /api/sites/:siteId/redirects/settings", { params: { siteId }, body: { host } }));
-  } catch (error) {
-    const shape = errorShape(error);
-
-    notify({ tone: "danger", title: "Couldn’t save where the site is hosted", body: shape.message, detail: shape.detail });
-  }
-}
-
-export function HostChooser({ siteId, overview, onDone }: { siteId: string; overview: RedirectsOverview; onDone?: () => void }) {
+export function HostChooser({ siteId, overview, detected, onDone }: { siteId: string; overview: RedirectsOverview; detected: RedirectHostId | null; onDone?: () => void }) {
   const suggested = overview.host.suggestion?.id ?? null;
+  const current = overview.host.id ?? detected;
   const [busy, setBusy] = useState<RedirectHostId | null>(null);
   // A named group with a heading, not a fieldset and legend: some browsers size a legend
   // to its longest word inside a narrow panel, which broke the question one word per line.
@@ -68,12 +59,12 @@ export function HostChooser({ siteId, overview, onDone }: { siteId: string; over
           <button
             key={host.id}
             type="button"
-            className={cx("redir-host", suggested === host.id && "redir-host--suggested", overview.host.id === host.id && "redir-host--on")}
-            aria-pressed={overview.host.id === host.id}
+            className={cx("redir-host", suggested === host.id && "redir-host--suggested", current === host.id && "redir-host--on")}
+            aria-pressed={current === host.id}
             disabled={busy !== null}
             onClick={() => {
               setBusy(host.id);
-              void choose(siteId, host.id).finally(() => {
+              void chooseHost(siteId, host.id).finally(() => {
                 setBusy(null);
                 onDone?.();
               });
@@ -200,7 +191,7 @@ function DerivedState({ siteId, overview, onImport }: { siteId: string; overview
   );
 }
 
-export function WhereCard({ siteId, overview, onImport, onCloudflare }: { siteId: string; overview: RedirectsOverview; onImport: (path: string) => void; onCloudflare: () => void }) {
+export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }: { siteId: string; overview: RedirectsOverview; detected: RedirectHostId | null; onImport: (path: string) => void; onCloudflare: () => void }) {
   const [changing, setChanging] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const mayPublish = useMay()("POST /api/sites/:siteId/redirects/cloudflare/apply");
@@ -209,8 +200,12 @@ export function WhereCard({ siteId, overview, onImport, onCloudflare }: { siteId
   const mayBuild = useMayBuild();
   const host = overview.host.id;
   const info = overview.hostInfo;
+  const shown = host ?? detected;
+  // Before the first redirect there is nothing to measure or fix yet: one line, unless the host's file needs a look.
+  const firstLine =
+    overview.redirects.length === 0 && overview.leftovers.length === 0 && !overview.cloudflare?.last && (!overview.derived || overview.derived.state === "missing" || overview.derived.state === "in-step");
 
-  if (!host && !maySettings) {
+  if (!shown && !maySettings) {
     return (
       <section className="app-card app-card--pad redir-panel">
         <h2 className="redir-panel__title">Where is this site hosted?</h2>
@@ -218,15 +213,33 @@ export function WhereCard({ siteId, overview, onImport, onCloudflare }: { siteId
       </section>
     );
   }
-  if (!host || changing) {
+  if (!shown || changing || (!host && !firstLine)) {
     return (
       <section className="app-card app-card--pad redir-panel">
-        <HostChooser siteId={siteId} overview={overview} onDone={() => setChanging(false)} />
-        {changing ? (
+        <HostChooser siteId={siteId} overview={overview} detected={detected} onDone={() => setChanging(false)} />
+        {changing && shown ? (
           <Button size="sm" variant="quiet" onClick={() => setChanging(false)}>
-            Keep {HOST_INFO[host!].name}
+            Keep {HOST_INFO[shown].name}
           </Button>
         ) : null}
+      </section>
+    );
+  }
+  if (firstLine) {
+    return (
+      <section className="app-card app-card--pad redir-panel">
+        <p className="redir-where__host redir-where__host--line">
+          {hostLine(shown)}{" "}
+          {overview.host.from === "deploy" ? (
+            <Link className="g-link" to={`/sites/${siteId}/online`}>
+              Change in Online
+            </Link>
+          ) : maySettings ? (
+            <button type="button" className="app-link-button" onClick={() => setChanging(true)}>
+              Change
+            </button>
+          ) : null}
+        </p>
       </section>
     );
   }
@@ -322,7 +335,7 @@ export function WhereCard({ siteId, overview, onImport, onCloudflare }: { siteId
           ) : null}
           {/* Setting them on Cloudflare changes the live site: a publish. */}
           {mayPublish ? (
-            <Button size="sm" variant={cloudflare.recommended || cloudflare.outOfDate ? "primary" : "secondary"} icon="globe" onClick={onCloudflare}>
+            <Button size="sm" variant="secondary" icon="globe" onClick={onCloudflare}>
               {cloudflare.last ? "Update on Cloudflare…" : "Set them on Cloudflare…"}
             </Button>
           ) : null}

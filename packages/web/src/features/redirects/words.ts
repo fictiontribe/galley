@@ -5,7 +5,8 @@
  * without a browser. Copy follows brand/voice.md: old address, new address,
  * permanent, temporary — never rule, regex or splat.
  */
-import type { RedirectIssue, RedirectIssueCode, RedirectStatus } from "@galley/core/redirects-info";
+import type { RedirectHostId, RedirectIssue, RedirectIssueCode, RedirectsOverview, RedirectStatus } from "@galley/core/redirects-info";
+import { HOST_INFO } from "@galley/core/redirects-info";
 
 export function isWildcard(from: string): boolean {
   return from.endsWith("*");
@@ -130,4 +131,21 @@ export function importToOpen<T extends { path: string }>(imports: T[], wanted: s
 /** Imports with redirects still to bring in, for the offer above a list that isn't empty. */
 export function waitingImports<T extends { count: number; waiting?: number }>(imports: T[]): T[] {
   return imports.filter((source) => (source.waiting ?? source.count) > 0);
+}
+
+/**
+ * The host shown as chosen before the first redirect: the one the site's own
+ * files point to (a netlify.toml, a vercel.json). It isn't saved by opening
+ * the screen, since saving it is a change in Proof; the first redirect saved,
+ * or the person's own pick, saves it.
+ */
+export function detectedHost(overview: Pick<RedirectsOverview, "host" | "redirects">): RedirectHostId | null {
+  return overview.host.id || overview.redirects.length ? null : (overview.host.suggestion?.id ?? null);
+}
+
+/** Where the redirects go, in one line: "Redirects go in Netlify’s _redirects file." */
+export function hostLine(host: RedirectHostId): string {
+  const { name, file } = HOST_INFO[host];
+
+  return file ? `Redirects go in ${name}’s ${file.split("/").pop()} file.` : "Redirects are downloaded in the host’s own format.";
 }
