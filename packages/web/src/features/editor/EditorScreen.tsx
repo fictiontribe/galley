@@ -10,7 +10,7 @@ import { EntryForm } from "@/features/content/EntryForm";
 import { PreviewPane } from "@/features/preview/PreviewPane";
 import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
-import { fileName, friendlyLabel } from "@/lib/format";
+import { entryName, fileName, friendlyLabel } from "@/lib/format";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Tag, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
@@ -54,7 +54,7 @@ function useEntryHeader(): void {
   const config: TopBarConfig = {
     crumbs: [
       collection ? { label: collection.label, to: `/sites/${siteId}/c/${encodeURIComponent(collection.id)}` } : { label: "Editor" },
-      { label: entry?.title ?? (path ? friendlyLabel(path) : "Choose a page") },
+      { label: entry ? entryName(entry.path, entry.title) : path ? friendlyLabel(path) : "Choose a page" },
     ],
     tag:
       entry?.status === "modified"
