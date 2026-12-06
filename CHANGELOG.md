@@ -24,8 +24,8 @@ entry says how.
   a collection's.
 - **The status bar says when the site was last published, and what needs a
   look.** It no longer repeats the pending count or "⌘K to jump", shows the
-  preview only when it isn't running, and shows whether the site is online
-  only once it has a host.
+  preview only when it isn't running (with **Details** when it stopped on a
+  problem), and shows whether the site is online only once it has a host.
 - **Breadcrumbs inside a site no longer start with its name**, which the
   sidebar already shows. They show depth only ("Forms › Become a stockist").
 - **Version history marks only the latest version.** The "Published here" and

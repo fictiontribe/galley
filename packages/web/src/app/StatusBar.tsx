@@ -7,6 +7,7 @@ import { useSite } from "@/lib/stores/site";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { sendNowWithToast } from "@/features/proof/sendNow";
+import { notify } from "@/lib/stores/toasts";
 import { useMay } from "@/lib/may";
 import { ProofMark, Spinner } from "@/ui";
 import { DeployStatusItem } from "@/features/deploy/DeployStatusItem";
@@ -20,16 +21,29 @@ const PREVIEW_TEXT: Record<Exclude<PreviewState, "ready">, string> = {
   error: "Preview stopped",
 };
 
-/** The preview only while it isn't running: running is the normal state, and the editor shows it. */
+/**
+ * The preview only while it isn't running: running is the normal state, and
+ * the editor shows it. When it stopped on a problem, Details says what the
+ * site's own build reported, for the keyboard and screen readers too.
+ */
 function PreviewItem({ siteId }: { siteId: string }) {
   const status = usePreviewStatus(siteId);
   const state = status?.state ?? "idle";
   if (state === "ready") return null;
   const working = state === "installing" || state === "starting";
+  const detail = state === "error" ? status?.detail : undefined;
   return (
     <span className={`g-statusbar__item app-status--${state}`} title={status?.detail}>
       {working ? <Spinner label={PREVIEW_TEXT[state]} /> : <ProofMark kind={state === "error" ? "bang" : "reg"} className="app-status__mark" />}
       {PREVIEW_TEXT[state]}
+      {detail ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="app-link-button app-status__action" onClick={() => notify({ tone: "danger", title: "The preview stopped", body: detail })}>
+            Details
+          </button>
+        </>
+      ) : null}
     </span>
   );
 }
