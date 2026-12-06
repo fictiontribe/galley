@@ -2,7 +2,7 @@
 /**
  * The Publish dialog asks one question: one change reads as a line under the
  * title, scheduling waits behind a quiet "Schedule…", and Enter in the note
- * publishes.
+ * publishes. Success closes it with a toast whose Undo asks before it acts.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { byText, click, field, renderApp, settle, startServer, type, until, type MockServer, type Rendered } from "./harness";
@@ -82,5 +82,43 @@ describe("the Publish dialog", () => {
     await until(() => expect(server.log.some((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`)).toBe(true));
     const sent = server.log.find((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`);
     expect(sent?.body).toEqual({ message: "Warmer hero line" });
+  });
+
+  it("closes on success and says so in a toast whose Undo asks first, with Keep it as the way out", async () => {
+    const { server, siteId } = await openWithOneChange();
+    const dialog = await openPublish();
+    await until(() => expect(field(dialog, "Note for version history")?.value).toBe("Update Home page"));
+    await click(byText(dialog, "button", "Publish 1 change"));
+
+    await until(() => expect(document.querySelector(".g-toast")?.textContent).toContain("Published"));
+    expect(openDialog()).toBeNull();
+    const toast = document.querySelector(".g-toast")!;
+    expect(toast.textContent).toContain("1 change is live.");
+
+    await click(byText(toast, "button", "Undo"));
+    await until(() => expect(openDialog()?.textContent).toContain("Undo this publish?"));
+    expect(openDialog()?.textContent).toContain("“Update Home page”");
+    await click(byText(openDialog()!, "button", "Keep it"));
+    await until(() => expect(openDialog()).toBeNull());
+    expect(server.log.some((entry) => entry.path === `/api/sites/${siteId}/revert`)).toBe(false);
+  });
+
+  it("undoes the publish it just made", async () => {
+    const { server, siteId } = await openWithOneChange();
+    const dialog = await openPublish();
+    await click(byText(dialog, "button", "Publish 1 change"));
+    await until(() => expect(byText(document, ".g-toast button", "Undo")).not.toBeNull());
+    const published = server.log.find((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`);
+
+    await click(byText(document, ".g-toast button", "Undo"));
+    await until(() => expect(openDialog()?.textContent).toContain("Undo this publish?"));
+    await click(byText(openDialog()!, "button", "Undo this publish"));
+
+    await until(() => expect(document.body.textContent).toContain("Publish undone"));
+    const reverted = server.log.find((entry) => entry.path === `/api/sites/${siteId}/revert`);
+    const history = JSON.parse(String((await server.handle({ method: "GET", url: `/api/sites/${siteId}/history`, headers: {} })).body)) as { items: Array<{ commit: string; message: string }> };
+    expect(published).toBeDefined();
+    expect(reverted?.body).toEqual({ commit: history.items[1]?.commit });
+    expect(history.items[0]?.message).toBe("Undo “Update Home page”");
   });
 });
