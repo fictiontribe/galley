@@ -11,6 +11,8 @@
 .app-form__status { margin-inline-start: auto; font-size: var(--text-xs); color: var(--ink-tertiary); }
 .app-form__fields { display: grid; gap: var(--space-4); min-inline-size: 0; }
 .app-field-control { min-inline-size: 0; display: grid; }
+/* A one-line field drawn as a textarea: an input's height until its text wraps. */
+.app-textarea--line { min-block-size: var(--control-height-md); }
 .app-required { margin-inline-start: 2px; color: var(--ink-tertiary); font-weight: var(--weight-regular); }
 .app-field-aside { display: inline-flex; align-items: center; gap: var(--space-1); }
 /* A label row with a control in it (markdown's Write/Preview) wraps rather than overlaps: on a narrow pane the switch takes the next line, at the right. */

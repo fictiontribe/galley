@@ -27,6 +27,9 @@ export function placeholderFor(field: Field): string | undefined {
   return `e.g. ${text.length > 64 ? `${text.slice(0, 62)}…` : text}`;
 }
 
+/** One line of text, however it was typed or pasted. */
+export const oneLine = (text: string) => text.replace(/\s*[\r\n]+\s*/g, " ");
+
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Whether a field's key tells someone more than its label: `noindex` beside "Hide from search engines", not `title` beside "Title". */
