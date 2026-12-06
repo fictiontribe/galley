@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { configJsonSchema, detectSite, inferFields, loadSiteModel, mergeConfig, readConfig, serializeConfig, validateConfig } from "../../src/content/index";
+import { mergeFields } from "../../src/content/schema/merge";
 import { GalleyError } from "../../src/errors";
-import type { JsonValue } from "../../src/types";
+import type { Field, JsonValue } from "../../src/types";
 import { PLAIN } from "./helpers";
 
 const items = (count: number, make: (index: number) => { [key: string]: JsonValue }) => Array.from({ length: count }, (_, index) => make(index));
@@ -31,6 +32,20 @@ describe("inference", () => {
 
   it("recognises images by the media path even without an extension", () => {
     expect(inferFields([{ pic: "/media/abc123" }], { mediaPublicPaths: ["/media"] })[0]?.type).toBe("image");
+  });
+
+  it("makes an image field of a key that names one before any file fills it", () => {
+    const declared: Field[] = [
+      { key: "image", label: "Image", type: "string", required: false, source: "schema" },
+      { key: "subtitle", label: "Subtitle", type: "string", required: false, source: "schema" },
+    ];
+    const type = (fields: Field[], key: string) => fields.find((field) => field.key === key)?.type;
+
+    expect(type(inferFields([{ image: "", subtitle: "" }, { image: null }]), "image")).toBe("image");
+    expect(type(inferFields([{ image: "", subtitle: "" }]), "subtitle")).toBe("string");
+    expect(type(mergeFields(declared, inferFields([{ title: "Home" }])), "image")).toBe("image");
+    expect(type(mergeFields(declared, inferFields([{ title: "Home" }])), "subtitle")).toBe("string");
+    expect(type(inferFields([{ image: "hero" }]), "image")).toBe("string");
   });
 
   it("tells long text and markdown apart from one-line strings", () => {

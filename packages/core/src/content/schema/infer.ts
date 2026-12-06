@@ -209,7 +209,7 @@ export function inferField(key: string, values: JsonValue[], total: number, opti
   const present = values.filter((value) => !isEmpty(value));
   const base: Field = { key, label: labelForKey(key), type: "json", required: total > 0 && present.length / total >= REQUIRED_SHARE, source: "inferred" };
 
-  if (present.length === 0) return { ...base, type: "string", required: false };
+  if (present.length === 0) return { ...base, type: IMAGE_KEYS.includes(key) ? "image" : "string", required: false };
   if (present.every((value) => typeof value === "boolean")) return { ...base, type: "boolean", examples: examplesFrom(present) };
   if (present.every((value) => typeof value === "number")) return { ...base, type: "number", examples: examplesFrom(present) };
   if (present.every((value) => typeof value === "string")) {
@@ -254,7 +254,8 @@ export function inferFields(items: JsonObject[], options: InferOptions = {}): Fi
 
 const TITLE_KEYS = ["title", "name", "heading", "headline", "label"];
 const DATE_KEYS = ["date", "pubDate", "publishDate", "publishedAt", "published", "datePublished", "published_at", "created", "createdAt", "updated", "updatedAt", "lastmod"];
-const IMAGE_KEYS = ["image", "heroImage", "hero_image", "cover", "coverImage", "cover_image", "thumbnail", "featuredImage", "featured_image", "banner", "ogImage", "og_image"];
+/** Keys that name an image. A field with one is an image field even before any file fills it. */
+export const IMAGE_KEYS = ["image", "heroImage", "hero_image", "cover", "coverImage", "cover_image", "thumbnail", "featuredImage", "featured_image", "banner", "ogImage", "og_image"];
 const DRAFT_KEYS = ["draft", "unpublished", "hidden", "private"];
 
 function pick(fields: Field[], keys: string[], types: FieldType[]): string | undefined {
