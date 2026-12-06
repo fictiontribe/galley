@@ -6,7 +6,7 @@ import { bytes, count } from "@/lib/format";
 import { useChanges } from "@/lib/stores/changes";
 import { notify } from "@/lib/stores/toasts";
 import { putBackOp } from "@/features/content/form/marks";
-import { Button, ConfirmDialog, ErrorState, ProofMark, Skeleton } from "@/ui";
+import { Button, ConfirmDialog, ErrorState, Skeleton } from "@/ui";
 import { ProofText, foldUnchanged, hasChanges, hasInlineMarkdown, similarity, wordDiff, type ProofPart } from "@/ui/diff";
 import { bodyOf, changeHeading, isText, movedText, valueWords, withPublishedBody } from "./changes";
 import { useFileDiff } from "./useFileDiff";
@@ -15,14 +15,6 @@ import { useWhoPublishes } from "@/lib/may";
 
 /** Long values fold to this many words either side of each change. */
 const CONTEXT_WORDS = 10;
-
-function Gutter({ kind }: { kind: "before" | "after" | "changed" }) {
-  return (
-    <span className="g-change__gutter">
-      {kind === "before" ? <ProofMark kind="dele" tone="delete" /> : kind === "after" ? <ProofMark kind="caret" tone="insert" /> : <ProofMark kind="transpose" tone="change" />}
-    </span>
-  );
-}
 
 function Line({ side, children, summary = false }: { side: "before" | "after"; children: ReactNode; summary?: boolean }) {
   return (
@@ -69,33 +61,20 @@ function FieldValue({ change, rendered }: { change: FieldChange; rendered: boole
   const beforeSummary = useIsSummary(before);
   const afterSummary = useIsSummary(after);
 
-  if (change.kind === "moved") {
-    // The proofreader's transpose mark; the item's own edits are rows of their own.
-    return (
-      <>
-        <Gutter kind="changed" />
-        <div className="g-change__line g-muted">{movedText(change)}</div>
-      </>
-    );
-  }
+  // A moved item's own edits are rows of their own.
+  if (change.kind === "moved") return <div className="g-change__line g-muted">{movedText(change)}</div>;
   if (change.kind === "added") {
     return (
-      <>
-        <Gutter kind="after" />
-        <Line side="after" summary={afterSummary}>
-          <Value value={after} rendered={rendered} />
-        </Line>
-      </>
+      <Line side="after" summary={afterSummary}>
+        <Value value={after} rendered={rendered} />
+      </Line>
     );
   }
   if (change.kind === "removed") {
     return (
-      <>
-        <Gutter kind="before" />
-        <Line side="before" summary={beforeSummary}>
-          <Value value={before} rendered={rendered} />
-        </Line>
-      </>
+      <Line side="before" summary={beforeSummary}>
+        <Value value={before} rendered={rendered} />
+      </Line>
     );
   }
   if (isText(before) && isText(after)) {
@@ -103,30 +82,25 @@ function FieldValue({ change, rendered }: { change: FieldChange; rendered: boole
     if (similarity(parts) >= 0.45 && hasChanges(parts)) {
       const folded = expanded ? parts : foldUnchanged(parts, CONTEXT_WORDS);
       return (
-        <>
-          <Gutter kind="changed" />
-          <div className="g-change__line g-change__line--words">
-            <ProofText parts={folded} markdown={rendered} />
-            {folded !== parts ? (
-              <button type="button" className="app-link-button proof-more" onClick={() => setExpanded(true)}>
-                Show all
-              </button>
-            ) : null}
-          </div>
-        </>
+        <div className="g-change__line g-change__line--words">
+          <ProofText parts={folded} markdown={rendered} />
+          {folded !== parts ? (
+            <button type="button" className="app-link-button proof-more" onClick={() => setExpanded(true)}>
+              Show all
+            </button>
+          ) : null}
+        </div>
       );
     }
   }
   const long = !expanded && (isLong(before) || isLong(after));
   return (
     <>
-      <Gutter kind="before" />
       <Line side="before" summary={beforeSummary}>
         <span className={long ? "proof-clamp" : undefined}>
           <Value value={before} rendered={rendered} />
         </span>
       </Line>
-      <Gutter kind="after" />
       <Line side="after" summary={afterSummary}>
         <span className={long ? "proof-clamp" : undefined}>
           <Value value={after} rendered={rendered} />

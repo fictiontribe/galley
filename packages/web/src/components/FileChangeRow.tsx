@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { FileChange } from "@galley/core/types";
-import { dirName, fileName, friendlyLabel, mediaFacts } from "@/lib/format";
+import { dirName, fileName, mediaFacts } from "@/lib/format";
+import { showsLineTally } from "@/features/proof/changes";
+import { useChangeName } from "@/features/proof/useNames";
 import { Badge, ChangeCount, type BadgeTone } from "@/ui";
 
 const STATUS: Record<FileChange["status"], { label: string; tone: BadgeTone }> = {
@@ -17,28 +19,38 @@ export interface FileChangeRowProps {
   current?: boolean;
 }
 
-/** One pending file, per the specimen: status badge, title over path, tally, actions. */
+/**
+ * A file's path in mono, under its name. A narrow row loses the start of the
+ * folder first ("…/pages/index.md") and never the file name; the whole path
+ * is the tooltip. `children` (an image's size, a summary) shrink last.
+ */
+export function FilePath({ path, children }: { path: string; children?: ReactNode }) {
+  return (
+    <span className="g-file__path" title={path}>
+      <span className="g-file__dir">
+        <bdi>{dirName(path)}</bdi>
+      </span>
+      <b>{fileName(path)}</b>
+      {children ? <span className="g-file__more">{children}</span> : null}
+    </span>
+  );
+}
+
+/** One pending file, per the specimen: status badge, title over path, a line tally for code, actions. */
 export function FileChangeRow({ change, actions, current }: FileChangeRowProps) {
   const status = STATUS[change.status];
+  const title = useChangeName()(change);
   return (
     <div className="g-file app-file" role="listitem" aria-current={current || undefined}>
       <Badge tone={status.tone}>{status.label}</Badge>
       <div className="g-file__main">
-        <span className="g-file__title">{change.title ?? (change.kind === "media" ? fileName(change.path) : friendlyLabel(change.path))}</span>
-        <span className="g-file__path">
-          {dirName(change.path)}
-          <b>{fileName(change.path)}</b>
+        <span className="g-file__title">{title}</span>
+        <FilePath path={change.path}>
           {change.media ? ` · ${mediaFacts(change.media)}` : null}
           {change.summary ? <span className="app-file__summary"> · {change.summary}</span> : null}
-        </span>
+        </FilePath>
       </div>
-      {change.binary ? (
-        <span className="g-tally">
-          <span className="g-tally__chg">image</span>
-        </span>
-      ) : (
-        <ChangeCount additions={change.additions} deletions={change.deletions} />
-      )}
+      {showsLineTally(change) ? <ChangeCount additions={change.additions} deletions={change.deletions} /> : <span />}
       {actions ? <div className="app-file__actions">{actions}</div> : <span />}
     </div>
   );

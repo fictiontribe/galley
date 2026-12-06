@@ -134,9 +134,9 @@ labels track +0.08em.
 
 | Mark | Class | Means |
 | --- | --- | --- |
-| Caret ‸ | `.g-mark--caret`, `.g-ins` | Inserted / added / edited |
+| Caret ‸ | `.g-mark--caret`, `.g-ins` | Inserted / added / new — never "edited" |
 | Dele | `.g-mark--dele`, `.g-del` | Deleted / removed / discard |
-| Transpose ∽ | `.g-mark--transpose`, `.g-chg` | Changed or moved |
+| Transpose ∽ | `.g-mark--transpose`, `.g-chg` | Changed, edited or moved (the "Edited" mark everywhere) |
 | Stet ··· | `.g-mark--stet`, `.g-dots` | Let it stand: unchanged, working, waiting |
 | Registration ⌖ | `.g-mark--reg` | In register: published, live, in sync |
 | Pilcrow ¶ | `.g-mark--pilcrow` | A paragraph or body block; empty pages |

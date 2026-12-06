@@ -16,7 +16,8 @@ export interface AuthorLine {
 
 /** `hosted`: a hosted install has one site, so its author is always changed in App settings › You. */
 export function authorLine(author: NonNullable<GitStatus["author"]>, siteId: string, hosted = false): AuthorLine {
-  const who = `Recorded as ${author.name} (${author.email})`;
+  // The placeholder's address (site-editor@localhost) names nobody: leave it out.
+  const who = author.from === "default" ? `Recorded as ${author.name}` : `Recorded as ${author.name} (${author.email})`;
   const app = { label: "App settings › You", to: "/settings#you" };
   const site = hosted ? app : { label: "Site settings › Connections", to: `/sites/${siteId}/settings#connections` };
   if (hosted && (author.from === "site" || author.from === "app")) return { text: `${who}, this editor’s publishing name.`, change: app };
@@ -32,6 +33,6 @@ export function authorLine(author: NonNullable<GitStatus["author"]>, siteId: str
     case "machine":
       return { text: `${who}, from ${placeWords(hosted).machines} settings.`, change: app, note: "To use another name, set it in" };
     default:
-      return { text: `${who} — no name is set yet.`, change: app, note: "Set yours in" };
+      return { text: `${who}.`, change: { label: "App settings", to: app.to }, note: "Set your name in" };
   }
 }

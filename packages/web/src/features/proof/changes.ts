@@ -53,6 +53,15 @@ export function titleOf(change: FileChange, collections: Collection[] = []): str
   return friendlyLabel(change.path);
 }
 
+/**
+ * Whether a row counts the change in lines (‸3 ꝺ1). A page, a settings entry
+ * or an image has a summary in words instead ("Changed the eyebrow."), so
+ * only code and other files are counted.
+ */
+export function showsLineTally(change: FileChange): boolean {
+  return !change.binary && change.kind !== "content" && change.kind !== "media";
+}
+
 /** The order the list shows, flattened — for keyboard movement and the default selection. */
 export function orderedPaths(groups: ChangeGroup[]): string[] {
   return groups.flatMap((group) => group.files.map((file) => file.path));

@@ -28,7 +28,7 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
   const src = url ? thumbnailSource(url, media, (repoPath) => rawFileUrl(siteId, repoPath)) : null;
 
   const choose = async () => {
-    const picked = await pickImage();
+    const picked = await pickImage(url);
     if (picked) change(picked);
   };
 

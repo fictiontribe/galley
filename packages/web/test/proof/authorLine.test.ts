@@ -9,7 +9,7 @@ describe("who a version is recorded as, in the Publish dialog", () => {
     expect(authorLine({ ...who, from: "repository" }, "s1").text).toContain("from the site’s own version settings");
     expect(authorLine({ ...who, from: "app" }, "s1").change).toEqual({ label: "App settings › You", to: "/settings#you" });
     expect(authorLine({ ...who, from: "machine" }, "s1")).toMatchObject({ note: "To use another name, set it in", change: { label: "App settings › You" } });
-    expect(authorLine({ name: "Site editor", email: "site-editor@localhost", from: "default" }, "s1").text).toContain("no name is set yet");
+    expect(authorLine({ name: "Site editor", email: "site-editor@localhost", from: "default" }, "s1")).toEqual({ text: "Recorded as Site editor.", note: "Set your name in", change: { label: "App settings", to: "/settings#you" } });
   });
 
   it("on a hosted install with accounts, names the signed-in person's own account", () => {

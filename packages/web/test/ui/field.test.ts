@@ -39,7 +39,7 @@ describe("Field label row with a control in it", () => {
 
   it("puts the control in the label row after the save state, as its own item, never laid over it", () => {
     const html = renderToStaticMarkup(
-      h(Field, { label: "Heading", edited: "Edited", aside: h("span", { className: "app-save-note" }, "Saved"), tools: h("span", { className: "g-segmented" }, "Write Preview"), children: h(Input, { value: "", onChange: noop }) }),
+      h(Field, { label: "Heading", edited: "edited", aside: h("span", { className: "app-save-note" }, "Saved"), tools: h("span", { className: "g-segmented" }, "Write Preview"), children: h(Input, { value: "", onChange: noop }) }),
     );
     const head = /<div class="g-field__head([^"]*)">([\s\S]*?)<\/div>/.exec(html);
 

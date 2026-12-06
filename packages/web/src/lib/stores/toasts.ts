@@ -16,6 +16,10 @@ export interface Toast {
   /** A sentence or two, with full stops. */
   body?: string;
   action?: ToastAction;
+  /** A quieter second action beside the first: "Undo · Version history". */
+  also?: ToastAction;
+  /** Move keyboard focus to the first action when it shows (the publish dialog's Undo, once the dialog has closed). */
+  focus?: boolean;
   /** Technical detail behind an error, shown on request. */
   detail?: string;
   /** ms; 0 keeps it until dismissed. Defaults: 6 s, or sticky when there's an action or it's an error. */

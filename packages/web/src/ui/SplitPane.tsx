@@ -26,6 +26,8 @@ export interface PaneSpec {
   /** Maximum width in px for fixed panes. */
   max?: number;
   collapsible?: boolean;
+  /** Starts folded to its rail until the person opens or folds it themselves. */
+  collapsed?: boolean;
 }
 
 export interface SplitPaneProps {
@@ -80,7 +82,7 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
   }, []);
 
   const keyOf = useCallback((paneId: string) => `${id}.${paneId}`, [id]);
-  const chosenCollapsed = useCallback((pane: PaneSpec) => Boolean(pane.collapsible && collapsedMap[keyOf(pane.id)]), [collapsedMap, keyOf]);
+  const chosenCollapsed = useCallback((pane: PaneSpec) => Boolean(pane.collapsible && (collapsedMap[keyOf(pane.id)] ?? pane.collapsed)), [collapsedMap, keyOf]);
   const desiredWidth = useCallback((pane: PaneSpec) => paneSizes[keyOf(pane.id)] ?? pane.size ?? 0, [paneSizes, keyOf]);
 
   // Fit to the container without touching saved preferences: shrink fixed

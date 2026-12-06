@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { Input, Textarea } from "@/ui";
-import { placeholderFor, type FieldProps } from "./common";
+import { oneLine, placeholderFor, type FieldProps } from "./common";
 import { asText, useBinding } from "./binding";
 import { FieldShell } from "./FieldShell";
 
-/** `string`: one line. */
+/** `string`: one line, wrapping onto more as it grows so a long one reads whole. Enter adds nothing. */
 export function StringField({ field, path, showKey }: FieldProps) {
   const { value, change, commit, focus } = useBinding(field, path);
   return (
     <FieldShell field={field} path={path} showKey={showKey}>
-      <Input value={asText(value)} placeholder={placeholderFor(field)} onChange={(event) => change(event.target.value)} onBlur={commit} onFocus={focus} />
+      <Textarea
+        rows={1}
+        maxRows={6}
+        className="app-textarea--line"
+        value={asText(value)}
+        placeholder={placeholderFor(field)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
+        onChange={(event) => change(oneLine(event.target.value))}
+        onBlur={commit}
+        onFocus={focus}
+      />
     </FieldShell>
   );
 }

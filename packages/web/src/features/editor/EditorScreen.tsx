@@ -4,27 +4,24 @@ import { useTopBar, type TopBarConfig } from "@/app/chrome";
 import type { BuilderSource } from "@/features/builder/useArrange";
 import { ChatHeadActions } from "@/features/chat/ChatHeadActions";
 import { ChatPanel } from "@/features/chat/ChatPanel";
+import { useAssistantReady } from "@/features/chat/ready";
 import { useChatUi } from "@/features/chat/store";
 import { EntryForm } from "@/features/content/EntryForm";
 import { PreviewPane } from "@/features/preview/PreviewPane";
+import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
-import { fileName, friendlyLabel } from "@/lib/format";
+import { entryName, fileName, friendlyLabel } from "@/lib/format";
 import { useSite } from "@/lib/stores/site";
-import type { PreviewMode } from "@/lib/stores/ui";
-import { EmptyState, ErrorState, IconButton, SegmentedControl, Skeleton, SplitPane, Tag, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
+import { usePreviewStatus } from "@/lib/stores/preview";
+import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Tag, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
-const PANES: PaneSpec[] = [
-  { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true },
-  { id: "preview", label: "Preview", min: 320, collapsible: true },
-  { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true },
-];
-
-const MODES: Array<{ value: PreviewMode; label: string; title: string }> = [
-  { value: "proposed", label: "Proposed", title: "Your site with the unpublished changes" },
-  { value: "live", label: "Live site", title: "What visitors see now" },
-  { value: "split", label: "Side by side", title: "Proposed next to the live site" },
-];
+const FORM: PaneSpec = { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true };
+const PREVIEW: PaneSpec = { id: "preview", label: "Preview", min: 320, collapsible: true };
+const CHAT: PaneSpec = { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true };
+/** Without a key the assistant can only say how to connect it, so it starts folded to its rail. */
+const PANES_NO_KEY: PaneSpec[] = [FORM, PREVIEW, { ...CHAT, collapsed: true }];
+const PANES: PaneSpec[] = [FORM, PREVIEW, CHAT];
 
 function CollapseButton({ paneId, side }: { paneId: string; side: "left" | "right" }) {
   const controls = usePaneControls(paneId);
@@ -57,7 +54,7 @@ function useEntryHeader(): void {
   const config: TopBarConfig = {
     crumbs: [
       collection ? { label: collection.label, to: `/sites/${siteId}/c/${encodeURIComponent(collection.id)}` } : { label: "Editor" },
-      { label: entry?.title ?? (path ? friendlyLabel(path) : "Choose a page") },
+      { label: entry ? entryName(entry.path, entry.title) : path ? friendlyLabel(path) : "Choose a page" },
     ],
     tag:
       entry?.status === "modified"
@@ -140,6 +137,8 @@ function FormPane() {
 
 function PreviewPaneShell() {
   const { siteId, urlPath, navigate, previewMode, setPreviewMode, setSelection, entry, formStore } = useEditor();
+  const hasLive = Boolean(usePreviewStatus(siteId)?.baselineUrl);
+  const compare = hasLive && previewMode === "split";
   const chat = usePaneControls("chat");
   const form = usePaneControls("form");
   // Text (or an image) that is part of the design goes to the assistant, with the selection as its context.
@@ -173,13 +172,18 @@ function PreviewPaneShell() {
     [entry, formStore, form],
   );
   return (
-    <section className="g-pane app-pane" aria-label="Preview">
+    <section className="g-pane app-pane app-pane--preview" aria-label="Preview">
       <PaneHead paneId="preview" side="right">
-        <SegmentedControl label="Preview mode" options={MODES} value={previewMode} onChange={setPreviewMode} />
+        <WidthControl />
+        {hasLive ? (
+          <span className="app-compare" title="Your changes beside the site visitors see now">
+            <Toggle label="Compare with live site" checked={compare} onChange={(on) => setPreviewMode(on ? "split" : "proposed")} />
+          </span>
+        ) : null}
         <span className="g-toolbar__spacer" />
       </PaneHead>
       <div className="app-pane__fill">
-        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={previewMode} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} />
+        <PreviewPane siteId={siteId} urlPath={urlPath} onNavigate={navigate} mode={compare ? "split" : "proposed"} onSelection={setSelection} onAsk={ask} onShowForm={showForm} builder={builder} widths={false} />
       </div>
     </section>
   );
@@ -201,6 +205,7 @@ function ChatPane({ initialMessage }: { initialMessage?: string }) {
 
 function EditorLayout() {
   useEntryHeader();
+  const ready = useAssistantReady();
   const [params, setParams] = useSearchParams();
   // A request typed on Site home arrives as ?ask=…; hand it to the chat once and drop it from the URL.
   const ask = useRef(params.get("ask") ?? undefined);
@@ -217,7 +222,7 @@ function EditorLayout() {
   }, [params, setParams]);
 
   return (
-    <SplitPane id="editor" panes={PANES} className="app-editor">
+    <SplitPane id="editor" panes={ready === false ? PANES_NO_KEY : PANES} className="app-editor">
       <FormPane />
       <PreviewPaneShell />
       <ChatPane initialMessage={ask.current} />

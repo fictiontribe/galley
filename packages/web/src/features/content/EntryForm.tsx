@@ -19,6 +19,8 @@ import { IssueSummary } from "./form/IssueSummary";
 import { pathKey } from "./form/paths";
 import { outsideKind } from "./form/outside";
 import { createFormStore, type FormStore } from "./form/store";
+import { splitSharing } from "./form/sharing";
+import { SharingCard } from "./SharingCard";
 import { EntrySessionAdditions, EntryTopAdditions } from "@/additions/places";
 import { EntryPanel } from "@/features/seo/EntryPanel";
 
@@ -104,7 +106,8 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   const scroller = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("form");
   const [showOriginal, setShowOriginal] = useState(() => params.get("original") === "1");
-  const [picker, setPicker] = useState(false);
+  /** The picker's starting value while it's open; null while closed. */
+  const [picker, setPicker] = useState<string | null>(null);
   const pickerResolve = useRef<((url: string | null) => void) | null>(null);
   const i18nQuery = useI18nEntry(siteId, entryPath, collection?.kind === "entries");
   const i18nDetail = i18nQuery.data ?? null;
@@ -136,18 +139,18 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   useReveal(store, scroller);
 
   const pickImage = useCallback(
-    () =>
+    (current?: string) =>
       new Promise<string | null>((resolve) => {
         pickerResolve.current?.(null);
         pickerResolve.current = resolve;
-        setPicker(true);
+        setPicker(current ?? "");
       }),
     [],
   );
   const closePicker = useCallback((url: string | null) => {
     pickerResolve.current?.(url);
     pickerResolve.current = null;
-    setPicker(false);
+    setPicker(null);
   }, []);
 
   const i18nRef = useMemo(
@@ -178,6 +181,7 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
 
   const fields = useStableFields(entry.fields);
   const { main, extra } = useMemo(() => splitFields(fields, collection), [fields, collection]);
+  const sharing = useMemo(() => splitSharing(main, collection), [main, collection]);
   const switchMode = async (next: Mode) => {
     if (next === mode) return;
     if (next === "source") await store.actions.flush();
@@ -217,9 +221,9 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
         ) : (
           <>
             <IssueSummary fields={fields} />
-            {entry.url ? <EntryPanel /> : null}
+            {entry.url && !sharing ? <EntryPanel /> : null}
             <div className="app-form__fields">
-              <FieldList fields={main} extraFields={extra} basePath={[]} showKeys />
+              <FieldList fields={main} skip={sharing?.keys} extraFields={extra} basePath={[]} showKeys />
             </div>
             {entry.body !== null ? (
               <>
@@ -231,10 +235,11 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
                 </Suspense>
               </>
             ) : null}
+            {sharing ? <SharingCard split={sharing} panel={entry.url ? <EntryPanel /> : null} /> : null}
           </>
         )}
       </div>
-      <MediaPicker siteId={siteId} open={picker} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
+      <MediaPicker siteId={siteId} open={picker !== null} current={picker ?? undefined} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
     </FormContext.Provider>
   );
 });

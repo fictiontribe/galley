@@ -3,7 +3,7 @@ import type { Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { BodyAddonAdditions } from "@/additions/places";
 import { count } from "@/lib/format";
-import { ProofMark, keyName } from "@/ui";
+import { EditMark, ProofMark, keyName } from "@/ui";
 import { CodeEditor, type CodeEditorHandle } from "@/ui/form/CodeEditor";
 import { insertLink, toggleLinePrefix, toggleWrap, wordCount } from "@/ui/form/markdownText";
 import { ToolButton } from "@/ui/form/ToolButton";
@@ -78,10 +78,7 @@ export function BodyEditor() {
           Main text
         </span>
         {edited ? (
-          <span className="g-field__state">
-            <ProofMark kind="caret" />
-            Edited
-          </span>
+          <EditMark />
         ) : null}
         <span className="app-field-aside">
           <BodyState />

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Field } from "@galley/core/types";
 import { rowWindow, scrollToRow } from "@/features/content/collection/window";
 import { dropTarget, isLowerHalf } from "@/features/content/fields/items/reorder";
+import { oneLine } from "@/features/content/fields/common";
 import { labelForPath, previewValue } from "@/features/content/form/labels";
 import { insertLink, toggleLinePrefix, toggleWrap, wordCount } from "@/ui/form/markdownText";
 import { minimalChange } from "@/ui/form/minimalChange";
@@ -101,5 +102,12 @@ describe("plain names for fields", () => {
     expect(previewValue(true)).toBe("on");
     expect(previewValue(["a", "b"])).toBe("a, b");
     expect(previewValue("Hi")).toBe("“Hi”");
+  });
+});
+
+describe("one-line fields", () => {
+  it("turn pasted line breaks into spaces", () => {
+    expect(oneLine("Coats for\nthe long\r\n afternoon")).toBe("Coats for the long afternoon");
+    expect(oneLine("No breaks here")).toBe("No breaks here");
   });
 });

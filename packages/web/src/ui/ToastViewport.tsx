@@ -10,6 +10,10 @@ function ToastItem({ toast }: { toast: Toast }) {
   const dismiss = useToasts((s) => s.dismiss);
   const [paused, setPaused] = useState(false);
   const remaining = useRef(toast.duration ?? (toast.action || toast.tone === "danger" ? 0 : 6000));
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (toast.focus) first.current?.focus();
+  }, [toast.focus]);
 
   useEffect(() => {
     if (paused || remaining.current <= 0) return;
@@ -22,10 +26,11 @@ function ToastItem({ toast }: { toast: Toast }) {
   }, [paused, dismiss, toast.id]);
 
   const urgent = toast.tone === "danger";
+  // An error interrupts (role="alert"); anything else is read out by the viewport's standing live region.
   return (
     <div
       className={cx("g-toast", toast.tone !== "neutral" && `g-toast--${toast.tone}`, "app-toast")}
-      role={urgent ? "alert" : "status"}
+      role={urgent ? "alert" : undefined}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -34,18 +39,22 @@ function ToastItem({ toast }: { toast: Toast }) {
       <ProofMark kind={MARK[toast.tone]} />
       <span className="g-toast__title">{toast.title}</span>
       <div className="g-toast__actions">
-        {toast.action ? (
-          <Button
-            size="sm"
-            variant={urgent ? "secondary" : "quiet"}
-            onClick={() => {
-              toast.action?.onClick();
-              dismiss(toast.id);
-            }}
-          >
-            {toast.action.label}
-          </Button>
-        ) : null}
+        {[toast.action, toast.also].map((action, index) =>
+          action ? (
+            <Button
+              key={index}
+              ref={index === 0 ? first : undefined}
+              size="sm"
+              variant={urgent && index === 0 ? "secondary" : "quiet"}
+              onClick={() => {
+                action.onClick();
+                dismiss(toast.id);
+              }}
+            >
+              {action.label}
+            </Button>
+          ) : null,
+        )}
         <IconButton icon="close" label="Dismiss" onClick={() => dismiss(toast.id)} tooltip={false} />
       </div>
       {toast.body ? <span className="g-toast__body">{toast.body}</span> : null}
@@ -99,12 +108,15 @@ export function ToastViewport({ children }: ToastViewportProps) {
   const toasts = useToasts((s) => s.toasts);
   const region = useRef<HTMLDivElement>(null);
   useToastRoom(region);
+  // The toasts go into a live region that is always there: a status node added together with its words is often not read out.
   return (
     <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label="Notifications">
       {children}
-      {toasts.map((toast) => (
-        <ToastItem key={toast.id} toast={toast} />
-      ))}
+      <div className="app-toast-list" aria-live="polite">
+        {toasts.map((toast) => (
+          <ToastItem key={toast.id} toast={toast} />
+        ))}
+      </div>
     </div>
   );
 }

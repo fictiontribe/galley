@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { MediaItem } from "@galley/core/types";
 import "@/styles/media.css";
@@ -44,6 +44,7 @@ export function MediaScreen() {
   const may = useMay();
   const [storageOpen, setStorageOpen] = useState(false);
   const [unusedOnly, setUnusedOnly] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const bucket = storage.data?.bucket.connected ? storage.data.bucket : null;
   const images = storage.data?.images.connected ? storage.data.images : null;
 
@@ -110,8 +111,11 @@ export function MediaScreen() {
               <Button variant="secondary" icon="play" onClick={() => setMakingVideo(true)}>
                 Generate a video
               </Button>
-              <Button variant="primary" icon="plus" onClick={() => setGenerating(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setGenerating(true)}>
                 Generate an image
+              </Button>
+              <Button variant="primary" icon="upload" onClick={() => fileInput.current?.click()}>
+                Upload
               </Button>
             </>
           }
@@ -120,15 +124,15 @@ export function MediaScreen() {
           <Icon name="globe" />
           <p>
             {images
-              ? `New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files go to ${bucket?.config ? `${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket})` : "the site’s repository"}.`
+              ? `New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files ${bucket?.config ? `go to ${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket})` : "are kept with the site’s pages"}.`
               : bucket?.config
                 ? `New files go to ${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket}) and are loaded from ${bucket.config.publicUrl.replace(/^https?:\/\//, "")}.`
-                : "New files are kept in the site’s repository, with its pages."}
+                : "New files are kept with the site’s pages."}
             {bucket?.trialAddress ? " The r2.dev address is for trying out: connect a custom domain before the site goes live." : ""}
           </p>
           {may("PUT /api/sites/:siteId/media/storage") ? (
             <Button size="sm" variant="secondary" onClick={() => setStorageOpen(true)}>
-              {bucket || images ? "Storage settings" : "Keep media outside the repository"}
+              Storage settings
             </Button>
           ) : null}
         </div>
@@ -148,6 +152,7 @@ export function MediaScreen() {
             onSelect={(item) => setSelectedPath(item?.path ?? null)}
             onGenerate={() => setGenerating(true)}
             unusedOnly={unusedOnly}
+            fileInput={fileInput}
             toolbar={
               <>
                 <SegmentedControl label="Show" options={KINDS} value={kind} onChange={setKind} />
@@ -155,7 +160,7 @@ export function MediaScreen() {
               </>
             }
           />
-          <MediaDetails siteId={siteId} item={selected} onDelete={requestDelete} />
+          {selected ? <MediaDetails siteId={siteId} item={selected} onDelete={requestDelete} /> : null}
         </div>
       </div>
       <Dialog open={generating} onClose={() => setGenerating(false)} title="Generate an image" size="xl">

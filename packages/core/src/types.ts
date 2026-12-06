@@ -1089,6 +1089,13 @@ export type HostToOverlay =
    */
   | { galley: 1; type: "appearance"; accent: string; theme: "light" | "dark" }
   /**
+   * How much the app shrinks the frame to fit its pane (0 < scale ≤ 1; the
+   * desktop layout drawn at 1280 px in a narrow pane). The overlay draws its
+   * controls, labels and outlines that much larger, so they keep their real
+   * size on screen.
+   */
+  | { galley: 1; type: "scale"; scale: number }
+  /**
    * Arrange mode on or off, and everything it needs: the entry's sections,
    * whether they may be changed (`editable` false hides the handles), the
    * selected section (`<field>.<index>`, the host's truth), and `settling`

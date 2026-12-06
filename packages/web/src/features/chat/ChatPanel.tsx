@@ -6,8 +6,9 @@ import { invalidate, useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { usePlaceWords } from "@/lib/where";
 import { keys } from "@/lib/sync";
-import { ConfirmDialog, EmptyState, ErrorState, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Icon, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
 import { checkAttachments } from "./attachments";
+import { useAssistantReady } from "./ready";
 import { useThreads } from "./ChatHeadActions";
 import { Composer, type PendingAttachment } from "./Composer";
 import { MessageView } from "./MessageView";
@@ -90,8 +91,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   const publishes = useWhoPublishes();
   const threads = useThreads(siteId);
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
-  const { managed, disabled: aiDisabled } = useManagedAi();
-  const keyReady = aiDisabled ? false : settings.data ? settings.data.secrets.some((secret) => secret.name === "anthropic" && secret.configured) : null;
+  const keyReady = useAssistantReady();
 
   // The first time a site's assistant opens, it continues the most recent conversation.
   useEffect(() => {
@@ -281,7 +281,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
       ) : null}
       {effective.selection ? (
         <span className="chat-chip" title="The text you picked on the page">
-          <ProofMark kind="caret" />
+          <Icon name="quote" />
           <span className="chat-chip__text">“{effective.selection.text}”</span>
           <IconButton icon="close" label="Don’t mention the selected text" size="sm" tooltip={false} onClick={() => setDropped((current) => ({ ...current, selection: effective.selection?.text ?? null }))} />
         </span>
@@ -315,60 +315,51 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
       <p className="g-sr" role="status" aria-live="polite">
         {announce}
       </p>
-      <div className="g-pane__foot chat-foot">
-        {allowBuild ? (
-          <div className="chat-mode">
-            <SegmentedControl
-              label="What the assistant may change"
-              options={MODES}
-              value={mode}
-              onChange={(next) => {
-                if (next === "build" && !buildConfirmed) setAskBuild(true);
-                else setMode(next);
-              }}
-            />
-            <span className="chat-mode__line">{MODE_LINE[mode]}</span>
-          </div>
-        ) : null}
-        {sendError ? (
-          <p className="g-error-text chat-send-error" role="alert">
-            <ProofMark kind="bang" />
-            <span>{sendError}</span>
-          </p>
-        ) : null}
-        {problems.map((problem) => (
-          <p key={problem} className="g-error-text" role="alert">
-            <ProofMark kind="bang" />
-            <span>{problem}</span>
-          </p>
-        ))}
-        <Composer
-          textareaRef={composer}
-          value={draft}
-          onChange={setDraft}
-          onSend={() => void send(draft, { fromComposer: true })}
-          onStop={stop}
-          busy={busy}
-          disabled={sending || keyReady === false}
-          locked={keyReady === false}
-          placeholder={
-            keyReady === false
-              ? managed
-                ? aiDisabled
-                  ? "AI is switched off for this site"
-                  : "The assistant isn't connected for this site yet"
-                : "Connect the assistant to ask for changes"
-              : busy
-                ? "Working… you can type the next request"
-                : "Ask for a change…"
-          }
-          history={promptHistory(thread)}
-          attachments={attachments}
-          onAttach={(files) => void addFiles(files)}
-          onRemoveAttachment={(id) => setAttachments((current) => current.filter((file) => file.id !== id))}
-          top={effective.urlPath || effective.selection ? chips : undefined}
-        />
-      </div>
+      {keyReady === false ? null : (
+        <div className="g-pane__foot chat-foot">
+          {allowBuild ? (
+            <div className="chat-mode">
+              <SegmentedControl
+                label="What the assistant may change"
+                options={MODES}
+                value={mode}
+                onChange={(next) => {
+                  if (next === "build" && !buildConfirmed) setAskBuild(true);
+                  else setMode(next);
+                }}
+              />
+              <span className="chat-mode__line">{MODE_LINE[mode]}</span>
+            </div>
+          ) : null}
+          {sendError ? (
+            <p className="g-error-text chat-send-error" role="alert">
+              <ProofMark kind="bang" />
+              <span>{sendError}</span>
+            </p>
+          ) : null}
+          {problems.map((problem) => (
+            <p key={problem} className="g-error-text" role="alert">
+              <ProofMark kind="bang" />
+              <span>{problem}</span>
+            </p>
+          ))}
+          <Composer
+            textareaRef={composer}
+            value={draft}
+            onChange={setDraft}
+            onSend={() => void send(draft, { fromComposer: true })}
+            onStop={stop}
+            busy={busy}
+            disabled={sending}
+            placeholder={busy ? "Working… you can type the next request" : "Ask for a change…"}
+            history={promptHistory(thread)}
+            attachments={attachments}
+            onAttach={(files) => void addFiles(files)}
+            onRemoveAttachment={(id) => setAttachments((current) => current.filter((file) => file.id !== id))}
+            top={effective.urlPath || effective.selection ? chips : undefined}
+          />
+        </div>
+      )}
       <ConfirmDialog
         open={askBuild}
         onClose={() => setAskBuild(false)}

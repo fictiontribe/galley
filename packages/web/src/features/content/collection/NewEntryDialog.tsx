@@ -5,7 +5,7 @@ import { useSite } from "@/lib/stores/site";
 import { Button, Dialog, ErrorState, Field, Input, Select, Textarea, Toggle } from "@/ui";
 import { TagInput } from "@/ui/form/TagInput";
 import { MediaPicker } from "@/features/media/MediaPicker";
-import { placeholderFor } from "../fields/common";
+import { keyAddsToLabel, placeholderFor } from "../fields/common";
 import { emptyValue } from "../form/scaffold";
 import { cleanSlugInput, newEntryBody, slugProblem, suggestSlug, urlForSlug } from "./slug";
 
@@ -209,7 +209,7 @@ export function NewEntryDialog({ siteId, collection, open, onClose, onCreated }:
           </span>
         </Field>
         {(template ? [] : asked).map((field) => (
-          <Field key={field.key} label={field.label} fieldKey={field.key} hint={field.description}>
+          <Field key={field.key} label={field.label} fieldKey={keyAddsToLabel(field.key, field.label) ? field.key : undefined} hint={field.description}>
             <RequiredControl field={field} siteId={siteId} value={values[field.key] ?? null} onChange={(value) => setValues((current) => ({ ...current, [field.key]: value }))} />
           </Field>
         ))}

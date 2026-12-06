@@ -5,7 +5,7 @@ import { count } from "@/lib/format";
 import { ProofMark } from "@/ui";
 import { useForm, useFormState } from "../form/context";
 import { getAt, isObject, pathKey } from "../form/paths";
-import { inferField } from "./common";
+import { inferField, keyAddsToLabel } from "./common";
 import { FieldControl } from "./FieldControl";
 
 export interface FieldListProps {
@@ -17,6 +17,8 @@ export interface FieldListProps {
   skip?: readonly string[];
   /** Fields this entry carries that the site's fields don't describe (top level). */
   extraFields?: readonly Field[];
+  /** List the object's undescribed keys under "Other fields" (default true; off where another list already does). */
+  others?: boolean;
 }
 
 /** The "…Alt" sibling of an image field, edited with the image. */
@@ -39,7 +41,7 @@ function OtherFields({ fields, basePath, showKeys }: { fields: Field[]; basePath
         <div className="app-other__body">
           <p className="g-hint app-other__note">These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them.</p>
           {fields.map((field) => (
-            <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys} />
+            <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys && keyAddsToLabel(field.key, field.label)} />
           ))}
         </div>
       ) : null}
@@ -53,7 +55,7 @@ function OtherFields({ fields, basePath, showKeys }: { fields: Field[]; basePath
  * "Other fields", so nothing is ever dropped.
  */
 export const FieldList = memo(
-  function FieldList({ fields, basePath, showKeys, skip = [], extraFields = [] }: FieldListProps) {
+  function FieldList({ fields, basePath, showKeys, skip = [], extraFields = [], others: withOthers = true }: FieldListProps) {
     const { store } = useForm();
     const dataKeys = useFormState(
       useShallow((state) => {
@@ -74,6 +76,7 @@ export const FieldList = memo(
     }, [fields, skip]);
 
     const others = useMemo(() => {
+      if (!withOthers) return [];
       const known = new Set([...fields.map((field) => field.key), ...skip]);
       const extra = extraFields.filter((field) => !field.hidden && !known.has(field.key));
       for (const field of extra) known.add(field.key);
@@ -81,16 +84,16 @@ export const FieldList = memo(
       const object = getAt(store.getState().data, basePath);
       const inferred = dataKeys.filter((key) => !known.has(key)).map((key) => inferField(key, isObject(object) ? object[key] : undefined));
       return [...extra, ...inferred];
-    }, [fields, skip, extraFields, dataKeys, store, basePath]);
+    }, [fields, skip, extraFields, dataKeys, store, basePath, withOthers]);
 
     return (
       <>
         {shown.map((field) => (
-          <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys} altField={alts.get(field.key)} />
+          <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys && keyAddsToLabel(field.key, field.label)} altField={alts.get(field.key)} />
         ))}
         {others.length > 0 ? <OtherFields fields={others} basePath={basePath} showKeys={showKeys} /> : null}
       </>
     );
   },
-  (a, b) => a.fields === b.fields && a.skip === b.skip && a.extraFields === b.extraFields && a.showKeys === b.showKeys && pathKey(a.basePath) === pathKey(b.basePath),
+  (a, b) => a.fields === b.fields && a.skip === b.skip && a.extraFields === b.extraFields && a.showKeys === b.showKeys && a.others === b.others && pathKey(a.basePath) === pathKey(b.basePath),
 );

@@ -2,11 +2,12 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import type { FileChange } from "@galley/core/types";
 import { ProofRowAdditions } from "@/additions/places";
 import { useSiteId } from "@/additions/hooks";
-import { dirName, fileName, mediaFacts } from "@/lib/format";
+import { FilePath } from "@/components/FileChangeRow";
+import { mediaFacts } from "@/lib/format";
 import { useChanges } from "@/lib/stores/changes";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ChangeCount, ConfirmDialog, type BadgeTone } from "@/ui";
-import { discardCopy, orderedPaths, type ChangeGroup } from "./changes";
+import { discardCopy, orderedPaths, showsLineTally, type ChangeGroup } from "./changes";
 import { useChangeName, useCollections } from "./useNames";
 
 const STATUS: Record<FileChange["status"], { label: string; tone: BadgeTone }> = {
@@ -26,19 +27,9 @@ function Row({ siteId, change, current, onSelect, onDiscard }: { siteId: string 
           <span className="g-file__title">
             {title}
           </span>
-          <span className="g-file__path">
-            {dirName(change.path)}
-            <b>{fileName(change.path)}</b>
-            {change.media ? ` · ${mediaFacts(change.media)}` : null}
-          </span>
+          <FilePath path={change.path}>{change.media ? ` · ${mediaFacts(change.media)}` : null}</FilePath>
         </span>
-        {change.binary ? (
-          <span className="g-tally">
-            <span className="g-tally__chg">image</span>
-          </span>
-        ) : (
-          <ChangeCount additions={change.additions} deletions={change.deletions} />
-        )}
+        {showsLineTally(change) ? <ChangeCount additions={change.additions} deletions={change.deletions} /> : null}
       </button>
       {/* Beside the row's button, not inside it: an addition may hold controls of its own, which a button can't. */}
       {siteId ? <ProofRowAdditions siteId={siteId} path={change.path} status={change.status} /> : null}

@@ -8,8 +8,8 @@ import { useChanges } from "@/lib/stores/changes";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { placeWords } from "@/lib/where";
 import { useSite } from "@/lib/stores/site";
-import { notify } from "@/lib/stores/toasts";
-import { Button, Checkbox, Dialog, Field, Input, ProofMark, SegmentedControl, buttonClass } from "@/ui";
+import { notify, useToasts } from "@/lib/stores/toasts";
+import { Button, Checkbox, Dialog, Field, Input, ProofMark, buttonClass } from "@/ui";
 import { useChangeName } from "./useNames";
 import { publishOutcome, type PublishOutcome } from "./publishOutcome";
 import { sendNow } from "./sendNow";
@@ -20,6 +20,7 @@ import { PublishDeployNote, onlineOutcome } from "@/features/deploy/Online";
 import { useDeployStatus } from "@/features/deploy/useDeploy";
 import { useMay } from "@/lib/may";
 import { combineLocalDateTime, defaultScheduleInputs, formatScheduledTime, invalidateSchedules, localTimeZone } from "./useSchedules";
+import { UndoPublishDialog, type UndoableVersion } from "./UndoPublishDialog";
 import "./proof.css";
 
 export interface PublishDialogProps {
@@ -115,9 +116,16 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const [scheduleDate, setScheduleDate] = useState(() => defaultScheduleInputs().date);
   const [scheduleTime, setScheduleTime] = useState(() => defaultScheduleInputs().time);
   const [deployScheduled, setDeployScheduled] = useState(true);
-  const maySchedule = useMay()("POST /api/sites/:siteId/schedules");
+  const may = useMay();
+  const maySchedule = may("POST /api/sites/:siteId/schedules");
+  /** The version the toast's Undo asks about, with the site it was published on. */
+  const [undoing, setUndoing] = useState<{ siteId: string; version: UndoableVersion } | null>(null);
+  const toastId = useRef<number | null>(null);
   const touched = useRef(false);
-  const online = Boolean(useDeployStatus(siteId).data?.config);
+  const deployConfig = useDeployStatus(siteId).data?.config;
+  const online = Boolean(deployConfig);
+  // Published here, live only when someone puts it live: the result stays open with its Put live (PublishDeployNote).
+  const putLiveLater = Boolean(deployConfig && !deployConfig.autoDeploy);
   const messageInput = useRef<HTMLInputElement>(null);
   const tz = localTimeZone();
   const scheduledIso = combineLocalDateTime(scheduleDate, scheduleTime);
@@ -128,6 +136,16 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const all = chosen.length === files.length;
   // Asked only while the dialog is open: what the plugins' checks say about exactly what is ticked.
   const check = usePublishCheck(siteId, open && !outcome ? files : NO_FILES, all ? undefined : chosen.map((file) => file.path));
+
+  // The success toast's Undo belongs to the site it was published on: it goes when another site opens (or none).
+  useEffect(
+    () => () => {
+      if (toastId.current !== null) useToasts.getState().dismiss(toastId.current);
+      toastId.current = null;
+      setUndoing(null);
+    },
+    [siteId],
+  );
 
   // Fresh each time it opens.
   useEffect(() => {
@@ -195,11 +213,21 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
         params: { siteId },
         body: { ...(text ? { message: text } : {}), ...(all ? {} : { paths: chosen.map((file) => file.path) }) },
       });
-      setOutcome(publishOutcome(result, { message: text || "these changes", mode, hosted }));
+      const done = onlineOutcome(publishOutcome(result, { message: text || "these changes", mode, hosted }), online);
       invalidate(["site", siteId, "history"]);
       invalidate(["site", siteId, "git"]);
-      void useChanges.getState().refresh();
-      void useSite.getState().refresh();
+      // Both answers are in before the dialog goes, so the screen behind it is already current when focus lands.
+      await Promise.allSettled([useChanges.getState().refresh(), useSite.getState().refresh()]);
+      if ((done.kind === "published" || done.kind === "saved-local") && result.commit && !putLiveLater) {
+        // voice.md: a publish happens at once and offers Undo in a toast; focus goes to it.
+        const version = { commit: result.commit, message: text, date: new Date().toISOString() };
+        const undo = may("POST /api/sites/:siteId/revert") ? { label: "Undo", onClick: () => setUndoing({ siteId, version }) } : undefined;
+        const history = { label: "Version history", onClick: () => navigate(`/sites/${siteId}/history`) };
+        onClose();
+        toastId.current = notify({ tone: "success", title: done.title, body: done.body, action: undo ?? history, ...(undo ? { also: history } : {}), focus: true });
+        return;
+      }
+      setOutcome(done);
     } catch (error) {
       const shape = errorShape(error);
       setOutcome({
@@ -254,6 +282,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   };
 
   const isScheduling = timing === "later";
+  const canPublish = chosen.length > 0 && (!isScheduling || scheduleValid);
+  const only = files.length === 1 ? files[0] : undefined;
   const verb = isScheduling
     ? `Schedule ${count(chosen.length, "change")}`
     : mode === "pull-request"
@@ -271,6 +301,11 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   if (!outcome) {
     footer = (
       <>
+        {maySchedule && files.length > 0 ? (
+          <Button variant="quiet" className="publish-later" onClick={() => setTiming(isScheduling ? "now" : "later")} disabled={busy}>
+            {isScheduling ? "Back" : "Schedule…"}
+          </Button>
+        ) : null}
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           Not yet
         </Button>
@@ -278,7 +313,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
           variant="primary"
           busy={busy}
           busyLabel={isScheduling ? "Scheduling…" : mode === "pull-request" ? "Sending…" : "Publishing…"}
-          disabled={chosen.length === 0 || (isScheduling && !scheduleValid)}
+          disabled={!canPublish}
           onClick={() => void publish()}
         >
           {verb}
@@ -339,104 +374,112 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={title} size="md" dismissible={!busy && !sending} footer={footer} hideTitle={Boolean(outcome)} initialFocus={outcome ? undefined : messageInput}>
-      {outcome ? (
-        <>
-          <Outcome outcome={outcome.title === "Scheduled" ? outcome : onlineOutcome(outcome, online)} />
-          {outcome.title !== "Scheduled" && (outcome.kind === "published" || outcome.kind === "saved-local" || outcome.kind === "not-sent") ? <PublishDeployNote siteId={siteId} /> : null}
-        </>
-      ) : files.length === 0 ? (
-        <p className="g-dialog__body">Nothing is waiting. Everything here already matches the live site.</p>
-      ) : (
-        <div className="publish-body">
-          {maySchedule ? (
-            <div className="publish-timing">
-              <SegmentedControl
-                label="When to publish"
-                value={timing}
-                onChange={setTiming}
-                options={[
-                  { value: "now", label: mode === "pull-request" ? "Send now" : "Publish now" },
-                  { value: "later", label: "Schedule for later" },
-                ]}
-              />
-            </div>
-          ) : null}
-          {isScheduling ? (
-            <div className="publish-schedule">
-              <div className="publish-schedule__grid">
-                <Field label="Publish date">
-                  <Input type="date" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
-                </Field>
-                <Field label="Publish time">
-                  <Input type="time" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)} />
-                </Field>
-              </div>
-              <p className={scheduleValid ? "publish-schedule__summary" : "publish-schedule__summary publish-schedule__summary--error"}>
-                {scheduledIso && scheduleValid
-                  ? `Goes live ${formatScheduledTime(scheduledIso, tz)} · ${tz}`
-                  : "Choose a date and time in the future."}
-              </p>
-              <p className="publish-schedule__note">
-                Scheduled changes are held safely outside your draft so you can keep editing and publishing other pages right away.
-              </p>
-              {online ? (
-                <Checkbox
-                  checked={deployScheduled}
-                  onChange={setDeployScheduled}
-                  label="Deploy automatically after publishing"
-                  description="Starts a production deploy as soon as this release publishes."
-                />
-              ) : null}
-            </div>
-          ) : (
-            <p className="publish-mode">
-              <ProofMark kind={mode === "pull-request" ? "send" : "reg"} />
-              <span>{modeText}</span>
-            </p>
-          )}
-          <Field label="Note for version history" hint="One line, in plain words. Shown in Version history.">
-            {/* Always the same input, so focus stays put while a suggestion is on its way. */}
-            <Input
-              ref={messageInput}
-              value={message}
-              maxLength={120}
-              placeholder={suggesting && !message ? "Suggesting a note…" : "What changed, in a few words"}
-              aria-busy={suggesting && !message ? true : undefined}
-              onChange={(event) => {
-                touched.current = true;
-                setMessage(event.target.value.replace(/[\r\n]+/g, " "));
-              }}
-            />
-          </Field>
-          <PublishNoticeAdditions siteId={siteId} paths={chosen.map((file) => file.path)} />
-          {check.refusal || check.warnings.length > 0 ? <PluginWarnings check={check} /> : null}
-          <fieldset className="app-fieldset">
-            <legend className="g-label">{files.length === 1 ? "What goes" : `What goes · ${chosen.length} of ${files.length}`}</legend>
-            <ul className="publish-list">
-              {files.map((file) => (
-                <li key={file.path}>
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={title}
+        description={only && !outcome ? `${nameOf(only)}: ${only.summary.charAt(0).toLowerCase()}${only.summary.slice(1)}` : undefined}
+        size="md"
+        dismissible={!busy && !sending}
+        footer={footer}
+        hideTitle={Boolean(outcome)}
+        initialFocus={outcome ? undefined : messageInput}
+      >
+        {outcome ? (
+          <>
+            <Outcome outcome={outcome} />
+            {outcome.kind === "not-sent" || outcome.kind === "published" || outcome.kind === "saved-local" ? <PublishDeployNote siteId={siteId} /> : null}
+          </>
+        ) : files.length === 0 ? (
+          <p className="g-dialog__body">Nothing is waiting. Everything here already matches the live site.</p>
+        ) : (
+          <div className="publish-body">
+            {isScheduling ? (
+              <div className="publish-schedule">
+                <div className="publish-schedule__grid">
+                  <Field label="Publish date">
+                    <Input type="date" autoFocus value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
+                  </Field>
+                  <Field label="Publish time">
+                    <Input type="time" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)} />
+                  </Field>
+                </div>
+                <p className={scheduleValid ? "publish-schedule__summary" : "publish-schedule__summary publish-schedule__summary--error"}>
+                  {scheduledIso && scheduleValid
+                    ? `Goes live ${formatScheduledTime(scheduledIso, tz)} · ${tz}`
+                    : "Choose a date and time in the future."}
+                </p>
+                <p className="publish-schedule__note">
+                  Scheduled changes are held safely outside your draft so you can keep editing and publishing other pages right away.
+                </p>
+                {online ? (
                   <Checkbox
-                    checked={!left.has(file.path)}
-                    onChange={(checked) =>
-                      setLeft((current) => {
-                        const next = new Set(current);
-                        if (checked) next.delete(file.path);
-                        else next.add(file.path);
-                        return next;
-                      })
-                    }
-                    label={nameOf(file)}
-                    description={file.summary}
+                    checked={deployScheduled}
+                    onChange={setDeployScheduled}
+                    label="Deploy automatically after publishing"
+                    description="Starts a production deploy as soon as this release publishes."
                   />
-                  <span className="publish-list__meta">{file.status === "added" ? "New" : file.status === "deleted" ? "Deleted" : "Edited"}</span>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          {author ? <AuthorSmallPrint siteId={siteId} author={author} onNavigate={onClose} /> : null}
-        </div>
-      )}
-    </Dialog>
+                ) : null}
+              </div>
+            ) : (
+              <p className="publish-mode">
+                <ProofMark kind={mode === "pull-request" ? "send" : "reg"} />
+                <span>{modeText}</span>
+              </p>
+            )}
+            <Field label="Note for version history">
+              {/* Always the same input, so focus stays put while a suggestion is on its way. */}
+              <Input
+                ref={messageInput}
+                value={message}
+                maxLength={120}
+                placeholder={suggesting && !message ? "Suggesting a note…" : "What changed, in a few words"}
+                aria-busy={suggesting && !message ? true : undefined}
+                onChange={(event) => {
+                  touched.current = true;
+                  setMessage(event.target.value.replace(/[\r\n]+/g, " "));
+                }}
+                onKeyDown={(event) => {
+                  // Enter that ends an IME composition is the IME's (Safari reports it as keyCode 229, not isComposing).
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+                  event.preventDefault();
+                  if (canPublish && !busy) void publish();
+                }}
+              />
+            </Field>
+            <PublishNoticeAdditions siteId={siteId} paths={chosen.map((file) => file.path)} />
+            {check.refusal || check.warnings.length > 0 ? <PluginWarnings check={check} /> : null}
+            {only ? null : (
+              <fieldset className="app-fieldset">
+                <legend className="g-label">{`What goes · ${chosen.length} of ${files.length}`}</legend>
+                <ul className="publish-list">
+                  {files.map((file) => (
+                    <li key={file.path}>
+                      <Checkbox
+                        checked={!left.has(file.path)}
+                        onChange={(checked) =>
+                          setLeft((current) => {
+                            const next = new Set(current);
+                            if (checked) next.delete(file.path);
+                            else next.add(file.path);
+                            return next;
+                          })
+                        }
+                        label={nameOf(file)}
+                        description={file.summary}
+                      />
+                      <span className="publish-list__meta">{file.status === "added" ? "New" : file.status === "deleted" ? "Deleted" : "Edited"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+            )}
+            {author ? <AuthorSmallPrint siteId={siteId} author={author} onNavigate={onClose} /> : null}
+          </div>
+        )}
+      </Dialog>
+      <UndoPublishDialog siteId={undoing?.siteId ?? siteId} version={undoing?.version ?? null} onClose={() => setUndoing(null)} />
+    </>
   );
 }

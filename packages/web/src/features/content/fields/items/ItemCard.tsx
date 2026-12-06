@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { FieldPath, JsonValue } from "@galley/core/types";
-import { Icon, Menu, ProofMark, cx, type MenuItem } from "@/ui";
+import { EditMark, Icon, Menu, ProofMark, cx, type MenuItem } from "@/ui";
 import { FormIcon } from "@/ui/form/FormIcon";
 import { ToolButton } from "@/ui/form/ToolButton";
 import { count } from "@/lib/format";
@@ -40,33 +40,14 @@ export interface ItemCardProps {
   renderBody: (itemPath: FieldPath, item: JsonValue | undefined) => ReactNode;
 }
 
-function EditMark({ path }: { path: FieldPath }) {
+function ItemEditMark({ path }: { path: FieldPath }) {
   const edits = useEditCount(path);
   const kind = useChangeKind(path);
   if (edits === 0) return null;
-  if (kind === "added") {
-    return (
-      <span className="g-field__state app-card-mark app-card-mark--new">
-        <ProofMark kind="caret" />
-        New
-      </span>
-    );
-  }
-  // Only moved (nothing inside changed): say so, with the proofreader's transpose mark.
-  if (kind === "moved" && edits === 1) {
-    return (
-      <span className="g-field__state app-card-mark">
-        <ProofMark kind="transpose" />
-        Moved
-      </span>
-    );
-  }
-  return (
-    <span className="g-field__state app-card-mark">
-      <ProofMark kind="caret" />
-      {edits === 1 ? "Edited" : count(edits, "edit")}
-    </span>
-  );
+  if (kind === "added") return <EditMark kind="new" className="app-card-mark" />;
+  // Only moved (nothing inside changed): say so.
+  if (kind === "moved" && edits === 1) return <EditMark kind="moved" className="app-card-mark" />;
+  return <EditMark className="app-card-mark">{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>;
 }
 
 /** One section (or list item): a folded head with its label and summary, the fields inside when open. */
@@ -142,7 +123,7 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
           </span>
         </button>
         <SectionHeaderAdditions siteId={siteId} entryPath={entryPath} listPath={listPath} index={index} open={open} />
-        <EditMark path={itemPath} />
+        <ItemEditMark path={itemPath} />
         <span className="g-field__key app-card__key">{key}</span>
         <span className="app-card__actions">
           <ToolButton icon="arrow-up" label={`Move ${noun} up`} disabled={index === 0} onClick={() => controller.move(index, index - 1, id)} />

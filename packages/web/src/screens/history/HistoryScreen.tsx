@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import type { HistoryEntry, PublishResult } from "@galley/core/types";
+import type { HistoryEntry } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
 import { versionNote } from "./note";
 import { syncLine } from "./sync";
@@ -10,10 +10,11 @@ import { invalidate, setQueryData, useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
-import { placeWords, usePlaceWords } from "@/lib/where";
+import { usePlaceWords } from "@/lib/where";
 import { useHostedInstall } from "@/lib/stores/meta";
-import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, ProofMark, Skeleton, Spinner } from "@/ui";
+import { Badge, Button, EmptyState, ErrorState, PageHeader, ProofMark, Skeleton, Spinner } from "@/ui";
 import { sendNowWithToast } from "@/features/proof/sendNow";
+import { UndoPublishDialog } from "@/features/proof/UndoPublishDialog";
 import { ScheduledList } from "@/features/proof/ScheduledList";
 import { PutLiveButton } from "@/features/deploy/Online";
 import { useMay } from "@/lib/may";
@@ -168,32 +169,12 @@ function VersionRow({ item, onUndo, latest, first }: { item: HistoryEntry; onUnd
   );
 }
 
-function describeResult(siteId: string, result: PublishResult, item: HistoryEntry, hosted: boolean): void {
-  const when = absoluteTime(item.date);
-  if (!result.ok) {
-    notify({ tone: "danger", title: "Couldn’t undo this publish", body: `${result.error ?? "The undo didn’t go through."} Nothing was changed.`, detail: result.detail });
-  } else if (result.pushError) {
-    notify({
-      tone: "warning",
-      title: "Undone here, not live yet",
-      body: `The undo is recorded ${placeWords(hosted).recorded} but didn’t reach the shared copy. ${result.pushError}`,
-      detail: result.detail,
-      action: { label: "Send now", onClick: () => void sendNowWithToast(siteId) },
-    });
-  } else if (result.pullRequestUrl) {
-    notify({ tone: "success", title: "Sent for review", body: "A developer can approve the undo before it goes live.", action: { label: "View request", onClick: () => window.open(result.pullRequestUrl, "_blank", "noopener") } });
-  } else {
-    notify({ tone: "success", title: "Publish undone", body: `The site is back to how it was before ${when}. That undo is now in Version history too.` });
-  }
-}
-
 /** /sites/:siteId/history — published versions, undo a publish, get the latest from the host. */
 export function HistoryScreen() {
   const { siteId = "" } = useParams();
   useTopBar({ crumbs: [{ label: "Version history" }] });
   const history = useQuery(keys.history(siteId, PAGE), () => api("GET /api/sites/:siteId/history", { params: { siteId }, query: { limit: PAGE } }));
   const [undoing, setUndoing] = useState<HistoryEntry | null>(null);
-  const hosted = useHostedInstall();
   const mayUndo = useMay()("POST /api/sites/:siteId/revert");
   const items = history.data?.items ?? [];
 
@@ -234,28 +215,7 @@ export function HistoryScreen() {
         <ScheduledList siteId={siteId} compact />
         {body}
       </div>
-      <ConfirmDialog
-        open={Boolean(undoing)}
-        onClose={() => setUndoing(null)}
-        title="Undo this publish?"
-        body={
-          undoing
-            ? `This takes back “${undoing.message}” from ${absoluteTime(undoing.date)}. It adds a new version on top, so Version history keeps everything — and you can undo the undo.`
-            : ""
-        }
-        confirmLabel="Undo this publish"
-        busyLabel="Undoing…"
-        cancelLabel="Keep it"
-        tone="primary"
-        errorTitle="Couldn’t undo this publish"
-        onConfirm={async () => {
-          if (!undoing) return;
-          const result = await api("POST /api/sites/:siteId/revert", { params: { siteId }, body: { commit: undoing.commit } });
-          describeResult(siteId, result, undoing, hosted);
-          invalidate(["site", siteId, "history"]);
-          invalidate(keys.git(siteId));
-        }}
-      />
+      <UndoPublishDialog siteId={siteId} version={undoing} onClose={() => setUndoing(null)} />
     </div>
   );
 }

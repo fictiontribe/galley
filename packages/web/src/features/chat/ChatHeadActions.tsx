@@ -6,6 +6,7 @@ import { getQueryState, invalidate, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
 import { ConfirmDialog, Icon, IconButton, Menu, type MenuItem } from "@/ui";
+import { useAssistantReady } from "./ready";
 import { useChatUi } from "./store";
 
 /** The conversations of a site, most recent first. */
@@ -85,6 +86,7 @@ export function ChatHeadActions({ siteId }: { siteId: string }) {
   const [deleting, setDeleting] = useState<ChatThreadSummary | null>(null);
   const [renaming, setRenaming] = useState(false);
   const menuButton = useRef<HTMLButtonElement | null>(null);
+  const ready = useAssistantReady();
   const list = threads.data ?? [];
   const open = list.find((thread) => thread.id === current) ?? null;
 
@@ -126,26 +128,28 @@ export function ChatHeadActions({ siteId }: { siteId: string }) {
         </span>
       )}
       {renaming ? null : <span className="g-toolbar__spacer" />}
-      <IconButton icon="plus" label="New chat" disabled={current === null} onClick={() => setThread(siteId, null)} tooltipSide="bottom" />
-      <Menu
-        label="Chats"
-        placement="bottom-end"
-        items={items}
-        trigger={(props) => (
-          <button
-            type="button"
-            className="g-btn g-btn--quiet g-btn--sm g-btn--icon"
-            aria-label="Chats"
-            {...props}
-            ref={(node) => {
-              menuButton.current = node;
-              props.ref.current = node;
-            }}
-          >
-            <Icon name="history" />
-          </button>
-        )}
-      />
+      {ready === false ? null : <IconButton icon="plus" label="New chat" disabled={current === null} onClick={() => setThread(siteId, null)} tooltipSide="bottom" />}
+      {ready === false && list.length === 0 ? null : (
+        <Menu
+          label="Chats"
+          placement="bottom-end"
+          items={items}
+          trigger={(props) => (
+            <button
+              type="button"
+              className="g-btn g-btn--quiet g-btn--sm g-btn--icon"
+              aria-label="Chats"
+              {...props}
+              ref={(node) => {
+                menuButton.current = node;
+                props.ref.current = node;
+              }}
+            >
+              <Icon name="history" />
+            </button>
+          )}
+        />
+      )}
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}

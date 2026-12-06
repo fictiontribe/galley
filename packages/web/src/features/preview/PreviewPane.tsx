@@ -8,6 +8,7 @@ import { usePageFailure } from "@/features/builder/usePageFailure";
 import type { EditorSelection } from "@/features/editor/EditorContext";
 import { errorShape } from "@/lib/api";
 import { useMeta } from "@/lib/stores/meta";
+import { useUi } from "@/lib/stores/ui";
 import { usePreview, usePreviewStatus } from "@/lib/stores/preview";
 import { notify } from "@/lib/stores/toasts";
 import { ErrorState, ProofMark, Spinner } from "@/ui";
@@ -18,7 +19,7 @@ import { addressToPath, basePathOf, canGo, frameUrl, go, localizeMessage, pagePa
 import { NoLiveSite, PageFailedState, PreviewStates } from "./PreviewStates";
 import { frameName } from "./frameNames";
 import { Divider, Sheet } from "./PreviewStage";
-import { PreviewToolbar, WIDTHS, type FrameWidth, type PageTool } from "./PreviewToolbar";
+import { PreviewToolbar, WIDTHS, type PageTool } from "./PreviewToolbar";
 import { useClickToEdit } from "./useClickToEdit";
 import { useStoredState } from "./useStoredState";
 import "./preview.css";
@@ -43,6 +44,8 @@ export interface PreviewPaneProps {
   onShowForm?: () => void;
   /** The entry behind the page and its edit queue, so its sections can be arranged on the page (the editor only). */
   builder?: BuilderSource;
+  /** Show the width choice in the toolbar (default true; the editor puts it in its pane's head). */
+  widths?: boolean;
 }
 
 /** The tool people had before Arrange existed: click to edit on or off. */
@@ -70,7 +73,7 @@ const originOf = (url: string | null): string | null => {
 /** Where a frame starts: its entry address on a hosted install, else the proxy's own. */
 const firstAddress = (entry: EntrySession | undefined, role: Role): string | null => (entry ? (role === "proposed" ? entry.first.preview : entry.first.baseline) : null);
 
-function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = true, onSelection, onAsk, highlight, onShowForm, builder, entry }: PreviewPaneProps & { status: PreviewStatus; entry?: EntrySession }) {
+function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = true, onSelection, onAsk, highlight, onShowForm, builder, widths = true, entry }: PreviewPaneProps & { status: PreviewStatus; entry?: EntrySession }) {
   // A message is only ever taken from the origin a frame was loaded from: on a hosted install, its entry address's.
   const origins: Record<Role, string | null> = entry
     ? { proposed: originOf(entry.first.preview), live: originOf(entry.first.baseline) }
@@ -90,7 +93,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
   const wanted = useRef(urlPath);
   const [shown, setShown] = useState(urlPath);
   const [history, setHistory] = useState(() => startHistory(urlPath));
-  const [width, setWidth] = useStoredState<FrameWidth>("galley.preview.width", "desktop");
+  const width = useUi((s) => s.previewWidth);
   const [ratio, setRatio] = useStoredState<number>("galley.preview.split", 0.5);
   const [storedTool, setTool] = useStoredState<PageTool>("galley.preview.tool", firstTool());
   const tool: PageTool = storedTool === "arrange" || storedTool === "browse" ? storedTool : "edit";
@@ -170,6 +173,14 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
     for (const role of ROLES) if (ready.current[role]) sendAppearance(role);
   }, [appearance?.accent, appearance?.theme, sendAppearance]);
 
+  // How much the proposed page is shrunk to fit; its overlay draws click to edit and Arrange that much larger.
+  const scale = useRef(1);
+  const sendScale = () => post("proposed", toOverlay({ type: "scale", scale: scale.current }));
+  const onProposedScale = (next: number) => {
+    scale.current = next;
+    if (ready.current.proposed) sendScale();
+  };
+
   // Whether the proposed page was drawn, as its overlay says (page-state), and when it last was.
   const [page, setPage] = useState<PageReport | null>(null);
   const [drawnAt, setDrawnAt] = useState<number | null>(null);
@@ -226,7 +237,10 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         arrived(role, message.path);
         // Give the page a moment to lay out before scrolling to the changed text.
         if (role === "proposed" && highlight) setTimeout(() => post("proposed", toOverlay({ type: "highlight", text: highlight })), 400);
-        if (role === "proposed") arrangeRef.current.resend();
+        if (role === "proposed") {
+          sendScale();
+          arrangeRef.current.resend();
+        }
         return;
       case "navigate":
         arrived(role, message.path);
@@ -349,8 +363,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         onBack={() => step(-1)}
         onForward={() => step(1)}
         onReload={reload}
-        width={width}
-        onWidth={setWidth}
+        widths={widths}
         tool={editable && mode !== "live" ? { value: current, onChange: setTool, arrange: arrange.available } : undefined}
         openUrl={bases[primary] ? frameUrl(bases[primary] as string, shown) : null}
         onOpen={openInTab}
@@ -360,7 +373,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
       <div ref={stage} className={`preview-stage preview-stage--${mode}`} style={mode === "split" ? { gridTemplateColumns: `${ratio}fr auto ${1 - ratio}fr` } : undefined}>
         {mode !== "proposed" ? (
           origins.live ? (
-            <Sheet key="live" frameRef={frames.live} name={frameName("live", editable)} src={firstAddress(entry, "live") ? entryAddress(firstAddress(entry, "live") as string, startAt) : frameUrl(bases.live ?? origins.live, startAt)} title="Live site" width={pixel} caption={mode === "split" ? liveCaption : undefined} onLoad={() => greet("live")} />
+            <Sheet key="live" frameRef={frames.live} name={frameName("live", editable)} src={firstAddress(entry, "live") ? entryAddress(firstAddress(entry, "live") as string, startAt) : frameUrl(bases.live ?? origins.live, startAt)} title="Live site" width={pixel} grow={width === "desktop"} caption={mode === "split" ? liveCaption : undefined} onLoad={() => greet("live")} />
           ) : (
             <div key="live" className="preview-side">
               <NoLiveSite siteId={siteId} />
@@ -369,7 +382,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         ) : null}
         {mode === "split" ? <Divider key="divider" ratio={ratio} onRatio={setRatio} stage={stage} /> : null}
         {mode !== "live" && origins.proposed ? (
-          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title="Proposed page" width={pixel} caption={mode === "split" ? "Proposed · your changes" : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
+          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title="Proposed page" width={pixel} grow={width === "desktop"} onScale={onProposedScale} caption={mode === "split" ? "Proposed · your changes" : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
         ) : null}
       </div>
       </div>

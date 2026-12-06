@@ -16,10 +16,8 @@ export interface ComposerProps {
   onStop: () => void;
   /** A turn is running: Send becomes Stop. */
   busy: boolean;
-  /** Sending isn't possible (no key yet, or a send in flight). */
+  /** Sending isn't possible (a send in flight). The box itself stays enabled, so focus stays put. */
   disabled: boolean;
-  /** Typing isn't possible either (no key yet). The box is never disabled otherwise, so focus stays put. */
-  locked: boolean;
   placeholder: string;
   /** Earlier requests, newest last, for ↑ on an empty box. */
   history: string[];
@@ -35,7 +33,7 @@ export interface ComposerProps {
 const MAX_HEIGHT = 220;
 
 /** Enter sends, Shift-Enter makes a new line, ↑ on an empty box brings back the last request. */
-export function Composer({ value, onChange, onSend, onStop, busy, disabled, locked, placeholder, history, attachments, onAttach, onRemoveAttachment, top, foot, textareaRef }: ComposerProps) {
+export function Composer({ value, onChange, onSend, onStop, busy, disabled, placeholder, history, attachments, onAttach, onRemoveAttachment, top, foot, textareaRef }: ComposerProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [recall, setRecall] = useState<number | null>(null);
 
@@ -75,7 +73,6 @@ export function Composer({ value, onChange, onSend, onStop, busy, disabled, lock
         rows={2}
         value={value}
         placeholder={placeholder}
-        disabled={locked && value === ""}
         onChange={(event) => {
           setRecall(null);
           onChange(event.target.value);
@@ -124,7 +121,7 @@ export function Composer({ value, onChange, onSend, onStop, busy, disabled, lock
         </button>
       )}
       <div className="g-composer__foot chat-composer__foot">
-        <IconButton icon="image" label={`Attach images (${ATTACHMENT_RULE.charAt(0).toLowerCase()}${ATTACHMENT_RULE.slice(1)})`} onClick={() => fileInput.current?.click()} disabled={locked} />
+        <IconButton icon="image" label={`Attach images (${ATTACHMENT_RULE.charAt(0).toLowerCase()}${ATTACHMENT_RULE.slice(1)})`} onClick={() => fileInput.current?.click()} />
         <input
           ref={fileInput}
           type="file"

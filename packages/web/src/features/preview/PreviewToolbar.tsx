@@ -1,19 +1,28 @@
 import { useEffect, useState } from "react";
+import { useUi, type PreviewWidth } from "@/lib/stores/ui";
 import { IconButton, SegmentedControl, buttonClass, keyName } from "@/ui";
 import { Icon, type IconName } from "@/ui/Icon";
 
-export type FrameWidth = "desktop" | "tablet" | "phone";
+export type FrameWidth = PreviewWidth;
 
 /** What a click on the page does: retype text and swap images, arrange its sections, or nothing (just look). */
 export type PageTool = "edit" | "arrange" | "browse";
 
-export const WIDTHS: Record<FrameWidth, number | null> = { desktop: null, tablet: 768, phone: 390 };
+/** The width each page is drawn at; a narrower pane shrinks it to fit (fit.ts). Desktop grows with a wider pane. */
+export const WIDTHS: Record<FrameWidth, number> = { desktop: 1280, tablet: 768, phone: 390 };
 
 const WIDTH_OPTIONS: Array<{ value: FrameWidth; label: string; title: string }> = [
-  { value: "desktop", label: "Desktop", title: "Full width" },
+  { value: "desktop", label: "Desktop", title: "1280 pixels wide or more" },
   { value: "tablet", label: "Tablet", title: "768 pixels wide" },
   { value: "phone", label: "Phone", title: "390 pixels wide" },
 ];
+
+/** Desktop, tablet or phone: one choice for every preview in the app, remembered on this computer. */
+export function WidthControl() {
+  const width = useUi((s) => s.previewWidth);
+  const setWidth = useUi((s) => s.setPreviewWidth);
+  return <SegmentedControl label="Page width" options={WIDTH_OPTIONS} value={width} onChange={setWidth} className="preview-widths" />;
+}
 
 /**
  * A tool's label. In a narrow pane (preview.css) the words give way to the
@@ -38,8 +47,8 @@ export interface PreviewToolbarProps {
   onBack: () => void;
   onForward: () => void;
   onReload: () => void;
-  width: FrameWidth;
-  onWidth: (width: FrameWidth) => void;
+  /** Show the width choice here (Proof); the editor shows it in its pane's head. */
+  widths: boolean;
   /** Absent when the page can't be changed from here (live site, Proof). `arrange` false: the page has no sections to arrange. */
   tool?: { value: PageTool; onChange: (tool: PageTool) => void; arrange: boolean };
   /** The page on the preview's own address, to open in a new tab. */
@@ -49,7 +58,7 @@ export interface PreviewToolbarProps {
 }
 
 /** Back, forward, reload, the page's address, widths, click to edit, open in a new tab. */
-export function PreviewToolbar({ path, onGo, canBack, canForward, onBack, onForward, onReload, width, onWidth, tool, openUrl, onOpen }: PreviewToolbarProps) {
+export function PreviewToolbar({ path, onGo, canBack, canForward, onBack, onForward, onReload, widths, tool, openUrl, onOpen }: PreviewToolbarProps) {
   const [draft, setDraft] = useState(path);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +118,7 @@ export function PreviewToolbar({ path, onGo, canBack, canForward, onBack, onForw
           </span>
         ) : null}
       </form>
-      <SegmentedControl label="Page width" options={WIDTH_OPTIONS} value={width} onChange={onWidth} className="preview-widths" />
+      {widths ? <WidthControl /> : null}
       {tool ? (
         <SegmentedControl
           label="On the page"
@@ -117,8 +126,8 @@ export function PreviewToolbar({ path, onGo, canBack, canForward, onBack, onForw
           value={tool.value}
           onChange={tool.onChange}
           options={[
-            { value: "edit", label: toolLabel("caret", "Click to edit"), title: `Click to edit: click text or an image on the page to change it. On a link, Enter edits it and ${keyName("mod") === "⌘" ? "⌘Enter" : "Ctrl+Enter"} follows it.` },
-            ...(tool.arrange ? [{ value: "arrange" as const, label: toolLabel("transpose", "Arrange"), title: "Arrange: move, add and remove the page’s sections, and switch their options, right on the page." }] : []),
+            { value: "edit", label: toolLabel("heading", "Click to edit"), title: `Click to edit: click text or an image on the page to change it. On a link, Enter edits it and ${keyName("mod") === "⌘" ? "⌘Enter" : "Ctrl+Enter"} follows it.` },
+            ...(tool.arrange ? [{ value: "arrange" as const, label: toolLabel("rows", "Arrange"), title: "Arrange: move, add and remove the page’s sections, and switch their options, right on the page." }] : []),
             { value: "browse", label: toolLabel("eye", "Browse"), title: "Browse: click links and buttons as a visitor would." },
           ]}
         />

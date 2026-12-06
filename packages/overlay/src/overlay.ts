@@ -16,7 +16,7 @@ import { watchPage, type PageArrival } from "./page";
 import { currentPath, watchNavigation, watchScroll } from "./navigation";
 import { allowedFor, parseHostMessage, type OverlayRole } from "./protocol";
 import { mapSections } from "./sections";
-import { OVERLAY_ATTR, TAG_ACTION_ATTR, TAG_ATTR, applyAppearance, injectStyles, outlineCss } from "./styles";
+import { OVERLAY_ATTR, TAG_ACTION_ATTR, TAG_ATTR, applyAppearance, injectStyles, outlineCss, px } from "./styles";
 import { collapse, editableTarget, findCopy, imageTarget, occurrenceOf, visibleText } from "./text";
 
 /** What the overlay needs from its surroundings (the real window, or a test's). */
@@ -99,6 +99,8 @@ export function createOverlay(env: OverlayEnv): Overlay {
   let lastClick: { x: number; y: number } | null = null;
   let highlightTimer: ReturnType<typeof setTimeout> | null = null;
   let look: { accent: string; theme: "light" | "dark" } | null = null;
+  /** The inverse of the frame's scale in the app: controls and outlines are drawn this much larger, so they keep their size on screen. */
+  let zoom = 1;
   const queue: Outgoing[] = [];
   /** Arrange mode's chrome, made the first time the host turns it on. */
   let arrange: Arrange | null = null;
@@ -137,7 +139,7 @@ export function createOverlay(env: OverlayEnv): Overlay {
       if (box.width <= 0 || box.height <= 0) continue;
       const outline = doc.createElement("div");
       outline.setAttribute("data-galley-mark", "");
-      outline.style.cssText = `position:fixed;left:${Math.round(box.left)}px;top:${Math.round(box.top)}px;width:${Math.round(box.width)}px;height:${Math.round(box.height)}px;border:2px solid ${mark.color};border-radius:4px;box-sizing:border-box;pointer-events:none;`;
+      outline.style.cssText = `position:fixed;left:${Math.round(box.left)}px;top:${Math.round(box.top)}px;width:${Math.round(box.width)}px;height:${Math.round(box.height)}px;border:${px(2, zoom)} solid ${mark.color};border-radius:4px;box-sizing:border-box;pointer-events:none;`;
       nodes.push(outline);
     }
     marksShadow?.replaceChildren(...nodes);
@@ -156,7 +158,7 @@ export function createOverlay(env: OverlayEnv): Overlay {
     outlineHost.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483646;";
     outlineShadow = outlineHost.attachShadow({ mode: "open" });
     outlineStyle = doc.createElement("style");
-    outlineStyle.textContent = outlineCss(look ?? undefined);
+    outlineStyle.textContent = outlineCss(look ?? undefined, zoom);
     hoverBox = doc.createElement("div");
     hoverBox.className = "hover";
     hoverBox.hidden = true;
@@ -192,6 +194,13 @@ export function createOverlay(env: OverlayEnv): Overlay {
   };
 
   injectStyles(doc);
+  /** The overlay's look and zoom, everywhere it draws. */
+  const restyle = () => {
+    applyAppearance(doc, look ?? undefined, zoom);
+    if (outlineStyle) outlineStyle.textContent = outlineCss(look ?? undefined, zoom);
+    arrange?.appearance(look ?? undefined);
+    arrange?.zoom(zoom);
+  };
   const tag = doc.createElement("div");
   tag.setAttribute(TAG_ATTR, "");
   tag.setAttribute("aria-hidden", "true");
@@ -230,10 +239,10 @@ export function createOverlay(env: OverlayEnv): Overlay {
       follow.textContent = `${TAG_TEXT.follow} ↗`;
       tag.append(follow);
     }
-    // Sits right on the element's edge so the pointer can reach the tag's button without leaving.
-    const top = box.top - 24 >= 4 ? box.top - 24 : box.bottom + 2;
+    // Sits right on the element's edge so the pointer can reach the tag's button without leaving. Drawn `zoom` times its size (a shrunk frame), it keeps its room.
+    const top = box.top - 24 * zoom >= 4 ? box.top - 24 * zoom : box.bottom + 2;
     tag.style.setProperty("top", `${Math.round(top)}px`);
-    tag.style.setProperty("left", `${Math.round(Math.max(4, Math.min(box.left - 2, win.innerWidth - (link || control ? 220 : 120))))}px`);
+    tag.style.setProperty("left", `${Math.round(Math.max(4, Math.min(box.left - 2, win.innerWidth - (link || control ? 220 : 120) * zoom)))}px`);
     tag.setAttribute("data-show", "");
   };
   let leaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -499,11 +508,14 @@ export function createOverlay(env: OverlayEnv): Overlay {
         restoreText(message.text, message.newText, message.occurrence);
         return;
       case "appearance":
-        applyAppearance(doc, { accent: message.accent, theme: message.theme });
         tag.setAttribute("data-theme", message.theme);
         look = { accent: message.accent, theme: message.theme };
-        if (outlineStyle) outlineStyle.textContent = outlineCss(look);
-        arrange?.appearance(look);
+        restyle();
+        return;
+      case "scale":
+        zoom = 1 / message.scale;
+        restyle();
+        drawMarks();
         return;
       case "arrange":
         if (message.on) setEditMode(false);
@@ -511,6 +523,7 @@ export function createOverlay(env: OverlayEnv): Overlay {
         if (!arrange) {
           arrange = createArrange(win, send, () => page?.current() ?? null);
           if (look) arrange.appearance(look);
+          arrange.zoom(zoom);
         }
         arrange.update(message);
         return;
