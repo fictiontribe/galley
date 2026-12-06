@@ -160,7 +160,8 @@ function InstalledView({ list, siteId, linkSiteId, onFor, onInspect, onBrowseDir
             const heading = source === "site" && onFor ? `Named by ${onFor}` : sourceWords(source, hosted);
             return (
               <section key={source} className="plg-group" aria-label={heading}>
-                {groups.length > 1 ? <h2 className="app-section__title">{heading}</h2> : null}
+                {/* One group still has its heading, for screen readers, so the cards' own headings sit under one. */}
+                <h2 className={groups.length > 1 ? "app-section__title" : "g-sr"}>{heading}</h2>
                 <div className="plg-grid">
                   {plugins.map((plugin) => (
                     <PluginCard key={`${plugin.source}-${plugin.name}`} plugin={plugin} conflicts={list.conflicts} linkSiteId={linkSiteId} siteId={siteId} onFor={onFor} onInspect={onInspect} />
