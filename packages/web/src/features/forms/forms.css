@@ -329,7 +329,7 @@
    -------------------------------------------------------------------------- */
 .kit-setup__steps { list-style: none; margin: var(--space-3) auto 0; padding: 0; display: grid; gap: var(--space-2); max-inline-size: 34rem; text-align: start; }
 .kit-setup__step { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: var(--space-2); font-size: var(--text-sm); color: var(--ink-primary); }
-.kit-setup__step::before { content: "+"; grid-row: span 2; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-mono); color: var(--insert-ink, var(--accent-text)); }
+.kit-setup__step::before { content: "+"; grid-row: span 2; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-mono); color: var(--proof-insert-ink); }
 .kit-setup__step--done::before { content: "✓"; color: var(--ink-tertiary); }
 .kit-setup__step--left::before { content: "!"; color: var(--warning); }
 .kit-setup__step-detail { grid-column: 2; color: var(--ink-secondary); font-size: var(--text-xs); }
