@@ -114,7 +114,7 @@ function Swatch({ color, onChange, editable }: { color: BrandColor; onChange: (c
         />
       </div>
       <div className="brand-swatch__text">
-        <Inline className="brand-swatch__name" value={color.name} label={`Name of the ${ROLE_LABEL[color.role].toLowerCase()} colour`} onCommit={(name) => onChange({ ...color, name })} disabled={!editable} />
+        <Inline className="brand-swatch__name" value={color.name} label={`Name of the ${ROLE_LABEL[color.role].toLowerCase()} color`} onCommit={(name) => onChange({ ...color, name })} disabled={!editable} />
         <div className="brand-swatch__codes">
           {color.token ? <code className="brand-swatch__token">{color.token}</code> : null}
         </div>
@@ -282,7 +282,7 @@ function Logos({ siteId, brand }: { siteId: string; brand: SiteBrandFile }) {
               {logo.minSize ? <span>Smallest: {logo.minSize}</span> : null}
               {logo.notes ? <span className="brand-logo__notes">{logo.notes}</span> : null}
               {logo.colors.length ? (
-                <span className="brand-logo__colors" aria-label={`Colours: ${logo.colors.join(", ")}`}>
+                <span className="brand-logo__colors" aria-label={`Colors: ${logo.colors.join(", ")}`}>
                   {logo.colors.map((c) => (
                     <i key={c} style={{ background: c }} title={c} />
                   ))}
@@ -474,7 +474,7 @@ export function Specimen({ siteId, state, brand, onChange, editable }: SheetProp
 
   return (
     <div className="brand-sheet">
-      <Band number={number()} title="Colour">
+      <Band number={number()} title="Color">
         {colors.length ? (
           <ul className="brand-swatches">
             {colors.map((color) => (
@@ -482,7 +482,7 @@ export function Specimen({ siteId, state, brand, onChange, editable }: SheetProp
             ))}
           </ul>
         ) : (
-          <p className="brand-note">No colours were found.</p>
+          <p className="brand-note">No colors were found.</p>
         )}
         <Contrast brand={brand} />
       </Band>

@@ -12,7 +12,7 @@ For everyone who uses the app. A **theme** sets the app's paper, ink and pencil 
 
 ## Choose one
 
-1. Open **App settings › Themes**.
+1. Open **App settings › Themes**. On a shared editor where your account has no App settings, open **Your account** and, under **Theme and appearance**, press **Choose or make a theme**.
 2. Every theme is drawn as a swatch with its name. Press **Use** beside one: the app changes at once.
 3. Community themes, the ones other people made, are listed there too. They come with the app, so nothing is downloaded.
 
@@ -20,8 +20,8 @@ On your own computer, the theme is the app's. On an editor your team shares, eac
 
 ## Make one
 
-1. Open **App settings › Themes**.
-2. Choose **Make a theme from this one** beside the theme closest to what you want.
+1. Open **App settings › Themes** (or **Your account › Theme and appearance › Choose or make a theme**).
+2. In the menu beside the theme closest to what you want, choose **Make a theme from this one**.
 3. Change the five colors with the color picker or by typing a value:
    - **Paper**: the ground everything sits on.
    - **Ink**: text, and every quieter text, line and edge.

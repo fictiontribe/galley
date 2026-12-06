@@ -271,7 +271,7 @@ function DriftDialog({ report, onClose }: { report: DriftReport | null; onClose:
               ))}
             </ul>
           ) : (
-            <p>Nothing new: the pages use only the brand’s colours and fonts.</p>
+            <p>Nothing new: the pages use only the brand’s colors and fonts.</p>
           )}
           <h3 className="brand-subhead">In the brand, not seen on these pages</h3>
           {report.unused.length ? (

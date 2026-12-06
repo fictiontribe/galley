@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { PRODUCT } from "@galley/core/brand";
 import type { PluginInfo } from "@galley/core/types";
-import { Badge, Button, EmptyState, Icon, Input, cx } from "@/ui";
-import { COMMUNITY_SUBMIT_URL, DIRECTORY_CATEGORIES, DIRECTORY_PLUGINS, installablePackage, type DirectoryCategory, type DirectoryPlugin } from "./directory";
+import { Badge, Button, EmptyState, Icon, Input, SegmentedControl, cx } from "@/ui";
+import { COMMUNITY_SUBMIT_URL, DIRECTORY_CATEGORIES, DIRECTORY_PLUGINS, FILTER_ABOVE, installablePackage, type DirectoryCategory, type DirectoryPlugin } from "./directory";
 
 export interface PluginDirectoryProps {
   installed: readonly PluginInfo[];
@@ -18,8 +18,8 @@ function kindBadge(kind: DirectoryPlugin["kind"]) {
 }
 
 /**
- * Modern Web 4.0 plugin directory: curated official packages, community plugins,
- * and instant AI-buildable blueprints — searchable, filterable, and offline-safe.
+ * The plugin directory: official packages, community plugins, and blueprints
+ * to build with AI. Search and categories show once it outgrows FILTER_ABOVE.
  */
 export function PluginDirectory({ installed, onConfigureInstalled, onInstallPackage, onCreateWithAi }: PluginDirectoryProps) {
   const [query, setQuery] = useState("");
@@ -39,42 +39,21 @@ export function PluginDirectory({ installed, onConfigureInstalled, onInstallPack
 
   return (
     <div className="plg-dir">
-      <section className="plg-ai-banner" aria-label="Build a plugin with AI">
-        <div className="plg-ai-banner__copy">
-          <span className="plg-ai-banner__kicker">
-            <Icon name="chat" size={14} /> AI Plugin Studio
-          </span>
-          <h2 className="plg-ai-banner__title">Need something custom? Build a plugin in plain words.</h2>
-          <p className="plg-ai-banner__text">
-            Every Galley plugin is a single JavaScript file. Describe an assistant tool, form destination, analytics script, or publish check and generate it directly into your site.
-          </p>
+      {DIRECTORY_PLUGINS.length > FILTER_ABOVE ? (
+        <div className="plg-toolbar">
+          <div className="plg-search">
+            <Icon name="search" size={16} className="plg-search__icon" />
+            <Input
+              type="search"
+              value={query}
+              placeholder="Search plugins & AI blueprints…"
+              aria-label="Search plugins and blueprints"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <SegmentedControl label="Filter by category" value={category} onChange={setCategory} options={DIRECTORY_CATEGORIES.map((cat) => ({ value: cat.id, label: cat.label }))} />
         </div>
-        <div className="plg-ai-banner__actions">
-          <Button variant="primary" icon="chat" onClick={() => onCreateWithAi()}>
-            Create with AI
-          </Button>
-        </div>
-      </section>
-
-      <div className="plg-toolbar">
-        <div className="plg-search">
-          <Icon name="search" size={16} className="plg-search__icon" />
-          <Input
-            type="search"
-            value={query}
-            placeholder="Search plugins & AI blueprints…"
-            aria-label="Search plugins and blueprints"
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <div className="plg-pills" role="group" aria-label="Filter by category">
-          {DIRECTORY_CATEGORIES.map((cat) => (
-            <button key={cat.id} type="button" className={cx("plg-pill", category === cat.id && "plg-pill--active")} aria-pressed={category === cat.id} onClick={() => setCategory(cat.id)}>
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <EmptyState

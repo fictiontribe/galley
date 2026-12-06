@@ -449,6 +449,9 @@ html, body { overflow: hidden; }
 .app-home__grid:has(> .app-home__side:empty) { grid-template-columns: 1fr; }
 .app-home__side:empty { display: none; }
 .app-section__foot { margin: 0; font-size: var(--text-sm); color: var(--ink-tertiary); }
+/* "How this site was read", in Site settings › Advanced. */
+.app-notes { margin-block-start: var(--space-2); }
+.app-notes ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
 .app-setup { list-style: none; margin: 0; padding: 0; }
 .app-setup__step { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .app-setup__step + .app-setup__step { border-block-start: var(--border-hair) solid var(--border-subtle); }
@@ -502,7 +505,9 @@ html, body { overflow: hidden; }
 .app-settings__section-head { display: grid; gap: var(--space-1); }
 .app-settings__section-title { margin: 0; font: var(--weight-medium) var(--text-xl) / var(--leading-xl) var(--font-display); letter-spacing: var(--tracking-heading); }
 .app-settings__section-text { margin: 0; color: var(--ink-secondary); max-inline-size: 62ch; }
-.app-settings__section-body { display: grid; gap: var(--space-5); }
+.app-settings__section-body { display: grid; gap: var(--space-5); align-content: start; }
+.app-settings__advanced { padding-block-start: var(--space-8); border-block-start: var(--border-hair) solid var(--border-default); }
+.app-settings__advanced[open] > summary { margin-block-end: var(--space-8); }
 /* A wide column sets each section as a settings page does: its title and what it's for in a narrow column at the
    start, the fields beside them at a comfortable length — not stretched across the whole column. */
 @container sections (min-width: 760px) {

@@ -33,7 +33,7 @@ The site's name at the top of the sidebar opens the switcher; **⌘K** (Ctrl+K) 
 
 ## A client's site with its own keys
 
-In a site's **Site settings › Connections**, **Use a key of this site's own…** gives it its own assistant, image or hosting key, so that client is billed for their site's use and nothing else; **Use an author of this site's own…** sets the name its versions are published under. Each line says which key is in use and shows only its last four characters. **Site settings › Assistant use** shows what the assistant has cost on that site.
+In a site's **Site settings › Advanced › Connections**, **Use a different key for this site…** gives it its own assistant, image or hosting key, so that client is billed for their site's use and nothing else, or its own publishing author, the name its versions are published under. The section lists only what the site has of its own, each key by its last four characters. **Assistant use**, under it, shows what the assistant has cost on that site.
 
 ## Keeping the computer quick
 

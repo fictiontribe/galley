@@ -17,7 +17,7 @@ For people who look after a site. Each form is a file in the site, so building o
 
 - Click a field type on the left — **Text**, **Email**, **Choice**, **Consent** and the rest — to add it below the selected field.
 - Click a field in the middle to change its label, whether it's required, and when it shows. Drag to reorder; drag a field's right edge to set its width.
-- On the right: the form's **Name**, its **Button** text ("Say what happens"), what it says **If it can't be sent**, **Appearance** and **Spam protection**.
+- On the right: the form's **Name**, its **Button** text ("Say what happens"), what it says **If it can't be sent**, and two folds: **Appearance** and **Spam protection** (its summary says On or Off; with a Turnstile site key, the secret key goes beside it).
 - **Test** lets you fill the form in as a visitor would.
 
 ## Choose where submissions go

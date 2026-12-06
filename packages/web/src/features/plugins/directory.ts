@@ -41,6 +41,9 @@ export interface DirectoryPlugin {
   aiIdea?: string;
 }
 
+/** Search and filters show only on a list longer than this: a shorter one is read at a glance. */
+export const FILTER_ABOVE = 12;
+
 export const DIRECTORY_CATEGORIES: Array<{ id: DirectoryCategory; label: string }> = [
   { id: "all", label: "All" },
   { id: "ai-media", label: "AI & Media" },

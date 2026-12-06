@@ -12,14 +12,12 @@
 
 /* ── start: two ways in ───────────────────────────────────────────────── */
 .brand-start { display: grid; gap: var(--space-6); }
-.brand-start__lede { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-xl); max-inline-size: 52ch; text-wrap: pretty; }
 .brand-start__note { margin: 0; font-size: var(--text-sm); color: var(--warning-ink); background: var(--warning-tint); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); max-inline-size: 72ch; }
 .brand-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
 @container page (max-width: 839px) { .brand-ways { grid-template-columns: minmax(0, 1fr); } }
 .brand-way { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-8); background: var(--surface-raised); border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-1); transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
 .brand-way:hover { box-shadow: var(--shadow-2); }
 .brand-way > .g-btn { justify-self: start; }
-.brand-way__title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: var(--leading-2xl); font-weight: var(--weight-regular); letter-spacing: var(--tracking-heading); }
 .brand-way__body { margin: 0; color: var(--ink-secondary); font-size: var(--text-md); line-height: var(--leading-md); text-wrap: pretty; }
 .brand-way__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--ink-secondary); }
 .brand-way__list li::before { content: "‸ "; color: var(--proof-insert); font-family: var(--font-mono); }

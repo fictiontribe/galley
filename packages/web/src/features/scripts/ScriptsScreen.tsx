@@ -117,12 +117,11 @@ function Installed({ open, setOpen, onAdd, warned, mayTurnOn }: { open: Readonly
   );
 }
 
-function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
+function ScriptsBody({ entry }: { entry: Entry }) {
   const pages = useSite((s) => s.detail?.model.collections.find((collection) => collection.id === "pages")?.url ?? null);
   const publishes = useWhoPublishes();
   useTopBar({
-    crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Scripts" }],
+    crumbs: [{ label: "Scripts" }],
     ...(entry.status === "modified" ? { tag: { label: "Edited", tone: "change" as const } } : entry.status === "added" ? { tag: { label: "New", tone: "insert" as const } } : {}),
   });
   const config = useScriptsDoc();
@@ -222,8 +221,8 @@ function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
   );
 }
 
-function Crumbs({ siteId, siteName }: { siteId: string; siteName: string }) {
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Scripts" }] });
+function Crumbs() {
+  useTopBar({ crumbs: [{ label: "Scripts" }] });
   return null;
 }
 
@@ -231,7 +230,6 @@ function Crumbs({ siteId, siteName }: { siteId: string; siteName: string }) {
 export function ScriptsScreen() {
   const { siteId = "" } = useParams();
   const detail = useSite((s) => s.detail);
-  const siteName = detail?.name ?? "Site";
   const file = detail && detail.id === siteId ? scriptsFile(detail.model) : null;
   const entry = useKitEntry(siteId, file?.path ?? null);
 
@@ -265,7 +263,7 @@ export function ScriptsScreen() {
     return (
       <KitFile key={entry.data.path} siteId={siteId} entry={entry.data} marksFor={scriptChangeMarks}>
         <div className="kit-screen">
-          <ScriptsBody siteId={siteId} entry={entry.data} />
+          <ScriptsBody entry={entry.data} />
           <AssistantPanel siteId={siteId} entryPath={entry.data.path} />
         </div>
       </KitFile>
@@ -273,7 +271,7 @@ export function ScriptsScreen() {
   }
   return (
     <div className="kit-screen">
-      <Crumbs siteId={siteId} siteName={siteName} />
+      <Crumbs />
       {body}
       <AssistantPanel siteId={siteId} />
     </div>

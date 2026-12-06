@@ -33,7 +33,7 @@ For people who look after a site. **Scripts** lists the analytics, tags and widg
 
 **What loads where**: type a page address (or choose one) to see which scripts load there and which don't.
 
-A script can be switched off without removing it, moved up or down (the order they load in), or removed.
+A script can be switched off without removing it, moved (drag its handle, or press Alt with the up or down arrow on its row; the order is the order they load in), or removed.
 
 ## If something's different
 

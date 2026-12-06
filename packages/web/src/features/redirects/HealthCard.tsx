@@ -23,7 +23,7 @@ export function HealthCard({ siteId, overview }: { siteId: string; overview: Red
 
   return (
     <section className="app-card app-card--pad redir-panel" aria-labelledby="redir-health-title" aria-busy={health.loading}>
-      <h2 id="redir-health-title" className="redir-panel__title">
+      <h2 id="redir-health-title" className="app-section__title">
         Health
       </h2>
       {health.loading || !data ? (

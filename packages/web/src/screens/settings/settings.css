@@ -1,0 +1,6 @@
+/* App settings' brief "Saved" beside a control that saves as it changes (SavedMark.tsx). */
+.app-saved { font-size: var(--text-2xs); font-weight: var(--weight-regular); color: var(--ink-tertiary); white-space: nowrap; }
+legend > .app-saved { margin-inline-start: var(--space-2); }
+.app-saved__word { display: inline-block; animation: app-saved-out 2.4s var(--ease-standard) both; }
+@keyframes app-saved-out { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .app-saved__word { animation: none; } }

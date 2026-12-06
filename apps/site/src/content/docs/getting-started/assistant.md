@@ -31,7 +31,7 @@ Only when someone asks for something: the request, the page being looked at, the
 
 ## If something's different
 
-- **A client's site should pay for its own use.** Give it its own key in that site's **Site settings** › **Connections** ([Look after many sites](/docs/editing/many-sites/#a-clients-site-with-its-own-keys)).
+- **A client's site should pay for its own use.** Give it its own key in that site's **Site settings** › **Advanced** › **Connections** ([Look after many sites](/docs/editing/many-sites/#a-clients-site-with-its-own-keys)).
 - **You run Galley from a terminal or a server.** Set the key in the environment instead; it beats the one in App settings:
 
   ```sh
