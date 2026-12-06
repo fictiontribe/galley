@@ -265,14 +265,16 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
 
           {model.notes.length > 0 ? (
             <Group title="How this site was read">
-              <ul className="app-notes">
-                {model.notes.map((note) => (
-                  <li key={note} className="g-margin-note">
-                    <ProofMark kind="stet" />
-                    <span>{note}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="app-notes">
+                <ul>
+                  {model.notes.map((note) => (
+                    <li key={note} className="g-margin-note">
+                      <ProofMark kind="stet" />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </Group>
           ) : null}
         </form>
@@ -365,7 +367,9 @@ export function SiteSettingsScreen() {
                 // Saved as it changes, outside the settings file: keys never go into the site.
                 <>
                   <ConnectionsSection siteId={siteId} />
-                  <SitePluginsSummary siteId={siteId} />
+                  <div className="app-settings__sections">
+                    <SitePluginsSummary siteId={siteId} />
+                  </div>
                 </>
               }
             />

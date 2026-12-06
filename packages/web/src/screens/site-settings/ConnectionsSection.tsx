@@ -269,7 +269,7 @@ export function ConnectionsSection({ siteId }: { siteId: string }) {
         <header className="app-settings__section-head">
           <h2 className="app-settings__section-title">Connections</h2>
           <p className="app-settings__section-text">
-            Keys and a publishing author for this site alone, used instead of the shared ones from App settings: give a site its own when its client pays for their own use. Keys are kept on this computer only.
+            Keys and a publishing author for this site alone, used instead of the shared ones in App settings. Keys are kept on this computer only.
           </p>
         </header>
         <div className="app-settings__section-body">
