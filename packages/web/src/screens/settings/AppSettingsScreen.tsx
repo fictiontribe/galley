@@ -28,7 +28,7 @@ const SECTIONS = [
   { id: "assistant", label: "Assistant" },
   { id: "images", label: "Images" },
   { id: "videos", label: "Videos" },
-  { id: "search-data", label: "Search intelligence" },
+  { id: "search-data", label: "Search data" },
   { id: "you", label: "You" },
   { id: "appearance", label: "Theme and appearance" },
   { id: "previews", label: "Previews" },
@@ -55,7 +55,7 @@ const SECRET_LABEL: Record<SecretName, string> = {
   vercel: "Vercel access key",
   fly: "Fly.io access key",
   gcp: "Google Cloud key file",
-  search_data: "Live search data",
+  search_data: "Search data",
 };
 
 async function patchSettings(patch: SettingsPatch): Promise<Settings> {
@@ -497,20 +497,20 @@ function SearchDataSettingsSection({ settings }: { settings: Settings }) {
   return (
     <SettingsSection
       id="search-data"
-      title="Search intelligence"
+      title="Search data"
       description={
         managed
           ? disabled
             ? "Switched off for this site."
             : "Live rankings, keyword research, competitor gaps, backlinks, and AI answer citations are included with your Galley Cloud plan."
-          : `Connect your own live search data credentials to unlock rankings, keyword research, competitor gaps, backlinks, and AI citations. Stored ${where} only.`
+          : `Connect your own search data credentials for rankings, keyword research, competitor gaps, backlinks, and AI citations. Stored ${where} only.`
       }
     >
       {managed ? (
         <div className="app-secret">
           <div className="app-secret__row">
             <div className="app-secret__text">
-              <span className="g-label">Live search data</span>
+              <span className="g-label">Search data</span>
               <span className="app-secret__status">
                 <ProofMark kind={disabled ? "stet" : "reg"} className={disabled ? "g-faint" : "app-secret__ok"} />
                 <span>{disabled ? "Switched off for this site" : "Included in plan"}</span>
