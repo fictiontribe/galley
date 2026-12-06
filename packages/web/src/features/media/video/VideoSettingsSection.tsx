@@ -23,7 +23,7 @@ export function VideoSettingsSection() {
   return (
     <section className="app-settings__section" id="videos" aria-labelledby="videos-title">
       <header className="app-settings__section-head">
-        <h2 className="app-settings__section-title" id="videos-title">
+        <h2 className="app-section__title" id="videos-title">
           Videos
         </h2>
         <p className="app-settings__section-text">

@@ -32,7 +32,7 @@ function Band({ number, title, children, aside }: { number: string; title: strin
         <span className="brand-band__number" aria-hidden="true">
           {number}
         </span>
-        <h2 id={id} className="brand-band__title">
+        <h2 id={id} className="app-section__title">
           {title}
         </h2>
         {aside ? <div className="brand-band__aside">{aside}</div> : null}

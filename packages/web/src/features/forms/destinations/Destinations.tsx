@@ -64,7 +64,7 @@ export function Destinations({ siteId, formId }: { siteId: string; formId: strin
       <div className="kit-tab-body__inner">
         <header className="kit-tab-head">
           <div>
-            <h2 className="kit-tab-head__title">Where it goes</h2>
+            <h2 className="app-section__title">Where it goes</h2>
             <p className="kit-tab-head__lede">Each submission goes to every destination below, in order. The first is the main one.</p>
           </div>
           {form.destinations.length > 0 ? addButton("secondary", "bottom-end") : null}

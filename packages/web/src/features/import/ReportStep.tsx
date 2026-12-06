@@ -104,7 +104,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
         <>
       {arrived.length ? (
       <section className="imp-block" aria-labelledby="imp-arrived">
-        <h2 className="imp-block__title" id="imp-arrived">
+        <h2 className="app-section__title" id="imp-arrived">
           What arrived
         </h2>
         <ul className="imp-tally imp-tally--report">
@@ -121,7 +121,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
       {report.rebuilds.length ? (
         <section className="imp-block" aria-labelledby="imp-rebuild">
           <div className="imp-block__head">
-            <h2 className="imp-block__title" id="imp-rebuild">
+            <h2 className="app-section__title" id="imp-rebuild">
               {`Rebuild ${count(report.rebuilds.length, "page")} from this site’s sections`}
             </h2>
             {mayRebuild ? (
@@ -165,7 +165,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
 
       {look.length ? (
         <section className="imp-block" aria-labelledby="imp-look">
-          <h2 className="imp-block__title" id="imp-look">
+          <h2 className="app-section__title" id="imp-look">
             Needs a look
           </h2>
           <ul className="imp-groups">
@@ -205,7 +205,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
       {report.redirects.count ? (
         <section className="imp-block" aria-labelledby="imp-redirects">
           <div className="imp-block__head">
-            <h2 className="imp-block__title" id="imp-redirects">
+            <h2 className="app-section__title" id="imp-redirects">
               {`${count(report.redirects.count, "old address", "old addresses")} will be redirected`}
             </h2>
             <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/redirects?add=${WORDPRESS_IMPORT}`}>
@@ -232,7 +232,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
 
       {report.seo.descriptions + report.seo.titlesKept + report.seo.titlesNotKept + report.seo.descriptionsWritten + report.seo.canonicals > 0 ? (
       <section className="imp-block" aria-labelledby="imp-seo">
-        <h2 className="imp-block__title" id="imp-seo">
+        <h2 className="app-section__title" id="imp-seo">
           SEO carried over
         </h2>
         <ul className="imp-ticks">
@@ -247,7 +247,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
 
       {report.notImported.length || report.leftBehind.length ? (
         <section className="imp-block" aria-labelledby="imp-not">
-          <h2 className="imp-block__title" id="imp-not">
+          <h2 className="app-section__title" id="imp-not">
             Didn’t come across
           </h2>
           {report.notImported.length ? (

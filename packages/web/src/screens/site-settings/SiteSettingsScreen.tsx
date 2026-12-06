@@ -46,7 +46,7 @@ function Group({ id, title, description, children }: { id?: string; title: strin
   return (
     <section className="app-settings__section" id={id}>
       <header className="app-settings__section-head">
-        <h2 className="app-settings__section-title">{title}</h2>
+        <h2 className="app-section__title">{title}</h2>
         {description ? <p className="app-settings__section-text">{description}</p> : null}
       </header>
       <div className="app-settings__section-body">{children}</div>

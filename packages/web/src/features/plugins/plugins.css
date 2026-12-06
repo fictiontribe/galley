@@ -33,7 +33,7 @@
 .plg-card__head { display: flex; align-items: flex-start; gap: var(--space-3); }
 .plg-card__titles { flex: 1; min-inline-size: 0; display: grid; gap: 3px; }
 .plg-card__title-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.plg-card__name { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: 1.25; overflow-wrap: anywhere; }
+.plg-card__name { margin: 0; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text); overflow-wrap: anywhere; }
 .plg-card__title-btn { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .plg-card__title-btn:hover { color: var(--accent-text); }
 .plg-card__title-btn:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-xs); }

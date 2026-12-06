@@ -532,7 +532,7 @@ export function BrandScreen() {
             <Specimen siteId={siteId} state={state} brand={brand} onChange={edit} editable />
             <section className="brand-band brand-band--material" aria-labelledby="brand-material">
               <header className="brand-band__label">
-                <h2 id="brand-material" className="brand-band__title">
+                <h2 id="brand-material" className="app-section__title">
                   Material
                 </h2>
               </header>

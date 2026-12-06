@@ -251,7 +251,6 @@
 .kit-tab-body { flex: 1; min-block-size: 0; overflow-y: auto; padding: var(--space-5) var(--space-6) var(--space-16); background: var(--surface-paper); scrollbar-gutter: stable; }
 .kit-tab-body__inner { max-inline-size: 880px; margin-inline: auto; display: grid; gap: var(--space-4); align-content: start; }
 .kit-tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
-.kit-tab-head__title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-lg) var(--font-display); letter-spacing: var(--tracking-heading); }
 .kit-tab-head__lede { margin: var(--space-1) 0 0; color: var(--ink-secondary); font-size: var(--text-sm); }
 .kit-dests { display: grid; gap: var(--space-3); }
 .kit-dest[data-drop="before"], .kit-action[data-drop="before"], .kit-script[data-drop="before"] { box-shadow: 0 -3px 0 var(--accent); }

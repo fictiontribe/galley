@@ -205,7 +205,7 @@ function ScriptsBody({ entry }: { entry: Entry }) {
           ))}
         <div className="kit-scripts-layout">
           <section className="kit-scripts-layout__main" aria-labelledby="installed-title">
-            <h2 id="installed-title" className="kit-tab-head__title">
+            <h2 id="installed-title" className="app-section__title">
               Installed
             </h2>
             <Installed open={open} setOpen={setOpen} onAdd={mayTurnOn ? () => setAdding(true) : null} warned={warned} mayTurnOn={mayTurnOn} />

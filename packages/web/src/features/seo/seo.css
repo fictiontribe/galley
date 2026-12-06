@@ -74,7 +74,7 @@
 /* Side panels */
 .seo-panel { display: grid; gap: var(--space-3); padding: var(--space-4); }
 .seo-panel__head { display: grid; gap: var(--space-1); }
-.seo-panel__title { margin: 0; font: var(--weight-semibold) var(--text-md) / var(--leading-heading) var(--font-text); }
+.seo-panel__title { margin: 0; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text); }
 .seo-panel__lede, .seo-panel__small { margin: 0; font-size: var(--text-xs); color: var(--ink-secondary); line-height: var(--leading-body); }
 .seo-choices { display: grid; gap: var(--space-2); font-size: var(--text-sm); }
 /* Some of a choice's crawlers allowed and some blocked: a bar in the box, not a tick (the kit's checkbox has no mixed state). */
@@ -176,7 +176,7 @@
 
 .seo-card-section { display: grid; }
 .seo-card-section__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border-block-end: var(--border-hair) solid var(--border-subtle); }
-.seo-card-section__title { margin: 0; font: var(--weight-semibold) var(--text-md) / var(--leading-heading) var(--font-text); color: var(--ink-primary); }
+.seo-card-section__title { margin: 0; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text); color: var(--ink-primary); }
 .seo-card-section__desc { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--ink-secondary); }
 .seo-card-section__empty { margin: 0; padding: var(--space-4); font-size: var(--text-sm); color: var(--ink-secondary); }
 

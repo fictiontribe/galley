@@ -13,7 +13,7 @@ export function WhatLoadsWhere({ config, suggestions }: { config: ScriptsConfig;
   return (
     <section className="g-block kit-where" aria-labelledby="where-title">
       <header className="g-block__head">
-        <h2 id="where-title" className="kit-tab-head__title">
+        <h2 id="where-title" className="app-section__title">
           What loads where
         </h2>
       </header>

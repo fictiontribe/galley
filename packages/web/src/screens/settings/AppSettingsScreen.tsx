@@ -74,7 +74,7 @@ function SettingsSection({ id, title, description, children }: { id: string; tit
   return (
     <section className="app-settings__section" id={id} aria-labelledby={`${id}-title`}>
       <header className="app-settings__section-head">
-        <h2 className="app-settings__section-title" id={`${id}-title`}>
+        <h2 className="app-section__title" id={`${id}-title`}>
           {title}
         </h2>
         {description ? <p className="app-settings__section-text">{description}</p> : null}

@@ -202,7 +202,7 @@
 
 .i18n-panel__title {
   margin: 0;
-  font: var(--weight-semibold) var(--text-md) / var(--leading-heading) var(--font-text);
+  font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text);
   color: var(--ink-primary);
 }
 
@@ -288,7 +288,7 @@
 }
 
 .i18n-cost-card__headline {
-  font: var(--weight-semibold) var(--text-xl, 20px) / 1.2 var(--font-display);
+  font: var(--weight-regular) var(--text-xl) / 1.2 var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
 }
