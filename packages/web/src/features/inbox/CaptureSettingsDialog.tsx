@@ -44,7 +44,6 @@ export function CaptureSettingsDialog({ siteId, open, onClose, settings, forms }
   const [notifyDraft, setNotifyDraft] = useState<Record<string, string>>({});
   const [perIp, setPerIp] = useState("");
   const [perForm, setPerForm] = useState("");
-  const [turnstile, setTurnstile] = useState("");
   const [secretName, setSecretName] = useState("");
   const [secretValue, setSecretValue] = useState("");
   const [shownKey, setShownKey] = useState<string | null>(null);
@@ -57,7 +56,6 @@ export function CaptureSettingsDialog({ siteId, open, onClose, settings, forms }
     setNotifyDraft(Object.fromEntries(forms.map((form) => [form.id, (settings.notify[form.id] ?? []).join(", ")])));
     setPerIp(String(settings.rateLimits.perIpPerMinute));
     setPerForm(String(settings.rateLimits.perFormPerMinute));
-    setTurnstile("");
     setShownKey(null);
     setError(null);
     // Only when the dialog opens: typing must not be overwritten by a live refresh.
@@ -169,24 +167,6 @@ export function CaptureSettingsDialog({ siteId, open, onClose, settings, forms }
               <Input type="number" min={1} max={10000} value={perForm} onChange={(event) => setPerForm(event.target.value)} />
             </Field>
           </div>
-          <Field
-            label="Cloudflare Turnstile secret key"
-            hint={settings.turnstile.configured ? `Set, ending in ${settings.turnstile.hint}. Forms with a Turnstile site key are checked with it.` : "Only for forms that show the Turnstile check. Its site key goes in the form; the secret goes here."}
-            aside={
-              settings.turnstile.configured ? (
-                <Button size="sm" variant="quiet" onClick={() => void patch({ turnstileSecret: null }, "Turnstile secret removed")}>
-                  Remove
-                </Button>
-              ) : null
-            }
-          >
-            <div className="app-capture__inline">
-              <Input type="password" autoComplete="off" value={turnstile} onChange={(event) => setTurnstile(event.target.value)} placeholder={settings.turnstile.configured ? "Paste a new one to replace it" : "0x4AAAA…"} />
-              <Button size="sm" variant="secondary" disabled={!turnstile.trim()} onClick={() => void patch({ turnstileSecret: turnstile.trim() }, "Turnstile secret saved").then((ok) => ok && setTurnstile(""))}>
-                Save secret
-              </Button>
-            </div>
-          </Field>
         </Section>
 
         <Section title="Sending from another server" aside={settings.captureKey.enabled ? <Badge tone="success">Key on</Badge> : <Badge>Off</Badge>}>
