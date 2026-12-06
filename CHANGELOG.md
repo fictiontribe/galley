@@ -154,13 +154,23 @@ entry says how.
 - Pages and images in Proof and on site home say what changed in words; only
   code files show line counts. Site home names pages the way Proof does.
 - Proof's **What changed** drops the wordless mark beside each change, and
-  Proof drops its eyebrow and the "1 change" chip in the top bar; the title
-  and the top bar's Proof count say it.
+  Proof drops its eyebrow and the "1 change" chip in the top bar; on Proof
+  only the title says it.
 - **Media** leads with **Upload**, shows a file's details once one is chosen,
   and says where new files are kept without the word "repository"; its
   storage button is **Storage settings**.
 - The image picker opens on the field's current image, and choosing that
   same image again changes nothing.
+- **One blue button per screen.** Publish, or the next step in a dialog, is
+  the only blue button; a screen's own actions (New form, Add a script, Put
+  this site online and the like) are outlined.
+- **Section titles look the same on every screen**, Settings, Brand, Import,
+  Scripts and the form builder included, and titles inside cards and panels
+  share one smaller style.
+- **Side columns are one width** on site home, Media, Search & AI,
+  Redirects, Scripts, a form's After sending and the theme editor.
+- The editor's form no longer shows the page's file name; the Source tab
+  still has the path.
 
 ### Fixed
 
@@ -187,6 +197,19 @@ entry says how.
 - Proof no longer promises "Nothing goes live until you publish" on a site
   that isn't online; it says publishing saves a version here.
 - The selected change row in Proof meets contrast in dark.
+- Spacing on Languages, the Inbox, Search & AI and Brand pointed at sizes
+  the app doesn't have; it uses the app's own spacing, and a form's setup
+  steps show their plus in green.
+- Row actions at rest, a disabled option's label, a skipped test step and an
+  ignored brand source are drawn in a lighter ink instead of faded, so they
+  keep their contrast.
+- Media says a file kept with the site is in the site, not "the
+  repository".
+- **Screen readers hear an error notification once**, and a notification's
+  Undo says what it undoes. Closing a dialog that was opened from nowhere in
+  particular puts focus back on the screen. Version history's and the
+  Inbox's headings are in order.
+- The preview ignores a scale too small to use.
 
 ## 0.4.9 — 2026-11-26
 
