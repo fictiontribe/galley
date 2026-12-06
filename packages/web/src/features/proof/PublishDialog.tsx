@@ -8,7 +8,7 @@ import { useChanges } from "@/lib/stores/changes";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { placeWords } from "@/lib/where";
 import { useSite } from "@/lib/stores/site";
-import { notify } from "@/lib/stores/toasts";
+import { notify, useToasts } from "@/lib/stores/toasts";
 import { Button, Checkbox, Dialog, Field, Input, ProofMark, buttonClass } from "@/ui";
 import { useChangeName } from "./useNames";
 import { publishOutcome, type PublishOutcome } from "./publishOutcome";
@@ -118,9 +118,14 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const [deployScheduled, setDeployScheduled] = useState(true);
   const may = useMay();
   const maySchedule = may("POST /api/sites/:siteId/schedules");
-  const [undoing, setUndoing] = useState<UndoableVersion | null>(null);
+  /** The version the toast's Undo asks about, with the site it was published on. */
+  const [undoing, setUndoing] = useState<{ siteId: string; version: UndoableVersion } | null>(null);
+  const toastId = useRef<number | null>(null);
   const touched = useRef(false);
-  const online = Boolean(useDeployStatus(siteId).data?.config);
+  const deployConfig = useDeployStatus(siteId).data?.config;
+  const online = Boolean(deployConfig);
+  // Published here, live only when someone puts it live: the result stays open with its Put live (PublishDeployNote).
+  const putLiveLater = Boolean(deployConfig && !deployConfig.autoDeploy);
   const messageInput = useRef<HTMLInputElement>(null);
   const tz = localTimeZone();
   const scheduledIso = combineLocalDateTime(scheduleDate, scheduleTime);
@@ -131,6 +136,16 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   const all = chosen.length === files.length;
   // Asked only while the dialog is open: what the plugins' checks say about exactly what is ticked.
   const check = usePublishCheck(siteId, open && !outcome ? files : NO_FILES, all ? undefined : chosen.map((file) => file.path));
+
+  // The success toast's Undo belongs to the site it was published on: it goes when another site opens (or none).
+  useEffect(
+    () => () => {
+      if (toastId.current !== null) useToasts.getState().dismiss(toastId.current);
+      toastId.current = null;
+      setUndoing(null);
+    },
+    [siteId],
+  );
 
   // Fresh each time it opens.
   useEffect(() => {
@@ -201,13 +216,15 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
       const done = onlineOutcome(publishOutcome(result, { message: text || "these changes", mode, hosted }), online);
       invalidate(["site", siteId, "history"]);
       invalidate(["site", siteId, "git"]);
-      void useChanges.getState().refresh();
-      void useSite.getState().refresh();
-      if ((done.kind === "published" || done.kind === "saved-local") && result.commit) {
-        // voice.md: a publish happens at once and offers Undo in a toast.
+      // Both answers are in before the dialog goes, so the screen behind it is already current when focus lands.
+      await Promise.allSettled([useChanges.getState().refresh(), useSite.getState().refresh()]);
+      if ((done.kind === "published" || done.kind === "saved-local") && result.commit && !putLiveLater) {
+        // voice.md: a publish happens at once and offers Undo in a toast; focus goes to it.
         const version = { commit: result.commit, message: text, date: new Date().toISOString() };
+        const undo = may("POST /api/sites/:siteId/revert") ? { label: "Undo", onClick: () => setUndoing({ siteId, version }) } : undefined;
+        const history = { label: "Version history", onClick: () => navigate(`/sites/${siteId}/history`) };
         onClose();
-        notify({ tone: "success", title: done.title, body: done.body, ...(may("POST /api/sites/:siteId/revert") ? { action: { label: "Undo", onClick: () => setUndoing(version) } } : {}) });
+        toastId.current = notify({ tone: "success", title: done.title, body: done.body, action: undo ?? history, ...(undo ? { also: history } : {}), focus: true });
         return;
       }
       setOutcome(done);
@@ -372,7 +389,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
         {outcome ? (
           <>
             <Outcome outcome={outcome} />
-            {outcome.kind === "not-sent" ? <PublishDeployNote siteId={siteId} /> : null}
+            {outcome.kind === "not-sent" || outcome.kind === "published" || outcome.kind === "saved-local" ? <PublishDeployNote siteId={siteId} /> : null}
           </>
         ) : files.length === 0 ? (
           <p className="g-dialog__body">Nothing is waiting. Everything here already matches the live site.</p>
@@ -424,7 +441,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
                   setMessage(event.target.value.replace(/[\r\n]+/g, " "));
                 }}
                 onKeyDown={(event) => {
-                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  // Enter that ends an IME composition is the IME's (Safari reports it as keyCode 229, not isComposing).
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
                   event.preventDefault();
                   if (canPublish && !busy) void publish();
                 }}
@@ -461,7 +479,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
           </div>
         )}
       </Dialog>
-      <UndoPublishDialog siteId={siteId} version={undoing} onClose={() => setUndoing(null)} />
+      <UndoPublishDialog siteId={undoing?.siteId ?? siteId} version={undoing?.version ?? null} onClose={() => setUndoing(null)} />
     </>
   );
 }
