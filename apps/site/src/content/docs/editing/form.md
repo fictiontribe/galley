@@ -22,7 +22,7 @@ A field marked **\*** must have a value. When a field's name in the file says so
 
 ## Sections
 
-- **Move** a section with the up and down arrows on its row, or drag it by its handle.
+- **Move** a section with the up and down arrows on its row, or drag it by its handle. They show when you point at the row or reach it with the keyboard.
 - **⋯** on a section's row: **Add section above**, **Add section below**, **Duplicate**, **Remove section**.
 - **Add section**, under the list, opens **Add a section**: choose a type and it goes at the end of the page, its layout taken from one already on the site and its words empty.
 
