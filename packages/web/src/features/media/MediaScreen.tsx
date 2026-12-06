@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { MediaItem } from "@galley/core/types";
 import "@/styles/media.css";
@@ -44,6 +44,7 @@ export function MediaScreen() {
   const may = useMay();
   const [storageOpen, setStorageOpen] = useState(false);
   const [unusedOnly, setUnusedOnly] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const bucket = storage.data?.bucket.connected ? storage.data.bucket : null;
   const images = storage.data?.images.connected ? storage.data.images : null;
 
@@ -110,8 +111,11 @@ export function MediaScreen() {
               <Button variant="secondary" icon="play" onClick={() => setMakingVideo(true)}>
                 Generate a video
               </Button>
-              <Button variant="primary" icon="plus" onClick={() => setGenerating(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setGenerating(true)}>
                 Generate an image
+              </Button>
+              <Button variant="primary" icon="upload" onClick={() => fileInput.current?.click()}>
+                Upload
               </Button>
             </>
           }
@@ -148,6 +152,7 @@ export function MediaScreen() {
             onSelect={(item) => setSelectedPath(item?.path ?? null)}
             onGenerate={() => setGenerating(true)}
             unusedOnly={unusedOnly}
+            fileInput={fileInput}
             toolbar={
               <>
                 <SegmentedControl label="Show" options={KINDS} value={kind} onChange={setKind} />

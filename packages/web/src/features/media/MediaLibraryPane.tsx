@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { MediaItem } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/query";
@@ -23,15 +23,18 @@ export interface MediaLibraryPaneProps {
   toolbar?: ReactNode;
   /** Only files kept in the bucket or Cloudflare Images that no page uses. */
   unusedOnly?: boolean;
+  /** The file input, for a screen that has its own Upload button; without it the pane shows one. */
+  fileInput?: RefObject<HTMLInputElement | null>;
   className?: string;
 }
 
 /** Search, upload (button, drop, paste) and the grid — shared by the Media screen and the picker. */
-export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate, onGenerate, toolbar, unusedOnly, className }: MediaLibraryPaneProps) {
+export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate, onGenerate, toolbar, unusedOnly, fileInput: screenInput, className }: MediaLibraryPaneProps) {
   const media = useQuery(keys.media(siteId), () => api("GET /api/sites/:siteId/media", { params: { siteId } }));
   const [query, setQuery] = useState("");
   const { tasks, upload, dismiss } = useUploads(siteId);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const ownInput = useRef<HTMLInputElement>(null);
+  const fileInput = screenInput ?? ownInput;
   const items = useMemo(() => filterMedia(sortMedia(media.data?.items ?? []), query, kind).filter((item) => !unusedOnly || (isStored(item) && item.used === false)), [media.data, query, kind, unusedOnly]);
   const problems = Object.values(media.data?.storeProblems ?? {});
 
@@ -110,9 +113,11 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
             if (files.length) void add(files);
           }}
         />
-        <Button size="sm" variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
-          Upload
-        </Button>
+        {screenInput ? null : (
+          <Button size="sm" variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
+            Upload
+          </Button>
+        )}
       </div>
       <UploadList tasks={tasks} onDismiss={dismiss} />
       {problems.length ? (
