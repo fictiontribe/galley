@@ -7,7 +7,7 @@ import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
 import { useUi } from "@/lib/stores/ui";
 import { collectionNouns, count } from "@/lib/format";
-import { Count, Icon, IconButton, Kbd, Logo, Menu, Skeleton, type IconName, type MenuItem } from "@/ui";
+import { Icon, IconButton, Kbd, Logo, Menu, Skeleton, type IconName, type MenuItem } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { InboxNavBadge } from "@/features/inbox/InboxNavBadge";
 import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
@@ -213,8 +213,8 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
           label="Proof"
           trailing={
             pending > 0 ? (
-              <span className="app-nav__count">
-                <Count value={pending} label={count(pending, "unpublished change")} />
+              <span className="g-nav__meta app-nav__text" aria-label={count(pending, "unpublished change")}>
+                {pending.toLocaleString()}
               </span>
             ) : null
           }

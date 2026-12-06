@@ -21,7 +21,7 @@ Open **Pages** (or any other collection) and choose a page. The editor shows thr
 
 ## The top bar
 
-Whatever screen you're on, the top right shows **Discard**, **Proof** with the number of changes waiting, and **Publish**. Nothing you change is live until you press **Publish**.
+Whatever screen you're on, the top right shows **Proof** with the number of changes waiting, and **Publish**. Nothing you change is live until you press **Publish**. To throw every change away, use **Discard all** in Proof.
 
 ## The sidebar
 

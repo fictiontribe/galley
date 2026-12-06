@@ -1,0 +1,45 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { byText, renderApp, startServer, until, type Rendered } from "../install/harness";
+
+let page: Rendered | null = null;
+afterEach(async () => {
+  await page?.unmount();
+  page = null;
+  vi.unstubAllGlobals();
+});
+
+function topBar(): HTMLElement {
+  const bar = document.querySelector<HTMLElement>("header.app-toolbar");
+  if (!bar) throw new Error("No top bar");
+  return bar;
+}
+
+async function openSite(path = ""): Promise<string> {
+  const server = await startServer({ mode: "local" });
+  const site = [...server.backend.sites.values()][0];
+  if (!site) throw new Error("The local mock has no sites");
+  page = await renderApp(server, `/sites/${site.id}${path}`);
+  await until(() => expect(byText(topBar(), "button", "Publish")).not.toBeNull());
+  return site.id;
+}
+
+describe("the top bar inside a site", () => {
+  it("has Proof with the count beside Publish, and no Discard", async () => {
+    await openSite();
+    await until(() => expect(byText(topBar(), "button", /^Proof/)).not.toBeNull());
+    expect(byText(topBar(), "button", "Discard")).toBeNull();
+  });
+
+  it("leaves out the Proof button on Proof itself", async () => {
+    await openSite("/proof");
+    expect(byText(topBar(), "button", /^Proof/)).toBeNull();
+  });
+
+  it("counts pending changes in the sidebar as quietly as a collection's entries", async () => {
+    const siteId = await openSite();
+    const proof = document.querySelector(`nav.app-sidebar a[href="/sites/${siteId}/proof"]`);
+    await until(() => expect(proof?.querySelector(".g-nav__meta")).not.toBeNull());
+    expect(proof?.querySelector(".g-count")).toBeNull();
+  });
+});

@@ -12,6 +12,10 @@ entry says how.
 - **A new site without the assistant asks only for a name and a starter.** The
   brief and look steps are skipped, since nothing would read them, and the
   Starter step creates the site as the starter is.
+- **The number of waiting changes has one home: Proof, beside Publish.** The
+  top bar no longer has Discard (Proof's Discard all does it), the Proof
+  button isn't shown on Proof itself, and the sidebar's count is as quiet as
+  a collection's.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

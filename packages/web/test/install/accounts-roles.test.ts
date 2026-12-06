@@ -79,10 +79,9 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     const { server, base } = await openAs(role);
     await settle(300);
 
-    // Every role: the site, Proof, Discard, and who is signed in.
+    // Every role: the site, Proof, and who is signed in.
     expect(navLink("Proof")?.getAttribute("href")).toBe(`${base}/proof`);
     expect(byText(topBar(), "button", /^Proof/)).not.toBeNull();
-    expect(byText(topBar(), "button", "Discard")).not.toBeNull();
     expect(navLink("Your account")?.getAttribute("href")).toBe("/account");
     expect(topBar().querySelector(".accounts-menu")?.getAttribute("aria-label")).toMatch(/^Signed in as /);
 
