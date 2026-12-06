@@ -110,7 +110,7 @@ describe("the Online screen's editor card", () => {
     const siteId = server.install?.site.id;
     if (!siteId) throw new Error("The mock install has no site");
     page = await renderApp(server, `/sites/${siteId}/online`);
-    await until(() => expect(page?.text()).toContain("Deployments"));
+    await until(() => expect(page?.text()).toContain("Where the site lives on the internet."));
     await settle(300);
     expect(page.text()).not.toContain("Host the editor online");
     expect(page.text()).not.toContain("Editor online");

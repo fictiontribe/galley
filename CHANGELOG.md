@@ -50,6 +50,8 @@ entry says how.
   can send submissions; each form's Where it goes says it.
 - **The inbox's Capture settings no longer ask for the Turnstile secret**; it
   sits beside the site key in the form builder.
+- **Words.** Online's list of what was put online is called History, and two
+  account messages say "email".
 - **The sidebar's foot keeps only the light/dark switch.** Themes are chosen
   in App settings › Themes.
 - **Site home says when the assistant isn't connected.** Instead of an ask box

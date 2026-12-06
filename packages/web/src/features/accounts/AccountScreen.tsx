@@ -68,7 +68,7 @@ function You({ account }: { account: AccountSession }) {
       await api("PATCH /api/account", { body: { name: name.trim(), ...(emailChanged ? { email: email.trim().toLowerCase(), password } : {}) } });
       setPassword("");
       await useMeta.getState().load();
-      notify({ tone: "success", title: "Saved", body: mayPublish ? "What you publish from now on carries this name and e-mail." : "The others who use this editor see your new name from now on." });
+      notify({ tone: "success", title: "Saved", body: mayPublish ? "What you publish from now on carries this name and email." : "The others who use this editor see your new name from now on." });
     } catch (caught) {
       setProblem(errorShape(caught).message);
     } finally {

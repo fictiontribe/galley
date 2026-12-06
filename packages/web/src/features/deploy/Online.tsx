@@ -300,7 +300,7 @@ export function OnlineScreen() {
         <h2 className="app-section__title deploy-list__title deploy-list__title--first">The site</h2>
         <OnlineCard siteId={siteId} variant="settings" listLink={false} />
         <EditorOnlineSection siteId={siteId} />
-        <h2 className="app-section__title deploy-list__title">Deployments</h2>
+        <h2 className="app-section__title deploy-list__title">History</h2>
         {list.loading && items.length === 0 ? (
           <Skeleton lines={4} />
         ) : list.status === "error" && !list.data && items.length === 0 ? (
