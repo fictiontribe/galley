@@ -4,6 +4,7 @@ import { useTopBar, type TopBarConfig } from "@/app/chrome";
 import type { BuilderSource } from "@/features/builder/useArrange";
 import { ChatHeadActions } from "@/features/chat/ChatHeadActions";
 import { ChatPanel } from "@/features/chat/ChatPanel";
+import { useAssistantReady } from "@/features/chat/ready";
 import { useChatUi } from "@/features/chat/store";
 import { EntryForm } from "@/features/content/EntryForm";
 import { PreviewPane } from "@/features/preview/PreviewPane";
@@ -15,11 +16,12 @@ import { usePreviewStatus } from "@/lib/stores/preview";
 import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Tag, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
-const PANES: PaneSpec[] = [
-  { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true },
-  { id: "preview", label: "Preview", min: 320, collapsible: true },
-  { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true },
-];
+const FORM: PaneSpec = { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true };
+const PREVIEW: PaneSpec = { id: "preview", label: "Preview", min: 320, collapsible: true };
+const CHAT: PaneSpec = { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true };
+/** Without a key the assistant can only say how to connect it, so it starts folded to its rail. */
+const PANES_NO_KEY: PaneSpec[] = [FORM, PREVIEW, { ...CHAT, collapsed: true }];
+const PANES: PaneSpec[] = [FORM, PREVIEW, CHAT];
 
 function CollapseButton({ paneId, side }: { paneId: string; side: "left" | "right" }) {
   const controls = usePaneControls(paneId);
@@ -203,6 +205,7 @@ function ChatPane({ initialMessage }: { initialMessage?: string }) {
 
 function EditorLayout() {
   useEntryHeader();
+  const ready = useAssistantReady();
   const [params, setParams] = useSearchParams();
   // A request typed on Site home arrives as ?ask=…; hand it to the chat once and drop it from the URL.
   const ask = useRef(params.get("ask") ?? undefined);
@@ -219,7 +222,7 @@ function EditorLayout() {
   }, [params, setParams]);
 
   return (
-    <SplitPane id="editor" panes={PANES} className="app-editor">
+    <SplitPane id="editor" panes={ready === false ? PANES_NO_KEY : PANES} className="app-editor">
       <FormPane />
       <PreviewPaneShell />
       <ChatPane initialMessage={ask.current} />
