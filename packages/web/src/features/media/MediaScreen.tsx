@@ -124,15 +124,15 @@ export function MediaScreen() {
           <Icon name="globe" />
           <p>
             {images
-              ? `New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files go to ${bucket?.config ? `${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket})` : "the site’s repository"}.`
+              ? `New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files ${bucket?.config ? `go to ${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket})` : "are kept with the site’s pages"}.`
               : bucket?.config
                 ? `New files go to ${bucket.store?.name ?? "the bucket"} (${bucket.config.bucket}) and are loaded from ${bucket.config.publicUrl.replace(/^https?:\/\//, "")}.`
-                : "New files are kept in the site’s repository, with its pages."}
+                : "New files are kept with the site’s pages."}
             {bucket?.trialAddress ? " The r2.dev address is for trying out: connect a custom domain before the site goes live." : ""}
           </p>
           {may("PUT /api/sites/:siteId/media/storage") ? (
             <Button size="sm" variant="secondary" onClick={() => setStorageOpen(true)}>
-              {bucket || images ? "Storage settings" : "Keep media outside the repository"}
+              Storage settings
             </Button>
           ) : null}
         </div>

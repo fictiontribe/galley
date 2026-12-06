@@ -35,7 +35,7 @@ One bucket at most, and Cloudflare Images at most, together or alone. With both,
 1. In the Cloudflare dashboard, open **Storage & databases › R2 › Overview** (finish Cloudflare's checkout if it asks; R2 has a free allowance). Select **Create bucket** and name it with lowercase letters, digits and dashes.
 2. Open the bucket, select **Settings**, and under **Custom Domains** select **Add**. Type an address on a domain already in this Cloudflare account (`media.example.com`), **Continue**, then **Connect Domain**. It turns from *Initializing* to *Active* within minutes. Only trying it out? Under **Public Development URL**, **Enable** gives an r2.dev address — rate-limited, for development only.
 3. Back on **R2 › Overview**, under **Account Details**, select **Manage** next to **API Tokens**, then **Create Account API token**. Choose **Object Read & Write** and limit it to this bucket. Copy the **Access Key ID** and **Secret Access Key** (the secret is shown once). The **Account ID** is on the same page.
-4. In Galley, open **Media**, select **Keep media outside the repository**, choose **Cloudflare R2**, and paste the account ID, bucket name, public address and the key.
+4. In Galley, open **Media**, select **Storage settings**, choose **Cloudflare R2**, and paste the account ID, bucket name, public address and the key.
 
 A bucket made in a jurisdiction (such as the EU) is reached at its own S3 address: paste it under *S3 address of a jurisdiction bucket*.
 
@@ -58,7 +58,7 @@ The key's policy lets it list, add, read and delete files **in the site's folder
 1. In the Cloudflare dashboard, open **Images › Hosted Images**. Keeping pictures there needs the **Images Paid plan**; take it if Cloudflare offers it.
 2. On the Hosted Images page, under **Developer Resources**, copy the **account hash** — the part after `imagedelivery.net/` in the example address. The **account ID** is in the dashboard's address, right after `dash.cloudflare.com/`.
 3. Open **My Profile › API Tokens**, **Create Token**, then **Get started** next to **Create Custom Token**. Under **Permissions** choose **Account › Cloudflare Images › Edit**; under **Account Resources**, **Include** this account. **Continue to summary**, **Create Token**, and copy it (it is shown once). If the site already has a Cloudflare key for putting it online, you can add **Account › Cloudflare Images › Edit** to that token instead.
-4. In Galley, open **Media**, select **Keep media outside the repository** (or **Storage settings**), choose **Cloudflare Images**, and paste the account ID, the account hash and the token — or tick **Use the site's Cloudflare key**.
+4. In Galley, open **Media**, select **Storage settings**, choose **Cloudflare Images**, and paste the account ID, the account hash and the token — or tick **Use the site's Cloudflare key**.
 
 Optional: a **variant** other than `public` (one you made on the **Delivery** tab), and a domain to **deliver from** — a domain proxied by Cloudflare in the same account, whose `/cdn-cgi/imagedelivery/` path then serves the pictures. Pages store each picture's address with the variant (`https://imagedelivery.net/<hash>/<id>/public`). Cloudflare names each picture; its own name stays in Galley's library.
 

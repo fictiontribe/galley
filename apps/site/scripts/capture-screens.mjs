@@ -1455,13 +1455,13 @@ async function run(step) {
       await view.goto(`${ORIGIN}/?token=${TOKEN}`, { waitUntil: "networkidle" });
       await view.goto(`${ORIGIN}/sites/${SITE}/media`, { waitUntil: "networkidle" });
       await view.waitForTimeout(2500);
-      await view.getByRole("button", { name: "Keep media outside the repository" }).click();
+      await view.getByRole("button", { name: "Storage settings" }).click();
       await view.waitForTimeout(1000);
       await view.getByRole("radio", { name: /^Cloudflare R2/ }).check();
       await view.waitForTimeout(1200);
       await howto(view, "media-in-a-bucket", 1, FULL, {
         alt: "The Keep media in a bucket window over the Media screen: Which kind of bucket, with Cloudflare R2 (Recommended) chosen above Amazon S3, Another S3-compatible store and Cloudflare Images, and under them the first of R2's steps, Make the bucket.",
-        do: "Open **Media** and press **Keep media outside the repository**. Choose the kind of bucket — **Cloudflare R2** here.",
+        do: "Open **Media** and press **Storage settings**. Choose the kind of bucket — **Cloudflare R2** here.",
         see: "The window lists what to do at the provider: make the bucket, give it a public address, make a key.",
       });
       for (const [label, value] of [[/Account ID/, ACCOUNT], [/^Bucket name/, BUCKET], [/^Public address/, ADDRESS], [/Access Key ID/, KEY_ID], [/Secret Access Key/, SECRET]]) await window().getByLabel(label).first().fill(value);
