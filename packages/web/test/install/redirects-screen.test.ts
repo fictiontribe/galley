@@ -73,5 +73,7 @@ describe("Redirects before the first one", () => {
     expect(writes(server)[0]!.body).toEqual({ host: "netlify" });
     await until(() => expect(document.querySelector(".redir-aside")?.textContent).toContain("Try an address"));
     expect(document.querySelector(".redir-aside")?.textContent).toContain("Where they take effect");
+    await until(() => expect(document.querySelectorAll(".redir-aside h2")).toHaveLength(3));
+    expect([...document.querySelectorAll(".redir-aside h2")].map((heading) => heading.className)).toEqual(["app-section__title", "app-section__title", "app-section__title"]);
   });
 });

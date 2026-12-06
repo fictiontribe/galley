@@ -50,7 +50,7 @@ export function HostChooser({ siteId, overview, detected, onDone }: { siteId: st
 
   return (
     <div className="redir-hosts" role="group" aria-labelledby={titleId}>
-      <h2 id={titleId} className="redir-panel__title">
+      <h2 id={titleId} className="app-section__title">
         Where is this site hosted?
       </h2>
       {overview.host.suggestion ? <p className="g-hint">{overview.host.suggestion.reason}</p> : <p className="g-hint">Redirects take effect through the host’s own file. Choose once; it’s saved with the site.</p>}
@@ -208,7 +208,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
   if (!shown && !maySettings) {
     return (
       <section className="app-card app-card--pad redir-panel">
-        <h2 className="redir-panel__title">Where is this site hosted?</h2>
+        <h2 className="app-section__title">Where is this site hosted?</h2>
         <p className="g-hint">{`Redirects take effect through the host’s own file. ${HOST_BY_OTHERS}`}</p>
       </section>
     );
@@ -248,7 +248,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
 
   return (
     <section className="app-card app-card--pad redir-panel" aria-labelledby="redir-where-title">
-      <h2 id="redir-where-title" className="redir-panel__title">
+      <h2 id="redir-where-title" className="app-section__title">
         Where they take effect
       </h2>
       <p className="redir-where__host">

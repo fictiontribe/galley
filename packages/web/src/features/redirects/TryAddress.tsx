@@ -115,7 +115,7 @@ export function TryAddress({ siteId }: { siteId: string }) {
 
   return (
     <section className="app-card app-card--pad redir-panel" aria-labelledby="redir-try-title">
-      <h2 id="redir-try-title" className="redir-panel__title">
+      <h2 id="redir-try-title" className="app-section__title">
         Try an address
       </h2>
       <form className="redir-try__form" onSubmit={(event) => void submit(event)}>
