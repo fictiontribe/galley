@@ -4,7 +4,7 @@
    ========================================================================== */
 .kit-scripts-screen .kit-ask { margin-block-end: var(--space-4); }
 .kit-scripts-screen .app-screen__inner > .kit-note { margin-block-end: var(--space-3); }
-.kit-scripts-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-6); align-items: start; margin-block-start: var(--space-4); }
+.kit-scripts-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); align-items: start; margin-block-start: var(--space-4); }
 .kit-scripts-layout__main { display: grid; gap: var(--space-3); min-inline-size: 0; container: list / inline-size; }
 .kit-scripts-layout__side { display: grid; gap: var(--space-4); position: sticky; inset-block-start: 0; }
 @container page (max-width: 899px) {

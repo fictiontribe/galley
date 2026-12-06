@@ -11,7 +11,7 @@
 .seo-note > .g-icon { flex: none; color: var(--ink-tertiary); }
 .seo-note--action > span { flex: 1; }
 
-.seo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-6); align-items: start; }
+.seo-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); align-items: start; }
 .seo-layout__main { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .seo-layout__side { display: grid; gap: var(--space-4); }
 @container page (max-width: 899px) {

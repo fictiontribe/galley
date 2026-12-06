@@ -38,7 +38,7 @@
 /* Media screen */
 .app-media { display: flex; flex-direction: column; min-block-size: 0; overflow: hidden; padding-block-end: var(--space-6); }
 .app-media .app-page-header { margin-block-end: var(--space-5); }
-.app-media__layout { flex: 1; min-block-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-6); }
+.app-media__layout { flex: 1; min-block-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); }
 .app-media__layout > .app-library { min-block-size: 0; }
 @container page (max-width: 899px) { .app-media__layout { grid-template-columns: 1fr; } }
 .app-media__layout:not(:has(> .app-media-details)) { grid-template-columns: minmax(0, 1fr); }

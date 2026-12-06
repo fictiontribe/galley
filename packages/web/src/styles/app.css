@@ -133,7 +133,7 @@ html, body { overflow: hidden; }
    window's, so the sidebar being open or collapsed can't leave a side column squeezed or a wide one stacked.
    Below 900px every screen is one column (side columns go under the main one); below 560px the header's action
    wraps under the lead. A list with columns of its own (Redirects, Scripts) is a "list" container inside that. */
-.app-content { --page-width: 1120px; }
+.app-content { --page-width: 1120px; --page-aside: 360px; }
 .app-screen__inner { max-inline-size: var(--page-width); margin-inline: auto; container: page / inline-size; }
 /* Screens whose list scrolls inside them (a collection, media) fill the height and keep the same column. */
 .app-screen__inner--fill { inline-size: 100%; flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
@@ -445,7 +445,7 @@ html, body { overflow: hidden; }
 .app-home__head { display: grid; gap: var(--space-2); }
 .app-home__title { margin: 0; font: var(--weight-regular) var(--text-3xl) / var(--leading-3xl) var(--font-display); letter-spacing: var(--tracking-heading); }
 .app-home__lede { margin: 0; color: var(--ink-secondary); font-size: var(--text-md); }
-.app-home__grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: var(--space-10); align-items: start; }
+.app-home__grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); align-items: start; }
 .app-home__main, .app-home__side { display: grid; gap: var(--space-10); min-inline-size: 0; }
 @container page (max-width: 899px) { .app-home__grid { grid-template-columns: 1fr; } }
 /* Nothing left to set up: the waiting changes take the whole width. */

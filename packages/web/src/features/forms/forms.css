@@ -279,7 +279,7 @@
 .kit-import__note { margin: 0; }
 .kit-import__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 
-.kit-after { max-inline-size: 1120px; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-6); align-items: start; }
+.kit-after { max-inline-size: 1120px; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); align-items: start; }
 .kit-after__main { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .kit-after__preview { position: sticky; inset-block-start: 0; display: grid; gap: var(--space-2); }
 @media (max-width: 1240px) { .kit-after { grid-template-columns: minmax(0, 1fr); } .kit-after__preview { position: static; } }
