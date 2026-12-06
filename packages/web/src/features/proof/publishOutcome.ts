@@ -3,7 +3,7 @@
  * Every claim comes from the result: "live" only when it was sent, "review"
  * only when a request exists.
  */
-import type { PublishMode, PublishResult } from "@galley/core/types";
+import type { PublishConfig, PublishMode, PublishResult } from "@galley/core/types";
 import { count } from "@/lib/format";
 import { placeWords } from "@/lib/where";
 
@@ -47,6 +47,14 @@ export interface PublishOutcome {
 }
 
 const NOTHING = /nothing to publish|none of those files|match the last published/i;
+
+/**
+ * Whether publishing only records a version here: nothing is pushed to a
+ * code host or sent for review, and no deploy host is set up (`online`).
+ */
+export function savesHereOnly(config: PublishConfig | undefined, online: boolean): boolean {
+  return !online && config?.mode !== "pull-request" && !(config?.push && config.remote);
+}
 
 /** `hosted`: a hosted install records versions in this editor, on its server — not on "this computer". */
 export function publishOutcome(result: PublishResult, { message, mode, hosted = false }: { message: string; mode: PublishMode; hosted?: boolean }): PublishOutcome {

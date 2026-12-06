@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, FileChange, PublishResult } from "@galley/core/types";
 import { bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
-import { publishOutcome, sendOutcome } from "../../src/features/proof/publishOutcome";
+import { publishOutcome, savesHereOnly, sendOutcome } from "../../src/features/proof/publishOutcome";
 
 const change = (patch: Partial<FileChange> & Pick<FileChange, "path" | "kind">): FileChange => ({ status: "modified", binary: false, additions: 1, deletions: 1, summary: "", ...patch });
 
@@ -178,6 +178,16 @@ describe("publish outcomes", () => {
     expect(outcome.canGetLatest).toBeUndefined();
     // An empty list is the first case.
     expect(publishOutcome({ ok: false, files: ["a.md"], pushed: false, behind: true, inTheWay: [], error }, commit)).toMatchObject({ canGetLatest: true });
+  });
+
+  it("knows when publishing only saves a version here: no remote to push to, no review, no deploy host", () => {
+    const local = { branch: "main", mode: "commit" as const, remote: null, push: false };
+    expect(savesHereOnly(local, false)).toBe(true);
+    expect(savesHereOnly(undefined, false)).toBe(true);
+    expect(savesHereOnly(local, true)).toBe(false);
+    expect(savesHereOnly({ ...local, remote: "origin", push: true }, false)).toBe(false);
+    expect(savesHereOnly({ ...local, remote: "origin", push: false }, false)).toBe(true);
+    expect(savesHereOnly({ ...local, mode: "pull-request" }, false)).toBe(false);
   });
 
   it("a site with no host keeps versions here, and says so", () => {
