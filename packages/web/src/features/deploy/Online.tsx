@@ -1,8 +1,8 @@
 /**
- * The site's online state where people look for it: a card on Site home and
- * in Site settings, "Put live" beside the newest version in Version history,
- * the note in the Publish dialog's result, and the Online screen with every
- * deployment made from here.
+ * The site's online state where people look for it: a card in Site settings,
+ * "Put live" beside the newest version in Version history, the note in the
+ * Publish dialog's result, and the Online screen with every deployment made
+ * from here.
  */
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -28,7 +28,7 @@ import "./deploy.css";
 /** The label the engine gives a deploy that publishing started by itself. */
 const AUTO_LABEL = "Putting the published version live";
 
-/** Site home / Site settings: where the site lives, and the buttons that change it. */
+/** The Online screen / Site settings: where the site lives, and the buttons that change it. */
 export function OnlineCard({ siteId, variant = "home", listLink = true }: { siteId: string; variant?: "home" | "settings"; listLink?: boolean }) {
   const status = useDeployStatus(siteId);
   const targets = useDeployTargets();

@@ -25,7 +25,7 @@ Whatever screen you're on, the top right shows **Proof** with the number of chan
 
 ## The sidebar
 
-- **Site home** — what's waiting, what's on the site, and the quick ways in.
+- **Site home** — a place to ask for a change, what's waiting to be published, and what's left to set up.
 - **Proof** — every change waiting to be published: [Check and publish](/docs/editing/proof-and-publish/).
 - **Version history** — [Undo a publish](/docs/editing/history/).
 - **Your content** — **Pages**, **Journal** and the rest, in the site's own names, with **Media** ([Add images and video](/docs/editing/media/)) and **Forms** ([Make a form](/docs/editing/forms/); each form's **Inbox** shows [who wrote in](/docs/editing/inbox/)).
@@ -41,5 +41,5 @@ The line along the bottom says when the site was last published. It also says wh
 
 ## If something's different
 
-- **The middle pane is blank or says the preview stopped.** The preview is your site running on this computer; open **Site home** and press **Start preview**, or see [When something goes wrong](/docs/editing/troubleshooting/).
+- **The middle pane is blank or says the preview stopped.** The preview is your site running on this computer; open a page and press **Start preview**, or see [When something goes wrong](/docs/editing/troubleshooting/).
 - **The assistant says "Connect the assistant."** It needs a key; until someone adds one in **App settings**, you can still change everything in the form and on the page.

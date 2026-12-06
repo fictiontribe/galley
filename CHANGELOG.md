@@ -9,6 +9,12 @@ entry says how.
 
 ### Changed
 
+- **Site home is three things**: a place to ask for a change, what's waiting
+  to be published (with the way to Version history), and a short **Set up**
+  list (put the site online; on a new site, bring a WordPress site) that is
+  gone once it's done. The list of
+  collections, the preview card, the WordPress card and the recent versions
+  are gone; the preview can still be stopped from Search (⌘K).
 - **A new site without the assistant asks only for a name and a starter.** The
   brief and look steps are skipped, since nothing would read them, and the
   Starter step creates the site as the starter is.

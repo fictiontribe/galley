@@ -19,7 +19,7 @@ import { SharePreviewDialog } from "./SharePreview";
 import { startDeploy, useDeployStatus, useDeployUi } from "./useDeploy";
 import "./deploy.css";
 
-/** Put the published version live from anywhere (status bar, Version history, Site home). Errors become a toast. */
+/** Put the published version live from anywhere (status bar, Version history, the Online screen). Errors become a toast. */
 export async function putLive(siteId: string): Promise<void> {
   try {
     await startDeploy(siteId, "production");

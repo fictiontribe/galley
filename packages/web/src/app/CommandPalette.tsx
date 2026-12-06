@@ -164,10 +164,13 @@ export function CommandPalette() {
         { id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`) },
       );
       if (pending > 0) list.push({ id: "publish", group: "Actions", label: "Publish changes", hint: count(pending, "change"), icon: "publish", run: () => setPublishOpen(true), route: "POST /api/sites/:siteId/publish" });
+      if (previewState === "ready") {
+        list.push(
+          { id: "restart", group: "Actions", label: "Restart preview", icon: "refresh", run: () => void runPreview(siteId, "restart") },
+          { id: "stop", group: "Actions", label: "Stop preview", icon: "stop", run: () => void runPreview(siteId, "stop") },
+        );
+      } else list.push({ id: "start", group: "Actions", label: "Start preview", icon: "play", run: () => void runPreview(siteId, "start") });
       list.push(
-        previewState === "ready"
-          ? { id: "restart", group: "Actions", label: "Restart preview", icon: "refresh", run: () => void runPreview(siteId, "restart") }
-          : { id: "start", group: "Actions", label: "Start preview", icon: "play", run: () => void runPreview(siteId, "start") },
         { id: "ask", group: "Actions", label: "Ask the assistant", icon: "chat", run: go(`${base}/edit`) },
         { id: "import-wordpress", group: "Actions", label: "Bring your WordPress site", hint: "Posts, pages and images as changes to check", icon: "download", run: go(`${base}/import`) },
       );

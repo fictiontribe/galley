@@ -40,7 +40,7 @@ unpublished changes can be shared as a **preview link** first.
   puts the new version online by itself. A failure to go online never undoes
   or blocks the publish; it is reported on its own.
 
-Where to find it: **Site home** (the Online card), the **status bar** (once
+Where to find it: **Site home** (under Set up, until there's a host), the **status bar** (once
 the site has a host), **Online** in the sidebar (every deployment made from this computer),
 **Site settings › Online**, **Version history** (Put live beside the newest
 version), **Proof** (Share a preview link) and the **Publish** dialog's result.

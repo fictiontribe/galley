@@ -514,7 +514,7 @@ from `ApiRoutes` and one SSE subscription. Brand tokens come from
 `brand/tokens.css`. Screens:
 
 - **Sites** — open a folder, clone a repository, or create a new site.
-- **Site home** — collections with counts, pending changes, recent history.
+- **Site home** — the ask box, pending changes, and a set-up list (put it online, bring a WordPress site) that empties as it's done.
 - **Collection** — searchable, sortable list; new item.
 - **Editor** — the centre of the product. Three resizable regions: the
   **form** (fields generated from the collection's schema; blocks editor for
