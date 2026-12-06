@@ -5,7 +5,7 @@ import { count } from "@/lib/format";
 import { ProofMark } from "@/ui";
 import { useForm, useFormState } from "../form/context";
 import { getAt, isObject, pathKey } from "../form/paths";
-import { inferField } from "./common";
+import { inferField, keyAddsToLabel } from "./common";
 import { FieldControl } from "./FieldControl";
 
 export interface FieldListProps {
@@ -41,7 +41,7 @@ function OtherFields({ fields, basePath, showKeys }: { fields: Field[]; basePath
         <div className="app-other__body">
           <p className="g-hint app-other__note">These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them.</p>
           {fields.map((field) => (
-            <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys} />
+            <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys && keyAddsToLabel(field.key, field.label)} />
           ))}
         </div>
       ) : null}
@@ -89,7 +89,7 @@ export const FieldList = memo(
     return (
       <>
         {shown.map((field) => (
-          <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys} altField={alts.get(field.key)} />
+          <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys && keyAddsToLabel(field.key, field.label)} altField={alts.get(field.key)} />
         ))}
         {others.length > 0 ? <OtherFields fields={others} basePath={basePath} showKeys={showKeys} /> : null}
       </>

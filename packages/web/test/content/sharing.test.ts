@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, Field, FieldType } from "@galley/core/types";
 import { HIDE_FROM_SEARCH, splitSharing } from "@/features/content/form/sharing";
+import { keyAddsToLabel } from "@/features/content/fields/common";
 
 const field = (key: string, type: FieldType = "string", extra: Partial<Field> = {}): Field => ({ key, label: key.charAt(0).toUpperCase() + key.slice(1), type, required: false, source: "schema", ...extra });
 const pages = { id: "pages", titleField: "title" } as Collection;
@@ -36,5 +37,17 @@ describe("splitSharing", () => {
   it("skips hidden fields and hidden sections", () => {
     expect(splitSharing([field("title"), field("sections", "blocks", { hidden: true })], pages)).toBeNull();
     expect(splitSharing([field("title", "string", { hidden: true }), field("description"), field("sections", "blocks")], pages)?.keys).toEqual(["description"]);
+  });
+});
+
+describe("keyAddsToLabel", () => {
+  it("hides a key the label already says", () => {
+    expect(keyAddsToLabel("title", "Title")).toBe(false);
+    expect(keyAddsToLabel("imageAlt", "Image alt")).toBe(false);
+    expect(keyAddsToLabel("hero_image", "Hero image")).toBe(false);
+  });
+  it("shows a key the label doesn't", () => {
+    expect(keyAddsToLabel("noindex", HIDE_FROM_SEARCH)).toBe(true);
+    expect(keyAddsToLabel("cta", "Button")).toBe(true);
   });
 });

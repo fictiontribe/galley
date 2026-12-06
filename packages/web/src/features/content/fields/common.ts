@@ -27,6 +27,13 @@ export function placeholderFor(field: Field): string | undefined {
   return `e.g. ${text.length > 64 ? `${text.slice(0, 62)}…` : text}`;
 }
 
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Whether a field's key tells someone more than its label: `noindex` beside "Hide from search engines", not `title` beside "Title". */
+export function keyAddsToLabel(key: string, label: string): boolean {
+  return plain(key) !== plain(label);
+}
+
 /** A field definition for a key the site's fields don't describe, from its value. */
 export function inferField(key: string, value: JsonValue | undefined): Field {
   const label = key.replace(/[-_]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (first) => first.toUpperCase());
