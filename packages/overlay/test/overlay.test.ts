@@ -64,6 +64,13 @@ describe("the protocol", () => {
     expect(parseHostMessage({ galley: 1, type: "eval", code: "x" })).toBeNull();
   });
 
+  it("takes a scale from 0.05 to 1, so its controls are never drawn more than twenty times larger", () => {
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 0 })).toBeNull();
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 0.04 })).toBeNull();
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 0.05 })).toEqual({ galley: 1, type: "scale", scale: 0.05 });
+    expect(parseHostMessage({ galley: 1, type: "scale", scale: 1 })).toEqual({ galley: 1, type: "scale", scale: 1 });
+  });
+
   it("styles itself with one namespaced <style> in the brand's accent", () => {
     start();
     overlay?.dispose();
