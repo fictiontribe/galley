@@ -62,13 +62,13 @@ nothing waiting says **Up to date**.
 | **N versions not sent** | Published here, but not sent to the site's host (the push failed or the computer was offline). | Open the site; the status bar offers **Send now**. |
 | **N versions not live** | Published, but the site hasn't been put online since (for sites put online from Galley). | Open the site and put it online. |
 | **N unread** | Form submissions nobody has read yet. | Open the site's inbox. |
-| **N changes** | Edits waiting in Proof, not published yet. | Open the proof and publish, or discard. |
+| **N changes** | Edits waiting in Proof, not published yet. Not counted as needing attention: it is what a site being edited looks like. | Open the proof and publish, or discard. |
 | **Preview running** | The site's preview is running on this computer. Not a task, just a fact. | — |
 
 The list is ordered: pinned first, then by what is waiting, then by when you
 last used each site. **Needs attention** shows only the sites with something
-waiting; the status bar says how many there are on every screen and leads
-there. Search looks at names, groups, notes, live addresses and folders;
+waiting; the status bar says how many there are on every screen (apart from
+the site you're in) and leads there. Search looks at names, groups, notes, live addresses and folders;
 filters narrow by group and kind of site. Cards or a compact list — your
 choice is remembered.
 

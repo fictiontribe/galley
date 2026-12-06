@@ -16,6 +16,12 @@ entry says how.
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.
 
+### Fixed
+
+- **"Needs attention" no longer counts the site you're in, or changes being
+  made.** Inside a site, the status bar counts only the other sites, and
+  unpublished changes alone don't make a site need attention.
+
 ## 0.4.9 — 2026-11-26
 
 **Full built-in adapters for seven more frameworks, putting an earlier version
