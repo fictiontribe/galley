@@ -54,6 +54,43 @@ entry says how.
   site key.
 - The Scripts, Import and Search & AI breadcrumbs no longer start with the
   site's name.
+- **Search and sharing.** On a page built from sections, the title,
+  description, share image and the search switch (now called **Hide from
+  search engines**) fold into one card after the sections, named by the
+  title. The title never showed on such a page, so the first field in the
+  form no longer looks like the page's heading.
+- **The preview shows the desktop layout in any pane.** Desktop draws the page
+  1280 pixels wide and shrinks it to fit; tablet and phone shrink the same way
+  in a narrow pane. The width choice is always in reach, and one **Compare
+  with live site** switch, shown once the site has a live address, replaces
+  Proposed, Live site and Side by side.
+- Below 1200 pixels the editor, Proof and the form builder open with the
+  sidebar as its icon rail.
+- Without an assistant key the assistant starts folded, and opened shows only
+  how to connect it.
+- **Edited** is marked with the transpose, in the change color, in the form
+  as in the top bar and Proof; the caret now means new only.
+- A field's name in the file shows beside its label only when it says
+  something the label doesn't.
+- Section cards show their grip, arrows and menu when pointed at, reached with
+  the keyboard or open.
+- Long one-line fields wrap so they read whole; Enter still adds no line.
+- A collection shows search and sort past 12 entries, and its Edited / New
+  filter only while something in it is edited or new. **New** is a secondary
+  button there, leaving Publish the one blue button.
+- The editor names the home page **Home page**, as Proof does.
+- **The Publish dialog asks one question.** One change reads as a line, not a
+  checkbox; scheduling sits behind **Schedule…**; Enter in the note publishes;
+  and a successful publish closes the dialog with a toast offering Undo.
+- Pages and images in Proof and on site home say what changed in words; only
+  code files show line counts. Site home names pages the way Proof does.
+- Proof's **What changed** drops the wordless mark beside each change, and
+  Proof drops its eyebrow and the "1 change" chip in the top bar; the title
+  and the top bar's Proof count say it.
+- **Media** leads with **Upload**, shows a file's details once one is chosen,
+  and says where new files are kept without the word "repository"; its
+  storage button is **Storage settings**.
+- The image picker opens on the field's current image.
 
 ### Fixed
 
@@ -62,6 +99,13 @@ entry says how.
   settings file's contents in Site settings can be scrolled by keyboard.
 - Plugin group titles render in the intended font.
 - Brand says "color".
+- A page's share image is an image field with **Choose…** even before any
+  page has one.
+- Proof and site home show the end of a file's path, never cutting the file
+  name.
+- Proof no longer promises "Nothing goes live until you publish" on a site
+  that isn't online; it says publishing saves a version here.
+- The selected change row in Proof meets contrast in dark.
 
 ## 0.4.9 — 2026-11-26
 
