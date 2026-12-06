@@ -86,9 +86,10 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
 
     expect(Boolean(byText(topBar(), "button", "Publish"))).toBe(mayPublish);
     expect(noPublishLine()).toEqual(mayPublish ? null : { shown: NO_PUBLISH_SHORT, title: NO_PUBLISH, read: NO_PUBLISH });
-    expect(Boolean(navLink("Inbox"))).toBe(mayInbox);
+    // The inbox is opened from Forms; its unread count there is loaded only for someone who may read it.
+    expect(navLink("Inbox")).toBeNull();
     expect(calledInbox(server)).toBe(mayInbox);
-    expect(Boolean(navLink("Site settings"))).toBe(mayManage);
+    expect(Boolean(navLink("Advanced"))).toBe(mayManage);
     // The editor's own pages are in the avatar menu, not the site's sidebar.
     expect(navLink("Your account")).toBeNull();
     expect(navLink("App settings")).toBeNull();
@@ -300,7 +301,7 @@ describe("local mode", () => {
     expect(document.querySelector(".accounts-menu")).toBeNull();
     expect(navLink("Your account")).toBeNull();
     expect(byText(topBar(), "button", "Publish")).not.toBeNull();
-    expect(navLink("Inbox")).not.toBeNull();
+    expect(navLink("Advanced")).not.toBeNull();
     expect(page.text()).not.toMatch(/Your account|Owner|Contributor|sign out everywhere|Invite/);
     await go("/account");
     await settle(300);

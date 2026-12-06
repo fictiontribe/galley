@@ -55,6 +55,11 @@ entry says how.
 - **Plugins is one page for the app and each site.** A site's Plugins (in
   its sidebar, the palette, or an old link) opens it showing what is on for
   that site.
+- **A shorter site sidebar.** Version history sits under Proof; Forms joins
+  the content and carries the inbox's unread count (each form's Inbox opens
+  its submissions); Online, Brand, Redirects, Scripts, Plugins and the site's
+  own settings (Advanced) are under one **Site settings** row that opens when
+  you need them.
 - **The sidebar's foot keeps only the light/dark switch.** Themes are chosen
   in App settings › Themes.
 - **Site home says when the assistant isn't connected.** Instead of an ask box

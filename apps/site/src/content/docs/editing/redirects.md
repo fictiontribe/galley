@@ -10,7 +10,7 @@ For people who look after a site. When a page moves, a redirect sends visitors a
 
 ## Add one
 
-1. Open **Redirects** in the sidebar and press **Add one**.
+1. Open **Site settings › Redirects** in the sidebar and press **Add one**.
 2. Type the old address (`/about-us/`) and the new one (`/atelier/`, or a full address elsewhere). Choose **Permanent** for a page that has moved for good — search engines then pass its standing to the new page.
 
 An old address can cover a whole folder: everything under `/lookbook/` goes to the same place under `/collections/`.

@@ -27,15 +27,11 @@ Whatever screen you're on, the top right shows **Proof** with the number of chan
 
 - **Site home** — what's waiting, what's on the site, and the quick ways in.
 - **Proof** — every change waiting to be published: [Check and publish](/docs/editing/proof-and-publish/).
-- **Your content** — **Pages**, **Journal** and the rest, in the site's own names.
-- **Media** — pictures, videos and documents: [Add images and video](/docs/editing/media/).
-- **Forms** and **Inbox** — [Make a form](/docs/editing/forms/), [See who wrote in](/docs/editing/inbox/).
-- **Scripts** — [Add Google Analytics](/docs/editing/scripts/).
-- **Brand** — [Set up the brand](/docs/editing/brand/).
-- **Search & AI** — [Search and AI checks](/docs/editing/search-and-ai/).
 - **Version history** — [Undo a publish](/docs/editing/history/).
-- **Online** and **Redirects** — [Put the site online](/docs/editing/online/), [Move a page safely](/docs/editing/redirects/).
-- **Site settings** — the site's addresses, publishing, preview and keys.
+- **Your content** — **Pages**, **Journal** and the rest, in the site's own names, with **Media** ([Add images and video](/docs/editing/media/)) and **Forms** ([Make a form](/docs/editing/forms/); each form's **Inbox** shows [who wrote in](/docs/editing/inbox/)).
+- **Search & AI** — [Search and AI checks](/docs/editing/search-and-ai/).
+- **Languages** — [Translate the site](/docs/editing/languages/).
+- **Site settings** — opens the screens you set once: **Online** ([Put the site online](/docs/editing/online/)), **Brand** ([Set up the brand](/docs/editing/brand/)), **Redirects** ([Move a page safely](/docs/editing/redirects/)), **Scripts** ([Add Google Analytics](/docs/editing/scripts/)), **Plugins**, and **Advanced**: the site's addresses, publishing, preview and keys.
 
 The site's name at the top of the sidebar switches between sites. **Search** (⌘K, or Ctrl+K) jumps to any page, screen or site.
 

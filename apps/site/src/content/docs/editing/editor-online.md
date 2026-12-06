@@ -26,7 +26,7 @@ Prices are rough, for one editor a month, from each provider's own page as read 
 
 ## Put it online
 
-1. Open **Online** in the sidebar. Under **Editor online**, choose **Host the editor online**.
+1. Open **Site settings › Online** in the sidebar. Under **Editor online**, choose **Host the editor online**.
 2. **Where the editor runs**: choose one of the four.
 3. **Connect** the host: make an access key on its site with the permissions listed, in that order, and paste it. It is checked with the host before it is kept — on this computer only — and the app then asks the host what the key can do. If something is missing, it says exactly what and where to add it. For Google Cloud the key is a key file from Google Cloud (a service account's JSON key): turn on the Compute Engine API in the project, create a service account with the roles **Compute Instance Admin (v1)**, **Compute Network Admin** and **Compute Security Admin**, then **Keys › Add key › Create new key › JSON**, and paste the whole file.
 4. **The editor's address**, like `cms.example.com`, on a domain that's yours. The editor uses three names: its own, one for the preview of your changes (`cms-preview.example.com`) and one to compare with the live site (`cms-live.example.com`). **Change these names** sets the other two yourself — needed for an address like `example.co.uk`, whose worked-out names would be someone else's. Choose the account, where it runs, and the host's own choices (memory, sleeping while unused).

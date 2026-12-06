@@ -27,7 +27,7 @@ In **Proof**, **Share a preview link** puts the site as it is now — unpublishe
 
 ## See what's live
 
-**Online** in the sidebar lists every deployment made from this computer. The status bar says when published versions aren't live yet.
+**Site settings › Online** in the sidebar lists every deployment made from this computer. The status bar says when published versions aren't live yet.
 
 ## Your own domain
 

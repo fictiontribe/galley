@@ -9,7 +9,7 @@ For people who look after a site. The brand is the site's colours, fonts and siz
 
 ## Read it from the site
 
-1. Open **Brand** in the sidebar.
+1. Open **Site settings › Brand** in the sidebar.
 2. Press **Read it from this site**. The app starts the preview and measures a few pages in your browser — the home page, one of each kind, the pages the home page links to most — and reads the site's styles. Nothing about the site changes.
 3. The proposal appears as a specimen sheet: each colour with its role and value, how readable each text colour is on each background, the type in the site's own fonts, the logo, the sections and the voice.
 

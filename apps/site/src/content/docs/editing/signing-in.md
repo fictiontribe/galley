@@ -64,7 +64,7 @@ Your name and initials are at the right of the top bar. Its menu shows your name
 | Publish, Undo this publish, Get latest, Send now | yes | yes | — |
 | Put the site live, share a preview link, set redirects on Cloudflare | yes | yes | — |
 | The inbox (what visitors sent through the site's forms) | yes | yes | — |
-| People and server, App settings, Plugins, the site's Settings, where the site is hosted and where its redirects take effect | yes | — | — |
+| People and server, App settings, Plugins, Site settings, where the site is hosted and where its redirects take effect | yes | — | — |
 | Change an e-mail address — your own, or someone else's in People | yes | — | — |
 
 The assistant offers you only what your role includes, and the editor itself checks every change against your role, whichever way you ask — a screen, the assistant, a file.
