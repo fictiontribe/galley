@@ -4,10 +4,9 @@ import { FormIcon } from "@/ui/form/FormIcon";
 import { Badge, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
 import { useEdits } from "@/features/forms/file/hooks";
 import { useChangeMarks } from "@/features/forms/file/KitFile";
-import { Mark } from "@/features/forms/file/Mark";
 import type { ListDrag } from "@/features/forms/file/useListDrag";
 import { readScriptEntry } from "@/features/forms/logic/json";
-import { CONSENT_WORDS, LOAD_WORDS, consentOf, integrationOf, loadOf, markOf, primarySetting, scriptName } from "./logic/entries";
+import { CONSENT_WORDS, LOAD_WORDS, consentOf, integrationOf, loadOf, primarySetting, scriptName } from "./logic/entries";
 import { inactiveKindLine } from "@/features/plugins/catalog";
 import { describePages } from "./logic/match";
 import { useAllowBuild } from "@/features/forms/file/assistant";
@@ -74,7 +73,6 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
         >
           <FormIcon name="grip" />
         </span>
-        <Mark text={markOf(entry.kind)} />
         <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)}>
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="kit-script__titles">

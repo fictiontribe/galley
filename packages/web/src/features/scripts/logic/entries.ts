@@ -89,9 +89,3 @@ export function consentOf(entry: Pick<ScriptEntry, "consent" | "kind">): Consent
 export function loadOf(entry: Pick<ScriptEntry, "load">): NonNullable<ScriptEntry["load"]> {
   return entry.load ?? "eager";
 }
-
-/** A short mark for an integration's tile: GTM, GA, … */
-export function markOf(kind: string): string {
-  const marks: Record<string, string> = { gtm: "GTM", ga4: "GA", "meta-pixel": "Me", "linkedin-insight": "in", hubspot: "Hs", "marketo-munchkin": "Mk", plausible: "Pl", segment: "Sg", hotjar: "Hj", clarity: "Cl", intercom: "Ic", custom: "</>" };
-  return marks[kind] ?? kind.slice(0, 2);
-}
