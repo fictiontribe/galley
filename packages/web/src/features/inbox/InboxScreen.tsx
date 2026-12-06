@@ -566,7 +566,10 @@ export function InboxScreen() {
         ) : null}
         <div className="app-inbox">
           <FormList forms={list} current={formId} onPick={(id) => pick({ form: id })} />
-          <section className="app-inbox__list" aria-label={form ? `Submissions to ${form.name}` : "Submissions"}>
+          <section className="app-inbox__list" aria-labelledby="inbox-list-title">
+            <h2 id="inbox-list-title" className="g-sr">
+              {form ? `Submissions to ${form.name}` : "Submissions"}
+            </h2>
             {noneYet ? null : (
               <div className="app-inbox__tools">
                 <Input size="sm" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search answers…" aria-label="Search answers" />
