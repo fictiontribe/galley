@@ -2,7 +2,8 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import type { FileChange } from "@galley/core/types";
 import { ProofRowAdditions } from "@/additions/places";
 import { useSiteId } from "@/additions/hooks";
-import { dirName, fileName, mediaFacts } from "@/lib/format";
+import { FilePath } from "@/components/FileChangeRow";
+import { mediaFacts } from "@/lib/format";
 import { useChanges } from "@/lib/stores/changes";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ChangeCount, ConfirmDialog, type BadgeTone } from "@/ui";
@@ -26,11 +27,7 @@ function Row({ siteId, change, current, onSelect, onDiscard }: { siteId: string 
           <span className="g-file__title">
             {title}
           </span>
-          <span className="g-file__path">
-            {dirName(change.path)}
-            <b>{fileName(change.path)}</b>
-            {change.media ? ` · ${mediaFacts(change.media)}` : null}
-          </span>
+          <FilePath path={change.path}>{change.media ? ` · ${mediaFacts(change.media)}` : null}</FilePath>
         </span>
         {showsLineTally(change) ? <ChangeCount additions={change.additions} deletions={change.deletions} /> : null}
       </button>

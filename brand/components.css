@@ -568,8 +568,11 @@
 .g-file[aria-current="true"] { background: var(--accent-subtle); }
 .g-file__main { display: grid; min-inline-size: 0; }
 .g-file__title { font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-file__path { font: var(--text-2xs) / var(--leading-2xs) var(--font-mono); color: var(--ink-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
-.g-file__path b { color: var(--ink-secondary); font-weight: var(--weight-medium); }
+.g-file__path { display: flex; min-inline-size: 0; font: var(--text-2xs) / var(--leading-2xs) var(--font-mono); color: var(--ink-tertiary); overflow: hidden; white-space: nowrap; }
+/* The folder gives way first, from its start: "…/pages/". Its <bdi> keeps the slashes where they are under rtl. */
+.g-file__dir { flex: 0 1000 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
+.g-file__path b { flex: none; color: var(--ink-secondary); font-weight: var(--weight-medium); }
+.g-file__more { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 
 .g-tally { display: inline-flex; gap: var(--space-2); font: var(--weight-medium) var(--text-2xs) / 1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .g-tally > span { display: inline-flex; align-items: center; gap: 3px; }

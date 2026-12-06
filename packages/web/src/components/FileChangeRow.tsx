@@ -19,6 +19,23 @@ export interface FileChangeRowProps {
   current?: boolean;
 }
 
+/**
+ * A file's path in mono, under its name. A narrow row loses the start of the
+ * folder first ("…/pages/index.md") and never the file name; the whole path
+ * is the tooltip. `children` (an image's size, a summary) shrink last.
+ */
+export function FilePath({ path, children }: { path: string; children?: ReactNode }) {
+  return (
+    <span className="g-file__path" title={path}>
+      <span className="g-file__dir">
+        <bdi>{dirName(path)}</bdi>
+      </span>
+      <b>{fileName(path)}</b>
+      {children ? <span className="g-file__more">{children}</span> : null}
+    </span>
+  );
+}
+
 /** One pending file, per the specimen: status badge, title over path, a line tally for code, actions. */
 export function FileChangeRow({ change, actions, current }: FileChangeRowProps) {
   const status = STATUS[change.status];
@@ -28,12 +45,10 @@ export function FileChangeRow({ change, actions, current }: FileChangeRowProps) 
       <Badge tone={status.tone}>{status.label}</Badge>
       <div className="g-file__main">
         <span className="g-file__title">{title}</span>
-        <span className="g-file__path">
-          {dirName(change.path)}
-          <b>{fileName(change.path)}</b>
+        <FilePath path={change.path}>
           {change.media ? ` · ${mediaFacts(change.media)}` : null}
           {change.summary ? <span className="app-file__summary"> · {change.summary}</span> : null}
-        </span>
+        </FilePath>
       </div>
       {showsLineTally(change) ? <ChangeCount additions={change.additions} deletions={change.deletions} /> : <span />}
       {actions ? <div className="app-file__actions">{actions}</div> : <span />}

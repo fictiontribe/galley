@@ -1,4 +1,5 @@
 import type { FileChange } from "@galley/core/types";
+import { FilePath } from "@/components/FileChangeRow";
 import { fileName } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/ui";
 import { SourceDiff } from "@/ui/diff";
@@ -24,7 +25,9 @@ export function SourceView({ siteId, change }: { siteId: string; change: FileCha
   }
   return (
     <div className="proof-source">
-      <p className="g-file__path proof-source__path">{change.path}</p>
+      <p className="proof-source__path">
+        <FilePath path={change.path} />
+      </p>
       <SourceDiff hunks={diff.data.hunks} label={fileName(change.path)} />
     </div>
   );
