@@ -187,7 +187,8 @@ export function CommandPalette() {
       list.push(
         { id: "install", group: "Go to", label: serverPageName(account !== null), hint: account ? "People, address and backups" : "Address, password and backups", icon: "install", run: go("/install"), route: "GET /api/install" },
         { id: "settings", group: "Go to", label: "App settings", icon: "settings", run: go("/settings"), route: "PATCH /api/settings" },
-        { id: "plugins", group: "Go to", label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin", run: go("/plugins"), route: "POST /api/plugins/enabled" },
+        // Inside the site, its Plugins row above is the one: the same page, read for this site.
+        ...(siteId ? [] : [{ id: "plugins", group: "Go to" as const, label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin" as const, run: go("/plugins"), route: "POST /api/plugins/enabled" as const }]),
       );
       if (account) list.push({ id: "account", group: "Go to", label: "Your account", hint: "Name, e-mail and password", icon: "person", run: go("/account") });
       if (!siteId) list.push({ id: "site", group: "Go to", label: "The site", icon: "folder-site", run: go("/") });
@@ -198,7 +199,7 @@ export function CommandPalette() {
       { id: "sites", group: "Go to", label: "All sites", icon: "sites", run: go("/") },
       { id: "new", group: "Actions", label: "Create a new site", icon: "plus", run: go("/new") },
       { id: "settings", group: "Go to", label: "App settings", icon: "settings", run: go("/settings") },
-      { id: "plugins", group: "Go to", label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin", run: go("/plugins") },
+      ...(siteId ? [] : [{ id: "plugins", group: "Go to" as const, label: "Plugins", hint: "Generators, destinations, tools", icon: "plugin" as const, run: go("/plugins") }]),
     );
     // Every site, each to where it was left; the hint says what it's waiting on, or its group.
     for (const site of sites) {

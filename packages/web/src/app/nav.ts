@@ -40,7 +40,7 @@ export const SITE_SCREENS: readonly SiteScreen[] = [
   { id: "brand", label: "Brand", icon: "brand", path: "brand", place: "settings", hint: "Colors, fonts and voice" },
   { id: "redirects", label: "Redirects", icon: "link", path: "redirects", place: "settings" },
   { id: "scripts", label: "Scripts", icon: "scripts", path: "scripts", place: "settings", hint: "Analytics, tags and consent" },
-  { id: "plugins", label: "Plugins", fullName: "Plugins for this site", icon: "plugin", path: "/plugins", place: "settings", route: "POST /api/plugins/enabled", hint: "What’s active here" },
+  { id: "plugins", label: "Plugins", icon: "plugin", path: "/plugins", place: "settings", route: "POST /api/plugins/enabled", hint: "What’s on for this site" },
   { id: "settings", label: "Advanced", fullName: "Site settings", icon: "settings", path: "settings", place: "settings", route: "PUT /api/sites/:siteId/config" },
   // The inbox is what visitors sent, opened from each form in Forms: not offered at all to someone who may not read it.
   { id: "inbox", label: "Inbox", icon: "inbox", path: "inbox", place: "palette", route: "GET /api/sites/:siteId/inbox" },
