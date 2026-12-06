@@ -4,7 +4,7 @@
  * findings a batch would act on. Copy follows brand/voice.md: "search
  * results", "AI assistants", "description shown in results".
  */
-import type { Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
+import type { CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
 import type { Collection } from "@galley/core/types";
 import { nameOf, plural } from "@/lib/format";
 
@@ -99,6 +99,36 @@ export function crawlerChangeWords(changes: ReadonlyArray<{ label: string; to: "
   const allowed = changes.filter((change) => change.to === "allow").map((change) => change.label);
   const parts = [blocked.length ? `Block ${listed(blocked)}` : null, allowed.length ? `${blocked.length ? "allow" : "Allow"} ${listed(allowed)}` : null].filter(Boolean);
   return { title: `${rules} will change`, detail: `${parts.join("; ")}. Nothing changes until you confirm.`, confirm: `Change ${rules}` };
+}
+
+/**
+ * The two plain choices over the crawler list: whether AI assistants may find
+ * and quote the site (their search crawlers, and their visits for a person
+ * who asked), and whether AI companies may train on it. The open archive
+ * counts as training, as the kit's own policy words count it.
+ */
+export type CrawlerAudience = "assistants" | "training";
+export const AUDIENCE_OF: Record<CrawlerPurpose, CrawlerAudience> = { search: "assistants", user: "assistants", training: "training", dataset: "training" };
+
+/**
+ * A choice's state from the per-crawler choices: on or off only when every
+ * crawler under it agrees. A mix stays a mix, naming the fewer side, so the
+ * choice never claims more than the rules say.
+ */
+export function audienceChoice(
+  crawlers: ReadonlyArray<{ token: string; label: string; purpose: CrawlerPurpose }>,
+  choices: Readonly<Record<string, CrawlerChoice>>,
+  audience: CrawlerAudience
+): { state: CrawlerChoice | "mixed"; note: string | null } {
+  const members = crawlers.filter((crawler) => AUDIENCE_OF[crawler.purpose] === audience);
+  const blocked = members.filter((crawler) => choices[crawler.token] === "block").map((crawler) => crawler.label);
+  const allowed = members.filter((crawler) => choices[crawler.token] !== "block").map((crawler) => crawler.label);
+
+  if (blocked.length === 0) return { state: "allow", note: null };
+  if (allowed.length === 0) return { state: "block", note: null };
+  const fewer = blocked.length <= allowed.length;
+  const names = fewer ? blocked : allowed;
+  return { state: "mixed", note: `${fewer ? "" : "Only "}${listed(names)} ${names.length === 1 ? "is" : "are"} ${fewer ? "blocked" : "allowed"}.` };
 }
 
 /**

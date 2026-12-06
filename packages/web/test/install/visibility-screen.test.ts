@@ -5,7 +5,7 @@
  * Connected, the tabs are short names.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderApp, settle, startServer, until, type MockServer, type Rendered } from "./harness";
+import { click, renderApp, settle, startServer, until, type MockServer, type Rendered } from "./harness";
 
 let page: Rendered | null = null;
 afterEach(async () => {
@@ -45,5 +45,46 @@ describe("Search & AI without search data", () => {
     await open(server);
     await until(() => expect(tabNames()).toEqual(["Overview", "Rankings", "Competitors", "Backlinks", "Site checks"]));
     expect(page!.text()).not.toContain("Connect search data to see");
+  });
+});
+
+describe("the AI crawler panel", () => {
+  const choice = (label: string) => [...document.querySelectorAll<HTMLLabelElement>(".seo-panel--crawlers label.app-check")].find((element) => element.textContent?.startsWith(label))?.querySelector("input") ?? null;
+
+  it("offers two choices, shows a mixed set as mixed, and keeps the crawler-by-crawler rows behind a closed fold", async () => {
+    const server = await startServer({ mode: "local" });
+    await open(server);
+    const panel = document.querySelector(".seo-panel--crawlers")!;
+    expect(panel.querySelector("ul.seo-panel__summary")).toBeNull();
+    expect(panel.textContent).not.toMatch(/is allowed;/);
+    // The mock blocks only GPTBot: assistants are all allowed, training is a mix.
+    const assistants = choice("AI assistants may find and quote the site")!;
+    const training = choice("AI companies may train on it")!;
+    expect([assistants.checked, assistants.indeterminate]).toEqual([true, false]);
+    expect([training.checked, training.indeterminate]).toEqual([false, true]);
+    expect(panel.textContent).toContain("OpenAI's training crawler is blocked.");
+    const fold = panel.querySelector("details")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")?.textContent).toBe("Choose crawler by crawler");
+    expect(fold.querySelectorAll('[role="radiogroup"]').length).toBeGreaterThan(0);
+  });
+
+  it("sets every crawler under a choice at once, waiting for the same confirm as the single rows", async () => {
+    const server = await startServer({ mode: "local" });
+    await open(server);
+    await click(choice("AI companies may train on it"));
+    await until(() => expect(document.querySelector(".seo-savebar")?.textContent).toContain("1 rule will change"));
+    expect(document.querySelector(".seo-savebar")?.textContent).toContain("Allow OpenAI's training crawler");
+    expect([choice("AI companies may train on it")!.checked, choice("AI companies may train on it")!.indeterminate]).toEqual([true, false]);
+    await click(choice("AI companies may train on it"));
+    await until(() => expect(document.querySelector(".seo-savebar")?.textContent).toMatch(/rules? will change/));
+    expect(document.querySelector(".seo-savebar")?.textContent).toContain("Block Anthropic's training crawler");
+    expect(choice("AI companies may train on it")!.checked).toBe(false);
+  });
+
+  it("names the page select", async () => {
+    const server = await startServer({ mode: "local" });
+    await open(server);
+    await until(() => expect(document.querySelector('.seo-agent__pick select[aria-label="Page to read"]')).not.toBeNull());
   });
 });

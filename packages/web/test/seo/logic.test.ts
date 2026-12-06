@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { finding } from "@galley/core/seo";
-import { batchesFor, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, WRITE_LABEL } from "@/features/seo/logic";
+import { CRAWLERS, finding } from "@galley/core/seo";
+import { audienceChoice, AUDIENCE_OF, batchesFor, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, WRITE_LABEL } from "@/features/seo/logic";
 
 describe("Search & AI copy", () => {
   it("says how many rendered pages were checked in good grammar", () => {
@@ -71,5 +71,25 @@ describe("crawler choices waiting to be confirmed", () => {
     expect(rebaseChoices(draft, saved, { ...saved, CCBot: "block" })).toEqual({ GPTBot: "allow", ClaudeBot: "block", CCBot: "block" });
     // Saved as chosen: it simply stops being a change.
     expect(rebaseChoices(draft, saved, { ...saved, ClaudeBot: "block" })).toEqual({ ...saved, ClaudeBot: "block" });
+  });
+});
+
+describe("the two crawler choices", () => {
+  const every = (choice: "allow" | "block") => Object.fromEntries(CRAWLERS.map((crawler) => [crawler.token, choice]));
+
+  it("put every crawler in the code's list under one of the two, the way the kit's own policy words count them", () => {
+    const by = (audience: "assistants" | "training") => CRAWLERS.filter((crawler) => AUDIENCE_OF[crawler.purpose] === audience).map((crawler) => crawler.token);
+    expect(by("assistants")).toEqual(["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"]);
+    expect(by("training")).toEqual(["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"]);
+  });
+
+  it("are on or off only when every crawler under them agrees, and otherwise say which differ", () => {
+    expect(audienceChoice(CRAWLERS, every("allow"), "training")).toEqual({ state: "allow", note: null });
+    expect(audienceChoice(CRAWLERS, every("block"), "assistants")).toEqual({ state: "block", note: null });
+    // A crawler with no choice yet follows the site-wide rules, which allow it.
+    expect(audienceChoice(CRAWLERS, {}, "assistants")).toEqual({ state: "allow", note: null });
+    expect(audienceChoice(CRAWLERS, { ...every("allow"), GPTBot: "block" }, "training")).toEqual({ state: "mixed", note: "OpenAI's training crawler is blocked." });
+    expect(audienceChoice(CRAWLERS, { ...every("allow"), GPTBot: "block" }, "assistants")).toEqual({ state: "allow", note: null });
+    expect(audienceChoice(CRAWLERS, { ...every("block"), "OAI-SearchBot": "allow" }, "assistants")).toEqual({ state: "mixed", note: "Only ChatGPT's search crawler is allowed." });
   });
 });

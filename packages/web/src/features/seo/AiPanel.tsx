@@ -9,7 +9,7 @@ import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { notify } from "@/lib/stores/toasts";
 import { Button, Icon, SegmentedControl, Select, Skeleton } from "@/ui";
-import { crawlerChangeWords, rebaseChoices } from "./logic";
+import { audienceChoice, AUDIENCE_OF, crawlerChangeWords, rebaseChoices, type CrawlerAudience } from "./logic";
 import { BUILD_MODE_LEVEL } from "@galley/core/install/route-access";
 import { useMayBuild, useWhoPublishes, whoMayFirst } from "@/lib/may";
 
@@ -56,7 +56,30 @@ function CrawlerRow({ crawler, value, editable, onChange }: { crawler: CrawlerSt
   );
 }
 
-/** The AI-crawler policy in plain words, with a choice per crawler when the rules are a file the app may change. */
+const AUDIENCES: Array<{ id: CrawlerAudience; label: string }> = [
+  { id: "assistants", label: "AI assistants may find and quote the site" },
+  { id: "training", label: "AI companies may train on it" },
+];
+
+/** One of the two choices. A mix of allowed and blocked crawlers shows as mixed (indeterminate), never as on or off. */
+function AudienceChoice({ label, choice, editable, onChange }: { label: string; choice: ReturnType<typeof audienceChoice>; editable: boolean; onChange: (next: CrawlerChoice) => void }) {
+  const box = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (box.current) box.current.indeterminate = choice.state === "mixed";
+  }, [choice.state]);
+  return (
+    <label className="app-check">
+      <input ref={box} type="checkbox" className="app-check__box" checked={choice.state === "allow"} disabled={!editable} onChange={(event) => onChange(event.target.checked ? "allow" : "block")} />
+      <span className="app-check__text">
+        <span>{label}</span>
+        {choice.note ? <span className="g-hint">{choice.note}</span> : null}
+      </span>
+    </label>
+  );
+}
+
+/** The AI-crawler policy as two choices, with a choice per crawler behind them, when the rules are a file the app may change. */
 export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; report: CrawlerReport; onSaved: (next: CrawlerReport) => void }) {
   const initial = useMemo(() => Object.fromEntries(report.crawlers.map((c) => [c.token, c.allowed ? "allow" : "block"])) as Record<string, CrawlerChoice>, [report]);
   const [draft, setDraft] = useState(initial);
@@ -67,6 +90,8 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
   const editable = report.editable && (report.where.kind === "kit" || mayBuild);
   const changed = Object.keys(draft).filter((token) => draft[token] !== initial[token]);
   const vendors = [...new Set(report.crawlers.map((c) => c.vendor))];
+  const choose = (audience: CrawlerAudience, to: CrawlerChoice) =>
+    setDraft({ ...draft, ...Object.fromEntries(report.crawlers.filter((c) => AUDIENCE_OF[c.purpose] === audience).map((c) => [c.token, to])) });
   const pending = crawlerChangeWords(report.crawlers.filter((c) => changed.includes(c.token)).map((c) => ({ label: c.label, to: draft[c.token] ?? "allow" })));
 
   // A fresh report (the audit reruns after every change) keeps the choices waiting to be confirmed.
@@ -101,33 +126,31 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
         <h2 id="seo-crawlers-title" className="seo-panel__title">
           AI crawlers
         </h2>
-        <p className="seo-panel__lede">
-          Search crawlers decide whether AI assistants can find and link to this site; training crawlers decide whether its pages may train models. Blocking one isn’t blocking the other. Following these rules is up to each crawler: reputable ones say they do.
-        </p>
+        <p className="seo-panel__lede">Following these rules is up to each crawler: reputable ones say they do.</p>
       </header>
-      {report.where.kind === "kit" ? (
-        <p className="seo-panel__note">
-          {report.policy} These choices are kept in <span className="g-mono">{report.where.path}</span>; the site writes robots.txt from them each time it is built.
-        </p>
-      ) : null}
-      <ul className="seo-panel__summary">
-        {report.summary.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
       {report.readable ? (
-        vendors.map((vendor) => (
-          <div key={vendor} className="seo-crawlers">
-            <h3 className="seo-crawlers__vendor">{vendor}</h3>
-            <ul className="seo-crawlers__list">
-              {report.crawlers
-                .filter((c) => c.vendor === vendor)
-                .map((crawler) => (
-                  <CrawlerRow key={crawler.token} crawler={crawler} value={draft[crawler.token] ?? "allow"} editable={editable} onChange={(next) => setDraft({ ...draft, [crawler.token]: next })} />
-                ))}
-            </ul>
+        <>
+          <div className="seo-choices">
+            {AUDIENCES.map((audience) => (
+              <AudienceChoice key={audience.id} label={audience.label} choice={audienceChoice(report.crawlers, draft, audience.id)} editable={editable} onChange={(to) => choose(audience.id, to)} />
+            ))}
           </div>
-        ))
+          <details className="app-details seo-crawlers-each">
+            <summary>{editable ? "Choose crawler by crawler" : "Crawler by crawler"}</summary>
+            {vendors.map((vendor) => (
+              <div key={vendor} className="seo-crawlers">
+                <h3 className="seo-crawlers__vendor">{vendor}</h3>
+                <ul className="seo-crawlers__list">
+                  {report.crawlers
+                    .filter((c) => c.vendor === vendor)
+                    .map((crawler) => (
+                      <CrawlerRow key={crawler.token} crawler={crawler} value={draft[crawler.token] ?? "allow"} editable={editable} onChange={(next) => setDraft({ ...draft, [crawler.token]: next })} />
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </details>
+        </>
       ) : null}
       {report.editNote ? <p className="seo-panel__note">{report.editNote}</p> : null}
       {report.editable && !editable ? <p className="seo-panel__note">{CRAWLERS_BY_OTHERS}</p> : null}
@@ -228,7 +251,7 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
         </a>
       </p>
       <div className="seo-agent__pick">
-        {options.length ? <Select value={url} onChange={setUrl} options={[{ value: "/", label: "Home page · /" }, ...options.filter((o) => o.value !== "/")]} /> : <Skeleton height={32} />}
+        {options.length ? <Select aria-label="Page to read" value={url} onChange={setUrl} options={[{ value: "/", label: "Home page · /" }, ...options.filter((o) => o.value !== "/")]} /> : <Skeleton height={32} />}
         <Button variant="secondary" size="sm" icon="eye" busy={loading} busyLabel="Reading…" onClick={() => void show()}>
           Show
         </Button>
