@@ -18,6 +18,7 @@ import { needsEntry } from "@/features/preview/entry";
 import { useMeta } from "@/lib/stores/meta";
 import { NewEntryDialog } from "./collection/NewEntryDialog";
 import { useWhoPublishes } from "@/lib/may";
+import { collectionTools } from "./collection/tools";
 
 type StatusFilter = "all" | Exclude<ChangeStatus, "deleted">;
 type Sort = "title" | "date" | "modified";
@@ -74,6 +75,8 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
   const everything = useQuery([...keys.entries(siteId, collection.id), "total"], () => api("GET /api/sites/:siteId/entries", { params: { siteId }, query: { collection: collection.id, limit: 1 } }));
   const total = first.data?.total ?? 0;
   const filtered = Boolean(search) || status !== "all";
+  const changed = useChanges((s) => Boolean(s.changes?.files.some((file) => file.collection === collection.id && file.status !== "deleted")));
+  const tools = collectionTools({ total: everything.data?.total ?? 0, changed, filtering: status !== "all" });
 
   const siteUrl = useCallback(
     (path: string) => {
@@ -144,7 +147,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
           body={`${collection.label} you add show up here${collection.url ? " and on the site" : ""}.`}
           actions={
             collection.create ? (
-              <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
                 New {collection.singular}
               </Button>
             ) : null
@@ -189,23 +192,29 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
           actions={
             // While the collection is empty, its own empty state offers this.
             collection.create && !(first.data && total === 0 && !filtered) ? (
-              <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
                 New {collection.singular}
               </Button>
             ) : null
           }
         />
-        <div className="app-collection__tools">
-          <span className="app-collection__search">
-            <Icon name="search" />
-            <Input type="search" value={typed} placeholder={`Search ${noun}…`} aria-label={`Search ${noun}`} onChange={(event) => setTyped(event.target.value)} />
-          </span>
-          <Select aria-label="Sort" value={sort} options={sortOptions(collection)} onChange={(value) => setSort(value as Sort)} />
-          <SegmentedControl label="Show" options={STATUS} value={status} onChange={setStatus} />
-          <span className="app-collection__count" aria-live="polite">
-            {first.data && filtered ? `${count(total, "match", "matches")}` : ""}
-          </span>
-        </div>
+        {tools.search || tools.filter ? (
+          <div className="app-collection__tools">
+            {tools.search ? (
+              <>
+                <span className="app-collection__search">
+                  <Icon name="search" />
+                  <Input type="search" value={typed} placeholder={`Search ${noun}…`} aria-label={`Search ${noun}`} onChange={(event) => setTyped(event.target.value)} />
+                </span>
+                <Select aria-label="Sort" value={sort} options={sortOptions(collection)} onChange={(value) => setSort(value as Sort)} />
+              </>
+            ) : null}
+            {tools.filter ? <SegmentedControl label="Show" options={STATUS} value={status} onChange={setStatus} /> : null}
+            <span className="app-collection__count" aria-live="polite">
+              {first.data && filtered ? `${count(total, "match", "matches")}` : ""}
+            </span>
+          </div>
+        ) : null}
         {body}
       </div>
       <NewEntryDialog
