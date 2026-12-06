@@ -1,7 +1,6 @@
 import { memo, useRef, type KeyboardEvent } from "react";
 import { useChangeKind, useEditCount, useFormValue } from "@/features/content/form/context";
 import { FormIcon } from "@/ui/form/FormIcon";
-import { ToolButton } from "@/ui/form/ToolButton";
 import { Badge, IconButton, ProofMark, Tag, Toggle, cx } from "@/ui";
 import { useEdits } from "@/features/forms/file/hooks";
 import { useChangeMarks } from "@/features/forms/file/KitFile";
@@ -51,20 +50,32 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
   const name = scriptName(entry);
   const id = primarySetting(entry);
   const consent = consentOf(entry);
-  const onKey = (event: KeyboardEvent) => {
+  const onGripKey = (event: KeyboardEvent) => {
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
     event.preventDefault();
     const to = index + (event.key === "ArrowUp" ? -1 : 1);
-    if (to >= 0 && to < total) onMove(index, to);
+    if (to < 0 || to >= total) return;
+    onMove(index, to);
+    // Rows are keyed by place, so focus moves to the grip at the script’s new place.
+    card.current?.parentElement?.children[to]?.querySelector<HTMLElement>(".kit-dest__grip")?.focus();
   };
   return (
     <section ref={card} className={cx("g-block kit-script", !entry.enabled && "kit-script--off", marks.has(`script:${entry.id}`) && "kit-script--flash", warned && "kit-script--warned")} aria-label={name} {...drag.card(index)}>
-      <div className="kit-script__row" onKeyDown={onKey}>
-        <span className="kit-dest__grip" aria-hidden="true" title="Drag to change the order" {...drag.grip(index, () => card.current)}>
+      <div className="kit-script__row">
+        <span
+          className="kit-dest__grip"
+          role="button"
+          tabIndex={0}
+          aria-label={`Move ${name}, script ${index + 1} of ${total}`}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          title="Drag, or use Alt and the arrow keys, to change the order"
+          onKeyDown={onGripKey}
+          {...drag.grip(index, () => card.current)}
+        >
           <FormIcon name="grip" />
         </span>
         <Mark text={markOf(entry.kind)} />
-        <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">
+        <button type="button" className="kit-script__open" aria-expanded={open} onClick={() => onToggle(index)}>
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="kit-script__titles">
             <span className="kit-script__head">
@@ -72,9 +83,6 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
               {entry.enabled ? null : <Tag variant="outline">Off</Tag>}
             </span>
             <span className="kit-script__id g-mono">{id ?? (entry.kind === "custom" ? "Code written into the page" : integrationOf(entry.kind) ? "Not set up yet" : inactiveKindLine(entry.kind))}</span>
-          </span>
-          <span className="g-sr">
-            , script {index + 1} of {total}. Alt and arrow keys move it.
           </span>
         </button>
         <span className="kit-script__facts">
@@ -89,8 +97,6 @@ export const ScriptRow = memo(function ScriptRow({ index, total, open, warned, d
           <Toggle checked={entry.enabled} disabled={!entry.enabled && !mayTurnOn} aria-label={entry.enabled ? `${name} is on` : `${name} is off`} onChange={(next) => edits.choose(["scripts", index, "enabled"], next)} />
         </span>
         <span className="kit-dest__tools">
-          <ToolButton icon="arrow-up" label={`Move ${name} up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
-          <ToolButton icon="arrow-down" label={`Move ${name} down`} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
           <IconButton icon="trash" label={`Remove ${name}`} onClick={() => onRemove(index)} />
         </span>
       </div>
