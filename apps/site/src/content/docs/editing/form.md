@@ -32,6 +32,10 @@ To arrange sections on the page itself, with pictures of each type, use [Arrange
 
 The main text of a post or page has a toolbar for headings, bold, italic, links, lists, quotes and **Image from media**. The **Search & AI** panel at the top of the form holds the title and description search engines show.
 
+## Search and sharing
+
+A page built from sections shows its sections, not its title. There the title, the description, the share image and **Hide from search engines** fold into one **Search and sharing** card after the sections, named by the title, with the **Search & AI** panel inside it.
+
 ## Make or delete a page
 
 - **New page**, at the top of a collection, asks for a title, an address and a description, then **Create page**.

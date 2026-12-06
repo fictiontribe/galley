@@ -76,9 +76,14 @@ function fieldChangesOf(entryPath: string): (state: ReturnType<typeof useChanges
 
 /** How many recorded changes are at or inside `path` (0 = matches the live site). */
 export function useEditCount(path: FieldPath): number {
+  return useEditCountIn([path]);
+}
+
+/** How many recorded changes are at or inside any of `paths`. */
+export function useEditCountIn(paths: readonly FieldPath[]): number {
   const { entryPath } = useForm();
   const select = fieldChangesOf(entryPath);
-  return useChanges((state) => editsWithin(select(state), path));
+  return useChanges((state) => paths.reduce((sum, path) => sum + editsWithin(select(state), path), 0));
 }
 
 /** The kind of change recorded exactly at `path`, if any. */
