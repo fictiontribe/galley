@@ -52,7 +52,6 @@ function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled
       <div className="proof proof--scroll">
         <header className="proof-head">
           <div>
-            <p className="g-eyebrow">Proof</p>
             <h1 className="g-title proof-head__title">Nothing waiting in your draft</h1>
             <p className="proof-head__lede">Your scheduled releases below will publish automatically at their chosen time.</p>
           </div>
@@ -110,7 +109,7 @@ export function ProofScreen() {
   const schedules = useSchedules(siteId);
   const upcomingSchedules = activeSchedules(schedules.data?.items);
   const total = changes?.totals.files ?? 0;
-  useTopBar({ crumbs: [{ label: "Proof" }], tag: total > 0 ? { label: count(total, "change"), tone: "change" } : undefined });
+  useTopBar({ crumbs: [{ label: "Proof" }] });
 
   const collections = useCollections();
   const nameOf = useChangeName();
@@ -156,7 +155,6 @@ export function ProofScreen() {
     <div className="proof">
       <header className="proof-head">
         <div>
-          <p className="g-eyebrow">Proof</p>
           <h1 className="g-title proof-head__title">{total > 0 ? `${count(total, "change")} waiting to be published` : "Nothing waiting to be published"}</h1>
           <p className="proof-head__lede">
             {!mayPublish ? "Check each one. Nothing goes live until an editor or owner publishes." : noHost ? "Publishing saves a version here. The site isn’t online yet." : "Check each one. Nothing goes live until you publish."}
