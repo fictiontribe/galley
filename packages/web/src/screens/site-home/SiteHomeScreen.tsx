@@ -15,10 +15,11 @@ import { useSite } from "@/lib/stores/site";
 import { keys } from "@/lib/sync";
 import { Badge, Button, EmptyState, ErrorState, Icon, Kbd, ProofMark, Skeleton, buttonClass } from "@/ui";
 import { OnlineCard } from "@/features/deploy/Online";
+import { useDeployStatus } from "@/features/deploy/useDeploy";
 import { PreviewTabLink, siteHomePreviewTarget } from "@/features/hosting/previewLinks";
 import { useMeta } from "@/lib/stores/meta";
 import { usePlaceWords } from "@/lib/where";
-import { useWhoPublishes } from "@/lib/may";
+import { useMay, useWhoPublishes } from "@/lib/may";
 import { useManagedAi } from "@/lib/credits";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { useAssistantReady } from "@/features/forms/file/assistant";
@@ -202,6 +203,18 @@ function HistorySection({ siteId }: { siteId: string }) {
   );
 }
 
+/** Where the site is online; before it has a host, only for someone who can give it one. */
+function OnlineSection({ siteId }: { siteId: string }) {
+  const status = useDeployStatus(siteId);
+  const maySetUp = useMay()("PUT /api/sites/:siteId/deploy");
+  if (status.data && !status.data.config && !maySetUp) return null;
+  return (
+    <Section id="home-online" title="Online">
+      <OnlineCard siteId={siteId} />
+    </Section>
+  );
+}
+
 function PreviewSection({ siteId }: { siteId: string }) {
   const status = usePreviewStatus(siteId);
   // On a hosted install the preview opens through its entry (features/hosting/previewLinks.tsx).
@@ -309,9 +322,7 @@ export function SiteHomeScreen() {
             </Section>
           </div>
           <div className="app-home__side">
-            <Section id="home-online" title="Online">
-              <OnlineCard siteId={siteId} />
-            </Section>
+            <OnlineSection siteId={siteId} />
             <Section id="home-import" title="Moving from WordPress?">
               <div className="app-card app-card--pad app-preview-card">
                 <p className="app-preview-card__text">Bring its posts, pages, images and SEO details here, as changes you check before anything goes live.</p>

@@ -31,6 +31,10 @@ entry says how.
 - **The Sites screen is plainer with a few sites.** Search, the filters and the
   cards-or-list switch appear from six sites on; a group heading appears once
   there is a group; New group is in the Add sites menu.
+- **People no longer see setup they can't do.** Until the site has a host,
+  the Online row, Site home's Online card and its "an owner can put it
+  online" line are only an owner's; an editor gets Online once there is a
+  host to put the site live on, and a contributor never does.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

@@ -14,6 +14,7 @@ import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
 import { useSiteSession } from "@/features/sites/session";
 import { useTwinLine } from "@/features/sites/store";
 import { useAccount, useMay } from "@/lib/may";
+import { useHasHost } from "@/features/deploy/useDeploy";
 import { useChrome } from "./chrome";
 import { siteScreens } from "./nav";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -201,6 +202,7 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
   const hosted = useHostedInstall();
   const may = useMay();
   const account = useAccount();
+  const hasHost = useHasHost(siteId);
 
   return (
     <nav className="g-sidebar app-sidebar" aria-label="Site">
@@ -248,7 +250,7 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
             ))}
         <NavItem to={`${base}/media`} icon="image" label="Media" />
         <NavLabel>Site</NavLabel>
-        {siteScreens(may).map((screen) => (
+        {siteScreens(may, hasHost).map((screen) => (
           <NavItem
             key={screen.id}
             to={`${base}/${screen.path}`}

@@ -44,23 +44,19 @@ export function OnlineCard({ siteId, variant = "home", listLink = true }: { site
 
   if (status.loading) return <Skeleton height={120} />;
   if (!data) return <ErrorState compact title="Couldn’t check whether the site is online" error={status.error} onRetry={() => void status.refetch()} />;
+  // No host yet, and setting one up isn't this person's to do: nothing to show them.
+  if (!config && !maySetUp) return null;
 
   return (
     <div className="app-card app-card--pad deploy-card">
       {!config ? (
         <>
-          {maySetUp ? (
-            <>
-              <p className="deploy-card__text">Put the site at a real address with Cloudflare or Vercel. After that, publishing can put changes live by itself, and you can share a preview link before you publish.</p>
-              <div className="deploy-card__actions">
-                <Button variant="primary" size="sm" icon="globe" onClick={() => useDeployUi.getState().openSetup()}>
-                  Put this site online
-                </Button>
-              </div>
-            </>
-          ) : (
-            <p className="deploy-card__text">The site isn’t at an address of its own yet. An owner of this editor can put it online.</p>
-          )}
+          <p className="deploy-card__text">Put the site at a real address with Cloudflare or Vercel. After that, publishing can put changes live by itself, and you can share a preview link before you publish.</p>
+          <div className="deploy-card__actions">
+            <Button variant="primary" size="sm" icon="globe" onClick={() => useDeployUi.getState().openSetup()}>
+              Put this site online
+            </Button>
+          </div>
         </>
       ) : (
         <>

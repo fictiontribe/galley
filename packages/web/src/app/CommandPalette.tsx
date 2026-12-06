@@ -15,6 +15,7 @@ import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
 import { Dialog, Icon, Kbd, Spinner, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
+import { useHasHost } from "@/features/deploy/useDeploy";
 import { useChrome } from "./chrome";
 import { siteScreens } from "./nav";
 import { chooseTheme } from "./theme";
@@ -116,6 +117,7 @@ export function CommandPalette() {
   const { hits, searching } = useSearch(open ? siteId : null, query);
   const may = useMay();
   const account = useAccount();
+  const hasHost = useHasHost(siteId);
   const theme = useUi((s) => s.theme);
 
   useEffect(() => {
@@ -156,7 +158,7 @@ export function CommandPalette() {
         });
       }
       list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`) });
-      for (const screen of siteScreens(may)) list.push({ id: `site-${screen.id}`, group: "Go to", label: screen.label, hint: screen.hint, icon: screen.icon, run: go(`${base}/${screen.path}`) });
+      for (const screen of siteScreens(may, hasHost)) list.push({ id: `site-${screen.id}`, group: "Go to", label: screen.label, hint: screen.hint, icon: screen.icon, run: go(`${base}/${screen.path}`) });
       list.push(
         { id: "site-plugins", group: "Go to", label: "Plugins for this site", hint: "What’s active here", icon: "plugin", run: go(`${base}/plugins`), route: "POST /api/plugins/enabled" },
         { id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`) },
@@ -206,7 +208,7 @@ export function CommandPalette() {
     list.push({ id: "add-sites", group: "Actions", label: "Add sites from a folder", icon: "sites", run: go("/?open=sites") });
     list.push(...themeRows(theme));
     return list;
-  }, [siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, theme]);
+  }, [siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, theme, hasHost]);
 
   const visible = useMemo(() => {
     const others = query.trim() ? commands.filter((command) => command.group !== "Sites" && matches(command.label, query)) : commands.filter((command) => command.group !== "Sites");
