@@ -100,7 +100,7 @@ describe("the walkthrough", () => {
   });
 
   it("at Publish with every change discarded, says there is nothing to publish instead of asking for a press that can't be made", () => {
-    // Two changes waiting when "Put one back" began; the bar's Discard takes them all.
+    // Two changes waiting when "Put one back" began; Discard all takes them all.
     const putBack = at("putBack", { pendingAtStart: 2 });
     const afterDiscard = skipEmpty(settle(putBack, facts({ route: "/sites/caddow/proof", pending: 0 })), facts({ route: "/sites/caddow/proof", pending: 0 }));
 

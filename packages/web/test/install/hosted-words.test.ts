@@ -118,9 +118,7 @@ describe("the inbox's note about visitors", () => {
   });
 });
 
-describe("the Forms screen's “Where should the live site send submissions?”", () => {
-  const LOCAL = "This app runs on this computer, so visitors’ browsers can’t reach its inbox. In the preview, forms still send here, so you can test them. For the live site, run this app on a server with a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.";
-
+describe("the Forms screen’s “Where should the live site send submissions?”", () => {
   it("names the editor's own address on a hosted install whose address is a private name", async () => {
     const server = await startServer({ mode: "hosted", setup: "done", address: "https://cms.localhost" });
     server.backend.authenticated = true;
@@ -140,10 +138,11 @@ describe("the Forms screen's “Where should the live site send submissions?”"
     expect(page.text()).not.toContain("can’t reach");
   });
 
-  it("keeps its words locally", async () => {
+  it("stays away on a computer of one's own, where there is nothing to set and each form's Where it goes says why", async () => {
     const server = await startServer({ mode: "local" });
     page = await renderApp(server, `/sites/${siteOf(server)}/forms`);
-    await until(() => expect(page?.text()).toContain("Where should the live site send submissions?"));
-    expect(page.text()).toContain(LOCAL);
+    await until(() => expect(document.querySelector(".kit-row__goes")).not.toBeNull());
+    await settle(300);
+    expect(page.text()).not.toContain("Where should the live site send submissions?");
   });
 });

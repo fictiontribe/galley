@@ -1,6 +1,6 @@
 /**
- * Links to the running preview outside the preview pane — Site home's "Open
- * in a new tab", a collection's "Open on the site", the agent-readable
+ * Links to the running preview outside the preview pane — a collection's
+ * "Open on the site", the agent-readable
  * versions on Visibility, a data-source picker's pictures and the Brand
  * screen's measuring frame.
  *
@@ -18,11 +18,6 @@ import { openInNewTab } from "./useHosting";
 
 /** Where a preview link goes: the address itself, or (hosted) a path to enter at. */
 export type PreviewTarget = { kind: "direct"; href: string } | { kind: "entry"; path: string };
-
-/** Site home: "Open in a new tab" on the running preview. */
-export function siteHomePreviewTarget(meta: MetaInfo | null | undefined, previewUrl: string): PreviewTarget {
-  return needsEntry(meta) ? { kind: "entry", path: "/" } : { kind: "direct", href: previewUrl };
-}
 
 /**
  * A collection's "Open on the site": the preview while it runs, else the

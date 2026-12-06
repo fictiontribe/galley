@@ -51,7 +51,7 @@ export interface AttentionChip {
   /** The sentence behind it, for a tooltip and screen readers. */
   title: string;
   tone: ChipTone;
-  /** Counts as "needs attention" (a running preview is a fact, not a task). */
+  /** Counts as "needs attention" (a running preview or changes being made are facts, not tasks). */
   attention: boolean;
 }
 
@@ -79,23 +79,28 @@ export function attentionChips(site: SiteSummary): AttentionChip[] {
     chips.push({ kind: "unread", label: `${facts.unread.toLocaleString()} unread`, title: `${counted(facts.unread, "form submission")} not read yet.`, tone: "accent", attention: true });
   }
   if (site.pendingChanges > 0) {
-    chips.push({ kind: "changes", label: counted(site.pendingChanges, "change"), title: `${counted(site.pendingChanges, "change")} waiting to be published.`, tone: "change", attention: true });
+    chips.push({ kind: "changes", label: counted(site.pendingChanges, "change"), title: `${counted(site.pendingChanges, "change")} waiting to be published.`, tone: "change", attention: false });
   }
   if (site.previewState === "ready" || site.previewState === "starting" || site.previewState === "installing") {
-    chips.push({ kind: "preview", label: site.previewState === "ready" ? "Preview running" : "Preview starting", title: "This site’s preview is running on this computer.", tone: "neutral", attention: false });
+    chips.push({ kind: "preview", label: site.previewState === "ready" ? "Preview running" : "Preview starting", title: "This site’s preview is running on this computer.", tone: "success", attention: false });
   }
   return chips;
 }
 
 const WEIGHT: Record<ChipKind, number> = { missing: 2000, unsent: 400, notLive: 300, unread: 200, changes: 100, preview: 0 };
 
-/** Higher is more urgent; 0 means nothing is waiting. */
+/** Higher is more urgent; 0 means nothing is waiting. Sorts sites, so changes count here though they aren't attention. */
 export function attentionScore(site: SiteSummary): number {
   return attentionChips(site).reduce((score, chip) => score + WEIGHT[chip.kind], 0);
 }
 
 export function needsAttention(site: SiteSummary): boolean {
-  return attentionScore(site) > 0;
+  return attentionChips(site).some((chip) => chip.attention);
+}
+
+/** The status bar's count: the site open is left out, since its own screens already say what it waits on. */
+export function othersNeedingAttention(sites: readonly SiteSummary[], current: string | null): number {
+  return sites.filter((site) => site.id !== current && needsAttention(site)).length;
 }
 
 /** Pinned first, then what needs attention, then recently used, then by name. */

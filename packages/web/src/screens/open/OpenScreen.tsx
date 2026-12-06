@@ -140,7 +140,7 @@ export function OpenScreen() {
   }
 
   return (
-    <div className="app-login">
+    <main className="app-login">
       <div className="g-sheet g-crop app-login__sheet app-open" aria-busy={state.kind === "loading"}>
         <div className="app-login__brand">
           <Logo />
@@ -148,6 +148,6 @@ export function OpenScreen() {
         </div>
         {body}
       </div>
-    </div>
+    </main>
   );
 }

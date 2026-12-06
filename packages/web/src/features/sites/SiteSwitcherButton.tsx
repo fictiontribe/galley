@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
 import { Icon, Logo, Skeleton } from "@/ui";
-import { needsAttention } from "./logic";
+import { othersNeedingAttention } from "./logic";
 import { QuickSwitcher } from "./QuickSwitcher";
 import { useSiteSession } from "./session";
 
@@ -16,7 +16,7 @@ export function SiteSwitcherButton() {
   const detail = useSite((s) => s.detail);
   // The route's site, not the store's: the store catches up a moment later.
   const { siteId = "" } = useParams();
-  const waiting = useSites((s) => (s.sites ?? []).filter((site) => site.id !== siteId && needsAttention(site)).length);
+  const waiting = useSites((s) => othersNeedingAttention(s.sites ?? [], siteId));
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   useSiteSession(siteId);

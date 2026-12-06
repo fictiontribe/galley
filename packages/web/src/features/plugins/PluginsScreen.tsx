@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { PluginList } from "@galley/core/api";
 import type { PluginInfo, PluginSource } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
 import { count } from "@/lib/format";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
-import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
 import { Button, EmptyState, ErrorState, Icon, Input, Menu, PageHeader, SegmentedControl, Skeleton, TabPanel, Tabs } from "@/ui";
 import "./plugins.css";
@@ -184,10 +183,9 @@ interface ScreenContentProps {
   onFor?: string;
   title: string;
   description: string;
-  extraAction?: React.ReactNode;
 }
 
-function PluginsContent({ siteId, linkSiteId, onFor, title, description, extraAction }: ScreenContentProps) {
+function PluginsContent({ siteId, linkSiteId, onFor, title, description }: ScreenContentProps) {
   const list = usePluginList(siteId);
   const [tab, setTab] = useState<"installed" | "directory">("installed");
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -212,7 +210,6 @@ function PluginsContent({ siteId, linkSiteId, onFor, title, description, extraAc
           description={description}
           actions={
             <div className="plg-header-actions">
-              {extraAction}
               <Menu
                 label="Add plugin"
                 placement="bottom-end"
@@ -295,27 +292,6 @@ export function PluginsScreen() {
       onFor={site?.name}
       title="Plugins"
       description={`Plugins add image and video models, form destinations, scripts, importers, and assistant tools to ${hosted ? "this editor" : "every site you open here"}.`}
-    />
-  );
-}
-
-/** /sites/:siteId/plugins — what is active while this site is open, its own plugins included. */
-export function SitePluginsScreen() {
-  const { siteId = "" } = useParams();
-  const siteName = useSite((s) => s.detail?.name);
-  useTopBar({ crumbs: [{ label: "Site settings", to: `/sites/${siteId}/settings` }, { label: "Plugins" }] });
-
-  return (
-    <PluginsContent
-      siteId={siteId}
-      linkSiteId={siteId}
-      title="Plugins for this site"
-      description={`Everything active while ${siteName ?? "this site"} is open, including any the site itself names.`}
-      extraAction={
-        <Link className="g-link" to="/plugins">
-          All plugins
-        </Link>
-      }
     />
   );
 }

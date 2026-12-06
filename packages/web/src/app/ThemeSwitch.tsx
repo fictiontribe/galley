@@ -4,7 +4,6 @@ import { useUi } from "@/lib/stores/ui";
 import { THEME_ACTION, THEME_OPTIONS, oneClickTheme, type ThemeSetting } from "@/lib/theme";
 import { Icon, Menu, Tooltip, buttonClass, cx, type IconName, type MenuItem, type PopoverProps } from "@/ui";
 import { chooseTheme, switchTheme, useSystemDark } from "./theme";
-import { ThemePicker } from "@/features/themes/ThemePicker";
 
 const THEME_ICON: Record<ThemeSetting, IconName> = { light: "sun", dark: "moon", system: "theme-system" };
 
@@ -19,17 +18,12 @@ export interface ThemeSwitchProps {
 }
 
 /**
- * The theme picker and the appearance switch, side by side wherever either
- * appears: the theme (Quiet, Plate, Desk, yours) and the appearance (light,
- * dark, or the system's) are two choices, and each has its own control.
+ * Light or dark, wherever the app shows a switch (the sidebar's foot, the
+ * corner of the screens outside the frame). The theme itself (Quiet, Plate,
+ * Desk, yours) is chosen in App settings › Themes.
  */
 export function ThemeSwitch(props: ThemeSwitchProps) {
-  return (
-    <span className="app-look-switch">
-      <ThemePicker placement={props.placement} tooltipSide={props.tooltipSide} />
-      <AppearanceSwitch {...props} />
-    </span>
-  );
+  return <AppearanceSwitch {...props} />;
 }
 
 /**

@@ -11,7 +11,7 @@ What's live is what you've published: putting the site online builds the last pu
 
 ## Set it up
 
-1. Press **Put this site online** (on **Site home**, **Online**, or the status bar).
+1. Press **Put this site online** (on **Site home** or **Online**).
 2. Choose where it lives: **Cloudflare** (recommended) or **Vercel**, then **Continue**.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/online-setup@1x.webp" srcset="/docs/online-setup@1x.webp 1x, /docs/online-setup.webp 2x" alt="Step 1 of 4 of Put this site online: Cloudflare, marked Recommended, and Vercel, each with a line about what it suits and a link to its prices, and the buttons Not now and Continue." width="680" height="347" loading="lazy" decoding="async"></figure>
@@ -27,7 +27,7 @@ In **Proof**, **Share a preview link** puts the site as it is now — unpublishe
 
 ## See what's live
 
-**Online** in the sidebar lists every deployment made from this computer. The status bar says when published versions aren't live yet.
+**Site settings › Online** in the sidebar lists every deployment made from this computer. The status bar says when published versions aren't live yet.
 
 ## Your own domain
 
