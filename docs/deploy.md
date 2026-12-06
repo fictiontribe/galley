@@ -42,7 +42,7 @@ unpublished changes can be shared as a **preview link** first.
 
 Where to find it: **Site home** (the Online card), the **status bar**,
 **Online** in the sidebar (every deployment made from this computer),
-**Site settings › Online**, **Version history** (Put live beside the newest
+**Version history** (Put live beside the newest
 version), **Proof** (Share a preview link) and the **Publish** dialog's result.
 
 ### Choosing a host

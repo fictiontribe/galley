@@ -5,6 +5,64 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Changed
+
+- **Site settings** shows what people change: addresses, publishing and
+  build mode. Everything set once (the preview, media folders, assistant
+  instructions, the settings file, how the site was read, connections,
+  assistant use and plugins) is in one closed **Advanced** fold. Field keys
+  are gone, and so is the Online section, which the Online page already has.
+  The save bar says saved settings wait in Proof.
+- **Site settings › Connections** lists only the keys and author a site has
+  of its own, with one **Use a different key for this site…** picker. Keys
+  that host the editor itself (Fly.io, Google Cloud) are no longer offered
+  for one site.
+- Without an assistant key, Scripts, the form builder and Brand say so in
+  one line with a link to connect it in App settings, or, for someone who
+  can't, who can.
+- **Languages** is framed like every other screen. With one language it
+  shows that language and one way to add another; **Translate site…**
+  appears once there is a second.
+- **Search & AI** shows the site checks without tabs until search data is
+  connected; connected, the tabs have short names. The checks' counts are
+  one line.
+- The **AI crawlers** panel asks two questions (may AI assistants find and
+  quote the site, may AI companies train on it), shows a split set as mixed,
+  and keeps the per-crawler choices in a fold.
+- Search data has one name everywhere.
+- **Redirects** shows the host it found in one line and saves it with the
+  first redirect; **Try an address** appears once there is a redirect.
+- **Plugins** is one page. With a site open, the cards that are on for it
+  say so and its own plugins sit under its name. **Create with AI** is in
+  the **Add plugin** menu, search and filters show only on a long list, and
+  a card that needs setup says so once.
+- **App settings** shows "Saved" for a moment beside each setting that saves
+  by itself. Your name and email save when you leave the field. Preview
+  limits are folded away, and usage says "No assistant use yet." until
+  there is some.
+- A theme row shows **Use**, and its menu holds the rest. Themes bundled
+  with the app say "Comes with the app".
+- **Brand**'s start screen drops its repeated introduction, eyebrows and
+  file-size note.
+- **Scripts**: move a script by its handle (drag it, or focus it and press
+  Alt with an arrow key); the up and down buttons are gone. Off scripts say
+  Off, the lettered tiles are gone, and the consent card shows one preview.
+- **Form builder**: Appearance and Spam protection start folded, and Spam
+  protection says On or Off. The Turnstile secret key can be set beside the
+  site key.
+- The Scripts, Import and Search & AI breadcrumbs no longer start with the
+  site's name.
+
+### Fixed
+
+- Off scripts no longer fail color contrast.
+- The page select on Search & AI has a name for screen readers, and the
+  settings file's contents in Site settings can be scrolled by keyboard.
+- Plugin group titles render in the intended font.
+- Brand says "color".
+
 ## 0.4.9 — 2026-11-26
 
 **Full built-in adapters for seven more frameworks, putting an earlier version

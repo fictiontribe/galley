@@ -21,7 +21,7 @@ On your own computer, the theme is the app's. On an editor your team shares, eac
 ## Make one
 
 1. Open **Settings › Themes** (or **Make a theme…** in the picker).
-2. Choose **Make a theme from this one** beside the theme closest to what you want.
+2. In the menu beside the theme closest to what you want, choose **Make a theme from this one**.
 3. Change the five colors with the color picker or by typing a value:
    - **Paper**: the ground everything sits on.
    - **Ink**: text, and every quieter text, line and edge.

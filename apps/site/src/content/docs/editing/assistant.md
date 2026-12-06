@@ -7,7 +7,7 @@ order: 4
 
 For people who edit a site. The assistant is quickest for changes that touch many fields — "shorten every heading on this page", "add a team member called Sam" — and for first drafts.
 
-It needs a key: someone adds the site owner's own Anthropic key in **App settings › Assistant** (or the site's **Settings › Connections**). Until then the pane says **Connect the assistant.** and everything else still works.
+It needs a key: someone adds the site owner's own Anthropic key in **App settings › Assistant** (or the site's **Site settings › Advanced › Connections**). Until then the pane says **Connect the assistant.** and everything else still works.
 
 ## Ask for a change
 
@@ -35,7 +35,7 @@ Under the conversation, **Content** — "Changes pages, posts and images" — is
 
 ## What it costs, and what it sends
 
-Each request is billed to the key's owner by Anthropic. **App settings › Usage** (and **Settings › Assistant use** for one site) shows what it has cost at list prices. A request sends your words, the page you're looking at, the site's writing guide if it has one, attached pictures, and the parts of the site it reads to do the job. More: [Connect the assistant](/docs/getting-started/assistant/).
+Each request is billed to the key's owner by Anthropic. **App settings › Usage** (and **Assistant use** in Site settings › Advanced for one site) shows what it has cost at list prices. A request sends your words, the page you're looking at, the site's writing guide if it has one, attached pictures, and the parts of the site it reads to do the job. More: [Connect the assistant](/docs/getting-started/assistant/).
 
 Opening the **Publish** window with a key set also asks the assistant for a one-line note — one small request.
 

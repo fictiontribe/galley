@@ -101,23 +101,24 @@ fifty sites. An open site's changes are always current.
 ## A client's site with its own keys
 
 Every site uses the keys in **App settings** unless it has its own. In a
-site's **Settings › Connections** you can give it its own:
+site's **Site settings › Advanced › Connections**, **Use a different key for
+this site…** gives it its own:
 
 - the assistant's key (Anthropic),
 - image keys (OpenAI, Google),
 - the keys used to put it online (Cloudflare, Vercel — and any host added
   later, with no change here),
-- and its own **publishing author** (the name and e-mail its versions are
+- and its own **publishing author** (the name and email its versions are
   recorded under).
 
-Each line says which one is in use — **This site's own key** or **The shared
-key** — and its last four characters. Keys go in and never come back out: the
+The section lists only what the site has of its own, each key by its last
+four characters; a site with none says it uses the shared keys. Keys go in and never come back out: the
 app is only ever told whether a key is set and how it ends.
 
 **Who pays for what.** The site's own key is used for everything done on that
 site — every assistant request, every generated image, every upload to a
 host — so the client whose key it is is billed for their site's use and
-nothing else. **Assistant use** on the same page, and the site's **Details…**
+nothing else. **Assistant use**, under Connections, and the site's **Details…**
 on the Sites screen, show what the assistant has cost on that site in the
 last 30 days and in all (list prices, whichever key paid).
 
