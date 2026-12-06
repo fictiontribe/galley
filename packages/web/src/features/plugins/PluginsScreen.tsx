@@ -302,14 +302,14 @@ export function PluginsScreen() {
 export function SitePluginsScreen() {
   const { siteId = "" } = useParams();
   const siteName = useSite((s) => s.detail?.name);
-  useTopBar({ crumbs: [{ label: "Settings", to: `/sites/${siteId}/settings` }, { label: "Plugins" }] });
+  useTopBar({ crumbs: [{ label: "Site settings", to: `/sites/${siteId}/settings` }, { label: "Plugins" }] });
 
   return (
     <PluginsContent
       siteId={siteId}
       linkSiteId={siteId}
       title="Plugins for this site"
-      description={`Everything active while ${siteName ?? "this site"} is open, including plugins defined in its repository.`}
+      description={`Everything active while ${siteName ?? "this site"} is open, including any the site itself names.`}
       extraAction={
         <Link className="g-link" to="/plugins">
           All plugins
