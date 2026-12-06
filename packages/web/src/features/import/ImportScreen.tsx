@@ -49,7 +49,7 @@ export function ImportScreen() {
   const navigate = useNavigate();
   const detail = useSite((s) => s.detail);
   const publishes = useWhoPublishes();
-  useTopBar({ crumbs: [{ label: detail?.name ?? "Site", to: `/sites/${siteId}` }, { label: "Bring your WordPress site" }] });
+  useTopBar({ crumbs: [{ label: "Bring your WordPress site" }] });
   const fresh = params.get("from") === "new";
   const stored = useQuery(importKeys.report(siteId), () => api("GET /api/sites/:siteId/import/report", { params: { siteId } }));
   const [step, setStep] = useState<FlowStep | null>(null);

@@ -8,8 +8,8 @@ import type {
   SearchIntent,
   TuneEntryResult,
 } from "@galley/core/seo/types";
-import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { api, errorShape } from "@/lib/api";
+import { useMay } from "@/lib/may";
 import { setQueryData } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, EmptyState, Icon, Input, Select, buttonClass } from "@/ui";
@@ -56,49 +56,24 @@ function posDelta(item: RankedKeywordItem): { text: string; tone: "up" | "down" 
   return diff > 0 ? { text: `+${diff}`, tone: "up" } : { text: `${diff}`, tone: "down" };
 }
 
-/** Shown on self-hosted / local installs before a live search data key is saved. */
-export function SearchDataConnectCard({ disabledManaged }: { disabledManaged?: boolean }) {
-  if (disabledManaged) {
-    return (
-      <section className="app-card seo-connect" aria-label="Search intelligence switched off">
-        <div className="seo-connect__body">
-          <div className="seo-connect__head">
-            <Icon name="visibility" />
-            <h2 className="seo-connect__title">Live search intelligence is switched off for this site</h2>
-          </div>
-          <p className="seo-connect__text">
-            A workspace manager can turn live search intelligence back on for this site in Galley Cloud. Your built-in site checks and AI crawler controls continue to work as usual.
-          </p>
-        </div>
-      </section>
-    );
-  }
+/** Before search data is connected: one line over the site checks, saying what it adds and where it is connected. */
+export function SearchDataLine({ off }: { off: boolean }) {
+  const mayConnect = useMay()("PUT /api/secrets/:name");
+
+  if (off) return <p className="seo-connect-line">Search data is switched off for this site.</p>;
   return (
-    <section className="app-card seo-connect" aria-label="Connect live search data">
-      <div className="seo-connect__body">
-        <div className="seo-connect__head">
-          <Icon name="visibility" />
-          <h2 className="seo-connect__title">Connect live search intelligence</h2>
-          <Badge tone="neutral">Bring your own key</Badge>
-        </div>
-        <p className="seo-connect__text">
-          See live Google rankings, striking-distance quick wins (#4–#20), keyword difficulty &amp; intent, competitor content gaps, broken 404 backlinks, and AI answer citations — mapped directly to your site’s pages with 1-click actions into Proof.
-        </p>
-        <p className="seo-connect__hint">
-          Add a live search data key in App settings (or set <code className="g-mono">GALLEY_SEARCH_DATA_KEY</code> in your environment). Included automatically on Galley Cloud plans.
-        </p>
-      </div>
-      <div className="seo-connect__actions">
-        <SettingsLink
-          route="PUT /api/secrets/:name"
-          className={buttonClass("primary", "sm")}
-          to="/settings#search-data"
-          fallback="Ask an owner of this editor to add a live search data key in App settings."
-        >
-          Connect in App settings
-        </SettingsLink>
-      </div>
-    </section>
+    <p className="seo-connect-line">
+      {mayConnect ? (
+        <>
+          <Link className="g-link" to="/settings#search-data">
+            Connect search data
+          </Link>{" "}
+          to see rankings, competitors and backlinks.
+        </>
+      ) : (
+        "Ask an owner to connect search data to see rankings, competitors and backlinks."
+      )}
+    </p>
   );
 }
 
@@ -109,7 +84,7 @@ interface ControlsProps {
   onRefresh: (body: { domain?: string; locationCode?: number; competitors?: string[] }) => Promise<void>;
 }
 
-/** Domain, region, and Refresh live data bar shown when search intelligence is configured or managed. */
+/** Domain, region and the fetch button, once search data is connected or included. */
 export function IntelligenceControlsBar({ state, refreshing, onRefresh }: ControlsProps) {
   const [domain, setDomain] = useState(state.config.domain);
   const [locationCode, setLocationCode] = useState(String(state.config.locationCode || 2840));
@@ -124,7 +99,7 @@ export function IntelligenceControlsBar({ state, refreshing, onRefresh }: Contro
   };
 
   return (
-    <form className="app-card seo-intel-bar" onSubmit={submit} aria-label="Live search data settings">
+    <form className="app-card seo-intel-bar" onSubmit={submit} aria-label="Search data settings">
       <div className="seo-intel-bar__fields">
         <label className="seo-intel-bar__field">
           <span className="g-eyebrow">Tracked domain</span>
@@ -150,7 +125,7 @@ export function IntelligenceControlsBar({ state, refreshing, onRefresh }: Contro
         {state.status.managed ? <Badge tone="success">Included in plan</Badge> : null}
         {state.snapshot ? <span className="seo-intel-bar__time">Updated {fmtDate(state.snapshot.fetchedAt)}</span> : null}
         <Button type="submit" size="sm" variant="primary" icon="refresh" busy={refreshing} busyLabel="Refreshing…">
-          {state.snapshot ? "Refresh live data" : "Fetch live data"}
+          {state.snapshot ? "Refresh search data" : "Fetch search data"}
         </Button>
       </div>
     </form>
@@ -259,8 +234,8 @@ export function OverviewIntelligencePanel({
   if (!snapshot) {
     return (
       <EmptyState
-        title="Ready to fetch live search intelligence."
-        body="Choose your tracked domain above and click Fetch live data to load rankings, striking-distance quick wins, competitor gaps, backlinks, and AI citations."
+        title="Ready to fetch search data."
+        body="Choose your tracked domain above and select Fetch search data to load rankings, striking-distance quick wins, competitor gaps, backlinks, and AI citations."
       />
     );
   }
@@ -274,11 +249,11 @@ export function OverviewIntelligencePanel({
         </div>
       ) : null}
 
-      <div className="seo-kpis" role="group" aria-label="Search intelligence summary">
+      <div className="seo-kpis" role="group" aria-label="Search data summary">
         <div className="seo-kpi">
           <span className="seo-kpi__value">{fmtNum(snapshot.tallies.rankingKeywords)}</span>
           <span className="seo-kpi__label">Ranking keywords</span>
-          <span className="seo-kpi__sub">{fmtNum(snapshot.tallies.top3Count)} in Top 3</span>
+          <span className="seo-kpi__sub">{fmtNum(snapshot.tallies.top3Count)} in the top 3</span>
         </div>
         <div className="seo-kpi">
           <span className="seo-kpi__value">{fmtNum(snapshot.tallies.estimatedMonthlyVisits)}</span>
@@ -327,7 +302,7 @@ export function OverviewIntelligencePanel({
                   <th scope="col">Query</th>
                   <th scope="col">Pos</th>
                   <th scope="col">Vol / mo</th>
-                  <th scope="col">Page in Galley</th>
+                  <th scope="col">Page</th>
                   <th scope="col" className="seo-table__right">Action</th>
                 </tr>
               </thead>
@@ -430,7 +405,7 @@ export function OverviewIntelligencePanel({
           <header className="seo-card-section__head">
             <div>
               <h2 className="seo-card-section__title">Top competitor content gaps</h2>
-              <p className="seo-card-section__desc">Topics where rivals rank Top 10 and {snapshot.domain} has no ranking page yet.</p>
+              <p className="seo-card-section__desc">Topics where rivals rank in the top 10 and {snapshot.domain} has no ranking page yet.</p>
             </div>
             <Button size="sm" variant="quiet" onClick={() => onSwitchTab("gaps")}>
               View all {snapshot.competitorGaps.length}
@@ -652,7 +627,7 @@ export function RankingsExplorerPanel({
         <header className="seo-card-section__head">
           <div>
             <h2 className="seo-card-section__title">Domain rankings ({filteredRankings.length})</h2>
-            <p className="seo-card-section__desc">Every organic keyword your domain ranks for, matched to the Galley content file behind it.</p>
+            <p className="seo-card-section__desc">Every organic keyword your domain ranks for, matched to the page behind it.</p>
           </div>
           <div className="seo-filter-row">
             <Input
@@ -677,7 +652,7 @@ export function RankingsExplorerPanel({
         </header>
         {filteredRankings.length === 0 ? (
           <p className="seo-card-section__empty">
-            {rankings.length === 0 ? "Fetch live data above to load domain rankings." : "No rankings match this filter."}
+            {rankings.length === 0 ? "Fetch search data above to load domain rankings." : "No rankings match this filter."}
           </p>
         ) : (
           <div className="seo-table-wrap">
@@ -780,7 +755,7 @@ export function CompetitorGapsPanel({
         <header className="seo-card-section__head">
           <div>
             <h2 className="seo-card-section__title">Competitor domains (up to 3)</h2>
-            <p className="seo-card-section__desc">Find high-intent keywords where competitors rank Top 10 and your site has no ranking page yet.</p>
+            <p className="seo-card-section__desc">Find high-intent keywords where competitors rank in the top 10 and your site has no ranking page yet.</p>
           </div>
         </header>
         <div className="seo-comp-bar">
@@ -832,7 +807,7 @@ export function CompetitorGapsPanel({
           <p className="seo-card-section__empty">
             {competitors.length === 0
               ? "Add a competitor domain above to uncover content gaps."
-              : "No Top-10 competitor gaps found in the latest snapshot."}
+              : "No top-10 competitor gaps found in the latest snapshot."}
           </p>
         ) : (
           <div className="seo-table-wrap">
@@ -911,7 +886,7 @@ export function BacklinksRecoveryPanel({ siteId, state }: BacklinksProps) {
     return (
       <EmptyState
         title="No backlink data loaded yet."
-        body="Click Fetch live data above to inspect referring domains and broken 404 URLs that still hold live external links."
+        body="Select Fetch search data above to inspect referring domains and broken 404 URLs that still hold live external links."
       />
     );
   }
@@ -1098,7 +1073,7 @@ export function BacklinksRecoveryPanel({ siteId, state }: BacklinksProps) {
   );
 }
 
-/** Live AI answer citations card rendered inside the AI citations & site checks tab. */
+/** Live AI answer citations, at the top of the Site checks tab. */
 export function AiCitationsCard({ siteId, state }: { siteId: string; state: SearchIntelligenceState | undefined }) {
   if (!state || (!state.status.configured && !state.status.managed)) return null;
   const ai = state.snapshot?.aiCitations;
@@ -1115,7 +1090,7 @@ export function AiCitationsCard({ siteId, state }: { siteId: string; state: Sear
         {ai?.available ? <Badge tone="accent">{ai.items.length} citations</Badge> : null}
       </header>
       {!state.snapshot ? (
-        <p className="seo-card-section__empty">Fetch live data from Overview &amp; quick wins to check AI answer citations.</p>
+        <p className="seo-card-section__empty">Fetch search data from Overview to check AI answer citations.</p>
       ) : !ai?.available ? (
         <p className="seo-card-section__empty">{ai?.note ?? "AI answer citation tracking isn't enabled on this search data account."}</p>
       ) : ai.items.length === 0 ? (

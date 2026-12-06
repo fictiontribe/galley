@@ -14,7 +14,7 @@ import { notify } from "@/lib/stores/toasts";
 import { useUi } from "@/lib/stores/ui";
 import { shownTheme, themeKeeper } from "@/lib/theme";
 import { ORIGIN_WORDS, type ListedTheme } from "@/lib/themes/catalog";
-import { Badge, Button, Checkbox, ConfirmDialog, Dialog, PageHeader, cx } from "@/ui";
+import { Badge, Button, Checkbox, ConfirmDialog, Dialog, Icon, Menu, PageHeader, buttonClass, cx, type MenuItem } from "@/ui";
 import { SEED_WORDS, SWITCH_ORDER, SWITCH_WORDS, freeId, freeName, readColour, sameTheme, themeFrom, withOwnDark, withSeed, withSwitch } from "./model";
 import { ThemeSwatch, checked } from "./ThemeSwatch";
 import "./themes.css";
@@ -661,7 +661,15 @@ export function ThemesScreen() {
                 {themes.map((entry) => {
                   const own = entry.origin === "mine" || (entry.origin === "saved" && canManage);
                   const isDefault = hosted && entry.theme.id === server.data.defaultId;
+                  // The community's themes are bundled when the app is built: they come with it, like the built-ins.
                   const note = [entry.origin === "community" && entry.theme.author ? `By ${entry.theme.author}` : ORIGIN_WORDS[entry.origin], isDefault ? "the theme for someone new" : ""].filter(Boolean).join(" · ");
+                  const more: MenuItem[] = [
+                    ...(hosted && canDefault && !isDefault && entry.origin !== "community" && entry.origin !== "mine" ? [{ id: "default", label: "Make it the default", onSelect: () => void setDefault(entry) }] : []),
+                    ...(own ? [{ id: "edit", label: "Edit", onSelect: () => start(entry, true) }] : []),
+                    { id: "from", label: own ? "Duplicate" : "Make a theme from this one", onSelect: () => start(entry, false) },
+                    { id: "export", label: "Export", onSelect: () => exportTheme(entry.theme) },
+                    ...(own ? ([{ kind: "separator", id: "delete-rule" }, { id: "delete", label: "Delete…", tone: "danger", onSelect: () => setDeleting(entry) }] satisfies MenuItem[]) : []),
+                  ];
                   return (
                     <li key={entry.theme.id} className="theme-list__row" aria-current={entry.theme.id === currentId ? "true" : undefined}>
                       <ThemeSwatch theme={entry.theme} mode={mode} />
@@ -675,27 +683,16 @@ export function ThemesScreen() {
                             Use
                           </Button>
                         ) : null}
-                        {hosted && canDefault && !isDefault && entry.origin !== "community" && entry.origin !== "mine" ? (
-                          <Button size="sm" variant="quiet" onClick={() => void setDefault(entry)}>
-                            Make it the default
-                          </Button>
-                        ) : null}
-                        {own ? (
-                          <Button size="sm" variant="quiet" onClick={() => start(entry, true)}>
-                            Edit
-                          </Button>
-                        ) : null}
-                        <Button size="sm" variant="quiet" onClick={() => start(entry, false)} aria-label={`Make a theme from ${entry.theme.name}`}>
-                          {own ? "Duplicate" : "Make a theme from this one"}
-                        </Button>
-                        <Button size="sm" variant="quiet" icon="download" onClick={() => exportTheme(entry.theme)} aria-label={`Export ${entry.theme.name}`}>
-                          Export
-                        </Button>
-                        {own ? (
-                          <Button size="sm" variant="danger-quiet" onClick={() => setDeleting(entry)} aria-label={`Delete ${entry.theme.name}…`}>
-                            Delete…
-                          </Button>
-                        ) : null}
+                        <Menu
+                          label={`${entry.theme.name} options`}
+                          items={more}
+                          placement="bottom-end"
+                          trigger={(props) => (
+                            <button {...props} type="button" className={buttonClass("quiet", "sm", "g-btn--icon")} aria-label={`More for ${entry.theme.name}`}>
+                              <Icon name="more" />
+                            </button>
+                          )}
+                        />
                       </span>
                     </li>
                   );

@@ -508,7 +508,9 @@ html, body { overflow: hidden; }
 .app-settings__section-head { display: grid; gap: var(--space-1); }
 .app-settings__section-title { margin: 0; font: var(--weight-medium) var(--text-xl) / var(--leading-xl) var(--font-display); letter-spacing: var(--tracking-heading); }
 .app-settings__section-text { margin: 0; color: var(--ink-secondary); max-inline-size: 62ch; }
-.app-settings__section-body { display: grid; gap: var(--space-5); }
+.app-settings__section-body { display: grid; gap: var(--space-5); align-content: start; }
+.app-settings__advanced { padding-block-start: var(--space-8); border-block-start: var(--border-hair) solid var(--border-default); }
+.app-settings__advanced[open] > summary { margin-block-end: var(--space-8); }
 /* A wide column sets each section as a settings page does: its title and what it's for in a narrow column at the
    start, the fields beside them at a comfortable length — not stretched across the whole column. */
 @container sections (min-width: 760px) {

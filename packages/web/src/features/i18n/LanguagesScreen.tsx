@@ -228,15 +228,6 @@ function PagesMatrixTab({
     }
   };
 
-  if (targetLocales.length === 0) {
-    return (
-      <EmptyState
-        title="Add a second language to start translating"
-        body="Once you add another language, every page on the site appears here with its translation status, localized URL slug, and one-click manual or automatic translation."
-      />
-    );
-  }
-
   const activeLocale = targetLocales.find((l) => l.code === selectedLocale) ?? targetLocales[0]!;
   const query = search.trim().toLowerCase();
   const rows = overview.pages.filter((page) => {
@@ -827,18 +818,22 @@ export function LanguagesScreen() {
 
   if (loading && !overview) {
     return (
-      <div className="g-page app-page">
-        <PageHeader title="Languages" />
-        <Skeleton lines={6} />
+      <div className="app-screen" aria-busy="true">
+        <div className="app-screen__inner">
+          <PageHeader title="Languages" />
+          <Skeleton lines={6} />
+        </div>
       </div>
     );
   }
 
   if (error && !overview) {
     return (
-      <div className="g-page app-page">
-        <PageHeader title="Languages" />
-        <ErrorState title="Couldn’t load languages" error={error} onRetry={() => void refetch()} />
+      <div className="app-screen">
+        <div className="app-screen__inner">
+          <PageHeader title="Languages" />
+          <ErrorState title="Couldn’t load languages" error={error} onRetry={() => void refetch()} />
+        </div>
       </div>
     );
   }
@@ -849,130 +844,137 @@ export function LanguagesScreen() {
   const existingCodes = new Set(overview.locales.map((l) => l.code.toLowerCase()));
   const needsAttentionCount = targetLocales.reduce((sum, l) => sum + l.missing + l.outdated, 0);
 
+  const addLanguage = canManage ? (
+    <Button variant="secondary" icon="plus" onClick={() => setAddOpen(true)}>
+      Add language
+    </Button>
+  ) : null;
+
   return (
-    <div className="g-page app-page">
-      <PageHeader
-        title="Languages"
-        description="Translate individual pages or the whole site automatically, edit side by side with the original language, and keep localized URL slugs and hreflang tags in sync."
-        actions={
-          <>
-            {canManage ? (
-              <Button variant="secondary" icon="plus" onClick={() => setAddOpen(true)}>
-                Add language
-              </Button>
-            ) : null}
-            <Button
-              variant="primary"
-              icon="languages"
-              disabled={targetLocales.length === 0}
-              onClick={() => setTranslateState({ open: true })}
-            >
-              Translate site…
-            </Button>
-          </>
-        }
-      />
+    <div className="app-screen">
+      <div className="app-screen__inner">
+        <PageHeader
+          title="Languages"
+          description="Translate pages, edit them beside the original, and keep each language’s addresses in step."
+          actions={
+            targetLocales.length ? (
+              <>
+                {addLanguage}
+                <Button variant="secondary" icon="languages" onClick={() => setTranslateState({ open: true })}>
+                  Translate site…
+                </Button>
+              </>
+            ) : null
+          }
+        />
 
-      <div className="i18n-screen">
-        {overview.astroDetected ? (
-          <p className="i18n-panel__lede">
-            Detected {overview.locales.length} languages automatically from <span className="g-mono">astro.config.*</span>.
-          </p>
-        ) : null}
+        <div className="i18n-screen">
+          {overview.astroDetected ? (
+            <p className="i18n-panel__lede">
+              Detected {overview.locales.length} languages automatically from <span className="g-mono">astro.config.*</span>.
+            </p>
+          ) : null}
 
-        <section className="i18n-cards" aria-label="Configured languages">
-          {overview.locales.map((locale: I18nLocaleSummary) => {
-            const translatedPct = locale.total > 0 ? Math.round((locale.translated / locale.total) * 100) : 100;
-            const outdatedPct = locale.total > 0 ? Math.round((locale.outdated / locale.total) * 100) : 0;
-            const pendingCount = locale.missing + locale.outdated;
+          <section className="i18n-cards" aria-label="Configured languages">
+            {overview.locales.map((locale: I18nLocaleSummary) => {
+              const translatedPct = locale.total > 0 ? Math.round((locale.translated / locale.total) * 100) : 100;
+              const outdatedPct = locale.total > 0 ? Math.round((locale.outdated / locale.total) * 100) : 0;
+              const pendingCount = locale.missing + locale.outdated;
 
-            return (
-              <article key={locale.code} className={`i18n-card ${locale.isDefault ? "i18n-card--default" : ""}`}>
-                <div className="i18n-card__head">
-                  <div className="i18n-card__title">
-                    <span className="i18n-card__label">{locale.label}</span>
-                    <div className="i18n-card__meta">
-                      <span className="g-mono">{locale.code}</span>
-                      <span>·</span>
-                      <span className="g-mono">{locale.urlPattern}</span>
-                      {locale.direction === "rtl" ? <Tag variant="outline">RTL</Tag> : null}
+              return (
+                <article key={locale.code} className={`i18n-card ${locale.isDefault ? "i18n-card--default" : ""}`}>
+                  <div className="i18n-card__head">
+                    <div className="i18n-card__title">
+                      <span className="i18n-card__label">{locale.label}</span>
+                      <div className="i18n-card__meta">
+                        <span className="g-mono">{locale.code}</span>
+                        <span>·</span>
+                        <span className="g-mono">{locale.urlPattern}</span>
+                        {locale.direction === "rtl" ? <Tag variant="outline">RTL</Tag> : null}
+                      </div>
                     </div>
+                    {locale.isDefault ? <Badge tone="info">Default</Badge> : <Badge tone={pendingCount === 0 ? "success" : "neutral"}>{locale.percent}%</Badge>}
                   </div>
-                  {locale.isDefault ? <Badge tone="info">Default</Badge> : <Badge tone={pendingCount === 0 ? "success" : "neutral"}>{locale.percent}%</Badge>}
-                </div>
 
-                <div className="i18n-card__bar" aria-hidden="true">
-                  <span className="i18n-card__bar-fill" style={{ inlineSize: `${translatedPct}%` }} />
-                  {outdatedPct > 0 ? <span className="i18n-card__bar-outdated" style={{ inlineSize: `${outdatedPct}%` }} /> : null}
-                </div>
+                  {locale.isDefault ? null : (
+                    <>
+                      <div className="i18n-card__bar" aria-hidden="true">
+                        <span className="i18n-card__bar-fill" style={{ inlineSize: `${translatedPct}%` }} />
+                        {outdatedPct > 0 ? <span className="i18n-card__bar-outdated" style={{ inlineSize: `${outdatedPct}%` }} /> : null}
+                      </div>
 
-                <div className="i18n-card__stats">
-                  <span>{locale.translated} translated</span>
-                  {!locale.isDefault && locale.outdated > 0 ? <span>· {locale.outdated} outdated</span> : null}
-                  {!locale.isDefault && locale.missing > 0 ? <span>· {locale.missing} missing</span> : null}
-                </div>
+                      <div className="i18n-card__stats">
+                        <span>{locale.translated} translated</span>
+                        {locale.outdated > 0 ? <span>· {locale.outdated} outdated</span> : null}
+                        {locale.missing > 0 ? <span>· {locale.missing} missing</span> : null}
+                      </div>
 
-                {!locale.isDefault ? (
-                  <div className="i18n-card__actions">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setTranslateState({ open: true, locales: [locale.code] })}
-                    >
-                      {pendingCount > 0 ? `Translate ${pendingCount} missing…` : "Re-translate…"}
-                    </Button>
-                    {canManage ? (
-                      <Button variant="quiet" size="sm" onClick={() => void handleRemoveLocale(locale.code)}>
-                        Remove
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </article>
-            );
-          })}
-        </section>
+                      <div className="i18n-card__actions">
+                        <Button variant="secondary" size="sm" onClick={() => setTranslateState({ open: true, locales: [locale.code] })}>
+                          {pendingCount > 0 ? `Translate ${pendingCount} missing…` : "Re-translate…"}
+                        </Button>
+                        {canManage ? (
+                          <Button variant="quiet" size="sm" onClick={() => void handleRemoveLocale(locale.code)}>
+                            Remove
+                          </Button>
+                        ) : null}
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </section>
 
-        <div>
-          <Tabs
-            label="Language workspace"
-            idBase="i18n"
-            value={tab}
-            onChange={(next) => setTab(next as TabId)}
-            items={[
-              { id: "pages", label: "Pages", count: needsAttentionCount > 0 ? needsAttentionCount : overview.totalSourcePages, quietCount: needsAttentionCount === 0 },
-              { id: "memory", label: "Translation memory", count: overview.memoryCount, quietCount: true },
-              { id: "glossary", label: "Glossary", count: overview.glossaryCount, quietCount: true },
-              { id: "setup", label: "Language selector & URLs" },
-            ]}
-          />
-
-          <TabPanel idBase="i18n" id="pages" value={tab}>
-            <PagesMatrixTab
-              siteId={siteId}
-              overview={overview}
-              onTranslatePage={(page, localeCode) =>
-                setTranslateState({
-                  open: true,
-                  locales: [localeCode],
-                  paths: [page.sourcePath],
-                  scopeLabel: page.title,
-                })
-              }
+          {targetLocales.length === 0 ? (
+            <EmptyState
+              title="Add a second language to start translating"
+              body="Every page then appears here with its translation and its address in that language."
+              actions={addLanguage}
             />
-          </TabPanel>
+          ) : (
+            <div>
+              <Tabs
+                label="Language workspace"
+                idBase="i18n"
+                value={tab}
+                onChange={(next) => setTab(next as TabId)}
+                items={[
+                  { id: "pages", label: "Pages", count: needsAttentionCount > 0 ? needsAttentionCount : overview.totalSourcePages, quietCount: needsAttentionCount === 0 },
+                  { id: "memory", label: "Translation memory", count: overview.memoryCount, quietCount: true },
+                  { id: "glossary", label: "Glossary", count: overview.glossaryCount, quietCount: true },
+                  { id: "setup", label: "Language selector & URLs" },
+                ]}
+              />
 
-          <TabPanel idBase="i18n" id="memory" value={tab}>
-            <TranslationMemoryTab siteId={siteId} overview={overview} />
-          </TabPanel>
+              <TabPanel idBase="i18n" id="pages" value={tab}>
+                <PagesMatrixTab
+                  siteId={siteId}
+                  overview={overview}
+                  onTranslatePage={(page, localeCode) =>
+                    setTranslateState({
+                      open: true,
+                      locales: [localeCode],
+                      paths: [page.sourcePath],
+                      scopeLabel: page.title,
+                    })
+                  }
+                />
+              </TabPanel>
 
-          <TabPanel idBase="i18n" id="glossary" value={tab}>
-            <GlossaryTab siteId={siteId} overview={overview} />
-          </TabPanel>
+              <TabPanel idBase="i18n" id="memory" value={tab}>
+                <TranslationMemoryTab siteId={siteId} overview={overview} />
+              </TabPanel>
 
-          <TabPanel idBase="i18n" id="setup" value={tab}>
-            <RoutingSetupTab siteId={siteId} overview={overview} canManage={canManage} onSaved={refreshAll} />
-          </TabPanel>
+              <TabPanel idBase="i18n" id="glossary" value={tab}>
+                <GlossaryTab siteId={siteId} overview={overview} />
+              </TabPanel>
+
+              <TabPanel idBase="i18n" id="setup" value={tab}>
+                <RoutingSetupTab siteId={siteId} overview={overview} canManage={canManage} onSaved={refreshAll} />
+              </TabPanel>
+            </div>
+          )}
         </div>
       </div>
 

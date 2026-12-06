@@ -86,9 +86,9 @@
 
 /* Side panels */
 .redir-panel { display: grid; gap: var(--space-3); }
-.redir-panel__title { margin: 0; font-family: var(--font-text); font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--ink-primary); padding: 0; }
 .redir-panel p { margin: 0; }
 .redir-where__host { display: flex; align-items: baseline; gap: var(--space-2); }
+.redir-where__host--line { display: block; }
 .redir-where__how { color: var(--ink-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 .redir-where__over, .redir-where__leftover { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--warning-ink); }
 .redir-where__leftover { color: var(--ink-secondary); justify-content: space-between; }

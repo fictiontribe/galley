@@ -44,7 +44,7 @@ Whenever a site has two or more languages, the editor shows a language bar above
 
 ## Translate pages or the whole site automatically
 
-Click **Translate site…** in the **Languages** header, **Translate missing…** on a language card, or **Translate page…** inside the editor. Before any request is sent to the model, Galley computes and shows:
+Once the site has a second language, click **Translate site…** in the **Languages** header, **Translate missing…** on a language card, or **Translate page…** inside the editor. Before any request is sent to the model, Galley computes and shows:
 
 - **Galley Cloud (managed AI credits)** — the estimated AI credit total, request count, model, and exact Translation Memory savings (reused segments cost 0 credits). Large batches over 600 credits ask for explicit confirmation before starting.
 - **Self-hosted and local installs (BYOK)** — the estimated USD cost, input and output token counts, model, equivalent credits, and Translation Memory savings.

@@ -6,11 +6,11 @@
  * what is confirmed is exactly what was reviewed.
  */
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import type { ImportProblem, ImportResolutions, ImportReview, RedirectImportSource, RedirectsOverview } from "@galley/core/redirects-info";
+import type { ImportProblem, ImportResolutions, ImportReview, RedirectHostId, RedirectImportSource, RedirectsOverview } from "@galley/core/redirects-info";
 import { api, errorShape } from "@/lib/api";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, ErrorState, Icon, ProofMark, SegmentedControl, Spinner, Textarea, cx } from "@/ui";
-import { setOverview } from "./data";
+import { chooseHost, setOverview } from "./data";
 import { kindWord, newAddressParts, oldAddressParts, redirectsCount } from "./words";
 
 const EXAMPLE = "/old-page/, /new-page/\n/2019/05/notes/  /blog/notes/  301\nhttps://www.example.com/team/  /about/";
@@ -116,9 +116,11 @@ export interface AddManyDialogProps {
   overview: RedirectsOverview;
   /** Open straight on a file in the site (the WordPress import's list). */
   start?: RedirectImportSource | null;
+  /** The host shown as chosen but not saved yet (before the first redirect): saved with these. */
+  detected?: RedirectHostId | null;
 }
 
-export function AddManyDialog({ siteId, open, onClose, overview, start }: AddManyDialogProps) {
+export function AddManyDialog({ siteId, open, onClose, overview, start, detected = null }: AddManyDialogProps) {
   const [input, setInput] = useState<Input>({ text: "" });
   const [mode, setMode] = useState<"add" | "replace">("add");
   const [resolutions, setResolutions] = useState<ImportResolutions>({});
@@ -192,6 +194,7 @@ export function AddManyDialog({ siteId, open, onClose, overview, start }: AddMan
     if (!review) return;
     setAdding(true);
     try {
+      if (detected) await chooseHost(siteId, detected);
       const result = await api("POST /api/sites/:siteId/redirects/import", { params: { siteId }, body: { ...body(), baseHash: overview.hash } });
 
       setOverview(siteId, result.overview);

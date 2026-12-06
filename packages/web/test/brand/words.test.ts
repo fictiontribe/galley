@@ -6,7 +6,7 @@ describe("the Brand screen's words", () => {
     expect(pairWords("text", "background")).toBe("Text on background");
     expect(pairWords("accent-text", "accent")).toBe("Text on accent");
     expect(pairWords("inverse-text", "inverse-background")).toBe("Text on dark");
-    expect(pairWords("accent-text", "background")).toBe("The accent’s text colour on background");
+    expect(pairWords("accent-text", "background")).toBe("The accent’s text color on background");
   });
 
   it("says contrast in plain words", () => {
@@ -25,7 +25,7 @@ describe("the Brand screen's words", () => {
   });
 
   it("says what will be done with each file before it is read", () => {
-    expect(plan({ type: "pdf", pages: 12 })).toBe("Read page by page (12 pages): colours, fonts and the rules it gives.");
+    expect(plan({ type: "pdf", pages: 12 })).toBe("Read page by page (12 pages): colors, fonts and the rules it gives.");
     expect(plan({ type: "svg" })).toMatch(/Never run/);
     expect(plan({ type: "pdf", limited: "Too long to read in full." })).toBe("Too long to read in full.");
     expect(bytes(60 * 1024 * 1024)).toBe("60 MB");
