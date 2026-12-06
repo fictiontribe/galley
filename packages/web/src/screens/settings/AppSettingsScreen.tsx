@@ -18,6 +18,7 @@ import { useUi } from "@/lib/stores/ui";
 import { keys } from "@/lib/sync";
 import { Badge, Button, ErrorState, Field, Input, PageHeader, ProofMark, SegmentedControl, Select, Skeleton, buttonClass, cx } from "@/ui";
 import { PreviewsSection } from "./PreviewsSection";
+import { useSavedMark } from "./SavedMark";
 import { refreshThemes, useServerThemes, useThemeList } from "@/app/look";
 import { ThemeField } from "@/features/themes/ThemeField";
 import { VideoSettingsSection } from "@/features/media/video/VideoSettingsSection";
@@ -319,11 +320,14 @@ function AssistantSection({ settings }: { settings: Settings }) {
   const where = useWhere();
   const { managed, creditMillicents, disabled: aiDisabled } = useManagedAi();
   const [saving, setSaving] = useState<string | null>(null);
+  const [modelMark, modelSaved] = useSavedMark();
+  const [effortMark, effortSaved] = useSavedMark();
   const anthropic = settings.secrets.find((secret) => secret.name === "anthropic");
-  const set = async (patch: SettingsPatch, what: string) => {
+  const set = async (patch: SettingsPatch, what: string, saved: () => void) => {
     setSaving(what);
     try {
       await patchSettings(patch);
+      saved();
     } catch (caught) {
       notify({ tone: "danger", title: "Couldn’t save the setting", body: errorShape(caught).message });
     } finally {
@@ -358,12 +362,15 @@ function AssistantSection({ settings }: { settings: Settings }) {
         <SecretRow secret={anthropic} hint="Find it in your Anthropic console under API keys" />
       ) : null}
       <fieldset className="app-fieldset app-models" aria-busy={saving === "model"} aria-describedby="model-prices">
-        <legend className="g-label">Model</legend>
+        <legend className="g-label">
+          Model
+          {modelMark}
+        </legend>
         {settings.ai.models.map((model) => {
           const checked = model.id === settings.ai.model;
           return (
             <label key={model.id} className={cx("app-model", checked && "app-model--checked")}>
-              <input type="radio" name="model" className="app-model__radio" checked={checked} onChange={() => void set({ ai: { model: model.id } }, "model")} />
+              <input type="radio" name="model" className="app-model__radio" checked={checked} onChange={() => void set({ ai: { model: model.id } }, "model", modelSaved)} />
               <span className="app-model__text">
                 <span className="app-model__name">{model.label}</span>
                 <span className="app-model__blurb">{model.blurb}</span>
@@ -382,8 +389,8 @@ function AssistantSection({ settings }: { settings: Settings }) {
           ? "Shown in Galley AI credits per million tokens for what the assistant reads and what it writes."
           : "Prices are in US dollars per million tokens — the units the AI service bills in — for what the assistant reads and what it writes."}
       </p>
-      <Field label="Effort" group hint={EFFORTS.find((effort) => effort.value === settings.ai.effort)?.title}>
-        <SegmentedControl label="Effort" options={EFFORTS} value={settings.ai.effort} onChange={(effort) => void set({ ai: { effort } }, "effort")} />
+      <Field label="Effort" group aside={effortMark} hint={EFFORTS.find((effort) => effort.value === settings.ai.effort)?.title}>
+        <SegmentedControl label="Effort" options={EFFORTS} value={settings.ai.effort} onChange={(effort) => void set({ ai: { effort } }, "effort", effortSaved)} />
       </Field>
     </SettingsSection>
   );
@@ -400,17 +407,21 @@ function ImagesSection({ settings }: { settings: Settings }) {
   // `null` (or the placeholder generator itself) means the built-in placeholders are used.
   const chosen = settings.images.provider && settings.images.provider !== PLACEHOLDER_PROVIDER ? settings.images.provider : "";
   const provider = services.find((candidate) => candidate.id === chosen);
-  const save = (patch: SettingsPatch) =>
-    patchSettings(patch).catch((caught: unknown) => notify({ tone: "danger", title: "Couldn’t save the setting", body: errorShape(caught).message }));
+  const [providerMark, providerSaved] = useSavedMark();
+  const [modelMark, modelSaved] = useSavedMark();
+  const save = (patch: SettingsPatch, saved: () => void) =>
+    patchSettings(patch)
+      .then(saved)
+      .catch((caught: unknown) => notify({ tone: "danger", title: "Couldn’t save the setting", body: errorShape(caught).message }));
   const imageSecrets = settings.secrets.filter((secret) => IMAGE_SECRETS.has(secret.name));
 
   return (
     <SettingsSection id="images" title="Images" description="Generate images from a description in Media. Without a service, labelled placeholder images are made so layouts can still be tried.">
       <div className="app-form-row">
-        <Field label="Provider">
+        <Field label="Provider" aside={providerMark}>
           <Select
             value={chosen}
-            onChange={(id) => void save({ images: id ? { provider: id, model: services.find((p) => p.id === id)?.defaultModel ?? null } : { provider: null, model: null } })}
+            onChange={(id) => void save({ images: id ? { provider: id, model: services.find((p) => p.id === id)?.defaultModel ?? null } : { provider: null, model: null } }, providerSaved)}
             options={[
               { value: "", label: "Built-in placeholders" },
               ...services.map((p) => ({
@@ -421,10 +432,10 @@ function ImagesSection({ settings }: { settings: Settings }) {
           />
         </Field>
         {provider ? (
-          <Field label="Model" hint={imageModelFacts(provider, provider.models.find((model) => model.id === (settings.images.model ?? provider.defaultModel))) || undefined}>
+          <Field label="Model" aside={modelMark} hint={imageModelFacts(provider, provider.models.find((model) => model.id === (settings.images.model ?? provider.defaultModel))) || undefined}>
             <Select
               value={settings.images.model ?? provider.defaultModel}
-              onChange={(model) => void save({ images: { model } })}
+              onChange={(model) => void save({ images: { model } }, modelSaved)}
               options={provider.models.map((model) => ({ value: model.id, label: modelOptionLabel(model, managed ? creditMillicents : undefined) }))}
             />
           </Field>
@@ -555,8 +566,9 @@ function YouSection({ settings }: { settings: Settings }) {
   const machine = settings.authorSaved === false ? settings.author : null;
   const [name, setName] = useState(saved.name);
   const [email, setEmail] = useState(saved.email);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nameMark, nameSaved] = useSavedMark();
+  const [emailMark, emailSaved] = useSavedMark();
   useEffect(() => {
     setName(saved.name);
     setEmail(saved.email);
@@ -564,21 +576,19 @@ function YouSection({ settings }: { settings: Settings }) {
   const dirty = name !== saved.name || email !== saved.email;
   if (account) return <AccountAuthor />;
 
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
+  /** Leaving either field saves both, once they read as a name and an address. */
+  const save = async (markSaved: () => void) => {
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
       setError("That email address is missing something. It should look like name@example.com.");
       return;
     }
-    setBusy(true);
     setError(null);
+    if (!dirty) return;
     try {
       await patchSettings({ author: { name: name.trim(), email: email.trim() } });
-      notify({ tone: "success", title: "Saved", body: "New versions you publish carry this name." });
+      markSaved();
     } catch (caught) {
       setError(errorShape(caught).message);
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -600,22 +610,17 @@ function YouSection({ settings }: { settings: Settings }) {
           <span className="g-hint">Set by whoever runs the server, so it can’t be changed here.</span>
         </div>
       ) : (
-      <form className="app-form-stack" onSubmit={save}>
+      <div className="app-form-stack">
         {machine ? <p className="g-hint">{`Not set here yet, so versions use ${placeWords(hosted).machines} name: ${machine.name} (${machine.email}).`}</p> : null}
         <div className="app-form-row">
-          <Field label="Name">
-            <Input value={name} placeholder={machine?.name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
+          <Field label="Name" aside={nameMark}>
+            <Input value={name} placeholder={machine?.name} onChange={(event) => setName(event.target.value)} onBlur={() => void save(nameSaved)} autoComplete="name" />
           </Field>
-          <Field label="Email" error={error ?? undefined}>
-            <Input type="email" value={email} placeholder={machine?.email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+          <Field label="Email" aside={emailMark} error={error ?? undefined}>
+            <Input type="email" value={email} placeholder={machine?.email} onChange={(event) => setEmail(event.target.value)} onBlur={() => void save(emailSaved)} autoComplete="email" />
           </Field>
         </div>
-        <div>
-          <Button type="submit" variant="primary" size="sm" disabled={!dirty} busy={busy} busyLabel="Saving">
-            Save
-          </Button>
-        </div>
-      </form>
+      </div>
       )}
     </SettingsSection>
   );
@@ -633,6 +638,8 @@ function AppearanceSection({ settings }: { settings: Settings }) {
   const hosted = useMeta((s) => themeKeeper(s.meta) === "browser");
   const [savingDefault, setSavingDefault] = useState(false);
   const [savingLook, setSavingLook] = useState(false);
+  const [lookMark, lookSaved] = useSavedMark();
+  const [defaultMark, defaultSaved] = useSavedMark();
   const themes = useThemeList().filter((entry) => entry.origin === "builtin" || entry.origin === "saved" || entry.origin === "plugin");
   const defaultId = useServerThemes().data.defaultId;
   return (
@@ -647,7 +654,7 @@ function AppearanceSection({ settings }: { settings: Settings }) {
       </Field>
       {hosted ? (
         <>
-          <Field label="Theme for someone new" hint="What a person sees until they choose their own, the sign-in screen included">
+          <Field label="Theme for someone new" aside={lookMark} hint="What a person sees until they choose their own, the sign-in screen included">
             <Select
               value={defaultId}
               disabled={savingLook}
@@ -656,12 +663,13 @@ function AppearanceSection({ settings }: { settings: Settings }) {
                 setSavingLook(true);
                 patchSettings({ appearance: { look: next } })
                   .then(() => refreshThemes())
+                  .then(lookSaved)
                   .catch((caught: unknown) => notify({ tone: "danger", title: "Couldn’t change the default theme", body: errorShape(caught).message }))
                   .finally(() => setSavingLook(false));
               }}
             />
           </Field>
-          <Field label="Appearance for someone new" group hint="What a person sees until they choose their own">
+          <Field label="Appearance for someone new" group aside={defaultMark} hint="What a person sees until they choose their own">
             <SegmentedControl<ThemeSetting>
               label="Appearance for someone new"
               value={settings.appearance.theme}
@@ -670,6 +678,7 @@ function AppearanceSection({ settings }: { settings: Settings }) {
                 setSavingDefault(true);
                 patchSettings({ appearance: { theme: next } })
                   .then(followSettingsTheme)
+                  .then(defaultSaved)
                   .catch((caught: unknown) => notify({ tone: "danger", title: "Couldn’t save the appearance", body: errorShape(caught).message }))
                   .finally(() => setSavingDefault(false));
               }}
@@ -729,6 +738,11 @@ function DayBars({ days, managed, creditMillicents }: { days: UsageSummary["days
   );
 }
 
+/** Nothing asked of the assistant and nothing made: totals and a chart of zeros would say only that. */
+function unused(totals: UsageTotals): boolean {
+  return totals.turns === 0 && totals.requests === 0 && !totals.images && !totals.videos && !totals.cost;
+}
+
 function UsageSection() {
   const hosted = useHostedInstall();
   const { managed, creditMillicents } = useManagedAi();
@@ -747,6 +761,8 @@ function UsageSection() {
         <Skeleton height={160} />
       ) : usage.status === "error" && !usage.data ? (
         <ErrorState compact title="Couldn’t load usage" error={usage.error} onRetry={() => void usage.refetch()} />
+      ) : usage.data && unused(usage.data.allTime) ? (
+        <p className="app-settings__section-text">No assistant use yet.</p>
       ) : usage.data ? (
         <>
           <div className="app-usage__totals">
