@@ -3,9 +3,9 @@ export const TOOLS_FROM = 12;
 
 /**
  * What a collection's toolbar holds: search and sort once the list is long,
- * the Edited / New filter only while something in it is edited or new (or the
- * filter is in use, so it can be put back).
+ * the Edited / New filter only while something in it is edited or new. While
+ * a search is typed or a filter chosen, both stay, so either can be put back.
  */
 export function collectionTools({ total, changed, filtering }: { total: number; changed: boolean; filtering: boolean }): { search: boolean; filter: boolean } {
-  return { search: total > TOOLS_FROM, filter: changed || filtering };
+  return { search: total > TOOLS_FROM || filtering, filter: changed || filtering };
 }

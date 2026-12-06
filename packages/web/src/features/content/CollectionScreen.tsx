@@ -76,7 +76,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
   const total = first.data?.total ?? 0;
   const filtered = Boolean(search) || status !== "all";
   const changed = useChanges((s) => Boolean(s.changes?.files.some((file) => file.collection === collection.id && file.status !== "deleted")));
-  const tools = collectionTools({ total: everything.data?.total ?? 0, changed, filtering: status !== "all" });
+  const tools = collectionTools({ total: everything.data?.total ?? 0, changed, filtering: status !== "all" || typed !== "" });
 
   const siteUrl = useCallback(
     (path: string) => {

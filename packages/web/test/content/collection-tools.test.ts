@@ -13,4 +13,7 @@ describe("collectionTools", () => {
     expect(collectionTools({ total: 4, changed: true, filtering: false }).filter).toBe(true);
     expect(collectionTools({ total: 4, changed: false, filtering: true }).filter).toBe(true);
   });
+  it("keeps the search box while a search is typed, whatever the list's length", () => {
+    expect(collectionTools({ total: 4, changed: false, filtering: true })).toEqual({ search: true, filter: true });
+  });
 });

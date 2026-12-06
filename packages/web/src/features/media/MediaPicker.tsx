@@ -8,7 +8,7 @@ import { keys } from "@/lib/sync";
 import { Button, Dialog, TabPanel, Tabs } from "@/ui";
 import { GeneratePanel } from "./GeneratePanel";
 import { MediaLibraryPane } from "./MediaLibraryPane";
-import { itemForValue } from "./mediaPaths";
+import { itemForValue, valueNames } from "./mediaPaths";
 
 export interface MediaPickerProps {
   siteId: string;
@@ -39,7 +39,8 @@ export function MediaPicker({ siteId, open, current, onClose, onPick }: MediaPic
 
   const use = (item: MediaItem | null) => {
     if (!item) return;
-    onPick(item.url);
+    // The image the field already has, however its value spells it: nothing to write, so nothing waits in Proof.
+    if (!valueNames(current, item, media)) onPick(item.url);
     onClose();
   };
 

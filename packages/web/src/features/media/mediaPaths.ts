@@ -54,11 +54,15 @@ export function thumbnailSource(url: string, media: MediaConfig | null | undefin
   return path ? raw(path) : null;
 }
 
-/** The library item a field's value names: by its address, or by the file behind it (a site address, a bucket address, or its own path). */
+/** Whether a field's value names this library item, however it is spelled: its address, or the file behind it (a site address, a bucket address, or its own path). */
+export function valueNames(value: string | undefined, item: Pick<MediaItem, "url" | "path">, media: MediaConfig | null | undefined): boolean {
+  if (!value) return false;
+  return item.url === value || item.path === (mediaPathForUrl(value, media) ?? value);
+}
+
+/** The library item a field's value names. */
 export function itemForValue(items: readonly MediaItem[], value: string | undefined, media: MediaConfig | null | undefined): MediaItem | null {
-  if (!value) return null;
-  const path = mediaPathForUrl(value, media) ?? value;
-  return items.find((item) => item.url === value || item.path === path) ?? null;
+  return items.find((item) => valueNames(value, item, media)) ?? null;
 }
 
 export type MediaKind = "all" | "image" | "video" | "document";

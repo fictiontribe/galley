@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MediaConfig, MediaItem } from "@galley/core/types";
-import { filterMedia, folderOf, itemForValue, kindOf, mediaPathForUrl, sortMedia, thumbnailSource } from "@/features/media/mediaPaths";
+import { filterMedia, folderOf, itemForValue, kindOf, mediaPathForUrl, sortMedia, thumbnailSource, valueNames } from "@/features/media/mediaPaths";
 import { fileNameFromPrompt, NAME_LENGTH } from "@/features/media/fileName";
 
 const media: MediaConfig = {
@@ -50,6 +50,14 @@ describe("media paths", () => {
     expect(itemForValue(items, "https://elsewhere.example/a.png", stored)).toBeNull();
     expect(itemForValue(items, "", media)).toBeNull();
     expect(itemForValue(items, undefined, media)).toBeNull();
+  });
+
+  it("knows the chosen image is the one already stored, so Use image writes nothing", () => {
+    const inRepo = item("a b.png", "image/png");
+    expect(valueNames("/images/a%20b.png?v=2", inRepo, media)).toBe(true);
+    expect(valueNames("public/images/a b.png", inRepo, media)).toBe(true);
+    expect(valueNames("/images/other.png", inRepo, media)).toBe(false);
+    expect(valueNames(undefined, inRepo, media)).toBe(false);
   });
 });
 

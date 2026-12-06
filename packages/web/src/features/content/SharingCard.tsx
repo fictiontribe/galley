@@ -31,7 +31,7 @@ export function SharingCard({ split, panel }: { split: SharingSplit; panel: Reac
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="app-card__titles">
             <span className="app-card__label">Search and sharing</span>
-            <span className={cx("app-card__summary", !summary && "app-card__summary--empty")}>{summary || "No title yet"}</span>
+            {split.titleKey ? <span className={cx("app-card__summary", !summary && "app-card__summary--empty")}>{summary || "No title yet"}</span> : null}
           </span>
         </button>
         {edits > 0 ? (
