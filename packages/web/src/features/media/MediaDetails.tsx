@@ -8,7 +8,7 @@ import { isStored, placeWords, useMediaStorage, useUsage } from "./storage/useMe
 
 export interface MediaDetailsProps {
   siteId: string;
-  item: MediaItem | null;
+  item: MediaItem;
   onDelete: (item: MediaItem) => void;
 }
 
@@ -40,13 +40,6 @@ function UsedOn({ siteId, item }: { siteId: string; item: MediaItem }) {
 /** The selected file: a large preview, its address with Copy, size, where it lives, and Delete. */
 export function MediaDetails({ siteId, item, onDelete }: MediaDetailsProps) {
   const [copied, setCopied] = useState(false);
-  if (!item) {
-    return (
-      <aside className="app-media-details" aria-label="Details">
-        <p className="app-media-details__empty">Choose a file to see its details.</p>
-      </aside>
-    );
-  }
   const copy = async () => {
     await navigator.clipboard.writeText(item.url);
     setCopied(true);

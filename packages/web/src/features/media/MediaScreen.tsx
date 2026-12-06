@@ -160,7 +160,7 @@ export function MediaScreen() {
               </>
             }
           />
-          <MediaDetails siteId={siteId} item={selected} onDelete={requestDelete} />
+          {selected ? <MediaDetails siteId={siteId} item={selected} onDelete={requestDelete} /> : null}
         </div>
       </div>
       <Dialog open={generating} onClose={() => setGenerating(false)} title="Generate an image" size="xl">
