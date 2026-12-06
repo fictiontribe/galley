@@ -84,7 +84,7 @@ interface ControlsProps {
   onRefresh: (body: { domain?: string; locationCode?: number; competitors?: string[] }) => Promise<void>;
 }
 
-/** Domain, region, and Refresh live data bar shown when search intelligence is configured or managed. */
+/** Domain, region and the fetch button, once search data is connected or included. */
 export function IntelligenceControlsBar({ state, refreshing, onRefresh }: ControlsProps) {
   const [domain, setDomain] = useState(state.config.domain);
   const [locationCode, setLocationCode] = useState(String(state.config.locationCode || 2840));
@@ -99,7 +99,7 @@ export function IntelligenceControlsBar({ state, refreshing, onRefresh }: Contro
   };
 
   return (
-    <form className="app-card seo-intel-bar" onSubmit={submit} aria-label="Live search data settings">
+    <form className="app-card seo-intel-bar" onSubmit={submit} aria-label="Search data settings">
       <div className="seo-intel-bar__fields">
         <label className="seo-intel-bar__field">
           <span className="g-eyebrow">Tracked domain</span>
@@ -125,7 +125,7 @@ export function IntelligenceControlsBar({ state, refreshing, onRefresh }: Contro
         {state.status.managed ? <Badge tone="success">Included in plan</Badge> : null}
         {state.snapshot ? <span className="seo-intel-bar__time">Updated {fmtDate(state.snapshot.fetchedAt)}</span> : null}
         <Button type="submit" size="sm" variant="primary" icon="refresh" busy={refreshing} busyLabel="Refreshing…">
-          {state.snapshot ? "Refresh live data" : "Fetch live data"}
+          {state.snapshot ? "Refresh search data" : "Fetch search data"}
         </Button>
       </div>
     </form>
@@ -234,8 +234,8 @@ export function OverviewIntelligencePanel({
   if (!snapshot) {
     return (
       <EmptyState
-        title="Ready to fetch live search intelligence."
-        body="Choose your tracked domain above and click Fetch live data to load rankings, striking-distance quick wins, competitor gaps, backlinks, and AI citations."
+        title="Ready to fetch search data."
+        body="Choose your tracked domain above and select Fetch search data to load rankings, striking-distance quick wins, competitor gaps, backlinks, and AI citations."
       />
     );
   }
@@ -249,7 +249,7 @@ export function OverviewIntelligencePanel({
         </div>
       ) : null}
 
-      <div className="seo-kpis" role="group" aria-label="Search intelligence summary">
+      <div className="seo-kpis" role="group" aria-label="Search data summary">
         <div className="seo-kpi">
           <span className="seo-kpi__value">{fmtNum(snapshot.tallies.rankingKeywords)}</span>
           <span className="seo-kpi__label">Ranking keywords</span>
@@ -652,7 +652,7 @@ export function RankingsExplorerPanel({
         </header>
         {filteredRankings.length === 0 ? (
           <p className="seo-card-section__empty">
-            {rankings.length === 0 ? "Fetch live data above to load domain rankings." : "No rankings match this filter."}
+            {rankings.length === 0 ? "Fetch search data above to load domain rankings." : "No rankings match this filter."}
           </p>
         ) : (
           <div className="seo-table-wrap">
@@ -886,7 +886,7 @@ export function BacklinksRecoveryPanel({ siteId, state }: BacklinksProps) {
     return (
       <EmptyState
         title="No backlink data loaded yet."
-        body="Click Fetch live data above to inspect referring domains and broken 404 URLs that still hold live external links."
+        body="Select Fetch search data above to inspect referring domains and broken 404 URLs that still hold live external links."
       />
     );
   }
@@ -1090,7 +1090,7 @@ export function AiCitationsCard({ siteId, state }: { siteId: string; state: Sear
         {ai?.available ? <Badge tone="accent">{ai.items.length} citations</Badge> : null}
       </header>
       {!state.snapshot ? (
-        <p className="seo-card-section__empty">Fetch live data from Overview to check AI answer citations.</p>
+        <p className="seo-card-section__empty">Fetch search data from Overview to check AI answer citations.</p>
       ) : !ai?.available ? (
         <p className="seo-card-section__empty">{ai?.note ?? "AI answer citation tracking isn't enabled on this search data account."}</p>
       ) : ai.items.length === 0 ? (

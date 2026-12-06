@@ -39,6 +39,23 @@ describe("Search & AI without search data", () => {
     expect(page!.text()).not.toMatch(/search intelligence/i);
   });
 
+  it("names the screen alone in the breadcrumb, and the settings file by its name", async () => {
+    const server = await startServer({ mode: "local" });
+    const id = starterId(server);
+    // The kit's visibility settings, as the engine reads them on a site that has the file.
+    const handle = server.handle.bind(server);
+    server.handle = async (request) => {
+      const answer = await handle(request);
+      if (request.method !== "GET" || new URL(request.url, "http://localhost").pathname !== `/api/sites/${id}` || answer.status !== 200) return answer;
+      const detail = JSON.parse(String(answer.body)) as { model: { collections: unknown[] } };
+      detail.model.collections.push({ id: "visibility", label: "Visibility", kind: "data", path: "src/data/visibility.json", format: "json", body: false, url: null, create: false, source: "inferred", fields: [{ key: "crawlers", label: "Crawlers", type: "object" }] });
+      return { ...answer, body: JSON.stringify(detail) };
+    };
+    await open(server);
+    expect(document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent?.trim()).toBe("Search & AI");
+    await until(() => expect(document.querySelector(".seo-settings-file")?.textContent?.trim()).toBe("Open visibility.json"));
+  });
+
   it("says the tally in one line, and heads the AI column like every section", async () => {
     const server = await startServer({ mode: "local" });
     await open(server);
@@ -53,6 +70,8 @@ describe("Search & AI without search data", () => {
     await open(server);
     await until(() => expect(tabNames()).toEqual(["Overview", "Rankings", "Competitors", "Backlinks", "Site checks"]));
     expect(page!.text()).not.toContain("Connect search data to see");
+    expect([...document.querySelectorAll("button")].some((button) => button.textContent?.trim() === "Fetch search data")).toBe(true);
+    expect(page!.text()).not.toMatch(/live search|search intelligence|live data/i);
   });
 });
 

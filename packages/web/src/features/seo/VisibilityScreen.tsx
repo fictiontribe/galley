@@ -32,7 +32,7 @@ import { isVisibilitySettings } from "@/features/forms/logic/locate";
 /**
  * The settings behind this screen live in one data file of the site kit. It
  * is kept out of the content list (this screen is the way in), so developers
- * who want the file itself get one quiet link to it here.
+ * who want the file itself get one quiet link to it here, named by the file.
  */
 function SettingsFileLink({ siteId }: { siteId: string }) {
   const file = useSite((s) => s.detail?.model.collections.find(isVisibilitySettings));
@@ -40,9 +40,8 @@ function SettingsFileLink({ siteId }: { siteId: string }) {
   return (
     <p className="g-hint seo-settings-file">
       <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(file.path)}`}>
-        Edit the settings file
-      </Link>{" "}
-      <span className="g-mono">{file.path}</span>
+        Open {file.path.split("/").pop()}
+      </Link>
     </p>
   );
 }
@@ -243,13 +242,13 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
       setQueryData(visibilityKeys.intelligence(siteId), next);
       notify({
         tone: "success",
-        title: "Live search data updated",
+        title: "Search data updated",
         body: next.snapshot
           ? `${next.snapshot.tallies.rankingKeywords} ranking keywords and ${next.snapshot.tallies.strikingDistanceCount} quick wins loaded for ${next.snapshot.domain}.`
           : "Snapshot updated.",
       });
     } catch (caught) {
-      notify({ tone: "danger", title: "Couldn’t fetch live search data", body: errorShape(caught).message });
+      notify({ tone: "danger", title: "Couldn’t fetch search data", body: errorShape(caught).message });
     } finally {
       setRefreshingIntel(false);
     }
@@ -447,10 +446,9 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
 /** /sites/:siteId/visibility — how search engines and AI assistants find, read and quote the site. */
 export function VisibilityScreen() {
   const { siteId = "" } = useParams();
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
   const audit = useSiteAudit(siteId);
 
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Search & AI" }] });
+  useTopBar({ crumbs: [{ label: "Search & AI" }] });
   let body;
   if (audit.loading) {
     body = (
