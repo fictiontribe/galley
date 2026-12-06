@@ -6,7 +6,6 @@ import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
 import { invalidate, useQuery } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
-import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton } from "@/ui";
@@ -21,9 +20,8 @@ import { useWhoPublishes } from "@/lib/may";
 /** Every form on the site, with "New form", duplicate and delete. */
 export function FormList({ siteId, collection }: { siteId: string; collection: Collection }) {
   const navigate = useNavigate();
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
   const publishes = useWhoPublishes();
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Forms" }] });
+  useTopBar({ crumbs: [{ label: "Forms" }] });
   // One request for the whole list: every row's form, status and pages (it used to be two per form).
   // Under the entries key, so any change on the site refreshes it.
   const list = useQuery([...keys.entries(siteId, collection.id), "forms"], () => api("GET /api/sites/:siteId/forms", { params: { siteId } }));

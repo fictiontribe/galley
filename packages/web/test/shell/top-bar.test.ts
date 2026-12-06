@@ -43,3 +43,17 @@ describe("the top bar inside a site", () => {
     expect(proof?.querySelector(".g-count")).toBeNull();
   });
 });
+
+describe("breadcrumbs inside a site", () => {
+  it.each([
+    ["", "Site home"],
+    ["/forms", "Forms"],
+    ["/scripts", "Scripts"],
+    ["/visibility", "Search & AI"],
+  ])("at %s: never the site's name, which the sidebar carries", async (path, crumbs) => {
+    await openSite(path);
+    const trail = () => document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent ?? "";
+    await until(() => expect(trail()).toContain(crumbs));
+    expect(trail()).toBe(crumbs);
+  });
+});

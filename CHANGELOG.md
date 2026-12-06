@@ -20,6 +20,8 @@ entry says how.
   look.** It no longer repeats the pending count or "⌘K to jump", shows the
   preview only when it isn't running, and shows whether the site is online
   only once it has a host.
+- **Breadcrumbs inside a site no longer start with its name**, which the
+  sidebar already shows. They show depth only ("Forms › Become a stockist").
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.

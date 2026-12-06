@@ -15,11 +15,12 @@ import { useChrome } from "./chrome";
 const loadPublishDialog = () => import("@/features/proof/PublishDialog");
 const PublishDialog = lazy(() => loadPublishDialog().then((m) => ({ default: m.PublishDialog })));
 
-function Crumbs() {
+/** Inside a site (`siteHome` set) its name is never a crumb: the sidebar's header carries it, so crumbs show only depth. */
+function Crumbs({ siteHome }: { siteHome?: string }) {
   const { crumbs, tag } = useChrome((s) => s.topBar);
   return (
     <>
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={siteHome ? crumbs.filter((crumb) => crumb.to !== siteHome) : crumbs} />
       {tag ? (
         <Badge tone={tag.tone} className="app-hide-narrow">
           {tag.label}
@@ -85,7 +86,7 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
 
   return (
     <header className="g-toolbar app-toolbar">
-      <Crumbs />
+      <Crumbs siteHome={`/sites/${siteId}`} />
       <span className="g-toolbar__spacer" />
       {onProof ? null : (
         <Button variant="secondary" size="sm" onClick={() => navigate(`/sites/${siteId}/proof`)}>

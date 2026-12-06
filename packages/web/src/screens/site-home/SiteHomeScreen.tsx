@@ -242,7 +242,7 @@ export function SiteHomeScreen() {
   const { siteId = "" } = useParams();
   const detail = useSite((s) => s.detail);
   const where = usePlaceWords();
-  useTopBar({ crumbs: [{ label: detail?.name ?? "Site" }, { label: "Site home" }] });
+  useTopBar({ crumbs: [{ label: "Site home" }] });
 
   if (!detail) {
     return (
