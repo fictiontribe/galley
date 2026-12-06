@@ -106,7 +106,7 @@ function PublishModeChoice({ value, detected, onChange }: { value: PublishMode |
 const SETTINGS_FORM = "site-settings-form";
 
 /** Sections in the Advanced fold that other screens link to (…/settings#connections): such a link opens it. */
-const ADVANCED = new Set(["connections", "site-usage"]);
+const ADVANCED = new Set(["preview", "connections", "site-usage"]);
 
 function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId: string; model: SiteModel; config: GalleyConfig | null; hash: string | null; foot: HTMLElement | null; advanced: ReactNode }) {
   // `model` is what detection found, before the settings file is applied.
@@ -179,7 +179,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         <summary>Advanced</summary>
         {/* A second form for the fields folded away: Enter in any of them saves, like the fields above. */}
         <form className="app-settings__sections" onSubmit={save}>
-          <Group title="Preview" description="How the site’s own dev server is started for the preview.">
+          <Group id="preview" title="Preview" description="How the site’s own dev server is started for the preview.">
             <div className="app-form-row app-form-row--wide-first">
               <Field label="Start command" hint={<OverrideHint overridden={draft.dev?.command !== undefined} detected={model.dev?.command} onClear={() => set(["dev", "command"], undefined)} />}>
                 <Input mono value={draft.dev?.command ?? ""} placeholder={model.dev?.command ?? "npm run dev"} onChange={(event) => set(["dev", "command"], event.target.value)} />

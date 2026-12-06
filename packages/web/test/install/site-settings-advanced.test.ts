@@ -51,11 +51,12 @@ describe("site settings", () => {
     expect(document.querySelector(".app-config-file__head")?.textContent).toContain("In Proof");
   });
 
-  it("open the fold when a link points into it", async () => {
+  it.each(["connections", "preview"])("open the fold when a link points into it (#%s)", async (section) => {
     const server = await startServer({ mode: "local", setup: "done" });
-    page = await renderApp(server, `/sites/${siteOf(server)}/settings#connections`);
-    await until(() => expect(connections()).not.toBeNull());
+    page = await renderApp(server, `/sites/${siteOf(server)}/settings#${section}`);
+    await until(() => expect(document.getElementById(section)).not.toBeNull());
     expect(advanced()?.open).toBe(true);
+    expect(advanced()?.contains(document.getElementById(section))).toBe(true);
   });
 });
 

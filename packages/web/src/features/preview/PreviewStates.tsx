@@ -37,7 +37,7 @@ export function PreviewStates({ siteId, status }: { siteId: string; status: Prev
             void run(siteId, "restart").catch((error: unknown) => notify({ tone: "danger", title: "Couldn’t restart the preview", body: errorShape(error).message, detail: errorShape(error).detail }))
           }
           actions={
-            <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("quiet", "sm")} to={`/sites/${siteId}/settings`} fallback={null}>
+            <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("quiet", "sm")} to={`/sites/${siteId}/settings#preview`} fallback={null}>
               Open site settings
             </SettingsLink>
           }
