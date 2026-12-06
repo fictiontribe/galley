@@ -29,7 +29,7 @@
 .proof-row__select > .g-badge { min-inline-size: 66px; }
 .proof-row__select:focus-visible { outline-offset: -2px; }
 .proof-row[aria-current="true"] { box-shadow: inset 3px 0 0 var(--accent-text); }
-.proof-row__discard { opacity: 0.85; }
+.proof-row__discard:not(:hover, :focus-visible) { color: var(--ink-tertiary); }
 
 .proof-detail { min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface-raised); }
 .proof-detail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6) var(--space-3); }

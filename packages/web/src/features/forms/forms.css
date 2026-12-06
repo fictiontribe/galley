@@ -306,7 +306,7 @@
 .kit-test__step { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); color: var(--ink-secondary); }
 .kit-test__table { display: grid; gap: var(--space-2); padding: var(--space-3); border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-raised); }
 .kit-test__table-head { display: flex; align-items: center; gap: var(--space-2); }
-.kit-test__skipped { opacity: 0.55; }
+.kit-test__skipped { color: var(--ink-tertiary); }
 .kit-test__actions { display: flex; gap: var(--space-2); }
 
 /* Use this form */

@@ -160,9 +160,7 @@
 .app-simple-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1-5); }
 .app-simple-list__row { display: flex; align-items: center; gap: 2px; }
 .app-simple-list__row .g-input { flex: 1; margin-inline-end: var(--space-1); }
-.app-simple-list__row .g-btn { opacity: 0.55; }
-.app-simple-list__row:hover .g-btn, .app-simple-list__row:focus-within .g-btn { opacity: 1; }
-.app-simple-list__row .g-btn:disabled { opacity: 0.25; }
+.app-simple-list__row:not(:hover, :focus-within) .g-btn:not(:disabled) { color: var(--ink-tertiary); }
 
 .app-cards { display: grid; gap: var(--space-2); }
 .app-card { position: relative; min-inline-size: 0; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard); }
@@ -191,7 +189,6 @@
 .app-card__actions { flex: none; display: inline-flex; align-items: center; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .app-card__head:is(:hover, :focus-within) :is(.app-card__grip, .app-card__actions), .app-card--open > .app-card__head :is(.app-card__grip, .app-card__actions) { opacity: 1; }
 @media (hover: none) { .app-card__grip, .app-card__actions { opacity: 1; } }
-.app-card__actions .g-btn:disabled { opacity: 0.3; }
 .app-card__body.g-block__body { gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-4); }
 .app-card .app-card { box-shadow: none; }
 /* Narrow form pane: keys go quiet, actions stay. */
@@ -295,8 +292,7 @@
 .app-row__author { font-size: var(--text-xs); color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-row__date { font-size: var(--text-xs); color: var(--ink-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-row__status { display: flex; gap: var(--space-1); justify-content: flex-end; }
-.app-row__menu { opacity: 0.6; }
-.app-row:hover .app-row__menu, .app-row:focus-within .app-row__menu, .app-row__menu[aria-expanded="true"] { opacity: 1; }
+.app-row:not(:hover, :focus-within) .app-row__menu:not([aria-expanded="true"]) { color: var(--ink-tertiary); }
 .app-row--skeleton { cursor: default; }
 .app-rows__head { display: grid; grid-template-columns: var(--row-cols); gap: var(--space-3); padding: var(--space-2) var(--space-2); font: var(--weight-medium) var(--text-2xs) / 1 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-tertiary); }
 .app-rows__empty { padding-block: var(--space-10); }

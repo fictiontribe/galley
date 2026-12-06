@@ -40,8 +40,8 @@
 .redir-row:hover, .redir-row:focus-within { background: var(--surface-sunken); }
 .redir-row--editing { background: var(--accent-subtle); }
 .redir-row--editing > .redir-edit { padding-inline: 0; grid-column: 1 / -1; }
-.redir-row__actions { display: flex; justify-content: flex-end; gap: var(--space-0-5); opacity: 0.55; transition: opacity var(--duration-fast) var(--ease-standard); }
-.redir-row:hover .redir-row__actions, .redir-row:focus-within .redir-row__actions { opacity: 1; }
+.redir-row__actions { display: flex; justify-content: flex-end; gap: var(--space-0-5); }
+.redir-row:not(:hover, :focus-within) .redir-row__actions .g-btn:not(:disabled) { color: var(--ink-tertiary); }
 .redir-row__mark { display: inline-grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: var(--radius-pill); }
 .redir-row__mark:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .redir-row__mark--error { color: var(--danger-ink); }

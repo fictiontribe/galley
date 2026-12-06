@@ -17,7 +17,7 @@ html, body { overflow: hidden; }
 .app-resizing, .app-resizing * { cursor: col-resize !important; user-select: none !important; }
 .app-resizing iframe { pointer-events: none; }
 .app-rotate-90 { rotate: 90deg; }
-.app-disabled { opacity: 0.55; cursor: not-allowed; }
+.app-disabled { color: var(--ink-tertiary); cursor: not-allowed; }
 .app-hint, .g-field > .g-error-text, .g-field > .g-hint { margin: 0; }
 
 .app-skip {
@@ -212,6 +212,7 @@ html, body { overflow: hidden; }
   transition: scale var(--duration-fast) var(--ease-out);
 }
 .app-check__box:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
+.app-check__box:disabled { opacity: 0.45; cursor: not-allowed; }
 .app-check__box:checked::after { scale: 1; }
 .app-check__box:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 
@@ -491,8 +492,8 @@ html, body { overflow: hidden; }
 .app-nav__twin { margin-inline-start: auto; max-inline-size: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--text-2xs) / 1 var(--font-mono); color: var(--ink-tertiary); }
 .app-version__files { list-style: none; margin: var(--space-1) 0 0; padding: var(--space-2) var(--space-3); display: grid; gap: 2px; border-radius: var(--radius-sm); background: var(--surface-sunken); font-size: var(--text-2xs); }
 .app-version__files li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-version__actions { align-self: start; opacity: 0.85; }
-.app-version:hover .app-version__actions, .app-version:focus-within .app-version__actions { opacity: 1; }
+.app-version__actions { align-self: start; }
+.app-version:not(:hover, :focus-within) .app-version__actions .g-btn:not(:disabled) { color: var(--ink-tertiary); }
 
 /* --------------------------------------------------------------------------
    Settings
