@@ -5,6 +5,14 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Changed
+
+- **A new site without the assistant asks only for a name and a starter.** The
+  brief and look steps are skipped, since nothing would read them, and the
+  Starter step creates the site as the starter is.
+
 ## 0.4.9 — 2026-11-26
 
 **Full built-in adapters for seven more frameworks, putting an earlier version

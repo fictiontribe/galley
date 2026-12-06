@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PAGES, MAX_PAGES, addPage, briefMessage, emptyDraft, stepProblem, toBrief } from "../../src/features/wizard/brief";
+import { DEFAULT_PAGES, MAX_PAGES, STEPS, addPage, briefMessage, emptyDraft, stepProblem, stepsFor, toBrief } from "../../src/features/wizard/brief";
 
 describe("the new-site brief", () => {
   it("starts with sensible defaults", () => {
@@ -17,6 +17,18 @@ describe("the new-site brief", () => {
     expect(stepProblem("style", { ...draft, brandColor: "green" })).toBe("The brand colour should be a hex value like #2F5D50.");
     expect(stepProblem("style", { ...draft, pages: [] })).toBe("Add at least one page.");
     expect(stepProblem("create", { ...draft, name: "Harbour" })).toBe("Say what the organisation is and does in a sentence or two.");
+  });
+
+  it("asks for the brief only when the assistant can read it", () => {
+    const draft = emptyDraft("astro-starter");
+    expect(stepsFor(draft, true)).toEqual(STEPS);
+    // Still checking for a key: every step, until it is known there is none.
+    expect(stepsFor(draft, null)).toEqual(STEPS);
+    // No key: nothing would read the brief, so the starter is created as it is.
+    expect(stepsFor(draft, false)).toEqual(["name", "starter"]);
+    // From WordPress the old site's content takes the brief's place, key or not.
+    expect(stepsFor({ ...draft, fromWordPress: true }, true)).toEqual(["name", "starter", "create"]);
+    expect(stepsFor({ ...draft, fromWordPress: true }, false)).toEqual(["name", "starter", "create"]);
   });
 
   it("adds pages without duplicates or past the limit", () => {

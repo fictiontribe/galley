@@ -22,6 +22,20 @@ export interface BriefDraft {
 export type WizardStep = "name" | "starter" | "about" | "style" | "create";
 export const STEPS: WizardStep[] = ["name", "starter", "about", "style", "create"];
 
+const FROM_WORDPRESS: WizardStep[] = ["name", "starter", "create"];
+const WITHOUT_ASSISTANT: WizardStep[] = ["name", "starter"];
+
+/**
+ * The steps a brief goes through. From WordPress the old site's content takes
+ * the brief's place; without the assistant nothing would read the brief, so
+ * the starter is the last step and is created as it is.
+ */
+export function stepsFor(draft: Pick<BriefDraft, "fromWordPress">, keyReady: boolean | null): WizardStep[] {
+  if (draft.fromWordPress) return FROM_WORDPRESS;
+  if (keyReady === false) return WITHOUT_ASSISTANT;
+  return STEPS;
+}
+
 export const DEFAULT_PAGES = ["Home", "About", "Services", "Contact"];
 export const TONES = ["Warm and plain", "Confident and direct", "Calm and expert", "Friendly and playful"];
 export const DEFAULT_COLOR = "#2F5D50";

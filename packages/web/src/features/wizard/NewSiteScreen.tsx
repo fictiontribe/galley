@@ -10,7 +10,7 @@ import { useHostedInstall } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { keys } from "@/lib/sync";
 import { Button, ErrorState, ProofMark, Spinner, buttonClass } from "@/ui";
-import { STEPS, briefMessage, emptyDraft, stepProblem, toBrief, type BriefDraft, type WizardStep } from "./brief";
+import { briefMessage, emptyDraft, stepProblem, stepsFor, toBrief, type BriefDraft, type WizardStep } from "./brief";
 import { AboutStep, CreateStep, NameStep, StarterStep, StyleStep } from "./steps";
 import "./wizard.css";
 
@@ -133,7 +133,7 @@ export function NewSiteScreen() {
   const [draft, setDraft] = useState<BriefDraft>(loadDraft);
   const [step, setStep] = useState<WizardStep>("name");
   const [problem, setProblem] = useState<string | null>(null);
-  const [creating, setCreating] = useState<"brief" | "plain" | null>(null);
+  const [creating, setCreating] = useState(false);
   const [job, setJob] = useState<{ id: string; withBrief: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -155,30 +155,36 @@ export function NewSiteScreen() {
     setProblem(null);
     setDraft((current) => ({ ...current, ...patch }));
   };
-  const index = STEPS.indexOf(step);
+  const steps = stepsFor(draft, keyReady);
+  // Whether there is a key can be known only after the first steps (or change): a step no longer in the flow gives way to its last.
+  useEffect(() => {
+    if (!steps.includes(step)) setStep(steps[steps.length - 1] ?? "name");
+  }, [steps, step]);
+  const index = steps.indexOf(step);
+  const last = index === steps.length - 1;
   const next = () => {
     const issue = stepProblem(step, draft);
     if (issue) {
       setProblem(issue);
       return;
     }
-    // From WordPress, the brief steps are skipped: the old site's content takes their place.
-    const following = step === "starter" && draft.fromWordPress ? "create" : STEPS[index + 1];
+    const following = steps[index + 1];
     if (following) setStep(following);
   };
   const back = () => {
     setProblem(null);
-    const previous = step === "create" && draft.fromWordPress ? "starter" : STEPS[index - 1];
+    const previous = steps[index - 1];
     if (previous) setStep(previous);
   };
+  const withBrief = keyReady !== false && !draft.fromWordPress;
 
-  const create = async (withBrief: boolean) => {
+  const create = async () => {
     const issue = withBrief ? stepProblem("create", draft) : (stepProblem("name", draft) ?? stepProblem("starter", draft));
     if (issue) {
       setProblem(issue);
       return;
     }
-    setCreating(withBrief ? "brief" : "plain");
+    setCreating(true);
     try {
       const started = await api("POST /api/sites/create", { body: { name: draft.name.trim(), starter: draft.starter, ...(withBrief ? { brief: toBrief(draft) } : {}) } });
       useJobs.getState().upsert(started);
@@ -186,7 +192,7 @@ export function NewSiteScreen() {
     } catch (error) {
       setProblem(errorShape(error).message);
     } finally {
-      setCreating(null);
+      setCreating(false);
     }
   };
 
@@ -196,7 +202,7 @@ export function NewSiteScreen() {
     <div className="app-screen wizard">
       <div className="wizard-sheet">
         <ol className="wizard-steps" aria-label="Steps">
-          {STEPS.map((item, at) => (
+          {steps.map((item, at) => (
             <li key={item} className={at === index ? "wizard-step wizard-step--current" : at < index ? "wizard-step wizard-step--done" : "wizard-step"} aria-current={at === index ? "step" : undefined}>
               <span className="wizard-step__number">{at + 1}</span>
               <span className="wizard-step__label">{STEP_LABEL[item]}</span>
@@ -207,15 +213,15 @@ export function NewSiteScreen() {
           className="wizard-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (step === "create") void create(keyReady !== false && !draft.fromWordPress);
+            if (last) void create();
             else next();
           }}
         >
           {step === "name" ? <NameStep draft={draft} update={update} heading={heading} /> : null}
-          {step === "starter" ? <StarterStep draft={draft} update={update} heading={heading} starters={starters} /> : null}
+          {step === "starter" ? <StarterStep draft={draft} update={update} heading={heading} starters={starters} noKey={keyReady === false} /> : null}
           {step === "about" ? <AboutStep draft={draft} update={update} heading={heading} /> : null}
           {step === "style" ? <StyleStep draft={draft} update={update} heading={heading} /> : null}
-          {step === "create" && !draft.fromWordPress ? <CreateStep draft={draft} heading={heading} keyReady={keyReady} /> : null}
+          {step === "create" && !draft.fromWordPress ? <CreateStep draft={draft} heading={heading} /> : null}
           {step === "create" && draft.fromWordPress ? (
             <header className="wizard-head">
               <h1 ref={heading} tabIndex={-1} className="wizard-title">{`Create ${draft.name.trim()}, then bring your WordPress site in`}</h1>
@@ -239,26 +245,13 @@ export function NewSiteScreen() {
               </Link>
             )}
             <span className="g-toolbar__spacer" />
-            {step !== "create" ? (
+            {!last ? (
               <Button type="submit" variant="primary">
                 Continue
               </Button>
-            ) : draft.fromWordPress ? (
-              <Button type="submit" variant="primary" busy={creating === "plain"} busyLabel="Creating…">
-                Create and continue
-              </Button>
-            ) : keyReady === false ? (
-              <>
-                <Button type="button" variant="secondary" busy={creating === "plain"} busyLabel="Creating…" onClick={() => void create(false)}>
-                  Create the starter as it is
-                </Button>
-                <Link className={buttonClass("primary", "md")} to="/settings">
-                  Add a key first
-                </Link>
-              </>
             ) : (
-              <Button type="submit" variant="primary" busy={creating === "brief"} busyLabel="Creating…" disabled={keyReady === null}>
-                Create site
+              <Button type="submit" variant="primary" busy={creating} busyLabel="Creating…" disabled={withBrief && keyReady === null}>
+                {draft.fromWordPress ? "Create and continue" : "Create the site"}
               </Button>
             )}
           </div>

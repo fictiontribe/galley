@@ -614,8 +614,8 @@ describe("other ways in", () => {
     await click(byText(document, "button", "Continue"));
     await until(() => expect(page?.text()).toContain("How should it sound and look?"));
     await click(byText(document, "button", "Continue"));
-    await until(() => expect(byText<HTMLButtonElement>(document, "button", "Create site")?.disabled).toBe(false));
-    await click(byText(document, "button", "Create site"));
+    await until(() => expect(byText<HTMLButtonElement>(document, "button", "Create the site")?.disabled).toBe(false));
+    await click(byText(document, "button", "Create the site"));
 
     await until(() => expect(page?.text()).toContain("Setting up Harbour Dental…"));
     const action = byText<HTMLButtonElement>(document, "button", "Host the editor online");

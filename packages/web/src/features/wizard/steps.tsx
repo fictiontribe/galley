@@ -33,10 +33,14 @@ export function NameStep({ draft, update, heading }: StepProps) {
   );
 }
 
-export function StarterStep({ draft, update, heading, starters }: StepProps & { starters: QueryResult<StarterInfo[]> }) {
+export function StarterStep({ draft, update, heading, starters, noKey }: StepProps & { starters: QueryResult<StarterInfo[]>; noKey: boolean }) {
   return (
     <>
-      <Head heading={heading} title="Start from…" lede="A starter is a complete site with sample pages. The assistant rewrites it for you." />
+      <Head
+        heading={heading}
+        title="Start from…"
+        lede={noKey ? "The assistant isn’t connected, so the starter opens as it is." : "A starter is a complete site with sample pages. The assistant rewrites it for you."}
+      />
       {starters.loading ? (
         <div aria-busy="true" className="wizard-starters">
           <Skeleton height={96} />
@@ -151,14 +155,10 @@ export function StyleStep({ draft, update, heading }: StepProps) {
   );
 }
 
-export function CreateStep({ draft, heading, keyReady }: Omit<StepProps, "update"> & { keyReady: boolean | null }) {
+export function CreateStep({ draft, heading }: Omit<StepProps, "update">) {
   return (
     <>
-      <Head
-        heading={heading}
-        title={`Ready to create ${draft.name.trim()}.`}
-        lede={keyReady === false ? "One thing first: the assistant isn’t connected yet." : "The starter is copied, then the assistant builds the site from your brief while the preview fills in."}
-      />
+      <Head heading={heading} title={`Ready to create ${draft.name.trim()}.`} lede="The starter is copied, then the assistant builds the site from your brief while the preview fills in." />
       <dl className="wizard-summary">
         <dt>About</dt>
         <dd>{draft.description.trim()}</dd>
@@ -186,15 +186,6 @@ export function CreateStep({ draft, heading, keyReady }: Omit<StepProps, "update
           </>
         ) : null}
       </dl>
-      {keyReady === false ? (
-        <div className="wizard-nokey" role="note">
-          <ProofMark kind="reg" />
-          <p>
-            Without it, the site is created exactly as the starter is, and you edit it by hand — in the form, or by clicking text on the page. Add an API key in Settings first and
-            the assistant will build it from this brief. The brief is kept while you’re away.
-          </p>
-        </div>
-      ) : null}
     </>
   );
 }
