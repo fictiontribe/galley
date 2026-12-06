@@ -31,8 +31,8 @@ import { isVisibilitySettings } from "@/features/forms/logic/locate";
 
 /**
  * The settings behind this screen live in one data file of the site kit. It
- * is kept out of the content list (this screen is the way in), so developers
- * who want the file itself get one quiet link to it here, named by the file.
+ * is kept out of the content list (this screen is the way in), so people who
+ * want every setting in it get one quiet link to it here, in the editor.
  */
 function SettingsFileLink({ siteId }: { siteId: string }) {
   const file = useSite((s) => s.detail?.model.collections.find(isVisibilitySettings));
@@ -40,7 +40,7 @@ function SettingsFileLink({ siteId }: { siteId: string }) {
   return (
     <p className="g-hint seo-settings-file">
       <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(file.path)}`}>
-        Open {file.path.split("/").pop()}
+        Edit every Search & AI setting
       </Link>
     </p>
   );
@@ -323,7 +323,7 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
             />
           ))}
           <p className="seo-fineprint">
-            Each item says whether it is measured on the site, documented by the search engine or AI provider (with a link to their page), or a judgement.
+            Each item says whether it is measured on the site, documented by the search engine or AI provider (with a link to their page), or a judgment.
           </p>
         </div>
         <aside className="seo-layout__side" aria-label="How AI systems see this site">

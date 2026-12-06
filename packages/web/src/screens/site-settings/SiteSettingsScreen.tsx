@@ -340,7 +340,7 @@ export function SiteSettingsScreen() {
         <div className="app-screen__inner">
           <PageHeader
             title="Site settings"
-            description="Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in grey."
+            description="Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray."
             actions={
               <Button variant="secondary" icon="refresh" busy={detecting} busyLabel="Reading the site" onClick={() => void detect()}>
                 Detect again

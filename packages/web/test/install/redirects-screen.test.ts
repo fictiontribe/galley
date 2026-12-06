@@ -35,7 +35,7 @@ describe("Redirects before the first one", () => {
     const server = await startServer({ mode: "local" });
     await open(server);
     const aside = document.querySelector(".redir-aside")!;
-    expect(aside.textContent).toContain("Redirects go in Netlify’s _redirects file.");
+    expect(aside.textContent).toContain("Redirects are written where Netlify reads them.");
     expect(byText(aside, "button", "Change")).not.toBeNull();
     expect(aside.querySelector(".redir-host")).toBeNull();
     expect(aside.textContent).not.toContain("Try an address");

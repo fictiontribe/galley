@@ -416,7 +416,7 @@ function ImagesSection({ settings }: { settings: Settings }) {
   const imageSecrets = settings.secrets.filter((secret) => IMAGE_SECRETS.has(secret.name));
 
   return (
-    <SettingsSection id="images" title="Images" description="Generate images from a description in Media. Without a service, labelled placeholder images are made so layouts can still be tried.">
+    <SettingsSection id="images" title="Images" description="Generate images from a description in Media. Without a service, labeled placeholder images are made so layouts can still be tried.">
       <div className="app-form-row">
         <Field label="Provider" aside={providerMark}>
           <Select
@@ -479,7 +479,7 @@ function ImagesSection({ settings }: { settings: Settings }) {
       ) : (
         <p className="app-images-note">
           <ProofMark kind="reg" className="app-secret__ok" />
-          <span>{`Images you generate are placeholders: plain artwork labelled with your description, made ${where}. Choose a service to make real images.`}</span>
+          <span>{`Images you generate are placeholders: plain artwork labeled with your description, made ${where}. Choose a service to make real images.`}</span>
         </p>
       )}
       {managed ? null : imageSecrets.map((secret) => <SecretRow key={secret.name} secret={secret} />)}

@@ -39,7 +39,7 @@ describe("Search & AI without search data", () => {
     expect(page!.text()).not.toMatch(/search intelligence/i);
   });
 
-  it("names the screen alone in the breadcrumb, and the settings file by its name", async () => {
+  it("names the screen alone in the breadcrumb, and links to every setting without naming the file", async () => {
     const server = await startServer({ mode: "local" });
     const id = starterId(server);
     // The kit's visibility settings, as the engine reads them on a site that has the file.
@@ -53,7 +53,7 @@ describe("Search & AI without search data", () => {
     };
     await open(server);
     expect(document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent?.trim()).toBe("Search & AI");
-    await until(() => expect(document.querySelector(".seo-settings-file")?.textContent?.trim()).toBe("Open visibility.json"));
+    await until(() => expect(document.querySelector(".seo-settings-file")?.textContent?.trim()).toBe("Edit every Search & AI setting"));
   });
 
   it("says the tally in one line, and heads the AI column like every section", async () => {

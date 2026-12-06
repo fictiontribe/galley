@@ -22,7 +22,7 @@ describe("Search & AI copy", () => {
 
     expect(sourceOwner(documented)).toBe("Google");
     expect(kindLabel(documented)).toBe("Documented by Google");
-    expect(kindLabel(judged)).toBe("A judgement, not proven");
+    expect(kindLabel(judged)).toBe("A judgment, not proven");
     expect(kindLabel(measured)).toBe("Measured");
     expect(kindLabel(finding("image-alt-filename", { path: "a.md" }))).toBe("Documented by W3C");
     expect(pageName(documented)).toBe("About");

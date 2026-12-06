@@ -64,8 +64,8 @@ describe("redirect words", () => {
   });
 
   it("say where the redirects go in one line", () => {
-    expect(hostLine("netlify")).toBe("Redirects go in Netlify’s _redirects file.");
-    expect(hostLine("vercel")).toBe("Redirects go in Vercel’s vercel.json file.");
+    expect(hostLine("netlify")).toBe("Redirects are written where Netlify reads them.");
+    expect(hostLine("vercel")).toBe("Redirects are written where Vercel reads them.");
     expect(hostLine("other")).toBe("Redirects are downloaded in the host’s own format.");
   });
 });

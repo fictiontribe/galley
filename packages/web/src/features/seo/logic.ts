@@ -30,7 +30,7 @@ export function kindLabel(finding: Finding): string {
   const labels: Record<FindingKind, string> = {
     measurable: "Measured",
     documented: owner ? `Documented by ${owner}` : "Documented",
-    judgement: "A judgement, not proven",
+    judgement: "A judgment, not proven",
   };
 
   return labels[finding.kind];

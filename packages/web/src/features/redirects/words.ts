@@ -143,9 +143,9 @@ export function detectedHost(overview: Pick<RedirectsOverview, "host" | "redirec
   return overview.host.id || overview.redirects.length ? null : (overview.host.suggestion?.id ?? null);
 }
 
-/** Where the redirects go, in one line: "Redirects go in Netlify’s _redirects file." */
+/** Where the redirects go, in one line: "Redirects are written where Netlify reads them." */
 export function hostLine(host: RedirectHostId): string {
   const { name, file } = HOST_INFO[host];
 
-  return file ? `Redirects go in ${name}’s ${file.split("/").pop()} file.` : "Redirects are downloaded in the host’s own format.";
+  return file ? `Redirects are written where ${name} reads them.` : "Redirects are downloaded in the host’s own format.";
 }
