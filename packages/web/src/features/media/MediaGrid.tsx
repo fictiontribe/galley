@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { MediaItem } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
 import { bytes } from "@/lib/format";
@@ -45,6 +45,12 @@ export function MediaGrid({ siteId, items, selected, onSelect, onActivate, label
   const list = useRef<HTMLUListElement>(null);
   const index = Math.max(0, items.findIndex((item) => item.path === selected));
 
+  // Keep the chosen tile in sight, whether the keys moved to it or it was chosen before the grid opened (the picker's current image).
+  useEffect(() => {
+    const tile = selected ? list.current?.children[items.findIndex((item) => item.path === selected)] : undefined;
+    tile?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     if (!list.current || items.length === 0) return;
     const columns = columnsOf(list.current);
@@ -54,10 +60,7 @@ export function MediaGrid({ siteId, items, selected, onSelect, onActivate, label
       event.preventDefault();
       const next = Math.min(items.length - 1, Math.max(0, index + delta));
       const item = items[next];
-      if (item) {
-        onSelect(item);
-        (list.current.children[next] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
-      }
+      if (item) onSelect(item);
     } else if (event.key === "Enter" && onActivate) {
       const item = items[index];
       if (item) {

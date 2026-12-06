@@ -106,7 +106,8 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   const scroller = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("form");
   const [showOriginal, setShowOriginal] = useState(() => params.get("original") === "1");
-  const [picker, setPicker] = useState(false);
+  /** The picker's starting value while it's open; null while closed. */
+  const [picker, setPicker] = useState<string | null>(null);
   const pickerResolve = useRef<((url: string | null) => void) | null>(null);
   const i18nQuery = useI18nEntry(siteId, entryPath, collection?.kind === "entries");
   const i18nDetail = i18nQuery.data ?? null;
@@ -138,18 +139,18 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   useReveal(store, scroller);
 
   const pickImage = useCallback(
-    () =>
+    (current?: string) =>
       new Promise<string | null>((resolve) => {
         pickerResolve.current?.(null);
         pickerResolve.current = resolve;
-        setPicker(true);
+        setPicker(current ?? "");
       }),
     [],
   );
   const closePicker = useCallback((url: string | null) => {
     pickerResolve.current?.(url);
     pickerResolve.current = null;
-    setPicker(false);
+    setPicker(null);
   }, []);
 
   const i18nRef = useMemo(
@@ -238,7 +239,7 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
           </>
         )}
       </div>
-      <MediaPicker siteId={siteId} open={picker} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
+      <MediaPicker siteId={siteId} open={picker !== null} current={picker ?? undefined} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
     </FormContext.Provider>
   );
 });

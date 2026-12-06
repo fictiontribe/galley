@@ -28,8 +28,8 @@ export interface FormContextValue {
   i18nRef?: I18nFieldReference | null;
   /** Tell the editor what the person is looking at (assistant context). */
   select: (text: string) => void;
-  /** Open the image picker; resolves with the chosen site URL, or null. */
-  pickImage: () => Promise<string | null>;
+  /** Open the image picker on the field's current image; resolves with the chosen site URL, or null. */
+  pickImage: (current?: string) => Promise<string | null>;
   /** Show a page of this site in the preview. */
   preview: (urlPath: string) => void;
 }
