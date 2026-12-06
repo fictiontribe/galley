@@ -209,11 +209,10 @@ export function Start({ siteId, state, onReadSite, onReadMaterial, onChange }: {
   const { managed, disabled: aiDisabled, manageUrl } = useManagedAi();
   const fromSite = (
     <section className="brand-way brand-way--site" aria-labelledby="brand-way-site">
-      <span className="g-eyebrow">From the site</span>
-      <h2 id="brand-way-site" className="brand-way__title">
+      <h2 id="brand-way-site" className="app-section__title">
         Read it from this site
       </h2>
-      <p className="brand-way__body">The colours, fonts and sizes the pages really use, the sections they are built from, and a voice guide written from the site’s own words.</p>
+      <p className="brand-way__body">The colors, fonts and sizes the pages really use, the sections they are built from, and a voice guide written from the site’s own words.</p>
       <ul className="brand-way__list">
         <li>Measured in the preview, page by page</li>
         <li>Read from the site’s styles and sections</li>
@@ -227,8 +226,7 @@ export function Start({ siteId, state, onReadSite, onReadMaterial, onChange }: {
   );
   const fromMaterial = (
     <section className="brand-way brand-way--material" aria-labelledby="brand-way-material">
-      <span className="g-eyebrow">From your material</span>
-      <h2 id="brand-way-material" className="brand-way__title">
+      <h2 id="brand-way-material" className="app-section__title">
         Set it up from your material
       </h2>
       <p className="brand-way__body">Brand guidelines, logos, screenshots, photos, notes. Each is read for what it says about the look and the voice.</p>
@@ -240,17 +238,15 @@ export function Start({ siteId, state, onReadSite, onReadMaterial, onChange }: {
           {state.sources.length === 1 ? "Set it up from 1 file" : `Set it up from ${state.sources.filter((s) => !s.ignored).length} files`}
         </Button>
       ) : null}
-      <p className="brand-way__hint">Files over {Math.round(state.settings.largeFileBytes / (1024 * 1024))} MB stay in this app’s own folder for the site, not in the site itself.</p>
     </section>
   );
 
   return (
     <div className="brand-start">
-      <p className="brand-start__lede">A brand is the site’s look and voice written down — so every page, image and sentence the assistant makes fits the rest.</p>
       {!state.assistant || (managed && aiDisabled) ? (
         managed ? (
           <p className="brand-start__note">
-            AI is switched off for this site. Colours, fonts and sizes can still be read, and a workspace manager can turn AI on in{" "}
+            AI is switched off for this site. Colors, fonts and sizes can still be read, and a workspace manager can turn AI on in{" "}
             {manageUrl ? (
               <a className="g-link" href={manageUrl} target="_blank" rel="noopener noreferrer">
                 Galley Cloud
