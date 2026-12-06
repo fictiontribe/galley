@@ -26,8 +26,8 @@ For people who edit a site. Every change — yours, a colleague's, the assistant
 ## Publish
 
 1. Press **Publish** in the top bar.
-2. Check the window: **Note for version history** is one line in plain words (with an assistant key set, it suggests one). Under **What goes**, untick anything you'd rather keep back.
-3. Press **Publish 3 changes** (the number is yours). **Not yet** closes the window and publishes nothing.
+2. Check the window: **Note for version history** is one line in plain words (with an assistant key set, it suggests one). With more than one change, untick under **What goes** anything you'd rather keep back.
+3. Press **Publish 3 changes** (the number is yours), or Enter in the note. **Not yet** closes the window and publishes nothing.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/publish-dialog@1x.webp" srcset="/docs/publish-dialog@1x.webp 1x, /docs/publish-dialog.webp 2x" alt="The Publish 3 changes? window: a line saying it saves the changes as a new version on this computer, a suggested note for version history, three ticked changes under What goes — Home page, Journal and The atelier — and the buttons Not yet and Publish 3 changes." width="520" height="473" loading="lazy" decoding="async"></figure>
 

@@ -12,11 +12,11 @@ For people who edit a site. You can publish changes straight away or choose a fu
 
 1. Make your edits as usual — every change lands in **Proof**.
 2. Press **Publish** in the top bar.
-3. Switch the toggle at the top of the window from **Publish now** to **Schedule for later**.
+3. Press **Schedule…** at the bottom left of the window. **Back** returns to publishing now.
 4. Pick a **Publish date** and **Publish time** (shown in your browser's local timezone).
-5. Check the note for Version history and untick any files under **What goes** that you want to leave in Proof.
+5. Check the note for Version history. With more than one change, untick any under **What goes** that you want to leave in Proof.
 6. If the site is connected to Cloudflare or Vercel, leave **Deploy automatically after publishing** ticked so the live site rebuilds as soon as the release commits.
-7. Press **Schedule**.
+7. Press **Schedule 3 changes** (the number is yours).
 
 Galley seals the chosen files into a scheduled release and restores those files in your working copy to the last published version. That way, Proof stays clear and you can keep editing and publishing other pages immediately without accidentally shipping your scheduled release early.
 

@@ -9,7 +9,7 @@ import { useHostedInstall } from "@/lib/stores/meta";
 import { placeWords } from "@/lib/where";
 import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
-import { Button, Checkbox, Dialog, Field, Input, ProofMark, SegmentedControl, buttonClass } from "@/ui";
+import { Button, Checkbox, Dialog, Field, Input, ProofMark, buttonClass } from "@/ui";
 import { useChangeName } from "./useNames";
 import { publishOutcome, type PublishOutcome } from "./publishOutcome";
 import { sendNow } from "./sendNow";
@@ -254,6 +254,8 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   };
 
   const isScheduling = timing === "later";
+  const canPublish = chosen.length > 0 && (!isScheduling || scheduleValid);
+  const only = files.length === 1 ? files[0] : undefined;
   const verb = isScheduling
     ? `Schedule ${count(chosen.length, "change")}`
     : mode === "pull-request"
@@ -271,6 +273,11 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   if (!outcome) {
     footer = (
       <>
+        {maySchedule && files.length > 0 ? (
+          <Button variant="quiet" className="publish-later" onClick={() => setTiming(isScheduling ? "now" : "later")} disabled={busy}>
+            {isScheduling ? "Back" : "Schedule…"}
+          </Button>
+        ) : null}
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           Not yet
         </Button>
@@ -278,7 +285,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
           variant="primary"
           busy={busy}
           busyLabel={isScheduling ? "Scheduling…" : mode === "pull-request" ? "Sending…" : "Publishing…"}
-          disabled={chosen.length === 0 || (isScheduling && !scheduleValid)}
+          disabled={!canPublish}
           onClick={() => void publish()}
         >
           {verb}
@@ -339,7 +346,17 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={title} size="md" dismissible={!busy && !sending} footer={footer} hideTitle={Boolean(outcome)} initialFocus={outcome ? undefined : messageInput}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      description={only && !outcome ? `${nameOf(only)}: ${only.summary.charAt(0).toLowerCase()}${only.summary.slice(1)}` : undefined}
+      size="md"
+      dismissible={!busy && !sending}
+      footer={footer}
+      hideTitle={Boolean(outcome)}
+      initialFocus={outcome ? undefined : messageInput}
+    >
       {outcome ? (
         <>
           <Outcome outcome={outcome.title === "Scheduled" ? outcome : onlineOutcome(outcome, online)} />
@@ -349,24 +366,11 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
         <p className="g-dialog__body">Nothing is waiting. Everything here already matches the live site.</p>
       ) : (
         <div className="publish-body">
-          {maySchedule ? (
-            <div className="publish-timing">
-              <SegmentedControl
-                label="When to publish"
-                value={timing}
-                onChange={setTiming}
-                options={[
-                  { value: "now", label: mode === "pull-request" ? "Send now" : "Publish now" },
-                  { value: "later", label: "Schedule for later" },
-                ]}
-              />
-            </div>
-          ) : null}
           {isScheduling ? (
             <div className="publish-schedule">
               <div className="publish-schedule__grid">
                 <Field label="Publish date">
-                  <Input type="date" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
+                  <Input type="date" autoFocus value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
                 </Field>
                 <Field label="Publish time">
                   <Input type="time" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)} />
@@ -395,7 +399,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
               <span>{modeText}</span>
             </p>
           )}
-          <Field label="Note for version history" hint="One line, in plain words. Shown in Version history.">
+          <Field label="Note for version history">
             {/* Always the same input, so focus stays put while a suggestion is on its way. */}
             <Input
               ref={messageInput}
@@ -407,33 +411,40 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
                 touched.current = true;
                 setMessage(event.target.value.replace(/[\r\n]+/g, " "));
               }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                if (canPublish && !busy) void publish();
+              }}
             />
           </Field>
           <PublishNoticeAdditions siteId={siteId} paths={chosen.map((file) => file.path)} />
           {check.refusal || check.warnings.length > 0 ? <PluginWarnings check={check} /> : null}
-          <fieldset className="app-fieldset">
-            <legend className="g-label">{files.length === 1 ? "What goes" : `What goes · ${chosen.length} of ${files.length}`}</legend>
-            <ul className="publish-list">
-              {files.map((file) => (
-                <li key={file.path}>
-                  <Checkbox
-                    checked={!left.has(file.path)}
-                    onChange={(checked) =>
-                      setLeft((current) => {
-                        const next = new Set(current);
-                        if (checked) next.delete(file.path);
-                        else next.add(file.path);
-                        return next;
-                      })
-                    }
-                    label={nameOf(file)}
-                    description={file.summary}
-                  />
-                  <span className="publish-list__meta">{file.status === "added" ? "New" : file.status === "deleted" ? "Deleted" : "Edited"}</span>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+          {only ? null : (
+            <fieldset className="app-fieldset">
+              <legend className="g-label">{`What goes · ${chosen.length} of ${files.length}`}</legend>
+              <ul className="publish-list">
+                {files.map((file) => (
+                  <li key={file.path}>
+                    <Checkbox
+                      checked={!left.has(file.path)}
+                      onChange={(checked) =>
+                        setLeft((current) => {
+                          const next = new Set(current);
+                          if (checked) next.delete(file.path);
+                          else next.add(file.path);
+                          return next;
+                        })
+                      }
+                      label={nameOf(file)}
+                      description={file.summary}
+                    />
+                    <span className="publish-list__meta">{file.status === "added" ? "New" : file.status === "deleted" ? "Deleted" : "Edited"}</span>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
           {author ? <AuthorSmallPrint siteId={siteId} author={author} onNavigate={onClose} /> : null}
         </div>
       )}
