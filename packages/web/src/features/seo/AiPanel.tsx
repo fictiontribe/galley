@@ -151,6 +151,8 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
             ))}
           </details>
         </>
+      ) : report.summary[0] ? (
+        <p className="seo-panel__note">{report.summary[0]}</p>
       ) : null}
       {report.editNote ? <p className="seo-panel__note">{report.editNote}</p> : null}
       {report.editable && !editable ? <p className="seo-panel__note">{CRAWLERS_BY_OTHERS}</p> : null}

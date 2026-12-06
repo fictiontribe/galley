@@ -109,6 +109,24 @@ describe("the AI crawler panel", () => {
     expect(choice("AI companies may train on it")!.checked).toBe(false);
   });
 
+  it("says why when it can't read the rules, instead of showing choices", async () => {
+    const unreadable = "The rules are written by the site's code; start the preview or build the site to read what they say.";
+    const server = await startServer({
+      mode: "local",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/sites/:siteId/visibility": async (request: unknown) => {
+          const audit = (await handlers["GET /api/sites/:siteId/visibility"]!(request)) as { crawlers: Record<string, unknown> };
+          return { ...audit, crawlers: { ...audit.crawlers, readable: false, summary: [unreadable] } };
+        },
+      }),
+    });
+    await open(server);
+    const panel = document.querySelector(".seo-panel--crawlers")!;
+    await until(() => expect(panel.textContent).toContain(unreadable));
+    expect(choice("AI assistants may find and quote the site")).toBeNull();
+  });
+
   it("names the page select", async () => {
     const server = await startServer({ mode: "local" });
     await open(server);
