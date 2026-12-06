@@ -16,6 +16,7 @@ import { useSites } from "@/lib/stores/sites";
 import { Dialog, Icon, Kbd, Spinner, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { useChrome } from "./chrome";
+import { siteScreens } from "./nav";
 import { chooseTheme } from "./theme";
 import { useUi } from "@/lib/stores/ui";
 import { themeCommands, type ThemeSetting } from "@/lib/theme";
@@ -154,13 +155,9 @@ export function CommandPalette() {
           run: go(`${base}/c/${encodeURIComponent(collection.id)}`),
         });
       }
+      list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`) });
+      for (const screen of siteScreens(may)) list.push({ id: `site-${screen.id}`, group: "Go to", label: screen.label, hint: screen.hint, icon: screen.icon, run: go(`${base}/${screen.path}`) });
       list.push(
-        { id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`) },
-        { id: "forms", group: "Go to", label: "Forms", icon: "form", run: go(`${base}/forms`) },
-        { id: "scripts", group: "Go to", label: "Scripts", hint: "Analytics, tags and consent", icon: "scripts", run: go(`${base}/scripts`) },
-        { id: "brand", group: "Go to", label: "Brand", hint: "Colours, fonts and voice", icon: "brand", run: go(`${base}/brand`) },
-        { id: "history", group: "Go to", label: "Version history", icon: "history", run: go(`${base}/history`) },
-        { id: "site-settings", group: "Go to", label: "Site settings", icon: "settings", run: go(`${base}/settings`), route: "PUT /api/sites/:siteId/config" },
         { id: "site-plugins", group: "Go to", label: "Plugins for this site", hint: "What’s active here", icon: "plugin", run: go(`${base}/plugins`), route: "POST /api/plugins/enabled" },
         { id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`) },
       );

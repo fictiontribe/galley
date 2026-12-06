@@ -35,7 +35,7 @@ Whatever screen you're on, the top right shows **Proof** with the number of chan
 - **Search & AI** — [Search and AI checks](/docs/editing/search-and-ai/).
 - **Version history** — [Undo a publish](/docs/editing/history/).
 - **Online** and **Redirects** — [Put the site online](/docs/editing/online/), [Move a page safely](/docs/editing/redirects/).
-- **Settings** — the site's addresses, publishing, preview and keys.
+- **Site settings** — the site's addresses, publishing, preview and keys.
 
 The site's name at the top of the sidebar switches between sites. **Search** (⌘K, or Ctrl+K) jumps to any page, screen or site.
 

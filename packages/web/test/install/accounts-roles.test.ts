@@ -89,7 +89,7 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     expect(noPublishLine()).toEqual(mayPublish ? null : { shown: NO_PUBLISH_SHORT, title: NO_PUBLISH, read: NO_PUBLISH });
     expect(Boolean(navLink("Inbox"))).toBe(mayInbox);
     expect(calledInbox(server)).toBe(mayInbox);
-    expect(Boolean(navLink("Settings"))).toBe(mayManage);
+    expect(Boolean(navLink("Site settings"))).toBe(mayManage);
     expect(Boolean(navLink("Install"))).toBe(mayManage);
     expect(Boolean(navLink("App settings"))).toBe(mayManage);
 

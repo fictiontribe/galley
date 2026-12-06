@@ -25,6 +25,9 @@ entry says how.
 - **Version history marks only the latest version.** The "Published here" and
   "First version" tags and the row's "Put this site online" button are gone.
 - **"Preview running" is green everywhere**, the Sites screen included.
+- **The sidebar's Settings is called Site settings**, as its page is, and the
+  command palette now offers every screen the sidebar does (Search & AI,
+  Languages, Online, Redirects and Inbox were missing), by the same names.
 - **Site home says when the assistant isn't connected.** Instead of an ask box
   that led to a locked chat, one line links to where the key goes, or says to
   ask an owner.
