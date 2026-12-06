@@ -15,13 +15,16 @@ import { AiReadableOffer } from "../file/AiReadable";
 import { InboxAddressStep } from "../file/InboxAddress";
 import { FormRow } from "./FormRow";
 import { NewFormDialog } from "./NewFormDialog";
-import { useWhoPublishes } from "@/lib/may";
+import { useMay, useWhoPublishes } from "@/lib/may";
+import { useInboxForms } from "@/features/inbox/data";
 
 /** Every form on the site, with "New form", duplicate and delete. */
 export function FormList({ siteId, collection }: { siteId: string; collection: Collection }) {
   const navigate = useNavigate();
   const publishes = useWhoPublishes();
   useTopBar({ crumbs: [{ label: "Forms" }] });
+  // What visitors sent is read only by people who may: nobody else's list asks for it.
+  const inbox = useInboxForms(useMay()("GET /api/sites/:siteId/inbox") ? siteId : "");
   // One request for the whole list: every row's form, status and pages (it used to be two per form).
   // Under the entries key, so any change on the site refreshes it.
   const list = useQuery([...keys.entries(siteId, collection.id), "forms"], () => api("GET /api/sites/:siteId/forms", { params: { siteId } }));
@@ -109,7 +112,14 @@ export function FormList({ siteId, collection }: { siteId: string; collection: C
           <span />
         </li>
         {items.map((summary) => (
-          <FormRow key={summary.path} siteId={siteId} item={summary} onDuplicate={(item) => void duplicate(item)} onDelete={setDeleting} />
+          <FormRow
+            key={summary.path}
+            siteId={siteId}
+            item={summary}
+            unread={summary.definition?.destinations.some((destination) => destination.provider === "galley") && inbox.data ? (inbox.data.forms.find((entry) => entry.id === summary.id)?.unread ?? 0) : undefined}
+            onDuplicate={(item) => void duplicate(item)}
+            onDelete={setDeleting}
+          />
         ))}
       </ul>
     );
