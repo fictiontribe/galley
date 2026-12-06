@@ -52,8 +52,9 @@ entry says how.
   has it).
 - **In Forms, "Inbox" beside a form opens its submissions**, with how many are
   unread.
-- **The Forms list no longer opens with a banner** about where the live site
-  can send submissions; each form's Where it goes says it.
+- **On your own computer the Forms list no longer opens with a banner**
+  saying the live site can't reach the inbox; each form's Where it goes says
+  it. A hosted editor still offers its inbox address for the live site there.
 - **The inbox's Capture settings no longer ask for the Turnstile secret**; it
   sits beside the site key in the form builder.
 - **Words.** Online's list of what was put online is called History, and two
