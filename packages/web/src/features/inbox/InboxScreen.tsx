@@ -70,7 +70,7 @@ function NoForms({ siteId, settings }: { siteId: string; settings: CaptureSettin
         title="No forms yet."
         body="Forms on the site send what visitors write here, with an e-mail alert if you like. Build one to start."
         actions={
-          <Link to={`/sites/${siteId}/forms`} className={buttonClass("primary", "md")}>
+          <Link to={`/sites/${siteId}/forms`} className={buttonClass("secondary", "md")}>
             Build a form
           </Link>
         }

@@ -85,7 +85,7 @@ function StoredEditor({ match, label, error, onSave, onClose }: { match: SourceM
         <Button type="button" variant="quiet" size="sm" onClick={onClose}>
           Leave as is
         </Button>
-        <Button type="submit" variant="primary" size="sm" busy={busy} busyLabel="Saving…" disabled={value === match.value}>
+        <Button type="submit" variant="secondary" size="sm" busy={busy} busyLabel="Saving…" disabled={value === match.value}>
           Save
         </Button>
       </div>
@@ -146,7 +146,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
               </Button>
               {onAsk ? (
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   size="sm"
                   icon="chat"
                   data-autofocus
@@ -188,7 +188,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
               ) : null}
               {onAsk ? (
                 <Button
-                  variant={onShowForm ? "quiet" : "primary"}
+                  variant={onShowForm ? "quiet" : "secondary"}
                   size="sm"
                   icon="chat"
                   onClick={() => {

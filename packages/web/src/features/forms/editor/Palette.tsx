@@ -62,7 +62,7 @@ function TrackingButton() {
           </Button>
           <Button
             size="sm"
-            variant="primary"
+            variant="secondary"
             disabled={missing.length === 0}
             onClick={() => {
               actions.addMany(missing, "Tracking fields");

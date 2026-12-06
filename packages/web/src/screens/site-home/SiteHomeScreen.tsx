@@ -50,7 +50,7 @@ function AskBox({ siteId }: { siteId: string }) {
       </label>
       <div className="g-composer">
         <textarea id="home-ask" rows={2} placeholder="Ask for a change… “Add a team member called Sam”, “Shorten the home page heading”" value={text} onChange={(event) => setText(event.target.value)} onKeyDown={onKeyDown} />
-        <button className="g-btn g-btn--primary g-btn--icon g-btn--sm" type="submit" aria-label="Ask the assistant">
+        <button className="g-btn g-btn--secondary g-btn--icon g-btn--sm" type="submit" aria-label="Ask the assistant">
           <span className="g-mark g-mark--send" aria-hidden="true" />
         </button>
         <div className="g-composer__foot">

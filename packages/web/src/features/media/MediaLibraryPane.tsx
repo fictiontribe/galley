@@ -70,11 +70,11 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
         body="Drop images here, or describe one and the assistant will make it."
         actions={
           <>
-            <Button variant="primary" icon="upload" onClick={() => fileInput.current?.click()}>
+            <Button variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
               Upload
             </Button>
             {onGenerate ? (
-              <Button variant="secondary" onClick={onGenerate}>
+              <Button variant="quiet" onClick={onGenerate}>
                 Generate
               </Button>
             ) : null}

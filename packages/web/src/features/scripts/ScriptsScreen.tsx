@@ -99,7 +99,7 @@ function Installed({ open, setOpen, onAdd, warned, mayTurnOn }: { open: Readonly
           mark="caret"
           actions={
             onAdd ? (
-              <Button variant="primary" icon="plus" onClick={onAdd}>
+              <Button variant="secondary" icon="plus" onClick={onAdd}>
                 Add a script
               </Button>
             ) : undefined
@@ -163,7 +163,7 @@ function ScriptsBody({ entry }: { entry: Entry }) {
           actions={
             // While the list is empty, its own empty state offers this.
             config.scripts.length > 0 && mayTurnOn ? (
-              <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setAdding(true)}>
                 Add a script
               </Button>
             ) : null

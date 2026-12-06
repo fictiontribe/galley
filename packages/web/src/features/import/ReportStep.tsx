@@ -25,18 +25,18 @@ interface ReportStepProps {
 
 const edit = (siteId: string, path: string) => `/sites/${siteId}/edit?path=${encodeURIComponent(path)}`;
 
-function StepAction({ step, siteId, onRebuildAll, onAgain, first, mayRebuild }: { step: NextStep; siteId: string; onRebuildAll: () => void; onAgain: () => void; first: boolean; mayRebuild: boolean }) {
+function StepAction({ step, siteId, onRebuildAll, onAgain, mayRebuild }: { step: NextStep; siteId: string; onRebuildAll: () => void; onAgain: () => void; mayRebuild: boolean }) {
   switch (step.id) {
     case "again":
     case "resume":
       return (
-        <Button size="sm" variant="primary" onClick={onAgain}>
+        <Button size="sm" variant="secondary" onClick={onAgain}>
           Start again
         </Button>
       );
     case "proof":
       return (
-        <Link className={buttonClass(first ? "primary" : "secondary", "sm")} to={`/sites/${siteId}/proof`}>
+        <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/proof`}>
           Open Proof
         </Link>
       );
@@ -94,7 +94,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
               <p className="imp-next__title">{step.title}</p>
               <p className="imp-next__body">{step.body}</p>
             </div>
-            <StepAction step={step} siteId={siteId} onRebuildAll={onRebuildAll} onAgain={onAgain} first={index === 0} mayRebuild={mayRebuild} />
+            <StepAction step={step} siteId={siteId} onRebuildAll={onRebuildAll} onAgain={onAgain} mayRebuild={mayRebuild} />
           </li>
         ))}
       </ol>

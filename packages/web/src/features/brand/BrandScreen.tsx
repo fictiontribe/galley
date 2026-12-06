@@ -494,7 +494,7 @@ export function BrandScreen() {
                   Discard
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   busy={saving}
                   busyLabel="Saving…"
                   disabled={proposal.questions.some((q) => !q.answer) || saver.saving}

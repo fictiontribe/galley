@@ -329,7 +329,7 @@ function PagesMatrixTab({
                           Edit manually
                         </Button>
                         <Button
-                          variant="primary"
+                          variant="secondary"
                           size="sm"
                           onClick={() => onTranslatePage(page, activeLocale.code)}
                         >
@@ -436,7 +436,7 @@ function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: 
         <Field label="Translation">
           <Input value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="Ponte en contacto" />
         </Field>
-        <Button variant="primary" busy={saving} busyLabel="Saving…" disabled={!newSource.trim() || !newTarget.trim()} onClick={() => void addEntry()}>
+        <Button variant="secondary" busy={saving} busyLabel="Saving…" disabled={!newSource.trim() || !newTarget.trim()} onClick={() => void addEntry()}>
           Add segment
         </Button>
       </div>
@@ -585,7 +585,7 @@ function GlossaryTab({ siteId, overview }: { siteId: string; overview: I18nOverv
         <Field label="Note (optional)">
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Product name" />
         </Field>
-        <Button variant="primary" busy={saving} busyLabel="Saving…" disabled={!term.trim()} onClick={() => void addTerm()}>
+        <Button variant="secondary" busy={saving} busyLabel="Saving…" disabled={!term.trim()} onClick={() => void addTerm()}>
           Add term
         </Button>
       </div>
@@ -740,7 +740,7 @@ function RoutingSetupTab({
         />
         {canManage ? (
           <div className="i18n-quick-picks">
-            <Button variant="primary" busy={saving} busyLabel="Saving…" onClick={() => void save(false)}>
+            <Button variant="secondary" busy={saving} busyLabel="Saving…" onClick={() => void save(false)}>
               Save URL settings
             </Button>
             {overview.hasAstroConfig ? (

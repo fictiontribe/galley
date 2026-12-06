@@ -73,7 +73,7 @@ function Candidate({ siteId, candidate, onSaved, onGone }: { siteId: string; can
           >
             Discard
           </Button>
-          <Button variant="primary" busy={saving} busyLabel="Saving" disabled={tooBig} onClick={() => void save()}>
+          <Button variant="secondary" busy={saving} busyLabel="Saving" disabled={tooBig} onClick={() => void save()}>
             Save to media
           </Button>
         </div>

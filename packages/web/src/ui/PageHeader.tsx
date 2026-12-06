@@ -8,7 +8,7 @@ export interface PageHeaderProps {
   title: ReactNode;
   /** One or two sentences under the title. */
   description?: ReactNode;
-  /** Buttons on the right. One primary at most. */
+  /** Buttons on the right, never primary: a view's one primary is Publish or a dialog's forward step. */
   actions?: ReactNode;
   className?: string;
 }

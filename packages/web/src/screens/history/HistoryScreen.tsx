@@ -84,7 +84,7 @@ function SyncStatus({ siteId }: { siteId: string }) {
       {line.action === "send" ? (
         <Button
           size="sm"
-          variant="primary"
+          variant="secondary"
           busy={sending}
           busyLabel="Sending…"
           onClick={() => {

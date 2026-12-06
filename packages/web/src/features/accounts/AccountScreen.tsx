@@ -100,7 +100,7 @@ function You({ account }: { account: AccountSession }) {
         ) : null}
         {problem ? <Problem>{problem}</Problem> : null}
         <div>
-          <Button type="submit" variant="primary" size="sm" disabled={!dirty} busy={busy} busyLabel="Saving…">
+          <Button type="submit" variant="secondary" size="sm" disabled={!dirty} busy={busy} busyLabel="Saving…">
             Save
           </Button>
         </div>
@@ -170,7 +170,7 @@ function Password() {
         <p className="g-hint">Changing it signs you out of your other browsers. This one stays signed in.</p>
         {problem ? <Problem>{problem}</Problem> : null}
         <div>
-          <Button type="submit" variant="primary" size="sm" busy={busy} busyLabel="Changing…">
+          <Button type="submit" variant="secondary" size="sm" busy={busy} busyLabel="Changing…">
             Change password
           </Button>
         </div>
@@ -217,7 +217,7 @@ function ConnectProvider({ provider }: { provider: string }) {
         </Field>
         {problem ? <Problem>{problem}</Problem> : null}
         <div>
-          <Button type="submit" variant="primary" size="sm" busy={busy} busyLabel="Going there…">
+          <Button type="submit" variant="secondary" size="sm" busy={busy} busyLabel="Going there…">
             {`Connect with ${provider}`}
           </Button>
         </div>

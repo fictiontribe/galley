@@ -59,7 +59,7 @@ function NoKey() {
         <h3 className="chat-nokey__title">{disabled ? "AI is switched off for this site." : "The assistant isn't connected for this site yet."}</h3>
         <p className="chat-nokey__body">{disabled ? "A workspace manager can turn it on in Galley Cloud." : "A workspace manager can connect it in Galley Cloud."}</p>
         {manageUrl ? (
-          <a className={buttonClass("primary", "sm")} href={manageUrl} target="_blank" rel="noopener noreferrer">
+          <a className={buttonClass("secondary", "sm")} href={manageUrl} target="_blank" rel="noopener noreferrer">
             Open Galley Cloud
           </a>
         ) : null}
@@ -71,7 +71,7 @@ function NoKey() {
       <ProofMark kind="reg" className="chat-nokey__mark" />
       <h3 className="chat-nokey__title">Connect the assistant.</h3>
       <p className="chat-nokey__body">{`Paste an API key in Settings. It’s stored ${where.keyStore}. Until then you can still edit in the form and on the page.`}</p>
-      <SettingsLink route="PUT /api/secrets/:name" className={buttonClass("primary", "sm")} to="/settings" fallback="An owner of this editor can connect it.">
+      <SettingsLink route="PUT /api/secrets/:name" className={buttonClass("secondary", "sm")} to="/settings" fallback="An owner of this editor can connect it.">
         Open settings
       </SettingsLink>
     </div>

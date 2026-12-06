@@ -170,7 +170,7 @@ function SecretRow({ secret, hint }: { secret: SecretStatus; hint?: string }) {
             <Button size="sm" variant="quiet" onClick={() => { setEditing(false); setValue(""); setError(null); }}>
               Cancel
             </Button>
-            <Button size="sm" variant="primary" type="submit" busy={busy === "save"} busyLabel="Saving">
+            <Button size="sm" variant="secondary" type="submit" busy={busy === "save"} busyLabel="Saving">
               Save key
             </Button>
           </div>

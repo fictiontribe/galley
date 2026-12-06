@@ -60,7 +60,7 @@ export function PluginDirectory({ installed, onConfigureInstalled, onInstallPack
           title="No matching plugins yet."
           body={`Nothing in the directory matches “${query.trim()}”. You can generate a bespoke plugin for it in seconds with AI.`}
           actions={
-            <Button variant="primary" icon="chat" onClick={() => onCreateWithAi(query.trim())}>
+            <Button variant="secondary" icon="chat" onClick={() => onCreateWithAi(query.trim())}>
               Build “{query.trim() || "custom plugin"}” with AI
             </Button>
           }

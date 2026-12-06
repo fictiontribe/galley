@@ -222,7 +222,7 @@ export function ImportScreen() {
                 Not now
               </Link>
               <span className="g-toolbar__spacer" />
-              <Button variant="primary" disabled={!ready} busy={planning} busyLabel="Reading the site…" onClick={() => ready && void loadPlan(ready.source, answers)}>
+              <Button variant="secondary" disabled={!ready} busy={planning} busyLabel="Reading the site…" onClick={() => ready && void loadPlan(ready.source, answers)}>
                 Continue
               </Button>
             </>
@@ -232,7 +232,7 @@ export function ImportScreen() {
                 Back
               </Button>
               <span className="g-toolbar__spacer" />
-              <Button variant="primary" disabled={planning || !plan || plan.counts.posts + plan.counts.pages === 0} onClick={() => void start()}>
+              <Button variant="secondary" disabled={planning || !plan || plan.counts.posts + plan.counts.pages === 0} onClick={() => void start()}>
                 {plan ? `Bring over ${plan.counts.posts + plan.counts.pages} ${plan.counts.posts + plan.counts.pages === 1 ? "entry" : "entries"}` : "Bring it over"}
               </Button>
             </>
@@ -245,7 +245,7 @@ export function ImportScreen() {
               ) : null}
               <span className="g-toolbar__spacer" />
               {run.report ? (
-                <Button variant="primary" onClick={() => setStep("report")}>
+                <Button variant="secondary" onClick={() => setStep("report")}>
                   {run.state === "stopped" ? "See what arrived" : "See the report"}
                 </Button>
               ) : null}
@@ -253,7 +253,7 @@ export function ImportScreen() {
           ) : step === "report" && report && reportStanding(report) === "discarded" ? (
             <>
               <span className="g-toolbar__spacer" />
-              <Button variant="primary" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
+              <Button variant="secondary" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
                 Start again
               </Button>
             </>
@@ -263,7 +263,7 @@ export function ImportScreen() {
                 Import again
               </Button>
               <span className="g-toolbar__spacer" />
-              <Link className={buttonClass("primary", "md")} to={`/sites/${siteId}/proof`}>
+              <Link className={buttonClass("secondary", "md")} to={`/sites/${siteId}/proof`}>
                 Open Proof
               </Link>
             </>

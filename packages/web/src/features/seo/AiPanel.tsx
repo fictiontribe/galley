@@ -166,7 +166,7 @@ export function CrawlerPanel({ siteId, report, onSaved }: { siteId: string; repo
             <Button variant="secondary" size="sm" onClick={() => setDraft(initial)}>
               Keep as it is
             </Button>
-            <Button variant="primary" size="sm" busy={saving} busyLabel="Saving…" onClick={() => void save()}>
+            <Button variant="secondary" size="sm" busy={saving} busyLabel="Saving…" onClick={() => void save()}>
               {pending.confirm}
             </Button>
           </div>

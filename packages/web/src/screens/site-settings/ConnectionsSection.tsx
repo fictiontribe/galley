@@ -63,7 +63,7 @@ function KeyForm({ siteId, name, onChange, onDone }: { siteId: string; name: Sec
       <Field label={`This site’s own ${label.title.toLowerCase()} key`} hideLabel error={error ?? undefined} hint={label.what}>
         <Input type="password" mono size="sm" autoComplete="off" spellCheck={false} value={value} placeholder={label.placeholder} onChange={(event) => setValue(event.target.value)} autoFocus />
       </Field>
-      <Button type="submit" size="sm" variant="primary" disabled={!value.trim()} busy={busy} busyLabel="Saving">
+      <Button type="submit" size="sm" variant="secondary" disabled={!value.trim()} busy={busy} busyLabel="Saving">
         Save key
       </Button>
       <Button type="button" size="sm" variant="quiet" onClick={onDone}>
@@ -102,7 +102,7 @@ function AuthorForm({ siteId, initial, onChange, onDone }: { siteId: string; ini
       <Field label="Email">
         <Input size="sm" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
       </Field>
-      <Button type="submit" size="sm" variant="primary" disabled={!name.trim() || !email.trim()} busy={busy} busyLabel="Saving">
+      <Button type="submit" size="sm" variant="secondary" disabled={!name.trim() || !email.trim()} busy={busy} busyLabel="Saving">
         Save author
       </Button>
       <Button type="button" size="sm" variant="quiet" onClick={onDone}>

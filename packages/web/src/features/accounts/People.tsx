@@ -174,7 +174,7 @@ function InviteForm({ onInvited }: { onInvited: (invitation: Invitation, link: O
       </fieldset>
       {problem ? <Problem>{problem}</Problem> : null}
       <div>
-        <Button type="submit" variant="primary" size="sm" icon="plus" busy={busy} busyLabel="Inviting…">
+        <Button type="submit" variant="secondary" size="sm" icon="plus" busy={busy} busyLabel="Inviting…">
           Invite
         </Button>
       </div>

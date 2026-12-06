@@ -298,7 +298,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
                 >
                   Reset
                 </Button>
-                <Button type="submit" form={SETTINGS_FORM} variant="primary" disabled={!dirty || Boolean(portError)} busy={saving} busyLabel="Saving">
+                <Button type="submit" form={SETTINGS_FORM} variant="secondary" disabled={!dirty || Boolean(portError)} busy={saving} busyLabel="Saving">
                   Save settings
                 </Button>
               </div>

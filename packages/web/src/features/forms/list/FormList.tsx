@@ -94,7 +94,7 @@ export function FormList({ siteId, collection }: { siteId: string; collection: C
           title="No forms yet."
           body="Forms you build here can go on any page that has a form section, and send to your inbox or your CRM."
           actions={
-            <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+            <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
               New form
             </Button>
           }
@@ -133,7 +133,7 @@ export function FormList({ siteId, collection }: { siteId: string; collection: C
           description={`Each form is a file in the site, so every change shows in Proof and goes live when ${publishes}.`}
           actions={
             items.length > 0 ? (
-              <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
                 New form
               </Button>
             ) : null

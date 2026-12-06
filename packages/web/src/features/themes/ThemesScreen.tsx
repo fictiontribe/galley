@@ -593,12 +593,12 @@ export function ThemesScreen() {
       {check.ok ? null : <p className="g-hint">Fix what the report says before saving.</p>}
       <div className="theme-editor__bar">
         {hosted ? (
-          <Button variant={canManage ? "secondary" : "primary"} disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
             Save for me
           </Button>
         ) : null}
         {canManage ? (
-          <Button variant="primary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
             {hosted ? "Save for everyone here" : "Save"}
           </Button>
         ) : null}

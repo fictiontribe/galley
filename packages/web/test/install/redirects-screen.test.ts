@@ -42,13 +42,12 @@ describe("Redirects before the first one", () => {
     expect(writes(server)).toEqual([]);
   });
 
-  it("makes Add one the primary action and the page header's quiet", async () => {
+  it("leads the empty state with Add one and leaves the blue to Publish", async () => {
     const server = await startServer({ mode: "local" });
     await open(server);
     const empty = document.querySelector(".redir-empty")!;
-    expect(byText(empty, "button", "Add one")?.className).toContain("g-btn--primary");
-    expect(byText(empty, "button", "Add many")?.className).not.toContain("g-btn--primary");
-    expect(document.querySelectorAll(".app-screen__inner .g-btn--primary")).toHaveLength(1);
+    expect(byText(empty, "button", "Add one")?.className).toContain("g-btn--secondary");
+    expect(document.querySelectorAll(".app-screen__inner .g-btn--primary")).toHaveLength(0);
   });
 
   it("opens today's choice from Change, with the detected host as the current one", async () => {

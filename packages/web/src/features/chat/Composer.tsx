@@ -116,7 +116,7 @@ export function Composer({ value, onChange, onSend, onStop, busy, disabled, plac
           Stop
         </button>
       ) : (
-        <button className="g-btn g-btn--primary g-btn--icon g-btn--sm" type="button" aria-label="Send" disabled={!canSend} onClick={onSend}>
+        <button className="g-btn g-btn--secondary g-btn--icon g-btn--sm" type="button" aria-label="Send" disabled={!canSend} onClick={onSend}>
           <ProofMark kind="send" />
         </button>
       )}

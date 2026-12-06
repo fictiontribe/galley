@@ -124,7 +124,7 @@ export function IntelligenceControlsBar({ state, refreshing, onRefresh }: Contro
       <div className="seo-intel-bar__end">
         {state.status.managed ? <Badge tone="success">Included in plan</Badge> : null}
         {state.snapshot ? <span className="seo-intel-bar__time">Updated {fmtDate(state.snapshot.fetchedAt)}</span> : null}
-        <Button type="submit" size="sm" variant="primary" icon="refresh" busy={refreshing} busyLabel="Refreshing…">
+        <Button type="submit" size="sm" variant="secondary" icon="refresh" busy={refreshing} busyLabel="Refreshing…">
           {state.snapshot ? "Refresh search data" : "Fetch search data"}
         </Button>
       </div>
@@ -534,7 +534,7 @@ export function RankingsExplorerPanel({
             onChange={(event) => setSeed(event.target.value)}
             aria-label="Seed keyword"
           />
-          <Button type="submit" size="sm" variant="primary" icon="search" busy={exploring} busyLabel="Exploring…">
+          <Button type="submit" size="sm" variant="secondary" icon="search" busy={exploring} busyLabel="Exploring…">
             Explore
           </Button>
         </form>
