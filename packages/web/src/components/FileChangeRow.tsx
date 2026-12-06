@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { FileChange } from "@galley/core/types";
-import { dirName, fileName, friendlyLabel, mediaFacts } from "@/lib/format";
+import { dirName, fileName, mediaFacts } from "@/lib/format";
 import { showsLineTally } from "@/features/proof/changes";
+import { useChangeName } from "@/features/proof/useNames";
 import { Badge, ChangeCount, type BadgeTone } from "@/ui";
 
 const STATUS: Record<FileChange["status"], { label: string; tone: BadgeTone }> = {
@@ -21,11 +22,12 @@ export interface FileChangeRowProps {
 /** One pending file, per the specimen: status badge, title over path, a line tally for code, actions. */
 export function FileChangeRow({ change, actions, current }: FileChangeRowProps) {
   const status = STATUS[change.status];
+  const title = useChangeName()(change);
   return (
     <div className="g-file app-file" role="listitem" aria-current={current || undefined}>
       <Badge tone={status.tone}>{status.label}</Badge>
       <div className="g-file__main">
-        <span className="g-file__title">{change.title ?? (change.kind === "media" ? fileName(change.path) : friendlyLabel(change.path))}</span>
+        <span className="g-file__title">{title}</span>
         <span className="g-file__path">
           {dirName(change.path)}
           <b>{fileName(change.path)}</b>
