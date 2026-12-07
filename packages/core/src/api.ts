@@ -1073,11 +1073,11 @@ export interface ApiRoutes {
   /** The signed-in person. */
   "GET /api/account": { response: AccountSession };
   /**
-   * Change your own name, e-mail or the language the editor shows you; only a
-   * different e-mail needs `password` (your current one). The e-mail is what
-   * a new-password link is sent to, and publishes from now on carry the name
-   * and e-mail. A null language clears the choice. `sidebar` replaces how your
-   * own sidebar is arranged (null: back to the default).
+   * Change your own name, e-mail, the language the editor shows you or how
+   * your sidebar is arranged; only a different e-mail needs `password` (your
+   * current one). The e-mail is what a new-password link is sent to, and
+   * publishes from now on carry the name and e-mail. A null language clears
+   * the choice; a null sidebar goes back to the default.
    */
   "PATCH /api/account": { body: { name?: string; email?: string; password?: string; language?: AppLanguage | null; sidebar?: SidebarPreference | null }; response: AccountSession };
   // `email` above: an owner may change their own (with `password`), and so may an
@@ -1107,8 +1107,8 @@ export interface ApiRoutes {
    */
   "POST /api/auth/oidc/link/confirm": { body: { connect: boolean }; response: Ok };
   /**
-   * Everyone with an account, the open invitations, and whether this server
-   * e-mails links. With the server's access token, only where an identity
+   * Everyone with an account, the open invitations, the custom roles, and
+   * whether this server e-mails links. With the server's access token, only where an identity
    * provider is set up: `OperatorPeople` instead — each account's id, role,
    * whether it is switched off and its subject at the provider; never a name
    * or an e-mail.
