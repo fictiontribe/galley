@@ -118,6 +118,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "agbd37bu": {
+    "message": "{count, plural, one {# {one}} other {# {many}}}",
+    "description": "Under a collection's heading: how many entries it has. {one} and {many} are what one and many entries are called, from the site's config, such as “post” and “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "ahj91e62": {
     "message": "What goes · {chosen} of {total}",
     "description": "Heading over the Publish dialog's list of changes to tick. {chosen} is how many are ticked, {total} how many there are.",
@@ -172,6 +179,13 @@
     "description": "Title of the setup dialog once a preview link works.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "aoiw6sv9": {
+    "message": "Edited",
+    "description": "Filter option above a collection's list of entries: entries changed since the last publish. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "ap44urmh": {
@@ -230,6 +244,27 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "axdz7pb1": {
+    "message": "Saved",
+    "description": "Beside a field's name once its change is saved. Short.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
+    ]
+  },
+  "axggihia": {
+    "message": "Add a section",
+    "description": "Title of the dialog that lists the site's section types to add to a page.",
+    "files": [
+      "src/features/content/fields/SectionPalette.tsx"
+    ]
+  },
+  "ayu1l0h9": {
+    "message": "Item",
+    "description": "What one item of a list is called when the site's config doesn't say; it shows in the rows' button names (“Move item 1 up”) and on the Add button, in lower case.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "azdzir0k": {
     "message": "Copy",
     "description": "Screen reader name of the column of Copy buttons in a table of DNS records.",
@@ -258,6 +293,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "b1f0p7xy": {
+    "message": "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings it back.",
+    "description": "Toast body after deleting an entry. Undo is the toast's button. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "b1yta4x7": {
     "message": "Looking at {path}",
     "description": "Chip above the chat's text box. {path} is the address of the page on screen, such as /about. Short.",
@@ -270,6 +312,13 @@
     "description": "Screen reader name of the spinner while a hosted editor lets this browser in to the site's preview.",
     "files": [
       "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "b26u0o2s": {
+    "message": "No {noun} yet.",
+    "description": "Heading of an empty collection. {noun} is the collection's name in lower case, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "b3hfava1": {
@@ -307,6 +356,20 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "b61easjz": {
+    "message": "{count, plural, one {Edited} other {# edits}}",
+    "description": "Badge on the Search and sharing card: how many of its fields were edited since the last publish. Short.",
+    "files": [
+      "src/features/content/SharingCard.tsx"
+    ]
+  },
+  "b6xxr60z": {
+    "message": "Edit as",
+    "description": "Screen reader name of the Form / Source switch above an entry's form.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
   "b8foug9c": {
     "message": "The site is too big for this host",
     "description": "Heading of a failed attempt to put the site online: the site has more or bigger files than the host takes. Above the host's explanation.",
@@ -314,11 +377,46 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "bb4eqocp": {
+    "message": "{count, plural, one {# {one}} other {# {many}}}",
+    "description": "Beside a list field's name in the form: how many items it has. {one} and {many} are what the site calls one and many items, in lower case, such as “question” and “questions”.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
+  "bb5lyxxj": {
+    "message": "Creating",
+    "description": "The New entry dialog's Create button while the entry is being added. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "bda8if8u": {
     "message": "Not live yet",
     "description": "Status bar line when the site has a host but nothing has been put live there yet.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "bdb8sumb": {
+    "message": "New",
+    "description": "Badge on an entry added since the last publish. Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "be4r4skl": {
+    "message": "Delete…",
+    "description": "Item in an entry's menu in a collection's list: delete it (asks first). Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "beoxrdx9": {
+    "message": "The copy is right below the original. Undo takes it away.",
+    "description": "Toast body after duplicating a section or list item. Undo is the toast's button.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "bfktc4hf": {
@@ -370,11 +468,32 @@
       "src/features/proof/ChangeDetail.tsx"
     ]
   },
+  "bjuwg6u6": {
+    "message": "Couldn’t delete the {one}",
+    "description": "Title of the error in the delete dialog when the entry couldn't be deleted. {one} is what one entry is called, from the site's config, such as “post”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "bl3n0081": {
     "message": "Scheduled",
     "description": "Small label over the list of scheduled releases on Proof. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "bm1zji41": {
+    "message": "Saved",
+    "description": "Beside the Main text heading once its change is saved. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "bmpnvy75": {
+    "message": "Clear",
+    "description": "Button beside a date field that empties it. Short.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
     ]
   },
   "bmrl0274": {
@@ -412,11 +531,25 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "bo72i39v": {
+    "message": "Move {item} {number} down",
+    "description": "Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "bp1dw8mz": {
     "message": "Close",
     "description": "Button that closes the setup dialog after a failure. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "bq4ul487": {
+    "message": "Sort",
+    "description": "Screen reader name of the sort choice above a collection's list of entries.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "brsrayr2": {
@@ -468,6 +601,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "busvbvhd": {
+    "message": "More for {label}",
+    "description": "Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "bwgi2iwh": {
     "message": "Proof",
     "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
@@ -494,6 +634,13 @@
     "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "bzavg0s1": {
+    "message": "It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "bzyoz8gb": {
@@ -545,6 +692,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "c6jy8iyp": {
+    "message": "Item",
+    "description": "What one item of a list is called when the site's config doesn't say, in a field's place such as “Links › Item 2 › URL”. Short.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
   "c7g43m8g": {
     "message": "{count, plural, other {# unread}}",
     "description": "Chip on a site: form submissions not read yet, counted.",
@@ -559,11 +713,25 @@
       "src/features/proof/ChangeList.tsx"
     ]
   },
+  "c8vrx5cj": {
+    "message": "on",
+    "description": "In the list of edits that weren't saved, beside a switch the person turned on.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
   "c8w92s83": {
     "message": "Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.",
     "description": "Under the Assistant instructions heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "c9ms0kv0": {
+    "message": "Added “{item}” to {list}",
+    "description": "One addition that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Steps”; {list} is where, such as “Sections” or “Links › Item 2”.",
+    "files": [
+      "src/features/content/form/labels.ts"
     ]
   },
   "c9uid0wd": {
@@ -601,6 +769,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cdxd3e20": {
+    "message": "Use lowercase letters, numbers and hyphens.",
+    "description": "Error under the Address of a new entry when it has other characters. Only the letters a to z are allowed.",
+    "files": [
+      "src/features/content/collection/slug.ts"
+    ]
+  },
   "cepjpvpg": {
     "message": "Couldn’t open the preview",
     "description": "Toast title when opening the previewed page in a new browser tab fails (hosted editor).",
@@ -629,6 +804,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "chxvh012": {
+    "message": "Change {noun}, now “{title}”",
+    "description": "Screen reader name of the Change button on a picked value. {noun} is the field's name from the site's config, in lower case, such as “product”; {title} is the value now chosen.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "citu7cyg": {
     "message": "Value",
     "description": "Column heading in a table of DNS records to create: what the record points to. Use the word DNS providers use in the language. Short.",
@@ -636,11 +818,32 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "cjgbncd5": {
+    "message": "Title A–Z",
+    "description": "Sort choice for a collection's list of entries: by title, alphabetically.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "ck9qtyv5": {
     "message": "A published version",
     "description": "On the Online screen's history, for an upload of a published version with no note.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "cktm2ng3": {
+    "message": "Draft",
+    "description": "Tag on an entry marked as a draft in the site's content (not shown on the site). Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "clmbwav7": {
+    "message": "page",
+    "description": "What one entry is called when its collection isn't known, in “… from the “Home” page” in the note after adding a section. Short.",
+    "files": [
+      "src/features/content/form/scaffold.ts"
     ]
   },
   "cmghpmjy": {
@@ -669,6 +872,20 @@
     "description": "Chip beside a change's name on Proof: the page or file is new since the last publish. Short.",
     "files": [
       "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
+  "cns4dapf": {
+    "message": "off",
+    "description": "In the list of edits that weren't saved, beside a switch the person turned off.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
+  "cq1bmrg1": {
+    "message": "This isn’t a number yet, so it hasn’t been saved.",
+    "description": "Under a number field while what is typed isn't a number.",
+    "files": [
+      "src/features/content/fields/TextFields.tsx"
     ]
   },
   "crg11fie": {
@@ -718,6 +935,13 @@
     "description": "Button in the click-to-edit popover that saves the edited text. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "cyyb65xj": {
+    "message": "Remove",
+    "description": "Button on an image field: clear it. Short.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
     ]
   },
   "d277klxm": {
@@ -804,11 +1028,32 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "db4gu5aw": {
+    "message": "{count, plural, one {# section} other {# sections}}",
+    "description": "Beside a page's Sections heading in the form: how many sections it has.",
+    "files": [
+      "src/features/content/fields/BlocksField.tsx"
+    ]
+  },
+  "dbad3gaj": {
+    "message": "Blank",
+    "description": "The first choice under Start from in the New entry dialog: an empty entry rather than a ready-made page. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "dckbzufa": {
     "message": "Copy",
     "description": "Button on an upload in the Online screen's history: copies its address. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "ddo4tyur": {
+    "message": "{label} you add show up here.",
+    "description": "Under “No … yet.” for a collection whose entries aren't pages of their own. {label} is the collection's name, from the site's config, such as “Authors”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "ddyrsrg2": {
@@ -839,6 +1084,20 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "dico5svm": {
+    "message": "Saving…",
+    "description": "Beside the Form / Source switch while an entry's change is being saved. Short.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
+  "diegwlg9": {
+    "message": "Open Plugins",
+    "description": "Link under a field whose data source's plugin is off; it opens the Plugins screen. Short.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "dj1sezbc": {
     "message": "Add a section",
     "description": "Button and heading in the Arrange panel: add a section to the page. Short.",
@@ -858,6 +1117,13 @@
     "description": "Publish dialog small print on a server install: who the version is recorded as. {name} and {email} are the publishing name and address; this editor is this Galley app.",
     "files": [
       "src/features/proof/authorLine.ts"
+    ]
+  },
+  "dq0y3np3": {
+    "message": "Hide from search engines",
+    "description": "Label of a page's noindex switch, in the Search and sharing card of a page built from sections.",
+    "files": [
+      "src/features/content/form/sharing.ts"
     ]
   },
   "dq4dcnp6": {
@@ -958,6 +1224,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "e4b823t8": {
+    "message": "Show in the preview",
+    "description": "Button beside a link to a page of this site (tooltip and screen reader name): show that page in the preview.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
+    ]
+  },
   "e4ydvlup": {
     "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
     "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published.",
@@ -984,6 +1257,20 @@
     "description": "Under a chat reply after Undo, when some pages were put back and others weren't. {pages} names the ones left (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
     "files": [
       "src/features/chat/undone.ts"
+    ]
+  },
+  "e7ef5ict": {
+    "message": "Written in a format the date picker can’t show, so it’s kept as typed.",
+    "description": "Under a date field whose stored value the date picker can't show; it is edited as text instead.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "eax2c70x": {
+    "message": "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was added; an Undo button follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "ebbytt89": {
@@ -1049,6 +1336,13 @@
       "src/features/builder/PaletteList.tsx"
     ]
   },
+  "eh0z1f7z": {
+    "message": "All",
+    "description": "Filter option above a collection's list of entries: every entry. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "eh4buq5s": {
     "message": "{where, select, images {In Cloudflare Images} both {In the bucket and Cloudflare Images} other {In the bucket}}",
     "description": "Heading on Proof over files uploaded to the media store since the last publish. {where} is images when they are kept in Cloudflare Images, both when some are there and some in the site's bucket (storage), other when they are all in the bucket.",
@@ -1089,6 +1383,13 @@
     "description": "Under “Which one did you mean?” in the click-to-edit popover, when the clicked text is stored in several places.",
     "files": [
       "src/features/preview/clickToEdit.ts"
+    ]
+  },
+  "ej64ahb4": {
+    "message": "New {one}",
+    "description": "Title of the dialog that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "ejlsqw1k": {
@@ -1168,11 +1469,32 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "engvl1sf": {
+    "message": "Couldn’t save the file",
+    "description": "Error title in the Source view when the file couldn't be saved.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
+    ]
+  },
   "enqn3e92": {
     "message": "Sending…",
     "description": "The Try sending again button in the Publish dialog while it sends. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "eod54ryd": {
+    "message": "{kind, select, section {, section {number} of {total}. Alt and arrow keys move it.} other {, {one} {number} of {total}. Alt and arrow keys move it.}}",
+    "description": "Read by screen readers after a card's label and text, so it starts with a comma. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. {number} is its place, counted from 1, of {total}. Alt is the key.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "eomi33lj": {
+    "message": "The page leaves it out until you choose another.",
+    "description": "Tooltip of “No longer in …” on a list row whose picked value its data source no longer has.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "ep8cimq4": {
@@ -1210,6 +1532,13 @@
       "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
+  "erobc77m": {
+    "message": "This can’t be read yet, so the last change isn’t saved",
+    "description": "Error title in the Source view when the typed file can't be read (a syntax error); the reason follows.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
+    ]
+  },
   "es5vit97": {
     "message": "A developer can approve “these changes” before it goes live.",
     "description": "In the Publish dialog under “Sent for review.”, when the person wrote no note.",
@@ -1229,6 +1558,13 @@
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "eyi356xe": {
+    "message": "No sections yet. Add the first one from the types this site already uses.",
+    "description": "In the form, for a page with no sections yet.",
+    "files": [
+      "src/features/content/fields/BlocksField.tsx"
     ]
   },
   "ezbx6fc1": {
@@ -1280,6 +1616,20 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "f3y0o8o3": {
+    "message": "{kind, select, section {Move section up} other {Move {one} up}}",
+    "description": "Button on a section or list item's card (tooltip and screen reader name). {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "f4owygp3": {
+    "message": "No longer in {place}. The page leaves it out until you choose another.",
+    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
+    "files": [
+      "src/features/content/fields/dataSource.ts"
+    ]
+  },
   "f4pbxb93": {
     "message": "{count, plural, one {Your # change is recorded here as a new version but didn’t reach the site’s host.} other {Your # changes are recorded here as a new version but didn’t reach the site’s host.}} {reason}",
     "description": "In the Publish dialog under “Saved, not live yet.”. {count} is how many changes were published; {reason} is why they didn't reach the host, in the server's own words.",
@@ -1306,6 +1656,13 @@
     "description": "Placeholder of the chat's text box.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "f98qwxf6": {
+    "message": "cleared",
+    "description": "In the list of edits that weren't saved, beside a field the person emptied.",
+    "files": [
+      "src/features/content/form/labels.ts"
     ]
   },
   "f9bv58ny": {
@@ -1420,6 +1777,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "flgdaeta": {
+    "message": "These can’t be put back, because the sections and items have changed since. Make them again if you still want them:",
+    "description": "Over the list of moved, added or removed sections and list items that weren't saved.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "fltpmn5r": {
     "message": "Couldn’t show the source",
     "description": "Error on Proof's Source tab when the file's changed lines can't be loaded.",
@@ -1434,11 +1798,32 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "fox5x8t6": {
+    "message": "Only what you fill in here.",
+    "description": "Under Blank in the New entry dialog's Start from choices.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "fqeedhy6": {
+    "message": "Create {one}",
+    "description": "Button that adds the entry in the New entry dialog. {one} is what one entry is called, from the site's config, such as “post”. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "frgbjhnl": {
     "message": "detected",
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "frn2g0qn": {
+    "message": "{label}: write or preview",
+    "description": "Screen reader name of the Write / Preview switch beside a formatted text field. {label} is the field's name from the site's config.",
+    "files": [
+      "src/features/content/fields/MarkdownField.tsx"
     ]
   },
   "frpx98y1": {
@@ -1497,11 +1882,25 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "fyoyhz6k": {
+    "message": "No longer offered by {source}. The page leaves it out until you choose another.",
+    "description": "On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”.",
+    "files": [
+      "src/features/content/fields/dataSource.ts"
+    ]
+  },
   "g0cwa2b5": {
     "message": "What changed shows the image before and after.",
     "description": "Under “An image has no lines to show.” on Proof's Source tab. What changed is the tab beside it.",
     "files": [
       "src/features/proof/SourceView.tsx"
+    ]
+  },
+  "g0lzkxmj": {
+    "message": "“{name}” is in media and set as {field}.",
+    "description": "Toast body after a file dropped on an image field was uploaded. Media is the screen of the site's images and files. {name} is the file's name; {field} is the field's name from the site's config, in lower case.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
     ]
   },
   "g1qmhhul": {
@@ -1523,6 +1922,13 @@
     "description": "Error on Proof when a page's main text (before and after) can't be loaded.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "g59gumi1": {
+    "message": "{kind, select, section {The section is gone from this page. Undo puts it back where it was.} other {The {one} is gone from this page. Undo puts it back where it was.}}",
+    "description": "Toast body after removing a section or list item. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”. Undo is the toast's button.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "g87xw1pr": {
@@ -1567,13 +1973,6 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
-  "geciysbe": {
-    "message": "It stopped drawing after {what}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added here; an Undo button follows. {what} names that change, in words the form's list actions write (“adding a Film section”).",
-    "files": [
-      "src/features/builder/declined.ts"
-    ]
-  },
   "geg3cmrv": {
     "message": "Couldn’t change the default language",
     "description": "Toast title when saving the hosted install's default language fails.",
@@ -1616,6 +2015,13 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "ghg9x0sx": {
+    "message": "{title} options",
+    "description": "Screen reader name of an entry's menu in a collection's list. {title} is the entry's title.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
   "ghihssmd": {
     "message": "To use another name, set it in {link}.",
     "description": "Publish dialog small print, after “Recorded as … from this computer’s settings.” {link} is a link to App settings, its You section (“App settings › You”).",
@@ -1635,6 +2041,13 @@
     "description": "Title of the dialog that asks before undoing a publish (from the Publish toast's Undo).",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "giqnvtar": {
+    "message": "No {noun} mention “{search}”.",
+    "description": "When a search of a collection finds nothing. {noun} is the collection's name in lower case, from the site's config, such as “posts”; {search} is what the person typed.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "gizo0sva": {
@@ -1658,6 +2071,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "gktwpgb7": {
+    "message": "Deleting",
+    "description": "The delete dialog's confirm button while the entry is being deleted. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "glonlmcj": {
     "message": "Want it at a real address?",
     "description": "In the Publish dialog's result when the site has no host yet, before the button Put this site online.",
@@ -1679,6 +2099,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "gnmb45sq": {
+    "message": "Form",
+    "description": "Option of the switch above an entry's form: edit it field by field. Short.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
   "gpdufedz": {
     "message": "Your address answers",
     "description": "Title of the own-domain dialog once the domain shows the site over HTTPS.",
@@ -1693,11 +2120,32 @@
       "src/features/chat/attachments.ts"
     ]
   },
+  "gqmx6apb": {
+    "message": "Show all of them instead.",
+    "description": "Under “No … are edited.” (or new, unchanged), when a collection's filter shows nothing. Show all is the button below.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "gr3ojowe": {
     "message": "Putting back",
     "description": "The Put back button on one change on Proof while it works. Short.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "gs59lwu0": {
+    "message": "Add {item}",
+    "description": "Button under a list field that adds a row. {item} is what the site calls one item, in lower case, such as “tag”. Short.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
+  "gs9bgj1g": {
+    "message": "{label} address",
+    "description": "Screen reader name of the box with an image field's path. {label} is the field's name from the site's config.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
     ]
   },
   "gseppilu": {
@@ -1712,6 +2160,13 @@
     "description": "Note once Proof (the screen of changes waiting to be published) uses the live address.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "gu2p378v": {
+    "message": "Saving…",
+    "description": "Under the Source view's editor while the file is being saved. Short.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
     ]
   },
   "gwjejss4": {
@@ -1740,6 +2195,13 @@
     "description": "Screen reader name of the × on the chip quoting the selected text, above the chat's text box.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "h0wvz5mu": {
+    "message": "Its choices come from a plugin that’s switched off here, so type the value.",
+    "description": "Under a field whose choices come from a plugin that is switched off; the field is a plain text box meanwhile. Open Plugins follows.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "h1syuje3": {
@@ -1796,6 +2258,13 @@
     "description": "Note once Proof (the screen of changes waiting to be published) uses the domain as the live address.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "h7c2ngi9": {
+    "message": "One or two plain sentences about this page",
+    "description": "Placeholder of a page's description field (also its search or social description).",
+    "files": [
+      "src/features/content/fields/common.ts"
     ]
   },
   "ham8t1lu": {
@@ -1868,6 +2337,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "hmoidy6s": {
+    "message": "or drop a file here",
+    "description": "Beside the Choose… (or Change…) button of an image field.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "hoag0rp4": {
     "message": "{what, select, Address {Address copied} Value {Value copied} Key {Key copied} Link {Link copied} Text {Text copied} Policy {Policy copied} other {{what} copied}}",
     "description": "Toast title after a Copy button, one per thing copied: a site's address, a DNS record's value, a public SSH key, an invitation link, the text of a server setup step, a storage bucket's access policy. In the last branch {what} is the name of a file whose contents were copied (“Caddyfile”).",
@@ -1875,11 +2351,32 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "hoszab56": {
+    "message": "Search {noun}",
+    "description": "Screen reader name of a collection's search box. {noun} is the collection's name in lower case, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "hp8bsfvx": {
     "message": "Preview ready",
     "description": "Last of three progress steps while making a preview link: the link works.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "hpv3pe93": {
+    "message": "Newest first",
+    "description": "Sort choice for a collection's list of entries: by their date, newest first.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "hrnwee8i": {
+    "message": "Search {source}…",
+    "description": "Placeholder of the search box of a field that picks from a data source. {source} is the source's name from the plugin, in lower case, such as “products in the shop”.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "hrr5rmd2": {
@@ -1931,11 +2428,25 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "i1v0qjqd": {
+    "message": "{count, plural, one {Edited} other {# edits}}",
+    "description": "Badge beside a page's sections in the form: how many of their fields were edited since the last publish. Short.",
+    "files": [
+      "src/features/content/fields/BlocksField.tsx"
+    ]
+  },
   "i38gl5yw": {
     "message": "{count, plural, one {# version not sent} other {# versions not sent}}",
     "description": "Chip on a site: versions published in Galley but not yet sent to the site's host.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "i3ca8epx": {
+    "message": "Saved",
+    "description": "Under the Source view's editor once the file is saved. Short.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
     ]
   },
   "i49nen16": {
@@ -1966,11 +2477,39 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "i6pj44x6": {
+    "message": "Searching",
+    "description": "Screen reader text of the spinner while a data source is searched.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "i7ri1pto": {
+    "message": "Add {item}",
+    "description": "Button under a list field that adds an item. {item} is what the site calls one item, in lower case, such as “question”. Short.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "i968izxj": {
     "message": "Add at the end",
     "description": "Button in the Arrange panel: adds the picked section type at the end of the page. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "i9amaczf": {
+    "message": "{name} moved",
+    "description": "Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
+  "i9vky5xm": {
+    "message": "Unchanged",
+    "description": "Filter option above a collection's list of entries: entries not changed since the last publish. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "ia0hkb18": {
@@ -1992,6 +2531,13 @@
     "description": "On the Online screen under the live address, when the site is up to date. {when} is the date and time it was last put live.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "ibetuu7a": {
+    "message": "Choose…",
+    "description": "Button beside an image field in the New entry dialog: pick an image from Media. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "ibvkhenj": {
@@ -2022,11 +2568,25 @@
       "src/features/proof/sendNow.ts"
     ]
   },
+  "idqu5lh3": {
+    "message": "Saving…",
+    "description": "Beside a field's name while its change is being saved. Short.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
+    ]
+  },
   "iek86mrj": {
     "message": "Put live",
     "description": "Button on the Online screen that puts the newest published version on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "ig9il7ps": {
+    "message": "Show all",
+    "description": "Button that clears a collection's search and filter. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "igcjse92": {
@@ -2057,6 +2617,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "ij4nzvbm": {
+    "message": "Recently changed",
+    "description": "Sort choice for a collection's list of entries: the last changed first.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "ijn2d9bm": {
     "message": "Saving",
     "description": "Screen reader name of the spinner beside a section option in the Arrange panel while it saves.",
@@ -2071,11 +2638,39 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "imbih8ut": {
+    "message": "Undo",
+    "description": "Toast button that undoes Put back. Short.",
+    "files": [
+      "src/features/content/fields/PutBack.tsx"
+    ]
+  },
   "imy77zhz": {
     "message": "{reason} Your changes are safe here.",
     "description": "In the Publish dialog under “Couldn’t publish.” or “Couldn’t schedule.”. {reason} is why, in the server's own words.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "in7anxij": {
+    "message": "Restore the live site’s version of this field",
+    "description": "Tooltip of the Put back button beside an edited field.",
+    "files": [
+      "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "ioson2f4": {
+    "message": "{reason} Nothing was added.",
+    "description": "Error text in the New entry dialog. {reason} is why, a sentence of its own from the server.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "ioymviqr": {
+    "message": "Couldn’t change “{name}”",
+    "description": "Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "ipdwaziq": {
@@ -2155,6 +2750,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "iznr5fu9": {
+    "message": "Collection",
+    "description": "Top bar crumb for a collection whose name isn't known yet. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "j058ai70": {
     "message": "Selected · {number} of {total}",
     "description": "Eyebrow over the selected section in the Arrange panel. {number} is its place on the page, {total} how many sections there are. Short.",
@@ -2174,6 +2776,13 @@
     "description": "Button in the Publish dialog that goes to Version history, the list of published versions. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "j451e2jr": {
+    "message": "{bold} bold · {italic} italic · {link} link",
+    "description": "Shortcut hint under the main text editor. {bold}, {italic} and {link} are key combinations, such as ⌘B, ⌘I and ⌘K (Ctrl+B… on Windows), each followed by what it does.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
     ]
   },
   "j47spdx0": {
@@ -2204,6 +2813,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "j8jlne4i": {
+    "message": "These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them.",
+    "description": "Under “Other fields” in the form, once opened.",
+    "files": [
+      "src/features/content/fields/FieldList.tsx"
+    ]
+  },
   "jak4tsyh": {
     "message": "Save the site settings",
     "description": "Screen reader name of the bar at the foot of Site settings with Reset and Save settings.",
@@ -2218,11 +2834,32 @@
       "src/features/proof/StoreUploads.tsx"
     ]
   },
+  "jbzkgk86": {
+    "message": "No title yet",
+    "description": "Beside “Search and sharing” in place of the page's title while it has none.",
+    "files": [
+      "src/features/content/SharingCard.tsx"
+    ]
+  },
+  "jcstthcs": {
+    "message": "{count, plural, one {Edited} other {# edits}}",
+    "description": "Badge beside a list field in the form: how many of its items' fields were edited since the last publish. Short.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "jdv1kvde": {
     "message": "Added",
     "description": "On Proof, the chip beside a change: a section, card or field was added (no place in a list to name). Short.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "jf0480aw": {
+    "message": "{count, plural, one {# thing to fix} other {# things to fix}}",
+    "description": "Heading of the box at the top of the form listing what the site's checks found: how many must be fixed. A “· N things to check” may follow.",
+    "files": [
+      "src/features/content/form/IssueSummary.tsx"
     ]
   },
   "jf8xrz0o": {
@@ -2258,6 +2895,13 @@
     "description": "Under “The preview stopped” when the site's preview gave no reason of its own.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "jlad24m1": {
+    "message": "This section type isn’t described by the site, so its fields get plain controls.",
+    "description": "Inside a section whose type the site's config doesn't describe.",
+    "files": [
+      "src/features/content/fields/BlocksField.tsx"
     ]
   },
   "jm1wpi9c": {
@@ -2316,6 +2960,20 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "jqq8ptoc": {
+    "message": "Chosen now",
+    "description": "Screen reader text of the check mark on the search result that is the field's value now.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "jr1cohn6": {
+    "message": "Write the main text here…",
+    "description": "Placeholder of an entry's empty main text editor.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "jr7nn993": {
     "message": "{where, select, images {{name} removed from Cloudflare Images} both {{name} removed from the bucket and Cloudflare Images} other {{name} removed from the bucket}}",
     "description": "Toast on Proof after an unused upload was removed for good. {name} is the file name. {where} is images when the site's uploads are kept in Cloudflare Images, both when some are there and some in the site's bucket (storage), other when they are all in the bucket.",
@@ -2344,6 +3002,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "jtqfnjtt": {
+    "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard.",
+    "description": "Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "jv3f5lwp": {
     "message": "{count, plural, one {# section} other {# sections}}",
     "description": "Beside the Arrange panel's heading: how many sections the page has. Short.",
@@ -2365,6 +3030,27 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "jx1yvt9s": {
+    "message": "{kind, select, section {Couldn’t change the new section} other {Couldn’t change the new {one}}}",
+    "description": "Toast title when a section or list item just added can't be saved; the reason follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
+  "jxu4n6mo": {
+    "message": "Source",
+    "description": "Option of the switch above an entry's form: edit the entry's file as raw text. Short.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
+  "jypm1m9m": {
+    "message": "Preview",
+    "description": "Option of the switch beside a formatted text field: see the text as it will look. Short.",
+    "files": [
+      "src/features/content/fields/MarkdownField.tsx"
+    ]
+  },
   "jytaqwv3": {
     "message": "Finding the sections on the page…",
     "description": "In the Arrange panel while the page's sections are matched to its content.",
@@ -2377,6 +3063,13 @@
     "description": "Label of the date field when scheduling a release in the Publish dialog. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "jzyamftz": {
+    "message": "Keep the newer version",
+    "description": "Button in the notice about a file that changed while editing: drop the edits that weren't saved. Short.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
     ]
   },
   "k06dodnf": {
@@ -2398,6 +3091,13 @@
     "description": "On a section type's card in the palette (Add a section), in place of a description, when the type has no fields.",
     "files": [
       "src/features/builder/model.ts"
+    ]
+  },
+  "k5tok7ik": {
+    "message": "Link",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): add a link. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
     ]
   },
   "k81p3xtm": {
@@ -2463,11 +3163,25 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "kjdadwje": {
+    "message": "Empty",
+    "description": "On a folded section or list item's card in place of its text, while it has none. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "kjtmcag9": {
     "message": "On {host} · project <code>{project}</code>",
     "description": "On the Online screen: where the site is hosted. {host} is Cloudflare or Vercel; {project} is the project's name on that host (lowfield-studio), shown in code type.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "kkpksaes": {
+    "message": "{name} duplicated",
+    "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "kl69rcok": {
@@ -2510,6 +3224,20 @@
     "description": "Toast body after Publish now on a scheduled release. {note} is the release's note, as written.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "krzl0ao6": {
+    "message": "Moved “{item}” in {list} (to position {position})",
+    "description": "One move that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Hero”; {list} is where, such as “Sections”; {position} is the place it was moved to, counted from 1.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
+  "ks9mjdnn": {
+    "message": "More for {title}",
+    "description": "Screen reader name of the button that opens an entry's menu in a collection's list. {title} is the entry's title.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
     ]
   },
   "ksd3cwuk": {
@@ -2559,6 +3287,20 @@
     "description": "Tooltip of the preview toolbar's button that goes to the next page. Short.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "kx4ykffi": {
+    "message": "Add section",
+    "description": "Button under a page's sections in the form; it opens the Add a section dialog. Short.",
+    "files": [
+      "src/features/content/fields/BlocksField.tsx"
+    ]
+  },
+  "kxjfd012": {
+    "message": "(required)",
+    "description": "Read by screen readers after a field's name when it must be filled in.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
     ]
   },
   "ky134gxg": {
@@ -2673,6 +3415,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "lb6jijmd": {
+    "message": "Change",
+    "description": "Button on a picked value from a data source: pick another. Short.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "lbdqpvmt": {
     "message": "Site settings › Connections",
     "description": "Link in the Publish dialog's small print to the Connections section of Site settings, where the site's own author is set. Screen names.",
@@ -2750,6 +3499,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "lg0gq3r6": {
+    "message": "Nothing in {source} matches “{typed}”.",
+    "description": "When a search of a data source finds nothing. {source} is the source's name from the plugin, in lower case, such as “products in the shop”; {typed} is what the person typed.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "lhfjavr6": {
     "message": "Ports are whole numbers from 1 to 65535.",
     "description": "Error under the Port field in Site settings.",
@@ -2799,11 +3555,32 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "lom49akm": {
+    "message": "Numbered list",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): a numbered list. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "lp2lm1cf": {
     "message": "Couldn’t read what’s waiting",
     "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "lpumm3dh": {
+    "message": "Image from media",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): pick an image from Media to put in the text. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "lrdw7vsk": {
+    "message": "Title",
+    "description": "Label of the title box in the New entry dialog, when the site doesn't name its title field. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "lre857ph": {
@@ -2867,6 +3644,13 @@
     "description": "Under a section option in the Arrange panel when the change was refused. {reason} is why, a sentence of its own from the server.",
     "files": [
       "src/features/builder/SectionOptions.tsx"
+    ]
+  },
+  "lyqqmnth": {
+    "message": "Formatting",
+    "description": "Screen reader name of the main text's formatting toolbar.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
     ]
   },
   "lzy2eysq": {
@@ -2946,6 +3730,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "m7jbyqzy": {
+    "message": "It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”).",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "m7z7hiia": {
     "message": "Stop using this address",
     "description": "Confirm button of the dialog asking before the site stops using an own domain.",
@@ -2974,6 +3765,20 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "mc36frpm": {
+    "message": "{label} put back",
+    "description": "Toast title after Put back restored a field to the live site's value. {label} is the field's name from the site's config.",
+    "files": [
+      "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "mdvac348": {
+    "message": "Keep current",
+    "description": "Button beside the search box of a field that picks from a data source: keep the value already chosen. Short.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "mefer7lh": {
     "message": "Open",
     "description": "Button under a site's address (live address or preview link): opens it in a new tab. Short.",
@@ -2995,6 +3800,20 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "mfi9r76a": {
+    "message": "Open on the site",
+    "description": "Item in an entry's menu in a collection's list: open its page on the site in a new tab. Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "mfixeoyk": {
+    "message": "{label} options",
+    "description": "Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "mg5jwan1": {
     "message": "New chat",
     "description": "Tooltip of the + button in the chat panel's head that starts a new conversation.",
@@ -3009,11 +3828,25 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "mhyko4yj": {
+    "message": "Choose…",
+    "description": "Placeholder of a choice field in the New entry dialog, before anything is chosen. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "miq0hhai": {
     "message": "Couldn’t change that",
     "description": "Toast title when the switch “Put changes live every time I publish” couldn't be saved.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "mmc4ft2d": {
+    "message": "New {one}",
+    "description": "Button that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "mmw5jx0f": {
@@ -3028,6 +3861,13 @@
     "description": "Confirm button of the dialog on Proof that throws away one file's changes. Short.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "moe8yvbc": {
+    "message": "Try a shorter word, or clear the search.",
+    "description": "Under “No … mention …”, when a search of a collection finds nothing.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "motrfvbe": {
@@ -3065,6 +3905,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "mqvrsjex": {
+    "message": "Show",
+    "description": "Screen reader name of the All / Edited / New / Unchanged filter above a collection's list of entries.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "mt4vx6f1": {
     "message": "Where it is online is kept with the site, so anyone else who works on it uses the same host and address. Publish the settings to keep them; nothing else goes with them.",
     "description": "Under “The site’s online settings are a change waiting in Proof”, beside the button Publish the settings.",
@@ -3077,6 +3924,13 @@
     "description": "Error title in that dialog when the domain couldn't be taken off the site; the reason follows.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "mvtwjnqp": {
+    "message": "New",
+    "description": "Filter option above a collection's list of entries: entries added since the last publish. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "mw7qoo9f": {
@@ -3149,6 +4003,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "n60lrpir": {
+    "message": "Searching…",
+    "description": "Under the search box of a field that picks from a data source, while it searches.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "n68m9b36": {
     "message": "The site is back to its last published version.",
     "description": "Toast body after Discard all.",
@@ -3156,11 +4017,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "n6f02ri5": {
+    "message": "Give the {one} a title.",
+    "description": "Error under the title box of the New entry dialog when it is empty. {one} is what one entry is called, from the site's config, such as “post”.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "n702agh2": {
     "message": "Chat name",
     "description": "Screen reader name of the field where a chat conversation is renamed.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "n71ysky7": {
+    "message": "Choose…",
+    "description": "Button on an empty image field: pick one from Media. Short.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
     ]
   },
   "n76s8qs4": {
@@ -3182,6 +4057,13 @@
     "description": "Error title when saving Site settings fails.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "n8yedmub": {
+    "message": "Open",
+    "description": "Item in an entry's menu in a collection's list: open it in the editor. Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
     ]
   },
   "n99kuad9": {
@@ -3212,6 +4094,20 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "ne9dox0v": {
+    "message": "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "nemmb80a": {
+    "message": "{count, plural, one {Edited} other {# edits}}",
+    "description": "Badge on a section or list item's card: how many of its fields were edited since the last publish. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "neyae3he": {
     "message": "The preview is off.",
     "description": "Heading in the preview pane when the site's preview isn't running. A start button follows.",
@@ -3233,6 +4129,13 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "nhidclzz": {
+    "message": "This can’t be read yet — check the brackets, quotes and commas. It isn’t saved until it can.",
+    "description": "Under a field edited as JSON text while what is typed isn't valid JSON.",
+    "files": [
+      "src/features/content/fields/JsonField.tsx"
+    ]
+  },
   "ni9umodz": {
     "message": "Put live",
     "description": "Button beside the newest version in Version history: puts it on the live site. Short.",
@@ -3245,6 +4148,13 @@
     "description": "Screen reader name of the Discard button on a row in Proof. {name} is the page or file's name.",
     "files": [
       "src/features/proof/ChangeList.tsx"
+    ]
+  },
+  "nnmrad0r": {
+    "message": "your changes",
+    "description": "Beside Main text in the list of edits that weren't saved, in place of what was typed.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
     ]
   },
   "nnrkyn4o": {
@@ -3282,11 +4192,32 @@
       "src/features/builder/PaletteList.tsx"
     ]
   },
+  "ns1snh06": {
+    "message": "Open {url} in a new tab",
+    "description": "Screen reader name of the button beside a link field that opens the link. {url} is the link.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
+    ]
+  },
   "nsxih8hw": {
     "message": "Each publish puts the new version online by itself. Off: you choose when, with Put live.",
     "description": "Under the switch “Put changes live every time I publish”. Put live is a button.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "nt9a7dfo": {
+    "message": "{count, plural, one {A newer version was saved, so your last edit wasn’t saved. The form now shows the newer version.} other {A newer version was saved, so your last # edits weren’t saved. The form now shows the newer version.}}",
+    "description": "Under “This page changed while you were editing”. {count} is how many of the person's edits weren't saved. The form is where the entry is edited, field by field.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
+  "nw75874d": {
+    "message": "Removed “{item}” from {list}",
+    "description": "One removal that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Item 2”; {list} is where, such as “Features”.",
+    "files": [
+      "src/features/content/form/labels.ts"
     ]
   },
   "nw9n2ees": {
@@ -3303,6 +4234,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "nx1r9ji8": {
+    "message": "From {label}.",
+    "description": "Under a field that picks an entry of another collection. {label} is that collection's name, from the site's config, such as “Authors”.",
+    "files": [
+      "src/features/content/fields/ReferenceField.tsx"
+    ]
+  },
   "nx4c9cah": {
     "message": "Deleted",
     "description": "Chip beside a change's name on Proof: the page or file was deleted since the last publish. Short.",
@@ -3310,11 +4248,25 @@
       "src/features/proof/ChangeDetail.tsx"
     ]
   },
+  "nxqbv7r1": {
+    "message": "Couldn’t check it just now: {reason}",
+    "description": "Under a picked value when its data source couldn't be asked about it. {reason} is the server's reason.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "nxvaspje": {
     "message": "Put changes live every time I publish",
     "description": "Switch once the site is online: each publish also puts the new version on the live site.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "nygucera": {
+    "message": "Choose…",
+    "description": "Placeholder of a choice field before an option is chosen. Short.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
     ]
   },
   "nzehygr1": {
@@ -3371,6 +4323,13 @@
     "description": "Heading of the last group in the palette of section types (Add a section), after the groups the site's own labels make (“Hero”, “Feature”).",
     "files": [
       "src/features/builder/model.ts"
+    ]
+  },
+  "o8xjue56": {
+    "message": "Write",
+    "description": "Option of the switch beside a formatted text field: type the text. Short.",
+    "files": [
+      "src/features/content/fields/MarkdownField.tsx"
     ]
   },
   "ob5eksqu": {
@@ -3457,6 +4416,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "ojrr0k8p": {
+    "message": "Keep editing",
+    "description": "Button that closes the Add a section dialog without adding one. Short.",
+    "files": [
+      "src/features/content/fields/SectionPalette.tsx"
+    ]
+  },
   "ojt1g5dy": {
     "message": "Put back",
     "description": "Confirm button of the dialog on Proof that brings back a deleted file. Short.",
@@ -3478,6 +4444,20 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "onqvi2rl": {
+    "message": "{kind, select, section {Add section below} other {Add {one} below}}",
+    "description": "Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "oohapke6": {
+    "message": "Data source: {id}",
+    "description": "Tooltip of the note under a field whose data source's plugin is off. {id} is the source's id, such as shop.products.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
   "oojcbg9u": {
     "message": "Couldn’t finish",
     "description": "Title of the setup dialog when a step failed before anything was uploaded.",
@@ -3492,6 +4472,20 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "or102sf8": {
+    "message": "Choose…",
+    "description": "Placeholder of a field that picks an entry of another collection, before one is chosen. Short.",
+    "files": [
+      "src/features/content/fields/ReferenceField.tsx"
+    ]
+  },
+  "or13vinp": {
+    "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Image”), starting with a vowel; {kind} and {one} as in the message without a kind. Translate it as the same message starting with a consonant.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "or8qj86o": {
     "message": "Moved from {from} to {to}",
     "description": "On Proof, the line under a section or card that moved. {from} and {to} are its old and new places in the list, counted from 1.",
@@ -3499,11 +4493,25 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "ost6p75h": {
+    "message": "It may have been renamed or hidden in the site’s settings.",
+    "description": "Under “This collection isn’t on this site.”",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "otd0fjqc": {
     "message": "The key can’t list your {noun, select, team {teams} other {accounts}}, so type the ID. {help}",
     "description": "Under the account ID field. {noun} is team on Vercel, account on Cloudflare. {help} is the host's own sentence on where to find the ID.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ouf8l48k": {
+    "message": "Saved as {slug} in {label}",
+    "description": "Under the Address box of the New entry dialog, for an entry that isn't a page. {slug} is the address typed (… while empty); {label} is the collection's name, from the site's config.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "ovpx26y7": {
@@ -3520,6 +4528,13 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "owk281rt": {
+    "message": "Give it an address, like “spring-open-day”.",
+    "description": "Error under the Address of a new entry when it is empty. “spring-open-day” is a sample address; a translation may use another, in the letters a to z, numbers and hyphens only.",
+    "files": [
+      "src/features/content/collection/slug.ts"
+    ]
+  },
   "owxkhwb1": {
     "message": "Can also change the site’s design and code, and check the build.",
     "description": "Beside the chat mode switch when Build is chosen.",
@@ -3534,6 +4549,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "oxbncrrp": {
+    "message": "A short, specific title",
+    "description": "Placeholder of a page's title field (also its search or social title).",
+    "files": [
+      "src/features/content/fields/common.ts"
+    ]
+  },
   "oyf8lb5s": {
     "message": "Putting back…",
     "description": "The same button while it works. Short.",
@@ -3546,6 +4568,13 @@
     "description": "Main button of the own-domain dialog: checks the typed domain with the host and shows the plan. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "oyrfrvkm": {
+    "message": "Deleted",
+    "description": "Badge on an entry deleted since the last publish. Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
     ]
   },
   "ozcfat1w": {
@@ -3632,6 +4661,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "p7c9iyav": {
+    "message": "{kind, select, declared {{fields} from the site’s own example} page {{fields} from another {label} section on this page} other {{fields} from the “{title}” {noun}}}",
+    "description": "Part of the note after adding a section, in “The new … section starts with {parts}.”: what one source gave. {fields} is a list of “the …” items (such as “the video and the poster”). {kind} is where they came from: declared (the site's config has an example), page (another section of type {label}, such as “Film”, on the same page), or other (the entry titled {title} elsewhere on the site, whose collection calls one entry {noun}, such as “page” or “post”).",
+    "files": [
+      "src/features/content/form/scaffold.ts"
+    ]
+  },
   "p7p46uiy": {
     "message": "After:",
     "description": "Read by screen readers before a field's new value on Proof.",
@@ -3644,6 +4680,13 @@
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "paf76pce": {
+    "message": "File source",
+    "description": "Screen reader name of the Source view's text editor, which holds an entry's whole file.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
     ]
   },
   "passticf": {
@@ -3751,6 +4794,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "pkm3inxw": {
+    "message": "{title} deleted",
+    "description": "Toast title after deleting an entry from a collection's list. {title} is the entry's title.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "pktczepc": {
     "message": "Discard the changes to {name}?",
     "description": "Title of the dialog on Proof that throws away the unpublished changes to one page or file. {name} is its name.",
@@ -3786,6 +4836,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "pp66b8o2": {
+    "message": "Uploading",
+    "description": "Screen reader text of the spinner on an image field while a dropped file uploads.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
   "pqkzimqj": {
     "message": "Kept {place, select, hosted {on the server, in this editor’s own data} other {on this computer only}}. Afterwards only its last four characters are shown.",
     "description": "Under the access key field. {place} is hosted when this editor runs on a server (the key is kept there), other on a person's own computer.",
@@ -3807,11 +4864,32 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "prqg629b": {
+    "message": "Delete {one}",
+    "description": "Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "prxuiwgd": {
+    "message": "It will be at {url}",
+    "description": "Under the Address box of the New entry dialog. {url} is the page's address on the site, such as /blog/spring-open-day/.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "psat4kjt": {
     "message": "Goes live {time} · {timeZone}",
     "description": "Under the date and time fields of the Reschedule release dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "pt5uef5w": {
+    "message": "Couldn’t bring it back",
+    "description": "Toast title when Undo couldn't bring back a deleted entry; the server's reason follows.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "ptwl51cx": {
@@ -3828,6 +4906,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "pueau8xs": {
+    "message": "Keep {one}",
+    "description": "Cancel button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "pukqjxxi": {
     "message": "Optional. Who it’s for, or what to check — kept with the preview.",
     "description": "Under the Note field of the Share a preview link dialog.",
@@ -3840,6 +4925,20 @@
     "description": "Tooltip of Show as it reads on Proof: shows text with its bold, italics and links rendered.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "puylhvsh": {
+    "message": "It matches the live site again.",
+    "description": "Toast body after Put back restored a field.",
+    "files": [
+      "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "pw0ct90y": {
+    "message": "{source} has nothing to offer yet.",
+    "description": "When a data source has no items at all. {source} is the source's name from the plugin, such as “Products in the shop”.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "pydgfnsx": {
@@ -3896,6 +4995,13 @@
     "description": "Toast body under “Nothing to put back”.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "q57q8m9v": {
+    "message": "No longer offered by {source}",
+    "description": "On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”.",
+    "files": [
+      "src/features/content/fields/dataSource.ts"
     ]
   },
   "q614ixy6": {
@@ -3961,6 +5067,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "qc70vhqj": {
+    "message": "{slug} (not found)",
+    "description": "Choice in a field that picks an entry of another collection, when the stored address matches none. {slug} is that address.",
+    "files": [
+      "src/features/content/fields/ReferenceField.tsx"
+    ]
+  },
   "qclpn30z": {
     "message": "Back",
     "description": "Tooltip of the preview toolbar's button that goes to the previous page. Short.",
@@ -3994,6 +5107,13 @@
     "description": "Toast title when undoing a publish failed.",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "qgjf9ski": {
+    "message": "Undo",
+    "description": "Toast button that brings back an entry just deleted. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "qgjgg20c": {
@@ -4036,6 +5156,20 @@
     "description": "Button at the end of putting a site online: publishes only the online settings change. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "qk9v7167": {
+    "message": "Original ({locale})",
+    "description": "Above a translated field, over the text in the site's original language. {locale} is that language's code in capitals, such as EN.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
+    ]
+  },
+  "ql10u22r": {
+    "message": "{name} removed",
+    "description": "Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "qlp6dfok": {
@@ -4087,6 +5221,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "qxmv7p4n": {
+    "message": "Main text",
+    "description": "Name of an entry's main text (its body): the heading above its editor, the editor's screen reader name, and what the assistant is told the person is in.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "qxyngf5k": {
     "message": "{count, plural, one {# version not live} other {# versions not live}}",
     "description": "Chip on a site: published versions not yet put online.",
@@ -4113,6 +5254,13 @@
     "description": "Title of the own-domain dialog while the host attaches the domain.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "r03ct5oc": {
+    "message": "The swatch can only show hex colors like #2E2BFF.",
+    "description": "Under a color field whose value isn't a hex color code. #2E2BFF is a sample code: keep it.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
     ]
   },
   "r0bh2i03": {
@@ -4171,11 +5319,25 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "r6lupp4x": {
+    "message": "{status, select, modified {No {noun} are edited.} added {No {noun} are new.} other {No {noun} are unchanged.}}",
+    "description": "When a collection's Edited, New or Unchanged filter shows nothing. {noun} is the collection's name in lower case, from the site's config, such as “posts”; {status} is the filter: modified (Edited), added (New), clean (Unchanged).",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "r6z7kify": {
     "message": "The publish didn’t finish.",
     "description": "Toast body under “Couldn’t publish scheduled release”, when there is no reason to give.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "rac2xdw4": {
+    "message": "Apply Translation Memory match: {target}",
+    "description": "Tooltip of the Use memory match button above a translated field. Translation Memory is the feature (Languages) that keeps earlier translations; {target} is the saved translation it would put in the field.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
     ]
   },
   "rbgtb74u": {
@@ -4192,11 +5354,32 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "rda06kwd": {
+    "message": "Image added",
+    "description": "Toast title after a file dropped on an image field was uploaded and used.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
+  "rdgek9zw": {
+    "message": "Dismiss",
+    "description": "Button that closes the notice about a file that changed while editing. Short.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "rdo0oolu": {
     "message": "Saving…",
     "description": "Status line under the preview while an edit made by clicking on the page saves.",
     "files": [
       "src/features/preview/useClickToEdit.ts"
+    ]
+  },
+  "re8381u6": {
+    "message": "{reason} What you typed is still here.",
+    "description": "Error text in the Source view when the file couldn't be saved. {reason} is why, a sentence of its own from the server.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
     ]
   },
   "rf13ywww": {
@@ -4225,6 +5408,13 @@
     "description": "Toast after putting back a deleted file on Proof. {name} is the page or file's name.",
     "files": [
       "src/features/proof/ChangeList.tsx"
+    ]
+  },
+  "rl45ngs8": {
+    "message": "This page changed outside the app. The form shows the latest version.",
+    "description": "Brief note above the form after the page's file changed outside Galley (in a code editor, say).",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
     ]
   },
   "rli5gfp1": {
@@ -4325,6 +5515,13 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "s3wfxw0d": {
+    "message": "Start from",
+    "description": "Label of the New entry dialog's choices of a blank entry or a ready-made page (a template). Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "s4i46q0d": {
     "message": "Published, but not live yet: {reason}",
     "description": "In the Publish dialog's result when putting the published version live failed. {reason} is the host's or build's own sentence on why.",
@@ -4423,6 +5620,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "selg5fna": {
+    "message": "{count, plural, one {The new {label} section starts with {parts}. Change it in the form.} other {The new {label} section starts with {parts}. Change them in the form.}}",
+    "description": "Toast body after adding a section that borrowed values so it can draw. {label} is the section type's name from the site's config, such as “Film”; {parts} lists what it took and from where (“the video from the “Home” page”); {count} is how many values.",
+    "files": [
+      "src/features/content/form/scaffold.ts"
+    ]
+  },
   "sfzgpdo5": {
     "message": "Couldn’t reach the host",
     "description": "Heading of a failed attempt to put the site online: the host (Cloudflare, Vercel) couldn't be reached or took too long. Above the explanation.",
@@ -4435,6 +5639,13 @@
     "description": "Under “The preview isn’t answering.” in the Arrange panel.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "sge968zk": {
+    "message": "{kind, select, section {Remove section} other {Remove {one}}}",
+    "description": "Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
   "sgswqv74": {
@@ -4500,6 +5711,27 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "smx57edl": {
+    "message": "Address",
+    "description": "Label of the box for a new entry's address (its slug, the last part of its URL). Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "sqq1o083": {
+    "message": "{count, plural, one {# word} other {# words}}",
+    "description": "Under the main text editor: how many words it has.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "srb6mkhk": {
+    "message": "Bold",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): bold text. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "sriep97s": {
     "message": "That file",
     "description": "Stands for a file to attach to a chat message that has no name, in “{name}” of the messages below.",
@@ -4535,11 +5767,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "swpdy3hu": {
+    "message": "Edit the whole file as text",
+    "description": "Tooltip of the Source option above an entry's form.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
+  "swpnvp71": {
+    "message": "{label} swatch",
+    "description": "Screen reader name of a color field's color picker. {label} is the field's name from the site's config.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "swprb4pl": {
+    "message": "{kind, select, section {Drag to move this section} other {Drag to move this {one}}}",
+    "description": "Tooltip of the grip on a section or list item's card. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "syh3gac1": {
     "message": "Goes live {time} · {timeZone}",
     "description": "Under the date and time fields when scheduling in the Publish dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "szmwpsd3": {
+    "message": "Off",
+    "description": "Beside a switch field that is off. Short.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "t02v12e1": {
+    "message": "Your edit is still in the form. Check that the app’s server is running, then try again.",
+    "description": "Under “Couldn’t save your last edit”. Try again is the button below.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
     ]
   },
   "t06ioc9t": {
@@ -4598,11 +5865,25 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "t7ntfjkf": {
+    "message": "Use memory match",
+    "description": "Button above a translated field: put in the translation Translation Memory has saved for this text. Short.",
+    "files": [
+      "src/features/content/fields/FieldShell.tsx"
+    ]
+  },
   "t8irh492": {
     "message": "Now serving at {host}.",
     "description": "Under “Live version updated”. {host} is the live address (lowfield.pages.dev).",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "t8md3dvy": {
+    "message": "{count, plural, one {# field} other {# fields}}",
+    "description": "Beside a folded group of fields in the form: how many fields it holds.",
+    "files": [
+      "src/features/content/fields/ObjectField.tsx"
     ]
   },
   "t8u4d8lr": {
@@ -4647,6 +5928,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "telsf0fb": {
+    "message": "Couldn’t load {noun}",
+    "description": "Error title when a collection's entries can't be loaded. {noun} is the collection's name in lower case, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "ter4l0m2": {
     "message": "Couldn’t change the language",
     "description": "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before.",
@@ -4659,6 +5947,13 @@
     "description": "In the Publish dialog, what the button does on a site set to Send for review.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "tfrulysk": {
+    "message": "Edited",
+    "description": "Badge on an entry changed since the last publish. Short.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
     ]
   },
   "tfujmely": {
@@ -4703,6 +5998,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "tmfv3rr7": {
+    "message": "{count, plural, one {# thing to check} other {# things to check}}",
+    "description": "Heading of the box at the top of the form listing what the site's checks found: how many are worth checking (warnings). It may follow “N things to fix ·”.",
+    "files": [
+      "src/features/content/form/IssueSummary.tsx"
+    ]
+  },
   "tnygdtfg": {
     "message": "Reading the page",
     "description": "Shown in chat while the assistant starts on a request, before its first step.",
@@ -4717,13 +6019,6 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
-  "todiq3r9": {
-    "message": "It stopped drawing after {what}. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was moved, removed or copied here; an Undo button follows. {what} names that change, in words the form's list actions write, such as moving “Hero”.",
-    "files": [
-      "src/features/builder/declined.ts"
-    ]
-  },
   "toirkr6j": {
     "message": "Show as stored",
     "description": "Toggle button on Proof that shows a changed text's exact saved characters, formatting marks included. Short.",
@@ -4731,11 +6026,25 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "tpn4njvr": {
+    "message": "Things to fix",
+    "description": "Screen reader name of the box at the top of the form listing what the site's checks found.",
+    "files": [
+      "src/features/content/form/IssueSummary.tsx"
+    ]
+  },
   "tqyzcpgp": {
     "message": "Pressing Publish makes changes live straight away.",
     "description": "Explains the Publish directly choice in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ts6sg3lr": {
+    "message": "Other fields",
+    "description": "Folding heading in the form over the keys in an entry's file that the site's config doesn't describe.",
+    "files": [
+      "src/features/content/fields/FieldList.tsx"
     ]
   },
   "tu52or7h": {
@@ -4757,6 +6066,20 @@
     "description": "Under “The preview couldn’t be opened” when the preview didn't answer. A Try again button follows.",
     "files": [
       "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "tyuy8pzf": {
+    "message": "On",
+    "description": "Beside a switch field that is on. Short.",
+    "files": [
+      "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "tzsmw84a": {
+    "message": "Change…",
+    "description": "Button on an image field that has an image: pick another from Media. Short.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
     ]
   },
   "u1u6ej2i": {
@@ -4792,6 +6115,13 @@
     "description": "Chip on an upload on Proof: no page uses the file, so it can be removed. Short.",
     "files": [
       "src/features/proof/StoreUploads.tsx"
+    ]
+  },
+  "u6k53gp7": {
+    "message": "Section",
+    "description": "The label of a section whose type has no name, on its card in the form, in Arrange and in toasts. Short.",
+    "files": [
+      "src/features/content/form/summary.ts"
     ]
   },
   "u7b2i93q": {
@@ -4836,6 +6166,13 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "u9ybcf25": {
+    "message": "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Film”); {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "ua1reglp": {
     "message": "The assistant:",
     "description": "Read by screen readers before each of the assistant's messages in chat.",
@@ -4855,6 +6192,13 @@
     "description": "Heading of the box on Proof that lists what the site's rules and plugins found, when all of it is worth a look (nothing that stops a publish).",
     "files": [
       "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
+  "ub7b92yc": {
+    "message": "{kind, select, section {Move section down} other {Move {one} down}}",
+    "description": "Button on a section or list item's card (tooltip and screen reader name). {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
   "udll9tvp": {
@@ -4899,6 +6243,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "umxpswsw": {
+    "message": "Main text",
+    "description": "In the list of edits that weren't saved: the entry's main text (its body). Same words as the Main text heading.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "uoppriax": {
     "message": "Nothing waiting in your draft",
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
@@ -4941,6 +6292,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "uvxmfs62": {
+    "message": "Delete “{title}”?",
+    "description": "Title of the dialog that confirms deleting an entry. {title} is the entry's title.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "uw6sf5fb": {
     "message": "Open in editor",
     "description": "Button on Proof that opens the changed page in the editor. Short.",
@@ -4969,11 +6327,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "v00fl0jh": {
+    "message": "Put my edits back",
+    "description": "Button in the notice about a file that changed while editing: apply the edits that weren't saved to the newer version. Short.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "v0snstfc": {
     "message": "Create this record where the domain’s DNS is managed. Then check again — it can take a few minutes to be seen.",
     "description": "Above the DNS record the person creates for their domain, when the domain's name isn't known here.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "v1yyy5dx": {
+    "message": "Remove {item} {number}",
+    "description": "Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "v21jz6ds": {
@@ -4988,6 +6360,20 @@
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v4tgucvg": {
+    "message": "Changed {when}",
+    "description": "Tooltip of an entry's status in a collection's list. {when} is a date and time, such as “12 Mar, 14:05”.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "v5dljiki": {
+    "message": "It’s now {position} of {total}. Undo puts it back where it was.",
+    "description": "Toast body after dragging a section or list item. {position} is its new place in the list, counted from 1; {total} is how many there are. Undo is the toast's button.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "v5q806yv": {
@@ -5032,6 +6418,34 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v89fer15": {
+    "message": "No longer in {place}",
+    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
+    "files": [
+      "src/features/content/fields/dataSource.ts"
+    ]
+  },
+  "vaoh3atx": {
+    "message": "Edit with fields",
+    "description": "Tooltip of the Form option above an entry's form.",
+    "files": [
+      "src/features/content/EntryForm.tsx"
+    ]
+  },
+  "vaul6ef4": {
+    "message": "Couldn’t add that image",
+    "description": "Toast title when a file dropped on an image field couldn't be uploaded; the server's reason follows.",
+    "files": [
+      "src/features/content/fields/ImageField.tsx"
+    ]
+  },
+  "vbxrbh7p": {
+    "message": "It goes {at, select, only {on this page} end {at the end of the page} top {at the top of the page} other {after “{label}”}}. Its layout comes from one already on the site; the words start empty.",
+    "description": "Under “Add a section”. {at} is where the new section goes: only (the page has no sections yet), end, top, or other (after the section named {label}, a section type from the site's config, such as “Hero”).",
+    "files": [
+      "src/features/content/fields/SectionPalette.tsx"
+    ]
+  },
   "vcyvjy1e": {
     "message": "{count, plural, one {Publish # change?} other {Publish # changes?}}",
     "description": "Title of the Publish dialog. {count} is how many changes are ticked.",
@@ -5051,6 +6465,13 @@
     "description": "Hint under the Served from field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vdr1t2j1": {
+    "message": "Open in a new tab",
+    "description": "Tooltip of the button beside a link field that opens the link.",
+    "files": [
+      "src/features/content/fields/UrlField.tsx"
     ]
   },
   "vh0l880x": {
@@ -5130,6 +6551,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "vpoq5nn9": {
+    "message": "{kind, select, section {Add section above} other {Add {one} above}}",
+    "description": "Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "vpuxocfw": {
     "message": "Type",
     "description": "Column heading in a table of DNS records to create: the record's type (CNAME, TXT). Use the word DNS providers use in the language. Short.",
@@ -5142,6 +6570,13 @@
     "description": "Heading over a page whose own code failed to render it, in the preview and the Arrange panel.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "vrf2dhaq": {
+    "message": "Give the {one} a {field}.",
+    "description": "Error under the title box of the New entry dialog when it is empty. {one} is what one entry is called, from the site's config, such as “post”; {field} is the title field's name from the site's config, in lower case, such as “headline”.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
   "vs30egtq": {
@@ -5186,6 +6621,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "vyss4y9o": {
+    "message": "{count, plural, one {Edited} other {# edits}}",
+    "description": "Badge beside a group of fields in the form: how many of them were edited since the last publish. Short.",
+    "files": [
+      "src/features/content/fields/ObjectField.tsx"
+    ]
+  },
   "w0t84m95": {
     "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
     "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
@@ -5193,11 +6635,25 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "w2ni2uah": {
+    "message": "Couldn’t save your last edit",
+    "description": "Error title in the form when an edit couldn't reach the app's server.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "w314eagt": {
     "message": "Couldn’t make the preview link",
     "description": "Title of the Share a preview link dialog after making the link failed.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "w3vyce88": {
+    "message": "It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”).",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "w4g1zii1": {
@@ -5249,11 +6705,32 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "wacidki7": {
+    "message": "{count, plural, other {# items}}",
+    "description": "In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "waksdw74": {
+    "message": "Saving…",
+    "description": "Beside the Main text heading while its change is being saved. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "wcq01etp": {
+    "message": "Clear {noun}",
+    "description": "Button on a picked value (tooltip and screen reader name): empty the field. {noun} is the field's name from the site's config, in lower case, such as “product”.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "weagk48i": {
@@ -5277,6 +6754,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "wevqn5rv": {
+    "message": "Undo",
+    "description": "Button of the toast after moving, duplicating, removing or adding a section or list item. Short.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
   "wf6aueyv": {
     "message": "AI is switched off for this site.",
     "description": "Chat panel heading on a Galley Cloud site whose AI a workspace manager switched off.",
@@ -5291,11 +6775,25 @@
       "src/features/preview/EditAssist.tsx"
     ]
   },
+  "wfx63tk9": {
+    "message": "The assistant changed this page. The form shows its edits.",
+    "description": "Brief note above the form after the assistant changed the page being edited.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wghc4wk1": {
+    "message": "{kind, select, section {section {number}} other {{one} {number}}}",
+    "description": "The text a dragged section or list item carries, seen only if it is dropped outside the form. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. {number} is its place, counted from 1.",
+    "files": [
+      "src/features/content/fields/items/ItemCards.tsx"
     ]
   },
   "wgqjcw1e": {
@@ -5347,11 +6845,25 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "won4ydq7": {
+    "message": "This collection isn’t on this site.",
+    "description": "Heading when the address names a collection this site doesn't have.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "wtan5mrz": {
     "message": "Later",
     "description": "Button that closes the own-domain dialog, to create the DNS record and check later. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "wtl53yx5": {
+    "message": "{label} added",
+    "description": "Toast title after adding a section that borrowed values; the toast says which. {label} is the section type's name from the site's config, such as “Film”.",
+    "files": [
+      "src/features/content/form/addSection.ts"
     ]
   },
   "ww2ef1ld": {
@@ -5373,6 +6885,13 @@
     "description": "Screen reader name of the Arrange panel's part for the selected section. {name} is its section type (“Hero”).",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "wx9tw718": {
+    "message": "Move {item} {number} up",
+    "description": "Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "wxocbdmt": {
@@ -5410,6 +6929,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "x4dxguc9": {
+    "message": "The whole file, {path}, as text. Changes save as you type; the form picks them up when you go back.",
+    "description": "Note above the Source view, where an entry's file is edited as raw text. {path} is the file's path in the site, such as src/content/posts/hello.md. Source is the view; the form is the Form view.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
+    ]
+  },
   "x5rgc1wa": {
     "message": "Undone here, not live yet",
     "description": "Toast title when a publish was undone here but the undo didn't reach the site's host.",
@@ -5445,6 +6971,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "x8y1hxvg": {
+    "message": "Italic",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): italic text. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "xafnl64d": {
     "message": "Installing what the site needs. The first time can take a few minutes.",
     "description": "Under “Preparing the preview…” in the preview pane.",
@@ -5457,6 +6990,13 @@
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "xansi4tw": {
+    "message": "Bulleted list",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): a list with bullets. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
     ]
   },
   "xcbx1mzq": {
@@ -5480,6 +7020,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "xf7mha5e": {
+    "message": "the {field}",
+    "description": "One field a new section took a value for, in a list in the note after adding a section (“the video and the poster”). {field} is the field's name from the site's config, in lower case.",
+    "files": [
+      "src/features/content/form/scaffold.ts"
+    ]
+  },
   "xfcj5goo": {
     "message": "{errors, plural, one {# problem} other {# problems}} and {warnings, plural, one {# thing to check} other {# things to check}}",
     "description": "Heading of the box on Proof that lists what the site's rules and plugins found. {errors} counts problems, {warnings} things worth a look.",
@@ -5501,11 +7048,25 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "xj7yri8g": {
+    "message": "Search and sharing",
+    "description": "Heading of the folding card, on a page built from sections, with the fields for search results and shared links.",
+    "files": [
+      "src/features/content/SharingCard.tsx"
+    ]
+  },
   "xjxl1ntr": {
     "message": "Discarding…",
     "description": "The same button while it is thrown away. Short.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "xl3zc5fh": {
+    "message": "Put back",
+    "description": "Button beside an edited field: restore the value the live site has. Short.",
+    "files": [
+      "src/features/content/fields/PutBack.tsx"
     ]
   },
   "xnf8tna3": {
@@ -5520,6 +7081,13 @@
     "description": "Under the switch “Put changes live every time I publish” on the Online screen. Put live is a button.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "xnpdxysw": {
+    "message": "{count, plural, one {# match} other {# matches}}",
+    "description": "Beside a collection's search and filter: how many entries match.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "xo5rg4e2": {
@@ -5583,6 +7151,13 @@
     "description": "Button under “The preview stopped” that starts the site's preview again. Short.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "xu7loqhz": {
+    "message": "Showing the first {count}. Type more to narrow it down.",
+    "description": "Under a data source's search results when there may be more. {count} is how many are shown.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "xwyav5x0": {
@@ -5681,6 +7256,13 @@
     "description": "Button (an ×) that takes an attached image off the chat message being written. {name} is its file name.",
     "files": [
       "src/features/chat/Composer.tsx"
+    ]
+  },
+  "y5nrej6b": {
+    "message": "a group of fields",
+    "description": "In the list of edits that weren't saved, beside a group of fields the person changed.",
+    "files": [
+      "src/features/content/form/labels.ts"
     ]
   },
   "y6jqivrd": {
@@ -5795,6 +7377,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "yk39ebl3": {
+    "message": "{noun, select, page {This page changed while you were editing} form {This form changed while you were editing} other {This {noun} changed while you were editing}}",
+    "description": "Title of the notice in the form when the file changed while the person was editing it. {noun} is page or form, or another English name of the file (“scripts setup”) shown as it is.",
+    "files": [
+      "src/features/content/form/FormNotices.tsx"
+    ]
+  },
   "ylpuvj1r": {
     "message": "The access key needs attention",
     "description": "Heading of a failed attempt to put the site online because of the host's access key. Above the host's explanation.",
@@ -5802,11 +7391,25 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "ylwsapia": {
+    "message": "Not now",
+    "description": "Button that closes the New entry dialog without adding anything. Short.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
   "ym7g96k0": {
     "message": "Couldn’t check whether the site is online",
     "description": "Error on the Online screen when the site's host and live address couldn't be checked.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "yp880kx6": {
+    "message": "Search and sharing",
+    "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
+    "files": [
+      "src/features/content/SharingCard.tsx"
     ]
   },
   "ypxh5m0x": {
@@ -5828,6 +7431,13 @@
     "description": "Under “Couldn’t send” when Send now failed and there is no reason to give.",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "yqod67cy": {
+    "message": "e.g. {example}",
+    "description": "Placeholder of a field: a value another page of the site has there. {example} is that value, cut short with … when long.",
+    "files": [
+      "src/features/content/fields/common.ts"
     ]
   },
   "yr2ob3hb": {
@@ -5963,6 +7573,27 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "z918wr2p": {
+    "message": "{label} you add show up here and on the site.",
+    "description": "Under “No … yet.” for a collection whose entries are pages on the site. {label} is the collection's name, from the site's config, such as “Posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "z95poua4": {
+    "message": "Quote",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): a block quote. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "z99zltj4": {
+    "message": "Heading",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): make the line a heading. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "z9aoswfb": {
     "message": "{count, plural, one {Added # site} other {Added # sites}}",
     "description": "Toast title after adding sites from a folder to the Sites list.",
@@ -5984,11 +7615,46 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "zas770wt": {
+    "message": "Couldn’t create the {one}",
+    "description": "Error title in the New entry dialog. {one} is what one entry is called, from the site's config, such as “post”.",
+    "files": [
+      "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "zazppu7q": {
+    "message": "Code",
+    "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): code text. Short.",
+    "files": [
+      "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
   "zbw01jra": {
     "message": "{count, plural, one {# change to proof} other {# changes to proof}}",
     "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "zcci10tx": {
+    "message": "Duplicate",
+    "description": "Item in a section or list item's menu: add a copy right below it. Short.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "zcib6s9g": {
+    "message": "{one} created",
+    "description": "Toast title after creating an entry. {one} is what one entry is called, from the site's config, with a capital first letter, such as “Post”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "zded0izf": {
+    "message": "{count, plural, one {# result} other {# results}}",
+    "description": "Read by screen readers: how many results a search of a data source found.",
+    "files": [
+      "src/features/content/fields/DataSourceField.tsx"
     ]
   },
   "ze8e3xmn": {
@@ -6003,6 +7669,13 @@
     "description": "Screen reader name of the search box over the palette of section types.",
     "files": [
       "src/features/builder/PaletteList.tsx"
+    ]
+  },
+  "zg0bpp8f": {
+    "message": "Changed {when}",
+    "description": "Tooltip of an entry's status in a collection's list. {when} is how long ago, such as “2 min ago” or “yesterday”.",
+    "files": [
+      "src/features/content/collection/EntryRow.tsx"
     ]
   },
   "zgnyvku8": {
@@ -6040,6 +7713,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "zlopreqs": {
+    "message": "New {one}",
+    "description": "Button that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”. Short.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
+    ]
+  },
   "zm0drp6h": {
     "message": "Review in Proof",
     "description": "Button in the Publish dialog that goes to Proof to see the change in the way. Short.",
@@ -6059,6 +7739,13 @@
     "description": "Cancel button of the Undo this publish dialog: keeps the publish. Short.",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "zpg1o0sz": {
+    "message": "Search {noun}…",
+    "description": "Placeholder of a collection's search box. {noun} is the collection's name in lower case, from the site's config, such as “posts”.",
+    "files": [
+      "src/features/content/CollectionScreen.tsx"
     ]
   },
   "zphc4971": {
@@ -6096,11 +7783,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "ztyvraf4": {
+    "message": "Check the line it points to — often a missing quote, colon or indent. The form keeps the last version that could be read.",
+    "description": "Under “This can’t be read yet…” in the Source view. The line it points to is the line named in the reason below.",
+    "files": [
+      "src/features/content/body/SourceView.tsx"
+    ]
+  },
   "zugev5f3": {
     "message": "Same as my browser ({language})",
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zv37g5mp": {
+    "message": "{count, plural, one {# field} other {# fields}}",
+    "description": "Beside “Other fields” in the form: how many there are.",
+    "files": [
+      "src/features/content/fields/FieldList.tsx"
     ]
   },
   "zy5pjyne": {

@@ -20,6 +20,9 @@
  * nothing to borrow do they stay blank.
  */
 import type { BlockSample, BlockType, Field, FieldPath, JsonValue } from "@galley/core/types";
+import { joinWords } from "@/lib/format";
+import { currentIntl, currentLanguage } from "@/lib/intl";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@/lib/language";
 import { isObject, type JsonObject } from "./paths";
 
 const COPY_TYPES = new Set(["string", "text", "markdown", "url", "image", "reference", "date", "datetime"]);
@@ -261,8 +264,9 @@ function sources(block: BlockType, discriminator: string, context: SectionContex
   const mine = siblings.map((item, at) => ({ item, distance: Math.abs(at - index + 0.5) })).filter(({ item }) => isObject(item) && item[discriminator] === block.type);
   mine.sort((a, b) => a.distance - b.distance);
   for (const { item } of mine) out.push({ value: item, from: { kind: "page" } });
+  const noun = context.noun ?? /* i18n: What one entry is called when its collection isn't known, in “… from the “Home” page” in the note after adding a section. Short. */ currentIntl().formatMessage({ id: "clmbwav7", defaultMessage: "page" });
   for (const sample of block.samples ?? []) {
-    if (sample.path !== context.entryPath) out.push({ value: sample.value, from: { kind: "entry", title: sample.title, noun: context.noun ?? "page" } });
+    if (sample.path !== context.entryPath) out.push({ value: sample.value, from: { kind: "entry", title: sample.title, noun } });
   }
   for (const other of context.elsewhere ?? []) {
     for (const sample of other.samples) {
@@ -319,18 +323,24 @@ export function newSection(block: BlockType, discriminator: string, context: Sec
 
 const lowerFirst = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0]!.toLowerCase() + label.slice(1) : label);
 
-function fromWords(from: BorrowedFrom, label: string): string {
-  switch (from.kind) {
-    case "declared":
-      return "from the site’s own example";
-    case "page":
-      return `from another ${label} section on this page`;
-    case "entry":
-      return `from the “${from.title}” ${from.noun}`;
-  }
+/** "A and B", "A, B and C": in English without a comma before "and", as the note always read; another language joins its own way. */
+function joinAnd(parts: string[]): string {
+  const language = currentLanguage();
+  if (language !== SOURCE_LANGUAGE && language !== PSEUDO_LANGUAGE) return joinWords(parts);
+  return parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
-const joinAnd = (parts: string[]) => (parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
+/** The fields one source gave, and where from: "the video and the poster from another Film section on this page". */
+function groupWords(fields: string[], from: BorrowedFrom, label: string): string {
+  return currentIntl().formatMessage(
+    /* i18n: Part of the note after adding a section, in “The new … section starts with {parts}.”: what one source gave. {fields} is a
+       list of “the …” items (such as “the video and the poster”). {kind} is where they came from: declared (the site's config has an
+       example), page (another section of type {label}, such as “Film”, on the same page), or other (the entry titled {title} elsewhere
+       on the site, whose collection calls one entry {noun}, such as “page” or “post”). */
+    { id: "p7c9iyav", defaultMessage: "{kind, select, declared {{fields} from the site’s own example} page {{fields} from another {label} section on this page} other {{fields} from the “{title}” {noun}}}" },
+    { kind: from.kind, fields: joinAnd(fields), label, title: from.kind === "entry" ? from.title : "", noun: from.kind === "entry" ? from.noun : "" },
+  );
+}
 
 /**
  * The one sentence that tells the person what a new section borrowed and
@@ -343,10 +353,16 @@ export function borrowedNote(label: string, borrowed: readonly Borrowed[]): stri
   for (const item of borrowed) {
     const key = JSON.stringify(item.from);
     const group = groups.get(key) ?? { from: item.from, labels: [] };
-    const words = `the ${lowerFirst(item.label)}`;
+    // i18n: One field a new section took a value for, in a list in the note after adding a section (“the video and the poster”). {field} is the field's name from the site's config, in lower case.
+    const words = currentIntl().formatMessage({ id: "xf7mha5e", defaultMessage: "the {field}" }, { field: lowerFirst(item.label) });
     if (!group.labels.includes(words)) group.labels.push(words);
     groups.set(key, group);
   }
-  const parts = [...groups.values()].map((group) => `${joinAnd(group.labels)} ${fromWords(group.from, label)}`);
-  return `The new ${label} section starts with ${joinAnd(parts)}. Change ${borrowed.length === 1 ? "it" : "them"} in the form.`;
+  const parts = [...groups.values()].map((group) => groupWords(group.labels, group.from, label));
+  return currentIntl().formatMessage(
+    /* i18n: Toast body after adding a section that borrowed values so it can draw. {label} is the section type's name from the site's
+       config, such as “Film”; {parts} lists what it took and from where (“the video from the “Home” page”); {count} is how many values. */
+    { id: "selg5fna", defaultMessage: "{count, plural, one {The new {label} section starts with {parts}. Change it in the form.} other {The new {label} section starts with {parts}. Change them in the form.}}" },
+    { count: borrowed.length, label, parts: joinAnd(parts) },
+  );
 }

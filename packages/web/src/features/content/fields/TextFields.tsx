@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import { Input, Textarea } from "@/ui";
 import { oneLine, placeholderFor, type FieldProps } from "./common";
 import { asText, useBinding } from "./binding";
@@ -38,6 +39,7 @@ export function TextField({ field, path, showKey }: FieldProps) {
 
 /** `number`: typed as text so half-typed numbers ("1.", "-") don't jump; only real numbers are sent. */
 export function NumberField({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const { value, change, commit, focus } = useBinding(field, path);
   const stored = typeof value === "number" ? String(value) : asText(value);
   const [typed, setTyped] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function NumberField({ field, path, showKey }: FieldProps) {
   const invalid = typed !== null && typed.trim() !== "" && !Number.isFinite(Number(typed));
 
   return (
-    <FieldShell field={field} path={path} showKey={showKey} note={invalid ? "This isn’t a number yet, so it hasn’t been saved." : undefined}>
+    <FieldShell field={field} path={path} showKey={showKey} note={invalid ? /* i18n: Under a number field while what is typed isn't a number. */ intl.formatMessage({ id: "cq1bmrg1", defaultMessage: "This isn’t a number yet, so it hasn’t been saved." }) : undefined}>
       <Input
         inputMode="decimal"
         className="app-input--number"

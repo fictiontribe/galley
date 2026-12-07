@@ -8,7 +8,7 @@
  * names that change and offers its Undo.
  */
 import type { ArrangeDeclineCause, PageDrawState } from "@galley/core/types";
-import type { LastListAction } from "@/features/content/fields/items/listActions";
+import { nounValues, type LastListAction, type ListActionDone } from "@/features/content/fields/items/listActions";
 import { currentIntl } from "@/lib/intl";
 
 /** The four cases a person is told apart. */
@@ -42,6 +42,69 @@ export function failureCause(last: LastListAction | null, drawnAt: number | null
   return drawnAt <= last.at ? last : null;
 }
 
+/** Why a page stopped drawing, when a list action made here came just before: one sentence per action, with its Undo. */
+function failedAfter(action: ListActionDone): string {
+  const intl = currentIntl();
+  switch (action.kind) {
+    case "add":
+      if (action.added === null) {
+        return intl.formatMessage(
+          /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was added; an Undo button
+             follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the
+             site's config, in lower case, such as “question”. */
+          {
+            id: "eax2c70x",
+            defaultMessage:
+              "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+          },
+          nounValues(action.noun),
+        );
+      }
+      // English says "an" before a kind that starts with a vowel: two messages with one meaning, translated alike.
+      return /^[aeiou]/i.test(action.added)
+        ? intl.formatMessage(
+            /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows.
+               {added} is the kind of section added, a name from the site's config (“Image”), starting with a vowel; {kind} and
+               {one} as in the message without a kind. Translate it as the same message starting with a consonant. */
+            {
+              id: "or13vinp",
+              defaultMessage:
+                "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+            },
+            { ...nounValues(action.noun), added: action.added },
+          )
+        : intl.formatMessage(
+            /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows.
+               {added} is the kind of section added, a name from the site's config (“Film”); {kind} is section for a section of the
+               page, other for an item of a list, whose name {one} comes from the site's config, in lower case. */
+            {
+              id: "u9ybcf25",
+              defaultMessage:
+                "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+            },
+            { ...nounValues(action.noun), added: action.added },
+          );
+    case "move":
+      return intl.formatMessage(
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).
+        { id: "bzavg0s1", defaultMessage: "It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe." },
+        { name: action.name },
+      );
+    case "duplicate":
+      return intl.formatMessage(
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”).
+        { id: "w3vyce88", defaultMessage: "It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe." },
+        { name: action.name },
+      );
+    case "remove":
+      return intl.formatMessage(
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”).
+        { id: "m7jbyqzy", defaultMessage: "It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe." },
+        { name: action.name },
+      );
+  }
+}
+
 export interface DeclineWords {
   title: string;
   body: string;
@@ -63,20 +126,7 @@ export function declineWords(kind: DeclineKind, options: { cause?: ArrangeDeclin
         ? {
             // i18n: Heading over a page whose own code failed to render it, in the preview and the Arrange panel.
             title: intl.formatMessage({ id: "vr0ipv8o", defaultMessage: "This page couldn’t be drawn." }),
-            body:
-              options.after.index !== null
-                ? intl.formatMessage(
-                    /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section was added here; an Undo button follows.
-                       {what} names that change, in words the form's list actions write (“adding a Film section”). */
-                    { id: "geciysbe", defaultMessage: "It stopped drawing after {what}. Undo takes the section away again, or fill it in using the form. Your other changes are safe." },
-                    { what: options.after.what },
-                  )
-                : intl.formatMessage(
-                    /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section was moved, removed or copied here; an Undo button follows.
-                       {what} names that change, in words the form's list actions write, such as moving “Hero”. */
-                    { id: "todiq3r9", defaultMessage: "It stopped drawing after {what}. Undo puts the page back as it was. Your other changes are safe." },
-                    { what: options.after.what },
-                  ),
+            body: failedAfter(options.after.action),
           }
         : {
             // i18n: Heading over a page whose own code failed to render it, in the preview and the Arrange panel.

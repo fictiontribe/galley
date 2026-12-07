@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, type RefObject } from "react";
 import { Link } from "react-router-dom";
+import { useIntl } from "react-intl";
 import type { EntrySummary, MediaConfig } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
-import { relativeTime } from "@/lib/format";
+import { relativeTime, saidAsDate } from "@/lib/format";
 import { Badge, Icon, Menu, Tag, cx, type MenuItem } from "@/ui";
 import { thumbnailSource } from "@/features/media/mediaPaths";
 import { ListRowAdditions, useHasListRowAdditions } from "@/additions/places";
@@ -39,18 +40,20 @@ function displayDate(value: string): string {
 }
 
 export function StatusBadges({ entry }: { entry: Pick<EntrySummary, "status" | "draft"> }) {
+  const intl = useIntl();
   return (
     <>
-      {entry.draft ? <Tag variant="outline">Draft</Tag> : null}
-      {entry.status === "added" ? <Badge tone="insert">New</Badge> : null}
-      {entry.status === "modified" ? <Badge tone="change">Edited</Badge> : null}
-      {entry.status === "deleted" ? <Badge tone="delete">Deleted</Badge> : null}
+      {entry.draft ? <Tag variant="outline">{/* i18n: Tag on an entry marked as a draft in the site's content (not shown on the site). Short. */ intl.formatMessage({ id: "cktm2ng3", defaultMessage: "Draft" })}</Tag> : null}
+      {entry.status === "added" ? <Badge tone="insert">{/* i18n: Badge on an entry added since the last publish. Short. */ intl.formatMessage({ id: "bdb8sumb", defaultMessage: "New" })}</Badge> : null}
+      {entry.status === "modified" ? <Badge tone="change">{/* i18n: Badge on an entry changed since the last publish. Short. */ intl.formatMessage({ id: "tfrulysk", defaultMessage: "Edited" })}</Badge> : null}
+      {entry.status === "deleted" ? <Badge tone="delete">{/* i18n: Badge on an entry deleted since the last publish. Short. */ intl.formatMessage({ id: "oyrfrvkm", defaultMessage: "Deleted" })}</Badge> : null}
     </>
   );
 }
 
 /** One entry in the collection list: a link that opens the editor, plus a menu. */
 export const EntryRow = memo(function EntryRow({ siteId, entry, index, top, columns, active, media, onActivate, onDelete, siteUrl, openSite, focusRequest }: EntryRowProps) {
+  const intl = useIntl();
   const link = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (!active || !focusRequest?.current) return;
@@ -61,10 +64,10 @@ export const EntryRow = memo(function EntryRow({ siteId, entry, index, top, colu
   const thumb = columns.thumb && entry.image ? thumbnailSource(entry.image, media, (path) => rawFileUrl(siteId, path)) : null;
   const live = entry.url ? siteUrl(entry.url) : null;
   const items: MenuItem[] = [
-    { id: "open", label: "Open", icon: "page", onSelect: () => document.getElementById(`row-${index}`)?.click() },
-    { id: "site", label: "Open on the site", icon: "external", disabled: !live, onSelect: () => live && (openSite && entry.url ? openSite(entry.url) : window.open(live, "_blank", "noopener")) },
+    { id: "open", label: /* i18n: Item in an entry's menu in a collection's list: open it in the editor. Short. */ intl.formatMessage({ id: "n8yedmub", defaultMessage: "Open" }), icon: "page", onSelect: () => document.getElementById(`row-${index}`)?.click() },
+    { id: "site", label: /* i18n: Item in an entry's menu in a collection's list: open its page on the site in a new tab. Short. */ intl.formatMessage({ id: "mfi9r76a", defaultMessage: "Open on the site" }), icon: "external", disabled: !live, onSelect: () => live && (openSite && entry.url ? openSite(entry.url) : window.open(live, "_blank", "noopener")) },
     { kind: "separator", id: "sep" },
-    { id: "delete", label: "Delete…", icon: "trash", tone: "danger", disabled: entry.status === "deleted", onSelect: () => onDelete(entry) },
+    { id: "delete", label: /* i18n: Item in an entry's menu in a collection's list: delete it (asks first). Short. */ intl.formatMessage({ id: "be4r4skl", defaultMessage: "Delete…" }), icon: "trash", tone: "danger", disabled: entry.status === "deleted", onSelect: () => onDelete(entry) },
   ];
 
   const withAdditions = useHasListRowAdditions();
@@ -94,15 +97,23 @@ export const EntryRow = memo(function EntryRow({ siteId, entry, index, top, colu
         </span>
       ) : null}
       {columns.date ? <span className="app-row__date">{entry.date ? displayDate(entry.date) : "—"}</span> : null}
-      <span className="app-row__status" title={`Changed ${relativeTime(entry.modifiedAt)}`}>
+      <span
+        className="app-row__status"
+        title={
+          saidAsDate(entry.modifiedAt)
+            ? /* i18n: Tooltip of an entry's status in a collection's list. {when} is a date and time, such as “12 Mar, 14:05”. */ intl.formatMessage({ id: "v4tgucvg", defaultMessage: "Changed {when}" }, { when: relativeTime(entry.modifiedAt) })
+            : /* i18n: Tooltip of an entry's status in a collection's list. {when} is how long ago, such as “2 min ago” or “yesterday”. */ intl.formatMessage({ id: "zg0bpp8f", defaultMessage: "Changed {when}" }, { when: relativeTime(entry.modifiedAt) })
+        }
+      >
         <StatusBadges entry={entry} />
       </span>
       <Menu
-        label={`${entry.title} options`}
+        // i18n: Screen reader name of an entry's menu in a collection's list. {title} is the entry's title.
+        label={intl.formatMessage({ id: "ghg9x0sx", defaultMessage: "{title} options" }, { title: entry.title })}
         placement="bottom-end"
         items={items}
         trigger={(props) => (
-          <button {...props} type="button" tabIndex={active ? 0 : -1} className="g-btn g-btn--quiet g-btn--sm g-btn--icon app-row__menu" aria-label={`More for ${entry.title}`}>
+          <button {...props} type="button" tabIndex={active ? 0 : -1} className="g-btn g-btn--quiet g-btn--sm g-btn--icon app-row__menu" aria-label={/* i18n: Screen reader name of the button that opens an entry's menu in a collection's list. {title} is the entry's title. */ intl.formatMessage({ id: "ks9mjdnn", defaultMessage: "More for {title}" }, { title: entry.title })}>
             <Icon name="more" />
           </button>
         )}

@@ -5,8 +5,8 @@ import { declineKind, declineWords, failureCause } from "@/features/builder/decl
 const drawn: PageDrawState = { state: "drawn", status: 200, message: null };
 const failed: PageDrawState = { state: "failed", status: 500, message: "ENOENT: no such file or directory, open '/site/public/video/-poster.webp'" };
 const unavailable: PageDrawState = { state: "unavailable", status: 502, message: null };
-const added = { what: "adding a Film section", at: 2000, path: ["sections"], index: 3 };
-const moved = { what: "moving “Hero”", at: 2000, path: ["sections"], index: null };
+const added = { action: { kind: "add" as const, noun: "section" as const, added: "Film" }, at: 2000, path: ["sections"], index: 3 };
+const moved = { action: { kind: "move" as const, name: "Hero" }, at: 2000, path: ["sections"], index: null };
 
 describe("why a page can't be arranged", () => {
   it("tells the four cases apart", () => {

@@ -1,15 +1,16 @@
 import { memo, useEffect, useRef, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { FieldPath, JsonValue } from "@galley/core/types";
+import { useIntl } from "react-intl";
 import { EditMark, Icon, Menu, ProofMark, cx, type MenuItem } from "@/ui";
 import { FormIcon } from "@/ui/form/FormIcon";
 import { ToolButton } from "@/ui/form/ToolButton";
-import { count } from "@/lib/format";
 import { SectionHeaderAdditions } from "@/additions/places";
 import { useChangeKind, useEditCount, useForm, useFormValue } from "../../form/context";
+import { nounValues, type ItemNoun } from "./listActions";
 
 /** What a card asks its list to do. Stable across renders (methods read the latest list). */
 export interface ItemController {
-  noun: string;
+  noun: ItemNoun;
   toggle: (id: string) => void;
   move: (from: number, to: number, id: string) => void;
   duplicate: (index: number) => void;
@@ -41,24 +42,30 @@ export interface ItemCardProps {
 }
 
 function ItemEditMark({ path }: { path: FieldPath }) {
+  const intl = useIntl();
   const edits = useEditCount(path);
   const kind = useChangeKind(path);
   if (edits === 0) return null;
   if (kind === "added") return <EditMark kind="new" className="app-card-mark" />;
   // Only moved (nothing inside changed): say so.
   if (kind === "moved" && edits === 1) return <EditMark kind="moved" className="app-card-mark" />;
-  return <EditMark className="app-card-mark">{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>;
+  return (
+    <EditMark className="app-card-mark">
+      {/* i18n: Badge on a section or list item's card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "nemmb80a", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}
+    </EditMark>
+  );
 }
 
 /** One section (or list item): a folded head with its label and summary, the fields inside when open. */
 export const ItemCard = memo(function ItemCard({ id, index, total, listPath, open, focusToken, dropEdge, dragging, controller, describe, renderBody }: ItemCardProps) {
+  const intl = useIntl();
   const { siteId, entryPath } = useForm();
   const itemPath = [...listPath, index];
   const item = useFormValue(itemPath);
   const head = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const { label, summary, key } = describe(item, index);
-  const noun = controller.noun;
+  const noun = nounValues(controller.noun);
 
   useEffect(() => {
     if (focusToken > 0) head.current?.focus();
@@ -72,11 +79,30 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
   };
 
   const menu: MenuItem[] = [
-    { id: "above", label: `Add ${noun} above`, icon: "plus", onSelect: () => controller.addAt(index) },
-    { id: "below", label: `Add ${noun} below`, icon: "plus", onSelect: () => controller.addAt(index + 1) },
-    { id: "duplicate", label: "Duplicate", icon: "copy", onSelect: () => controller.duplicate(index) },
+    {
+      id: "above",
+      // i18n: Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.
+      label: intl.formatMessage({ id: "vpoq5nn9", defaultMessage: "{kind, select, section {Add section above} other {Add {one} above}}" }, noun),
+      icon: "plus",
+      onSelect: () => controller.addAt(index),
+    },
+    {
+      id: "below",
+      // i18n: Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.
+      label: intl.formatMessage({ id: "onqvi2rl", defaultMessage: "{kind, select, section {Add section below} other {Add {one} below}}" }, noun),
+      icon: "plus",
+      onSelect: () => controller.addAt(index + 1),
+    },
+    { id: "duplicate", label: /* i18n: Item in a section or list item's menu: add a copy right below it. Short. */ intl.formatMessage({ id: "zcci10tx", defaultMessage: "Duplicate" }), icon: "copy", onSelect: () => controller.duplicate(index) },
     { kind: "separator", id: "sep" },
-    { id: "remove", label: `Remove ${noun}`, icon: "trash", tone: "danger", onSelect: () => controller.remove(index) },
+    {
+      id: "remove",
+      // i18n: Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.
+      label: intl.formatMessage({ id: "sge968zk", defaultMessage: "{kind, select, section {Remove section} other {Remove {one}}}" }, noun),
+      icon: "trash",
+      tone: "danger",
+      onSelect: () => controller.remove(index),
+    },
   ];
 
   return (
@@ -91,7 +117,8 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
         <span
           className="app-card__grip"
           draggable
-          title={`Drag to move this ${noun}`}
+          // i18n: Tooltip of the grip on a section or list item's card. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case.
+          title={intl.formatMessage({ id: "swprb4pl", defaultMessage: "{kind, select, section {Drag to move this section} other {Drag to move this {one}}}" }, noun)}
           aria-hidden="true"
           onDragStart={(event) => {
             if (card.current) event.dataTransfer.setDragImage(card.current, 24, 18);
@@ -116,24 +143,42 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
           <ProofMark kind="chevron" className={cx("app-card__chevron", !open && "app-card__chevron--closed")} />
           <span className="app-card__titles">
             <span className="app-card__label">{label}</span>
-            <span className={cx("app-card__summary", !summary && "app-card__summary--empty")}>{summary || "Empty"}</span>
+            <span className={cx("app-card__summary", !summary && "app-card__summary--empty")}>{summary || /* i18n: On a folded section or list item's card in place of its text, while it has none. Short. */ intl.formatMessage({ id: "kjdadwje", defaultMessage: "Empty" })}</span>
           </span>
           <span className="g-sr">
-            , {noun} {index + 1} of {total}. Alt and arrow keys move it.
+            {intl.formatMessage(
+              /* i18n: Read by screen readers after a card's label and text, so it starts with a comma. {kind} is section for a section of the page,
+                 other for an item of a list, whose name {one} comes from the site's config, in lower case. {number} is its place, counted from 1, of {total}. Alt is the key. */
+              { id: "eod54ryd", defaultMessage: "{kind, select, section {, section {number} of {total}. Alt and arrow keys move it.} other {, {one} {number} of {total}. Alt and arrow keys move it.}}" },
+              { ...noun, number: index + 1, total },
+            )}
           </span>
         </button>
         <SectionHeaderAdditions siteId={siteId} entryPath={entryPath} listPath={listPath} index={index} open={open} />
         <ItemEditMark path={itemPath} />
         <span className="g-field__key app-card__key">{key}</span>
         <span className="app-card__actions">
-          <ToolButton icon="arrow-up" label={`Move ${noun} up`} disabled={index === 0} onClick={() => controller.move(index, index - 1, id)} />
-          <ToolButton icon="arrow-down" label={`Move ${noun} down`} disabled={index === total - 1} onClick={() => controller.move(index, index + 1, id)} />
+          <ToolButton
+            icon="arrow-up"
+            // i18n: Button on a section or list item's card (tooltip and screen reader name). {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.
+            label={intl.formatMessage({ id: "f3y0o8o3", defaultMessage: "{kind, select, section {Move section up} other {Move {one} up}}" }, noun)}
+            disabled={index === 0}
+            onClick={() => controller.move(index, index - 1, id)}
+          />
+          <ToolButton
+            icon="arrow-down"
+            // i18n: Button on a section or list item's card (tooltip and screen reader name). {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.
+            label={intl.formatMessage({ id: "ub7b92yc", defaultMessage: "{kind, select, section {Move section down} other {Move {one} down}}" }, noun)}
+            disabled={index === total - 1}
+            onClick={() => controller.move(index, index + 1, id)}
+          />
           <Menu
-            label={`${label} options`}
+            // i18n: Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.
+            label={intl.formatMessage({ id: "mfixeoyk", defaultMessage: "{label} options" }, { label })}
             placement="bottom-end"
             items={menu}
             trigger={(props) => (
-              <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={`More for ${label}`}>
+              <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={/* i18n: Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. */ intl.formatMessage({ id: "busvbvhd", defaultMessage: "More for {label}" }, { label })}>
                 <Icon name="more" />
               </button>
             )}

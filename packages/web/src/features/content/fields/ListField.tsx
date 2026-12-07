@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Field, FieldPath, JsonValue } from "@galley/core/types";
-import { count } from "@/lib/format";
+import { useIntl } from "react-intl";
+import { plural } from "@/lib/format";
 import type { DataSourceSummary } from "@galley/core/api";
 import { Button, EditMark, IconButton, Input, Skeleton } from "@/ui";
 import { ToolButton } from "@/ui/form/ToolButton";
@@ -23,6 +24,7 @@ const EMPTY: JsonValue[] = [];
 const NO_FIELDS: Field[] = [];
 
 function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus, source }: { of: Field; path: FieldPath; index: number; total: number; label: string; onMove: (from: number, to: number) => void; onRemove: (index: number) => void; autoFocus: boolean; source: DataSourceSummary | null }) {
+  const intl = useIntl();
   const { value, change, commit, focus } = useBinding({ ...of, required: true }, path, Boolean(source));
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -50,17 +52,42 @@ function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus,
           onFocus={focus}
         />
       )}
-      <ToolButton icon="arrow-up" label={`Move ${label.toLowerCase()} ${index + 1} up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
-      <ToolButton icon="arrow-down" label={`Move ${label.toLowerCase()} ${index + 1} down`} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
-      <IconButton icon="close" label={`Remove ${label.toLowerCase()} ${index + 1}`} onClick={() => onRemove(index)} />
+      <ToolButton
+        icon="arrow-up"
+        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
+        label={intl.formatMessage({ id: "wx9tw718", defaultMessage: "Move {item} {number} up" }, { item: label.toLowerCase(), number: index + 1 })}
+        disabled={index === 0}
+        onClick={() => onMove(index, index - 1)}
+      />
+      <ToolButton
+        icon="arrow-down"
+        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
+        label={intl.formatMessage({ id: "bo72i39v", defaultMessage: "Move {item} {number} down" }, { item: label.toLowerCase(), number: index + 1 })}
+        disabled={index === total - 1}
+        onClick={() => onMove(index, index + 1)}
+      />
+      <IconButton
+        icon="close"
+        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
+        label={intl.formatMessage({ id: "v1yyy5dx", defaultMessage: "Remove {item} {number}" }, { item: label.toLowerCase(), number: index + 1 })}
+        onClick={() => onRemove(index)}
+      />
     </li>
   );
 }
 
 /** A list of short values (strings, links, numbers): one compact row each. */
 function SimpleList({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const { store } = useForm();
-  const of = field.of ?? { key: "item", label: "Item", type: "string", required: false, source: "inferred" };
+  const of: Field = field.of ?? {
+    key: "item",
+    // i18n: What one item of a list is called when the site's config doesn't say; it shows in the rows' button names (“Move item 1 up”) and on the Add button, in lower case.
+    label: intl.formatMessage({ id: "ayu1l0h9", defaultMessage: "Item" }),
+    type: "string",
+    required: false,
+    source: "inferred",
+  };
   const value = useFormValue(path);
   const items = Array.isArray(value) ? value : EMPTY;
   const { ids, expect } = useItemIds(items);
@@ -100,34 +127,35 @@ function SimpleList({ field, path, showKey }: FieldProps) {
         </ol>
       ) : null}
       <Button size="sm" variant="quiet" icon="plus" className="app-add" onClick={add}>
-        Add {of.label.toLowerCase()}
+        {/* i18n: Button under a list field that adds a row. {item} is what the site calls one item, in lower case, such as “tag”. Short. */ intl.formatMessage({ id: "gs59lwu0", defaultMessage: "Add {item}" }, { item: of.label.toLowerCase() })}
       </Button>
     </FieldShell>
   );
 }
 
 /** A list of groups (FAQ questions, pricing plans, links): folding cards, reorderable. */
-function CardList({ field, path, showKey }: FieldProps) {
+function CardList({ field, of, path, showKey }: FieldProps & { of: Field }) {
+  const intl = useIntl();
   const { store } = useForm();
-  const of = field.of;
   const value = useFormValue(path);
   const length = Array.isArray(value) ? value.length : 0;
   const edits = useEditCount(path);
   const [added, setAdded] = useState<{ index: number; token: number } | null>(null);
-  const noun = (of?.label ?? "Item").toLowerCase();
+  const one = of.label.toLowerCase();
+  const noun = useMemo(() => ({ one }), [one]);
   const pathRef = useRef(path);
   pathRef.current = path;
 
   const describe = useCallback(
     (item: JsonValue | undefined, index: number) => ({
-      label: `${of?.label ?? "Item"} ${index + 1}`,
-      summary: itemSummary(item, of?.fields),
+      label: `${of.label} ${index + 1}`,
+      summary: itemSummary(item, of.fields),
       key: `${field.key}[${index}]`,
     }),
     [of, field.key],
   );
   const renderBody = useCallback(
-    (itemPath: FieldPath) => (of?.type === "object" ? <FieldList fields={of.fields ?? NO_FIELDS} basePath={itemPath} /> : of ? <FieldControl field={of} path={itemPath} /> : null),
+    (itemPath: FieldPath) => (of.type === "object" ? <FieldList fields={of.fields ?? NO_FIELDS} basePath={itemPath} /> : <FieldControl field={of} path={itemPath} />),
     [of],
   );
   const onAdd = useCallback(
@@ -146,14 +174,21 @@ function CardList({ field, path, showKey }: FieldProps) {
           {field.required ? <RequiredMark /> : null}
         </span>
         {showKey ? <span className="g-field__key">{field.key}</span> : null}
-        <span className="g-hint">{count(length, noun)}</span>
+        <span className="g-hint">
+          {intl.formatMessage(
+            /* i18n: Beside a list field's name in the form: how many items it has. {one} and {many} are what the site calls one and many items,
+               in lower case, such as “question” and “questions”. */
+            { id: "bb4eqocp", defaultMessage: "{count, plural, one {# {one}} other {# {many}}}" },
+            { count: length, one, many: plural(one) },
+          )}
+        </span>
         {edits > 0 ? (
-          <EditMark>{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
+          <EditMark>{/* i18n: Badge beside a list field in the form: how many of its items' fields were edited since the last publish. Short. */ intl.formatMessage({ id: "jcstthcs", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}</EditMark>
         ) : null}
       </div>
       <ItemCards path={path} noun={noun} describe={describe} renderBody={renderBody} onAdd={onAdd} added={added} />
       <Button size="sm" variant="quiet" icon="plus" className="app-add" onClick={() => onAdd(length)}>
-        Add {noun}
+        {/* i18n: Button under a list field that adds an item. {item} is what the site calls one item, in lower case, such as “question”. Short. */ intl.formatMessage({ id: "i7ri1pto", defaultMessage: "Add {item}" }, { item: one })}
       </Button>
     </section>
   );
@@ -163,5 +198,5 @@ function CardList({ field, path, showKey }: FieldProps) {
 export function ListField(props: FieldProps) {
   const of = props.field.of;
   if (!of || SIMPLE.has(of.type)) return <SimpleList {...props} />;
-  return <CardList {...props} />;
+  return <CardList {...props} of={of} />;
 }

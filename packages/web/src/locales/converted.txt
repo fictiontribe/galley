@@ -12,3 +12,4 @@ src/features/chat
 src/features/deploy
 src/features/preview
 src/features/builder
+src/features/content

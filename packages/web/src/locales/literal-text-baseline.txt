@@ -9,7 +9,6 @@ src/components 7
 src/features 1
 src/features/accounts 232
 src/features/brand 209
-src/features/content 231
 src/features/editor 23
 src/features/forms 705
 src/features/hosting 189

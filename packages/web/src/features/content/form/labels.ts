@@ -3,6 +3,7 @@
  * using the site's own labels and section types.
  */
 import type { Field, FieldPath, JsonValue } from "@galley/core/types";
+import { currentIntl } from "@/lib/intl";
 import { applyOpsLocal, type DataOp } from "./ops";
 import { getAt, type JsonObject } from "./paths";
 import { blockLabel, blockTypeOf } from "./summary";
@@ -24,7 +25,7 @@ export function labelForPath(fields: readonly Field[], data: JsonValue, path: Fi
         parts.push(blockLabel(item, current));
         level = blockTypeOf(item, current)?.fields;
       } else {
-        parts.push(`${current?.of?.label ?? "Item"} ${segment + 1}`);
+        parts.push(`${current?.of?.label ?? /* i18n: What one item of a list is called when the site's config doesn't say, in a field's place such as “Links › Item 2 › URL”. Short. */ currentIntl().formatMessage({ id: "c6jy8iyp", defaultMessage: "Item" })} ${segment + 1}`);
         level = current?.of?.fields;
       }
       current = undefined;
@@ -39,12 +40,19 @@ export function labelForPath(fields: readonly Field[], data: JsonValue, path: Fi
 
 /** A short, readable version of a value for "what you typed" lists. */
 export function previewValue(value: JsonValue | undefined): string {
-  if (value === undefined) return "cleared";
+  if (value === undefined) return /* i18n: In the list of edits that weren't saved, beside a field the person emptied. */ currentIntl().formatMessage({ id: "f98qwxf6", defaultMessage: "cleared" });
   if (typeof value === "string") return value.length > 80 ? `“${value.slice(0, 78)}…”` : `“${value}”`;
-  if (typeof value === "boolean") return value ? "on" : "off";
+  if (typeof value === "boolean")
+    return value
+      ? /* i18n: In the list of edits that weren't saved, beside a switch the person turned on. */ currentIntl().formatMessage({ id: "c8vrx5cj", defaultMessage: "on" })
+      : /* i18n: In the list of edits that weren't saved, beside a switch the person turned off. */ currentIntl().formatMessage({ id: "cns4dapf", defaultMessage: "off" });
   if (typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.every((item) => typeof item === "string") ? value.join(", ") : `${value.length} items`;
-  return "a group of fields";
+  if (Array.isArray(value))
+    return value.every((item) => typeof item === "string")
+      ? value.join(", ")
+      : /* i18n: In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has. */ currentIntl().formatMessage({ id: "wacidki7", defaultMessage: "{count, plural, other {# items}}" }, { count: value.length });
+  // i18n: In the list of edits that weren't saved, beside a group of fields the person changed.
+  return currentIntl().formatMessage({ id: "y5nrej6b", defaultMessage: "a group of fields" });
 }
 
 /** A reorder, addition or removal that a conflict kept from being saved, with the data it was made on. */
@@ -65,10 +73,16 @@ export function describeStructureLoss(fields: readonly Field[], loss: StructureL
   const list = labelForPath(fields, data, op.path);
   if (op.op === "insert") {
     const after = applyOpsLocal(data, [op]);
-    return `Added “${lastPart(labelForPath(fields, after, [...op.path, op.index]))}” to ${list}`;
+    const item = lastPart(labelForPath(fields, after, [...op.path, op.index]));
+    // i18n: One addition that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Steps”; {list} is where, such as “Sections” or “Links › Item 2”.
+    return currentIntl().formatMessage({ id: "c9ms0kv0", defaultMessage: "Added “{item}” to {list}" }, { item, list });
   }
   if (op.op === "move") {
-    return `Moved “${lastPart(labelForPath(fields, data, [...op.path, op.from]))}” in ${list} (to position ${op.to + 1})`;
+    const item = lastPart(labelForPath(fields, data, [...op.path, op.from]));
+    // i18n: One move that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Hero”; {list} is where, such as “Sections”; {position} is the place it was moved to, counted from 1.
+    return currentIntl().formatMessage({ id: "krzl0ao6", defaultMessage: "Moved “{item}” in {list} (to position {position})" }, { item, list, position: op.to + 1 });
   }
-  return `Removed “${lastPart(labelForPath(fields, data, [...op.path, op.index]))}” from ${list}`;
+  const item = lastPart(labelForPath(fields, data, [...op.path, op.index]));
+  // i18n: One removal that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Item 2”; {list} is where, such as “Features”.
+  return currentIntl().formatMessage({ id: "nw75874d", defaultMessage: "Removed “{item}” from {list}" }, { item, list });
 }

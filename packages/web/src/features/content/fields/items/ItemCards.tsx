@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FieldPath, JsonValue } from "@galley/core/types";
+import { currentIntl } from "@/lib/intl";
 import { useForm, useFormState, useFormValue } from "../../form/context";
 import { insertId, moveId, removeId } from "../../form/ids";
 import { pathKey, startsWith } from "../../form/paths";
 import { startEdgeAutoScroll } from "./autoScroll";
 import { ItemCard, type ItemController } from "./ItemCard";
-import { listActions, onListChange } from "./listActions";
+import { listActions, nounValues, onListChange, type ItemNoun } from "./listActions";
 import type { ListChange } from "./listPlan";
 import { dropTarget, isLowerHalf } from "./reorder";
 import { useItemIds } from "./useItemIds";
@@ -13,8 +14,8 @@ import { useItemIds } from "./useItemIds";
 export interface ItemCardsProps {
   /** Path of the list. */
   path: FieldPath;
-  /** "section" or "item" — used in labels ("Move section up"). */
-  noun: string;
+  /** What one item is called, in labels ("Move section up"). */
+  noun: ItemNoun;
   /** Type label, one-line summary and mono key for a card's head. Keep it stable (useCallback). */
   describe: (item: JsonValue | undefined, index: number) => { label: string; summary: string; key: string };
   renderBody: (itemPath: FieldPath, item: JsonValue | undefined) => ReactNode;
@@ -130,7 +131,15 @@ export function ItemCards({ path, noun, describe, renderBody, onAdd, added }: It
       select,
       dragStart: (index, event) => {
         event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("text/plain", `${noun} ${index + 1}`);
+        event.dataTransfer.setData(
+          "text/plain",
+          currentIntl().formatMessage(
+            /* i18n: The text a dragged section or list item carries, seen only if it is dropped outside the form. {kind} is section for
+               a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. {number} is its place, counted from 1. */
+            { id: "wghc4wk1", defaultMessage: "{kind, select, section {section {number}} other {{one} {number}}}" },
+            { ...nounValues(noun), number: index + 1 },
+          ),
+        );
         setDrag({ from: index, over: index, after: false });
       },
       dragOver: (index, event) => {
