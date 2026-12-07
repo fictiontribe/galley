@@ -6,17 +6,25 @@ import type { Collection, Field, FieldChange, FileChange, JsonValue } from "@gal
 import { plainFieldLabel } from "@/features/preview/clickToEdit";
 import { PRODUCT } from "@galley/core/brand";
 import { scriptName } from "@/features/scripts/logic/entries";
-import { SITE_SETTINGS_LABEL, count, entryName, fileName, friendlyLabel } from "@/lib/format";
+import { entryName, fileName, friendlyLabel, numberText } from "@/lib/format";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export type ChangeGroupId = "content" | "media" | "code";
 
 export interface ChangeGroup {
   id: ChangeGroupId;
-  label: string;
   files: FileChange[];
 }
 
-const GROUP_LABELS: Record<ChangeGroupId, string> = { content: "Content", media: "Media", code: "Code & settings" };
+/** Each group's name, formatted where it shows: the heading of its part of Proof's list, and the eyebrow over a change. */
+export const GROUP_LABELS: Record<ChangeGroupId, Descriptor> = {
+  // i18n: On Proof, the heading over the changes to pages and entries, and the label over one of them. Short.
+  content: message({ id: "qqj7jw8u", defaultMessage: "Content" }),
+  // i18n: On Proof, the heading over the changes to images and other media files, and the label over one of them. Short.
+  media: message({ id: "a4nlzbe8", defaultMessage: "Media" }),
+  // i18n: On Proof, the heading over the changes to the site's code and settings files, and the label over one of them. Short.
+  code: message({ id: "vmums45h", defaultMessage: "Code & settings" }),
+};
 
 /** Site-wide data (settings, navigation) counts as settings, not as a page. */
 const isSettings = (change: FileChange, collections: Collection[]) => collections.some((collection) => collection.id === change.collection && collection.kind === "data");
@@ -33,7 +41,6 @@ export function groupChanges(files: FileChange[], collections: Collection[] = []
   return order
     .map((id) => ({
       id,
-      label: GROUP_LABELS[id],
       files: files.filter((file) => groupOf(file, collections) === id).sort((a, b) => titleOf(a, collections).localeCompare(titleOf(b, collections)) || a.path.localeCompare(b.path)),
     }))
     .filter((group) => group.files.length > 0);
@@ -45,7 +52,7 @@ export function groupChanges(files: FileChange[], collections: Collection[] = []
  * the site's settings file, an image's file name.
  */
 export function titleOf(change: FileChange, collections: Collection[] = []): string {
-  if (change.path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (change.path === PRODUCT.configFile) return friendlyLabel(PRODUCT.configFile);
   const data = collections.find((collection) => collection.id === change.collection && collection.kind === "data");
   if (data) return data.label;
   if (change.title) return entryName(change.path, change.title);
@@ -104,28 +111,42 @@ export function itemName(value: JsonValue | undefined): string | null {
  * was added, so it isn't marked as inserted text.
  */
 export function valueWords(value: JsonValue | undefined, typeLabels?: ReadonlyMap<string, string>): { text: string; summary: boolean } {
+  const intl = currentIntl();
   const plain = (text: string) => ({ text, summary: false });
-  if (value === undefined || value === null || value === "") return plain("Empty");
+  if (value === undefined || value === null || value === "") return plain(/* i18n: On Proof, a field's value before or after a change when it has none. */ intl.formatMessage({ id: "r62xhi6j", defaultMessage: "Empty" }));
   if (typeof value === "string") return plain(value);
-  if (typeof value === "number") return plain(value.toLocaleString());
-  if (typeof value === "boolean") return plain(value ? "Yes" : "No");
+  if (typeof value === "number") return plain(numberText(value));
+  if (typeof value === "boolean") {
+    return plain(
+      value
+        ? /* i18n: On Proof, the value of a switched-on yes/no field, before or after a change. */ intl.formatMessage({ id: "fclshk2o", defaultMessage: "Yes" })
+        : /* i18n: On Proof, the value of a switched-off yes/no field, before or after a change. */ intl.formatMessage({ id: "epoaz8g9", defaultMessage: "No" }),
+    );
+  }
   if (Array.isArray(value)) {
-    if (value.length === 0) return plain("None");
+    if (value.length === 0) return plain(/* i18n: On Proof, the value of an empty list field, before or after a change. */ intl.formatMessage({ id: "pucrkzbw", defaultMessage: "None" }));
     if (value.every((item) => typeof item === "string" || typeof item === "number")) return plain(value.join(", "));
-    return { text: value.length === 1 ? "1 item" : `${value.length} items`, summary: true };
+    return { text: /* i18n: On Proof, a list's value before or after a change, said as how many items it holds (sections, cards, links). */ intl.formatMessage({ id: "zhe90nw7", defaultMessage: "{count, plural, one {# item} other {# items}}" }, { count: value.length }), summary: true };
   }
   const type = typeof value.type === "string" ? value.type : typeof value._type === "string" ? value._type : null;
   const nameKey = NAME_KEYS.find((key) => typeof value[key] === "string" && value[key] !== "");
   const name = nameKey ? String(value[nameKey]) : null;
   const short = name && name.length > 60 ? `${name.slice(0, 57).trimEnd()}…` : name;
   const kind = type ? (typeLabels?.get(type) ?? `${type.charAt(0).toUpperCase()}${type.slice(1).replace(/[-_]/g, " ")}`) : null;
-  if (kind && short) return plain(`${kind} · “${short}”`);
+  if (kind && short) {
+    return plain(
+      intl.formatMessage(
+        // i18n: On Proof, a section or list item before or after a change: {kind} is its type as the site names it (“Hero”, “FAQ”), {name} its heading or title, as written.
+        { id: "pgvwzzp9", defaultMessage: "{kind} · “{name}”" },
+        { kind, name: short },
+      ),
+    );
+  }
   if (kind) return plain(kind);
-  if (short) return plain(`“${short}”`);
+  if (short) return plain(/* i18n: On Proof, a list item before or after a change, by its heading or title as written ({name}), in quotation marks. */ intl.formatMessage({ id: "qcpc9ndz", defaultMessage: "“{name}”" }, { name: short }));
   const named = itemName(value);
   if (named) return plain(named);
-  const keys = Object.keys(value).length;
-  return { text: keys === 1 ? "1 detail" : `${keys} details`, summary: true };
+  return { text: /* i18n: On Proof, a group of fields' value before or after a change, said as how many details it holds. */ intl.formatMessage({ id: "a88r44du", defaultMessage: "{count, plural, one {# detail} other {# details}}" }, { count: Object.keys(value).length }), summary: true };
 }
 
 /**
@@ -215,28 +236,41 @@ export interface DiscardCopy {
 
 /** The confirmation for discarding one file's changes, per voice.md (a deleted file is put back). */
 export function discardCopy(change: FileChange, collections: Collection[] = []): DiscardCopy {
-  const title = titleOf(change, collections);
+  const intl = currentIntl();
+  const name = titleOf(change, collections);
   if (change.status === "deleted") {
     return {
-      title: `Put back ${title}?`,
-      body: `${title} comes back as it was when it was last published.`,
-      confirmLabel: "Put back",
-      busyLabel: "Putting back…",
+      // i18n: Title of the dialog on Proof that brings back a file deleted since the last publish. {name} is the page or file's name.
+      title: intl.formatMessage({ id: "od5z3d6l", defaultMessage: "Put back {name}?" }, { name }),
+      // i18n: Body of the dialog on Proof that brings back a deleted file. {name} is the page or file's name.
+      body: intl.formatMessage({ id: "bmu52yu9", defaultMessage: "{name} comes back as it was when it was last published." }, { name }),
+      // i18n: Confirm button of the dialog on Proof that brings back a deleted file. Short.
+      confirmLabel: intl.formatMessage({ id: "ojt1g5dy", defaultMessage: "Put back" }),
+      // i18n: The same button while the file comes back. Short.
+      busyLabel: intl.formatMessage({ id: "vtru1zdw", defaultMessage: "Putting back…" }),
     };
   }
   if (change.status === "added") {
     return {
-      title: `Discard ${title}?`,
-      body: `${title} hasn’t been published, so it will be removed. Everything else stays as it is.`,
-      confirmLabel: "Discard",
-      busyLabel: "Discarding…",
+      // i18n: Title of the dialog on Proof that throws away a page or file added since the last publish. {name} is its name.
+      title: intl.formatMessage({ id: "cmn5p90y", defaultMessage: "Discard {name}?" }, { name }),
+      // i18n: Body of the dialog on Proof that throws away a page or file never published. {name} is its name.
+      body: intl.formatMessage({ id: "h4f59j1j", defaultMessage: "{name} hasn’t been published, so it will be removed. Everything else stays as it is." }, { name }),
+      // i18n: Confirm button of the dialog on Proof that throws away a new page or file. Short.
+      confirmLabel: intl.formatMessage({ id: "c3qwdtxz", defaultMessage: "Discard" }),
+      // i18n: The same button while it is thrown away. Short.
+      busyLabel: intl.formatMessage({ id: "xjxl1ntr", defaultMessage: "Discarding…" }),
     };
   }
   return {
-    title: `Discard the changes to ${title}?`,
-    body: `This removes your unpublished edits to ${title}. What’s already published stays as it is.`,
-    confirmLabel: "Discard changes",
-    busyLabel: "Discarding…",
+    // i18n: Title of the dialog on Proof that throws away the unpublished changes to one page or file. {name} is its name.
+    title: intl.formatMessage({ id: "pktczepc", defaultMessage: "Discard the changes to {name}?" }, { name }),
+    // i18n: Body of the dialog on Proof that throws away the unpublished changes to one page or file. {name} is its name.
+    body: intl.formatMessage({ id: "ebdc334n", defaultMessage: "This removes your unpublished edits to {name}. What’s already published stays as it is." }, { name }),
+    // i18n: Confirm button of the dialog on Proof that throws away one file's changes. Short.
+    confirmLabel: intl.formatMessage({ id: "mnpitjac", defaultMessage: "Discard changes" }),
+    // i18n: The same button while the changes are thrown away. Short.
+    busyLabel: intl.formatMessage({ id: "mzslnqie", defaultMessage: "Discarding…" }),
   };
 }
 
@@ -249,6 +283,11 @@ export function labelParts(label: string): { lead: string; rest: string } {
   return { lead: parts.slice(0, -1).join(" › "), rest: parts[parts.length - 1] ?? "" };
 }
 
+/* i18n: On Proof, the chip beside a change: a section, card or field was added (no place in a list to name). Short. */
+const ADDED = message({ id: "jdv1kvde", defaultMessage: "Added" });
+/* i18n: On Proof, the chip beside a change: a section, card or field was taken out (no place in a list to name). Short. */
+const REMOVED = message({ id: "q4ktyxnk", defaultMessage: "Removed" });
+
 /** Whether a change is about a whole list item (a section, a card) rather than one field. */
 const isItem = (change: FieldChange) => change.kind !== "changed" && typeof change.field[change.field.length - 1] === "number";
 
@@ -258,11 +297,14 @@ const isItem = (change: FieldChange) => change.kind !== "changed" && typeof chan
  * from 1, the way the form numbers sections.
  */
 export function changeBadge(change: FieldChange): string | null {
+  const intl = currentIntl();
   if (change.kind === "changed") return null;
-  if (change.kind === "moved") return "Moved";
+  if (change.kind === "moved") return /* i18n: On Proof, the chip beside a section or card that moved to another place in its list. Short. */ intl.formatMessage({ id: "mziax8ew", defaultMessage: "Moved" });
   const at = change.field[change.field.length - 1];
-  if (!isItem(change) || typeof at !== "number") return change.kind === "added" ? "Added" : "Removed";
-  return change.kind === "added" ? `Added at ${at + 1}` : `Removed from ${at + 1}`;
+  if (!isItem(change) || typeof at !== "number") return intl.formatMessage(change.kind === "added" ? ADDED : REMOVED);
+  return change.kind === "added"
+    ? /* i18n: On Proof, the chip beside a section or card added to a list. {position} is its place in the list, counted from 1. Short. */ intl.formatMessage({ id: "bfktc4hf", defaultMessage: "Added at {position}" }, { position: at + 1 })
+    : /* i18n: On Proof, the chip beside a section or card taken out of a list. {position} is the place it had, counted from 1. Short. */ intl.formatMessage({ id: "ojrhsktt", defaultMessage: "Removed from {position}" }, { position: at + 1 });
 }
 
 /**
@@ -276,7 +318,7 @@ export function changeHeading(change: FieldChange): { lead: string; rest: string
   const badge = changeBadge(change);
   const name = isItem(change) && /^\d+$/.test(rest) ? itemName(change.kind === "removed" ? change.before : change.after) : null;
   if (!name) return { lead, rest, badge };
-  return { lead, rest: name, badge: change.kind === "added" ? "Added" : "Removed" };
+  return { lead, rest: name, badge: currentIntl().formatMessage(change.kind === "added" ? ADDED : REMOVED) };
 }
 
 /**
@@ -285,9 +327,11 @@ export function changeHeading(change: FieldChange): { lead: string; rest: string
  * order around it changed — then it says so instead of "from 3 to 3".
  */
 export function movedText(change: FieldChange): string {
-  if (change.from === undefined || change.to === undefined) return "Moved";
-  if (change.from === change.to) return `Changed order, still at ${change.to + 1}`;
-  return `Moved from ${change.from + 1} to ${change.to + 1}`;
+  const intl = currentIntl();
+  if (change.from === undefined || change.to === undefined) return /* i18n: On Proof, the line under a section or card that moved, when its old and new places aren't known. */ intl.formatMessage({ id: "utzs3wjq", defaultMessage: "Moved" });
+  if (change.from === change.to) return /* i18n: On Proof, the line under a section or card whose place number stayed the same while the items around it changed. {position} is its place in the list, counted from 1. */ intl.formatMessage({ id: "kuh2366j", defaultMessage: "Changed order, still at {position}" }, { position: change.to + 1 });
+  // i18n: On Proof, the line under a section or card that moved. {from} and {to} are its old and new places in the list, counted from 1.
+  return intl.formatMessage({ id: "or8qj86o", defaultMessage: "Moved from {from} to {to}" }, { from: change.from + 1, to: change.to + 1 });
 }
 
 /**
@@ -301,12 +345,14 @@ export function pendingSummary(files: readonly FileChange[]): string {
   const texts = files.filter((file) => file.status === "modified" && file.bodyChanged).length;
   const added = files.filter((file) => file.status === "added").length;
   const removed = files.filter((file) => file.status === "deleted").length;
+  const intl = currentIntl();
   const parts: string[] = [];
-  if (fields > 0) parts.push(`${count(fields, "field")} edited`);
+  if (fields > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published (“2 fields edited, 1 item moved, 1 new”), lower case. */ intl.formatMessage({ id: "jfejqugh", defaultMessage: "{count, plural, one {# field edited} other {# fields edited}}" }, { count: fields }));
   // A moved section isn't an edited field; say it as what it is.
-  if (moved > 0) parts.push(`${count(moved, "item")} moved`);
-  if (texts > 0) parts.push(`the text of ${count(texts, "page")} edited`);
-  if (added > 0) parts.push(`${added.toLocaleString()} new`);
-  if (removed > 0) parts.push(`${removed.toLocaleString()} removed`);
-  return parts.join(", ");
+  if (moved > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: sections or cards moved to another place in their list. Lower case. */ intl.formatMessage({ id: "hrr6xzg8", defaultMessage: "{count, plural, one {# item moved} other {# items moved}}" }, { count: moved }));
+  if (texts > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: pages whose main text was edited. Lower case. */ intl.formatMessage({ id: "y756o59h", defaultMessage: "{count, plural, one {the text of # page edited} other {the text of # pages edited}}" }, { count: texts }));
+  if (added > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: pages or files added. Lower case. */ intl.formatMessage({ id: "cun6ebjg", defaultMessage: "{count, plural, one {# new} other {# new}}" }, { count: added }));
+  if (removed > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: pages or files deleted. Lower case. */ intl.formatMessage({ id: "h49gh6us", defaultMessage: "{count, plural, one {# removed} other {# removed}}" }, { count: removed }));
+  // A list of amounts ("2 fields edited, 1 new"), with no "and", as it always was in English.
+  return intl.formatList(parts, { type: "unit" });
 }

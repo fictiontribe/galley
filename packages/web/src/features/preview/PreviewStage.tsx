@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { fitSheet } from "./fit";
 
 export interface SheetProps {
@@ -77,6 +78,7 @@ const clamp = (value: number) => Math.min(0.8, Math.max(0.2, value));
 
 /** The divider between the live and proposed pages: drag it, or use ←/→ (Home/End for the ends). */
 export function Divider({ ratio, onRatio, stage }: { ratio: number; onRatio: (ratio: number) => void; stage: RefObject<HTMLDivElement | null> }) {
+  const intl = useIntl();
   const dragging = useRef(false);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -108,11 +110,13 @@ export function Divider({ ratio, onRatio, stage }: { ratio: number; onRatio: (ra
       className="preview-divider"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Live site and proposed page"
+      // i18n: Screen reader name of the divider between the live site and the page with the person's changes, in the side-by-side preview.
+      aria-label={intl.formatMessage({ id: "d9d5unrg", defaultMessage: "Live site and proposed page" })}
       aria-valuemin={20}
       aria-valuemax={80}
       aria-valuenow={Math.round(ratio * 100)}
-      aria-valuetext={`Live site ${Math.round(ratio * 100)}%`}
+      // i18n: What screen readers say for the side-by-side preview's divider: how much of the width the live site takes. {share} is a percentage, such as 50%.
+      aria-valuetext={intl.formatMessage({ id: "kv49ozuk", defaultMessage: "Live site {share, number, percent}" }, { share: Math.round(ratio * 100) / 100 })}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

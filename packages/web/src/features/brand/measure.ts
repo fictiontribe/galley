@@ -8,6 +8,7 @@
  * own check); answers are taken only from that frame, at the preview's origin.
  */
 import type { MeasureSummary } from "@galley/core/sitebrand/types";
+import { currentIntl } from "@/lib/intl";
 
 const PER_PAGE_MS = 20_000;
 export const MAX_PAGES = 5;
@@ -59,7 +60,10 @@ export async function measureSite(origin: string, paths: string[], onProgress: (
 
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
-  frame.title = "Measuring the site";
+  frame.title = currentIntl().formatMessage(
+    // i18n: Title of a hidden frame the Brand screen loads the site's pages in to measure their colors and fonts.
+    { id: "cx369e21", defaultMessage: "Measuring the site" },
+  );
   // Off screen but laid out at a desktop width, so the page measures as a visitor sees it.
   Object.assign(frame.style, { position: "fixed", left: "-10000px", top: "0", width: "1280px", height: "800px", border: "0", visibility: "hidden" });
   document.body.appendChild(frame);

@@ -8,9 +8,14 @@ src/features/language
 src/app
 src/components
 src/features/accounts/CustomRoles.tsx
+src/features/brand
 src/features/editor
-src/features/proof/ProofScreen.tsx
+src/features/i18n
+src/features/import
+src/features/plugins
+src/features/seo
 src/features/sites
+src/features/themes
 src/features/wizard
 # src/lib but may.ts and where.ts, which still give English pieces (who publishes, where things are
 # kept) to sentences in other areas; those sentences become whole messages as their areas move.
@@ -51,3 +56,10 @@ src/lib/upload.ts
 # pendingSummary's English ("1 field edited") as its {summary} until proof/changes.ts moves.
 src/screens
 src/ui
+src/features/proof
+src/features/chat
+src/features/deploy
+src/features/preview
+src/features/builder
+src/features/content
+src/features/media

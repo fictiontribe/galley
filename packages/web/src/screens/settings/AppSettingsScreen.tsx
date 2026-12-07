@@ -455,11 +455,10 @@ function AiCreditsSection() {
                 : /* i18n: App settings › AI credits: trial credits are given once and don't come back each period. */ intl.formatMessage({ id: "oaavj52n", defaultMessage: "Trial credits don’t renew." })}
               {balance.siteLimit
                 ? ` ${intl.formatMessage(
-                    /* i18n: App settings › AI credits: how much of this site's own credit limit is used. {used} and {limit}
-                       are numbers of Galley AI credits, already formatted; {limitCount} is the limit as a number, for the
-                       plural. */
-                    { id: "s7m3v3la", defaultMessage: "Site limit: {used} of {limitCount, plural, one {{limit} credit} other {{limit} credits}} used." },
-                    { used: numberText(balance.siteLimit.usedCredits), limit: numberText(balance.siteLimit.limitCredits), limitCount: balance.siteLimit.limitCredits },
+                    /* i18n: App settings › AI credits: how much of this site's own credit limit is used. {used} is a number
+                       of Galley AI credits, already formatted; {limit} is the limit, a number of credits. */
+                    { id: "s7m3v3la", defaultMessage: "Site limit: {used} of {limit, plural, one {# credit} other {# credits}} used." },
+                    { used: numberText(balance.siteLimit.usedCredits), limit: balance.siteLimit.limitCredits },
                   )}`
                 : ""}
             </span>

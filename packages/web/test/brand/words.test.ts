@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bytes, contrastWords, evidenceWords, inkFor, pairWords, plan, quotePlace, whereFrom, whereKept } from "../../src/features/brand/words";
+import { BY_HAND, bytes, contrastWords, evidenceWords, inkFor, pairWords, plan, quotePlace, whereFrom, whereKept } from "../../src/features/brand/words";
 
 describe("the Brand screen's words", () => {
   it("names a contrast pair once, not “Text on accent on accent”", () => {
@@ -18,6 +18,8 @@ describe("the Brand screen's words", () => {
 
   it("says where a value came from the way people say it", () => {
     expect(evidenceWords({ kind: "source", sourceName: "Guidelines.pdf", sourcePage: 14 })).toBe("page 14 of Guidelines.pdf");
+    expect(evidenceWords({ kind: "source", sourcePage: 3 })).toBe("page 3 of your material");
+    expect(evidenceWords({ kind: "source", sourceName: BY_HAND })).toBe("Changed by hand");
     expect(evidenceWords({ kind: "page", page: "/pricing/" })).toBe("measured on /pricing/");
     expect(evidenceWords({ kind: "file", file: "src/styles/tokens.css", line: 12 })).toBe("tokens.css:12");
     expect(whereFrom([{ kind: "page", page: "/" }, { kind: "file", file: "src/styles/tokens.css", line: 44 }])).toBe("measured on the home page and tokens.css:44");

@@ -112,7 +112,7 @@ describe("list actions on the entry's queue", () => {
     onLastListAction(store, () => (heard += 1));
     expect(lastListAction(store)).toBeNull();
     const result = listActions({ store, path: ["sections"], noun: "section", label }).insert(2, { type: "film", heading: "" }, { kind: "Film" });
-    expect(lastListAction(store)).toMatchObject({ what: "adding a Film section", path: ["sections"], index: 2 });
+    expect(lastListAction(store)).toMatchObject({ action: { kind: "add", noun: "section", added: "Film" }, path: ["sections"], index: 2 });
     expect(await result?.done).toBe(true);
     expect(fake.raw).not.toBe(before);
     const back = new Promise<void>((resolve) => expect(undoLastListAction(store, resolve)).toBe(true));
@@ -129,11 +129,11 @@ describe("list actions on the entry's queue", () => {
     const store = createFormStore(fake.entry(), fake.deps);
     const actions = listActions({ store, path: ["sections"], noun: "section", label });
     await actions.move(0, 1)?.done;
-    expect(lastListAction(store)).toMatchObject({ what: "moving “hero”", index: null });
+    expect(lastListAction(store)).toMatchObject({ action: { kind: "move", name: "hero" }, index: null });
     await actions.duplicate(0)?.done;
-    expect(lastListAction(store)?.what).toBe("duplicating “features”");
+    expect(lastListAction(store)?.action).toEqual({ kind: "duplicate", name: "features" });
     await actions.remove(0)?.done;
-    expect(lastListAction(store)?.what).toBe("removing “features”");
+    expect(lastListAction(store)?.action).toEqual({ kind: "remove", name: "features" });
   });
 
   it("Undo falls back to the inverse op when something else changed since", async () => {

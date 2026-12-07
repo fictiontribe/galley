@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { JsonValue } from "@galley/core/types";
 import { CodeEditor } from "@/ui/form/CodeEditor";
 import { useBinding } from "./binding";
@@ -11,10 +12,17 @@ function format(value: JsonValue | undefined): string {
 
 /** `json`: anything the form has no control for, edited as structured text. Only readable text is saved. */
 export function JsonField({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const { value, change, commit, focus } = useBinding(field, path);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
   return (
-    <FieldShell field={field} path={path} showKey={showKey} group note={problem ?? undefined}>
+    <FieldShell
+      field={field}
+      path={path}
+      showKey={showKey}
+      group
+      note={unreadable ? /* i18n: Under a field edited as JSON text while what is typed isn't valid JSON. */ intl.formatMessage({ id: "nhidclzz", defaultMessage: "This can’t be read yet — check the brackets, quotes and commas. It isn’t saved until it can." }) : undefined}
+    >
       <CodeEditor
         value={format(value)}
         language="json"
@@ -23,15 +31,15 @@ export function JsonField({ field, path, showKey }: FieldProps) {
         onBlur={commit}
         onChange={(text) => {
           if (text.trim() === "") {
-            setProblem(null);
+            setUnreadable(false);
             change(undefined);
             return;
           }
           try {
             change(JSON.parse(text) as JsonValue);
-            setProblem(null);
+            setUnreadable(false);
           } catch {
-            setProblem("This can’t be read yet — check the brackets, quotes and commas. It isn’t saved until it can.");
+            setUnreadable(true);
           }
         }}
       />

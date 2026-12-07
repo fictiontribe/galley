@@ -7,6 +7,7 @@
  */
 import type { ChatThreadSummary } from "@galley/core/types";
 import { relativeTime } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 
 /** The conversation to offer: the most recently active one with something in it, other than the one open. */
 export function lastConversation(threads: readonly ChatThreadSummary[] | undefined, openId: string | null): ChatThreadSummary | null {
@@ -20,6 +21,14 @@ export function lastConversation(threads: readonly ChatThreadSummary[] | undefin
 
 /** "Continue your last conversation: “Shorten the heading” · 5 min ago". */
 export function continueLine(thread: ChatThreadSummary, now: number = Date.now()): { label: string; detail: string } {
+  const intl = currentIntl();
   const when = relativeTime(thread.updatedAt, now);
-  return { label: "Continue your last conversation", detail: `“${thread.title.trim() || "Untitled"}”${when ? ` · ${when}` : ""}` };
+  const title = thread.title.trim() || /* i18n: Stands for a chat conversation with no title, in “{title}” below. */ intl.formatMessage({ id: "nh8xnf1o", defaultMessage: "Untitled" });
+  return {
+    // i18n: Link in an empty chat pane that reopens the most recent conversation; its title and time follow on the next line.
+    label: intl.formatMessage({ id: "ezdtxkpg", defaultMessage: "Continue your last conversation" }),
+    detail: when
+      ? /* i18n: Under “Continue your last conversation”: {title} is the conversation's title, {when} how long ago it was active (“5 min ago”, “yesterday”, or a date). */ intl.formatMessage({ id: "ksd3cwuk", defaultMessage: "“{title}” · {when}" }, { title, when })
+      : /* i18n: Under “Continue your last conversation”: {title} is the conversation's title. */ intl.formatMessage({ id: "viryifwp", defaultMessage: "“{title}”" }, { title }),
+  };
 }

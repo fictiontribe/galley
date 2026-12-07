@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useIntl } from "react-intl";
 import type { ChangeStatus, Collection, EntryQuery, EntrySummary } from "@galley/core/types";
 import "@/styles/content.css";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
-import { collectionNouns, count } from "@/lib/format";
+import { collectionNouns } from "@/lib/format";
+import { message, type Descriptor } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
 import { usePreviewStatus } from "@/lib/stores/preview";
@@ -17,7 +19,7 @@ import { collectionSiteTarget, openPreviewTarget } from "@/features/hosting/prev
 import { needsEntry } from "@/features/preview/entry";
 import { useMeta } from "@/lib/stores/meta";
 import { NewEntryDialog } from "./collection/NewEntryDialog";
-import { useWhoPublishes } from "@/lib/may";
+import { useMay } from "@/lib/may";
 import { collectionTools } from "./collection/tools";
 
 type StatusFilter = "all" | Exclude<ChangeStatus, "deleted">;
@@ -25,11 +27,11 @@ type Sort = "title" | "date" | "modified";
 
 const SEARCH_DELAY_MS = 250;
 
-const STATUS: Array<{ value: StatusFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "modified", label: "Edited" },
-  { value: "added", label: "New" },
-  { value: "clean", label: "Unchanged" },
+const STATUS: Array<{ value: StatusFilter; label: Descriptor }> = [
+  { value: "all", label: /* i18n: Filter option above a collection's list of entries: every entry. Short. */ message({ id: "eh0z1f7z", defaultMessage: "All" }) },
+  { value: "modified", label: /* i18n: Filter option above a collection's list of entries: entries changed since the last publish. Short. */ message({ id: "aoiw6sv9", defaultMessage: "Edited" }) },
+  { value: "added", label: /* i18n: Filter option above a collection's list of entries: entries added since the last publish. Short. */ message({ id: "mvtwjnqp", defaultMessage: "New" }) },
+  { value: "clean", label: /* i18n: Filter option above a collection's list of entries: entries not changed since the last publish. Short. */ message({ id: "i9vky5xm", defaultMessage: "Unchanged" }) },
 ];
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -41,20 +43,21 @@ function useDebounced<T>(value: T, ms: number): T {
   return settled;
 }
 
-function sortOptions(collection: Collection): Array<{ value: Sort; label: string }> {
+function sortOptions(collection: Collection): Array<{ value: Sort; label: Descriptor }> {
   return [
-    ...(collection.dateField ? [{ value: "date" as const, label: "Newest first" }] : []),
-    { value: "title", label: "Title A–Z" },
-    { value: "modified", label: "Recently changed" },
+    ...(collection.dateField ? [{ value: "date" as const, label: /* i18n: Sort choice for a collection's list of entries: by their date, newest first. */ message({ id: "hpv3pe93", defaultMessage: "Newest first" }) }] : []),
+    { value: "title", label: /* i18n: Sort choice for a collection's list of entries: by title, alphabetically. */ message({ id: "cjgbncd5", defaultMessage: "Title A–Z" }) },
+    { value: "modified", label: /* i18n: Sort choice for a collection's list of entries: the last changed first. */ message({ id: "ij4nzvbm", defaultMessage: "Recently changed" }) },
   ];
 }
 
 function CollectionList({ siteId, collection }: { siteId: string; collection: Collection }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const media = useSite((s) => s.detail?.model.media ?? null);
   const production = useSite((s) => s.detail?.model.urls.production ?? s.detail?.model.urls.staging ?? null);
   const preview = usePreviewStatus(siteId);
-  const publishes = useWhoPublishes();
+  const publisher = useMay()("POST /api/sites/:siteId/publish") ? "you" : "other";
   const [typed, setTyped] = useState("");
   const search = useDebounced(typed.trim(), SEARCH_DELAY_MS);
   const [sort, setSort] = useState<Sort>(collection.dateField ? "date" : "title");
@@ -100,6 +103,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
   const columns = useMemo(() => ({ thumb: Boolean(collection.imageField), author: hasAuthor, date: Boolean(collection.dateField) }), [collection, hasAuthor]);
   const cols = [columns.thumb ? "48px" : "", "minmax(0, 1fr)", columns.author ? "minmax(0, 160px)" : "", columns.date ? "112px" : "", "auto", "28px"].filter(Boolean).join(" ");
   const noun = collection.label.toLowerCase();
+  const nouns = collectionNouns(collection);
 
   const remove = async () => {
     if (!deleting) return;
@@ -108,16 +112,23 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
     invalidate(keys.entries(siteId, collection.id));
     notify({
       tone: "neutral",
-      title: `${target.title} deleted`,
-      body: `It leaves the site when ${publishes}. Until then, Undo brings it back.`,
+      // i18n: Toast title after deleting an entry from a collection's list. {title} is the entry's title.
+      title: intl.formatMessage({ id: "pkm3inxw", defaultMessage: "{title} deleted" }, { title: target.title }),
+      body: intl.formatMessage(
+        /* i18n: Toast body after deleting an entry. Undo is the toast's button. {publisher} is you when the person
+           may publish, other when an editor or owner (roles) has to. */
+        { id: "b1f0p7xy", defaultMessage: "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings it back." },
+        { publisher },
+      ),
       action: {
-        label: "Undo",
+        // i18n: Toast button that brings back an entry just deleted. Short.
+        label: intl.formatMessage({ id: "qgjf9ski", defaultMessage: "Undo" }),
         onClick: () =>
           void useChanges
             .getState()
             .discard([target.path])
             .then(() => invalidate(keys.entries(siteId, collection.id)))
-            .catch((error: unknown) => notify({ tone: "danger", title: "Couldn’t bring it back", body: errorShape(error).message })),
+            .catch((error: unknown) => notify({ tone: "danger", title: /* i18n: Toast title when Undo couldn't bring back a deleted entry; the server's reason follows. */ intl.formatMessage({ id: "pt5uef5w", defaultMessage: "Couldn’t bring it back" }), body: errorShape(error).message })),
       },
     });
   };
@@ -138,17 +149,29 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
       </div>
     );
   } else if (first.status === "error" && !first.data) {
-    body = <ErrorState title={`Couldn’t load ${noun}`} error={first.error} onRetry={() => void first.refetch()} />;
+    body = (
+      <ErrorState
+        // i18n: Error title when a collection's entries can't be loaded. {noun} is the collection's name in lower case, from the site's config, such as “posts”.
+        title={intl.formatMessage({ id: "telsf0fb", defaultMessage: "Couldn’t load {noun}" }, { noun })}
+        error={first.error}
+        onRetry={() => void first.refetch()}
+      />
+    );
   } else if (total === 0 && !filtered) {
     body = (
       <div className="app-card">
         <EmptyState
-          title={`No ${noun} yet.`}
-          body={`${collection.label} you add show up here${collection.url ? " and on the site" : ""}.`}
+          // i18n: Heading of an empty collection. {noun} is the collection's name in lower case, from the site's config, such as “posts”.
+          title={intl.formatMessage({ id: "b26u0o2s", defaultMessage: "No {noun} yet." }, { noun })}
+          body={
+            collection.url
+              ? /* i18n: Under “No … yet.” for a collection whose entries are pages on the site. {label} is the collection's name, from the site's config, such as “Posts”. */ intl.formatMessage({ id: "z918wr2p", defaultMessage: "{label} you add show up here and on the site." }, { label: collection.label })
+              : /* i18n: Under “No … yet.” for a collection whose entries aren't pages of their own. {label} is the collection's name, from the site's config, such as “Authors”. */ intl.formatMessage({ id: "ddo4tyur", defaultMessage: "{label} you add show up here." }, { label: collection.label })
+          }
           actions={
             collection.create ? (
               <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
-                New {collection.singular}
+                {/* i18n: Button that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”. Short. */ intl.formatMessage({ id: "mmc4ft2d", defaultMessage: "New {one}" }, { one: collection.singular })}
               </Button>
             ) : null
           }
@@ -160,8 +183,21 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
       <EmptyState
         className="app-rows__empty"
         compact
-        title={search ? `No ${noun} mention “${search}”.` : `No ${noun} are ${STATUS.find((item) => item.value === status)?.label.toLowerCase()}.`}
-        body={search ? "Try a shorter word, or clear the search." : "Show all of them instead."}
+        title={
+          search
+            ? /* i18n: When a search of a collection finds nothing. {noun} is the collection's name in lower case, from the site's config, such as “posts”; {search} is what the person typed. */ intl.formatMessage({ id: "giqnvtar", defaultMessage: "No {noun} mention “{search}”." }, { noun, search })
+            : intl.formatMessage(
+                /* i18n: When a collection's Edited, New or Unchanged filter shows nothing. {noun} is the collection's name in lower case,
+                   from the site's config, such as “posts”; {status} is the filter: modified (Edited), added (New), clean (Unchanged). */
+                { id: "r6lupp4x", defaultMessage: "{status, select, modified {No {noun} are edited.} added {No {noun} are new.} other {No {noun} are unchanged.}}" },
+                { noun, status },
+              )
+        }
+        body={
+          search
+            ? /* i18n: Under “No … mention …”, when a search of a collection finds nothing. */ intl.formatMessage({ id: "moe8yvbc", defaultMessage: "Try a shorter word, or clear the search." })
+            : /* i18n: Under “No … are edited.” (or new, unchanged), when a collection's filter shows nothing. Show all is the button below. */ intl.formatMessage({ id: "gqmx6apb", defaultMessage: "Show all of them instead." })
+        }
         actions={
           <Button
             variant="secondary"
@@ -170,7 +206,7 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
               setStatus("all");
             }}
           >
-            Show all
+            {/* i18n: Button that clears a collection's search and filter. Short. */ intl.formatMessage({ id: "ig9il7ps", defaultMessage: "Show all" })}
           </Button>
         }
       />
@@ -188,12 +224,22 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
       <div className="app-screen__inner app-screen__inner--fill">
         <PageHeader
           title={collection.label}
-          description={collection.description ?? (everything.data ? count(everything.data.total, collection.singular, collectionNouns(collection).many) : undefined)}
+          description={
+            collection.description ??
+            (everything.data
+              ? intl.formatMessage(
+                  /* i18n: Under a collection's heading: how many entries it has. {one} and {many} are what one and many entries are called,
+                     from the site's config, such as “post” and “posts”. */
+                  { id: "agbd37bu", defaultMessage: "{count, plural, one {# {one}} other {# {many}}}" },
+                  { count: everything.data.total, one: nouns.one, many: nouns.many },
+                )
+              : undefined)
+          }
           actions={
             // While the collection is empty, its own empty state offers this.
             collection.create && !(first.data && total === 0 && !filtered) ? (
               <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
-                New {collection.singular}
+                {/* i18n: Button that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”. Short. */ intl.formatMessage({ id: "zlopreqs", defaultMessage: "New {one}" }, { one: collection.singular })}
               </Button>
             ) : null
           }
@@ -204,14 +250,36 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
               <>
                 <span className="app-collection__search">
                   <Icon name="search" />
-                  <Input type="search" value={typed} placeholder={`Search ${noun}…`} aria-label={`Search ${noun}`} onChange={(event) => setTyped(event.target.value)} />
+                  <Input
+                    type="search"
+                    value={typed}
+                    // i18n: Placeholder of a collection's search box. {noun} is the collection's name in lower case, from the site's config, such as “posts”.
+                    placeholder={intl.formatMessage({ id: "zpg1o0sz", defaultMessage: "Search {noun}…" }, { noun })}
+                    // i18n: Screen reader name of a collection's search box. {noun} is the collection's name in lower case, from the site's config, such as “posts”.
+                    aria-label={intl.formatMessage({ id: "hoszab56", defaultMessage: "Search {noun}" }, { noun })}
+                    onChange={(event) => setTyped(event.target.value)}
+                  />
                 </span>
-                <Select aria-label="Sort" value={sort} options={sortOptions(collection)} onChange={(value) => setSort(value as Sort)} />
+                <Select
+                  // i18n: Screen reader name of the sort choice above a collection's list of entries.
+                  aria-label={intl.formatMessage({ id: "bq4ul487", defaultMessage: "Sort" })}
+                  value={sort}
+                  options={sortOptions(collection).map(({ value, label }) => ({ value, label: intl.formatMessage(label) }))}
+                  onChange={(value) => setSort(value as Sort)}
+                />
               </>
             ) : null}
-            {tools.filter ? <SegmentedControl label="Show" options={STATUS} value={status} onChange={setStatus} /> : null}
+            {tools.filter ? (
+              <SegmentedControl
+                // i18n: Screen reader name of the All / Edited / New / Unchanged filter above a collection's list of entries.
+                label={intl.formatMessage({ id: "mqvrsjex", defaultMessage: "Show" })}
+                options={STATUS.map(({ value, label }) => ({ value, label: intl.formatMessage(label) }))}
+                value={status}
+                onChange={setStatus}
+              />
+            ) : null}
             <span className="app-collection__count" aria-live="polite">
-              {first.data && filtered ? `${count(total, "match", "matches")}` : ""}
+              {first.data && filtered ? /* i18n: Beside a collection's search and filter: how many entries match. */ intl.formatMessage({ id: "xnpdxysw", defaultMessage: "{count, plural, one {# match} other {# matches}}" }, { count: total }) : ""}
             </span>
           </div>
         ) : null}
@@ -225,19 +293,39 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
         onCreated={(entry) => {
           setCreating(false);
           invalidate(keys.entries(siteId, collection.id));
-          notify({ tone: "success", title: `${collection.singular.charAt(0).toUpperCase()}${collection.singular.slice(1)} created`, body: `It’s waiting in Proof until ${publishes}.` });
+          notify({
+            tone: "success",
+            // i18n: Toast title after creating an entry. {one} is what one entry is called, from the site's config, with a capital first letter, such as “Post”.
+            title: intl.formatMessage({ id: "zcib6s9g", defaultMessage: "{one} created" }, { one: `${collection.singular.charAt(0).toUpperCase()}${collection.singular.slice(1)}` }),
+            body: intl.formatMessage(
+              /* i18n: Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you
+                 when the person may publish, other when an editor or owner (roles) has to. */
+              { id: "ne9dox0v", defaultMessage: "It’s waiting in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}." },
+              { publisher },
+            ),
+          });
           navigate(`/sites/${siteId}/edit?path=${encodeURIComponent(entry.path)}`);
         }}
       />
       <ConfirmDialog
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title={`Delete “${deleting?.title ?? ""}”?`}
-        body={`It comes off the site when ${publishes}. Until then you can undo this — the ${collection.singular} stays in Proof as a deletion you can discard.`}
-        confirmLabel={`Delete ${collection.singular}`}
-        busyLabel="Deleting"
-        cancelLabel={`Keep ${collection.singular}`}
-        errorTitle={`Couldn’t delete the ${collection.singular}`}
+        // i18n: Title of the dialog that confirms deleting an entry. {title} is the entry's title.
+        title={intl.formatMessage({ id: "uvxmfs62", defaultMessage: "Delete “{title}”?" }, { title: deleting?.title ?? "" })}
+        body={intl.formatMessage(
+          /* i18n: Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is
+             you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”. */
+          { id: "jtqfnjtt", defaultMessage: "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard." },
+          { publisher, one: collection.singular },
+        )}
+        // i18n: Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.
+        confirmLabel={intl.formatMessage({ id: "prqg629b", defaultMessage: "Delete {one}" }, { one: collection.singular })}
+        // i18n: The delete dialog's confirm button while the entry is being deleted. Short.
+        busyLabel={intl.formatMessage({ id: "gktwpgb7", defaultMessage: "Deleting" })}
+        // i18n: Cancel button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.
+        cancelLabel={intl.formatMessage({ id: "pueau8xs", defaultMessage: "Keep {one}" }, { one: collection.singular })}
+        // i18n: Title of the error in the delete dialog when the entry couldn't be deleted. {one} is what one entry is called, from the site's config, such as “post”.
+        errorTitle={intl.formatMessage({ id: "bjuwg6u6", defaultMessage: "Couldn’t delete the {one}" }, { one: collection.singular })}
         onConfirm={remove}
       />
     </div>
@@ -249,10 +337,11 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
  * collection's entries with "New …". Settings files skip the list.
  */
 export function CollectionScreen() {
+  const intl = useIntl();
   const { siteId = "", collectionId = "" } = useParams();
   const collection = useSite((s) => s.detail?.model.collections.find((c) => c.id === collectionId));
   const siteStatus = useSite((s) => s.status);
-  useTopBar({ crumbs: [{ label: collection?.label ?? "Collection" }] });
+  useTopBar({ crumbs: [{ label: collection?.label ?? /* i18n: Top bar crumb for a collection whose name isn't known yet. Short. */ intl.formatMessage({ id: "iznr5fu9", defaultMessage: "Collection" }) }] });
 
   if (!collection) {
     if (siteStatus !== "ready") {
@@ -264,7 +353,13 @@ export function CollectionScreen() {
     }
     return (
       <div className="app-screen app-screen--center">
-        <EmptyState title="This collection isn’t on this site." body="It may have been renamed or hidden in the site’s settings." mark="dele" />
+        <EmptyState
+          // i18n: Heading when the address names a collection this site doesn't have.
+          title={intl.formatMessage({ id: "won4ydq7", defaultMessage: "This collection isn’t on this site." })}
+          // i18n: Under “This collection isn’t on this site.”
+          body={intl.formatMessage({ id: "ost6p75h", defaultMessage: "It may have been renamed or hidden in the site’s settings." })}
+          mark="dele"
+        />
       </div>
     );
   }

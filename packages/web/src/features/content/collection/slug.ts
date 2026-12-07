@@ -4,6 +4,7 @@
  * "five-questions-before-you-extend").
  */
 import type { Collection, CreateEntryInput, JsonValue } from "@galley/core/types";
+import { currentIntl } from "@/lib/intl";
 
 const MAX_LENGTH = 80;
 
@@ -35,8 +36,8 @@ export function cleanSlugInput(typed: string): string {
 /** Why an address can't be used, in plain words; null when it's fine. */
 export function slugProblem(slug: string): string | null {
   const trimmed = slug.replace(/^[-/]+|[-/]+$/g, "");
-  if (trimmed === "") return "Give it an address, like “spring-open-day”.";
-  if (!/^[a-z0-9]+(?:[-/][a-z0-9]+)*$/.test(trimmed)) return "Use lowercase letters, numbers and hyphens.";
+  if (trimmed === "") return /* i18n: Error under the Address of a new entry when it is empty. “spring-open-day” is a sample address; a translation may use another, in the letters a to z, numbers and hyphens only. */ currentIntl().formatMessage({ id: "owk281rt", defaultMessage: "Give it an address, like “spring-open-day”." });
+  if (!/^[a-z0-9]+(?:[-/][a-z0-9]+)*$/.test(trimmed)) return /* i18n: Error under the Address of a new entry when it has other characters. Only the letters a to z are allowed. */ currentIntl().formatMessage({ id: "cdxd3e20", defaultMessage: "Use lowercase letters, numbers and hyphens." });
   return null;
 }
 

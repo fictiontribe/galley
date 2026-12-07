@@ -93,6 +93,13 @@ what is built; when something here ships, it moves to the
   deploy targets; idempotent authenticated form delivery; a multi-arch
   container image published to `ghcr.io/fictiontribe/galley` on each release,
   and standalone kit tarball verification in CI.
+- **0.5.0**: a redesigned, simpler admin (a shorter sidebar, a site home with
+  three things on it, a quieter editor, and settings that fold away what is
+  set once); scheduled publishing; search data in Search & AI; translating a
+  site's content, with a translation memory and a glossary; the editor's own
+  screens in other languages, as previews for now; the site kit, adapter kit
+  and plugin kit on npm as `@galleycms/*`, and `npx galleycms`; security
+  fixes for the hosted editor, the desktop app, the preview and the site kit.
 - **On the website**: [a tour of the app](https://galley.fictiontribe.com/tour/)
   and [fourteen how-to guides](https://galley.fictiontribe.com/how-to/), with
   pictures.
@@ -131,9 +138,6 @@ Built and waiting to be proven, or being built.
   and their server is exercised on every release, and on Windows the
   installed app is opened in the build; they are unsigned, and no person has
   used the app there yet.
-- **The kits on npm as packages**: the site kit (`@galleycms/astro`), the
-  adapter kit (`@galleycms/adapter-kit`) and the plugin kit
-  (`@galleycms/plugin-kit`). Sites can also carry the site kit vendored.
 - **The starters listed in Astro's catalogue** of themes.
 
 ## Later

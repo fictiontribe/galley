@@ -60,6 +60,7 @@ export async function uploadSource(siteId: string, file: File, note: string, onP
     onProgress(Math.min(1, (offset + part.length) / bytes.length));
     if (result.source) return result.source;
   }
+  // i18n-ignore: never shown, SourceDrop says a failed upload in its own words.
   throw new Error("The upload ended without the file being taken.");
 }
 

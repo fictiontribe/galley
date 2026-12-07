@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The little Markdown a form's texts may use — **bold**, *italic*, `code`
 // and [links](https://…) — rendered to escaped HTML. Nothing else is
@@ -8,6 +8,8 @@
 // the browser fills them with the visitor's answer as plain text after a
 // submission. They are never filled inside a link address, so an answer can
 // never become a link.
+
+import { isSafeHref } from "./url.js";
 
 const ESCAPES = /** @type {Record<string, string>} */ ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" });
 
@@ -30,10 +32,12 @@ function text(/** @type {string} */ raw) {
  * @param {string} url
  */
 export function safeUrl(url) {
-  const value = url.trim();
+  const value = String(url).trim();
 
-  if (/^(https?:|mailto:|tel:)/i.test(value) || /^[/#?.]/.test(value)) return value;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) return value;
+  if (!value) return "";
+  if (isSafeHref(value, "href")) return value;
+  if (/^[?.]/.test(value) && !/[\u0000-\u001f\u007f]/.test(value)) return value;
+  if (value && !/[\u0000-\u001f\u007f]/.test(value) && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith("//") && !value.startsWith("/\\")) return value;
   return "#";
 }
 
