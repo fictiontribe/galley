@@ -13,11 +13,25 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "a1esf4op": {
+    "message": "{name} moved",
+    "description": "Toast (read out by screen readers) after a form field was moved with the keyboard. {name} is the field's label, or its name when it has no label.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
+    ]
+  },
   "a1rsir9h": {
     "message": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
     "description": "Title of the dialog confirming Proof's Discard all: throws away every unpublished change.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "a45e3qzm": {
+    "message": "Ask about this form",
+    "description": "Label of the box in the form builder that asks the assistant for a change to the form.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "a4kt3o0t": {
@@ -335,11 +349,25 @@
       "src/features/inbox/data.ts"
     ]
   },
+  "bm080vq7": {
+    "message": "Testing",
+    "description": "Form builder: heading of the right-hand panel while the Test switch is on. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "bp0tur4y": {
     "message": "A day from a calendar",
     "description": "Form builder palette: what the “Date” tile adds, shown on hover and read by screen readers.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "bpivnhwj": {
+    "message": "Shortcuts",
+    "description": "Form builder palette: heading over ready-made sets of fields (Tracking fields). Short.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "bqheeb0g": {
@@ -671,6 +699,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "dafnfmjd": {
+    "message": "{name} removed",
+    "description": "Toast title after a form field was removed. {name} is the field's label, or its name when it has no label.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
+    ]
+  },
   "dbf292e5": {
     "message": "custom check",
     "description": "Form builder: one of a field's rules in the line under it on the canvas: the answer must match a custom pattern (a regular expression). Lower case.",
@@ -732,6 +767,20 @@
     "description": "Label of the choice of when a script loads.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "do2tbzv7": {
+    "message": "All forms",
+    "description": "Form builder: screen reader label and tooltip of the back arrow to Forms, the list of the site's forms.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "dp1tcllz": {
+    "message": "Fields",
+    "description": "Form builder: tab with the form's fields. A count follows. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "dqbm0fbf": {
@@ -888,11 +937,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "eg9ka9ox": {
+    "message": "The {uses} that named it went too, so nothing points at a missing field. Undo puts all of it back.",
+    "description": "Toast after a form field was removed with the rules, mappings or answers passed to a page that named it. {uses} lists them, such as “2 rules and 1 mapping”. Undo is the toast's button.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
+    ]
+  },
+  "egq5mqrg": {
+    "message": "{count, plural, one {Add # field} other {Add # fields}}",
+    "description": "Form builder, Add tracking fields: the button that adds the tracking fields the form doesn't have yet.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "ehxr0q6r": {
     "message": "auto",
     "description": "Placeholder of the empty Port field in Site settings: a port is chosen automatically.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ejire7e6": {
+    "message": "Undo",
+    "description": "Toast button that puts the removed field back, with what went with it. Short.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
+    ]
+  },
+  "ejzpyuky": {
+    "message": "Tracking fields added",
+    "description": "Toast title after adding tracking fields to a form.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "ekjsg351": {
@@ -916,11 +993,25 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "emaa7wwm": {
+    "message": "Add tracking fields",
+    "description": "Form builder: title of the popover that adds tracking fields.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "emdtz5sl": {
     "message": "For this app’s screens. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in App settings.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "eoe4mjwf": {
+    "message": "The assistant changed this form. What it changed is marked for a moment.",
+    "description": "Form builder: a note for a few seconds after the assistant changed the open form.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "eq9yuz9x": {
@@ -1028,6 +1119,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "f066lxdq": {
+    "message": "{count, plural, one {# hidden field at the end of the form. Visitors don’t see them; they’re sent with the answers.} other {# hidden fields at the end of the form. Visitors don’t see them; they’re sent with the answers.}}",
+    "description": "Toast after adding ready-made hidden fields (tracking fields) to a form. {count} is how many.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
+    ]
+  },
   "f0a5f1ug": {
     "message": "Scripts",
     "description": "Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads.",
@@ -1061,6 +1159,13 @@
     "description": "Redirects: over the download buttons, for a host this app can't write a redirect file for.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "f24tnhyu": {
+    "message": "Latest visit",
+    "description": "Form builder, Add tracking fields: take the campaign codes from the visit when the form was sent. Short (a segmented control).",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "f4s0kqip": {
@@ -1196,11 +1301,25 @@
       "src/features/inbox/data.ts"
     ]
   },
+  "fie0wzyb": {
+    "message": "Forms",
+    "description": "Form builder: breadcrumb in the top bar back to Forms, the list of the site's forms.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "fj6hhwtw": {
     "message": "Add to the list",
     "description": "Add many: keep the redirects already here and add the new ones. Short (a segmented control).",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "fjgj56id": {
+    "message": "Form builder",
+    "description": "Form builder: screen reader label of its tabs (Fields, Where it goes, After sending).",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "fjolb9zi": {
@@ -1350,6 +1469,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "g4xx8eq6": {
+    "message": "Already added",
+    "description": "Form builder, Add tracking fields: the button, disabled, when the form has every tracking field already.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "g5wpneut": {
     "message": "Go to a page",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
@@ -1441,6 +1567,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "ghbuw0d7": {
+    "message": "Fields",
+    "description": "Form builder palette: heading over the field types (Text, Email, Choice…). Short.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "gi640t87": {
     "message": "Removed the redirect from {from}",
     "description": "Redirects: toast title after a redirect was deleted, with Undo. {from} is its old address, such as /old-page/.",
@@ -1453,6 +1586,13 @@
     "description": "Capture settings dialog: screen reader label of the box for a new forwarding secret's value.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "gj7amsox": {
+    "message": "Site",
+    "description": "Form builder: the first breadcrumb in the top bar while the site's name is still loading. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "gj7ymc0j": {
@@ -2141,6 +2281,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "jd8r8qj0": {
+    "message": "Tracking fields",
+    "description": "Form builder: screen reader label of the popover that adds tracking fields.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "jdqtzuzp": {
     "message": "An owner of this editor chooses where the site is hosted.",
     "description": "Redirects: where the host would be chosen, for someone whose role doesn't include the site's settings (the choice is saved there). Owner is a role; “this editor” is this app, not the Editor role.",
@@ -2195,6 +2342,13 @@
     "description": "Inbox: screen reader label of the box that searches the chosen form's submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "jpulffpb": {
+    "message": "The field is gone from this form. Undo puts it back where it was.",
+    "description": "Toast after a form field was removed. Undo is the toast's button.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
     ]
   },
   "jqq0hm4j": {
@@ -2365,6 +2519,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "kagu09oo": {
+    "message": "Add a phone field, make it optional…",
+    "description": "Placeholder of the box in the form builder that asks the assistant for a change to the form.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "kasf295g": {
     "message": "Visitors' browsers send submissions to this server's public address.",
     "description": "Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address).",
@@ -2428,11 +2589,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "kj8ultes": {
+    "message": "{description}. Adds it below the selected field.",
+    "description": "Form builder: read by screen readers after a field type's name in the palette. {description} is the type's description, such as “A one-line answer”.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "kl69rcok": {
     "message": "Couldn’t read the site again",
     "description": "Toast title when Detect again in Site settings fails.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kllt6ths": {
+    "message": "Field types",
+    "description": "Form builder: screen reader label of the palette of field types to add.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "km1q5dfm": {
@@ -2538,6 +2713,13 @@
     "description": "Add many: toast title once the list's redirects are added. {count} is how many.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "l5z4q0ek": {
+    "message": "Settings",
+    "description": "Form builder: screen reader label of the right-hand panel with the selected field's or the form's settings.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "l912qbln": {
@@ -2664,6 +2846,13 @@
     "description": "Redirects: button that opens the imported redirects not added yet, to check and add them. Short.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "lqp2705n": {
+    "message": "Field moved",
+    "description": "Toast (read out by screen readers) after a form field with no label was moved with the keyboard.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
     ]
   },
   "ls7mc6ib": {
@@ -2876,6 +3065,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "mcdgk3a7": {
+    "message": "See submissions",
+    "description": "Form builder: top bar button that opens the inbox filtered to this form's submissions.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "mgacql0c": {
     "message": "Restored {count, plural, one {# submission} other {# submissions}}",
     "description": "Toast title after Undo brought deleted submissions back. {count} is a number.",
@@ -2923,6 +3119,20 @@
     "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "mpqtu2ul": {
+    "message": "Split it into two steps: about you, then your project",
+    "description": "Form builder: a sample request for the assistant (clicking it fills the box). “About you” and “your project” are what the two steps would be about.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "mpv6vp7s": {
+    "message": "This form changed outside the app. It now shows the latest version.",
+    "description": "Form builder: a note for a few seconds after the open form's file changed outside the app (in a code editor, or by a pull).",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "mq6zmduo": {
@@ -3000,6 +3210,13 @@
     "description": "Add many: screen reader label of the box for pasting a list of redirects.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "mxhyecpq": {
+    "message": "The codes from the visit when the form was sent.",
+    "description": "Form builder, Add tracking fields: under the choice when Latest visit is chosen.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "n0uahb1h": {
@@ -3105,6 +3322,13 @@
     "description": "Redirects: a filter in the Show menu, for one old address sent to two different new ones. A count in brackets follows.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "nf26jl48": {
+    "message": "About the form in {path}:",
+    "description": "Put before a request to the assistant from the form builder, so it knows which file; shows in the chat as part of the person's message. {path} is the form file's path in the site.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "nfzylog3": {
@@ -3238,6 +3462,13 @@
     "description": "Redirects, Health: heading over old addresses (ones a redirect sends on) that the site's own pages still link to. {count} is how many.",
     "files": [
       "src/features/redirects/HealthCard.tsx"
+    ]
+  },
+  "nzwufnjs": {
+    "message": "Undo",
+    "description": "Toast button that puts the moved field back where it was. Short.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
     ]
   },
   "o02e66z5": {
@@ -3520,6 +3751,27 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "pa1umxtm": {
+    "message": "Saving…",
+    "description": "Form builder: beside the form's title while a change to the form's file is being saved.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "papg0mof": {
+    "message": "Tracking fields",
+    "description": "Form builder palette, under Shortcuts: opens a popover that adds hidden fields for campaign codes (UTM) and pages. Short.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
+  "pcqw40i4": {
+    "message": "Edited",
+    "description": "Tag in the top bar beside an open form: it has changes not yet published. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "pdfmadab": {
     "message": "E-mail alert",
     "description": "Inbox, Sent on: the destination that e-mails people when a submission arrives.",
@@ -3667,6 +3919,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "pvaqgl7a": {
+    "message": "Layout",
+    "description": "Form builder palette: heading over what isn't a field (a heading, a line of explanation). Short.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "pvtrpqnr": {
     "message": "Sending from another server",
     "description": "Capture settings dialog: heading of the section on a key that lets a program on another server send submissions.",
@@ -3679,6 +3938,13 @@
     "description": "Add many: toast title when adding the list's redirects failed. The server's reason follows.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "q058gav5": {
+    "message": "After sending",
+    "description": "Form builder: tab with what happens after a visitor sends the form (a thank-you, a page to go to). A count follows. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "q1c2i9vo": {
@@ -3723,6 +3989,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "qa1t9ec6": {
+    "message": "First visit",
+    "description": "Form builder, Add tracking fields: take the campaign codes from the visitor's first visit. Short (a segmented control).",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
+    ]
+  },
   "qbu179ns": {
     "message": "Looks like it",
     "description": "Redirects: badge on the host the site's own files point to (a netlify.toml, a vercel.json). Short.",
@@ -3763,6 +4036,13 @@
     "description": "Scripts: where a script loads, in its row: on every page of the site.",
     "files": [
       "src/features/scripts/logic/match.ts"
+    ]
+  },
+  "qiuvh158": {
+    "message": "Not now",
+    "description": "Form builder, Add tracking fields: closes the popover without adding anything.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "qjhbi6dh": {
@@ -3812,6 +4092,13 @@
     "description": "Redirects, Download menu: the list as a spreadsheet. CSV is a file format.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "qr44r2zy": {
+    "message": "Which visit the campaign codes come from",
+    "description": "Form builder, Add tracking fields: label of the choice between the visitor's latest and first visit.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "qt6mdzth": {
@@ -3959,6 +4246,13 @@
     "description": "Set the redirects on Cloudflare dialog: the See the plan button while Cloudflare is asked what would change. Short.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "r9n2tw1l": {
+    "message": "The codes from the visitor’s first arrival, even weeks before.",
+    "description": "Form builder, Add tracking fields: under the choice when First visit is chosen.",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "rbjtu4ji": {
@@ -4213,6 +4507,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "sf9zitjf": {
+    "message": "Fill in the form and send it. Answers are checked the way visitors’ are; the results show what each destination would receive. Switch Test off to keep editing.",
+    "description": "Form builder: the right-hand panel while the Test switch is on. Test is the switch's label.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "sgswqv74": {
     "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
     "description": "Tooltip of the chip counting unread form submissions.",
@@ -4402,11 +4703,25 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "tat4f312": {
+    "message": "Where it goes",
+    "description": "Form builder: tab with the form's destinations (the inbox, e-mail, a CRM, a webhook). A count follows. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "tc5mqp40": {
     "message": "No redirects yet.",
     "description": "Redirects: title of the screen before the first redirect.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "tc70elkm": {
+    "message": "Test",
+    "description": "Form builder, Fields: a switch over the form that turns on a test run (fill in the form and send it without sending anything). Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "td02z3ci": {
@@ -4682,6 +4997,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "uf2cqcvd": {
+    "message": "Nothing is sent",
+    "description": "Form builder: under the Test switch while it is on.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "ufkdz4wo": {
     "message": "Browsers always say which site they’re on, and only this site’s addresses are let in. A program on a server says nothing, so it needs a key, sent as the <code>X-Capture-Key</code> header.",
     "description": "Capture settings dialog, Sending from another server. X-Capture-Key is the name of an HTTP header, shown in code type: copy it exactly.",
@@ -4743,6 +5065,13 @@
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "uq013ots": {
+    "message": "Send it to HubSpot as well, mapped to the usual names",
+    "description": "Form builder: a sample request for the assistant (clicking it fills the box). HubSpot is a product name; “the usual names” are the field names HubSpot expects.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
   "uq7auycc": {
@@ -4808,6 +5137,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "ux6feret": {
+    "message": "New",
+    "description": "Tag in the top bar beside an open form: its file is new, not yet published. Short.",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "uzchkgb4": {
     "message": "Couldn’t change that",
     "description": "Toast title when marking a submission read, unread, spam or not spam failed.",
@@ -4841,6 +5177,13 @@
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v3t9py79": {
+    "message": "Field removed",
+    "description": "Toast title after a form field with no label was removed.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
     ]
   },
   "v3ydsli3": {
@@ -4953,6 +5296,13 @@
     "description": "Redirects: the state of the host's redirect file: the list changed without the file following.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "vkc0o4e8": {
+    "message": "Undo",
+    "description": "Toast button that takes back the fields just added. Short.",
+    "files": [
+      "src/features/forms/editor/useFieldActions.ts"
     ]
   },
   "vki8sgam": {
@@ -5242,6 +5592,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "wxvjbpng": {
+    "message": "Add a company size dropdown with five ranges and make phone optional",
+    "description": "Form builder: a sample request for the assistant (clicking it fills the box).",
+    "files": [
+      "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
   "wxy8w4r1": {
     "message": "Sending…",
     "description": "Inbox: the Send a test submission button while it sends.",
@@ -5275,6 +5632,13 @@
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "x2bgqdqm": {
+    "message": "Hidden fields for the five campaign codes (UTM), the page the form was sent from, and the page before it.",
+    "description": "Form builder, Add tracking fields: what they are. UTM is the name of the campaign codes in page addresses (utm_source…).",
+    "files": [
+      "src/features/forms/editor/Palette.tsx"
     ]
   },
   "x2na0ks9": {
