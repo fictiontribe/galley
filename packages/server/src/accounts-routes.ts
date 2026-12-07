@@ -16,6 +16,9 @@ import { z } from "zod";
 import type { ApiRouteKey } from "@galley/core/api";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
 import {
+  CUSTOM_ROLE_BASES,
+  CUSTOM_ROLE_GONE,
+  CUSTOM_ROLE_LIMITS,
   emailChangedEmail,
   invitationEmail,
   LINK_PATHS,
@@ -25,6 +28,9 @@ import {
   PASSWORDS_OFF,
   passwordLinkEmail,
   ROLE_NAMES,
+  SCREEN_ID,
+  SIDEBAR_KEY,
+  SIDEBAR_LIMITS,
   WRONG_CURRENT_PASSWORD,
   roleMay,
   signsInWithPassword,
@@ -77,6 +83,9 @@ export type AccountsRouteKey = Extract<
   | "POST /api/people/:accountId/password-link"
   | "POST /api/people/:accountId/sign-out"
   | "POST /api/people/sign-out"
+  | "POST /api/people/roles"
+  | "PATCH /api/people/roles/:roleId"
+  | "DELETE /api/people/roles/:roleId"
   | "POST /api/auth/link/check"
   | "POST /api/auth/link"
   | "POST /api/auth/forgot"
@@ -102,25 +111,49 @@ export const SIGN_IN_REFUSED = "That e-mail and password don't match an account 
 export const MAIL_WAIT_MS = 15_000;
 
 const ok = { ok: true } as const;
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const password = z.string().min(1, "it can't be empty").max(MAX_INSTALL_PASSWORD_LENGTH);
 const email = z.string().trim().min(1, "it can't be empty").max(320);
 const name = z.string().max(400);
 const role = z.enum(["owner", "editor", "contributor"]);
 // Any string up to the size of an address is a code to look up: a mangled or over-long one gets the same 404 as any other that can't be used, never a different answer.
 const code = z.string().max(4096);
+const customRoleId = z.string().regex(ID, "it isn't a role's id");
+const screens = z.array(z.string().regex(SCREEN_ID, "it isn't a screen's id")).max(CUSTOM_ROLE_LIMITS.screens);
+const sidebarKeys = z.array(z.string().regex(SIDEBAR_KEY, "it isn't a row of the sidebar")).max(SIDEBAR_LIMITS.keys);
+const sidebarLayout = { order: sidebarKeys, hidden: sidebarKeys };
+const sidebarBody = z
+  .object({
+    showing: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("built-in"), id: z.string().regex(SCREEN_ID, "it isn't a sidebar view's id") }).strict(),
+      z.object({ kind: z.literal("saved"), name: z.string().max(200) }).strict(),
+      z.object({ kind: z.literal("custom") }).strict(),
+    ]),
+    custom: z.object(sidebarLayout).strict(),
+    saved: z.array(z.object({ name: z.string().max(200), ...sidebarLayout }).strict()).max(SIDEBAR_LIMITS.views),
+  })
+  .strict();
 const loginBody = z.object({ password, email: z.string().max(320).optional() });
-const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional(), language: v.appLanguage.nullable().optional() }).strict();
+const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional(), language: v.appLanguage.nullable().optional(), sidebar: sidebarBody.nullable().optional() }).strict();
 const passwordBody = z.object({ current: password, next: password }).strict();
-const inviteBody = z.object({ email, role }).strict();
-const changeBody = z
-  .object({ role: role.optional(), disabled: z.boolean().optional(), email: email.optional() })
+const inviteBody = z
+  .object({ email, role: role.optional(), customRoleId: customRoleId.optional() })
   .strict()
-  .refine((value) => value.role !== undefined || value.disabled !== undefined || value.email !== undefined, "give a role, an e-mail, or whether the account is switched off");
+  .refine((value) => (value.role === undefined) !== (value.customRoleId === undefined), "give a role or a custom role, one of the two");
+const changeBody = z
+  .object({ role: role.optional(), customRoleId: customRoleId.nullable().optional(), disabled: z.boolean().optional(), email: email.optional() })
+  .strict()
+  .refine((value) => value.role !== undefined || value.customRoleId !== undefined || value.disabled !== undefined || value.email !== undefined, "give a role, a custom role, an e-mail, or whether the account is switched off")
+  .refine((value) => value.role === undefined || typeof value.customRoleId !== "string", "give a role or a custom role, not both");
+const newRoleBody = z.object({ name, base: z.enum(CUSTOM_ROLE_BASES), screens }).strict();
+const roleChangeBody = z
+  .object({ name: name.optional(), screens: screens.optional() })
+  .strict()
+  .refine((value) => value.name !== undefined || value.screens !== undefined, "give a name or the screens");
 const checkBody = z.object({ code }).strict();
 // No password for a link that signs someone in without one (`serve --reset-password`, for an account that signs in through the provider, or with passwords off).
 const useBody = z.object({ code, password: password.optional(), name: name.optional() }).strict();
 const forgotBody = z.object({ email: z.string().max(320) }).strict();
-const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 function notHere(): never {
   throw notFound("This app isn't a hosted install, so there are no accounts here.");
@@ -172,6 +205,13 @@ function idParam(c: Context, param: string): string {
   const value = c.req.param(param) ?? "";
 
   if (!ID.test(value)) throw notFound("That person isn't on this editor any more. Reload the list.");
+  return value;
+}
+
+function roleIdParam(c: Context): string {
+  const value = c.req.param("roleId") ?? "";
+
+  if (!ID.test(value)) throw notFound(CUSTOM_ROLE_GONE);
   return value;
 }
 
@@ -686,7 +726,9 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const body = await v.body(c, inviteBody);
     // Decided before anything is made: without an address to build it from, no invitation is left half-made.
     const address = shownLinkAddress(c, ctx);
-    const { invitation, link } = await install.people.invite(by.id, body);
+    // The body has exactly one of the two.
+    const given = body.customRoleId !== undefined ? { email: body.email, customRoleId: body.customRoleId } : { email: body.email, role: body.role! };
+    const { invitation, link } = await install.people.invite(by.id, given);
     const url = linkUrl(address, "invitation", link.code);
     const emailed = await deliver(
       ctx,
@@ -735,6 +777,12 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
       tellOldAddress(c, ctx, before.email, after);
     }
     if (before.role !== after.role) audit(ctx, `${who} changed the role of ${named(before)} to ${ROLE_NAMES[after.role]}.`);
+    if (before.customRoleId !== after.customRoleId) {
+      const roleName = (id: string) => install.people.roles().find((one) => one.id === id)?.name ?? id;
+
+      if (after.customRoleId) audit(ctx, `${who} gave ${named(after)} the custom role ${roleName(after.customRoleId)}.`);
+      else if (before.customRoleId) audit(ctx, `${who} took the custom role ${roleName(before.customRoleId)} off ${named(after)}.`);
+    }
     if (before.disabled !== after.disabled) audit(ctx, after.disabled ? `${who} switched off ${named(after)}; they were signed out.` : `${who} switched ${named(after)} back on.`);
     if (by) return after;
     // The token is never shown a name or an e-mail.
@@ -812,6 +860,37 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     await install.people.signOutEveryone();
     signOutHere(c, ctx);
     audit(ctx, `${named(by)} signed everyone out.`);
+    return ok;
+  },
+
+  // ── custom roles: an Editor's or a Contributor's rights, and the screens shown ──
+  "POST /api/people/roles": async (c, ctx) => {
+    const install = installOf(ctx);
+    const { account: by } = personOf(c, ctx);
+    const body = await v.body(c, newRoleBody);
+    const role = await install.people.createRole(body);
+
+    audit(ctx, `${named(by)} made the custom role ${role.name}, with ${ROLE_NAMES[role.base]} access.`);
+    return role;
+  },
+
+  "PATCH /api/people/roles/:roleId": async (c, ctx) => {
+    const install = installOf(ctx);
+    const { account: by } = personOf(c, ctx);
+    const roleId = roleIdParam(c);
+    const body = await v.body(c, roleChangeBody);
+    const { before, after } = await install.people.changeRole(roleId, body);
+
+    audit(ctx, `${named(by)} changed the custom role ${before.name}${before.name !== after.name ? `, now called ${after.name}` : ""}.`);
+    return after;
+  },
+
+  "DELETE /api/people/roles/:roleId": async (c, ctx) => {
+    const install = installOf(ctx);
+    const { account: by } = personOf(c, ctx);
+    const { role, people } = await install.people.removeRole(roleIdParam(c));
+
+    audit(ctx, `${named(by)} deleted the custom role ${role.name}; ${people === 1 ? "the one person who had it keeps" : `the ${people} people who had it keep`} ${ROLE_NAMES[role.base]} access.`);
     return ok;
   },
 
