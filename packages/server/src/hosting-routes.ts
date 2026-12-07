@@ -15,6 +15,7 @@ import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import * as v from "./validate";
+import { say } from "@galley/core";
 
 type HostingRouteKey = Extract<
   ApiRouteKey,
@@ -64,7 +65,7 @@ export const hostingCreateBody = z.object({ plan: z.string().trim().min(1).max(1
 export const hostingRemoveBody = z.object({ confirm: z.literal(true, { error: "nothing is removed without a yes: send confirm: true" }) }).strict();
 
 function notHere(): never {
-  throw notFound("Hosting the editor online isn't available on this server.");
+  throw notFound(say({ id: "vouhisog", defaultMessage: "Hosting the editor online isn't available on this server." }));
 }
 
 function hostingOf(ctx: RouteContext): HostingService {
@@ -77,7 +78,7 @@ function hostingOf(ctx: RouteContext): HostingService {
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "f0h927ea", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 

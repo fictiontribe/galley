@@ -13,6 +13,8 @@ import { GalleyError } from "../errors";
 import { withoutHiddenVariables } from "./command";
 import { runCommand, type RunResult } from "./exec";
 import { redactRemoteUrl } from "./remote";
+import type { Said } from "../messages/said";
+import { say } from "../messages/said";
 
 export const GIT_TIMEOUT_MS = 30_000;
 export const GIT_NETWORK_TIMEOUT_MS = 120_000;
@@ -72,9 +74,9 @@ export class GitCommandError extends GalleyError {
   readonly stderr: string;
   readonly timedOut: boolean;
 
-  constructor(message: string, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
+  constructor(said: Said | string, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
     // The detail is shown behind "Technical details": an address in it never carries what signs in to it.
-    super("git", message, redactRemoteUrl(`git ${args.join(" ")} → exit ${result.code}${result.timedOut ? " (timed out)" : ""}\n${result.stderr.trim()}`));
+    super("git", said, redactRemoteUrl(`git ${args.join(" ")} → exit ${result.code}${result.timedOut ? " (timed out)" : ""}\n${result.stderr.trim()}`));
     this.name = "GitCommandError";
     this.exitCode = result.code;
     this.stderr = result.stderr;
@@ -179,11 +181,11 @@ export async function runGit(cwd: string, args: string[], options: GitRunOptions
     if (result.spawnError.code === "ENOENT") {
       throw new GalleyError(
         "unconfigured",
-        "Git isn't installed on this computer. Install it from git-scm.com, then try again.",
+        say({ id: "n37d6x0x", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }),
         result.spawnError.message
       );
     }
-    throw new GalleyError("git", "Version history couldn't be started.", result.spawnError.message);
+    throw new GalleyError("git", say({ id: "fn1602t6", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
   }
   const out: GitResult = {
     code: result.code,

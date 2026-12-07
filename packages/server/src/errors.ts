@@ -2,40 +2,53 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { GalleyError, isGalleyError } from "@galley/core";
+import { english, englishOf, say, speak, type Said } from "@galley/core/messages";
 import type { GalleyErrorShape } from "@galley/core/types";
 
 /** Per brand/voice.md: what didn't happen and what to do — no "we", no "something went wrong". */
-export const INTERNAL_MESSAGE = "That couldn't be done because of an unexpected problem. Try again.";
+// i18n: The answer to anything that failed in a way nobody planned for.
+export const INTERNAL_MESSAGE = say({ id: "sjs6xapc", defaultMessage: "That couldn't be done because of an unexpected problem. Try again." });
 
-export function invalid(message: string, detail?: string): GalleyError {
-  return new GalleyError("invalid", message, detail);
+export function invalid(said: Said | string, detail?: string): GalleyError {
+  return new GalleyError("invalid", said, detail);
 }
 
-export function notFound(message: string): GalleyError {
-  return new GalleyError("not-found", message);
+export function notFound(said: Said | string): GalleyError {
+  return new GalleyError("not-found", said);
 }
 
-export function forbidden(message: string): GalleyError {
-  return new GalleyError("forbidden", message);
+export function forbidden(said: Said | string): GalleyError {
+  return new GalleyError("forbidden", said);
 }
+
+const sentence = (said: Said | string): Said => (typeof said === "string" ? english(said) : said);
 
 /** Thrown for 401: no session, a session that ended, or a sign-in that didn't work. Travels as `unauthorized`. */
 export class AuthError extends Error {
-  constructor(message: string) {
-    super(message);
+  readonly said: Said;
+
+  constructor(said: Said | string) {
+    super(englishOf(sentence(said)));
     this.name = "AuthError";
+    this.said = sentence(said);
   }
 }
 
 /** Thrown for 429. */
 export class RateLimitError extends Error {
-  constructor(message: string) {
-    super(message);
+  readonly said: Said;
+
+  constructor(said: Said | string) {
+    super(englishOf(sentence(said)));
     this.name = "RateLimitError";
+    this.said = sentence(said);
   }
 }
 
-export function errorBody(code: GalleyErrorShape["code"], message: string, detail?: string): { error: GalleyErrorShape } {
+/** An error's body, its sentence said in the language of the request being answered. */
+export function errorBody(code: GalleyErrorShape["code"], said: Said | string, detail?: string): { error: GalleyErrorShape } {
+  const message = speak(sentence(said));
+
   return { error: detail ? { code, message, detail } : { code, message } };
 }
 
@@ -49,6 +62,9 @@ function safeDetail(error: GalleyError): string | undefined {
   return error.detail;
 }
 
+// i18n: A request bigger than the server takes.
+export const TOO_LARGE = say({ id: "k0xj1k8a", defaultMessage: "That's too much to send in one go. The limit is 40 MB." });
+
 export function errorResponse(c: Context, error: unknown, log: (line: string) => void): Response {
   if (isGalleyError(error)) {
     // A failure of the server's own, not something the person did: one line, with its technical cause, for whoever runs it.
@@ -57,13 +73,13 @@ export function errorResponse(c: Context, error: unknown, log: (line: string) =>
 
       log(`${c.req.method} ${new URL(c.req.url).pathname} failed: ${error.message}${cause}`);
     }
-    return c.json(errorBody(error.code, error.message, safeDetail(error)), error.status as ContentfulStatusCode);
+    return c.json(errorBody(error.code, error.said, safeDetail(error)), error.status as ContentfulStatusCode);
   }
-  if (error instanceof AuthError) return c.json(errorBody("unauthorized", error.message), 401);
-  if (error instanceof RateLimitError) return c.json(errorBody("busy", error.message), 429);
+  if (error instanceof AuthError) return c.json(errorBody("unauthorized", error.said), 401);
+  if (error instanceof RateLimitError) return c.json(errorBody("busy", error.said), 429);
   if (error instanceof HTTPException) {
-    if (error.status === 413) return c.json(errorBody("invalid", "That's too much to send in one go. The limit is 40 MB."), 413);
-    if (error.status < 500) return c.json(errorBody("invalid", "That request couldn't be read. Check it and try again."), error.status as ContentfulStatusCode);
+    if (error.status === 413) return c.json(errorBody("invalid", TOO_LARGE), 413);
+    if (error.status < 500) return c.json(errorBody("invalid", say({ id: "k2jgor00", defaultMessage: "That request couldn't be read. Check it and try again." })), error.status as ContentfulStatusCode);
   }
   const stack = error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error);
 

@@ -59,6 +59,7 @@ import type { ApiResponse } from "./http";
 import { recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep, RecipeFile } from "./types";
+import { say } from "../messages/said";
 
 export { checkGcpKey };
 
@@ -192,7 +193,7 @@ export function gcpStartupScript(input: { name: string; addresses: EditorAddress
   const files = gcpRecipeFiles(input);
 
   for (const file of files) {
-    if (file.sensitive || file.content.split("\n").includes(END_OF_FILE)) throw new HostingError("invalid", "The editor's files can't be put in the virtual machine's startup script.", file.name);
+    if (file.sensitive || file.content.split("\n").includes(END_OF_FILE)) throw new HostingError("invalid", say({ id: "f52opga8", defaultMessage: "The editor's files can't be put in the virtual machine's startup script." }), file.name);
   }
   return [
     "#!/bin/bash",
@@ -290,7 +291,7 @@ async function remove(ctx: EditorHostContext, client: GcpClient, id: string, doi
 function zoneOf(region: GcpNamed, regionId: string): string {
   const zones = (region.zones ?? []).map(lastPart).filter((zone) => zone.startsWith(`${regionId}-`)).sort();
 
-  if (!zones[0]) throw new HostingError("host", `Google Cloud didn't list any zone in ${regionName(regionId)}. Choose another region.`);
+  if (!zones[0]) throw new HostingError("host", say({ id: "jm4kuyql", defaultMessage: "Google Cloud didn't list any zone in {value1}. Choose another region." }, { value1: regionName(regionId) }));
   return zones[0];
 }
 
@@ -397,8 +398,8 @@ async function waitRunning(ctx: EditorHostContext, client: GcpClient, id: string
     const machine = await ok<GcpInstance>(client, "GET", id, "read the virtual machine");
 
     if (machine.status === "RUNNING") return;
-    if (machine.status === "TERMINATED" || machine.status === "SUSPENDED") throw new HostingError("host", `The virtual machine stopped (${machine.status.toLowerCase()}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again.`);
-    if (Date.now() - started > MACHINE_PATIENCE_MS) throw new HostingError("host", "The virtual machine didn't start within ten minutes. Look at it in the Google Cloud console; remove it here and try again, or choose another region.");
+    if (machine.status === "TERMINATED" || machine.status === "SUSPENDED") throw new HostingError("host", say({ id: "d4wtxlyw", defaultMessage: "The virtual machine stopped ({value1}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again." }, { value1: machine.status.toLowerCase() }));
+    if (Date.now() - started > MACHINE_PATIENCE_MS) throw new HostingError("host", say({ id: "trxgbk27", defaultMessage: "The virtual machine didn't start within ten minutes. Look at it in the Google Cloud console; remove it here and try again, or choose another region." }));
     await new Promise((resolve) => setTimeout(resolve, delay));
     delay = Math.min(delay * 2, 5000);
   }
@@ -636,7 +637,7 @@ export function createGcpHost(): EditorHost {
         }
         const ip = reserved.address;
 
-        if (!ip || !IPV4.test(ip)) throw new HostingError("host", "Google Cloud didn't say which address it reserved. Remove what was made here and try again.", "GET address returned no address");
+        if (!ip || !IPV4.test(ip)) throw new HostingError("host", say({ id: "hinwbj4a", defaultMessage: "Google Cloud didn't say which address it reserved. Remove what was made here and try again." }), "GET address returned no address");
         input.onProgress({ detail: "Making the virtual machine…", progress: 0.45 });
         const machineId = `zones/${zone}/instances/${names.machine}`;
         const script = gcpStartupScript({ name: request.name, addresses: plan.addresses, image: plan.image, environment: input.environment, size });
@@ -673,7 +674,7 @@ export function createGcpHost(): EditorHost {
         if (plan.resources.some((resource) => resource.kind === "dns-record")) {
           const dns = await cloudflareDns(ctx, plan.addresses);
 
-          if (!dns) throw new HostingError("permission", "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again.");
+          if (!dns) throw new HostingError("permission", say({ id: "yi9dgar5", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
           for (const [index, host] of [plan.addresses.editor, plan.addresses.preview, plan.addresses.live].entries()) {
             input.onProgress({ detail: `Adding the DNS name ${host} on Cloudflare…`, progress: 0.8 + index * 0.05 });
             const record = await createRecord(ctx, dns.key, dns.zone, { type: "A", name: host, content: ip, proxied: false, comment: recordComment(request.name) });
@@ -694,14 +695,14 @@ export function createGcpHost(): EditorHost {
         const client = await gcpClient(ctx);
         const machine = record.resources.find((resource) => resource.kind === "machine");
 
-        if (!machine) throw new HostingError("not-found", "The editor's virtual machine isn't in this computer's record, so it can't be upgraded from here.");
+        if (!machine) throw new HostingError("not-found", say({ id: "sbeppsxy", defaultMessage: "The editor's virtual machine isn't in this computer's record, so it can't be upgraded from here." }));
         const script = gcpStartupScript({ name: record.name, addresses: record.addresses, image: input.image, ...(record.environment ? { environment: record.environment } : {}), size: sizeOf(record.options) });
 
         input.onProgress({ detail: `Putting ${input.image} into the virtual machine's startup script…`, progress: 0.1 });
         for (let attempt = 0; ; attempt += 1) {
           const current = await ok<GcpInstance>(client, "GET", machine.id, "read the virtual machine");
 
-          if (!labelled(current.labels, record.name)) throw new HostingError("invalid", "The virtual machine's label in Google Cloud was changed, so it may belong to something else now. Nothing was changed.");
+          if (!labelled(current.labels, record.name)) throw new HostingError("invalid", say({ id: "ou6py12v", defaultMessage: "The virtual machine's label in Google Cloud was changed, so it may belong to something else now. Nothing was changed." }));
           const items = [...(current.metadata?.items ?? []).filter((item) => item.key !== "startup-script"), { key: "startup-script", value: script }];
           const path = project(client, `${machine.id}/setMetadata`);
           const response = await client.call<GcpOperation>("gcp-compute", "POST", path, { json: { fingerprint: current.metadata?.fingerprint, items } });
@@ -726,11 +727,11 @@ export function createGcpHost(): EditorHost {
         const client = await gcpClient(ctx);
         const machine = record.resources.find((resource) => resource.kind === "machine");
 
-        if (!machine) throw new HostingError("not-found", "The editor's virtual machine isn't in this computer's record, so its disk can't be copied from here.");
+        if (!machine) throw new HostingError("not-found", say({ id: "gmkhy26h", defaultMessage: "The editor's virtual machine isn't in this computer's record, so its disk can't be copied from here." }));
         const current = await ok<GcpInstance>(client, "GET", machine.id, "read the virtual machine");
         const disk = current.disks?.find((entry) => entry.boot)?.source;
 
-        if (!disk) throw new HostingError("host", "Google Cloud didn't say which disk the virtual machine uses, so nothing was copied.", "GET instance returned no boot disk");
+        if (!disk) throw new HostingError("host", say({ id: "an6s1aym", defaultMessage: "Google Cloud didn't say which disk the virtual machine uses, so nothing was copied." }), "GET instance returned no boot disk");
         const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15).toLowerCase();
         const name = `${record.name}-${stamp}`;
 

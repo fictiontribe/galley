@@ -22,7 +22,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile, appendFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { costFor, DEFAULT_MODEL } from "@galley/core/ai";
 import { isPublicAddress, systemResolver } from "@galley/core/forms";
 import { isSiteId } from "@galley/core/site";
@@ -193,14 +193,14 @@ export function importsOf(services: Services): ImportService {
 
 /** `<home>/state/<siteId>/import`: the site's own corner of the app's state folder. Never inside the site. */
 function stateDir(service: ImportService, siteId: string): string {
-  if (!isSiteId(siteId)) throw notFound("That site isn't in the list.");
+  if (!isSiteId(siteId)) throw notFound(say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }));
   return join(service.home, "state", siteId, "import");
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "o2lagbz0", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -233,10 +233,10 @@ function sourceFor(service: ImportService, siteId: string, source: ImportSource)
   if (source.kind === "file") {
     const upload = service.uploads.get(source.uploadId);
 
-    if (!upload || upload.siteId !== siteId || !upload.done) throw invalid("That export file isn't here any more. Upload it again.");
+    if (!upload || upload.siteId !== siteId || !upload.done) throw invalid(say({ id: "scjnfinc", defaultMessage: "That export file isn't here any more. Upload it again." }));
     return { file: upload.file };
   }
-  if (source.password && !source.user) throw invalid("Add the WordPress user name the application password belongs to.");
+  if (source.password && !source.user) throw invalid(say({ id: "dudszktr", defaultMessage: "Add the WordPress user name the application password belongs to." }));
   return { url: source.address, ...(source.user && source.password ? { auth: { user: source.user, password: source.password.replace(/\s+/g, " ").trim() } } : {}) };
 }
 
@@ -600,7 +600,7 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
   const mode = ctx.options.mode;
 
   for (const run of service.runs.values()) {
-    if (run.siteId === site.id && run.status.state === "running") throw new GalleyError("busy", "An import into this site is already running. Wait for it, or stop it first.");
+    if (run.siteId === site.id && run.status.state === "running") throw new GalleyError("busy", say({ id: "amk11iie", defaultMessage: "An import into this site is already running. Wait for it, or stop it first." }));
   }
   const id = randomUUID();
   const job: Job = { id, kind: "import", label: "Bringing your WordPress site over", state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
@@ -704,8 +704,8 @@ async function startRebuild(ctx: RouteContext, site: SiteService, stored: Stored
   const brief = stored.briefs.find((entry) => entry.path === path);
   const summary = stored.view.rebuilds.find((entry) => entry.path === path);
 
-  if (!brief || !summary) throw notFound("That page wasn't flagged as a page-builder page in the last import.");
-  if (!(await site.readEntry(path).catch(() => null))) throw notFound("That page isn't in the site any more.");
+  if (!brief || !summary) throw notFound(say({ id: "x3lj1h3a", defaultMessage: "That page wasn't flagged as a page-builder page in the last import." }));
+  if (!(await site.readEntry(path).catch(() => null))) throw notFound(say({ id: "oij75dcg", defaultMessage: "That page isn't in the site any more." }));
   const model = await site.model();
   const text = rebuildRequest(brief, sectionTypesOf(model, path), summary.originalUrl || undefined);
   const thread = await ctx.services.agent.createThread(site.id, { title: `Rebuild “${brief.title}”`, mode: "build" });
@@ -758,10 +758,10 @@ async function rebuildPlan(ctx: RouteContext, site: SiteService): Promise<Import
 function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, paths: string[] | undefined): ImportRebuildStatus {
   const service = importsOf(ctx.services);
 
-  for (const queue of service.rebuilds.values()) if (queue.siteId === site.id && queue.status.job.state === "running") throw new GalleyError("busy", "The pages are already being rebuilt. Wait for that, or stop it first.");
+  for (const queue of service.rebuilds.values()) if (queue.siteId === site.id && queue.status.job.state === "running") throw new GalleyError("busy", say({ id: "yxibc4wh", defaultMessage: "The pages are already being rebuilt. Wait for that, or stop it first." }));
   const chosen = stored.view.rebuilds.filter((entry) => !paths || paths.includes(entry.path));
 
-  if (!chosen.length) throw invalid("There are no page-builder pages to rebuild.");
+  if (!chosen.length) throw invalid(say({ id: "nmcp759o", defaultMessage: "There are no page-builder pages to rebuild." }));
   const job: Job = { id: randomUUID(), kind: "import", label: `Rebuilding ${chosen.length} ${chosen.length === 1 ? "page" : "pages"} with sections`, state: "running", startedAt: Date.now(), siteId: site.id, progress: 0 };
   const emitter = jobEmitter(ctx.services.events, job);
   const status: ImportRebuildStatus = { job: emitter.get(), pages: chosen.map((entry) => ({ path: entry.path, title: entry.title, state: "waiting" })) };
@@ -852,14 +852,14 @@ async function pruneUploads(service: ImportService, siteId: string): Promise<voi
 async function receiveChunk(service: ImportService, siteId: string, body: z.output<typeof uploadChunkBody>): Promise<{ uploadId: string; received: number; upload: ImportUpload | null }> {
   const bytes = Buffer.from(body.chunk, "base64");
 
-  if (bytes.length === 0 || bytes.length > UPLOAD_CHUNK_BYTES) throw invalid("That part of the file arrived empty or too large. Try the upload again.");
+  if (bytes.length === 0 || bytes.length > UPLOAD_CHUNK_BYTES) throw invalid(say({ id: "wrsy16vd", defaultMessage: "That part of the file arrived empty or too large. Try the upload again." }));
   let upload = body.uploadId ? service.uploads.get(body.uploadId) : undefined;
 
-  if (body.uploadId && (!upload || upload.siteId !== siteId)) throw invalid("That upload isn't here any more. Start it again.");
+  if (body.uploadId && (!upload || upload.siteId !== siteId)) throw invalid(say({ id: "pudfho0z", defaultMessage: "That upload isn't here any more. Start it again." }));
   if (!upload) {
-    if (body.offset !== 0) throw invalid("An upload has to start at the beginning of the file.");
+    if (body.offset !== 0) throw invalid(say({ id: "rk47qt33", defaultMessage: "An upload has to start at the beginning of the file." }));
     if (!looksLikeWordPressExport(bytes)) {
-      throw invalid("That file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content”, and upload the file it downloads (it ends in .xml).");
+      throw invalid(say({ id: "q0aoep6g", defaultMessage: "That file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content”, and upload the file it downloads (it ends in .xml)." }));
     }
     await pruneUploads(service, siteId);
     const id = randomUUID();
@@ -870,8 +870,8 @@ async function receiveChunk(service: ImportService, siteId: string, body: z.outp
     service.uploads.set(id, upload);
     await writeFile(upload.file, "", { mode: 0o600 });
   }
-  if (body.offset !== upload.received) throw invalid("Part of the file went missing on the way. Start the upload again.");
-  if (upload.received + bytes.length > upload.total) throw invalid("The file is bigger than it said it was. Start the upload again.");
+  if (body.offset !== upload.received) throw invalid(say({ id: "q7ex0tk5", defaultMessage: "Part of the file went missing on the way. Start the upload again." }));
+  if (upload.received + bytes.length > upload.total) throw invalid(say({ id: "f9bhhzao", defaultMessage: "The file is bigger than it said it was. Start the upload again." }));
   await appendFile(upload.file, bytes);
   upload.received += bytes.length;
   upload.done = upload.received === upload.total;
@@ -883,7 +883,7 @@ async function receiveChunk(service: ImportService, siteId: string, body: z.outp
 function runOf(ctx: RouteContext, siteId: string, runId: string): Run {
   const run = importsOf(ctx.services).runs.get(runId);
 
-  if (!run || run.siteId !== siteId) throw notFound("That import isn't known here. It may have finished before the app restarted — its report is still on the import screen.");
+  if (!run || run.siteId !== siteId) throw notFound(say({ id: "pd7kaiu9", defaultMessage: "That import isn't known here. It may have finished before the app restarted — its report is still on the import screen." }));
   return run;
 }
 
@@ -970,7 +970,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const { path } = await v.body(c, rebuildBody);
     const stored = await loadReport(importsOf(ctx.services), site.id);
 
-    if (!stored) throw notFound("There's no import report for this site yet.");
+    if (!stored) throw notFound(say({ id: "qodnqbh1", defaultMessage: "There's no import report for this site yet." }));
     return startRebuild(ctx, site, stored, path);
   },
   "GET /api/sites/:siteId/import/rebuild-all": async (c, ctx) => rebuildPlan(ctx, await siteOf(c, ctx)),
@@ -979,24 +979,24 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const { paths } = await v.body(c, rebuildAllBody);
     const stored = await loadReport(importsOf(ctx.services), site.id);
 
-    if (!stored) throw notFound("There's no import report for this site yet.");
+    if (!stored) throw notFound(say({ id: "bstehi9g", defaultMessage: "There's no import report for this site yet." }));
     const settings = await ctx.services.settings.get();
 
-    if (!settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured)) throw new GalleyError("unconfigured", "Connect the assistant in Settings first; rebuilding pages needs it.");
+    if (!settings.secrets.some((secret) => secret.name === "anthropic" && secret.configured)) throw new GalleyError("unconfigured", say({ id: "w4z5i93c", defaultMessage: "Connect the assistant in Settings first; rebuilding pages needs it." }));
     return startRebuildAll(ctx, site, stored, paths);
   },
   "GET /api/sites/:siteId/import/rebuild-all/:jobId": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const queue = importsOf(ctx.services).rebuilds.get(c.req.param("jobId") ?? "");
 
-    if (!queue || queue.siteId !== site.id) throw notFound("That rebuild isn't known here.");
+    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "r7ha0ta7", defaultMessage: "That rebuild isn't known here." }));
     return queue.status;
   },
   "POST /api/sites/:siteId/import/rebuild-all/:jobId/cancel": async (c, ctx) => {
     const site = await siteOf(c, ctx);
     const queue = importsOf(ctx.services).rebuilds.get(c.req.param("jobId") ?? "");
 
-    if (!queue || queue.siteId !== site.id) throw notFound("That rebuild isn't known here.");
+    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "m9e3henx", defaultMessage: "That rebuild isn't known here." }));
     queue.stop = true;
     if (queue.current) await ctx.services.agent.cancel(site.id, queue.current.threadId).catch(() => undefined);
     return queue.status;

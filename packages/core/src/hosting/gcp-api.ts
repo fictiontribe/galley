@@ -25,6 +25,7 @@ import { createPrivateKey, createSign, type KeyObject } from "node:crypto";
 import { HostingError } from "./errors";
 import { apiRequest, apiUrl, describe, REQUEST_TIMEOUT_MS, type ApiResponse } from "./http";
 import type { EditorHostContext } from "./types";
+import { say } from "../messages/said";
 
 /** API origins by name; tests and the rehearsal point them at a fake (GALLEY_HOSTING_<NAME>_API). */
 export const GCP_APIS = {
@@ -59,7 +60,7 @@ function remember(value: string): void {
   if (value.length >= 8) sensitive.add(value);
 }
 
-const KEY_FILE_WORDS = "a key file from Google Cloud (a service account's JSON key)";
+const KEY_FILE_WORDS = say({ id: "tpqtv48w", defaultMessage: "a key file from Google Cloud (a service account's JSON key)" });
 
 /**
  * The key file, parsed. A key pasted into a one-line field has lost its line
@@ -122,7 +123,7 @@ function privateKeyOf(key: ServiceAccountKey): KeyObject {
   try {
     return createPrivateKey({ key: Buffer.from(body, "base64"), format: "der", type: rsa ? "pkcs1" : "pkcs8" });
   } catch {
-    throw new HostingError("invalid", `The private key in ${KEY_FILE_WORDS} can't be read. Download a new key for the service account and paste the whole file.`);
+    throw new HostingError("invalid", say({ id: "fcpyyys7", defaultMessage: "The private key in {keyFileWords} can't be read. Download a new key for the service account and paste the whole file." }, { keyFileWords: KEY_FILE_WORDS }));
   }
 }
 
@@ -176,7 +177,7 @@ async function fetchToken(ctx: EditorHostContext, key: ServiceAccountKey): Promi
       signal: ctx.signal ? AbortSignal.any([ctx.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]) : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
-    throw new HostingError("offline", "This computer can't reach Google Cloud. Check your internet connection and try again.", `POST ${new URL(url).host}/token: ${error instanceof Error ? error.name : "failed"}`);
+    throw new HostingError("offline", say({ id: "gm95qpnm", defaultMessage: "This computer can't reach Google Cloud. Check your internet connection and try again." }), `POST ${new URL(url).host}/token: ${error instanceof Error ? error.name : "failed"}`);
   }
   const text = (await response.text().catch(() => "")).slice(0, 4096);
   let body: { access_token?: string; expires_in?: number; error?: string; error_description?: string } = {};
@@ -190,11 +191,11 @@ async function fetchToken(ctx: EditorHostContext, key: ServiceAccountKey): Promi
     // Only Google's own words about the refusal go into the details: never the assertion.
     const detail = `POST token → ${response.status}${body.error ? `\n${body.error}${body.error_description ? `: ${body.error_description.slice(0, 300)}` : ""}` : ""}`;
 
-    if (response.status === 429) throw new HostingError("rate-limited", "Google Cloud is asking for a pause. Wait a minute, then try again.", detail);
-    if (response.status >= 500) throw new HostingError("host", "Google Cloud's sign-in didn't answer properly. Try again in a moment.", detail);
+    if (response.status === 429) throw new HostingError("rate-limited", say({ id: "u833m055", defaultMessage: "Google Cloud is asking for a pause. Wait a minute, then try again." }), detail);
+    if (response.status >= 500) throw new HostingError("host", say({ id: "ayw0jvda", defaultMessage: "Google Cloud's sign-in didn't answer properly. Try again in a moment." }), detail);
     throw new HostingError(
       "unauthorized",
-      `Google Cloud didn't accept the key. It may have been deleted or disabled, or the service account removed. Create a new key for the service account (IAM & Admin › Service accounts › Keys › Add key) and paste the whole file here.`,
+      say({ id: "in3i5t71", defaultMessage: "Google Cloud didn't accept the key. It may have been deleted or disabled, or the service account removed. Create a new key for the service account (IAM & Admin › Service accounts › Keys › Add key) and paste the whole file here." }),
       detail
     );
   }
@@ -207,11 +208,11 @@ async function fetchToken(ctx: EditorHostContext, key: ServiceAccountKey): Promi
 export async function gcpClient(ctx: EditorHostContext, raw?: string | null): Promise<GcpClient> {
   const text = raw ?? (await ctx.secret("gcp"));
 
-  if (!text) throw new HostingError("no-key", `Add ${KEY_FILE_WORDS} first. Paste it in the setup, or start the app with GOOGLE_APPLICATION_CREDENTIALS_JSON set.`);
+  if (!text) throw new HostingError("no-key", say({ id: "z7q7rvsj", defaultMessage: "Add {keyFileWords} first. Paste it in the setup, or start the app with GOOGLE_APPLICATION_CREDENTIALS_JSON set." }, { keyFileWords: KEY_FILE_WORDS }));
   remember(text);
   const key = parseServiceAccountKey(text);
 
-  if (!key) throw new HostingError("invalid", `That isn't ${KEY_FILE_WORDS}. In the Google Cloud console, open IAM & Admin › Service accounts, choose the account, then Keys › Add key › Create new key › JSON, and paste the whole file.`);
+  if (!key) throw new HostingError("invalid", say({ id: "tcv1ukkn", defaultMessage: "That isn't {keyFileWords}. In the Google Cloud console, open IAM & Admin › Service accounts, choose the account, then Keys › Add key › Create new key › JSON, and paste the whole file." }, { keyFileWords: KEY_FILE_WORDS }));
   privateKeyOf(key);
   let token = await fetchToken(ctx, key);
 
@@ -305,24 +306,24 @@ export function gcpFailure(response: ApiResponse<GoogleError>, method: string, p
   const message = response.body?.error?.message ?? "";
   const off = disabledApi(response, "compute.googleapis.com", context.project);
 
-  if (response.status === 401) return new HostingError("unauthorized", "Google Cloud didn't accept the key's sign-in. Paste the key file again, or create a new key for the service account.", detail);
-  if (off) return new HostingError("permission", `The Compute Engine API is off in the project “${context.project}”. Turn it on at ${off}, wait a minute, then try again.`, detail);
+  if (response.status === 401) return new HostingError("unauthorized", say({ id: "x29v752r", defaultMessage: "Google Cloud didn't accept the key's sign-in. Paste the key file again, or create a new key for the service account." }), detail);
+  if (off) return new HostingError("permission", say({ id: "vnojol7k", defaultMessage: "The Compute Engine API is off in the project “{project}”. Turn it on at {off}, wait a minute, then try again." }, { project: context.project, off }), detail);
   if (response.status === 403 && (reasons.includes("QUOTA_EXCEEDED") || reasons.includes("quotaExceeded") || /quota/i.test(message))) {
-    return new HostingError("capacity", `Google Cloud says the project “${context.project}” has reached a limit (a quota) and couldn't ${doing}. Ask for more on the Quotas page (IAM & Admin › Quotas), or choose another region.`, detail);
+    return new HostingError("capacity", say({ id: "a3vv57yy", defaultMessage: "Google Cloud says the project “{project}” has reached a limit (a quota) and couldn't {doing}. Ask for more on the Quotas page (IAM & Admin › Quotas), or choose another region." }, { project: context.project, doing }), detail);
   }
   if (response.status === 403) {
     const permission = /'(compute\.[a-zA-Z]+\.[a-zA-Z]+)'/.exec(message)?.[1];
     const role = GCP_PERMISSIONS.find((entry) => entry.permission === permission)?.role;
     const steps = role ? ` ${grantSteps(context.project, context.email ?? "the service account", [GCP_ROLES[role]])}` : ` Give the service account the roles ${Object.values(GCP_ROLES).map((entry) => `“${entry}”`).join(", ")} (IAM & Admin › IAM), then try again.`;
 
-    return new HostingError("permission", `Google Cloud didn't let the key ${doing}${permission ? ` (it needs ${permission})` : ""}.${steps}`, detail);
+    return new HostingError("permission", say({ id: "wx17108p", defaultMessage: "Google Cloud didn't let the key {doing}{value1}.{steps}" }, { doing, value1: permission ? ` (it needs ${permission})` : "", steps }), detail);
   }
-  if (response.status === 409) return new HostingError("taken", `There's already ${context.what ?? "something"} called “${context.name ?? ""}” in the project “${context.project}”. Choose another name, or delete it in the Google Cloud console first.`, detail);
-  if (response.status === 429) return new HostingError("rate-limited", "Google Cloud is asking for a pause. Wait a minute, then try again.", detail);
+  if (response.status === 409) return new HostingError("taken", say({ id: "tbx57jyv", defaultMessage: "There's already {value1} called “{value2}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first." }, { value1: context.what ?? "something", value2: context.name ?? "", project: context.project }), detail);
+  if (response.status === 429) return new HostingError("rate-limited", say({ id: "m7j3qaez", defaultMessage: "Google Cloud is asking for a pause. Wait a minute, then try again." }), detail);
   if (reasons.includes("ZONE_RESOURCE_POOL_EXHAUSTED") || reasons.includes("ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS")) {
-    return new HostingError("capacity", "Google Cloud has no room for this virtual machine in that region right now. Remove what was made here, then try again with another region.", detail);
+    return new HostingError("capacity", say({ id: "d9hbwsrk", defaultMessage: "Google Cloud has no room for this virtual machine in that region right now. Remove what was made here, then try again with another region." }), detail);
   }
-  return new HostingError("host", `Google Cloud couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Try again in a moment.`, detail);
+  return new HostingError("host", say({ id: "cveicvg9", defaultMessage: "Google Cloud couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
 }
 
 // ─────────────────────────────────────────────────────────────── operations
@@ -361,10 +362,10 @@ export async function waitOperation(ctx: EditorHostContext, client: GcpClient, o
   let current = operation;
   let delay = 50;
 
-  if (!operation.name) throw new HostingError("host", `Google Cloud didn't say how to follow the step to ${doing}. Remove what was made here and try again.`, "an operation without a name");
+  if (!operation.name) throw new HostingError("host", say({ id: "dna963ss", defaultMessage: "Google Cloud didn't say how to follow the step to {doing}. Remove what was made here and try again." }, { doing }), "an operation without a name");
   while (current.status !== "DONE") {
-    if (Date.now() - started > OPERATION_PATIENCE_MS) throw new HostingError("host", `Google Cloud took more than half an hour to ${doing}. Look in the Google Cloud console; remove what was made here and try again.`);
-    if (ctx.signal?.aborted) throw new HostingError("host", "It was stopped before it finished.");
+    if (Date.now() - started > OPERATION_PATIENCE_MS) throw new HostingError("host", say({ id: "g44lkobz", defaultMessage: "Google Cloud took more than half an hour to {doing}. Look in the Google Cloud console; remove what was made here and try again." }, { doing }));
+    if (ctx.signal?.aborted) throw new HostingError("host", say({ id: "zlooix13", defaultMessage: "It was stopped before it finished." }));
     const asked = Date.now();
     const response = await client.call<GcpOperation>("gcp-compute", "POST", path);
 

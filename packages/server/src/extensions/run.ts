@@ -15,7 +15,7 @@ import { Hono } from "hono";
 import type { AssistantTurnNotice } from "@galley/core/ai";
 import { outsideAnyPerson } from "@galley/core/install";
 import { withoutSiteScope, type SiteActivityNotice, type SiteActor, type SiteFileWriteNotice } from "@galley/core/site";
-import { GalleyError, isGalleyError } from "@galley/core";
+import { GalleyError, isGalleyError, say } from "@galley/core";
 import type { ServerEvent, SiteService } from "@galley/core/types";
 import { checkExtensions, declaredEvents, declaredRoutes, EXTENSION_EVENT_BYTES, EXTENSION_EVENT_BYTES_A_SECOND, EXTENSION_EVENTS_A_SECOND, ExtensionError, type DeclaredRoute } from "./declare";
 import { isJson, jsonBytes } from "./json";
@@ -368,14 +368,14 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       : null;
     const events: ExtensionEvents = Object.freeze({
       emit(name: string, siteId: string, payload: JsonValue) {
-        if (!live) throw new GalleyError("forbidden", "This extension has been stopped, so it can no longer send events.");
-        if (rules === null) throw new GalleyError("invalid", "An event can be sent once setup has returned: that is when the server learns which events there are.");
-        if (!rules.has(name)) throw new GalleyError("invalid", `“${oneLine(String(name)).slice(0, 80)}” isn't an event this extension declared.`);
-        if (typeof siteId !== "string" || !(handedSites.has(siteId) || options.siteId?.() === siteId)) throw new GalleyError("invalid", "An event is about a site this extension has been handed. Ask for the site first.");
+        if (!live) throw new GalleyError("forbidden", say({ id: "otrri3y0", defaultMessage: "This extension has been stopped, so it can no longer send events." }));
+        if (rules === null) throw new GalleyError("invalid", say({ id: "w8wwe4ak", defaultMessage: "An event can be sent once setup has returned: that is when the server learns which events there are." }));
+        if (!rules.has(name)) throw new GalleyError("invalid", say({ id: "w6vftx6r", defaultMessage: "“{value1}” isn't an event this extension declared." }, { value1: oneLine(String(name)).slice(0, 80) }));
+        if (typeof siteId !== "string" || !(handedSites.has(siteId) || options.siteId?.() === siteId)) throw new GalleyError("invalid", say({ id: "c4adn9sa", defaultMessage: "An event is about a site this extension has been handed. Ask for the site first." }));
         // A copy, and the copy is what is measured: what the extension does to its own object afterwards changes nothing that is on its way.
         const copy = plainJson(payload, EXTENSION_EVENT_BYTES);
 
-        if (!copy) throw new GalleyError("invalid", "An event's payload is JSON of at most 64 KB.");
+        if (!copy) throw new GalleyError("invalid", say({ id: "kpnr01co", defaultMessage: "An event's payload is JSON of at most 64 KB." }));
         const now = clock();
 
         while (sent.length > 0 && now - sent[0]!.at >= 1000) sentBytes -= sent.shift()!.bytes;
@@ -479,7 +479,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
           if (typeof path !== "string" || unreadable(path)) throw new GalleyError("forbidden", UNREADABLE);
           const site = typeof siteId === "string" ? await options.site(siteId) : null;
 
-          if (!site || !live) throw new GalleyError("not-found", "That site isn't open.");
+          if (!site || !live) throw new GalleyError("not-found", say({ id: "umoggkix", defaultMessage: "That site isn't open." }));
           handedSites.add(site.id);
           const guarded = guardSite(site, { readOnly: false, alive });
           const lockable = site as SiteService & { withPathLock?: <R>(p: string, fn: () => Promise<R>) => Promise<R> };

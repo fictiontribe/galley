@@ -10,7 +10,7 @@
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { basename, extname, isAbsolute, sep } from "node:path";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { english, GalleyError } from "@galley/core";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
 import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
@@ -292,38 +292,38 @@ function targetName(source: string, wanted: string | undefined): string | Galley
   const given = extensionOf(name);
 
   if (given && given !== ext && !(["jpg", "jpeg"].includes(given) && ["jpg", "jpeg"].includes(ext))) {
-    return new GalleyError("invalid", `The new name must keep the file's type (.${ext}), not .${given}.`);
+    return new GalleyError("invalid", english(`The new name must keep the file's type (.${ext}), not .${given}.`));
   }
   return given ? name : `${name}.${ext}`;
 }
 
 async function readLocalMedia(file: string): Promise<{ name: string; data: Uint8Array }> {
-  if (!isAbsolute(file)) throw new GalleyError("invalid", "Give the file's full location on this computer, starting from the top of the disk.");
+  if (!isAbsolute(file)) throw new GalleyError("invalid", english("Give the file's full location on this computer, starting from the top of the disk."));
   let real: string;
 
   try {
     real = await realpath(file);
   } catch {
-    throw new GalleyError("not-found", "There's no file at that location.", file);
+    throw new GalleyError("not-found", english("There's no file at that location."), file);
   }
   // Hidden folders hold keys and settings, never pictures meant for a website.
   if (real.split(sep).some((part) => part.startsWith(".") && part.length > 1)) {
-    throw new GalleyError("forbidden", "Files inside hidden folders can't be added to the site.", real);
+    throw new GalleyError("forbidden", english("Files inside hidden folders can't be added to the site."), real);
   }
   const info = await lstat(real);
 
-  if (!info.isFile()) throw new GalleyError("invalid", "That's a folder, not a file.", real);
+  if (!info.isFile()) throw new GalleyError("invalid", english("That's a folder, not a file."), real);
   if (!MEDIA_EXTENSIONS.has(extensionOf(real))) {
-    throw new GalleyError("invalid", "Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs and MP4 videos can be added to the media library.", real);
+    throw new GalleyError("invalid", english("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs and MP4 videos can be added to the media library."), real);
   }
-  if (info.size > MAX_MEDIA_BYTES) throw new GalleyError("invalid", "That file is larger than 25 MB. Make it smaller and try again.", real);
+  if (info.size > MAX_MEDIA_BYTES) throw new GalleyError("invalid", english("That file is larger than 25 MB. Make it smaller and try again."), real);
   return { name: basename(real), data: new Uint8Array(await readFile(real)) };
 }
 
 function decodeBase64(data: string): Uint8Array {
   const clean = data.replace(/^data:[^;,]+;base64,/, "").replace(/\s+/g, "");
 
-  if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean)) throw new GalleyError("invalid", "The file data isn't valid base64.");
+  if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean)) throw new GalleyError("invalid", english("The file data isn't valid base64."));
   return new Uint8Array(Buffer.from(clean, clean.includes("-") || clean.includes("_") ? "base64url" : "base64"));
 }
 
@@ -360,12 +360,12 @@ function addMedia(transport: "stdio" | "http"): HarnessTool {
         const filename = String(input.filename);
 
         source = { name: filename, data: decodeBase64(String(input.data)) };
-        if (source.data.length > MAX_MEDIA_BYTES) throw new GalleyError("invalid", "That file is larger than 25 MB. Make it smaller and try again.");
+        if (source.data.length > MAX_MEDIA_BYTES) throw new GalleyError("invalid", english("That file is larger than 25 MB. Make it smaller and try again."));
       }
       const name = local ? targetName(source.name, input.filename as string | undefined) : source.name;
 
       if (name instanceof GalleyError) throw name;
-      if (!looksLike(extensionOf(name), source.data)) throw new GalleyError("invalid", `That file doesn't look like a real .${extensionOf(name)} file.`);
+      if (!looksLike(extensionOf(name), source.data)) throw new GalleyError("invalid", english(`That file doesn't look like a real .${extensionOf(name)} file.`));
       const item = await ctx.site.saveMedia(
         { filename: name, data: source.data, ...(input.directory ? { directory: String(input.directory) } : {}) },
         { origin: "agent" }

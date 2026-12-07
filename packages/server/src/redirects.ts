@@ -7,7 +7,7 @@
  * app's own session ended.
  */
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { RedirectsService } from "@galley/core/redirects";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
@@ -84,14 +84,14 @@ export const applyBody = z.object({ planId: z.string().min(1).max(100) }).strict
 function redirectsOf(ctx: RouteContext): RedirectsService {
   const service = ctx.services.redirects;
 
-  if (!service) throw notFound("Redirects aren't available on this server.");
+  if (!service) throw notFound(say({ id: "mh5m43st", defaultMessage: "Redirects aren't available on this server." }));
   return service;
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "t7q1c5yr", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 

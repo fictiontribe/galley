@@ -23,6 +23,7 @@ import { runCommand } from "../workspace/exec";
 import type { HostKind } from "../workspace/remote";
 import { deployKeyPage, tokenUserName } from "./address";
 import type { DeployKeyInfo } from "./types";
+import { say } from "../messages/said";
 
 export const KEYS_DIR = "keys";
 const PRIVATE_KEY = "deploy_key";
@@ -98,11 +99,11 @@ export async function ensureDeployKey(home: string, repository: string | null, o
     if (result.spawnError?.code === "ENOENT") {
       throw new GalleyError(
         "unconfigured",
-        "This editor can't make its own key because ssh-keygen isn't installed on the server. Install OpenSSH (the openssh-client package), or connect with an access key instead."
+        say({ id: "h0mulyiu", defaultMessage: "This editor can't make its own key because ssh-keygen isn't installed on the server. Install OpenSSH (the openssh-client package), or connect with an access key instead." })
       );
     }
     if (result.spawnError || result.code !== 0) {
-      throw new GalleyError("internal", "This editor couldn't make its own key. Try again, or connect with an access key instead.", result.stderr.trim().slice(-500) || result.spawnError?.message);
+      throw new GalleyError("internal", say({ id: "htxsrdnz", defaultMessage: "This editor couldn't make its own key. Try again, or connect with an access key instead." }), result.stderr.trim().slice(-500) || result.spawnError?.message);
     }
     // Moved into place, never read into this process. The private half goes
     // last: until it lands, the pair is incomplete and readDeployKey says so.
@@ -116,7 +117,7 @@ export async function ensureDeployKey(home: string, repository: string | null, o
   }
   const info = await readDeployKey(home, repository);
 
-  if (!info) throw new GalleyError("internal", "This editor couldn't make its own key. Try again, or connect with an access key instead.");
+  if (!info) throw new GalleyError("internal", say({ id: "ijg4z7xy", defaultMessage: "This editor couldn't make its own key. Try again, or connect with an access key instead." }));
   return info;
 }
 

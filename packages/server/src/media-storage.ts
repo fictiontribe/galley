@@ -6,7 +6,7 @@
  * answer, an error or a log.
  */
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { MediaStorageService } from "@galley/core/media-storage";
 import type { SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
@@ -81,14 +81,14 @@ export const deleteStoredBody = z.object({ paths: z.array(z.string().min(1).max(
 export function mediaStorageOf(ctx: RouteContext): MediaStorageService {
   const storage = ctx.services.mediaStorage;
 
-  if (!storage) throw notFound("Keeping media outside the repository isn't available on this server.");
+  if (!storage) throw notFound(say({ id: "psszn7ol", defaultMessage: "Keeping media outside the repository isn't available on this server." }));
   return storage;
 }
 
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "tsaztlv1", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 

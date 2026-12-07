@@ -13,7 +13,7 @@ import { homedir } from "node:os";
 import { connect } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { getRequestListener } from "@hono/node-server";
-import { GalleyError, isGalleyError } from "@galley/core";
+import { GalleyError, isGalleyError, say } from "@galley/core";
 import { PRODUCT, VERSION } from "@galley/core/brand";
 import { hideFromSiteCommands, limitSiteCommandMemory, parsePortRange, type PortRange, type PreviewGateway } from "@galley/core/workspace";
 import { setHostedMode } from "@galley/core/plugins";
@@ -73,7 +73,7 @@ const JOBS_WORTH_WAITING_FOR: ReadonlySet<Job["kind"]> = new Set(["publish", "se
  * never falls back to opening ports: a hosted install opens exactly one.
  */
 export const NO_PREVIEW_ADDRESS =
-  "This editor has no address for the preview, so it can't be shown. Whoever runs the server gives it one: an address with a hostname (GALLEY_PUBLIC_URL), or the preview's own two addresses (GALLEY_PREVIEW_URL and GALLEY_LIVE_VIEW_URL).";
+  say({ id: "bva502be", defaultMessage: "This editor has no address for the preview, so it can't be shown. Whoever runs the server gives it one: an address with a hostname (GALLEY_PUBLIC_URL), or the preview's own two addresses (GALLEY_PREVIEW_URL and GALLEY_LIVE_VIEW_URL)." });
 
 /** A configuration the server refuses to start with. The message is meant to be printed as is. */
 export class StartupError extends Error {

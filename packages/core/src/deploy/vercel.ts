@@ -30,6 +30,7 @@ import { apexOf } from "./domains";
 import { hasMarkdown, vercelRoutingMembers, withVercelMarkdownHeader } from "./routing";
 import type { Deployment, DomainRecord } from "../types";
 import type { DeployContext, DeployTarget } from "./types";
+import { say } from "../messages/said";
 
 export const VERCEL_API = "https://api.vercel.com";
 const NAME = "Vercel";
@@ -56,18 +57,18 @@ function failure(response: HostResponse<VercelError>, method: string, path: stri
 
   // Vercel refuses an unknown key with 403 and `invalidToken: true`; a known key without access is a plain 403.
   if (response.status === 401 || code === "invalidToken" || code === "not_authorized" || response.body?.error?.invalidToken) {
-    return new DeployError("unauthorized", "Vercel didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.", detail);
+    return new DeployError("unauthorized", say({ id: "lb0ypb6v", defaultMessage: "Vercel didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." }), detail);
   }
   if (response.status === 403) {
     return new DeployError(
       "permission",
-      `Vercel didn't let the access key ${doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again.`,
+      say({ id: "yagjgxgo", defaultMessage: "Vercel didn't let the access key {doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again." }, { doing }),
       detail
     );
   }
-  if (response.status === 429) return new DeployError("rate-limited", "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed.", detail);
-  if (response.status === 402) return new DeployError("host", "Vercel says the account needs its payment details updated before it can take new uploads. Nothing on the live site changed.", detail);
-  return new DeployError("host", `Vercel couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Nothing on the live site changed. Try again in a moment.`, detail);
+  if (response.status === 429) return new DeployError("rate-limited", say({ id: "z3dk1dqk", defaultMessage: "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed." }), detail);
+  if (response.status === 402) return new DeployError("host", say({ id: "k9mdoe8i", defaultMessage: "Vercel says the account needs its payment details updated before it can take new uploads. Nothing on the live site changed." }), detail);
+  return new DeployError("host", say({ id: "tdybl9oy", defaultMessage: "Vercel couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
 }
 
 async function vercel<T>(ctx: DeployContext, method: string, path: string, doing: string, init: { json?: unknown; query?: Record<string, string | undefined>; allow?: number[] } = {}): Promise<{ status: number; body: T | null }> {
@@ -196,7 +197,7 @@ export function createVercelTarget(): DeployTarget {
       if (accounts.length === 0) {
         throw new DeployError(
           "permission",
-          "Vercel accepted the access key but it can't see any team. Create a key whose scope is the team the site should live in (not a single project), and paste it here.",
+          say({ id: "sgr8tzr2", defaultMessage: "Vercel accepted the access key but it can't see any team. Create a key whose scope is the team the site should live in (not a single project), and paste it here." }),
           `v2/user → ${user.status}, v2/teams → ${teams.status}`
         );
       }
@@ -228,7 +229,7 @@ export function createVercelTarget(): DeployTarget {
         const created = await vercel<VercelError>(ctx, "POST", "v11/projects", "create the project", { query: team(account), json: { name, ...STATIC_SETTINGS }, allow: [409] });
 
         if (created.status === 409) {
-          throw new DeployError("taken", `Vercel says the name “${name}” can't be used. Choose a different name.`, JSON.stringify(created.body).slice(0, 500));
+          throw new DeployError("taken", say({ id: "w3lcca96", defaultMessage: "Vercel says the name “{name}” can't be used. Choose a different name." }, { name }), JSON.stringify(created.body).slice(0, 500));
         }
       }
       // Vercel settles the live address on the first production upload (it may add a suffix); until then this is the likely one.
@@ -262,7 +263,7 @@ export function createVercelTarget(): DeployTarget {
       const added = await vercel<VercelProjectDomain & VercelError>(ctx, "POST", `v10/projects/${encodeURIComponent(project)}/domains`, "add the address", { query: team(account), json: { name: hostname }, allow: [409] });
 
       if (added.status === 409) {
-        throw new DeployError("domain", `${hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed.`, added.body?.error?.message);
+        throw new DeployError("domain", say({ id: "pwyxtn4l", defaultMessage: "{hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed." }, { hostname }), added.body?.error?.message);
       }
       const config = await vercel<VercelDomainConfig>(ctx, "GET", `v6/domains/${encodeURIComponent(hostname)}/config`, "read the address's DNS", { query: { ...team(account), projectIdOrName: project } });
 
@@ -328,10 +329,10 @@ export function createVercelTarget(): DeployTarget {
       input.onProgress({ detail: kind === "production" ? "Vercel is putting it live…" : "Vercel is preparing the preview…", progress: 1 });
       while (deployment.readyState !== "READY") {
         if (deployment.readyState === "ERROR" || deployment.readyState === "CANCELED") {
-          throw new DeployError("host", "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why.", JSON.stringify(deployment).slice(0, 2000));
+          throw new DeployError("host", say({ id: "gczo6ku9", defaultMessage: "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why." }), JSON.stringify(deployment).slice(0, 2000));
         }
         if (Date.now() - started > READY_TIMEOUT_MS) {
-          throw new DeployError("host", "Vercel is taking unusually long to finish. Check the project on Vercel; the upload may still complete there.", `deployment ${id} still ${deployment.readyState}`);
+          throw new DeployError("host", say({ id: "ro0nqfm4", defaultMessage: "Vercel is taking unusually long to finish. Check the project on Vercel; the upload may still complete there." }), `deployment ${id} still ${deployment.readyState}`);
         }
         // Static uploads are usually ready within a second or two: look soon, then settle into a steady pace.
         await wait(Date.now() - started < 5_000 ? 400 : POLL_MS, ctx.signal);

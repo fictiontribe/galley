@@ -30,6 +30,7 @@ import type { SecretName, SiteConnections, SiteSecretConnection } from "../types
 import { isSiteId } from "../site/scope";
 import { rememberSecret } from "./errors";
 import { createFileSecretStore, envSecret, secretHint, type SecretStore } from "./secrets";
+import { say } from "../messages/said";
 
 export interface SiteAuthor {
   name: string;
@@ -37,7 +38,7 @@ export interface SiteAuthor {
 }
 
 function stateDir(home: string, siteId: string): string {
-  if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "v9sijh2g", defaultMessage: "That site isn't in the list." }), siteId);
   return join(home, "state", siteId);
 }
 
@@ -133,7 +134,7 @@ export async function describeConnections(
   names: SecretName[],
   deps: { env: NodeJS.ProcessEnv; shared: SecretStore; sites: SiteSettingsStore; sharedAuthor: () => Promise<SiteAuthor> }
 ): Promise<SiteConnections> {
-  if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "cczp8kl6", defaultMessage: "That site isn't in the list." }), siteId);
   const secrets = await Promise.all(
     names.map(async (name): Promise<SiteSecretConnection> => {
       const own = await deps.sites.secretsFor(siteId).get(name);

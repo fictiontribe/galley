@@ -21,6 +21,7 @@
 import { HostingError } from "./errors";
 import { apiRequest, describe, type ApiResponse } from "./http";
 import type { EditorHostContext, EditorHostGap } from "./types";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const NAME = "Cloudflare";
@@ -79,7 +80,7 @@ export function gapSentence(gap: EditorHostGap): string {
   return `${gap.what} ${gap.where} Then try again.`;
 }
 
-const KEY_REFUSED = "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.";
+const KEY_REFUSED = say({ id: "jilrrff2", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." });
 
 const codesOf = (response: ApiResponse<Envelope<unknown>>) => (response.body?.errors ?? []).map((error) => error.code);
 
@@ -97,10 +98,10 @@ export function cfFailure(response: ApiResponse<Envelope<unknown>>, method: stri
   if (response.status === 403) {
     return new HostingError("permission", permission ? gapSentence(permission) : `Cloudflare didn't let the access key ${doing}. Check the key's permissions on Cloudflare (My Profile › API Tokens), then try again.`, detail);
   }
-  if (response.status === 429) return new HostingError("rate-limited", "Cloudflare is asking for a pause. Wait a minute, then try again.", detail);
+  if (response.status === 429) return new HostingError("rate-limited", say({ id: "hmqkwnnm", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again." }), detail);
   const message = response.body?.errors?.[0]?.message;
 
-  return new HostingError("host", `Cloudflare couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Try again in a moment.`, detail);
+  return new HostingError("host", say({ id: "b6lld2d9", defaultMessage: "Cloudflare couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
 }
 
 export function cfRaw<T>(ctx: EditorHostContext, key: string, method: string, path: string, init: { json?: unknown; query?: Record<string, string | undefined> } = {}): Promise<ApiResponse<Envelope<T>>> {
@@ -125,7 +126,7 @@ export async function checkCloudflareKey(ctx: EditorHostContext, key: string): P
   if (verify.ok && verify.body?.success !== false) {
     const status = verify.body?.result?.status;
 
-    if (status && status !== "active") throw new HostingError("unauthorized", `Cloudflare says this access key is ${status}. Create a new one and paste it here.`, describe("GET", "user/tokens/verify", verify));
+    if (status && status !== "active") throw new HostingError("unauthorized", say({ id: "ee31h9x9", defaultMessage: "Cloudflare says this access key is {status}. Create a new one and paste it here." }, { status }), describe("GET", "user/tokens/verify", verify));
     return;
   }
   if (!isRefusedKey(verify) && verify.status !== 403 && verify.status !== 404) throw cfFailure(verify, "GET", "user/tokens/verify", "check the access key");
@@ -185,7 +186,7 @@ export async function createRecord(ctx: EditorHostContext, key: string, zone: Cf
     permission: dnsGap(zone.name, true),
   });
 
-  if (!created?.id) throw new HostingError("host", `Cloudflare didn't say which DNS record it made for ${record.name}. Try again.`, "POST dns_records returned no id");
+  if (!created?.id) throw new HostingError("host", say({ id: "s9rj7hry", defaultMessage: "Cloudflare didn't say which DNS record it made for {name}. Try again." }, { name: record.name }), "POST dns_records returned no id");
   return created;
 }
 

@@ -18,6 +18,7 @@ import { GalleyError } from "../errors";
 import { createKeyedLock } from "../site/util";
 import { DEFAULT_RATE_LIMITS, type RateLimits } from "./spam";
 import { checkSiteId, FORM_ID_PATTERN } from "./store";
+import { say } from "../messages/said";
 
 export interface StoredCaptureSettings {
   version: 1;
@@ -124,23 +125,23 @@ export class CaptureSettingsStore {
         for (const raw of patch.extraOrigins) {
           const origin = normaliseOrigin(raw);
 
-          if (!origin) throw new GalleyError("invalid", `“${raw.slice(0, 80)}” isn't a web address. Use the full address, like https://www.example.com.`);
+          if (!origin) throw new GalleyError("invalid", say({ id: "prgqyyom", defaultMessage: "“{value1}” isn't a web address. Use the full address, like https://www.example.com." }, { value1: raw.slice(0, 80) }));
           if (!origins.includes(origin)) origins.push(origin);
         }
-        if (origins.length > MAX_EXTRA_ORIGINS) throw new GalleyError("invalid", `Up to ${MAX_EXTRA_ORIGINS} other addresses can be allowed.`);
+        if (origins.length > MAX_EXTRA_ORIGINS) throw new GalleyError("invalid", say({ id: "e2z17lz7", defaultMessage: "Up to {maxExtraOrigins} other addresses can be allowed." }, { maxExtraOrigins: MAX_EXTRA_ORIGINS }));
         next.extraOrigins = origins;
       }
       if (patch.notify) {
         const notify = { ...current.notify };
 
         for (const [formId, list] of Object.entries(patch.notify)) {
-          if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("invalid", "There's no such form on this site.", formId);
+          if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("invalid", say({ id: "l2hi4eyv", defaultMessage: "There's no such form on this site." }), formId);
           const addresses = [...new Set(list.map((item) => item.trim().toLowerCase()).filter(Boolean))];
 
           for (const address of addresses) {
-            if (!EMAIL.test(address)) throw new GalleyError("invalid", `“${address.slice(0, 80)}” isn't an e-mail address.`);
+            if (!EMAIL.test(address)) throw new GalleyError("invalid", say({ id: "kf9is7f7", defaultMessage: "“{value1}” isn't an e-mail address." }, { value1: address.slice(0, 80) }));
           }
-          if (addresses.length > MAX_NOTIFY_ADDRESSES) throw new GalleyError("invalid", `Up to ${MAX_NOTIFY_ADDRESSES} addresses can be told about each form.`);
+          if (addresses.length > MAX_NOTIFY_ADDRESSES) throw new GalleyError("invalid", say({ id: "sucl0dmm", defaultMessage: "Up to {maxNotifyAddresses} addresses can be told about each form." }, { maxNotifyAddresses: MAX_NOTIFY_ADDRESSES }));
           if (addresses.length) notify[formId] = addresses;
           else delete notify[formId];
         }
@@ -153,7 +154,7 @@ export class CaptureSettingsStore {
           const value = patch.rateLimits[key];
 
           if (value === undefined) continue;
-          if (!Number.isInteger(value) || value < 1 || value > 10_000) throw new GalleyError("invalid", "Rate limits are whole numbers from 1 to 10,000.");
+          if (!Number.isInteger(value) || value < 1 || value > 10_000) throw new GalleyError("invalid", say({ id: "wzhi0c10", defaultMessage: "Rate limits are whole numbers from 1 to 10,000." }));
           limits[key] = value;
         }
         next.rateLimits = limits;
@@ -189,14 +190,14 @@ export class CaptureSettingsStore {
     if (patch.turnstileSecret !== undefined) {
       const value = patch.turnstileSecret?.trim() ?? "";
 
-      if (value && (/\s/.test(value) || value.length > 256)) throw new GalleyError("invalid", "That doesn't look like a Turnstile secret key. Copy it again from the Cloudflare dashboard.");
+      if (value && (/\s/.test(value) || value.length > 256)) throw new GalleyError("invalid", say({ id: "gqjyxbj8", defaultMessage: "That doesn't look like a Turnstile secret key. Copy it again from the Cloudflare dashboard." }));
       if (value) next.turnstile = value;
       else delete next.turnstile;
     }
     for (const [name, value] of Object.entries(patch.forwardSecrets ?? {})) {
-      if (!SECRET_NAME_PATTERN.test(name)) throw new GalleyError("invalid", "Secret names use lowercase letters, digits, hyphens and underscores.");
+      if (!SECRET_NAME_PATTERN.test(name)) throw new GalleyError("invalid", say({ id: "pfodx7pl", defaultMessage: "Secret names use lowercase letters, digits, hyphens and underscores." }));
       if (value === null || value.trim() === "") delete next.forward![name];
-      else if (value.length > 4096) throw new GalleyError("invalid", "That secret is too long.");
+      else if (value.length > 4096) throw new GalleyError("invalid", say({ id: "crajr18f", defaultMessage: "That secret is too long." }));
       else next.forward![name] = value.trim();
     }
     await this.write(siteId, "capture.secrets.json", next);

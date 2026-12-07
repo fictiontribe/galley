@@ -22,6 +22,7 @@ import { addUsage, emptyUsage, isShapeRejection } from "../ai/loop";
 import { supportsServerFallback } from "../ai/models";
 import type { Effort, TurnUsage } from "../types";
 import { normalizeSynthesis, readingSchema, revisionSchema, synthesisSchema, type Reading, type Revision, type Synthesis } from "./schema";
+import { say } from "../messages/said";
 
 /** What the API takes per request, with room for the prompt and the encoding. */
 export const PDF_LIMITS = { maxBytes: 22 * 1024 * 1024, maxPages: 100 } as const;
@@ -88,7 +89,7 @@ function failure(error: unknown, client: Anthropic): GalleyError {
   if (error instanceof GalleyError) return error;
   const described = describeApiFailure(error, { baseURL: client.baseURL });
 
-  if (described.aborted) return new GalleyError("busy", "Stopped.", "aborted");
+  if (described.aborted) return new GalleyError("busy", say({ id: "h89rtyg0", defaultMessage: "Stopped." }), "aborted");
   return new GalleyError("ai", described.message, safeDetail(error, 500));
 }
 
@@ -124,8 +125,8 @@ export async function structuredCall<S extends z.ZodType>(options: CallOptions, 
     throw failure(error, options.client);
   }
   addUsage(usage, message, options.model);
-  if (message.stop_reason === "refusal") throw Object.assign(new GalleyError("ai", "The assistant declined to read this material, so nothing was taken from it."), { usage });
-  if (message.stop_reason === "max_tokens") throw Object.assign(new GalleyError("ai", "The answer was too long to finish. Try again with fewer files at once."), { usage });
+  if (message.stop_reason === "refusal") throw Object.assign(new GalleyError("ai", say({ id: "e2bgu3cg", defaultMessage: "The assistant declined to read this material, so nothing was taken from it." })), { usage });
+  if (message.stop_reason === "max_tokens") throw Object.assign(new GalleyError("ai", say({ id: "povafgtg", defaultMessage: "The answer was too long to finish. Try again with fewer files at once." })), { usage });
   const text = message.content
     .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === "text")
     .map((block) => block.text)
@@ -135,14 +136,14 @@ export async function structuredCall<S extends z.ZodType>(options: CallOptions, 
   try {
     json = JSON.parse(text);
   } catch {
-    throw Object.assign(new GalleyError("ai", "The answer couldn't be read, so nothing was taken from it. Try again.", "not JSON"), { usage });
+    throw Object.assign(new GalleyError("ai", say({ id: "ro1rhgfn", defaultMessage: "The answer couldn't be read, so nothing was taken from it. Try again." }), "not JSON"), { usage });
   }
   const parsed = schema.safeParse(json);
 
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
 
-    throw Object.assign(new GalleyError("ai", "The answer wasn't in the expected shape, so nothing was taken from it. Try again.", issue ? `${issue.path.join(".")}: ${issue.message}` : "invalid"), { usage });
+    throw Object.assign(new GalleyError("ai", say({ id: "cf1oiwnk", defaultMessage: "The answer wasn't in the expected shape, so nothing was taken from it. Try again." }), issue ? `${issue.path.join(".")}: ${issue.message}` : "invalid"), { usage });
   }
   return { data: parsed.data, usage };
 }

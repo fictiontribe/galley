@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { GalleyError } from "../errors";
 import { isSiteId } from "../site/scope";
 import type { MediaMoveResult, MediaStoreLocation } from "./contract";
+import { say } from "../messages/said";
 
 export interface LibraryItem {
   location: MediaStoreLocation;
@@ -61,7 +62,7 @@ export function createMediaLibrary(home: string): MediaLibrary {
   const queues = new Map<string, Promise<unknown>>();
 
   const fileOf = (siteId: string) => {
-    if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+    if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "hade3icp", defaultMessage: "That site isn't in the list." }), siteId);
     return join(home, "state", siteId, "media", "library.json");
   };
 

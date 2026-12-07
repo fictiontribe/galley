@@ -32,7 +32,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import { relative } from "node:path";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { SiteService } from "@galley/core/types";
 import { mayBeShown } from "@galley/core/workspace";
 import type { GuardedSite } from "./types";
@@ -117,9 +117,9 @@ function guardController<T extends object>(controller: T, members: readonly stri
 /** Reads that name a file by their first argument. */
 const BY_PATH = new Set<string>(["readFile", "readBase", "resolvePath", "diff", "readEntry"]);
 
-export const UNREADABLE = "That file can't be shown here.";
-export const GET_CHANGES_NOTHING = "A GET route can't change a site. Use POST, PUT, PATCH or DELETE for what changes something.";
-export const STOPPED = "This extension has been stopped, so it can no longer use the site.";
+export const UNREADABLE = say({ id: "u6ob4h8p", defaultMessage: "That file can't be shown here." });
+export const GET_CHANGES_NOTHING = say({ id: "cqimslp9", defaultMessage: "A GET route can't change a site. Use POST, PUT, PATCH or DELETE for what changes something." });
+export const STOPPED = say({ id: "xknhxu6f", defaultMessage: "This extension has been stopped, so it can no longer use the site." });
 /** How many of a search's files are looked at for links at once. */
 export const LINKS_AT_ONCE = 32;
 

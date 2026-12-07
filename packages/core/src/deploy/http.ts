@@ -6,6 +6,7 @@
  */
 import { DeployError } from "./errors";
 import type { DeployContext } from "./types";
+import { say } from "../messages/said";
 
 /** What `fetch` accepts as a body. */
 export type RequestBody = NonNullable<RequestInit["body"]>;
@@ -73,7 +74,7 @@ export async function hostRequest<T = unknown>(ctx: DeployContext, hostName: str
         signal,
       });
     } catch (error) {
-      if (ctx.signal?.aborted) throw new DeployError("host", "Putting the site online was stopped.");
+      if (ctx.signal?.aborted) throw new DeployError("host", say({ id: "u5c4n9a2", defaultMessage: "Putting the site online was stopped." }));
       if (attempt < RETRIES && retry) {
         await wait(500 * 2 ** attempt, ctx.signal);
         continue;

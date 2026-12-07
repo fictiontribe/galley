@@ -10,6 +10,7 @@ import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
 import type { Services } from "./types";
 import * as v from "./validate";
+import { say } from "@galley/core";
 
 type I18nRouteKey =
   | "GET /api/sites/:siteId/i18n"
@@ -127,14 +128,14 @@ function i18nOf(ctx: RouteContext): I18nService {
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "ueoaa8o5", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
 function jobOf(ctx: RouteContext, siteId: string, jobId: string) {
   const status = i18nOf(ctx).translationStatus(jobId);
 
-  if (!status || status.job.siteId !== siteId) throw notFound("That translation run isn't known here. Finished pages are waiting in Proof.");
+  if (!status || status.job.siteId !== siteId) throw notFound(say({ id: "hp2dhemo", defaultMessage: "That translation run isn't known here. Finished pages are waiting in Proof." }));
   return status;
 }
 

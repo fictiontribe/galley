@@ -4,6 +4,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 
 /**
  * Every secret value this process has handled. Scrubbing by value catches keys
@@ -188,7 +189,7 @@ export function describeApiFailure(error: unknown, options: { baseURL?: string }
   return say("The assistant stopped unexpectedly. Nothing else was changed. Try again.");
 }
 
-export const NO_KEY_MESSAGE = "Connect the assistant first: add an Anthropic API key in Settings.";
+export const NO_KEY_MESSAGE = say({ id: "omxy2xnr", defaultMessage: "Connect the assistant first: add an Anthropic API key in Settings." });
 
 export function noKeyError(): GalleyError {
   return new GalleyError("unconfigured", NO_KEY_MESSAGE);

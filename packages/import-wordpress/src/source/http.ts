@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT, VERSION } from "@galley/core/brand";
 import { ImportError } from "../errors";
+import { say } from "@galley/core";
 
 export const USER_AGENT = `${PRODUCT.name}-WordPress-Import/${VERSION} (static site migration; read-only)`;
 
@@ -101,7 +102,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 function aborted(): ImportError {
-  return new ImportError("aborted", "The import was stopped. Nothing more was fetched.");
+  return new ImportError("aborted", say({ id: "rjam27hu", defaultMessage: "The import was stopped. Nothing more was fetched." }));
 }
 
 /** Connection failures waiting can't fix: nothing listening, no such host, the wrong protocol, a bad certificate. */
@@ -209,7 +210,7 @@ export function createFetcher(options: FetcherOptions = {}): Fetcher {
         if (response) return response;
         throw new ImportError(
           "unreachable",
-          "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept.",
+          say({ id: "nyf2glit", defaultMessage: "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept." }),
           failure instanceof Error ? `${url}: ${failure.message}` : url
         );
       }

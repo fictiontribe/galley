@@ -13,6 +13,7 @@ import { lstat, readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
 import { isSecretsFile } from "../workspace/policy";
 import { DeployError } from "./errors";
+import { say } from "../messages/said";
 
 export interface DeployFile {
   /** POSIX path relative to the output folder, no leading slash: "blog/index.html". */
@@ -145,18 +146,18 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
   const info = await lstat(dir).catch(() => null);
 
   if (!info?.isDirectory()) {
-    throw new DeployError("no-output", `The build finished but there's no “${folderLabel}” folder to put online. Check the output folder in the site settings.`, dir);
+    throw new DeployError("no-output", say({ id: "jyi2u1ri", defaultMessage: "The build finished but there's no “{folderLabel}” folder to put online. Check the output folder in the site settings." }, { folderLabel }), dir);
   }
   const found: Array<{ absolute: string; size: number }> = [];
 
   await walk(dir, dir, found, limits.maxFiles);
   if (found.length === 0) {
-    throw new DeployError("no-output", `The “${folderLabel}” folder is empty, so there's nothing to put online. Check that the site's build writes its pages there.`, dir);
+    throw new DeployError("no-output", say({ id: "vrwsavc4", defaultMessage: "The “{folderLabel}” folder is empty, so there's nothing to put online. Check that the site's build writes its pages there." }, { folderLabel }), dir);
   }
   if (found.length > limits.maxFiles) {
     throw new DeployError(
       "too-large",
-      `The site has more than ${limits.maxFiles.toLocaleString("en-US")} files, and ${hostName} takes at most ${limits.maxFiles.toLocaleString("en-US")} in one go. Nothing was uploaded.`,
+      say({ id: "wqd5imya", defaultMessage: "The site has more than {value1} files, and {hostName} takes at most {value1} in one go. Nothing was uploaded." }, { value1: limits.maxFiles.toLocaleString("en-US"), hostName }),
       `${found.length}+ files in ${dir}`
     );
   }
@@ -169,7 +170,7 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
 
       throw new DeployError(
         "too-large",
-        `“${name}” is ${formatBytes(first.size)}, and ${hostName} takes files up to ${formatBytes(limits.maxFileBytes)}.${big.length > 1 ? ` ${big.length - 1} other ${big.length === 2 ? "file is" : "files are"} too big as well.` : ""} Make ${big.length > 1 ? "them" : "it"} smaller or move ${big.length > 1 ? "them" : "it"} elsewhere. Nothing was uploaded.`,
+        say({ id: "jnvew4tj", defaultMessage: "“{name}” is {value1}, and {hostName} takes files up to {value2}.{value3} Make {value4} smaller or move {value4} elsewhere. Nothing was uploaded." }, { name, value1: formatBytes(first.size), hostName, value2: formatBytes(limits.maxFileBytes), value3: big.length > 1 ? ` ${big.length - 1} other ${big.length === 2 ? "file is" : "files are"} too big as well.` : "", value4: big.length > 1 ? "them" : "it" }),
         big.map((file) => `${relative(dir, file.absolute)} ${file.size}`).join("\n")
       );
     }
@@ -179,7 +180,7 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
   if (limits.maxTotalBytes !== null && total > limits.maxTotalBytes) {
     throw new DeployError(
       "too-large",
-      `The site is ${formatBytes(total)}, and ${hostName} takes up to ${formatBytes(limits.maxTotalBytes)} in one go. Nothing was uploaded.`,
+      say({ id: "j35ckhyk", defaultMessage: "The site is {value1}, and {hostName} takes up to {value2} in one go. Nothing was uploaded." }, { value1: formatBytes(total), hostName, value2: formatBytes(limits.maxTotalBytes) }),
       `${total} bytes in ${dir}`
     );
   }

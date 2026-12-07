@@ -16,7 +16,7 @@ import { isAbsolute, join } from "node:path";
 import { Readable } from "node:stream";
 import type { Context } from "hono";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { SECRET_NAMES, type ApiRouteKey } from "@galley/core/api";
 import type { AddSitesResult, SecretName, SiteConnections, SiteGroupColor } from "@galley/core/types";
 import { invalid, notFound } from "./errors";
@@ -59,14 +59,14 @@ const addBody = z.object({ paths: z.array(z.string().min(1).max(4096)).min(1, "c
 const authorBody = z.object({ author: z.object({ name: z.string().max(200), email: z.string().max(320) }).nullable() });
 
 function unsupported(): never {
-  throw notFound("This server doesn't keep groups or per-site settings.");
+  throw notFound(say({ id: "qmeek0o5", defaultMessage: "This server doesn't keep groups or per-site settings." }));
 }
 
 /** The site id in the path, when it is a site in the list. Never opens the site. */
 async function knownSite(c: Context, ctx: RouteContext): Promise<string> {
   const id = c.req.param("siteId") ?? "";
 
-  if (!(await ctx.services.registry.list()).some((site) => site.id === id)) throw notFound("That site isn't in the list any more.");
+  if (!(await ctx.services.registry.list()).some((site) => site.id === id)) throw notFound(say({ id: "ls2s2msl", defaultMessage: "That site isn't in the list any more." }));
   return id;
 }
 
@@ -143,7 +143,7 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
     const request = await v.body(c, scanBody);
     const path = await realFolder(ctx, request.path);
 
-    if (scans.size >= MAX_SCANS) throw new GalleyError("busy", "Other folders are being searched right now. Wait for them to finish, then try again.");
+    if (scans.size >= MAX_SCANS) throw new GalleyError("busy", say({ id: "q9uedtu3", defaultMessage: "Other folders are being searched right now. Wait for them to finish, then try again." }));
     const controller = new AbortController();
     const id = request.id ?? `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     // The page going away (a closed dialog, a reload) cancels it too.
@@ -185,7 +185,7 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
   "GET /api/sites/:siteId/thumbnail": async (c, ctx) => {
     const file = ctx.services.registry.thumbnail ? await ctx.services.registry.thumbnail(c.req.param("siteId") ?? "") : null;
 
-    if (!file) throw notFound("This site has no picture to show.");
+    if (!file) throw notFound(say({ id: "cwdupmtq", defaultMessage: "This site has no picture to show." }));
     const info = await stat(file.path);
 
     return new Response(Readable.toWeb(createReadStream(file.path)) as ReadableStream<Uint8Array>, {
@@ -215,7 +215,7 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
     const id = await knownSite(c, ctx);
     const name = c.req.param("name") ?? "";
 
-    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(`“${name.slice(0, 40)}” isn't a key this app stores.`);
+    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(say({ id: "j5hu3aki", defaultMessage: "“{value1}” isn't a key this app stores." }, { value1: name.slice(0, 40) }));
     if (!ctx.services.settings.setSiteSecret) unsupported();
     const { value } = await v.body(c, v.secretBody);
 

@@ -33,6 +33,7 @@ import { withoutAccountAuthor } from "../workspace/author";
 import { outsideAnyCheckpoint } from "../workspace/checkpoint";
 import { roleMay, type AccessLevel, type AccountRole } from "./accounts";
 import { BUILD_MODE_LEVEL, ROLE_REFUSAL, SITE_SETTINGS_LEVEL } from "./route-access";
+import { say } from "../messages/said";
 
 export interface Caller {
   /** The account's id, for the log and for tests; never used to decide anything. */
@@ -76,7 +77,7 @@ export const BUILD_MODE_REFUSAL = "Your account can change the site's content, b
 export const SITE_SETTINGS_REFUSAL = "Your account can't change the site's settings. Ask an owner of this editor.";
 
 /** Said when someone whose account has no name yet would publish, undo a publish, send or get the latest. */
-export const NAME_NEEDED_REFUSAL = "Choose your name first: your account has none yet, and each version carries the name of whoever published it.";
+export const NAME_NEEDED_REFUSAL = say({ id: "kcdw09dh", defaultMessage: "Choose your name first: your account has none yet, and each version carries the name of whoever published it." });
 /** The refusal's `detail`, so the app knows to ask for the name there and then. */
 export const NAME_NEEDED = "name-needed";
 

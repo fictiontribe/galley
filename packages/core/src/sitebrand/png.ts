@@ -13,6 +13,7 @@
  */
 import { deflateSync, inflateSync } from "node:zlib";
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 
 export interface RasterImage {
   width: number;
@@ -29,7 +30,7 @@ export function isPng(bytes: Uint8Array): boolean {
   return bytes.length > 8 && Buffer.from(bytes.subarray(0, 8)).equals(SIGNATURE);
 }
 
-const refuse = (detail: string) => new GalleyError("invalid", "That picture couldn't be read as a PNG image.", detail);
+const refuse = (detail: string) => new GalleyError("invalid", say({ id: "y9f5k5td", defaultMessage: "That picture couldn't be read as a PNG image." }), detail);
 
 function paeth(a: number, b: number, c: number): number {
   const p = a + b - c;
@@ -73,7 +74,7 @@ export function decodePng(bytes: Uint8Array): RasterImage {
     offset = start + length + 4;
   }
   if (!width || !height) throw refuse("no header");
-  if (width * height > MAX_PIXELS) throw new GalleyError("invalid", "That picture is too large to read. Use one under 40 megapixels.", `${width}×${height}`);
+  if (width * height > MAX_PIXELS) throw new GalleyError("invalid", say({ id: "yfybf2sm", defaultMessage: "That picture is too large to read. Use one under 40 megapixels." }), `${width}×${height}`);
   const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType];
 
   if (!channels || ![1, 2, 4, 8, 16].includes(depth)) throw refuse(`colour type ${colorType}, depth ${depth}`);

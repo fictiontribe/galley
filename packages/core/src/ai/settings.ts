@@ -25,6 +25,7 @@ import { DEFAULT_PREVIEW_POLICY, PREVIEW_LIMITS } from "../site/preview-policy";
 import { isThemeId } from "../themes/contract";
 import { isAppLanguage, type AppLanguage } from "../app-language";
 import { runGit } from "../workspace/git";
+import { say } from "../messages/said";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel", "fly", "gcp", "search_data"];
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh"];
@@ -200,27 +201,27 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
   async function validatePatch(patch: SettingsPatch): Promise<void> {
     if (patch.ai?.model !== undefined && !isKnownModel(patch.ai.model)) {
-      throw new GalleyError("invalid", "That model isn't one of the choices in Settings.", patch.ai.model);
+      throw new GalleyError("invalid", say({ id: "r5mhfdpu", defaultMessage: "That model isn't one of the choices in Settings." }), patch.ai.model);
     }
     if (patch.ai?.effort !== undefined && !EFFORTS.includes(patch.ai.effort)) {
-      throw new GalleyError("invalid", "Choose low, medium, high or extra high effort.", String(patch.ai.effort));
+      throw new GalleyError("invalid", say({ id: "t0pcpwls", defaultMessage: "Choose low, medium, high or extra high effort." }), String(patch.ai.effort));
     }
     const provider = patch.images?.provider;
     const handle = provider ? imageProviders().find((candidate) => candidate.id === provider) : undefined;
 
     if (provider !== undefined && provider !== null && !handle) {
-      throw new GalleyError("invalid", "That image provider isn't available.", provider);
+      throw new GalleyError("invalid", say({ id: "ruv3suay", defaultMessage: "That image provider isn't available." }), provider);
     }
     // Choosing a service before its key is there would show it as selected while generation is refused.
     if (handle?.key && !(await keyConfigured(handle, async (secret) => (await secretStatus(secret)).configured))) {
-      throw new GalleyError("invalid", `Add ${handle.key.phrase} first, then choose ${handle.label}.`, provider!);
+      throw new GalleyError("invalid", say({ id: "uvzui3ni", defaultMessage: "Add {phrase} first, then choose {label}." }, { phrase: handle.key.phrase, label: handle.label }), provider!);
     }
     if (patch.images?.model !== undefined && patch.images.model !== null) {
       const models = handle ? await handle.models() : null;
 
       // Model ids are "vendor/name" on routing services, so a slash is allowed.
       if (models && !models.some((model) => model.id === patch.images?.model) && !/^[\w./:-]{2,120}$/.test(patch.images.model)) {
-        throw new GalleyError("invalid", "That image model name doesn't look right.", patch.images.model);
+        throw new GalleyError("invalid", say({ id: "n2123jjy", defaultMessage: "That image model name doesn't look right." }), patch.images.model);
       }
     }
     const video = patch.videos?.provider;
@@ -229,24 +230,24 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       const known = options.videoProviders?.();
 
       if (known ? !known.some((candidate) => candidate.id === video) : !/^[a-z0-9][a-z0-9-]{0,63}$/.test(video)) {
-        throw new GalleyError("invalid", "That video service isn't available. Turn on its plugin first.", video);
+        throw new GalleyError("invalid", say({ id: "ycup0cls", defaultMessage: "That video service isn't available. Turn on its plugin first." }), video);
       }
     }
     // Model ids are "vendor/name" on routing services; the service itself says whether it has one when a video is made.
     if (patch.videos?.model !== undefined && patch.videos.model !== null && !/^[\w./:-]{2,120}$/.test(patch.videos.model)) {
-      throw new GalleyError("invalid", "That video model name doesn't look right.", patch.videos.model);
+      throw new GalleyError("invalid", say({ id: "hjbshwcm", defaultMessage: "That video model name doesn't look right." }), patch.videos.model);
     }
     const email = patch.author?.email?.trim();
 
     if (email && !/^[^\s@]+@[^\s@]+$/.test(email)) {
-      throw new GalleyError("invalid", "That email address doesn't look right. It should look like name@example.com.");
+      throw new GalleyError("invalid", say({ id: "rrtyqv2y", defaultMessage: "That email address doesn't look right. It should look like name@example.com." }));
     }
     if (patch.appearance?.theme !== undefined && !["system", "light", "dark"].includes(patch.appearance.theme)) {
-      throw new GalleyError("invalid", "Choose system, light or dark.");
+      throw new GalleyError("invalid", say({ id: "nm52urae", defaultMessage: "Choose system, light or dark." }));
     }
     // Whether the theme exists is the caller's to check (the server knows the saved and plugin themes); here, only its shape.
     if (patch.appearance?.look !== undefined && !isThemeId(patch.appearance.look)) {
-      throw new GalleyError("invalid", "Choose one of the themes listed.");
+      throw new GalleyError("invalid", say({ id: "svclzjh6", defaultMessage: "Choose one of the themes listed." }));
     }
     for (const key of ["maxRunning", "idleMinutes"] as const) {
       const value = patch.previews?.[key];
@@ -309,11 +310,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     },
 
     async setSecret(name, value) {
-      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", "That isn't a key this app uses.");
+      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "ybfk4d6m", defaultMessage: "That isn't a key this app uses." }));
       if (envSecret(env, name)) {
         throw new GalleyError(
           "invalid",
-          `This key is set by the environment the app was started from (${SECRET_ENV_HINT[name]}), so it can't be changed here. Change it there and restart the app.`
+          say({ id: "ktmxyjlw", defaultMessage: "This key is set by the environment the app was started from ({value1}), so it can't be changed here. Change it there and restart the app." }, { value1: SECRET_ENV_HINT[name] })
         );
       }
       if (value === null) {
@@ -366,8 +367,8 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     },
 
     async setSiteSecret(siteId, name, value) {
-      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", "That isn't a key this app uses.");
-      if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
+      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "ikwrcsb1", defaultMessage: "That site isn't in the list." }), siteId);
       // Unlike the shared key, a site's own key may be set while the environment
       // has one: the site's own wins (site-settings.ts says why).
       if (value === null) await siteSettings.secretsFor(siteId).set(name, null);
@@ -381,14 +382,14 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     },
 
     async setSiteAuthor(siteId, author) {
-      if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "rqlfdnrv", defaultMessage: "That site isn't in the list." }), siteId);
       if (author) {
         const name = tidyName(author.name);
         const email = author.email.trim();
 
-        if (!name || name.length > 200) throw new GalleyError("invalid", "Give the author a name of up to 200 characters.");
+        if (!name || name.length > 200) throw new GalleyError("invalid", say({ id: "x7clg9m9", defaultMessage: "Give the author a name of up to 200 characters." }));
         if (!/^[^\s@]+@[^\s@]+$/.test(email) || email.length > 320) {
-          throw new GalleyError("invalid", "That email address doesn't look right. It should look like name@example.com.");
+          throw new GalleyError("invalid", say({ id: "f9g7hb6x", defaultMessage: "That email address doesn't look right. It should look like name@example.com." }));
         }
         await siteSettings.writeAuthor(siteId, { name, email });
       } else {

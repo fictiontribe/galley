@@ -20,6 +20,7 @@ import { runGit } from "../workspace/git";
 import { redactAddress } from "./address";
 import { INSTALL_SCHEMA_VERSION } from "./types";
 import type { InstallStateFile, StoredAccount } from "./state";
+import { english, say } from "../messages/said";
 
 export interface MigrationContext {
   home: string;
@@ -66,7 +67,7 @@ async function oldSites(home: string): Promise<OldSite[]> {
   } catch {
     throw new GalleyError(
       "conflict",
-      `The list of sites in ${join(home, "sites.json")} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again.`
+      say({ id: "qq15eynp", defaultMessage: "The list of sites in {value1} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again." }, { value1: join(home, "sites.json") })
     );
   }
   const list = Array.isArray(parsed) ? parsed : (parsed as { sites?: unknown }).sites;
@@ -111,7 +112,7 @@ const toVersion1: Migration = async (_state, { home, keepSite, now }) => {
 
     chosen = sites.find((site) => realOrResolved(site.root) === target) ?? null;
     if (!chosen) {
-      throw new GalleyError("conflict", `GALLEY_SITE_DIR names ${target}, which isn't one of the sites this data folder holds. Name one of them and start again.`);
+      throw new GalleyError("conflict", english(`GALLEY_SITE_DIR names ${target}, which isn't one of the sites this data folder holds. Name one of them and start again.`));
     }
   } else {
     chosen = sites[0] ?? null;
@@ -224,7 +225,7 @@ export async function migrate(state: unknown, from: number, context: MigrationCo
   for (let version = from; version < INSTALL_SCHEMA_VERSION; version += 1) {
     const step = MIGRATIONS[version];
 
-    if (!step) throw new GalleyError("internal", `There's no way to upgrade a data folder from layout ${version}.`);
+    if (!step) throw new GalleyError("internal", say({ id: "y5e046o6", defaultMessage: "There's no way to upgrade a data folder from layout {version}." }, { version }));
     current = await step(current, context);
   }
   return current;

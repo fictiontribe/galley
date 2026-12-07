@@ -34,6 +34,7 @@ import type { Reading, Synthesis } from "./schema";
 import { siteBrandFileSchema } from "./schema";
 import type { ApplyPlan, BrandCheckItem, BrandProposal, BrandSource, BrandStep, DriftReport, MeasureSummary, SiteBrandFile, SiteBrandState, SourceManifest } from "./types";
 import { mayBeShown } from "../workspace/policy";
+import { say } from "../messages/said";
 
 export interface SiteBrandServiceOptions {
   home: string;
@@ -138,7 +139,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
   async function siteFor(siteId: string): Promise<SiteService> {
     const site = await options.registry.get(siteId);
 
-    if (!site) throw new GalleyError("not-found", "That site isn't open here. Open it again from the Sites screen.");
+    if (!site) throw new GalleyError("not-found", say({ id: "z1b00poa", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     return site;
   }
 
@@ -491,7 +492,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const call: CallOptions = { client: anthropic as Anthropic, model: settings.ai.model, effort: settings.ai.effort, signal: analysis.controller.signal, log };
     const usage: TurnUsage = { model: settings.ai.model, requests: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cost: 0 };
     const abort = () => {
-      if (analysis.controller.signal.aborted) throw new GalleyError("busy", "Stopped.");
+      if (analysis.controller.signal.aborted) throw new GalleyError("busy", say({ id: "brup0a9v", defaultMessage: "Stopped." }));
     };
     let measured: MergedMeasurements | null = null;
     let measurements: MeasureSummary[] = [];
@@ -501,7 +502,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         try {
           measurements = parseMeasurements(request.measurements);
         } catch {
-          throw new GalleyError("invalid", "What the preview measured couldn't be read, so it wasn't used. Try again.");
+          throw new GalleyError("invalid", say({ id: "guh90w8o", defaultMessage: "What the preview measured couldn't be read, so it wasn't used. Try again." }));
         }
       }
       const all = (await allSources(site, location)).filter((s) => !s.ignored);
@@ -589,7 +590,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         const saved = open ? null : (await readSavedBrand(site, location)).brand;
         const proposal: BrandProposal | null = open ?? (saved ? { id: now().getTime().toString(36), createdAt: now().toISOString(), from: "both", brand: structuredClone(saved), questions: [], findings: [], pendingSources: [], cost: null, model: null } : null);
 
-        if (!proposal) throw new GalleyError("not-found", "There's no brand to add to. Set the brand up first.");
+        if (!proposal) throw new GalleyError("not-found", say({ id: "tw2gkhjx", defaultMessage: "There's no brand to add to. Set the brand up first." }));
         const candidates = buildCandidates({ declared: null, measured: null, sources: inputs, website: web.website });
         let added = 0;
 
@@ -709,12 +710,12 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
   async function analyse(siteId: string, request: AnalyseRequest): Promise<Job> {
     const current = analyses.get(siteId);
 
-    if (current?.state === "running") throw new GalleyError("busy", "The brand is already being read. Wait for it to finish, or stop it.");
+    if (current?.state === "running") throw new GalleyError("busy", say({ id: "pm6itnon", defaultMessage: "The brand is already being read. Wait for it to finish, or stop it." }));
     const site = await siteFor(siteId);
     const location = await where(site);
     const sources = request.from === "material" ? (await allSources(site, location)).filter((s) => !s.ignored && (!request.sources?.length || request.sources.includes(s.id))) : [];
 
-    if (request.from === "material" && sources.length === 0) throw new GalleyError("invalid", "Add some material first: guidelines, logos, screenshots or a note.");
+    if (request.from === "material" && sources.length === 0) throw new GalleyError("invalid", say({ id: "t12c7f5y", defaultMessage: "Add some material first: guidelines, logos, screenshots or a note." }));
     const readSite = request.from === "site" || request.measurements !== undefined;
     const job = jobs.start("brand", request.from === "site" ? "Reading the brand from the site" : "Setting up the brand from your material");
     const analysis: Analysis = { jobId: job.id, steps: stepsFor(request, sources, readSite), partial: null, state: "running", controller: new AbortController() };
@@ -743,7 +744,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const site = await siteFor(siteId);
     const saved = await readSavedBrand(site, await where(site));
 
-    if (!saved.brand) throw new GalleyError("not-found", "There's no brand to change yet. Set one up first.");
+    if (!saved.brand) throw new GalleyError("not-found", say({ id: "qw8j9gmh", defaultMessage: "There's no brand to change yet. Set one up first." }));
     return { id: now().getTime().toString(36), createdAt: now().toISOString(), from: "site", brand: saved.brand, questions: [], findings: [], pendingSources: [], cost: null, model: null };
   }
 
@@ -756,7 +757,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       if (!parsed.success) {
         const issue = parsed.error.issues[0];
 
-        throw new GalleyError("invalid", `That change can't be kept: ${issue ? `${issue.path.join(".")} ${issue.message}` : "it isn't a brand"}.`);
+        throw new GalleyError("invalid", say({ id: "n2d651dc", defaultMessage: "That change can't be kept: {value1}." }, { value1: issue ? `${issue.path.join(".")} ${issue.message}` : "it isn't a brand" }));
       }
       proposal.brand = parsed.data as SiteBrandFile;
     }
@@ -793,11 +794,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
   async function ask(siteId: string, text: string): Promise<{ proposal: BrandProposal; reply: string }> {
     const request = text.trim();
 
-    if (!request) throw new GalleyError("invalid", "Say what to change first.");
-    if (request.length > 2000) throw new GalleyError("invalid", "That's too long. Keep it under 2,000 characters.");
+    if (!request) throw new GalleyError("invalid", say({ id: "f13kn2xf", defaultMessage: "Say what to change first." }));
+    if (request.length > 2000) throw new GalleyError("invalid", say({ id: "ubc5dg69", defaultMessage: "That's too long. Keep it under 2,000 characters." }));
     const anthropic = await client(siteId);
 
-    if (!anthropic) throw new GalleyError("unconfigured", "Add an assistant key in Settings to ask for changes in words. You can still change everything by hand.");
+    if (!anthropic) throw new GalleyError("unconfigured", say({ id: "alv8nld3", defaultMessage: "Add an assistant key in Settings to ask for changes in words. You can still change everything by hand." }));
     const proposal = await editable(siteId);
     const settings = await options.settings.get({ siteId });
     const compact = { colors: proposal.brand.colors.map(({ id, role, name, value }) => ({ id, role, name, value })), fonts: proposal.brand.typography.fonts.map(({ id, role, family }) => ({ id, role, family })), voice: proposal.brand.voice ? { summary: proposal.brand.voice.summary, tone: proposal.brand.voice.tone } : null, imagery: proposal.brand.imagery?.direction ?? null, layout: proposal.brand.layout };
@@ -858,7 +859,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const location = await where(site);
     const proposal = await loadProposal(siteId);
 
-    if (!proposal) throw new GalleyError("not-found", "There's nothing to save yet.");
+    if (!proposal) throw new GalleyError("not-found", say({ id: "zdwq0ucf", defaultMessage: "There's nothing to save yet." }));
     const open = proposal.questions.filter((q) => !q.answer);
 
     if (open.length) throw new GalleyError("invalid", open.length === 1 ? "Answer the question first: it decides which value the brand keeps." : `Answer the ${open.length} questions first: they decide which values the brand keeps.`);
@@ -918,15 +919,15 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const saved = await readSavedBrand(site, location);
     const brand = saved.brand ?? (await loadProposal(siteId))?.brand ?? null;
 
-    if (!brand) throw new GalleyError("not-found", "There's no brand to apply yet. Set one up first.");
+    if (!brand) throw new GalleyError("not-found", say({ id: "qgas30iv", defaultMessage: "There's no brand to apply yet. Set one up first." }));
     const { scan } = await declaredOf(site, location);
     const file = brand.tokensFile ?? location.tokensFile ?? scan.tokensFile;
 
-    if (!file) throw new GalleyError("invalid", "This site has no single file of colours and fonts to apply the brand to. The brand describes the site; changing its styles is a build-mode job for the assistant.");
+    if (!file) throw new GalleyError("invalid", say({ id: "r2ps33lp", defaultMessage: "This site has no single file of colours and fonts to apply the brand to. The brand describes the site; changing its styles is a build-mode job for the assistant." }));
     // Named by the brand or the settings: read like any file a setting names, never a secrets file or one of the version history's own.
     const text = mayBeShown(file) ? await site.readFile(file).catch(() => null) : null;
 
-    if (!text || text.binary) throw new GalleyError("not-found", `The site's colours file (${file}) can't be read.`);
+    if (!text || text.binary) throw new GalleyError("not-found", say({ id: "hipuzbcj", defaultMessage: "The site's colours file ({file}) can't be read." }, { file }));
     const installed = new Set(scan.fontFaces.map((face) => face.family));
 
     return { site, brand, file, content: text.content, hash: text.hash, installed };
@@ -960,7 +961,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const saved = await readSavedBrand(site, await where(site));
     const brand = saved.brand ?? (await loadProposal(siteId))?.brand ?? null;
 
-    if (!brand) throw new GalleyError("not-found", "This site has no brand yet, so there's nothing to check against.");
+    if (!brand) throw new GalleyError("not-found", say({ id: "g6hutov8", defaultMessage: "This site has no brand yet, so there's nothing to check against." }));
     return brand;
   }
 
@@ -992,9 +993,9 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     try {
       measurements = parseMeasurements(raw);
     } catch {
-      throw new GalleyError("invalid", "What the preview measured couldn't be read. Try again.");
+      throw new GalleyError("invalid", say({ id: "rj4mbp5h", defaultMessage: "What the preview measured couldn't be read. Try again." }));
     }
-    if (!measurements.length) throw new GalleyError("invalid", "The preview has to be running to check the site against its brand.");
+    if (!measurements.length) throw new GalleyError("invalid", say({ id: "mpcwvkpm", defaultMessage: "The preview has to be running to check the site against its brand." }));
     const { scan } = await declaredOf(site, await where(site));
     const referenced = new Set<string>();
 
@@ -1018,11 +1019,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     try {
       url = new URL(address.trim());
     } catch {
-      throw new GalleyError("invalid", "That isn't a web address. Use the full address, starting with https://.");
+      throw new GalleyError("invalid", say({ id: "cs6yn27x", defaultMessage: "That isn't a web address. Use the full address, starting with https://." }));
     }
     const page = await guarded(url.href, { headers: { accept: "text/html" } }, { timeoutMs: 8000, maxBytes: 2 * 1024 * 1024, maxRedirects: 2 });
 
-    if (page.status >= 400) throw new GalleyError("invalid", `That address answered with an error (${page.status}), so nothing was read.`);
+    if (page.status >= 400) throw new GalleyError("invalid", say({ id: "ppg8t40j", defaultMessage: "That address answered with an error ({status}), so nothing was read." }, { status: page.status }));
     const html = page.body;
     const css: Array<{ url: string; content: string }> = [];
 
@@ -1106,7 +1107,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       if (patch.ignored !== undefined) source.ignored = patch.ignored;
     });
 
-    if (!updated) throw new GalleyError("not-found", "That file isn't in the brand's material. It may have been saved or removed.");
+    if (!updated) throw new GalleyError("not-found", say({ id: "b16wa1jf", defaultMessage: "That file isn't in the brand's material. It may have been saved or removed." }));
     return publicSource(updated);
   }
 
@@ -1127,7 +1128,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     const saved = await readSavedBrand(site, location);
     const source = saved.manifest.sources.find((s) => s.id === id);
 
-    if (!source) throw new GalleyError("not-found", "That file isn't in the brand's material.");
+    if (!source) throw new GalleyError("not-found", say({ id: "bew2wirh", defaultMessage: "That file isn't in the brand's material." }));
     const manifest = { version: 1 as const, sources: saved.manifest.sources.filter((s) => s.id !== id) };
 
     if (source.file) await site.deleteFile(source.file, { origin: "user", mode: (await site.model()).ai.allowBuild ? "build" : "content" }).catch(() => undefined);
@@ -1179,7 +1180,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const saved = await readSavedBrand(site, location);
       const brand = saved.brand ?? (await loadProposal(siteId))?.brand;
 
-      if (!brand) throw new GalleyError("not-found", "There's no brand to export yet.");
+      if (!brand) throw new GalleyError("not-found", say({ id: "i8p6h7ap", defaultMessage: "There's no brand to export yet." }));
       return exportBundle(brand, saved.guide ?? renderGuide(brand), saved.manifest, now());
     },
     exportTokens: async (siteId: string): Promise<Record<string, unknown>> => {

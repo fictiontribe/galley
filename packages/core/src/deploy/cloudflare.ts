@@ -41,6 +41,7 @@ import { apexOf } from "./domains";
 import { checkCloudflareHeaders, checkCloudflareRedirects, hasMarkdown, withCloudflareMarkdownHeader } from "./routing";
 import type { Deployment, DomainPlan } from "../types";
 import type { DeployContext, DeployTarget } from "./types";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const NAME = "Cloudflare";
@@ -66,7 +67,7 @@ interface CfEnvelope<T> {
   result?: T;
 }
 
-const PERMISSION = "Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit, and under Account Resources include this account. Then try again.";
+const PERMISSION = say({ id: "moe69hd5", defaultMessage: "Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit, and under Account Resources include this account. Then try again." });
 
 function failure(response: HostResponse<CfEnvelope<unknown>>, method: string, path: string, doing: string): DeployError {
   const detail = describeResponse(method, path, response);
@@ -75,13 +76,13 @@ function failure(response: HostResponse<CfEnvelope<unknown>>, method: string, pa
   // 403 (code 10000, "Authentication error") is a working key without this permission;
   // 401, or 9109/6003 ("Invalid access token"), is a key Cloudflare doesn't know.
   if (response.status === 401 || codes.includes(9109) || codes.includes(6003)) {
-    return new DeployError("unauthorized", "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.", detail);
+    return new DeployError("unauthorized", say({ id: "ftt0h1ls", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." }), detail);
   }
-  if (response.status === 403 || codes.includes(10000)) return new DeployError("permission", `Cloudflare didn't let the access key ${doing}. ${PERMISSION}`, detail);
-  if (response.status === 429) return new DeployError("rate-limited", "Cloudflare is asking for a pause. Wait a minute, then try again. Nothing on the live site changed.", detail);
+  if (response.status === 403 || codes.includes(10000)) return new DeployError("permission", say({ id: "b7o5i771", defaultMessage: "Cloudflare didn't let the access key {doing}. {permission}" }, { doing, permission: PERMISSION }), detail);
+  if (response.status === 429) return new DeployError("rate-limited", say({ id: "afc18vv5", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again. Nothing on the live site changed." }), detail);
   const message = response.body?.errors?.[0]?.message;
 
-  return new DeployError("host", `Cloudflare couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Nothing on the live site changed. Try again in a moment.`, detail);
+  return new DeployError("host", say({ id: "eaq21cml", defaultMessage: "Cloudflare couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
 }
 
 async function cf<T>(ctx: DeployContext, method: string, path: string, doing: string, init: { body?: RequestBody; json?: unknown; bearer?: string; query?: Record<string, string>; accept?: number[] } = {}): Promise<T> {
@@ -116,7 +117,7 @@ async function accountSubdomain(ctx: DeployContext, account: string): Promise<st
   if (response.ok || response.status === 404) {
     throw new DeployError(
       "account-setup",
-      "This Cloudflare account doesn't have a workers.dev address yet. Open Workers & Pages in the Cloudflare dashboard once — it asks you to choose one — then try again.",
+      say({ id: "zi2wde10", defaultMessage: "This Cloudflare account doesn't have a workers.dev address yet. Open Workers & Pages in the Cloudflare dashboard once — it asks you to choose one — then try again." }),
       describeResponse("GET", path, response)
     );
   }
@@ -363,7 +364,7 @@ export function createCloudflareTarget(): DeployTarget {
       input.onProgress({ detail: `Checking which of ${files.length.toLocaleString("en-US")} files Cloudflare already has…`, progress: 0 });
       const session = await cf<{ jwt?: string; buckets?: string[][] }>(ctx, "POST", `${scriptPath(account, project)}/assets-upload-session`, "start the upload", { json: { manifest } });
 
-      if (!session?.jwt) throw new DeployError("host", "Cloudflare didn't start the upload. Nothing on the live site changed. Try again.", "assets-upload-session returned no jwt");
+      if (!session?.jwt) throw new DeployError("host", say({ id: "ujyszk9b", defaultMessage: "Cloudflare didn't start the upload. Nothing on the live site changed. Try again." }), "assets-upload-session returned no jwt");
       const buckets = (session.buckets ?? []).flatMap((bucket) => {
         const chunks: string[][] = [];
 
@@ -381,7 +382,7 @@ export function createCloudflareTarget(): DeployTarget {
         for (const hash of bucket) {
           const file = byHash.get(hash);
 
-          if (!file) throw new DeployError("host", "Cloudflare asked for a file that isn't in the site. Nothing on the live site changed. Try again.", `unknown hash ${hash}`);
+          if (!file) throw new DeployError("host", say({ id: "mev0ve0p", defaultMessage: "Cloudflare asked for a file that isn't in the site. Nothing on the live site changed. Try again." }), `unknown hash ${hash}`);
           form.append(hash, new Blob([(await readFile(file.absolute)).toString("base64")], { type: file.type }), hash);
         }
         const response = await hostRequest<CfEnvelope<{ jwt?: string }>>(ctx, NAME, {
@@ -398,7 +399,7 @@ export function createCloudflareTarget(): DeployTarget {
         sent += bucket.length;
         input.onProgress({ detail: `Uploading ${sent.toLocaleString("en-US")} of ${needed.toLocaleString("en-US")} files…`, progress: sent / needed });
       });
-      if (!completion) throw new DeployError("host", "Cloudflare didn't confirm it received every file. Nothing on the live site changed. Try again.", "no completion jwt after uploads");
+      if (!completion) throw new DeployError("host", say({ id: "ner2ledh", defaultMessage: "Cloudflare didn't confirm it received every file. Nothing on the live site changed. Try again." }), "no completion jwt after uploads");
       input.onProgress({ detail: kind === "production" ? "Cloudflare is putting it live…" : "Cloudflare is preparing the preview…", progress: 1 });
       const message = (input.label ?? (kind === "production" ? "Published version" : "Preview")).slice(0, 900);
       const metadata = {
@@ -418,7 +419,7 @@ export function createCloudflareTarget(): DeployTarget {
       }
       const version = await cf<{ id?: string }>(ctx, "POST", `${scriptPath(account, project)}/versions`, "make the preview", { body: workerForm(metadata) });
 
-      if (!version?.id) throw new DeployError("host", "Cloudflare didn't say where the preview is. Try again.", "versions upload returned no id");
+      if (!version?.id) throw new DeployError("host", say({ id: "o6y4zfdo", defaultMessage: "Cloudflare didn't say where the preview is. Try again." }), "versions upload returned no id");
       return { id: version.id, url: `https://${version.id.slice(0, 8)}-${project}.${subdomain}.workers.dev`, kind, createdAt };
     },
 

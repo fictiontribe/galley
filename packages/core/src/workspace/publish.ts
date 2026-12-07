@@ -21,6 +21,7 @@ import { normalizeRepoPath } from "./paths";
 import { deniedReason, isSecretsFile } from "./policy";
 import { classifyPushError, compareUrl, createPullRequestWithGh, redactRemoteUrl } from "./remote";
 import type { AuthorSource } from "./author";
+import { say } from "../messages/said";
 
 export interface Identity {
   name: string;
@@ -214,7 +215,7 @@ function operationInProgress(info: RepoInfo): boolean {
 }
 
 const IN_PROGRESS =
-  "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again.";
+  say({ id: "fsfiiqsd", defaultMessage: "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again." });
 
 function sitePath(info: RepoInfo, repoPath: string): string | null {
   if (!info.prefix) return repoPath;
@@ -240,7 +241,7 @@ function isSafeGitRef(value: string): boolean {
 
 function assertSafeGitRef(kind: "remote" | "branch", value: string): void {
   if (!isSafeGitRef(value)) {
-    throw new GalleyError("invalid", `That ${kind} name isn't valid for git.`, value);
+    throw new GalleyError("invalid", say({ id: "gkh1mtf4", defaultMessage: "That {kind} name isn't valid for git." }, { kind }), value);
   }
 }
 
@@ -560,7 +561,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
 
   if (!info) return failure([], NOT_A_REPO);
   if (typeof commit !== "string" || !/^[0-9a-f]{4,64}$/i.test(commit)) {
-    throw new GalleyError("invalid", "That version couldn't be found.", `bad commit id: ${String(commit)}`);
+    throw new GalleyError("invalid", say({ id: "g4x3om3y", defaultMessage: "That version couldn't be found." }), `bad commit id: ${String(commit)}`);
   }
   const branch = await repo.currentBranch();
 
@@ -571,7 +572,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   }
   const resolved = await repo.run(["rev-parse", "-q", "--verify", `${commit}^{commit}`], { allowFailure: true, readOnly: true });
 
-  if (resolved.code !== 0) throw new GalleyError("not-found", "That version couldn't be found in the site's history.", commit);
+  if (resolved.code !== 0) throw new GalleyError("not-found", say({ id: "wxk4worf", defaultMessage: "That version couldn't be found in the site's history." }), commit);
   const full = resolved.text.trim();
   const parents = (await repo.run(["rev-list", "--parents", "-n", "1", full], { readOnly: true })).text.trim().split(" ");
 
@@ -868,7 +869,7 @@ export async function look(host: RepoHost): Promise<Look | null> {
 
   if (!source) return null;
   if (!isSafeGitRef(source.remote) || !isSafeGitRef(source.branch)) {
-    throw new GalleyError("invalid", "That remote or branch name isn't valid for git.");
+    throw new GalleyError("invalid", say({ id: "nefk8msy", defaultMessage: "That remote or branch name isn't valid for git." }));
   }
   const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", source.remote, `+refs/heads/${source.branch}:${source.ref}`], {
     config: NO_HOOKS,
@@ -945,12 +946,12 @@ export async function bringInSource(host: RepoHost): Promise<{ info: RepoInfo; b
   const { repo } = host;
   const info = await host.info();
 
-  if (!info) throw new GalleyError("invalid", "This folder isn't set up to keep versions, so there are no newer ones to get.");
+  if (!info) throw new GalleyError("invalid", say({ id: "gvteebfe", defaultMessage: "This folder isn't set up to keep versions, so there are no newer ones to get." }));
   const branch = await repo.currentBranch();
 
   if (!branch) throw new GalleyError("invalid", DETACHED.replace("so there's nowhere to publish", "so newer versions have nowhere to go"));
   if (operationInProgress(info)) throw new GalleyError("busy", IN_PROGRESS);
-  if ((await repo.remotes()).length === 0) throw new GalleyError("invalid", "This site isn't connected to a code host, so there are no newer versions to get.");
+  if ((await repo.remotes()).length === 0) throw new GalleyError("invalid", say({ id: "gg1j8frn", defaultMessage: "This site isn't connected to a code host, so there are no newer versions to get." }));
   return { info, branch };
 }
 

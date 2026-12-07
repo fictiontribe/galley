@@ -8,6 +8,7 @@ import { GalleyError } from "../errors";
 import type { ChangeOrigin, MediaConfig, MediaItem } from "../types";
 import { normalizeRepoPath } from "./paths";
 import type { Workspace } from "./workspace";
+import { say } from "../messages/said";
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -281,14 +282,14 @@ export function checkUpload(input: { filename: string; data: Uint8Array }): Chec
   if (mimeOf(ext) === undefined) {
     throw new GalleyError(
       "invalid",
-      "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video.",
+      say({ id: "qq8r8hne", defaultMessage: "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video." }),
       input.filename
     );
   }
   if (input.data.length > MAX_UPLOAD_BYTES) {
-    throw new GalleyError("invalid", "That file is larger than 25 MB. Make it smaller and try again.", String(input.data.length));
+    throw new GalleyError("invalid", say({ id: "dsszrz42", defaultMessage: "That file is larger than 25 MB. Make it smaller and try again." }), String(input.data.length));
   }
-  if (input.data.length === 0) throw new GalleyError("invalid", "That file is empty.", input.filename);
+  if (input.data.length === 0) throw new GalleyError("invalid", say({ id: "v05k3dzm", defaultMessage: "That file is empty." }), input.filename);
   if (VERIFIED.has(ext)) {
     let ok = false;
 
@@ -297,13 +298,13 @@ export function checkUpload(input: { filename: string; data: Uint8Array }): Chec
     } catch {
       ok = false;
     }
-    if (!ok) throw new GalleyError("invalid", "That file doesn't look like a valid image.", input.filename);
+    if (!ok) throw new GalleyError("invalid", say({ id: "d1gsc4px", defaultMessage: "That file doesn't look like a valid image." }), input.filename);
   } else if (ext === "pdf") {
-    if (!isValidPdf(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid PDF.", input.filename);
+    if (!isValidPdf(input.data)) throw new GalleyError("invalid", say({ id: "r4uvhit8", defaultMessage: "That file doesn't look like a valid PDF." }), input.filename);
   } else if (ext === "mp4") {
-    if (!isValidMp4(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid MP4 video.", input.filename);
+    if (!isValidMp4(input.data)) throw new GalleyError("invalid", say({ id: "ykrdqvic", defaultMessage: "That file doesn't look like a valid MP4 video." }), input.filename);
   } else if (ext === "svg") {
-    if (!isValidSvg(input.data)) throw new GalleyError("invalid", "That file doesn't look like a valid SVG image.", input.filename);
+    if (!isValidSvg(input.data)) throw new GalleyError("invalid", say({ id: "o46qz58q", defaultMessage: "That file doesn't look like a valid SVG image." }), input.filename);
   }
   let dims: { width?: number; height?: number } = {};
 
@@ -328,7 +329,7 @@ export function mediaSubfolder(media: MediaConfig, directory: string | undefined
     return dir === rootDir || rootDir === "" || dir.startsWith(`${rootDir}/`);
   });
 
-  if (!root) throw new GalleyError("forbidden", "Media can only be saved inside the site's media folders.", dir);
+  if (!root) throw new GalleyError("forbidden", say({ id: "zzsjgnyd", defaultMessage: "Media can only be saved inside the site's media folders." }), dir);
   const rootDir = normalizeRepoPath(root.dir);
   const rest = rootDir ? dir.slice(rootDir.length).replace(/^\/+/, "") : dir;
 
@@ -350,7 +351,7 @@ export async function saveMedia(
   });
 
   if (!root) {
-    throw new GalleyError("forbidden", "Media can only be saved inside the site's media folders.", directory);
+    throw new GalleyError("forbidden", say({ id: "cjuuhxo5", defaultMessage: "Media can only be saved inside the site's media folders." }), directory);
   }
   const rootDir = normalizeRepoPath(root.dir);
 
@@ -381,5 +382,5 @@ export async function saveMedia(
       status: workspace.statusOf(path),
     };
   }
-  throw new GalleyError("conflict", "Too many files already use that name. Pick a different name.", base);
+  throw new GalleyError("conflict", say({ id: "ifqsxdaz", defaultMessage: "Too many files already use that name. Pick a different name." }), base);
 }

@@ -34,6 +34,7 @@ import { addressProblem, normalizePrefix, publicUrlOf } from "./info";
 import { md5Hex } from "./s3";
 import { getFollowing } from "./net";
 import { ADDRESS_TAIL, escapePattern, refusal, StoreNameTaken, trimFound, type MediaStore } from "./store";
+import { say } from "../messages/said";
 
 export interface MoveContext {
   site: SiteService;
@@ -255,7 +256,7 @@ const MODULE_EXTENSIONS = [".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts",
  * the answer for a file is then a lookup.
  */
 async function readsFromInside(site: SiteService, built: (path: string) => boolean): Promise<(path: string) => string[]> {
-  if (!site.grepText) throw new GalleyError("internal", "This site's files can't be searched, so nothing was moved.");
+  if (!site.grepText) throw new GalleyError("internal", say({ id: "cjc1m881", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
   /** Where the paths written inside the list lead, outside it: each with the files that hold it. */
   const led = new Map<string, Set<string>>();
   const globs: Array<{ matches: (path: string) => boolean; reader: string }> = [];
@@ -285,7 +286,7 @@ async function readsFromInside(site: SiteService, built: (path: string) => boole
 
 /** Files that might hold references: the plain pattern and its JSON-escaped form, searched by git grep. */
 async function candidateFiles(site: SiteService, pattern: string): Promise<string[]> {
-  if (!site.grepText) throw new GalleyError("internal", "This site's files can't be searched, so nothing was moved.");
+  if (!site.grepText) throw new GalleyError("internal", say({ id: "nd6ts3pv", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
   const hits = [...(await site.grepText(pattern, { rev: "working" })), ...(await site.grepText(escapedSlashPattern(pattern), { rev: "working" }))];
 
   return [...new Set(hits.map((hit) => hit.path))].sort();
@@ -410,7 +411,7 @@ function plainForms(url: string): string[] {
 }
 
 async function plainMentions(site: SiteService, url: string): Promise<Map<string, number>> {
-  if (!site.grepText) throw new GalleyError("internal", "This site's files can't be searched, so nothing was moved.");
+  if (!site.grepText) throw new GalleyError("internal", say({ id: "kq5lko2q", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
   const counts = new Map<string, number>();
 
   for (const hit of await site.grepText(plainForms(url).map((form) => escapePattern(form)).join("|"), { rev: "working" })) counts.set(hit.path, (counts.get(hit.path) ?? 0) + 1);
@@ -565,7 +566,7 @@ async function prepare(context: MoveContext, request: Extract<MediaMoveRequest, 
   let done = 0;
   let staying: MediaMovePlan["staying"];
 
-  if (request.from === request.to) throw new GalleyError("invalid", "The files are already there.");
+  if (request.from === request.to) throw new GalleyError("invalid", say({ id: "gjqblusp", defaultMessage: "The files are already there." }));
   if (request.from === "repository") {
     const store = storeOf(context, request.to as MediaStoreLocation);
     const media = (await site.model()).media;
@@ -592,7 +593,7 @@ async function prepare(context: MoveContext, request: Extract<MediaMoveRequest, 
   } else {
     const store = storeOf(context, request.from);
 
-    if (request.to !== "repository") throw new GalleyError("invalid", "Move files to the repository first, then to the other store.");
+    if (request.to !== "repository") throw new GalleyError("invalid", say({ id: "tbretyqj", defaultMessage: "Move files to the repository first, then to the other store." }));
     const media = (await site.model()).media;
     const prefix = store.location === "bucket" ? normalizePrefix(media.storage?.prefix) : "";
 
@@ -693,7 +694,7 @@ async function planAddress(context: MoveContext, request: Extract<MediaMoveReque
   const problem = addressProblem(request.publicUrl, "new public address", Boolean(context.hosted));
 
   if (problem) throw new GalleyError("invalid", problem);
-  if (!store.rebase) throw new GalleyError("invalid", `${store.name}'s addresses can't be changed here.`);
+  if (!store.rebase) throw new GalleyError("invalid", say({ id: "ldbul4og", defaultMessage: "{name}'s addresses can't be changed here." }, { name: store.name }));
   const references = await storeReferences(context.site, store);
   const pages = new Set<string>();
   let count = 0;
@@ -946,7 +947,7 @@ async function runAddress(context: MoveContext, request: Extract<MediaMoveReques
     } catch {
       ok = false;
     }
-    if (!ok) throw new GalleyError("invalid", `${new URL(publicUrl).host} doesn't serve this ${store.location === "bucket" ? "bucket's" : "store's"} files yet (tried ${sample.name}). Nothing was changed.`);
+    if (!ok) throw new GalleyError("invalid", say({ id: "kbhns9s3", defaultMessage: "{host} doesn't serve this {value1} files yet (tried {name}). Nothing was changed." }, { host: new URL(publicUrl).host, value1: store.location === "bucket" ? "bucket's" : "store's", name: sample.name }));
   }
   const references = await storeReferences(context.site, store);
   const files = new Set([...references.values()].flat().map((reference) => reference.path));

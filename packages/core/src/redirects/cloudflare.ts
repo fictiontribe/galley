@@ -34,6 +34,7 @@ import { bulkItem } from "./generate";
 import { CLOUDFLARE_BULK_LIMITS, CLOUDFLARE_BULK_PERMISSIONS } from "./info";
 import { queryOf } from "./path";
 import type { CloudflarePlan, CloudflareRecord, CloudflareRedirectItem, Redirect } from "./types";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const PHASE = "http_request_redirect";
@@ -120,19 +121,19 @@ function failure(status: number, body: Envelope<unknown> | null, area: Area, doi
 
   if (status === 401 || codes.includes(9109) || codes.includes(6003) || codes.includes(6111)) {
     // Never 401: that would tell the app its own session ended (see deploy/errors.ts shapeForHttp).
-    return new GalleyError("unconfigured", "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it in the site's Online settings.", clean);
+    return new GalleyError("unconfigured", say({ id: "x53fmyg3", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it in the site's Online settings." }), clean);
   }
   if (status === 403 || codes.includes(10000)) {
     return new GalleyError(
       "forbidden",
-      `Cloudflare didn't let the access key ${doing}. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add ${PERMISSION_FOR[area]}, for this account. Then try again. Nothing was changed on Cloudflare.`,
+      say({ id: "o2stfqm6", defaultMessage: "Cloudflare didn't let the access key {doing}. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add {value1}, for this account. Then try again. Nothing was changed on Cloudflare." }, { doing, value1: PERMISSION_FOR[area] }),
       clean
     );
   }
-  if (status === 429) return new GalleyError("busy", "Cloudflare is asking for a pause. Wait a minute, then try again.", clean);
+  if (status === 429) return new GalleyError("busy", say({ id: "np2op7ob", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again." }), clean);
   const message = body?.errors?.[0]?.message;
 
-  return new GalleyError("internal", `Cloudflare couldn't ${doing}${message ? `: “${scrub(message, [token]).slice(0, 200)}”` : ""}. Try again in a moment.`, clean);
+  return new GalleyError("internal", say({ id: "kb91s4ok", defaultMessage: "Cloudflare couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${scrub(message, [token]).slice(0, 200)}”` : "" }), clean);
 }
 
 async function call<T>(api: CloudflareApi, method: string, path: string, area: Area, doing: string, body?: unknown, accept404 = false): Promise<{ status: number; body: Envelope<T> | null }> {
@@ -147,7 +148,7 @@ async function call<T>(api: CloudflareApi, method: string, path: string, area: A
       signal: AbortSignal.timeout(60_000),
     });
   } catch (error) {
-    throw new GalleyError("internal", "This computer can't reach Cloudflare. Check your internet connection and try again. Nothing was changed on Cloudflare.", scrub(`${method} ${path}: ${error instanceof Error ? error.message : String(error)}`, [api.token]));
+    throw new GalleyError("internal", say({ id: "rct673cp", defaultMessage: "This computer can't reach Cloudflare. Check your internet connection and try again. Nothing was changed on Cloudflare." }), scrub(`${method} ${path}: ${error instanceof Error ? error.message : String(error)}`, [api.token]));
   }
   const text = (await response.text().catch(() => "")).slice(0, 4 * 1024 * 1024);
   let parsed: Envelope<T> | null = null;
@@ -226,9 +227,9 @@ async function readRemote(api: CloudflareApi, target: CloudflareTarget, listName
   const list = (lists.body?.result ?? []).find((candidate) => candidate.name === listName) ?? null;
 
   if (list && !(list.description ?? "").startsWith(MARKER)) {
-    throw new GalleyError("conflict", `There's already a list called “${listName}” on Cloudflare that this app didn't make, so it was left alone. Rename or remove that list on Cloudflare, then try again. Nothing was changed.`);
+    throw new GalleyError("conflict", say({ id: "xbk2ixrk", defaultMessage: "There's already a list called “{listName}” on Cloudflare that this app didn't make, so it was left alone. Rename or remove that list on Cloudflare, then try again. Nothing was changed." }, { listName }));
   }
-  if (list && list.kind && list.kind !== "redirect") throw new GalleyError("conflict", `The list “${listName}” on Cloudflare isn't a redirect list, so it was left alone. Nothing was changed.`);
+  if (list && list.kind && list.kind !== "redirect") throw new GalleyError("conflict", say({ id: "x6bsi60m", defaultMessage: "The list “{listName}” on Cloudflare isn't a redirect list, so it was left alone. Nothing was changed." }, { listName }));
   const items: CloudflareRedirectItem[] = [];
 
   if (list) {
@@ -334,8 +335,8 @@ async function waitFor(api: CloudflareApi, account: string, operation: string, o
     const status = response.body?.result?.status;
 
     if (status === "completed") return;
-    if (status === "failed") throw new GalleyError("invalid", `Cloudflare couldn't take the redirect list${response.body?.result?.error ? `: “${scrub(response.body.result.error, [api.token]).slice(0, 300)}”` : ""}. The rule wasn't changed.`, `bulk operation ${operation} failed`);
-    if (Date.now() - started > timeout) throw new GalleyError("busy", "Cloudflare is still working on the list. Check again in a few minutes.", `bulk operation ${operation} still ${status ?? "unknown"}`);
+    if (status === "failed") throw new GalleyError("invalid", say({ id: "m7fxy0z9", defaultMessage: "Cloudflare couldn't take the redirect list{value1}. The rule wasn't changed." }, { value1: response.body?.result?.error ? `: “${scrub(response.body.result.error, [api.token]).slice(0, 300)}”` : "" }), `bulk operation ${operation} failed`);
+    if (Date.now() - started > timeout) throw new GalleyError("busy", say({ id: "yo1xx987", defaultMessage: "Cloudflare is still working on the list. Check again in a few minutes." }), `bulk operation ${operation} still ${status ?? "unknown"}`);
     onProgress({ detail: status === "running" ? "Cloudflare is updating the list…" : "Waiting for Cloudflare to start on the list…" });
     await new Promise((resolve) => setTimeout(resolve, Math.min(pollMs * (attempt < 5 ? 1 : 2), 10_000)));
   }
@@ -346,7 +347,7 @@ export async function applyCloudflare(api: CloudflareApi, target: CloudflareTarg
   onProgress({ detail: "Checking Cloudflare…", progress: 0.05 });
   const { plan, desired, remote } = await planCloudflare(api, target, list);
 
-  if (plan.id !== planId) throw new GalleyError("conflict", "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed.");
+  if (plan.id !== planId) throw new GalleyError("conflict", say({ id: "apqu4b1k", defaultMessage: "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed." }));
   const base = accountPath(target.account);
   let listId = remote.list?.id ?? "";
 
@@ -355,7 +356,7 @@ export async function applyCloudflare(api: CloudflareApi, target: CloudflareTarg
     const created = await call<RemoteList>(api, "POST", `${base}/rules/lists`, "lists", "create the redirect list", { name: plan.listName, kind: "redirect", description: description(target) });
 
     listId = created.body?.result?.id ?? "";
-    if (!listId) throw new GalleyError("internal", "Cloudflare didn't say which list it created. Nothing else was changed; check again.", "list create returned no id");
+    if (!listId) throw new GalleyError("internal", say({ id: "cfm52yg1", defaultMessage: "Cloudflare didn't say which list it created. Nothing else was changed; check again." }), "list create returned no id");
   }
   if (plan.list !== "none") {
     onProgress({ detail: `Sending ${desired.length.toLocaleString("en-US")} redirects…`, progress: 0.25 });
@@ -460,7 +461,7 @@ export async function probeCloudflare(api: CloudflareApi, account: string): Prom
 export function missingPermissionError(missing: string[]): GalleyError {
   return new GalleyError(
     "forbidden",
-    `The Cloudflare access key can't change Bulk Redirects yet. Add ${missing.join(" and ")} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.`,
+    say({ id: "boaatvhy", defaultMessage: "The Cloudflare access key can't change Bulk Redirects yet. Add {value1} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare." }, { value1: missing.join(" and ") }),
     `missing: ${missing.join(", ")}`
   );
 }

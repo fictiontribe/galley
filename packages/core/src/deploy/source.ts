@@ -23,6 +23,7 @@ import { DeployError } from "./errors";
 import { linkInstalledPackages } from "./modules";
 import { normalizeRepoPath } from "../workspace/paths";
 import { mayBeShown } from "../workspace/policy";
+import { say } from "../messages/said";
 
 export interface BuiltSite {
   /** Absolute path of the output folder. */
@@ -66,14 +67,14 @@ function buildFailed(output: string): DeployError {
 
   return new DeployError(
     "build",
-    "The site's own build stopped with a problem, so nothing was uploaded and the live site is as it was. The last lines it printed are below; fixing it usually needs whoever looks after the site's code.",
+    say({ id: "m86qj7v3", defaultMessage: "The site's own build stopped with a problem, so nothing was uploaded and the live site is as it was. The last lines it printed are below; fixing it usually needs whoever looks after the site's code." }),
     tail || "The build printed nothing."
   );
 }
 
 function requireBuild(model: SiteModel): { command: string; outDir: string } {
   if (!model.build) {
-    throw new DeployError("not-set-up", "This site has no build command, so there's nothing to put online yet. Add one in the site settings (for example “npm run build”).");
+    throw new DeployError("not-set-up", say({ id: "yrlv52h6", defaultMessage: "This site has no build command, so there's nothing to put online yet. Add one in the site settings (for example “npm run build”)." }));
   }
   // Everything in the output folder goes to the host, and the settings (or the framework's own configuration) name
   // the folder. It is a folder of this site, and never the version history's own or one that holds secrets: the
@@ -86,7 +87,7 @@ function requireBuild(model: SiteModel): { command: string; outDir: string } {
     inside = null;
   }
   if (inside === null || inside === "" || !mayBeShown(inside)) {
-    throw new DeployError("not-set-up", `The output folder in the site settings (“${model.build.outDir}”) can't be put online: it has to be a folder inside the site that the build writes, like “dist”. If the build writes somewhere else, set it to write inside the site.`, model.build.outDir);
+    throw new DeployError("not-set-up", say({ id: "buuxe8xh", defaultMessage: "The output folder in the site settings (“{outDir}”) can't be put online: it has to be a folder inside the site that the build writes, like “dist”. If the build writes somewhere else, set it to write inside the site." }, { outDir: model.build.outDir }), model.build.outDir);
   }
   return model.build;
 }
@@ -108,7 +109,7 @@ async function buildPublished(site: SiteService, model: SiteModel, onDetail: (de
   const commit = info ? await publishedCommit(site.root, model) : null;
 
   if (!info || !commit) {
-    throw new DeployError("unpublished", "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published.");
+    throw new DeployError("unpublished", say({ id: "uoo6m377", defaultMessage: "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published." }));
   }
   const holder = await mkdtemp(join(tmpdir(), "galley-live-"));
   const worktree = join(holder, "site");

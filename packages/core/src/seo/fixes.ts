@@ -12,6 +12,7 @@ import { isRedirectsFile } from "../redirects/locate";
 import type { Checkpoint, SiteModel, SiteService, UndoResult } from "../types";
 import { auditSite, lastFinding } from "./audit";
 import type { FixProposal, FixResult } from "./types";
+import { say } from "../messages/said";
 
 const UNDO_KEEP = 20;
 const undo = new Map<string, { root: string; checkpoint: Checkpoint }>();
@@ -107,7 +108,7 @@ export async function applyFixes(site: SiteService, ids: string[]): Promise<FixR
 export async function undoFixes(site: SiteService, undoId: string): Promise<UndoResult> {
   const held = undo.get(undoId);
 
-  if (!held || held.root !== site.root) throw new GalleyError("not-found", "Those fixes can't be undone from here any more. You can still discard them in Proof.");
+  if (!held || held.root !== site.root) throw new GalleyError("not-found", say({ id: "vvouzut9", defaultMessage: "Those fixes can't be undone from here any more. You can still discard them in Proof." }));
   // Taken off the list while it runs, so a second undo of the same batch asked meanwhile is refused rather than run twice.
   undo.delete(undoId);
   try {

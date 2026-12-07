@@ -7,6 +7,7 @@
 import { scrub } from "../deploy/errors";
 import { GalleyError } from "../errors";
 import type { GalleyErrorShape } from "../types";
+import type { Said } from "../messages/said";
 
 export type HostingReason =
   /** The host refused the key outright. */
@@ -51,8 +52,8 @@ const CODE: Record<HostingReason, GalleyErrorShape["code"]> = {
 export class HostingError extends GalleyError {
   readonly reason: HostingReason;
 
-  constructor(reason: HostingReason, message: string, detail?: string) {
-    super(CODE[reason], message, detail);
+  constructor(reason: HostingReason, said: Said | string, detail?: string) {
+    super(CODE[reason], said, detail);
     this.name = "HostingError";
     this.reason = reason;
   }

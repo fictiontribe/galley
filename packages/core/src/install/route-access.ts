@@ -20,6 +20,7 @@
 import type { ApiRouteKey } from "../api";
 import type { SiteService } from "../types";
 import { roleMay, type AccessLevel, type AccountRole } from "./accounts";
+import { say } from "../messages/said";
 
 /**
  * "public":  no sign-in (the answer never says anything about the install).
@@ -33,7 +34,7 @@ export type RouteAccess = "public" | "setup" | "restore" | AccessLevel;
  * real server's 403, and the web app's mock's, so a screen tested against the
  * mock reads the refusal the server will really send.
  */
-export const ROLE_REFUSAL = "Your account can't do that. Ask an owner of this editor.";
+export const ROLE_REFUSAL = say({ id: "eb6nclok", defaultMessage: "Your account can't do that. Ask an owner of this editor." });
 
 export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
   // ── meta & auth ────────────────────────────────────────────────────────

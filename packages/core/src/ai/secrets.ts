@@ -11,6 +11,7 @@ import { GalleyError } from "../errors";
 import type { SecretName, SecretStatus } from "../types";
 import { rememberSecret } from "./errors";
 import { normalizeServiceAccountKey, serviceAccountKeyHint } from "../hosting/gcp-api";
+import { say } from "../messages/said";
 
 /**
  * Names are the app's own keys (SecretName) or a plugin's secrets
@@ -75,12 +76,12 @@ export function envSecret(env: NodeJS.ProcessEnv, name: SecretName): string | nu
 export function normalizeSecret(name: SecretName, value: string): string {
   const trimmed = value.trim().replace(/^["']|["']$/g, "");
 
-  if (trimmed === "") throw new GalleyError("invalid", `Paste ${LABELS[name]} to save it.`);
+  if (trimmed === "") throw new GalleyError("invalid", say({ id: "gnw9cba6", defaultMessage: "Paste {value1} to save it." }, { value1: LABELS[name] }));
   // A JSON document, not one word: stored compact, whatever line breaks it lost or kept on the way.
   if (name === "gcp") {
     const key = normalizeServiceAccountKey(value);
 
-    if (!key) throw new GalleyError("invalid", `That doesn't look like ${LABELS[name]}. ${SHAPES[name].hint}`);
+    if (!key) throw new GalleyError("invalid", say({ id: "fq5sp9lj", defaultMessage: "That doesn't look like {value1}. {hint}" }, { value1: LABELS[name], hint: SHAPES[name].hint }));
     return key;
   }
   // Fly.io's keys are the one shape with a space in them ("FlyV1 fm2_…"), and they are long.
@@ -93,10 +94,10 @@ export function normalizeSecret(name: SecretName, value: string): string {
   const body = name === "fly" ? key.replace(/^FlyV1 /, "") : key;
 
   if (/\s/.test(body) || key.length > (name === "fly" ? 8192 : 512) || !SHAPES[name].test.test(key)) {
-    throw new GalleyError("invalid", `That doesn't look like ${LABELS[name]}. ${SHAPES[name].hint}`);
+    throw new GalleyError("invalid", say({ id: "mdv3uf7w", defaultMessage: "That doesn't look like {value1}. {hint}" }, { value1: LABELS[name], hint: SHAPES[name].hint }));
   }
   if (name === "openai" && key.startsWith("sk-ant-")) {
-    throw new GalleyError("invalid", "That's an Anthropic key. Paste it under the assistant's key instead.");
+    throw new GalleyError("invalid", say({ id: "l7mbkyri", defaultMessage: "That's an Anthropic key. Paste it under the assistant's key instead." }));
   }
   return key;
 }

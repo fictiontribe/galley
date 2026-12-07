@@ -15,6 +15,7 @@ import type { ReadOptions, WordPressAuthor, WordPressItem, WordPressMedia, WordP
 import { htmlToText } from "../convert/dom";
 import { seoFromMeta } from "./seo";
 import { decodeSlug, FEATURE_TYPES, INTERNAL_TYPES, isAfter, isoDate, normalizeStatus } from "./shared";
+import { say } from "@galley/core";
 
 const KEPT_META = new Set([
   "_thumbnail_id",
@@ -96,7 +97,7 @@ export async function readWxr(path: string, options: ReadOptions = {}): Promise<
   try {
     if (!statSync(path).isFile()) throw new Error("not a file");
   } catch {
-    throw new ImportError("file", `There's no file at “${path}”. Check the path to the export file and try again.`, path);
+    throw new ImportError("file", say({ id: "tjwhvedk", defaultMessage: "There's no file at “{path}”. Check the path to the export file and try again." }, { path }), path);
   }
   const only = new Set(options.only ?? ["posts", "pages", "media"]);
   const wantedTypes = new Set(options.types ?? []);
@@ -359,7 +360,7 @@ export async function readWxr(path: string, options: ReadOptions = {}): Promise<
     let read = 0;
     const total = statSync(path).size;
 
-    options.signal?.addEventListener("abort", () => stream.destroy(new ImportError("aborted", "The import was stopped.")), { once: true });
+    options.signal?.addEventListener("abort", () => stream.destroy(new ImportError("aborted", say({ id: "h5wfrwfw", defaultMessage: "The import was stopped." }))), { once: true });
     stream.on("data", (chunk) => {
       const piece = String(chunk);
 
@@ -383,7 +384,7 @@ export async function readWxr(path: string, options: ReadOptions = {}): Promise<
   });
 
   if (!sawChannel || !(channel["wp:base_site_url"] || channel["wp:wxr_version"] || channel.link)) {
-    throw new ImportError("file", "This file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content” and download the file it makes.", path);
+    throw new ImportError("file", say({ id: "lzmawi81", defaultMessage: "This file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content” and download the file it makes." }), path);
   }
   for (const { term, parent } of parentSlugs) {
     const id = termSlugs.get(`${term.taxonomy}:${decodeSlug(parent)}`);

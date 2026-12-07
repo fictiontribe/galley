@@ -54,7 +54,7 @@ import {
   type SessionLife,
 } from "./auth";
 import { realClock, SignInGate, type Outcome, type Ticket } from "./sign-in-gate";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { AuthError, forbidden, invalid, notFound, RateLimitError } from "./errors";
 import { MAX_STREAMS_PER_ACCOUNT, type StreamAccess, type StreamLimits } from "./events";
 import type { RouteContext, RouteTable } from "./routes";
@@ -92,7 +92,7 @@ export const EMAIL_BUSY =
 /** More sign-ins being checked across the whole editor than it takes at once. */
 export const SIGN_INS_BUSY = "This editor is checking a lot of sign-ins right now. Wait a moment, then try again.";
 /** A password check other than signing in (your own current password), refused for its address. */
-export const TOO_MANY_ATTEMPTS = "Too many attempts. Wait a minute, then try again.";
+export const TOO_MANY_ATTEMPTS = say({ id: "oxfb7cvv", defaultMessage: "Too many attempts. Wait a minute, then try again." });
 /** The key the owner who has no e-mail yet is counted under: nothing typed into the e-mail field can be it. */
 const NO_EMAIL = "\u0000(no e-mail)";
 
@@ -123,7 +123,7 @@ const forgotBody = z.object({ email: z.string().max(320) }).strict();
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 function notHere(): never {
-  throw notFound("This app isn't a hosted install, so there are no accounts here.");
+  throw notFound(say({ id: "ziaj2kqz", defaultMessage: "This app isn't a hosted install, so there are no accounts here." }));
 }
 
 function installOf(ctx: RouteContext): Install {
@@ -135,9 +135,9 @@ function installOf(ctx: RouteContext): Install {
 /** How the server's access token is named in the log, where a people change otherwise names the owner who made it. */
 const BY_TOKEN = "The server's access token";
 /** A browser's sign-in asking for what only the server's access token may ask. */
-export const TOKEN_ONLY_LOOKUP = "Only the server's access token looks an account up by its identity.";
+export const TOKEN_ONLY_LOOKUP = say({ id: "mjn7g592", defaultMessage: "Only the server's access token looks an account up by its identity." });
 /** The lookup on an install with no identity provider. */
-export const NO_IDENTITY_PROVIDER = "This editor has no identity provider set up, so no account has an identity at one.";
+export const NO_IDENTITY_PROVIDER = say({ id: "z5ig59ga", defaultMessage: "This editor has no identity provider set up, so no account has an identity at one." });
 
 /** The identity provider people sign in through, when one is set up. */
 function providerOf(ctx: RouteContext): { issuer: string } | null {
@@ -165,13 +165,13 @@ function ownerOrToken(c: Context, ctx: RouteContext, takesToken: "always" | "wit
 export function passwordsOffRefusal(ctx: RouteContext): GalleyError | null {
   const provider = ctx.options.mode === "hosted" ? (ctx.options.oidc ?? null) : null;
 
-  return provider?.config.passwordsOff ? forbidden(`${PASSWORDS_OFF} Sign in with ${provider.config.name}.`) : null;
+  return provider?.config.passwordsOff ? forbidden(say({ id: "ictmusli", defaultMessage: "{passwordsOff} Sign in with {name}." }, { passwordsOff: PASSWORDS_OFF, name: provider.config.name })) : null;
 }
 
 function idParam(c: Context, param: string): string {
   const value = c.req.param(param) ?? "";
 
-  if (!ID.test(value)) throw notFound("That person isn't on this editor any more. Reload the list.");
+  if (!ID.test(value)) throw notFound(say({ id: "nttvtcdw", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
   return value;
 }
 
@@ -217,7 +217,7 @@ export function signInAs(c: Context, ctx: RouteContext, accountId: string, life:
   const value = ctx.session.issue?.(accountId, life);
   const session = value ? readSession(ctx.session.key, value) : null;
 
-  if (!value || !session) throw new AuthError("Sign in to continue.");
+  if (!value || !session) throw new AuthError(say({ id: "u9pe3yy5", defaultMessage: "Sign in to continue." }));
   const secure = ctx.session.secure === true || requestProtocol(c, Boolean(ctx.options.trustProxy)) === "https";
 
   setCookie(c, ctx.session.cookieName, value, { httpOnly: true, sameSite: "Strict", path: "/", secure, maxAge: Math.max(1, Math.floor((session.expiresAt - Date.now()) / 1000)) });
@@ -273,7 +273,7 @@ function signOutHere(c: Context, ctx: RouteContext): void {
 
 /** Said when a link would have to be made without the editor's public address, from anywhere but this computer. */
 export const NEEDS_PUBLIC_ADDRESS =
-  "Links can't be made yet: this editor doesn't know its public address. Set the editor's public address (GALLEY_PUBLIC_URL), start it again, then make the link.";
+  say({ id: "uaglmzsr", defaultMessage: "Links can't be made yet: this editor doesn't know its public address. Set the editor's public address (GALLEY_PUBLIC_URL), start it again, then make the link." });
 
 /** Links go out by e-mail only when there is outgoing mail AND the public address they are built from. */
 export function linksAreEmailed(ctx: RouteContext): boolean {
@@ -460,7 +460,7 @@ export async function removeOwnIdentity(c: Context, ctx: RouteContext): Promise<
   const off = passwordsOffRefusal(ctx);
 
   if (off) throw off;
-  if (session.kind !== "recovery") throw forbidden("Only the sign-in link `serve --reset-password` makes can take the identity provider off an account here. Ask whoever runs the server.");
+  if (session.kind !== "recovery") throw forbidden(say({ id: "kb6mo5tp", defaultMessage: "Only the sign-in link `serve --reset-password` makes can take the identity provider off an account here. Ask whoever runs the server." }));
   const body = await v.body(c, z.object({ password }).strict());
   const { removed } = await install.people.removeIdentity(account.id, body.password);
 
@@ -494,7 +494,7 @@ export async function changeOwnPassword(c: Context, ctx: RouteContext): Promise<
   if (!changed) {
     audit(ctx, `A password change for ${named(account)} from ${client} was refused: the current password was wrong.`);
     // 400, not 401: the session is fine, only the typed password is wrong.
-    throw invalid("That isn't the current password.");
+    throw invalid(say({ id: "htt783v7", defaultMessage: "That isn't the current password." }));
   }
   audit(ctx, `${named(account)} changed their password (from ${client}); their other browsers were signed out.`);
   // Every other browser of theirs is signed out; this one gets a fresh cookie for the same session: its kind and its end stay.
@@ -592,7 +592,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const install = installOf(ctx);
     const session = install.people.session(personOf(c, ctx).account.id);
 
-    if (!session) throw new AuthError("Sign in to continue.");
+    if (!session) throw new AuthError(say({ id: "pu9t9cgb", defaultMessage: "Sign in to continue." }));
     return session;
   },
 
@@ -671,12 +671,12 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     if (!provider) throw notFound(NO_IDENTITY_PROVIDER);
     const subject = c.req.query("subject") ?? "";
 
-    if (subject.length === 0 || subject.length > 255) throw invalid("Give the subject to look up: ?subject=<the provider's subject>, at most 255 characters.");
+    if (subject.length === 0 || subject.length > 255) throw invalid(say({ id: "jcutcivz", defaultMessage: "Give the subject to look up: ?subject='<'the provider's subject>, at most 255 characters." }));
     const found = install.people.byIdentity(provider.issuer, subject);
     const account = found ? install.people.get(found.id) : null;
 
     audit(ctx, `${BY_TOKEN} looked an account up by its identity: ${account ? named(account) : "no account has it"}.`);
-    if (!found) throw notFound("No account here has that identity.");
+    if (!found) throw notFound(say({ id: "r334xzc1", defaultMessage: "No account here has that identity." }));
     return { id: found.id, role: found.role, disabled: found.disabled };
   },
 
@@ -704,7 +704,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const { account: by } = personOf(c, ctx);
     const id = c.req.param("invitationId") ?? "";
 
-    if (!ID.test(id)) throw notFound("That invitation isn't open any more: it was used, taken back or it ran out.");
+    if (!ID.test(id)) throw notFound(say({ id: "xo7fh9ta", defaultMessage: "That invitation isn't open any more: it was used, taken back or it ran out." }));
     const taken = await install.people.cancelInvitation(by.id, id);
 
     audit(ctx, `${named(by)} took back an invitation for a new ${ROLE_NAMES[taken.role]}.`);
@@ -723,10 +723,10 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
 
     // Where someone signs in through the provider, it is authoritative for their role and their e-mail: it sets both at every sign-in.
     if (by && body.role !== undefined && viaProvider) {
-      throw new GalleyError("conflict", `This person's role is set at ${provider!.config.name}, where they sign in, and comes with each sign-in. Change it there.`);
+      throw new GalleyError("conflict", say({ id: "atgtqdtf", defaultMessage: "This person's role is set at {name}, where they sign in, and comes with each sign-in. Change it there." }, { name: provider!.config.name }));
     }
     if (by && body.email !== undefined && viaProvider) {
-      throw new GalleyError("conflict", `This person's e-mail comes from ${provider!.config.name}, where they sign in, with each sign-in. Change it there.`);
+      throw new GalleyError("conflict", say({ id: "tgdpl7i8", defaultMessage: "This person's e-mail comes from {name}, where they sign in, with each sign-in. Change it there." }, { name: provider!.config.name }));
     }
     const { before, after } = await install.people.change(by?.id ?? null, target, body);
 
@@ -750,7 +750,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
 
     // Someone who signs in through the provider is removed by switching them off; deleting is the second step, for an account already off.
     if (by && provider && stored?.identity?.issuer === provider.config.issuer && !stored.disabled) {
-      throw new GalleyError("conflict", `Switch this person off first: someone who signs in through ${provider.config.name} is removed by switching them off, and deleted after that.`);
+      throw new GalleyError("conflict", say({ id: "t4qim5bw", defaultMessage: "Switch this person off first: someone who signs in through {name} is removed by switching them off, and deleted after that." }, { name: provider.config.name }));
     }
     const removed = await install.people.remove(by?.id ?? null, target);
 
@@ -763,7 +763,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const { account: by } = personOf(c, ctx);
     const id = c.req.param("removedId") ?? "";
 
-    if (!ID.test(id)) throw notFound("That person isn't on the list of removed people any more. Reload the list.");
+    if (!ID.test(id)) throw notFound(say({ id: "hvbhihl7", defaultMessage: "That person isn't on the list of removed people any more. Reload the list." }));
     const taken = await install.people.unremove(id);
 
     audit(ctx, `${named(by)} let subject ${taken.subject} at ${taken.issuer} back: it may sign in again (as a new account) or be linked.`);
@@ -798,7 +798,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const target = idParam(c, "accountId");
     const account = install.people.get(target);
 
-    if (!account) throw notFound("That person isn't on this editor any more. Reload the list.");
+    if (!account) throw notFound(say({ id: "dfs0uovj", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
     await install.people.signOut(target);
     if (target === by?.id) signOutHere(c, ctx);
     audit(ctx, `${by ? named(by) : BY_TOKEN} signed ${target === by?.id ? "themselves" : named(account)} out everywhere.`);
@@ -882,7 +882,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const client = clientKeyOf(c, Boolean(ctx.options.trustProxy));
     const limits = limitsOf(ctx);
 
-    if (limits.forgotClient.blocked(client)) throw new RateLimitError(`Too many requests. Wait ${FORGOT_CLIENT_WINDOW_MS / 60_000} minutes, then try again.`);
+    if (limits.forgotClient.blocked(client)) throw new RateLimitError(say({ id: "w5uoic4b", defaultMessage: "Too many requests. Wait {value1} minutes, then try again." }, { value1: FORGOT_CLIENT_WINDOW_MS / 60_000 }));
     limits.forgotClient.fail(client);
     const body = await v.body(c, forgotBody);
     const emailAvailable = linksAreEmailed(ctx);

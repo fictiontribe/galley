@@ -11,7 +11,7 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { english, GalleyError } from "@galley/core";
 import { buildSiteCard, deterministicSummary, executeTool, loadInstructionFiles, type GalleyImageService, type ToolContext } from "@galley/core/ai";
 import { createScheduleService, type ScheduleService } from "@galley/core/schedules";
 import type { AgentMode, ChangeSet, SiteModel, SiteService } from "@galley/core/types";
@@ -47,11 +47,11 @@ export interface McpServerOptions {
 const NO_IMAGES: GalleyImageService = {
   providers: async () => [],
   generate: async () => {
-    throw new GalleyError("unconfigured", "Image generation isn't set up on this server.");
+    throw new GalleyError("unconfigured", english("Image generation isn't set up on this server."));
   },
   read: async () => null,
   save: async () => {
-    throw new GalleyError("unconfigured", "Image generation isn't set up on this server.");
+    throw new GalleyError("unconfigured", english("Image generation isn't set up on this server."));
   },
   discard: async () => undefined,
   sweep: async () => 0,

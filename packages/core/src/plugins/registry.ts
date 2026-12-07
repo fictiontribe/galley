@@ -51,6 +51,7 @@ import { GalleyError } from "../errors";
 import { outsideAnyPerson } from "../install/caller";
 import type { FormSubmission } from "../kit";
 import type { FormForwarder } from "../forms/forward";
+import { say } from "../messages/said";
 
 const RANK: Record<PluginSource, number> = { site: 3, user: 2, builtin: 1 };
 const LOG_LINES = 50;
@@ -663,7 +664,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
 
       if (matching.length === 0) return false;
       if (matching.some((entry) => entry.required)) {
-        if (!value) throw new GalleyError("invalid", `${name} comes with the app and can't be turned off.`);
+        if (!value) throw new GalleyError("invalid", say({ id: "q96ytdiy", defaultMessage: "{name} comes with the app and can't be turned off." }, { name }));
         return true;
       }
       if (value) disabled.delete(name);
@@ -697,8 +698,8 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
     async saveSettings(name, values, siteRoot) {
       const entry = findEntry(name, siteRoot);
 
-      if (!entry || !entry.plugin) throw new GalleyError("not-found", `There is no plugin called “${name.slice(0, 80)}” here.`);
-      if (!options.settings) throw new GalleyError("invalid", "Plugin settings can't be saved here.");
+      if (!entry || !entry.plugin) throw new GalleyError("not-found", say({ id: "m9nvt5wl", defaultMessage: "There is no plugin called “{value1}” here." }, { value1: name.slice(0, 80) }));
+      if (!options.settings) throw new GalleyError("invalid", say({ id: "vd8xdlmr", defaultMessage: "Plugin settings can't be saved here." }));
       await options.settings.save(owner(entry), values);
       await context(entry).catch(() => undefined);
       emit();

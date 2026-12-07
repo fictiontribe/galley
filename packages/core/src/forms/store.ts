@@ -15,6 +15,7 @@ import { randomBytes } from "node:crypto";
 import { GalleyError } from "../errors";
 import type { FormSubmission } from "../kit";
 import { createKeyedLock } from "../site/util";
+import { say } from "../messages/said";
 
 /** Site ids are 12 hex digits; form ids are file names. Both are checked before they become paths. */
 export const SITE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
@@ -29,12 +30,12 @@ interface FileState {
 }
 
 export function checkSiteId(siteId: string): string {
-  if (!SITE_ID_PATTERN.test(siteId)) throw new GalleyError("not-found", "That site isn't open here.", siteId);
+  if (!SITE_ID_PATTERN.test(siteId)) throw new GalleyError("not-found", say({ id: "yf8wsb2e", defaultMessage: "That site isn't open here." }), siteId);
   return siteId;
 }
 
 export function checkFormId(formId: string): string {
-  if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("not-found", "There's no such form on this site.", formId);
+  if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("not-found", say({ id: "ihoftlyy", defaultMessage: "There's no such form on this site." }), formId);
   return formId;
 }
 

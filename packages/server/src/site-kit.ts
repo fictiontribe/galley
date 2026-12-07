@@ -5,7 +5,7 @@
  */
 import type { Context } from "hono";
 import { createSiteKitJobs, listForms, planSiteKit, setInboxEndpoint, type SiteKitJobs } from "@galley/core/site-kit";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { Job, SiteService } from "@galley/core/types";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
@@ -33,7 +33,7 @@ export function siteKitJob(services: Services, id: string): Job | null {
 async function siteOf(c: Context, ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "ezc9hs3p", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -72,7 +72,7 @@ export const siteKitRoutes: Pick<RouteTable, SiteKitRouteKey> = {
 
     // The address comes from this server, never from the request: only one visitors can reach is written.
     if (!where.captureAddress || !where.captureReachable) {
-      throw new GalleyError("invalid", "Visitors' browsers can't reach this app's inbox, so the live site can't send submissions to it. Run the app on a server with a public address, or send the form to another destination.");
+      throw new GalleyError("invalid", say({ id: "n7llz49y", defaultMessage: "Visitors' browsers can't reach this app's inbox, so the live site can't send submissions to it. Run the app on a server with a public address, or send the form to another destination." }));
     }
     await setInboxEndpoint(site, where.captureAddress);
     return (await planSiteKit(site, where)).status;

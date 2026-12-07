@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import type { PluginCatalog } from "@galley/core/api";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { BUILTIN_PLUGIN_NAME, ensureSitePlugins, type PluginRegistry } from "@galley/core/plugins";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import type { SiteService } from "@galley/core/types";
@@ -65,17 +65,17 @@ const ok = { ok: true } as const;
 async function siteOf(c: Context, ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "pee0vp8p", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
 function pluginsOf(ctx: RouteContext): PluginRegistry {
-  if (!ctx.services.plugins) throw notFound("Plugins aren't available on this server.");
+  if (!ctx.services.plugins) throw notFound(say({ id: "oqoe53yz", defaultMessage: "Plugins aren't available on this server." }));
   return ctx.services.plugins;
 }
 
 function videosOf(ctx: RouteContext) {
-  if (!ctx.services.videos) throw notFound("Video generation isn't available on this server.");
+  if (!ctx.services.videos) throw notFound(say({ id: "pbha16j3", defaultMessage: "Video generation isn't available on this server." }));
   return ctx.services.videos;
 }
 
@@ -84,7 +84,7 @@ async function scope(ctx: RouteContext, id: string | undefined): Promise<SiteSer
   if (!id) return null;
   const site = await ctx.services.registry.get(id);
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "jdqlde3m", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   if (ctx.services.plugins) await ensureSitePlugins(ctx.services.plugins, site);
   return site;
 }
@@ -132,10 +132,10 @@ export const pluginRoutes: Pick<RouteTable, PluginRouteKey> = {
     const request = await v.body(c, pluginEnabledBody);
     const site = await scope(ctx, request.siteId);
 
-    if (!(await plugins.setEnabled(request.name, request.enabled))) throw notFound(`There is no plugin called “${request.name.slice(0, 80)}” here.`);
+    if (!(await plugins.setEnabled(request.name, request.enabled))) throw notFound(say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{value1}” here." }, { value1: request.name.slice(0, 80) }));
     const info = await plugins.info(request.name, site?.root ?? null);
 
-    if (!info) throw notFound(`There is no plugin called “${request.name.slice(0, 80)}” here.`);
+    if (!info) throw notFound(say({ id: "o72vc3vr", defaultMessage: "There is no plugin called “{value1}” here." }, { value1: request.name.slice(0, 80) }));
     return info;
   },
   "PUT /api/plugins/settings": async (c, ctx) => {
@@ -161,13 +161,13 @@ export const pluginRoutes: Pick<RouteTable, PluginRouteKey> = {
   "GET /api/videos/jobs/:jobId": async (c, ctx) => {
     const status = await videosOf(ctx).status(c.req.param("jobId") ?? "");
 
-    if (!status) throw notFound("That video isn't known here. It may have finished before the app restarted.");
+    if (!status) throw notFound(say({ id: "j2ar5jk6", defaultMessage: "That video isn't known here. It may have finished before the app restarted." }));
     return status;
   },
   "GET /api/videos/candidates/:candidateId": async (c, ctx) => {
     const candidate = await videosOf(ctx).read(c.req.param("candidateId") ?? "");
 
-    if (!candidate) throw notFound("That video is no longer available. Make it again.");
+    if (!candidate) throw notFound(say({ id: "d8q4vbdr", defaultMessage: "That video is no longer available. Make it again." }));
     const type = /^video\/[a-z0-9.+-]+$/i.test(candidate.mime) ? candidate.mime : "application/octet-stream";
 
     return new Response(candidate.data as unknown as ConstructorParameters<typeof Response>[0], {

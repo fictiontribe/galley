@@ -6,6 +6,7 @@ import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
 import { GalleyError } from "../errors";
 import { IS_WINDOWS } from "./exec";
+import { say } from "../messages/said";
 
 export interface ParsedCommand {
   /** Leading NAME=value assignments. */
@@ -65,7 +66,7 @@ export function parseCommand(command: string): ParsedCommand {
     current += char;
     inWord = true;
   }
-  if (quote) throw new GalleyError("invalid", "The command has an unclosed quote. Check it in the site settings.", command);
+  if (quote) throw new GalleyError("invalid", say({ id: "m8ifsb9w", defaultMessage: "The command has an unclosed quote. Check it in the site settings." }), command);
   if (inWord) words.push(current);
 
   const env: Record<string, string> = {};
@@ -76,14 +77,14 @@ export function parseCommand(command: string): ParsedCommand {
 
     env[assignment.slice(0, eq)] = assignment.slice(eq + 1);
   }
-  if (words.length === 0) throw new GalleyError("invalid", "The command is empty. Set one in the site settings.", command);
+  if (words.length === 0) throw new GalleyError("invalid", say({ id: "nlvoj0pi", defaultMessage: "The command is empty. Set one in the site settings." }), command);
   return { env, argv: words };
 }
 
 function shellFeature(command: string): GalleyError {
   return new GalleyError(
     "invalid",
-    "That command uses shell features (like &&, | or $VARIABLES), which can't be run directly. Put it in a package.json script and use that instead, for example “npm run dev”.",
+    say({ id: "xpdogv5b", defaultMessage: "That command uses shell features (like &&, | or $VARIABLES), which can't be run directly. Put it in a package.json script and use that instead, for example “npm run dev”." }),
     command
   );
 }
@@ -274,7 +275,7 @@ export function resolveCommand(root: string, command: string, extraEnv: NodeJS.P
   if (!file) {
     throw new GalleyError(
       "unconfigured",
-      `“${name}” isn't installed on this computer, so the command “${command}” can't run. Install it, or change the command in the site settings.`,
+      say({ id: "tr9ebsu3", defaultMessage: "“{name}” isn't installed on this computer, so the command “{command}” can't run. Install it, or change the command in the site settings." }, { name, command }),
       `not found on PATH: ${name}`
     );
   }

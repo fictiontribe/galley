@@ -10,6 +10,7 @@ import { applyJsonOp } from "../content/edit/json";
 import { runCommand } from "./exec";
 import { gitEnv, runGit, git as createGit } from "./git";
 import { NEUTRAL_AUTHOR } from "./workspace";
+import { say } from "../messages/said";
 
 /** Never copied out of a starter: installed packages, history, build output, OS litter. */
 const STARTER_SKIP = new Set(["node_modules", ".git", "dist", ".astro", ".DS_Store"]);
@@ -79,13 +80,13 @@ export async function cloneRepository(
 
   // A URL starting with "-" would be read as an option; ext:: runs a command.
   if (!url || url.startsWith("-") || /^ext::/i.test(url) || /[\0\n\r]/.test(url)) {
-    throw new GalleyError("invalid", "That doesn't look like a repository address.", url);
+    throw new GalleyError("invalid", say({ id: "i9q6kpm3", defaultMessage: "That doesn't look like a repository address." }), url);
   }
   if (input.branch !== undefined && (!input.branch || input.branch.startsWith("-") || /[\0\s]/.test(input.branch))) {
-    throw new GalleyError("invalid", "That branch name isn't valid.", input.branch);
+    throw new GalleyError("invalid", say({ id: "umdwtamf", defaultMessage: "That branch name isn't valid." }), input.branch);
   }
   if (!(await isEmptyOrMissing(input.directory))) {
-    throw new GalleyError("conflict", "That folder already has files in it. Choose an empty folder or a new name.", input.directory);
+    throw new GalleyError("conflict", say({ id: "uuvd4l05", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.directory);
   }
   const existed = await lstat(input.directory).then(() => true, () => false);
 
@@ -115,7 +116,7 @@ export async function cloneRepository(
 
   if (result.spawnError) {
     if (!existed) await rm(input.directory, { recursive: true, force: true });
-    throw new GalleyError("unconfigured", "Git isn't installed on this computer. Install it from git-scm.com, then try again.", result.spawnError.message);
+    throw new GalleyError("unconfigured", say({ id: "nj26mhso", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }), result.spawnError.message);
   }
   if (result.code !== 0 || result.timedOut) {
     // Leave nothing half-downloaded behind; only remove what we created.
@@ -182,9 +183,9 @@ export async function scaffoldFromStarter(input: {
 }): Promise<void> {
   const starter = await lstat(input.starterDir).catch(() => null);
 
-  if (!starter?.isDirectory()) throw new GalleyError("not-found", "That starter couldn't be found.", input.starterDir);
+  if (!starter?.isDirectory()) throw new GalleyError("not-found", say({ id: "ymj6i000", defaultMessage: "That starter couldn't be found." }), input.starterDir);
   if (!(await isEmptyOrMissing(input.targetDir))) {
-    throw new GalleyError("conflict", "That folder already has files in it. Choose an empty folder or a new name.", input.targetDir);
+    throw new GalleyError("conflict", say({ id: "velu6ys1", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.targetDir);
   }
   await copyTree(input.starterDir, input.targetDir);
 

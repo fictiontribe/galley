@@ -27,6 +27,7 @@ import { safeDetail } from "../errors";
 import { PLACEHOLDER_PROVIDER } from "./catalog";
 import type { GeneratedImage } from "./provider";
 import { capability, keyConfigured, providerInfo, readKey, type ImageProviderSource } from "./providers";
+import { say } from "../../messages/said";
 
 export const CANDIDATE_TTL_MS = 2 * 60 * 60 * 1000;
 const ASPECTS: ImageAspect[] = ["1:1", "16:9", "4:3", "3:2", "9:16", "3:4", "2:3"];
@@ -177,23 +178,23 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
   async function references(paths: string[] | undefined, site: SiteService | undefined, supported: boolean) {
     if (!paths?.length) return [];
     if (!supported) {
-      throw new GalleyError("invalid", "This image provider can't work from reference images. Choose another provider, or leave the references out.");
+      throw new GalleyError("invalid", say({ id: "vleurc7l", defaultMessage: "This image provider can't work from reference images. Choose another provider, or leave the references out." }));
     }
-    if (!site) throw new GalleyError("invalid", "Reference images need a site to read them from.");
+    if (!site) throw new GalleyError("invalid", say({ id: "rbn6r315", defaultMessage: "Reference images need a site to read them from." }));
     const refs: Array<{ data: Uint8Array; mime: string }> = [];
 
     for (const path of paths.slice(0, 4)) {
       const ext = path.split(".").pop()?.toLowerCase() ?? "";
       const mime = Object.hasOwn(REFERENCE_MIME, ext) ? REFERENCE_MIME[ext] : undefined;
 
-      if (!mime) throw new GalleyError("invalid", "Reference images must be PNG, JPG, WebP or GIF files.", path);
+      if (!mime) throw new GalleyError("invalid", say({ id: "u1seoui6", defaultMessage: "Reference images must be PNG, JPG, WebP or GIF files." }), path);
       // What is read here is sent to the image provider: never a secrets file or one of the version history's own, whatever its name ends in.
-      if (!mayBeShown(path)) throw new GalleyError("forbidden", "That file can't be used as a reference image.", path);
+      if (!mayBeShown(path)) throw new GalleyError("forbidden", say({ id: "j8ebdpxf", defaultMessage: "That file can't be used as a reference image." }), path);
       try {
         refs.push({ data: new Uint8Array(await readFile(site.resolvePath(path))), mime });
       } catch (error) {
         if (error instanceof GalleyError) throw error;
-        throw new GalleyError("not-found", "One of the reference images couldn't be found in the site's media.", path);
+        throw new GalleyError("not-found", say({ id: "j9qj4n15", defaultMessage: "One of the reference images couldn't be found in the site's media." }), path);
       }
     }
     return refs;
@@ -214,22 +215,22 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
       maybeSweep();
       const prompt = request.prompt?.trim() ?? "";
 
-      if (prompt.length < 3) throw new GalleyError("invalid", "Describe the image you want in a few words.");
-      if (prompt.length > 4000) throw new GalleyError("invalid", "That description is too long. Keep it under 4,000 characters.");
+      if (prompt.length < 3) throw new GalleyError("invalid", say({ id: "nyewmdxz", defaultMessage: "Describe the image you want in a few words." }));
+      if (prompt.length > 4000) throw new GalleyError("invalid", say({ id: "j99y7rxx", defaultMessage: "That description is too long. Keep it under 4,000 characters." }));
       const settings = await options.settings.get();
       // Nothing chosen (or the chosen service lost its key): the placeholder generator, never a refusal.
       const providerId = request.provider ?? settings.images.provider ?? PLACEHOLDER_PROVIDER;
       const handle = handles().find((candidate) => candidate.id === providerId);
 
-      if (!handle) throw new GalleyError("invalid", "That image provider isn't available.", providerId);
+      if (!handle) throw new GalleyError("invalid", say({ id: "yus3m0yw", defaultMessage: "That image provider isn't available." }), providerId);
       const aspect = request.aspect ?? "1:1";
 
-      if (!ASPECTS.includes(aspect)) throw new GalleyError("invalid", "Choose one of the listed image shapes.", String(aspect));
+      if (!ASPECTS.includes(aspect)) throw new GalleyError("invalid", say({ id: "ssl5gs2f", defaultMessage: "Choose one of the listed image shapes." }), String(aspect));
       const model = request.model ?? (providerId === settings.images.provider ? settings.images.model : null) ?? handle.defaultModel;
       const key = await readKey(handle, (secret) => options.settings.readSecret(secret));
 
       if (handle.key && !key) {
-        throw new GalleyError("unconfigured", `Add ${handle.key.phrase} in Settings to generate images with ${handle.label}.`);
+        throw new GalleyError("unconfigured", say({ id: "xg5jrk21", defaultMessage: "Add {phrase} in Settings to generate images with {label}." }, { phrase: handle.key.phrase, label: handle.label }));
       }
       // A model may say more than its provider does (one OpenRouter model takes references, another doesn't).
       const modelInfo = request.transparent || request.referencePaths?.length ? (await handle.models()).find((item) => item.id === model) : undefined;
@@ -268,7 +269,7 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
           throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", error.plain, safeDetail(error.detail ?? ""));
         }
         if (error instanceof GalleyError) throw error;
-        throw new GalleyError("ai", `${handle.label} couldn't make the image. Try again.`, safeDetail(error));
+        throw new GalleyError("ai", say({ id: "zca813ol", defaultMessage: "{label} couldn't make the image. Try again." }, { label: handle.label }), safeDetail(error));
       }
       await mkdir(dir, { recursive: true });
       const candidates: ImageCandidate[] = [];
@@ -324,7 +325,7 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
       const data = value ? await bytesOf(request.candidateId, value) : null;
 
       if (!value || !data) {
-        throw new GalleyError("not-found", "That generated image has expired. Generate it again.", request.candidateId);
+        throw new GalleyError("not-found", say({ id: "rxovuyed", defaultMessage: "That generated image has expired. Generate it again." }), request.candidateId);
       }
       const base = request.filename?.trim() ? sanitizeFilename(request.filename) : filenameFromPrompt(value.prompt);
       const ext = EXTENSIONS[value.mime] ?? "png";

@@ -47,6 +47,7 @@ import { buildForDeploy, publishedCommit, versionsBetween } from "./source";
 import { requireHostname } from "./domains";
 import { currentAccountAuthor } from "../workspace/author";
 import type { DeployContext, DeployTarget, DomainInput } from "./types";
+import { say } from "../messages/said";
 
 export interface DeployServiceOptions {
   /** Galley home: deployment records live in `<home>/state/<siteId>/`. */
@@ -279,7 +280,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
   function targetFor(id: DeployTargetId | undefined): DeployTarget {
     const target = targets.find((candidate) => candidate.id === id);
 
-    if (!target) throw new DeployError("not-set-up", "That host isn't one this app can put sites on.", String(id));
+    if (!target) throw new DeployError("not-set-up", say({ id: "u1bpura7", defaultMessage: "That host isn't one this app can put sites on." }), String(id));
     return target;
   }
 
@@ -302,7 +303,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
 
       throw new DeployError(
         "no-key",
-        `Add a ${target.name} access key first. Paste it in the setup${variable ? `, or start the app with ${variable} set` : ""}.`
+        say({ id: "mro7o2t0", defaultMessage: "Add a {name} access key first. Paste it in the setup{value1}." }, { name: target.name, value1: variable ? `, or start the app with ${variable} set` : "" })
       );
     }
     return { token, fetch: doFetch, apiBase: apiBaseFor(target), ...(signal ? { signal } : {}) };
@@ -388,7 +389,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         if (start.kind === "production") {
           commit = await publishedCommit(site.root, model);
           if (!commit) {
-            throw new DeployError("unpublished", "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published.");
+            throw new DeployError("unpublished", say({ id: "dnrqcy6e", defaultMessage: "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published." }));
           }
         } else {
           const gitState = await site.gitStatus().catch(() => null);
@@ -526,10 +527,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
   }
 
   async function begin(site: SiteService, start: StartOptions): Promise<{ job: JobHandle; done: Promise<Deployment>; listeners: Set<(job: Job) => void> }> {
-    if (start.kind !== "production" && start.kind !== "preview") throw new DeployError("not-set-up", "Choose whether to put the site live or make a preview.");
+    if (start.kind !== "production" && start.kind !== "preview") throw new DeployError("not-set-up", say({ id: "tn1x4435", defaultMessage: "Choose whether to put the site live or make a preview." }));
     const config = await readDeployConfig(site);
 
-    if (!config) throw new DeployError("not-set-up", "This site isn't set up to go online yet. Choose a host first.");
+    if (!config) throw new DeployError("not-set-up", say({ id: "zd623jv9", defaultMessage: "This site isn't set up to go online yet. Choose a host first." }));
     targetFor(config.target);
     const active = running.get(site.id);
 
@@ -548,10 +549,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
   async function domainContext(site: SiteService, input: string) {
     const config = await readDeployConfig(site);
 
-    if (!config) throw new DeployError("not-set-up", "Put the site online first; then it can answer on your own address.");
+    if (!config) throw new DeployError("not-set-up", say({ id: "gfs4z8ok", defaultMessage: "Put the site online first; then it can answer on your own address." }));
     const target = targetFor(config.target);
 
-    if (!target.planDomain || !target.attachDomain) throw new DeployError("domain", `Using your own address isn't available for ${target.name} here.`);
+    if (!target.planDomain || !target.attachDomain) throw new DeployError("domain", say({ id: "mr7ptpcg", defaultMessage: "Using your own address isn't available for {name} here." }, { name: target.name }));
     return { config, target, hostname: requireHostname(input) };
   }
 
@@ -577,7 +578,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         said = true;
       }
       if (Date.now() - started >= waitMs) {
-        throw new DeployError("domain", `${hostname} is attached but isn't answering over HTTPS yet — certificates can take a while. Check again in a few minutes; the site's address stays as it was until then.`);
+        throw new DeployError("domain", say({ id: "hpenu7lz", defaultMessage: "{hostname} is attached but isn't answering over HTTPS yet — certificates can take a while. Check again in a few minutes; the site's address stays as it was until then." }, { hostname }));
       }
       await new Promise((resolve) => setTimeout(resolve, pollMs));
     }
@@ -627,7 +628,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
           const clean = scrubError(error, [key]);
           const kept = previous ? " The key saved before is still the one in use." : "";
 
-          throw new DeployError(clean.reason, `${clean.message}${kept}`, clean.detail);
+          throw new DeployError(clean.reason, say({ id: "nteybjcs", defaultMessage: "{message}{kept}" }, { message: clean.message, kept }), clean.detail);
         }
         // Accepted by the host: now it may replace the stored one (setSecret checks its shape and refuses when the environment sets it).
         if (secret) await options.settings.setSecret(secret, key);
@@ -696,7 +697,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const next = { ...(current ?? {}), ...patch } as Partial<DeployConfig>;
       const target = targetFor(next.target);
 
-      if (!next.account?.trim()) throw new DeployError("not-set-up", `Choose the ${target.info.accountNoun} the site should live in.`);
+      if (!next.account?.trim()) throw new DeployError("not-set-up", say({ id: "mx3b5ud9", defaultMessage: "Choose the {accountNoun} the site should live in." }, { accountNoun: target.info.accountNoun }));
       const problem = projectNameProblem(next.project ?? "");
 
       if (problem) throw new DeployError("taken", problem);
@@ -722,7 +723,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const config = await readDeployConfig(site);
       const address = config?.productionUrl ?? (await readDeployments(options.home, site.id, 50)).find((record) => record.kind === "production")?.url;
 
-      if (!config || !address) throw new DeployError("not-set-up", "The site isn't online yet, so there's no live address to use.");
+      if (!config || !address) throw new DeployError("not-set-up", say({ id: "mr01yypr", defaultMessage: "The site isn't online yet, so there's no live address to use." }));
       await writeDeployConfig(site, config, (next) => ({ ...next, urls: { ...next.urls, production: address } }));
       return service.status(site);
     },
@@ -758,18 +759,18 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const cleanId = deploymentId.trim();
 
       if (!DEPLOYMENT_ID.test(cleanId)) {
-        throw new GalleyError("invalid", "That doesn't look like a deployment id.");
+        throw new GalleyError("invalid", say({ id: "macj8nr7", defaultMessage: "That doesn't look like a deployment id." }));
       }
       const config = await readDeployConfig(site);
 
-      if (!config) throw new DeployError("not-set-up", "This site isn't set up to go online yet. Choose a host first.");
+      if (!config) throw new DeployError("not-set-up", say({ id: "ito3rcie", defaultMessage: "This site isn't set up to go online yet. Choose a host first." }));
       const target = targetFor(config.target);
 
       if (!target.promote) {
-        throw new DeployError("not-set-up", `${target.name} doesn't support making a previous version live from here.`);
+        throw new DeployError("not-set-up", say({ id: "w5yig2q0", defaultMessage: "{name} doesn't support making a previous version live from here." }, { name: target.name }));
       }
       if (running.get(site.id)) {
-        throw new DeployError("busy", "The site is being put online right now. Wait for that to finish, then try again.");
+        throw new DeployError("busy", say({ id: "jso2spmq", defaultMessage: "The site is being put online right now. Wait for that to finish, then try again." }));
       }
       const prior = (await readDeployments(options.home, site.id, 100)).find((entry) => entry.id === cleanId) ?? null;
       const outcome = await withHost(target, (ctx) => target.promote!(ctx, { account: config.account, project: config.project, id: cleanId }));
@@ -828,7 +829,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const { config, target, hostname } = await domainContext(site, input);
       const runningJob = lastDomainJob.get(site.id) ? jobs.get(lastDomainJob.get(site.id)!) : null;
 
-      if (runningJob?.state === "running") throw new DeployError("busy", "An address is being set up right now. Wait for it to finish.");
+      if (runningJob?.state === "running") throw new DeployError("busy", say({ id: "l0zwbnaq", defaultMessage: "An address is being set up right now. Wait for it to finish." }));
       const job = jobs.start("domain", `Using ${hostname}`);
 
       job.update({ siteId: site.id, detail: `Checking ${hostname}…`, progress: 0 }, STEP);
@@ -871,13 +872,13 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const config = await readDeployConfig(site);
       const domains = configuredDomains(config);
 
-      if (!config || domains.length === 0) throw new DeployError("domain", "This site isn't using an address of its own.");
+      if (!config || domains.length === 0) throw new DeployError("domain", say({ id: "vvh6qyac", defaultMessage: "This site isn't using an address of its own." }));
       const target = targetFor(config.target);
       const entry = inputHostname
         ? domains.find((item) => item.hostname === requireHostname(inputHostname))
         : (domains.find((item) => item.pending) ?? domains[0]);
 
-      if (!entry) throw new DeployError("domain", `${inputHostname} isn't configured on this site.`);
+      if (!entry) throw new DeployError("domain", say({ id: "fncwhr9z", defaultMessage: "{inputHostname} isn't configured on this site." }, { inputHostname }));
       const hostname = entry.hostname;
       const job = jobs.start("domain", `Using ${hostname}`);
 

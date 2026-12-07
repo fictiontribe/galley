@@ -27,6 +27,7 @@ import { HostingError } from "./errors";
 import { INSTALL_PORT, recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep } from "./types";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_COST: CostEstimate = {
   monthly: 0,
@@ -45,7 +46,7 @@ const tunnelPath = (account: string, id?: string) => `accounts/${encodeURICompon
 async function keyOf(ctx: EditorHostContext): Promise<string> {
   const key = await ctx.secret("cloudflare");
 
-  if (!key) throw new HostingError("no-key", "Add a Cloudflare access key first. Paste it in the setup, or start the app with CLOUDFLARE_API_TOKEN set.");
+  if (!key) throw new HostingError("no-key", say({ id: "c4jpoc2p", defaultMessage: "Add a Cloudflare access key first. Paste it in the setup, or start the app with CLOUDFLARE_API_TOKEN set." }));
   return key;
 }
 
@@ -215,7 +216,7 @@ export function createCloudflareEditorHost(): EditorHost {
       if (!created.ok || created.body?.success === false) throw cfFailure(created, "POST", tunnelPath(account), "create the tunnel");
       const tunnelId = created.body?.result?.id;
 
-      if (!tunnelId) throw new HostingError("host", "Cloudflare didn't say which tunnel it made. Try again.", "POST cfd_tunnel returned no id");
+      if (!tunnelId) throw new HostingError("host", say({ id: "gz1ruxsp", defaultMessage: "Cloudflare didn't say which tunnel it made. Try again." }), "POST cfd_tunnel returned no id");
       await input.onResource({ kind: "tunnel", id: tunnelId, name: request.name, detail: `Cloudflare Tunnel in account ${account}` });
       input.onProgress({ detail: "Sending the three names through the tunnel…", progress: 0.3 });
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
@@ -309,7 +310,7 @@ export function createCloudflareEditorHost(): EditorHost {
             const failure = cfFailure(response, "DELETE", tunnelPath(record.account, resource.id), "delete the tunnel");
 
             throw response.status === 400 || response.status === 409
-              ? new HostingError("host", "Cloudflare won't delete the tunnel while the editor's computer is still connected to it. Stop it there first (docker compose down), then remove again.", failure.detail)
+              ? new HostingError("host", say({ id: "g2sy103m", defaultMessage: "Cloudflare won't delete the tunnel while the editor's computer is still connected to it. Stop it there first (docker compose down), then remove again." }), failure.detail)
               : failure;
           }
         }

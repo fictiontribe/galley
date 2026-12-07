@@ -3,6 +3,7 @@
  * slugs, and the "visible text" normalisation click-to-edit compares on.
  */
 import { GalleyError } from "../../errors";
+import { say } from "../../messages/said";
 
 /** Words that read better in capitals inside a label. */
 const ACRONYMS = new Set([
@@ -124,7 +125,7 @@ export function normalizeSlug(input: string): string {
   if (segments.length === 0) {
     throw new GalleyError(
       "invalid",
-      "That name has no letters or numbers to build an address from. Try a few plain words."
+      say({ id: "esh5vbep", defaultMessage: "That name has no letters or numbers to build an address from. Try a few plain words." })
     );
   }
   return segments.join("/");

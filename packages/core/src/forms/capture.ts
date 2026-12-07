@@ -33,6 +33,7 @@ import { CaptureSettingsStore, normaliseOrigin } from "./settings";
 import { DuplicateGuard, localSpamReason, RateLimiter, verifyTurnstile, type SpamReason } from "./spam";
 import { checkFormId, FORM_ID_PATTERN, SubmissionStore } from "./store";
 import { validateSubmission } from "./validate";
+import { say } from "../messages/said";
 
 export const CAPTURE_BODY_LIMIT = 64 * 1024;
 export const CAPTURE_KEY_HEADER = "x-capture-key";
@@ -571,7 +572,7 @@ export class FormCaptureService {
   private async site(siteId: string): Promise<SiteService> {
     const site = await this.options.registry.get(siteId);
 
-    if (!site) throw new GalleyError("not-found", "That site isn't open here. Open it again from the Sites screen.");
+    if (!site) throw new GalleyError("not-found", say({ id: "o1u0w1pi", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     return site;
   }
 
@@ -622,7 +623,7 @@ export class FormCaptureService {
     const site = await this.site(siteId);
     const found = SUBMISSION_ID.test(id) ? await this.store.get(site.id, checkFormId(formId), id) : null;
 
-    if (!found) throw new GalleyError("not-found", "That submission isn't here any more. It may have been deleted.");
+    if (!found) throw new GalleyError("not-found", say({ id: "z0679pa0", defaultMessage: "That submission isn't here any more. It may have been deleted." }));
     return found;
   }
 
@@ -666,17 +667,17 @@ export class FormCaptureService {
     const submission = await this.get(site.id, formId, id);
     const loaded = await loadForm(site, formId, "published");
 
-    if (!loaded) throw new GalleyError("not-found", "This form's file is gone, so there's nothing to send to.");
+    if (!loaded) throw new GalleyError("not-found", say({ id: "pfhba2qp", defaultMessage: "This form's file is gone, so there's nothing to send to." }));
     let result: NonNullable<FormSubmission["delivery"]>[number] | null;
 
     if (destination === "email") {
       result = await this.sendNotification(site, loaded.definition, submission);
-      if (!result) throw new GalleyError("invalid", "No one is set to be told about this form. Add an address in the capture settings.");
+      if (!result) throw new GalleyError("invalid", say({ id: "m0es88ri", defaultMessage: "No one is set to be told about this form. Add an address in the capture settings." }));
     } else {
       const target = loaded.definition.destinations[destination];
 
       if (!target || target.provider === "galley" || target.settings?.serverSide !== true) {
-        throw new GalleyError("invalid", "That destination isn't sent from this server, so it can't be retried here.");
+        throw new GalleyError("invalid", say({ id: "yu1d5cyc", defaultMessage: "That destination isn't sent from this server, so it can't be retried here." }));
       }
       result = await this.forwardOne(site.id, loaded.definition, submission, destination);
     }

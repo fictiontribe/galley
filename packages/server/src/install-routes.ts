@@ -9,7 +9,7 @@
  * access key and the assistant's key go in and stay in.
  */
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { SECRET_NAMES, type ApiRouteKey } from "@galley/core/api";
 import { MAX_INSTALL_PASSWORD_LENGTH, type Install } from "@galley/core/install";
 import type { SecretName } from "@galley/core/types";
@@ -41,7 +41,7 @@ type InstallRouteKey = Extract<
 >;
 
 function notHere(): never {
-  throw notFound("This app isn't a hosted install, so there's nothing to set up here.");
+  throw notFound(say({ id: "hqsptcw1", defaultMessage: "This app isn't a hosted install, so there's nothing to set up here." }));
 }
 
 /** The install's operations (health, backups, the Install page), in hosted mode; 404 everywhere else. */
@@ -113,10 +113,10 @@ export const installRoutes: Pick<RouteTable, InstallRouteKey> = {
     const off = passwordsOffRefusal(ctx);
 
     // With passwords off the first owner is named on the server (GALLEY_OIDC_OWNER), whoever asks here, the operator's token too.
-    if (off) throw forbidden(`${off.message} The first owner is named on the server with GALLEY_OIDC_OWNER.`);
+    if (off) throw forbidden(say({ id: "yhrd0462", defaultMessage: "{message} The first owner is named on the server with GALLEY_OIDC_OWNER." }, { message: off.message }));
     const body = await v.body(c, setPasswordBody);
 
-    if (install.store.hasOwner()) throw new GalleyError("conflict", "The password has been chosen already. Sign in with it.");
+    if (install.store.hasOwner()) throw new GalleyError("conflict", say({ id: "c9n3jqb2", defaultMessage: "The password has been chosen already. Sign in with it." }));
     // Without a name or an e-mail (an older setup page) the owner is incomplete: the app asks for them after signing in.
     const owner = await install.people.createOwner({ password: body.password, ...(body.name !== undefined ? { name: body.name } : {}), ...(body.email !== undefined ? { email: body.email } : {}) });
 
@@ -203,7 +203,7 @@ export const installRoutes: Pick<RouteTable, InstallRouteKey> = {
     const ops = opsOf(ctx);
 
     if (bearerToken(c) !== null || !requestSession(c, ctx.session)) {
-      return c.json(errorBody("forbidden", "A backup can only be made from a signed-in browser."), 403);
+      return c.json(errorBody("forbidden", say({ id: "lk00lt7w", defaultMessage: "A backup can only be made from a signed-in browser." })), 403);
     }
     const { passphrase } = await v.body(c, backupBody);
     const backup = await ops.backup(passphrase);

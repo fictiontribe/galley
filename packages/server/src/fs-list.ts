@@ -8,6 +8,7 @@ import { readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { forbidden, notFound } from "./errors";
+import { say } from "@galley/core";
 
 /** What makes a folder look like a site: one of these exists in it. */
 export const SITE_MARKERS = [
@@ -49,9 +50,9 @@ export async function realDirectory(input: string, base: string): Promise<string
   try {
     real = await realpath(absolute);
   } catch {
-    throw notFound("That folder doesn't exist.");
+    throw notFound(say({ id: "f07yzy8i", defaultMessage: "That folder doesn't exist." }));
   }
-  if (!(await stat(real)).isDirectory()) throw notFound("That isn't a folder.");
+  if (!(await stat(real)).isDirectory()) throw notFound(say({ id: "y4j7kbz3", defaultMessage: "That isn't a folder." }));
   return real;
 }
 
@@ -88,7 +89,7 @@ export async function listFolders(root: string, requested: string | undefined): 
 
   if (!isInside(realRoot, target)) throw forbidden(OUTSIDE);
   const dirents = await readdir(target, { withFileTypes: true }).catch(() => {
-    throw forbidden("That folder can't be read.");
+    throw forbidden(say({ id: "zd04c1ys", defaultMessage: "That folder can't be read." }));
   });
   const entries: FolderListing["entries"] = [];
 

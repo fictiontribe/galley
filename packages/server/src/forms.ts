@@ -15,7 +15,7 @@ import { z } from "zod";
 import { CAPTURE_ID_HEADER, CAPTURE_KEY_HEADER, CAPTURED_AT_HEADER, introspectForm, type CaptureResponse, type FormCaptureService } from "@galley/core/forms";
 import type { FormSubmission } from "@galley/core/kit";
 import type { JsonValue } from "@galley/core/types";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { clientKeyOf, requestProtocol } from "./auth";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
@@ -146,14 +146,14 @@ const keyBody = z.object({ action: z.enum(["rotate", "remove"]) }).strict();
 const introspectBody = z.object({ provider: z.string().min(1).max(64), settings: z.record(z.string(), v.jsonValue) }).strict();
 
 function formsOf(ctx: RouteContext): FormCaptureService {
-  if (!ctx.services.forms) throw new GalleyError("unconfigured", "The inbox isn't available on this server.");
+  if (!ctx.services.forms) throw new GalleyError("unconfigured", say({ id: "yus28qv1", defaultMessage: "The inbox isn't available on this server." }));
   return ctx.services.forms;
 }
 
 async function siteId(c: Context, ctx: RouteContext): Promise<string> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "o6wcz295", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site.id;
 }
 

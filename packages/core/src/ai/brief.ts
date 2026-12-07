@@ -5,6 +5,7 @@
  */
 import { GalleyError } from "../errors";
 import type { SiteBrief, SiteModel } from "../types";
+import { say } from "../messages/said";
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -15,9 +16,9 @@ function quote(text: string): string {
 export function briefToPrompt(brief: SiteBrief, model: SiteModel, options: { imagesAvailable?: boolean } = {}): string {
   const description = brief.description?.trim();
 
-  if (!description) throw new GalleyError("invalid", "Describe the organisation in a sentence or two so the site can be written for it.");
+  if (!description) throw new GalleyError("invalid", say({ id: "jtw820bd", defaultMessage: "Describe the organisation in a sentence or two so the site can be written for it." }));
   if (brief.brandColor && !HEX.test(brief.brandColor.trim())) {
-    throw new GalleyError("invalid", "The brand colour should be a hex value like #1F6FEB.");
+    throw new GalleyError("invalid", say({ id: "ojb3j9fe", defaultMessage: "The brand colour should be a hex value like #1F6FEB." }));
   }
   const pages = (brief.pages ?? []).map((page) => page.trim()).filter(Boolean);
   const entries = model.collections.filter((c) => c.kind === "entries" && !c.hidden);

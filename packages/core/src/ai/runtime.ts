@@ -39,6 +39,7 @@ import { siteBrandInstructions } from "../sitebrand/tools";
 import { plural } from "./tools/labels";
 import type { ToolContext } from "./tools/types";
 import type { UsageLine } from "./usage";
+import { english, say } from "../messages/said";
 
 /** How many turns per thread keep their undo information. */
 export const UNDO_DEPTH = 20;
@@ -146,7 +147,7 @@ export function createApiClient(apiKey: string, env: NodeJS.ProcessEnv, maxRetri
   const override = raw ? safeAiUrl(raw) : null;
 
   if (raw && !override) {
-    throw new GalleyError("invalid", "GALLEY_ANTHROPIC_BASE_URL must use https:// (or loopback http://) without embedded credentials.");
+    throw new GalleyError("invalid", english("GALLEY_ANTHROPIC_BASE_URL must use https:// (or loopback http://) without embedded credentials."));
   }
   return new Anthropic({ apiKey, authToken: null, baseURL: override || DEFAULT_API_BASE_URL, maxRetries });
 }
@@ -188,7 +189,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
   async function siteFor(siteId: string): Promise<SiteService> {
     const site = await options.registry.get(siteId);
 
-    if (!site) throw new GalleyError("not-found", "That site isn't open any more.", siteId);
+    if (!site) throw new GalleyError("not-found", say({ id: "wy8j0pd8", defaultMessage: "That site isn't open any more." }), siteId);
     return site;
   }
 
@@ -233,15 +234,15 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
   function validate(request: SendMessageRequest): void {
     const text = request.text?.trim() ?? "";
 
-    if (!text && !request.brief) throw new GalleyError("invalid", "Type a message first.");
-    if (text.length > MAX_TEXT) throw new GalleyError("invalid", "That message is too long. Keep it under 20,000 characters, or split it up.");
-    if (request.mode !== undefined && request.mode !== "content" && request.mode !== "build") throw new GalleyError("invalid", "Choose content mode or build mode.");
-    if ((request.attachments?.length ?? 0) > MAX_ATTACHMENTS) throw new GalleyError("invalid", `Attach at most ${MAX_ATTACHMENTS} images at a time.`);
+    if (!text && !request.brief) throw new GalleyError("invalid", say({ id: "sul199xn", defaultMessage: "Type a message first." }));
+    if (text.length > MAX_TEXT) throw new GalleyError("invalid", say({ id: "kxl66pk0", defaultMessage: "That message is too long. Keep it under 20,000 characters, or split it up." }));
+    if (request.mode !== undefined && request.mode !== "content" && request.mode !== "build") throw new GalleyError("invalid", say({ id: "ue8y1qf1", defaultMessage: "Choose content mode or build mode." }));
+    if ((request.attachments?.length ?? 0) > MAX_ATTACHMENTS) throw new GalleyError("invalid", say({ id: "x91r47ul", defaultMessage: "Attach at most {maxAttachments} images at a time." }, { maxAttachments: MAX_ATTACHMENTS }));
     for (const attachment of request.attachments ?? []) {
-      if (!attachment.dataUrl) throw new GalleyError("invalid", "An attached file arrived empty. Attach it again.");
+      if (!attachment.dataUrl) throw new GalleyError("invalid", say({ id: "grw50k47", defaultMessage: "An attached file arrived empty. Attach it again." }));
       const parsed = parseDataUrl(attachment.dataUrl);
 
-      if (!parsed || !Object.hasOwn(MEDIA_EXT, parsed.mime)) throw new GalleyError("invalid", "Only images can be attached (PNG, JPG, WebP, GIF, AVIF or SVG).", attachment.name);
+      if (!parsed || !Object.hasOwn(MEDIA_EXT, parsed.mime)) throw new GalleyError("invalid", say({ id: "o2uqagmt", defaultMessage: "Only images can be attached (PNG, JPG, WebP, GIF, AVIF or SVG)." }), attachment.name);
     }
   }
 
@@ -333,7 +334,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
 
       if (mode === "build") requireBuildMode();
       if (mode === "build" && !(await site.model()).ai.allowBuild) {
-        throw new GalleyError("invalid", "Build mode is turned off for this site, so the assistant can change content only.");
+        throw new GalleyError("invalid", say({ id: "xc2rp9qh", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
       }
       const record = await store.create(siteId, { ...input, mode }, now());
 
@@ -343,8 +344,8 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
     async renameThread(siteId, threadId, title) {
       const clean = typeof title === "string" ? title.replace(/\s+/g, " ").trim() : "";
 
-      if (!clean) throw new GalleyError("invalid", "Give the conversation a name.");
-      if (clean.length > MAX_TITLE) throw new GalleyError("invalid", `That name is too long. Keep it under ${MAX_TITLE} characters.`);
+      if (!clean) throw new GalleyError("invalid", say({ id: "uu8ufd87", defaultMessage: "Give the conversation a name." }));
+      if (clean.length > MAX_TITLE) throw new GalleyError("invalid", say({ id: "du7toj3z", defaultMessage: "That name is too long. Keep it under {maxTitle} characters." }, { maxTitle: MAX_TITLE }));
       const record = await store.update(siteId, threadId, (stored) => {
         // Not an update to the conversation: its place in the list stays where it was.
         stored.thread.title = clean;
@@ -373,7 +374,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
       const threadKey = key(siteId, threadId);
 
       if (active.has(threadKey)) {
-        throw new GalleyError("busy", "I'm still working on the last message. Wait for it to finish, or stop it first.");
+        throw new GalleyError("busy", say({ id: "d7cc2pm1", defaultMessage: "I'm still working on the last message. Wait for it to finish, or stop it first." }));
       }
       // Claim the thread before the first await, so two quick sends can't both start.
       const controller = new AbortController();
@@ -387,7 +388,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
         const site = await siteFor(siteId);
         const record = await store.load(siteId, threadId);
 
-        if (!record) throw new GalleyError("not-found", "That conversation doesn't exist any more.", threadId);
+        if (!record) throw new GalleyError("not-found", say({ id: "zbs2mm9o", defaultMessage: "That conversation doesn't exist any more." }), threadId);
         const model = await site.model();
         const mode: AgentMode = request.mode ?? record.thread.mode;
 
@@ -396,7 +397,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
           throw new GalleyError("forbidden", request.mode === "build" ? BUILD_MODE_REFUSAL : `${BUILD_MODE_REFUSAL} This conversation is in build mode: switch it to content mode to carry on.`);
         }
         if (mode === "build" && !model.ai.allowBuild) {
-          throw new GalleyError("invalid", "Build mode is turned off for this site, so the assistant can change content only.");
+          throw new GalleyError("invalid", say({ id: "fmhc68x2", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
         }
         const settings = await options.settings.get();
         // Placeholder artwork is always there, but only a real image service is worth rebuilding a site's pictures with.
@@ -619,11 +620,11 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
     async undoTurn(siteId, threadId, turnId) {
       const threadKey = key(siteId, threadId);
 
-      if (active.has(threadKey)) throw new GalleyError("busy", "Wait for the current reply to finish before undoing.");
+      if (active.has(threadKey)) throw new GalleyError("busy", say({ id: "s1w438ow", defaultMessage: "Wait for the current reply to finish before undoing." }));
       const record = await store.load(siteId, threadId);
       const turn = record?.turns.find((t) => t.turnId === turnId);
 
-      if (!record || !turn) throw new GalleyError("not-found", "That reply isn't in this conversation.", turnId);
+      if (!record || !turn) throw new GalleyError("not-found", say({ id: "deo0dixm", defaultMessage: "That reply isn't in this conversation." }), turnId);
       if (turn.undone) return { restored: [], left: [] };
       const list = held.get(threadKey) ?? [];
       const index = list.findIndex((entry) => entry.turnId === turnId);
@@ -632,13 +633,13 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
       if (!entry) {
         throw new GalleyError(
           "not-found",
-          `That reply can't be undone from here any more — only the last ${UNDO_DEPTH} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof.`,
+          say({ id: "mojttnmn", defaultMessage: "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof." }, { undoDepth: UNDO_DEPTH }),
           turnId
         );
       }
       // Putting a build-mode reply's files back is changing the site's code: the same level as making the change.
       if (entry.mode === "build") requireLevel(BUILD_MODE_LEVEL, UNDO_BUILD_REFUSAL);
-      if (undoing.has(entry)) throw new GalleyError("busy", "That reply is being undone already.", turnId);
+      if (undoing.has(entry)) throw new GalleyError("busy", say({ id: "syjd7o1k", defaultMessage: "That reply is being undone already." }), turnId);
       // Found again by itself once it has run: a reply held or let go meanwhile shifts the list, never what is taken off it.
       undoing.add(entry);
       let restored: string[];

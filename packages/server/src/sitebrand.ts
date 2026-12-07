@@ -13,7 +13,7 @@ import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import type { Context } from "hono";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { ApiRouteKey } from "@galley/core/api";
 import type { SiteBrandService } from "@galley/core/sitebrand";
 import { notFound } from "./errors";
@@ -71,14 +71,14 @@ const fileQuery = z.object({ kind: z.enum(["original", "picture"]).optional() })
 const exportQuery = z.object({ format: z.enum(["brand", "tokens"]).optional() });
 
 function brandOf(ctx: RouteContext): SiteBrandService {
-  if (!ctx.services.siteBrand) throw new GalleyError("unconfigured", "Setting up a brand isn't available on this server.");
+  if (!ctx.services.siteBrand) throw new GalleyError("unconfigured", say({ id: "t19i26vy", defaultMessage: "Setting up a brand isn't available on this server." }));
   return ctx.services.siteBrand;
 }
 
 async function siteId(c: Context, ctx: RouteContext): Promise<string> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
+  if (!site) throw notFound(say({ id: "kzo1jwby", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site.id;
 }
 
@@ -134,7 +134,7 @@ export const siteBrandRoutes: Pick<RouteTable, BrandRouteKey> = {
     const { kind } = v.query(c, fileQuery);
     const file = await brandOf(ctx).sourceFile(sid, param(c, "sourceId"), kind ?? "original");
 
-    if (!file) throw notFound("That file isn't available here.");
+    if (!file) throw notFound(say({ id: "wz4bmvje", defaultMessage: "That file isn't available here." }));
     // An SVG is shown as a picture only; the policy forbids anything in it from running.
     return new Response(file.data as unknown as ConstructorParameters<typeof Response>[0], { status: 200, headers: fileHeaders(file.type, file.data.byteLength, null) });
   },
@@ -185,7 +185,7 @@ export const siteBrandRoutes: Pick<RouteTable, BrandRouteKey> = {
     const sid = await siteId(c, ctx);
     const font = await brandOf(ctx).fontFile(sid, param(c, "fontId"));
 
-    if (!font) throw notFound("That font isn't one of the site's.");
+    if (!font) throw notFound(say({ id: "pa53pb7y", defaultMessage: "That font isn't one of the site's." }));
     const info = await stat(font.path);
 
     return new Response(Readable.toWeb(createReadStream(font.path)) as unknown as ReadableStream<Uint8Array>, {

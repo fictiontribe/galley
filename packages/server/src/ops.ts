@@ -18,7 +18,7 @@ import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { PRODUCT } from "@galley/core/brand";
 import {
   BackupError,
@@ -242,9 +242,9 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
 
     async backup(passphrase) {
       if ([...passphrase].length < MIN_INSTALL_PASSWORD_LENGTH) {
-        throw new GalleyError("invalid", `The passphrase needs at least ${MIN_INSTALL_PASSWORD_LENGTH} characters. Keep it somewhere safe: without it the backup can't be opened.`);
+        throw new GalleyError("invalid", say({ id: "b8aixrus", defaultMessage: "The passphrase needs at least {minInstallPasswordLength} characters. Keep it somewhere safe: without it the backup can't be opened." }, { minInstallPasswordLength: MIN_INSTALL_PASSWORD_LENGTH }));
       }
-      if (restoring) throw new GalleyError("busy", "A backup is being put back right now. Wait for that to finish.");
+      if (restoring) throw new GalleyError("busy", say({ id: "okto3rma", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       const checkout = siteRoot();
       const site = await install.site().catch(() => null);
       const backup = await createBackupStream({
@@ -277,8 +277,8 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       const tooLarge = `That backup is larger than this editor accepts (${Math.round(max / (1024 * 1024))} MB). Restore it with \`${PRODUCT.slug} backup restore\` on the server instead, or ask whoever runs it to raise GALLEY_RESTORE_MAX_MB.`;
 
       if (declaredBytes !== null && declaredBytes > max) throw new TooLargeError(tooLarge);
-      if (!body) throw new GalleyError("invalid", "Send the backup file as the request's body.");
-      if (restoring) throw new GalleyError("busy", "A backup is being put back right now. Wait for that to finish.");
+      if (!body) throw new GalleyError("invalid", say({ id: "po13jint", defaultMessage: "Send the backup file as the request's body." }));
+      if (restoring) throw new GalleyError("busy", say({ id: "fx6r9pm1", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       await mkdir(uploads, { recursive: true, mode: 0o700 });
       await pruneUploads(UPLOADS_KEPT - 1);
       const id = randomBytes(12).toString("hex");
@@ -296,22 +296,22 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       } catch (error) {
         await rm(file, { force: true });
         if (error instanceof TooLargeError) throw error;
-        throw new GalleyError("invalid", "The backup didn't arrive whole. Try the upload again.");
+        throw new GalleyError("invalid", say({ id: "mx4lxycm", defaultMessage: "The backup didn't arrive whole. Try the upload again." }));
       }
       if (bytes === 0) {
         await rm(file, { force: true });
-        throw new GalleyError("invalid", "That file is empty. Choose the backup file and try again.");
+        throw new GalleyError("invalid", say({ id: "ubhhlh64", defaultMessage: "That file is empty. Choose the backup file and try again." }));
       }
       return { id, bytes };
     },
 
     async restore(input, credentials) {
-      if (!/^[0-9a-f]{24}$/.test(input.upload)) throw new GalleyError("not-found", "That upload isn't here any more. Upload the backup again.");
+      if (!/^[0-9a-f]{24}$/.test(input.upload)) throw new GalleyError("not-found", say({ id: "xe3xvzj8", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
       const file = join(uploads, `${input.upload}.bak`);
 
-      if (!(await stat(file).then((info) => info.isFile(), () => false))) throw new GalleyError("not-found", "That upload isn't here any more. Upload the backup again.");
-      if (restoring || [...grants.keys()].some((id) => jobs.get(id)?.state === "running")) throw new GalleyError("busy", "A backup is being put back right now. Wait for that to finish.");
-      if ((await install.site()).state === "connecting") throw new GalleyError("busy", "The site is being connected right now. Wait for that to finish, then restore the backup.");
+      if (!(await stat(file).then((info) => info.isFile(), () => false))) throw new GalleyError("not-found", say({ id: "g16c21ke", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
+      if (restoring || [...grants.keys()].some((id) => jobs.get(id)?.state === "running")) throw new GalleyError("busy", say({ id: "yjs5eppb", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
+      if ((await install.site()).state === "connecting") throw new GalleyError("busy", say({ id: "i8pdia9n", defaultMessage: "The site is being connected right now. Wait for that to finish, then restore the backup." }));
       const job = jobs.start("restore", "Putting a backup back");
 
       grants.set(job.id, { credentials: new Set(credentials), until: null });

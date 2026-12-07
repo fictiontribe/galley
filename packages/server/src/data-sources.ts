@@ -7,7 +7,7 @@
 import { z } from "zod";
 import type { Context } from "hono";
 import type { DataSourceAnswer } from "@galley/core/api";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { ensureSitePlugins, type DataSourceItem } from "@galley/core/plugins";
 import { notFound } from "./errors";
 import type { RouteContext, RouteTable } from "./routes";
@@ -47,14 +47,14 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   const plugins = ctx.services.plugins;
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound("That site isn't open here. Open it again from the Sites screen.");
-  if (!plugins) throw notFound("Plugins aren't available on this server.");
+  if (!site) throw notFound(say({ id: "i741iznc", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!plugins) throw notFound(say({ id: "jnl8ezsf", defaultMessage: "Plugins aren't available on this server." }));
   await ensureSitePlugins(plugins, site);
   const id = c.req.param("sourceId") ?? "";
   const info = plugins.dataSources(site.root).find((source) => source.id === id);
   const found = info ? plugins.dataSource(id, site) : null;
 
-  if (!info || !found) throw notFound(`Nothing called “${id.slice(0, 60)}” offers values here. Check that its plugin is switched on.`);
+  if (!info || !found) throw notFound(say({ id: "fkwetto9", defaultMessage: "Nothing called “{value1}” offers values here. Check that its plugin is switched on." }, { value1: id.slice(0, 60) }));
   const query = v.query(c, dataSourceQuery);
   const limit = query.limit ?? 12;
   const controller = new AbortController();
@@ -64,7 +64,7 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   try {
     const context = await found.context(controller.signal, limit);
     const timeout = new Promise<never>((_resolve, reject) =>
-      controller.signal.addEventListener("abort", () => reject(new GalleyError("ai", `${info.label} took too long to answer. Try again in a moment.`)), { once: true })
+      controller.signal.addEventListener("abort", () => reject(new GalleyError("ai", say({ id: "mfcl7l8k", defaultMessage: "{label} took too long to answer. Try again in a moment." }, { label: info.label }))), { once: true })
     );
 
     if (query.value !== undefined) {
@@ -78,7 +78,7 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   } catch (error) {
     if (error instanceof GalleyError) throw error;
     // The plugin's own words are kept only when it threw a plain sentence; the logger already scrubbed secrets from its log.
-    throw new GalleyError("ai", `${info.label} couldn't be searched just now. ${error instanceof Error && error.message.length < 300 ? error.message : "Try again in a moment."}`);
+    throw new GalleyError("ai", say({ id: "o4nwwj9e", defaultMessage: "{label} couldn't be searched just now. {value1}" }, { label: info.label, value1: error instanceof Error && error.message.length < 300 ? error.message : "Try again in a moment." }));
   } finally {
     clearTimeout(timer);
   }

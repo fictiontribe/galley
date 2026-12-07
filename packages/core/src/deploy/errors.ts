@@ -7,6 +7,8 @@
 import { scrubSecrets } from "../ai/errors";
 import { GalleyError } from "../errors";
 import type { GalleyErrorShape } from "../types";
+import type { Said } from "../messages/said";
+import { say } from "../messages/said";
 
 export type DeployReason =
   /** The key was refused outright. */
@@ -62,8 +64,8 @@ const CODE: Record<DeployReason, GalleyErrorShape["code"]> = {
 export class DeployError extends GalleyError {
   readonly reason: DeployReason;
 
-  constructor(reason: DeployReason, message: string, detail?: string) {
-    super(CODE[reason], message, detail);
+  constructor(reason: DeployReason, said: Said | string, detail?: string) {
+    super(CODE[reason], said, detail);
     this.name = "DeployError";
     this.reason = reason;
   }
@@ -101,5 +103,5 @@ export function scrubError(error: unknown, extra: Array<string | null | undefine
   }
   const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
-  return new DeployError("host", "Putting the site online stopped unexpectedly. Nothing on the live site changed. Try again.", scrub(detail, extra).slice(0, 4000));
+  return new DeployError("host", say({ id: "o31d5pyx", defaultMessage: "Putting the site online stopped unexpectedly. Nothing on the live site changed. Try again." }), scrub(detail, extra).slice(0, 4000));
 }

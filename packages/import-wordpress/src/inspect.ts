@@ -14,6 +14,7 @@ import { createFetcher } from "./source/http";
 import { discoverApi, endpoint } from "./source/rest";
 import { readWxr } from "./source/wxr";
 import type { WordPressSite, WordPressSource } from "./types";
+import { say } from "@galley/core";
 
 export interface Inspection {
   kind: "rest" | "file";
@@ -75,8 +76,8 @@ export async function inspectWordPress(source: WordPressSource, options: Inspect
   const posts = await probe("wp/v2/posts", signedIn ? { status: "publish,future,draft,pending,private" } : {});
 
   if (posts.status === 401 || posts.status === 403) {
-    if (signedIn) throw new ImportError("auth", "WordPress didn't accept that user name and application password. Check both and try again.", `posts: ${posts.status}`);
-    throw new ImportError("blocked", `${api.siteUrl} is a WordPress site, but it hides its content from visitors.`, `posts: ${posts.status}`);
+    if (signedIn) throw new ImportError("auth", say({ id: "ngzpuc3c", defaultMessage: "WordPress didn't accept that user name and application password. Check both and try again." }), `posts: ${posts.status}`);
+    throw new ImportError("blocked", say({ id: "n7wom6se", defaultMessage: "{siteUrl} is a WordPress site, but it hides its content from visitors." }, { siteUrl: api.siteUrl }), `posts: ${posts.status}`);
   }
   const [pages, media, comments] = await Promise.all([probe("wp/v2/pages"), probe("wp/v2/media"), probe("wp/v2/comments")]);
   const features = namespaces.filter((ns) => /woocommerce|wc\/|contact-form-7|elementor|yoast|rankmath|aioseo|wpml|polylang/i.test(ns));

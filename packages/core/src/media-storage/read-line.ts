@@ -8,6 +8,7 @@
  * and one whose request was given up while it waited leaves the line.
  */
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 
 interface Waiter {
   /** Its turn has come. */
@@ -30,8 +31,8 @@ export interface ReadLine {
   size(siteId: string): { running: number; waiting: number };
 }
 
-const FULL = "Too many stored files are being shown at once. Try again in a moment.";
-const GIVEN_UP = "That file is no longer being asked for.";
+const FULL = say({ id: "m0zxzcbe", defaultMessage: "Too many stored files are being shown at once. Try again in a moment." });
+const GIVEN_UP = say({ id: "lg0ccjor", defaultMessage: "That file is no longer being asked for." });
 
 export function createReadLine(atOnce: number, waitingLimit: number): ReadLine {
   const lines = new Map<string, Line>();

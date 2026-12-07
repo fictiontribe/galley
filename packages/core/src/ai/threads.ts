@@ -19,6 +19,7 @@ import { join } from "node:path";
 import { GalleyError } from "../errors";
 import type { AgentMode, ChatThread, ChatThreadSummary } from "../types";
 import type { MessageMeta } from "./profiles";
+import { say } from "../messages/said";
 
 export interface StoredImageRef {
   /** Index of the image block inside `message.content`. */
@@ -76,7 +77,7 @@ export interface ThreadRecord {
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 function check(id: string, what: string): string {
-  if (!SAFE_ID.test(id)) throw new GalleyError("not-found", `That ${what} doesn't exist.`, id);
+  if (!SAFE_ID.test(id)) throw new GalleyError("not-found", say({ id: "pbnk6dfi", defaultMessage: "That {what} doesn't exist." }, { what }), id);
   return id;
 }
 
@@ -161,7 +162,7 @@ export class ThreadStore {
       await this.ready;
       const record = await this.load(siteId, threadId);
 
-      if (!record) throw new GalleyError("not-found", "That conversation doesn't exist any more.", key);
+      if (!record) throw new GalleyError("not-found", say({ id: "t2owx6a5", defaultMessage: "That conversation doesn't exist any more." }), key);
       const result = await change(record);
 
       await this.write(record);

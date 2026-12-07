@@ -14,6 +14,7 @@ import { labelForKey, titleFromFilename } from "../util/text";
 import { validateEntry } from "../validate/validate";
 import { absolute, firstHeading, listCollectionFiles, readCached } from "./files";
 import { collectionForPath, entryUrl, normalizePath, slugForPath } from "./paths";
+import { say } from "../../messages/said";
 
 function stringAt(data: { [key: string]: JsonValue }, key: string | undefined): string | undefined {
   if (!key) return undefined;
@@ -187,7 +188,7 @@ export function buildEntry(
 ): Entry {
   const collection = collectionForPath(model, path);
 
-  if (!collection) throw new GalleyError("not-found", "This file isn't part of any collection, so it can't be opened as content.", path);
+  if (!collection) throw new GalleyError("not-found", say({ id: "vt7njqzl", defaultMessage: "This file isn't part of any collection, so it can't be opened as content." }), path);
   const format = formatOf(collection, path);
   const parsed = parseDocument(raw, format);
   const summary = summarize(model, collection, path, parsed.data, firstHeading(parsed), stat_.mtimeMs, status, lookup);
@@ -220,7 +221,7 @@ export async function readEntry(
   try {
     [raw, info] = await Promise.all([readFile(absolute(root, normalized), "utf8"), stat(absolute(root, normalized))]);
   } catch {
-    throw new GalleyError("not-found", "This item no longer exists. It may have been moved or deleted.", normalized);
+    throw new GalleyError("not-found", say({ id: "k7ojlkrj", defaultMessage: "This item no longer exists. It may have been moved or deleted." }), normalized);
   }
   return buildEntry(model, normalized, raw, info, statusOf?.(normalized) ?? "clean", ctx);
 }
@@ -265,7 +266,7 @@ export async function listEntries(
 ): Promise<EntryList> {
   const collection = model.collections.find((candidate) => candidate.id === collectionId);
 
-  if (!collection) throw new GalleyError("not-found", `There is no “${labelForKey(collectionId)}” collection on this site.`, collectionId);
+  if (!collection) throw new GalleyError("not-found", say({ id: "hxyjbyce", defaultMessage: "There is no “{value1}” collection on this site." }, { value1: labelForKey(collectionId) }), collectionId);
   const files = await listCollectionFiles(root, model, collection);
   const titles = lookup ?? (await referencedTitles(root, model, authorReferences(collection)));
   const summaries = (

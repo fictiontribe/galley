@@ -26,6 +26,7 @@ import type {
   SiteBrief,
 } from "@galley/core/types";
 import { invalid } from "./errors";
+import { say } from "@galley/core";
 
 function describePath(path: PropertyKey[]): string {
   return path.map((part) => (typeof part === "number" ? `[${part}]` : String(part))).join(".").replace(/\.\[/g, "[");
@@ -66,7 +67,7 @@ export async function readJson(c: Context): Promise<unknown> {
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    throw invalid("The request body isn't valid JSON.");
+    throw invalid(say({ id: "eet5equ2", defaultMessage: "The request body isn't valid JSON." }));
   }
 }
 

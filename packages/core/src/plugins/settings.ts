@@ -13,6 +13,7 @@ import { rememberSecret, scrubSecrets } from "../ai/errors";
 import { SECRET_ENV, type SecretStore } from "../ai/secrets";
 import type { PluginSettingInfo, SecretName } from "../types";
 import type { PluginLogger, PluginSettingField } from "./types";
+import { say } from "../messages/said";
 
 const BUILTIN_SECRETS = Object.keys(SECRET_ENV) as SecretName[];
 const ENGINE_ENV = new Set(Object.values(SECRET_ENV).flat());
@@ -55,7 +56,7 @@ function toggleValue(field: PluginSettingField, raw: string): string {
   const value = raw.trim().toLowerCase();
   if (/^(on|yes|true|1)$/.test(value)) return "on";
   if (/^(off|no|false|0)$/.test(value)) return "off";
-  throw new GalleyError("invalid", `${field.label} is a switch: it can be on or off.`);
+  throw new GalleyError("invalid", say({ id: "kdro3ijg", defaultMessage: "{label} is a switch: it can be on or off." }, { label: field.label }));
 }
 
 /** Where a secret setting is kept in the secret store. */
@@ -167,20 +168,20 @@ export function createPluginSettingsStore(options: PluginSettingsOptions): Plugi
         for (const [key, raw] of Object.entries(patch)) {
           const field = byKey.get(key);
 
-          if (!field) throw new GalleyError("invalid", `“${key.slice(0, 40)}” isn't one of this plugin's settings.`);
+          if (!field) throw new GalleyError("invalid", say({ id: "r2r6q49m", defaultMessage: "“{value1}” isn't one of this plugin's settings." }, { value1: key.slice(0, 40) }));
           if (fromEnv(owner, field)) {
-            throw new GalleyError("invalid", `${field.label} is set by the environment the app was started from, so it can't be changed here. Change it there and restart the app.`);
+            throw new GalleyError("invalid", say({ id: "itxes20a", defaultMessage: "{label} is set by the environment the app was started from, so it can't be changed here. Change it there and restart the app." }, { label: field.label }));
           }
           if (raw === null) continue;
           const value = field.type === "toggle" ? toggleValue(field, raw) : raw.trim();
 
           if (field.type === "select" && value && !(field.options ?? []).some((option) => option.value === value)) {
-            throw new GalleyError("invalid", `${field.label} can only be one of: ${(field.options ?? []).map((option) => option.label).join(", ")}.`);
+            throw new GalleyError("invalid", say({ id: "q3hsdv9s", defaultMessage: "{label} can only be one of: {value1}." }, { label: field.label, value1: (field.options ?? []).map((option) => option.label).join(", ") }));
           }
 
           if (field.secret && value) rememberSecret(value);
-          if (value.length > 4000) throw new GalleyError("invalid", `${field.label} is too long.`);
-          if (field.secret && /\s/.test(value)) throw new GalleyError("invalid", `${field.label} shouldn't contain spaces. Paste it again.`);
+          if (value.length > 4000) throw new GalleyError("invalid", say({ id: "denb0dy1", defaultMessage: "{label} is too long." }, { label: field.label }));
+          if (field.secret && /\s/.test(value)) throw new GalleyError("invalid", say({ id: "x6lr4maz", defaultMessage: "{label} shouldn't contain spaces. Paste it again." }, { label: field.label }));
           if (field.pattern && value && !new RegExp(field.pattern).test(value)) {
             throw new GalleyError("invalid", field.placeholder ? `${field.label} doesn't look right. It should look like ${field.placeholder}.` : `${field.label} doesn't look right.`);
           }

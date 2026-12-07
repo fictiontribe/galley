@@ -13,6 +13,7 @@ import type { GalleyConfig } from "../types";
 import { scaffoldFromStarter } from "../workspace/index";
 import { withFullStarter } from "./starter-download";
 import { readStarterManifest, STARTER_MANIFEST, type StarterManifest } from "./starters";
+import { say } from "../messages/said";
 
 /**
  * Where a starter keeps the site's own name, most likely first. The first
@@ -111,7 +112,7 @@ export async function scaffoldSite(input: ScaffoldSiteInput): Promise<void> {
   const look = lookFor(manifest, input.look);
 
   if (look && (!look.file || !manifest.tokens)) {
-    throw new GalleyError("invalid", `The look “${look.label}” can't be applied: the starter doesn't say which file holds its colours.`, look.id);
+    throw new GalleyError("invalid", say({ id: "asujgwdp", defaultMessage: "The look “{label}” can't be applied: the starter doesn't say which file holds its colours." }, { label: look.label }), look.id);
   }
   // "Ferrow — B2B software" is "the Ferrow starter" in a sentence.
   const name = (manifest.name ?? basename(input.starterDir)).split(" — ")[0]!.trim();
@@ -128,7 +129,7 @@ export async function scaffoldSite(input: ScaffoldSiteInput): Promise<void> {
         const source = join(root, ...look.file.split("/"));
 
         if (!(await stat(source).then((info) => info.isFile(), () => false))) {
-          throw new GalleyError("invalid", `The look “${look.label}” is missing its colours file, so it can't be applied.`, look.file);
+          throw new GalleyError("invalid", say({ id: "b7b1vgeq", defaultMessage: "The look “{label}” is missing its colours file, so it can't be applied." }, { label: look.label }), look.file);
         }
         await copyFile(source, join(root, ...manifest.tokens.split("/")));
       }

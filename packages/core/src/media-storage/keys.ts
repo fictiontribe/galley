@@ -18,6 +18,7 @@ import { createFileSecretStore, type SecretStore } from "../ai/secrets";
 import { isSiteId } from "../site/scope";
 import type { MediaKeyStatus } from "./contract";
 import { MEDIA_KEY_ENV } from "./env";
+import { say } from "../messages/said";
 
 export type MediaKeyName = "accessKeyId" | "secretAccessKey" | "imagesToken";
 
@@ -55,7 +56,7 @@ export interface MediaKeys {
 }
 
 function mediaStateDir(home: string, siteId: string): string {
-  if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "g2npmk0n", defaultMessage: "That site isn't in the list." }), siteId);
   return join(home, "state", siteId, "media");
 }
 

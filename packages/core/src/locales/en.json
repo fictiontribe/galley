@@ -1,0 +1,4841 @@
+{
+  "a0ol4t6a": {
+    "message": "{where} ({from}) needs a new address.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "a1x3ozmp": {
+    "message": "The brand can't be saved here: its folder isn't one this site lets the app change. Turn on build mode in the site settings, or add the brand folder to the files content mode may change.",
+    "files": [
+      "src/sitebrand/files.ts"
+    ]
+  },
+  "a25nt6sn": {
+    "message": "Choose one of the listed video shapes.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "a2s0nyle": {
+    "message": "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof.",
+    "files": [
+      "src/workspace/checkpoint.ts"
+    ]
+  },
+  "a2tpblke": {
+    "message": "That password isn't right. Check it and try again.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "a2vnymyq": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "a3vv57yy": {
+    "message": "Google Cloud says the project “{project}” has reached a limit (a quota) and couldn't {doing}. Ask for more on the Quotas page (IAM & Admin › Quotas), or choose another region.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "a4kfr82w": {
+    "message": "This file was removed since you opened it. Reopen it to see the latest version.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "a680gu8r": {
+    "message": "Add a Fly.io access key first. Paste it in the setup, or start the app with FLY_API_TOKEN set.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "a8g84toj": {
+    "message": "That collection doesn't exist on this site.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "aajrgtlu": {
+    "message": "That folder holds this app's own settings, so it can't be opened as a site.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "aemcbfeb": {
+    "message": "This editor is shutting down.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "afc18vv5": {
+    "message": "Cloudflare is asking for a pause. Wait a minute, then try again. Nothing on the live site changed.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "agsm46lq": {
+    "message": "The file wasn't saved: {value1}",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "ah1a8dzm": {
+    "message": "That file doesn't exist.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "ai4w81za": {
+    "message": "{label} sent a kind of video the media library can't keep ({value1}). Only MP4 videos can be added.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "alv8nld3": {
+    "message": "Add an assistant key in Settings to ask for changes in words. You can still change everything by hand.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "am84rwr0": {
+    "message": "{token} isn't one of the crawlers this setting covers.",
+    "files": [
+      "src/seo/policy.ts"
+    ]
+  },
+  "amk11iie": {
+    "message": "An import into this site is already running. Wait for it, or stop it first.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "an6s1aym": {
+    "message": "Google Cloud didn't say which disk the virtual machine uses, so nothing was copied.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "aoe44b41": {
+    "message": "This editor looks after one site. Each site gets an editor of its own.",
+    "files": [
+      "src/install/single-site.ts"
+    ]
+  },
+  "aooqwi3x": {
+    "message": "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "apqu4b1k": {
+    "message": "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "aprmmcat": {
+    "message": "The site is being connected right now. Wait for that to finish.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "ars1kman": {
+    "message": "This computer no longer has the editor's setup code, so it can't hand the site over. Open the editor and finish its first run there.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "aslzxpno": {
+    "message": "Hosting the editor online isn't available on a hosted editor. Use the desktop app for that.",
+    "files": [
+      "../server/src/hosted-refusals.ts"
+    ]
+  },
+  "asujgwdp": {
+    "message": "The look “{label}” can't be applied: the starter doesn't say which file holds its colours.",
+    "files": [
+      "src/site/scaffold-site.ts"
+    ]
+  },
+  "atgtqdtf": {
+    "message": "This person's role is set at {name}, where they sign in, and comes with each sign-in. Change it there.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "av3iwttl": {
+    "message": "Say which plugin to add: a package name, a folder, or a .tgz file.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "ayw0jvda": {
+    "message": "Google Cloud's sign-in didn't answer properly. Try again in a moment.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "b0qjqw4k": {
+    "message": "This account signs in without a password, so it has none to change.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "b16wa1jf": {
+    "message": "That file isn't in the brand's material. It may have been saved or removed.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "b24ygpy0": {
+    "message": "{host} couldn't be found. Check the address.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "b2e1ea2m": {
+    "message": "That starter couldn't be found.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "b4wbmlge": {
+    "message": "The import was stopped. What was already imported is kept as pending changes; run it again to finish.",
+    "files": [
+      "../import-wordpress/src/run.ts"
+    ]
+  },
+  "b5rmf49y": {
+    "message": "That file is too large. Material can be up to {value1} a file.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "b5tohl60": {
+    "message": "A backup can only be put back from a signed-in browser.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "b6lld2d9": {
+    "message": "Cloudflare couldn't {doing}{value1}. Try again in a moment.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "b7b1vgeq": {
+    "message": "The look “{label}” is missing its colours file, so it can't be applied.",
+    "files": [
+      "src/site/scaffold-site.ts"
+    ]
+  },
+  "b7o5i771": {
+    "message": "Cloudflare didn't let the access key {doing}. {permission}",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "b8aixrus": {
+    "message": "The passphrase needs at least {minInstallPasswordLength} characters. Keep it somewhere safe: without it the backup can't be opened.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "b8t5l868": {
+    "message": "{problem} The file itself needs fixing first — a developer can do that — then try again. Nothing was changed.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "bbqszqfo": {
+    "message": "Say which Cloudflare account the site's domain is in first.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "bd4k3d42": {
+    "message": "Saving themes isn’t available on this server.",
+    "files": [
+      "../server/src/themes-routes.ts"
+    ]
+  },
+  "bew2wirh": {
+    "message": "That file isn't in the brand's material.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "bffhshbf": {
+    "message": "This site already has an editor online. Remove it first, then put a new one online.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "bfttiowd": {
+    "message": "There's nothing at this address.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "bgiv8x2t": {
+    "message": "Your home folder can't be opened as a site. Choose the site's own folder inside it.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "boaatvhy": {
+    "message": "The Cloudflare access key can't change Bulk Redirects yet. Add {value1} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "bp32kj3c": {
+    "message": "That's already the site's default language.",
+    "files": [
+      "src/i18n/service.ts"
+    ]
+  },
+  "brup0a9v": {
+    "message": "Stopped.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "bstehi9g": {
+    "message": "There's no import report for this site yet.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "buuxe8xh": {
+    "message": "The output folder in the site settings (“{outDir}”) can't be put online: it has to be a folder inside the site that the build writes, like “dist”. If the build writes somewhere else, set it to write inside the site.",
+    "files": [
+      "src/deploy/source.ts"
+    ]
+  },
+  "bv0k85vx": {
+    "message": "The starting picture must be a PNG, JPG or WebP file.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "bva502be": {
+    "message": "This editor has no address for the preview, so it can't be shown. Whoever runs the server gives it one: an address with a hostname (GALLEY_PUBLIC_URL), or the preview's own two addresses (GALLEY_PREVIEW_URL and GALLEY_LIVE_VIEW_URL).",
+    "files": [
+      "../server/src/server.ts"
+    ]
+  },
+  "bwwhm6kv": {
+    "message": "Parts of that upload arrived out of order. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "by09dt21": {
+    "message": "This copy of the app doesn't include the site kit's files, so it can't add them to a site.",
+    "files": [
+      "src/site-kit/source.ts"
+    ]
+  },
+  "byyfm1de": {
+    "message": "The folder “{shown}” can't be used. Give it from the top of the repository with forward slashes, like apps/site.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "c24dwfaq": {
+    "message": "Fly.io has no room in that region right now. Choose another region and try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "c257tq2e": {
+    "message": "Paste the address of the repository to download.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "c42m2grg": {
+    "message": "{problem} Fix it first; nothing was added.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "c4adn9sa": {
+    "message": "An event is about a site this extension has been handed. Ask for the site first.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "c4jpoc2p": {
+    "message": "Add a Cloudflare access key first. Paste it in the setup, or start the app with CLOUDFLARE_API_TOKEN set.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
+  "c50u3m1y": {
+    "message": "No writable collection is available to draft a new page in.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "c5frq61s": {
+    "message": "That list is too large to read in one go. Split it into files under 20 MB.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "c5ymbl5i": {
+    "message": "That file isn't part of a content collection.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "c7c0ogps": {
+    "message": "The address redirected to another site ({value1}), so it wasn't followed.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "c882k98m": {
+    "message": "A brand can be set up from at most {count} files. Remove some first.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "c9n3jqb2": {
+    "message": "The password has been chosen already. Sign in with it.",
+    "files": [
+      "../server/src/install-routes.ts"
+    ]
+  },
+  "c9w16vnf": {
+    "message": "Connect the site first.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "cc8ldvtk": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "cczp8kl6": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/ai/site-settings.ts"
+    ]
+  },
+  "cey4uevl": {
+    "message": "That file can't be read as a list of redirects.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "cf1oiwnk": {
+    "message": "The answer wasn't in the expected shape, so nothing was taken from it. Try again.",
+    "files": [
+      "src/sitebrand/model.ts"
+    ]
+  },
+  "cfm52yg1": {
+    "message": "Cloudflare didn't say which list it created. Nothing else was changed; check again.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "cie0rwl5": {
+    "message": "{passwordsOff} Nobody is invited with a link: whoever may sign in there comes in.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "cjc1m881": {
+    "message": "This site's files can't be searched, so nothing was moved.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "cjuuhxo5": {
+    "message": "Media can only be saved inside the site's media folders.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "ckpl5mt6": {
+    "message": "The editor at https://{editor} stopped answering while the site was being handed over. Choose Check to try again.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "clbv60pi": {
+    "message": "Ask another owner to change your own account.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "clza2gcc": {
+    "message": "Galley doesn't know a storage service called “{connector}”.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "cpfuam2b": {
+    "message": "Only an owner can change the e-mail you sign in with. Ask an owner of this editor to change it for you.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "cpsgogh9": {
+    "message": "Scheduled publishing can't read or write through a symbolic link.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "cqcxcao5": {
+    "message": "No link to the identity provider is waiting to be confirmed, or it waited more than ten minutes. Start it again from your account.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "cqimslp9": {
+    "message": "A GET route can't change a site. Use POST, PUT, PATCH or DELETE for what changes something.",
+    "files": [
+      "../server/src/extensions/site.ts"
+    ]
+  },
+  "crajr18f": {
+    "message": "That secret is too long.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "crim21e6": {
+    "message": "That access key doesn't look right: it's one word, with no spaces.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "cs6yn27x": {
+    "message": "That isn't a web address. Use the full address, starting with https://.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "cttaiv37": {
+    "message": "The {what} address must start with https:// (or http://), not “{protocol}”.",
+    "files": [
+      "../server/src/gateway.ts"
+    ]
+  },
+  "cveicvg9": {
+    "message": "Google Cloud couldn't {doing}{value1}. Try again in a moment.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "cwdupmtq": {
+    "message": "This site has no picture to show.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "cy8lyvrc": {
+    "message": "Keep the note under {maxNote} characters.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "d1gsc4px": {
+    "message": "That file doesn't look like a valid image.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "d1kvarsi": {
+    "message": "The answer was larger than expected, so it wasn't read.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "d2gcusn0": {
+    "message": "The app is shutting down.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "d4wtxlyw": {
+    "message": "The virtual machine stopped ({value1}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "d67kuz6q": {
+    "message": "The address can't include a user name or password.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "d7cc2pm1": {
+    "message": "I'm still working on the last message. Wait for it to finish, or stop it first.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "d8q4vbdr": {
+    "message": "That video is no longer available. Make it again.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "d9e2tvm1": {
+    "message": "The picture's preview isn't a PNG. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "d9hbwsrk": {
+    "message": "Google Cloud has no room for this virtual machine in that region right now. Remove what was made here, then try again with another region.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "dbffgztf": {
+    "message": "There are no pending changes selected to schedule.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "dcuavrhj": {
+    "message": "This editor already looks after a site. Each site gets an editor of its own.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "dcv6nk6a": {
+    "message": "Add your name and e-mail to your account first: an invitation says who sent it.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "dd05yxg0": {
+    "message": "Too many attempts. Wait a minute, then try again.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "denb0dy1": {
+    "message": "{label} is too long.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "deo0dixm": {
+    "message": "That reply isn't in this conversation.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "dfnr1lqn": {
+    "message": "Only upcoming or failed scheduled releases can be rescheduled.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "dfs0uovj": {
+    "message": "That person isn't on this editor any more. Reload the list.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "dna963ss": {
+    "message": "Google Cloud didn't say how to follow the step to {doing}. Remove what was made here and try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "dnrqcy6e": {
+    "message": "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "dok5xbo4": {
+    "message": "This starter's download record can't be read, so it can't be used.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "dowtsoiu": {
+    "message": "That starter couldn't be found.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "dpb73cor": {
+    "message": "This account is switched off, so it can't sign in. Switch it on first.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "dpzh10vk": {
+    "message": "Someone with that e-mail already has an account here.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "ds0sr9re": {
+    "message": "Export a file instead: in WordPress, open Tools › Export, choose “All content”, download the file, and import that.",
+    "files": [
+      "../import-wordpress/src/errors.ts"
+    ]
+  },
+  "dsszrz42": {
+    "message": "That file is larger than 25 MB. Make it smaller and try again.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "dswavkr4": {
+    "message": "There is no plugin called “{value1}” here.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "dtd34b0b": {
+    "message": "Too many sign-in attempts. Wait a minute, then try again.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "dty6amfw": {
+    "message": "The address kept redirecting, so it wasn't followed.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "du7toj3z": {
+    "message": "That name is too long. Keep it under {maxTitle} characters.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "dudszktr": {
+    "message": "Add the WordPress user name the application password belongs to.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "dvkw0iwz": {
+    "message": "The editor couldn't save its own state: {value1}. Nothing was changed. {value2}",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "dxmvv8eo": {
+    "message": "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "dxtzo1nc": {
+    "message": "“{name}” has the id of a theme that comes with the app. Give it another name.",
+    "files": [
+      "src/themes/store.ts"
+    ]
+  },
+  "dxwb1j5p": {
+    "message": "The template “{label}” is in a different file format from this collection's entries, so it can't be used.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "e2bgu3cg": {
+    "message": "The assistant declined to read this material, so nothing was taken from it.",
+    "files": [
+      "src/sitebrand/model.ts"
+    ]
+  },
+  "e2z17lz7": {
+    "message": "Up to {maxExtraOrigins} other addresses can be allowed.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "e5gvhzvl": {
+    "message": "That's a file, not a folder. Choose the folder the site is in.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "e6ynvzrs": {
+    "message": "{productConfigFile} is not valid JSON. Check for a missing comma or quote.",
+    "files": [
+      "src/content/config/config.ts"
+    ]
+  },
+  "e9krjyc8": {
+    "message": "Something went wrong.",
+    "description": "The fallback error when something failed without saying why.",
+    "files": [
+      "src/errors.ts"
+    ]
+  },
+  "eaq21cml": {
+    "message": "Cloudflare couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "eb6nclok": {
+    "message": "Your account can't do that. Ask an owner of this editor.",
+    "files": [
+      "src/install/route-access.ts"
+    ]
+  },
+  "ee31h9x9": {
+    "message": "Cloudflare says this access key is {status}. Create a new one and paste it here.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "ee72vog1": {
+    "message": "{where} ({from}): keep the note under 500 characters.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "eet5equ2": {
+    "message": "The request body isn't valid JSON.",
+    "files": [
+      "../server/src/validate.ts"
+    ]
+  },
+  "ehofqktb": {
+    "message": "That access token isn't valid.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "ej2793w5": {
+    "message": "Scheduled publishing can only access files inside the site folder.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "ejukygul": {
+    "message": "The folder “{shown}” is version history, not a site.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "ejv5awnd": {
+    "message": "That task isn't known here. It may have finished before the app restarted.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "elas5apv": {
+    "message": "That starter has no such preview picture.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "elwv25pg": {
+    "message": "A preview can only be opened from a signed-in browser, not with an access token. Sign in to the editor and open it there.",
+    "files": [
+      "../server/src/preview-entry.ts"
+    ]
+  },
+  "em1kxxm6": {
+    "message": "Some of these redirects go round in a circle. Leave them out (or fix them) before adding the list. Nothing was added.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "esh5vbep": {
+    "message": "That name has no letters or numbers to build an address from. Try a few plain words.",
+    "files": [
+      "src/content/util/text.ts"
+    ]
+  },
+  "et51zbi1": {
+    "message": "That scheduled release doesn't exist.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "etit3ih9": {
+    "message": "That group doesn't exist any more.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "evmshyps": {
+    "message": "Nothing was changed.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
+  "ew6370vc": {
+    "message": "The import needs an answer first: {question}",
+    "files": [
+      "../import-wordpress/src/run.ts"
+    ]
+  },
+  "eylfe0re": {
+    "message": "This starter's download record isn't valid, so it can't be used.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "ezc9hs3p": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/site-kit.ts"
+    ]
+  },
+  "f07yzy8i": {
+    "message": "That folder doesn't exist.",
+    "files": [
+      "../server/src/fs-list.ts"
+    ]
+  },
+  "f0h927ea": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/hosting-routes.ts"
+    ]
+  },
+  "f13kn2xf": {
+    "message": "Say what to change first.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "f1gh26ff": {
+    "message": "Someone with that e-mail already has an account here.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "f1p5aurp": {
+    "message": "There's nothing at this address.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "f52opga8": {
+    "message": "The editor's files can't be put in the virtual machine's startup script.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "f66fbjax": {
+    "message": "Choose the folder your sites are in.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "f816xfry": {
+    "message": "This site writes its robots rules in code ({path}), so they can't be changed from here. Change them in build mode, or ask a developer.",
+    "files": [
+      "src/seo/policy.ts"
+    ]
+  },
+  "f86od5t2": {
+    "message": "This editor has an owner already. Sign in instead.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "f9bhhzao": {
+    "message": "The file is bigger than it said it was. Start the upload again.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "f9g7hb6x": {
+    "message": "That email address doesn't look right. It should look like name@example.com.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "fcpyyys7": {
+    "message": "The private key in {keyFileWords} can't be read. Download a new key for the service account and paste the whole file.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "fd7zg7tn": {
+    "message": "That name is too long. Keep it under 100 characters.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "fe5twr1o": {
+    "message": "The editor's computer isn't in this computer's record, so it can't be upgraded from here.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "ff296z2y": {
+    "message": "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
+  "fh4loon6": {
+    "message": "Your account has no password to confirm this with.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "fhb4c0k5": {
+    "message": "Choose a length between 1 and 60 seconds.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "fjjtbza9": {
+    "message": "That doesn't look like an e-mail address. Check it and try again.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "fkwetto9": {
+    "message": "Nothing called “{value1}” offers values here. Check that its plugin is switched on.",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
+  "fmhc68x2": {
+    "message": "Build mode is turned off for this site, so the assistant can change content only.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "fn1602t6": {
+    "message": "Version history couldn't be started.",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
+  "fncwhr9z": {
+    "message": "{inputHostname} isn't configured on this site.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "fq5sp9lj": {
+    "message": "That doesn't look like {value1}. {hint}",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
+  "fqh7l55y": {
+    "message": "That file doesn't exist.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "fsfiiqsd": {
+    "message": "The site's version history is in the middle of another operation that was started outside the app. Finish or cancel it there, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "fsheezu6": {
+    "message": "The redirects list ({file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "ftr5dlu7": {
+    "message": "This site's host doesn't read a redirect file this app writes.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "ftt0h1ls": {
+    "message": "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "fu8vhfah": {
+    "message": "That request didn't come from the editor's own page, so it wasn't done.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "fx6r9pm1": {
+    "message": "A backup is being put back right now. Wait for that to finish.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "fytn6215": {
+    "message": "Fly.io didn't say which computer it made. Remove it here and try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "g0cz057q": {
+    "message": "Keep the group's name under {maxGroupName} characters.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "g16c21ke": {
+    "message": "That upload isn't here any more. Upload the backup again.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "g2npmk0n": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/media-storage/keys.ts"
+    ]
+  },
+  "g2sy103m": {
+    "message": "Cloudflare won't delete the tunnel while the editor's computer is still connected to it. Stop it there first (docker compose down), then remove again.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
+  "g44lkobz": {
+    "message": "Google Cloud took more than half an hour to {doing}. Look in the Google Cloud console; remove what was made here and try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "g4x3om3y": {
+    "message": "That version couldn't be found.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "g50hbd01": {
+    "message": "That person isn't on this editor any more. Reload the list.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "g6hutov8": {
+    "message": "This site has no brand yet, so there's nothing to check against.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "gbykwljp": {
+    "message": "This folder isn't under version control, so there's no saved version to go back to. Nothing was changed.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "gczo6ku9": {
+    "message": "Vercel couldn't finish putting the files up. Nothing on the live site changed. Open the deployment on Vercel to see why.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "gd8h870e": {
+    "message": "Passwords are off on this editor: people sign in through its identity provider.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "geshrezm": {
+    "message": "Fly.io couldn't {doing}{value1}. Try again in a moment.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "gfs4z8ok": {
+    "message": "Put the site online first; then it can answer on your own address.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "gg1j8frn": {
+    "message": "This site isn't connected to a code host, so there are no newer versions to get.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "ghzxzzpl": {
+    "message": "The crawler choices couldn't be saved: {reason}",
+    "files": [
+      "src/seo/policy.ts"
+    ]
+  },
+  "gi5elipa": {
+    "message": "“config” is missing.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "gjqblusp": {
+    "message": "The files are already there.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "gkh1mtf4": {
+    "message": "That {kind} name isn't valid for git.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "gkk5za42": {
+    "message": "That backup was made by a newer version of {product} (data version {schema}; this editor reads up to {installSchemaVersion}). Update this editor, then restore it. {nothingChanged}",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
+  "gm95qpnm": {
+    "message": "This computer can't reach Google Cloud. Check your internet connection and try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "gmkhy26h": {
+    "message": "The editor's virtual machine isn't in this computer's record, so its disk can't be copied from here.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "gnw9cba6": {
+    "message": "Paste {value1} to save it.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
+  "gp7cjv72": {
+    "message": "Only a redirect file this app wrote, for a host the site no longer uses, can be removed here.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "gpaa6rqa": {
+    "message": "{productConfigFile} has {value1}: {value2}",
+    "files": [
+      "src/content/config/config.ts"
+    ]
+  },
+  "gqjyxbj8": {
+    "message": "That doesn't look like a Turnstile secret key. Copy it again from the Cloudflare dashboard.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "gqq2wnj9": {
+    "message": "That's a folder, not a file.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "grw50k47": {
+    "message": "An attached file arrived empty. Attach it again.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "guh90w8o": {
+    "message": "What the preview measured couldn't be read, so it wasn't used. Try again.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "gvteebfe": {
+    "message": "This folder isn't set up to keep versions, so there are no newer ones to get.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "gx0x4xzj": {
+    "message": "The site's settings no longer say where it is put online, so the new address wasn't recorded.",
+    "files": [
+      "src/site/settings-records.ts"
+    ]
+  },
+  "gy7mm9yl": {
+    "message": "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "gz1ruxsp": {
+    "message": "Cloudflare didn't say which tunnel it made. Try again.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
+  "h0mulyiu": {
+    "message": "This editor can't make its own key because ssh-keygen isn't installed on the server. Install OpenSSH (the openssh-client package), or connect with an access key instead.",
+    "files": [
+      "src/install/access.ts"
+    ]
+  },
+  "h14pdkuc": {
+    "message": "The other server took too long to answer.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "h47xvsuv": {
+    "message": "{label} is taking longer than {value1} minutes, so the app stopped waiting. It may still finish there; try again later.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "h5wfrwfw": {
+    "message": "The import was stopped.",
+    "files": [
+      "../import-wordpress/src/source/wxr.ts"
+    ]
+  },
+  "h7dpn6le": {
+    "message": "Setting up forms and scripts changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the kit.",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
+  "h89rtyg0": {
+    "message": "Stopped.",
+    "files": [
+      "src/sitebrand/model.ts"
+    ]
+  },
+  "h8nt2p39": {
+    "message": "That folder doesn't look like a site, so it can't be opened here.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "hade3icp": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/media-storage/library.ts"
+    ]
+  },
+  "hcpytoma": {
+    "message": "The forwarding secret “{name}” isn't set. Add it in the inbox's capture settings.",
+    "files": [
+      "src/forms/forward.ts"
+    ]
+  },
+  "he7w8d0h": {
+    "message": "“{value1}” isn't a key this app stores.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "hinwbj4a": {
+    "message": "Google Cloud didn't say which address it reserved. Remove what was made here and try again.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "hipuzbcj": {
+    "message": "The site's colours file ({file}) can't be read.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "hjbshwcm": {
+    "message": "That video model name doesn't look right.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "hjwvtgt7": {
+    "message": "Live search data couldn't be fetched just now. Try again shortly.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "hmqkwnnm": {
+    "message": "Cloudflare is asking for a pause. Wait a minute, then try again.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "hnhmyfzg": {
+    "message": "That file isn't a brand. Export one from a site's Brand screen first.",
+    "files": [
+      "src/sitebrand/export.ts"
+    ]
+  },
+  "hp2dhemo": {
+    "message": "That translation run isn't known here. Finished pages are waiting in Proof.",
+    "files": [
+      "../server/src/i18n.ts"
+    ]
+  },
+  "hpenu7lz": {
+    "message": "{hostname} is attached but isn't answering over HTTPS yet — certificates can take a while. Check again in a few minutes; the site's address stays as it was until then.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "hqi36769": {
+    "message": "This request came from outside the app, so it was blocked.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "hqsptcw1": {
+    "message": "This app isn't a hosted install, so there's nothing to set up here.",
+    "files": [
+      "../server/src/install-routes.ts"
+    ]
+  },
+  "htt783v7": {
+    "message": "That isn't the current password.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "htxsrdnz": {
+    "message": "This editor couldn't make its own key. Try again, or connect with an access key instead.",
+    "files": [
+      "src/install/access.ts"
+    ]
+  },
+  "hvbhihl7": {
+    "message": "That person isn't on the list of removed people any more. Reload the list.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "hwwgbgkg": {
+    "message": "Only secure (https://) addresses can be used here.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "hxyjbyce": {
+    "message": "There is no “{value1}” collection on this site.",
+    "files": [
+      "src/content/entries/entries.ts"
+    ]
+  },
+  "i50w8y02": {
+    "message": "Add a {value1} first. Paste it in the setup{value2}.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "i68jb9u8": {
+    "message": "{name} isn't a {product} plugin: its package.json needs the keyword \"{pluginKeyword}\" (or a \"galley\" field). It was removed again.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "i741iznc": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
+  "i8p6h7ap": {
+    "message": "There's no brand to export yet.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "i8pb5ctq": {
+    "message": "This site's files can't be searched, so Galley can't tell which pages use a file. Nothing was deleted.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "i8pdia9n": {
+    "message": "The site is being connected right now. Wait for that to finish, then restore the backup.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "i9q6kpm3": {
+    "message": "That doesn't look like a repository address.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "iat53070": {
+    "message": "That theme isn’t one this editor has. Save it for everyone here first.",
+    "files": [
+      "../server/src/themes-routes.ts"
+    ]
+  },
+  "icnjx0og": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "ictmusli": {
+    "message": "{passwordsOff} Sign in with {name}.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "idd1zpw8": {
+    "message": "This browser is signed in as someone else than when the link was started. Start it again from your account.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "iejxr6vo": {
+    "message": "That file doesn't exist, so there's nothing to compare.",
+    "files": [
+      "src/workspace/changes.ts"
+    ]
+  },
+  "if0eifrz": {
+    "message": "That's a folder, not a file.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "ifqsxdaz": {
+    "message": "Too many files already use that name. Pick a different name.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "ihoftlyy": {
+    "message": "There's no such form on this site.",
+    "files": [
+      "src/forms/store.ts"
+    ]
+  },
+  "ijg4z7xy": {
+    "message": "This editor couldn't make its own key. Try again, or connect with an access key instead.",
+    "files": [
+      "src/install/access.ts"
+    ]
+  },
+  "ikwrcsb1": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "ilrsugte": {
+    "message": "{message}{value1}",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "in3i5t71": {
+    "message": "Google Cloud didn't accept the key. It may have been deleted or disabled, or the service account removed. Create a new key for the service account (IAM & Admin › Service accounts › Keys › Add key) and paste the whole file here.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "io9t16i6": {
+    "message": "That's too much to send in one go.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "iqzagokx": {
+    "message": "That branch name isn't valid. Leave it empty to use the repository's own default.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "ir3y8r8e": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "irh86570": {
+    "message": "{spec} has no package.json, so it isn't a package that can be installed.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "iscsbe4e": {
+    "message": "This link doesn't work any more: it was used already, taken back, or it ran out. Ask an owner of this editor for a new one.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "itlaxlhc": {
+    "message": "This site has been closed, so it can't be used from here any more. Open it again to go on.",
+    "files": [
+      "src/workspace/closed.ts"
+    ]
+  },
+  "ito3rcie": {
+    "message": "This site isn't set up to go online yet. Choose a host first.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "itxes20a": {
+    "message": "{label} is set by the environment the app was started from, so it can't be changed here. Change it there and restart the app.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "iuqdu8ra": {
+    "message": "A backup is being put back. Wait a moment, then sign in again.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "ix6pzdgc": {
+    "message": "Use the folder's full location, starting from the top of the disk.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "izg92oqw": {
+    "message": "No link to the identity provider is waiting to be confirmed. Start it again from your account.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "j1ts06f4": {
+    "message": "Cloudflare Images is connected on its own, beside a bucket: use Keep pictures in Cloudflare Images.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "j2ar5jk6": {
+    "message": "That video isn't known here. It may have finished before the app restarted.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "j2wcqvay": {
+    "message": "That job isn't known here.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "j35ckhyk": {
+    "message": "The site is {value1}, and {hostName} takes up to {value2} in one go. Nothing was uploaded.",
+    "files": [
+      "src/deploy/files.ts"
+    ]
+  },
+  "j48hux36": {
+    "message": "That scheduled release doesn't exist.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "j5hu3aki": {
+    "message": "“{value1}” isn't a key this app stores.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "j6b2bzeo": {
+    "message": "That brand file can't be used: {problem}.",
+    "files": [
+      "src/sitebrand/export.ts"
+    ]
+  },
+  "j6oerkqn": {
+    "message": "That file is empty.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "j6xcb3rl": {
+    "message": "Someone with that e-mail already has an account here.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "j8ebdpxf": {
+    "message": "That file can't be used as a reference image.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "j99y7rxx": {
+    "message": "That description is too long. Keep it under 4,000 characters.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "j9qj4n15": {
+    "message": "One of the reference images couldn't be found in the site's media.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "jatdjgaw": {
+    "message": "That isn't your current password.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "jbc774vr": {
+    "message": "The template “{label}” is missing its file ({file}).",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "jc41n9f0": {
+    "message": "The {name} starter isn't available to download yet. Try again later, or choose another starter.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "jcutcivz": {
+    "message": "Give the subject to look up: ?subject='<'the provider's subject>, at most 255 characters.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "jdqlde3m": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "jfi3vc3a": {
+    "message": "Fly.io is asking for a pause. Wait a minute, then try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "jfla3olq": {
+    "message": "The picture's preview is too large. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "jilrrff2": {
+    "message": "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "jiyd00xi": {
+    "message": "Nothing was created: the plan needs a yes first.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "jjl5b70q": {
+    "message": "That isn't a key this app uses.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "jkf6i6ak": {
+    "message": "The site has {value1} exact redirects, and Cloudflare takes up to {value2} (plus {value3} with wildcards). {fixRedirects}",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "jm4kuyql": {
+    "message": "Google Cloud didn't list any zone in {value1}. Choose another region.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "jmx6w39n": {
+    "message": "galley-plugin",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "jnl8ezsf": {
+    "message": "Plugins aren't available on this server.",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
+  "jnvew4tj": {
+    "message": "“{name}” is {value1}, and {hostName} takes files up to {value2}.{value3} Make {value4} smaller or move {value4} elsewhere. Nothing was uploaded.",
+    "files": [
+      "src/deploy/files.ts"
+    ]
+  },
+  "jso2spmq": {
+    "message": "The site is being put online right now. Wait for that to finish, then try again.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "jsqwwth4": {
+    "message": "The editor's disk isn't in this computer's record, so it can't be copied from here.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "jtw820bd": {
+    "message": "Describe the organisation in a sentence or two so the site can be written for it.",
+    "files": [
+      "src/ai/brief.ts"
+    ]
+  },
+  "jv4s0s2j": {
+    "message": "This editor already keeps {maxSavedThemes} themes. Delete one first.",
+    "files": [
+      "src/themes/store.ts"
+    ]
+  },
+  "jvdx3242": {
+    "message": "Fly.io didn't say which disk it made. Remove it here and try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "jy49b4tz": {
+    "message": "The editor, the preview and the live comparison each need a hostname of their own.",
+    "files": [
+      "../server/src/gateway.ts"
+    ]
+  },
+  "jyhovpdu": {
+    "message": "The identity provider signed that person out after the sign-in this link came from, so nothing was connected. Start again.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "jyi2u1ri": {
+    "message": "The build finished but there's no “{folderLabel}” folder to put online. Check the output folder in the site settings.",
+    "files": [
+      "src/deploy/files.ts"
+    ]
+  },
+  "jzbkqsl6": {
+    "message": "This person signs in through the identity provider: a password would give them a way in that the provider can't take away.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "jzh0w7dn": {
+    "message": "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "k0ojmpir": {
+    "message": "That generated video has expired. Make it again.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "k0t9c8cd": {
+    "message": "This file isn't part of any collection, so it can't be opened as content.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "k0xj1k8a": {
+    "message": "That's too much to send in one go. The limit is 40 MB.",
+    "description": "A request bigger than the server takes.",
+    "files": [
+      "../server/src/errors.ts"
+    ]
+  },
+  "k2jgor00": {
+    "message": "That request couldn't be read. Check it and try again.",
+    "files": [
+      "../server/src/errors.ts"
+    ]
+  },
+  "k4o1gq7x": {
+    "message": "That file isn't one of this site's.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "k5rxbobf": {
+    "message": "The brand file {brandFile} can't be used. {value1}",
+    "files": [
+      "../server/src/brand.ts"
+    ]
+  },
+  "k6az4gbw": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/visibility.ts"
+    ]
+  },
+  "k7ojlkrj": {
+    "message": "This item no longer exists. It may have been moved or deleted.",
+    "files": [
+      "src/content/entries/entries.ts"
+    ]
+  },
+  "k7w7edww": {
+    "message": "Describe the video you want in a few words.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "k9mdoe8i": {
+    "message": "Vercel says the account needs its payment details updated before it can take new uploads. Nothing on the live site changed.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "kanimkuy": {
+    "message": "One of the values isn't plain data (text, numbers, lists or objects).",
+    "files": [
+      "src/ai/tools/content.ts"
+    ]
+  },
+  "kb6mo5tp": {
+    "message": "Only the sign-in link `serve --reset-password` makes can take the identity provider off an account here. Ask whoever runs the server.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "kb91s4ok": {
+    "message": "Cloudflare couldn't {doing}{value1}. Try again in a moment.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "kbhns9s3": {
+    "message": "{host} doesn't serve this {value1} files yet (tried {name}). Nothing was changed.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "kbxv4jvh": {
+    "message": "Choose a role: Owner, Editor or Contributor.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "kbybp5wa": {
+    "message": "That theme isn’t saved here.",
+    "files": [
+      "../server/src/themes-routes.ts"
+    ]
+  },
+  "kcdw09dh": {
+    "message": "Choose your name first: your account has none yet, and each version carries the name of whoever published it.",
+    "files": [
+      "src/install/caller.ts"
+    ]
+  },
+  "kcshl19h": {
+    "message": "A {singular} with that address already exists. Choose a different name.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "kdro3ijg": {
+    "message": "{label} is a switch: it can be on or off.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "kf4zorcx": {
+    "message": "Not found.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "kf9is7f7": {
+    "message": "“{value1}” isn't an e-mail address.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "kfcy0227": {
+    "message": "Putting sites online isn't available on this server.",
+    "files": [
+      "../server/src/deploy.ts"
+    ]
+  },
+  "kkii97vg": {
+    "message": "npm finished, but {trimmed} didn't show up among the installed plugins.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "kpnr01co": {
+    "message": "An event's payload is JSON of at most 64 KB.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "kpr4wixv": {
+    "message": "Galley hasn't made a bucket for this site.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "kq5lko2q": {
+    "message": "This site's files can't be searched, so nothing was moved.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "kr8euwhb": {
+    "message": "{siteBase} answered with an error ({status}). Check the address — it should be the site's home page.",
+    "files": [
+      "../import-wordpress/src/source/rest.ts"
+    ]
+  },
+  "ktmxyjlw": {
+    "message": "This key is set by the environment the app was started from ({value1}), so it can't be changed here. Change it there and restart the app.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "ktulbkmf": {
+    "message": "This computer doesn't have the editor's setup link.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "kv0fze2s": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "kvpn1uob": {
+    "message": "Line {value1} of the site's _headers file is {value2} characters long, and Cloudflare takes up to {value3}. Nothing was uploaded. Shorten it in the site's code.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "kxl66pk0": {
+    "message": "That message is too long. Keep it under 20,000 characters, or split it up.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "kzo1jwby": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/sitebrand.ts"
+    ]
+  },
+  "l0zwbnaq": {
+    "message": "An address is being set up right now. Wait for it to finish.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "l15urpt4": {
+    "message": "The redirects should be a list.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "l2hi4eyv": {
+    "message": "There's no such form on this site.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "l3d9vtoj": {
+    "message": "Use the repository's address on the code host (it starts with git@ or https://). Folders on this server can't be used.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "l7mbkyri": {
+    "message": "That's an Anthropic key. Paste it under the assistant's key instead.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
+  "l91yzgl5": {
+    "message": "A name can't contain '<' or >.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "l94tdp6a": {
+    "message": "Choose a role: Owner, Editor or Contributor.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "la2mtlai": {
+    "message": "That doesn't look like a repository address. Copy it from the code host: it starts with git@ or https://.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "lb0ypb6v": {
+    "message": "Vercel didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "lcckr4ir": {
+    "message": "That address can't be used for a {singular}. Use plain words without slashes.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "lcvjzlwh": {
+    "message": "Enter a keyword or topic to explore.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "ldbul4og": {
+    "message": "{name}'s addresses can't be changed here.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "lg0ccjor": {
+    "message": "That file is no longer being asked for.",
+    "files": [
+      "src/media-storage/read-line.ts"
+    ]
+  },
+  "lh6tsw2k": {
+    "message": "{name} doesn't use that key.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "ljf9bbjq": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/who.ts"
+    ]
+  },
+  "ljxt6t45": {
+    "message": "The site kit's settings couldn't be changed: {reason}",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
+  "lk00lt7w": {
+    "message": "A backup can only be made from a signed-in browser.",
+    "files": [
+      "../server/src/install-routes.ts"
+    ]
+  },
+  "lo76e8s5": {
+    "message": "Nothing was removed: removing needs a yes first.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "lqd9ns91": {
+    "message": "The site's folder isn't where it should be.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "lqp52ejl": {
+    "message": "The groups changed while you were arranging them. Try again.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "ls2s2msl": {
+    "message": "That site isn't in the list any more.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "lskp70ee": {
+    "message": "That entry isn't part of a translatable collection.",
+    "files": [
+      "src/i18n/service.ts"
+    ]
+  },
+  "lxp61sax": {
+    "message": "The site still keeps new files in “{bucket}”. Stop using the bucket first.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "lxrgal11": {
+    "message": "This account signs in without a password, so its e-mail can't be changed in the editor.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "lyk7c59x": {
+    "message": "This app doesn't use a password here. Open the link printed when it started.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "lzmawi81": {
+    "message": "This file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content” and download the file it makes.",
+    "files": [
+      "../import-wordpress/src/source/wxr.ts"
+    ]
+  },
+  "m0ebnarc": {
+    "message": "Choose how this editor reaches the repository: its own key, or an access key.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "m0es88ri": {
+    "message": "No one is set to be told about this form. Add an address in the capture settings.",
+    "files": [
+      "src/forms/capture.ts"
+    ]
+  },
+  "m0zxzcbe": {
+    "message": "Too many stored files are being shown at once. Try again in a moment.",
+    "files": [
+      "src/media-storage/read-line.ts"
+    ]
+  },
+  "m12wkrq1": {
+    "message": "{where}: a wildcard must end the address, as in “/blog/*”.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "m22vt1pk": {
+    "message": "That invitation isn't open any more: it was used, taken back or it ran out.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "m2qrfvgb": {
+    "message": "No video service is set up here. Turn on a plugin that makes videos on the Plugins screen, then add its key.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "m3o78iko": {
+    "message": "npm couldn't install {trimmed}: {value1}",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "m3x2zjux": {
+    "message": "The address has no host name.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "m5h1gbm5": {
+    "message": "Name the topic or keyword you want to draft a page for.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "m6as4qwk": {
+    "message": "The template “{label}” names a file that can't be used as a template.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "m7fxy0z9": {
+    "message": "Cloudflare couldn't take the redirect list{value1}. The rule wasn't changed.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "m7j3qaez": {
+    "message": "Google Cloud is asking for a pause. Wait a minute, then try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "m86qj7v3": {
+    "message": "The site's own build stopped with a problem, so nothing was uploaded and the live site is as it was. The last lines it printed are below; fixing it usually needs whoever looks after the site's code.",
+    "files": [
+      "src/deploy/source.ts"
+    ]
+  },
+  "m8ifsb9w": {
+    "message": "The command has an unclosed quote. Check it in the site settings.",
+    "files": [
+      "src/workspace/command.ts"
+    ]
+  },
+  "m9e3henx": {
+    "message": "That rebuild isn't known here.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "m9nvt5wl": {
+    "message": "There is no plugin called “{value1}” here.",
+    "files": [
+      "src/plugins/registry.ts"
+    ]
+  },
+  "macj8nr7": {
+    "message": "That doesn't look like a deployment id.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mbhwut7v": {
+    "message": "The template “{label}” is for a different kind of entry, not a {singular}.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "mdv3uf7w": {
+    "message": "That doesn't look like {value1}. {hint}",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
+  "mev0ve0p": {
+    "message": "Cloudflare asked for a file that isn't in the site. Nothing on the live site changed. Try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "mfcl7l8k": {
+    "message": "{label} took too long to answer. Try again in a moment.",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
+  "mfde6vuz": {
+    "message": "Files are already being moved for this site. Wait for that to finish.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "mgk48f5r": {
+    "message": "That file is kept outside the repository. Delete it from the library's details, which checks no page uses it first.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "mh5m43st": {
+    "message": "Redirects aren't available on this server.",
+    "files": [
+      "../server/src/redirects.ts"
+    ]
+  },
+  "mjn7g592": {
+    "message": "Only the server's access token looks an account up by its identity.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "moe69hd5": {
+    "message": "Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit, and under Account Resources include this account. Then try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "mojttnmn": {
+    "message": "That reply can't be undone from here any more — only the last {undoDepth} replies in a conversation can, and not after the app restarts. You can still discard its changes in Proof.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "mp9egh9w": {
+    "message": "Only images, MP4 videos, and PDFs can be added to media.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "mpcwvkpm": {
+    "message": "The preview has to be running to check the site against its brand.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "mr01yypr": {
+    "message": "The site isn't online yet, so there's no live address to use.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mr7ptpcg": {
+    "message": "Using your own address isn't available for {name} here.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mrew517h": {
+    "message": "The site has {value1} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to {value2} of those. {fixRedirects}",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "mro7o2t0": {
+    "message": "Add a {name} access key first. Paste it in the setup{value1}.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mu2yfpz3": {
+    "message": "This editor runs on a computer of yours, so it is upgraded there: in its folder, set the image in compose.yaml to {image}, then run “docker compose pull && docker compose up -d”.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "mv4mz3i5": {
+    "message": "The picture's preview couldn't be read. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "mx3b5ud9": {
+    "message": "Choose the {accountNoun} the site should live in.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mx4lxycm": {
+    "message": "The backup didn't arrive whole. Try the upload again.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "mzg35pww": {
+    "message": "{where} ({from}): the new address must start with “/” or “https://”.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "mzw2cnal": {
+    "message": "That e-mail has an open invitation already. Take it back first to make a new one.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "n02lpzsy": {
+    "message": "A starter is always sent to the top of an empty repository, so choose a starter or a folder, not both.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "n057a0j2": {
+    "message": "That isn't something the engine records in the site's settings.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "n0rm656a": {
+    "message": "That scheduled release doesn't exist.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "n1nnvh9g": {
+    "message": "Type your current password to change your e-mail.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "n2123jjy": {
+    "message": "That image model name doesn't look right.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "n2d651dc": {
+    "message": "That change can't be kept: {value1}.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "n37d6x0x": {
+    "message": "Git isn't installed on this computer. Install it from git-scm.com, then try again.",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
+  "n7llz49y": {
+    "message": "Visitors' browsers can't reach this app's inbox, so the live site can't send submissions to it. Run the app on a server with a public address, or send the form to another destination.",
+    "files": [
+      "../server/src/site-kit.ts"
+    ]
+  },
+  "n7wom6se": {
+    "message": "{siteUrl} is a WordPress site, but it hides its content from visitors.",
+    "files": [
+      "../import-wordpress/src/inspect.ts"
+    ]
+  },
+  "n8gt0zmm": {
+    "message": "That upload couldn't be read. Choose the file again.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "ncrmqaw6": {
+    "message": "That needs someone signed in to this editor in a browser; a script's access token can't do it.",
+    "files": [
+      "../server/src/who.ts"
+    ]
+  },
+  "nd6ts3pv": {
+    "message": "This site's files can't be searched, so nothing was moved.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "nefk8msy": {
+    "message": "That remote or branch name isn't valid for git.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "ner2ledh": {
+    "message": "Cloudflare didn't confirm it received every file. Nothing on the live site changed. Try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "ngzpuc3c": {
+    "message": "WordPress didn't accept that user name and application password. Check both and try again.",
+    "files": [
+      "../import-wordpress/src/inspect.ts"
+    ]
+  },
+  "nhrro387": {
+    "message": "Your account signs in through {name} already.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "nj26mhso": {
+    "message": "Git isn't installed on this computer. Install it from git-scm.com, then try again.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "nltlqmt3": {
+    "message": "Fly.io didn't send the editor's settings, so nothing was changed. Try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "nlvoj0pi": {
+    "message": "The command is empty. Set one in the site settings.",
+    "files": [
+      "src/workspace/command.ts"
+    ]
+  },
+  "nm52urae": {
+    "message": "Choose system, light or dark.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "nmcp759o": {
+    "message": "There are no page-builder pages to rebuild.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "np2op7ob": {
+    "message": "Cloudflare is asking for a pause. Wait a minute, then try again.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "nr9vamtf": {
+    "message": "That file is protected and can't be included in a scheduled release.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "nrd0q1px": {
+    "message": "{label} can be edited but not deleted.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "nteybjcs": {
+    "message": "{message}{kept}",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "ntp8z4h1": {
+    "message": "That upload couldn't be read. Choose the file again.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "nttvtcdw": {
+    "message": "That person isn't on this editor any more. Reload the list.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "nuduaisz": {
+    "message": "Name the keyword you want to tune this page for.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "nyewmdxz": {
+    "message": "Describe the image you want in a few words.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "nyf2glit": {
+    "message": "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept.",
+    "files": [
+      "../import-wordpress/src/source/http.ts"
+    ]
+  },
+  "o1u0w1pi": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "src/forms/capture.ts"
+    ]
+  },
+  "o2lagbz0": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "o2stfqm6": {
+    "message": "Cloudflare didn't let the access key {doing}. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add {value1}, for this account. Then try again. Nothing was changed on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "o2uqagmt": {
+    "message": "Only images can be attached (PNG, JPG, WebP, GIF, AVIF or SVG).",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "o31d5pyx": {
+    "message": "Putting the site online stopped unexpectedly. Nothing on the live site changed. Try again.",
+    "files": [
+      "src/deploy/errors.ts"
+    ]
+  },
+  "o46qz58q": {
+    "message": "That file doesn't look like a valid SVG image.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "o4kyug5t": {
+    "message": "npm couldn't remove {name}: {value1}",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "o4nnl43x": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "o4nwwj9e": {
+    "message": "{label} couldn't be searched just now. {value1}",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
+  "o5d4g8bg": {
+    "message": "Build mode is turned off for this site, so only its content can be changed. The site's settings (ai.allowBuild) control it.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "o5heceo3": {
+    "message": "That image is no longer available. Generate it again.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "o5l6olof": {
+    "message": "There is nothing at {spec}. Check the path.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "o5q88hou": {
+    "message": "Add an e-mail address.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "o6wcz295": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/forms.ts"
+    ]
+  },
+  "o6y4zfdo": {
+    "message": "Cloudflare didn't say where the preview is. Try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "o72vc3vr": {
+    "message": "There is no plugin called “{value1}” here.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "o8i4wzhd": {
+    "message": "The editor is {doing} right now. Wait for that to finish, then try again.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "o9xah044": {
+    "message": "Add at most {maxBulkAdd} sites at a time.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "oarcdgvq": {
+    "message": "The template “{label}” can't be read: {value1}",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "odo261pr": {
+    "message": "This editor's own key works with the repository's SSH address, which starts with git@. Copy that address from the code host, or connect with an access key instead.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "oeet7drc": {
+    "message": "That file can't be shown here.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "ohlyu6xi": {
+    "message": "Someone with that e-mail already has an account here. Sign in instead.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "oij75dcg": {
+    "message": "That page isn't in the site any more.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "ojb3j9fe": {
+    "message": "The brand colour should be a hex value like #1F6FEB.",
+    "files": [
+      "src/ai/brief.ts"
+    ]
+  },
+  "okto3rma": {
+    "message": "A backup is being put back right now. Wait for that to finish.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "omecpi6g": {
+    "message": "Live search data rate limit reached. Wait a moment and try again.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "omxy2xnr": {
+    "message": "Connect the assistant first: add an Anthropic API key in Settings.",
+    "files": [
+      "src/ai/errors.ts"
+    ]
+  },
+  "onjpj60x": {
+    "message": "The redirects list ({file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings.",
+    "files": [
+      "src/redirects/tools.ts"
+    ]
+  },
+  "oo160c0s": {
+    "message": "Give the group a name.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "oqoe53yz": {
+    "message": "Plugins aren't available on this server.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "oszeoarm": {
+    "message": "The starting picture couldn't be found in the site's media.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "otrri3y0": {
+    "message": "This extension has been stopped, so it can no longer send events.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "ou6py12v": {
+    "message": "The virtual machine's label in Google Cloud was changed, so it may belong to something else now. Nothing was changed.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "owfspe36": {
+    "message": "Give the site a name with at least one letter or number.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "ox5hu4ao": {
+    "message": "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "oxfb7cvv": {
+    "message": "Too many attempts. Wait a minute, then try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "oyk72ods": {
+    "message": "Someone here is already called “{name}”. Add something that tells the two apart, such as a middle initial.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "p0m3ke6e": {
+    "message": "Enter your site's live domain (for example, example.com) to fetch search intelligence.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "p45uhm2h": {
+    "message": "Add a name. It's what this editor shows, and what your publishes carry.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "p5w9yjwq": {
+    "message": "There's nothing at this address.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "p7fzln0x": {
+    "message": "That part of the editor isn't running just now. Try again in a moment; if it stays so, whoever runs this editor needs to restart it.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "pa53pb7y": {
+    "message": "That font isn't one of the site's.",
+    "files": [
+      "../server/src/sitebrand.ts"
+    ]
+  },
+  "pacmkxnf": {
+    "message": "Too many files already use that name. Pick a different name.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "paz99qb1": {
+    "message": "{host} couldn't be found. Check the address.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "pb8xgy2v": {
+    "message": "Nothing was uploaded. Trim the list on the Redirects screen, or use “Also set them on Cloudflare” there for the rest.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "pbha16j3": {
+    "message": "Video generation isn't available on this server.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "pbnk6dfi": {
+    "message": "That {what} doesn't exist.",
+    "files": [
+      "src/ai/threads.ts"
+    ]
+  },
+  "pd7kaiu9": {
+    "message": "That import isn't known here. It may have finished before the app restarted — its report is still on the import screen.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "pee0vp8p": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/plugin-routes.ts"
+    ]
+  },
+  "peww3wd8": {
+    "message": "Fly.io didn't say which address it gave the app. Remove it here and try again.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "pfhba2qp": {
+    "message": "This form's file is gone, so there's nothing to send to.",
+    "files": [
+      "src/forms/capture.ts"
+    ]
+  },
+  "pfodx7pl": {
+    "message": "Secret names use lowercase letters, digits, hyphens and underscores.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "pgdp7i4i": {
+    "message": "In the Fly.io dashboard, choose the organization, open Tokens and select “Create Organization token”; paste the whole key it shows, “FlyV1” included.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "pjul9o3m": {
+    "message": "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{' \"crawlers\": '{''}' '}'), or turn on build mode.",
+    "files": [
+      "src/seo/policy.ts"
+    ]
+  },
+  "pl019oeh": {
+    "message": "That conversation doesn't exist. It may have been deleted.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "pm6itnon": {
+    "message": "The brand is already being read. Wait for it to finish, or stop it.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "po13jint": {
+    "message": "Send the backup file as the request's body.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "povafgtg": {
+    "message": "The answer was too long to finish. Try again with fewer files at once.",
+    "files": [
+      "src/sitebrand/model.ts"
+    ]
+  },
+  "pp1atwv6": {
+    "message": "Line {value1} of the site's redirects is {value2} characters long, and Cloudflare takes redirects up to {value3} characters each. Nothing was uploaded. Shorten it on the Redirects screen.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "ppg8t40j": {
+    "message": "That address answered with an error ({status}), so nothing was read.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "pqre9kug": {
+    "message": "The folder “{shown}” can't be used. Give it from the top of the repository, like apps/site, without “..”.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "pqxyh1ju": {
+    "message": "“{trimmed}” isn't a package name, a folder or a .tgz file.",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "prgqyyom": {
+    "message": "“{value1}” isn't a web address. Use the full address, like https://www.example.com.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "prxrwko1": {
+    "message": "{where}: the old address has a space in it. Write spaces as %20.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "psszn7ol": {
+    "message": "Keeping media outside the repository isn't available on this server.",
+    "files": [
+      "../server/src/media-storage.ts"
+    ]
+  },
+  "ptmu3i6e": {
+    "message": "{host} isn't an address this provider uses.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "pu9t9cgb": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "pudfho0z": {
+    "message": "That upload isn't here any more. Start it again.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "puqdqert": {
+    "message": "This file changed since you opened it, so your edit wasn't saved. Reopen it to get the latest version, then make your change again.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "pwyxtn4l": {
+    "message": "{hostname} is already used by another Vercel project. Remove it there, or choose another address. Nothing was changed.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "pzjlb5kf": {
+    "message": "With the server's access token, an account can only be switched off ('{' \"disabled\": true '}'). Switching someone on, a role and an e-mail are an owner's, in People.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "q03mpn07": {
+    "message": "“{folder}” is a file in the repository, not a folder.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "q0aoep6g": {
+    "message": "That file isn't a WordPress export. In WordPress, open Tools › Export, choose “All content”, and upload the file it downloads (it ends in .xml).",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "q1c80615": {
+    "message": "The site kit's settings file (src/galley/settings.json) isn't there. Set up forms first.",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
+  "q2jor6js": {
+    "message": "A subject is 1 to 255 printable characters, as the provider sends it in `sub`.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "q3hsdv9s": {
+    "message": "{label} can only be one of: {value1}.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "q5b6qlwc": {
+    "message": "“{name}” wasn't deleted: {value1}",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "q7ex0tk5": {
+    "message": "Part of the file went missing on the way. Start the upload again.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "q96ytdiy": {
+    "message": "{name} comes with the app and can't be turned off.",
+    "files": [
+      "src/plugins/registry.ts"
+    ]
+  },
+  "q9e9q50e": {
+    "message": "That doesn't look like a repository address.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "q9uedtu3": {
+    "message": "Other folders are being searched right now. Wait for them to finish, then try again.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "qa9r93l1": {
+    "message": "That file is larger than 25 MB, so the app doesn't show it. Open it at its address instead.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "qcdzv6p9": {
+    "message": "That folder doesn't exist, so there's no site to open there.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "qcmz8tl8": {
+    "message": "That site folder doesn't exist.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "qf321qpd": {
+    "message": "That's too much to send in one go. The limit is 40 MB.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "qg2exkk7": {
+    "message": "{name} can't be reached right now, or this editor's settings for it are wrong. Try again in a moment.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "qgas30iv": {
+    "message": "There's no brand to apply yet. Set one up first.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "qh1zec35": {
+    "message": "Use the folder's full location, starting from the top of the disk.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "qi2ex3yi": {
+    "message": "Keep the name under {nameLimit} characters.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "qjf64aee": {
+    "message": "Choose a folder to open.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "qmeek0o5": {
+    "message": "This server doesn't keep groups or per-site settings.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "qneikqqr": {
+    "message": "The site's _headers file has {value1} rules, and Cloudflare takes up to {value2}. Nothing was uploaded. Combine rules in the site's code.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "qnevkjxm": {
+    "message": "That isn't a web address.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "qodnqbh1": {
+    "message": "There's no import report for this site yet.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "qq15eynp": {
+    "message": "The list of sites in {value1} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again.",
+    "files": [
+      "src/install/migrate.ts"
+    ]
+  },
+  "qq8r8hne": {
+    "message": "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "qvmxtrqd": {
+    "message": "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "qw8j9gmh": {
+    "message": "There's no brand to change yet. Set one up first.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "qwzbmfke": {
+    "message": "The live address should start with https://.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "r2ps33lp": {
+    "message": "This site has no single file of colours and fonts to apply the brand to. The brand describes the site; changing its styles is a build-mode job for the assistant.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "r2r6q49m": {
+    "message": "“{value1}” isn't one of this plugin's settings.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "r334xzc1": {
+    "message": "No account here has that identity.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "r4uvhit8": {
+    "message": "That file doesn't look like a valid PDF.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "r5mhfdpu": {
+    "message": "That model isn't one of the choices in Settings.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "r5zj7msa": {
+    "message": "That part of the upload couldn't be read. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "r7ha0ta7": {
+    "message": "That rebuild isn't known here.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "rbn6r315": {
+    "message": "Reference images need a site to read them from.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "rct673cp": {
+    "message": "This computer can't reach Cloudflare. Check your internet connection and try again. Nothing was changed on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "rd2wzag7": {
+    "message": "This is the last owner who can sign in, so they stay an owner and stay switched on. Make someone else an owner first.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "rd6i50rg": {
+    "message": "This address isn't one this app answers to.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "ref8kvvz": {
+    "message": "The site's Cloudflare key is gone, so the bucket can't be removed from here. Remove it in R2 on Cloudflare.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "rj4mbp5h": {
+    "message": "What the preview measured couldn't be read. Try again.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "rjam27hu": {
+    "message": "The import was stopped. Nothing more was fetched.",
+    "files": [
+      "../import-wordpress/src/source/http.ts"
+    ]
+  },
+  "rjqfzbru": {
+    "message": "That scheduled release has already been published.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "rk47qt33": {
+    "message": "An upload has to start at the beginning of the file.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "rkhr7pcb": {
+    "message": "A file with that name already exists.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "rnb4sbbk": {
+    "message": "This item no longer exists. It may have been moved or deleted.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "ro0nqfm4": {
+    "message": "Vercel is taking unusually long to finish. Check the project on Vercel; the upload may still complete there.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "ro1rhgfn": {
+    "message": "The answer couldn't be read, so nothing was taken from it. Try again.",
+    "files": [
+      "src/sitebrand/model.ts"
+    ]
+  },
+  "rqhp86lx": {
+    "message": "That cron expression isn't valid (expected 5 fields like “0 * * * *”).",
+    "files": [
+      "src/schedules/workflow.ts"
+    ]
+  },
+  "rqlfdnrv": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "rrtyqv2y": {
+    "message": "That email address doesn't look right. It should look like name@example.com.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "rtjv6k57": {
+    "message": "That's a folder, not a file.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "ru4tspnz": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
+  "rucow0ao": {
+    "message": "The repository has no folder “{folder}”. Check its name (capitals count), or leave it empty if the site is at the top.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "ruv3suay": {
+    "message": "That image provider isn't available.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "rwzsw1hc": {
+    "message": "Galley already made “{bucket}” for this site. Use it, or remove it first (it must be empty).",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "rxovuyed": {
+    "message": "That generated image has expired. Generate it again.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "rxyxfdxs": {
+    "message": "Changing the site's settings needs build mode. Content mode can change pages, posts, data files and images only.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "ryfbd5km": {
+    "message": "That upload has to start from the beginning. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "rzdhjphb": {
+    "message": "An access key works with the repository's https:// address. Copy that address from the code host, or connect with this editor's own key instead.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "s18sj79v": {
+    "message": "Paste a list of redirects, or choose a file.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "s1w438ow": {
+    "message": "Wait for the current reply to finish before undoing.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "s345qx8k": {
+    "message": "Another editor is running on this data folder{value1}. {way}{stale}",
+    "files": [
+      "src/install/lock.ts"
+    ]
+  },
+  "s4zx7u3r": {
+    "message": "“baseHash” isn't text.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "s571s0ry": {
+    "message": "{passwordsOff} A new-password link can't be made.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "s65lwfc7": {
+    "message": "Add the site's own domain first (like www.example.com). Bulk Redirects apply on a domain in your Cloudflare account, not on a workers.dev address.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "s747ntu6": {
+    "message": "That scheduled release is currently publishing.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "s9rj7hry": {
+    "message": "Cloudflare didn't say which DNS record it made for {name}. Try again.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "sbeppsxy": {
+    "message": "The editor's virtual machine isn't in this computer's record, so it can't be upgraded from here.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "scjnfinc": {
+    "message": "That export file isn't here any more. Upload it again.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "sdmei2ib": {
+    "message": "That build command contains unsupported control characters.",
+    "files": [
+      "src/schedules/workflow.ts"
+    ]
+  },
+  "sdvmozi1": {
+    "message": "The downloaded starter is missing its package.json, so it can't be used.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "sf8r8ake": {
+    "message": "The brand file {brandFile} can't be used because {reason}.",
+    "files": [
+      "../server/src/brand.ts"
+    ]
+  },
+  "sfk8qip6": {
+    "message": "Nothing was created: {message}",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "sgr8tzr2": {
+    "message": "Vercel accepted the access key but it can't see any team. Create a key whose scope is the team the site should live in (not a single project), and paste it here.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "sjs6xapc": {
+    "message": "That couldn't be done because of an unexpected problem. Try again.",
+    "description": "The answer to anything that failed in a way nobody planned for.",
+    "files": [
+      "../server/src/errors.ts"
+    ]
+  },
+  "sk1rlwye": {
+    "message": "That batch isn't known here. It may have finished before the app restarted; its results are in Proof.",
+    "files": [
+      "../server/src/visibility.ts"
+    ]
+  },
+  "skbgewbm": {
+    "message": "Choose at least one site to add.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "snhzh2rc": {
+    "message": "“{targetLocale}” isn't a configured language on this site.",
+    "files": [
+      "src/i18n/service.ts"
+    ]
+  },
+  "sozmy8uj": {
+    "message": "Paste the repository's address, for example git@github.com:you/site.git.",
+    "files": [
+      "src/install/address.ts"
+    ]
+  },
+  "ssl5gs2f": {
+    "message": "Choose one of the listed image shapes.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "stsxax4e": {
+    "message": "This folder isn't under version control, so there's no earlier version to compare with.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "sucl0dmm": {
+    "message": "Up to {maxNotifyAddresses} addresses can be told about each form.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "sul199xn": {
+    "message": "Type a message first.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "svclzjh6": {
+    "message": "Choose one of the themes listed.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "sxg9ile4": {
+    "message": "A setup code's SHA-256 is 64 hexadecimal characters.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "syjd7o1k": {
+    "message": "That reply is being undone already.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "syoyvlmc": {
+    "message": "The whole disk can't be opened as a site. Choose the site's own folder.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "t0ibzh7y": {
+    "message": "The editor didn't accept this computer's setup code: its first run may already be finished. Open it and sign in.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "t0pcpwls": {
+    "message": "Choose low, medium, high or extra high effort.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "t12c7f5y": {
+    "message": "Add some material first: guidelines, logos, screenshots or a note.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "t19i26vy": {
+    "message": "Setting up a brand isn't available on this server.",
+    "files": [
+      "../server/src/sitebrand.ts"
+    ]
+  },
+  "t2fsp0es": {
+    "message": "That folder is outside the folders this app can open.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "t2owx6a5": {
+    "message": "That conversation doesn't exist any more.",
+    "files": [
+      "src/ai/threads.ts"
+    ]
+  },
+  "t4qim5bw": {
+    "message": "Switch this person off first: someone who signs in through {name} is removed by switching them off, and deleted after that.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "t7q1c5yr": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/redirects.ts"
+    ]
+  },
+  "t8s265ec": {
+    "message": "{where} ({from}): choose permanent or temporary.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "tbretyqj": {
+    "message": "Move files to the repository first, then to the other store.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
+  "tbx57jyv": {
+    "message": "There's already {value1} called “{value2}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "tcv1ukkn": {
+    "message": "That isn't {keyFileWords}. In the Google Cloud console, open IAM & Admin › Service accounts, choose the account, then Keys › Add key › Create new key › JSON, and paste the whole file.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "tcw3wmam": {
+    "message": "That file is empty.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "tdybl9oy": {
+    "message": "Vercel couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "teikjktf": {
+    "message": "That file has no published version yet.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "tf0ayudf": {
+    "message": "Unpacking a downloaded starter needs the tar program, which isn't on this computer.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "tgcgt5kf": {
+    "message": "The site has no Cloudflare key for putting it online yet. Make the bucket by hand, or set up Online first.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "tgdpl7i8": {
+    "message": "This person's e-mail comes from {name}, where they sign in, with each sign-in. Change it there.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "tgne28oo": {
+    "message": "{passwordsOff} Linking an account is done on the server: `galley accounts link`.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "tjwhvedk": {
+    "message": "There's no file at “{path}”. Check the path to the export file and try again.",
+    "files": [
+      "../import-wordpress/src/source/wxr.ts"
+    ]
+  },
+  "tlpkps2q": {
+    "message": "{passwordsOff} Signing in through it is the one way in here.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "tn1x4435": {
+    "message": "Choose whether to put the site live or make a preview.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "tpqtv48w": {
+    "message": "a key file from Google Cloud (a service account's JSON key)",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "tr9ebsu3": {
+    "message": "“{name}” isn't installed on this computer, so the command “{command}” can't run. Install it, or change the command in the site settings.",
+    "files": [
+      "src/workspace/command.ts"
+    ]
+  },
+  "trdimkbj": {
+    "message": "Choose one of the group colours.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "trxgbk27": {
+    "message": "The virtual machine didn't start within ten minutes. Look at it in the Google Cloud console; remove it here and try again, or choose another region.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "tsaztlv1": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/media-storage.ts"
+    ]
+  },
+  "tt60fk7w": {
+    "message": "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "tvxd8vas": {
+    "message": "Create the owner's account first.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "tw2gkhjx": {
+    "message": "There's no brand to add to. Set the brand up first.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "twa8lnq5": {
+    "message": "Only images, videos, and PDFs can be removed from media.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "tx91zvy6": {
+    "message": "“{filename}” isn't an image, MP4 video, or PDF, so it can't be added to media.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "tyshxlaz": {
+    "message": "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, {value1}{value2}",
+    "files": [
+      "../import-wordpress/src/source/rest.ts"
+    ]
+  },
+  "u133kbv9": {
+    "message": "The site's vercel.json has a formatting mistake, so its redirects can't go online. Fix the file (the Redirects screen says where), then try again. Nothing was uploaded.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "u1bpura7": {
+    "message": "That host isn't one this app can put sites on.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "u1seoui6": {
+    "message": "Reference images must be PNG, JPG, WebP or GIF files.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "u41lpfov": {
+    "message": "That upload is larger than it said it would be. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "u5c4n9a2": {
+    "message": "Putting the site online was stopped.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "u6k2074n": {
+    "message": "The install's state file ({file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "u6ob4h8p": {
+    "message": "That file can't be shown here.",
+    "files": [
+      "../server/src/extensions/site.ts"
+    ]
+  },
+  "u833m055": {
+    "message": "Google Cloud is asking for a pause. Wait a minute, then try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "u8qfrr62": {
+    "message": "That file isn't in the site's media storage any more.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "u9pe3yy5": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "uaglmzsr": {
+    "message": "Links can't be made yet: this editor doesn't know its public address. Set the editor's public address (GALLEY_PUBLIC_URL), start it again, then make the link.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "ubc5dg69": {
+    "message": "That's too long. Keep it under 2,000 characters.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "ubhhlh64": {
+    "message": "That file is empty. Choose the backup file and try again.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "ucaeawcp": {
+    "message": "All {size} preview ports ({from}–{to}) are in use, and {value1} open. Stop a preview you aren't using, or give the server more ports with GALLEY_PREVIEW_PORTS.",
+    "files": [
+      "src/workspace/preview/ports.ts"
+    ]
+  },
+  "ue8y1qf1": {
+    "message": "Choose content mode or build mode.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "uejl2xdf": {
+    "message": "Fly.io didn't let the access key {doing}. It needs an organization key: {orgTokenSteps}",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "ueoaa8o5": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/i18n.ts"
+    ]
+  },
+  "ug771cek": {
+    "message": "No free port was found for the preview.",
+    "files": [
+      "src/workspace/preview/ports.ts"
+    ]
+  },
+  "uiavda04": {
+    "message": "Saving themes isn’t available on this server.",
+    "files": [
+      "../server/src/themes-routes.ts"
+    ]
+  },
+  "ujotgn2t": {
+    "message": "The editor couldn't take the site{value1}. Choose Check to try again.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "ujyszk9b": {
+    "message": "Cloudflare didn't start the upload. Nothing on the live site changed. Try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "ukb4nqzo": {
+    "message": "That file can't be used as the starting picture.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "ukxzmfkc": {
+    "message": "It was stopped before it finished.",
+    "files": [
+      "src/hosting/http.ts"
+    ]
+  },
+  "umdwtamf": {
+    "message": "That branch name isn't valid.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "umoggkix": {
+    "message": "That site isn't open.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "uoo6m377": {
+    "message": "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published.",
+    "files": [
+      "src/deploy/source.ts"
+    ]
+  },
+  "uql0a933": {
+    "message": "The folder “{folder}” leads outside the repository, so it can't be used.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "uqlgdcp7": {
+    "message": "That folder doesn't exist. Check the location and try again.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "ur6r54hw": {
+    "message": "The site isn't connected to a bucket.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "uu8ufd87": {
+    "message": "Give the conversation a name.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "uuvd4l05": {
+    "message": "That folder already has files in it. Choose an empty folder or a new name.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "uvzui3ni": {
+    "message": "Add {phrase} first, then choose {label}.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "v05k3dzm": {
+    "message": "That file is empty.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "v1k9nz4z": {
+    "message": "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "v5bayos4": {
+    "message": "Visitors' browsers can't reach this app's inbox at that address, so it isn't written into the site. Run the app on a server with a public address, or send the form to another destination.",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
+  "v9sijh2g": {
+    "message": "That site isn't in the list.",
+    "files": [
+      "src/ai/site-settings.ts"
+    ]
+  },
+  "vd8xdlmr": {
+    "message": "Plugin settings can't be saved here.",
+    "files": [
+      "src/plugins/registry.ts"
+    ]
+  },
+  "ve71ioeo": {
+    "message": "That branch name isn't valid for a workflow file.",
+    "files": [
+      "src/schedules/workflow.ts"
+    ]
+  },
+  "velu6ys1": {
+    "message": "That folder already has files in it. Choose an empty folder or a new name.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "vfxxibwc": {
+    "message": "{source} must be a range of ports like 4410-4429, not “{value1}”.",
+    "files": [
+      "src/workspace/preview/ports.ts"
+    ]
+  },
+  "vh37ayof": {
+    "message": "Paste the access key this editor should use for the repository.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "vhvlfhyg": {
+    "message": "That file isn't in one of the site's media stores.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "vjyuk3tw": {
+    "message": "The live address should be a full address, like https://www.example.com.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "vleurc7l": {
+    "message": "This image provider can't work from reference images. Choose another provider, or leave the references out.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "vnojol7k": {
+    "message": "The Compute Engine API is off in the project “{project}”. Turn it on at {off}, wait a minute, then try again.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "voewjt9j": {
+    "message": "The {name} starter is downloaded each time a site is made from it, and it couldn't be downloaded just now. Check that this computer is online, then try again, or choose another starter.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "vouhisog": {
+    "message": "Hosting the editor online isn't available on this server.",
+    "files": [
+      "../server/src/hosting-routes.ts"
+    ]
+  },
+  "vrwsavc4": {
+    "message": "The “{folderLabel}” folder is empty, so there's nothing to put online. Check that the site's build writes its pages there.",
+    "files": [
+      "src/deploy/files.ts"
+    ]
+  },
+  "vt7njqzl": {
+    "message": "This file isn't part of any collection, so it can't be opened as content.",
+    "files": [
+      "src/content/entries/entries.ts"
+    ]
+  },
+  "vtnyxeng": {
+    "message": "That upload couldn't be read. Choose the file again.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "vunyv8ay": {
+    "message": "That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "vuvejfej": {
+    "message": "That folder doesn't exist. Check the location and try again.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "vvh6qyac": {
+    "message": "This site isn't using an address of its own.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "vvouzut9": {
+    "message": "Those fixes can't be undone from here any more. You can still discard them in Proof.",
+    "files": [
+      "src/seo/fixes.ts"
+    ]
+  },
+  "vyehpit4": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/schedules.ts"
+    ]
+  },
+  "w2eonxwm": {
+    "message": "That file isn't a brand. Export one from a site's Brand screen first.",
+    "files": [
+      "src/sitebrand/export.ts"
+    ]
+  },
+  "w3lcca96": {
+    "message": "Vercel says the name “{name}” can't be used. Choose a different name.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "w4z5i93c": {
+    "message": "Connect the assistant in Settings first; rebuilding pages needs it.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "w5uoic4b": {
+    "message": "Too many requests. Wait {value1} minutes, then try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "w5yig2q0": {
+    "message": "{name} doesn't support making a previous version live from here.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "w6vftx6r": {
+    "message": "“{value1}” isn't an event this extension declared.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "w6vu475o": {
+    "message": "This server can't take its hold on the data folder {home}, so it won't start: {value1} Check that the folder is there and that the server may write to it.",
+    "files": [
+      "src/install/lock.ts"
+    ]
+  },
+  "w83znqex": {
+    "message": "Couldn't search the site's files.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "w8wwe4ak": {
+    "message": "An event can be sent once setup has returned: that is when the server learns which events there are.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "wbjz30cj": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "../server/src/deploy.ts"
+    ]
+  },
+  "wg3g9wn3": {
+    "message": "{where}: the old address must start with “/”.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "wgih1w82": {
+    "message": "That scheduled release is already publishing.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "whojcprn": {
+    "message": "That isn't something the engine records in the site's settings.",
+    "files": [
+      "src/site/settings-records.ts"
+    ]
+  },
+  "wk32eb5d": {
+    "message": "The theme’s id doesn’t match where it was saved.",
+    "files": [
+      "src/themes/store.ts"
+    ]
+  },
+  "wl8n3eds": {
+    "message": "{problem} Fix it first; nothing was changed.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "wohjjrtj": {
+    "message": "This account doesn't sign in through the identity provider.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "wp1wc8af": {
+    "message": "The downloaded starter couldn't be unpacked.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "wpl1g0dv": {
+    "message": "Say which domain the redirects are for (like www.example.com): a Cloudflare list names it on every line.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "wpoz2p8o": {
+    "message": "The whole disk can't be searched. Choose the folder your sites are in.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "wqasvs6n": {
+    "message": "The name “{value1}” is taken on Fly.io — app names there are shared by everyone. Choose another name.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "wqd5imya": {
+    "message": "The site has more than {value1} files, and {hostName} takes at most {value1} in one go. Nothing was uploaded.",
+    "files": [
+      "src/deploy/files.ts"
+    ]
+  },
+  "wrsy16vd": {
+    "message": "That part of the file arrived empty or too large. Try the upload again.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "wv70dipj": {
+    "message": "Live search data couldn't be fetched just now. Try again shortly.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "ww776owh": {
+    "message": "Add {phrase} in Settings to make videos with {label}.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "wx17108p": {
+    "message": "Google Cloud didn't let the key {doing}{value1}.{steps}",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "wxk4worf": {
+    "message": "That version couldn't be found in the site's history.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "wy8j0pd8": {
+    "message": "That site isn't open any more.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "wycbqme3": {
+    "message": "That file can't be shown here.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "wz4bmvje": {
+    "message": "That file isn't available here.",
+    "files": [
+      "../server/src/sitebrand.ts"
+    ]
+  },
+  "wz5n02s0": {
+    "message": "That file isn't in the site any more.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "wzhi0c10": {
+    "message": "Rate limits are whole numbers from 1 to 10,000.",
+    "files": [
+      "src/forms/settings.ts"
+    ]
+  },
+  "x0hwkba4": {
+    "message": "That template isn't one of this site's templates.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "x29v752r": {
+    "message": "Google Cloud didn't accept the key's sign-in. Paste the key file again, or create a new key for the service account.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "x3lj1h3a": {
+    "message": "That page wasn't flagged as a page-builder page in the last import.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "x3qyqa80": {
+    "message": "The site settings have {value1}: {value2}",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "x47yj5uv": {
+    "message": "That site isn't in the list any more.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "x53fmyg3": {
+    "message": "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it in the site's Online settings.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "x6bsi60m": {
+    "message": "The list “{listName}” on Cloudflare isn't a redirect list, so it was left alone. Nothing was changed.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "x6lr4maz": {
+    "message": "{label} shouldn't contain spaces. Paste it again.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "x7clg9m9": {
+    "message": "Give the author a name of up to 200 characters.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "x8tq0b9k": {
+    "message": "That e-mail address doesn't look right. It should look like name@example.com.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "x91r47ul": {
+    "message": "Attach at most {maxAttachments} images at a time.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "xa65yd8d": {
+    "message": "The backup couldn't be read or written by tar.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
+  "xac12o7r": {
+    "message": "The request body isn't valid JSON.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "xawukhbv": {
+    "message": "The live address can't include a user name or password.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "xbjgvb33": {
+    "message": "The site settings have {value1}: {value2}",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "xbk2ixrk": {
+    "message": "There's already a list called “{listName}” on Cloudflare that this app didn't make, so it was left alone. Rename or remove that list on Cloudflare, then try again. Nothing was changed.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "xbwblnmo": {
+    "message": "That upload isn't going on any more. Add the file again.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "xc2rp9qh": {
+    "message": "Build mode is turned off for this site, so the assistant can change content only.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "xcyzyara": {
+    "message": "That description is too long. Keep it under 4,000 characters.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "xdi1d1bl": {
+    "message": "This file isn't text (it may be an image or another kind of file), so it can't be opened here.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "xe3xvzj8": {
+    "message": "That upload isn't here any more. Upload the backup again.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "xf4mntx9": {
+    "message": "The site isn't connected to Cloudflare Images.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "xg5jrk21": {
+    "message": "Add {phrase} in Settings to generate images with {label}.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "xgceumxd": {
+    "message": "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
+  "xi5ii84d": {
+    "message": "{host} points to a private or local network address, so the server won't send requests there.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "xkjwjb7k": {
+    "message": "The site's vercel.json doesn't hold a set of settings, so its redirects can't go online. Fix the file, then try again. Nothing was uploaded.",
+    "files": [
+      "src/deploy/routing.ts"
+    ]
+  },
+  "xknhxu6f": {
+    "message": "This extension has been stopped, so it can no longer use the site.",
+    "files": [
+      "../server/src/extensions/site.ts"
+    ]
+  },
+  "xo7fh9ta": {
+    "message": "That invitation isn't open any more: it was used, taken back or it ran out.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "xp4e5meg": {
+    "message": "Someone with that e-mail already has an account here.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "xpdogv5b": {
+    "message": "That command uses shell features (like &&, | or $VARIABLES), which can't be run directly. Put it in a package.json script and use that instead, for example “npm run dev”.",
+    "files": [
+      "src/workspace/command.ts"
+    ]
+  },
+  "xr58u7c2": {
+    "message": "The address can't name a port.",
+    "files": [
+      "src/forms/net.ts"
+    ]
+  },
+  "xrholxe2": {
+    "message": "Choose a deployment to make live.",
+    "files": [
+      "../server/src/deploy.ts"
+    ]
+  },
+  "xygjb3dy": {
+    "message": "That couldn't be done because of an unexpected problem. Try again.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "y2ieukz4": {
+    "message": "That's more redirects than one list can hold here (200,000).",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "y2zffhfp": {
+    "message": "{name} was installed but isn't a working plugin, so it was removed again. {value1}",
+    "files": [
+      "src/plugins/install.ts"
+    ]
+  },
+  "y4j7kbz3": {
+    "message": "That isn't a folder.",
+    "files": [
+      "../server/src/fs-list.ts"
+    ]
+  },
+  "y5e046o6": {
+    "message": "There's no way to upgrade a data folder from layout {version}.",
+    "files": [
+      "src/install/migrate.ts"
+    ]
+  },
+  "y9f5k5td": {
+    "message": "That picture couldn't be read as a PNG image.",
+    "files": [
+      "src/sitebrand/png.ts"
+    ]
+  },
+  "yagjgxgo": {
+    "message": "Vercel didn't let the access key {doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "yaqne9p0": {
+    "message": "The edit didn't say what to change.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "ybdrtco5": {
+    "message": "That isn't allowed.",
+    "files": [
+      "../server/src/extensions/mount.ts"
+    ]
+  },
+  "ybfk4d6m": {
+    "message": "That isn't a key this app uses.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "ycup0cls": {
+    "message": "That video service isn't available. Turn on its plugin first.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
+  "yd0l74uy": {
+    "message": "Add a Cloudflare access key first, in the site's Online settings (or start the app with CLOUDFLARE_API_TOKEN set).",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
+  "yf8wsb2e": {
+    "message": "That site isn't open here.",
+    "files": [
+      "src/forms/store.ts"
+    ]
+  },
+  "yfybf2sm": {
+    "message": "That picture is too large to read. Use one under 40 megapixels.",
+    "files": [
+      "src/sitebrand/png.ts"
+    ]
+  },
+  "yh9he9h5": {
+    "message": "That source page doesn't exist.",
+    "files": [
+      "src/i18n/service.ts"
+    ]
+  },
+  "yhrd0462": {
+    "message": "{message} The first owner is named on the server with GALLEY_OIDC_OWNER.",
+    "files": [
+      "../server/src/install-routes.ts"
+    ]
+  },
+  "yi9dgar5": {
+    "message": "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "yj0ef9rv": {
+    "message": "Fly.io made the editor's computer, but it didn't start within five minutes. Its log in the Fly.io dashboard says why; remove it here and try again, or choose another region.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "yjs5eppb": {
+    "message": "A backup is being put back right now. Wait for that to finish.",
+    "files": [
+      "../server/src/ops.ts"
+    ]
+  },
+  "ykrdqvic": {
+    "message": "That file doesn't look like a valid MP4 video.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "ymj6i000": {
+    "message": "That starter couldn't be found.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "yo1xx987": {
+    "message": "Cloudflare is still working on the list. Check again in a few minutes.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "yrlv52h6": {
+    "message": "This site has no build command, so there's nothing to put online yet. Add one in the site settings (for example “npm run build”).",
+    "files": [
+      "src/deploy/source.ts"
+    ]
+  },
+  "ytn5e6bw": {
+    "message": "The install's state file ({file}) can't be read. Check its owner and permissions, then start again.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "ytwwbqfs": {
+    "message": "This site has no build command yet. Add one in the site settings (for example “npm run build”).",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "yu1d5cyc": {
+    "message": "That destination isn't sent from this server, so it can't be retried here.",
+    "files": [
+      "src/forms/capture.ts"
+    ]
+  },
+  "yuawpr3n": {
+    "message": "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web (its REST API is switched off or blocked, often by a security plugin). {exportFileRoute}",
+    "files": [
+      "../import-wordpress/src/source/rest.ts"
+    ]
+  },
+  "yus28qv1": {
+    "message": "The inbox isn't available on this server.",
+    "files": [
+      "../server/src/forms.ts"
+    ]
+  },
+  "yus3m0yw": {
+    "message": "That image provider isn't available.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "yxibc4wh": {
+    "message": "The pages are already being rebuilt. Wait for that, or stop it first.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "z0679pa0": {
+    "message": "That submission isn't here any more. It may have been deleted.",
+    "files": [
+      "src/forms/capture.ts"
+    ]
+  },
+  "z0yka83n": {
+    "message": "That scheduled release was cancelled.",
+    "files": [
+      "src/schedules/runner.ts"
+    ]
+  },
+  "z1b00poa": {
+    "message": "That site isn't open here. Open it again from the Sites screen.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "z3dk1dqk": {
+    "message": "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "z5ig59ga": {
+    "message": "This editor has no identity provider set up, so no account has an identity at one.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "z5jvgm8i": {
+    "message": "Use the folder's full location, starting from the top of the disk.",
+    "files": [
+      "../server/src/routes.ts"
+    ]
+  },
+  "z6lf8nti": {
+    "message": "That isn't a place this app can put an editor.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "z7ovk79b": {
+    "message": "The {name} starter that was downloaded isn't the one this version of {product} expects, so it wasn't used and nothing was made. Try again later, or choose another starter.",
+    "files": [
+      "src/site/starter-download.ts"
+    ]
+  },
+  "z7q7rvsj": {
+    "message": "Add {keyFileWords} first. Paste it in the setup, or start the app with GOOGLE_APPLICATION_CREDENTIALS_JSON set.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "z7t5lo8o": {
+    "message": "With the server's access token, only an account that is switched off can be deleted. Switch it off first.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "zbde6748": {
+    "message": "The site settings have {value1}: {value2}",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "zbs2mm9o": {
+    "message": "That conversation doesn't exist any more.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
+  "zca813ol": {
+    "message": "{label} couldn't make the image. Try again.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
+  "zd04c1ys": {
+    "message": "That folder can't be read.",
+    "files": [
+      "../server/src/fs-list.ts"
+    ]
+  },
+  "zd623jv9": {
+    "message": "This site isn't set up to go online yet. Choose a host first.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "zdwq0ucf": {
+    "message": "There's nothing to save yet.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "zhc1wbop": {
+    "message": "Give the publishing name, up to 200 characters.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "zi2wde10": {
+    "message": "This Cloudflare account doesn't have a workers.dev address yet. Open Workers & Pages in the Cloudflare dashboard once — it asks you to choose one — then try again.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "zi6bwhwm": {
+    "message": "The {what} address must be a full address like https://cms-preview.example.com, not “{value}”.",
+    "files": [
+      "../server/src/gateway.ts"
+    ]
+  },
+  "ziaj2kqz": {
+    "message": "This app isn't a hosted install, so there are no accounts here.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
+  "zip2lijk": {
+    "message": "The editor was created, but it hasn't answered at https://{editor} yet. Its address and certificate can take a few more minutes: choose Check in a while. Nothing needs creating again.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "zlnh8qpv": {
+    "message": "That's more material than can wait to be saved at once ({value1}). Save the brand, or remove some files first.",
+    "files": [
+      "src/sitebrand/sources.ts"
+    ]
+  },
+  "zlooix13": {
+    "message": "It was stopped before it finished.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
+  "znz231tf": {
+    "message": "This editor remembers at most {value1} removed accounts that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "zolpytit": {
+    "message": "That video service isn't available.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "zpy7m49v": {
+    "message": "New items can't be added to {label} from here.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
+  "zueu0slx": {
+    "message": "That isn't your current password.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "zvekfqha": {
+    "message": "That file doesn't exist.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "zw8fa28c": {
+    "message": "{passwordsOff} Linking an account is done on the server: `galley accounts link`.",
+    "files": [
+      "../server/src/oidc/routes.ts"
+    ]
+  },
+  "zy8rq3ki": {
+    "message": "That file is too large. Media files can be up to {value1}.",
+    "files": [
+      "../server/src/data-url.ts"
+    ]
+  },
+  "zybbkv0s": {
+    "message": "WordPress didn't accept the user name and application password. Check both (the password is the one made under Users › Profile › Application passwords) and try again.",
+    "files": [
+      "../import-wordpress/src/source/rest.ts"
+    ]
+  },
+  "zzsjgnyd": {
+    "message": "Media can only be saved inside the site's media folders.",
+    "files": [
+      "src/workspace/media.ts"
+    ]
+  },
+  "zzzguh44": {
+    "message": "{problem} Fix it first; nothing was sent to Cloudflare.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  }
+}

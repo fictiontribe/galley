@@ -60,7 +60,15 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "node ../../scripts/i18n/messages.mjs check --package . && vitest run",
+    "i18n:extract": "node ../../scripts/i18n/messages.mjs extract --package .",
+    "i18n:compile": "node ../../scripts/i18n/messages.mjs compile --package .",
+    "i18n:check": "node ../../scripts/i18n/messages.mjs check --package .",
+    "i18n:restamp": "node ../../scripts/i18n/messages.mjs restamp --package ."
+  },
+  "i18n": {
+    "sources": ["../server", "../import-wordpress"],
+    "registry": { "valueModule": "../messages/said" }
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

@@ -30,6 +30,7 @@ import { apiRequest, describe, type ApiResponse } from "./http";
 import { INSTALL_PORT } from "./recipe";
 import { recordComment, TAG_KEY } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedResource, ManualStep } from "./types";
+import { say } from "../messages/said";
 
 export const FLY_API = "https://api.machines.dev";
 const NAME = "Fly.io";
@@ -37,7 +38,7 @@ const DISK_GB = 3;
 const DISK_LIMIT_GB = 10;
 const WAIT_ROUNDS = 5;
 const DASHBOARD = "https://fly.io/dashboard";
-const ORG_TOKEN_STEPS = "In the Fly.io dashboard, choose the organization, open Tokens and select “Create Organization token”; paste the whole key it shows, “FlyV1” included.";
+const ORG_TOKEN_STEPS = say({ id: "pgdp7i4i", defaultMessage: "In the Fly.io dashboard, choose the organization, open Tokens and select “Create Organization token”; paste the whole key it shows, “FlyV1” included." });
 
 /**
  * Places the install can run. Fly.io's API has no list the docs reviewed for
@@ -142,14 +143,14 @@ function flyFailure(response: ApiResponse<FlyError>, method: string, path: strin
   const detail = describe(method, path, response);
   const status = response.body?.status;
 
-  if (response.status === 401) return new HostingError("unauthorized", "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.", detail);
-  if (response.status === 403) return new HostingError("permission", `Fly.io didn't let the access key ${doing}. It needs an organization key: ${ORG_TOKEN_STEPS}`, detail);
-  if (status === "name_taken") return new HostingError("taken", `The name “${name ?? ""}” is taken on Fly.io — app names there are shared by everyone. Choose another name.`, detail);
-  if (status === "insufficient_capacity" || status === "volume_placement_capacity") return new HostingError("capacity", "Fly.io has no room in that region right now. Choose another region and try again.", detail);
-  if (response.status === 429) return new HostingError("rate-limited", "Fly.io is asking for a pause. Wait a minute, then try again.", detail);
+  if (response.status === 401) return new HostingError("unauthorized", say({ id: "dxmvv8eo", defaultMessage: "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." }), detail);
+  if (response.status === 403) return new HostingError("permission", say({ id: "uejl2xdf", defaultMessage: "Fly.io didn't let the access key {doing}. It needs an organization key: {orgTokenSteps}" }, { doing, orgTokenSteps: ORG_TOKEN_STEPS }), detail);
+  if (status === "name_taken") return new HostingError("taken", say({ id: "wqasvs6n", defaultMessage: "The name “{value1}” is taken on Fly.io — app names there are shared by everyone. Choose another name." }, { value1: name ?? "" }), detail);
+  if (status === "insufficient_capacity" || status === "volume_placement_capacity") return new HostingError("capacity", say({ id: "c24dwfaq", defaultMessage: "Fly.io has no room in that region right now. Choose another region and try again." }), detail);
+  if (response.status === 429) return new HostingError("rate-limited", say({ id: "jfi3vc3a", defaultMessage: "Fly.io is asking for a pause. Wait a minute, then try again." }), detail);
   const message = response.body?.error;
 
-  return new HostingError("host", `Fly.io couldn't ${doing}${message ? `: “${message.slice(0, 200)}”` : ""}. Try again in a moment.`, detail);
+  return new HostingError("host", say({ id: "geshrezm", defaultMessage: "Fly.io couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
 }
 
 function fly<T>(ctx: EditorHostContext, key: string, method: string, path: string, init: { json?: unknown; query?: Record<string, string | undefined>; timeoutMs?: number } = {}): Promise<ApiResponse<T & FlyError>> {
@@ -176,7 +177,7 @@ const app = (name: string) => `v1/apps/${encodeURIComponent(name)}`;
 async function keyOf(ctx: EditorHostContext): Promise<string> {
   const key = await ctx.secret("fly");
 
-  if (!key) throw new HostingError("no-key", "Add a Fly.io access key first. Paste it in the setup, or start the app with FLY_API_TOKEN set.");
+  if (!key) throw new HostingError("no-key", say({ id: "a680gu8r", defaultMessage: "Add a Fly.io access key first. Paste it in the setup, or start the app with FLY_API_TOKEN set." }));
   return key;
 }
 
@@ -267,7 +268,7 @@ async function waitStarted(ctx: EditorHostContext, key: string, appName: string,
     // 408: still not there after the minute the call waits.
     if (response.status !== 408) throw flyFailure(response, "GET", path, "wait for the editor's computer to start");
   }
-  throw new HostingError("host", "Fly.io made the editor's computer, but it didn't start within five minutes. Its log in the Fly.io dashboard says why; remove it here and try again, or choose another region.");
+  throw new HostingError("host", say({ id: "yj0ef9rv", defaultMessage: "Fly.io made the editor's computer, but it didn't start within five minutes. Its log in the Fly.io dashboard says why; remove it here and try again, or choose another region." }));
 }
 
 export function createFlyHost(): EditorHost {
@@ -419,7 +420,7 @@ export function createFlyHost(): EditorHost {
         const ip = await flyOk<{ ip?: string; address?: string }>(ctx, key, "POST", `${app(name)}/ip_assignments`, "give the app a public address", { json: { type } });
         const address = ip.ip ?? ip.address;
 
-        if (!address) throw new HostingError("host", "Fly.io didn't say which address it gave the app. Remove it here and try again.", `POST ip_assignments ${type} returned no ip`);
+        if (!address) throw new HostingError("host", say({ id: "peww3wd8", defaultMessage: "Fly.io didn't say which address it gave the app. Remove it here and try again." }), `POST ip_assignments ${type} returned no ip`);
         await input.onResource({ kind: "ip", id: address, name: label });
       }
       input.onProgress({ detail: "Creating its disk…", progress: 0.25 });
@@ -427,14 +428,14 @@ export function createFlyHost(): EditorHost {
         json: { name: volumeName(name), region, size_gb: DISK_GB, encrypted: true, snapshot_retention: 7, auto_backup_enabled: true },
       });
 
-      if (!volume.id) throw new HostingError("host", "Fly.io didn't say which disk it made. Remove it here and try again.", "POST volumes returned no id");
+      if (!volume.id) throw new HostingError("host", say({ id: "jvdx3242", defaultMessage: "Fly.io didn't say which disk it made. Remove it here and try again." }), "POST volumes returned no id");
       await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: `${DISK_GB} GB in ${region}` });
       input.onProgress({ detail: "Starting the editor's computer…", progress: 0.4 });
       const machine = await flyOk<FlyMachine>(ctx, key, "POST", `${app(name)}/machines`, "start the editor's computer", {
         json: { name, region, config: machineConfig({ image: plan.image, environment: input.environment, volume: volume.id, memory, sleeps, name }) },
       });
 
-      if (!machine.id) throw new HostingError("host", "Fly.io didn't say which computer it made. Remove it here and try again.", "POST machines returned no id");
+      if (!machine.id) throw new HostingError("host", say({ id: "fytn6215", defaultMessage: "Fly.io didn't say which computer it made. Remove it here and try again." }), "POST machines returned no id");
       await input.onResource({ kind: "machine", id: machine.id, name, detail: `${memory === 2048 ? "2 GB" : "1 GB"} in ${region}` });
       await waitStarted(ctx, key, name, machine.id);
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
@@ -447,7 +448,7 @@ export function createFlyHost(): EditorHost {
       if (plan.resources.some((resource) => resource.kind === "dns-record")) {
         const dns = await cloudflareDns(ctx, plan.addresses);
 
-        if (!dns) throw new HostingError("permission", "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again.");
+        if (!dns) throw new HostingError("permission", say({ id: "gy7mm9yl", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
         for (const [index, host] of names.entries()) {
           input.onProgress({ detail: `Adding the DNS name ${host} on Cloudflare…`, progress: 0.8 + index * 0.05 });
           const record = await createRecord(ctx, dns.key, dns.zone, { name: host, content: `${name}.fly.dev`, proxied: false, comment: recordComment(name) });
@@ -468,14 +469,14 @@ export function createFlyHost(): EditorHost {
       const key = await keyOf(ctx);
       const machineId = record.resources.find((resource) => resource.kind === "machine")?.id;
 
-      if (!machineId) throw new HostingError("not-found", "The editor's computer isn't in this computer's record, so it can't be upgraded from here.");
+      if (!machineId) throw new HostingError("not-found", say({ id: "fe5twr1o", defaultMessage: "The editor's computer isn't in this computer's record, so it can't be upgraded from here." }));
       const path = `${app(record.name)}/machines/${encodeURIComponent(machineId)}`;
 
       input.onProgress({ detail: "Reading the editor's settings on Fly.io…", progress: 0.1 });
       const current = await flyOk<FlyMachine>(ctx, key, "GET", path, "read the editor's computer");
       const version = current.version ?? current.instance_id;
 
-      if (!current.config) throw new HostingError("host", "Fly.io didn't send the editor's settings, so nothing was changed. Try again.", "GET machine returned no config");
+      if (!current.config) throw new HostingError("host", say({ id: "nltlqmt3", defaultMessage: "Fly.io didn't send the editor's settings, so nothing was changed. Try again." }), "GET machine returned no config");
       input.onProgress({ detail: `Moving it to ${input.image}…`, progress: 0.3 });
       // The config is replaced whole: everything as it is, with the new image. `current_version` refuses if it changed meanwhile.
       const updated = await flyOk<FlyMachine>(ctx, key, "POST", path, "move the editor to the new version", { json: { config: { ...current.config, image: input.image }, ...(version ? { current_version: version } : {}) } });
@@ -488,7 +489,7 @@ export function createFlyHost(): EditorHost {
       const key = await keyOf(ctx);
       const volume = record.resources.find((resource) => resource.kind === "volume");
 
-      if (!volume) throw new HostingError("not-found", "The editor's disk isn't in this computer's record, so it can't be copied from here.");
+      if (!volume) throw new HostingError("not-found", say({ id: "jsqwwth4", defaultMessage: "The editor's disk isn't in this computer's record, so it can't be copied from here." }));
       const snapshot = await flyOk<{ id?: string; snapshot_id?: string }>(ctx, key, "POST", `${app(record.name)}/volumes/${encodeURIComponent(volume.id)}/snapshots`, "copy the editor's disk", { json: {} });
 
       return {

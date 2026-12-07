@@ -22,6 +22,7 @@ import { isAbsoluteUrl, isWildcard, lookupKey } from "./path";
 import { siteRoutes } from "./routes";
 import { traceAddress } from "./trace";
 import type { Redirect, RedirectStatus } from "./types";
+import { say } from "../messages/said";
 
 async function loadRedirectsFile(site: SiteService, model: SiteModel) {
   const file = listFileOf(model);
@@ -44,7 +45,7 @@ async function ensureRedirectsWritable(site: SiteService, model: SiteModel): Pro
 
     if (!writeRefusal(listFileOf(saved), saved.writable, "content")) return saved;
   }
-  throw new GalleyError("forbidden", `The redirects list (${file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings.`, file);
+  throw new GalleyError("forbidden", say({ id: "onjpj60x", defaultMessage: "The redirects list ({file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings." }, { file }), file);
 }
 
 async function syncDerivedHostFile(site: SiteService, model: SiteModel, list: Redirect[]): Promise<string | null> {

@@ -7,6 +7,7 @@
  */
 import { HostingError } from "./errors";
 import type { EditorHostContext } from "./types";
+import { say } from "../messages/said";
 
 export const REQUEST_TIMEOUT_MS = 60_000;
 const RETRIES = 3;
@@ -72,7 +73,7 @@ export async function apiRequest<T = unknown>(ctx: EditorHostContext, api: strin
         signal,
       });
     } catch (error) {
-      if (ctx.signal?.aborted) throw new HostingError("host", "It was stopped before it finished.");
+      if (ctx.signal?.aborted) throw new HostingError("host", say({ id: "ukxzmfkc", defaultMessage: "It was stopped before it finished." }));
       if (attempt < RETRIES && retry) {
         await wait(500 * 2 ** attempt, ctx.signal);
         continue;

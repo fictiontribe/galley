@@ -23,6 +23,7 @@ import type { AccountRole } from "./accounts";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
+import { say } from "../messages/said";
 
 export const STATE_FILE = "install.json";
 /** Where the one site is checked out, relative to the data folder. */
@@ -419,7 +420,7 @@ export function saveFailure(error: unknown): unknown {
 
   if (!known) return error;
   // The state in memory is replaced only after a save, so nothing changed.
-  return new GalleyError("internal", `The editor couldn't save its own state: ${known[0]}. Nothing was changed. ${known[1]}`, code);
+  return new GalleyError("internal", say({ id: "dvkw0iwz", defaultMessage: "The editor couldn't save its own state: {value1}. Nothing was changed. {value2}" }, { value1: known[0], value2: known[1] }), code);
 }
 
 async function readState(file: string): Promise<{ raw: unknown; schema: number } | null> {
@@ -429,19 +430,19 @@ async function readState(file: string): Promise<{ raw: unknown; schema: number }
     text = await readFile(file, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new GalleyError("conflict", `The install's state file (${file}) can't be read. Check its owner and permissions, then start again.`, (error as Error).message);
+    throw new GalleyError("conflict", say({ id: "ytn5e6bw", defaultMessage: "The install's state file ({file}) can't be read. Check its owner and permissions, then start again." }, { file }), (error as Error).message);
   }
   let raw: unknown;
 
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new GalleyError("conflict", `The install's state file (${file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.`);
+    throw new GalleyError("conflict", say({ id: "tt60fk7w", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
   }
   const schema = (raw as { schema?: unknown })?.schema;
 
   if (typeof schema !== "number" || !Number.isInteger(schema) || schema < 1) {
-    throw new GalleyError("conflict", `The install's state file (${file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again.`);
+    throw new GalleyError("conflict", say({ id: "u6k2074n", defaultMessage: "The install's state file ({file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
   }
   return { raw, schema };
 }
@@ -450,7 +451,7 @@ function parseState(raw: unknown, file: string): InstallStateFile {
   const parsed = StateSchema.safeParse(raw);
 
   if (!parsed.success) {
-    throw new GalleyError("conflict", `The install's state file (${file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.`, parsed.error.message);
+    throw new GalleyError("conflict", say({ id: "aooqwi3x", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }), parsed.error.message);
   }
   const state = parsed.data as InstallStateFile;
 
@@ -627,7 +628,7 @@ export async function openInstallState(home: string, options: OpenInstallStateOp
     async setSetupCode(code) {
       const sha = "plain" in code ? sha256Hex(code.plain) : code.sha256.toLowerCase();
 
-      if (!/^[0-9a-f]{64}$/.test(sha)) throw new GalleyError("invalid", "A setup code's SHA-256 is 64 hexadecimal characters.");
+      if (!/^[0-9a-f]{64}$/.test(sha)) throw new GalleyError("invalid", say({ id: "sxg9ile4", defaultMessage: "A setup code's SHA-256 is 64 hexadecimal characters." }));
       if (hasOwner(state)) return;
       if (state.setup.tokenSha256 === sha) return;
       await update((draft) => {

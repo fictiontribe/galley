@@ -58,7 +58,7 @@ export function isGalleyError(value: unknown): value is GalleyError {
 }
 
 // i18n: The fallback error when something failed without saying why.
-export const SOMETHING_WENT_WRONG = say({ defaultMessage: "Something went wrong." });
+export const SOMETHING_WENT_WRONG = say({ id: "e9krjyc8", defaultMessage: "Something went wrong." });
 
 /** Wraps anything thrown into a GalleyError without losing a deliberate one. */
 export function toGalleyError(value: unknown, fallback: Said = SOMETHING_WENT_WRONG): GalleyError {

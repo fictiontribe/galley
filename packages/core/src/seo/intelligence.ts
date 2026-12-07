@@ -46,6 +46,7 @@ import type {
   TuneEntryResult,
 } from "./types";
 import { inventedFacts, type WriterDeps } from "./write";
+import { say } from "../messages/said";
 
 const DEFAULT_SEARCH_DATA_BASE_URL = "https://api.dataforseo.com/v3";
 const DEFAULT_LOCATION_CODE = 2840;
@@ -278,13 +279,13 @@ function toUserError(error: unknown, managed: boolean, baseUrl: string): GalleyE
       );
     }
     if (error.status === 429 || error.taskCode === 40203) {
-      return new GalleyError("invalid", "Live search data rate limit reached. Wait a moment and try again.");
+      return new GalleyError("invalid", say({ id: "omecpi6g", defaultMessage: "Live search data rate limit reached. Wait a moment and try again." }));
     }
-    return new GalleyError("internal", "Live search data couldn't be fetched just now. Try again shortly.", scrubSearchError(error.message, baseUrl));
+    return new GalleyError("internal", say({ id: "wv70dipj", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }), scrubSearchError(error.message, baseUrl));
   }
   return new GalleyError(
     "internal",
-    "Live search data couldn't be fetched just now. Try again shortly.",
+    say({ id: "hjwvtgt7", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }),
     scrubSearchError(error instanceof Error ? error.message : String(error), baseUrl)
   );
 }
@@ -941,7 +942,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const { config } = await loadConfig(site, model, request);
 
       if (!config.domain) {
-        throw new GalleyError("invalid", "Enter your site's live domain (for example, example.com) to fetch search intelligence.");
+        throw new GalleyError("invalid", say({ id: "p0m3ke6e", defaultMessage: "Enter your site's live domain (for example, example.com) to fetch search intelligence." }));
       }
 
       const routeIndex = await buildSiteRouteIndex(site, model);
@@ -1078,7 +1079,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async explore(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Enter a keyword or topic to explore.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "lcvjzlwh", defaultMessage: "Enter a keyword or topic to explore." }));
       const [model, { status, creds }] = await Promise.all([site.model(), resolveStatusAndCreds(site)]);
 
       if (!creds) {
@@ -1175,7 +1176,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async tuneEntry(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Name the keyword you want to tune this page for.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "nuduaisz", defaultMessage: "Name the keyword you want to tune this page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1185,7 +1186,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       if (held) throw new GalleyError("forbidden", held);
       const collection = model.collections.find((c) => c.id === entry.collection);
 
-      if (!collection) throw new GalleyError("invalid", "That file isn't part of a content collection.");
+      if (!collection) throw new GalleyError("invalid", say({ id: "c5ymbl5i", defaultMessage: "That file isn't part of a content collection." }));
       const page = readContentPage(entry, collection);
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
@@ -1295,7 +1296,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
     async draftGapPage(site, request) {
       const keyword = request.keyword.trim();
 
-      if (!keyword) throw new GalleyError("invalid", "Name the topic or keyword you want to draft a page for.");
+      if (!keyword) throw new GalleyError("invalid", say({ id: "m5h1gbm5", defaultMessage: "Name the topic or keyword you want to draft a page for." }));
       const client = await deps.writer.client();
 
       if (!client) throw noKeyError();
@@ -1304,7 +1305,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const collectionId = request.collection ?? suggested.collection;
       const collection = model.collections.find((c) => c.id === collectionId && c.kind === "entries" && c.create);
 
-      if (!collection) throw new GalleyError("invalid", "No writable collection is available to draft a new page in.");
+      if (!collection) throw new GalleyError("invalid", say({ id: "c50u3m1y", defaultMessage: "No writable collection is available to draft a new page in." }));
       const { config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
       const [serpTop, brandVoice, existingList] = await Promise.all([

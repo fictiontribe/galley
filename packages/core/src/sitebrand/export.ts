@@ -18,6 +18,7 @@ import { GalleyError } from "../errors";
 import { parseColor } from "./color";
 import { parseBrandFile } from "./schema";
 import type { BrandProposal, ScaleStep, SiteBrandFile, SourceManifest } from "./types";
+import { say } from "../messages/said";
 
 export const BUNDLE_KIND = "site-brand-bundle";
 export const DTCG_MEDIA_TYPE = "application/design-tokens+json";
@@ -37,13 +38,13 @@ export function exportBundle(brand: SiteBrandFile, guide: string | null, sources
 }
 
 export function readBundle(value: unknown): { brand: SiteBrandFile; guide: string | null; sources: SourceManifest } {
-  if (!value || typeof value !== "object") throw new GalleyError("invalid", "That file isn't a brand. Export one from a site's Brand screen first.");
+  if (!value || typeof value !== "object") throw new GalleyError("invalid", say({ id: "hnhmyfzg", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
   const raw = value as Partial<BrandBundle>;
 
-  if (raw.kind !== BUNDLE_KIND || raw.version !== 1) throw new GalleyError("invalid", "That file isn't a brand. Export one from a site's Brand screen first.");
+  if (raw.kind !== BUNDLE_KIND || raw.version !== 1) throw new GalleyError("invalid", say({ id: "w2eonxwm", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
   const parsed = parseBrandFile(raw.brand);
 
-  if (!parsed.ok) throw new GalleyError("invalid", `That brand file can't be used: ${parsed.problem}.`);
+  if (!parsed.ok) throw new GalleyError("invalid", say({ id: "j6b2bzeo", defaultMessage: "That brand file can't be used: {problem}." }, { problem: parsed.problem }));
   const guide = typeof raw.guide === "string" ? raw.guide.slice(0, 100_000) : null;
   const sources: SourceManifest = raw.sources && raw.sources.version === 1 && Array.isArray(raw.sources.sources) ? { version: 1, sources: raw.sources.sources.slice(0, 40).map((s) => ({ ...s, stored: "outside" as const, file: undefined as never })) } : { version: 1, sources: [] };
 

@@ -21,6 +21,8 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import { GalleyError } from "../errors";
+import type { Said } from "../messages/said";
+import { say } from "../messages/said";
 
 export interface ResolvedAddress {
   address: string;
@@ -61,8 +63,8 @@ export interface GuardOptions {
 }
 
 export class OutboundRefused extends GalleyError {
-  constructor(message: string, detail?: string) {
-    super("invalid", message, detail);
+  constructor(said: Said | string, detail?: string) {
+    super("invalid", said, detail);
     this.name = "OutboundRefused";
   }
 }
@@ -147,14 +149,14 @@ function describeHost(url: URL): string {
 /** Checks an address before any connection is made; returns the address to connect to. */
 export async function checkTarget(url: URL, options: GuardOptions, resolve: Resolver): Promise<ResolvedAddress | null> {
   if (url.protocol !== "https:" && !(options.allowHttp && url.protocol === "http:")) {
-    throw new OutboundRefused("Only secure (https://) addresses can be used here.", url.protocol);
+    throw new OutboundRefused(say({ id: "hwwgbgkg", defaultMessage: "Only secure (https://) addresses can be used here." }), url.protocol);
   }
-  if (url.username || url.password) throw new OutboundRefused("The address can't include a user name or password.");
+  if (url.username || url.password) throw new OutboundRefused(say({ id: "d67kuz6q", defaultMessage: "The address can't include a user name or password." }));
   const host = describeHost(url).toLowerCase().replace(/\.$/, "");
 
-  if (!host) throw new OutboundRefused("The address has no host name.");
-  if (options.allowHost && !options.allowHost(host)) throw new OutboundRefused(`${host} isn't an address this provider uses.`, host);
-  if (options.defaultPortOnly && url.port !== "") throw new OutboundRefused("The address can't name a port.", url.port);
+  if (!host) throw new OutboundRefused(say({ id: "m3x2zjux", defaultMessage: "The address has no host name." }));
+  if (options.allowHost && !options.allowHost(host)) throw new OutboundRefused(say({ id: "ptmu3i6e", defaultMessage: "{host} isn't an address this provider uses." }, { host }), host);
+  if (options.defaultPortOnly && url.port !== "") throw new OutboundRefused(say({ id: "xr58u7c2", defaultMessage: "The address can't name a port." }), url.port);
   let addresses: ResolvedAddress[];
 
   if (isIP(host)) {
@@ -163,15 +165,15 @@ export async function checkTarget(url: URL, options: GuardOptions, resolve: Reso
     try {
       addresses = await resolve(host);
     } catch (error) {
-      throw new OutboundRefused(`${host} couldn't be found. Check the address.`, error instanceof Error ? error.message : String(error));
+      throw new OutboundRefused(say({ id: "paz99qb1", defaultMessage: "{host} couldn't be found. Check the address." }, { host }), error instanceof Error ? error.message : String(error));
     }
   }
-  if (!addresses.length) throw new OutboundRefused(`${host} couldn't be found. Check the address.`);
+  if (!addresses.length) throw new OutboundRefused(say({ id: "b24ygpy0", defaultMessage: "{host} couldn't be found. Check the address." }, { host }));
   if (!options.allowPrivate) {
     const blocked = addresses.find((item) => !isPublicAddress(item.address));
 
     if (blocked) {
-      throw new OutboundRefused(`${host} points to a private or local network address, so the server won't send requests there.`, `${host} → ${blocked.address}`);
+      throw new OutboundRefused(say({ id: "xi5ii84d", defaultMessage: "{host} points to a private or local network address, so the server won't send requests there." }, { host }), `${host} → ${blocked.address}`);
     }
   }
   return addresses[0]!;
@@ -212,7 +214,7 @@ export const nodeTransport: Transport = (url, init, pinned, limits) =>
         response.on("data", (chunk: Buffer) => {
           size += chunk.length;
           if (size > limits.maxBytes) {
-            fail(new OutboundRefused("The answer was larger than expected, so it wasn't read.", `> ${limits.maxBytes} bytes`));
+            fail(new OutboundRefused(say({ id: "d1kvarsi", defaultMessage: "The answer was larger than expected, so it wasn't read." }), `> ${limits.maxBytes} bytes`));
             return;
           }
           chunks.push(chunk);
@@ -229,7 +231,7 @@ export const nodeTransport: Transport = (url, init, pinned, limits) =>
     );
 
     request.on("error", fail);
-    request.setTimeout(limits.timeoutMs, () => fail(new OutboundRefused("The other server took too long to answer.", `timeout ${limits.timeoutMs} ms`)));
+    request.setTimeout(limits.timeoutMs, () => fail(new OutboundRefused(say({ id: "h14pdkuc", defaultMessage: "The other server took too long to answer." }), `timeout ${limits.timeoutMs} ms`)));
     if (init.body !== undefined) request.write(init.body);
     request.end();
   });
@@ -248,7 +250,7 @@ export function createGuardedFetch(deps: { resolve?: Resolver; transport?: Trans
     try {
       url = new URL(raw);
     } catch {
-      throw new OutboundRefused("That isn't a web address.", raw.slice(0, 200));
+      throw new OutboundRefused(say({ id: "qnevkjxm", defaultMessage: "That isn't a web address." }), raw.slice(0, 200));
     }
     const limits = { timeoutMs: options.timeoutMs ?? 8000, maxBytes: options.maxBytes ?? 1024 * 1024 };
     const firstHost = describeHost(url).toLowerCase();
@@ -258,12 +260,12 @@ export function createGuardedFetch(deps: { resolve?: Resolver; transport?: Trans
       const response = await transport(url, init, pinned, limits);
 
       if (response.status < 300 || response.status >= 400 || !response.headers.location) return response;
-      if (hop >= (options.maxRedirects ?? 2)) throw new OutboundRefused("The address kept redirecting, so it wasn't followed.");
+      if (hop >= (options.maxRedirects ?? 2)) throw new OutboundRefused(say({ id: "dty6amfw", defaultMessage: "The address kept redirecting, so it wasn't followed." }));
       const next = new URL(response.headers.location, url);
 
       if (describeHost(next).toLowerCase() !== firstHost) {
         if (!options.allowCrossHostRedirects) {
-          throw new OutboundRefused(`The address redirected to another site (${describeHost(next)}), so it wasn't followed.`, next.origin);
+          throw new OutboundRefused(say({ id: "c7c0ogps", defaultMessage: "The address redirected to another site ({value1}), so it wasn't followed." }, { value1: describeHost(next) }), next.origin);
         }
         if (init.headers) {
           const scrubbed: Record<string, string> = {};
