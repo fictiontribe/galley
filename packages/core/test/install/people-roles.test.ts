@@ -307,4 +307,21 @@ describe("a state file kept by an older version or edited by hand", () => {
     writeFileSync(file, `${JSON.stringify({ ...state, customRoles: "not a list" }, null, 2)}\n`);
     expect(createPeople(await openInstallState(home)).roles()).toEqual([]);
   });
+
+  it("opens one #143 wrote: its roles, policies and preferences are dropped, and everyone keeps their role", async () => {
+    const { home, join } = await withOwner();
+    const ed = await join("ed@example.com", { role: "contributor" }, "Ed");
+    const file = joinPath(home, STATE_FILE);
+    const state = JSON.parse(readFileSync(file, "utf8")) as { customRoles: unknown[]; accounts: Array<Record<string, unknown>> };
+    const policy = { preset: "simple", allowedItems: ["home", "proof", "content", "media"], allowCustomizeSidebar: true };
+
+    state.customRoles = [{ id: "role_writer1", name: "Writer", description: "", baseRole: "contributor", sidebar: policy, createdAt: "2026-12-07T21:00:00.000Z", updatedAt: "2026-12-07T21:00:00.000Z" }];
+    Object.assign(state.accounts.find((account) => account.id === ed.id)!, { customRoleId: "role_writer1", customRoleName: "Writer", sidebarPolicy: policy, sidebarPreference: { mode: "simple", order: ["media"], hidden: [] } });
+    writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
+    const again = createPeople(await openInstallState(home));
+
+    expect(again.roles()).toEqual([]);
+    expect(again.session(ed.id)).toMatchObject({ role: "contributor", sidebar: null });
+    expect(again.session(ed.id)?.customRole).toBeUndefined();
+  });
 });
