@@ -20,6 +20,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "a3yeqwxp": {
+    "message": "Single-file .mjs recipe",
+    "description": "On a blueprint's card in the Plugins screen's Directory: what AI makes from it, one .mjs file (a JavaScript file).",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "a4kcpels": {
     "message": "Spent: {cost} ({tokens, number} tokens)",
     "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
@@ -48,6 +55,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a70rb79m": {
+    "message": "Copy agent prompt",
+    "description": "Button in the Create a plugin with AI dialog: copies a prompt to paste into an AI coding agent. Keep it short.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
   "a7da4y4r": {
     "message": "{count, plural, one {# file is waiting in Proof. Publish to keep it.} other {# files are waiting in Proof. Publish to keep them.}}",
     "description": "Toast after the brand was saved. {count} is how many of the site's files it wrote. Proof is the screen of changes waiting to be published; Publish puts them live. Glossary terms.",
@@ -67,6 +81,13 @@
     "description": "Brand screen, after what a font is shown in: the font came inside a PDF someone added.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "abna611q": {
+    "message": "Add an assistant tool create_linear_issue that creates a Linear issue with title, description, and team ID using a Linear API key stored as a secret setting, gated behind a toggle setting.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Linear Editorial Task Tool blueprint. The person reads and edits it, then AI writes the plugin from it. Keep create_linear_issue as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "acce8vjs": {
@@ -118,6 +139,13 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "ah93eqd7": {
+    "message": "Publish hook",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a step that runs when the site is published). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "aj2nos4y": {
     "message": "Estimated cost: ~{credits, plural, one {# credit} other {# credits}}",
     "description": "Headline of the translate dialog's estimate, paid with Galley AI credits. {credits} is about how many credits it costs.",
@@ -151,6 +179,34 @@
     "description": "Checkbox on the Glossary tab: the term stays as it is in every translation.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "apz9dohu": {
+    "message": "Create a plugin with AI",
+    "description": "Title of the dialog that turns a description into a plugin, written by AI.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "aq8cp64h": {
+    "message": "{action, select, inspect {Inspect} setUp {Set up} configure {Configure} other {Details}}",
+    "description": "Button at the foot of a plugin's card that opens its details. inspect: it has a problem; setUp: a setting it needs is missing; configure: it has settings; other: it has none. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
+  "arhsqu11": {
+    "message": "the assistant",
+    "description": "The assistant (the AI you chat with), in \"Shows up in …\" on a plugin's details. Lower case in running text. Glossary term.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "asnep6mn": {
+    "message": "{kinds}: {names}",
+    "description": "A line in a plugin's details: what it adds, then their names. {kinds} is a count, like \"2 image generators\"; {names} is a list, like \"OpenRouter and Pictures\".",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "asrvfdlc": {
@@ -188,11 +244,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "awo75yac": {
+    "message": "Switched off",
+    "description": "Toast title after a plugin's on/off setting is switched off; the toast's body is the setting's name.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "ax4nis84": {
     "message": "Change {name}",
     "description": "Screen reader label of a brand color's color picker. {name} is the color's own name in the brand, such as \"Harbour blue\".",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ay4yjla8": {
+    "message": "2. Default-export a plain {type} object with {nameField}, {displayNameField}, {descriptionField}, {versionField}, and {apiField}.",
+    "description": "Step 2 of the prompt Create a plugin with AI writes for an AI coding assistant. Every value is code in backticks: {type} is `GalleyPlugin`, the others are its fields, like `name` and `apiVersion: 1`.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "aysg8ewl": {
+    "message": "Adds a Notion destination to the Forms screen so every contact or lead form submission creates a new row in your chosen Notion database.",
+    "description": "What the Notion Form Destination plugin does, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "b0eg15fc": {
@@ -223,6 +300,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "b7og6bno": {
+    "message": "Use {plugin}",
+    "description": "Screen-reader label of a plugin's on/off switch. {plugin} is the plugin's name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "b9f5nlu7": {
     "message": "That export is over 200 MB, more than can be uploaded here. Export posts and pages separately ({menu} lets you choose), or use the command line.",
     "description": "Error in Bring your WordPress site when the export file is too big to upload. {menu} is WordPress's “Tools › Export”, as WordPress shows it in your language.",
@@ -235,6 +319,13 @@
     "description": "Link on the Brand screen that opens Proof, the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "beawsatd": {
+    "message": "Cancel",
+    "description": "Button that closes the box for a plugin's secret setting without saving.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "beqjtvsu": {
@@ -286,11 +377,39 @@
       "src/features/brand/words.ts"
     ]
   },
+  "blg71mbj": {
+    "message": "Data sources",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (offer values to pick in fields, like products). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "bmph9jpi": {
     "message": "Use an export file instead",
     "description": "Button in Bring your WordPress site, when the address can't be read, that switches to dropping an export file.",
     "files": [
       "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "bmuer61e": {
+    "message": "{count, plural, one {# script} other {# scripts}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A script is third-party code added to the site's pages (Glossary: Scripts).",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "bn81klru": {
+    "message": "Explore the community directory or build a custom plugin with AI.",
+    "description": "Under \"No plugins installed yet.\" on the Plugins screen.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "bnan6j4x": {
+    "message": "{count, plural, one {# host to put sites online} other {# hosts to put sites online}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A host is a service that puts sites on the internet, like Cloudflare.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "brsrayr2": {
@@ -314,11 +433,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "buggnq9t": {
+    "message": "Scripts › Add a script",
+    "description": "The Scripts screen and its Add a script dialog, in \"Shows up in …\" on a plugin's details. Glossary: Scripts.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "buli0nmm": {
     "message": "Check each one. Nothing goes live until you publish.",
     "description": "Under Proof's heading for someone who publishes.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "burdmqtw": {
+    "message": "Plugins views",
+    "description": "Screen-reader label of the Plugins screen's tabs (Installed, Directory).",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "buwlblbt": {
@@ -377,6 +510,27 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "c0l85pwk": {
+    "message": "Reset filter",
+    "description": "Button that clears the Plugins screen's filter. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "c4yn0ud5": {
+    "message": "Create with AI",
+    "description": "Button on the empty Installed tab of the Plugins screen: opens Create a plugin with AI. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "c5bjtmwv": {
+    "message": "{count, plural, other {+# more}}",
+    "description": "Last chip on a plugin's card, when it adds more kinds of things than the card shows. {count} is how many more. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
   "c60xekwk": {
     "message": "Shown in language selectors and the editor.",
     "description": "Under the Add a language dialog's name field. The editor is this app.",
@@ -419,11 +573,25 @@
       "src/features/import/logic.ts"
     ]
   },
+  "c9y8cljc": {
+    "message": "Not set",
+    "description": "A plugin's optional secret setting (a key or token) that has no value yet. In the plugin's details.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "caaeo07p": {
     "message": "Translate",
     "description": "Button on a page's row on the Languages screen: translate it with AI.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "cazvdkg9": {
+    "message": "Add a read-only assistant tool that audits all blog posts for missing descriptions, duplicate titles, and word count, returning a concise report.",
+    "description": "The idea the Assistant tool chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "cb5rtd76": {
@@ -438,6 +606,13 @@
     "description": "Screen reader name of the row of four steps at the top of Bring your WordPress site.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cbn0qk01": {
+    "message": "View source",
+    "description": "Button-style link on a plugin's card in the Plugins screen's Directory: opens its code in the Galley repository. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "cbrk4cx5": {
@@ -468,11 +643,25 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "ceexh0xv": {
+    "message": "Included with your Galley AI credits",
+    "description": "In place of the OpenRouter plugin's key, when Galley Cloud provides the AI. Glossary: Galley AI credits (\"Galley\" stays English).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "cfmwv95l": {
     "message": "The brand file can't be read.",
     "description": "Brand screen when the site's brand file is damaged; the server's reason shows under it.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "cfx75d67": {
+    "message": "In Galley's repository",
+    "description": "On a plugin's card in the Plugins screen's Directory: its code is in the Galley project's public repository, to read or copy.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "chgxspc0": {
@@ -494,6 +683,13 @@
     "description": "Title of the dialog that adds a content language to the site (Languages screen).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "cjt7umq7": {
+    "message": "Pick live records from an Airtable base inside content forms.",
+    "description": "One-line summary of the Airtable Field Data Source plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "ck3rdm9w": {
@@ -545,6 +741,20 @@
       "src/features/import/RunStep.tsx"
     ]
   },
+  "cpq6yje9": {
+    "message": "Copy details",
+    "description": "Button under a plugin's technical details: copies them, for a bug report. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
+  "cqnjcac3": {
+    "message": "Install a plugin…",
+    "description": "Item in the Plugins screen's Add plugin menu: opens the Install a plugin dialog. Glossary: Install.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
@@ -571,6 +781,13 @@
     "description": "Link on Bring your WordPress site's first step that leaves the import for Site home.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cw4cvqf2": {
+    "message": "Post a concise changelog summary to your team channel on publish.",
+    "description": "One-line summary of the Slack / Discord Publish Notifier plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "cwz3qe49": {
@@ -601,6 +818,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "cxqjsdx8": {
+    "message": "Plugin API docs",
+    "description": "Link in the Create a plugin with AI dialog to the documentation for plugin authors.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
   "cy87yusr": {
     "message": "seen on {pages}",
     "description": "Brand screen, after a contrast pair: the pages it was seen on. {pages} is a list of page addresses, such as \"/, /pricing/\". Lower case.",
@@ -620,6 +844,13 @@
     "description": "Brand screen section heading: the brand's fonts and text sizes (typography). Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "d1el3rd0": {
+    "message": "Add a form destination that forwards submissions to a custom webhook URL (stored as a secret setting) with a clean JSON payload.",
+    "description": "The idea the Form destination chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it. JSON is a format name.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "d1psjiyd": {
@@ -671,6 +902,20 @@
       "src/features/import/logic.ts"
     ]
   },
+  "dbotw4d4": {
+    "message": "Then restart the app: a plugin added with the command shows up here after a restart. This window stays signed in.",
+    "description": "Under the command in the Install a plugin dialog, when the app runs on this computer.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "dc0h2f67": {
+    "message": "Settings",
+    "description": "Heading and screen-reader label of the settings section in a plugin's details.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
   "dcquq21v": {
     "message": "Search saved segments…",
     "description": "Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.",
@@ -683,6 +928,13 @@
     "description": "Error in the apply dialog when the plan for writing the brand into the site can't be made.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "dfmowjr4": {
+    "message": "Command",
+    "description": "Screen-reader label of the shell command that installs a plugin, in the Install a plugin dialog.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
     ]
   },
   "dicx3diu": {
@@ -699,11 +951,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dl0kk8vm": {
+    "message": "Built a plugin for Galley? <link>Submit it to the community directory</link>.",
+    "description": "At the foot of the Plugins screen's Directory. <link> opens a GitHub discussion where people suggest their plugin for the directory.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "dl1q7s7t": {
     "message": "Stored in <code>{file}</code>. Exact matches are reused automatically for <strong>0 AI credits ($0.00)</strong> and offered as one-click pills while editing manually.",
     "description": "At the top of the Languages screen's Translation memory tab (glossary term: saved translations). {file} is a file name in code type; <strong> is bold. “Pills” are the small buttons that insert a saved translation.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dn6td7wd": {
+    "message": "An afterPublish hook that sends the commit message, author, and changed pages to a Slack or Discord incoming webhook stored as a secret setting.",
+    "description": "What the Slack / Discord Publish Notifier plugin does, on its card in the Plugins screen's Directory. Keep afterPublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "dnh6e0hm": {
@@ -755,6 +1021,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "drtwp7in": {
+    "message": "Add a privacy-first analytics script integration (Fathom or Plausible) to the Scripts screen with a required site/domain setting, necessary consent level, and deferred head script snippet.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Fathom / Plausible Analytics blueprint. The person reads and edits it, then AI writes the plugin from it.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "ds0svtmb": {
+    "message": "Switched on",
+    "description": "Toast title after a plugin's on/off setting is switched on; the toast's body is the setting's name.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "dsotpva9": {
     "message": "The site’s address",
     "description": "Hidden label of Bring your WordPress site's address box: the old WordPress site's address.",
@@ -762,11 +1042,25 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "dtfputsd": {
+    "message": "Add a beforePublish hook that checks changed pages for broken internal links or TODO placeholders and stops the publish with a plain message.",
+    "description": "The idea the Publish check chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it. Keep beforePublish as written: a code name.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "dtyh0p9l": {
     "message": "That change couldn't be kept: {reason}",
     "description": "Error on the Brand screen when an edit to the brand couldn't be saved. {reason} is the server's own message.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "dun3zq09": {
+    "message": "Importer",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (brings a site in from another CMS). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "dw3mw0po": {
@@ -790,11 +1084,25 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "dwqmqyqz": {
+    "message": "{hook, select, beforePublish {A step that checks each publish first} afterPublish {A step that runs after each publish} afterDeploy {A step that runs after each time the site is put online} onSubmission {A step that runs on each form submission} other {A step that runs on “{hook}”}}",
+    "description": "What a plugin adds: one step the app runs at a certain moment. On its card and in its details. {hook} is the moment's code name, shown only in the last branch, for a moment this version doesn't know.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "dxfov1me": {
     "message": "{count, plural, one {Show all #} other {Show all #}}",
     "description": "Link-style button that shows every redirect on the WordPress import's report. {count} is how many.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "dxlrzlze": {
+    "message": "Image generator",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (makes images from a description). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "dxugf38i": {
@@ -874,6 +1182,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "e4qa0m3z": {
+    "message": "Remove",
+    "description": "Button that removes the value of a plugin's secret setting (a key or token). Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "e5qntlq0": {
     "message": "Nothing to publish",
     "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
@@ -930,6 +1245,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "ehmphqdx": {
+    "message": "Migrate posts, pages, media, and redirects in four steps.",
+    "description": "One-line summary of the WordPress Importer plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "ehs94sfy": {
     "message": "Couldn't read the brand",
     "description": "Toast title when reading the brand from the site failed.",
@@ -963,6 +1285,20 @@
     "description": "Screen reader name of the Pages tab's menu that filters pages by translation status.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "en5qfn0c": {
+    "message": "Contributes a Stripe product data source and a read-only assistant lookup tool so pricing tables stay in sync with your live Stripe catalog.",
+    "description": "What the Stripe Product Picker plugin does, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "en8yes6t": {
+    "message": "AI & Media",
+    "description": "Category filter in the Plugins screen's Directory: plugins that generate images and video. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "eo1mi0gg": {
@@ -1049,6 +1385,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ewmbobb9": {
+    "message": "Multi-model image and video generation on one key.",
+    "description": "One-line summary of the OpenRouter plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "exwo68vj": {
     "message": "{count, plural, one {# SEO title kept.} other {# SEO titles kept.}}",
     "description": "Under “Search rankings” before an import. {count} is how many page titles set for search engines come across.",
@@ -1061,6 +1404,27 @@
     "description": "Button beside a next step on the WordPress import's report: run the import again.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "f12ac56b": {
+    "message": "Add a Stripe product dataSource and a read-only lookup_stripe_product assistant tool using a restricted Stripe read-only API key (secret setting) to search active products and their prices.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Stripe Product Picker blueprint. The person reads and edits it, then AI writes the plugin from it. Keep dataSource and lookup_stripe_product as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "f2t2a7zl": {
+    "message": "{count, plural, one {# kind of site it can read} other {# kinds of site it can read}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A kind of site is a framework the app can open and edit, like Astro.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "f35phqri": {
+    "message": "{count, plural, one {# importer} other {# importers}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). An importer brings a site in from another CMS, like WordPress.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "f3bfbz9r": {
@@ -1119,6 +1483,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "f9f38z67": {
+    "message": "Zero dependencies",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (the plugin needs no other packages). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "fa56h08k": {
     "message": "Actions",
     "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
@@ -1145,6 +1516,13 @@
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fd0xdu1a": {
+    "message": "App settings › Images",
+    "description": "A screen and its section, in \"Shows up in …\" on a plugin's details. Glossary: App settings.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "fend4vx7": {
@@ -1180,6 +1558,13 @@
     "description": "Under a Site settings field whose value was changed, when Galley found no value of its own in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fgza4o6l": {
+    "message": "Required",
+    "description": "Beside the name of a plugin's setting that it needs. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "fhfz32yx": {
@@ -1238,6 +1623,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "fle5nfrx": {
+    "message": "Steps that {steps}",
+    "description": "What a plugin adds: several steps the app runs at certain moments. {steps} is a list, like \"checks each publish first and runs after each publish\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "flyc048v": {
     "message": "See version history",
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
@@ -1252,11 +1644,32 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "fmkqxsb7": {
+    "message": "Set · ends in <mono>{hint}</mono>",
+    "description": "A plugin's secret setting (a key or token) that has a value, never shown: only its last four characters. {hint} is those characters, like \"4f2a\", in code type.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "fn08wqla": {
+    "message": "Couldn’t turn {plugin} on",
+    "description": "Toast title when switching a plugin on failed. {plugin} is its name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "fnhtijkq": {
     "message": "Loading",
     "description": "Screen reader label of the spinner while the Brand screen loads.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fp8p19ls": {
+    "message": "AI tools",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (actions the assistant can take in chat). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "fp9b20uu": {
@@ -1294,6 +1707,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "ft8pjwqg": {
+    "message": "Set",
+    "description": "A plugin's secret setting (a key or token) that has a value, never shown.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "fto1tqah": {
     "message": "{first} and {count, plural, one {# more} other {# more}}",
     "description": "Brand screen: where a value came from, the first place (such as \"measured on the home page\") and how many others.",
@@ -1315,6 +1735,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "fyows41t": {
+    "message": "{plugin} settings",
+    "description": "Screen-reader label of the group of a plugin's settings in its details. {plugin} is the plugin's name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "fzrcrkld": {
     "message": "Choose another file",
     "description": "Button in the export file drop area, once a file was chosen: pick a different one.",
@@ -1329,11 +1756,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "g3xpkdz1": {
+    "message": "Install a plugin",
+    "description": "Title of the dialog that shows the command that installs a plugin. Glossary: Install.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "g575fv91": {
+    "message": "Couldn’t remove the {label}",
+    "description": "Toast title when removing a plugin's secret setting failed. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "gbgrhi9j": {
     "message": "Couldn’t save Translation Memory",
     "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gbmest7p": {
+    "message": "{count, plural, one {# plugin isn’t working: {names}.} other {# plugins aren’t working: {names}.}}",
+    "description": "At the top of the Plugins screen, when plugins have problems. {count} is how many; {names} is their names, a comma list, like \"OpenRouter, Shopify\".",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "gcly2ax7": {
@@ -1364,6 +1812,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "gg7elsfl": {
+    "message": "Add…",
+    "description": "Button that opens a box to paste the value of a plugin's secret setting that has none. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "ggddxykw": {
+    "message": "What it adds is in use now.",
+    "description": "Toast body after a plugin is switched on and works.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "gi1rpjgh": {
     "message": "Dark ground",
     "description": "Brand screen, color role label: a dark background (a dark band or footer).",
@@ -1385,11 +1847,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "gjvngpai": {
+    "message": "Add an afterPublish hook that checks for newly added Markdown posts in the blog collection and creates a draft broadcast in Buttondown via its API using a secret API key setting.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Newsletter Broadcast Hook blueprint. The person reads and edits it, then AI writes the plugin from it. Keep afterPublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "gk592xiu": {
     "message": "Detect again",
     "description": "Button in Site settings: read the site's files again to work out its settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gl22pm55": {
+    "message": "Inspect",
+    "description": "Button beside the line that says which plugins aren't working: opens the first one's details. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "glasdxuc": {
@@ -1404,6 +1880,13 @@
     "description": "Screen reader name of the Glossary tab's menu: the site's content language the preferred translation is for.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "glh8aijl": {
+    "message": "Adds a controlled assistant tool (gated by an explicit toggle) that creates a Linear issue linked to the current page when requested in chat.",
+    "description": "What the Linear Editorial Task Tool plugin does, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "glhfck76": {
@@ -1469,6 +1952,20 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "gtuj06vx": {
+    "message": "An afterPublish hook that detects newly published blog posts and creates a draft email in Buttondown or Kit using the post title, standfirst, and URL.",
+    "description": "What the Newsletter Broadcast Hook plugin does, on its card in the Plugins screen's Directory. Keep afterPublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "gv55b32m": {
+    "message": "From npm, a local folder, or a .tgz file. Leave empty to copy the command template.",
+    "description": "Under the box in the Install a plugin dialog. npm is the package registry; a .tgz file is a packed package.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
   "gw4cgpuq": {
     "message": "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
     "description": "Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead} and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and {xDefault} are link attributes, {manifest} is a file name.",
@@ -1490,6 +1987,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "h0mt4t1c": {
+    "message": "{plugin} is on",
+    "description": "Toast title after a plugin is switched on. {plugin} is its name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "h0sar19z": {
     "message": "Measured {pages}. {count, plural, other {# things match the brand.}}",
     "description": "Under the title of the dialog comparing the site's pages with its brand. {pages} is a list of page addresses (e.g. \"/, /pricing/\"); {count} how many colors and fonts match. English says \"things\" for every number.",
@@ -1497,11 +2001,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "h0vxpp6h": {
+    "message": "{names} and {count, plural, other {# more}}",
+    "description": "The names of what a plugin adds, when there are too many to list: the first three, then how many more. {names} is a comma list, like \"GTM, GA4, Meta Pixel\"; {count} is how many are left out.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "h2otqrxv": {
     "message": "Lines",
     "description": "Brand screen, color role label: the color of borders and rules.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "h3x6cher": {
+    "message": "Browse directory",
+    "description": "Button on the empty Installed tab of the Plugins screen: opens the Directory tab. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "h58e50dc": {
@@ -1546,11 +2064,32 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "hb7i3595": {
+    "message": "Commerce",
+    "description": "Category filter in the Plugins screen's Directory: plugins for shops. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "hb7olqwl": {
     "message": "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
     "description": "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "hbpi8sgn": {
+    "message": "No plugins installed yet.",
+    "description": "Title on the Plugins screen's Installed tab when there are no plugins.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "hbpz6j9n": {
+    "message": "Try clearing your search, or switch to the directory to discover or generate one.",
+    "description": "Under \"No plugins match that filter.\" on the Plugins screen.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "hfusi8nb": {
@@ -1565,6 +2104,13 @@
     "description": "Toast title after a file or website was removed from the brand's material. {name} is its name.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "hg6c098o": {
+    "message": "{origin, select, builtin {Comes with the app — always on} computer {Added on this computer — always on} server {Added on this server — always on} other {Named by this site — always on}}",
+    "description": "Tooltip on \"Always on\" on a plugin's card, for a plugin that can't be turned off. Before the dash, where it came from, as in the Plugins screen's group headings (\"Comes with the app\").",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "hgij4h8c": {
@@ -1602,6 +2148,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "hivk2wfr": {
+    "message": "Cookieless privacy analytics in the Scripts picker.",
+    "description": "One-line summary of the Fathom / Plausible Analytics plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "hjmmd8bk": {
     "message": "Couldn't read the brand",
     "description": "Error on the Brand screen when reading the brand failed.",
@@ -1609,11 +2162,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "hk02x2z9": {
+    "message": "Registers a privacy-first analytics script integration with a Site ID setting and clean script snippet that loads without a cookie banner.",
+    "description": "What the Fathom / Plausible Analytics plugin does, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "hrnz9d91": {
     "message": "Corners",
     "description": "Brand screen subheading: the brand's corner roundings. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hsuou4dt": {
+    "message": "No plugins match that filter.",
+    "description": "Title on the Plugins screen's Installed tab when no plugin matches the filter.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "hv2atinb": {
@@ -1630,11 +2197,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "hw1k3jwo": {
+    "message": "Directory",
+    "description": "Tab on the Plugins screen: plugins to install or build with AI. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "hw1xvppm": {
     "message": "Apply",
     "description": "Main button of the dialog that writes the brand into the site, before its plan has loaded. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hyie2rsq": {
+    "message": "Follow Galley's plugin contract ({contract}):",
+    "description": "A line of the prompt Create a plugin with AI writes for an AI coding assistant, before its numbered steps. {contract} is code: \"apiVersion: 1\".",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "hymx4qos": {
@@ -1658,6 +2239,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "i2202mll": {
+    "message": "Copied",
+    "description": "The Copy details button in a plugin's details, after it copied them. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
   "i38gl5yw": {
     "message": "{count, plural, one {# version not sent} other {# versions not sent}}",
     "description": "Chip on a site: versions published in Galley but not yet sent to the site's host.",
@@ -1665,11 +2253,32 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "i3m7gxyk": {
+    "message": "Reference Stripe products and prices directly on landing pages.",
+    "description": "One-line summary of the Stripe Product Picker plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "i41g1m4w": {
+    "message": "Connect a Shopify Storefront to pick products and collections in forms, give the assistant store lookup tools, and verify product handles before publish.",
+    "description": "What the Shopify plugin does, on its card in the Plugins screen's Directory. Shopify Storefront is a product name; a product handle is Shopify's id for a product.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "i49nen16": {
     "message": "Open the editor",
     "description": "Link on Proof, when nothing is waiting, to the site's editor.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "i4evu2wa": {
+    "message": "Install",
+    "description": "Button on a plugin's card in the Plugins screen's Directory: shows the command that installs it. Glossary: Install. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "i6im3wpt": {
@@ -1693,11 +2302,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "i8hwrvwf": {
+    "message": "Adds to Galley",
+    "description": "Heading in a plugin's details, over the list of what it adds. Galley is the app's name.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
   "i9d2auq5": {
     "message": "Punctuation",
     "description": "Brand screen, voice: label for the site's punctuation rules. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "iaun31px": {
+    "message": "Built in",
+    "description": "On a plugin's card in the Plugins screen's Directory: it comes with the app, nothing to install. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "iavxkf6w": {
@@ -1719,6 +2342,13 @@
     "description": "Note under an image or video generator's form: the brand's direction for pictures, sent with the description. {direction} is that direction in the site's own words, shortened (e.g. \"Warm daylight, real workshops, no stock poses\"). Brand is the site's measured colors, fonts and voice.",
     "files": [
       "src/features/brand/BrandDirectionNote.tsx"
+    ]
+  },
+  "ick5u8u6": {
+    "message": "Copied",
+    "description": "The Copy button in the Install a plugin dialog, after it copied the command. Keep it short.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
     ]
   },
   "icnzqcaf": {
@@ -1763,11 +2393,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "iifbfqt4": {
+    "message": "Copy",
+    "description": "Button in the Install a plugin dialog that copies the command. Keep it short.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
   "iip50qc7": {
     "message": "Target language",
     "description": "Label of the Translation memory tab's menu of the site's content languages.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "iiwax7nd": {
+    "message": "{article, select, an {That doesn’t look like an {label}} other {That doesn’t look like a {label}}}{stop, select, none {} other {.}}",
+    "description": "Error under a plugin's setting whose value isn't in the form the plugin expects. {label} is the setting's name from the plugin, like \"API key\". {article} picks English \"a\" or \"an\": your branches may be the same. {stop} is none when the name already ends in \"…\", else period.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "ijazahft": {
@@ -1777,11 +2421,32 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "ijjm94t3": {
+    "message": "New {label}",
+    "description": "Screen-reader label of the box for a new value of a plugin's secret setting. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "ikt3tj5x": {
+    "message": "AI Blueprint",
+    "description": "On a blueprint's card in the Plugins screen's Directory, as its badge and where a plugin's author would be: a ready idea for a plugin that AI writes for you. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "ilhp5wij": {
     "message": "Couldn’t add language",
     "description": "Error title in the Add a language dialog.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "imf8zw4l": {
+    "message": "From a plugin that isn’t active: {kind}",
+    "description": "In place of a form destination or a script in the Forms and Scripts screens, when the plugin that adds it is switched off or gone. {kind} is the thing's code name, like \"fathom\".",
+    "files": [
+      "src/features/plugins/catalog.ts"
     ]
   },
   "ip02e4n2": {
@@ -1796,6 +2461,13 @@
     "description": "Brand screen, color role label: the text color used on the dark ground.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "ir2xxvk7": {
+    "message": "{place, select, server {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this server — its files and its keys. Add only plugins you trust, as you would any program.} other {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this computer — its files and its keys. Add only plugins you trust, as you would any program.}}",
+    "description": "About plugins, on the Plugins screen and in the Install a plugin dialog. <strong> is in bold. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
     ]
   },
   "itlduzbd": {
@@ -1873,6 +2545,13 @@
     "description": "Brand screen heading while the brand (colors, fonts, voice) is read from the site or from added files.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "j9yq5nye": {
+    "message": "Cancel",
+    "description": "Button that closes the Create a plugin with AI dialog.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
   "jabreo5w": {
@@ -1966,6 +2645,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "jpn65ioi": {
+    "message": "Paste it first.",
+    "description": "Error under the box for a plugin's secret setting (a key or token) when Save is pressed with it empty.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "jpt6d83o": {
+    "message": "Configure",
+    "description": "Button on an installed plugin's card in the Plugins screen's Directory: opens its settings. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "jqq0hm4j": {
     "message": "{count, plural, one {# site} other {# sites}}",
     "description": "How many sites a group on the Sites screen holds, beside its name.",
@@ -1980,6 +2673,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "jrm7pb65": {
+    "message": "Form destination",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds: where a form's submissions go (Glossary: Destination). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "js2lr0qe": {
     "message": "Nothing about the site changes",
     "description": "Point under \"Read it from this site\": reading the brand doesn't edit the site.",
@@ -1992,6 +2692,13 @@
     "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jv62vy7m": {
+    "message": "{count, plural, one {# data source for fields} other {# data sources for fields}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A data source offers values to pick in a field, like products from a shop.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "jv91wem7": {
@@ -2076,6 +2783,13 @@
     "description": "Tooltip on the Brand screen's \"Declared\" chip. Material is the files someone added (guidelines, logos).",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "k3yabgbq": {
+    "message": "{place, select, server {Plugins a site names in its settings file load only for that site, and can’t change the image or video generator, which is chosen for the whole app. On this shared server they stay off unless whoever runs it allows them.} other {Plugins a site names in its settings file load only for that site, and can’t change the image or video generator, which is chosen for the whole app. On a shared server that people sign in to, they stay off unless whoever runs it allows them.}}",
+    "description": "About plugins, on the Plugins screen and in the Install a plugin dialog, after \"A plugin is code that runs inside this app…\". server: in a hosted editor (the app runs on a server); other: the app runs on this computer, and the last sentence is about running it on a server instead.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
     ]
   },
   "k4h52q59": {
@@ -2183,6 +2897,41 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "kb9v8l8j": {
+    "message": "Couldn’t copy to clipboard",
+    "description": "Toast title when the Create a plugin with AI dialog couldn't copy the prompt.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "kbupid7v": {
+    "message": "Build “{query}” with AI",
+    "description": "Button when nothing in the Plugins screen's Directory matches the search: opens Create a plugin with AI with the search filled in. {query} is what the person searched for.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "kda6yr9b": {
+    "message": "Active",
+    "description": "Status filter on the Plugins screen's Installed tab: plugins in use. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "kdpr2vom": {
+    "message": "{label} is needed.",
+    "description": "Error under a plugin's setting left empty that the plugin needs. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "kf6hpaw2": {
+    "message": "Search plugins and blueprints",
+    "description": "Screen-reader label of the search box in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "kgxgyc3h": {
     "message": "Rebuild the page-builder pages",
     "description": "A next step on the WordPress import's report: pages made with a page builder (a WordPress layout plugin) to rebuild from this site's sections.",
@@ -2211,11 +2960,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kmlziyzg": {
+    "message": "3. Declare any API keys, tokens, or webhook URLs in {settingsField} with {secretField} (never hardcode credentials).",
+    "description": "Step 3 of the prompt Create a plugin with AI writes for an AI coding assistant. {settingsField} and {secretField} are code in backticks: `settings` and `secret: true`.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "knk87lr0": {
     "message": "Show fewer",
     "description": "Link-style button on the Brand screen that folds the list of contrast pairs back to the main ones.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "knnzq1pp": {
+    "message": "It can’t be changed here. Change it where the app is started, then restart the app.",
+    "description": "Under a plugin's setting that comes from the environment the app was started in.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "kpgx6s9g": {
+    "message": "Needs setup",
+    "description": "Yellow badge on a plugin's card and in its details: it is switched on, but a setting it needs is missing. Keep it short.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "kqpy8o6z": {
@@ -2260,6 +3030,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ktsmrb31": {
+    "message": "Official",
+    "description": "Badge on a plugin's card in the Plugins screen's Directory: made by the Galley project. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "ktyz94th": {
     "message": "Copied",
     "description": "The Copy Astro snippet button for a moment after it copied.",
@@ -2274,11 +3051,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kugr0qud": {
+    "message": "e.g. Post a summary to Slack whenever a page is published, or add a Notion destination for contact forms…",
+    "description": "Sample in the empty box of the Create a plugin with AI dialog. Slack and Notion are product names.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
   "kuukueie": {
     "message": "What to do next",
     "description": "Screen reader name of the numbered next steps on the WordPress import's report.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "kv5uhk2k": {
+    "message": "Publish check",
+    "description": "Chip in the Create a plugin with AI dialog that fills in an idea for a check that runs before each publish. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "kv8j1zhy": {
+    "message": "{why, select, below {It’s on, but not working yet — see the note below.} other {It’s on, but not working yet — open details to see why.}}",
+    "description": "Toast body after a plugin is switched on, when a problem or a missing setting still stops it. details: said on its card, where its details open from; below: said in its details, above the note that explains.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "kvre5xmp": {
+    "message": "Add the {label}",
+    "description": "Screen-reader label of the Add… button of a plugin's secret setting. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "kvvqfyus": {
@@ -2344,6 +3149,20 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "l0zic9vx": {
+    "message": "Command copied",
+    "description": "Read by screen readers after the Install a plugin dialog copied the command.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "l1eym37f": {
+    "message": "{hook, select, beforePublish {checks each publish first} afterPublish {runs after each publish} afterDeploy {runs after each time the site is put online} onSubmission {runs on each form submission} other {runs on “{hook}”}}",
+    "description": "One of a plugin's steps, in the list after \"Steps that …\" (several steps, so a verb agrees with a plural subject; English keeps \"checks\"). {hook} is the moment's code name, shown only in the last branch.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "l2mvkxmg": {
     "message": "Site settings",
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
@@ -2363,6 +3182,20 @@
     "description": "Toast title when the site's pages couldn't be measured, so the brand was read from the site's code alone.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "l6zuyipw": {
+    "message": "Build with Assistant",
+    "description": "Button in the Create a plugin with AI dialog: opens the site's editor with the prompt in the assistant's message box. Glossary: The assistant. Keep it short.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "l7jn3ffa": {
+    "message": "Search plugins & AI blueprints…",
+    "description": "Placeholder of the search box in the Plugins screen's Directory. A blueprint is a ready idea for a plugin that AI writes.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "la5nu3kk": {
@@ -2386,6 +3219,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ld418k8h": {
+    "message": "{origin, select, builtin {Comes with the app} computer {Added on this computer} server {Added on this server} other {Named by this site}}",
+    "description": "Where a plugin came from: a group heading on the Plugins screen, and the line under a plugin's name in its details. builtin: part of the app; computer and server: added with a command where the app runs; other: listed in the site's own settings file.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "ldjhfaeb": {
     "message": "Words",
     "description": "Brand screen table caption over the words the site prefers and the words it avoids.",
@@ -2398,6 +3238,13 @@
     "description": "Brand screen, pictures: label for the light in the brand's pictures (e.g. \"soft daylight\"). Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "lehzd9zj": {
+    "message": "Paste it into Claude Code, Cursor, or any coding agent.",
+    "description": "Toast body after Copy agent prompt. Claude Code and Cursor are product names.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
   "lfexrvgf": {
@@ -2426,6 +3273,27 @@
     "description": "Error on the Languages screen when the site's content languages can't be read.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lj79y1l8": {
+    "message": "Needs attention",
+    "description": "Status filter on the Plugins screen's Installed tab: plugins with a problem or a missing setting. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "ljgf8cht": {
+    "message": "Include any third-party service, trigger (before/after publish, form submission, assistant tool), or settings it needs.",
+    "description": "Under the box in the Create a plugin with AI dialog.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "llt5991n": {
+    "message": "Always on",
+    "description": "Where the on/off switch would be, on a plugin's card and in its details, for a plugin that can't be turned off. Keep it short.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "lnloa2ue": {
@@ -2463,11 +3331,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "lqvmupne": {
+    "message": "Capabilities when enabled",
+    "description": "Screen-reader label of the list of what a plugin adds, on the card of one that is switched off or not working.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
   "lr3txc8e": {
     "message": "Text direction",
     "description": "Screen reader name of the Add a language dialog's menu: which way the language's text runs.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ls6aly1d": {
+    "message": "{line}<sr>, shows up in {place}</sr>",
+    "description": "A line in a plugin's details that links to where it shows up; the part in <sr> is read only by screen readers. {line} is what it adds, like \"2 image generators: OpenRouter and Pictures\"; {place} is a screen, like \"App settings › Images\" or \"the assistant\".",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
     ]
   },
   "lsdyz28y": {
@@ -2526,6 +3408,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "lzzbxt5f": {
+    "message": "Removing",
+    "description": "Screen-reader label of the Remove button while a plugin's secret setting is being removed.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
@@ -2545,6 +3434,13 @@
     "description": "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "m61yphr3": {
+    "message": "Not working",
+    "description": "Red badge on a plugin's card and in its details: it is switched on, but a problem stops it. Keep it short.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "m6fay7le": {
@@ -2596,6 +3492,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "mik9cv56": {
+    "message": "{place, select, server {Set by this server’s environment · ends in <mono>{hint}</mono>} other {Set by this computer’s environment · ends in <mono>{hint}</mono>}}",
+    "description": "A plugin's secret setting (a key or token) whose value comes from the environment the app was started in, never shown: only its last four characters. {hint} is those characters, like \"4f2a\", in code type. server: the app runs on a server (a hosted editor).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "mjg3cqte": {
     "message": "Review them",
     "description": "Link button on the WordPress import's report that opens Redirects (glossary term) with the import's list.",
@@ -2610,6 +3513,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "mo0md7jt": {
+    "message": "Add a Notion form destination that creates a page in a Notion database on submission. Declare a Notion integration token (secret) and default database ID setting.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Notion Form Destination blueprint. The person reads and edits it, then AI writes the plugin from it.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "mp90tyzm": {
     "message": "Heading 1",
     "description": "Brand screen type scale label: the first-level heading's text style. Short.",
@@ -2622,6 +3532,27 @@
     "description": "Brand screen button on a file added to the brand: don't read it for the brand, but keep it. Short.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "mrf6tb76": {
+    "message": "5. Keep error messages short and plain, and verify the module has valid syntax before finishing.",
+    "description": "Step 5, the last, of the prompt Create a plugin with AI writes for an AI coding assistant.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "mrmw5dvq": {
+    "message": "Add plugin",
+    "description": "The Plugins screen's button that opens a menu to install a plugin or create one with AI, and the menu's screen-reader label. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "mul2qsiq": {
+    "message": "{plugin} is off",
+    "description": "Toast title after a plugin is switched off. {plugin} is its name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "mw4srzak": {
@@ -2650,6 +3581,13 @@
     "description": "Button that stops a running WordPress import; what already arrived is kept.",
     "files": [
       "src/features/import/RunStep.tsx"
+    ]
+  },
+  "mzh0hi5c": {
+    "message": "Quick starters",
+    "description": "Small heading over the chips in the Create a plugin with AI dialog that fill in an idea.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
   "n18hfdp1": {
@@ -2708,11 +3646,25 @@
       "src/features/import/logic.ts"
     ]
   },
+  "n8tq0m23": {
+    "message": "Overridden",
+    "description": "Under a plugin's name on its card: another plugin adds the same thing, and that one is used instead. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
   "n9ekfwpe": {
     "message": "{count, plural, one {Add # file} other {Add # files}}",
     "description": "Brand screen button that uploads the chosen files as brand material. {count} is how many.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "n9ykov37": {
+    "message": "Couldn’t load the plugins",
+    "description": "Title on the Plugins screen when the list of plugins couldn't be loaded.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "naex1vkq": {
@@ -2722,11 +3674,39 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "nagzvwma": {
+    "message": "Replace the {label}",
+    "description": "Screen-reader label of the Replace… button of a plugin's secret setting. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "nao3z782": {
+    "message": "{place, select, server {Plugins are added with a command on the server so installing executable code is always an intentional step.} other {Plugins are added with a command in your terminal so installing executable code is always an intentional step.}}",
+    "description": "Under the title of the Install a plugin dialog. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
   "nc6tu5vt": {
     "message": "Their words and images come across; their layouts are rebuilt from this site’s own sections, one page at a time with the assistant, after the import.",
     "description": "In the box about pages made with a page builder, on Bring your WordPress site's second step. Sections are the site's own building blocks for pages.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "ne507fn0": {
+    "message": "Package name or folder",
+    "description": "Label of the box in the Install a plugin dialog for what to install.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "nei9gc2l": {
+    "message": "Plugin prompt copied",
+    "description": "Toast title after Copy agent prompt in the Create a plugin with AI dialog.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
   "nflc1pwp": {
@@ -2748,6 +3728,13 @@
     "description": "Heading of one of the two ways to set up a site's brand: from files someone adds (guidelines, logos, notes).",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "nmvdhokq": {
+    "message": "Would add",
+    "description": "Heading in the details of a plugin that is switched off or not working, over the list of what it adds once it works.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
     ]
   },
   "nn7hc2a8": {
@@ -2806,6 +3793,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "nz5hamaa": {
+    "message": "{count, plural, one {# image generator} other {# image generators}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). An image generator makes images from a description.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "nz5mkka2": {
     "message": "This site has nowhere to keep {details}.",
     "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site (for example “excerpt and sticky”).",
@@ -2820,6 +3814,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "nzwm0mt7": {
+    "message": "Send form submissions straight into a Notion database.",
+    "description": "One-line summary of the Notion Form Destination plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "o0k6lmy9": {
     "message": "Needs translation",
     "description": "Option of the Languages screen's status filter: pages whose translation is missing or outdated.",
@@ -2832,6 +3833,13 @@
     "description": "Label of the Glossary tab's field for a word or name the site's translations treat a set way.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "o1co7qkn": {
+    "message": "Generate images with FLUX, Gemini, GPT Image, or Recraft and video clips with Veo or Kling through a single OpenRouter API key.",
+    "description": "What the OpenRouter plugin does, on its card in the Plugins screen's Directory. FLUX, Gemini, GPT Image, Recraft, Veo and Kling are model names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "o1s9lh2u": {
@@ -2874,6 +3882,20 @@
     "description": "Brand screen subheading: the brand's shadows. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "o7ddd7lv": {
+    "message": "{label}<faint> · optional</faint>",
+    "description": "The name of a plugin's optional secret setting, then a faint \"optional\". {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "o8u3sq96": {
+    "message": "{label} removed",
+    "description": "Toast title after a plugin's secret setting (a key or token) is removed. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "o9ju82b8": {
@@ -3030,6 +4052,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "orx8ozev": {
+    "message": "Installed",
+    "description": "Tab on the Plugins screen: the plugins this app has. Glossary: Installed. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "osxftytf": {
     "message": "Fonts: {fonts}",
     "description": "Brand screen, while reading: the fonts found so far. {fonts} is a list of font names, such as \"Inter, Newsreader\".",
@@ -3042,6 +4071,20 @@
     "description": "Brand screen badge on a color pair with enough contrast only for big headings. Short.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "otqabhhf": {
+    "message": "{count, plural, one {# form destination} other {# form destinations}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A form destination is where a form's submissions go (Glossary: Destination).",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "ov3jyhfu": {
+    "message": "Script",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds: third-party code added to the site's pages (Glossary: Scripts). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "ox6qeg6o": {
@@ -3093,6 +4136,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "p0yj3omw": {
+    "message": "1. Write it as a single self-contained ES module at {file} (or a descriptive filename in {folder}) with zero external npm dependencies if possible (use Node built-ins and the {fetch} provided in context).",
+    "description": "Step 1 of the prompt Create a plugin with AI writes for an AI coding assistant. {file}, {folder} and {fetch} are code in backticks, like `./tools/plugin.mjs`. ES module, npm and Node are technical names.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "p26pk3w7": {
+    "message": "Nothing in the directory matches “{query}”. You can generate a bespoke plugin for it in seconds with AI.",
+    "description": "Under \"No matching plugins yet.\" in the Plugins screen's Directory. {query} is what the person searched for.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "p41o91fa": {
     "message": "Couldn’t discard",
     "description": "Title of the error in the Discard all dialog when discarding fails.",
@@ -3105,6 +4162,13 @@
     "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "p6w0ydm9": {
+    "message": "Undo",
+    "description": "Toast button that switches a plugin's on/off setting back. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "p7on7ieu": {
@@ -3126,6 +4190,13 @@
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "p9jmad91": {
+    "message": "Post a formatted summary (site name, author, commit message, and changed file count) to a Slack or Discord incoming webhook URL on afterPublish. Declare the webhook URL as a required secret setting.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Slack / Discord Publish Notifier blueprint. The person reads and edits it, then AI writes the plugin from it. Keep afterPublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "pa7ztmia": {
@@ -3198,6 +4269,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "pidsn3ap": {
+    "message": "Workflows",
+    "description": "Category filter in the Plugins screen's Directory: plugins for editors' everyday work. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "pivtcxb0": {
     "message": "AI is switched off for this site. Colors, fonts and sizes can still be read, and a workspace manager can turn AI on in <link>Galley Cloud</link>.",
     "description": "Brand screen on a Galley Cloud site whose AI is off. A workspace manager is a Galley Cloud workspace owner or admin. <link> is a link to Galley Cloud's dashboard; Galley Cloud stays in English.",
@@ -3210,6 +4288,13 @@
     "description": "Brand screen, color role label: quieter text (hints, captions).",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "pixn7yzk": {
+    "message": "Replace…",
+    "description": "Button that opens a box to paste a new value for a plugin's secret setting that has one. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "pjg6u3b8": {
@@ -3261,6 +4346,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "pt7ukzhw": {
+    "message": "Couldn’t turn {plugin} off",
+    "description": "Toast title when switching a plugin off failed. {plugin} is its name, like \"OpenRouter\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "pubhr3b0": {
     "message": "“{code}” is already configured on this site.",
     "description": "Error in the Add a language dialog when the site already has that language. {code} is the code typed (for example “es”).",
@@ -3268,11 +4360,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "px63fk5o": {
+    "message": "Analytics script",
+    "description": "Chip in the Create a plugin with AI dialog that fills in an idea for an analytics script. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "pxkjyaez": {
     "message": "The preview's pages didn't answer, so only the site's code was read.",
     "description": "Toast body on the Brand screen when reading the site: none of the preview's pages could be measured.",
     "files": [
       "src/features/brand/useBrand.ts"
+    ]
+  },
+  "py9v8stl": {
+    "message": "Add a searchable dataSource backed by an Airtable table (personal access token as a secret setting, base ID and table name as text settings) so editors can pick records from a field picker.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Airtable Field Data Source blueprint. The person reads and edits it, then AI writes the plugin from it. Keep dataSource as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "pyzgmguz": {
@@ -3289,11 +4395,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "q15fa3y6": {
+    "message": "This plugin doesn’t declare any contributions yet.",
+    "description": "In a plugin's details, when it adds nothing (no generators, scripts, tools…).",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
   "q1pqz6mq": {
     "message": "{size} KB",
     "description": "A file's size in kilobytes, on the Brand screen. {size} is a number such as 214. Write the unit as your language shortens it.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "q2ako3b0": {
+    "message": "A beforePublish hook that scans changed Markdown files for draft markers, missing image alt text, or localhost links and explains what to fix.",
+    "description": "What the Pre-publish Quality Guard plugin does, on its card in the Plugins screen's Directory. Keep beforePublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "q2am0zih": {
@@ -3336,6 +4456,13 @@
     "description": "Placeholder of the Translation memory tab's translated text field: the sample “Get in touch” in another language (Spanish here). Use a language other than yours.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "qeir95j2": {
+    "message": "Off",
+    "description": "Beside the switch of a plugin's setting that lets the assistant act outside the app: it is off. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "qgh1g317": {
@@ -3513,11 +4640,32 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "r0ywf43f": {
+    "message": "About plugins",
+    "description": "Screen-reader label of the note about what a plugin may do, in the Install a plugin dialog.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
   "r2kk271i": {
     "message": "Connect an Anthropic key in App settings to run automatic AI translation. Manual translation and 100% Translation Memory matches still work without a key.",
     "description": "In the translate dialog when no AI key is connected. App settings is a screen; Translation Memory is a glossary term; “Anthropic” stays as it is.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "r3kk8yq6": {
+    "message": "It’s kept with the app’s own keys and never shown again — only its last four characters.",
+    "description": "Toast body after a plugin's secret setting (a key or token) is saved.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "r3koajdj": {
+    "message": "{count, plural, one {# video generator} other {# video generators}}",
+    "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A video generator makes video clips from a description.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "r3nrs371": {
@@ -3541,6 +4689,20 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "r4c5twiq": {
+    "message": "Close",
+    "description": "Button that closes the Install a plugin dialog.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "r4x51ffe": {
+    "message": "All",
+    "description": "Status filter on the Plugins screen's Installed tab: every plugin. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "r5gk23kf": {
     "message": "What stays behind",
     "description": "Heading on Bring your WordPress site's second step: what the import doesn't bring, and why.",
@@ -3562,6 +4724,20 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "r8tzalcx": {
+    "message": "Secret setting",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a setting for a key or token, kept secret). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "ra7a4a2x": {
+    "message": "Then restart the server: a plugin added with the command shows up here after a restart.",
+    "description": "Under the command in the Install a plugin dialog, in a hosted editor (the app runs on a server).",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
   "raxvx0rv": {
     "message": "{count, plural, one {post} other {posts}}",
     "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
@@ -3576,11 +4752,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "re0rmgn4": {
+    "message": "Forms & CRM",
+    "description": "Category filter in the Plugins screen's Directory: plugins for forms and customer databases (CRM). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "rewk0y1w": {
     "message": "{step} — {done, number} of {total, number}",
     "description": "One step of a running WordPress import. {step} is the step's name from the server (for example “Bringing over posts”); {done} of {total} is how far it got.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "rfj1872p": {
+    "message": "Every Galley plugin is a single JavaScript file with zero build step. Describe what you want and let AI write and wire it into your site.",
+    "description": "Under the title of the Create a plugin with AI dialog. JavaScript is a programming language's name.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
   "rfoidqbn": {
@@ -3646,6 +4836,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "rojmliv9": {
+    "message": "Installed",
+    "description": "Badge on a plugin's card in the Plugins screen's Directory: this app already has it. Glossary: Installed. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "rpa0d9qv": {
+    "message": "Assistant tool",
+    "description": "Chip in the Create a plugin with AI dialog that fills in an idea for an assistant tool (an action the assistant can take in chat). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "rpegmyhd": {
     "message": "Language",
     "description": "Label of the Glossary tab's menu of the site's content languages (not this app's language).",
@@ -3665,6 +4869,13 @@
     "description": "Tooltip of the button for the site's default content language, above a page's fields. {language} is the language's name as the site gives it (for example “English”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "rrub5jbp": {
+    "message": "Added from the plugin {plugin}.",
+    "description": "The note saved with a script added from a plugin, shown under it in the Scripts list (it is written into the site's settings, in the language the app shows then). {plugin} is the plugin's name, like \"Example plugin\".",
+    "files": [
+      "src/features/plugins/catalog.ts"
     ]
   },
   "rrxzcu7l": {
@@ -3723,6 +4934,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "s28kgba9": {
+    "message": "Plugins",
+    "description": "Title of the Plugins screen, and its crumb in the top bar. Glossary term.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "s2xtvwts": {
     "message": "Create {language} draft",
     "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
@@ -3737,11 +4955,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "s4mrh5ki": {
+    "message": "Filter by category",
+    "description": "Screen-reader label of the category filter in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "s657a0fb": {
     "message": "Outdated",
     "description": "Option of the Languages screen's status filter: pages whose translation was made from an older version of the original.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "s7xq37le": {
+    "message": "Add a beforePublish hook that reads changed Markdown files via the site facade and refuses publish if any image lacks alt text, contains a localhost URL, or leaves a TODO marker — naming the exact file and line.",
+    "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Pre-publish Quality Guard blueprint. The person reads and edits it, then AI writes the plugin from it. Keep beforePublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "s8psqxdf": {
@@ -3763,6 +4995,13 @@
     "description": "Site settings section with the site's web addresses.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "sbwx8p4t": {
+    "message": "Not set — needed",
+    "description": "A plugin's secret setting (a key or token) that has no value yet, and the plugin needs it. In the plugin's details.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "sci8fvg5": {
@@ -3835,11 +5074,25 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "sp24f2ur": {
+    "message": "Copied prompt",
+    "description": "The Copy agent prompt button, after it copied the prompt. Keep it short.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
   "spui8gvo": {
     "message": "Paste its address, or drop an export file. Nothing on the old site changes — this only reads what it shows visitors.",
     "description": "Under the first step's heading in Bring your WordPress site.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "sq62x6n5": {
+    "message": "AI tool",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (an action the assistant can take in chat). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "sr8dg5eb": {
@@ -3854,6 +5107,13 @@
     "description": "Under the steps of a running WordPress import.",
     "files": [
       "src/features/import/RunStep.tsx"
+    ]
+  },
+  "ss256e4z": {
+    "message": "Ships with {product}",
+    "description": "On a plugin's card in the Plugins screen's Directory, for one that comes with the app. {product} is the app's name, like \"Galley\".",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "ssmuw1rp": {
@@ -3947,6 +5207,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "szaddb2i": {
+    "message": "Contributes a searchable data source for form fields so editors can reference products, locations, or events stored in Airtable without copy-pasting IDs.",
+    "description": "What the Airtable Field Data Source plugin does, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "szctv3n4": {
     "message": "Every page then appears here with its translation and its address in that language.",
     "description": "Empty state of the Languages screen while the site has only one content language.",
@@ -3966,6 +5233,20 @@
     "description": "Screen reader name of the row of language buttons above a page's fields. Each button opens the page in one of the site's content languages.",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "t3l6kuez": {
+    "message": "Loading plugins",
+    "description": "Screen-reader label of the Plugins screen's placeholder cards while the list loads.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "t3y528c4": {
+    "message": "Switched off for this site",
+    "description": "In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "t53zvgxd": {
@@ -3989,6 +5270,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "t7llaaaw": {
+    "message": "Shows up in {place}",
+    "description": "Tooltip on a line in a plugin's details that links to where it shows up. {place} is a screen, like \"App settings › Images\" or \"the assistant\".",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
   "t7v5g5t8": {
     "message": "All pages",
     "description": "Option of the Languages screen's status filter: every page.",
@@ -4003,11 +5291,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "t8a8020d": {
+    "message": "On for {site}",
+    "description": "Tag beside a plugin's name on its card: it is on for the site the Plugins screen shows. {site} is the site's name, like \"Lind Studio\".",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
   "t8f6i9xb": {
     "message": "Loading the font…",
     "description": "Brand screen, under a font's name while the font loads.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "t8o9ab5w": {
+    "message": "{place, select, editor {Plugins add image and video models, form destinations, scripts, importers, and assistant tools to this editor.} other {Plugins add image and video models, form destinations, scripts, importers, and assistant tools to every site you open here.}}",
+    "description": "Under the Plugins screen's title. editor: in a hosted editor (the app runs on a server, for one site); other: the app runs on this computer.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "t9lu5cpj": {
+    "message": "Starter ideas",
+    "description": "Screen-reader label of the chips in the Create a plugin with AI dialog that fill in an idea.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "t9tirqso": {
+    "message": "Forms",
+    "description": "The Forms screen, in \"Shows up in …\" on a plugin's details. Glossary term.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "tc1c9qsu": {
@@ -4094,6 +5410,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "thienubi": {
+    "message": "Data source",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (offers values to pick in fields, like products). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "tk4cbf2c": {
     "message": "{count, plural, one {All # entry it brought is published.} other {All # entries it brought are published.}}",
     "description": "Under the next step “Nothing is waiting in Proof” once everything the import brought was published. {count} is how many entries (posts and pages).",
@@ -4106,6 +5429,20 @@
     "description": "Brand screen type scale label: the third-level heading's text style. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "tkp901jw": {
+    "message": "Script integration",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a kind of script offered in the Scripts screen's picker). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "tl3eo6tl": {
+    "message": "Importers",
+    "description": "Category filter in the Plugins screen's Directory: plugins that bring a site in from another CMS. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "tn9ppknr": {
@@ -4318,6 +5655,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ub0a6hsy": {
+    "message": "Product pickers, store tools, and publish checks for shops.",
+    "description": "One-line summary of the Shopify plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "ub2reffq": {
+    "message": "{count, plural, one {# assistant tool} other {# assistant tools}}",
+    "description": "What a plugin adds, counted: on its card and in its details. An assistant tool is an action the assistant can take in chat.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "ubb7tlmd": {
     "message": "Users › Profile › Application passwords",
     "description": "WordPress's menu path to where application passwords are made, quoted in Bring your WordPress site. Use the labels WordPress shows in your language (Users, then Profile, then its Application passwords section); › joins them.",
@@ -4330,6 +5681,13 @@
     "description": "Button that copies the code above (for an Astro site; Astro stays as it is).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ucibo3rh": {
+    "message": "Video generator",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (makes video clips from a description). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "ucxabawx": {
@@ -4353,11 +5711,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ufx8gyrk": {
+    "message": "What should this plugin do?",
+    "description": "Label of the box in the Create a plugin with AI dialog where the person describes the plugin.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
   "ug5l6x4b": {
     "message": "The upload ended without the server confirming the file.",
     "description": "Error in Bring your WordPress site when the export file's upload finished but the server never said it had the whole file.",
     "files": [
       "src/features/import/data.ts"
+    ]
+  },
+  "uhrkbxbz": {
+    "message": "Save",
+    "description": "Button that saves a plugin's setting. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "ujnmahaa": {
+    "message": "Choose…",
+    "description": "Placeholder of the list of choices of a plugin's setting that has nothing chosen yet.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "ulvbgeti": {
@@ -4372,6 +5751,20 @@
     "description": "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "ummml42c": {
+    "message": "Saving",
+    "description": "Screen-reader label of the Save button while a plugin's setting is being saved.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "uof4zy01": {
+    "message": "Source",
+    "description": "Link on a plugin's card in the Plugins screen's Directory to its source code. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "uoppriax": {
@@ -4416,6 +5809,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "ux0knsph": {
+    "message": "Filter by status",
+    "description": "Screen-reader label of the status filter on the Plugins screen's Installed tab.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
   "uxe2qn8k": {
     "message": "{count, plural, one {# canonical address kept.} other {# canonical addresses kept.}}",
     "description": "Under “Search rankings” before an import. {count} is how many canonical addresses (the address search engines should treat as a page's own) come across.",
@@ -4451,6 +5851,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v66on4v1": {
+    "message": "{origin, select, builtin {Built-in} site {This site} server {Server} other {Installed}}",
+    "description": "Short origin pill under a plugin's name on its card. builtin: it comes with the app; site: the site's own settings file names it; server: added with a command on the server of a hosted editor; other: added with a command on this computer (Glossary: Installed). Keep it short.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
+  "v71v3nvh": {
+    "message": "Build “custom plugin” with AI",
+    "description": "Button when nothing in the Plugins screen's Directory matches: opens Create a plugin with AI.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "v76jkb8c": {
     "message": "Translate",
     "description": "The translate dialog's main button before there is anything to translate.",
@@ -4477,6 +5891,13 @@
     "description": "Badge beside the settings file's name: the form has changes not saved yet.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v9mzh4ni": {
+    "message": "Generate with AI",
+    "description": "Button on a blueprint's card in the Plugins screen's Directory: opens Create a plugin with AI with the blueprint's idea filled in. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "v9pyedcq": {
@@ -4528,6 +5949,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vg93kcb5": {
+    "message": "Details",
+    "description": "Button on an installed plugin's card in the Plugins screen's Directory, for one without settings: opens its details. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
   "vk44z2t0": {
     "message": "Failed",
     "description": "Badge on a page in the translate dialog's progress list: its translation failed. Keep it short.",
@@ -4547,6 +5975,13 @@
     "description": "Under the heading of the WordPress import's report once everything it brought was published.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "vle56itt": {
+    "message": "Community",
+    "description": "Badge on a plugin's card in the Plugins screen's Directory: made by someone outside the Galley project. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "vlfmdcu3": {
@@ -4591,6 +6026,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vnbb0m4m": {
+    "message": "Publishing",
+    "description": "Category filter in the Plugins screen's Directory: plugins that act when the site is published. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "vnofp4qi": {
     "message": "0 credits ($0.00) — 100% matched from Translation Memory",
     "description": "Headline of the translate dialog's estimate when every translation already sits in Translation Memory (glossary term), so nothing is spent.",
@@ -4610,6 +6052,20 @@
     "description": "Sample button text set in the brand's button style. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "vq1yojpb": {
+    "message": "Paste it here",
+    "description": "Placeholder of the box for a plugin's secret setting (a key or token), when the plugin gives no sample.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "vqabfskd": {
+    "message": "Technical details",
+    "description": "Disclosure in a plugin's details that shows its package name, version, warnings and recent log.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
     ]
   },
   "vrp9vfcg": {
@@ -4703,11 +6159,32 @@
       "src/features/brand/words.ts"
     ]
   },
+  "w98ayxak": {
+    "message": "Let the assistant file content or design follow-ups in Linear.",
+    "description": "One-line summary of the Linear Editorial Task Tool plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "wbih7hf3": {
+    "message": "{line, select, environmentEnds {Set by this computer’s environment · ends in {hint}} environment {Set by this computer’s environment} storedEnds {Set · ends in {hint}} other {Set}}",
+    "description": "A plugin's secret setting (a key or token) that has a value, never shown: only its last four characters. environment: the value comes from the environment the app was started in; {hint} is the last four characters, like \"4f2a\".",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "wcrmz56z": {
+    "message": "Filter installed plugins",
+    "description": "Screen-reader label of the box that filters the Plugins screen's Installed tab by name.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "wczvq07e": {
@@ -4736,6 +6213,20 @@
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wg4z0hfq": {
+    "message": "Block publishes with missing alt text, broken links, or TODOs.",
+    "description": "One-line summary of the Pre-publish Quality Guard plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "wjpjw8tf": {
+    "message": "4. Register the plugin path in the site's {config} under {pluginsEntry} (preserving existing entries).",
+    "description": "Step 4 of the prompt Create a plugin with AI writes for an AI coding assistant. {config} is a file name and {pluginsEntry} a line of it, in backticks.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "wk9cc8r6": {
@@ -4808,6 +6299,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "wrt0m2ck": {
+    "message": "Import a WordPress site from its live address or an XML export file straight into pending changes you can inspect in Proof.",
+    "description": "What the WordPress Importer plugin does, on its card in the Plugins screen's Directory. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "wtrfcita": {
     "message": "from {field}",
     "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail's name (for example “excerpt”).",
@@ -4843,6 +6341,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "wy44hnf7": {
+    "message": "{label} saved",
+    "description": "Toast title after a plugin's setting is saved. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "wyb9n6pc": {
     "message": "Remove",
     "description": "Link-style button that takes a chosen file off the list before it is added. Short.",
@@ -4855,6 +6360,13 @@
     "description": "Brand screen, color role label: the accent color when a button is pressed.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "wyenvzyk": {
+    "message": "{place, select, server {Set by this server’s environment} other {Set by this computer’s environment}}",
+    "description": "A plugin's setting whose value comes from the environment the app was started in. server: the app runs on a server (a hosted editor).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
     ]
   },
   "wz35cx5w": {
@@ -4941,11 +6453,25 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "x6mmh0sv": {
+    "message": "Create a Galley CMS plugin for this site: {idea}",
+    "description": "First line of the prompt Create a plugin with AI writes for an AI coding assistant, shown in the assistant's message box or copied. {idea} is what the person asked for, in their words.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
   "x7xcx40b": {
     "message": "Measured in the preview, page by page",
     "description": "Point under \"Read it from this site\". The preview is the site running with its changes.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "x82dwy0d": {
+    "message": "No matching plugins yet.",
+    "description": "Title when nothing in the Plugins screen's Directory matches the search.",
+    "files": [
+      "src/features/plugins/PluginDirectory.tsx"
     ]
   },
   "xaezglt0": {
@@ -4976,6 +6502,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "xd5lm7jm": {
+    "message": "{place, select, server {Set by this server’s environment · <mono>{value}</mono>} other {Set by this computer’s environment · <mono>{value}</mono>}}",
+    "description": "A plugin's setting whose value comes from the environment the app was started in. {value} is the value, in code type, like \"eu-west\". server: the app runs on a server (a hosted editor).",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "xe74por9": {
     "message": "Pages to include",
     "description": "Label of the translate dialog's menu of which pages to translate.",
@@ -4990,11 +6523,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "xfa6t6vc": {
+    "message": "What it adds is gone from the app until you turn it on again.",
+    "description": "Toast body after a plugin is switched off.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "xgt3sox0": {
     "message": "All content",
     "description": "The option on WordPress's export screen that exports everything, quoted in Bring your WordPress site. Use the label WordPress shows in your language.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "xhjnpar6": {
+    "message": "Filter installed plugins…",
+    "description": "Placeholder of the box that filters the Plugins screen's Installed tab by name.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "xihlg60b": {
@@ -5018,6 +6565,27 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "xkmz6ldl": {
+    "message": "v{version}",
+    "description": "A plugin's version, beside its name. {version} is a version number, like 1.0.0.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "xlgt3b6h": {
+    "message": "Named by {site}",
+    "description": "Heading over the plugins a site's own settings file names, on the Plugins screen. {site} is the site's name, like \"Lind Studio\".",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "xln8d3mr": {
+    "message": "Optional",
+    "description": "Beside the name of a plugin's setting it can do without. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "xm05sq4u": {
     "message": "URL prefix (optional)",
     "description": "Label of the Add a language dialog's field for the part of the address before that language's pages (for example /es/).",
@@ -5032,11 +6600,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "xo9jf52q": {
+    "message": "Remove the {label}",
+    "description": "Screen-reader label of the Remove button of a plugin's secret setting. {label} is the setting's name from the plugin, like \"API key\".",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "xoebpx5x": {
+    "message": "Analytics",
+    "description": "Category filter in the Plugins screen's Directory: plugins that measure visits. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "xqyc15wy": {
+    "message": "{count, plural, one {# setting} other {# settings}}",
+    "description": "At the foot of a plugin's card: how many settings it has. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginCard.tsx"
+    ]
+  },
   "xtgx8k5k": {
     "message": "{count, plural, one {image or file} other {images and files}}",
     "description": "Under a number, in what Bring your WordPress site found on the old site: its media library. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "xu1gm6xe": {
+    "message": "Create with AI…",
+    "description": "Item in the Plugins screen's Add plugin menu: opens the Create a plugin with AI dialog.",
+    "files": [
+      "src/features/plugins/PluginsScreen.tsx"
     ]
   },
   "xvxx6xnf": {
@@ -5072,6 +6668,20 @@
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "y0phx8dc": {
+    "message": "Capabilities",
+    "description": "Screen-reader label of the list of what a plugin adds (image generators, scripts, assistant tools…).",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
+  "y1j1ixle": {
+    "message": "{kind, select, adapter {{others} and {used} both add the kind of site “{id}”.} imageProvider {{others} and {used} both add the image generator “{id}”.} videoProvider {{others} and {used} both add the video generator “{id}”.} formProvider {{others} and {used} both add the form destination “{id}”.} scriptIntegration {{others} and {used} both add the script “{id}”.} importer {{others} and {used} both add the importer “{id}”.} deployTarget {{others} and {used} both add the host “{id}”.} editorHost {{others} and {used} both add the place to host the editor “{id}”.} tool {{others} and {used} both add the assistant tool “{id}”.} dataSource {{others} and {used} both add the data source for fields “{id}”.} theme {{others} and {used} both add the theme “{id}”.} other {{others} and {used} both add “{id}”.}} The one from {used} is used.",
+    "description": "In a plugin's details, when two or more plugins add the same thing and only one of them is used. {others} is the names of the plugins that are ignored, like \"Example plugin\"; {used} is the name of the one used; {id} is the thing's code name, like \"fathom\". Each branch is one kind of thing (as in \"2 image generators\" on the card); other is for a kind this version doesn't know.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "y23zh0t1": {
@@ -5149,6 +6759,20 @@
     "description": "Brand screen, after a file's kind and size: where the file is kept. {file} is its path in the site, such as galley/brand/sources/logo.svg. Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "y954uh91": {
+    "message": "Fathom Analytics, publish webhook, and word-count tool.",
+    "description": "One-line summary of the Starter Example Plugin plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "ya3cmdc0": {
+    "message": "Online",
+    "description": "The Online screen, in \"Shows up in …\" on a plugin's details. Glossary term.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "yapz58x0": {
@@ -5235,6 +6859,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "ykset62k": {
+    "message": "App settings › Videos",
+    "description": "A screen and its section, in \"Shows up in …\" on a plugin's details. Glossary: App settings.",
+    "files": [
+      "src/features/plugins/words.ts"
+    ]
+  },
   "ynaeu0in": {
     "message": "{count, plural, one {# outdated} other {# outdated}}",
     "description": "On a language's card on the Languages screen. {count} is how many pages have a translation made from an older version of the original.",
@@ -5254,6 +6885,13 @@
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "yt47yozl": {
+    "message": "Done",
+    "description": "Button that closes a plugin's details.",
+    "files": [
+      "src/features/plugins/PluginDrawer.tsx"
     ]
   },
   "ytb713n3": {
@@ -5296,6 +6934,13 @@
     "description": "Toast title when a chosen brand file couldn't be imported.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "z2aa4usk": {
+    "message": "Draft a newsletter issue automatically when a new post publishes.",
+    "description": "One-line summary of the Newsletter Broadcast Hook plugin, on its card in the Plugins screen's Directory.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "z38d1zvn": {
@@ -5347,6 +6992,27 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "z8r3cbi6": {
+    "message": "Add a script integration for Plausible Analytics with a required domain setting and deferred script snippet in the page head.",
+    "description": "The idea the Analytics script chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it. Plausible Analytics is a product name.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "z8wl1u1s": {
+    "message": "Creates a self-contained <code>{file}</code> using <code>{contract}</code>, stores keys as secret settings, and registers it in <code>{config}</code>.",
+    "description": "At the foot of the Create a plugin with AI dialog: what the AI makes. Each <code> holds code: {file} is a file name, {contract} the plugin format's version, {config} the site's settings file.",
+    "files": [
+      "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "z97lrnfc": {
+    "message": "On",
+    "description": "Beside the switch of a plugin's setting that lets the assistant act outside the app: it is on. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "z9aoswfb": {
     "message": "{count, plural, one {Added # site} other {Added # sites}}",
     "description": "Toast title after adding sites from a folder to the Sites list.",
@@ -5361,11 +7027,32 @@
       "src/features/brand/words.ts"
     ]
   },
+  "zadm6yuv": {
+    "message": "Read-only",
+    "description": "Badge on a plugin's setting that comes from the environment the app was started in, so it can't be changed in the app. Keep it short.",
+    "files": [
+      "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
   "zbw01jra": {
     "message": "{count, plural, one {# change to proof} other {# changes to proof}}",
     "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "zdfbctho": {
+    "message": "Publish check",
+    "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a check that runs before each publish and can stop it). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "zdu6a4bi": {
+    "message": "All",
+    "description": "Category filter in the Plugins screen's Directory: every plugin. Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "zfhlha2v": {
@@ -5387,6 +7074,13 @@
     "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "zh996ose": {
+    "message": "About plugin permissions and security",
+    "description": "Disclosure at the foot of the Plugins screen that opens the note about what a plugin may do.",
+    "files": [
+      "src/features/plugins/AddPlugin.tsx"
     ]
   },
   "zi79hpe9": {
@@ -5429,6 +7123,20 @@
     "description": "Brand screen chip naming the kind of a file someone added: a photo or picture. Short.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "zl3ngx0s": {
+    "message": "A complete reference plugin demonstrating script integrations, secret settings, an afterPublish webhook, and a read-only assistant tool.",
+    "description": "What the Starter Example Plugin plugin does, on its card in the Plugins screen's Directory. Keep afterPublish as written: code names.",
+    "files": [
+      "src/features/plugins/directory.ts"
+    ]
+  },
+  "zm8yv1i0": {
+    "message": "Form destination",
+    "description": "Chip in the Create a plugin with AI dialog that fills in an idea for a form destination (where a form's submissions go). Keep it short.",
+    "files": [
+      "src/features/plugins/directory.ts"
     ]
   },
   "zn70daq6": {
@@ -5520,6 +7228,13 @@
     "description": "At the top of the Languages screen's Glossary tab (glossary term: the site's terms for translation). {file} is a file name in code type. A prompt is what is sent to the AI.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "zvk0mxse": {
+    "message": "{article, select, an {That doesn’t look like an {label} — it looks like {example}} other {That doesn’t look like a {label} — it looks like {example}}}{stop, select, none {} other {.}}",
+    "description": "Error under a plugin's setting whose value isn't in the form the plugin expects. {label} is the setting's name from the plugin, like \"API key\"; {example} is a sample value, like \"sk-or-v1-…\". {article} picks English \"a\" or \"an\": your branches may be the same. {stop} is none when the sample already ends in \"…\", else period.",
+    "files": [
+      "src/features/plugins/words.ts"
     ]
   },
   "zwtcogp8": {

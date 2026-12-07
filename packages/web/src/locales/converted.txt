@@ -8,6 +8,7 @@ src/features/language
 src/features/i18n
 src/features/brand
 src/features/import
+src/features/plugins
 src/app/TopBar.tsx
 src/features/proof/ProofScreen.tsx
 src/screens/site-settings/SiteSettingsScreen.tsx

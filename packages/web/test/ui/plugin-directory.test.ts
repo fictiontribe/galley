@@ -4,12 +4,14 @@
  */
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { RawIntlProvider } from "react-intl";
 import { describe, expect, it } from "vitest";
 import { PluginDirectory } from "@/features/plugins/PluginDirectory";
+import { currentIntl } from "@/lib/intl";
 
 describe("the plugin directory", () => {
   it("draws no Install button, and no npm name, for a plugin that isn't on the list", () => {
-    const html = renderToStaticMarkup(h(PluginDirectory, { installed: [], onConfigureInstalled: () => {}, onInstallPackage: () => {}, onCreateWithAi: () => {} }));
+    const html = renderToStaticMarkup(h(RawIntlProvider, { value: currentIntl() }, h(PluginDirectory, { installed: [], onConfigureInstalled: () => {}, onInstallPackage: () => {}, onCreateWithAi: () => {} })));
 
     expect(html).not.toMatch(/>\s*Install\s*</);
     for (const name of ["@galley/plugin-openrouter", "@galley/plugin-shopify", "@galley/import-wordpress", "galley-plugin-example"]) expect(html).not.toContain(name);
