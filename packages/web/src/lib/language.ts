@@ -41,14 +41,15 @@ export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
 
 /**
  * The languages whose words are all translated and reviewed. Only these are
- * picked from the browser; the others are previews, shown only to someone who
- * chooses one and marked "(preview)" in the setting, so nobody lands in a
- * half-translated app without asking for it. A language joins this set once
- * its catalog is complete and reviewed (`pnpm i18n:check --strict` passes for it).
+ * picked from the browser; the others are previews, used only when chosen (by
+ * the person, or by an owner as a hosted install's default) and marked
+ * "(preview)" in the setting, so nobody lands in a half-translated app because
+ * of their browser. A language joins this set once its catalog has every
+ * message and no drafts (test/i18n/finished-languages.test.ts holds that).
  */
 export const FINISHED_LANGUAGES: ReadonlySet<AppLanguage> = new Set<AppLanguage>([SOURCE_LANGUAGE]);
 
-/** A listed language that isn't finished yet: used only when chosen, never from the browser. */
+/** A listed language that isn't finished yet: used only when chosen (by the person or an owner's install default), never from the browser. */
 export function isPreviewLanguage(language: AppLanguage, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): boolean {
   return language !== PSEUDO_LANGUAGE && !finished.has(language);
 }

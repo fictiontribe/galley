@@ -176,7 +176,7 @@ describe("a hosted install's default language", () => {
     page = await renderApp(server, "/account");
     // With no choice of their own, the default is what shows, so the words may be Spanish by now.
     await until(() => expect(document.documentElement.lang).toBe("es"));
-    expect(languageSelect().options[0]?.textContent).toMatch(/\(Español\)$/);
+    expect(languageSelect().options[0]?.textContent).toBe("This editor’s default (Español, preview)");
     expect(languageSelect().value).toBe("");
   });
 
@@ -278,6 +278,15 @@ describe("a language whose words are on their way", () => {
 });
 
 describe("opening in a language whose words are on their way", () => {
+  it("opens in English when the browser asks for a language that is still a preview", async () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU", "ru"]);
+    const server = await startServer({ mode: "local" });
+    page = await renderApp(server, "/settings");
+    await until(() => languageSelect());
+    expect(document.documentElement.lang).toBe("en");
+    expect(languageSelect().options[0]?.textContent).toBe("Same as my browser (English)");
+  });
+
   it("asks for /api/meta meanwhile, not once they are in", async () => {
     // Opened in a language chosen before, saved on the computer and known to this browser (the browser alone never picks a preview language).
     const server = await startServer({ mode: "local" });

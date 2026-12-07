@@ -63,12 +63,20 @@ export function LanguageField() {
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const [mark, saved] = useSavedMark();
   const unchosen = installDefault
-    ? intl.formatMessage(
-        /* i18n: First choice in the Language setting in Your account: the language an owner set for
-           everyone who hasn't chosen. {language} is its own name (for example “Español”). */
-        { id: "dwi4ruyn", defaultMessage: "This editor’s default ({language})" },
-        { language: LANGUAGE_NAMES[installDefault] },
-      )
+    ? isPreviewLanguage(installDefault)
+      ? intl.formatMessage(
+          /* i18n: First choice in the Language setting in Your account: the language an owner set for
+             everyone who hasn't chosen, when that language is only partly translated so far.
+             {language} is its own name (for example “Español”). Keep “preview” to one short word. */
+          { id: "ibn984c6", defaultMessage: "This editor’s default ({language}, preview)" },
+          { language: LANGUAGE_NAMES[installDefault] },
+        )
+      : intl.formatMessage(
+          /* i18n: First choice in the Language setting in Your account: the language an owner set for
+             everyone who hasn't chosen. {language} is its own name (for example “Español”). */
+          { id: "dwi4ruyn", defaultMessage: "This editor’s default ({language})" },
+          { language: LANGUAGE_NAMES[installDefault] },
+        )
     : intl.formatMessage(
         /* i18n: First choice in the Language setting: follow the languages the browser asks for.
            {language} is the language that gives, in its own name (for example “Русский”). */
@@ -135,7 +143,7 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
       <Select
         value={current ?? UNCHOSEN}
         disabled={saving}
-        options={languageChoices(/* i18n: First choice of the hosted install's default language: each person sees the language their browser asks for. */ intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser" }), current, previewName)}
+        options={languageChoices(/* i18n: First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English. */ intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser" }), current, previewName)}
         onChange={(value) => {
           setSaving(true);
           chooseInstallLanguage(chosenFrom(value))

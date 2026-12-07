@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_LANGUAGES, FINISHED_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
+import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
 
 describe("which language the editor shows", () => {
   const own = (language: AppLanguage | null) => ({ own: language, installDefault: null });
@@ -30,7 +30,6 @@ describe("which language the editor shows", () => {
   });
 
   it("takes only a finished language from the browser: a preview one is used only when chosen", () => {
-    expect([...FINISHED_LANGUAGES]).toEqual(["en"]);
     expect(matchBrowserLanguage(["ru-RU"])).toBeNull();
     expect(matchBrowserLanguage(["ru-RU", "en-GB"])).toBe("en");
     expect(resolveLanguage(own(null), ["ja-JP", "fr"])).toBe("en");

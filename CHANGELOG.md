@@ -22,9 +22,10 @@ entry says how.
   screens: the publish dialog, Proof's list of changes and Site settings'
   connections. It gets translated in the changes that follow. Until a
   language is fully translated and reviewed, the Language setting marks it
-  **(preview)** and the editor never picks it from the browser: it shows only
-  to someone who chooses it, so nobody opens a half-translated editor without
-  asking for one. Today every language but English is a preview. The HTTP API:
+  **(preview)** and the editor never picks it from the browser: it is used
+  only when chosen, by the person or by an owner as a hosted install's
+  default, so nobody opens a half-translated editor because of their browser.
+  Today every language but English is a preview. The HTTP API:
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).

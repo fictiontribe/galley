@@ -293,6 +293,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "ibn984c6": {
+    "message": "This editor’s default ({language}, preview)",
+    "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen, when that language is only partly translated so far. {language} is its own name (for example “Español”). Keep “preview” to one short word.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
   "icnzqcaf": {
     "message": "{count, plural, one {# needs attention} other {# need attention}}",
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
@@ -435,7 +442,7 @@
   },
   "m00gmmry": {
     "message": "Same as each person’s browser",
-    "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
+    "description": "First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English.",
     "files": [
       "src/features/language/LanguageField.tsx"
     ]
