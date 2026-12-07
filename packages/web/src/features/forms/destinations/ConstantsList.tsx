@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useIntl } from "react-intl";
 import { Button, Field, IconButton } from "@/ui";
 import { constantSuggestions } from "../logic/mapping";
 import { useEdits } from "../file/hooks";
@@ -11,6 +12,7 @@ export interface ConstantsListProps {
 }
 
 function ConstantRow({ index, name, value, names, listId }: { index: number; name: string; value: string; names: readonly string[]; listId: string }) {
+  const intl = useIntl();
   const edits = useEdits();
   const [typedName, setTypedName] = useState<string | null>(null);
   const path = (key: string) => ["destinations", index, "constants", key];
@@ -27,23 +29,25 @@ function ConstantRow({ index, name, value, names, listId }: { index: number; nam
     <li className="kit-constant">
       <input
         className="g-input g-input--sm g-input--mono"
-        aria-label="Name"
+        // i18n: Forms, a destination's Fixed values: screen reader label of a fixed value's name box (the name it is sent under).
+        aria-label={intl.formatMessage({ id: "knbb9x46", defaultMessage: "Name" })}
         list={listId}
         value={shownName}
         aria-invalid={clash || undefined}
-        title={clash ? "Another fixed value has this name" : undefined}
+        title={clash ? /* i18n: Forms, a destination's Fixed values: tooltip on a name already taken by another fixed value. */ intl.formatMessage({ id: "kcf7hi3d", defaultMessage: "Another fixed value has this name" }) : undefined}
         onChange={(event) => setTypedName(event.target.value)}
         onBlur={rename}
         onKeyDown={(event) => event.key === "Enter" && rename()}
       />
-      <input className="g-input g-input--sm" aria-label={`Value for ${name}`} value={value} onChange={(event) => edits.type(path(name), event.target.value, true)} onBlur={() => edits.commit(path(name))} />
-      <IconButton icon="close" label={`Remove ${name}`} onClick={() => edits.apply({ op: "unset", path: path(name) })} />
+      <input className="g-input g-input--sm" aria-label={/* i18n: Forms, a destination's Fixed values: screen reader label of a fixed value's value box. {name} is the name it is sent under, such as lead_source. */ intl.formatMessage({ id: "c25ow6ww", defaultMessage: "Value for {name}" }, { name })} value={value} onChange={(event) => edits.type(path(name), event.target.value, true)} onBlur={() => edits.commit(path(name))} />
+      <IconButton icon="close" label={/* i18n: Forms, a destination's Fixed values: button that removes a fixed value. {name} is the name it is sent under, such as lead_source. */ intl.formatMessage({ id: "km23szvo", defaultMessage: "Remove {name}" }, { name })} onClick={() => edits.apply({ op: "unset", path: path(name) })} />
     </li>
   );
 }
 
 /** Values sent with every submission: a lead source, a campaign id. */
 export function ConstantsList({ index, provider, constants, providerName }: ConstantsListProps) {
+  const intl = useIntl();
   const edits = useEdits();
   const listId = useId();
   const names = Object.keys(constants);
@@ -54,7 +58,13 @@ export function ConstantsList({ index, provider, constants, providerName }: Cons
     edits.apply({ op: "set", path: ["destinations", index, "constants", name], value: "" });
   };
   return (
-    <Field label="Fixed values" group hint={`Sent to ${providerName} with every submission, like a lead source or a campaign id.`}>
+    <Field
+      // i18n: Forms, a destination: label over the values sent with every submission whatever the visitor answers.
+      label={intl.formatMessage({ id: "jogg0qag", defaultMessage: "Fixed values" })}
+      group
+      // i18n: Forms, a destination: hint under Fixed values. {provider} is the destination's name, such as HubSpot or Inbox.
+      hint={intl.formatMessage({ id: "m72z5c5n", defaultMessage: "Sent to {provider} with every submission, like a lead source or a campaign id." }, { provider: providerName })}
+    >
       {names.length > 0 ? (
         <ul className="kit-constants">
           {names.map((name) => (
@@ -68,7 +78,7 @@ export function ConstantsList({ index, provider, constants, providerName }: Cons
         ))}
       </datalist>
       <Button size="sm" variant="secondary" icon="plus" onClick={add}>
-        Add a fixed value
+        {/* i18n: Forms, a destination's Fixed values: button that adds one. */ intl.formatMessage({ id: "l9w7ds1e", defaultMessage: "Add a fixed value" })}
       </Button>
     </Field>
   );

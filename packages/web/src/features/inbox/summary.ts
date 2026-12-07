@@ -3,6 +3,7 @@
  * order, how the visitor arrived, and the answers a test submission sends.
  */
 import type { FormDefinition, FormField, FormSubmission } from "@galley/core/kit";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 const LAYOUT = new Set(["heading", "paragraph"]);
 
@@ -21,7 +22,12 @@ function text(value: string | string[] | undefined): string {
 /** Option values shown as their labels, ticked boxes as “Yes”. */
 function display(field: FormField | undefined, value: string | string[]): string {
   if (!field) return text(value);
-  if (field.type === "checkbox" || field.type === "consent") return value === "yes" ? "Yes" : text(value);
+  if (field.type === "checkbox" || field.type === "consent") {
+    if (value !== "yes") return text(value);
+    const intl = currentIntl();
+    // i18n: Inbox: the answer shown for a ticked box (a checkbox or a consent box) in a submission.
+    return intl.formatMessage({ id: "qxdgwwjt", defaultMessage: "Yes" });
+  }
   if (field.options?.length) {
     const label = (item: string) => field.options?.find((option) => option.value === item)?.label || item;
     return Array.isArray(value) ? value.map(label).join(", ") : label(value);
@@ -82,21 +88,32 @@ export function rowSummary(definition: FormDefinition | null, submission: FormSu
     .map((row) => (row.value.length > 90 ? `${row.value.slice(0, 89)}…` : row.value).replace(/\s+/g, " "));
 }
 
-const UTM_LABELS: Record<string, string> = {
-  utm_source: "Source",
-  utm_medium: "Medium",
-  utm_campaign: "Campaign",
-  utm_term: "Term",
-  utm_content: "Content",
+/** What each utm_* parameter is called under "How they arrived". */
+const UTM_LABELS: Record<string, Descriptor> = {
+  // i18n: Inbox, How they arrived: the campaign's source (utm_source), such as a newsletter or a search engine. Short.
+  utm_source: message({ id: "m1kf623s", defaultMessage: "Source" }),
+  // i18n: Inbox, How they arrived: the campaign's medium (utm_medium), such as e-mail or cpc. Short.
+  utm_medium: message({ id: "qopcuo7j", defaultMessage: "Medium" }),
+  // i18n: Inbox, How they arrived: the campaign's name (utm_campaign). Short.
+  utm_campaign: message({ id: "dye76o1q", defaultMessage: "Campaign" }),
+  // i18n: Inbox, How they arrived: the paid search term (utm_term). Short.
+  utm_term: message({ id: "w56i8d6h", defaultMessage: "Term" }),
+  // i18n: Inbox, How they arrived: which ad or link was clicked (utm_content). Short.
+  utm_content: message({ id: "t4swuqdu", defaultMessage: "Content" }),
 };
 
 /** How the visitor arrived: the page's utm_* parameters, then any UTM-filled hidden fields. */
 export function arrival(definition: FormDefinition | null, submission: FormSubmission): Array<{ label: string; value: string }> {
+  const intl = currentIntl();
+  const utmLabel = (key: string): string | undefined => {
+    const label = UTM_LABELS[key];
+    return label ? intl.formatMessage(label) : undefined;
+  };
   const out = new Map<string, string>();
   try {
     if (submission.page?.url) {
       for (const [key, value] of new URL(submission.page.url).searchParams) {
-        if (key.startsWith("utm_") && value) out.set(UTM_LABELS[key] ?? key, value);
+        if (key.startsWith("utm_") && value) out.set(utmLabel(key) ?? key, value);
       }
     }
   } catch {
@@ -105,7 +122,7 @@ export function arrival(definition: FormDefinition | null, submission: FormSubmi
   for (const field of definition?.fields ?? []) {
     if (field.autofill?.from !== "utm" || !field.autofill.key) continue;
     const value = text(submission.values[field.id]);
-    const label = UTM_LABELS[field.autofill.key] ?? field.label ?? field.autofill.key;
+    const label = utmLabel(field.autofill.key) ?? field.label ?? field.autofill.key;
     if (value && !out.has(label)) out.set(label, value);
   }
   return [...out].map(([label, value]) => ({ label, value }));
@@ -147,10 +164,14 @@ function sampleFor(field: FormField): string | string[] | undefined {
       return field.required ? "yes" : undefined;
     case "hidden":
       return field.defaultValue || (field.required ? "test" : undefined);
+    // A test's answers are stored with the submission and shown back to every editor and in e-mail alerts, so,
+    // like the page title it is sent with, they stay in one language rather than the sender's.
     case "textarea":
+      // i18n-ignore: a stored answer, shown back to everyone.
       return "This is a test submission sent from the inbox.";
     default: {
       if (field.defaultValue) return field.defaultValue;
+      // i18n-ignore: stored answers, shown back to everyone.
       const base = /name/i.test(field.id) || /name/i.test(field.label ?? "") ? "Test visitor" : "Test";
       const min = field.validation?.minLength ?? 0;
       return base.length >= min ? base : base.padEnd(min, "x");

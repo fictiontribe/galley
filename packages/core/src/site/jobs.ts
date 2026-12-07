@@ -5,6 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { EventBus, Job } from "../types";
+import { cutKeptKeysDeep } from "../workspace/key-shapes";
 
 /** Progress events per job are capped at five a second; git rewrites its progress line constantly. */
 export const JOB_EMIT_INTERVAL_MS = 200;
@@ -57,7 +58,7 @@ export function createJobTracker(events: EventBus) {
         id: tracked.job.id,
         update(patch, options = {}) {
           if (tracked.job.state !== "running") return;
-          tracked.job = { ...tracked.job, ...patch };
+          tracked.job = { ...tracked.job, ...cutKeptKeysDeep(patch) };
           const wait = tracked.lastEmit + JOB_EMIT_INTERVAL_MS - Date.now();
 
           if (wait <= 0 || options.immediate) emit(tracked);
@@ -69,7 +70,7 @@ export function createJobTracker(events: EventBus) {
         },
         finish(state, patch = {}) {
           if (tracked.job.state !== "running") return;
-          tracked.job = { ...tracked.job, ...patch, state, finishedAt: Date.now() };
+          tracked.job = { ...tracked.job, ...cutKeptKeysDeep(patch), state, finishedAt: Date.now() };
           emit(tracked);
         },
         snapshot: () => ({ ...tracked.job }),

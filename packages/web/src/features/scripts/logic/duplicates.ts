@@ -5,6 +5,7 @@
  * site has no consent banner.
  */
 import type { ScriptsConfig } from "@galley/core/kit";
+import { currentIntl } from "@/lib/intl";
 import { consentOf, integrationOf, primarySetting, scriptName } from "./entries";
 
 export interface ScriptWarning {
@@ -16,11 +17,24 @@ export interface ScriptWarning {
 }
 
 export function scriptWarnings(config: ScriptsConfig): ScriptWarning[] {
+  const intl = currentIntl();
   const warnings: ScriptWarning[] = [];
   const byId = new Map<string, number[]>();
   config.scripts.forEach((entry, index) => byId.set(entry.id, [...(byId.get(entry.id) ?? []), index]));
   for (const [id, indexes] of byId) {
-    if (id && indexes.length > 1) warnings.push({ id: `id-${id}`, tone: "warning", text: `${indexes.length} scripts use the name “${id}”. Give each its own, so changes and page rules apply to the right one.`, scripts: indexes });
+    if (id && indexes.length > 1) {
+      warnings.push({
+        id: `id-${id}`,
+        tone: "warning",
+        text: intl.formatMessage(
+          /* i18n: Scripts: a warning above the list. {count} scripts (two or more) have the same id in the setup
+             file; {id} is that id, as written there. */
+          { id: "pqnq3eaf", defaultMessage: "{count, plural, one {# script uses} other {# scripts use}} the name “{id}”. Give each its own, so changes and page rules apply to the right one." },
+          { count: indexes.length, id },
+        ),
+        scripts: indexes,
+      });
+    }
   }
 
   const byTag = new Map<string, number[]>();
@@ -34,11 +48,18 @@ export function scriptWarnings(config: ScriptsConfig): ScriptWarning[] {
   for (const [key, indexes] of byTag) {
     if (indexes.length < 2) continue;
     const first = config.scripts[indexes[0] as number];
+    if (!first) continue;
     const value = key.split("\n")[1] ?? "";
     warnings.push({
       id: `tag-${key}`,
       tone: "warning",
-      text: `${first ? scriptName(first) : "This script"} is installed ${indexes.length} times with ${value}. Visits would be counted more than once — switch one off.`,
+      text: intl.formatMessage(
+        /* i18n: Scripts: a warning above the list. {name} is a script's name (Google Analytics, or the name
+           someone gave it); {count} is how many times (two or more) it is switched on with the same {value}, an
+           id such as G-ABC123. */
+        { id: "ythjh0sl", defaultMessage: "{name} is installed {count, plural, one {# time} other {# times}} with {value}. Visits would be counted more than once — switch one off." },
+        { name: scriptName(first), count: indexes.length, value },
+      ),
       scripts: indexes,
     });
   }
@@ -49,7 +70,8 @@ export function scriptWarnings(config: ScriptsConfig): ScriptWarning[] {
     warnings.push({
       id: "ga4-in-gtm",
       tone: "info",
-      text: "Google Analytics is often set up inside the Tag Manager container too. If yours is, page views are counted twice — keep it in one place.",
+      // i18n: Scripts: a note above the list when both Google Analytics and Google Tag Manager are switched on. Product names.
+      text: intl.formatMessage({ id: "u5kfqqyh", defaultMessage: "Google Analytics is often set up inside the Tag Manager container too. If yours is, page views are counted twice — keep it in one place." }),
       scripts: [...ga4, ...gtm],
     });
   }
@@ -63,7 +85,8 @@ export function scriptWarnings(config: ScriptsConfig): ScriptWarning[] {
       warnings.push({
         id: "no-consent",
         tone: "warning",
-        text: "Analytics and marketing scripts load without asking, because consent is off. In many countries visitors must agree before these load.",
+        // i18n: Scripts: a warning when analytics or marketing scripts are switched on and the site doesn't ask visitors for consent.
+        text: intl.formatMessage({ id: "tnltyko4", defaultMessage: "Analytics and marketing scripts load without asking, because consent is off. In many countries visitors must agree before these load." }),
         scripts: tracking,
       });
     }

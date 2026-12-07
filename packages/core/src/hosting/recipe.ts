@@ -45,6 +45,9 @@ export function composeProject(name: string): string {
   return `${PRODUCT.slug}-${name}`;
 }
 
+/** Where the image keeps the editor's own copy of the repository: a volume of its own, outside the data folder. */
+export const MIRROR_MOUNT = "/mirror";
+
 /** The image this version of the app installs, unless GALLEY_HOSTING_IMAGE names another. */
 export function defaultImage(env: NodeJS.ProcessEnv = process.env): string {
   return env.GALLEY_HOSTING_IMAGE?.trim() || `${IMAGE_REPOSITORY}:${VERSION}`;
@@ -98,6 +101,8 @@ function envFile(input: RecipeInput): RecipeFile {
     ...Object.entries(environment).map(([key, value]) => `${key}=${value}`),
     "# The site's own preview and build stop at this, so a runaway build ends itself instead of the whole editor.",
     `GALLEY_PREVIEW_MEMORY_MB=${PREVIEW_MEMORY_MB}`,
+    "# The editor's own copy of the site's repository, outside the data folder: the only place it reaches the code host from.",
+    `GALLEY_MIRROR_DIR=${MIRROR_MOUNT}`,
   ];
 
   if (!input.setupTokenSha256) {
@@ -130,9 +135,10 @@ function editorService(input: RecipeInput, extra: string[] = []): string[] {
     "    pids_limit: 512",
     "    # Time to finish a publish in progress and stop the preview (up to 20 s) before Docker kills it.",
     "    stop_grace_period: 30s",
-    "    # Everything the editor keeps: the site, its settings and keys, its history.",
+    "    # Everything the editor keeps: the site, its settings and keys, its history; and, apart, its own copy of the repository.",
     "    volumes:",
     "      - data:/data",
+    `      - mirror:${MIRROR_MOUNT}`,
     "    healthcheck:",
     `      test: ["CMD", "node", "-e", ${JSON.stringify(`fetch('http://127.0.0.1:${INSTALL_PORT}/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))`)}]`,
     "      interval: 30s",
@@ -189,6 +195,7 @@ function caddyFiles(input: RecipeInput): RecipeFile[] {
     "      - editor",
     "volumes:",
     "  data:",
+    "  mirror:",
     "  caddy-data:",
     "  caddy-config:",
   ];
@@ -209,6 +216,7 @@ function sharedProxyFiles(input: RecipeInput): RecipeFile[] {
     `    name: ${SHARED_PROXY_NETWORK}`,
     "volumes:",
     "  data:",
+    "  mirror:",
   ];
   const block = [`# The editor “${input.name}”: put this file in the shared Caddy's sites/ folder, then reload Caddy.`, ...siteBlock(input, input.name)];
   // Once per server: the Caddy every editor on it shares.
@@ -270,6 +278,7 @@ function tunnelFiles(input: RecipeInput): RecipeFile[] {
     "      - editor",
     "volumes:",
     "  data:",
+    "  mirror:",
   ];
   const tunnel = input.tunnelToken
     ? ["# The key Cloudflare's connector signs in with. Keep it like a password: anyone with it can serve these addresses.", `TUNNEL_TOKEN=${input.tunnelToken}`]

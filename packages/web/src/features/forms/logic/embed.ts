@@ -5,6 +5,7 @@
  */
 import type { Field, SiteModel } from "@galley/core/types";
 import { formIdOf, isFormField } from "@galley/core/forms/shared";
+import { currentIntl } from "@/lib/intl";
 import { FORMS_COLLECTION } from "./locate";
 
 export interface FormSlot {
@@ -76,9 +77,29 @@ export function slotAdvice(ranked: readonly FormSlot[], formId: string): string 
   const first = ranked[0];
 
   if (!first) return "";
-  const why = first.formDefault !== undefined && formIdOf(first.formDefault) === formId ? "is made for this form" : first.formDefault === undefined ? "shows any form" : `is made for the “${first.formDefault}” form`;
-
-  return ranked.length === 1 ? `One kind of section on this site shows a form: “${first.blockLabel}”, which ${why}.` : `${ranked.length} kinds of section on this site show a form. “${first.blockLabel}” ${why}; you can choose another.`;
+  const intl = currentIntl();
+  const fit = first.formDefault === undefined ? "any" : formIdOf(first.formDefault) === formId ? "this" : "other";
+  const values = { section: first.blockLabel, fit, form: first.formDefault ?? "" };
+  if (ranked.length === 1) {
+    /* i18n: Forms, Use this form: when one section type on the site can show a form. {section} is the section type's name (Contact, Form).
+       {fit} is this when the section is made for this form, any when it shows any form, other when it is made for another form, named by
+       {form} (its id, such as newsletter). */
+    return intl.formatMessage(
+      { id: "lur123ho", defaultMessage: "One kind of section on this site shows a form: “{section}”, which {fit, select, this {is made for this form} any {shows any form} other {is made for the “{form}” form}}." },
+      values,
+    );
+  }
+  /* i18n: Forms, Use this form: when {count} section types (two or more) on the site can show a form, and the first is offered.
+     {section} is its name (Contact, Form). {fit} is this when it is made for this form, any when it shows any form, other when it is made
+     for another form, named by {form} (its id, such as newsletter). */
+  return intl.formatMessage(
+    {
+      id: "rzyc2uem",
+      defaultMessage:
+        "{count, plural, other {# kinds of section on this site show a form. “{section}” {fit, select, this {is made for this form} any {shows any form} other {is made for the “{form}” form}}; you can choose another.}}",
+    },
+    { ...values, count: ranked.length },
+  );
 }
 
 /** The section to insert for a form: its type, the form's id, and whatever the type's example starts with. */
@@ -91,6 +112,7 @@ export { namesThisForm, pagesUsing } from "@galley/core/forms/shared";
 
 /** For developers: how a page template shows this form, with the site kit's Astro component. */
 export function embedSnippet(formId: string): string {
+  // i18n-ignore: code.
   return `---\nimport { Form } from "@galleycms/astro/components";\n---\n<Form id="${formId}" />`;
 }
 
@@ -122,9 +144,22 @@ export function pagesToOffer<T extends PageOption>(pages: readonly T[], usedOn: 
 
 /** "It’s on Contact." — where a form already shows, named as the rest of the app names pages. */
 export function usedOnWords(names: readonly string[]): string {
-  if (names.length === 0) return "";
-  const shown = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more pages`] : [...names];
-  const list = shown.length === 1 ? shown[0]! : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
-
-  return `It’s on ${list}.`;
+  const [first, second, third] = names;
+  if (first === undefined) return "";
+  const intl = currentIntl();
+  if (second === undefined) {
+    // i18n: Forms, Use this form: the page a form already shows on. {page} is the page's name (Contact, Home page).
+    return intl.formatMessage({ id: "h1snm9j3", defaultMessage: "It’s on {page}." }, { page: first });
+  }
+  if (third === undefined) {
+    // i18n: Forms, Use this form: the two pages a form already shows on. {first} and {second} are page names (Contact, Home page).
+    return intl.formatMessage({ id: "hrmo5y6u", defaultMessage: "It’s on {first} and {second}." }, { first, second });
+  }
+  if (names.length === 3) {
+    // i18n: Forms, Use this form: the three pages a form already shows on. {first}, {second} and {third} are page names (Contact, Home page).
+    return intl.formatMessage({ id: "f4s0kqip", defaultMessage: "It’s on {first}, {second} and {third}." }, { first, second, third });
+  }
+  /* i18n: Forms, Use this form: the pages a form already shows on, when there are four or more. {first} and {second} are page names
+     (Contact, Home page); {count} is how many other pages (two or more). */
+  return intl.formatMessage({ id: "qxhpxza2", defaultMessage: "It’s on {first}, {second} and {count, plural, one {# more page} other {# more pages}}." }, { first, second, count: names.length - 2 });
 }

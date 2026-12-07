@@ -3,6 +3,7 @@
  * is offered as a destination. The form builder can mount
  * `<CaptureReachNote siteId={…} />` beside the "Galley inbox" destination.
  */
+import { useIntl } from "react-intl";
 import type { CaptureSettings } from "@galley/core/api";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { Icon, Skeleton, cx } from "@/ui";
@@ -12,6 +13,7 @@ import "./inbox.css";
 import { useMay } from "@/lib/may";
 
 export function ReachText({ settings, compact }: { settings: CaptureSettings; compact?: boolean }) {
+  const intl = useIntl();
   const reach = inboxReach(settings.captureReachable, useHostedInstall(), settings.captureReach);
   if (reach === "private-address") {
     return (
@@ -19,9 +21,19 @@ export function ReachText({ settings, compact }: { settings: CaptureSettings; co
         <Icon name="warning" />
         <div>
           <p className="app-reach__lead">
-            This editor’s address, <span className="g-mono">{editorAddress(settings.captureAddress)}</span>, isn’t one visitors’ browsers can reach, so the live site’s forms can’t send to this inbox.
+            {intl.formatMessage(
+              /* i18n: Inbox and Forms: a warning on a hosted editor whose address isn't public. {address} is the editor's
+                 address, such as https://cms.localhost, shown in code type. */
+              { id: "yed77d1w", defaultMessage: "This editor’s address, <code>{address}</code>, isn’t one visitors’ browsers can reach, so the live site’s forms can’t send to this inbox." },
+              { address: editorAddress(settings.captureAddress), code: (chunks) => <span className="g-mono">{chunks}</span> },
+            )}
           </p>
-          <p>Give the editor a public address, or send the form to a webhook or your CRM instead.</p>
+          <p>
+            {/* i18n: Inbox and Forms: what to do when visitors' browsers can't reach this editor. A webhook and a CRM are other places a form can send to. */ intl.formatMessage({
+              id: "ifj3gkwo",
+              defaultMessage: "Give the editor a public address, or send the form to a webhook or your CRM instead.",
+            })}
+          </p>
           {compact ? null : <p className="app-reach__address g-mono">{settings.captureAddress}</p>}
         </div>
       </div>
@@ -32,7 +44,12 @@ export function ReachText({ settings, compact }: { settings: CaptureSettings; co
       <div className={cx("app-reach", "app-reach--ok", compact && "app-reach--compact")} role="note">
         <Icon name="globe" />
         <div>
-          <p>{settings.reachability}</p>
+          <p>
+            {/* i18n: Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address). */ intl.formatMessage({
+              id: "kasf295g",
+              defaultMessage: "Visitors' browsers send submissions to this server's public address.",
+            })}
+          </p>
           <p className="app-reach__address g-mono">{settings.captureAddress}</p>
         </div>
       </div>
@@ -42,11 +59,25 @@ export function ReachText({ settings, compact }: { settings: CaptureSettings; co
     <div className={cx("app-reach", "app-reach--warning", compact && "app-reach--compact")} role="note">
       <Icon name="warning" />
       <div>
-        <p className="app-reach__lead">{settings.reachability}</p>
+        <p className="app-reach__lead">
+          {/* i18n: Inbox and Forms: a warning when the app runs on a computer of one's own, where only test submissions arrive. */ intl.formatMessage({
+            id: "utjsv62p",
+            defaultMessage: "Submissions can only arrive when this app runs on a server visitors can reach. On this computer it works for testing.",
+          })}
+        </p>
         {compact ? null : (
           <>
             <p>
-              Visitors’ browsers can’t reach <span className="g-mono">{new URL(settings.captureAddress).host}</span>. To collect real submissions, run this app on a server with a public address (hosted mode), or send the form to a webhook or your CRM instead.
+              {intl.formatMessage(
+                /* i18n: Inbox: a warning when the app runs on a computer of one's own. {host} is this app's host, such as
+                   localhost:4321, shown in code type. Hosted mode is the app running on a server. */
+                {
+                  id: "i7oqu4f3",
+                  defaultMessage:
+                    "Visitors’ browsers can’t reach <code>{host}</code>. To collect real submissions, run this app on a server with a public address (hosted mode), or send the form to a webhook or your CRM instead.",
+                },
+                { host: new URL(settings.captureAddress).host, code: (chunks) => <span className="g-mono">{chunks}</span> },
+              )}
             </p>
             <p className="app-reach__address g-mono">{settings.captureAddress}</p>
           </>

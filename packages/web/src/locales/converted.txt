@@ -80,4 +80,8 @@ src/features/preview
 src/features/builder
 src/features/content
 src/features/media
+src/features/scripts
+src/features/inbox
+src/features/redirects
+src/features/forms
 src/features/accounts/RolesManager.tsx

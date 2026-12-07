@@ -18,12 +18,20 @@ export interface RunOptions {
   /** Kill the process (group) after this long. */
   timeoutMs: number;
   input?: string | Uint8Array;
-  /** Stop collecting stdout beyond this many bytes (the process keeps running). */
+  /** Stop collecting stdout beyond this many bytes (the process keeps running, unless `stopOnStdoutOverflow`). */
   maxStdoutBytes?: number;
+  /** Past `maxStdoutBytes`, stop the process group at once and say so (`overflow`). */
+  stopOnStdoutOverflow?: boolean;
   /** Called for every complete stderr/stdout line, for progress parsing. */
   onLine?: (line: string, stream: "stdout" | "stderr") => void;
   /** Windows .cmd shims only (see command.ts); never a user-supplied string. */
   shell?: boolean;
+  /** What the program is told its own name is (`argv[0]`), when it isn't `command`. */
+  argv0?: string;
+  /** Stops the process group when aborted (a server stopping), like a time-out. */
+  signal?: AbortSignal;
+  /** Keep only the last this many characters of stderr (default 64 KB). */
+  maxStderrChars?: number;
 }
 
 export interface RunResult {
@@ -34,7 +42,24 @@ export interface RunResult {
   timedOut: boolean;
   /** Set when the binary could not be started at all (ENOENT, EACCES…). */
   spawnError?: NodeJS.ErrnoException;
+  /**
+   * The process exited, but something it left behind still held its output
+   * open, so the result was settled without waiting for it: what was read may
+   * be incomplete.
+   */
+  cutShort?: boolean;
+  /** Settled while some process still held the output open (a child that left the group): it was left running. */
+  leftRunning?: boolean;
+  /** Standard output passed `maxStdoutBytes` with `stopOnStdoutOverflow`: the process was stopped. */
+  overflow?: boolean;
+  /** Stopped because `signal` was aborted. */
+  aborted?: boolean;
 }
+
+/** After the process exits, how long its output may still take to arrive before the result is settled without it. */
+export const DRAIN_MS = 1000;
+/** After SIGKILL, how long before the result is settled whatever still holds the output. */
+const AFTER_KILL_MS = 2000;
 
 /** Kill a child and everything it spawned. Safe to call on an exited child. */
 export function killTree(child: ChildProcess, signal: NodeJS.Signals = "SIGTERM"): void {
@@ -73,20 +98,32 @@ export function spawnOptions(cwd: string, env: NodeJS.ProcessEnv | undefined, sh
   };
 }
 
+/**
+ * Runs a program and resolves with what it said. It always resolves: on the
+ * child's `close`; or, once the child has exited, after `DRAIN_MS` more even
+ * if something it left behind (a process that left its group) still holds its
+ * output open (`cutShort`); or, at the time limit, after SIGTERM, SIGKILL two
+ * seconds later, and two seconds more, whatever still holds the pipes then.
+ */
 export function runCommand(command: string, args: string[], options: RunOptions): Promise<RunResult> {
   return new Promise((resolve) => {
     const stdoutChunks: Buffer[] = [];
     let stdoutBytes = 0;
     let stderr = "";
     let timedOut = false;
+    let overflow = false;
+    let aborted = false;
     let settled = false;
+    let exitCode: number | null = null;
     const max = options.maxStdoutBytes ?? 256 * 1024 * 1024;
+    const keepStderr = options.maxStderrChars ?? 64 * 1024;
     const lineBuffers = { stdout: "", stderr: "" };
+    const timers: NodeJS.Timeout[] = [];
 
     let child: ChildProcess;
 
     try {
-      child = spawn(command, args, spawnOptions(options.cwd, options.env, options.shell));
+      child = spawn(command, args, { ...spawnOptions(options.cwd, options.env, options.shell), ...(options.argv0 !== undefined ? { argv0: options.argv0 } : {}) });
     } catch (error) {
       resolve({
         code: -1,
@@ -98,12 +135,36 @@ export function runCommand(command: string, args: string[], options: RunOptions)
       return;
     }
 
+    const later = (ms: number, run: () => void) => {
+      const timer = setTimeout(run, ms);
+
+      timer.unref?.();
+      timers.push(timer);
+    };
+
+    /** Stops the whole group: SIGTERM, SIGKILL two seconds later, and two seconds after that the result is settled whatever holds the pipes. */
+    const stop = (first: NodeJS.Signals = "SIGTERM") => {
+      killTree(child, first);
+      later(AFTER_KILL_MS, () => {
+        killTree(child, "SIGKILL");
+        later(AFTER_KILL_MS, () => {
+          finish({ code: exitCode ?? -1, stdout: Buffer.concat(stdoutChunks), stderr, timedOut, leftRunning: true }, true);
+        });
+      });
+    };
+
     const timer = setTimeout(() => {
       timedOut = true;
-      killTree(child, "SIGTERM");
-      // A process that ignores SIGTERM still has to go.
-      setTimeout(() => killTree(child, "SIGKILL"), 2000).unref();
+      stop();
     }, options.timeoutMs);
+
+    const onAbort = () => {
+      aborted = true;
+      stop();
+    };
+
+    if (options.signal?.aborted) queueMicrotask(onAbort);
+    else options.signal?.addEventListener("abort", onAbort, { once: true });
 
     const feedLines = (stream: "stdout" | "stderr", text: string) => {
       if (!options.onLine) return;
@@ -118,7 +179,11 @@ export function runCommand(command: string, args: string[], options: RunOptions)
     child.stdout?.on("data", (chunk: Buffer) => {
       if (stdoutBytes < max) {
         stdoutChunks.push(chunk);
-        stdoutBytes += chunk.length;
+      }
+      stdoutBytes += chunk.length;
+      if (stdoutBytes > max && options.stopOnStdoutOverflow && !overflow) {
+        overflow = true;
+        stop("SIGKILL");
       }
       if (options.onLine) feedLines("stdout", chunk.toString("utf8"));
     });
@@ -126,25 +191,43 @@ export function runCommand(command: string, args: string[], options: RunOptions)
       const text = chunk.toString("utf8");
 
       // stderr is for messages; keep the tail so a chatty tool cannot exhaust memory.
-      stderr = (stderr + text).slice(-64 * 1024);
+      stderr = (stderr + text).slice(-keepStderr);
       feedLines("stderr", text);
     });
 
-    const finish = (result: RunResult) => {
+    const finish = (result: RunResult, pipesStillOpen = false) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      for (const pending of timers) clearTimeout(pending);
+      options.signal?.removeEventListener("abort", onAbort);
+      if (pipesStillOpen) {
+        // Whatever still holds them can no longer hold this result.
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+        child.stdin?.destroy();
+      }
       for (const stream of ["stdout", "stderr"] as const) {
         if (lineBuffers[stream] && options.onLine) options.onLine(lineBuffers[stream], stream);
       }
-      resolve(result);
+      resolve({
+        ...result,
+        ...(overflow ? { overflow: true } : {}),
+        ...(aborted ? { aborted: true } : {}),
+        stdout: overflow ? Buffer.concat(stdoutChunks).subarray(0, max) : result.stdout,
+      });
     };
 
     child.on("error", (error: NodeJS.ErrnoException) => {
       finish({ code: -1, stdout: Buffer.alloc(0), stderr, timedOut, spawnError: error });
     });
+    child.on("exit", (code) => {
+      exitCode = code ?? -1;
+      // A process it started that left its group may still hold the output open: the result doesn't wait for it for ever.
+      later(DRAIN_MS, () => finish({ code: exitCode ?? -1, stdout: Buffer.concat(stdoutChunks), stderr, timedOut, cutShort: true, leftRunning: true }, true));
+    });
     child.on("close", (code) => {
-      finish({ code: code ?? -1, stdout: Buffer.concat(stdoutChunks), stderr, timedOut });
+      finish({ code: code ?? exitCode ?? -1, stdout: Buffer.concat(stdoutChunks), stderr, timedOut });
     });
 
     child.stdin?.on("error", () => {
