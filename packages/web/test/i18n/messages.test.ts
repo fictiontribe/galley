@@ -31,7 +31,7 @@ interface Messages {
   findDescriptors: (sourceText: string, fileName: string) => { descriptors: Descriptor[]; errors: string[] };
   insertIds: (sourceText: string, descriptors: Descriptor[], newId: () => string) => string;
   moveDescriptions: (sourceText: string, descriptors: Descriptor[]) => string;
-  registryText: (english: English) => string;
+  registryText: (english: English, valueModule?: string) => string;
   pseudoLocalize: (message: string) => string;
   sourceHash: (message: string) => string;
   compareCatalog: (english: English, catalog: unknown) => Comparison;

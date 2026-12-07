@@ -6,6 +6,7 @@
  */
 import { randomUUID } from "node:crypto";
 // Only the dependency-free setup data (and types): this file is loaded by Node directly, not bundled.
+import { englishOf } from "@galley/core/messages/said";
 import { CLOUDFLARE_CREDENTIALS, CLOUDFLARE_INFO, VERCEL_CREDENTIALS, VERCEL_INFO, defaultProjectName, projectNameProblem } from "@galley/core/deploy-info";
 import type { DeployConfig, DeployKind, DeployStatus, DeployTargetInfo, Deployment, DomainPlan, Job } from "@galley/core/types";
 import type { Handlers, MockBackend } from "./backend.ts";
@@ -160,7 +161,7 @@ export function createMockDeploy(mock: MockBackend) {
       await sleep(300);
       const problem = projectNameProblem(body.project);
 
-      if (problem) return { name: body.project, available: false, existing: false, message: problem };
+      if (problem) return { name: body.project, available: false, existing: false, message: englishOf(problem) };
       const existing = body.project === "taken" || body.project.startsWith("old-");
       const base = { name: body.project, available: true, existing, ...(body.target === "cloudflare" ? { productionUrl: `https://${body.project}.studio-mock.workers.dev` } : {}) };
 

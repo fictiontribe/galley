@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { HTTPException } from "hono/http-exception";
 import { GalleyError } from "@galley/core";
+import { english } from "@galley/core/messages";
 import { currentAccountAuthor } from "@galley/core/workspace";
 import { defineExtension, forbidden, invalid, type ExtensionCaller, type ExtensionHost, type ExtensionRequest, type GuardedSite, type JsonValue } from "../../src/extensions";
 
@@ -220,8 +221,8 @@ export function statusExtension(probe: StatusProbe, options: { setup?: (host: Ex
           "GET /refuse/:how": {
             access: "edit",
             handle({ params }) {
-              if (params.how === "code") throw new GalleyError("unauthorized", "Not signed in to the status service.");
-              if (params.how === "status") throw new GalleyError("invalid", "Not signed in to the status service.", undefined, 401);
+              if (params.how === "code") throw new GalleyError("unauthorized", english("Not signed in to the status service."));
+              if (params.how === "status") throw new GalleyError("invalid", english("Not signed in to the status service."), undefined, 401);
               if (params.how === "http") throw new HTTPException(401, { message: "Not signed in to the status service." });
               throw new Error(`the status service refused https://status.example/?key=${process.env.STATUS_API_KEY ?? ""}`);
             },

@@ -5,7 +5,8 @@
  * type-only imports besides messages/said (no catalogs), so the web app's
  * fixture backend can load this file on its own (see packages/web/mock/deploy.ts).
  */
-import { say, type Said } from "../messages/said";
+// Through the package name: the web's dev server loads this file with Node's own loader, which follows only the package's exports.
+import { say, type Said } from "@galley/core/messages/said";
 import type { DeployCredentialInfo, DeployTargetInfo } from "../types";
 
 export const VALID_PROJECT = /^[a-z0-9](?:[a-z0-9-]{0,52}[a-z0-9])?$/;

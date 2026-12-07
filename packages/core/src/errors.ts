@@ -35,12 +35,13 @@ export class GalleyError extends Error {
    * a code host that couldn't be asked is somebody else's server not
    * answering (502), not a failure of this one (the 500 of "git").
    */
-  constructor(code: GalleyErrorShape["code"], said: Said | string, detail?: string, status?: number) {
-    const sentence = typeof said === "string" ? english(said) : said;
-    super(englishOf(sentence));
+  constructor(code: GalleyErrorShape["code"], said: Said, detail?: string, status?: number) {
+    // A caller the type checker doesn't see (an extension in plain JavaScript) may still hand over text: it is shown as written.
+    said = typeof said === "string" ? english(said) : said;
+    super(englishOf(said));
     this.name = "GalleyError";
     this.code = code;
-    this.said = sentence;
+    this.said = said;
     this.detail = detail;
     this.status = status ?? STATUS[code];
   }

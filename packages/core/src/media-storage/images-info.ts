@@ -5,7 +5,8 @@
  * app's fixture backend loads it on its own. From Cloudflare's docs as read on
  * 24 November 2026 (docs/media-storage.md lists the pages).
  */
-import { say, type Said } from "../messages/said";
+// Through the package name: the web's dev server loads this file with Node's own loader, which follows only the package's exports.
+import { say, type Said } from "@galley/core/messages/said";
 import type { MediaImagesConfig } from "../types";
 import type { MediaStoreInfo } from "./contract";
 import type { SettingsProblem } from "./info";

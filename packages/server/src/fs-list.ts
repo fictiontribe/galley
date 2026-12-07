@@ -84,7 +84,7 @@ export interface FolderListing {
   entries: Array<{ name: string; path: string; isSite: boolean }>;
 }
 
-const OUTSIDE = "That folder is outside the folders this app can open.";
+const OUTSIDE = say({ id: "hyij30cn", defaultMessage: "That folder is outside the folders this app can open." });
 
 export async function listFolders(root: string, requested: string | undefined): Promise<FolderListing> {
   const realRoot = await realpath(root);

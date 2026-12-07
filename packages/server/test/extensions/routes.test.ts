@@ -421,8 +421,8 @@ describe("routes an embedding program adds", () => {
     expect(await save("editor", "src/layouts/Base.astro", "build")).toBe("done");
     // What nobody may write, an editor in build mode included: each refused by the rule for that kind of file.
     for (const mode of ["content", "build"] as const) {
-      expect(await save("editor", ".git/config", mode), mode).toBe(`refused: ${deniedReason(".git/config", mode)}`);
-      expect(await save("editor", ".env", mode), mode).toBe(`refused: ${deniedReason(".env", mode)}`);
+      expect(await save("editor", ".git/config", mode), mode).toBe(`refused: ${englishOf(deniedReason(".git/config", mode)!)}`);
+      expect(await save("editor", ".env", mode), mode).toBe(`refused: ${englishOf(deniedReason(".env", mode)!)}`);
       expect(await save("editor", "../outside.md", mode), mode).toBe("refused: That file is outside the site folder, so it can't be opened or changed here.");
     }
     expect(deniedReason(".git/config", "build")).toBe("Version-history files can't be changed from here.");

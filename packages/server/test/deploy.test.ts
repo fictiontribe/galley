@@ -3,6 +3,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { DeployError, type DeployService } from "@galley/core/deploy";
 import { createPeople, openInstallState, type Account, type AccountRole, type Install } from "@galley/core/install";
 import type { DeployStatus, Deployment, Job, SecretStatus } from "@galley/core/types";
@@ -43,7 +44,7 @@ describe("deploy routes", () => {
   it("turn a host refusing the key into a 400, so the UI doesn't think its own session ended", async () => {
     const { call } = withDeploy({
       connect: async () => {
-        throw new DeployError("unauthorized", "Cloudflare didn't accept the access key.", "GET accounts → 400");
+        throw new DeployError("unauthorized", english("Cloudflare didn't accept the access key."), "GET accounts → 400");
       },
     });
     const response = await call("POST", "/api/deploy/targets/cloudflare/connect");
@@ -58,7 +59,7 @@ describe("deploy routes", () => {
     const { call } = withDeploy({
       connect: async (target, options) => {
         seen.push([target, options]);
-        throw new DeployError("unauthorized", "Cloudflare didn't accept the access key. The key saved before is still the one in use.");
+        throw new DeployError("unauthorized", english("Cloudflare didn't accept the access key. The key saved before is still the one in use."));
       },
     });
     const response = await call("POST", "/api/deploy/targets/cloudflare/connect", { key });

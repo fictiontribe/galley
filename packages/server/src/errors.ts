@@ -2,35 +2,33 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { GalleyError, isGalleyError } from "@galley/core";
-import { english, englishOf, say, speak, type Said } from "@galley/core/messages";
+import { englishOf, say, speak, type Said } from "@galley/core/messages";
 import type { GalleyErrorShape } from "@galley/core/types";
 
 /** Per brand/voice.md: what didn't happen and what to do — no "we", no "something went wrong". */
 // i18n: The answer to anything that failed in a way nobody planned for.
 export const INTERNAL_MESSAGE = say({ id: "sjs6xapc", defaultMessage: "That couldn't be done because of an unexpected problem. Try again." });
 
-export function invalid(said: Said | string, detail?: string): GalleyError {
+export function invalid(said: Said, detail?: string): GalleyError {
   return new GalleyError("invalid", said, detail);
 }
 
-export function notFound(said: Said | string): GalleyError {
+export function notFound(said: Said): GalleyError {
   return new GalleyError("not-found", said);
 }
 
-export function forbidden(said: Said | string): GalleyError {
+export function forbidden(said: Said): GalleyError {
   return new GalleyError("forbidden", said);
 }
-
-const sentence = (said: Said | string): Said => (typeof said === "string" ? english(said) : said);
 
 /** Thrown for 401: no session, a session that ended, or a sign-in that didn't work. Travels as `unauthorized`. */
 export class AuthError extends Error {
   readonly said: Said;
 
-  constructor(said: Said | string) {
-    super(englishOf(sentence(said)));
+  constructor(said: Said) {
+    super(englishOf(said));
     this.name = "AuthError";
-    this.said = sentence(said);
+    this.said = said;
   }
 }
 
@@ -38,16 +36,16 @@ export class AuthError extends Error {
 export class RateLimitError extends Error {
   readonly said: Said;
 
-  constructor(said: Said | string) {
-    super(englishOf(sentence(said)));
+  constructor(said: Said) {
+    super(englishOf(said));
     this.name = "RateLimitError";
-    this.said = sentence(said);
+    this.said = said;
   }
 }
 
 /** An error's body, its sentence said in the language of the request being answered. */
-export function errorBody(code: GalleyErrorShape["code"], said: Said | string, detail?: string, reason?: string): { error: GalleyErrorShape } {
-  const message = speak(sentence(said));
+export function errorBody(code: GalleyErrorShape["code"], said: Said, detail?: string, reason?: string): { error: GalleyErrorShape } {
+  const message = speak(said);
 
   return { error: { code, message, ...(detail ? { detail } : {}), ...(reason === undefined ? {} : { reason }) } };
 }

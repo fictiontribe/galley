@@ -7,6 +7,7 @@
  * preview and live names agrees with the install's own.
  */
 import { describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { deriveAddresses, HostingError, type HostingService } from "@galley/core/hosting";
 import type { HostedEditorPlan, HostedEditorStatus } from "@galley/core/hosting";
 import type { Job } from "@galley/core/types";
@@ -56,7 +57,7 @@ describe("hosting routes", () => {
     const { call } = withHosting({
       connect: async (host, input) => {
         seen.push([host, input]);
-        throw new HostingError("unauthorized", "Fly.io didn't accept the access key. The key saved before is still the one in use.");
+        throw new HostingError("unauthorized", english("Fly.io didn't accept the access key. The key saved before is still the one in use."));
       },
     });
     const response = await call("POST", "/api/editor-hosts/fly/connect", { key, secret: "fly" });
@@ -120,7 +121,7 @@ describe("hosting routes", () => {
   it("refuse a plan the engine didn't make, in its words", async () => {
     const { call } = withHosting({
       create: async () => {
-        throw new HostingError("invalid", "That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again.");
+        throw new HostingError("invalid", english("That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again."));
       },
     });
     const response = await call("POST", `/api/sites/${SITE_ID}/editor`, { plan: "someone-elses", confirm: true });

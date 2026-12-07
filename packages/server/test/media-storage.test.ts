@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { GalleyError } from "@galley/core";
 import { createMediaStorageService } from "@galley/core/media-storage";
 import type { GalleyConfig, SiteModel } from "@galley/core/types";
@@ -26,7 +27,7 @@ async function withStorage() {
     // The settings file with its version, as the engine reads it before it saves over it.
     readFile: (async () => ({ content: JSON.stringify(config), hash: `version-${version}` })) as never,
     saveConfig: async (next: GalleyConfig, options: { baseHash?: string } = {}) => {
-      if (options.baseHash && options.baseHash !== `version-${version}`) throw new GalleyError("conflict", "The site's settings changed since they were opened.");
+      if (options.baseHash && options.baseHash !== `version-${version}`) throw new GalleyError("conflict", english("The site's settings changed since they were opened."));
       config = next;
       version += 1;
       return {} as SiteModel;

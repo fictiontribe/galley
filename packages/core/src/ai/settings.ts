@@ -254,7 +254,12 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       const [min, max] = PREVIEW_LIMITS[key];
 
       if (value !== undefined && !(Number.isInteger(value) && value >= min && value <= max)) {
-        throw new GalleyError("invalid", key === "maxRunning" ? `Choose between ${min} and ${max} previews.` : `Choose between ${min} and ${max} minutes.`);
+        // i18n: Settings for previews: how many may run at once. {min} and {max} are numbers.
+        const previews = say({ id: "vsxal7vx", defaultMessage: "Choose between {min} and {max} previews." }, { min, max });
+        // i18n: Settings for previews: after how many idle minutes one stops. {min} and {max} are numbers.
+        const minutes = say({ id: "vijjgl5x", defaultMessage: "Choose between {min} and {max} minutes." }, { min, max });
+
+        throw new GalleyError("invalid", key === "maxRunning" ? previews : minutes);
       }
     }
   }

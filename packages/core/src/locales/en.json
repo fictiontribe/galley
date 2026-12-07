@@ -88,6 +88,12 @@
       "src/hosting/fly.ts"
     ]
   },
+  "a6mee5o9": {
+    "message": "That doesn't look like an Access Key ID: one word of letters and digits, like the one shown next to the secret.",
+    "files": [
+      "src/media-storage/keys.ts"
+    ]
+  },
   "a8g84toj": {
     "message": "That collection doesn't exist on this site.",
     "files": [
@@ -98,6 +104,26 @@
     "message": "That folder holds this app's own settings, so it can't be opened as a site.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "aaxv99ov": {
+    "message": "{apex} isn't a domain in this Cloudflare account, so Cloudflare can't answer {hostname} with this site — no DNS record elsewhere can do it. Add {apex} to this Cloudflare account first (it moves the domain's DNS to Cloudflare), or use an address on a domain that is already there.",
+    "description": "{apex} is a domain, such as example.com; {hostname} a web address on it, such as www.example.com.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "aazactg0": {
+    "message": "{apex} already has a DNS record for {hostname}. This app never replaces DNS records: remove or rename that record on Cloudflare (DNS › Records), then check again. Nothing was changed.",
+    "description": "{apex} is a domain, such as example.com; {hostname} a web address on it. “DNS › Records” is Cloudflare's own screen.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "ad1bnv3i": {
+    "message": "Store a test picture",
+    "files": [
+      "src/media-storage/check.ts"
     ]
   },
   "ad3590fl": {
@@ -127,7 +153,7 @@
     ]
   },
   "agsm46lq": {
-    "message": "The file wasn't saved: {value1}",
+    "message": "The file wasn't saved: {reason}",
     "files": [
       "src/media-storage/service.ts"
     ]
@@ -136,6 +162,13 @@
     "message": "That file doesn't exist.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "ah1pub2n": {
+    "message": "The preview couldn't find the file “{path}”. Check that the file exists and its import path is spelled correctly, then restart the preview.",
+    "description": "{path} is an import path in the site's code.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "ai4w81za": {
@@ -150,6 +183,19 @@
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "ak9rbp8q": {
+    "message": "Use letters, digits and dashes for the folder (slashes between parts are fine).",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
+  "akj5molm": {
+    "message": "Redirect {number} ({from}): the status must be 301, 302, 307 or 308.",
+    "description": "{number} counts the redirects in the file from 1; {from} is its old address.",
+    "files": [
+      "src/redirects/file.ts"
     ]
   },
   "alv8nld3": {
@@ -170,6 +216,12 @@
     "description": "E-mail from an owner who made someone a new-password link. {madeBy} is the owner's name, {product} the editor's name (Galley), {host} its hostname.",
     "files": [
       "src/install/account-mail.ts"
+    ]
+  },
+  "am6sqxmg": {
+    "message": "Wildcard addresses can't be used. Type one address, for example “www.example.com”.",
+    "files": [
+      "src/deploy/domains.ts"
     ]
   },
   "am84rwr0": {
@@ -202,6 +254,13 @@
       "src/install/state.ts"
     ]
   },
+  "apjzqard": {
+    "message": "Custom code in a form runs in every visitor's browser, so it can only be added in build mode. Nothing was changed.",
+    "description": "Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site-kit/guard.ts"
+    ]
+  },
   "apqu4b1k": {
     "message": "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed.",
     "files": [
@@ -212,6 +271,18 @@
     "message": "The site is being connected right now. Wait for that to finish.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "aqjkg6ei": {
+    "message": "Enter the Marketo form ID first: the number in the form's embed code.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
+  "aro4nq7h": {
+    "message": "Give the key permission to list, add, read and delete files in the bucket.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "ars1kman": {
@@ -258,6 +329,19 @@
       "src/plugins/install.ts"
     ]
   },
+  "avjwmbur": {
+    "message": "{hostname} answers",
+    "description": "A finished job's status. {hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "awc5xxyg": {
+    "message": "The site's Cloudflare key (the one for putting it online) can't make buckets. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Workers R2 Storage › Edit, and try again — or make the bucket by hand.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
+    ]
+  },
   "ayw0jvda": {
     "message": "Google Cloud's sign-in didn't answer properly. Try again in a moment.",
     "files": [
@@ -295,14 +379,39 @@
       "src/site/registry.ts"
     ]
   },
+  "b35747yk": {
+    "message": "Cloudflare is updating the list…",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "b3vsk6ey": {
+    "message": "{count, plural, one {# redirect is} other {# redirects are}} missing on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "b40drmrr": {
+    "message": "{count, plural, one {# redirect goes} other {# redirects go}} somewhere else on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "b4wbmlge": {
     "message": "The import was stopped. What was already imported is kept as pending changes; run it again to finish.",
     "files": [
       "../import-wordpress/src/run.ts"
     ]
   },
+  "b56lvyjx": {
+    "message": "The variant “{variant}” turns visitors away: it may require signed addresses. Choose a variant anyone can load (“public” is, unless it was changed).",
+    "description": "A variant is a size Cloudflare Images delivers a picture in; {variant} is its name. “public” is a variant's name; keep it as written.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
   "b5rmf49y": {
-    "message": "That file is too large. Material can be up to {value1} a file.",
+    "message": "That file is too large. Material can be up to {megabytes, number} MB a file.",
     "files": [
       "src/sitebrand/sources.ts"
     ]
@@ -327,8 +436,15 @@
   },
   "b7o5i771": {
     "message": "Cloudflare didn't let the access key {doing}. {permission}",
+    "description": "{doing} is an action, such as “list your accounts” (its own message). {permission} says which permission to add.",
     "files": [
       "src/deploy/cloudflare.ts"
+    ]
+  },
+  "b7ov5agq": {
+    "message": "Installing the site's dependencies didn't work. The details below say why; fixing it usually needs a developer.",
+    "files": [
+      "src/workspace/build.ts"
     ]
   },
   "b8aixrus": {
@@ -343,16 +459,56 @@
       "src/redirects/service.ts"
     ]
   },
+  "bbo4kuen": {
+    "message": "The site isn't connected to Cloudflare Images yet.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
   "bbqszqfo": {
     "message": "Say which Cloudflare account the site's domain is in first.",
     "files": [
       "src/redirects/service.ts"
     ]
   },
+  "bcilo71m": {
+    "message": "Connect a live search data key in App settings to fetch rankings, competitor gaps, and backlinks.",
+    "description": "App settings is the screen of that name.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
   "bd4k3d42": {
     "message": "Saving themes isn’t available on this server.",
     "files": [
       "../server/src/themes-routes.ts"
+    ]
+  },
+  "bd84018x": {
+    "message": "Some files this would undo have unpublished changes ({files}). Publish or discard those changes first, then try again.",
+    "description": "{files} is up to three file names, comma-separated.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "bdgcc8lf": {
+    "message": "The account ID is 32 letters and digits, in the dashboard's address after dash.cloudflare.com/.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
+  "bdilv32u": {
+    "message": "{label} doesn't look right.",
+    "description": "{label} is the setting's name, as the plugin gives it.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "be7o0p3l": {
+    "message": "Port {port} is already in use by another program, so the preview couldn't start on it. Stop the other program or choose a different preview port in site settings.",
+    "description": "{port} is a port number.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "bew2wirh": {
@@ -379,6 +535,12 @@
       "src/site/registry.ts"
     ]
   },
+  "bjiij1g9": {
+    "message": "Check the user's inline policy is the one Galley shows, with this bucket's name and folder.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "bm1t0wgi": {
     "message": "create the app",
     "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
@@ -386,8 +548,15 @@
       "src/hosting/fly.ts"
     ]
   },
+  "bm4a58hk": {
+    "message": "{host} serves something other than the file Galley just stored. Check the public address belongs to this bucket.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "boaatvhy": {
-    "message": "The Cloudflare access key can't change Bulk Redirects yet. Add {value1} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.",
+    "message": "{count, plural, =1 {The Cloudflare access key can't change Bulk Redirects yet. Add {first} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.} other {The Cloudflare access key can't change Bulk Redirects yet. Add {first} and {second} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.}}",
+    "description": "{first} and {second} are Cloudflare's own names for permissions; {count} is how many are missing (one or two). Bulk Redirects is Cloudflare's product name.",
     "files": [
       "src/redirects/cloudflare.ts"
     ]
@@ -465,6 +634,12 @@
       "src/site/registry.ts"
     ]
   },
+  "c2axppzx": {
+    "message": "The site is ready.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
   "c42m2grg": {
     "message": "{problem} Fix it first; nothing was added.",
     "files": [
@@ -502,9 +677,16 @@
     ]
   },
   "c7c0ogps": {
-    "message": "The address redirected to another site ({value1}), so it wasn't followed.",
+    "message": "The address redirected to another site ({host}), so it wasn't followed.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "c87aw3vy": {
+    "message": "The preview couldn't load the package “{pkg}” because its entry files are missing. If it's a local file: dependency, its dist/ folder may be excluded by .gitignore or not built yet — commit or build those files, or reinstall dependencies.",
+    "description": "{pkg} is an npm package's name. \"file:\" dependency, dist/ and .gitignore stay as written.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "c882k98m": {
@@ -562,6 +744,12 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "ch05i9tk": {
+    "message": "Cloudflare had a problem on its side. Try again in a minute.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
   "ch4zfrhn": {
     "message": "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords.",
     "description": "“Users › Profile › Application passwords” is where WordPress makes the password: use WordPress's own words for it.",
@@ -599,16 +787,59 @@
       "src/hosting/service.ts"
     ]
   },
+  "cl0h0v6b": {
+    "message": "Installing the site's dependencies",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "cl31b160": {
+    "message": "This computer can't reach {hostName}. Check your internet connection and try again. Nothing on the live site changed.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "clbv60pi": {
     "message": "Ask another owner to change your own account.",
     "files": [
       "src/install/people.ts"
     ]
   },
+  "clktd68g": {
+    "message": "The site isn't connected to Cloudflare Images.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
   "clza2gcc": {
     "message": "Galley doesn't know a storage service called “{connector}”.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "cm1sddx2": {
+    "message": "Changing the files' address",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "cmcjc1uv": {
+    "message": "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form.",
+    "description": "Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.",
+    "files": [
+      "src/site/content-code.ts"
+    ]
+  },
+  "cn898n68": {
+    "message": "The site's own checks stopped the publish, so nothing was published. Fix what they report, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "cooajl0n": {
+    "message": "Bucket names are 3 to 63 lowercase letters, digits, dots and dashes.",
+    "files": [
+      "src/media-storage/info.ts"
     ]
   },
   "cpfuam2b": {
@@ -635,6 +866,13 @@
       "../server/src/extensions/site.ts"
     ]
   },
+  "cqoywwxz": {
+    "message": "Using the preview that's already running on port {port}.",
+    "description": "{port} is a port number.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "crajr18f": {
     "message": "That secret is too long.",
     "files": [
@@ -659,10 +897,37 @@
       "../server/src/gateway.ts"
     ]
   },
+  "ctzme9um": {
+    "message": "{what, select, endpoint {The S3 address has to start with https://.} public {The public address has to start with https://.} other {The new public address has to start with https://.}}",
+    "description": "{what} says which address: the store's S3 address, the public address, or the new public address.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
+  "cuf0ela1": {
+    "message": "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it.",
+    "description": "\"Sending for review\" and \"publish directly\" are the two publishing choices (glossary: Send for review, Publish directly).",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "cuk9ftm1": {
+    "message": "{count, plural, =1 {Answer the question first: it decides which value the brand keeps.} other {Answer the # questions first: they decide which values the brand keeps.}}",
+    "description": "{count} is how many questions are still open; Brand is the screen of that name (glossary).",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
   "cveicvg9": {
     "message": "Google Cloud couldn't {doing}. Try again in a moment.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "cvlxut5l": {
+    "message": "The code host didn't accept your sign-in. Make sure you're signed in to it on this computer, then publish again.",
+    "files": [
+      "src/workspace/remote.ts"
     ]
   },
   "cwdupmtq": {
@@ -671,10 +936,29 @@
       "../server/src/multisite.ts"
     ]
   },
+  "cxtg0yx0": {
+    "message": "Couldn't reach the code host in time. Check your connection and try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "cy8lyvrc": {
     "message": "Keep the note under {maxNote} characters.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "czn71td6": {
+    "message": "Sending {count, plural, one {# file} other {# files}} ({size}) to {name}…",
+    "description": "{size} is the files' size, such as 2.4 MB. {name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "d11b9dwr": {
+    "message": "That version can't be undone automatically, because later changes edited the same lines. Nothing was changed. Edit the content back by hand instead.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "d1gsc4px": {
@@ -693,6 +977,18 @@
     "message": "The app is shutting down.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "d494zowd": {
+    "message": "The key can add files but isn't allowed to read them back.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "d4j56r1i": {
+    "message": "robots.txt has the start of the AI crawler section but not its end, so it can't be changed safely. Fix the file by hand.",
+    "files": [
+      "src/seo/robots.ts"
     ]
   },
   "d4wtxlyw": {
@@ -759,6 +1055,12 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "db1aiax6": {
+    "message": "The test picture came back different from what was stored.",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
   "dbffgztf": {
     "message": "There are no pending changes selected to schedule.",
     "files": [
@@ -789,6 +1091,12 @@
       "../server/src/app.ts"
     ]
   },
+  "dd0zars7": {
+    "message": "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "ddgg46fe": {
     "message": "add the DNS record for {host}",
     "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
@@ -808,16 +1116,61 @@
       "src/ai/runtime.ts"
     ]
   },
+  "df8pt6zx": {
+    "message": "There's already a Worker called “{name}” in this account, and it has a site on it. Choose another name.",
+    "description": "A Worker is Cloudflare's name for the site's program there. {name} is its name.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
   "dfnr1lqn": {
     "message": "Only upcoming or failed scheduled releases can be rescheduled.",
     "files": [
       "src/schedules/runner.ts"
     ]
   },
+  "dfp4on26": {
+    "message": "{folder, select, none {The key can look in the bucket but isn't allowed to add files.} other {The key can look in the bucket's “{folder}” folder but isn't allowed to add files.}}",
+    "description": "{folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "dfs0uovj": {
     "message": "That person isn't on this editor any more. Reload the list.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "dgqpbqgs": {
+    "message": "Bringing the newer versions in took too long and was stopped before it finished, so some files may be newer than others. Someone who knows the repository needs to look before anything is published.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "dh470eih": {
+    "message": "The test picture was stored but can't be found again. The service may still be catching up: check again in a minute.",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
+  "dh9h8zty": {
+    "message": "The preview couldn't resolve a package's entry files. A local file: dependency's dist/ folder may be excluded by .gitignore, or dependencies may need to be reinstalled.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
+  "dipl8f8w": {
+    "message": "Keep the name to {max} characters or fewer.",
+    "files": [
+      "src/deploy/info.ts"
+    ]
+  },
+  "dje7xgt6": {
+    "message": "Port {port} keeps being taken by another program before the preview can use it. Stop whatever is using the ports around {around}, set another port for the preview in the site settings, or — if the dev command runs its server in a container or elsewhere this computer can't see it as the dev server's own — set dev.trustPort there. Then start it again.",
+    "description": "{port} and {around} are port numbers. dev.trustPort is a setting's name in the site settings file; it stays as written.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "dna963ss": {
@@ -863,10 +1216,29 @@
       "src/hosting/cloudflare-api.ts"
     ]
   },
+  "dpxiuug8": {
+    "message": "The site was created, but installing its dependencies didn't work. The preview will try again when it starts.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "dpxq6ndj": {
+    "message": "Using {hostname}",
+    "description": "A job's label while the site answers on its own address. {hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "dpzh10vk": {
     "message": "Someone with that e-mail already has an account here.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "dqcxnch3": {
+    "message": "This Marketo form has no fields to copy.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "ds0sr9re": {
@@ -919,6 +1291,12 @@
       "../server/src/import.ts"
     ]
   },
+  "dwzou3rp": {
+    "message": "Marketo has no approved form {formId} for this Munchkin ID. Check the form ID, and that the form is approved.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
   "dxmvv8eo": {
     "message": "Fly.io didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
     "files": [
@@ -937,10 +1315,63 @@
       "src/site/service.ts"
     ]
   },
+  "dyyi62pe": {
+    "message": "{ready} {aside}",
+    "description": "Two sentences of the preview's status in a row: {ready} says it is ready, {aside} what to know about the side-by-side view.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
+  "dyzp8hu4": {
+    "message": "Installed packages can't be changed from here.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
+  "dzszo3uf": {
+    "message": "{connector, select, r2 {Couldn't reach {host}. Check the Account ID (32 letters and digits, from R2's Overview page).} s3 {Couldn't reach {host}. Check the Region code.} other {Couldn't reach {host}. Check the S3 address.}}",
+    "description": "{host} is the storage service's address, such as s3.eu-west-1.amazonaws.com.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "e2bfoqz4": {
+    "message": "Redirect {number} ({from}) has no new address.",
+    "description": "{number} counts the redirects in the file from 1; {from} is its old address.",
+    "files": [
+      "src/redirects/file.ts"
+    ]
+  },
   "e2bgu3cg": {
     "message": "The assistant declined to read this material, so nothing was taken from it.",
     "files": [
       "src/sitebrand/model.ts"
+    ]
+  },
+  "e2fpcmct": {
+    "message": "Cloudflare refused ({detail}).",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
+    ]
+  },
+  "e2ln6qao": {
+    "message": "Live search intelligence isn't active on this workspace.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "e2t0cbrb": {
+    "message": "{host} is an address Cloudflare provides, not a domain of your own, so Bulk Redirects can't apply there. Add the site's own domain first.",
+    "description": "{host} is a web address, such as site.workers.dev. Bulk Redirects is Cloudflare's product name.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "e2w3t7d2": {
+    "message": "replace the redirects in the list",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
     ]
   },
   "e2z17lz7": {
@@ -954,6 +1385,19 @@
     "description": "{message} is the editor's own explanation, in whichever language that editor speaks.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "e3k30nj1": {
+    "message": "Cloudflare will answer {hostname} with this site and set up its certificate. Nothing else on {zone} changes.",
+    "description": "{hostname} is a web address; {zone} the domain it is on, such as example.com.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "e4o0telx": {
+    "message": "Starting the preview.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "e5gvhzvl": {
@@ -975,8 +1419,16 @@
       "src/errors.ts"
     ]
   },
+  "eagov5sw": {
+    "message": "Copying the starter",
+    "description": "A starter is a ready-made site to begin from.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
   "eaq21cml": {
-    "message": "Cloudflare couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment.",
+    "message": "Cloudflare couldn't {doing}: “{reply}”. Nothing on the live site changed. Try again in a moment.",
+    "description": "{doing} is an action, such as “list your accounts” (its own message). {reply} is the host's own words, in its language.",
     "files": [
       "src/deploy/cloudflare.ts"
     ]
@@ -985,6 +1437,12 @@
     "message": "Your account can't do that. Ask an owner of this editor.",
     "files": [
       "src/install/route-access.ts"
+    ]
+  },
+  "ebarhecx": {
+    "message": "Checking Cloudflare…",
+    "files": [
+      "src/redirects/cloudflare.ts"
     ]
   },
   "ebr7f3dy": {
@@ -998,6 +1456,12 @@
     "description": "{status} is Cloudflare's own word for the key's state, such as \"disabled\" or \"expired\".",
     "files": [
       "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "ee5fkftm": {
+    "message": "The site's own checks took too long, so nothing was published. Try again.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "ee72vog1": {
@@ -1032,6 +1496,13 @@
       "../server/src/app.ts"
     ]
   },
+  "eik0krxe": {
+    "message": "Give the project a name.",
+    "description": "The project is the site's place on its host (a Worker on Cloudflare, a project on Vercel).",
+    "files": [
+      "src/deploy/info.ts"
+    ]
+  },
   "ej2793w5": {
     "message": "Scheduled publishing can only access files inside the site folder.",
     "files": [
@@ -1048,6 +1519,18 @@
     "message": "That task isn't known here. It may have finished before the app restarted.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "ek6rtj55": {
+    "message": "Your change is saved on this computer, but sending it to the code host didn't work. Try publishing again in a moment.",
+    "files": [
+      "src/workspace/remote.ts"
+    ]
+  },
+  "ekhn8fqw": {
+    "message": "{host} answers, but not with this bucket's files. Check the public address points at this bucket (without the folder: Galley adds it).",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "elas5apv": {
@@ -1068,11 +1551,51 @@
       "src/redirects/service.ts"
     ]
   },
+  "emclx5iu": {
+    "message": "Getting ready…",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "emjo6xpw": {
+    "message": "The bucket turns visitors away. In the S3 console, turn off “Block all public access” for the bucket (and for the account if AWS says so), then add the bucket policy Galley shows.",
+    "description": "“Block all public access” is the S3 console's own label.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "en6e7eb0": {
+    "message": "There's a syntax or configuration error in {file}. Fix the error shown in the technical details for {file}, then restart the preview.",
+    "description": "{file} is a config file's name, such as astro.config.mjs.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "en7e1mel": {
     "message": "The Cloudflare key can't make tunnels in the account “{account}”: it needs Account › Cloudflare Tunnel › Edit.",
     "description": "{account} is the name of an account on Cloudflare.",
     "files": [
       "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "epampntb": {
+    "message": "The domain to deliver from has to start with https://, so visitors' browsers load it.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
+  "erjlaose": {
+    "message": "{label} doesn't look right. It should look like {example}.",
+    "description": "{label} is the setting's name and {example} an example value, both as the plugin gives them.",
+    "files": [
+      "src/plugins/settings.ts"
+    ]
+  },
+  "es3g2h3u": {
+    "message": "Files go in the bucket's “{folder}” folder.",
+    "description": "{folder} is the site's folder in the bucket.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "esh5vbep": {
@@ -1087,10 +1610,22 @@
       "src/schedules/runner.ts"
     ]
   },
+  "ethikbh5": {
+    "message": "Checking which of {count, plural, one {# file} other {# files}} Cloudflare already has…",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
   "etit3ih9": {
     "message": "That group doesn't exist any more.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "etwbxev7": {
+    "message": "Moving pictures to Cloudflare Images",
+    "files": [
+      "src/media-storage/service.ts"
     ]
   },
   "euf5sqn6": {
@@ -1098,6 +1633,19 @@
     "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/fly.ts"
+    ]
+  },
+  "eus75ddh": {
+    "message": "Live search data couldn't be reached with this workspace's credentials. Try again shortly.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "ev60qhul": {
+    "message": "The picture isn't delivered at its address. Check the account hash (Hosted Images › Developer Resources) and that the variant exists.",
+    "description": "“Hosted Images › Developer Resources” is Cloudflare's own screen.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
     ]
   },
   "evmshyps": {
@@ -1110,6 +1658,12 @@
     "message": "The import needs an answer first: {question}",
     "files": [
       "../import-wordpress/src/run.ts"
+    ]
+  },
+  "ext873sj": {
+    "message": "{name} refused ({code}).",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "eylfe0re": {
@@ -1142,6 +1696,12 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "f1ccbs13": {
+    "message": "The site's code host address doesn't point at a repository this copy can read. Check the site's connection settings.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "f1gh26ff": {
     "message": "Someone with that e-mail already has an account here.",
     "files": [
@@ -1158,6 +1718,12 @@
     "message": "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "f286i70l": {
+    "message": "This folder isn't set up for publishing yet, so there's nowhere to publish to. Nothing was changed, and you can still edit and preview. A developer can connect it to a code host.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "f52opga8": {
@@ -1198,6 +1764,13 @@
       "src/install/people.ts"
     ]
   },
+  "f8acc640": {
+    "message": "The preview couldn't find the package “{pkg}”. Install it or check package.json and reinstall dependencies, then restart the preview.",
+    "description": "{pkg} is an npm package's name.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "f9bhhzao": {
     "message": "The file is bigger than it said it was. Start the upload again.",
     "files": [
@@ -1208,6 +1781,12 @@
     "message": "That email address doesn't look right. It should look like name@example.com.",
     "files": [
       "src/ai/settings.ts"
+    ]
+  },
+  "f9mcuba7": {
+    "message": "Put the site online first; then it can answer on your own address.",
+    "files": [
+      "src/deploy/cloudflare.ts"
     ]
   },
   "fcpyyys7": {
@@ -1222,6 +1801,19 @@
       "src/site/registry.ts"
     ]
   },
+  "fdhg7hya": {
+    "message": "The code host doesn't allow publishing straight to the live site here. Choose “Send for review” in the site's publishing settings instead.",
+    "description": "“Send for review” is the publishing choice of that name in Site settings (glossary).",
+    "files": [
+      "src/workspace/remote.ts"
+    ]
+  },
+  "fdnb1rqf": {
+    "message": "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "fe3mnjib": {
     "message": "The code host took too long to answer. Check the address, then try again.",
     "files": [
@@ -1234,10 +1826,29 @@
       "src/hosting/fly.ts"
     ]
   },
+  "fei7cftx": {
+    "message": "{host} doesn't answer. Check the public address.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "fexqt94l": {
+    "message": "“{name}” is this site's Worker. Putting the site online replaces what it serves.",
+    "description": "A Worker is Cloudflare's name for the site's program there. {name} is its name.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
   "ff296z2y": {
     "message": "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again.",
     "files": [
       "src/install/backup.ts"
+    ]
+  },
+  "fgupfx3n": {
+    "message": "Checking the files…",
+    "files": [
+      "src/deploy/service.ts"
     ]
   },
   "fh4loon6": {
@@ -1265,11 +1876,29 @@
       "src/install/people.ts"
     ]
   },
+  "fjxgyd2w": {
+    "message": "The site has no Cloudflare key for putting it online yet. Paste an API token for Images instead.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "fk1mhwx5": {
+    "message": "Environment files can hold passwords and keys, so they can't be changed from here.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
   "fkwetto9": {
     "message": "Nothing called “{source}” offers values here. Check that its plugin is switched on.",
     "description": "{source} is the name a field gives the plugin's list of values, such as “products”.",
     "files": [
       "../server/src/data-sources.ts"
+    ]
+  },
+  "flvjh1xy": {
+    "message": "Opening the site",
+    "files": [
+      "src/site/registry.ts"
     ]
   },
   "fmhc68x2": {
@@ -1285,7 +1914,8 @@
     ]
   },
   "fncwhr9z": {
-    "message": "{inputHostname} isn't configured on this site.",
+    "message": "{hostname} isn't configured on this site.",
+    "description": "{hostname} is a web address, such as www.example.com.",
     "files": [
       "src/deploy/service.ts"
     ]
@@ -1301,6 +1931,13 @@
     "message": "That file doesn't exist.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "frxxd3x8": {
+    "message": "Add a {name} access key first. Paste it in the setup.",
+    "description": "{name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
     ]
   },
   "fsfiiqsd": {
@@ -1333,6 +1970,12 @@
       "../server/src/extensions/mount.ts"
     ]
   },
+  "fwfucg5q": {
+    "message": "The site isn't connected to a bucket yet.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
   "fx6r9pm1": {
     "message": "A backup is being put back right now. Wait for that to finish.",
     "files": [
@@ -1343,6 +1986,13 @@
     "message": "Fly.io didn't say which computer it made. Remove it here and try again.",
     "files": [
       "src/hosting/fly.ts"
+    ]
+  },
+  "fzn9s6fr": {
+    "message": "This file starts with --- like a page's settings, and this site's build turns such a file into a page, so it can only be saved in build mode. Remove the opening --- line, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site/content-code.ts"
     ]
   },
   "g0cz057q": {
@@ -1357,6 +2007,26 @@
       "../server/src/ops.ts"
     ]
   },
+  "g1p8hyyj": {
+    "message": "make the preview",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "g2afyrg3": {
+    "message": "Moving media to the bucket",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "g2bdip4g": {
+    "message": "Outside build mode, the assistant may change only what an account without build mode could. Make this change in build mode, or yourself in the form.",
+    "description": "Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.",
+    "files": [
+      "src/site/content-code.ts"
+    ]
+  },
   "g2npmk0n": {
     "message": "That site isn't in the list.",
     "files": [
@@ -1367,6 +2037,13 @@
     "message": "Cloudflare won't delete the tunnel while the editor's computer is still connected to it. Stop it there first (docker compose down), then remove again.",
     "files": [
       "src/hosting/cloudflare.ts"
+    ]
+  },
+  "g2t7h50t": {
+    "message": "Vercel will answer {hostname} with this site and set up its certificate. Its DNS already points at Vercel; nothing else on {apex} changes.",
+    "description": "{hostname} is a web address; {apex} the domain it is on, such as example.com.",
+    "files": [
+      "src/deploy/vercel.ts"
     ]
   },
   "g2w5ezw8": {
@@ -1394,6 +2071,19 @@
       "src/install/people.ts"
     ]
   },
+  "g523qzxh": {
+    "message": "Putting the site online",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "g5f40pzc": {
+    "message": "Creating {name}",
+    "description": "A job's label while a new site is made. {name} is the site's name.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
   "g6hutov8": {
     "message": "This site has no brand yet, so there's nothing to check against.",
     "files": [
@@ -1411,6 +2101,25 @@
     "message": "That e-mail and password don't match an account here. Check them and try again.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "g858mx2m": {
+    "message": "Redirect {number} isn't a redirect.",
+    "description": "{number} counts the redirects in the file from 1.",
+    "files": [
+      "src/redirects/file.ts"
+    ]
+  },
+  "g9455sen": {
+    "message": "{name} is busy or had a problem on its side. Try again in a minute.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "g9e61bng": {
+    "message": "These settings name a different bucket or address from the saved ones, so the saved key isn't sent there. Paste the key for this bucket.",
+    "files": [
+      "src/media-storage/service.ts"
     ]
   },
   "g9fpghdj": {
@@ -1439,10 +2148,28 @@
       "src/deploy/vercel.ts"
     ]
   },
+  "gd88kn00": {
+    "message": "The deployed site address isn't valid, so the side-by-side view isn't shown.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "gd8h870e": {
     "message": "Passwords are off on this editor: people sign in through its identity provider.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "gdqwvpl0": {
+    "message": "A bucket called “{name}” already exists. Choose another name.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
+    ]
+  },
+  "geeg4zry": {
+    "message": "Dependency install couldn't find a package in the registry (404). Check the package names and versions in package.json, or whether a private package requires registry authentication.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "gel6heyk": {
@@ -1482,10 +2209,24 @@
       "../server/src/routes.ts"
     ]
   },
+  "gik6zh9x": {
+    "message": "add the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "gjqblusp": {
     "message": "The files are already there.",
     "files": [
       "src/media-storage/move.ts"
+    ]
+  },
+  "gk5y9wso": {
+    "message": "The uploads in the site's media storage couldn't be looked up just now: {reason}",
+    "description": "Shown in Proof. {reason} is the storage's own sentence for what went wrong.",
+    "files": [
+      "src/site/service.ts"
     ]
   },
   "gkh1mtf4": {
@@ -1500,16 +2241,35 @@
       "src/install/backup.ts"
     ]
   },
+  "gl4h6y6t": {
+    "message": "Give the store's region name (“us-east-1” if it gives none).",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "gm95qpnm": {
     "message": "This computer can't reach Google Cloud. Check your internet connection and try again.",
     "files": [
       "src/hosting/gcp-api.ts"
     ]
   },
+  "gmi6o2gz": {
+    "message": "The domain to deliver from can't carry a name, a password, or a ? or # part.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
   "gmkhy26h": {
     "message": "The editor's virtual machine isn't in this computer's record, so its disk can't be copied from here.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "gmwr60hi": {
+    "message": "{hostname} already shows this site.",
+    "description": "{hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/cloudflare.ts"
     ]
   },
   "gnw9cba6": {
@@ -1539,7 +2299,8 @@
     ]
   },
   "gpaa6rqa": {
-    "message": "{productConfigFile} has {value1}: {value2}",
+    "message": "{productConfigFile} has {count, plural, =1 {a problem} other {# problems}}: {problems}",
+    "description": "{productConfigFile} is the settings file's name, such as galley.config.json. {problems} lists each problem, naming the setting; it stays in English.",
     "files": [
       "src/content/config/config.ts"
     ]
@@ -1562,6 +2323,13 @@
       "src/ai/runtime.ts"
     ]
   },
+  "guf1clkf": {
+    "message": "The very first version of a site can't be sent for review. Publish it directly once; after that, sending for review works.",
+    "description": "\"Sent for review\" and \"publish directly\" are the two publishing choices (glossary: Send for review, Publish directly).",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "guh90w8o": {
     "message": "What the preview measured couldn't be read, so it wasn't used. Try again.",
     "files": [
@@ -1574,10 +2342,35 @@
       "src/workspace/publish.ts"
     ]
   },
+  "gwmha7ya": {
+    "message": "The repository doesn't have the versions this copy follows yet, so there's nothing newer to look for.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "gwuvozb7": {
+    "message": "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "gx0x4xzj": {
     "message": "The site's settings no longer say where it is put online, so the new address wasn't recorded.",
     "files": [
       "src/site/settings-records.ts"
+    ]
+  },
+  "gxh5zqkw": {
+    "message": "The site folder itself can't be overwritten.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
+  "gxm9azfe": {
+    "message": "{first} {rest}",
+    "description": "Two sentences in a row: {first}, then {rest}.",
+    "files": [
+      "src/media-storage/check.ts"
     ]
   },
   "gy7mm9yl": {
@@ -1592,16 +2385,48 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "gzqvf6d8": {
+    "message": "Done",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "h0mulyiu": {
     "message": "This editor can't make its own key because ssh-keygen isn't installed on the server. Install OpenSSH (the openssh-client package), or connect with an access key instead.",
     "files": [
       "src/install/access.ts"
     ]
   },
+  "h0t0cvmw": {
+    "message": "The key isn't allowed to delete files. Galley needs that to remove its test file, and files nobody uses when you ask it to.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "h0vhm1uk": {
+    "message": "list the project's deployments",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "h14pdkuc": {
     "message": "The other server took too long to answer.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "h2gycs2b": {
+    "message": "update the redirect rule",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "h47vg5zc": {
+    "message": "Use the Region's code, like “eu-west-1”, as the S3 console shows it next to the bucket.",
+    "files": [
+      "src/media-storage/info.ts"
     ]
   },
   "h47xvsuv": {
@@ -1623,6 +2448,13 @@
       "src/site-kit/setup.ts"
     ]
   },
+  "h7rtktgk": {
+    "message": "remove the redirect rule",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "h89rtyg0": {
     "message": "Stopped.",
     "files": [
@@ -1633,6 +2465,12 @@
     "message": "That folder doesn't look like a site, so it can't be opened here.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "habbjxh6": {
+    "message": "Setting up the brand from your material",
+    "files": [
+      "src/sitebrand/service.ts"
     ]
   },
   "hade3icp": {
@@ -1659,6 +2497,25 @@
     "description": "{name} is the key's name as the request gave it, such as “openai”.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "hf37qp5n": {
+    "message": "The Secret Access Key doesn't go with that Access Key ID. Paste the secret again: it is the longer of the two.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "hh4s0s1c": {
+    "message": "Some files this would undo have unpublished changes ({files}). Discard those changes first (Proof shows them, so what you wrote can be copied first), get the latest versions, then try again.",
+    "description": "{files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "hhemg4ak": {
+    "message": "The Account ID is 32 letters and digits, on R2's Overview page under “Account Details”.",
+    "files": [
+      "src/media-storage/info.ts"
     ]
   },
   "hhr1n6w0": {
@@ -1699,6 +2556,12 @@
       "src/seo/intelligence.ts"
     ]
   },
+  "hk42o4te": {
+    "message": "This theme can’t be used.",
+    "files": [
+      "src/themes/store.ts"
+    ]
+  },
   "hlqagmqj": {
     "message": "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again.",
     "files": [
@@ -1715,6 +2578,12 @@
     "message": "That file isn't a brand. Export one from a site's Brand screen first.",
     "files": [
       "src/sitebrand/export.ts"
+    ]
+  },
+  "ho5ilgjf": {
+    "message": "Another program took the preview's port while it was running, so the preview was stopped. Start it again.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "hp2dhemo": {
@@ -1780,7 +2649,8 @@
     ]
   },
   "hxyjbyce": {
-    "message": "There is no “{value1}” collection on this site.",
+    "message": "There is no “{collection}” collection on this site.",
+    "description": "{collection} is a collection's name, made from its id (such as “Blog posts”).",
     "files": [
       "src/content/entries/entries.ts"
     ]
@@ -1792,10 +2662,23 @@
       "src/hosting/http.ts"
     ]
   },
+  "hyij30cn": {
+    "message": "That folder is outside the folders this app can open.",
+    "files": [
+      "../server/src/fs-list.ts"
+    ]
+  },
   "i1nc9ypr": {
     "message": "The Cloudflare key can't list your domains: it needs Zone › Zone › Read.",
     "files": [
       "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "i2v6tz7g": {
+    "message": "A plugin hook ({name}) can read the site but not change it.",
+    "description": "{name} is a plugin's package name.",
+    "files": [
+      "src/plugins/registry.ts"
     ]
   },
   "i50w8y02": {
@@ -1818,10 +2701,30 @@
       "src/plugins/install.ts"
     ]
   },
+  "i6qm3tnx": {
+    "message": "Cloudflare doesn't accept that API token for Cloudflare Images in this account. Check it has Account › Cloudflare Images › Edit for this account, and that it was copied whole.",
+    "description": "“Account › Cloudflare Images › Edit” is Cloudflare's own label.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
   "i741iznc": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/data-sources.ts"
+    ]
+  },
+  "i7g7zcpi": {
+    "message": "Files inside hidden settings folders can't be changed from here.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
+  "i7hmmeuq": {
+    "message": "A script on the site's pages runs in every visitor's browser, so it can only be turned on or changed in build mode: on the Scripts screen, or by the assistant in a build-mode conversation. Nothing was changed.",
+    "description": "Build mode lets the assistant change the site's code (glossary). Scripts is the screen of that name.",
+    "files": [
+      "src/site-kit/guard.ts"
     ]
   },
   "i8p6h7ap": {
@@ -1890,16 +2793,69 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "if20jxd9": {
+    "message": "Choose a date and time for this scheduled publish.",
+    "files": [
+      "src/schedules/dates.ts"
+    ]
+  },
+  "ifm59y9o": {
+    "message": "Read it back",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
+  "ifpwmdys": {
+    "message": "read the account's lists",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "ifqsxdaz": {
     "message": "Too many files already use that name. Pick a different name.",
     "files": [
       "src/workspace/media.ts"
     ]
   },
+  "ifxdzmg3": {
+    "message": "That's one of the host's own addresses. Use an address on a domain you own.",
+    "description": "The host is the service the site is put online with (Cloudflare, Vercel); its own addresses end in workers.dev or vercel.app.",
+    "files": [
+      "src/deploy/domains.ts"
+    ]
+  },
+  "igbnbfzo": {
+    "message": "{place, select, region {There's no bucket called “{bucket}” in {region}. Check the name: it has to match exactly.} r2 {There's no bucket called “{bucket}” in that Cloudflare account. Check the name: it has to match exactly.} address {There's no bucket called “{bucket}” at that address. Check the name: it has to match exactly.} other {There's no bucket called “{bucket}” in that Region. Check the name: it has to match exactly.}}",
+    "description": "{bucket} is the bucket's name; {region} a storage region's code, such as eu-west-1.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "ih1npq9u": {
+    "message": "Waiting for Cloudflare to start on the list…",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "ihh51e9k": {
+    "message": "{hostname} is already one of this site's addresses on Vercel.",
+    "description": "{hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
   "ihoftlyy": {
     "message": "There's no such form on this site.",
     "files": [
       "src/forms/store.ts"
+    ]
+  },
+  "ihsiydi8": {
+    "message": "{name} couldn't be used: {reason}",
+    "description": "{name} is the storage service, such as Amazon S3. {reason} is the technical reason, in English.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "ijg4z7xy": {
@@ -1921,11 +2877,25 @@
       "src/ai/settings.ts"
     ]
   },
+  "ilg4n9en": {
+    "message": "look up the Worker's versions",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "ilrsugte": {
     "message": "{reason} The key saved before is still the one in use.",
     "description": "{reason} is a sentence of its own: why the new key wasn't accepted.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "imj16fm2": {
+    "message": "Paste an API token with Account › Cloudflare Images › Edit.",
+    "description": "“Account › Cloudflare Images › Edit” is Cloudflare's own permission label.",
+    "files": [
+      "src/media-storage/service.ts"
     ]
   },
   "imoipmgd": {
@@ -1941,10 +2911,23 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "in6quk3n": {
+    "message": "Give just the domain (https://www.example.com): Galley adds /cdn-cgi/imagedelivery/.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
   "io9t16i6": {
     "message": "That's too much to send in one go.",
     "files": [
       "../server/src/extensions/mount.ts"
+    ]
+  },
+  "iqg9m4fn": {
+    "message": "Downloading {name}",
+    "description": "A job's label while a site is downloaded from its repository. {name} is the repository's name.",
+    "files": [
+      "src/site/registry.ts"
     ]
   },
   "iqzagokx": {
@@ -1971,10 +2954,22 @@
       "src/install/people.ts"
     ]
   },
+  "isx3gaex": {
+    "message": "Ready to review",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
   "itlaxlhc": {
     "message": "This site has been closed, so it can't be used from here any more. Open it again to go on.",
     "files": [
       "src/workspace/closed.ts"
+    ]
+  },
+  "itmbcn6m": {
+    "message": "That file is outside the site folder, so it can't be opened or changed here.",
+    "files": [
+      "src/workspace/paths.ts"
     ]
   },
   "ito3rcie": {
@@ -2002,10 +2997,34 @@
       "../server/src/app.ts"
     ]
   },
+  "ivt5gvny": {
+    "message": "This site can’t take the site kit.",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
+  "iw9smt2q": {
+    "message": "Cloudflare is putting it live…",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "iwem0xj2": {
+    "message": "The rule that turns the list on isn't on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "ix6pzdgc": {
     "message": "Use the folder's full location, starting from the top of the disk.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "iyq69np8": {
+    "message": "Couldn't reach the code host in time. Your change is saved on this computer — check your connection and publish again.",
+    "files": [
+      "src/workspace/remote.ts"
     ]
   },
   "izg92oqw": {
@@ -2014,11 +3033,24 @@
       "../server/src/oidc/routes.ts"
     ]
   },
+  "j0gcb0gb": {
+    "message": "The site's code host address doesn't point at a repository you can publish to. Check the site's connection settings.",
+    "files": [
+      "src/workspace/remote.ts"
+    ]
+  },
   "j1gtj35y": {
     "message": "The editor couldn't save its own state: the disk reported an error. Nothing was changed. Try again. If it keeps happening, whoever runs this editor should check the disk.",
     "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
     "files": [
       "src/install/state.ts"
+    ]
+  },
+  "j1ixcjqd": {
+    "message": "The site's Cloudflare key (the one for putting it online) doesn't have Cloudflare Images: Edit. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Cloudflare Images › Edit, and check again — or paste a token of its own.",
+    "description": "“Cloudflare Images: Edit”, “My Profile › API Tokens” and “Account › Cloudflare Images › Edit” are Cloudflare's own labels.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
     ]
   },
   "j1ts06f4": {
@@ -2039,6 +3071,13 @@
       "../server/src/plugin-routes.ts"
     ]
   },
+  "j2uqt7i3": {
+    "message": "remove the redirect list",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "j2wcqvay": {
     "message": "That job isn't known here.",
     "files": [
@@ -2046,9 +3085,23 @@
     ]
   },
   "j35ckhyk": {
-    "message": "The site is {value1}, and {hostName} takes up to {value2} in one go. Nothing was uploaded.",
+    "message": "The site is {size}, and {hostName} takes up to {max} in one go. Nothing was uploaded.",
+    "description": "{size} and {max} are sizes, such as 2.4 GB. {hostName} is a host, such as Cloudflare.",
     "files": [
       "src/deploy/files.ts"
+    ]
+  },
+  "j3as0c85": {
+    "message": "Asking {name} to answer {hostname}…",
+    "description": "{name} is a host, such as Cloudflare. {hostname} is a web address.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "j3li2vn4": {
+    "message": "The account hash is one word from Hosted Images › Developer Resources: the part after imagedelivery.net/.",
+    "files": [
+      "src/media-storage/images-info.ts"
     ]
   },
   "j48hux36": {
@@ -2064,6 +3117,12 @@
       "../server/src/multisite.ts"
     ]
   },
+  "j5t3ykqp": {
+    "message": "Couldn't reach Cloudflare. Check this computer's internet connection and try again.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
   "j5ympdhw": {
     "message": "read the virtual machine",
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
@@ -2075,6 +3134,12 @@
     "message": "That brand file can't be used: {problem}.",
     "files": [
       "src/sitebrand/export.ts"
+    ]
+  },
+  "j6jdao6d": {
+    "message": "The preview stopped unexpectedly. Restart it to try again.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "j6oerkqn": {
@@ -2107,6 +3172,12 @@
       "src/ai/images/service.ts"
     ]
   },
+  "j9nd1cqy": {
+    "message": "{count, plural, one {# redirect on Cloudflare isn't} other {# redirects on Cloudflare aren't}} in the list any more.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "j9qj4n15": {
     "message": "One of the reference images couldn't be found in the site's media.",
     "files": [
@@ -2137,10 +3208,23 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "jdnz8q94": {
+    "message": "S3 bucket names are 3 to 63 lowercase letters, digits, dots and dashes, starting and ending with a letter or digit.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "jdqlde3m": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/plugin-routes.ts"
+    ]
+  },
+  "jf2wwtd1": {
+    "message": "{problem} {permissionFix}",
+    "description": "Two sentences in a row: {problem} what the key may not do, {permissionFix} how to allow it.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "jfi3vc3a": {
@@ -2160,6 +3244,18 @@
     "description": "{host} is a web address, such as a.cms.example.com; {zone} its domain, such as example.com.",
     "files": [
       "src/hosting/cloudflare.ts"
+    ]
+  },
+  "jg9m1ekg": {
+    "message": "That doesn't look like an address. Type it like “www.example.com”, without spaces.",
+    "files": [
+      "src/deploy/domains.ts"
+    ]
+  },
+  "jhkjgnue": {
+    "message": "The site's settings changed since they were opened, so nothing was saved. Open them again, then make the change again.",
+    "files": [
+      "src/site/service.ts"
     ]
   },
   "jilrrff2": {
@@ -2188,7 +3284,8 @@
     ]
   },
   "jkf6i6ak": {
-    "message": "The site has {value1} exact redirects, and Cloudflare takes up to {value2} (plus {value3} with wildcards). {fixRedirects}",
+    "message": "The site has {count, number} exact redirects, and Cloudflare takes up to {max, number} (plus {dynamicMax, number} with wildcards). {fixRedirects}",
+    "description": "{fixRedirects} is the next two sentences: what to do.",
     "files": [
       "src/deploy/routing.ts"
     ]
@@ -2226,9 +3323,16 @@
     ]
   },
   "jnvew4tj": {
-    "message": "“{name}” is {value1}, and {hostName} takes files up to {value2}.{value3} Make {value4} smaller or move {value4} elsewhere. Nothing was uploaded.",
+    "message": "{others, plural, =0 {“{name}” is {size}, and {hostName} takes files up to {max}. Make it smaller or move it elsewhere. Nothing was uploaded.} one {“{name}” is {size}, and {hostName} takes files up to {max}. # other file is too big as well. Make them smaller or move them elsewhere. Nothing was uploaded.} other {“{name}” is {size}, and {hostName} takes files up to {max}. # other files are too big as well. Make them smaller or move them elsewhere. Nothing was uploaded.}}",
+    "description": "{name} is a file's path in the site; {size} and {max} are sizes, such as 30 MB. {hostName} is a host, such as Cloudflare. {others} counts the other files that are too big.",
     "files": [
       "src/deploy/files.ts"
+    ]
+  },
+  "joxq1s3j": {
+    "message": "Enter the address your Marketo forms are served from, like https://go.example.com.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "jso2spmq": {
@@ -2249,6 +3353,34 @@
       "src/ai/brief.ts"
     ]
   },
+  "juepxlh0": {
+    "message": "The name “{project}” can't be used. Choose a different one in the site's Online settings.",
+    "description": "{project} is the site's name on its host. Online is the screen of that name (glossary).",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "jufsry0e": {
+    "message": "{hostname} already shows another Worker in this account (“unnamed”). Choose another address, or free that one on Cloudflare first. Nothing was changed.",
+    "description": "{hostname} is a web address. A Worker is Cloudflare's name for a site's program there; this one has no name.",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "jul5lzh1": {
+    "message": "This page's settings at the top have to start on its first line with ---, be valid YAML and not use merge keys (<<), so the editor and the site read them the same way. Fix the top of the page, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. YAML stays as written.",
+    "files": [
+      "src/site/content-code.ts"
+    ]
+  },
+  "juvy18xj": {
+    "message": "{name} couldn't be listed just now, so this shows what was there last time. {reason}",
+    "description": "{name} is the storage service, such as Amazon S3. {reason} is why, a sentence of its own.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
   "jv4s0s2j": {
     "message": "This editor already keeps {maxSavedThemes} themes. Delete one first.",
     "files": [
@@ -2259,6 +3391,18 @@
     "message": "Fly.io didn't say which disk it made. Remove it here and try again.",
     "files": [
       "src/hosting/fly.ts"
+    ]
+  },
+  "jw57rg5s": {
+    "message": "vercel.json has a formatting mistake, so its redirects can't be updated safely. Fix the file first.",
+    "files": [
+      "src/redirects/derived.ts"
+    ]
+  },
+  "jxocjzkv": {
+    "message": "Turning the redirects on…",
+    "files": [
+      "src/redirects/cloudflare.ts"
     ]
   },
   "jy49b4tz": {
@@ -2277,6 +3421,12 @@
     "message": "The build finished but there's no “{folderLabel}” folder to put online. Check the output folder in the site settings.",
     "files": [
       "src/deploy/files.ts"
+    ]
+  },
+  "jyz5bfpu": {
+    "message": "{host} answers, but not with this bucket's files. Check the public address points at this bucket.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "jzbkqsl6": {
@@ -2323,6 +3473,12 @@
       "../server/src/errors.ts"
     ]
   },
+  "k2rko5qt": {
+    "message": "Reading the brand stopped unexpectedly. Nothing was saved.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
   "k4o1gq7x": {
     "message": "That file isn't one of this site's.",
     "files": [
@@ -2347,6 +3503,12 @@
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/visibility.ts"
+    ]
+  },
+  "k6xz2vfl": {
+    "message": "Uploading {sent, number} of {count, plural, one {# file} other {# files}}…",
+    "files": [
+      "src/deploy/cloudflare.ts"
     ]
   },
   "k7250ek8": {
@@ -2394,13 +3556,15 @@
     ]
   },
   "kb91s4ok": {
-    "message": "Cloudflare couldn't {doing}{value1}. Try again in a moment.",
+    "message": "Cloudflare couldn't {doing}: “{reply}”. Try again in a moment.",
+    "description": "{doing} is an action, such as “read the redirect list” (its own message). {reply} is Cloudflare's own words, in its language.",
     "files": [
       "src/redirects/cloudflare.ts"
     ]
   },
   "kbhns9s3": {
-    "message": "{host} doesn't serve this {value1} files yet (tried {name}). Nothing was changed.",
+    "message": "{location, select, bucket {{host} doesn't serve this bucket's files yet (tried {name}). Nothing was changed.} other {{host} doesn't serve this store's files yet (tried {name}). Nothing was changed.}}",
+    "description": "{host} is a web address's host, such as media.example.com. {location} is where the files are kept: a bucket, or a store such as Cloudflare Images. {name} is a file's name.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -2442,15 +3606,28 @@
     ]
   },
   "kf9is7f7": {
-    "message": "“{value1}” isn't an e-mail address.",
+    "message": "“{address}” isn't an e-mail address.",
     "files": [
       "src/forms/settings.ts"
+    ]
+  },
+  "kfbuf205": {
+    "message": "The redirects file should hold a “redirects” list.",
+    "description": "“redirects” is the list's name in the file; it stays as written.",
+    "files": [
+      "src/redirects/file.ts"
     ]
   },
   "kfcy0227": {
     "message": "Putting sites online isn't available on this server.",
     "files": [
       "../server/src/deploy.ts"
+    ]
+  },
+  "kg9yrj4r": {
+    "message": "“{name}” still has files in it, so it wasn't removed. Move or delete them first.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
     ]
   },
   "kgmvu1xx": {
@@ -2464,6 +3641,19 @@
     "message": "npm finished, but {trimmed} didn't show up among the installed plugins.",
     "files": [
       "src/plugins/install.ts"
+    ]
+  },
+  "klbigjxz": {
+    "message": "{host} doesn't answer. It has to be a domain proxied by Cloudflare in the same account as Images.",
+    "description": "{host} is the delivery domain, such as media.example.com.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
+  "knvjgszs": {
+    "message": "The preview stopped before it was ready. The log below says why.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "koujtfkg": {
@@ -2515,7 +3705,7 @@
     ]
   },
   "kvpn1uob": {
-    "message": "Line {value1} of the site's _headers file is {value2} characters long, and Cloudflare takes up to {value3}. Nothing was uploaded. Shorten it in the site's code.",
+    "message": "Line {line, number} of the site's _headers file is {length, number} characters long, and Cloudflare takes up to {max, number}. Nothing was uploaded. Shorten it in the site's code.",
     "files": [
       "src/deploy/routing.ts"
     ]
@@ -2539,6 +3729,19 @@
       "src/ai/runtime.ts"
     ]
   },
+  "ky1gdgeu": {
+    "message": "The bucket is in {region}, not {expected}. Change the Region to {region}.",
+    "description": "{region} and {expected} are storage regions' codes, such as eu-west-1.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "kzer6n5o": {
+    "message": "R2 isn't turned on for this Cloudflare account yet. Open R2 in the dashboard and finish Cloudflare's checkout (it has a free monthly allowance), then try again.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
+    ]
+  },
   "kzo1jwby": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
@@ -2557,6 +3760,13 @@
       "src/redirects/service.ts"
     ]
   },
+  "l180j5vu": {
+    "message": "The tool “{name}” said it only reads, so it can't change the site.",
+    "description": "{name} is the title of a plugin's tool.",
+    "files": [
+      "src/plugins/tools.ts"
+    ]
+  },
   "l2hi4eyv": {
     "message": "There's no such form on this site.",
     "files": [
@@ -2570,10 +3780,34 @@
       "src/hosting/fly.ts"
     ]
   },
+  "l2r3w0ad": {
+    "message": "Lockfiles are managed by the package manager and can't be changed by hand.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
   "l3d9vtoj": {
     "message": "Use the repository's address on the code host (it starts with git@ or https://). Folders on this server can't be used.",
     "files": [
       "src/install/address.ts"
+    ]
+  },
+  "l4nu5ma9": {
+    "message": "That file can't be changed.",
+    "files": [
+      "src/workspace/workspace.ts"
+    ]
+  },
+  "l538ladd": {
+    "message": "Another program is using this site's version history right now. Wait a moment and try again.",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
+  "l6y9fp76": {
+    "message": "That doesn't look like a Secret Access Key: one long word, shown once when the key was made.",
+    "files": [
+      "src/media-storage/keys.ts"
     ]
   },
   "l7mbkyri": {
@@ -2594,6 +3828,12 @@
       "src/install/people.ts"
     ]
   },
+  "l9ysl159": {
+    "message": "The redirects changed while you were working (in another window, or by the assistant). Look at the list again, then repeat your change. Nothing was changed.",
+    "files": [
+      "src/redirects/service.ts"
+    ]
+  },
   "la2mtlai": {
     "message": "That doesn't look like a repository address. Copy it from the code host: it starts with git@ or https://.",
     "files": [
@@ -2612,6 +3852,12 @@
       "src/site/service.ts"
     ]
   },
+  "lcqs5qf1": {
+    "message": "vercel.json doesn't hold a set of settings, so its redirects can't be updated safely.",
+    "files": [
+      "src/redirects/derived.ts"
+    ]
+  },
   "lcvjzlwh": {
     "message": "Enter a keyword or topic to explore.",
     "files": [
@@ -2622,6 +3868,25 @@
     "message": "{name}'s addresses can't be changed here.",
     "files": [
       "src/media-storage/move.ts"
+    ]
+  },
+  "lde7s49e": {
+    "message": "Vercel is preparing the preview…",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "leqb6xpu": {
+    "message": "read your account",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "lfdlanuh": {
+    "message": "A preview is being made right now. Wait for it to finish, then try again.",
+    "files": [
+      "src/deploy/service.ts"
     ]
   },
   "lg0ccjor": {
@@ -2641,6 +3906,12 @@
     "description": "{permission} is Google Cloud's name for a permission, such as compute.instances.create. {steps} is a sentence of its own.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "litl5l0t": {
+    "message": "Uploading {count, plural, one {# file} other {# files}}…",
+    "files": [
+      "src/deploy/vercel.ts"
     ]
   },
   "lj1j0sys": {
@@ -2674,10 +3945,35 @@
       "src/install/account-mail.ts"
     ]
   },
+  "lmbw2tq5": {
+    "message": "There's already a project called “{name}” in this team. Putting the site there replaces what it serves.",
+    "description": "A project is the site's place on Vercel. {name} is its name.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
   "lo76e8s5": {
     "message": "Nothing was removed: removing needs a yes first.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "lov5agw4": {
+    "message": "Uploading {count, plural, one {# file} other {# files}}…",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
+  "lp4owhs8": {
+    "message": "The site couldn't be downloaded.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "lp8wpi08": {
+    "message": "The address turns visitors away. Make the bucket's files readable by anyone.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "lqd9ns91": {
@@ -2699,6 +3995,12 @@
       "src/hosting/cloudflare-api.ts"
     ]
   },
+  "lro7vekb": {
+    "message": "Reach the service",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
   "ls2s2msl": {
     "message": "That site isn't in the list any more.",
     "files": [
@@ -2709,6 +4011,13 @@
     "message": "That entry isn't part of a translatable collection.",
     "files": [
       "src/i18n/service.ts"
+    ]
+  },
+  "luvwk3ea": {
+    "message": "An image on this page has to be a picture (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 file: the site's build loads whatever file an image names. Pick one of those, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app.",
+    "files": [
+      "src/site/content-code.ts"
     ]
   },
   "lxp61sax": {
@@ -2766,6 +4075,18 @@
       "src/redirects/service.ts"
     ]
   },
+  "m15x1m6f": {
+    "message": "Couldn't reach the code host. Check your connection and try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "m1uo6yc2": {
+    "message": "This change would have left the page unreadable, so nothing was changed.",
+    "files": [
+      "src/site/service.ts"
+    ]
+  },
   "m22vt1pk": {
     "message": "That invitation isn't open any more: it was used, taken back or it ran out.",
     "files": [
@@ -2779,7 +4100,8 @@
     ]
   },
   "m3o78iko": {
-    "message": "npm couldn't install {trimmed}: {value1}",
+    "message": "npm couldn't install {spec}: {reason}",
+    "description": "{spec} is what was asked for: a plugin's package name or a folder. {reason} is npm's own words, in English.",
     "files": [
       "src/plugins/install.ts"
     ]
@@ -2788,6 +4110,26 @@
     "message": "The address has no host name.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "m3xxkdfg": {
+    "message": "list your accounts",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "m4a711di": {
+    "message": "list the Worker's versions",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "m4jbteg3": {
+    "message": "This folder belongs to a different user on this computer, so its version history can't be used safely.",
+    "files": [
+      "src/workspace/git.ts"
     ]
   },
   "m4v3urc8": {
@@ -2809,7 +4151,8 @@
     ]
   },
   "m7fxy0z9": {
-    "message": "Cloudflare couldn't take the redirect list{value1}. The rule wasn't changed.",
+    "message": "Cloudflare couldn't take the redirect list: “{reply}”. The rule wasn't changed.",
+    "description": "{reply} is Cloudflare's own words, in its language.",
     "files": [
       "src/redirects/cloudflare.ts"
     ]
@@ -2824,6 +4167,12 @@
     "message": "The site's own build stopped with a problem, so nothing was uploaded and the live site is as it was. The last lines it printed are below; fixing it usually needs whoever looks after the site's code.",
     "files": [
       "src/deploy/source.ts"
+    ]
+  },
+  "m8ad316f": {
+    "message": "The preview is stopped.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "m8ifsb9w": {
@@ -2846,7 +4195,7 @@
     ]
   },
   "m9nvt5wl": {
-    "message": "There is no plugin called “{value1}” here.",
+    "message": "There is no plugin called “{name}” here.",
     "files": [
       "src/plugins/registry.ts"
     ]
@@ -2863,10 +4212,30 @@
       "src/site/service.ts"
     ]
   },
+  "me34j9eb": {
+    "message": "{hostName} took too long to answer. Check your internet connection and try again. Nothing on the live site changed.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "mefow2ja": {
+    "message": "Preview ready",
+    "description": "A finished job's status: the preview link is ready.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "mev0ve0p": {
     "message": "Cloudflare asked for a file that isn't in the site. Nothing on the live site changed. Try again.",
     "files": [
       "src/deploy/cloudflare.ts"
+    ]
+  },
+  "mf383pgz": {
+    "message": "Dependency install couldn't reach the package registry ({code}). Check the network connection or registry configuration and try again.",
+    "description": "{code} is a network error code, such as ENOTFOUND.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "mfcl7l8k": {
@@ -2907,6 +4276,12 @@
       "src/install/caller.ts"
     ]
   },
+  "mitjtph6": {
+    "message": "This file isn't one the app is allowed to change. Add it to the writable files in the site settings if it should be.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
   "mj7240uo": {
     "message": "The editor couldn't save its own state: the disk is full. Nothing was changed. Whoever runs this editor needs to free some space on it; then try again.",
     "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
@@ -2918,6 +4293,12 @@
     "message": "Only the server's access token looks an account up by its identity.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "mkzhkyce": {
+    "message": "Form action and download addresses must use https://, http://, or a site path starting with /. Nothing was changed.",
+    "files": [
+      "src/site-kit/guard.ts"
     ]
   },
   "mlrubldx": {
@@ -2952,10 +4333,29 @@
       "src/install/backup.ts"
     ]
   },
+  "mpbrvsjb": {
+    "message": "read the redirect list",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "mpcwvkpm": {
     "message": "The preview has to be running to check the site against its brand.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "mpfyftuh": {
+    "message": "A bucket name with dots can't be reached over https at its own address. Make a bucket without dots.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
+  "mq7zjsr7": {
+    "message": "Cloudflare Images refused ({detail}).",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
     ]
   },
   "mr01yypr": {
@@ -2977,13 +4377,15 @@
     ]
   },
   "mrew517h": {
-    "message": "The site has {value1} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to {value2} of those. {fixRedirects}",
+    "message": "The site has {count, number} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to {max, number} of those. {fixRedirects}",
+    "description": "{fixRedirects} is the next two sentences: what to do.",
     "files": [
       "src/deploy/routing.ts"
     ]
   },
   "mro7o2t0": {
-    "message": "Add a {name} access key first. Paste it in the setup{value1}.",
+    "message": "Add a {name} access key first. Paste it in the setup, or start the app with {variable} set.",
+    "description": "{name} is a host, such as Cloudflare. {variable} is a setting of the app's, such as CLOUDFLARE_API_TOKEN; it stays as written.",
     "files": [
       "src/deploy/service.ts"
     ]
@@ -3001,10 +4403,23 @@
       "src/hosting/service.ts"
     ]
   },
+  "mv3k0rgx": {
+    "message": "Getting ready…",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "mv4mz3i5": {
     "message": "The picture's preview couldn't be read. Add the file again.",
     "files": [
       "src/sitebrand/sources.ts"
+    ]
+  },
+  "mw8jmyl8": {
+    "message": "The writing batch works outside build mode, so it leaves alone a page an account without build mode couldn't change (MDX, or another framework's templates). Change this one yourself in the form, or ask the assistant in build mode.",
+    "description": "The writing batch writes page titles and descriptions for many pages at once. Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.",
+    "files": [
+      "src/seo/write.ts"
     ]
   },
   "mwl2edud": {
@@ -3015,7 +4430,8 @@
     ]
   },
   "mx3b5ud9": {
-    "message": "Choose the {accountNoun} the site should live in.",
+    "message": "{accountNoun, select, account {Choose the account the site should live in.} team {Choose the team the site should live in.} other {Choose the {accountNoun} the site should live in.}}",
+    "description": "{accountNoun} is what the host calls the place a site lives in: “account” (Cloudflare), “team” (Vercel), or a plugin's own word.",
     "files": [
       "src/deploy/service.ts"
     ]
@@ -3024,6 +4440,34 @@
     "message": "The backup didn't arrive whole. Try the upload again.",
     "files": [
       "../server/src/ops.ts"
+    ]
+  },
+  "mxamakkc": {
+    "message": "{crawler} isn't one of the crawlers this setting covers.",
+    "description": "{crawler} is a crawler's name, such as GPTBot.",
+    "files": [
+      "src/seo/robots.ts"
+    ]
+  },
+  "mxf5gl3x": {
+    "message": "Use lowercase letters, digits and dashes, starting and ending with a letter or digit — like “my-site”.",
+    "description": "“my-site” is an example name; keep it as written.",
+    "files": [
+      "src/deploy/info.ts"
+    ]
+  },
+  "mxnc2piy": {
+    "message": "Create the DNS record for {hostname}, then check again.",
+    "description": "{hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "mz2bfejf": {
+    "message": "The preview is ready. Its server runs in the background on port {port} and keeps running after the preview stops.",
+    "description": "{port} is a port number.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "mzg35pww": {
@@ -3044,10 +4488,23 @@
       "src/install/install.ts"
     ]
   },
+  "n03oo367": {
+    "message": "say how the upload is going",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "n057a0j2": {
     "message": "That isn't something the engine records in the site's settings.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "n0ah974z": {
+    "message": "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "n0rm656a": {
@@ -3069,7 +4526,8 @@
     ]
   },
   "n2d651dc": {
-    "message": "That change can't be kept: {value1}.",
+    "message": "That change can't be kept: {problem}.",
+    "description": "{problem} names the brand's field and what is wrong with it, in the validator's English (such as “colors.0.hex Invalid string”).",
     "files": [
       "src/sitebrand/service.ts"
     ]
@@ -3080,10 +4538,36 @@
       "src/workspace/git.ts"
     ]
   },
+  "n3jjoq7m": {
+    "message": "That starter has only one look, so “{look}” can't be chosen.",
+    "description": "A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for.",
+    "files": [
+      "src/site/scaffold-site.ts"
+    ]
+  },
+  "n5e56i4k": {
+    "message": "Moving media to the repository",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
   "n623usp1": {
     "message": "Add {credential, select, fly {a Fly.io access key} cloudflare {a Cloudflare access key} gcp {a Google Cloud key file} other {its key}} first. Paste it in the setup.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "n66lkm3a": {
+    "message": "Your live search data account has insufficient balance to run this query.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "n7g7lvzi": {
+    "message": "Live search data credentials were rejected. Check your search data key in App settings.",
+    "description": "App settings is the screen of that name.",
+    "files": [
+      "src/seo/intelligence.ts"
     ]
   },
   "n7llz49y": {
@@ -3134,10 +4618,22 @@
       "src/deploy/cloudflare.ts"
     ]
   },
+  "ngxiii4f": {
+    "message": "Fields can't be read from this kind of form. Add them here by hand.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
   "ngzpuc3c": {
     "message": "WordPress didn't accept that user name and application password. Check both and try again.",
     "files": [
       "../import-wordpress/src/inspect.ts"
+    ]
+  },
+  "nh1n0psb": {
+    "message": "Stopped to make room for another site's preview. It starts again when you come back.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "nhrro387": {
@@ -3146,10 +4642,22 @@
       "../server/src/oidc/routes.ts"
     ]
   },
+  "nijg85hy": {
+    "message": "{name} had a problem on its side. Try again in a minute.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "nj26mhso": {
     "message": "Git isn't installed on this computer. Install it from git-scm.com, then try again.",
     "files": [
       "src/workspace/scaffold.ts"
+    ]
+  },
+  "nlnit19w": {
+    "message": "Enter the HubSpot form ID first: the long code in the form's address in HubSpot.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "nltlqmt3": {
@@ -3182,6 +4690,18 @@
       "../server/src/import.ts"
     ]
   },
+  "nn8p364i": {
+    "message": "Live search data is temporarily paused for this workspace.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "nnp6mg9t": {
+    "message": "The preview ran out of memory and was stopped. Close other running previews or increase the memory limit for this server, then restart the preview.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "np2op7ob": {
     "message": "Cloudflare is asking for a pause. Wait a minute, then try again.",
     "files": [
@@ -3192,6 +4712,13 @@
     "message": "On Cloudflare, open My Profile › API Tokens, edit the key, add Account › Cloudflare Tunnel › Edit under Permissions and include that account under Account Resources.",
     "files": [
       "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "nqbbtiw5": {
+    "message": "The site keeps its pages outside src/, and the site kit expects the standard src/ folder.",
+    "description": "The site kit adds forms and managed scripts to a site.",
+    "files": [
+      "src/site-kit/setup.ts"
     ]
   },
   "nr9vamtf": {
@@ -3207,7 +4734,8 @@
     ]
   },
   "nteybjcs": {
-    "message": "{message}{kept}",
+    "message": "{problem} The key saved before is still the one in use.",
+    "description": "{problem} is what the host said about the key, a sentence of its own.",
     "files": [
       "src/deploy/service.ts"
     ]
@@ -3228,6 +4756,12 @@
     "message": "Name the keyword you want to tune this page for.",
     "files": [
       "src/seo/intelligence.ts"
+    ]
+  },
+  "nv3ngd85": {
+    "message": "The code host didn't accept this copy's sign-in, so it couldn't be asked for newer versions. Check the site's connection settings.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "nvd1nb34": {
@@ -3255,11 +4789,30 @@
       "../import-wordpress/src/source/http.ts"
     ]
   },
+  "nyvi74o8": {
+    "message": "Type the address, for example “www.example.com”.",
+    "files": [
+      "src/deploy/domains.ts"
+    ]
+  },
   "nzit02v5": {
     "message": "That subject already has its own account here ({id}, {name}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`).",
     "description": "“Subject” is the identity provider's id for a person. {id} is an account's id, {name} the person's name; {command} a command typed on the server.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "o0uorqyc": {
+    "message": "This copy has versions that aren't on the code host yet, and the code host has newer ones, so they can't be combined automatically. Ask a developer to combine them.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "o1ajhtf7": {
+    "message": "take the site's files",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
     ]
   },
   "o1u0w1pi": {
@@ -3281,7 +4834,8 @@
     ]
   },
   "o2stfqm6": {
-    "message": "Cloudflare didn't let the access key {doing}. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add {value1}, for this account. Then try again. Nothing was changed on Cloudflare.",
+    "message": "Cloudflare didn't let the access key {doing}. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add {permission}, for this account. Then try again. Nothing was changed on Cloudflare.",
+    "description": "{doing} is an action, such as “read the redirect list” (its own message). {permission} is Cloudflare's own name for a permission. “My Profile › API Tokens” is Cloudflare's own screen.",
     "files": [
       "src/redirects/cloudflare.ts"
     ]
@@ -3305,7 +4859,8 @@
     ]
   },
   "o4kyug5t": {
-    "message": "npm couldn't remove {name}: {value1}",
+    "message": "npm couldn't remove {name}: {reason}",
+    "description": "{name} is the plugin's package name. {reason} is npm's own words, in English.",
     "files": [
       "src/plugins/install.ts"
     ]
@@ -3321,6 +4876,13 @@
     "description": "{label} is the name of a plugin's list of values; {reason} the plugin's own sentence, as it wrote it.",
     "files": [
       "../server/src/data-sources.ts"
+    ]
+  },
+  "o4q56haz": {
+    "message": "Your account",
+    "description": "The name shown for a Vercel account that has none of its own.",
+    "files": [
+      "src/deploy/vercel.ts"
     ]
   },
   "o5d4g8bg": {
@@ -3345,6 +4907,12 @@
     "message": "Add an e-mail address.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "o5zv7h7v": {
+    "message": "Cloudflare had a problem on its side. Try again in a minute.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
     ]
   },
   "o615z2cx": {
@@ -3373,10 +4941,23 @@
       "../server/src/plugin-routes.ts"
     ]
   },
+  "o792hv0p": {
+    "message": "Enter the address your Marketo forms are served from, like https://go.example.com.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
   "o8i4wzhd": {
     "message": "{kind, select, create {The editor is being put online right now.} upgrade {The editor is being upgraded right now.} other {The editor is being removed right now.}} Wait for that to finish, then try again.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "o8r3b4bc": {
+    "message": "{folder, select, none {The key isn't allowed to list the bucket.} other {The key isn't allowed to list the bucket's “{folder}” folder.}}",
+    "description": "{folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "o8v4ui78": {
@@ -3385,22 +4966,67 @@
       "src/install/install.ts"
     ]
   },
+  "o9p5pa98": {
+    "message": "Making a preview link",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "o9xah044": {
     "message": "Add at most {maxBulkAdd} sites at a time.",
     "files": [
       "src/site/registry.ts"
     ]
   },
+  "oa6dnxd6": {
+    "message": "Version-history files can't be changed from here.",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
+  "oaa5bbaq": {
+    "message": "Vercel will answer {hostname} with this site once the DNS record below exists. This app adds the address to the project now; you create the record where {apex}'s DNS is managed, then check again. Nothing else on {apex} changes.",
+    "description": "{hostname} is a web address; {apex} the domain it is on, such as example.com.",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
   "oarcdgvq": {
-    "message": "The template “{label}” can't be read: {value1}",
+    "message": "The template “{label}” can't be read: {problem}",
+    "description": "{label} is the template's name. {problem} is the file parser's own description of what is wrong, in English.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "ob863mte": {
+    "message": "Marketo doesn't know Munchkin ID {munchkinId} at {hostname}. Check both.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
+  "obux5ton": {
+    "message": "Cloudflare Images storage isn't turned on for this account. Keeping pictures in Images needs the Images Paid plan: turn it on under Images in the Cloudflare dashboard, then check again.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
+  "oc8uphby": {
+    "message": "create the account's redirect rules",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
     ]
   },
   "ocn0n9yq": {
     "message": "Sign in to continue.",
     "files": [
       "../server/src/app.ts"
+    ]
+  },
+  "ocp2nvrr": {
+    "message": "The newer versions couldn't be brought in. The technical details say why.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "odo261pr": {
@@ -3429,6 +5055,20 @@
       "../server/src/fs-list.ts"
     ]
   },
+  "ofg0y1ia": {
+    "message": "Version history took too long to respond, so the action was stopped. Try again.",
+    "description": "Version history is the app's name for the site's saved versions (glossary).",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
+  "ofvs4z19": {
+    "message": "create the Worker",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "ohlyu6xi": {
     "message": "Someone with that e-mail already has an account here. Sign in instead.",
     "files": [
@@ -3454,6 +5094,12 @@
       "src/ai/brief.ts"
     ]
   },
+  "okkt5l12": {
+    "message": "R2 bucket names are 3 to 63 lowercase letters, digits and dashes, not starting or ending with a dash.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "okto3rma": {
     "message": "A backup is being put back right now. Wait for that to finish.",
     "files": [
@@ -3470,6 +5116,13 @@
     "message": "Connect the assistant first: add an Anthropic API key in Settings.",
     "files": [
       "src/ai/errors.ts"
+    ]
+  },
+  "omy21qw1": {
+    "message": "stop using the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
     ]
   },
   "onjpj60x": {
@@ -3558,6 +5211,13 @@
       "src/seo/intelligence.ts"
     ]
   },
+  "p2896aem": {
+    "message": "The site's version history couldn't do that ({command}). The technical details say why.",
+    "description": "{command} is the git command that failed, such as push or fetch; it stays as written.",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
   "p45uhm2h": {
     "message": "Add a name. It's what this editor shows, and what your publishes carry.",
     "files": [
@@ -3577,10 +5237,24 @@
       "../server/src/app.ts"
     ]
   },
+  "p6ufek8m": {
+    "message": "{what, select, endpoint {The S3 address can't carry a name or password.} public {The public address can't carry a name or password.} other {The new public address can't carry a name or password.}}",
+    "description": "{what} says which address: the store's S3 address, the public address, or the new public address.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "p7fzln0x": {
     "message": "That part of the editor isn't running just now. Try again in a moment; if it stays so, whoever runs this editor needs to restart it.",
     "files": [
       "../server/src/extensions/mount.ts"
+    ]
+  },
+  "p83vsce3": {
+    "message": "Downloading the starter ({size})",
+    "description": "A starter is a ready-made site to begin from. {size} is its download size, such as 2.4 MB.",
+    "files": [
+      "src/site/registry.ts"
     ]
   },
   "p8ewdrb8": {
@@ -3631,6 +5305,13 @@
     "message": "That {what} doesn't exist.",
     "files": [
       "src/ai/threads.ts"
+    ]
+  },
+  "pbpkhff4": {
+    "message": "The address turns visitors away. Check the custom domain is connected to this bucket and “Active”, or that the r2.dev address shows “Allowed”.",
+    "description": "“Active” and “Allowed” are R2's own words.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "pd7kaiu9": {
@@ -3715,10 +5396,24 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "pnf4ptaz": {
+    "message": "{host} doesn't answer. If you just connected it as a custom domain, wait until R2 shows it as “Active” and check again.",
+    "description": "{host} is the public address's host, such as media.example.com. “Active” is R2's own word.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "po13jint": {
     "message": "Send the backup file as the request's body.",
     "files": [
       "../server/src/ops.ts"
+    ]
+  },
+  "potplvzd": {
+    "message": "look up the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
     ]
   },
   "povafgtg": {
@@ -3728,13 +5423,20 @@
     ]
   },
   "pp1atwv6": {
-    "message": "Line {value1} of the site's redirects is {value2} characters long, and Cloudflare takes redirects up to {value3} characters each. Nothing was uploaded. Shorten it on the Redirects screen.",
+    "message": "Line {line, number} of the site's redirects is {length, number} characters long, and Cloudflare takes redirects up to {max, number} characters each. Nothing was uploaded. Shorten it on the Redirects screen.",
+    "description": "Redirects is the screen of that name (glossary).",
     "files": [
       "src/deploy/routing.ts"
     ]
   },
   "ppg8t40j": {
     "message": "That address answered with an error ({status}), so nothing was read.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "pqnoy6t9": {
+    "message": "Stopped. Nothing was saved.",
     "files": [
       "src/sitebrand/service.ts"
     ]
@@ -3752,7 +5454,7 @@
     ]
   },
   "prgqyyom": {
-    "message": "“{value1}” isn't a web address. Use the full address, like https://www.example.com.",
+    "message": "“{address}” isn't a web address. Use the full address, like https://www.example.com.",
     "files": [
       "src/forms/settings.ts"
     ]
@@ -3820,6 +5522,19 @@
       "src/deploy/vercel.ts"
     ]
   },
+  "py4e7qly": {
+    "message": "That branch doesn't exist in the repository.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "pz2fwpb4": {
+    "message": "{host} didn't answer within a minute. Try again; if it keeps happening, check this computer's internet connection.",
+    "description": "{host} is the storage service's address, such as s3.eu-west-1.amazonaws.com.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "pzjlb5kf": {
     "message": "With the server's access token, an account can only be switched off ('{' \"disabled\": true '}'). Switching someone on, a role and an e-mail are an owner's, in People.",
     "files": [
@@ -3838,6 +5553,12 @@
       "../server/src/import.ts"
     ]
   },
+  "q0whstcd": {
+    "message": "That repository wasn't found. Check the address — and that you have access to it.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
   "q1c80615": {
     "message": "The site kit's settings file (src/galley/settings.json) isn't there. Set up forms first.",
     "files": [
@@ -3850,14 +5571,54 @@
       "src/install/people.ts"
     ]
   },
+  "q34y10op": {
+    "message": "That scheduled date and time isn't valid.",
+    "files": [
+      "src/schedules/dates.ts"
+    ]
+  },
   "q3hsdv9s": {
-    "message": "{label} can only be one of: {value1}.",
+    "message": "{label} can only be one of: {choices}.",
+    "description": "{label} is the setting's name and {choices} its choices, both as the plugin names them.",
     "files": [
       "src/plugins/settings.ts"
     ]
   },
+  "q3t04pqq": {
+    "message": "Building the published version…",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "q49w5a1d": {
+    "message": "This change was asked for by the page in the preview, not made in the editor, so it may change only what an account without build mode could. Make the change in the form, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.",
+    "files": [
+      "src/site/content-code.ts"
+    ]
+  },
+  "q4q5hxml": {
+    "message": "check the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "q544z9nv": {
+    "message": "The site requires the environment variable {name}, which isn't set. Add {name} to your .env file or hosting environment, then restart the preview.",
+    "description": "{name} is an environment variable's name, such as API_KEY.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "q5b6qlwc": {
-    "message": "“{name}” wasn't deleted: {value1}",
+    "message": "“{name}” wasn't deleted: {reason}",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
+  "q6uet1b8": {
+    "message": "Paste the key's Secret Access Key.",
     "files": [
       "src/media-storage/service.ts"
     ]
@@ -3866,6 +5627,19 @@
     "message": "Part of the file went missing on the way. Start the upload again.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "q8jvs6ad": {
+    "message": "verify the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "q94vgk4o": {
+    "message": "Cloudflare doesn't know that Account ID. Copy it again from the account's home page in the dashboard (32 letters and digits).",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
     ]
   },
   "q96ytdiy": {
@@ -3880,6 +5654,12 @@
       "src/install/address.ts"
     ]
   },
+  "q9kiqoop": {
+    "message": "The domain to deliver from should be a full address starting with https://.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
   "q9uedtu3": {
     "message": "Other folders are being searched right now. Wait for them to finish, then try again.",
     "files": [
@@ -3890,6 +5670,26 @@
     "message": "That file is larger than 25 MB, so the app doesn't show it. Open it at its address instead.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "qaqcyjey": {
+    "message": "read the account's redirect rules",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "qbzd4ad6": {
+    "message": "The public address doesn't serve the test picture ({kind}).",
+    "description": "{kind} is a technical word for what went wrong (unreachable, missing, refused, different); it stays as written.",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
+  "qcdgvlo8": {
+    "message": "Live search intelligence is switched off for this site.",
+    "files": [
+      "src/seo/intelligence.ts"
     ]
   },
   "qcdzv6p9": {
@@ -3928,6 +5728,13 @@
       "src/site/registry.ts"
     ]
   },
+  "qhybpbno": {
+    "message": "attach the address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "qi2ex3yi": {
     "message": "Keep the name under {nameLimit} characters.",
     "files": [
@@ -3946,6 +5753,12 @@
       "src/install/backup.ts"
     ]
   },
+  "ql8pd9cs": {
+    "message": "Give the public address visitors load the files from.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "qmeek0o5": {
     "message": "This server doesn't keep groups or per-site settings.",
     "files": [
@@ -3960,7 +5773,7 @@
     ]
   },
   "qneikqqr": {
-    "message": "The site's _headers file has {value1} rules, and Cloudflare takes up to {value2}. Nothing was uploaded. Combine rules in the site's code.",
+    "message": "The site's _headers file has {count, number} rules, and Cloudflare takes up to {max, number}. Nothing was uploaded. Combine rules in the site's code.",
     "files": [
       "src/deploy/routing.ts"
     ]
@@ -3971,16 +5784,35 @@
       "src/forms/net.ts"
     ]
   },
+  "qnoy7bf6": {
+    "message": "The deployed site address isn't a public web address, so the side-by-side view isn't shown.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "qodnqbh1": {
     "message": "There's no import report for this site yet.",
     "files": [
       "../server/src/import.ts"
     ]
   },
+  "qouevbuy": {
+    "message": "The site's content doesn't match its content collection schema ({path}). Check the front matter or content schema in src/content.config.ts and fix the invalid field.",
+    "description": "{path} is a file path in the site.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "qq8r8hne": {
     "message": "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video.",
     "files": [
       "src/workspace/media.ts"
+    ]
+  },
+  "qs9dzfap": {
+    "message": "The data region looks like “eu1” or “na1”.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "qt4m15oh": {
@@ -4009,10 +5841,34 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "qwlw3elb": {
+    "message": "Cloudflare is limiting requests just now. Try again in a minute.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
+  "qwusbnb3": {
+    "message": "Remove the test picture",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
   "qwzbmfke": {
     "message": "The live address should start with https://.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "qx8kw5wx": {
+    "message": "The site couldn't be downloaded.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
+  "qz0ylmvq": {
+    "message": "The redirects file has a formatting mistake, so it can't be read. Look there for a missing comma, quote or bracket.",
+    "files": [
+      "src/redirects/file.ts"
     ]
   },
   "r0b42dz5": {
@@ -4022,6 +5878,12 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "r2pqaly0": {
+    "message": "The site isn't connected to a bucket.",
+    "files": [
+      "src/media-storage/move.ts"
+    ]
+  },
   "r2ps33lp": {
     "message": "This site has no single file of colours and fonts to apply the brand to. The brand describes the site; changing its styles is a build-mode job for the assistant.",
     "files": [
@@ -4029,7 +5891,7 @@
     ]
   },
   "r2r6q49m": {
-    "message": "“{value1}” isn't one of this plugin's settings.",
+    "message": "“{key}” isn't one of this plugin's settings.",
     "files": [
       "src/plugins/settings.ts"
     ]
@@ -4146,6 +6008,12 @@
       "../import-wordpress/src/source/http.ts"
     ]
   },
+  "rjgbbk7l": {
+    "message": "Someone else published at the same moment, so this version didn't reach the site's host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent.",
+    "files": [
+      "src/workspace/remote.ts"
+    ]
+  },
   "rjqfzbru": {
     "message": "That scheduled release has already been published.",
     "files": [
@@ -4182,6 +6050,12 @@
     "description": "\"The editor\" is the hosted copy of this app being put on the internet.",
     "files": [
       "src/hosting/errors.ts"
+    ]
+  },
+  "rng0ogia": {
+    "message": "This HubSpot form was made in HubSpot's newer form editor, which doesn't share its fields publicly. Add the fields here by hand, then map them.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "ro0nqfm4": {
@@ -4229,6 +6103,20 @@
       "src/ai/settings.ts"
     ]
   },
+  "rqq620y1": {
+    "message": "start the upload",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "rrqnkb67": {
+    "message": "{folder, select, none {The key isn't allowed to look in the bucket.} other {The key isn't allowed to look in the bucket's “{folder}” folder.}}",
+    "description": "{folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "rrtyqv2y": {
     "message": "That email address doesn't look right. It should look like name@example.com.",
     "files": [
@@ -4264,6 +6152,18 @@
     "message": "That image provider isn't available.",
     "files": [
       "src/ai/settings.ts"
+    ]
+  },
+  "rva72sgm": {
+    "message": "Enter the Marketo Munchkin ID first, like 123-ABC-456.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
+  "rvgimocd": {
+    "message": "Installing the site's dependencies. The first time can take a few minutes.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "rwzsw1hc": {
@@ -4327,6 +6227,25 @@
       "src/ai/runtime.ts"
     ]
   },
+  "s2lusxnf": {
+    "message": "The preview is ready.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
+  "s2yoa383": {
+    "message": "make that version live",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "s4pub6x4": {
+    "message": "Sending {count, plural, one {# redirect} other {# redirects}}…",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "s4zx7u3r": {
     "message": "“baseHash” isn't text.",
     "files": [
@@ -4337,6 +6256,20 @@
     "message": "{passwordsOff} A new-password link can't be made.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "s5cxqgf2": {
+    "message": "Vercel couldn't {doing}. Nothing on the live site changed. Try again in a moment.",
+    "description": "{doing} is an action, such as “list your teams” (its own message).",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
+  "s5z0jc04": {
+    "message": "The preview hit a network lookup error ({code}). Check the network connection and try restarting the preview.",
+    "description": "{code} is a network error code, such as ENOTFOUND.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "s64fiao8": {
@@ -4356,6 +6289,12 @@
     "message": "That scheduled release is currently publishing.",
     "files": [
       "src/schedules/runner.ts"
+    ]
+  },
+  "s9he0960": {
+    "message": "{provider} answered with something that isn't a form definition.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "s9rj7hry": {
@@ -4382,10 +6321,24 @@
       "src/schedules/workflow.ts"
     ]
   },
+  "sdu91aeh": {
+    "message": "robots.txt already has its own rules for {crawler}. Change them there, so the file doesn't say two different things.",
+    "description": "{crawler} is a crawler's name, such as GPTBot.",
+    "files": [
+      "src/seo/robots.ts"
+    ]
+  },
   "sdvmozi1": {
     "message": "The downloaded starter is missing its package.json, so it can't be used.",
     "files": [
       "src/site/starter-download.ts"
+    ]
+  },
+  "seop06gl": {
+    "message": "The site kit works with Astro sites today, and this site is built with {framework}. An adapter guide explains how to bring forms and managed scripts to another framework.",
+    "description": "The site kit adds forms and managed scripts to a site. {framework} is a site framework's name, such as Hugo.",
+    "files": [
+      "src/site-kit/setup.ts"
     ]
   },
   "sfk8qip6": {
@@ -4408,6 +6361,13 @@
       "../server/src/errors.ts"
     ]
   },
+  "sjxuvq1r": {
+    "message": "Assistants read a file with this name as their instructions, so it can only be changed in build mode. Give the page another name, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site/content-code.ts"
+    ]
+  },
   "sk1rlwye": {
     "message": "That batch isn't known here. It may have finished before the app restarted; its results are in Proof.",
     "files": [
@@ -4418,6 +6378,12 @@
     "message": "Choose at least one site to add.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "slx6fdyj": {
+    "message": "This site isn't connected to a code host, so there's nowhere to send its versions. They're saved on this computer.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "smc2awsm": {
@@ -4433,6 +6399,12 @@
       "src/i18n/service.ts"
     ]
   },
+  "so2ss0hy": {
+    "message": "imagedelivery.net doesn't answer just now. Try again in a minute.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
   "sozmy8uj": {
     "message": "Paste the repository's address, for example git@github.com:you/site.git.",
     "files": [
@@ -4443,6 +6415,31 @@
     "message": "Use names on the same domain, like cms.example.com, cms-preview.example.com and cms-live.example.com.",
     "files": [
       "src/hosting/cloudflare.ts"
+    ]
+  },
+  "spp4plot": {
+    "message": "The site's content doesn't match its content collection schema. Check the front matter or content schema in src/content.config.ts and fix the invalid field.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
+  "spwiswjm": {
+    "message": "{host} answers, but not with this bucket's files. Check it is the custom domain (or r2.dev address) shown in this bucket's Settings.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "srlhev36": {
+    "message": "Couldn't reach the code host. Your change is saved on this computer — check your connection and publish again.",
+    "files": [
+      "src/workspace/remote.ts"
+    ]
+  },
+  "sruzzcd0": {
+    "message": "{accountNoun, select, account {Choose the account first.} team {Choose the team first.} other {Choose the {accountNoun} first.}}",
+    "description": "{accountNoun} is what the host calls the place a site lives in: “account” (Cloudflare), “team” (Vercel), or a plugin's own word.",
+    "files": [
+      "src/deploy/service.ts"
     ]
   },
   "ssl5gs2f": {
@@ -4481,6 +6478,20 @@
       "src/install/state.ts"
     ]
   },
+  "sxou9n02": {
+    "message": "list the account's Worker domains",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "sy7ehs21": {
+    "message": "{what, select, endpoint {The S3 address can't have a ? or # part.} public {The public address can't have a ? or # part.} other {The new public address can't have a ? or # part.}}",
+    "description": "{what} says which address: the store's S3 address, the public address, or the new public address.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "syjd7o1k": {
     "message": "That reply is being undone already.",
     "files": [
@@ -4491,6 +6502,12 @@
     "message": "The whole disk can't be opened as a site. Choose the site's own folder.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "sz26o8ca": {
+    "message": "Reading the brand from the site",
+    "files": [
+      "src/sitebrand/service.ts"
     ]
   },
   "t0ibzh7y": {
@@ -4515,6 +6532,12 @@
     "message": "Setting up a brand isn't available on this server.",
     "files": [
       "../server/src/sitebrand.ts"
+    ]
+  },
+  "t2b1jswc": {
+    "message": "None of those files have changes to publish.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "t2fsp0es": {
@@ -4542,11 +6565,24 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "t5ohaogh": {
+    "message": "{what, select, endpoint {The S3 address has to start with https://, so visitors' browsers load it.} public {The public address has to start with https://, so visitors' browsers load it.} other {The new public address has to start with https://, so visitors' browsers load it.}}",
+    "description": "{what} says which address: the store's S3 address, the public address, or the new public address.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "t612funa": {
     "message": "{refusal} This conversation is in build mode: switch it to content mode to carry on.",
     "description": "{refusal} is the sentence saying this account can't use build mode. Build mode and content mode are the assistant's two modes.",
     "files": [
       "src/ai/runtime.ts"
+    ]
+  },
+  "t6k328r6": {
+    "message": "That version combined two lines of work, so it can't be undone automatically. Ask a developer to undo it.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "t7q1c5yr": {
@@ -4601,6 +6637,12 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "tcq6h17h": {
+    "message": "Cloudflare is preparing the preview…",
+    "files": [
+      "src/deploy/cloudflare.ts"
+    ]
+  },
   "tcv1ukkn": {
     "message": "That isn't {keyFileWords}. In the Google Cloud console, open IAM & Admin › Service accounts, choose the account, then Keys › Add key › Create new key › JSON, and paste the whole file.",
     "files": [
@@ -4613,8 +6655,16 @@
       "src/sitebrand/sources.ts"
     ]
   },
+  "tcz7fl34": {
+    "message": "“{hostname}” isn't a domain name, like www.example.com.",
+    "description": "{hostname} is what was typed for a domain.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "tdybl9oy": {
-    "message": "Vercel couldn't {doing}{value1}. Nothing on the live site changed. Try again in a moment.",
+    "message": "Vercel couldn't {doing}: “{reply}”. Nothing on the live site changed. Try again in a moment.",
+    "description": "{doing} is an action, such as “list your teams” (its own message). {reply} is the host's own words, in its language.",
     "files": [
       "src/deploy/vercel.ts"
     ]
@@ -4629,6 +6679,20 @@
     "message": "Unpacking a downloaded starter needs the tar program, which isn't on this computer.",
     "files": [
       "src/site/starter-download.ts"
+    ]
+  },
+  "tf8uq6yn": {
+    "message": "Checking {hostname}…",
+    "description": "{hostname} is a web address, such as www.example.com.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "tf9rbgh8": {
+    "message": "read the address's DNS",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
     ]
   },
   "tgcgt5kf": {
@@ -4655,6 +6719,18 @@
       "../import-wordpress/src/source/wxr.ts"
     ]
   },
+  "tk9hp5vf": {
+    "message": "That change can't be kept: it isn't a brand.",
+    "files": [
+      "src/sitebrand/service.ts"
+    ]
+  },
+  "tkolm0kn": {
+    "message": "The preview's port is already in use by another program. Stop the other program or choose a different preview port in site settings.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
   "tlpkps2q": {
     "message": "{passwordsOff} Signing in through it is the one way in here.",
     "files": [
@@ -4672,6 +6748,12 @@
     "message": "Choose whether to put the site live or make a preview.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "tn829ynf": {
+    "message": "HubSpot has no form with that ID in account {portalId}. Check the Hub ID, the form ID and the data region.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "tpqtv48w": {
@@ -4706,10 +6788,24 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "trgn28o2": {
+    "message": "create the project",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "trxgbk27": {
     "message": "The virtual machine didn't start within ten minutes. Look at it in the Google Cloud console; remove it here and try again, or choose another region.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "ts5hkd1j": {
+    "message": "{count, plural, =1 {The repository has newer versions that change {files}, which has unpublished changes here. Galley can't join the two, so nothing was published and nothing was overwritten. Discard the change to that file (Proof shows it, so what you wrote can be copied first), get the latest versions, then make the change again.} other {The repository has newer versions that change # files with unpublished changes here ({files}). Galley can't join the two, so nothing was published and nothing was overwritten. Discard the changes to those files (Proof shows them, so what you wrote can be copied first), get the latest versions, then make the changes again.}}",
+    "description": "{files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "tsaztlv1": {
@@ -4748,8 +6844,15 @@
       "../server/src/routes.ts"
     ]
   },
+  "txdw7jhg": {
+    "message": "{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "tyshxlaz": {
-    "message": "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, {value1}{value2}",
+    "message": "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, export a file instead: in WordPress, open Tools › Export, choose “All content”, download the file, and import that.",
+    "description": "{siteBase} is the WordPress site's address. “Tools › Export” and “All content” are WordPress's own labels.",
     "files": [
       "../import-wordpress/src/source/rest.ts"
     ]
@@ -4760,10 +6863,24 @@
       "src/deploy/routing.ts"
     ]
   },
+  "u17oyijj": {
+    "message": "Putting the published version live on {name}…",
+    "description": "{name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "u1bpura7": {
     "message": "That host isn't one this app can put sites on.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "u1dk675z": {
+    "message": "The form couldn't be read: {reason}",
+    "description": "{reason} is why the address was refused, a sentence of its own.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "u1j2ytb6": {
@@ -4777,6 +6894,13 @@
     "message": "Reference images must be PNG, JPG, WebP or GIF files.",
     "files": [
       "src/ai/images/service.ts"
+    ]
+  },
+  "u3bv9n5k": {
+    "message": "{what, select, endpoint {The S3 address should be a full address starting with https://.} public {The public address should be a full address starting with https://.} other {The new public address should be a full address starting with https://.}}",
+    "description": "{what} says which address: the store's S3 address, the public address, or the new public address.",
+    "files": [
+      "src/media-storage/info.ts"
     ]
   },
   "u41lpfov": {
@@ -4795,6 +6919,13 @@
     "message": "The install's state file ({file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again.",
     "files": [
       "src/install/state.ts"
+    ]
+  },
+  "u6lrc0em": {
+    "message": "{count, plural, =1 {The newer versions change {files}, which has unpublished changes here. Discard the change to that file (Proof shows it, so what you wrote can be copied first), then the newer versions can come in.} other {The newer versions change # files that have unpublished changes here ({files}). Discard the changes to those files (Proof shows them, so what you wrote can be copied first), then the newer versions can come in.}}",
+    "description": "{files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "u6ob4h8p": {
@@ -4834,6 +6965,19 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "uar2u9qd": {
+    "message": "say how the list update is going",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "ubafwxg8": {
+    "message": "Putting the published version live",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "ubc5dg69": {
     "message": "That's too long. Keep it under 2,000 characters.",
     "files": [
@@ -4847,7 +6991,8 @@
     ]
   },
   "ucaeawcp": {
-    "message": "All {size} preview ports ({from}–{to}) are in use, and {value1} open. Stop a preview you aren't using, or give the server more ports with GALLEY_PREVIEW_PORTS.",
+    "message": "All {size} preview ports ({from}–{to}) are in use, and {open, plural, one {# preview is} other {# previews are}} open. Stop a preview you aren't using, or give the server more ports with GALLEY_PREVIEW_PORTS.",
+    "description": "{from} and {to} are port numbers. GALLEY_PREVIEW_PORTS is a setting of the server's; it stays as written.",
     "files": [
       "src/workspace/preview/ports.ts"
     ]
@@ -4870,10 +7015,30 @@
       "../server/src/i18n.ts"
     ]
   },
+  "uf31x4n9": {
+    "message": "create the redirect list",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "uft2ds2a": {
+    "message": "That doesn't look like a Cloudflare API token: one long word of letters and numbers, shown once when it was made.",
+    "files": [
+      "src/media-storage/keys.ts"
+    ]
+  },
   "ug771cek": {
     "message": "No free port was found for the preview.",
     "files": [
       "src/workspace/preview/ports.ts"
+    ]
+  },
+  "ui40a7em": {
+    "message": "list the Worker's deployments",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
     ]
   },
   "uiavda04": {
@@ -4918,10 +7083,35 @@
       "../server/src/extensions/run.ts"
     ]
   },
+  "uohj2dvz": {
+    "message": "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "uoo6m377": {
     "message": "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published.",
     "files": [
       "src/deploy/source.ts"
+    ]
+  },
+  "up08462n": {
+    "message": "Dependency install failed because the lockfile is out of date with package.json. Run your package manager's install locally and commit the updated lockfile.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
+  "up4k9lro": {
+    "message": "The redirects file has a formatting mistake near line {line}, column {column}, so it can't be read. Look there for a missing comma, quote or bracket.",
+    "description": "{line} and {column} say where in the file the mistake is.",
+    "files": [
+      "src/redirects/file.ts"
+    ]
+  },
+  "upg3tbac": {
+    "message": "The code host didn't accept your sign-in for that repository. Sign in to it on this computer, then try again.",
+    "files": [
+      "src/workspace/scaffold.ts"
     ]
   },
   "uql0a933": {
@@ -4942,6 +7132,30 @@
       "src/media-storage/service.ts"
     ]
   },
+  "urwpt771": {
+    "message": "There's nothing to publish — these files match the last published version.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "us7djlsr": {
+    "message": "The redirect list isn't on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "ut8g9bmw": {
+    "message": "The deployed site asks for a password, so you may need to sign in to see it side by side.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
+  "utkc555e": {
+    "message": "Couldn't reach the code host. Check your internet connection and try again.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
   "uu8ufd87": {
     "message": "Give the conversation a name.",
     "files": [
@@ -4952,6 +7166,13 @@
     "message": "That folder already has files in it. Choose an empty folder or a new name.",
     "files": [
       "src/workspace/scaffold.ts"
+    ]
+  },
+  "uvjtfep5": {
+    "message": "That starter has no look called “{look}”. Choose one of: {looks}.",
+    "description": "A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for, {looks} the ones it has, by id.",
+    "files": [
+      "src/site/scaffold-site.ts"
     ]
   },
   "uvzui3ni": {
@@ -4966,6 +7187,19 @@
       "src/workspace/media.ts"
     ]
   },
+  "v0ru111e": {
+    "message": "read the account's workers.dev address",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "v1gn366x": {
+    "message": "Stopped after a while unused, to save memory. It starts again when you come back.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "v1k9nz4z": {
     "message": "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes.",
     "files": [
@@ -4976,6 +7210,12 @@
     "message": "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up.",
     "files": [
       "../server/src/app.ts"
+    ]
+  },
+  "v559orbc": {
+    "message": "The settings make sense",
+    "files": [
+      "src/media-storage/check.ts"
     ]
   },
   "v5bayos4": {
@@ -4991,6 +7231,13 @@
       "src/hosting/gcp.ts"
     ]
   },
+  "v72bh5cz": {
+    "message": "look up the project",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "v7fknvdy": {
     "message": "If this wasn't you, tell an owner of this editor straight away.",
     "files": [
@@ -5004,6 +7251,12 @@
       "src/hosting/fly.ts"
     ]
   },
+  "v8hjqjdb": {
+    "message": "Couldn't reach Cloudflare. Check this computer's internet connection and try again.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
+    ]
+  },
   "v9sijh2g": {
     "message": "That site isn't in the list.",
     "files": [
@@ -5014,6 +7267,13 @@
     "message": "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "vbeqbygh": {
+    "message": "A script on the site's pages runs in every visitor's browser, and this site's settings keep build mode off, so scripts can't be turned on or changed. An owner can turn on “Allow build mode” in Site settings › Assistant. Nothing was changed.",
+    "description": "“Allow build mode” is a setting's label, and Site settings › Assistant where it is; “Owner” is an account role. Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site-kit/guard.ts"
     ]
   },
   "vd8xdlmr": {
@@ -5048,16 +7308,16 @@
       "src/workspace/scaffold.ts"
     ]
   },
-  "vfxxibwc": {
-    "message": "{source} must be a range of ports like 4410-4429, not “{value1}”.",
-    "files": [
-      "src/workspace/preview/ports.ts"
-    ]
-  },
   "vh37ayof": {
     "message": "Paste the access key this editor should use for the repository.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "vhlx0ykw": {
+    "message": "Put the site online first; then it can answer on your own address.",
+    "files": [
+      "src/deploy/vercel.ts"
     ]
   },
   "vhn42rc9": {
@@ -5071,6 +7331,20 @@
     "message": "That file isn't in one of the site's media stores.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "vii4dwm6": {
+    "message": "Live",
+    "description": "A finished job's status: the site is live.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "vijjgl5x": {
+    "message": "Choose between {min} and {max} minutes.",
+    "description": "Settings for previews: after how many idle minutes one stops. {min} and {max} are numbers.",
+    "files": [
+      "src/ai/settings.ts"
     ]
   },
   "vissv9kv": {
@@ -5115,6 +7389,12 @@
       "../server/src/hosting-routes.ts"
     ]
   },
+  "vozcnnuh": {
+    "message": "The site couldn't be created.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
   "vrmq94ex": {
     "message": "This editor is checking a lot of sign-ins right now. Wait a moment, then try again.",
     "files": [
@@ -5127,10 +7407,29 @@
       "src/deploy/files.ts"
     ]
   },
+  "vsdffdh8": {
+    "message": "Cloudflare couldn't take the redirect list. The rule wasn't changed.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "vsxal7vx": {
+    "message": "Choose between {min} and {max} previews.",
+    "description": "Settings for previews: how many may run at once. {min} and {max} are numbers.",
+    "files": [
+      "src/ai/settings.ts"
+    ]
+  },
   "vt7njqzl": {
     "message": "This file isn't part of any collection, so it can't be opened as content.",
     "files": [
       "src/content/entries/entries.ts"
+    ]
+  },
+  "vtim7h4m": {
+    "message": "The provider couldn't be reached. Check the settings and your connection, then try again.",
+    "files": [
+      "src/forms/introspect.ts"
     ]
   },
   "vtkhgovt": {
@@ -5164,16 +7463,36 @@
       "src/deploy/service.ts"
     ]
   },
+  "vvjbg6ar": {
+    "message": "Marketo didn't share this form's fields. Check the form is approved, or add the fields here by hand.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
   "vvouzut9": {
     "message": "Those fixes can't be undone from here any more. You can still discard them in Proof.",
     "files": [
       "src/seo/fixes.ts"
     ]
   },
+  "vw0dog05": {
+    "message": "Making a preview on {name}…",
+    "description": "{name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "vyehpit4": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/schedules.ts"
+    ]
+  },
+  "vzrlgb3z": {
+    "message": "{hostname} already shows another Worker in this account (“{worker}”). Choose another address, or free that one on Cloudflare first. Nothing was changed.",
+    "description": "{hostname} is a web address. A Worker is Cloudflare's name for a site's program there; {worker} is its name.",
+    "files": [
+      "src/deploy/cloudflare.ts"
     ]
   },
   "w2eonxwm": {
@@ -5217,6 +7536,12 @@
     "message": "{name} doesn't support making a previous version live from here.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "w6phfcnu": {
+    "message": "The rule that turns the list on was changed or switched off on Cloudflare.",
+    "files": [
+      "src/redirects/cloudflare.ts"
     ]
   },
   "w6su7ede": {
@@ -5264,10 +7589,30 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "wep8irby": {
+    "message": "Connecting to {name}…",
+    "description": "{name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "wfw2yq0p": {
+    "message": "Paste the key's Access Key ID.",
+    "files": [
+      "src/media-storage/service.ts"
+    ]
+  },
   "wg3g9wn3": {
     "message": "{where}: the old address must start with “/”.",
     "files": [
       "src/redirects/service.ts"
+    ]
+  },
+  "wg8fn7or": {
+    "message": "{problem} The test picture “{name}” couldn't be removed either; delete it on the service's side.",
+    "description": "{problem} is why the check failed, a sentence of its own. {name} is the test picture's file name.",
+    "files": [
+      "src/media-storage/check.ts"
     ]
   },
   "wgih1w82": {
@@ -5280,6 +7625,13 @@
     "message": "That isn't something the engine records in the site's settings.",
     "files": [
       "src/site/settings-records.ts"
+    ]
+  },
+  "wiqq8jka": {
+    "message": "The preview couldn't get a port of its own: another program on the server keeps taking it. Whoever runs the server should check what else is listening, or set dev.trustPort in the site settings if the dev command runs its server in a container.",
+    "description": "dev.trustPort is a setting's name in the site settings file; it stays as written.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "wk1voqii": {
@@ -5299,6 +7651,25 @@
     "message": "{problem} Fix it first; nothing was changed.",
     "files": [
       "src/redirects/service.ts"
+    ]
+  },
+  "wlnlk9kz": {
+    "message": "Cloudflare couldn't {doing}. Try again in a moment.",
+    "description": "{doing} is an action, such as “read the redirect list” (its own message).",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "wm5mrpg0": {
+    "message": "The deployed site isn't answering right now, so the side-by-side view may be empty.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
+  "wm7wkqzx": {
+    "message": "Dependency install was rejected by the package registry (authentication or permission error). Check that any private registry tokens are configured for this environment.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
     ]
   },
   "wohjjrtj": {
@@ -5325,6 +7696,12 @@
       "src/redirects/service.ts"
     ]
   },
+  "wpm0n7cc": {
+    "message": "The preview didn't start in time. The log below may say why.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "wpoz2p8o": {
     "message": "The whole disk can't be searched. Choose the folder your sites are in.",
     "files": [
@@ -5338,9 +7715,17 @@
     ]
   },
   "wqd5imya": {
-    "message": "The site has more than {value1} files, and {hostName} takes at most {value1} in one go. Nothing was uploaded.",
+    "message": "The site has more than {max, number} files, and {hostName} takes at most {max, number} in one go. Nothing was uploaded.",
+    "description": "{hostName} is a host, such as Cloudflare.",
     "files": [
       "src/deploy/files.ts"
+    ]
+  },
+  "wrf0b4xa": {
+    "message": "Some files you've changed here were also changed in the latest version. Discard your changes to those files (Proof shows them, so what you wrote can be copied first), then try again.",
+    "description": "Proof is the screen of changes waiting to be published (glossary).",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "wrsy16vd": {
@@ -5353,6 +7738,13 @@
     "message": "Live search data couldn't be fetched just now. Try again shortly.",
     "files": [
       "src/seo/intelligence.ts"
+    ]
+  },
+  "wvocfa2e": {
+    "message": "A page's layout names code the site runs, so adding or changing one — or starting a page from a template that sets one — needs build mode. Keep the page's layout, or ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site/content-code.ts"
     ]
   },
   "ww776owh": {
@@ -5374,6 +7766,20 @@
       "src/workspace/publish.ts"
     ]
   },
+  "wy0h8l9e": {
+    "message": "list your teams",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "wy38hnci": {
+    "message": "put the site live",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
   "wy8j0pd8": {
     "message": "That site isn't open any more.",
     "files": [
@@ -5384,6 +7790,25 @@
     "message": "That file can't be shown here.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "wyf1bv7k": {
+    "message": "HubSpot didn't share this form's fields. Add them here by hand, then map them.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
+  "wysuwa5f": {
+    "message": "A variant's name is letters, digits, dashes and underscores, like “public”.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
+  "wz262kce": {
+    "message": "Custom code in a form can only be added on sites that allow build mode. Nothing was changed.",
+    "description": "Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site-kit/guard.ts"
     ]
   },
   "wz4bmvje": {
@@ -5398,6 +7823,12 @@
       "src/redirects/service.ts"
     ]
   },
+  "wzcpt6yw": {
+    "message": "Vercel is putting it live…",
+    "files": [
+      "src/deploy/vercel.ts"
+    ]
+  },
   "wzhi0c10": {
     "message": "Rate limits are whole numbers from 1 to 10,000.",
     "files": [
@@ -5410,10 +7841,34 @@
       "src/site/service.ts"
     ]
   },
+  "x26p3cn8": {
+    "message": "Give the store's S3 address.",
+    "files": [
+      "src/media-storage/info.ts"
+    ]
+  },
   "x29v752r": {
     "message": "Google Cloud didn't accept the key's sign-in. Paste the key file again, or create a new key for the service account.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "x2pb1wtm": {
+    "message": "Live search data isn't connected on this workspace yet.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
+  "x38nsah8": {
+    "message": "Building the site with your changes…",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
+  "x3eefvpo": {
+    "message": "Cloudflare doesn't know that account ID.",
+    "files": [
+      "src/media-storage/cloudflare-r2.ts"
     ]
   },
   "x3lj1h3a": {
@@ -5429,6 +7884,13 @@
       "../server/src/routes.ts"
     ]
   },
+  "x3srr6ll": {
+    "message": "add the redirect rule",
+    "description": "An action, completing “Cloudflare couldn't …” and “Cloudflare didn't let the access key …”.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
   "x47yj5uv": {
     "message": "That site isn't in the list any more.",
     "files": [
@@ -5437,6 +7899,12 @@
   },
   "x53fmyg3": {
     "message": "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it in the site's Online settings.",
+    "files": [
+      "src/redirects/cloudflare.ts"
+    ]
+  },
+  "x5n9txvl": {
+    "message": "Creating the redirect list…",
     "files": [
       "src/redirects/cloudflare.ts"
     ]
@@ -5457,6 +7925,12 @@
     "message": "Give the author a name of up to 200 characters.",
     "files": [
       "src/ai/settings.ts"
+    ]
+  },
+  "x7ef502q": {
+    "message": "Load it from the public address",
+    "files": [
+      "src/media-storage/check.ts"
     ]
   },
   "x817elf0": {
@@ -5484,6 +7958,12 @@
       "src/install/backup.ts"
     ]
   },
+  "xa74219u": {
+    "message": "The site is showing an older version right now, so newer versions have nowhere to go. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
   "xac12o7r": {
     "message": "The request body isn't valid JSON.",
     "files": [
@@ -5497,7 +7977,8 @@
     ]
   },
   "xbjgvb33": {
-    "message": "The site settings have {value1}: {value2}",
+    "message": "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}",
+    "description": "{problems} lists each problem, naming the setting; it stays in English.",
     "files": [
       "src/site/service.ts"
     ]
@@ -5518,6 +7999,12 @@
     "message": "Build mode is turned off for this site, so the assistant can change content only.",
     "files": [
       "src/ai/runtime.ts"
+    ]
+  },
+  "xchtat8m": {
+    "message": "Newer versions are coming in. The preview starts as soon as they are in.",
+    "files": [
+      "src/workspace/preview/controller.ts"
     ]
   },
   "xcyzyara": {
@@ -5563,10 +8050,34 @@
       "src/install/backup.ts"
     ]
   },
+  "xi14gq32": {
+    "message": "The consent banner's privacy policy link must use https://, http://, /, or #. Nothing was changed.",
+    "files": [
+      "src/site-kit/guard.ts"
+    ]
+  },
   "xi5ii84d": {
     "message": "{host} points to a private or local network address, so the server won't send requests there.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "xieu7kgo": {
+    "message": "Downloading the site took too long and was stopped. Check your connection and try again.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
+  "xikksqvr": {
+    "message": "This HubSpot form has no fields to copy.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
+  "xizxnx2s": {
+    "message": "Cloudflare Images takes pictures up to 10 MB.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
     ]
   },
   "xjormowo": {
@@ -5574,6 +8085,12 @@
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "xkehazpc": {
+    "message": "Pick a time at least a minute in the future.",
+    "files": [
+      "src/schedules/dates.ts"
     ]
   },
   "xkjwjb7k": {
@@ -5632,6 +8149,37 @@
       "../server/src/deploy.ts"
     ]
   },
+  "xs7aburu": {
+    "message": "The site's own checks stopped the undo, so nothing was changed. Fix what they report, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "xtdzmi7v": {
+    "message": "look up the Worker",
+    "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.",
+    "files": [
+      "src/deploy/http.ts"
+    ]
+  },
+  "xv2nlpz8": {
+    "message": "The repository has newer versions than this copy, so the undo is paused. Get the latest versions, then try again.",
+    "files": [
+      "src/workspace/publish.ts"
+    ]
+  },
+  "xwoqdqxa": {
+    "message": "Installing the site's dependencies took too long and was stopped. Check your internet connection and try again.",
+    "files": [
+      "src/workspace/build.ts"
+    ]
+  },
+  "xwsf1csw": {
+    "message": "Enter the HubSpot Hub ID first: the number in your HubSpot account menu.",
+    "files": [
+      "src/forms/introspect.ts"
+    ]
+  },
   "xygjb3dy": {
     "message": "That couldn't be done because of an unexpected problem. Try again.",
     "files": [
@@ -5656,8 +8204,16 @@
       "src/redirects/service.ts"
     ]
   },
+  "y2pwa4c8": {
+    "message": "{problem} (and {more, plural, other {# more}})",
+    "description": "{problem} is the first problem, a sentence of its own; {more} counts the others.",
+    "files": [
+      "src/redirects/file.ts"
+    ]
+  },
   "y2zffhfp": {
-    "message": "{name} was installed but isn't a working plugin, so it was removed again. {value1}",
+    "message": "{name} was installed but isn't a working plugin, so it was removed again. {problems}",
+    "description": "{name} is the plugin's package name. {problems} says what is wrong with it, for its author, in English.",
     "files": [
       "src/plugins/install.ts"
     ]
@@ -5668,6 +8224,24 @@
       "../server/src/fs-list.ts"
     ]
   },
+  "y5575tad": {
+    "message": "The delivery address answered with something that isn't a picture. Check the account hash and the variant name.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
+  "y5qvyb36": {
+    "message": "List the site's files",
+    "files": [
+      "src/media-storage/check.ts"
+    ]
+  },
+  "y7o465yb": {
+    "message": "The domain to deliver from has to start with https://.",
+    "files": [
+      "src/media-storage/images-info.ts"
+    ]
+  },
   "y9f5k5td": {
     "message": "That picture couldn't be read as a PNG image.",
     "files": [
@@ -5676,8 +8250,16 @@
   },
   "yagjgxgo": {
     "message": "Vercel didn't let the access key {doing}. Create a key whose scope is the team the site should live in (not a single project), paste it here, and try again.",
+    "description": "{doing} is an action, such as “list your teams” (its own message).",
     "files": [
       "src/deploy/vercel.ts"
+    ]
+  },
+  "yao2bxwt": {
+    "message": "On Cloudflare, give the key “Object Read & Write” on this bucket.",
+    "description": "“Object Read & Write” is Cloudflare's own permission name.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
     ]
   },
   "yaqne9p0": {
@@ -5720,6 +8302,12 @@
     "message": "That picture is too large to read. Use one under 40 megapixels.",
     "files": [
       "src/sitebrand/png.ts"
+    ]
+  },
+  "ygy6m3su": {
+    "message": "The code host couldn't be asked for newer versions. Try again in a moment.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "yh9he9h5": {
@@ -5790,10 +8378,35 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "ypkbf3fb": {
+    "message": "The site is missing a required environment variable. Add the missing variable to your .env file or hosting environment, then restart the preview.",
+    "files": [
+      "src/workspace/preview/diagnose.ts"
+    ]
+  },
+  "yrd4ainj": {
+    "message": "The preview couldn't start.",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
   "yrlv52h6": {
     "message": "This site has no build command, so there's nothing to put online yet. Add one in the site settings (for example “npm run build”).",
     "files": [
       "src/deploy/source.ts"
+    ]
+  },
+  "ysn7du0w": {
+    "message": "This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "yt3x37sa": {
+    "message": "A script on the site's pages runs in every visitor's browser, so only an account with build mode may turn one on or change one. You can turn one off, remove it, or change where it loads. Ask an owner or an editor of this editor.",
+    "description": "“Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).",
+    "files": [
+      "src/site-kit/guard.ts"
     ]
   },
   "ytn5e6bw": {
@@ -5839,6 +8452,19 @@
       "src/ai/images/service.ts"
     ]
   },
+  "yuvb0v7r": {
+    "message": "Only content and media can be changed in content mode. Switch to build mode to change the site's code.",
+    "description": "Content mode and build mode are the assistant's two modes (glossary).",
+    "files": [
+      "src/workspace/policy.ts"
+    ]
+  },
+  "ywz270db": {
+    "message": "That folder can't be added.",
+    "files": [
+      "src/site/registry.ts"
+    ]
+  },
   "yxibc4wh": {
     "message": "The pages are already being rebuilt. Wait for that, or stop it first.",
     "files": [
@@ -5849,6 +8475,12 @@
     "message": "That submission isn't here any more. It may have been deleted.",
     "files": [
       "src/forms/capture.ts"
+    ]
+  },
+  "z08yaufl": {
+    "message": "There's nothing to publish.",
+    "files": [
+      "src/workspace/publish.ts"
     ]
   },
   "z0yka83n": {
@@ -5912,10 +8544,10 @@
       "src/install/people.ts"
     ]
   },
-  "zbde6748": {
-    "message": "The site settings have {value1}: {value2}",
+  "za7szvbg": {
+    "message": "This site has no preview command yet. Add one in the site settings (for example “npm run dev”).",
     "files": [
-      "src/site/service.ts"
+      "src/workspace/preview/controller.ts"
     ]
   },
   "zbe0gn4t": {
@@ -5948,6 +8580,13 @@
       "src/deploy/service.ts"
     ]
   },
+  "zdrnxech": {
+    "message": "Connect a live search data key in App settings to explore keywords.",
+    "description": "App settings is the screen of that name.",
+    "files": [
+      "src/seo/intelligence.ts"
+    ]
+  },
   "zdwq0ucf": {
     "message": "There's nothing to save yet.",
     "files": [
@@ -5971,6 +8610,12 @@
     "description": "“Build mode” lets the assistant change the site's code, not just its content. “Owner” and “editor” are account roles; “this editor” is this app.",
     "files": [
       "src/install/route-access.ts"
+    ]
+  },
+  "zhl6xhv9": {
+    "message": "Setting the redirects on Cloudflare",
+    "files": [
+      "src/redirects/service.ts"
     ]
   },
   "zi2wde10": {
@@ -5997,6 +8642,26 @@
       "src/hosting/service.ts"
     ]
   },
+  "zkeg55kf": {
+    "message": "Waking the preview…",
+    "files": [
+      "src/workspace/preview/controller.ts"
+    ]
+  },
+  "zknr4he4": {
+    "message": "{host} doesn't deliver this account's pictures. It has to be a domain proxied by Cloudflare in the same account; check the account hash too.",
+    "description": "{host} is the delivery domain, such as media.example.com.",
+    "files": [
+      "src/media-storage/cloudflare-images.ts"
+    ]
+  },
+  "zl1lr7zj": {
+    "message": "Waiting for {hostname} to answer — {name} is setting up its certificate…",
+    "description": "{hostname} is a web address. {name} is a host, such as Cloudflare.",
+    "files": [
+      "src/deploy/service.ts"
+    ]
+  },
   "zlgf2b0t": {
     "message": "That passphrase doesn't open this backup. Check it (capitals count) and try again. {nothingChanged}",
     "files": [
@@ -6011,7 +8676,7 @@
     ]
   },
   "zlnh8qpv": {
-    "message": "That's more material than can wait to be saved at once ({value1}). Save the brand, or remove some files first.",
+    "message": "That's more material than can wait to be saved at once ({megabytes, number} MB). Save the brand, or remove some files first.",
     "files": [
       "src/sitebrand/sources.ts"
     ]
@@ -6020,6 +8685,12 @@
     "message": "It was stopped before it finished.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "zm7saka9": {
+    "message": "Uploading {sent, number} of {count, plural, one {# file} other {# files}}…",
+    "files": [
+      "src/deploy/vercel.ts"
     ]
   },
   "znz231tf": {
@@ -6048,6 +8719,12 @@
       "src/ai/videos/service.ts"
     ]
   },
+  "ztytcbfi": {
+    "message": "The key isn't allowed to do that.",
+    "files": [
+      "src/media-storage/bucket-store.ts"
+    ]
+  },
   "zu9zqof3": {
     "message": "move the editor to the new version",
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
@@ -6061,10 +8738,24 @@
       "../server/src/oidc/routes.ts"
     ]
   },
+  "zuvrv5nk": {
+    "message": "Redirect {number}: the old address must be a path starting with “/”.",
+    "description": "{number} counts the redirects in the file from 1.",
+    "files": [
+      "src/redirects/file.ts"
+    ]
+  },
   "zvekfqha": {
     "message": "That file doesn't exist.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "zvf4twhg": {
+    "message": "Cloudflare couldn't {doing}. Nothing on the live site changed. Try again in a moment.",
+    "description": "{doing} is an action, such as “list your accounts” (its own message).",
+    "files": [
+      "src/deploy/cloudflare.ts"
     ]
   },
   "zvj3o0pj": {
@@ -6096,6 +8787,12 @@
     "message": "Media can only be saved inside the site's media folders.",
     "files": [
       "src/workspace/media.ts"
+    ]
+  },
+  "zzz70m80": {
+    "message": "The preview is still installing the site's dependencies. Get the latest versions once it has finished.",
+    "files": [
+      "src/site/service.ts"
     ]
   },
   "zzzguh44": {

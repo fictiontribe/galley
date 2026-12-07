@@ -52,7 +52,7 @@ const CODE: Record<HostingReason, GalleyErrorShape["code"]> = {
 export class HostingError extends GalleyError {
   override readonly reason: HostingReason;
 
-  constructor(reason: HostingReason, said: Said | string, detail?: string) {
+  constructor(reason: HostingReason, said: Said, detail?: string) {
     super(CODE[reason], said, detail);
     this.name = "HostingError";
     this.reason = reason;

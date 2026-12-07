@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { GalleyError } from "@galley/core";
 import type { SecretStatus, Settings } from "@galley/core/types";
 import { json, testApp } from "./helpers";
@@ -47,7 +48,7 @@ describe("secrets never cross the HTTP boundary", () => {
   });
 
   it("an engine error that quotes the secret is scrubbed from the response and the log", async () => {
-    for (const thrown of [new Error(`key ${SECRET} was rejected`), new GalleyError("invalid", `The key ${SECRET} was rejected.`, `detail ${SECRET}`)]) {
+    for (const thrown of [new Error(`key ${SECRET} was rejected`), new GalleyError("invalid", english(`The key ${SECRET} was rejected.`), `detail ${SECRET}`)]) {
       const app = testApp({
         settings: {
           setSecret: async () => {
