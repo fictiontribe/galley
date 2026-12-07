@@ -1765,6 +1765,7 @@ declare global {
       "szctv3n4": {};
       "szhevsvp": {};
       "szip8k6e": {};
+      "szkbqwsx": { name: MessageValue; number: MessageValue };
       "szkhq76a": {};
       "t0j8ir93": {};
       "t0v3f739": {};
@@ -2070,6 +2071,7 @@ declare global {
       "vz3u2f3g": {};
       "vzd8nkjz": { domain: MessageValue };
       "w0dkqqef": {};
+      "w0tgfb4z": { name: MessageValue };
       "w1dkimwz": {};
       "w1z0csl4": {};
       "w284oo8l": {};

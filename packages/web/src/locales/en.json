@@ -12326,6 +12326,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "szkbqwsx": {
+    "message": "{name} copy {number}",
+    "description": "The name of a new theme made from another one, when “{name} copy” is taken. {name} is that theme's name; {number} is 2, 3 and so on (“Plate copy 2”). The whole name may be up to 40 characters: the app shortens {name} to fit.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "szkhq76a": {
     "message": "Open the Sites screen showing only the sites with something waiting",
     "description": "Tooltip of the status bar link “# sites need attention”. Sites is the screen listing every site (glossary term).",
@@ -14459,6 +14466,13 @@
     "description": "App settings › Usage: small label over the totals of the last 30 days. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "w0tgfb4z": {
+    "message": "{name} copy",
+    "description": "The name of a new theme made from another one (a duplicate of it). {name} is that theme's name, such as “Plate copy”. The whole name may be up to 40 characters: the app shortens {name} to fit.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "w1dkimwz": {

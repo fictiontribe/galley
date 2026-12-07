@@ -6,7 +6,7 @@
  */
 import { normalizeColor } from "@galley/core/sitebrand/color";
 import { SWITCHES, darkFromLight, themeIdFrom, type SeedName, type SwitchName, type ThemeFile, type ThemeMode, type ThemeSeeds } from "@galley/core/themes";
-import { message } from "@/lib/intl";
+import { currentIntl, message } from "@/lib/intl";
 
 /**
  * Each colour, in plain words, with one line on what it colours. Its name is
@@ -159,16 +159,30 @@ export function freeId(name: string, taken: Iterable<string>): string {
   return `${base.slice(0, 24)}-${Date.now().toString(36).slice(-7)}`;
 }
 
-/** A name like `name` that no listed theme has: "Plate copy", "Plate copy 2", … (within 40 characters). */
+/** The longest name a theme may have (core's themes/contract.ts). */
+const NAME_LIMIT = 40;
+
+/**
+ * A name like `name` that no listed theme has: "Plate copy", "Plate copy 2", … in the language
+ * showing. `name` is shortened by the words around it, so the whole stays within the limit.
+ */
 export function freeName(name: string, taken: Iterable<string>): string {
+  const intl = currentIntl();
   const used = new Set([...taken].map((n) => n.toLowerCase()));
-  const base = `${name.slice(0, 35)} copy`;
-  if (!used.has(base.toLowerCase())) return base;
+  const fit = (say: (base: string) => string) => say(name.slice(0, Math.max(0, NAME_LIMIT - say("").length)));
+  const first = fit((base) =>
+    // i18n: The name of a new theme made from another one (a duplicate of it). {name} is that theme's name, such as “Plate copy”. The whole name may be up to 40 characters: the app shortens {name} to fit.
+    intl.formatMessage({ id: "w0tgfb4z", defaultMessage: "{name} copy" }, { name: base }),
+  );
+  if (!used.has(first.toLowerCase())) return first;
   for (let n = 2; n < 1000; n++) {
-    const candidate = `${name.slice(0, 33)} copy ${n}`;
+    const candidate = fit((base) =>
+      // i18n: The name of a new theme made from another one, when “{name} copy” is taken. {name} is that theme's name; {number} is 2, 3 and so on (“Plate copy 2”). The whole name may be up to 40 characters: the app shortens {name} to fit.
+      intl.formatMessage({ id: "szkbqwsx", defaultMessage: "{name} copy {number}" }, { name: base, number: n }),
+    );
     if (!used.has(candidate.toLowerCase())) return candidate;
   }
-  return base;
+  return first;
 }
 
 /** "Make a theme from this one": the same colours and switches, a new name and id, no author or description. */
