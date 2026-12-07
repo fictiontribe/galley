@@ -24,6 +24,7 @@ export interface ParsedPrice {
 }
 
 /** "$0.03–$0.08 per second" → 0.03, 0.08, per second. A line it can't read is null. */
+// i18n-server-text: reads the provider's English price line ("$0.03–$0.08 per second"): dollars and "per second" / "per video".
 export function parsePrice(price: string | undefined): ParsedPrice | null {
   if (!price) return null;
   const amounts = [...price.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
@@ -49,9 +50,9 @@ function creditRange(lowUsd: number, highUsd: number, creditMillicents: number):
 
   if (low === high) return formatCredits(low);
   return currentIntl().formatMessage(
-    // i18n: Part of the cost line in the video generator: a range of Galley AI credits. {low} and {high} are numbers, already written out; {count} is the high one, for the plural (English says credits for every range).
-    { id: "lzwmn6vl", defaultMessage: "{low}–{high} {count, plural, one {credits} other {credits}}" },
-    { low: low.toLocaleString(), high: high.toLocaleString(), count: high },
+    // i18n: Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).
+    { id: "lzwmn6vl", defaultMessage: "{low, number}–{high, plural, one {# credits} other {# credits}}" },
+    { low, high },
   );
 }
 

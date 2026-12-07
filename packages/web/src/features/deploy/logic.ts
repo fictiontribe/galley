@@ -112,12 +112,14 @@ function putLiveAction(): StatusLine["action"] {
 export function statusLine(status: DeployStatus | null | undefined, job: Job | null, now: number = Date.now()): StatusLine {
   const intl = currentIntl();
   if (!status) return { text: /* i18n: Status bar line while Galley asks whether the site has a host and a live address. */ intl.formatMessage({ id: "ko5qi8ju", defaultMessage: "Checking whether the site is online…" }), tone: "neutral", action: null };
+  // i18n-server-text: compares the job detail with the server's English "Getting ready…".
   if (job?.state === "running") return { text: job.detail && job.detail !== "Getting ready…" ? job.detail : job.label, tone: "busy", action: null };
   // A failure is news only until something newer succeeds.
   const production = status.production;
   const failedAfter = job?.state === "error" && (!production || (job.finishedAt ?? 0) > Date.parse(production.createdAt));
   if (failedAfter) {
     return {
+      // i18n-server-text: tells a preview-link job by its English label, which starts with "Making".
       text: job.label.startsWith("Making")
         ? /* i18n: Status bar line after making a preview link failed. */ intl.formatMessage({ id: "gf5i3x98", defaultMessage: "Couldn’t make the preview link" })
         : /* i18n: Status bar line after putting the site online failed. */ intl.formatMessage({ id: "dfsx0gbf", defaultMessage: "Couldn’t put the site online" }),
@@ -264,6 +266,7 @@ export interface Failure {
  * person. The engine already writes the sentence; this decides the next step
  * and covers what only the browser can know (the app itself out of reach).
  */
+// i18n-server-text: sorts the host's errors by regexes over the server's English messages ("access key", "Permissions", "workers.dev address"…).
 export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape } | GalleyErrorShape, host = "the host"): Failure {
   const offline = "offline" in error && error.offline;
   const shape: GalleyErrorShape = "shape" in error && error.shape ? error.shape : (error as GalleyErrorShape);
@@ -292,6 +295,7 @@ export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape 
 }
 
 /** A failed deploy job sends the person back to the step that can fix it, or nowhere (try again). */
+// i18n-server-text: picks the setup step to go back to by regexes over the job's English detail ("access key", "Choose a different name"…).
 export function nextStepForJob(job: Job): SetupStep | null {
   const detail = job.detail ?? "";
   if (/access key/i.test(detail)) return "key";
@@ -301,6 +305,7 @@ export function nextStepForJob(job: Job): SetupStep | null {
 }
 
 /** A failed job's headline, by what kind of trouble it was. */
+// i18n-server-text: picks the heading by regexes over the job's English detail ("build stopped", "Nothing was uploaded"…) and its label ("Making…").
 export function jobFailureTitle(job: Job): string {
   const detail = job.detail ?? "";
   const intl = currentIntl();

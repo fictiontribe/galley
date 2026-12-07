@@ -41,7 +41,7 @@ export function SharingCard({ split, panel }: { split: SharingSplit; panel: Reac
         </button>
         {edits > 0 ? (
           <EditMark className="app-card-mark">
-            {/* i18n: Badge on the Search and sharing card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "b61easjz", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}
+            {/* i18n: Badge on the Search and sharing card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "b61easjz", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}
           </EditMark>
         ) : null}
       </div>

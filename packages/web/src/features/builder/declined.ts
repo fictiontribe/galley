@@ -64,8 +64,8 @@ function failedAfter(action: ListActionDone): string {
       return /^[aeiou]/i.test(action.added)
         ? intl.formatMessage(
             /* i18n: Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows.
-               {added} is the kind of section added, a name from the site's config (“Image”), starting with a vowel; {kind} and
-               {one} as in the message without a kind. Translate it as the same message starting with a consonant. */
+               {added} is the kind of section added, a name from the site's config (“Image”); {kind} and {one} as in the message
+               without a kind. English has this message twice only for “an” and “a” before {added}: give both the same translation. */
             {
               id: "or13vinp",
               defaultMessage:

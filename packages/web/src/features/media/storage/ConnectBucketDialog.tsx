@@ -18,7 +18,7 @@ import { api, errorShape } from "@/lib/api";
 import { invalidate } from "@/lib/query";
 import { keys } from "@/lib/sync";
 import { notify } from "@/lib/stores/toasts";
-import { usePlaceWords } from "@/lib/where";
+import { useHostedInstall } from "@/lib/stores/meta";
 import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, Icon, Input, ProofMark, Skeleton, Spinner, buttonClass, cx } from "@/ui";
 import { copyText } from "@/features/deploy/parts";
 import "@/features/deploy/deploy.css";
@@ -143,9 +143,13 @@ export function CheckSteps({ result, running }: { result: MediaCheckResult | nul
   );
 }
 
+/** The sentence the server's help for a secret key ends with (core media-storage info.ts, images-info.ts). */
+// i18n-server-text: the server's English sentence, matched exactly so this editor can say where the key is kept in its own words.
+const KEPT_IN_KEY_STORE = "Kept in this site's key store, never in the site's files, and never shown again.";
+
 function KeyField({ field, value, onChange, error, stored, inputRef }: { field: MediaStoreField; value: string; onChange: (value: string) => void; error?: string; stored: { configured: boolean; hint?: string; source: string | null } | null; inputRef: (node: HTMLInputElement | null) => void }) {
   const intl = useIntl();
-  const where = usePlaceWords();
+  const hosted = useHostedInstall();
   const [replacing, setReplacing] = useState(false);
   if (stored?.configured && !replacing && !error) {
     return (
@@ -171,7 +175,24 @@ function KeyField({ field, value, onChange, error, stored, inputRef }: { field: 
     );
   }
   return (
-    <Field label={field.label} hint={field.secret ? `${field.help.replace("Kept in this site's key store", `Kept ${where.keyStore}`)}` : field.help} error={error}>
+    <Field
+      label={field.label}
+      hint={
+        field.secret
+          ? // i18n-server-text: finds the server's English sentence on where a key is kept (core media-storage info) and says it with this editor's place.
+            field.help.replace(
+              KEPT_IN_KEY_STORE,
+              intl.formatMessage(
+                /* i18n: In the media storage form, under a key's box: where the pasted key is kept. {place} is hosted when this editor runs
+                   on a server, other on a person's own computer. */
+                { id: "cq0wg6e0", defaultMessage: "{place, select, hosted {Kept on the server, in this editor’s own data, never in the site's files, and never shown again.} other {Kept on this computer only, never in the site's files, and never shown again.}}" },
+                { place: hosted ? "hosted" : "other" },
+              ),
+            )
+          : field.help
+      }
+      error={error}
+    >
       <Input ref={inputRef} type={field.secret ? "password" : "text"} mono autoComplete="off" spellCheck={false} value={value} placeholder={field.placeholder} onChange={(event) => onChange(event.target.value)} />
     </Field>
   );

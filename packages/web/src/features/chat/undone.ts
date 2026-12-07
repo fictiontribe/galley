@@ -30,7 +30,7 @@ export function undoneNote(left: readonly string[], putBack: boolean): string {
       {
         id: "ghc53jtv",
         defaultMessage:
-          "Nothing was put back: {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+          "Nothing was put back: {pages}. {count, plural, =1 {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
       },
       { pages: listed(left), count: left.length },
     );
@@ -41,7 +41,7 @@ export function undoneNote(left: readonly string[], putBack: boolean): string {
     {
       id: "e6pzpz0q",
       defaultMessage:
-        "Undone, except {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+        "Undone, except {pages}. {count, plural, =1 {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
     },
     { pages: listed(left), count: left.length },
   );

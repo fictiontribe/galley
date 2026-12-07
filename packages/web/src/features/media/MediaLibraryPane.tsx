@@ -58,7 +58,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       notify({
         tone: "neutral",
         // i18n: Toast title after an upload. {count} is how many files; {name} is the file's name when there is one.
-        title: intl.formatMessage({ id: "npwjwnf5", defaultMessage: "{count, plural, one {{name} uploaded} other {# files uploaded}}" }, { count: saved.length, name: saved[0]?.name ?? "" }),
+        title: intl.formatMessage({ id: "npwjwnf5", defaultMessage: "{count, plural, =1 {{name} uploaded} other {# files uploaded}}" }, { count: saved.length, name: saved[0]?.name ?? "" }),
         body: lines.join(" "),
       });
     }

@@ -15,7 +15,7 @@ import { blockLabel } from "@/features/content/form/summary";
 import type { FormState, FormStore } from "@/features/content/form/store";
 import { toOverlay } from "@/features/preview/frames";
 import { declineKind, declineWords, type DeclineKind, type DeclineWords, type PageReport } from "./declined";
-import { blocksFields, parseSectionKey, positionOf, sectionKey, sectionLists } from "./model";
+import { SECTION_ADDED, blocksFields, parseSectionKey, positionOf, sectionKey, sectionLists } from "./model";
 import { followPaletteDrag } from "./placing";
 
 /** What the editor hands the preview so it can arrange the page. */
@@ -161,7 +161,7 @@ export function useArrange({ source, on, post, frame, page = null }: ArrangeOpti
   // ── acting on sections
   const actionsFor = useMemo(() => {
     const byField = new Map<string, { field: Field; actions: ListActions }>();
-    // i18n-ignore: listActions (features/content) glues this noun into its own English sentences; it moves with that API.
+    // i18n-ignore: "section" is an ItemNoun key that picks the section wording inside listActions' messages, not text anyone reads.
     if (store) for (const field of fields) byField.set(field.key, { field, actions: listActions({ store, path: [field.key], noun: "section", label: (item) => blockLabel(item, field) }) });
     return byField;
   }, [store, fields]);
@@ -183,16 +183,7 @@ export function useArrange({ source, on, post, frame, page = null }: ArrangeOpti
       if (addSection({ store, field: target.field, path: [fieldKey], block, index, entryPath: entry.path })) {
         select(sectionKey(fieldKey, index), true);
         setNote(
-          intl.formatMessage(
-            /* i18n: Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section
-               type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published. */
-            {
-              id: "e4ydvlup",
-              defaultMessage:
-                "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
-            },
-            { name: block.label, ...where },
-          ),
+          intl.formatMessage(SECTION_ADDED, { name: block.label, ...where }),
         );
       }
     },

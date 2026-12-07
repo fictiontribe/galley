@@ -61,6 +61,7 @@ function useFinishToasts(siteId: string) {
     // An open dialog (setup, share, or the Publish dialog's result) is already showing this job.
     if (ui.setup.open || ui.share || useChrome.getState().publishOpen) return;
     if (job.state === "done" && job.url) {
+      // i18n-server-text: tells a preview-link job by its English label, which starts with "Making".
       const preview = job.label.startsWith("Making");
       const host = hostOf(job.url);
       notify({

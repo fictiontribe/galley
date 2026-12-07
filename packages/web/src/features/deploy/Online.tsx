@@ -25,6 +25,7 @@ import { useMay } from "@/lib/may";
 import "./deploy.css";
 
 /** The label the engine gives a deploy that publishing started by itself. */
+// i18n-server-text: the server's English label of the job that puts a publish live, compared below to find it.
 const AUTO_LABEL = "Putting the published version live";
 
 /** The Online screen's card: where the site lives, and the buttons that change it. */
@@ -96,6 +97,7 @@ export function OnlineCard({ siteId }: { siteId: string }) {
                 : /* i18n: On the Online screen under the live address, when the site is up to date. {when} is how long ago it was last put live (“3 min ago”, “yesterday”). */ intl.formatMessage({ id: "zknr759l", defaultMessage: "Live · updated {when}" }, { when: relativeTime(data.production.createdAt) })
               : line.text}
           </p>
+          {/* i18n-server-text: tells a preview-link job by its English label, which starts with "Making". */}
           {status.job?.state === "running" ? <DeployProgress job={status.job} intent={status.job.label.startsWith("Making") ? "preview" : "production"} /> : null}
           <p className="g-hint">
             {intl.formatMessage(
@@ -171,6 +173,7 @@ export function PublishDeployNote({ siteId }: { siteId: string }) {
   const latest = useLatestDeployJob(siteId);
   const since = useRef(Date.now());
   // The auto-deploy starts while the publish request is still answering, so it may predate this note by a few seconds.
+  // i18n-server-text: finds the automatic put-live job by its English label (AUTO_LABEL).
   const job = latest && (latest.startedAt >= since.current || (latest.label === AUTO_LABEL && latest.startedAt >= since.current - 30_000)) ? latest : null;
   const config = status.data?.config;
   const [starting, setStarting] = useState(false);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PageDrawState } from "@galley/core/types";
 import { declineKind, declineWords, failureCause } from "@/features/builder/declined";
+import type { LastListAction } from "@/features/content/fields/items/listActions";
 
 const drawn: PageDrawState = { state: "drawn", status: 200, message: null };
 const failed: PageDrawState = { state: "failed", status: 500, message: "ENOENT: no such file or directory, open '/site/public/video/-poster.webp'" };
@@ -49,6 +50,15 @@ describe("why a page can't be arranged", () => {
       body: "It stopped drawing after adding a Film section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.",
     });
     expect(declineWords("failed", { after: moved }).body).toBe("It stopped drawing after moving “Hero”. Undo puts the page back as it was. Your other changes are safe.");
+    const after = (action: LastListAction["action"]) => declineWords("failed", { after: { ...moved, action } }).body;
+    expect(after({ kind: "duplicate", name: "Hero" })).toBe("It stopped drawing after duplicating “Hero”. Undo puts the page back as it was. Your other changes are safe.");
+    expect(after({ kind: "remove", name: "Hero" })).toBe("It stopped drawing after removing “Hero”. Undo puts the page back as it was. Your other changes are safe.");
+    const addedTail = "Undo takes the section away again, or fill it in using the form. Your other changes are safe.";
+    expect(after({ kind: "add", noun: "section", added: "Image band" })).toBe(`It stopped drawing after adding an Image band section. ${addedTail}`);
+    expect(after({ kind: "add", noun: { one: "question" }, added: "Open" })).toBe(`It stopped drawing after adding an Open question. ${addedTail}`);
+    expect(after({ kind: "add", noun: { one: "question" }, added: "Short" })).toBe(`It stopped drawing after adding a Short question. ${addedTail}`);
+    expect(after({ kind: "add", noun: "section", added: null })).toBe(`It stopped drawing after adding a section. ${addedTail}`);
+    expect(after({ kind: "add", noun: { one: "question" }, added: null })).toBe(`It stopped drawing after adding a question. ${addedTail}`);
     expect(declineWords("failed").body).toBe("The site ran into a problem drawing this page, so its sections can’t be arranged here. Your changes are safe, and the form still works.");
     expect(declineWords("unavailable").title).toBe("The preview isn’t answering.");
     expect(declineWords("other", { cause: "page-missing" }).title).toBe("This page isn’t in the preview.");

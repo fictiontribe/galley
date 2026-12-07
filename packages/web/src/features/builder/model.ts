@@ -7,7 +7,7 @@
  */
 import type { BlockType, Field, JsonValue, OverlaySection, OverlaySectionList } from "@galley/core/types";
 import { blockLabel, blockTypeOf } from "@/features/content/form/summary";
-import { currentIntl } from "@/lib/intl";
+import { currentIntl, message } from "@/lib/intl";
 
 type JsonObject = { [key: string]: JsonValue };
 const isObject = (value: JsonValue | undefined): value is JsonObject => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -255,3 +255,16 @@ export function positionOf(labels: readonly string[], index: number): Position {
   if (index <= 0) return { place: "top", after: "" };
   return { place: "after", after: labels[index - 1] ?? "" };
 }
+
+/* i18n: In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place. */
+export const PICK_A_SECTION = message({
+  id: "hh0hobdg",
+  defaultMessage: "Pick a section to add <strong>{place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}</strong>.",
+});
+
+/* i18n: Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section
+   type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published. */
+export const SECTION_ADDED = message({
+  id: "e4ydvlup",
+  defaultMessage: "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
+});

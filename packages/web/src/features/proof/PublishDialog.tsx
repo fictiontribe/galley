@@ -14,7 +14,7 @@ import { useChangeName } from "./useNames";
 import { publishOutcome, type PublishOutcome } from "./publishOutcome";
 import { sendNow } from "./sendNow";
 import { usePublishCheck } from "./publishCheck";
-import { authorLine } from "./authorLine";
+import { CHANGE_IT_IN, authorLine } from "./authorLine";
 import { PublishNoticeAdditions } from "@/additions/places";
 import { PublishDeployNote } from "@/features/deploy/Online";
 import { useDeployStatus } from "@/features/deploy/useDeploy";
@@ -92,14 +92,7 @@ function AuthorSmallPrint({ siteId, author, onNavigate }: { siteId: string; auth
   return (
     <p className="g-hint publish-author">
       {line.text}{" "}
-      {link
-        ? line.note
-          ? intl.formatMessage(line.note, { link })
-          : /* i18n: Publish dialog small print, after “Recorded as …”. {link} is a link to where the name is set (“App settings › You”, “Site settings › Connections”, “Your account”). */ intl.formatMessage(
-              { id: "luttr09j", defaultMessage: "Change it in {link}." },
-              { link },
-            )
-        : null}
+      {link ? intl.formatMessage(line.note ?? CHANGE_IT_IN, { link }) : null}
     </p>
   );
 }
@@ -483,6 +476,7 @@ export function PublishDialog({ siteId, open, onClose }: PublishDialogProps) {
                 /* i18n: Under the Publish dialog's title when one change waits. {name} is the page or file's name; {summary} is what
                    changed, in the server's words, starting lower case (“changed the eyebrow.”). */
                 { id: "avka468v", defaultMessage: "{name}: {summary}" },
+                // i18n-server-text: lower-cases the first letter of the server's English change summary to fit it after "{name}:".
                 { name: nameOf(only), summary: `${only.summary.charAt(0).toLowerCase()}${only.summary.slice(1)}` },
               )
             : undefined

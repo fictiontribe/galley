@@ -45,6 +45,7 @@ export interface PublishOutcome {
   canReview?: boolean;
 }
 
+// i18n-server-text: the server's English refusals when nothing differs from what is published, matched to say so in this editor's words.
 const NOTHING = /nothing to publish|none of those files|match the last published/i;
 
 /**
@@ -67,6 +68,7 @@ export function publishOutcome(
   const intl = currentIntl();
   const count = result.files.length;
   if (!result.ok) {
+    // i18n-server-text: tests the server's English error with NOTHING.
     if (NOTHING.test(result.error ?? "")) {
       return {
         kind: "nothing",

@@ -51,7 +51,7 @@ function ItemEditMark({ path }: { path: FieldPath }) {
   if (kind === "moved" && edits === 1) return <EditMark kind="moved" className="app-card-mark" />;
   return (
     <EditMark className="app-card-mark">
-      {/* i18n: Badge on a section or list item's card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "nemmb80a", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}
+      {/* i18n: Badge on a section or list item's card: how many of its fields were edited since the last publish. Short. */ intl.formatMessage({ id: "nemmb80a", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}
     </EditMark>
   );
 }

@@ -10,12 +10,17 @@ export interface AuthorLine {
   text: string;
   /** Where to change it, as a link — or null when it is set outside the app. */
   change: { label: string; to: string } | null;
-  /** The sentence that holds the link when it isn't "Change it in …", formatted where shown with the link as `{link}`. */
+  /** The sentence that holds the link when it isn't CHANGE_IT_IN, formatted where shown with the link as `{link}`. */
   note?: Descriptor;
 }
 
+/* i18n: Publish dialog small print, after “Recorded as …”. {link} is a link to where the name is set (“App settings › You”, “Site
+   settings › Connections”, “Your account”). */
+export const CHANGE_IT_IN = message({ id: "luttr09j", defaultMessage: "Change it in {link}." });
+
 /* i18n: Publish dialog small print, after “Recorded as … from the site’s own version settings.” Those settings are the
-   repository's, outside Galley. {link} is a link to the place to set the site's own author (“Site settings › Connections”). */
+   repository's, outside Galley. {link} is a link to the place to set the site's own author: “Site settings › Connections”, or
+   “App settings › You” on a server install, which has one site. */
 const DEVELOPER_NOTE = message({ id: "b3hfava1", defaultMessage: "A developer can change those, or set this site’s own author in {link}." });
 /* i18n: Publish dialog small print, after “Recorded as … from this computer’s settings.” {link} is a link to App settings, its You
    section (“App settings › You”). */

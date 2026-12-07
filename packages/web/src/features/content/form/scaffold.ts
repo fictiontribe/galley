@@ -330,16 +330,9 @@ function joinAnd(parts: string[]): string {
   return parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
-/** The fields one source gave, and where from: "the video and the poster from another Film section on this page". */
-function groupWords(fields: string[], from: BorrowedFrom, label: string): string {
-  return currentIntl().formatMessage(
-    /* i18n: Part of the note after adding a section, in “The new … section starts with {parts}.”: what one source gave. {fields} is a
-       list of “the …” items (such as “the video and the poster”). {kind} is where they came from: declared (the site's config has an
-       example), page (another section of type {label}, such as “Film”, on the same page), or other (the entry titled {title} elsewhere
-       on the site, whose collection calls one entry {noun}, such as “page” or “post”). */
-    { id: "p7c9iyav", defaultMessage: "{kind, select, declared {{fields} from the site’s own example} page {{fields} from another {label} section on this page} other {{fields} from the “{title}” {noun}}}" },
-    { kind: from.kind, fields: joinAnd(fields), label, title: from.kind === "entry" ? from.title : "", noun: from.kind === "entry" ? from.noun : "" },
-  );
+/** What one source is, as the values of the messages below. */
+function sourceValues(from: BorrowedFrom, label: string) {
+  return { kind: from.kind, label, title: from.kind === "entry" ? from.title : "", noun: from.kind === "entry" ? from.noun : "" };
 }
 
 /**
@@ -349,20 +342,47 @@ function groupWords(fields: string[], from: BorrowedFrom, label: string): string
  */
 export function borrowedNote(label: string, borrowed: readonly Borrowed[]): string | null {
   if (borrowed.length === 0) return null;
-  const groups = new Map<string, { from: BorrowedFrom; labels: string[] }>();
+  const intl = currentIntl();
+  const groups = new Map<string, { from: BorrowedFrom; fields: string[] }>();
   for (const item of borrowed) {
     const key = JSON.stringify(item.from);
-    const group = groups.get(key) ?? { from: item.from, labels: [] };
-    // i18n: One field a new section took a value for, in a list in the note after adding a section (“the video and the poster”). {field} is the field's name from the site's config, in lower case.
-    const words = currentIntl().formatMessage({ id: "xf7mha5e", defaultMessage: "the {field}" }, { field: lowerFirst(item.label) });
-    if (!group.labels.includes(words)) group.labels.push(words);
+    const group = groups.get(key) ?? { from: item.from, fields: [] };
+    const field = lowerFirst(item.label);
+    if (!group.fields.includes(field)) group.fields.push(field);
     groups.set(key, group);
   }
-  const parts = [...groups.values()].map((group) => groupWords(group.labels, group.from, label));
-  return currentIntl().formatMessage(
-    /* i18n: Toast body after adding a section that borrowed values so it can draw. {label} is the section type's name from the site's
-       config, such as “Film”; {parts} lists what it took and from where (“the video from the “Home” page”); {count} is how many values. */
-    { id: "selg5fna", defaultMessage: "{count, plural, one {The new {label} section starts with {parts}. Change it in the form.} other {The new {label} section starts with {parts}. Change them in the form.}}" },
-    { count: borrowed.length, label, parts: joinAnd(parts) },
+  const [only] = groups.size === 1 ? [...groups.values()] : [];
+  if (only) {
+    return intl.formatMessage(
+      /* i18n: Toast body after adding a section that borrowed values so it can draw, all from one place. {label} is the section type's
+         name from the site's config, such as “Film”; {fields} lists the fields' names, in lower case (“video and poster”); {count} is how
+         many values. {kind} is where they came from: declared (the site's config has an example), page (another section of the same
+         type on this page), or other (the entry titled {title}, whose collection calls one entry {noun}, such as “page” or “post”). */
+      {
+        id: "iyc5gjar",
+        defaultMessage:
+          "{kind, select, declared {The new {label} section starts with the {fields} from the site’s own example. Change {count, plural, =1 {it} other {them}} in the form.} page {The new {label} section starts with the {fields} from another {label} section on this page. Change {count, plural, =1 {it} other {them}} in the form.} other {The new {label} section starts with the {fields} from the “{title}” {noun}. Change {count, plural, =1 {it} other {them}} in the form.}}",
+      },
+      { ...sourceValues(only.from, label), fields: joinAnd(only.fields), count: borrowed.length },
+    );
+  }
+  const parts = [...groups.values()].map((group) =>
+    intl.formatMessage(
+      /* i18n: One item of a list in the note after adding a section that borrowed values from several places: what one place gave.
+         {fields} lists the fields' names, in lower case (“video and poster”); {kind}, {label}, {title} and {noun} as in the note with one place. */
+      {
+        id: "eg5ginay",
+        defaultMessage:
+          "{kind, select, declared {the {fields} from the site’s own example} page {the {fields} from another {label} section on this page} other {the {fields} from the “{title}” {noun}}}",
+      },
+      { ...sourceValues(group.from, label), fields: joinAnd(group.fields) },
+    ),
+  );
+  return intl.formatMessage(
+    /* i18n: Toast body after adding a section that borrowed values so it can draw, from several places. {label} is the section type's name
+       from the site's config, such as “Film”; {parts} lists what each place gave (“the video from the “Home” page and the poster from the
+       site’s own example”). */
+    { id: "jij59frn", defaultMessage: "The new {label} section starts with {parts}. Change them in the form." },
+    { label, parts: joinAnd(parts) },
   );
 }

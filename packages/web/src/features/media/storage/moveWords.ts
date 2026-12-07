@@ -30,7 +30,7 @@ export function moveTitle(result: Pick<MediaMoveResult, "request" | "state" | "p
 export function stayedLabel(result: Pick<MediaMoveResult, "stayedFiles">): string {
   return currentIntl().formatMessage(
     // i18n: On the Media screen, opens the list of files a move left in the site's repository because a page still uses them. {count} is how many.
-    { id: "ig1w8ouq", defaultMessage: "{count, plural, one {The file that stayed} other {The # files that stayed}}" },
+    { id: "ig1w8ouq", defaultMessage: "{count, plural, =1 {The file that stayed} other {The # files that stayed}}" },
     { count: result.stayedFiles },
   );
 }
@@ -87,7 +87,7 @@ export function alsoMentionedWords(plan: Pick<MediaMovePlan, "alsoMentioned">): 
     {
       id: "i5czov44",
       defaultMessage:
-        "Also mentioned in {paths}. {count, plural, one {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+        "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
     },
     { paths: someOf(paths), count: paths.length },
   );
@@ -114,7 +114,7 @@ function copiesWords(plan: MediaMovePlan): string {
         {
           id: "uxkeiw5q",
           defaultMessage:
-            "{count, plural, one {The site is built from that file and a move doesn’t change it. To move what it uses too, put the new addresses there by hand or in build mode, then run the move again.} other {The site is built from those files and a move doesn’t change them. To move what they use too, put the new addresses there by hand or in build mode, then run the move again.}}",
+            "{count, plural, =1 {The site is built from that file and a move doesn’t change it. To move what it uses too, put the new addresses there by hand or in build mode, then run the move again.} other {The site is built from those files and a move doesn’t change them. To move what they use too, put the new addresses there by hand or in build mode, then run the move again.}}",
         },
         { count: alone.length },
       )
@@ -124,7 +124,7 @@ function copiesWords(plan: MediaMovePlan): string {
       ? intl.formatMessage(
           /* i18n: In the dialog before moving the site's files out of its repository, when every copy stays.
              {count} is how many files stay; {users} is a comma list of the files that still use them. */
-          { id: "v4cwwcdk", defaultMessage: "None of the repository’s copies are removed: {count, plural, one {the file is} other {all # are}} still used by {users}." },
+          { id: "v4cwwcdk", defaultMessage: "None of the repository’s copies are removed: {count, plural, =1 {the file is} other {all # are}} still used by {users}." },
           { count: stay.length, users },
         )
       : intl.formatMessage(

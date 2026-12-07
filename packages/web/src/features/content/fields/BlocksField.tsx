@@ -75,7 +75,7 @@ export function BlocksField({ field, path, showKey }: FieldProps) {
         {showKey ? <span className="g-field__key">{field.key}</span> : null}
         <span className="g-hint">{/* i18n: Beside a page's Sections heading in the form: how many sections it has. */ intl.formatMessage({ id: "db4gu5aw", defaultMessage: "{count, plural, one {# section} other {# sections}}" }, { count: items.length })}</span>
         {edits > 0 ? (
-          <EditMark>{/* i18n: Badge beside a page's sections in the form: how many of their fields were edited since the last publish. Short. */ intl.formatMessage({ id: "i1v0qjqd", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}</EditMark>
+          <EditMark>{/* i18n: Badge beside a page's sections in the form: how many of their fields were edited since the last publish. Short. */ intl.formatMessage({ id: "i1v0qjqd", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}</EditMark>
         ) : null}
       </div>
       {items.length === 0 ? <p className="app-sections__empty">{/* i18n: In the form, for a page with no sections yet. */ intl.formatMessage({ id: "eyi356xe", defaultMessage: "No sections yet. Add the first one from the types this site already uses." })}</p> : null}

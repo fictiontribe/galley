@@ -62,7 +62,7 @@ export function MediaScreen() {
         title: intl.formatMessage({ id: "jtl9lu98", defaultMessage: "{name} wasn’t deleted" }, { name: item.name }),
         body: intl.formatMessage(
           // i18n: Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.
-          { id: "d3cnqnm2", defaultMessage: "A page still uses it: {pages}. Take it out of {count, plural, one {that page} other {those pages}} and publish first." },
+          { id: "d3cnqnm2", defaultMessage: "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first." },
           { pages: pages.join(", "), count: pages.length },
         ),
       });

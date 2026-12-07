@@ -6,7 +6,7 @@ import { useStoredState } from "@/features/preview/useStoredState";
 import { useMeta } from "@/lib/stores/meta";
 import { Button, IconButton, ProofMark, Spinner } from "@/ui";
 import { Icon } from "@/ui/Icon";
-import { positionOf } from "./model";
+import { PICK_A_SECTION, positionOf } from "./model";
 import { PaletteList } from "./PaletteList";
 import { SectionOptions } from "./SectionOptions";
 import type { ArrangeController, Decline } from "./useArrange";
@@ -286,15 +286,7 @@ export function ArrangePanel({ siteId, arrange, onShowForm, failure = null }: Ar
             ) : target ? (
               <div className="builder-placing" role="status">
                 <p>
-                  {intl.formatMessage(
-                    /* i18n: In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place. */
-                    {
-                      id: "hh0hobdg",
-                      defaultMessage:
-                        "Pick a section to add <strong>{place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}</strong>.",
-                    },
-                    { ...positionOf(labels, target.index), strong: (chunks) => <strong>{chunks}</strong> },
-                  )}
+                  {intl.formatMessage(PICK_A_SECTION, { ...positionOf(labels, target.index), strong: (chunks) => <strong>{chunks}</strong> })}
                 </p>
                 <div className="builder-placing__actions">
                   <Button size="sm" variant="quiet" onClick={() => arrange.setTarget(null)}>

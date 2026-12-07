@@ -23,8 +23,15 @@ const SIMPLE = new Set(["string", "text", "url", "number", "date", "datetime", "
 const EMPTY: JsonValue[] = [];
 const NO_FIELDS: Field[] = [];
 
-function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus, source }: { of: Field; path: FieldPath; index: number; total: number; label: string; onMove: (from: number, to: number) => void; onRemove: (index: number) => void; autoFocus: boolean; source: DataSourceSummary | null }) {
+/** `label`: what the site's config calls one item ("Tag"), or null when it doesn't say. */
+function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus, source }: { of: Field; path: FieldPath; index: number; total: number; label: string | null; onMove: (from: number, to: number) => void; onRemove: (index: number) => void; autoFocus: boolean; source: DataSourceSummary | null }) {
   const intl = useIntl();
+  const number = index + 1;
+  const item = label?.toLowerCase() ?? "";
+  const name =
+    label === null
+      ? /* i18n: Screen reader name of a row of a list field whose items the site's config doesn't name. {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "sfygyt9s", defaultMessage: "Item {number}" }, { number })
+      : /* i18n: Screen reader name of a row of a list field. {item} is what the site's config calls one item, such as “Tag”; {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "ayopkbwh", defaultMessage: "{item} {number}" }, { item: label, number });
   const { value, change, commit, focus } = useBinding({ ...of, required: true }, path, Boolean(source));
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -35,12 +42,12 @@ function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus,
     <li className={source ? "app-simple-list__row app-simple-list__row--pick" : "app-simple-list__row"}>
       {source && of.dataSource ? (
         // Each item is one value from the source; a row left empty stays empty rather than writing a guess.
-        <DataSourceRowPicker sourceId={of.dataSource} source={source} value={value} noun={label} label={`${label} ${index + 1}`} onChange={(next) => change(next ?? "")} onFocus={focus} autoFocus={autoFocus} />
+        <DataSourceRowPicker sourceId={of.dataSource} source={source} value={value} noun={label ?? ""} label={name} onChange={(next) => change(next ?? "")} onFocus={focus} autoFocus={autoFocus} />
       ) : (
         <Input
           ref={input}
           size="sm"
-          aria-label={`${label} ${index + 1}`}
+          aria-label={name}
           inputMode={numeric ? "decimal" : undefined}
           value={asText(value)}
           onChange={(event) => {
@@ -54,22 +61,31 @@ function SimpleRow({ of, path, index, total, label, onMove, onRemove, autoFocus,
       )}
       <ToolButton
         icon="arrow-up"
-        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
-        label={intl.formatMessage({ id: "wx9tw718", defaultMessage: "Move {item} {number} up" }, { item: label.toLowerCase(), number: index + 1 })}
+        label={
+          label === null
+            ? /* i18n: Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "d6f80mkk", defaultMessage: "Move item {number} up" }, { number })
+            : /* i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "wx9tw718", defaultMessage: "Move {item} {number} up" }, { item, number })
+        }
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       />
       <ToolButton
         icon="arrow-down"
-        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
-        label={intl.formatMessage({ id: "bo72i39v", defaultMessage: "Move {item} {number} down" }, { item: label.toLowerCase(), number: index + 1 })}
+        label={
+          label === null
+            ? /* i18n: Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "py6jcagk", defaultMessage: "Move item {number} down" }, { number })
+            : /* i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "bo72i39v", defaultMessage: "Move {item} {number} down" }, { item, number })
+        }
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       />
       <IconButton
         icon="close"
-        // i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1.
-        label={intl.formatMessage({ id: "v1yyy5dx", defaultMessage: "Remove {item} {number}" }, { item: label.toLowerCase(), number: index + 1 })}
+        label={
+          label === null
+            ? /* i18n: Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "tjuqh5z0", defaultMessage: "Remove item {number}" }, { number })
+            : /* i18n: Button beside a row of a list field (tooltip and screen reader name). {item} is what the site calls one item, in lower case, such as “tag”; {number} is the row's place, counted from 1. */ intl.formatMessage({ id: "v1yyy5dx", defaultMessage: "Remove {item} {number}" }, { item, number })
+        }
         onClick={() => onRemove(index)}
       />
     </li>
@@ -82,7 +98,7 @@ function SimpleList({ field, path, showKey }: FieldProps) {
   const { store } = useForm();
   const of: Field = field.of ?? {
     key: "item",
-    // i18n: What one item of a list is called when the site's config doesn't say; it shows in the rows' button names (“Move item 1 up”) and on the Add button, in lower case.
+    // i18n: What one item of a list is called when the site's config doesn't say. Short.
     label: intl.formatMessage({ id: "ayu1l0h9", defaultMessage: "Item" }),
     type: "string",
     required: false,
@@ -122,12 +138,14 @@ function SimpleList({ field, path, showKey }: FieldProps) {
         <ol className="app-simple-list">
           {items.map((_, index) => {
             const id = ids[index] ?? String(index);
-            return <SimpleRow key={id} of={of} path={[...path, index]} index={index} total={items.length} label={of.label} onMove={move} onRemove={remove} autoFocus={focusId === id} source={picking.source} />;
+            return <SimpleRow key={id} of={of} path={[...path, index]} index={index} total={items.length} label={field.of ? of.label : null} onMove={move} onRemove={remove} autoFocus={focusId === id} source={picking.source} />;
           })}
         </ol>
       ) : null}
       <Button size="sm" variant="quiet" icon="plus" className="app-add" onClick={add}>
-        {/* i18n: Button under a list field that adds a row. {item} is what the site calls one item, in lower case, such as “tag”. Short. */ intl.formatMessage({ id: "gs59lwu0", defaultMessage: "Add {item}" }, { item: of.label.toLowerCase() })}
+        {field.of
+          ? /* i18n: Button under a list field that adds a row. {item} is what the site calls one item, in lower case, such as “tag”. Short. */ intl.formatMessage({ id: "gs59lwu0", defaultMessage: "Add {item}" }, { item: of.label.toLowerCase() })
+          : /* i18n: Button under a list field whose items the site's config doesn't name: adds a row. Short. */ intl.formatMessage({ id: "rhfizyvh", defaultMessage: "Add item" })}
       </Button>
     </FieldShell>
   );
@@ -148,11 +166,12 @@ function CardList({ field, of, path, showKey }: FieldProps & { of: Field }) {
 
   const describe = useCallback(
     (item: JsonValue | undefined, index: number) => ({
-      label: `${of.label} ${index + 1}`,
+      // i18n: Title of a card in a list field. {item} is what the site's config calls one item, such as “Question”; {number} is the card's place, counted from 1.
+      label: intl.formatMessage({ id: "w2lzh1i5", defaultMessage: "{item} {number}" }, { item: of.label, number: index + 1 }),
       summary: itemSummary(item, of.fields),
       key: `${field.key}[${index}]`,
     }),
-    [of, field.key],
+    [of, field.key, intl],
   );
   const renderBody = useCallback(
     (itemPath: FieldPath) => (of.type === "object" ? <FieldList fields={of.fields ?? NO_FIELDS} basePath={itemPath} /> : <FieldControl field={of} path={itemPath} />),
@@ -183,7 +202,7 @@ function CardList({ field, of, path, showKey }: FieldProps & { of: Field }) {
           )}
         </span>
         {edits > 0 ? (
-          <EditMark>{/* i18n: Badge beside a list field in the form: how many of its items' fields were edited since the last publish. Short. */ intl.formatMessage({ id: "jcstthcs", defaultMessage: "{count, plural, one {Edited} other {# edits}}" }, { count: edits })}</EditMark>
+          <EditMark>{/* i18n: Badge beside a list field in the form: how many of its items' fields were edited since the last publish. Short. */ intl.formatMessage({ id: "jcstthcs", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}</EditMark>
         ) : null}
       </div>
       <ItemCards path={path} noun={noun} describe={describe} renderBody={renderBody} onAdd={onAdd} added={added} />

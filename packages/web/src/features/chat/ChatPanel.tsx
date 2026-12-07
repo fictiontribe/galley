@@ -65,7 +65,8 @@ let attachmentId = 0;
 const readFile = (file: File) =>
   new Promise<PendingAttachment>((resolve, reject) => {
     const reader = new FileReader();
-    const name = file.name || /* i18n: The name given to an image attached in chat that has no file name; shows in the list of attached images. */ currentIntl().formatMessage({ id: "prlhmp62", defaultMessage: "image" });
+    // i18n-ignore: a pasted image's file name, which the server saves into the site's repository (image.png); a file name stays the same in every language.
+    const name = file.name || "image";
     reader.onload = () => resolve({ id: `a${++attachmentId}`, name, mime: file.type, dataUrl: String(reader.result) });
     reader.onerror = () => reject(reader.error ?? new Error(/* i18n: Why an image attached in chat couldn't be used, after “An image couldn’t be read.” */ currentIntl().formatMessage({ id: "xnf8tna3", defaultMessage: "The file couldn’t be read." })));
     reader.readAsDataURL(file);

@@ -9,8 +9,7 @@ import type { OutsideKind } from "./outside";
 
 /**
  * The file changed under an edit: say so, show what was typed, offer to put it back. `noun` names the file
- * ("page", "form", "scripts setup"); the title's message chooses its words by it, so "page" and "form" read
- * whole in every language.
+ * as forms' fileNoun does ("page", "form", "scripts setup"); the title has a whole sentence for each.
  */
 export function ConflictNotice({ fields, noun = "page" }: { fields: readonly Field[]; noun?: string }) {
   const intl = useIntl();
@@ -27,10 +26,10 @@ export function ConflictNotice({ fields, noun = "page" }: { fields: readonly Fie
       <div className="app-notice__main">
         <p className="app-notice__title">
           {intl.formatMessage(
-            /* i18n: Title of the notice in the form when the file changed while the person was editing it. {noun} is page or form, or another
-               English name of the file (“scripts setup”) shown as it is. */
-            { id: "yk39ebl3", defaultMessage: "{noun, select, page {This page changed while you were editing} form {This form changed while you were editing} other {This {noun} changed while you were editing}}" },
-            { noun },
+            /* i18n: Title of the notice in the form when the file changed while the person was editing it. {file} says which file:
+               form (a form's file, on Forms), scripts (the site's scripts setup, on Scripts), other (a page or entry). */
+            { id: "yk39ebl3", defaultMessage: "{file, select, form {This form changed while you were editing} scripts {This scripts setup changed while you were editing} other {This page changed while you were editing}}" },
+            { file: noun === "scripts setup" ? "scripts" : noun },
           )}
         </p>
         <p className="app-notice__body">
@@ -40,7 +39,7 @@ export function ConflictNotice({ fields, noun = "page" }: { fields: readonly Fie
             {
               id: "nt9a7dfo",
               defaultMessage:
-                "{count, plural, one {A newer version was saved, so your last edit wasn’t saved. The form now shows the newer version.} other {A newer version was saved, so your last # edits weren’t saved. The form now shows the newer version.}}",
+                "{count, plural, =1 {A newer version was saved, so your last edit wasn’t saved. The form now shows the newer version.} other {A newer version was saved, so your last # edits weren’t saved. The form now shows the newer version.}}",
             },
             { count: lost },
           )}

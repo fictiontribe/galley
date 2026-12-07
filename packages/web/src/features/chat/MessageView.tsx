@@ -107,7 +107,7 @@ function TurnActions({ siteId, threadId, message }: { siteId: string; threadId: 
           >
             {intl.formatMessage(
               // i18n: Button under a chat reply that undoes the changes it made. {count} is how many files it changed.
-              { id: "rohnrff6", defaultMessage: "{count, plural, one {Undo this change} other {Undo these # changes}}" },
+              { id: "rohnrff6", defaultMessage: "{count, plural, =1 {Undo this change} other {Undo these # changes}}" },
               { count: changed.length },
             )}
           </Button>

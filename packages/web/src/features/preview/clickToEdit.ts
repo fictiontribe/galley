@@ -21,6 +21,7 @@ export type EditAction =
    “This text is part of the site’s design.” “The assistant can change it for you.” follows. */
 const DESIGN_REASON = message({ id: "ac3g4uqc", defaultMessage: "It isn’t stored with the page’s content: it’s part of the site’s design, or worked out from other details, so it can’t be edited here." });
 /** Resolver reasons worth passing on as they are (they say something specific); the rest get the plain sentence. */
+// i18n-server-text: matches the server resolver's English reasons ("too many…", "too short", "no words") to decide whether to show them.
 const SPECIFIC = /too (many|short)|no words/i;
 
 /** What one match allows on its own. */
@@ -36,6 +37,7 @@ export function actionForMatch(match: SourceMatch): EditAction {
 }
 
 export function actionFor(result: ResolveResult): EditAction {
+  // i18n-server-text: SPECIFIC tests the server resolver's English reason; a reason it doesn't match is replaced by our own sentence.
   if (result.status === "none" || result.matches.length === 0) return { kind: "design", reason: result.reason && SPECIFIC.test(result.reason) ? result.reason : currentIntl().formatMessage(DESIGN_REASON) };
   if (result.status === "unique" && result.matches.length === 1 && result.matches[0]) return actionForMatch(result.matches[0]);
   return {
@@ -62,6 +64,7 @@ export function editFor(match: SourceMatch, value: string): { path: string; ops:
  * reads "Hero › Heading" — the section's own name stands for its place.
  */
 export function plainFieldLabel(label: string): string {
+  // i18n-server-text: parses the server's field-place label ("Sections › 1 (Hero) › Heading") by its " › " and "N (type)" shape.
   return label.replace(/(^|› )[^›]*? › \d+ \(([^)]+)\)/g, "$1$2");
 }
 
@@ -73,6 +76,7 @@ export function plainFieldLabel(label: string): string {
  */
 export function placedFieldLabel(label: string): string {
   // The outermost list is the page's sections; anything deeper is an item within one ("Item 2").
+  // i18n-server-text: parses the server's field-place label ("Sections › 2 (Features) › Button") by its " › " and "N (type)" shape.
   let depth = 0;
   return label.replace(/(^|› )[^›]*? › (\d+) \(([^)]+)\)/g, (_all, lead: string, at: string, type: string) =>
     depth++ === 0
@@ -81,7 +85,12 @@ export function placedFieldLabel(label: string): string {
           { id: "ekvl2iah", defaultMessage: "{type} (section {number})" },
           { type, number: at },
         )}`
-      : `${lead}${type} ${at}`,
+      : `${lead}${currentIntl().formatMessage(
+          /* i18n: One step of a field's place in the click-to-edit list of places (“Features (section 2) › Question 3 › Answer”): an item
+             within a section. {type} is what the site calls the item; {number} is its place, from 1. */
+          { id: "tuqsgjgc", defaultMessage: "{type} {number}" },
+          { type, number: at },
+        )}`,
   );
 }
 

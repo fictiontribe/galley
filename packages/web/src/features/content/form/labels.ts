@@ -25,7 +25,12 @@ export function labelForPath(fields: readonly Field[], data: JsonValue, path: Fi
         parts.push(blockLabel(item, current));
         level = blockTypeOf(item, current)?.fields;
       } else {
-        parts.push(`${current?.of?.label ?? /* i18n: What one item of a list is called when the site's config doesn't say, in a field's place such as “Links › Item 2 › URL”. Short. */ currentIntl().formatMessage({ id: "c6jy8iyp", defaultMessage: "Item" })} ${segment + 1}`);
+        const label = current?.of?.label;
+        parts.push(
+          label === undefined
+            ? /* i18n: One step of a field's place, such as “Links › Item 2 › URL”, for an item of a list whose items the site's config doesn't name. {number} is its place, counted from 1. Short. */ currentIntl().formatMessage({ id: "c3gnqf58", defaultMessage: "Item {number}" }, { number: segment + 1 })
+            : /* i18n: One step of a field's place, such as “Links › Link 2 › URL”: an item of a list. {item} is what the site's config calls one item; {number} is its place, counted from 1. Short. */ currentIntl().formatMessage({ id: "il3m5mfm", defaultMessage: "{item} {number}" }, { item: label, number: segment + 1 }),
+        );
         level = current?.of?.fields;
       }
       current = undefined;

@@ -370,9 +370,16 @@
       "src/features/content/fields/SectionPalette.tsx"
     ]
   },
+  "ayopkbwh": {
+    "message": "{item} {number}",
+    "description": "Screen reader name of a row of a list field. {item} is what the site's config calls one item, such as “Tag”; {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "ayu1l0h9": {
     "message": "Item",
-    "description": "What one item of a list is called when the site's config doesn't say; it shows in the rows' button names (“Move item 1 up”) and on the Add button, in lower case.",
+    "description": "What one item of a list is called when the site's config doesn't say. Short.",
     "files": [
       "src/features/content/fields/ListField.tsx"
     ]
@@ -456,7 +463,7 @@
   },
   "b3hfava1": {
     "message": "A developer can change those, or set this site’s own author in {link}.",
-    "description": "Publish dialog small print, after “Recorded as … from the site’s own version settings.” Those settings are the repository's, outside Galley. {link} is a link to the place to set the site's own author (“Site settings › Connections”).",
+    "description": "Publish dialog small print, after “Recorded as … from the site’s own version settings.” Those settings are the repository's, outside Galley. {link} is a link to the place to set the site's own author: “Site settings › Connections”, or “App settings › You” on a server install, which has one site.",
     "files": [
       "src/features/proof/authorLine.ts"
     ]
@@ -504,7 +511,7 @@
     ]
   },
   "b61easjz": {
-    "message": "{count, plural, one {Edited} other {# edits}}",
+    "message": "{count, plural, =1 {Edited} other {# edits}}",
     "description": "Badge on the Search and sharing card: how many of its fields were edited since the last publish. Short.",
     "files": [
       "src/features/content/SharingCard.tsx"
@@ -923,6 +930,13 @@
       "src/features/media/MediaLibraryPane.tsx"
     ]
   },
+  "c3gnqf58": {
+    "message": "Item {number}",
+    "description": "One step of a field's place, such as “Links › Item 2 › URL”, for an item of a list whose items the site's config doesn't name. {number} is its place, counted from 1. Short.",
+    "files": [
+      "src/features/content/form/labels.ts"
+    ]
+  },
   "c3qwdtxz": {
     "message": "Discard",
     "description": "Confirm button of the dialog on Proof that throws away a new page or file. Short.",
@@ -956,13 +970,6 @@
     "description": "Title of the dialog before the repository's files move to the bucket.",
     "files": [
       "src/features/media/storage/MoveFiles.tsx"
-    ]
-  },
-  "c6jy8iyp": {
-    "message": "Item",
-    "description": "What one item of a list is called when the site's config doesn't say, in a field's place such as “Links › Item 2 › URL”. Short.",
-    "files": [
-      "src/features/content/form/labels.ts"
     ]
   },
   "c7g43m8g": {
@@ -1203,6 +1210,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "cq0wg6e0": {
+    "message": "{place, select, hosted {Kept on the server, in this editor’s own data, never in the site's files, and never shown again.} other {Kept on this computer only, never in the site's files, and never shown again.}}",
+    "description": "In the media storage form, under a key's box: where the pasted key is kept. {place} is hosted when this editor runs on a server, other on a person's own computer.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "cq1bmrg1": {
     "message": "This isn’t a number yet, so it hasn’t been saved.",
     "description": "Under a number field while what is typed isn't a number.",
@@ -1323,7 +1337,7 @@
     ]
   },
   "d3cnqnm2": {
-    "message": "A page still uses it: {pages}. Take it out of {count, plural, one {that page} other {those pages}} and publish first.",
+    "message": "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first.",
     "description": "Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.",
     "files": [
       "src/features/media/MediaScreen.tsx"
@@ -1369,6 +1383,13 @@
     "description": "Button in the click-to-edit popover for an image: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "d6f80mkk": {
+    "message": "Move item {number} up",
+    "description": "Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "d7yxu5m2": {
@@ -1711,7 +1732,7 @@
     "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
     "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published.",
     "files": [
-      "src/features/builder/useArrange.ts"
+      "src/features/builder/model.ts"
     ]
   },
   "e4yvgxuf": {
@@ -1729,7 +1750,7 @@
     ]
   },
   "e6pzpz0q": {
-    "message": "Undone, except {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+    "message": "Undone, except {pages}. {count, plural, =1 {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
     "description": "Under a chat reply after Undo, when some pages were put back and others weren't. {pages} names the ones left (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
     "files": [
       "src/features/chat/undone.ts"
@@ -1831,6 +1852,13 @@
     "description": "In place of a made video's preview when the browser can't play it.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "eg5ginay": {
+    "message": "{kind, select, declared {the {fields} from the site’s own example} page {the {fields} from another {label} section on this page} other {the {fields} from the “{title}” {noun}}}",
+    "description": "One item of a list in the note after adding a section that borrowed values from several places: what one place gave. {fields} lists the fields' names, in lower case (“video and poster”); {kind}, {label}, {title} and {noun} as in the note with one place.",
+    "files": [
+      "src/features/content/form/scaffold.ts"
     ]
   },
   "eg6v4m8l": {
@@ -2730,7 +2758,7 @@
     ]
   },
   "ghc53jtv": {
-    "message": "Nothing was put back: {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+    "message": "Nothing was put back: {pages}. {count, plural, =1 {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
     "description": "Under a chat reply after Undo, when no page could be put back. {pages} names the pages (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
     "files": [
       "src/features/chat/undone.ts"
@@ -3167,7 +3195,7 @@
     "message": "Pick a section to add <strong>{place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}</strong>.",
     "description": "In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place.",
     "files": [
-      "src/features/builder/ArrangePanel.tsx"
+      "src/features/builder/model.ts"
     ]
   },
   "hhn4yl34": {
@@ -3360,7 +3388,7 @@
     ]
   },
   "i1v0qjqd": {
-    "message": "{count, plural, one {Edited} other {# edits}}",
+    "message": "{count, plural, =1 {Edited} other {# edits}}",
     "description": "Badge beside a page's sections in the form: how many of their fields were edited since the last publish. Short.",
     "files": [
       "src/features/content/fields/BlocksField.tsx"
@@ -3395,7 +3423,7 @@
     ]
   },
   "i5czov44": {
-    "message": "Also mentioned in {paths}. {count, plural, one {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+    "message": "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
     "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is.",
     "files": [
       "src/features/media/storage/moveWords.ts"
@@ -3535,7 +3563,7 @@
     ]
   },
   "ig1w8ouq": {
-    "message": "{count, plural, one {The file that stayed} other {The # files that stayed}}",
+    "message": "{count, plural, =1 {The file that stayed} other {The # files that stayed}}",
     "description": "On the Media screen, opens the list of files a move left in the site's repository because a page still uses them. {count} is how many.",
     "files": [
       "src/features/media/storage/moveWords.ts"
@@ -3595,6 +3623,13 @@
     "description": "In the media storage dialog while Galley checks a bucket or Cloudflare Images connection.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "il3m5mfm": {
+    "message": "{item} {number}",
+    "description": "One step of a field's place, such as “Links › Link 2 › URL”: an item of a list. {item} is what the site's config calls one item; {number} is its place, counted from 1. Short.",
+    "files": [
+      "src/features/content/form/labels.ts"
     ]
   },
   "ilbvrzje": {
@@ -3721,6 +3756,13 @@
     "description": "After publishing the online settings at the end of putting a site online: the Publish result's title (“Published”) and the sentence after it.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "iyc5gjar": {
+    "message": "{kind, select, declared {The new {label} section starts with the {fields} from the site’s own example. Change {count, plural, =1 {it} other {them}} in the form.} page {The new {label} section starts with the {fields} from another {label} section on this page. Change {count, plural, =1 {it} other {them}} in the form.} other {The new {label} section starts with the {fields} from the “{title}” {noun}. Change {count, plural, =1 {it} other {them}} in the form.}}",
+    "description": "Toast body after adding a section that borrowed values so it can draw, all from one place. {label} is the section type's name from the site's config, such as “Film”; {fields} lists the fields' names, in lower case (“video and poster”); {count} is how many values. {kind} is where they came from: declared (the site's config has an example), page (another section of the same type on this page), or other (the entry titled {title}, whose collection calls one entry {noun}, such as “page” or “post”).",
+    "files": [
+      "src/features/content/form/scaffold.ts"
     ]
   },
   "iyhb4lye": {
@@ -3857,7 +3899,7 @@
     ]
   },
   "jcstthcs": {
-    "message": "{count, plural, one {Edited} other {# edits}}",
+    "message": "{count, plural, =1 {Edited} other {# edits}}",
     "description": "Badge beside a list field in the form: how many of its items' fields were edited since the last publish. Short.",
     "files": [
       "src/features/content/fields/ListField.tsx"
@@ -3924,6 +3966,13 @@
     "description": "Placeholder of the image generator's Style box: an example style.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "jij59frn": {
+    "message": "The new {label} section starts with {parts}. Change them in the form.",
+    "description": "Toast body after adding a section that borrowed values so it can draw, from several places. {label} is the section type's name from the site's config, such as “Film”; {parts} lists what each place gave (“the video from the “Home” page and the poster from the site’s own example”).",
+    "files": [
+      "src/features/content/form/scaffold.ts"
     ]
   },
   "jkdwyfur": {
@@ -4917,7 +4966,7 @@
     "message": "Change it in {link}.",
     "description": "Publish dialog small print, after “Recorded as …”. {link} is a link to where the name is set (“App settings › You”, “Site settings › Connections”, “Your account”).",
     "files": [
-      "src/features/proof/PublishDialog.tsx"
+      "src/features/proof/authorLine.ts"
     ]
   },
   "lvmrdszi": {
@@ -4963,8 +5012,8 @@
     ]
   },
   "lzwmn6vl": {
-    "message": "{low}–{high} {count, plural, one {credits} other {credits}}",
-    "description": "Part of the cost line in the video generator: a range of Galley AI credits. {low} and {high} are numbers, already written out; {count} is the high one, for the plural (English says credits for every range).",
+    "message": "{low, number}–{high, plural, one {# credits} other {# credits}}",
+    "description": "Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -5663,7 +5712,7 @@
     ]
   },
   "nemmb80a": {
-    "message": "{count, plural, one {Edited} other {# edits}}",
+    "message": "{count, plural, =1 {Edited} other {# edits}}",
     "description": "Badge on a section or list item's card: how many of its fields were edited since the last publish. Short.",
     "files": [
       "src/features/content/fields/items/ItemCard.tsx"
@@ -5768,7 +5817,7 @@
     ]
   },
   "npwjwnf5": {
-    "message": "{count, plural, one {{name} uploaded} other {# files uploaded}}",
+    "message": "{count, plural, =1 {{name} uploaded} other {# files uploaded}}",
     "description": "Toast title after an upload. {count} is how many files; {name} is the file's name when there is one.",
     "files": [
       "src/features/media/MediaLibraryPane.tsx"
@@ -5803,7 +5852,7 @@
     ]
   },
   "nt9a7dfo": {
-    "message": "{count, plural, one {A newer version was saved, so your last edit wasn’t saved. The form now shows the newer version.} other {A newer version was saved, so your last # edits weren’t saved. The form now shows the newer version.}}",
+    "message": "{count, plural, =1 {A newer version was saved, so your last edit wasn’t saved. The form now shows the newer version.} other {A newer version was saved, so your last # edits weren’t saved. The form now shows the newer version.}}",
     "description": "Under “This page changed while you were editing”. {count} is how many of the person's edits weren't saved. The form is where the entry is edited, field by field.",
     "files": [
       "src/features/content/form/FormNotices.tsx"
@@ -6154,7 +6203,7 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Image”), starting with a vowel; {kind} and {one} as in the message without a kind. Translate it as the same message starting with a consonant.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Image”); {kind} and {one} as in the message without a kind. English has this message twice only for “an” and “a” before {added}: give both the same translation.",
     "files": [
       "src/features/builder/declined.ts"
     ]
@@ -6360,13 +6409,6 @@
     "description": "Heading at the end of putting a site online: its online settings (host, address) were saved as a change in Proof, the screen of changes waiting to be published.",
     "files": [
       "src/features/deploy/logic.ts"
-    ]
-  },
-  "p7c9iyav": {
-    "message": "{kind, select, declared {{fields} from the site’s own example} page {{fields} from another {label} section on this page} other {{fields} from the “{title}” {noun}}}",
-    "description": "Part of the note after adding a section, in “The new … section starts with {parts}.”: what one source gave. {fields} is a list of “the …” items (such as “the video and the poster”). {kind} is where they came from: declared (the site's config has an example), page (another section of type {label}, such as “Film”, on the same page), or other (the entry titled {title} elsewhere on the site, whose collection calls one entry {noun}, such as “page” or “post”).",
-    "files": [
-      "src/features/content/form/scaffold.ts"
     ]
   },
   "p7p46uiy": {
@@ -6607,13 +6649,6 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
-  "prlhmp62": {
-    "message": "image",
-    "description": "The name given to an image attached in chat that has no file name; shows in the list of attached images.",
-    "files": [
-      "src/features/chat/ChatPanel.tsx"
-    ]
-  },
   "prqg629b": {
     "message": "Delete {one}",
     "description": "Confirm button of the dialog that deletes an entry. {one} is what one entry is called, from the site's config, such as “post”. Short.",
@@ -6696,6 +6731,13 @@
     "description": "When a data source has no items at all. {source} is the source's name from the plugin, such as “Products in the shop”.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "py6jcagk": {
+    "message": "Move item {number} down",
+    "description": "Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "pydgfnsx": {
@@ -7272,6 +7314,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "rhfizyvh": {
+    "message": "Add item",
+    "description": "Button under a list field whose items the site's config doesn't name: adds a row. Short.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "rjq7t2am": {
     "message": "Use it as the live address",
     "description": "Main button of the own-domain dialog when the domain already shows the site: makes it the live address. Short.",
@@ -7336,7 +7385,7 @@
     ]
   },
   "rohnrff6": {
-    "message": "{count, plural, one {Undo this change} other {Undo these # changes}}",
+    "message": "{count, plural, =1 {Undo this change} other {Undo these # changes}}",
     "description": "Button under a chat reply that undoes the changes it made. {count} is how many files it changed.",
     "files": [
       "src/features/chat/MessageView.tsx"
@@ -7580,11 +7629,11 @@
       "src/features/media/video/cost.ts"
     ]
   },
-  "selg5fna": {
-    "message": "{count, plural, one {The new {label} section starts with {parts}. Change it in the form.} other {The new {label} section starts with {parts}. Change them in the form.}}",
-    "description": "Toast body after adding a section that borrowed values so it can draw. {label} is the section type's name from the site's config, such as “Film”; {parts} lists what it took and from where (“the video from the “Home” page”); {count} is how many values.",
+  "sfygyt9s": {
+    "message": "Item {number}",
+    "description": "Screen reader name of a row of a list field whose items the site's config doesn't name. {number} is the row's place, counted from 1.",
     "files": [
-      "src/features/content/form/scaffold.ts"
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "sfzgpdo5": {
@@ -8021,6 +8070,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "tjuqh5z0": {
+    "message": "Remove item {number}",
+    "description": "Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
+    ]
+  },
   "tjzns2jp": {
     "message": "This text is part of the site’s design.",
     "description": "Heading of the click-to-edit popover when the clicked text is written into the site's code, not its content.",
@@ -8152,6 +8208,13 @@
     "description": "Button that goes back a step in the setup dialog. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "tuqsgjgc": {
+    "message": "{type} {number}",
+    "description": "One step of a field's place in the click-to-edit list of places (“Features (section 2) › Question 3 › Answer”): an item within a section. {type} is what the site calls the item; {number} is its place, from 1.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
     ]
   },
   "tvw40qkb": {
@@ -8512,7 +8575,7 @@
     ]
   },
   "uxkeiw5q": {
-    "message": "{count, plural, one {The site is built from that file and a move doesn’t change it. To move what it uses too, put the new addresses there by hand or in build mode, then run the move again.} other {The site is built from those files and a move doesn’t change them. To move what they use too, put the new addresses there by hand or in build mode, then run the move again.}}",
+    "message": "{count, plural, =1 {The site is built from that file and a move doesn’t change it. To move what it uses too, put the new addresses there by hand or in build mode, then run the move again.} other {The site is built from those files and a move doesn’t change them. To move what they use too, put the new addresses there by hand or in build mode, then run the move again.}}",
     "description": "In the dialog before a move, after the files that still use some of the files being moved. Build mode is the assistant's mode that changes the site's code. {count} is how many of those files the move doesn't change.",
     "files": [
       "src/features/media/storage/moveWords.ts"
@@ -8617,7 +8680,7 @@
     ]
   },
   "v4cwwcdk": {
-    "message": "None of the repository’s copies are removed: {count, plural, one {the file is} other {all # are}} still used by {users}.",
+    "message": "None of the repository’s copies are removed: {count, plural, =1 {the file is} other {all # are}} still used by {users}.",
     "description": "In the dialog before moving the site's files out of its repository, when every copy stays. {count} is how many files stay; {users} is a comma list of the files that still use them.",
     "files": [
       "src/features/media/storage/moveWords.ts"
@@ -8960,7 +9023,7 @@
     ]
   },
   "vyss4y9o": {
-    "message": "{count, plural, one {Edited} other {# edits}}",
+    "message": "{count, plural, =1 {Edited} other {# edits}}",
     "description": "Badge beside a group of fields in the form: how many of them were edited since the last publish. Short.",
     "files": [
       "src/features/content/fields/ObjectField.tsx"
@@ -8992,6 +9055,13 @@
     "description": "Under a video that stopped before it was made, at the top of Media.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "w2lzh1i5": {
+    "message": "{item} {number}",
+    "description": "Title of a card in a list field. {item} is what the site's config calls one item, such as “Question”; {number} is the card's place, counted from 1.",
+    "files": [
+      "src/features/content/fields/ListField.tsx"
     ]
   },
   "w2ni2uah": {
@@ -9499,7 +9569,7 @@
     ]
   },
   "x9ix0uqn": {
-    "message": "{count, plural, one {Video} other {Videos}}",
+    "message": "{count, plural, =1 {Video} other {Videos}}",
     "description": "Small heading over the videos being made or waiting to be saved, at the top of Media. {count} is how many. Short.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
@@ -9552,13 +9622,6 @@
     "description": "Heading in the Publish dialog after scheduling a release. No full stop: the dialog adds one.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
-    ]
-  },
-  "xf7mha5e": {
-    "message": "the {field}",
-    "description": "One field a new section took a value for, in a list in the note after adding a section (“the video and the poster”). {field} is the field's name from the site's config, in lower case.",
-    "files": [
-      "src/features/content/form/scaffold.ts"
     ]
   },
   "xfcj5goo": {
@@ -10010,8 +10073,8 @@
     ]
   },
   "yk39ebl3": {
-    "message": "{noun, select, page {This page changed while you were editing} form {This form changed while you were editing} other {This {noun} changed while you were editing}}",
-    "description": "Title of the notice in the form when the file changed while the person was editing it. {noun} is page or form, or another English name of the file (“scripts setup”) shown as it is.",
+    "message": "{file, select, form {This form changed while you were editing} scripts {This scripts setup changed while you were editing} other {This page changed while you were editing}}",
+    "description": "Title of the notice in the form when the file changed while the person was editing it. {file} says which file: form (a form's file, on Forms), scripts (the site's scripts setup, on Scripts), other (a page or entry).",
     "files": [
       "src/features/content/form/FormNotices.tsx"
     ]

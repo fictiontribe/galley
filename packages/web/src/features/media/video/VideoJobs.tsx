@@ -210,7 +210,7 @@ export function VideoJobs({ siteId, onSaved }: { siteId: string; onSaved: (item:
   return (
     <section className="vid-jobs" aria-label={/* i18n: Screen reader name of the videos being made or waiting to be saved, at the top of Media. */ intl.formatMessage({ id: "ruo6j8dq", defaultMessage: "Videos" })}>
       <h2 className="g-eyebrow vid-jobs__title">
-        {/* i18n: Small heading over the videos being made or waiting to be saved, at the top of Media. {count} is how many. Short. */ intl.formatMessage({ id: "x9ix0uqn", defaultMessage: "{count, plural, one {Video} other {Videos}}" }, { count: tracked.length })}
+        {/* i18n: Small heading over the videos being made or waiting to be saved, at the top of Media. {count} is how many. Short. */ intl.formatMessage({ id: "x9ix0uqn", defaultMessage: "{count, plural, =1 {Video} other {Videos}}" }, { count: tracked.length })}
       </h2>
       <ul className="vid-jobs__list">
         {tracked.map((video) => (
