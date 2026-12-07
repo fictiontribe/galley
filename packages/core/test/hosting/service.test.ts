@@ -14,7 +14,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { gapSentence, tunnelGap } from "../../src/hosting/cloudflare-api";
+import { tunnelRefusal } from "../../src/hosting/cloudflare-api";
+import { englishOf } from "../../src/messages/said";
 import { createHostingService, type HostingService } from "../../src/hosting/service";
 import { recordPath } from "../../src/hosting/record";
 import { recordComment, TAG_KEY } from "../../src/hosting/tag";
@@ -581,7 +582,7 @@ describe("hosting the editor behind Cloudflare, on a computer of yours", () => {
     const plan = await hosting.plan(site, request("cloudflare"));
     const job = await finished(hosting, await hosting.create(site, plan.id, true));
 
-    expect(job).toMatchObject({ state: "error", detail: gapSentence(tunnelGap("Studio account")) });
+    expect(job).toMatchObject({ state: "error", detail: englishOf(tunnelRefusal("Studio account")) });
     expect(job.detail).toBe("The Cloudflare key can't make tunnels in the account “Studio account”: it needs Account › Cloudflare Tunnel › Edit. On Cloudflare, open My Profile › API Tokens, edit the key, add Account › Cloudflare Tunnel › Edit under Permissions and include that account under Account Resources. Then try again.");
     expect(cf!.tunnels.size).toBe(0);
   });

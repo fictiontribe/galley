@@ -58,7 +58,8 @@ import type {
   HostedResource,
   ManualStep,
 } from "./types";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export const PLAN_TTL_MS = 15 * 60_000;
 const DEFAULT_APIS: Record<string, string> = { fly: FLY_API, cloudflare: CLOUDFLARE_API, ...GCP_APIS };
@@ -238,7 +239,9 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       if (await readKey(credential.secret)) continue;
       const variable = SECRET_ENV[credential.secret]?.[0];
 
-      throw new HostingError("no-key", say({ id: "i50w8y02", defaultMessage: "Add a {value1} first. Paste it in the setup{value2}." }, { value1: credential.label.replace(/ \(optional\)$/, ""), value2: variable ? `, or start the app with ${variable} set` : "" }));
+      // i18n: {variable} is the name of a setting the app reads when it starts, such as FLY_API_TOKEN.
+      if (variable) throw new HostingError("no-key", say({ id: "i50w8y02", defaultMessage: "Add {credential, select, fly {a Fly.io access key} cloudflare {a Cloudflare access key} gcp {a Google Cloud key file} other {its key}} first. Paste it in the setup, or start the app with {variable} set." }, { credential: credential.secret, variable }));
+      throw new HostingError("no-key", say({ id: "n623usp1", defaultMessage: "Add {credential, select, fly {a Fly.io access key} cloudflare {a Cloudflare access key} gcp {a Google Cloud key file} other {its key}} first. Paste it in the setup." }, { credential: credential.secret }));
     }
   }
 
@@ -272,10 +275,9 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     if (!record) {
       const config = await readEditorConfig(site);
 
-      throw new HostingError(
-        "not-found",
-        config ? `This site's editor at ${config.url} was put online from another computer, so it is managed from there (or from its own Install page).` : "This site has no editor online yet."
-      );
+      // i18n: {url} is the editor's web address. “Install” is the name of a page in that editor.
+      if (config) throw new HostingError("not-found", say({ id: "t49abh0s", defaultMessage: "This site's editor at {url} was put online from another computer, so it is managed from there (or from its own Install page)." }, { url: config.url }));
+      throw new HostingError("not-found", say({ id: "kw0q90ms", defaultMessage: "This site has no editor online yet." }));
     }
     return record;
   }
@@ -284,9 +286,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     const active = running.get(site.id);
 
     if (active) {
-      const doing = active.kind === "create" ? "being put online" : active.kind === "upgrade" ? "being upgraded" : "being removed";
-
-      throw new HostingError("busy", say({ id: "o8i4wzhd", defaultMessage: "The editor is {doing} right now. Wait for that to finish, then try again." }, { doing }));
+      throw new HostingError("busy", say({ id: "o8i4wzhd", defaultMessage: "{kind, select, create {The editor is being put online right now.} upgrade {The editor is being upgraded right now.} other {The editor is being removed right now.}} Wait for that to finish, then try again." }, { kind: active.kind }));
     }
   }
 
@@ -382,7 +382,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       (error: unknown) => {
         const failure = clean(error);
 
-        job.finish("error", { detail: failure.message, ...(failure.detail ? { output: failure.detail } : {}) });
+        job.finish("error", { detail: speak(failure.said), ...(failure.detail ? { output: failure.detail } : {}) });
         return job.snapshot();
       }
     );
@@ -454,7 +454,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       throw new HostingError("host", say({ id: "t0ibzh7y", defaultMessage: "The editor didn't accept this computer's setup code: its first run may already be finished. Open it and sign in." }), `POST /api/setup/handover → ${answer.status}`);
     }
     if (answer.status < 200 || answer.status >= 300) {
-      throw new HostingError("host", say({ id: "ujotgn2t", defaultMessage: "The editor couldn't take the site{value1}. Choose Check to try again." }, { value1: answer.body?.error?.message ? `: “${scrub(answer.body.error.message).slice(0, 200)}”` : "" }), `POST /api/setup/handover → ${answer.status}`);
+      const message = answer.body?.error?.message;
+
+      // i18n: {message} is the editor's own explanation, in whichever language that editor speaks.
+      if (message) throw new HostingError("host", say({ id: "e38xdlje", defaultMessage: "The editor couldn't take the site: “{message}”. Choose Check to try again." }, { message: scrub(message).slice(0, 200) }), `POST /api/setup/handover → ${answer.status}`);
+      throw new HostingError("host", say({ id: "ujotgn2t", defaultMessage: "The editor couldn't take the site. Choose Check to try again." }), `POST /api/setup/handover → ${answer.status}`);
     }
     record.handedOver = new Date().toISOString();
     delete record.handover;
@@ -469,7 +473,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       return pending.steps.length || pending.files.length ? pending : null;
     } catch (error) {
-      return { steps: [{ title: "What's left to do couldn't be read just now", detail: clean(error).message }], files: [] };
+      return { steps: [{ title: "What's left to do couldn't be read just now", detail: speak(clean(error).said) }], files: [] };
     }
   }
 
@@ -504,7 +508,9 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         } catch (error) {
           const failure = clean(error);
 
-          throw new HostingError(failure.reason, say({ id: "ilrsugte", defaultMessage: "{message}{value1}" }, { message: failure.message, value1: previous ? " The key saved before is still the one in use." : "" }), failure.detail);
+          if (!previous) throw failure;
+          // i18n: {reason} is a sentence of its own: why the new key wasn't accepted.
+          throw new HostingError(failure.reason, say({ id: "ilrsugte", defaultMessage: "{reason} The key saved before is still the one in use." }, { reason: failure.said }), failure.detail);
         }
         // Accepted by the host: now it may replace the stored one (setSecret checks its shape and refuses when the environment sets it).
         await options.settings.setSecret(name, key);
@@ -554,10 +560,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const name = request.name?.trim() ?? "";
       const nameProblem = editorNameProblem(name);
 
-      if (nameProblem) throw new HostingError("invalid", nameProblem);
+      // The web checks the name and addresses with these same rules and words its own refusal (features/hosting/logic.ts), as the command line does: only a caller that skipped that check reads these.
+      if (nameProblem) throw new HostingError("invalid", english(nameProblem));
       const resolved = resolveAddresses(request);
 
-      if ("problem" in resolved) throw new HostingError("invalid", resolved.problem);
+      if ("problem" in resolved) throw new HostingError("invalid", english(resolved.problem));
       const { addresses } = resolved;
 
       await requireKeys(host);
@@ -602,7 +609,8 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       if (!entry || entry.siteId !== site.id) {
         throw new HostingError("invalid", say({ id: "vunyv8ay", defaultMessage: "That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again." }));
       }
-      if (entry.plan.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {message}" }, { message: entry.plan.problems[0]!.message }));
+      // i18n: {problem} is a sentence of its own, the first problem the plan listed.
+      if (entry.plan.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {problem}" }, { problem: entry.plan.problems[0]!.message }));
       notBusy(site);
       if (await readRecord(options.home, site.id)) throw new HostingError("invalid", say({ id: "bffhshbf", defaultMessage: "This site already has an editor online. Remove it first, then put a new one online." }));
       plans.delete(planId);
@@ -689,7 +697,8 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
     async setupLink(site) {
       const record = await needRecord(site);
-      const finished = "First run on the editor is finished, so its setup link no longer works. Open it and sign in.";
+      // i18n: “First run” is the name of the editor's one-time setup page.
+      const finished = say({ id: "kgmvu1xx", defaultMessage: "First run on the editor is finished, so its setup link no longer works. Open it and sign in." });
 
       if (record.setup === "done") throw new HostingError("invalid", finished);
       if ((await readyz(target(record.addresses.editor)))?.state === "ready") {

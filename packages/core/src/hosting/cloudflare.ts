@@ -22,12 +22,12 @@
  */
 import { PRODUCT } from "../brand";
 import { depthBelow } from "./addresses";
-import { canReadDns, cf, cfFailure, cfRaw, checkCloudflareKey, CLOUDFLARE_API, createRecord, deleteRecord, dnsGap, gapSentence, listAccounts, listZones, readRecord, recordResourceId, recordsNamed, splitRecordId, tunnelGap, zoneFor, zoneListGap, type CfZone } from "./cloudflare-api";
+import { canReadDns, cf, cfFailure, cfRaw, checkCloudflareKey, CLOUDFLARE_API, createRecord, deleteRecord, dnsGap, dnsRefusal, listAccounts, listZones, readRecord, recordResourceId, recordsNamed, splitRecordId, tunnelGap, tunnelRefusal, ZONE_LIST_LACK, zoneFor, zoneListGap, type CfZone } from "./cloudflare-api";
 import { HostingError } from "./errors";
 import { INSTALL_PORT, recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep } from "./types";
-import { say } from "../messages/said";
+import { englishOf, say, type Said } from "../messages/said";
 
 export const CLOUDFLARE_COST: CostEstimate = {
   monthly: 0,
@@ -85,7 +85,7 @@ export async function inspectCloudflare(ctx: EditorHostContext, key: string, nee
       const response = await cfRaw<unknown[]>(ctx, key, "GET", tunnelPath(account.id), { query: { per_page: "1", is_deleted: "false" } });
 
       if (response.status === 403) gaps.push(tunnelGap(account.name));
-      else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(account.id), "list the account's tunnels");
+      else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(account.id), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "treyw2ug", defaultMessage: "list the account's tunnels" }));
     }
     if (accounts.length > 0 && !gaps.some((gap) => gap.blocking)) {
       gaps.push({
@@ -99,30 +99,49 @@ export async function inspectCloudflare(ctx: EditorHostContext, key: string, nee
   return { accounts, regions: [], domains, gaps };
 }
 
+/** A problem with the three names: what is wrong (an error's sentence when creating), and the fix a plan shows with it. */
+interface ZoneProblem {
+  readonly message: Said;
+  readonly fix: Said;
+}
+
 /** The zone all three names are in, and the first problem with them. */
-export function zoneProblem(zones: CfZone[] | null, addresses: EditorAddresses): { zone: CfZone | null; problem: { message: string; fix?: string } | null } {
-  if (zones === null) return { zone: null, problem: { message: zoneListGap(true).what, fix: zoneListGap(true).where } };
+export function zoneProblem(zones: CfZone[] | null, addresses: EditorAddresses): { zone: CfZone; problem: null } | { zone: CfZone | null; problem: ZoneProblem } {
+  if (zones === null) return { zone: null, problem: { message: ZONE_LIST_LACK.what, fix: ZONE_LIST_LACK.where } };
   const zone = zoneFor(zones, addresses.editor);
 
   if (!zone) {
     return {
       zone: null,
       problem: {
-        message: `${addresses.editor} isn't on a domain this Cloudflare key can see.`,
-        fix: "Add the domain to Cloudflare (or include it in the key's Zone Resources), or choose “Any server with Docker”.",
+        // i18n: {host} is the editor's web address, such as cms.example.com.
+        message: say({ id: "a38tpvs1", defaultMessage: "{host} isn't on a domain this Cloudflare key can see." }, { host: addresses.editor }),
+        // i18n: “Any server with Docker” is the name of another choice on the same screen.
+        fix: say({ id: "mlrubldx", defaultMessage: "Add the domain to Cloudflare (or include it in the key's Zone Resources), or choose “Any server with Docker”." }),
       },
     };
   }
   for (const host of [addresses.editor, addresses.preview, addresses.live]) {
     const depth = depthBelow(host, zone.name);
 
-    if (depth < 0) return { zone, problem: { message: `${host} isn't on ${zone.name}, like the editor's address: all three need the same domain.`, fix: "Use names on the same domain, like cms.example.com, cms-preview.example.com and cms-live.example.com." } };
+    if (depth < 0) {
+      return {
+        zone,
+        problem: {
+          // i18n: {host} is a web address, such as cms-preview.example.com; {zone} its domain, such as example.com.
+          message: say({ id: "xmrwk60a", defaultMessage: "{host} isn't on {zone}, like the editor's address: all three need the same domain." }, { host, zone: zone.name }),
+          fix: say({ id: "sp1a0z2a", defaultMessage: "Use names on the same domain, like cms.example.com, cms-preview.example.com and cms-live.example.com." }),
+        },
+      };
+    }
     if (depth > 1) {
       return {
         zone,
         problem: {
-          message: `${host} is more than one level below ${zone.name}, and Cloudflare's free certificate covers only one level (like cms.${zone.name}).`,
-          fix: `Use names one level below ${zone.name}, like cms.${zone.name} — or order an Advanced Certificate for these names on Cloudflare (from $10 a month).`,
+          // i18n: {host} is a web address, such as a.cms.example.com; {zone} its domain, such as example.com.
+          message: say({ id: "jfoxjlpg", defaultMessage: "{host} is more than one level below {zone}, and Cloudflare's free certificate covers only one level (like cms.{zone})." }, { host, zone: zone.name }),
+          // i18n: {zone} is a domain, such as example.com.
+          fix: say({ id: "rhahnd3i", defaultMessage: "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from $10 a month)." }, { zone: zone.name }),
         },
       };
     }
@@ -173,7 +192,7 @@ export function createCloudflareEditorHost(): EditorHost {
       const { zone, problem } = zoneProblem(await listZones(ctx, key), input.addresses);
 
       if (!request.account) problems.push({ message: "Choose the Cloudflare account the tunnel goes in." });
-      if (problem) problems.push(problem);
+      if (problem) problems.push({ message: englishOf(problem.message), fix: englishOf(problem.fix) });
       const names = [input.addresses.editor, input.addresses.preview, input.addresses.live];
 
       if (zone && !problem) {
@@ -188,7 +207,7 @@ export function createCloudflareEditorHost(): EditorHost {
         const response = await cfRaw<Array<{ name?: string; deleted_at?: string | null }>>(ctx, key, "GET", tunnelPath(request.account), { query: { name: request.name, is_deleted: "false" } });
 
         if (response.status === 403) problems.push({ message: tunnelGap(await accountName(ctx, key, request.account)).what, fix: tunnelGap(request.account).where });
-        else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(request.account), "list the account's tunnels");
+        else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(request.account), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "fibf3er3", defaultMessage: "list the account's tunnels" }));
         else if ((response.body?.result ?? []).some((tunnel) => tunnel.name === request.name && !tunnel.deleted_at)) {
           problems.push({ message: `There's already a tunnel called “${request.name}” in this Cloudflare account.`, fix: "Choose another name." });
         }
@@ -208,12 +227,12 @@ export function createCloudflareEditorHost(): EditorHost {
       const account = request.account;
       const { zone, problem } = zoneProblem(await listZones(ctx, key), plan.addresses);
 
-      if (!zone || problem) throw new HostingError("invalid", problem?.message ?? `${plan.addresses.editor} isn't on a domain this Cloudflare key can see.`);
+      if (problem) throw new HostingError("invalid", problem.message);
       input.onProgress({ detail: "Creating the tunnel on Cloudflare…", progress: 0.1 });
       const created = await cfRaw<{ id?: string; name?: string }>(ctx, key, "POST", tunnelPath(account), { json: { name: request.name, config_src: "cloudflare" } });
 
-      if (created.status === 403) throw new HostingError("permission", gapSentence(tunnelGap(await accountName(ctx, key, account))));
-      if (!created.ok || created.body?.success === false) throw cfFailure(created, "POST", tunnelPath(account), "create the tunnel");
+      if (created.status === 403) throw new HostingError("permission", tunnelRefusal(await accountName(ctx, key, account)));
+      if (!created.ok || created.body?.success === false) throw cfFailure(created, "POST", tunnelPath(account), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "vdiyubw5", defaultMessage: "create the tunnel" }));
       const tunnelId = created.body?.result?.id;
 
       if (!tunnelId) throw new HostingError("host", say({ id: "gz1ruxsp", defaultMessage: "Cloudflare didn't say which tunnel it made. Try again." }), "POST cfd_tunnel returned no id");
@@ -221,9 +240,9 @@ export function createCloudflareEditorHost(): EditorHost {
       input.onProgress({ detail: "Sending the three names through the tunnel…", progress: 0.3 });
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
 
-      await cf(ctx, key, "PUT", `${tunnelPath(account, tunnelId)}/configurations`, "set where the tunnel sends the three names", {
+      await cf(ctx, key, "PUT", `${tunnelPath(account, tunnelId)}/configurations`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "zvj3o0pj", defaultMessage: "set where the tunnel sends the three names" }), {
         json: { config: { ingress: [...names.map((hostname) => ({ hostname, service: `http://editor:${INSTALL_PORT}` })), { service: "http_status:404" }] } },
-        permission: tunnelGap(await accountName(ctx, key, account)),
+        permission: tunnelRefusal(await accountName(ctx, key, account)),
       });
       for (const [index, host] of names.entries()) {
         input.onProgress({ detail: `Adding the DNS name ${host}…`, progress: 0.45 + index * 0.15 });
@@ -239,7 +258,7 @@ export function createCloudflareEditorHost(): EditorHost {
       const tunnel = record.resources.find((resource) => resource.kind === "tunnel");
       let tunnelToken: string | undefined;
 
-      if (tunnel) tunnelToken = (await cf<string>(ctx, key, "GET", `${tunnelPath(record.account, tunnel.id)}/token`, "read the connector's key")) ?? undefined;
+      if (tunnel) tunnelToken = (await cf<string>(ctx, key, "GET", `${tunnelPath(record.account, tunnel.id)}/token`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "r0b42dz5", defaultMessage: "read the connector's key" }))) ?? undefined;
       const files = recipeFiles({
         name: record.name,
         addresses: record.addresses,
@@ -271,7 +290,7 @@ export function createCloudflareEditorHost(): EditorHost {
           const response = await cfRaw<{ name?: string; deleted_at?: string | null }>(ctx, key, "GET", tunnelPath(record.account, resource.id));
 
           if (response.status === 404 || response.body?.result?.deleted_at) skipped.push({ resource, reason: "It's already gone." });
-          else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(record.account, resource.id), "read the tunnel");
+          else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(record.account, resource.id), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "o615z2cx", defaultMessage: "read the tunnel" }));
           else if (response.body?.result?.name !== resource.name) skipped.push({ resource, reason: `It's called “${response.body?.result?.name ?? ""}” now, so it was changed after it was created.` });
           else resources.push(resource);
         } else if (resource.kind === "dns-record") {
@@ -303,11 +322,11 @@ export function createCloudflareEditorHost(): EditorHost {
           // A tunnel can only be deleted with no connections left.
           const connections = await cfRaw<unknown>(ctx, key, "DELETE", `${tunnelPath(record.account, resource.id)}/connections`);
 
-          if (!connections.ok && connections.status !== 404) throw cfFailure(connections, "DELETE", `${tunnelPath(record.account, resource.id)}/connections`, "disconnect the tunnel");
+          if (!connections.ok && connections.status !== 404) throw cfFailure(connections, "DELETE", `${tunnelPath(record.account, resource.id)}/connections`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "odppcrr9", defaultMessage: "disconnect the tunnel" }));
           const response = await cfRaw<unknown>(ctx, key, "DELETE", tunnelPath(record.account, resource.id));
 
           if (response.status !== 404 && (!response.ok || response.body?.success === false)) {
-            const failure = cfFailure(response, "DELETE", tunnelPath(record.account, resource.id), "delete the tunnel");
+            const failure = cfFailure(response, "DELETE", tunnelPath(record.account, resource.id), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "au9atq9x", defaultMessage: "delete the tunnel" }));
 
             throw response.status === 400 || response.status === 409
               ? new HostingError("host", say({ id: "g2sy103m", defaultMessage: "Cloudflare won't delete the tunnel while the editor's computer is still connected to it. Stop it there first (docker compose down), then remove again." }), failure.detail)

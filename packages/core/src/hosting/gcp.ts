@@ -52,6 +52,7 @@ import {
   lastPart,
   waitOperation,
   type GcpClient,
+  type GcpThing,
   type GcpOperation,
   type GoogleError,
 } from "./gcp-api";
@@ -59,7 +60,7 @@ import type { ApiResponse } from "./http";
 import { recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep, RecipeFile } from "./types";
-import { say } from "../messages/said";
+import { englishOf, say, type Said } from "../messages/said";
 
 export { checkGcpKey };
 
@@ -251,7 +252,7 @@ interface GcpNamed {
 const project = (client: GcpClient, id: string) => `projects/${encodeURIComponent(client.project)}/${id}`;
 
 /** One call that must succeed. */
-async function ok<T>(client: GcpClient, method: string, id: string, doing: string, init: { json?: unknown; query?: Record<string, string | undefined>; name?: string; what?: string } = {}): Promise<T> {
+async function ok<T>(client: GcpClient, method: string, id: string, doing: Said, init: { json?: unknown; query?: Record<string, string | undefined>; name?: string; what?: GcpThing } = {}): Promise<T> {
   const path = project(client, id);
   const response = await client.call<T>("gcp-compute", method, path, { ...(init.json !== undefined ? { json: init.json } : {}), ...(init.query ? { query: init.query } : {}) });
 
@@ -260,7 +261,7 @@ async function ok<T>(client: GcpClient, method: string, id: string, doing: strin
 }
 
 /** A read where "not there" is an answer: null. */
-async function find<T>(client: GcpClient, id: string, doing: string): Promise<T | null> {
+async function find<T>(client: GcpClient, id: string, doing: Said): Promise<T | null> {
   const path = project(client, id);
   const response = await client.call<T>("gcp-compute", "GET", path);
 
@@ -270,7 +271,7 @@ async function find<T>(client: GcpClient, id: string, doing: string): Promise<T 
 }
 
 /** A change, waited on until Google says it is done. */
-async function change(ctx: EditorHostContext, client: GcpClient, method: string, id: string, doing: string, init: { json?: unknown; name?: string; what?: string; onAccepted?: () => Promise<void> } = {}): Promise<GcpOperation> {
+async function change(ctx: EditorHostContext, client: GcpClient, method: string, id: string, doing: Said, init: { json?: unknown; name?: string; what?: GcpThing; onAccepted?: () => Promise<void> } = {}): Promise<GcpOperation> {
   const operation = await ok<GcpOperation>(client, method, id, doing, init);
 
   await init.onAccepted?.();
@@ -278,7 +279,7 @@ async function change(ctx: EditorHostContext, client: GcpClient, method: string,
 }
 
 /** Deletes, treating "already gone" as done. */
-async function remove(ctx: EditorHostContext, client: GcpClient, id: string, doing: string): Promise<void> {
+async function remove(ctx: EditorHostContext, client: GcpClient, id: string, doing: Said): Promise<void> {
   const path = project(client, id);
   const response = await client.call<GcpOperation>("gcp-compute", "DELETE", path);
 
@@ -291,7 +292,8 @@ async function remove(ctx: EditorHostContext, client: GcpClient, id: string, doi
 function zoneOf(region: GcpNamed, regionId: string): string {
   const zones = (region.zones ?? []).map(lastPart).filter((zone) => zone.startsWith(`${regionId}-`)).sort();
 
-  if (!zones[0]) throw new HostingError("host", say({ id: "jm4kuyql", defaultMessage: "Google Cloud didn't list any zone in {value1}. Choose another region." }, { value1: regionName(regionId) }));
+  // i18n: {region} is a Google Cloud region's name, such as "Iowa (us-central1)".
+  if (!zones[0]) throw new HostingError("host", say({ id: "jm4kuyql", defaultMessage: "Google Cloud didn't list any zone in {region}. Choose another region." }, { region: regionName(regionId) }));
   return zones[0];
 }
 
@@ -305,7 +307,7 @@ async function regionsOf(client: GcpClient): Promise<{ regions: Array<{ id: stri
     const off = disabledApi(response as ApiResponse<GoogleError>, "compute.googleapis.com", client.project);
 
     if (off) return { regions: [], off };
-    if (!response.ok) throw gcpFailure(response, "GET", path, "list the regions", { project: client.project, email: client.key.client_email });
+    if (!response.ok) throw gcpFailure(response, "GET", path, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "a1pv2aj7", defaultMessage: "list the regions" }), { project: client.project, email: client.key.client_email });
     for (const region of response.body?.items ?? []) if (region.name && region.status === "UP") found.push({ id: region.name, name: regionName(region.name) });
     pageToken = response.body?.nextPageToken || undefined;
   } while (pageToken);
@@ -321,7 +323,7 @@ async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: s
   const off = disabledApi(response as ApiResponse<GoogleError>, "cloudresourcemanager.googleapis.com", client.project);
 
   if (off) return { off };
-  if (!response.ok) throw gcpFailure(response, "POST", path, "check what the key may do", { project: client.project, email: client.key.client_email });
+  if (!response.ok) throw gcpFailure(response, "POST", path, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "yukm4py4", defaultMessage: "check what the key may do" }), { project: client.project, email: client.key.client_email });
   const allowed = new Set(response.body?.permissions ?? []);
   const roles: Array<{ role: string; does: string[] }> = [];
 
@@ -339,7 +341,7 @@ async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: s
 function roleGap(client: GcpClient, missing: { role: string; does: string[] }): EditorHostGap {
   return {
     what: `The key can't ${missing.does.length > 1 ? `${missing.does.slice(0, -1).join(", ")} or ${missing.does.at(-1)}` : missing.does[0]}: its service account needs the role “${missing.role}”.`,
-    where: grantSteps(client.project, client.key.client_email, [missing.role]),
+    where: englishOf(grantSteps(client.project, client.key.client_email, missing.role)),
     url: iamPage(client.project),
     blocking: true,
   };
@@ -385,7 +387,7 @@ async function guarded<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (error) {
-    throw scrubHostingError(error, gcpSecrets(), "Google Cloud stopped unexpectedly. Try again.");
+    throw scrubHostingError(error, gcpSecrets(), say({ id: "nm9gvde8", defaultMessage: "Google Cloud stopped unexpectedly. Try again." }));
   }
 }
 
@@ -395,10 +397,11 @@ async function waitRunning(ctx: EditorHostContext, client: GcpClient, id: string
   let delay = 50;
 
   for (;;) {
-    const machine = await ok<GcpInstance>(client, "GET", id, "read the virtual machine");
+    const machine = await ok<GcpInstance>(client, "GET", id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "xjormowo", defaultMessage: "read the virtual machine" }));
 
     if (machine.status === "RUNNING") return;
-    if (machine.status === "TERMINATED" || machine.status === "SUSPENDED") throw new HostingError("host", say({ id: "d4wtxlyw", defaultMessage: "The virtual machine stopped ({value1}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again." }, { value1: machine.status.toLowerCase() }));
+    // i18n: {status} is Google Cloud's own word for the machine's state, as it gives it: "terminated" or "suspended".
+    if (machine.status === "TERMINATED" || machine.status === "SUSPENDED") throw new HostingError("host", say({ id: "d4wtxlyw", defaultMessage: "The virtual machine stopped ({status}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again." }, { status: machine.status.toLowerCase() }));
     if (Date.now() - started > MACHINE_PATIENCE_MS) throw new HostingError("host", say({ id: "trxgbk27", defaultMessage: "The virtual machine didn't start within ten minutes. Look at it in the Google Cloud console; remove it here and try again, or choose another region." }));
     await new Promise((resolve) => setTimeout(resolve, delay));
     delay = Math.min(delay * 2, 5000);
@@ -526,7 +529,7 @@ export function createGcpHost(): EditorHost {
 
         if (off) problems.push({ message: `The Compute Engine API is off in the project “${client.project}”.`, fix: `Turn it on at ${off}, wait a minute, then make the plan again.` });
         else if (regionAnswer.status === 404 || regionAnswer.status === 400) problems.push({ message: `“${region}” isn't a Google Cloud region.`, fix: "Choose one from the list." });
-        else if (!regionAnswer.ok) throw gcpFailure(regionAnswer, "GET", regionPath, "look up the region", { project: client.project, email: client.key.client_email });
+        else if (!regionAnswer.ok) throw gcpFailure(regionAnswer, "GET", regionPath, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dalu77k6", defaultMessage: "look up the region" }), { project: client.project, email: client.key.client_email });
         else if (regionAnswer.body?.status !== "UP") problems.push({ message: `Google Cloud says ${place} is down right now.`, fix: "Choose another region." });
         else zone = zoneOf(regionAnswer.body, region);
         // The names are looked up only in a region that can be used: elsewhere there is nothing to compare with.
@@ -541,7 +544,7 @@ export function createGcpHost(): EditorHost {
           ];
 
           for (const [what, name, collection] of taken) {
-            if (await find(client, `${collection}/${encodeURIComponent(name)}`, `look up the name ${name}`)) problems.push({ message: `There's already ${what} called “${name}” in the project “${client.project}”.`, fix: "Choose another short name." });
+            if (await find(client, `${collection}/${encodeURIComponent(name)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "v70msgc6", defaultMessage: "look up the name {name}" }, { name }))) problems.push({ message: `There's already ${what} called “${name}” in the project “${client.project}”.`, fix: "Choose another short name." });
           }
         }
         const dns = await cloudflareDns(ctx, input.addresses);
@@ -584,24 +587,24 @@ export function createGcpHost(): EditorHost {
         const subnetId = `regions/${region}/subnetworks/${names.subnet}`;
 
         input.onProgress({ detail: "Looking up the region on Google Cloud…", progress: 0.02 });
-        const zone = zoneOf(await ok<GcpNamed>(client, "GET", `regions/${encodeURIComponent(region)}`, "look up the region"), region);
+        const zone = zoneOf(await ok<GcpNamed>(client, "GET", `regions/${encodeURIComponent(region)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "pmolj67e", defaultMessage: "look up the region" })), region);
 
         input.onProgress({ detail: "Making the editor's network…", progress: 0.05 });
-        await change(ctx, client, "POST", "global/networks", "make the editor's network", {
+        await change(ctx, client, "POST", "global/networks", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "rczwd2rc", defaultMessage: "make the editor's network" }), {
           json: { name: names.network, description, autoCreateSubnetworks: false },
           name: names.network,
-          what: "a network",
+          what: "network",
           onAccepted: () => input.onResource({ kind: "network", id: networkId, name: names.network, detail: "A network of its own" }),
         });
         input.onProgress({ detail: "Making its subnet…", progress: 0.15 });
-        await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/subnetworks`, "make the editor's subnet", {
+        await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/subnetworks`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "ry3qu5lj", defaultMessage: "make the editor's subnet" }), {
           json: { name: names.subnet, description, network: project(client, networkId), ipCidrRange: SUBNET_RANGE },
           name: names.subnet,
-          what: "a subnet",
+          what: "subnet",
           onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: `${SUBNET_RANGE} in ${region}` }),
         });
         input.onProgress({ detail: "Opening the web ports to it…", progress: 0.25 });
-        await change(ctx, client, "POST", "global/firewalls", "open the web ports to the editor", {
+        await change(ctx, client, "POST", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dsyf64cb", defaultMessage: "open the web ports to the editor" }), {
           json: {
             name: names.firewall,
             description,
@@ -616,24 +619,24 @@ export function createGcpHost(): EditorHost {
             ],
           },
           name: names.firewall,
-          what: "a firewall rule",
+          what: "firewall",
           onAccepted: () => input.onResource({ kind: "firewall-rule", id: `global/firewalls/${names.firewall}`, name: names.firewall, detail: "Ports 80 and 443, to the editor only" }),
         });
         input.onProgress({ detail: "Reserving its fixed address…", progress: 0.35 });
         const addressId = `regions/${region}/addresses/${names.address}`;
 
-        await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/addresses`, "reserve the editor's fixed address", {
+        await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/addresses`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "tcocp1tk", defaultMessage: "reserve the editor's fixed address" }), {
           json: { name: names.address, description, addressType: "EXTERNAL", networkTier: "PREMIUM", labels },
           name: names.address,
-          what: "a fixed address",
+          what: "address",
           onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: `Reserved in ${region}` }),
         });
-        let reserved = await ok<GcpNamed>(client, "GET", addressId, "read the editor's fixed address");
+        let reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "gel6heyk", defaultMessage: "read the editor's fixed address" }));
 
         // Google documents labels on an address as set with setLabels only: set them so when insert didn't.
         if (!labelled(reserved.labels, request.name)) {
-          await change(ctx, client, "POST", `${addressId}/setLabels`, "label the editor's fixed address", { json: { labels: { ...(reserved.labels ?? {}), ...labels }, labelFingerprint: reserved.labelFingerprint } });
-          reserved = await ok<GcpNamed>(client, "GET", addressId, "read the editor's fixed address");
+          await change(ctx, client, "POST", `${addressId}/setLabels`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hpe5jggk", defaultMessage: "label the editor's fixed address" }), { json: { labels: { ...(reserved.labels ?? {}), ...labels }, labelFingerprint: reserved.labelFingerprint } });
+          reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "p8ewdrb8", defaultMessage: "read the editor's fixed address" }));
         }
         const ip = reserved.address;
 
@@ -642,7 +645,7 @@ export function createGcpHost(): EditorHost {
         const machineId = `zones/${zone}/instances/${names.machine}`;
         const script = gcpStartupScript({ name: request.name, addresses: plan.addresses, image: plan.image, environment: input.environment, size });
 
-        await change(ctx, client, "POST", `zones/${encodeURIComponent(zone)}/instances`, "make the virtual machine", {
+        await change(ctx, client, "POST", `zones/${encodeURIComponent(zone)}/instances`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "aiu0gibl", defaultMessage: "make the virtual machine" }), {
           json: {
             name: names.machine,
             description,
@@ -663,7 +666,7 @@ export function createGcpHost(): EditorHost {
             shieldedInstanceConfig: { enableSecureBoot: true, enableVtpm: true, enableIntegrityMonitoring: true },
           },
           name: names.machine,
-          what: "a virtual machine",
+          what: "machine",
           onAccepted: async () => {
             await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: `${size} in ${zone}, at ${ip}` });
             await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: `${GCP_DISK_GB} GB in ${zone}` });
@@ -700,7 +703,7 @@ export function createGcpHost(): EditorHost {
 
         input.onProgress({ detail: `Putting ${input.image} into the virtual machine's startup script…`, progress: 0.1 });
         for (let attempt = 0; ; attempt += 1) {
-          const current = await ok<GcpInstance>(client, "GET", machine.id, "read the virtual machine");
+          const current = await ok<GcpInstance>(client, "GET", machine.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "j5ympdhw", defaultMessage: "read the virtual machine" }));
 
           if (!labelled(current.labels, record.name)) throw new HostingError("invalid", say({ id: "ou6py12v", defaultMessage: "The virtual machine's label in Google Cloud was changed, so it may belong to something else now. Nothing was changed." }));
           const items = [...(current.metadata?.items ?? []).filter((item) => item.key !== "startup-script"), { key: "startup-script", value: script }];
@@ -709,15 +712,15 @@ export function createGcpHost(): EditorHost {
 
           // A stale fingerprint: someone changed the metadata meanwhile. Read it again, once.
           if ((response.status === 412 || response.status === 409) && attempt === 0) continue;
-          if (!response.ok) throw gcpFailure(response, "POST", path, "move the editor to the new version", { project: client.project, email: client.key.client_email });
-          await waitOperation(ctx, client, response.body ?? {}, "move the editor to the new version", {});
+          if (!response.ok) throw gcpFailure(response, "POST", path, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "pmupw7pi", defaultMessage: "move the editor to the new version" }), { project: client.project, email: client.key.client_email });
+          await waitOperation(ctx, client, response.body ?? {}, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "zu9zqof3", defaultMessage: "move the editor to the new version" }), {});
           break;
         }
         // Stop, then start: a stop shuts the machine down cleanly; a reset would cut off a publish in progress.
         input.onProgress({ detail: "Stopping the virtual machine…", progress: 0.3 });
-        await change(ctx, client, "POST", `${machine.id}/stop`, "stop the virtual machine");
+        await change(ctx, client, "POST", `${machine.id}/stop`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "x817elf0", defaultMessage: "stop the virtual machine" }));
         input.onProgress({ detail: "Starting it again with the new version, on the same disk…", progress: 0.6 });
-        await change(ctx, client, "POST", `${machine.id}/start`, "start the virtual machine");
+        await change(ctx, client, "POST", `${machine.id}/start`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "d9lmx183", defaultMessage: "start the virtual machine" }));
         await waitRunning(ctx, client, machine.id);
       });
     },
@@ -728,17 +731,17 @@ export function createGcpHost(): EditorHost {
         const machine = record.resources.find((resource) => resource.kind === "machine");
 
         if (!machine) throw new HostingError("not-found", say({ id: "gmkhy26h", defaultMessage: "The editor's virtual machine isn't in this computer's record, so its disk can't be copied from here." }));
-        const current = await ok<GcpInstance>(client, "GET", machine.id, "read the virtual machine");
+        const current = await ok<GcpInstance>(client, "GET", machine.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hhr1n6w0", defaultMessage: "read the virtual machine" }));
         const disk = current.disks?.find((entry) => entry.boot)?.source;
 
         if (!disk) throw new HostingError("host", say({ id: "an6s1aym", defaultMessage: "Google Cloud didn't say which disk the virtual machine uses, so nothing was copied." }), "GET instance returned no boot disk");
         const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15).toLowerCase();
         const name = `${record.name}-${stamp}`;
 
-        await change(ctx, client, "POST", "global/snapshots", "copy the editor's disk", {
+        await change(ctx, client, "POST", "global/snapshots", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "ijhpfne8", defaultMessage: "copy the editor's disk" }), {
           json: { name, description: recordComment(record.name), sourceDisk: `projects/${client.project}/${disk.slice(disk.indexOf("zones/"))}`, labels: { [GCP_LABEL]: record.name } },
           name,
-          what: "a snapshot",
+          what: "snapshot",
         });
         return {
           kind: "snapshot",
@@ -780,7 +783,7 @@ export function createGcpHost(): EditorHost {
             if (found.name !== resource.name || (ip && found.content !== ip)) return keep(resource, "It points somewhere else now.");
             return void resources.push(resource);
           }
-          const current = await find<GcpNamed & GcpInstance>(client, resource.id, `read ${resource.name}`);
+          const current = await find<GcpNamed & GcpInstance>(client, resource.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk. */ say({ id: "b25n0ipe", defaultMessage: "read {name}" }, { name: resource.name }));
 
           if (!current) return gone(resource);
           if (current.name !== resource.name) return keep(resource, `It's called “${current.name ?? ""}” now, so it was changed after it was created.`);
@@ -804,7 +807,7 @@ export function createGcpHost(): EditorHost {
           } else if (resource.kind === "subnet") {
             if (kept.has("machine")) return keep(resource, "The virtual machine in it was left alone, so the subnet is too.");
             if (current.description !== description) return keep(resource, "Its description in Google Cloud was changed, so it may belong to something else now.");
-            const aggregated = await ok<{ items?: Record<string, { instances?: GcpInstance[] }> }>(client, "GET", "aggregated/instances", "list the project's virtual machines");
+            const aggregated = await ok<{ items?: Record<string, { instances?: GcpInstance[] }> }>(client, "GET", "aggregated/instances", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "k7250ek8", defaultMessage: "list the project's virtual machines" }));
             const strangers = Object.values(aggregated.items ?? {})
               .flatMap((scope) => scope.instances ?? [])
               .filter((instance) => (instance.networkInterfaces ?? []).some((nic) => nic.subnetwork?.endsWith(`/${resource.id}`)))
@@ -816,7 +819,7 @@ export function createGcpHost(): EditorHost {
             if (kept.has("subnet") || kept.has("firewall-rule") || kept.has("machine")) return keep(resource, "Something in it was left alone, so the network is too: it can only go once everything in it is gone.");
             const ourRule = ours("firewall-rule");
             const foreignSubnets = (current.subnetworks ?? []).filter((url) => !(subnet && url.endsWith(`/${subnet.id}`)));
-            const firewalls = await ok<{ items?: Array<{ name?: string; network?: string }> }>(client, "GET", "global/firewalls", "list the project's firewall rules");
+            const firewalls = await ok<{ items?: Array<{ name?: string; network?: string }> }>(client, "GET", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "qvbdbaum", defaultMessage: "list the project's firewall rules" }));
             const foreignRules = (firewalls.items ?? []).filter((rule) => rule.network?.endsWith(`/${resource.id}`) && rule.name !== ourRule?.name);
             const parts = [...foreignSubnets.map((url) => `a subnet (${lastPart(url)})`), ...foreignRules.map((rule) => `a firewall rule (${rule.name ?? ""})`)];
 
@@ -872,7 +875,7 @@ export function createGcpHost(): EditorHost {
             if (ids && cfKey) await deleteRecord(ctx, cfKey, ids.zoneId, ids.recordId, resource.name);
           } else if (words[resource.kind]) {
             input.onProgress({ detail: words[resource.kind]! });
-            await remove(ctx, client, resource.id, `delete ${resource.name}`);
+            await remove(ctx, client, resource.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk. */ say({ id: "rgkb7vei", defaultMessage: "delete {name}" }, { name: resource.name }));
           } else continue;
           await input.onRemoved(resource);
         }

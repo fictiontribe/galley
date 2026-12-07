@@ -25,7 +25,7 @@ import { createPrivateKey, createSign, type KeyObject } from "node:crypto";
 import { HostingError } from "./errors";
 import { apiRequest, apiUrl, describe, REQUEST_TIMEOUT_MS, type ApiResponse } from "./http";
 import type { EditorHostContext } from "./types";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
 
 /** API origins by name; tests and the rehearsal point them at a fake (GALLEY_HOSTING_<NAME>_API). */
 export const GCP_APIS = {
@@ -293,14 +293,21 @@ export function iamPage(project: string): string {
 }
 
 /** Where to add a role, in the console's own words. */
-export function grantSteps(project: string, email: string, roles: string[]): string {
-  const list = roles.map((role) => `“${role}”`).join(roles.length === 2 ? " and " : ", ");
-
-  return `In the Google Cloud console, open IAM & Admin › IAM for the project “${project}”, find ${email} (choose Grant access and type it if it isn't listed), choose Edit, then Add another role: ${list}. Save, wait a minute, then check again.`;
+export function grantSteps(project: string, email: string | undefined, role: string): Said {
+  // i18n: {email} is the service account's e-mail address; {role} a Google Cloud role's name as its console shows it, such as “Compute Network Admin”.
+  if (email) return say({ id: "ad3590fl", defaultMessage: "In the Google Cloud console, open IAM & Admin › IAM for the project “{project}”, find {email} (choose Grant access and type it if it isn't listed), choose Edit, then Add another role: “{role}”. Save, wait a minute, then check again." }, { project, email, role });
+  // i18n: {role} is a Google Cloud role's name as its console shows it, such as “Compute Network Admin”.
+  return say({ id: "k5o01s30", defaultMessage: "In the Google Cloud console, open IAM & Admin › IAM for the project “{project}”, find the service account (choose Grant access and type it if it isn't listed), choose Edit, then Add another role: “{role}”. Save, wait a minute, then check again." }, { project, role });
 }
 
+// i18n: {instance}, {network} and {security} are Google Cloud roles' names as its console shows them.
+const ALL_ROLES_STEPS = say({ id: "s64fiao8", defaultMessage: "Give the service account the roles “{instance}”, “{network}”, “{security}” (IAM & Admin › IAM), then try again." }, { ...GCP_ROLES });
+
+/** Something this host makes in a project, named when Google says the name is taken. */
+export type GcpThing = "network" | "subnet" | "firewall" | "address" | "machine" | "snapshot";
+
 /** Turns one of Google's refusals into a sentence with the next step. */
-export function gcpFailure(response: ApiResponse<GoogleError>, method: string, path: string, doing: string, context: { project: string; email?: string; name?: string; what?: string }): HostingError {
+export function gcpFailure(response: ApiResponse<GoogleError>, method: string, path: string, doing: Said, context: { project: string; email?: string; name?: string; what?: GcpThing }): HostingError {
   const detail = describe(method, path, response);
   const reasons = reasonsOf(response.body);
   const message = response.body?.error?.message ?? "";
@@ -314,16 +321,24 @@ export function gcpFailure(response: ApiResponse<GoogleError>, method: string, p
   if (response.status === 403) {
     const permission = /'(compute\.[a-zA-Z]+\.[a-zA-Z]+)'/.exec(message)?.[1];
     const role = GCP_PERMISSIONS.find((entry) => entry.permission === permission)?.role;
-    const steps = role ? ` ${grantSteps(context.project, context.email ?? "the service account", [GCP_ROLES[role]])}` : ` Give the service account the roles ${Object.values(GCP_ROLES).map((entry) => `“${entry}”`).join(", ")} (IAM & Admin › IAM), then try again.`;
+    const steps = role ? grantSteps(context.project, context.email, GCP_ROLES[role]) : ALL_ROLES_STEPS;
 
-    return new HostingError("permission", say({ id: "wx17108p", defaultMessage: "Google Cloud didn't let the key {doing}{value1}.{steps}" }, { doing, value1: permission ? ` (it needs ${permission})` : "", steps }), detail);
+    // i18n: {permission} is Google Cloud's name for a permission, such as compute.instances.create. {steps} is a sentence of its own.
+    if (permission) return new HostingError("permission", say({ id: "lhfqnrgr", defaultMessage: "Google Cloud didn't let the key {doing} (it needs {permission}). {steps}" }, { doing, permission, steps }), detail);
+    // i18n: {steps} is a sentence of its own.
+    return new HostingError("permission", say({ id: "wx17108p", defaultMessage: "Google Cloud didn't let the key {doing}. {steps}" }, { doing, steps }), detail);
   }
-  if (response.status === 409) return new HostingError("taken", say({ id: "tbx57jyv", defaultMessage: "There's already {value1} called “{value2}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first." }, { value1: context.what ?? "something", value2: context.name ?? "", project: context.project }), detail);
+  if (response.status === 409) {
+    // i18n: {name} is the name the person chose for it.
+    return new HostingError("taken", say({ id: "tbx57jyv", defaultMessage: "There's already {what, select, network {a network} subnet {a subnet} firewall {a firewall rule} address {a fixed address} machine {a virtual machine} snapshot {a snapshot} other {something}} called “{name}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first." }, { what: context.what ?? "other", name: context.name ?? "", project: context.project }), detail);
+  }
   if (response.status === 429) return new HostingError("rate-limited", say({ id: "m7j3qaez", defaultMessage: "Google Cloud is asking for a pause. Wait a minute, then try again." }), detail);
   if (reasons.includes("ZONE_RESOURCE_POOL_EXHAUSTED") || reasons.includes("ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS")) {
     return new HostingError("capacity", say({ id: "d9hbwsrk", defaultMessage: "Google Cloud has no room for this virtual machine in that region right now. Remove what was made here, then try again with another region." }), detail);
   }
-  return new HostingError("host", say({ id: "cveicvg9", defaultMessage: "Google Cloud couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
+  // i18n: {message} is Google Cloud's own explanation, in English.
+  if (message) return new HostingError("host", say({ id: "wcwzyogb", defaultMessage: "Google Cloud couldn't {doing}: “{message}”. Try again in a moment." }, { doing, message: message.slice(0, 200) }), detail);
+  return new HostingError("host", say({ id: "cveicvg9", defaultMessage: "Google Cloud couldn't {doing}. Try again in a moment." }, { doing }), detail);
 }
 
 // ─────────────────────────────────────────────────────────────── operations
@@ -355,7 +370,7 @@ const pause = (ms: number, signal?: AbortSignal) =>
 const OPERATION_PATIENCE_MS = 30 * 60_000;
 
 /** Waits until the operation is DONE; throws its error, in plain words, when it failed. */
-export async function waitOperation(ctx: EditorHostContext, client: GcpClient, operation: GcpOperation, doing: string, context: { name?: string; what?: string }): Promise<GcpOperation> {
+export async function waitOperation(ctx: EditorHostContext, client: GcpClient, operation: GcpOperation, doing: Said, context: { name?: string; what?: GcpThing }): Promise<GcpOperation> {
   const scope = operation.zone ? `zones/${lastPart(operation.zone)}` : operation.region ? `regions/${lastPart(operation.region)}` : "global";
   const path = `projects/${encodeURIComponent(client.project)}/${scope}/operations/${encodeURIComponent(operation.name ?? "")}/wait`;
   const started = Date.now();

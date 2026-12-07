@@ -21,7 +21,7 @@
 import { HostingError } from "./errors";
 import { apiRequest, describe, type ApiResponse } from "./http";
 import type { EditorHostContext, EditorHostGap } from "./types";
-import { say } from "../messages/said";
+import { englishOf, say, type Said } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const NAME = "Cloudflare";
@@ -48,37 +48,50 @@ export interface CfRecord {
   comment?: string | null;
 }
 
-export function zoneListGap(blocking: boolean): EditorHostGap {
+/** What a key lacks, and where to give it that: the two sentences of a gap, and of the error a refused write throws. */
+interface Lack {
+  readonly what: Said;
+  readonly where: Said;
+}
+
+export const ZONE_LIST_LACK: Lack = {
+  what: say({ id: "i1nc9ypr", defaultMessage: "The Cloudflare key can't list your domains: it needs Zone › Zone › Read." }),
+  where: say({ id: "zfykgae1", defaultMessage: "On Cloudflare, open My Profile › API Tokens, edit the key and add Zone › Zone › Read under Permissions." }),
+};
+
+function dnsLack(zone: string): Lack {
   return {
-    what: "The Cloudflare key can't list your domains: it needs Zone › Zone › Read.",
-    where: "On Cloudflare, open My Profile › API Tokens, edit the key and add Zone › Zone › Read under Permissions.",
-    url: TOKENS_PAGE,
-    blocking,
+    // i18n: {zone} is a domain name, such as example.com.
+    what: say({ id: "ee9l1rhi", defaultMessage: "The Cloudflare key can't change the DNS of {zone}: it needs Zone › DNS › Edit." }, { zone }),
+    // i18n: {zone} is a domain name, such as example.com.
+    where: say({ id: "k8ey0iag", defaultMessage: "On Cloudflare, open My Profile › API Tokens, edit the key, add Zone › DNS › Edit under Permissions and include {zone} under Zone Resources." }, { zone }),
   };
 }
 
-export function dnsGap(zone: string, blocking: boolean): EditorHostGap {
+function tunnelLack(account: string): Lack {
   return {
-    what: `The Cloudflare key can't change the DNS of ${zone}: it needs Zone › DNS › Edit.`,
-    where: `On Cloudflare, open My Profile › API Tokens, edit the key, add Zone › DNS › Edit under Permissions and include ${zone} under Zone Resources.`,
-    url: TOKENS_PAGE,
-    blocking,
+    // i18n: {account} is the name of an account on Cloudflare.
+    what: say({ id: "en7e1mel", defaultMessage: "The Cloudflare key can't make tunnels in the account “{account}”: it needs Account › Cloudflare Tunnel › Edit." }, { account }),
+    where: say({ id: "npmugyax", defaultMessage: "On Cloudflare, open My Profile › API Tokens, edit the key, add Account › Cloudflare Tunnel › Edit under Permissions and include that account under Account Resources." }),
   };
 }
 
-export function tunnelGap(account: string): EditorHostGap {
-  return {
-    what: `The Cloudflare key can't make tunnels in the account “${account}”: it needs Account › Cloudflare Tunnel › Edit.`,
-    where: "On Cloudflare, open My Profile › API Tokens, edit the key, add Account › Cloudflare Tunnel › Edit under Permissions and include that account under Account Resources.",
-    url: TOKENS_PAGE,
-    blocking: true,
-  };
+function gap(lack: Lack, blocking: boolean): EditorHostGap {
+  return { what: englishOf(lack.what), where: englishOf(lack.where), url: TOKENS_PAGE, blocking };
 }
 
-/** A gap as the one sentence an error says. */
-export function gapSentence(gap: EditorHostGap): string {
-  return `${gap.what} ${gap.where} Then try again.`;
+export const zoneListGap = (blocking: boolean): EditorHostGap => gap(ZONE_LIST_LACK, blocking);
+export const dnsGap = (zone: string, blocking: boolean): EditorHostGap => gap(dnsLack(zone), blocking);
+export const tunnelGap = (account: string): EditorHostGap => gap(tunnelLack(account), true);
+
+/** A lack as the one sentence an error says. */
+function refusal(lack: Lack): Said {
+  // i18n: {what} says what the key can't do, {where} how to give it that permission: two sentences of their own.
+  return say({ id: "byftkcwe", defaultMessage: "{what} {where} Then try again." }, { what: lack.what, where: lack.where });
 }
+
+export const dnsRefusal = (zone: string): Said => refusal(dnsLack(zone));
+export const tunnelRefusal = (account: string): Said => refusal(tunnelLack(account));
 
 const KEY_REFUSED = say({ id: "jilrrff2", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." });
 
@@ -91,24 +104,26 @@ export function isRefusedKey(response: ApiResponse<Envelope<unknown>>): boolean 
   return response.status === 401 || codes.includes(9109) || codes.includes(6003) || codes.includes(6111);
 }
 
-export function cfFailure(response: ApiResponse<Envelope<unknown>>, method: string, path: string, doing: string, permission?: EditorHostGap): HostingError {
+export function cfFailure(response: ApiResponse<Envelope<unknown>>, method: string, path: string, doing: Said, permission?: Said): HostingError {
   const detail = describe(method, path, response);
 
   if (isRefusedKey(response)) return new HostingError("unauthorized", KEY_REFUSED, detail);
   if (response.status === 403) {
-    return new HostingError("permission", permission ? gapSentence(permission) : `Cloudflare didn't let the access key ${doing}. Check the key's permissions on Cloudflare (My Profile › API Tokens), then try again.`, detail);
+    return new HostingError("permission", permission ?? say({ id: "y030q31f", defaultMessage: "Cloudflare didn't let the access key {doing}. Check the key's permissions on Cloudflare (My Profile › API Tokens), then try again." }, { doing }), detail);
   }
   if (response.status === 429) return new HostingError("rate-limited", say({ id: "hmqkwnnm", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again." }), detail);
   const message = response.body?.errors?.[0]?.message;
 
-  return new HostingError("host", say({ id: "b6lld2d9", defaultMessage: "Cloudflare couldn't {doing}{value1}. Try again in a moment." }, { doing, value1: message ? `: “${message.slice(0, 200)}”` : "" }), detail);
+  // i18n: {message} is Cloudflare's own explanation, in English.
+  if (message) return new HostingError("host", say({ id: "dpkh20rf", defaultMessage: "Cloudflare couldn't {doing}: “{message}”. Try again in a moment." }, { doing, message: message.slice(0, 200) }), detail);
+  return new HostingError("host", say({ id: "b6lld2d9", defaultMessage: "Cloudflare couldn't {doing}. Try again in a moment." }, { doing }), detail);
 }
 
 export function cfRaw<T>(ctx: EditorHostContext, key: string, method: string, path: string, init: { json?: unknown; query?: Record<string, string | undefined> } = {}): Promise<ApiResponse<Envelope<T>>> {
   return apiRequest<Envelope<T>>(ctx, "cloudflare", NAME, { method, path, key, ...(init.json !== undefined ? { json: init.json } : {}), ...(init.query ? { query: init.query } : {}) });
 }
 
-export async function cf<T>(ctx: EditorHostContext, key: string, method: string, path: string, doing: string, init: { json?: unknown; query?: Record<string, string | undefined>; permission?: EditorHostGap } = {}): Promise<T> {
+export async function cf<T>(ctx: EditorHostContext, key: string, method: string, path: string, doing: Said, init: { json?: unknown; query?: Record<string, string | undefined>; permission?: Said } = {}): Promise<T> {
   const response = await cfRaw<T>(ctx, key, method, path, init);
 
   if (!response.ok || response.body?.success === false) throw cfFailure(response, method, path, doing, init.permission);
@@ -126,10 +141,11 @@ export async function checkCloudflareKey(ctx: EditorHostContext, key: string): P
   if (verify.ok && verify.body?.success !== false) {
     const status = verify.body?.result?.status;
 
+    // i18n: {status} is Cloudflare's own word for the key's state, such as "disabled" or "expired".
     if (status && status !== "active") throw new HostingError("unauthorized", say({ id: "ee31h9x9", defaultMessage: "Cloudflare says this access key is {status}. Create a new one and paste it here." }, { status }), describe("GET", "user/tokens/verify", verify));
     return;
   }
-  if (!isRefusedKey(verify) && verify.status !== 403 && verify.status !== 404) throw cfFailure(verify, "GET", "user/tokens/verify", "check the access key");
+  if (!isRefusedKey(verify) && verify.status !== 403 && verify.status !== 404) throw cfFailure(verify, "GET", "user/tokens/verify", /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "lqvfyylk", defaultMessage: "check the access key" }));
   const accounts = await cfRaw<Array<{ id?: string }>>(ctx, key, "GET", "accounts", { query: { per_page: "50" } });
   const first = accounts.ok ? accounts.body?.result?.find((account) => account.id)?.id : undefined;
 
@@ -146,7 +162,7 @@ export async function listAccounts(ctx: EditorHostContext, key: string): Promise
 
   // 403: a key without Account Settings › Read; the zones still name their accounts.
   if (response.status === 403) return null;
-  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", "accounts", "list your accounts");
+  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", "accounts", /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "qmlwqlmo", defaultMessage: "list your accounts" }));
   return (response.body?.result ?? []).filter((account) => account.id).map((account) => ({ id: account.id!, name: account.name?.trim() || account.id! }));
 }
 
@@ -155,7 +171,7 @@ export async function listZones(ctx: EditorHostContext, key: string): Promise<Cf
   const response = await cfRaw<CfZone[]>(ctx, key, "GET", "zones", { query: { per_page: "50" } });
 
   if (response.status === 403) return null;
-  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", "zones", "list your domains");
+  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", "zones", /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "w58kdgqb", defaultMessage: "list your domains" }));
   return (response.body?.result ?? []).filter((zone) => zone.id && zone.name).map((zone) => ({ ...zone, name: zone.name.toLowerCase() }));
 }
 
@@ -170,20 +186,20 @@ export async function canReadDns(ctx: EditorHostContext, key: string, zoneId: st
   const response = await cfRaw<unknown[]>(ctx, key, "GET", path, { query: { per_page: "1" } });
 
   if (response.status === 403) return false;
-  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", path, "read the domain's DNS records");
+  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", path, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "hchb6kqs", defaultMessage: "read the domain's DNS records" }));
   return true;
 }
 
 /** Records already called `name` in a zone. */
 export async function recordsNamed(ctx: EditorHostContext, key: string, zoneId: string, name: string): Promise<CfRecord[]> {
-  return (await cf<CfRecord[]>(ctx, key, "GET", `zones/${encodeURIComponent(zoneId)}/dns_records`, "read the domain's DNS records", { query: { name, per_page: "50" } })) ?? [];
+  return (await cf<CfRecord[]>(ctx, key, "GET", `zones/${encodeURIComponent(zoneId)}/dns_records`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "tlppeoqw", defaultMessage: "read the domain's DNS records" }), { query: { name, per_page: "50" } })) ?? [];
 }
 
 /** A CNAME unless `type` says otherwise (an A record to a fixed address, for Google Cloud). */
 export async function createRecord(ctx: EditorHostContext, key: string, zone: CfZone, record: { name: string; content: string; proxied: boolean; comment: string; type?: "CNAME" | "A" }): Promise<CfRecord> {
-  const created = await cf<CfRecord>(ctx, key, "POST", `zones/${encodeURIComponent(zone.id)}/dns_records`, `add the DNS record for ${record.name}`, {
+  const created = await cf<CfRecord>(ctx, key, "POST", `zones/${encodeURIComponent(zone.id)}/dns_records`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name. */ say({ id: "ddgg46fe", defaultMessage: "add the DNS record for {host}" }, { host: record.name }), {
     json: { type: record.type ?? "CNAME", name: record.name, content: record.content, proxied: record.proxied, ttl: 1, comment: record.comment },
-    permission: dnsGap(zone.name, true),
+    permission: dnsRefusal(zone.name),
   });
 
   if (!created?.id) throw new HostingError("host", say({ id: "s9rj7hry", defaultMessage: "Cloudflare didn't say which DNS record it made for {name}. Try again." }, { name: record.name }), "POST dns_records returned no id");
@@ -196,7 +212,7 @@ export async function readRecord(ctx: EditorHostContext, key: string, zoneId: st
   const response = await cfRaw<CfRecord>(ctx, key, "GET", path);
 
   if (response.status === 404) return null;
-  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", path, "read a DNS record");
+  if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", path, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "plhdjxp0", defaultMessage: "read a DNS record" }));
   return response.body?.result ?? null;
 }
 
@@ -206,7 +222,7 @@ export async function deleteRecord(ctx: EditorHostContext, key: string, zoneId: 
 
   // Already gone is what removing wanted.
   if (response.status === 404) return;
-  if (!response.ok || response.body?.success === false) throw cfFailure(response, "DELETE", path, `delete the DNS record for ${name}`);
+  if (!response.ok || response.body?.success === false) throw cfFailure(response, "DELETE", path, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name. */ say({ id: "t7vxp9jr", defaultMessage: "delete the DNS record for {host}" }, { host: name }));
 }
 
 /** A DNS record's resource id carries its zone, so removing needs nothing else: "<zone id>/<record id>". */

@@ -7,7 +7,7 @@
 import { scrub } from "../deploy/errors";
 import { GalleyError } from "../errors";
 import type { GalleyErrorShape } from "../types";
-import type { Said } from "../messages/said";
+import { mapStrings, say, type Said } from "../messages/said";
 
 export type HostingReason =
   /** The host refused the key outright. */
@@ -64,7 +64,7 @@ export class HostingError extends GalleyError {
  * like that, so the routes send it as a 400.
  */
 export function shapeForHttp(error: HostingError): GalleyError {
-  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.message, error.detail) : error;
+  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail) : error;
 }
 
 /**
@@ -88,18 +88,22 @@ export function scrubText(text: string, secrets: Iterable<string | null | undefi
   return scrub(text, secretParts(secrets));
 }
 
-/** The same error with every secret cut out of its message and detail. */
-export function scrubHostingError(error: unknown, secrets: Iterable<string | null | undefined>, fallback = "Putting the editor online stopped unexpectedly. Try again."): HostingError {
-  const list = secretParts(secrets);
-  const clean = (text: string | undefined) => (text === undefined ? undefined : scrub(text, list));
+// i18n: "The editor" is the hosted copy of this app being put on the internet.
+const STOPPED_UNEXPECTEDLY = say({ id: "rneacuyv", defaultMessage: "Putting the editor online stopped unexpectedly. Try again." });
 
-  if (error instanceof HostingError) return new HostingError(error.reason, clean(error.message)!, clean(error.detail));
+/** The same error with every secret cut out of its sentence and detail. */
+export function scrubHostingError(error: unknown, secrets: Iterable<string | null | undefined>, fallback: Said = STOPPED_UNEXPECTEDLY): HostingError {
+  const list = secretParts(secrets);
+  const clean = (text: string) => scrub(text, list);
+  const cleanDetail = (text: string | undefined) => (text === undefined ? undefined : clean(text));
+
+  if (error instanceof HostingError) return new HostingError(error.reason, mapStrings(error.said, clean), cleanDetail(error.detail));
   if (error instanceof GalleyError) {
     const reason: HostingReason = error.code === "busy" ? "busy" : error.code === "unconfigured" ? "no-key" : error.code === "invalid" ? "invalid" : error.code === "not-found" ? "not-found" : "host";
 
-    return new HostingError(reason, clean(error.message)!, clean(error.detail));
+    return new HostingError(reason, mapStrings(error.said, clean), cleanDetail(error.detail));
   }
   const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
-  return new HostingError("host", fallback, clean(detail)!.slice(0, 4000));
+  return new HostingError("host", fallback, clean(detail).slice(0, 4000));
 }
