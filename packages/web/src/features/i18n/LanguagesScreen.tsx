@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import { useNavigate, useParams } from "react-router-dom";
 import type {
   GlossaryFile,
@@ -13,6 +14,7 @@ import type {
 import type { I18nLocaleConfig, I18nStrategy } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
 import { api } from "@/lib/api";
+import { message, type Descriptor } from "@/lib/intl";
 import { useMay } from "@/lib/may";
 import { invalidate } from "@/lib/query";
 import {
@@ -39,21 +41,22 @@ import "./i18n.css";
 type TabId = "pages" | "memory" | "glossary" | "setup";
 type PageFilter = "all" | "needs" | "outdated" | "translated";
 
+/** Each language named in itself (an endonym), as a site would label it. */
 const QUICK_LOCALES: I18nLocaleConfig[] = [
-  { code: "es", label: "Español", direction: "ltr" },
-  { code: "fr", label: "Français", direction: "ltr" },
-  { code: "de", label: "Deutsch", direction: "ltr" },
-  { code: "it", label: "Italiano", direction: "ltr" },
-  { code: "pt-BR", label: "Português (Brasil)", prefix: "pt-br", direction: "ltr" },
-  { code: "ja", label: "日本語", direction: "ltr" },
-  { code: "nl", label: "Nederlands", direction: "ltr" },
-  { code: "ar", label: "العربية", direction: "rtl" },
+  { code: "es", label: /* i18n-ignore: a language's own name */ "Español", direction: "ltr" },
+  { code: "fr", label: /* i18n-ignore: a language's own name */ "Français", direction: "ltr" },
+  { code: "de", label: /* i18n-ignore: a language's own name */ "Deutsch", direction: "ltr" },
+  { code: "it", label: /* i18n-ignore: a language's own name */ "Italiano", direction: "ltr" },
+  { code: "pt-BR", label: /* i18n-ignore: a language's own name */ "Português (Brasil)", prefix: "pt-br", direction: "ltr" },
+  { code: "ja", label: /* i18n-ignore: a language's own name */ "日本語", direction: "ltr" },
+  { code: "nl", label: /* i18n-ignore: a language's own name */ "Nederlands", direction: "ltr" },
+  { code: "ar", label: /* i18n-ignore: a language's own name */ "العربية", direction: "rtl" },
 ];
 
-const STATE_BADGE: Record<TranslationState, { label: string; tone: "success" | "warning" | "neutral" }> = {
-  translated: { label: "Translated", tone: "success" },
-  outdated: { label: "Outdated", tone: "warning" },
-  missing: { label: "Missing", tone: "neutral" },
+const STATE_BADGE: Record<TranslationState, { label: Descriptor; tone: "success" | "warning" | "neutral" }> = {
+  translated: { label: /* i18n: Status badge of a page on the Languages screen: its translation into the chosen language is up to date. Keep it short. */ message({ id: "pz3e60gi", defaultMessage: "Translated" }), tone: "success" },
+  outdated: { label: /* i18n: Status badge of a page on the Languages screen: its translation was made from an older version of the original. Keep it short. */ message({ id: "u43oaxo0", defaultMessage: "Outdated" }), tone: "warning" },
+  missing: { label: /* i18n: Status badge of a page on the Languages screen: it has no translation into the chosen language yet. Keep it short. */ message({ id: "jyeek5wm", defaultMessage: "Missing" }), tone: "neutral" },
 };
 
 function AddLanguageDialog({
@@ -67,6 +70,7 @@ function AddLanguageDialog({
   existingCodes: Set<string>;
   onAdd: (locale: I18nLocaleConfig) => Promise<void>;
 }) {
+  const intl = useIntl();
   const [code, setCode] = useState("");
   const [label, setLabel] = useState("");
   const [prefix, setPrefix] = useState("");
@@ -96,11 +100,13 @@ function AddLanguageDialog({
     const cleanLabel = label.trim();
 
     if (!cleanCode || !cleanLabel) {
-      setError("Enter both a language code (like “es” or “fr-CA”) and a label.");
+      // i18n: Error in the Add a language dialog when the code or the label is empty. “es” and “fr-CA” are language codes: keep them.
+      setError(intl.formatMessage({ id: "e2mfwve3", defaultMessage: "Enter both a language code (like “es” or “fr-CA”) and a label." }));
       return;
     }
     if (existingCodes.has(cleanCode.toLowerCase())) {
-      setError(`“${cleanCode}” is already configured on this site.`);
+      // i18n: Error in the Add a language dialog when the site already has that language. {code} is the code typed (for example “es”).
+      setError(intl.formatMessage({ id: "pubhr3b0", defaultMessage: "“{code}” is already configured on this site." }, { code: cleanCode }));
       return;
     }
     setBusy(true);
@@ -126,23 +132,34 @@ function AddLanguageDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Add a language"
-      description="Adds the language to galley.config.json in Proof. Nothing is published until you publish."
+      // i18n: Title of the dialog that adds a content language to the site (Languages screen).
+      title={intl.formatMessage({ id: "cjgiz1pb", defaultMessage: "Add a language" })}
+      description={intl.formatMessage(
+        // i18n: Under the Add a language dialog's title. {file} is the site's settings file name, galley.config.json. Proof is the screen of changes waiting to be published (glossary term).
+        { id: "lpz5gqnb", defaultMessage: "Adds the language to {file} in Proof. Nothing is published until you publish." },
+        { file: /* i18n-ignore: a file name */ "galley.config.json" },
+      )}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {/* i18n: Button that closes the Add a language dialog without adding. */ intl.formatMessage({ id: "buwlblbt", defaultMessage: "Cancel" })}
           </Button>
-          <Button variant="primary" busy={busy} busyLabel="Adding…" onClick={() => void submit()}>
-            Add language
+          <Button
+            variant="primary"
+            busy={busy}
+            // i18n: The Add a language dialog's button while the language is being added.
+            busyLabel={intl.formatMessage({ id: "u36e72pk", defaultMessage: "Adding…" })}
+            onClick={() => void submit()}
+          >
+            {/* i18n: The Add a language dialog's button that adds the language to the site. */ intl.formatMessage({ id: "tphn7zce", defaultMessage: "Add language" })}
           </Button>
         </>
       }
     >
       <div className="i18n-inline-stack">
-        {error ? <ErrorState compact title="Couldn’t add language" error={error} /> : null}
+        {error ? <ErrorState compact title={/* i18n: Error title in the Add a language dialog. */ intl.formatMessage({ id: "ilhp5wij", defaultMessage: "Couldn’t add language" })} error={error} /> : null}
         {suggestions.length > 0 ? (
-          <Field label="Common languages">
+          <Field label={/* i18n: Label of the Add a language dialog's row of quick picks, each a language named in itself. */ intl.formatMessage({ id: "cxi6d9nl", defaultMessage: "Common languages" })}>
             <div className="i18n-quick-picks">
               {suggestions.map((item) => (
                 <Button key={item.code} variant="secondary" size="sm" onClick={() => pickQuick(item)}>
@@ -153,23 +170,38 @@ function AddLanguageDialog({
           </Field>
         ) : null}
         <div className="i18n-setup-grid">
-          <Field label="Language code (BCP-47)" hint="For example: es, fr, de, pt-BR, ja, ar.">
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="es" />
+          <Field
+            // i18n: Label of the Add a language dialog's code field. BCP-47 is the standard for language codes: keep it.
+            label={intl.formatMessage({ id: "ohow4wgg", defaultMessage: "Language code (BCP-47)" })}
+            // i18n: Under the Add a language dialog's code field. The codes are language codes: keep them.
+            hint={intl.formatMessage({ id: "k4pt0w6u", defaultMessage: "For example: es, fr, de, pt-BR, ja, ar." })}
+          >
+            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={/* i18n-ignore: a sample language code */ "es"} />
           </Field>
-          <Field label="Display label" hint="Shown in language selectors and the editor.">
-            <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Español" />
+          <Field
+            // i18n: Label of the Add a language dialog's field for the language's name, as the site shows it.
+            label={intl.formatMessage({ id: "eo1mi0gg", defaultMessage: "Display label" })}
+            // i18n: Under the Add a language dialog's name field. The editor is this app.
+            hint={intl.formatMessage({ id: "c60xekwk", defaultMessage: "Shown in language selectors and the editor." })}
+          >
+            <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={/* i18n-ignore: a sample language name, in that language */ "Español"} />
           </Field>
         </div>
         <div className="i18n-setup-grid">
-          <Field label="URL prefix (optional)" hint="Defaults to the lowercase language code.">
-            <Input value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder={code ? code.toLowerCase() : "es"} />
+          <Field
+            // i18n: Label of the Add a language dialog's field for the part of the address before that language's pages (for example /es/).
+            label={intl.formatMessage({ id: "xm05sq4u", defaultMessage: "URL prefix (optional)" })}
+            // i18n: Under the Add a language dialog's URL prefix field.
+            hint={intl.formatMessage({ id: "x4ywijhp", defaultMessage: "Defaults to the lowercase language code." })}
+          >
+            <Input value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder={code ? code.toLowerCase() : /* i18n-ignore: a sample language code */ "es"} />
           </Field>
-          <Field label="Text direction">
+          <Field label={/* i18n: Label of the Add a language dialog's menu: which way the language's text runs. */ intl.formatMessage({ id: "hv6vrvvd", defaultMessage: "Text direction" })}>
             <Select
-              aria-label="Text direction"
+              aria-label={/* i18n: Screen reader name of the Add a language dialog's menu: which way the language's text runs. */ intl.formatMessage({ id: "lr3txc8e", defaultMessage: "Text direction" })}
               options={[
-                { value: "ltr", label: "Left to right (LTR)" },
-                { value: "rtl", label: "Right to left (RTL)" },
+                { value: "ltr", label: /* i18n: Option of the Add a language dialog's text direction menu. LTR stays as it is. */ intl.formatMessage({ id: "xm5uceag", defaultMessage: "Left to right (LTR)" }) },
+                { value: "rtl", label: /* i18n: Option of the Add a language dialog's text direction menu. RTL stays as it is. */ intl.formatMessage({ id: "kz8gvoj9", defaultMessage: "Right to left (RTL)" }) },
               ]}
               value={direction}
               onChange={(value) => setDirection(value as "ltr" | "rtl")}
@@ -190,6 +222,7 @@ function PagesMatrixTab({
   overview: I18nOverview;
   onTranslatePage: (page: I18nPageRow, localeCode: string) => void;
 }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const targetLocales = overview.locales.filter((l) => !l.isDefault);
   const [selectedLocale, setSelectedLocale] = useState<string>(targetLocales[0]?.code ?? "");
@@ -247,21 +280,23 @@ function PagesMatrixTab({
 
   return (
     <div className="i18n-inline-stack">
-      {actionError ? <ErrorState compact title="Couldn’t open translation" error={actionError} /> : null}
+      {actionError ? <ErrorState compact title={/* i18n: Error on the Languages screen's Pages tab when a page's translation can't be opened or made. */ intl.formatMessage({ id: "xxnv7c9x", defaultMessage: "Couldn’t open translation" })} error={actionError} /> : null}
       <div className="i18n-toolbar">
         <Select
-          aria-label="Target language"
+          // i18n: Screen reader name of the Pages tab's menu of the site's content languages to translate into.
+          aria-label={intl.formatMessage({ id: "ofuw2wn4", defaultMessage: "Target language" })}
           options={targetLocales.map((l) => ({ value: l.code, label: `${l.label} (${l.code})` }))}
           value={activeLocale.code}
           onChange={(value) => setSelectedLocale(value)}
         />
         <Select
-          aria-label="Status filter"
+          // i18n: Screen reader name of the Pages tab's menu that filters pages by translation status.
+          aria-label={intl.formatMessage({ id: "empx1at1", defaultMessage: "Status filter" })}
           options={[
-            { value: "all", label: "All pages" },
-            { value: "needs", label: "Needs translation" },
-            { value: "outdated", label: "Outdated" },
-            { value: "translated", label: "Translated" },
+            { value: "all", label: /* i18n: Option of the Languages screen's status filter: every page. */ intl.formatMessage({ id: "t7v5g5t8", defaultMessage: "All pages" }) },
+            { value: "needs", label: /* i18n: Option of the Languages screen's status filter: pages whose translation is missing or outdated. */ intl.formatMessage({ id: "o0k6lmy9", defaultMessage: "Needs translation" }) },
+            { value: "outdated", label: /* i18n: Option of the Languages screen's status filter: pages whose translation was made from an older version of the original. */ intl.formatMessage({ id: "s657a0fb", defaultMessage: "Outdated" }) },
+            { value: "translated", label: /* i18n: Option of the Languages screen's status filter: pages whose translation is up to date. */ intl.formatMessage({ id: "jnhvjbiy", defaultMessage: "Translated" }) },
           ]}
           value={filter}
           onChange={(value) => setFilter(value as PageFilter)}
@@ -269,8 +304,10 @@ function PagesMatrixTab({
         <div className="i18n-toolbar__search">
           <Input
             type="search"
-            aria-label="Filter pages"
-            placeholder="Search pages or URLs…"
+            // i18n: Screen reader name of the Pages tab's search box.
+            aria-label={intl.formatMessage({ id: "z8bwf178", defaultMessage: "Filter pages" })}
+            // i18n: Placeholder of the Pages tab's search box. URLs are page addresses.
+            placeholder={intl.formatMessage({ id: "fw7fgn7x", defaultMessage: "Search pages or URLs…" })}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -278,17 +315,35 @@ function PagesMatrixTab({
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState compact title="No pages match this filter" body="Try switching the status filter or clearing the search box." />
+        <EmptyState
+          compact
+          // i18n: Empty state of the Languages screen's Pages tab when the filter and search leave no page.
+          title={intl.formatMessage({ id: "odzb2ods", defaultMessage: "No pages match this filter" })}
+          // i18n: Empty state of the Languages screen's Pages tab when the filter and search leave no page.
+          body={intl.formatMessage({ id: "a5bl50rc", defaultMessage: "Try switching the status filter or clearing the search box." })}
+        />
       ) : (
         <div className="i18n-table-wrap">
           <table className="i18n-table">
             <thead>
               <tr>
-                <th>Page</th>
-                <th>Default URL ({overview.config.defaultLocale})</th>
-                <th>Localized URL ({activeLocale.code})</th>
-                <th>Status</th>
-                <th aria-label="Actions" />
+                <th>{/* i18n: Column heading of the Languages screen's Pages table: the page. */ intl.formatMessage({ id: "t87m44k3", defaultMessage: "Page" })}</th>
+                <th>
+                  {intl.formatMessage(
+                    // i18n: Column heading of the Languages screen's Pages table: the page's address in the default language. {code} is that language's code (for example “en”).
+                    { id: "pa7ztmia", defaultMessage: "Default URL ({code})" },
+                    { code: overview.config.defaultLocale },
+                  )}
+                </th>
+                <th>
+                  {intl.formatMessage(
+                    // i18n: Column heading of the Languages screen's Pages table: the page's address in the chosen language. {code} is that language's code (for example “es”).
+                    { id: "y50rra1v", defaultMessage: "Localized URL ({code})" },
+                    { code: activeLocale.code },
+                  )}
+                </th>
+                <th>{/* i18n: Column heading of the Languages screen's Pages table: the translation's status. */ intl.formatMessage({ id: "g2yzg1vc", defaultMessage: "Status" })}</th>
+                <th aria-label={/* i18n: Screen reader name of the column of buttons in a table on the Languages screen. */ intl.formatMessage({ id: "x5ixrj4c", defaultMessage: "Actions" })} />
               </tr>
             </thead>
             <tbody>
@@ -315,7 +370,7 @@ function PagesMatrixTab({
                       </span>
                     </td>
                     <td>
-                      <Badge tone={badge.tone}>{badge.label}</Badge>
+                      <Badge tone={badge.tone}>{intl.formatMessage(badge.label)}</Badge>
                     </td>
                     <td>
                       <div className="i18n-row-actions">
@@ -323,17 +378,18 @@ function PagesMatrixTab({
                           variant="secondary"
                           size="sm"
                           busy={scaffoldingKey === rowKey}
-                          busyLabel="Opening…"
+                          // i18n: A page's Edit manually button on the Languages screen while its translation opens.
+                          busyLabel={intl.formatMessage({ id: "d81kte4w", defaultMessage: "Opening…" })}
                           onClick={() => void openManual(page, activeLocale.code)}
                         >
-                          Edit manually
+                          {/* i18n: Button on a page's row on the Languages screen: open its translation to write by hand, beside the original. */ intl.formatMessage({ id: "wohka3ea", defaultMessage: "Edit manually" })}
                         </Button>
                         <Button
                           variant="secondary"
                           size="sm"
                           onClick={() => onTranslatePage(page, activeLocale.code)}
                         >
-                          Translate
+                          {/* i18n: Button on a page's row on the Languages screen: translate it with AI. */ intl.formatMessage({ id: "caaeo07p", defaultMessage: "Translate" })}
                         </Button>
                       </div>
                     </td>
@@ -349,6 +405,7 @@ function PagesMatrixTab({
 }
 
 function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: I18nOverview }) {
+  const intl = useIntl();
   const { data, loading, error, refetch } = useI18nMemory(siteId, true);
   const targetLocales = overview.locales.filter((l) => !l.isDefault);
   const [search, setSearch] = useState("");
@@ -404,7 +461,7 @@ function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: 
   };
 
   if (loading && !data) return <Skeleton lines={5} />;
-  if (error && !data) return <ErrorState compact title="Couldn’t load Translation Memory" error={error} onRetry={() => void refetch()} />;
+  if (error && !data) return <ErrorState compact title={/* i18n: Error on the Languages screen's Translation memory tab (glossary term: saved translations). */ intl.formatMessage({ id: "d0e0hv3z", defaultMessage: "Couldn’t load Translation Memory" })} error={error} onRetry={() => void refetch()} />;
 
   const entries = data?.entries ?? [];
   const q = search.trim().toLowerCase();
@@ -416,55 +473,112 @@ function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: 
 
   return (
     <div className="i18n-inline-stack">
-      {saveError ? <ErrorState compact title="Couldn’t save Translation Memory" error={saveError} /> : null}
+      {saveError ? <ErrorState compact title={/* i18n: Error on the Languages screen's Translation memory tab (glossary term: saved translations). */ intl.formatMessage({ id: "gbgrhi9j", defaultMessage: "Couldn’t save Translation Memory" })} error={saveError} /> : null}
       <p className="i18n-panel__lede">
-        Stored in <span className="g-mono">galley/i18n/memory.json</span>. Exact matches are reused automatically for <strong>0 AI credits ($0.00)</strong> and offered as one-click pills while editing manually.
+        {intl.formatMessage(
+          /* i18n: At the top of the Languages screen's Translation memory tab (glossary term: saved translations). {file}
+             is a file name in code type; <strong> is bold. “Pills” are the small buttons that insert a saved translation. */
+          { id: "dl1q7s7t", defaultMessage: "Stored in <code>{file}</code>. Exact matches are reused automatically for <strong>0 AI credits ($0.00)</strong> and offered as one-click pills while editing manually." },
+          {
+            file: /* i18n-ignore: a file name */ "galley/i18n/memory.json",
+            code: (chunks) => <span className="g-mono">{chunks}</span>,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          },
+        )}
       </p>
 
       <div className="i18n-add-form">
-        <Field label={`Source (${overview.config.defaultLocale})`}>
-          <Input value={newSource} onChange={(e) => setNewSource(e.target.value)} placeholder="Get in touch" />
+        <Field
+          label={intl.formatMessage(
+            // i18n: Label of the Translation memory tab's field for the original text. {code} is the default language's code (for example “en”).
+            { id: "i8ezht4t", defaultMessage: "Source ({code})" },
+            { code: overview.config.defaultLocale },
+          )}
+        >
+          <Input
+            value={newSource}
+            onChange={(e) => setNewSource(e.target.value)}
+            // i18n: Placeholder of the Translation memory tab's original text field: a sample phrase from a site, in the site's default language.
+            placeholder={intl.formatMessage({ id: "o9ju82b8", defaultMessage: "Get in touch" })}
+          />
         </Field>
-        <Field label="Target language">
+        <Field label={/* i18n: Label of the Translation memory tab's menu of the site's content languages. */ intl.formatMessage({ id: "iip50qc7", defaultMessage: "Target language" })}>
           <Select
-            aria-label="Target language for new memory entry"
+            // i18n: Screen reader name of the Translation memory tab's menu: the language of the saved translation being added.
+            aria-label={intl.formatMessage({ id: "dj936gua", defaultMessage: "Target language for new memory entry" })}
             options={(targetLocales.length ? targetLocales : overview.locales).map((l) => ({ value: l.code, label: `${l.label} (${l.code})` }))}
             value={newTargetLocale}
             onChange={(value) => setNewTargetLocale(value)}
           />
         </Field>
-        <Field label="Translation">
-          <Input value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="Ponte en contacto" />
+        <Field label={/* i18n: Label of the Translation memory tab's field for the translated text. */ intl.formatMessage({ id: "vb9v23cw", defaultMessage: "Translation" })}>
+          <Input
+            value={newTarget}
+            onChange={(e) => setNewTarget(e.target.value)}
+            // i18n: Placeholder of the Translation memory tab's translated text field: the sample “Get in touch” in another language (Spanish here). Use a language other than yours.
+            placeholder={intl.formatMessage({ id: "qbr2tktx", defaultMessage: "Ponte en contacto" })}
+          />
         </Field>
-        <Button variant="secondary" busy={saving} busyLabel="Saving…" disabled={!newSource.trim() || !newTarget.trim()} onClick={() => void addEntry()}>
-          Add segment
+        <Button
+          variant="secondary"
+          busy={saving}
+          // i18n: A Translation memory or Glossary add button while it saves.
+          busyLabel={intl.formatMessage({ id: "pdhdvu4k", defaultMessage: "Saving…" })}
+          disabled={!newSource.trim() || !newTarget.trim()}
+          onClick={() => void addEntry()}
+        >
+          {/* i18n: Button on the Translation memory tab that saves a pair of original and translated text (a segment). */ intl.formatMessage({ id: "n87s13x6", defaultMessage: "Add segment" })}
         </Button>
       </div>
 
       <div className="i18n-toolbar">
         <Select
-          aria-label="Filter memory by language"
-          options={[{ value: "all", label: "All languages" }, ...targetLocales.map((l) => ({ value: l.code, label: `${l.label} (${l.code})` }))]}
+          // i18n: Screen reader name of the Translation memory tab's language filter.
+          aria-label={intl.formatMessage({ id: "oqoks80n", defaultMessage: "Filter memory by language" })}
+          options={[
+            { value: "all", label: /* i18n: Option of the Translation memory tab's language filter: every content language of the site. */ intl.formatMessage({ id: "n411sjqx", defaultMessage: "All languages" }) },
+            ...targetLocales.map((l) => ({ value: l.code, label: `${l.label} (${l.code})` })),
+          ]}
           value={localeFilter}
           onChange={(value) => setLocaleFilter(value)}
         />
         <div className="i18n-toolbar__search">
-          <Input type="search" aria-label="Search memory" placeholder="Search saved segments…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input
+            type="search"
+            // i18n: Screen reader name of the Translation memory tab's search box.
+            aria-label={intl.formatMessage({ id: "acn8e6qs", defaultMessage: "Search memory" })}
+            // i18n: Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.
+            placeholder={intl.formatMessage({ id: "dcquq21v", defaultMessage: "Search saved segments…" })}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-        <Tag variant="outline">{entries.length.toLocaleString()} saved segments</Tag>
+        <Tag variant="outline">
+          {intl.formatMessage(
+            // i18n: Tag on the Translation memory tab: how many pairs of original and translated text (segments) are saved. {count} is the number. English says “segments” for any number.
+            { id: "wpyjt0h7", defaultMessage: "{count, plural, one {# saved segments} other {# saved segments}}" },
+            { count: entries.length },
+          )}
+        </Tag>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState compact title="No saved memory segments yet" body="Automatic translations fill Translation Memory automatically, or add recurring phrases above." />
+        <EmptyState
+          compact
+          // i18n: Empty state of the Translation memory tab (glossary term: saved translations).
+          title={intl.formatMessage({ id: "wz35cx5w", defaultMessage: "No saved memory segments yet" })}
+          // i18n: Empty state of the Translation memory tab. Translation Memory is a glossary term.
+          body={intl.formatMessage({ id: "po5i9qss", defaultMessage: "Automatic translations fill Translation Memory automatically, or add recurring phrases above." })}
+        />
       ) : (
         <div className="i18n-table-wrap">
           <table className="i18n-table">
             <thead>
               <tr>
-                <th>Pair</th>
-                <th>Source</th>
-                <th>Translation</th>
-                <th aria-label="Actions" />
+                <th>{/* i18n: Column heading of the Translation memory table: the two language codes, from and to. */ intl.formatMessage({ id: "awhoamr7", defaultMessage: "Pair" })}</th>
+                <th>{/* i18n: Column heading of the Translation memory table: the original text. */ intl.formatMessage({ id: "vw847a1i", defaultMessage: "Source" })}</th>
+                <th>{/* i18n: Column heading of the Translation memory table: the translated text. */ intl.formatMessage({ id: "nvj6ukjo", defaultMessage: "Translation" })}</th>
+                <th aria-label={/* i18n: Screen reader name of the column of buttons in a table on the Languages screen. */ intl.formatMessage({ id: "fa56h08k", defaultMessage: "Actions" })} />
               </tr>
             </thead>
             <tbody>
@@ -480,7 +594,7 @@ function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: 
                   <td>
                     <div className="i18n-row-actions">
                       <Button variant="quiet" size="sm" icon="trash" disabled={saving} onClick={() => void removeEntry(entry.id)}>
-                        Remove
+                        {/* i18n: Button on a Translation memory row that deletes that saved translation. */ intl.formatMessage({ id: "v3b8ys0j", defaultMessage: "Remove" })}
                       </Button>
                     </div>
                   </td>
@@ -495,6 +609,7 @@ function TranslationMemoryTab({ siteId, overview }: { siteId: string; overview: 
 }
 
 function GlossaryTab({ siteId, overview }: { siteId: string; overview: I18nOverview }) {
+  const intl = useIntl();
   const { data, loading, error, refetch } = useI18nGlossary(siteId, true);
   const targetLocales = overview.locales.filter((l) => !l.isDefault);
   const [term, setTerm] = useState("");
@@ -549,58 +664,92 @@ function GlossaryTab({ siteId, overview }: { siteId: string; overview: I18nOverv
   };
 
   if (loading && !data) return <Skeleton lines={4} />;
-  if (error && !data) return <ErrorState compact title="Couldn’t load glossary" error={error} onRetry={() => void refetch()} />;
+  if (error && !data) return <ErrorState compact title={/* i18n: Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation). */ intl.formatMessage({ id: "vs2hiz8g", defaultMessage: "Couldn’t load glossary" })} error={error} onRetry={() => void refetch()} />;
 
   const terms = data?.terms ?? [];
 
   return (
     <div className="i18n-inline-stack">
-      {saveError ? <ErrorState compact title="Couldn’t save glossary" error={saveError} /> : null}
+      {saveError ? <ErrorState compact title={/* i18n: Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation). */ intl.formatMessage({ id: "rb8iva2c", defaultMessage: "Couldn’t save glossary" })} error={saveError} /> : null}
       <p className="i18n-panel__lede">
-        Stored in <span className="g-mono">galley/i18n/glossary.json</span>. Brand names and preferred translations are injected into every automatic translation prompt.
+        {intl.formatMessage(
+          /* i18n: At the top of the Languages screen's Glossary tab (glossary term: the site's terms for translation).
+             {file} is a file name in code type. A prompt is what is sent to the AI. */
+          { id: "zuhwofx0", defaultMessage: "Stored in <code>{file}</code>. Brand names and preferred translations are injected into every automatic translation prompt." },
+          { file: /* i18n-ignore: a file name */ "galley/i18n/glossary.json", code: (chunks) => <span className="g-mono">{chunks}</span> },
+        )}
       </p>
 
       <div className="i18n-add-form">
-        <Field label="Term">
-          <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Galley" />
+        <Field label={/* i18n: Label of the Glossary tab's field for a word or name the site's translations treat a set way. */ intl.formatMessage({ id: "o0n9vp1e", defaultMessage: "Term" })}>
+          <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={/* i18n-ignore: a sample product name */ "Galley"} />
         </Field>
-        <Field label="Rule">
-          <Checkbox checked={doNotTranslate} onChange={setDoNotTranslate} label="Do not translate" />
+        <Field label={/* i18n: Label of the Glossary tab's choice of how a term is translated. */ intl.formatMessage({ id: "bfwaq2rq", defaultMessage: "Rule" })}>
+          <Checkbox
+            checked={doNotTranslate}
+            onChange={setDoNotTranslate}
+            // i18n: Checkbox on the Glossary tab: the term stays as it is in every translation.
+            label={intl.formatMessage({ id: "aovt753s", defaultMessage: "Do not translate" })}
+          />
         </Field>
         {!doNotTranslate && targetLocales.length > 0 ? (
           <>
-            <Field label="Language">
+            <Field label={/* i18n: Label of the Glossary tab's menu of the site's content languages (not this app's language). */ intl.formatMessage({ id: "rpegmyhd", defaultMessage: "Language" })}>
               <Select
-                aria-label="Glossary preferred language"
+                // i18n: Screen reader name of the Glossary tab's menu: the site's content language the preferred translation is for.
+                aria-label={intl.formatMessage({ id: "glbs1vgx", defaultMessage: "Glossary preferred language" })}
                 options={targetLocales.map((l) => ({ value: l.code, label: `${l.label} (${l.code})` }))}
                 value={preferredLocale}
                 onChange={(value) => setPreferredLocale(value)}
               />
             </Field>
-            <Field label="Preferred translation">
-              <Input value={preferredText} onChange={(e) => setPreferredText(e.target.value)} placeholder="Prueba" />
+            <Field label={/* i18n: Label of the Glossary tab's field for how the term should be translated into the chosen language. */ intl.formatMessage({ id: "ulvbgeti", defaultMessage: "Preferred translation" })}>
+              <Input
+                value={preferredText}
+                onChange={(e) => setPreferredText(e.target.value)}
+                // i18n: Placeholder of the Glossary tab's preferred translation field: a sample word in another language (Spanish here, “Prueba”, a test). Use a language other than yours.
+                placeholder={intl.formatMessage({ id: "qoq4re3y", defaultMessage: "Prueba" })}
+              />
             </Field>
           </>
         ) : null}
-        <Field label="Note (optional)">
-          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Product name" />
+        <Field label={/* i18n: Label of the Glossary tab's field for a note about the term, sent to the AI with it. */ intl.formatMessage({ id: "kvvqfyus", defaultMessage: "Note (optional)" })}>
+          <Input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            // i18n: Placeholder of the Glossary tab's note field: a sample note about a term.
+            placeholder={intl.formatMessage({ id: "acce8vjs", defaultMessage: "Product name" })}
+          />
         </Field>
-        <Button variant="secondary" busy={saving} busyLabel="Saving…" disabled={!term.trim()} onClick={() => void addTerm()}>
-          Add term
+        <Button
+          variant="secondary"
+          busy={saving}
+          // i18n: A Translation memory or Glossary add button while it saves.
+          busyLabel={intl.formatMessage({ id: "ksgjqg1p", defaultMessage: "Saving…" })}
+          disabled={!term.trim()}
+          onClick={() => void addTerm()}
+        >
+          {/* i18n: Button on the Glossary tab that adds the term. */ intl.formatMessage({ id: "ziufb2yw", defaultMessage: "Add term" })}
         </Button>
       </div>
 
       {terms.length === 0 ? (
-        <EmptyState compact title="No glossary terms yet" body="Add brand names, product names, or terminology rules to keep translations consistent." />
+        <EmptyState
+          compact
+          // i18n: Empty state of the Glossary tab (glossary term: the site's terms for translation).
+          title={intl.formatMessage({ id: "stv7uq82", defaultMessage: "No glossary terms yet" })}
+          // i18n: Empty state of the Glossary tab.
+          body={intl.formatMessage({ id: "u3cqle0w", defaultMessage: "Add brand names, product names, or terminology rules to keep translations consistent." })}
+        />
       ) : (
         <div className="i18n-table-wrap">
           <table className="i18n-table">
             <thead>
               <tr>
-                <th>Term</th>
-                <th>Rule</th>
-                <th>Note</th>
-                <th aria-label="Actions" />
+                <th>{/* i18n: Column heading of the Glossary table: the word or name. */ intl.formatMessage({ id: "ep6fyi79", defaultMessage: "Term" })}</th>
+                <th>{/* i18n: Column heading of the Glossary table: how the term is translated. */ intl.formatMessage({ id: "jd9s868u", defaultMessage: "Rule" })}</th>
+                <th>{/* i18n: Column heading of the Glossary table: the note about the term. */ intl.formatMessage({ id: "sci8fvg5", defaultMessage: "Note" })}</th>
+                <th aria-label={/* i18n: Screen reader name of the column of buttons in a table on the Languages screen. */ intl.formatMessage({ id: "e6j7d34b", defaultMessage: "Actions" })} />
               </tr>
             </thead>
             <tbody>
@@ -611,7 +760,7 @@ function GlossaryTab({ siteId, overview }: { siteId: string; overview: I18nOverv
                   </td>
                   <td>
                     {item.doNotTranslate ? (
-                      <Badge tone="info">Do not translate</Badge>
+                      <Badge tone="info">{/* i18n: Badge in the Glossary table: the term stays as it is in every translation. Keep it short. */ intl.formatMessage({ id: "ww0teesb", defaultMessage: "Do not translate" })}</Badge>
                     ) : item.translations && Object.keys(item.translations).length > 0 ? (
                       <div className="i18n-quick-picks">
                         {Object.entries(item.translations).map(([loc, val]) => (
@@ -621,17 +770,19 @@ function GlossaryTab({ siteId, overview }: { siteId: string; overview: I18nOverv
                         ))}
                       </div>
                     ) : (
-                      <Badge tone="neutral">Context note</Badge>
+                      <Badge tone="neutral">{/* i18n: Badge in the Glossary table: the term has only a note for the AI, no set translation. Keep it short. */ intl.formatMessage({ id: "wzrehg27", defaultMessage: "Context note" })}</Badge>
                     )}
                   </td>
                   <td>{item.note ?? "—"}</td>
                   <td>
                     <div className="i18n-row-actions">
                       <Button variant="secondary" size="sm" disabled={saving} onClick={() => void toggleDnt(item.id)}>
-                        {item.doNotTranslate ? "Allow translation" : "Keep verbatim"}
+                        {item.doNotTranslate
+                          ? /* i18n: Button on a Glossary row: let translations translate the term. */ intl.formatMessage({ id: "i6sm6ou3", defaultMessage: "Allow translation" })
+                          : /* i18n: Button on a Glossary row: keep the term exactly as written in every translation. */ intl.formatMessage({ id: "bt1bke3e", defaultMessage: "Keep verbatim" })}
                       </Button>
                       <Button variant="quiet" size="sm" icon="trash" disabled={saving} onClick={() => void removeTerm(item.id)}>
-                        Remove
+                        {/* i18n: Button on a Glossary row that deletes the term. */ intl.formatMessage({ id: "grlw3dvv", defaultMessage: "Remove" })}
                       </Button>
                     </div>
                   </td>
@@ -656,6 +807,7 @@ function RoutingSetupTab({
   canManage: boolean;
   onSaved: () => void;
 }) {
+  const intl = useIntl();
   const [strategy, setStrategy] = useState<I18nStrategy>(overview.config.strategy ?? "folder");
   const [prefixDefault, setPrefixDefault] = useState(Boolean(overview.config.prefixDefaultLocale));
   const [localizeSlugs, setLocalizeSlugs] = useState(overview.config.localizeSlugs !== false);
@@ -695,6 +847,7 @@ function RoutingSetupTab({
     }
   };
 
+  // i18n-ignore: code
   const snippet = `---\nimport { LocaleHead, LanguageSelector } from "@galleycms/astro/components";\n---\n<head>\n  <LocaleHead />\n</head>\n<header>\n  <LanguageSelector />\n</header>`;
 
   const copySnippet = () => {
@@ -707,18 +860,19 @@ function RoutingSetupTab({
   return (
     <div className="i18n-setup-grid">
       <section className="i18n-panel">
-        <h2 className="i18n-panel__title">URL slugs & file layout</h2>
+        <h2 className="i18n-panel__title">{/* i18n: Heading on the Languages screen's “Language selector & URLs” tab. Slugs are the last part of a page's address. */ intl.formatMessage({ id: "fkxfzq3e", defaultMessage: "URL slugs & file layout" })}</h2>
         <p className="i18n-panel__lede">
-          Controls how translated files are stored in Git and how localized URLs are built. Changes land in Proof.
+          {/* i18n: Under the “URL slugs & file layout” heading on the Languages screen. Git stays as it is; Proof is the screen of changes waiting to be published (glossary term). */ intl.formatMessage({ id: "yc2efvl4", defaultMessage: "Controls how translated files are stored in Git and how localized URLs are built. Changes land in Proof." })}
         </p>
-        {error ? <ErrorState compact title="Couldn’t update language settings" error={error} /> : null}
-        <Field label="File organization">
+        {error ? <ErrorState compact title={/* i18n: Error on the Languages screen when its address and file settings can't be saved. */ intl.formatMessage({ id: "lxgsmafl", defaultMessage: "Couldn’t update language settings" })} error={error} /> : null}
+        <Field label={/* i18n: Label of the menu of how translated pages' files are laid out in the site. */ intl.formatMessage({ id: "wzgh5f6u", defaultMessage: "File organization" })}>
           <Select
-            aria-label="File organization strategy"
+            // i18n: Screen reader name of the menu of how translated pages' files are laid out in the site.
+            aria-label={intl.formatMessage({ id: "gp3248q3", defaultMessage: "File organization strategy" })}
             disabled={!canManage}
             options={[
-              { value: "folder", label: "Folder per language (es/precios.md)" },
-              { value: "suffix", label: "Filename suffix (precios.es.md)" },
+              { value: "folder", label: /* i18n: Option of the file organization menu: one folder per language. The file path is an example: keep it, or use a translated page name. */ intl.formatMessage({ id: "yhjrvty1", defaultMessage: "Folder per language (es/precios.md)" }) },
+              { value: "suffix", label: /* i18n: Option of the file organization menu: the language code in each file's name. The file name is an example: keep it, or use a translated page name. */ intl.formatMessage({ id: "t53zvgxd", defaultMessage: "Filename suffix (precios.es.md)" }) },
             ]}
             value={strategy}
             onChange={(value) => setStrategy(value as I18nStrategy)}
@@ -728,24 +882,47 @@ function RoutingSetupTab({
           checked={localizeSlugs}
           disabled={!canManage}
           onChange={setLocalizeSlugs}
-          label="Localize URL slugs"
-          description="Translate page slugs per language (/pricing/ ↔ /es/precios/). Home pages always stay at /<locale>/."
+          // i18n: Switch on the Languages screen: give each language's pages addresses in that language.
+          label={intl.formatMessage({ id: "oc4693ie", defaultMessage: "Localize URL slugs" })}
+          description={intl.formatMessage(
+            /* i18n: Under the “Localize URL slugs” switch. The addresses are an English one and its Spanish one; you may use an
+               example in your language. {home} is the address pattern of a language's home page, /<locale>/, in code. */
+            { id: "kzr9wwwo", defaultMessage: "Translate page slugs per language (/pricing/ ↔ /es/precios/). Home pages always stay at {home}." },
+            { home: /* i18n-ignore: an address pattern */ "/<locale>/" },
+          )}
         />
         <Toggle
           checked={prefixDefault}
           disabled={!canManage}
           onChange={setPrefixDefault}
-          label={`Prefix default language (/${overview.config.defaultLocale}/…)`}
-          description="Off keeps the default language at the root (/pricing/); on puts every language under its own prefix."
+          label={intl.formatMessage(
+            // i18n: Switch on the Languages screen: put the default language's pages under its own prefix too. {code} is that language's code (for example “en”).
+            { id: "j3p68z0d", defaultMessage: "Prefix default language (/{code}/…)" },
+            { code: overview.config.defaultLocale },
+          )}
+          // i18n: Under the “Prefix default language” switch. /pricing/ is a sample address.
+          description={intl.formatMessage({ id: "ckyti1u5", defaultMessage: "Off keeps the default language at the root (/pricing/); on puts every language under its own prefix." })}
         />
         {canManage ? (
           <div className="i18n-quick-picks">
-            <Button variant="secondary" busy={saving} busyLabel="Saving…" onClick={() => void save(false)}>
-              Save URL settings
+            <Button
+              variant="secondary"
+              busy={saving}
+              // i18n: The Save URL settings button while it saves.
+              busyLabel={intl.formatMessage({ id: "kqzgae4t", defaultMessage: "Saving…" })}
+              onClick={() => void save(false)}
+            >
+              {/* i18n: Button on the Languages screen that saves the address and file settings. */ intl.formatMessage({ id: "tqfjs4b7", defaultMessage: "Save URL settings" })}
             </Button>
             {overview.hasAstroConfig ? (
-              <Button variant="secondary" busy={syncingAstro} busyLabel="Syncing…" onClick={() => void save(true)}>
-                Sync Astro i18n config
+              <Button
+                variant="secondary"
+                busy={syncingAstro}
+                // i18n: The Sync Astro i18n config button while it writes.
+                busyLabel={intl.formatMessage({ id: "f5fx8v5v", defaultMessage: "Syncing…" })}
+                onClick={() => void save(true)}
+              >
+                {/* i18n: Button on the Languages screen that writes these language settings into the site's Astro config file too. Astro stays as it is; i18n is the usual short form of internationalization. */ intl.formatMessage({ id: "pqvdvnnu", defaultMessage: "Sync Astro i18n config" })}
               </Button>
             ) : null}
           </div>
@@ -753,16 +930,36 @@ function RoutingSetupTab({
       </section>
 
       <section className="i18n-panel">
-        <h2 className="i18n-panel__title">Language selector & hreflang tags</h2>
+        <h2 className="i18n-panel__title">{/* i18n: Heading on the Languages screen: adding a language menu and hreflang tags (code that tells search engines about each language's version of a page) to the site. hreflang stays as it is. */ intl.formatMessage({ id: "asrvfdlc", defaultMessage: "Language selector & hreflang tags" })}</h2>
         <p className="i18n-panel__lede">
-          Drop <span className="g-mono">&lt;LocaleHead /&gt;</span> into your layout <span className="g-mono">&lt;head&gt;</span> for automatic <span className="g-mono">hreflang</span> links (including <span className="g-mono">x-default</span>) and <span className="g-mono">&lt;LanguageSelector /&gt;</span> into your header or footer. Both read <span className="g-mono">galley/i18n/manifest.json</span> so translated slugs link directly to their counterparts.
+          {intl.formatMessage(
+            /* i18n: Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead}
+               and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and
+               {xDefault} are link attributes, {manifest} is a file name. */
+            {
+              id: "gw4cgpuq",
+              defaultMessage:
+                "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
+            },
+            {
+              localeHead: /* i18n-ignore: code */ "<LocaleHead />",
+              head: /* i18n-ignore: code */ "<head>",
+              hreflang: /* i18n-ignore: code */ "hreflang",
+              xDefault: /* i18n-ignore: code */ "x-default",
+              languageSelector: /* i18n-ignore: code */ "<LanguageSelector />",
+              manifest: /* i18n-ignore: a file name */ "galley/i18n/manifest.json",
+              code: (chunks) => <span className="g-mono">{chunks}</span>,
+            },
+          )}
         </p>
         <pre className="i18n-code">
           <code>{snippet}</code>
         </pre>
         <div>
           <Button variant="secondary" size="sm" icon="copy" onClick={copySnippet}>
-            {copied ? "Copied" : "Copy Astro snippet"}
+            {copied
+              ? /* i18n: The Copy Astro snippet button for a moment after it copied. */ intl.formatMessage({ id: "ktyz94th", defaultMessage: "Copied" })
+              : /* i18n: Button that copies the code above (for an Astro site; Astro stays as it is). */ intl.formatMessage({ id: "uboe3lgx", defaultMessage: "Copy Astro snippet" })}
           </Button>
         </div>
       </section>
@@ -772,6 +969,7 @@ function RoutingSetupTab({
 
 /** /sites/:siteId/languages — Languages, coverage matrix, TM, Glossary & Astro selector setup. */
 export function LanguagesScreen() {
+  const intl = useIntl();
   const { siteId = "" } = useParams();
   const may = useMay();
   const canManage = may("PUT /api/sites/:siteId/i18n/config");
@@ -785,7 +983,9 @@ export function LanguagesScreen() {
     scopeLabel?: string;
   }>({ open: false });
 
-  useTopBar({ crumbs: [{ label: "Languages" }] });
+  // i18n: Heading, breadcrumb and window title of Languages, the screen for the site's content languages (glossary term; not this app's Language setting).
+  const screenName = intl.formatMessage({ id: "dr3bqmmr", defaultMessage: "Languages" });
+  useTopBar({ crumbs: [{ label: screenName }] });
 
   const refreshAll = () => {
     invalidate(i18nKeys.overview(siteId));
@@ -820,7 +1020,7 @@ export function LanguagesScreen() {
     return (
       <div className="app-screen" aria-busy="true">
         <div className="app-screen__inner">
-          <PageHeader title="Languages" />
+          <PageHeader title={screenName} />
           <Skeleton lines={6} />
         </div>
       </div>
@@ -831,8 +1031,8 @@ export function LanguagesScreen() {
     return (
       <div className="app-screen">
         <div className="app-screen__inner">
-          <PageHeader title="Languages" />
-          <ErrorState title="Couldn’t load languages" error={error} onRetry={() => void refetch()} />
+          <PageHeader title={screenName} />
+          <ErrorState title={/* i18n: Error on the Languages screen when the site's content languages can't be read. */ intl.formatMessage({ id: "lj5d7215", defaultMessage: "Couldn’t load languages" })} error={error} onRetry={() => void refetch()} />
         </div>
       </div>
     );
@@ -846,7 +1046,7 @@ export function LanguagesScreen() {
 
   const addLanguage = canManage ? (
     <Button variant="secondary" icon="plus" onClick={() => setAddOpen(true)}>
-      Add language
+      {/* i18n: Button on the Languages screen that opens the Add a language dialog (a content language of the site). */ intl.formatMessage({ id: "agcz8rd1", defaultMessage: "Add language" })}
     </Button>
   ) : null;
 
@@ -854,14 +1054,15 @@ export function LanguagesScreen() {
     <div className="app-screen">
       <div className="app-screen__inner">
         <PageHeader
-          title="Languages"
-          description="Translate pages, edit them beside the original, and keep each language’s addresses in step."
+          title={screenName}
+          // i18n: Under the Languages screen's heading.
+          description={intl.formatMessage({ id: "pqbmyhlz", defaultMessage: "Translate pages, edit them beside the original, and keep each language’s addresses in step." })}
           actions={
             targetLocales.length ? (
               <>
                 {addLanguage}
                 <Button variant="secondary" icon="languages" onClick={() => setTranslateState({ open: true })}>
-                  Translate site…
+                  {/* i18n: Button on the Languages screen that opens the dialog to translate the whole site with AI. */ intl.formatMessage({ id: "esyxdfe0", defaultMessage: "Translate site…" })}
                 </Button>
               </>
             ) : null
@@ -871,11 +1072,16 @@ export function LanguagesScreen() {
         <div className="i18n-screen">
           {overview.astroDetected ? (
             <p className="i18n-panel__lede">
-              Detected {overview.locales.length} languages automatically from <span className="g-mono">astro.config.*</span>.
+              {intl.formatMessage(
+                /* i18n: On the Languages screen when the site's languages were read from its Astro config. {count} is how many;
+                   English says “languages” for any number. {file} is the config file's name pattern, in code type. */
+                { id: "y6iiwc8s", defaultMessage: "{count, plural, one {Detected # languages automatically from <code>{file}</code>.} other {Detected # languages automatically from <code>{file}</code>.}}" },
+                { count: overview.locales.length, file: /* i18n-ignore: a file name pattern */ "astro.config.*", code: (chunks) => <span className="g-mono">{chunks}</span> },
+              )}
             </p>
           ) : null}
 
-          <section className="i18n-cards" aria-label="Configured languages">
+          <section className="i18n-cards" aria-label={/* i18n: Screen reader name of the Languages screen's cards, one per content language of the site. */ intl.formatMessage({ id: "zkoslnz0", defaultMessage: "Configured languages" })}>
             {overview.locales.map((locale: I18nLocaleSummary) => {
               const translatedPct = locale.total > 0 ? Math.round((locale.translated / locale.total) * 100) : 100;
               const outdatedPct = locale.total > 0 ? Math.round((locale.outdated / locale.total) * 100) : 0;
@@ -890,10 +1096,14 @@ export function LanguagesScreen() {
                         <span className="g-mono">{locale.code}</span>
                         <span>·</span>
                         <span className="g-mono">{locale.urlPattern}</span>
-                        {locale.direction === "rtl" ? <Tag variant="outline">RTL</Tag> : null}
+                        {locale.direction === "rtl" ? <Tag variant="outline">{/* i18n-ignore: an acronym kept in every language (right to left) */}RTL</Tag> : null}
                       </div>
                     </div>
-                    {locale.isDefault ? <Badge tone="info">Default</Badge> : <Badge tone={pendingCount === 0 ? "success" : "neutral"}>{locale.percent}%</Badge>}
+                    {locale.isDefault ? (
+                      <Badge tone="info">{/* i18n: Badge on the Languages screen's card for the site's default content language. Keep it short. */ intl.formatMessage({ id: "fqr86nap", defaultMessage: "Default" })}</Badge>
+                    ) : (
+                      <Badge tone={pendingCount === 0 ? "success" : "neutral"}>{locale.percent}%</Badge>
+                    )}
                   </div>
 
                   {locale.isDefault ? null : (
@@ -904,18 +1114,48 @@ export function LanguagesScreen() {
                       </div>
 
                       <div className="i18n-card__stats">
-                        <span>{locale.translated} translated</span>
-                        {locale.outdated > 0 ? <span>· {locale.outdated} outdated</span> : null}
-                        {locale.missing > 0 ? <span>· {locale.missing} missing</span> : null}
+                        <span>
+                          {intl.formatMessage(
+                            // i18n: On a language's card on the Languages screen. {count} is how many pages have an up-to-date translation.
+                            { id: "si1wmlfp", defaultMessage: "{count, plural, one {# translated} other {# translated}}" },
+                            { count: locale.translated },
+                          )}
+                        </span>
+                        {locale.outdated > 0 ? (
+                          <span>
+                            ·{" "}
+                            {intl.formatMessage(
+                              // i18n: On a language's card on the Languages screen. {count} is how many pages have a translation made from an older version of the original.
+                              { id: "ynaeu0in", defaultMessage: "{count, plural, one {# outdated} other {# outdated}}" },
+                              { count: locale.outdated },
+                            )}
+                          </span>
+                        ) : null}
+                        {locale.missing > 0 ? (
+                          <span>
+                            ·{" "}
+                            {intl.formatMessage(
+                              // i18n: On a language's card on the Languages screen. {count} is how many pages have no translation yet.
+                              { id: "qxvjp4n0", defaultMessage: "{count, plural, one {# missing} other {# missing}}" },
+                              { count: locale.missing },
+                            )}
+                          </span>
+                        ) : null}
                       </div>
 
                       <div className="i18n-card__actions">
                         <Button variant="secondary" size="sm" onClick={() => setTranslateState({ open: true, locales: [locale.code] })}>
-                          {pendingCount > 0 ? `Translate ${pendingCount} missing…` : "Re-translate…"}
+                          {pendingCount > 0
+                            ? intl.formatMessage(
+                                // i18n: Button on a language's card that opens the translate dialog for that language. {count} is how many pages are missing or outdated.
+                                { id: "oa6xu2xb", defaultMessage: "{count, plural, one {Translate # missing…} other {Translate # missing…}}" },
+                                { count: pendingCount },
+                              )
+                            : /* i18n: Button on a language's card, when every page is translated: opens the translate dialog to translate again. */ intl.formatMessage({ id: "doy6amfh", defaultMessage: "Re-translate…" })}
                         </Button>
                         {canManage ? (
                           <Button variant="quiet" size="sm" onClick={() => void handleRemoveLocale(locale.code)}>
-                            Remove
+                            {/* i18n: Button on a language's card that removes the language from the site's settings. */ intl.formatMessage({ id: "bwjyd04b", defaultMessage: "Remove" })}
                           </Button>
                         ) : null}
                       </div>
@@ -928,22 +1168,31 @@ export function LanguagesScreen() {
 
           {targetLocales.length === 0 ? (
             <EmptyState
-              title="Add a second language to start translating"
-              body="Every page then appears here with its translation and its address in that language."
+              // i18n: Empty state of the Languages screen while the site has only one content language.
+              title={intl.formatMessage({ id: "wk9cc8r6", defaultMessage: "Add a second language to start translating" })}
+              // i18n: Empty state of the Languages screen while the site has only one content language.
+              body={intl.formatMessage({ id: "szctv3n4", defaultMessage: "Every page then appears here with its translation and its address in that language." })}
               actions={addLanguage}
             />
           ) : (
             <div>
               <Tabs
-                label="Language workspace"
+                // i18n: Screen reader name of the Languages screen's tabs.
+                label={intl.formatMessage({ id: "tt0tozz2", defaultMessage: "Language workspace" })}
                 idBase="i18n"
                 value={tab}
                 onChange={(next) => setTab(next as TabId)}
                 items={[
-                  { id: "pages", label: "Pages", count: needsAttentionCount > 0 ? needsAttentionCount : overview.totalSourcePages, quietCount: needsAttentionCount === 0 },
-                  { id: "memory", label: "Translation memory", count: overview.memoryCount, quietCount: true },
-                  { id: "glossary", label: "Glossary", count: overview.glossaryCount, quietCount: true },
-                  { id: "setup", label: "Language selector & URLs" },
+                  {
+                    id: "pages",
+                    // i18n: Tab on the Languages screen: every page and its translation. Keep it short.
+                    label: intl.formatMessage({ id: "rrxzcu7l", defaultMessage: "Pages" }),
+                    count: needsAttentionCount > 0 ? needsAttentionCount : overview.totalSourcePages,
+                    quietCount: needsAttentionCount === 0,
+                  },
+                  { id: "memory", label: /* i18n: Tab on the Languages screen. Glossary term (saved pairs of original and translated text). Keep it short. */ intl.formatMessage({ id: "j0qswfyy", defaultMessage: "Translation memory" }), count: overview.memoryCount, quietCount: true },
+                  { id: "glossary", label: /* i18n: Tab on the Languages screen. Glossary term (the site's terms that translations keep or render a set way). Keep it short. */ intl.formatMessage({ id: "onixflbs", defaultMessage: "Glossary" }), count: overview.glossaryCount, quietCount: true },
+                  { id: "setup", label: /* i18n: Tab on the Languages screen: the site's language menu and the addresses of each language's pages. Keep it short. */ intl.formatMessage({ id: "m0lnqnl2", defaultMessage: "Language selector & URLs" }) },
                 ]}
               />
 

@@ -28,7 +28,10 @@ Run them in `packages/web`.
 - `pnpm i18n:compile` writes `en-XA.json`.
 - `pnpm i18n:check` runs in `pnpm test`. It fails when the extraction is out of date, or a
   translation is malformed, doesn't parse, takes other values or tags than its English, or is stale
-  without being a draft. With `--strict` it also fails on missing, extra, stale and draft
+  without being a draft. It also fails an English plural whose `one` branch says no number
+  (`one {Read it}`): that means exactly one, but in Russian and Ukrainian `one` also covers 21, 31
+  and 101, so write `=1 {Read it}`. A `one` branch with `#` is right. A word that agrees with a
+  number shown outside the message takes `=1` too, with a note asking for every plural form. With `--strict` it also fails on missing, extra, stale and draft
   translations. A missing translation falls back to English at runtime.
 - `pnpm i18n:restamp <tag> <id>…` is for a reviewer who checked those translations against
   today's English: it sets their `source` to its hash, and with `--reviewed` drops their `draft`.
