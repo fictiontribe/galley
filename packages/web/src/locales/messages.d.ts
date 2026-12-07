@@ -46,6 +46,7 @@ declare global {
       "i38gl5yw": { count: number };
       "i49nen16": {};
       "iavxkf6w": {};
+      "ibn984c6": { language: MessageValue };
       "icnzqcaf": { count: number };
       "igcjse92": {};
       "igza3m5g": { collections: number; pages: number };
@@ -87,6 +88,7 @@ declare global {
       "qlp6dfok": {};
       "qxyngf5k": { count: number };
       "qyghb05w": {};
+      "r5ceky1c": { language: MessageValue };
       "rmb1rmgr": { count: number };
       "sb3ipix7": {};
       "sgswqv74": { count: number };

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
+import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
 
 describe("which language the editor shows", () => {
   const own = (language: AppLanguage | null) => ({ own: language, installDefault: null });
+  // The matching rules below, with every language finished (today only English is, so the browser picks nothing else).
+  const all: ReadonlySet<AppLanguage> = new Set(APP_LANGUAGES);
 
   it("is the saved choice, else the browser's, else English (local mode)", () => {
     expect(resolveLanguage(own("ja"), ["ru-RU", "en"])).toBe("ja");
-    expect(resolveLanguage(own(null), ["ru-RU", "en"])).toBe("ru");
+    expect(resolveLanguage(own(null), ["ru-RU", "en"], all)).toBe("ru");
     expect(resolveLanguage(own(null), ["de-DE", "nl"])).toBe("en");
     expect(resolveLanguage(own(null), [])).toBe("en");
     expect(resolveLanguage(own(PSEUDO_LANGUAGE), ["fr"])).toBe(PSEUDO_LANGUAGE);
@@ -15,29 +17,44 @@ describe("which language the editor shows", () => {
   it("on a hosted install, is the person's own choice, else the install's default, else the browser's, else English", () => {
     expect(resolveLanguage({ own: "ja", installDefault: "es" }, ["ru"])).toBe("ja");
     expect(resolveLanguage({ own: null, installDefault: "es" }, ["ru"])).toBe("es");
-    expect(resolveLanguage({ own: null, installDefault: null }, ["ru"])).toBe("ru");
+    expect(resolveLanguage({ own: null, installDefault: null }, ["ru"], all)).toBe("ru");
     expect(resolveLanguage({ own: null, installDefault: null }, ["de"])).toBe("en");
   });
 
   it("matches the browser's first language the app has, in any region", () => {
-    expect(matchBrowserLanguage(["de", "es-MX", "fr"])).toBe("es");
-    expect(matchBrowserLanguage(["pt-PT"])).toBe("pt-BR");
-    expect(matchBrowserLanguage(["pt-BR"])).toBe("pt-BR");
-    expect(matchBrowserLanguage(["uk-UA"])).toBe("uk");
-    expect(matchBrowserLanguage(["en-GB"])).toBe("en");
+    expect(matchBrowserLanguage(["de", "es-MX", "fr"], all)).toBe("es");
+    expect(matchBrowserLanguage(["pt-PT"], all)).toBe("pt-BR");
+    expect(matchBrowserLanguage(["pt-BR"], all)).toBe("pt-BR");
+    expect(matchBrowserLanguage(["uk-UA"], all)).toBe("uk");
+    expect(matchBrowserLanguage(["en-GB"], all)).toBe("en");
+  });
+
+  it("takes only a finished language from the browser: a preview one is used only when chosen", () => {
+    expect(matchBrowserLanguage(["ru-RU"])).toBeNull();
+    expect(matchBrowserLanguage(["ru-RU", "en-GB"])).toBe("en");
+    expect(resolveLanguage(own(null), ["ja-JP", "fr"])).toBe("en");
+    expect(resolveLanguage(own("ru"), ["en"])).toBe("ru");
+    expect(resolveLanguage({ own: null, installDefault: "uk" }, ["en"])).toBe("uk");
+    expect(matchBrowserLanguage(["ja-JP", "fr"], new Set<AppLanguage>(["en", "fr"]))).toBe("fr");
+  });
+
+  it("marks every language but English and the pseudo-language as a preview until it is finished", () => {
+    expect(APP_LANGUAGES.filter((language) => isPreviewLanguage(language))).toEqual(APP_LANGUAGES.filter((language) => language !== "en"));
+    expect(isPreviewLanguage(PSEUDO_LANGUAGE)).toBe(false);
+    expect(isPreviewLanguage("ru", new Set<AppLanguage>(["en", "ru"]))).toBe(false);
   });
 
   it("tells Simplified Chinese from Traditional", () => {
-    expect(matchBrowserLanguage(["zh-CN"])).toBe("zh-Hans");
-    expect(matchBrowserLanguage(["zh"])).toBe("zh-Hans");
-    expect(matchBrowserLanguage(["zh-Hans-SG"])).toBe("zh-Hans");
-    expect(matchBrowserLanguage(["zh-TW", "ja"])).toBe("ja");
-    expect(matchBrowserLanguage(["zh-Hant"])).toBeNull();
+    expect(matchBrowserLanguage(["zh-CN"], all)).toBe("zh-Hans");
+    expect(matchBrowserLanguage(["zh"], all)).toBe("zh-Hans");
+    expect(matchBrowserLanguage(["zh-Hans-SG"], all)).toBe("zh-Hans");
+    expect(matchBrowserLanguage(["zh-TW", "ja"], all)).toBe("ja");
+    expect(matchBrowserLanguage(["zh-Hant"], all)).toBeNull();
   });
 
   it("never picks the pseudo-language from the browser, and skips tags that aren't tags", () => {
-    expect(matchBrowserLanguage(["en-XA"])).toBeNull();
-    expect(matchBrowserLanguage(["not a tag!", "fr-CA"])).toBe("fr");
+    expect(matchBrowserLanguage(["en-XA"], all)).toBeNull();
+    expect(matchBrowserLanguage(["not a tag!", "fr-CA"], all)).toBe("fr");
   });
 
   it("runs every language left to right", () => {
