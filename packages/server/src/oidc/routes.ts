@@ -12,6 +12,8 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as oauth from "oauth4webapi";
 import { z } from "zod";
 import { GalleyError, say } from "@galley/core";
+import { recipientLanguage } from "@galley/core/messages";
+import { accountLanguage } from "../language";
 import { identityLinkedEmail, MAX_INSTALL_PASSWORD_LENGTH, PASSWORDS_OFF, ROLE_NAMES, type AccountRole } from "@galley/core/install";
 import { deliverMail, ownPasswordThroughGate, signInAs } from "../accounts-routes";
 import { clientAddress, clientKeyOf, LoginLimiter, sameSignature } from "../auth";
@@ -398,7 +400,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     );
     // Said to the address the account had, where this server e-mails: a link someone else made is noticed.
     if (account.email) {
-      void deliverMail(ctx, identityLinkedEmail({ to: account.email, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin, provider: provider.config.name }), `the notice that ${named(linked)} now signs in through ${provider.config.name}`);
+      void deliverMail(ctx, identityLinkedEmail({ to: account.email, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin, provider: provider.config.name }, recipientLanguage(accountLanguage(ctx, linked.id))), `the notice that ${named(linked)} now signs in through ${provider.config.name}`);
     }
     // Every session of the account ended, this one too: a provider session takes its place.
     signInAs(c, ctx, linked.id, { kind: "provider", lastsMs: provider.config.sessionHours * 60 * 60_000 });

@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { BUILD_MODE_REFUSAL, hashPassword, OWN_EMAIL_REFUSAL, REVOKED_SESSIONS_KEPT, ROLE_REFUSAL, SESSION_LIFETIME_MS, SITE_SETTINGS_REFUSAL, type AccountSession } from "@galley/core/install";
 import type { PublishResult } from "@galley/core/types";
 import { TOO_MANY_SIGN_INS } from "../src/accounts-routes";
@@ -146,7 +147,7 @@ describe("sign-in limits", () => {
     const held = await attempt("sam@example.com", PASSWORD, "203.0.113.1");
 
     expect(held.status).toBe(429);
-    expect(held.body.error.message).toBe(TOO_MANY_SIGN_INS);
+    expect(held.body.error.message).toBe(englishOf(TOO_MANY_SIGN_INS));
     expect((await attempt("sam@example.com", PASSWORD, "203.0.113.9")).status).toBe(200);
   }, 120_000);
 

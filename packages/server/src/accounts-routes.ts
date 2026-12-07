@@ -55,6 +55,8 @@ import {
 } from "./auth";
 import { realClock, SignInGate, type Outcome, type Ticket } from "./sign-in-gate";
 import { GalleyError, say } from "@galley/core";
+import { recipientLanguage, type Said } from "@galley/core/messages";
+import { accountLanguage } from "./language";
 import { AuthError, forbidden, invalid, notFound, RateLimitError } from "./errors";
 import { MAX_STREAMS_PER_ACCOUNT, type StreamAccess, type StreamLimits } from "./events";
 import type { RouteContext, RouteTable } from "./routes";
@@ -83,21 +85,26 @@ export type AccountsRouteKey = Extract<
 >;
 
 /** Too many attempts from one address (or one network). */
-export const TOO_MANY_SIGN_INS = "Too many sign-in attempts. Wait a minute, then try again.";
+export const TOO_MANY_SIGN_INS = say({ id: "rx7v0lni", defaultMessage: "Too many sign-in attempts. Wait a minute, then try again." });
 /** Too many wrong attempts for one e-mail from one address. The same for an e-mail nobody has. */
-export const TOO_MANY_FOR_EMAIL = `Too many sign-in attempts for that e-mail. Wait ${EMAIL_LOGIN_WINDOW_MS / 60_000} minutes, then try again.`;
+export const TOO_MANY_FOR_EMAIL = say({ id: "o29rycsv", defaultMessage: "Too many sign-in attempts for that e-mail. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again." }, { minutes: EMAIL_LOGIN_WINDOW_MS / 60_000 });
 /** Too many attempts for one e-mail waiting their turn, from anywhere. The same for an e-mail nobody has. */
-export const EMAIL_BUSY =
-  "That e-mail has more sign-in attempts waiting than can be checked right now. Wait a minute, then try again. A browser you have signed in on before isn't held up, and a one-time link always works.";
+export const EMAIL_BUSY = say({
+  id: "vissv9kv",
+  defaultMessage:
+    "That e-mail has more sign-in attempts waiting than can be checked right now. Wait a minute, then try again. A browser you have signed in on before isn't held up, and a one-time link always works.",
+});
 /** More sign-ins being checked across the whole editor than it takes at once. */
-export const SIGN_INS_BUSY = "This editor is checking a lot of sign-ins right now. Wait a moment, then try again.";
+export const SIGN_INS_BUSY = say({ id: "vrmq94ex", defaultMessage: "This editor is checking a lot of sign-ins right now. Wait a moment, then try again." });
 /** A password check other than signing in (your own current password), refused for its address. */
 export const TOO_MANY_ATTEMPTS = say({ id: "oxfb7cvv", defaultMessage: "Too many attempts. Wait a minute, then try again." });
 /** The key the owner who has no e-mail yet is counted under: nothing typed into the e-mail field can be it. */
 const NO_EMAIL = "\u0000(no e-mail)";
 
+// i18n: Sign-in refused for the owner who has no e-mail yet, who signs in with a password alone.
+const PASSWORD_REFUSED = say({ id: "zlgv9hpb", defaultMessage: "That password isn't right. Check it and try again." });
 /** The same sentence for an unknown e-mail, a wrong password and a switched-off account. */
-export const SIGN_IN_REFUSED = "That e-mail and password don't match an account here. Check them and try again.";
+export const SIGN_IN_REFUSED = say({ id: "g7df9wwb", defaultMessage: "That e-mail and password don't match an account here. Check them and try again." });
 /** How long an owner's request waits for the mail server before answering without it (`emailed: false`). */
 export const MAIL_WAIT_MS = 15_000;
 
@@ -252,12 +259,12 @@ function knownBrowserFor(c: Context, ctx: RouteContext, install: Install, email:
 }
 
 /** A password check refused before it ran: the sentence for why. */
-function refusalFor(refused: Exclude<Outcome<unknown>["refused"], null>): string {
+function refusalFor(refused: Exclude<Outcome<unknown>["refused"], null>): Said {
   return refused === "client" ? TOO_MANY_SIGN_INS : refused === "pair" ? TOO_MANY_FOR_EMAIL : refused === "email" ? EMAIL_BUSY : SIGN_INS_BUSY;
 }
 
 /** Reserves one password check for this request's client, before anything is awaited; a plain refusal past its limits. */
-function reserveCheck(c: Context, ctx: RouteContext, message: string, what: string): Ticket {
+function reserveCheck(c: Context, ctx: RouteContext, message: Said, what: string): Ticket {
   const ticket = limitsOf(ctx).gate.reserve(clientKeyOf(c, Boolean(ctx.options.trustProxy)));
 
   if (!ticket) {
@@ -313,7 +320,7 @@ function linkUrl(address: string, kind: LinkPreview["kind"], secret: string): st
  */
 function tellOldAddress(c: Context, ctx: RouteContext, old: string, account: Account): void {
   if (!old) return;
-  void deliver(ctx, emailChangedEmail({ to: old, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin }), `the notice to ${named(account)}'s previous address that their e-mail changed`);
+  void deliver(ctx, emailChangedEmail({ to: old, product: ctx.options.brand.productName, address: ctx.options.publicOrigin ?? new URL(c.req.url).origin }, recipientLanguage(accountLanguage(ctx, account.id))), `the notice to ${named(account)}'s previous address that their e-mail changed`);
 }
 
 /** Sends one message where this server e-mails links (outgoing e-mail and its public address); false when it doesn't, or it failed (logged). */
@@ -397,7 +404,7 @@ export async function signInWithAccount(c: Context, ctx: RouteContext): Promise<
               ? `A sign-in to ${named(result.account!)} from ${client} failed: wrong password.`
               : `A sign-in from ${client} failed: no account has that e-mail.`
       );
-      throw new AuthError(address === null ? "That password isn't right. Check it and try again." : SIGN_IN_REFUSED);
+      throw new AuthError(address === null ? PASSWORD_REFUSED : SIGN_IN_REFUSED);
     }
     signInAs(c, ctx, result.account.id);
     await install.people.noteSignIn(result.account.id).catch((error: unknown) => audit(ctx, `When ${named(result.account)} last signed in couldn't be saved: ${error instanceof Error ? error.message : String(error)}`));
@@ -614,13 +621,13 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
           (error: unknown) => ({ ok: false as const, error })
         );
       const address = account.email || null;
-      const outcome = ticket ? await limitsOf(ctx).gate.checkPassword(ticket, address ?? NO_EMAIL, knownBrowserFor(c, ctx, install, address), update, (done) => !done.ok && done.error instanceof GalleyError && done.error.message === WRONG_CURRENT_PASSWORD) : { refused: null, value: await update() };
+      const outcome = ticket ? await limitsOf(ctx).gate.checkPassword(ticket, address ?? NO_EMAIL, knownBrowserFor(c, ctx, install, address), update, (done) => !done.ok && done.error instanceof GalleyError && done.error.says(WRONG_CURRENT_PASSWORD)) : { refused: null, value: await update() };
 
       if (outcome.refused !== null) throw new RateLimitError(refusalFor(outcome.refused));
       if (!outcome.value.ok) {
         const { error } = outcome.value;
 
-        if (error instanceof GalleyError && error.message === WRONG_CURRENT_PASSWORD) audit(ctx, `An e-mail change for ${named(account)} from ${client} was refused: the current password was wrong.`);
+        if (error instanceof GalleyError && error.says(WRONG_CURRENT_PASSWORD)) audit(ctx, `An e-mail change for ${named(account)} from ${client} was refused: the current password was wrong.`);
         throw error;
       }
       updated = outcome.value.value;
@@ -690,7 +697,8 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const url = linkUrl(address, "invitation", link.code);
     const emailed = await deliver(
       ctx,
-      invitationEmail({ to: invitation.email, product: ctx.options.brand.productName, address, invitedBy: by.name, role: invitation.role, url, expiresAt: link.expiresAt }),
+      // The invitee has no account yet: the install's default, else the inviting person's language.
+      invitationEmail({ to: invitation.email, product: ctx.options.brand.productName, address, invitedBy: by.name, role: invitation.role, url, expiresAt: link.expiresAt }, recipientLanguage(null)),
       `an invitation from ${named(by)}`
     );
 
@@ -780,7 +788,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const emailed = made.account.email
       ? await deliver(
           ctx,
-          passwordLinkEmail({ to: made.account.email, product: ctx.options.brand.productName, address, url, expiresAt: made.link.expiresAt, ...(by.name ? { madeBy: by.name } : {}) }),
+          passwordLinkEmail({ to: made.account.email, product: ctx.options.brand.productName, address, url, expiresAt: made.link.expiresAt, ...(by.name ? { madeBy: by.name } : {}) }, recipientLanguage(accountLanguage(ctx, made.account.id))),
           `a new-password link for ${named(made.account)}`
         )
       : false;
@@ -829,7 +837,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     try {
       return install.people.checkLink(body.code);
     } catch (error) {
-      if (error instanceof Error && error.message === LINK_REFUSED) {
+      if (error instanceof GalleyError && error.says(LINK_REFUSED)) {
         ctx.limiter.fail(key);
         audit(ctx, `A one-time link opened from ${client} was refused.`);
       }
@@ -851,7 +859,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     try {
       used = await install.people.useLink(body.code, { password: body.password, ...(body.name !== undefined ? { name: body.name } : {}) });
     } catch (error) {
-      if (error instanceof Error && error.message === LINK_REFUSED) {
+      if (error instanceof GalleyError && error.says(LINK_REFUSED)) {
         ctx.limiter.fail(key);
         audit(ctx, `A one-time link used from ${client} was refused.`);
       }
@@ -882,7 +890,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const client = clientKeyOf(c, Boolean(ctx.options.trustProxy));
     const limits = limitsOf(ctx);
 
-    if (limits.forgotClient.blocked(client)) throw new RateLimitError(say({ id: "w5uoic4b", defaultMessage: "Too many requests. Wait {value1} minutes, then try again." }, { value1: FORGOT_CLIENT_WINDOW_MS / 60_000 }));
+    if (limits.forgotClient.blocked(client)) throw new RateLimitError(say({ id: "w5uoic4b", defaultMessage: "Too many requests. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again." }, { minutes: FORGOT_CLIENT_WINDOW_MS / 60_000 }));
     limits.forgotClient.fail(client);
     const body = await v.body(c, forgotBody);
     const emailAvailable = linksAreEmailed(ctx);
@@ -902,7 +910,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
         if (!made) return;
         const sent = await deliver(
           ctx,
-          passwordLinkEmail({ to: made.account.email, product: ctx.options.brand.productName, address: editor, url: url(made.link.code), expiresAt: made.link.expiresAt }),
+          passwordLinkEmail({ to: made.account.email, product: ctx.options.brand.productName, address: editor, url: url(made.link.code), expiresAt: made.link.expiresAt }, recipientLanguage(accountLanguage(ctx, made.account.id))),
           `a new-password link ${named(made.account)} asked for`
         );
 
