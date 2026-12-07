@@ -31,6 +31,7 @@ import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { withoutAccountAuthor } from "../workspace/author";
 import { outsideAnyCheckpoint } from "../workspace/checkpoint";
+import { inSharedLanguage } from "../messages/language";
 import { roleMay, type AccessLevel, type AccountRole } from "./accounts";
 import { BUILD_MODE_LEVEL, ROLE_REFUSAL, SITE_SETTINGS_LEVEL } from "./route-access";
 import { say, type Said } from "../messages/said";
@@ -179,7 +180,8 @@ export function currentScope(): CallerScope {
  * and serves everyone after (an open site, its watcher, the preview).
  */
 export function outsideAnyPerson<T>(run: () => T): T {
-  return storage.run(null, () => withoutAccountAuthor(() => outsideAnyCheckpoint(run)));
+  // Shared by everyone after: it speaks the install's default language, not the language of the request that made it.
+  return storage.run(null, () => withoutAccountAuthor(() => outsideAnyCheckpoint(() => inSharedLanguage(run))));
 }
 
 /** Whether the work in progress may do what needs `level`: the role it began with and the role now must both allow it. */
