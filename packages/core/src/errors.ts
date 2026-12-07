@@ -1,3 +1,4 @@
+import { english, englishOf, sameMessage, say, type Said } from "./messages/said";
 import type { GalleyErrorShape } from "./types";
 
 const STATUS: Record<GalleyErrorShape["code"], number> = {
@@ -15,12 +16,15 @@ const STATUS: Record<GalleyErrorShape["code"], number> = {
 };
 
 /**
- * The one error class the engine throws on purpose. `message` is written for
- * the person using the app — plain words, no stack traces, no git jargon;
- * `detail` carries the technical cause for logs.
+ * The one error class the engine throws on purpose. `said` is what the
+ * person using the app is told — plain words, no stack traces, no git jargon —
+ * put into their language where the server answers (messages/language.ts).
+ * `message` is the same sentence in English, for logs, the command line and
+ * agents; `detail` carries the technical cause for logs.
  */
 export class GalleyError extends Error {
   readonly code: GalleyErrorShape["code"];
+  readonly said: Said;
   readonly detail?: string;
   readonly status: number;
 
@@ -29,12 +33,19 @@ export class GalleyError extends Error {
    * a code host that couldn't be asked is somebody else's server not
    * answering (502), not a failure of this one (the 500 of "git").
    */
-  constructor(code: GalleyErrorShape["code"], message: string, detail?: string, status?: number) {
-    super(message);
+  constructor(code: GalleyErrorShape["code"], said: Said | string, detail?: string, status?: number) {
+    const sentence = typeof said === "string" ? english(said) : said;
+    super(englishOf(sentence));
     this.name = "GalleyError";
     this.code = code;
+    this.said = sentence;
     this.detail = detail;
     this.status = status ?? STATUS[code];
+  }
+
+  /** Whether this error says `other` (values aside): how code recognizes a particular refusal, never by its English. */
+  says(other: Said): boolean {
+    return sameMessage(this.said, other);
   }
 
   toJSON(): GalleyErrorShape {
@@ -46,10 +57,18 @@ export function isGalleyError(value: unknown): value is GalleyError {
   return value instanceof GalleyError;
 }
 
+// i18n: The fallback error when something failed without saying why.
+export const SOMETHING_WENT_WRONG = say({ defaultMessage: "Something went wrong." });
+
 /** Wraps anything thrown into a GalleyError without losing a deliberate one. */
-export function toGalleyError(value: unknown, fallback = "Something went wrong."): GalleyError {
+export function toGalleyError(value: unknown, fallback: Said = SOMETHING_WENT_WRONG): GalleyError {
   if (isGalleyError(value)) return value;
   const detail = value instanceof Error ? (value.stack ?? value.message) : String(value);
 
   return new GalleyError("internal", fallback, detail);
+}
+
+/** What `value` tells a person: a GalleyError's sentence, else `fallback`. */
+export function saidOf(value: unknown, fallback: Said): Said {
+  return isGalleyError(value) ? value.said : fallback;
 }
