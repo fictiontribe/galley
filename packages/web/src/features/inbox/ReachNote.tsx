@@ -44,7 +44,12 @@ export function ReachText({ settings, compact }: { settings: CaptureSettings; co
       <div className={cx("app-reach", "app-reach--ok", compact && "app-reach--compact")} role="note">
         <Icon name="globe" />
         <div>
-          <p>{settings.reachability}</p>
+          <p>
+            {/* i18n: Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address). */ intl.formatMessage({
+              id: "kasf295g",
+              defaultMessage: "Visitors' browsers send submissions to this server's public address.",
+            })}
+          </p>
           <p className="app-reach__address g-mono">{settings.captureAddress}</p>
         </div>
       </div>
@@ -54,7 +59,12 @@ export function ReachText({ settings, compact }: { settings: CaptureSettings; co
     <div className={cx("app-reach", "app-reach--warning", compact && "app-reach--compact")} role="note">
       <Icon name="warning" />
       <div>
-        <p className="app-reach__lead">{settings.reachability}</p>
+        <p className="app-reach__lead">
+          {/* i18n: Inbox and Forms: a warning when the app runs on a computer of one's own, where only test submissions arrive. */ intl.formatMessage({
+            id: "utjsv62p",
+            defaultMessage: "Submissions can only arrive when this app runs on a server visitors can reach. On this computer it works for testing.",
+          })}
+        </p>
         {compact ? null : (
           <>
             <p>

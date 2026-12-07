@@ -2365,6 +2365,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "kasf295g": {
+    "message": "Visitors' browsers send submissions to this server's public address.",
+    "description": "Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address).",
+    "files": [
+      "src/features/inbox/ReachNote.tsx"
+    ]
+  },
   "kdwsbegb": {
     "message": "Filled on the page",
     "description": "Forms, Test run: where a hidden field's value comes from, in the table of what a destination would receive. Short.",
@@ -4785,6 +4792,13 @@
     "description": "Inbox: how many submissions the chosen form has in the list shown (all or unread). {count} is a number.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "utjsv62p": {
+    "message": "Submissions can only arrive when this app runs on a server visitors can reach. On this computer it works for testing.",
+    "description": "Inbox and Forms: a warning when the app runs on a computer of one's own, where only test submissions arrive.",
+    "files": [
+      "src/features/inbox/ReachNote.tsx"
     ]
   },
   "uv1ykhrm": {
