@@ -173,7 +173,9 @@ describe("a hosted install's default language", () => {
 
     server = await startServer(withDefault("es"));
     page = await renderApp(server, "/account");
-    await until(() => expect(languageSelect().options[0]?.textContent).toBe("This editor’s default (Español)"));
+    // With no choice of their own, the default is what shows, so the words may be Spanish by now.
+    await until(() => expect(document.documentElement.lang).toBe("es"));
+    expect(languageSelect().options[0]?.textContent).toMatch(/\(Español\)$/);
     expect(languageSelect().value).toBe("");
   });
 
