@@ -35,6 +35,8 @@ Whatever screen you're on, the top right shows **Proof** with the number of chan
 
 The site's name at the top of the sidebar switches between sites. **Search** (⌘K, or Ctrl+K) jumps to any page, screen or site.
 
+**Sidebar view**, the button at the foot of the sidebar, chooses what it shows: **Everything**, **Simple** (your content and **Media**), **Content & Marketing**, **Publisher & Review**, or a view you saved with **Save this view…**. **Customize sidebar** lets you drag a row within its group, or use its **Move up**, **Move down** and **Hide** buttons; hidden rows wait under **Hidden** and are still in Search. Press **Done** (or Escape) when it looks right. Site home and Proof always stay. On a hosted editor your sidebar is kept with your account; otherwise this browser keeps it.
+
 ## The status bar
 
 The line along the bottom says when the site was last published. It also says what needs a look: the preview not running, versions not sent, and, once the site has a host, whether it is live.
