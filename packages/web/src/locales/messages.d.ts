@@ -496,6 +496,7 @@ declare global {
       "iaun31px": {};
       "iavxkf6w": {};
       "iblfegmg": { file: MessageValue };
+      "ibn984c6": { language: MessageValue };
       "ibvz86pe": { direction: MessageValue };
       "ick5u8u6": {};
       "icnzqcaf": { count: number };
@@ -999,6 +1000,7 @@ declare global {
       "r46e48rn": {};
       "r4c5twiq": {};
       "r4x51ffe": {};
+      "r5ceky1c": { language: MessageValue };
       "r5gk23kf": {};
       "r5zmpzd0": {};
       "r7rhy3r2": {};

@@ -1967,6 +1967,10 @@
     "message": "[Ƒǿǿŭŭƞḓ īīƞşīīḓḗḗ {file}.]",
     "source": "64bdde96"
   },
+  "ibn984c6": {
+    "message": "[Ŧħīīīş ḗḗḗḓīīŧǿǿř’ş ḓḗḗƒȧȧŭŭŀŧ ({language}, ƥřḗḗḗṽīīḗḗẇ)]",
+    "source": "ec1140be"
+  },
   "ibvz86pe": {
     "message": "[Ḿȧȧȧḓḗḗḗ ŧǿǿǿ ŧħḗḗḗ şīīŧḗḗ’ş ƀřȧȧƞḓ: “{direction}”]",
     "source": "4e54e5bd"
@@ -3978,6 +3982,10 @@
   "r4x51ffe": {
     "message": "[ȦȦŀŀ]",
     "source": "a52ace42"
+  },
+  "r5ceky1c": {
+    "message": "[{language} (ƥřḗḗḗṽīīḗḗẇ)]",
+    "source": "4b76db10"
   },
   "r5gk23kf": {
     "message": "[Ẇħȧȧȧŧ şŧȧȧȧẏẏş ƀḗḗħīīƞḓ]",
