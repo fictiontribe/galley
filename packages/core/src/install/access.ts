@@ -117,7 +117,7 @@ export async function ensureDeployKey(home: string, repository: string | null, o
   }
   const info = await readDeployKey(home, repository);
 
-  if (!info) throw new GalleyError("internal", say({ id: "ijg4z7xy", defaultMessage: "This editor couldn't make its own key. Try again, or connect with an access key instead." }));
+  if (!info) throw new GalleyError("internal", say({ id: "htxsrdnz", defaultMessage: "This editor couldn't make its own key. Try again, or connect with an access key instead." }));
   return info;
 }
 

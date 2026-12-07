@@ -395,7 +395,7 @@ function linkFor(state: InstallStateFile, code: unknown, now: number): StoredLin
 }
 
 function notHere(): GalleyError {
-  return new GalleyError("not-found", say({ id: "g50hbd01", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
+  return new GalleyError("not-found", say({ id: "dfs0uovj", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
 }
 
 export function createPeople(store: InstallStore, options: PeopleOptions = {}): PeopleService {
@@ -930,7 +930,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
       await store.update((draft) => {
         if (hasOwner(draft)) throw new GalleyError("conflict", say({ id: "f86od5t2", defaultMessage: "This editor has an owner already. Sign in instead." }));
-        if (email && draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "j6xcb3rl", defaultMessage: "Someone with that e-mail already has an account here." }));
+        if (email && draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
         if (name && sharesName(draft, name, null)) throw nameTaken(name);
         const at = iso(now());
 
@@ -970,7 +970,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       if (options.passwordsOff) throw new GalleyError("forbidden", say({ id: "cie0rwl5", defaultMessage: "{passwordsOff} Nobody is invited with a link: whoever may sign in there comes in." }, { passwordsOff: PASSWORDS_OFF }));
       const email = normalizeEmail(input.email);
 
-      if (!ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", say({ id: "l94tdp6a", defaultMessage: "Choose a role: Owner, Editor or Contributor." }));
+      if (!ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", say({ id: "kbxv4jvh", defaultMessage: "Choose a role: Owner, Editor or Contributor." }));
       let result: { invitation: Invitation; link: MadeLink } | null = null;
 
       await store.update((draft) => {
@@ -980,7 +980,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (!by) throw notHere();
         // The invitation says who sent it.
         if (!by.name || !by.email) throw new GalleyError("conflict", say({ id: "dcv6nk6a", defaultMessage: "Add your name and e-mail to your account first: an invitation says who sent it." }));
-        if (draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "xp4e5meg", defaultMessage: "Someone with that e-mail already has an account here." }));
+        if (draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
         if (draft.links.some((link) => link.kind === "invitation" && link.email === email)) {
           throw new GalleyError("conflict", say({ id: "mzw2cnal", defaultMessage: "That e-mail has an open invitation already. Take it back first to make a new one." }));
         }
@@ -1245,7 +1245,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (!target) throw notHere();
         if (email !== undefined && email !== target.email) {
-          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", say({ id: "f1gh26ff", defaultMessage: "Someone with that e-mail already has an account here." }));
+          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
           target.email = email;
         }
         if (name !== undefined) {

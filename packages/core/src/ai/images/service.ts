@@ -222,7 +222,7 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
       const providerId = request.provider ?? settings.images.provider ?? PLACEHOLDER_PROVIDER;
       const handle = handles().find((candidate) => candidate.id === providerId);
 
-      if (!handle) throw new GalleyError("invalid", say({ id: "yus3m0yw", defaultMessage: "That image provider isn't available." }), providerId);
+      if (!handle) throw new GalleyError("invalid", say({ id: "ruv3suay", defaultMessage: "That image provider isn't available." }), providerId);
       const aspect = request.aspect ?? "1:1";
 
       if (!ASPECTS.includes(aspect)) throw new GalleyError("invalid", say({ id: "ssl5gs2f", defaultMessage: "Choose one of the listed image shapes." }), String(aspect));

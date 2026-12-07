@@ -41,7 +41,7 @@ export function readBundle(value: unknown): { brand: SiteBrandFile; guide: strin
   if (!value || typeof value !== "object") throw new GalleyError("invalid", say({ id: "hnhmyfzg", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
   const raw = value as Partial<BrandBundle>;
 
-  if (raw.kind !== BUNDLE_KIND || raw.version !== 1) throw new GalleyError("invalid", say({ id: "w2eonxwm", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
+  if (raw.kind !== BUNDLE_KIND || raw.version !== 1) throw new GalleyError("invalid", say({ id: "hnhmyfzg", defaultMessage: "That file isn't a brand. Export one from a site's Brand screen first." }));
   const parsed = parseBrandFile(raw.brand);
 
   if (!parsed.ok) throw new GalleyError("invalid", say({ id: "j6b2bzeo", defaultMessage: "That brand file can't be used: {problem}." }, { problem: parsed.problem }));

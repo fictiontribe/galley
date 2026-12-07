@@ -57,7 +57,7 @@ export interface MediaKeys {
 }
 
 function mediaStateDir(home: string, siteId: string): string {
-  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "g2npmk0n", defaultMessage: "That site isn't in the list." }), siteId);
+  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
   return join(home, "state", siteId, "media");
 }
 

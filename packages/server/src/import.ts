@@ -202,7 +202,7 @@ function stateDir(service: ImportService, siteId: string): string {
 async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "o2lagbz0", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -1013,7 +1013,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const { path } = await v.body(c, rebuildBody);
     const stored = await loadReport(importsOf(ctx.services), site.id);
 
-    if (!stored) throw notFound(say({ id: "qodnqbh1", defaultMessage: "There's no import report for this site yet." }));
+    if (!stored) throw notFound(say({ id: "bstehi9g", defaultMessage: "There's no import report for this site yet." }));
     return startRebuild(ctx, site, stored, path);
   },
   "GET /api/sites/:siteId/import/rebuild-all": async (c, ctx) => rebuildPlan(ctx, await siteOf(c, ctx)),
@@ -1032,7 +1032,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
     const site = await siteOf(c, ctx);
     const queue = importsOf(ctx.services).rebuilds.get(c.req.param("jobId") ?? "");
 
-    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "r7ha0ta7", defaultMessage: "That rebuild isn't known here." }));
+    if (!queue || queue.siteId !== site.id) throw notFound(say({ id: "m9e3henx", defaultMessage: "That rebuild isn't known here." }));
     return queue.status;
   },
   "POST /api/sites/:siteId/import/rebuild-all/:jobId/cancel": async (c, ctx) => {

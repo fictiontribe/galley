@@ -524,7 +524,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       },
     };
 
-    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", detail: speak(say({ id: "mv3k0rgx", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
+    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
     lastJob.set(site.id, job.id);
     const done = execute(site, config, start, job).then(
       (record) => {
@@ -562,7 +562,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
     if (start.kind !== "production" && start.kind !== "preview") throw new DeployError("not-set-up", say({ id: "tn1x4435", defaultMessage: "Choose whether to put the site live or make a preview." }));
     const config = await readDeployConfig(site);
 
-    if (!config) throw new DeployError("not-set-up", say({ id: "zd623jv9", defaultMessage: "This site isn't set up to go online yet. Choose a host first." }));
+    if (!config) throw new DeployError("not-set-up", say({ id: "ito3rcie", defaultMessage: "This site isn't set up to go online yet. Choose a host first." }));
     targetFor(config.target);
     const active = running.get(site.id);
 
@@ -582,7 +582,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
   async function domainContext(site: SiteService, input: string) {
     const config = await readDeployConfig(site);
 
-    if (!config) throw new DeployError("not-set-up", say({ id: "gfs4z8ok", defaultMessage: "Put the site online first; then it can answer on your own address." }));
+    if (!config) throw new DeployError("not-set-up", say({ id: "f9mcuba7", defaultMessage: "Put the site online first; then it can answer on your own address." }));
     const target = targetFor(config.target);
 
     if (!target.planDomain || !target.attachDomain) throw new DeployError("domain", say({ id: "mr7ptpcg", defaultMessage: "Using your own address isn't available for {name} here." }, { name: target.name }));

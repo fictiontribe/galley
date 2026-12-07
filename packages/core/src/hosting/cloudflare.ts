@@ -85,7 +85,7 @@ export async function inspectCloudflare(ctx: EditorHostContext, key: string, nee
       const response = await cfRaw<unknown[]>(ctx, key, "GET", tunnelPath(account.id), { query: { per_page: "1", is_deleted: "false" } });
 
       if (response.status === 403) gaps.push(tunnelGap(account.name));
-      else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(account.id), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "treyw2ug", defaultMessage: "list the account's tunnels" }));
+      else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(account.id), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "fibf3er3", defaultMessage: "list the account's tunnels" }));
     }
     if (accounts.length > 0 && !gaps.some((gap) => gap.blocking)) {
       gaps.push({

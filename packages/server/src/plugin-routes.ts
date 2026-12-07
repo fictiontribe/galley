@@ -65,12 +65,12 @@ const ok = { ok: true } as const;
 async function siteOf(c: Context, ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "pee0vp8p", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
 function pluginsOf(ctx: RouteContext): PluginRegistry {
-  if (!ctx.services.plugins) throw notFound(say({ id: "oqoe53yz", defaultMessage: "Plugins aren't available on this server." }));
+  if (!ctx.services.plugins) throw notFound(say({ id: "jnl8ezsf", defaultMessage: "Plugins aren't available on this server." }));
   return ctx.services.plugins;
 }
 
@@ -84,7 +84,7 @@ async function scope(ctx: RouteContext, id: string | undefined): Promise<SiteSer
   if (!id) return null;
   const site = await ctx.services.registry.get(id);
 
-  if (!site) throw notFound(say({ id: "jdqlde3m", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   if (ctx.services.plugins) await ensureSitePlugins(ctx.services.plugins, site);
   return site;
 }
@@ -137,7 +137,7 @@ export const pluginRoutes: Pick<RouteTable, PluginRouteKey> = {
     const info = await plugins.info(request.name, site?.root ?? null);
 
     // i18n: {name} is a plugin's name.
-    if (!info) throw notFound(say({ id: "o72vc3vr", defaultMessage: "There is no plugin called “{name}” here." }, { name: request.name.slice(0, 80) }));
+    if (!info) throw notFound(say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{name}” here." }, { name: request.name.slice(0, 80) }));
     return info;
   },
   "PUT /api/plugins/settings": async (c, ctx) => {

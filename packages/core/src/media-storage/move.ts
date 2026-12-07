@@ -288,7 +288,7 @@ async function readsFromInside(site: SiteService, built: (path: string) => boole
 
 /** Files that might hold references: the plain pattern and its JSON-escaped form, searched by git grep. */
 async function candidateFiles(site: SiteService, pattern: string): Promise<string[]> {
-  if (!site.grepText) throw new GalleyError("internal", say({ id: "nd6ts3pv", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
+  if (!site.grepText) throw new GalleyError("internal", say({ id: "cjc1m881", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
   const hits = [...(await site.grepText(pattern, { rev: "working" })), ...(await site.grepText(escapedSlashPattern(pattern), { rev: "working" }))];
 
   return [...new Set(hits.map((hit) => hit.path))].sort();
@@ -413,7 +413,7 @@ function plainForms(url: string): string[] {
 }
 
 async function plainMentions(site: SiteService, url: string): Promise<Map<string, number>> {
-  if (!site.grepText) throw new GalleyError("internal", say({ id: "kq5lko2q", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
+  if (!site.grepText) throw new GalleyError("internal", say({ id: "cjc1m881", defaultMessage: "This site's files can't be searched, so nothing was moved." }));
   const counts = new Map<string, number>();
 
   for (const hit of await site.grepText(plainForms(url).map((form) => escapePattern(form)).join("|"), { rev: "working" })) counts.set(hit.path, (counts.get(hit.path) ?? 0) + 1);

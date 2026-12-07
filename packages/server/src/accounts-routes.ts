@@ -85,7 +85,7 @@ export type AccountsRouteKey = Extract<
 >;
 
 /** Too many attempts from one address (or one network). */
-export const TOO_MANY_SIGN_INS = say({ id: "rx7v0lni", defaultMessage: "Too many sign-in attempts. Wait a minute, then try again." });
+export const TOO_MANY_SIGN_INS = say({ id: "dtd34b0b", defaultMessage: "Too many sign-in attempts. Wait a minute, then try again." });
 /** Too many wrong attempts for one e-mail from one address. The same for an e-mail nobody has. */
 export const TOO_MANY_FOR_EMAIL = say({ id: "o29rycsv", defaultMessage: "Too many sign-in attempts for that e-mail. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again." }, { minutes: EMAIL_LOGIN_WINDOW_MS / 60_000 });
 /** Too many attempts for one e-mail waiting their turn, from anywhere. The same for an e-mail nobody has. */
@@ -97,12 +97,12 @@ export const EMAIL_BUSY = say({
 /** More sign-ins being checked across the whole editor than it takes at once. */
 export const SIGN_INS_BUSY = say({ id: "vrmq94ex", defaultMessage: "This editor is checking a lot of sign-ins right now. Wait a moment, then try again." });
 /** A password check other than signing in (your own current password), refused for its address. */
-export const TOO_MANY_ATTEMPTS = say({ id: "oxfb7cvv", defaultMessage: "Too many attempts. Wait a minute, then try again." });
+export const TOO_MANY_ATTEMPTS = say({ id: "dd05yxg0", defaultMessage: "Too many attempts. Wait a minute, then try again." });
 /** The key the owner who has no e-mail yet is counted under: nothing typed into the e-mail field can be it. */
 const NO_EMAIL = "\u0000(no e-mail)";
 
 // i18n: Sign-in refused for the owner who has no e-mail yet, who signs in with a password alone.
-const PASSWORD_REFUSED = say({ id: "zlgv9hpb", defaultMessage: "That password isn't right. Check it and try again." });
+const PASSWORD_REFUSED = say({ id: "a2tpblke", defaultMessage: "That password isn't right. Check it and try again." });
 /** The same sentence for an unknown e-mail, a wrong password and a switched-off account. */
 export const SIGN_IN_REFUSED = say({ id: "g7df9wwb", defaultMessage: "That e-mail and password don't match an account here. Check them and try again." });
 /** How long an owner's request waits for the mail server before answering without it (`emailed: false`). */
@@ -178,7 +178,7 @@ export function passwordsOffRefusal(ctx: RouteContext): GalleyError | null {
 function idParam(c: Context, param: string): string {
   const value = c.req.param(param) ?? "";
 
-  if (!ID.test(value)) throw notFound(say({ id: "nttvtcdw", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
+  if (!ID.test(value)) throw notFound(say({ id: "dfs0uovj", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
   return value;
 }
 
@@ -224,7 +224,7 @@ export function signInAs(c: Context, ctx: RouteContext, accountId: string, life:
   const value = ctx.session.issue?.(accountId, life);
   const session = value ? readSession(ctx.session.key, value) : null;
 
-  if (!value || !session) throw new AuthError(say({ id: "u9pe3yy5", defaultMessage: "Sign in to continue." }));
+  if (!value || !session) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
   const secure = ctx.session.secure === true || requestProtocol(c, Boolean(ctx.options.trustProxy)) === "https";
 
   setCookie(c, ctx.session.cookieName, value, { httpOnly: true, sameSite: "Strict", path: "/", secure, maxAge: Math.max(1, Math.floor((session.expiresAt - Date.now()) / 1000)) });
@@ -599,7 +599,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const install = installOf(ctx);
     const session = install.people.session(personOf(c, ctx).account.id);
 
-    if (!session) throw new AuthError(say({ id: "pu9t9cgb", defaultMessage: "Sign in to continue." }));
+    if (!session) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
     return session;
   },
 
@@ -712,7 +712,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const { account: by } = personOf(c, ctx);
     const id = c.req.param("invitationId") ?? "";
 
-    if (!ID.test(id)) throw notFound(say({ id: "xo7fh9ta", defaultMessage: "That invitation isn't open any more: it was used, taken back or it ran out." }));
+    if (!ID.test(id)) throw notFound(say({ id: "m22vt1pk", defaultMessage: "That invitation isn't open any more: it was used, taken back or it ran out." }));
     const taken = await install.people.cancelInvitation(by.id, id);
 
     audit(ctx, `${named(by)} took back an invitation for a new ${ROLE_NAMES[taken.role]}.`);

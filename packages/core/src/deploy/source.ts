@@ -109,7 +109,7 @@ async function buildPublished(site: SiteService, model: SiteModel, onDetail: (de
   const commit = info ? await publishedCommit(site.root, model) : null;
 
   if (!info || !commit) {
-    throw new DeployError("unpublished", say({ id: "uoo6m377", defaultMessage: "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published." }));
+    throw new DeployError("unpublished", say({ id: "dnrqcy6e", defaultMessage: "Nothing has been published yet, so there's nothing to put live. Publish your changes first — what's live is what you've published." }));
   }
   const holder = await mkdtemp(join(tmpdir(), "galley-live-"));
   const worktree = join(holder, "site");

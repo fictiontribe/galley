@@ -572,7 +572,7 @@ export class FormCaptureService {
   private async site(siteId: string): Promise<SiteService> {
     const site = await this.options.registry.get(siteId);
 
-    if (!site) throw new GalleyError("not-found", say({ id: "o1u0w1pi", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+    if (!site) throw new GalleyError("not-found", say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     return site;
   }
 

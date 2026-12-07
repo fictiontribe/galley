@@ -475,7 +475,7 @@ export function createFlyHost(): EditorHost {
       const path = `${app(record.name)}/machines/${encodeURIComponent(machineId)}`;
 
       input.onProgress({ detail: "Reading the editor's settings on Fly.io…", progress: 0.1 });
-      const current = await flyOk<FlyMachine>(ctx, key, "GET", path, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "gnyw0fe6", defaultMessage: "read the editor's computer" }));
+      const current = await flyOk<FlyMachine>(ctx, key, "GET", path, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "cakbaq12", defaultMessage: "read the editor's computer" }));
       const version = current.version ?? current.instance_id;
 
       if (!current.config) throw new HostingError("host", say({ id: "nltlqmt3", defaultMessage: "Fly.io didn't send the editor's settings, so nothing was changed. Try again." }), "GET machine returned no config");

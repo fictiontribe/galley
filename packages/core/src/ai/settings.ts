@@ -240,7 +240,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     const email = patch.author?.email?.trim();
 
     if (email && !/^[^\s@]+@[^\s@]+$/.test(email)) {
-      throw new GalleyError("invalid", say({ id: "rrtyqv2y", defaultMessage: "That email address doesn't look right. It should look like name@example.com." }));
+      throw new GalleyError("invalid", say({ id: "f9g7hb6x", defaultMessage: "That email address doesn't look right. It should look like name@example.com." }));
     }
     if (patch.appearance?.theme !== undefined && !["system", "light", "dark"].includes(patch.appearance.theme)) {
       throw new GalleyError("invalid", say({ id: "nm52urae", defaultMessage: "Choose system, light or dark." }));
@@ -319,7 +319,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     },
 
     async setSecret(name, value) {
-      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "ybfk4d6m", defaultMessage: "That isn't a key this app uses." }));
+      if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
       if (envSecret(env, name)) {
         throw new GalleyError(
           "invalid",
@@ -377,7 +377,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
 
     async setSiteSecret(siteId, name, value) {
       if (!SECRET_NAMES.includes(name)) throw new GalleyError("invalid", say({ id: "jjl5b70q", defaultMessage: "That isn't a key this app uses." }));
-      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "ikwrcsb1", defaultMessage: "That site isn't in the list." }), siteId);
+      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
       // Unlike the shared key, a site's own key may be set while the environment
       // has one: the site's own wins (site-settings.ts says why).
       if (value === null) await siteSettings.secretsFor(siteId).set(name, null);
@@ -391,7 +391,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     },
 
     async setSiteAuthor(siteId, author) {
-      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "rqlfdnrv", defaultMessage: "That site isn't in the list." }), siteId);
+      if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
       if (author) {
         const name = tidyName(author.name);
         const email = author.email.trim();

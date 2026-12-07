@@ -662,8 +662,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
 
-        if (code === "ENOENT" || code === "ENOTDIR") throw new GalleyError("not-found", say({ id: "fqh7l55y", defaultMessage: "That file doesn't exist." }), resolved.path);
-        if (code === "EISDIR") throw new GalleyError("invalid", say({ id: "if0eifrz", defaultMessage: "That's a folder, not a file." }), resolved.path);
+        if (code === "ENOENT" || code === "ENOTDIR") throw new GalleyError("not-found", say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }), resolved.path);
+        if (code === "EISDIR") throw new GalleyError("invalid", say({ id: "gqq2wnj9", defaultMessage: "That's a folder, not a file." }), resolved.path);
         throw error;
       }
     },
@@ -757,8 +757,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
       return lock(async () => {
         const kind = await lstat(resolved.absolute).catch(() => null);
 
-        if (!kind) throw new GalleyError("not-found", say({ id: "zvekfqha", defaultMessage: "That file doesn't exist." }), resolved.path);
-        if (kind.isDirectory()) throw new GalleyError("invalid", say({ id: "rtjv6k57", defaultMessage: "That's a folder, not a file." }), resolved.path);
+        if (!kind) throw new GalleyError("not-found", say({ id: "ah1a8dzm", defaultMessage: "That file doesn't exist." }), resolved.path);
+        if (kind.isDirectory()) throw new GalleyError("invalid", say({ id: "gqq2wnj9", defaultMessage: "That's a folder, not a file." }), resolved.path);
         await checkBaseHash(resolved, writeOptions.baseHash);
         await applyWrite(resolved, null, { origin: writeOptions.origin });
         await changed([resolved.path], writeOptions.origin);

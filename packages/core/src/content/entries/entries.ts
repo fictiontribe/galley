@@ -188,7 +188,7 @@ export function buildEntry(
 ): Entry {
   const collection = collectionForPath(model, path);
 
-  if (!collection) throw new GalleyError("not-found", say({ id: "vt7njqzl", defaultMessage: "This file isn't part of any collection, so it can't be opened as content." }), path);
+  if (!collection) throw new GalleyError("not-found", say({ id: "k0t9c8cd", defaultMessage: "This file isn't part of any collection, so it can't be opened as content." }), path);
   const format = formatOf(collection, path);
   const parsed = parseDocument(raw, format);
   const summary = summarize(model, collection, path, parsed.data, firstHeading(parsed), stat_.mtimeMs, status, lookup);

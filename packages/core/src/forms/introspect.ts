@@ -244,7 +244,7 @@ async function introspectMarketo(settings: { [key: string]: JsonValue }, fetcher
   try {
     host = new URL(/^https?:\/\//i.test(rawHost) ? rawHost : `https://${rawHost}`);
   } catch {
-    throw cantRead(say({ id: "o792hv0p", defaultMessage: "Enter the address your Marketo forms are served from, like https://go.example.com." }));
+    throw cantRead(say({ id: "joxq1s3j", defaultMessage: "Enter the address your Marketo forms are served from, like https://go.example.com." }));
   }
   if (!rawHost) throw cantRead(say({ id: "joxq1s3j", defaultMessage: "Enter the address your Marketo forms are served from, like https://go.example.com." }));
   const url = new URL("/index.php/form/getForm", host.origin);

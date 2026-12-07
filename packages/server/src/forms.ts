@@ -153,7 +153,7 @@ function formsOf(ctx: RouteContext): FormCaptureService {
 async function siteId(c: Context, ctx: RouteContext): Promise<string> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "o6wcz295", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site.id;
 }
 

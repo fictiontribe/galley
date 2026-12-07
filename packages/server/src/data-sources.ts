@@ -47,7 +47,7 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   const plugins = ctx.services.plugins;
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "i741iznc", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   if (!plugins) throw notFound(say({ id: "jnl8ezsf", defaultMessage: "Plugins aren't available on this server." }));
   await ensureSitePlugins(plugins, site);
   const id = c.req.param("sourceId") ?? "";

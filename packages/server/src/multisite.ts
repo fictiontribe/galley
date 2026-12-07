@@ -217,7 +217,7 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
     const name = c.req.param("name") ?? "";
 
     // i18n: {name} is the key's name as the request gave it, such as “openai”.
-    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(say({ id: "j5hu3aki", defaultMessage: "“{name}” isn't a key this app stores." }, { name: name.slice(0, 40) }));
+    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(say({ id: "he7w8d0h", defaultMessage: "“{name}” isn't a key this app stores." }, { name: name.slice(0, 40) }));
     if (!ctx.services.settings.setSiteSecret) unsupported();
     const { value } = await v.body(c, v.secretBody);
 

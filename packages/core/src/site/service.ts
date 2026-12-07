@@ -265,7 +265,7 @@ function settingsProblems(errors: string[]): Said {
   // i18n: {problems} lists each problem, naming the setting; it stays in English.
   return say({ id: "xbjgvb33", defaultMessage: "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}" }, { count: errors.length, problems: errors.join(" ") });
 }
-const GONE = say({ id: "rnb4sbbk", defaultMessage: "This item no longer exists. It may have been moved or deleted." });
+const GONE = say({ id: "k7ojlkrj", defaultMessage: "This item no longer exists. It may have been moved or deleted." });
 
 function siteName(root: string, detected: SiteModel, config: GalleyConfig | null): string {
   if (config?.name?.trim()) return config.name.trim();

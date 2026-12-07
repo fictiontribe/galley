@@ -67,7 +67,7 @@ export function normalizeRepository(input: unknown, access: "deploy-key" | "toke
   if (!raw) throw new GalleyError("invalid", say({ id: "sozmy8uj", defaultMessage: "Paste the repository's address, for example git@github.com:you/site.git." }));
   // A value starting with "-" would be read by git as an option; ext:: runs a command.
   if (raw.startsWith("-") || /^ext::/i.test(raw) || /[\0\r\n]/.test(raw) || raw.length > 2048) {
-    throw new GalleyError("invalid", say({ id: "q9e9q50e", defaultMessage: "That doesn't look like a repository address." }));
+    throw new GalleyError("invalid", say({ id: "i9q6kpm3", defaultMessage: "That doesn't look like a repository address." }));
   }
   const found = classify(raw);
 

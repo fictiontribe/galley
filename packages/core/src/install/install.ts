@@ -471,7 +471,7 @@ export function createInstall(options: InstallOptions): Install {
   async function starterDir(starter: NonNullable<SiteConnectRequest["starter"]>): Promise<string> {
     const found = (await listStarters(options.startersDir)).find((candidate) => candidate.id === starter.id);
 
-    if (!found) throw new GalleyError("not-found", say({ id: "dowtsoiu", defaultMessage: "That starter couldn't be found." }), String(starter.id).slice(0, 100));
+    if (!found) throw new GalleyError("not-found", say({ id: "b2e1ea2m", defaultMessage: "That starter couldn't be found." }), String(starter.id).slice(0, 100));
     const dir = join(options.startersDir, found.id);
 
     await checkLook(dir, starter.look);

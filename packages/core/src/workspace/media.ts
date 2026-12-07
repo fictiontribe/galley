@@ -289,7 +289,7 @@ export function checkUpload(input: { filename: string; data: Uint8Array }): Chec
   if (input.data.length > MAX_UPLOAD_BYTES) {
     throw new GalleyError("invalid", say({ id: "dsszrz42", defaultMessage: "That file is larger than 25 MB. Make it smaller and try again." }), String(input.data.length));
   }
-  if (input.data.length === 0) throw new GalleyError("invalid", say({ id: "v05k3dzm", defaultMessage: "That file is empty." }), input.filename);
+  if (input.data.length === 0) throw new GalleyError("invalid", say({ id: "j6oerkqn", defaultMessage: "That file is empty." }), input.filename);
   if (VERIFIED.has(ext)) {
     let ok = false;
 
@@ -329,7 +329,7 @@ export function mediaSubfolder(media: MediaConfig, directory: string | undefined
     return dir === rootDir || rootDir === "" || dir.startsWith(`${rootDir}/`);
   });
 
-  if (!root) throw new GalleyError("forbidden", say({ id: "zzsjgnyd", defaultMessage: "Media can only be saved inside the site's media folders." }), dir);
+  if (!root) throw new GalleyError("forbidden", say({ id: "cjuuhxo5", defaultMessage: "Media can only be saved inside the site's media folders." }), dir);
   const rootDir = normalizeRepoPath(root.dir);
   const rest = rootDir ? dir.slice(rootDir.length).replace(/^\/+/, "") : dir;
 

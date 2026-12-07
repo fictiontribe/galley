@@ -443,7 +443,7 @@ async function readState(file: string): Promise<{ raw: unknown; schema: number }
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new GalleyError("conflict", say({ id: "tt60fk7w", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
+    throw new GalleyError("conflict", say({ id: "aooqwi3x", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
   }
   const schema = (raw as { schema?: unknown })?.schema;
 

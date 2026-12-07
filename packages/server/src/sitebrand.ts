@@ -78,7 +78,7 @@ function brandOf(ctx: RouteContext): SiteBrandService {
 async function siteId(c: Context, ctx: RouteContext): Promise<string> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "kzo1jwby", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site.id;
 }
 

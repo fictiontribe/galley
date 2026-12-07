@@ -50,7 +50,7 @@ export function settleCaller(c: Context, caller: Caller | null): void {
 export function personOf(c: Context, ctx: RouteContext): { session: SessionInfo; account: Account } {
   const caller = callerOf(c, ctx);
 
-  if (!caller) throw new AuthError(say({ id: "ljf9bbjq", defaultMessage: "Sign in to continue." }));
+  if (!caller) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
   if (caller.kind === "token") throw forbidden(NEEDS_A_PERSON);
   return caller;
 }

@@ -521,7 +521,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         await library.update(site.id, (items) => [...items.filter((item) => !(item.location === entry.location && item.key === entry.key)), entry]);
         return { ...itemOf(entry), ...(why ? { placement: `Kept in ${placeName(store)}: ${why}` } : {}) };
       }
-      throw new GalleyError("conflict", say({ id: "pacmkxnf", defaultMessage: "Too many files already use that name. Pick a different name." }), checked.base);
+      throw new GalleyError("conflict", say({ id: "ifqsxdaz", defaultMessage: "Too many files already use that name. Pick a different name." }), checked.base);
     },
 
     async list(site, repository) {
@@ -906,7 +906,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         if (location === "images") {
           const images = (await site.model()).media.images;
 
-          if (!images) throw new GalleyError("unconfigured", say({ id: "xf4mntx9", defaultMessage: "The site isn't connected to Cloudflare Images." }));
+          if (!images) throw new GalleyError("unconfigured", say({ id: "clktd68g", defaultMessage: "The site isn't connected to Cloudflare Images." }));
           const origin = publicUrl.replace(/\/+$/, "");
           const { deliveryUrl: _old, ...rest } = images;
 
@@ -920,7 +920,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         }
         const config = await savedConfig(site);
 
-        if (!config) throw new GalleyError("unconfigured", say({ id: "ur6r54hw", defaultMessage: "The site isn't connected to a bucket." }));
+        if (!config) throw new GalleyError("unconfigured", say({ id: "r2pqaly0", defaultMessage: "The site isn't connected to a bucket." }));
         await library.rememberAddress(site.id, "bucket", config.publicUrl);
         await writeStorage(site, { ...config, publicUrl: publicUrl.replace(/\/+$/, "") });
         await library.update(site.id, (items) =>

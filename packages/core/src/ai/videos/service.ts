@@ -177,7 +177,7 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
       const prompt = request.prompt?.trim() ?? "";
 
       if (prompt.length < 3) throw new GalleyError("invalid", say({ id: "k7w7edww", defaultMessage: "Describe the video you want in a few words." }));
-      if (prompt.length > 4000) throw new GalleyError("invalid", say({ id: "xcyzyara", defaultMessage: "That description is too long. Keep it under 4,000 characters." }));
+      if (prompt.length > 4000) throw new GalleyError("invalid", say({ id: "j99y7rxx", defaultMessage: "That description is too long. Keep it under 4,000 characters." }));
       if (request.aspect !== undefined && !ASPECTS.includes(request.aspect)) throw new GalleyError("invalid", say({ id: "a25nt6sn", defaultMessage: "Choose one of the listed video shapes." }), String(request.aspect));
       if (request.durationSeconds !== undefined && (!Number.isInteger(request.durationSeconds) || request.durationSeconds < 1 || request.durationSeconds > 60)) {
         throw new GalleyError("invalid", say({ id: "fhb4c0k5", defaultMessage: "Choose a length between 1 and 60 seconds." }));

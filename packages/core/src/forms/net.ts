@@ -165,7 +165,7 @@ export async function checkTarget(url: URL, options: GuardOptions, resolve: Reso
     try {
       addresses = await resolve(host);
     } catch (error) {
-      throw new OutboundRefused(say({ id: "paz99qb1", defaultMessage: "{host} couldn't be found. Check the address." }, { host }), error instanceof Error ? error.message : String(error));
+      throw new OutboundRefused(say({ id: "b24ygpy0", defaultMessage: "{host} couldn't be found. Check the address." }, { host }), error instanceof Error ? error.message : String(error));
     }
   }
   if (!addresses.length) throw new OutboundRefused(say({ id: "b24ygpy0", defaultMessage: "{host} couldn't be found. Check the address." }, { host }));

@@ -246,7 +246,7 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       if ([...passphrase].length < MIN_INSTALL_PASSWORD_LENGTH) {
         throw new GalleyError("invalid", say({ id: "b8aixrus", defaultMessage: "The passphrase needs at least {minInstallPasswordLength} characters. Keep it somewhere safe: without it the backup can't be opened." }, { minInstallPasswordLength: MIN_INSTALL_PASSWORD_LENGTH }));
       }
-      if (restoring) throw new GalleyError("busy", say({ id: "okto3rma", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
+      if (restoring) throw new GalleyError("busy", say({ id: "fx6r9pm1", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       const checkout = siteRoot();
       const site = await install.site().catch(() => null);
       const backup = await createBackupStream({
@@ -309,11 +309,11 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
     },
 
     async restore(input, credentials) {
-      if (!/^[0-9a-f]{24}$/.test(input.upload)) throw new GalleyError("not-found", say({ id: "xe3xvzj8", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
+      if (!/^[0-9a-f]{24}$/.test(input.upload)) throw new GalleyError("not-found", say({ id: "g16c21ke", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
       const file = join(uploads, `${input.upload}.bak`);
 
       if (!(await stat(file).then((info) => info.isFile(), () => false))) throw new GalleyError("not-found", say({ id: "g16c21ke", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
-      if (restoring || [...grants.keys()].some((id) => jobs.get(id)?.state === "running")) throw new GalleyError("busy", say({ id: "yjs5eppb", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
+      if (restoring || [...grants.keys()].some((id) => jobs.get(id)?.state === "running")) throw new GalleyError("busy", say({ id: "fx6r9pm1", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       if ((await install.site()).state === "connecting") throw new GalleyError("busy", say({ id: "i8pdia9n", defaultMessage: "The site is being connected right now. Wait for that to finish, then restore the backup." }));
       const job = jobs.start("restore", "Putting a backup back");
 

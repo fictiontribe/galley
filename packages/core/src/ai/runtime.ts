@@ -335,7 +335,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
 
       if (mode === "build") requireBuildMode();
       if (mode === "build" && !(await site.model()).ai.allowBuild) {
-        throw new GalleyError("invalid", say({ id: "xc2rp9qh", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
+        throw new GalleyError("invalid", say({ id: "fmhc68x2", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
       }
       const record = await store.create(siteId, { ...input, mode }, now());
 
@@ -389,7 +389,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
         const site = await siteFor(siteId);
         const record = await store.load(siteId, threadId);
 
-        if (!record) throw new GalleyError("not-found", say({ id: "zbs2mm9o", defaultMessage: "That conversation doesn't exist any more." }), threadId);
+        if (!record) throw new GalleyError("not-found", say({ id: "t2owx6a5", defaultMessage: "That conversation doesn't exist any more." }), threadId);
         const model = await site.model();
         const mode: AgentMode = request.mode ?? record.thread.mode;
 

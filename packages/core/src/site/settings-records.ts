@@ -49,7 +49,7 @@ export function applyRecord(current: GalleyConfig, record: SettingsRecord, model
       return { ...current, deploy: { ...current.deploy, defaultUrl: String(record.defaultUrl), ...(record.productionUrl ? { productionUrl: String(record.productionUrl) } : {}) } };
     }
     default:
-      throw new GalleyError("invalid", say({ id: "whojcprn", defaultMessage: "That isn't something the engine records in the site's settings." }));
+      throw new GalleyError("invalid", say({ id: "n057a0j2", defaultMessage: "That isn't something the engine records in the site's settings." }));
   }
 }
 

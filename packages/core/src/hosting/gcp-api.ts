@@ -191,7 +191,7 @@ async function fetchToken(ctx: EditorHostContext, key: ServiceAccountKey): Promi
     // Only Google's own words about the refusal go into the details: never the assertion.
     const detail = `POST token → ${response.status}${body.error ? `\n${body.error}${body.error_description ? `: ${body.error_description.slice(0, 300)}` : ""}` : ""}`;
 
-    if (response.status === 429) throw new HostingError("rate-limited", say({ id: "u833m055", defaultMessage: "Google Cloud is asking for a pause. Wait a minute, then try again." }), detail);
+    if (response.status === 429) throw new HostingError("rate-limited", say({ id: "m7j3qaez", defaultMessage: "Google Cloud is asking for a pause. Wait a minute, then try again." }), detail);
     if (response.status >= 500) throw new HostingError("host", say({ id: "ayw0jvda", defaultMessage: "Google Cloud's sign-in didn't answer properly. Try again in a moment." }), detail);
     throw new HostingError(
       "unauthorized",
@@ -380,7 +380,7 @@ export async function waitOperation(ctx: EditorHostContext, client: GcpClient, o
   if (!operation.name) throw new HostingError("host", say({ id: "dna963ss", defaultMessage: "Google Cloud didn't say how to follow the step to {doing}. Remove what was made here and try again." }, { doing }), "an operation without a name");
   while (current.status !== "DONE") {
     if (Date.now() - started > OPERATION_PATIENCE_MS) throw new HostingError("host", say({ id: "g44lkobz", defaultMessage: "Google Cloud took more than half an hour to {doing}. Look in the Google Cloud console; remove what was made here and try again." }, { doing }));
-    if (ctx.signal?.aborted) throw new HostingError("host", say({ id: "zlooix13", defaultMessage: "It was stopped before it finished." }));
+    if (ctx.signal?.aborted) throw new HostingError("host", say({ id: "ukxzmfkc", defaultMessage: "It was stopped before it finished." }));
     const asked = Date.now();
     const response = await client.call<GcpOperation>("gcp-compute", "POST", path);
 

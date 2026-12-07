@@ -93,7 +93,7 @@ function refusal(lack: Lack): Said {
 export const dnsRefusal = (zone: string): Said => refusal(dnsLack(zone));
 export const tunnelRefusal = (account: string): Said => refusal(tunnelLack(account));
 
-const KEY_REFUSED = say({ id: "jilrrff2", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." });
+const KEY_REFUSED = say({ id: "ftt0h1ls", defaultMessage: "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here." });
 
 const codesOf = (response: ApiResponse<Envelope<unknown>>) => (response.body?.errors ?? []).map((error) => error.code);
 
@@ -192,7 +192,7 @@ export async function canReadDns(ctx: EditorHostContext, key: string, zoneId: st
 
 /** Records already called `name` in a zone. */
 export async function recordsNamed(ctx: EditorHostContext, key: string, zoneId: string, name: string): Promise<CfRecord[]> {
-  return (await cf<CfRecord[]>(ctx, key, "GET", `zones/${encodeURIComponent(zoneId)}/dns_records`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "tlppeoqw", defaultMessage: "read the domain's DNS records" }), { query: { name, per_page: "50" } })) ?? [];
+  return (await cf<CfRecord[]>(ctx, key, "GET", `zones/${encodeURIComponent(zoneId)}/dns_records`, /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "hchb6kqs", defaultMessage: "read the domain's DNS records" }), { query: { name, per_page: "50" } })) ?? [];
 }
 
 /** A CNAME unless `type` says otherwise (an A record to a fixed address, for Google Cloud). */

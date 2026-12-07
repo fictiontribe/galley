@@ -274,7 +274,7 @@ function toUserError(error: unknown, managed: boolean, baseUrl: string): GalleyE
     if (error.status === 429 || error.taskCode === 40203) {
       return new GalleyError("invalid", say({ id: "omecpi6g", defaultMessage: "Live search data rate limit reached. Wait a moment and try again." }));
     }
-    return new GalleyError("internal", say({ id: "wv70dipj", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }), scrubSearchError(error.message, baseUrl));
+    return new GalleyError("internal", say({ id: "hjwvtgt7", defaultMessage: "Live search data couldn't be fetched just now. Try again shortly." }), scrubSearchError(error.message, baseUrl));
   }
   return new GalleyError(
     "internal",

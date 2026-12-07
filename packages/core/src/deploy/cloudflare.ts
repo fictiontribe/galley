@@ -404,7 +404,7 @@ export function createCloudflareTarget(): DeployTarget {
       let completion = needed === 0 ? session.jwt : "";
       let sent = 0;
 
-      if (needed > 0) input.onProgress({ detail: speak(say({ id: "lov5agw4", defaultMessage: "Uploading {count, plural, one {# file} other {# files}}…" }, { count: needed })), progress: 0 });
+      if (needed > 0) input.onProgress({ detail: speak(say({ id: "litl5l0t", defaultMessage: "Uploading {count, plural, one {# file} other {# files}}…" }, { count: needed })), progress: 0 });
       await eachLimited(buckets, UPLOAD_PARALLEL, async (bucket) => {
         const form = new FormData();
 

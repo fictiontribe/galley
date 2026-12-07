@@ -323,7 +323,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
     const body = await v.body(c, z.object({ password: z.string().min(1).max(MAX_INSTALL_PASSWORD_LENGTH) }).strict());
 
     // The first of four proofs: the password, through the same limits as a password change.
-    if (!(await ownPasswordThroughGate(c, ctx, account, body.password, `Linking to ${provider.config.name}`))) throw invalid(say({ id: "zueu0slx", defaultMessage: "That isn't your current password." }));
+    if (!(await ownPasswordThroughGate(c, ctx, account, body.password, `Linking to ${provider.config.name}`))) throw invalid(say({ id: "jatdjgaw", defaultMessage: "That isn't your current password." }));
     const state = oauth.generateRandomState();
     const nonce = oauth.generateRandomNonce();
     const verifier = oauth.generateRandomCodeVerifier();
@@ -388,7 +388,7 @@ export const oidcRoutes: Pick<RouteTable, OidcRouteKey> = {
       audit(ctx, `${named(account)} cancelled linking their account to ${provider.config.name}; nothing changed.`);
       return { ok: true as const };
     }
-    if (provider.config.passwordsOff) throw forbidden(say({ id: "zw8fa28c", defaultMessage: "{passwordsOff} Linking an account is done on the server: `galley accounts link`." }, { passwordsOff: PASSWORDS_OFF }));
+    if (provider.config.passwordsOff) throw forbidden(say({ id: "tgne28oo", defaultMessage: "{passwordsOff} Linking an account is done on the server: `galley accounts link`." }, { passwordsOff: PASSWORDS_OFF }));
     // Never two accounts merged: a subject with an account of its own, or removed, and an account linked already, are refused here.
     // The role the provider gives them, and any logout of that subject since the provider's sign-in, apply as at a sign-in.
     const { account: linked, keptOwner } = await install.people.linkIdentity(account.id, { issuer: provider.config.issuer, subject: pending.subject }, { role: pending.role, issuedAt: pending.issuedAt });

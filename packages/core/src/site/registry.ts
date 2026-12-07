@@ -495,7 +495,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
   function requireRecord(id: string): SiteRecord {
     const record = store.get(id);
 
-    if (!record) throw new GalleyError("not-found", say({ id: "x47yj5uv", defaultMessage: "That site isn't in the list any more." }), id);
+    if (!record) throw new GalleyError("not-found", say({ id: "ls2s2msl", defaultMessage: "That site isn't in the list any more." }), id);
     return record;
   }
 
@@ -580,7 +580,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           // cloneRepository cleans up after itself; this covers a failure after
           // the download (opening the site), so no unlisted copy is left behind.
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
-          job.finish("error", { detail: messageOf(error, say({ id: "qx8kw5wx", defaultMessage: "The site couldn't be downloaded." })) });
+          job.finish("error", { detail: messageOf(error, say({ id: "lp4owhs8", defaultMessage: "The site couldn't be downloaded." })) });
         }
       })();
       return job.snapshot();
@@ -746,14 +746,14 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
       const path = typeof request?.path === "string" ? request.path.trim() : "";
 
       if (!path) throw new GalleyError("invalid", say({ id: "f66fbjax", defaultMessage: "Choose the folder your sites are in." }));
-      if (!isAbsolute(path)) throw new GalleyError("invalid", say({ id: "qh1zec35", defaultMessage: "Use the folder's full location, starting from the top of the disk." }), path);
+      if (!isAbsolute(path)) throw new GalleyError("invalid", say({ id: "ix6pzdgc", defaultMessage: "Use the folder's full location, starting from the top of the disk." }), path);
       let real: string;
 
       try {
         real = await realpath(path);
         if (!(await stat(real)).isDirectory()) throw new Error("not a folder");
       } catch {
-        throw new GalleyError("not-found", say({ id: "vuvejfej", defaultMessage: "That folder doesn't exist. Check the location and try again." }), path);
+        throw new GalleyError("not-found", say({ id: "uqlgdcp7", defaultMessage: "That folder doesn't exist. Check the location and try again." }), path);
       }
       if (dirname(real) === real) throw new GalleyError("forbidden", say({ id: "wpoz2p8o", defaultMessage: "The whole disk can't be searched. Choose the folder your sites are in." }), real);
       const outcome = await scanForSites(real, {
@@ -797,7 +797,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           // Exactly the checks "Open a folder" makes.
           real = checkOpenable(path);
         } catch (error) {
-          result.skipped.push({ path, reason: messageOf(error, say({ id: "ywz270db", defaultMessage: "That folder can't be added." })) });
+          result.skipped.push({ path, reason: messageOf(error, say({ id: "w53mcybq", defaultMessage: "That folder can't be added." })) });
           continue;
         }
         const id = siteIdFor(real);

@@ -12,7 +12,7 @@ export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 export function decodeMediaDataUrl(value: string, limit = MAX_MEDIA_BYTES): { mime: string; data: Uint8Array } {
   const match = /^data:([^;,]*)((?:;[^;,=]+=[^;,]*)*)(;base64)?,/i.exec(value);
 
-  if (!match) throw invalid(say({ id: "vtnyxeng", defaultMessage: "That upload couldn't be read. Choose the file again." }));
+  if (!match) throw invalid(say({ id: "n8gt0zmm", defaultMessage: "That upload couldn't be read. Choose the file again." }));
   const mime = (match[1] || "text/plain").trim().toLowerCase();
 
   if (!Object.hasOwn(UPLOAD_TYPES, mime)) {
@@ -29,7 +29,7 @@ export function decodeMediaDataUrl(value: string, limit = MAX_MEDIA_BYTES): { mi
   if (base64) {
     const clean = payload.replace(/\s+/g, "");
 
-    if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean)) throw invalid(say({ id: "ntp8z4h1", defaultMessage: "That upload couldn't be read. Choose the file again." }));
+    if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean)) throw invalid(say({ id: "n8gt0zmm", defaultMessage: "That upload couldn't be read. Choose the file again." }));
     data = Buffer.from(clean, "base64");
   } else {
     try {

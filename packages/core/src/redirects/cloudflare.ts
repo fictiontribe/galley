@@ -158,13 +158,13 @@ function failure(status: number, body: Envelope<unknown> | null, area: Area, doi
       clean
     );
   }
-  if (status === 429) return new GalleyError("busy", say({ id: "np2op7ob", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again." }), clean);
+  if (status === 429) return new GalleyError("busy", say({ id: "hmqkwnnm", defaultMessage: "Cloudflare is asking for a pause. Wait a minute, then try again." }), clean);
   const reply = body?.errors?.[0]?.message;
 
   // i18n: {doing} is an action, such as “read the redirect list” (its own message). {reply} is Cloudflare's own words, in its language.
   if (reply) return new GalleyError("internal", say({ id: "kb91s4ok", defaultMessage: "Cloudflare couldn't {doing}: “{reply}”. Try again in a moment." }, { doing, reply: scrub(reply, [token]).slice(0, 200) }), clean);
   // i18n: {doing} is an action, such as “read the redirect list” (its own message).
-  return new GalleyError("internal", say({ id: "wlnlk9kz", defaultMessage: "Cloudflare couldn't {doing}. Try again in a moment." }, { doing }), clean);
+  return new GalleyError("internal", say({ id: "b6lld2d9", defaultMessage: "Cloudflare couldn't {doing}. Try again in a moment." }, { doing }), clean);
 }
 
 async function call<T>(api: CloudflareApi, method: string, path: string, area: Area, doing: Said, body?: unknown, accept404 = false): Promise<{ status: number; body: Envelope<T> | null }> {

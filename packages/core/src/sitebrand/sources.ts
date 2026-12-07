@@ -86,7 +86,7 @@ export function sniff(bytes: Uint8Array): { type: SourceType; mime: string } {
   try {
     text = TEXT_DECODER.decode(bytes.subarray(0, Math.min(bytes.length, 4 * 1024 * 1024)));
   } catch {
-    throw new GalleyError("invalid", say({ id: "v1k9nz4z", defaultMessage: "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes." }));
+    throw new GalleyError("invalid", say({ id: "ox5hu4ao", defaultMessage: "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes." }));
   }
   if (text.includes("\u0000")) throw new GalleyError("invalid", say({ id: "ox5hu4ao", defaultMessage: "That kind of file can't be read here. Add PDFs, pictures (PNG, JPG, WebP, GIF or SVG), or text notes." }));
   const start = text.replace(/^﻿/, "").replace(/^\s*(<\?xml[\s\S]*?\?>)?\s*(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?/i, "");
@@ -297,7 +297,7 @@ export function createSourceStore(home: string) {
 
     /** Takes one chunk; the last one finishes the upload and returns the source. */
     async receive(siteId: string, input: UploadChunk): Promise<{ uploadId: string; received: number; source: StoredSource | null }> {
-      if (!Number.isInteger(input.total) || input.total <= 0) throw new GalleyError("invalid", say({ id: "tcw3wmam", defaultMessage: "That file is empty." }));
+      if (!Number.isInteger(input.total) || input.total <= 0) throw new GalleyError("invalid", say({ id: "j6oerkqn", defaultMessage: "That file is empty." }));
       if (input.total > SOURCE_LIMITS.fileBytes) throw new GalleyError("invalid", say({ id: "b5rmf49y", defaultMessage: "That file is too large. Material can be up to {megabytes, number} MB a file." }, { megabytes: megabytes(SOURCE_LIMITS.fileBytes) }));
       const chunk = Buffer.from(input.chunk.replace(/\s+/g, ""), "base64");
 

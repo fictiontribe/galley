@@ -355,7 +355,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", say({ id: "n0rm656a", defaultMessage: "That scheduled release doesn't exist." }));
+      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
       if (existing.state !== "scheduled" && existing.state !== "failed") {
         throw new GalleyError("invalid", say({ id: "dfnr1lqn", defaultMessage: "Only upcoming or failed scheduled releases can be rescheduled." }));
       }
@@ -425,7 +425,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       requireLevel("publish");
       const existing = await store.get(site.id, scheduleId);
 
-      if (!existing) throw new GalleyError("not-found", say({ id: "j48hux36", defaultMessage: "That scheduled release doesn't exist." }));
+      if (!existing) throw new GalleyError("not-found", say({ id: "et51zbi1", defaultMessage: "That scheduled release doesn't exist." }));
       if (existing.state === "published") return existing;
       if (existing.state === "cancelled") {
         throw new GalleyError("invalid", say({ id: "z0yka83n", defaultMessage: "That scheduled release was cancelled." }));

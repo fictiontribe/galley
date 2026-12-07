@@ -116,7 +116,7 @@ export async function cloneRepository(
 
   if (result.spawnError) {
     if (!existed) await rm(input.directory, { recursive: true, force: true });
-    throw new GalleyError("unconfigured", say({ id: "nj26mhso", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }), result.spawnError.message);
+    throw new GalleyError("unconfigured", say({ id: "n37d6x0x", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }), result.spawnError.message);
   }
   if (result.code !== 0 || result.timedOut) {
     // Leave nothing half-downloaded behind; only remove what we created.
@@ -183,9 +183,9 @@ export async function scaffoldFromStarter(input: {
 }): Promise<void> {
   const starter = await lstat(input.starterDir).catch(() => null);
 
-  if (!starter?.isDirectory()) throw new GalleyError("not-found", say({ id: "ymj6i000", defaultMessage: "That starter couldn't be found." }), input.starterDir);
+  if (!starter?.isDirectory()) throw new GalleyError("not-found", say({ id: "b2e1ea2m", defaultMessage: "That starter couldn't be found." }), input.starterDir);
   if (!(await isEmptyOrMissing(input.targetDir))) {
-    throw new GalleyError("conflict", say({ id: "velu6ys1", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.targetDir);
+    throw new GalleyError("conflict", say({ id: "uuvd4l05", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.targetDir);
   }
   await copyTree(input.starterDir, input.targetDir);
 

@@ -82,7 +82,7 @@ async function readBody(c: Context): Promise<unknown> {
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    throw invalid(say({ id: "xac12o7r", defaultMessage: "The request body isn't valid JSON." }));
+    throw invalid(say({ id: "eet5equ2", defaultMessage: "The request body isn't valid JSON." }));
   }
 }
 
@@ -110,7 +110,7 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
     const siteId = declared.siteScoped ? (params.siteId ?? "") : null;
     const site = siteId === null ? null : await deps.site(siteId);
 
-    if (siteId !== null && !site) throw notFound(say({ id: "o4nnl43x", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+    if (siteId !== null && !site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
     if (site) extension.handed(site.id);
     const read = route.body ? await readBody(c) : undefined;
     const query: Record<string, string | undefined> = Object.create(null) as Record<string, string | undefined>;
@@ -165,7 +165,7 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
     } finally {
       answered = true;
     }
-    if (!isJson(result)) throw new GalleyError("internal", say({ id: "xygjb3dy", defaultMessage: "That couldn't be done because of an unexpected problem. Try again." }), `The extension “${extension.id}” answered ${declared.key} with something that isn't JSON.`);
+    if (!isJson(result)) throw new GalleyError("internal", say({ id: "sjs6xapc", defaultMessage: "That couldn't be done because of an unexpected problem. Try again." }), `The extension “${extension.id}” answered ${declared.key} with something that isn't JSON.`);
     return c.json(result);
   };
 }

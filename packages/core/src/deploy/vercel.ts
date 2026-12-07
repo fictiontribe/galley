@@ -246,7 +246,7 @@ export function createVercelTarget(): DeployTarget {
       const apex = apexOf(hostname);
       const found = await vercel(ctx, "GET", `v9/projects/${encodeURIComponent(project)}`, DOING.lookUpProject, { query: team(account), allow: [404] });
 
-      if (found.status === 404) return { hostname, status: "not-online", summary: speak(say({ id: "vhlx0ykw", defaultMessage: "Put the site online first; then it can answer on your own address." })), canAttach: false };
+      if (found.status === 404) return { hostname, status: "not-online", summary: speak(say({ id: "f9mcuba7", defaultMessage: "Put the site online first; then it can answer on your own address." })), canAttach: false };
       const existing = await vercel<VercelProjectDomain>(ctx, "GET", `v9/projects/${encodeURIComponent(project)}/domains/${encodeURIComponent(hostname)}`, DOING.lookUpAddress, { query: team(account), allow: [404] });
 
       // i18n: {hostname} is a web address, such as www.example.com.
@@ -313,7 +313,7 @@ export function createVercelTarget(): DeployTarget {
 
       input.onProgress({ detail: speak(say({ id: "litl5l0t", defaultMessage: "Uploading {count, plural, one {# file} other {# files}}…" }, { count: files.length })), progress: 0 });
       await upload(ctx, account, unique, (sent) =>
-        input.onProgress({ detail: speak(say({ id: "zm7saka9", defaultMessage: "Uploading {sent, number} of {count, plural, one {# file} other {# files}}…" }, { sent, count: unique.length })), progress: sent / unique.length })
+        input.onProgress({ detail: speak(say({ id: "k6xz2vfl", defaultMessage: "Uploading {sent, number} of {count, plural, one {# file} other {# files}}…" }, { sent, count: unique.length })), progress: sent / unique.length })
       );
       const body = {
         name: project,

@@ -135,7 +135,7 @@ export class CaptureSettingsStore {
         const notify = { ...current.notify };
 
         for (const [formId, list] of Object.entries(patch.notify)) {
-          if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("invalid", say({ id: "l2hi4eyv", defaultMessage: "There's no such form on this site." }), formId);
+          if (!FORM_ID_PATTERN.test(formId)) throw new GalleyError("invalid", say({ id: "ihoftlyy", defaultMessage: "There's no such form on this site." }), formId);
           const addresses = [...new Set(list.map((item) => item.trim().toLowerCase()).filter(Boolean))];
 
           for (const address of addresses) {

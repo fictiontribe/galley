@@ -67,7 +67,7 @@ const ok = { ok: true } as const;
 async function siteOf(c: Context, ctx: RouteContext): Promise<SiteService> {
   const site = await ctx.services.registry.get(c.req.param("siteId") ?? "");
 
-  if (!site) throw notFound(say({ id: "ir3y8r8e", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
+  if (!site) throw notFound(say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." }));
   return site;
 }
 
@@ -125,7 +125,7 @@ function withMediaUrls(siteId: string, diff: FileDiff): FileDiff {
 
 /** Secrets and version-history internals never leave through the file routes. */
 function assertReadable(path: string): void {
-  if (!mayBeShown(path)) throw forbidden(say({ id: "wycbqme3", defaultMessage: "That file can't be shown here." }));
+  if (!mayBeShown(path)) throw forbidden(say({ id: "oeet7drc", defaultMessage: "That file can't be shown here." }));
 }
 
 function bytesResponse(data: Uint8Array | ReadableStream<Uint8Array>, type: string, length: number | null, cache: string): Response {
@@ -366,7 +366,7 @@ export const routes: RouteTable = {
     // Origin-checked POST the person confirms.
     const { root, url } = v.query(c, v.openQuery);
 
-    if (!isAbsolute(root)) throw invalid(say({ id: "z5jvgm8i", defaultMessage: "Use the folder's full location, starting from the top of the disk." }));
+    if (!isAbsolute(root)) throw invalid(say({ id: "ix6pzdgc", defaultMessage: "Use the folder's full location, starting from the top of the disk." }));
     let real: string;
 
     try {
@@ -375,7 +375,7 @@ export const routes: RouteTable = {
       throw invalid(say({ id: "qcdzv6p9", defaultMessage: "That folder doesn't exist, so there's no site to open there." }));
     }
     if (ctx.options.confineSitesTo) await confine(ctx, real).catch(() => {
-      throw invalid(say({ id: "t2fsp0es", defaultMessage: "That folder is outside the folders this app can open." }));
+      throw invalid(say({ id: "hyij30cn", defaultMessage: "That folder is outside the folders this app can open." }));
     });
     if (dirname(real) === real || real === (await realpath(homedir()).catch(() => homedir())) || !looksLikeSite(real)) {
       throw invalid(say({ id: "h8nt2p39", defaultMessage: "That folder doesn't look like a site, so it can't be opened here." }));

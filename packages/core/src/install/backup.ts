@@ -373,7 +373,7 @@ export function tarFlavour(): Promise<TarFlavour> {
     let out = "";
 
     child.stdout.on("data", (chunk: Buffer) => (out += chunk.toString("utf8")));
-    child.once("error", () => reject(new GalleyError("unconfigured", say({ id: "xgceumxd", defaultMessage: "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again." }))));
+    child.once("error", () => reject(new GalleyError("unconfigured", say({ id: "ff296z2y", defaultMessage: "Backups need the tar program, which isn't installed on this server. Install it (the tar package), then try again." }))));
     child.once("close", () => resolveFlavour(/GNU tar/i.test(out) ? "gnu" : "bsd"));
   });
   flavour.catch(() => {

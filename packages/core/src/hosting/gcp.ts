@@ -397,7 +397,7 @@ async function waitRunning(ctx: EditorHostContext, client: GcpClient, id: string
   let delay = 50;
 
   for (;;) {
-    const machine = await ok<GcpInstance>(client, "GET", id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "xjormowo", defaultMessage: "read the virtual machine" }));
+    const machine = await ok<GcpInstance>(client, "GET", id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hhr1n6w0", defaultMessage: "read the virtual machine" }));
 
     if (machine.status === "RUNNING") return;
     // i18n: {status} is Google Cloud's own word for the machine's state, as it gives it: "terminated" or "suspended".
@@ -587,7 +587,7 @@ export function createGcpHost(): EditorHost {
         const subnetId = `regions/${region}/subnetworks/${names.subnet}`;
 
         input.onProgress({ detail: "Looking up the region on Google Cloud…", progress: 0.02 });
-        const zone = zoneOf(await ok<GcpNamed>(client, "GET", `regions/${encodeURIComponent(region)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "pmolj67e", defaultMessage: "look up the region" })), region);
+        const zone = zoneOf(await ok<GcpNamed>(client, "GET", `regions/${encodeURIComponent(region)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dalu77k6", defaultMessage: "look up the region" })), region);
 
         input.onProgress({ detail: "Making the editor's network…", progress: 0.05 });
         await change(ctx, client, "POST", "global/networks", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "rczwd2rc", defaultMessage: "make the editor's network" }), {
@@ -636,7 +636,7 @@ export function createGcpHost(): EditorHost {
         // Google documents labels on an address as set with setLabels only: set them so when insert didn't.
         if (!labelled(reserved.labels, request.name)) {
           await change(ctx, client, "POST", `${addressId}/setLabels`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hpe5jggk", defaultMessage: "label the editor's fixed address" }), { json: { labels: { ...(reserved.labels ?? {}), ...labels }, labelFingerprint: reserved.labelFingerprint } });
-          reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "p8ewdrb8", defaultMessage: "read the editor's fixed address" }));
+          reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "gel6heyk", defaultMessage: "read the editor's fixed address" }));
         }
         const ip = reserved.address;
 
@@ -677,7 +677,7 @@ export function createGcpHost(): EditorHost {
         if (plan.resources.some((resource) => resource.kind === "dns-record")) {
           const dns = await cloudflareDns(ctx, plan.addresses);
 
-          if (!dns) throw new HostingError("permission", say({ id: "yi9dgar5", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
+          if (!dns) throw new HostingError("permission", say({ id: "gy7mm9yl", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
           for (const [index, host] of [plan.addresses.editor, plan.addresses.preview, plan.addresses.live].entries()) {
             input.onProgress({ detail: `Adding the DNS name ${host} on Cloudflare…`, progress: 0.8 + index * 0.05 });
             const record = await createRecord(ctx, dns.key, dns.zone, { type: "A", name: host, content: ip, proxied: false, comment: recordComment(request.name) });
@@ -703,7 +703,7 @@ export function createGcpHost(): EditorHost {
 
         input.onProgress({ detail: `Putting ${input.image} into the virtual machine's startup script…`, progress: 0.1 });
         for (let attempt = 0; ; attempt += 1) {
-          const current = await ok<GcpInstance>(client, "GET", machine.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "j5ympdhw", defaultMessage: "read the virtual machine" }));
+          const current = await ok<GcpInstance>(client, "GET", machine.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hhr1n6w0", defaultMessage: "read the virtual machine" }));
 
           if (!labelled(current.labels, record.name)) throw new HostingError("invalid", say({ id: "ou6py12v", defaultMessage: "The virtual machine's label in Google Cloud was changed, so it may belong to something else now. Nothing was changed." }));
           const items = [...(current.metadata?.items ?? []).filter((item) => item.key !== "startup-script"), { key: "startup-script", value: script }];

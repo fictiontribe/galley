@@ -89,7 +89,7 @@ function failure(error: unknown, client: Anthropic): GalleyError {
   if (error instanceof GalleyError) return error;
   const described = describeApiFailure(error, { baseURL: client.baseURL });
 
-  if (described.aborted) return new GalleyError("busy", say({ id: "h89rtyg0", defaultMessage: "Stopped." }), "aborted");
+  if (described.aborted) return new GalleyError("busy", say({ id: "brup0a9v", defaultMessage: "Stopped." }), "aborted");
   // The assistant's own description of the failure (ai/errors.ts), in English until it is a message of its own.
   return new GalleyError("ai", english(described.message), safeDetail(error, 500));
 }

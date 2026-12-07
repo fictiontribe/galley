@@ -124,7 +124,7 @@ export const themeRoutes: Pick<RouteTable, ThemeRouteKey> = {
   "DELETE /api/themes/:themeId": async (c, ctx) => {
     const store = storeOf(ctx);
 
-    if (!store) throw notFound(say({ id: "uiavda04", defaultMessage: "Saving themes isn’t available on this server." }));
+    if (!store) throw notFound(say({ id: "bd4k3d42", defaultMessage: "Saving themes isn’t available on this server." }));
     const removed = await store.remove(c.req.param("themeId") ?? "");
 
     if (!removed) throw notFound(say({ id: "kbybp5wa", defaultMessage: "That theme isn’t saved here." }));

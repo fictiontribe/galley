@@ -704,7 +704,7 @@ export function createPluginRegistry(options: PluginRegistryOptions = {}): Plugi
     async saveSettings(name, values, siteRoot) {
       const entry = findEntry(name, siteRoot);
 
-      if (!entry || !entry.plugin) throw new GalleyError("not-found", say({ id: "m9nvt5wl", defaultMessage: "There is no plugin called “{name}” here." }, { name: name.slice(0, 80) }));
+      if (!entry || !entry.plugin) throw new GalleyError("not-found", say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{name}” here." }, { name: name.slice(0, 80) }));
       if (!options.settings) throw new GalleyError("invalid", say({ id: "vd8xdlmr", defaultMessage: "Plugin settings can't be saved here." }));
       await options.settings.save(owner(entry), values);
       await context(entry).catch(() => undefined);
