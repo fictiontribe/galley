@@ -12,6 +12,7 @@
  * Not a site's content languages: those are features/i18n.
  */
 import { APP_LANGUAGES, PSEUDO_LANGUAGE, isAppLanguage, type AppLanguage } from "@galley/core/app-language";
+import type { MetaInfo } from "@galley/core/types";
 
 export { APP_LANGUAGES, PSEUDO_LANGUAGE, isAppLanguage, type AppLanguage };
 
@@ -69,6 +70,19 @@ export function resolveLanguage(saved: AppLanguage | null, browser: readonly str
 export function textDirection(language: AppLanguage): "ltr" | "rtl" {
   const info = (new Intl.Locale(language) as Intl.Locale & { getTextInfo?: () => { direction?: string } }).getTextInfo?.();
   return info?.direction === "rtl" ? "rtl" : "ltr";
+}
+
+/**
+ * Where the person's choice is saved: the server's settings in local mode and
+ * the desktop app (one person per computer, once the app has its session),
+ * their account on a hosted install when signed in, otherwise only this
+ * browser (signed out, or a hosted install from before accounts).
+ */
+export type LanguageKeeper = "settings" | "account" | "browser";
+
+export function languageKeeper(meta: Pick<MetaInfo, "mode" | "authenticated" | "account"> | null | undefined): LanguageKeeper {
+  if (meta?.mode === "local") return meta.authenticated ? "settings" : "browser";
+  return meta?.account ? "account" : "browser";
 }
 
 /** The address flag that offers the pseudo-language in a production build: `?pseudo`. */
