@@ -4,6 +4,7 @@
  * when…".
  */
 import type { FormField } from "@galley/core/kit";
+import { currentIntl } from "@/lib/intl";
 import { hasOptions, isLayout } from "./fieldTypes";
 import type { Answer } from "./validation";
 
@@ -66,18 +67,39 @@ export const TICKED = "true";
 export function ruleValues(target: FormField | undefined): Array<{ value: string; label: string }> | null {
   if (!target) return null;
   if (hasOptions(target)) return (target.options ?? []).map((option) => ({ value: option.value, label: option.label || option.value }));
-  if (target.type === "checkbox" || target.type === "consent") return [{ value: TICKED, label: "Ticked" }];
+  if (target.type === "checkbox" || target.type === "consent") {
+    // i18n: Form builder, “Show only when…”: the answer of a tick box (or consent box) when it is ticked, as a value to compare with. Short.
+    const ticked = currentIntl().formatMessage({ id: "qlqjnxud", defaultMessage: "Ticked" });
+    return [{ value: TICKED, label: ticked }];
+  }
   return null;
 }
 
 /** "shows when Company size is 51–200" */
 export function describeRule(rule: Rule, fields: readonly FormField[]): string {
+  const intl = currentIntl();
   const target = fields.find((field) => field.id === rule.field);
-  if (!target) return "shows when a field that was removed has an answer";
+  if (!target) {
+    // i18n: Form builder: under a field on the canvas, when its “Show only when…” rule names a field the form no longer has. Lower case.
+    return intl.formatMessage({ id: "zl1e7uyh", defaultMessage: "shows when a field that was removed has an answer" });
+  }
   const name = target.label?.trim() || target.id;
   const label = (value: string) => ruleValues(target)?.find((option) => option.value === value)?.label ?? value;
-  if (rule.equals !== undefined) return `shows when ${name} is ${label(rule.equals)}`;
-  if (rule.notEquals !== undefined) return `shows when ${name} isn’t ${label(rule.notEquals)}`;
-  if (rule.in?.length) return `shows when ${name} is ${rule.in.map(label).join(" or ")}`;
-  return `shows when ${name} is filled in`;
+  const is = (value: string) =>
+    /* i18n: Form builder: under a field on the canvas, its “Show only when…” rule. {name} is another field's label (Company size); {value}
+       is one of its answers (51–200, Ticked), or several joined with “or”. Lower case. */
+    intl.formatMessage({ id: "v9cw5gow", defaultMessage: "shows when {name} is {value}" }, { name, value });
+  if (rule.equals !== undefined) return is(label(rule.equals));
+  if (rule.notEquals !== undefined) {
+    // i18n: Form builder: under a field on the canvas, its “Show only when…” rule. {name} is another field's label; {value} is an answer to it. Lower case.
+    return intl.formatMessage({ id: "d5szg8wm", defaultMessage: "shows when {name} isn’t {value}" }, { name, value: label(rule.notEquals) });
+  }
+  if (rule.in?.length) {
+    const or = (list: string, value: string) =>
+      // i18n: Form builder: answers in a “Show only when…” rule, as in “shows when Size is small or medium or large”. {list} is the answers so far, {value} the next.
+      intl.formatMessage({ id: "ethwm61l", defaultMessage: "{list} or {value}" }, { list, value });
+    return is(rule.in.map(label).reduce(or));
+  }
+  // i18n: Form builder: under a field on the canvas, its “Show only when…” rule: the other field {name} (its label) has any answer. Lower case.
+  return intl.formatMessage({ id: "oqv90bcl", defaultMessage: "shows when {name} is filled in" }, { name });
 }

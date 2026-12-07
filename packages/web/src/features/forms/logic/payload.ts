@@ -5,6 +5,7 @@
  * the fixed values).
  */
 import type { FormDefinition, FormDestination, FormField } from "@galley/core/kit";
+import { currentIntl } from "@/lib/intl";
 import { ruleHolds, shownIds, type Answers } from "./conditions";
 import { isLayout } from "./fieldTypes";
 import { mappedName } from "./mapping";
@@ -41,14 +42,22 @@ export function sentFields(form: FormDefinition, answers: Answers): FormField[] 
 }
 
 export function payloadFor(form: FormDefinition, destination: FormDestination, index: number, answers: Answers): DestinationPayload {
+  const intl = currentIntl();
   const sent = destination.when ? ruleHolds({ field: destination.when.field, equals: destination.when.equals }, answers) : true;
   const rows: PayloadRow[] = sentFields(form, answers).map((field) => {
     if (field.type === "hidden" && field.autofill) {
-      return { name: mappedName(destination, field), value: field.defaultValue ?? "", source: describeAutofill(field) ?? "Filled on the page", filledOnPage: true };
+      return {
+        name: mappedName(destination, field),
+        value: field.defaultValue ?? "",
+        source: describeAutofill(field) ?? /* i18n: Forms, Test run: where a hidden field's value comes from, in the table of what a destination would receive. Short. */ intl.formatMessage({ id: "kdwsbegb", defaultMessage: "Filled on the page" }),
+        filledOnPage: true,
+      };
     }
     return { name: mappedName(destination, field), value: answerText(field, answers), source: field.label?.trim() || field.id };
   });
-  for (const [name, value] of Object.entries(destination.constants ?? {})) rows.push({ name, value, source: "Fixed value" });
+  // i18n: Forms, Test run: where a value comes from, in the table of what a destination would receive: a value sent with every submission (a destination's Fixed values). Short.
+  const fixed = intl.formatMessage({ id: "fd0nrzyz", defaultMessage: "Fixed value" });
+  for (const [name, value] of Object.entries(destination.constants ?? {})) rows.push({ name, value, source: fixed });
   return { index, provider: destination.provider, sent, rows };
 }
 

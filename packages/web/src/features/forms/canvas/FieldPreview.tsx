@@ -1,4 +1,5 @@
 import { memo, useId } from "react";
+import { useIntl } from "react-intl";
 import type { FormDefinition, FormField } from "@galley/core/kit";
 import { cx } from "@/ui";
 import { TICKED } from "../logic/conditions";
@@ -30,6 +31,7 @@ function Box({ text, kind = "input", placeholder }: { text?: string; kind?: "inp
   return <span className={cx("kit-pv__box", `kit-pv__box--${kind}`, placeholder && "kit-pv__box--placeholder")}>{text}</span>;
 }
 
+// i18n-ignore: input types, not text.
 const INPUT_TYPE: Partial<Record<FormField["type"], string>> = { email: "email", tel: "tel", url: "url", number: "number", date: "date", text: "text" };
 
 function asText(value: Answer | undefined): string {
@@ -69,15 +71,17 @@ function Choices({ field, mode, value, onChange, multiple }: FieldPreviewProps &
 
 function Control(props: FieldPreviewProps & { inputId: string; describedBy?: string }) {
   const { field, mode, value, onChange, inputId, describedBy, labels, error } = props;
+  const intl = useIntl();
   const placeholder = field.placeholder ?? (labels === "hidden" || labels === "floating" ? field.label : undefined);
   const invalid = error ? true : undefined;
   if (field.type === "radio") return <Choices {...props} multiple={false} />;
   if (field.type === "checkboxes") return <Choices {...props} multiple />;
   if (field.type === "select") {
-    if (mode === "design") return <Box kind="select" text={placeholder ?? "Choose…"} placeholder />;
+    const choose = placeholder ?? /* i18n: Form builder and Test run: what a dropdown field shows before anything is chosen, when the form gives it no placeholder of its own. */ intl.formatMessage({ id: "a6cc57yr", defaultMessage: "Choose…" });
+    if (mode === "design") return <Box kind="select" text={choose} placeholder />;
     return (
       <select id={inputId} className="kit-pv__input" value={asText(value)} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange?.(event.target.value)}>
-        <option value="">{placeholder ?? "Choose…"}</option>
+        <option value="">{choose}</option>
         {(field.options ?? []).map((option, index) => (
           <option key={`${option.value}-${index}`} value={option.value}>
             {option.label || option.value}
@@ -126,12 +130,15 @@ function Tickbox(props: FieldPreviewProps & { inputId: string; describedBy?: str
 /** One field as a visitor sees it, drawn from its definition. */
 export const FieldPreview = memo(function FieldPreview(props: FieldPreviewProps) {
   const { field, labels, mode, error } = props;
+  const intl = useIntl();
   const inputId = useId();
   const helpId = `${inputId}-help`;
   const errorId = `${inputId}-error`;
   const describedBy = [error ? errorId : null, field.help ? helpId : null].filter(Boolean).join(" ") || undefined;
 
-  if (field.type === "heading") return <h3 className="kit-pv__heading">{field.text || field.label || "Heading"}</h3>;
+  if (field.type === "heading") {
+    return <h3 className="kit-pv__heading">{field.text || field.label || /* i18n: Form builder: in place of a heading's words on the canvas while it has none. */ intl.formatMessage({ id: "syeu31qz", defaultMessage: "Heading" })}</h3>;
+  }
   if (field.type === "paragraph") return <InlineText as="p" text={field.text || field.label || ""} className="kit-pv__paragraph" />;
   if (field.type === "hidden") return null;
 
@@ -142,7 +149,7 @@ export const FieldPreview = memo(function FieldPreview(props: FieldPreviewProps)
     <div className={cx("kit-pv", `kit-pv--labels-${labels}`, error && "kit-pv--error")} role={mode === "test" && group ? "group" : undefined} aria-labelledby={mode === "test" && group ? `${inputId}-label` : undefined}>
       {tick ? null : (
         <Label id={`${inputId}-label`} className={cx("kit-pv__label", labels === "hidden" && "g-sr")} htmlFor={Label === "label" ? inputId : undefined}>
-          {field.label || "Untitled field"}
+          {field.label || /* i18n: Form builder and Test run: in place of a field's label while it has none. */ intl.formatMessage({ id: "zgdgi6fv", defaultMessage: "Untitled field" })}
           {field.required ? <Required /> : null}
         </Label>
       )}

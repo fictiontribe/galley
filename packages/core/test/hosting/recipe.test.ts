@@ -34,8 +34,9 @@ describe("the Docker recipe", () => {
       env_file: ".env",
       restart: "unless-stopped",
     });
-    expect(editor.volumes).toEqual(["data:/data"]);
+    expect(editor.volumes).toEqual(["data:/data", "mirror:/mirror"]);
     expect(Object.keys(compose.volumes)).toContain("data");
+    expect(Object.keys(compose.volumes)).toContain("mirror");
     expect(editor.ports).toBeUndefined();
     expect(editor.expose).toBeUndefined();
     expect(editor.healthcheck.test.join(" ")).toContain("http://127.0.0.1:4400/healthz");
@@ -104,6 +105,7 @@ describe("the Docker recipe", () => {
       `GALLEY_SETUP_TOKEN_SHA256=${HASH}`,
       "GALLEY_SITE_REPOSITORY=git@github.com:example/site.git",
       "GALLEY_PREVIEW_MEMORY_MB=1024",
+      "GALLEY_MIRROR_DIR=/mirror",
     ]);
     expect(file(recipeFiles(input("caddy", { setupTokenSha256: undefined })), ".env")).not.toContain("GALLEY_SETUP_TOKEN_SHA256=");
     // A site inside a larger repository: where, beside the repository.

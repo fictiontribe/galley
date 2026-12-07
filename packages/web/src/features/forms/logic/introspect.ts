@@ -8,6 +8,7 @@ import { nameFromLabel, uniqueName } from "./names";
 
 const TYPES: Record<string, FormFieldType> = {
   email: "email",
+  // i18n-ignore: a provider's field type, not text.
   text: "text",
   string: "text",
   single_line_text: "text",

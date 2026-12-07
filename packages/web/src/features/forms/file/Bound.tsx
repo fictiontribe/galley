@@ -5,6 +5,7 @@
  * a hand-written one.
  */
 import { useState, type ReactNode, type Ref } from "react";
+import { useIntl } from "react-intl";
 import type { FieldPath, JsonValue } from "@galley/core/types";
 import { useFormValue, useRefusal } from "@/features/content/form/context";
 import { Field, Input, Select, SegmentedControl, Textarea, Toggle, type SelectOption } from "@/ui";
@@ -65,13 +66,14 @@ export interface BoundNumberProps extends Common {
 
 /** A number typed as text, so half-typed numbers don't jump; only real numbers are sent. */
 export function BoundNumber({ path, label, hint, error, placeholder, min }: BoundNumberProps) {
+  const intl = useIntl();
   const edits = useEdits();
   const stored = useFormValue(path);
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? (typeof stored === "number" ? String(stored) : "");
   const invalid = typed !== null && typed.trim() !== "" && !Number.isFinite(Number(typed));
   return (
-    <Field label={label} hint={hint} error={invalid ? "Type a number." : error}>
+    <Field label={label} hint={hint} error={invalid ? /* i18n: Forms and Scripts: under a number setting when what was typed isn't a number. */ intl.formatMessage({ id: "mv0jvix0", defaultMessage: "Type a number." }) : error}>
       <Input
         inputMode="decimal"
         value={shown}
@@ -114,6 +116,7 @@ export interface BoundChoiceProps<T extends string> extends Common {
 }
 
 export function BoundChoice<T extends string>({ path, label, hint, options, absent, as = "segmented" }: BoundChoiceProps<T>) {
+  const intl = useIntl();
   const edits = useEdits();
   const stored = useFormValue(path);
   const value = (typeof stored === "string" && options.some((option) => option.value === stored) ? stored : absent) as T;
@@ -127,7 +130,12 @@ export function BoundChoice<T extends string>({ path, label, hint, options, abse
   }
   return (
     <Field label={label} hint={hint} group>
-      <SegmentedControl label={typeof label === "string" ? label : "Choose"} options={options} value={value} onChange={choose} />
+      <SegmentedControl
+        label={typeof label === "string" ? label : /* i18n: Forms and Scripts: screen reader label of a set of choices whose own label isn't plain text. Short. */ intl.formatMessage({ id: "g267xdhq", defaultMessage: "Choose" })}
+        options={options}
+        value={value}
+        onChange={choose}
+      />
     </Field>
   );
 }

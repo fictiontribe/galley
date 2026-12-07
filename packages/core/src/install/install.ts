@@ -8,7 +8,7 @@
  * folder (`home`) and nowhere else.
  */
 import { existsSync } from "node:fs";
-import { realpath, rm, stat } from "node:fs/promises";
+import { readFile, realpath, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
@@ -18,22 +18,34 @@ import { listStarters } from "../site/starters";
 import type { EventBus, Job, SecretName, SettingsService, SiteRegistry } from "../types";
 import { cloneRepository, detectPackageManager, installDependencies } from "../workspace/index";
 import { currentAccountAuthor } from "../workspace/author";
-import { GIT_NETWORK_TIMEOUT_MS, registerGitAccess, runGit } from "../workspace/git";
+import { withoutHiddenVariables } from "../workspace/command";
+import { runCommand } from "../workspace/exec";
+import { GIT_NETWORK_TIMEOUT_MS, registerSiteRemote, runGit, runGitAt } from "../workspace/git";
+import { setCutValues } from "../workspace/key-shapes";
 import { parseRemoteUrl, redactRemoteUrl } from "../workspace/remote";
 import { loadSiteModel } from "../content/index";
 import { normalizeRepository, redactAddress, type RepositoryAddress } from "./address";
 import { tidyName } from "./names";
-import { accessEnv, ensureDeployKey, forgetAccessToken, hasAccessToken, readDeployKey, storeAccessToken, trialAccess, type RepositoryAccess } from "./access";
+import { ensureDeployKey, forgetAccessToken, hasAccessToken, keysDir, readDeployKey, sshCommand, storeAccessToken, type RepositoryAccess } from "./access";
+import { CopyRefusal, createEditorCopy, KEY_REFUSED, NO_KEY, NOWHERE_FOR_COPY, pinDiffers, pinForm, readRecordAddress, type EditorCopy, type Pin, type Probe } from "./copy";
+import { createKeyFolder, type KeyFolder, type KeyFolderResult } from "./key-folder";
+import { fallbackMirrorDir, type ReachSettings } from "./reach";
+import { createTokenSource, RepositoryKeyError, storedKeySource, type KeySource, type TokenSource } from "./token-command";
 import { createPeople, type PeopleService } from "./people";
 import { createSingleSiteRegistry, type SingleSiteRegistry } from "./single-site";
 import { hasOwner, mintSetupCode, otherIssuer, SITE_FOLDER, type InstallStore } from "./state";
 import type { StartingValues } from "./starting";
 import type { DeployKeyInfo, InstallFixed, InstallMeta, InstallSite, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./types";
-import { english, mapStrings, sameMessage, say, type Said } from "../messages/said";
+import { english, mapStrings, type Said, sameMessage, say } from "../messages/said";
 import { speak } from "../messages/language";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel"];
 const CONNECTED_ALREADY = say({ id: "dcuavrhj", defaultMessage: "This editor already looks after a site. Each site gets an editor of its own." });
+// i18n: Refusal when someone types an access key on an editor whose key is set on the server it runs on.
+const FROM_THE_SERVER = say({ id: "qy9rsyot", defaultMessage: "This editor gets its access key from the server it runs on." });
+const COPY_REFUSED_START = "The editor's own copy of the site's repository won't be used.";
+const STARTER_HAS_VERSIONS = say({ id: "qvmxtrqd", defaultMessage: "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is." });
+const STARTER_NEEDS_EMPTY = say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." });
 const MAX_BRANCH = 255;
 
 export interface InstallOptions {
@@ -57,6 +69,25 @@ export interface InstallOptions {
    * an install whose accounts name another issuer doesn't start.
    */
   provider?: { issuer: string; passwordsOff?: boolean } | null;
+  /**
+   * How the site's repository is reached (reach.ts): the repository key's
+   * program, where the editor keeps its own copy, the environment's address.
+   * Without it: no program, the copy under the system's temporary folder,
+   * nothing from the environment.
+   */
+  reach?: InstallReach;
+}
+
+export interface InstallReach {
+  settings: ReachSettings;
+  /** The environment handed to the server: where the program's variables come from. */
+  handedEnv: NodeJS.ProcessEnv;
+  /** The key folder made at start (key-folder.ts); made at `start` when not given. */
+  keyFolder?: KeyFolderResult;
+  /** One line for the operator's log (the program's failures, the copy's refusals). Default: `notice`. */
+  log?: (line: string) => void;
+  /** Tests: shorter limits for the program and the copy, and the environment the copy's calls are built from. */
+  limits?: { command?: { timeoutMs?: number; failureMemoryMs?: number; now?: () => number }; copy?: { maxInputSize?: number; now?: () => number; tidyEvery?: number }; copyEnv?: NodeJS.ProcessEnv };
 }
 
 export interface StartOptions {
@@ -118,8 +149,14 @@ export interface Install {
   idle(): Promise<void>;
   /** Stops the site's preview (and its processes) and closes the site; its files stay. Before a restore puts other files in their place. */
   closeSite(): Promise<void>;
-  /** After a restore replaced the data folder's state: stop the preview, read the state again and reopen the site. */
-  reload(): Promise<void>;
+  /**
+   * After a restore replaced the data folder's state: stop the preview, read
+   * the state again and reopen the site. Returns a sentence when the restored
+   * record names another repository than the one this editor is pinned to.
+   */
+  reload(): Promise<string | null>;
+  /** The editor's own copy of the repository (tests, the server's start). */
+  readonly copy: EditorCopy;
   dispose(): Promise<void>;
 }
 
@@ -230,6 +267,12 @@ interface Remote {
   timedOut: boolean;
 }
 
+/** The site's environment for a git call that makes its repository: no key, helper or askpass in it. */
+function gitEnvForSite(): NodeJS.ProcessEnv {
+  return { ...withoutHiddenVariables(process.env), GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", LANG: "C" };
+}
+
+/** `ls-remote` of a repository on the server's own disk (no key, no network). */
 async function lsRemote(cwd: string, url: string, env: Record<string, string>, extra: string[] = []): Promise<Remote> {
   const result = await runGit(cwd, ["ls-remote", ...extra, "--symref", "--", url], { env, allowFailure: true, readOnly: true, timeoutMs: GIT_NETWORK_TIMEOUT_MS });
   const lines = result.text.split("\n").filter(Boolean);
@@ -261,15 +304,99 @@ export function createInstall(options: InstallOptions): Install {
 
   const hostOf = (repository: string | null) => (repository ? (parseRemoteUrl(repository)?.kind ?? null) : null);
 
-  /** git calls in the site's folder get the stored access; nothing else does. */
+  // ───────────────────────────── how the site's repository is reached
+
+  const reach: InstallReach = options.reach ?? {
+    settings: {
+      command: null,
+      mirror: { dir: fallbackMirrorDir(home), fallback: true, problem: null },
+      environment: { repository: null, branch: null, repin: null, token: null },
+      sslVerifyOff: false,
+      notices: [],
+    },
+    handedEnv: process.env,
+  };
+  const operatorLog = reach.log ?? notice;
+  const command = reach.settings.command;
+  let keyFolder: KeyFolder | null = reach.keyFolder?.ok ? reach.keyFolder.folder : null;
+  let keyFolderProblem: string | null = reach.keyFolder && !reach.keyFolder.ok ? reach.keyFolder.problem : null;
+  const tokenSource: TokenSource | null = command
+    ? createTokenSource({ settings: command, handedEnv: reach.handedEnv, dataDir: home, log: operatorLog, ...(reach.limits?.command ? { limits: reach.limits.command } : {}) })
+    : null;
+  const tokenFile = join(keysDir(home), "site-token");
+  const stored: KeySource = storedKeySource(async () => {
+    const text = await readFile(tokenFile, "utf8").catch(() => null);
+
+    setCutValues("stored-key", text?.trim() ? [text.trim()] : []);
+    return text;
+  }, NO_KEY);
+  const environmentAddress = (access: RepositoryAccess): string | null => {
+    const given = reach.settings.environment.repository;
+
+    if (!given) return null;
+    try {
+      return pinForm(normalizeRepository(given, access === "none" ? "token" : access, { allowLocal: options.allowLocalRepositories === true }).url);
+    } catch {
+      return null;
+    }
+  };
+  const copy: EditorCopy = createEditorCopy({
+    dir: reach.settings.mirror.problem === "nowhere" ? null : reach.settings.mirror.dir,
+    fallback: reach.settings.mirror.fallback,
+    dataDir: home,
+    keys: () => tokenSource ?? stored,
+    keyFolder: () => keyFolder,
+    keyFolderProblem: () => keyFolderProblem,
+    async sshCommand() {
+      await ensureDeployKey(home, null);
+      return sshCommand(home);
+    },
+    firstUse() {
+      const record = store.read().site;
+      const access: RepositoryAccess = command ? "token" : (record?.access ?? "token");
+      const fromEnvironment = environmentAddress(access);
+
+      if (fromEnvironment) return { address: fromEnvironment, branch: reach.settings.environment.branch ?? (record?.repository === fromEnvironment ? record.branch : null), from: "environment" };
+      if (command || !record?.repository) return null;
+      return { address: record.repository, branch: record.branch, from: "record" };
+    },
+    hidden: withoutHiddenVariables,
+    log: operatorLog,
+    ...(reach.limits?.copyEnv ? { env: reach.limits.copyEnv } : {}),
+    ...(reach.limits?.copy ? { limits: reach.limits.copy } : {}),
+  });
+
+  /** A repository on the server's own disk is reached without the copy, with no key and no network; everything else only through it. */
+  function usesCopy(repository: string | null | undefined): boolean {
+    if (!repository) return false;
+    return !(/^file:\/\//i.test(repository) || isAbsolute(repository));
+  }
+
+  /** The pin, or null; a pin that can't be read is a refusal, said by the copy at its next call. */
+  function pinnedNow(): Pin | null {
+    try {
+      return copy.readPin();
+    } catch {
+      return null;
+    }
+  }
+
+  /** The site's folder emptied before first run's steps are tried (again): a site-side removal, from `/`, never this process's own recursive one. */
+  async function emptySite(target: string): Promise<void> {
+    if (!existsSync(target)) return;
+    const removed = await runCommand("/bin/rm", ["-rf", "--", target], { cwd: "/", env: { PATH: "/usr/bin:/bin" }, timeoutMs: 10 * 60_000 });
+
+    if (removed.spawnError) await rm(target, { recursive: true, force: true });
+  }
+
+  /** git calls in the site's folder get nothing of the key: looks and pushes of a site reached over the network go through the editor's copy. */
   async function registerAccess(): Promise<void> {
     unregister?.();
     unregister = null;
     const site = store.read().site;
 
-    if (!site || site.access === "none") return;
-    // The checkout (git's root), so the copy itself and every git call in the site's folder inside it get it.
-    unregister = registerGitAccess(store.checkoutFolder(), await accessEnv(home, site.access, hostOf(site.repository)));
+    if (!site || site.access === "none" || !usesCopy(site.repository)) return;
+    unregister = registerSiteRemote(store.checkoutFolder(), copy.remote());
   }
 
   function siteId(): string | null {
@@ -420,7 +547,17 @@ export function createInstall(options: InstallOptions): Install {
     }
     let token: string | null = null;
 
-    if (access === "token") {
+    if (command) {
+      // The key comes from the server's program, and the address from its environment: nothing typed here changes either.
+      const typed = typeof request.token === "string" ? request.token.trim() : "";
+
+      if (access !== "token" || typed || address.embeddedSecret) throw new GalleyError("invalid", FROM_THE_SERVER);
+      const fromEnvironment = environmentAddress("token");
+
+      if (!fromEnvironment || pinForm(address.url) !== fromEnvironment) {
+        throw new GalleyError("invalid", english("This editor's repository is set by whoever runs it (GALLEY_SITE_REPOSITORY), so another can't be connected here."));
+      }
+    } else if (access === "token") {
       const given = typeof request.token === "string" ? request.token.trim() : "";
 
       token = given || address.embeddedSecret;
@@ -430,6 +567,14 @@ export function createInstall(options: InstallOptions): Install {
         throw new GalleyError("invalid", say({ id: "vh37ayof", defaultMessage: "Paste the access key this editor should use for the repository." }));
       }
     }
+    // A pin means "connected": no other address, not even a folder on this server, is checked or connected while one
+    // exists. And a copy whose pin can't be read (missing, a link, another mode, damaged) refuses here, before anything
+    // is recorded or the site's folder is emptied: it is never connected over.
+    if (copy.hasState()) {
+      const pinned = copy.readPin();
+
+      if (pinned && (!usesCopy(address.url) || pinForm(address.url) !== pinned.address)) throw new CopyRefusal(pinDiffers(pinned.address, redactAddress(address.url)));
+    }
     return { address, access, token, branch, folder };
   }
 
@@ -437,35 +582,37 @@ export function createInstall(options: InstallOptions): Install {
     const { address, access, token } = await prepare(request);
 
     if (access === "deploy-key") await ensureDeployKey(home, address.url);
-    // An access key not given again is the one already stored (prepare checked it's for this repository).
-    const trial = token !== null ? await trialAccess(home, access, address.host, token) : { env: await accessEnv(home, access, address.host), dispose: async () => {} };
+    if (!usesCopy(address.url)) {
+      // A repository on the server's own disk: no key, no network, no copy.
+      const remote = await lsRemote(home, address.url, {});
 
-    try {
-      const remote = await lsRemote(home, address.url, trial.env);
-
-      if (!remote.reachable) {
-        return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(accessProblem(remote.stderr, access, remote.timedOut)) };
-      }
-      let writable: boolean | null = null;
-
-      // Over SSH, asking for the receiving side tells whether the key may write — code hosts refuse it to a read-only key at once — and sends nothing.
-      if (address.kind === "ssh") {
-        const probe = await lsRemote(home, address.url, trial.env, ["--upload-pack=git-receive-pack"]);
-
-        writable = probe.reachable ? true : /read.?only|not allowed|does not have write access|denied/i.test(probe.stderr) ? false : null;
-      }
-      const empty = remote.refs === 0;
-      const message =
-        writable === false
-          ? speak(accessProblem("read only", access))
-          : request.starter && !empty
-            ? speak(say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." }))
-            : null;
-
-      return { reachable: true, writable, empty, defaultBranch: remote.defaultBranch, message };
-    } finally {
-      await trial.dispose();
+      if (!remote.reachable) return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(accessProblem(remote.stderr, access, remote.timedOut)) };
+      return { reachable: true, writable: null, empty: remote.refs === 0, defaultBranch: remote.defaultBranch, message: request.starter && remote.refs !== 0 ? speak(STARTER_NEEDS_EMPTY) : null };
     }
+    // An access key not given again is the one already stored (prepare checked it's for this repository); typed, it is tried without being stored.
+    const remote = await copy.probe(pinForm(address.url), { trialKey: token, allowNoRecord: true });
+
+    if (!remote.reachable) {
+      return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(remote.unauthorised && command ? KEY_REFUSED : accessProblem(remote.stderr, access, remote.timedOut)) };
+    }
+    let writable: boolean | null = null;
+
+    // Over SSH, asking for the receiving side tells whether the key may write — code hosts refuse it to a read-only key at once — and sends nothing.
+    if (address.kind === "ssh") {
+      const probe = await copy.probe(pinForm(address.url), { receivePack: true, allowNoRecord: true });
+
+      writable = probe.reachable ? true : /read.?only|not allowed|does not have write access|denied/i.test(probe.stderr) ? false : null;
+    }
+    const empty = remote.refs === 0;
+    const message = writable === false ? accessProblem("read only", access) : request.starter && !empty ? STARTER_NEEDS_EMPTY : null;
+
+    return { reachable: true, writable, empty, defaultBranch: remote.defaultBranch, message: message ? speak(message) : null };
+  }
+
+  /** What the code host said, as first run says it: the copy's own sentences as they are, git's read for this editor's way in. */
+  function probeProblem(probe: Probe, access: RepositoryAccess): Said {
+    if (probe.unauthorised && command) return KEY_REFUSED;
+    return accessProblem(probe.stderr, access, probe.timedOut);
   }
 
   async function starterDir(starter: NonNullable<SiteConnectRequest["starter"]>): Promise<string> {
@@ -496,13 +643,24 @@ export function createInstall(options: InstallOptions): Install {
 
   async function sendStarter(target: string, url: string, access: RepositoryAccess, starter: NonNullable<SiteConnectRequest["starter"]>, requestedBranch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
     const dir = await starterDir(starter);
+    const viaCopy = usesCopy(url);
 
     update("Checking the repository is empty", 0.05);
-    // Registered for `target` already, so the folder's access applies here too.
-    const remote = await lsRemote(home, url, await accessEnv(home, access, hostOf(url)));
+    let pin: Pin | null = null;
 
-    if (!remote.reachable) throw new GalleyError("git", accessProblem(remote.stderr, access, remote.timedOut));
-    if (remote.refs > 0) throw new GalleyError("conflict", say({ id: "qvmxtrqd", defaultMessage: "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is." }));
+    if (viaCopy) {
+      // In the editor's copy, through the pin (written first at first use).
+      const made = await copy.ensure({ address: pinForm(url), branch: requestedBranch ?? "main", allowNoRecord: true });
+
+      if (made.probe && !made.probe.reachable) throw new GalleyError("git", probeProblem(made.probe, access));
+      if (made.probe && made.probe.refs > 0) throw new GalleyError("conflict", STARTER_HAS_VERSIONS);
+      pin = made.pin;
+    } else {
+      const remote = await lsRemote(home, url, {});
+
+      if (!remote.reachable) throw new GalleyError("git", accessProblem(remote.stderr, access, remote.timedOut));
+      if (remote.refs > 0) throw new GalleyError("conflict", STARTER_HAS_VERSIONS);
+    }
     const name = starter.name?.trim() || (parseRemoteUrl(url)?.path.split("/").pop() ?? "Site");
 
     update("Copying the starter", 0.15);
@@ -524,14 +682,63 @@ export function createInstall(options: InstallOptions): Install {
         }
       },
     });
-    const branch = requestedBranch ?? "main";
+    const branch = pin?.branch ?? requestedBranch ?? "main";
 
     if (branch !== "main") await runGit(target, ["branch", "-m", "main", branch]);
-    await runGit(target, ["remote", "add", "origin", url]);
+    await runGit(target, ["remote", "add", "origin", pin?.address ?? url]);
     update("Sending the first version", 0.8);
-    const pushed = await runGit(target, ["push", "-u", "origin", `${branch}:refs/heads/${branch}`], { allowFailure: true, timeoutMs: GIT_NETWORK_TIMEOUT_MS });
+    if (!pin) {
+      const pushed = await runGit(target, ["push", "-u", "origin", `${branch}:refs/heads/${branch}`], { allowFailure: true, timeoutMs: GIT_NETWORK_TIMEOUT_MS });
 
-    if (pushed.code !== 0) throw new GalleyError("git", accessProblem(pushed.stderr, access, pushed.timedOut));
+      if (pushed.code !== 0) throw new GalleyError("git", accessProblem(pushed.stderr, access, pushed.timedOut));
+      return;
+    }
+    // Out as a publish goes: the site's pre-push hook, the hand-over into the copy, the push by object id with a lease saying the branch doesn't exist yet.
+    const head = (await runGit(target, ["rev-parse", "HEAD"], { readOnly: true })).text.trim();
+    const pushed = await copy.remote().push({ top: target, remote: "origin", branch, commit: head, localRef: `refs/heads/${branch}`, newBranch: true, review: false });
+
+    if (!pushed.pushed) throw new GalleyError("git", pushed.pushError ? english(pushed.pushError) : say({ id: "eq6aqm7a", defaultMessage: "The starter couldn't be sent to the repository." }));
+    await runGitAt(target, ["config", `branch.${branch}.remote`, "origin"]);
+    await runGitAt(target, ["config", `branch.${branch}.merge`, `refs/heads/${branch}`]);
+  }
+
+  /**
+   * First run from the editor's copy: the copy made (through the pin) and
+   * fetched with the key, then the site's repository made from it with no
+   * key: `git init`, its `origin`, the copy's record handed over as a pack,
+   * the branch and its upstream set, and checked out; as a clone would leave
+   * it. The site's steps are tried once more, after emptying its folder, when
+   * they fail.
+   */
+  async function copySite(target: string, url: string, access: RepositoryAccess, branch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
+    update("Connecting", 0.02);
+    const made = await copy.ensure({ address: pinForm(url), branch: branch ?? null, allowNoRecord: true });
+
+    if (made.probe && !made.probe.reachable) throw new GalleyError("git", probeProblem(made.probe, access));
+    const pin = made.pin;
+    const followed = pin.branch ?? branch ?? "main";
+
+    update("Copying the site", 0.6);
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const init = await runCommand("git", ["init", "-q", `--initial-branch=${followed}`, `--object-format=${pin.objectFormat}`, target], { cwd: "/", env: gitEnvForSite(), timeoutMs: 60_000 });
+
+        if (init.code !== 0) throw new GalleyError("git", say({ id: "xcmo5817", defaultMessage: "The site's folder couldn't be set up for its versions." }), init.stderr.trim());
+        await runGitAt(target, ["remote", "add", "origin", pin.address]);
+        const record = await copy.handOut(target, followed, `refs/remotes/origin/${followed}`);
+
+        await runGitAt(target, ["config", `branch.${followed}.remote`, "origin"]);
+        await runGitAt(target, ["config", `branch.${followed}.merge`, `refs/heads/${followed}`]);
+        if (record) {
+          await runGitAt(target, ["update-ref", `refs/heads/${followed}`, record]);
+          await runGitAt(target, ["checkout", "-q", "-f", followed], { timeoutMs: 30 * 60_000 });
+        }
+        return;
+      } catch (error) {
+        if (attempt >= 1 || error instanceof CopyRefusal || error instanceof RepositoryKeyError) throw error;
+        await emptySite(target);
+      }
+    }
   }
 
   async function connect(request: SiteConnectRequest): Promise<Job> {
@@ -557,7 +764,7 @@ export function createInstall(options: InstallOptions): Install {
     if (access === "deploy-key") {
       await ensureDeployKey(home, address.url);
       await forgetAccessToken(home);
-    } else if (token !== null) {
+    } else if (token !== null && !command) {
       await storeAccessToken(home, token);
     }
     await store.update((draft) => {
@@ -573,8 +780,9 @@ export function createInstall(options: InstallOptions): Install {
     const done = (async () => {
       try {
         // Whatever a failed attempt left behind — only ever this folder.
-        await rm(target, { recursive: true, force: true });
+        await emptySite(target);
         if (starter) await sendStarter(target, address.url, access, starter, branch, update);
+        else if (usesCopy(address.url)) await copySite(target, address.url, access, branch, update);
         else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(detail, progress));
         // The whole repository is copied; the site is the folder inside it.
         if (folder) await checkFolderInside(target, folder);
@@ -591,10 +799,12 @@ export function createInstall(options: InstallOptions): Install {
         await afterConnected().catch((error: unknown) => notice(`The site is connected, but first run couldn't be finished by itself: ${error instanceof GalleyError ? error.message : "an unexpected problem"}.`));
         job.finish("done", { siteId: opened.id, progress: 1, detail: "The site is connected." });
       } catch (error) {
-        await rm(target, { recursive: true, force: true }).catch(() => undefined);
+        await emptySite(target).catch(() => undefined);
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.
         const said =
-          error instanceof GalleyError && error.code === "git" && error.detail
+          error instanceof CopyRefusal || error instanceof RepositoryKeyError
+            ? english(error.message)
+            : error instanceof GalleyError && error.code === "git" && error.detail
             ? accessProblem(error.detail, access)
             : error instanceof GalleyError && error.code !== "internal"
               ? error.said
@@ -669,6 +879,114 @@ export function createInstall(options: InstallOptions): Install {
       });
     }
     return status();
+  }
+
+  /** The record against the pin, said when they differ: at start, and after a restore. Rewritten to the pin with GALLEY_SITE_REPOSITORY_REPIN=<pin>. */
+  async function compareRecord(notices: string[], atStart: boolean): Promise<string | null> {
+    const pinned = pinnedNow();
+    const recorded = store.read().site;
+
+    if (!pinned || !recorded || !usesCopy(recorded.repository ?? pinned.address)) return null;
+    const record = readRecordAddress(home);
+    const agrees = record.kind === "address" && record.address === pinned.address;
+    const repin = atStart ? reach.settings.environment.repin : null;
+
+    if (agrees) {
+      if (repin) notices.push(`The install's record and the pinned address (${pinned.address}) agree: remove GALLEY_SITE_REPOSITORY_REPIN.`);
+      return null;
+    }
+    const shown = record.kind === "address" ? record.address : null;
+
+    if (repin && repin === pinned.address) {
+      await store.update((draft) => {
+        if (draft.site) draft.site.repository = pinned.address;
+      });
+      notices.push(`The install's record named ${shown ?? "no repository"}; it was rewritten to the pinned address, ${pinned.address}, as GALLEY_SITE_REPOSITORY_REPIN asks. While it is set, a backup of another site put back is accepted at the next start: remove it once used.`);
+      return null;
+    }
+    const sentence = pinDiffers(pinned.address, shown);
+
+    notices.push(sentence);
+    if (repin) notices.push(`GALLEY_SITE_REPOSITORY_REPIN is ${repin}, which isn't the pinned address, so it changed nothing.`);
+    return sentence;
+  }
+
+  /**
+   * Start-up for the site's repository: the key folder; the rules of the
+   * repository key's program (a deploy-key site refused, a stored key
+   * removed); a fixed key from the environment for a site that has none; the
+   * pin moved by GALLEY_SITE_REPOSITORY in the environment (never the file's);
+   * the record compared with the pin before anything connects.
+   */
+  async function prepareReach(notices: string[]): Promise<void> {
+    notices.push(...reach.settings.notices);
+    if (!reach.keyFolder) {
+      const made = await createKeyFolder(home);
+
+      reach.keyFolder = made;
+      keyFolder = made.ok ? made.folder : null;
+      keyFolderProblem = made.ok ? null : made.problem;
+    }
+    const recorded = store.read().site;
+    const network = usesCopy(recorded?.repository) || (command !== null);
+
+    if (keyFolderProblem && network && recorded?.access !== "deploy-key") {
+      notices.push(`This editor has nowhere safe to hand git its access key (${keyFolderProblem}), so it won't reach the site's repository with one until it is started again with such a folder (/dev/shm, or a temporary folder outside the data folder).`);
+    }
+    if (command && recorded?.connectedAt && recorded.access === "deploy-key") {
+      throw new GalleyError("invalid", english("GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and this install's site is connected with the editor's own deploy key. Unset GALLEY_SITE_TOKEN_COMMAND, or connect the site again with an access key."));
+    }
+    if (command && (await hasAccessToken(home))) {
+      await forgetAccessToken(home);
+      notices.push("The stored access key was removed: the key now comes from GALLEY_SITE_TOKEN_COMMAND. Revoke the old key at your code host. Backups made before today still hold it.");
+    }
+    if (!command && recorded?.repository && recorded.connectedAt && recorded.access === "token" && usesCopy(recorded.repository) && !(await hasAccessToken(home))) {
+      // Back to a fixed key: from the environment only, never the starting-values file (which may sit where the site's code can write).
+      const fromEnvironment = reach.settings.environment.token;
+
+      if (fromEnvironment) {
+        await storeAccessToken(home, fromEnvironment);
+        notices.push("GALLEY_SITE_TOKEN from the server's environment is now the site's stored access key.");
+      } else {
+        notices.push(`The site's repository needs an access key, and none is set (neither GALLEY_SITE_TOKEN_COMMAND nor a stored key). ${NO_KEY} Editing, previewing and publishing here go on; set GALLEY_SITE_TOKEN or GALLEY_SITE_TOKEN_COMMAND and start it again to reach the code host.`);
+      }
+    }
+    if (network && reach.settings.mirror.problem === "nowhere") notices.push(NOWHERE_FOR_COPY);
+    else if (network && reach.settings.mirror.fallback && reach.settings.mirror.dir) {
+      notices.push(
+        `This editor keeps its own copy of the site's repository in ${reach.settings.mirror.dir}, under the system's temporary folder. It is made again, with the address it is pinned to, whenever that folder is cleared (each time trusting GALLEY_SITE_REPOSITORY or, without it, the install's record), and another user of this server can block it by making that folder first. Set GALLEY_MIRROR_DIR to a folder outside the data folder to avoid both.`
+      );
+    }
+    await copy.atStart();
+    // Only the environment moves the pin, and the record with it.
+    const pinned = pinnedNow();
+    const access: RepositoryAccess = command ? "token" : (recorded?.access ?? "token");
+    const fromEnvironment = environmentAddress(access);
+    const branchFromEnvironment = reach.settings.environment.branch;
+
+    if (pinned && fromEnvironment && usesCopy(fromEnvironment) && (fromEnvironment !== pinned.address || (branchFromEnvironment && branchFromEnvironment !== pinned.branch))) {
+      await copy.movePin({ address: fromEnvironment, branch: branchFromEnvironment ?? pinned.branch });
+      if (recorded) {
+        await store.update((draft) => {
+          if (!draft.site) return;
+          draft.site.repository = fromEnvironment;
+          if (branchFromEnvironment) draft.site.branch = branchFromEnvironment;
+        });
+      }
+      notices.push(fromEnvironment !== pinned.address ? `The editor's repository moved from ${pinned.address} to ${fromEnvironment}, as GALLEY_SITE_REPOSITORY says.` : `The editor now follows the branch ${branchFromEnvironment}, as GALLEY_SITE_BRANCH says.`);
+    } else if (!pinned && fromEnvironment && recorded?.repository && recorded.connectedAt && usesCopy(recorded.repository) && fromEnvironment !== recorded.repository && !copy.hasState()) {
+      // No pin yet: first use pins the environment's address, and the record follows it now.
+      await store.update((draft) => {
+        if (!draft.site) return;
+        draft.site.repository = fromEnvironment;
+        if (branchFromEnvironment) draft.site.branch = branchFromEnvironment;
+      });
+      notices.push(`The editor's repository moved from ${recorded.repository} to ${fromEnvironment}, as GALLEY_SITE_REPOSITORY says.`);
+    }
+    if (copy.hasState() && !pinned && recorded?.repository && usesCopy(recorded.repository)) {
+      notices.push(`${COPY_REFUSED_START} Its pinned address is missing, and it is never taken again from the data folder: remove ${copy.dir ?? "GALLEY_MIRROR_DIR"}/state, with GALLEY_SITE_REPOSITORY set, to have both made again.`);
+    }
+    await compareRecord(notices, true);
   }
 
   async function start(values: StartingValues, startOptions: StartOptions = {}): Promise<StartResult> {
@@ -800,6 +1118,7 @@ export function createInstall(options: InstallOptions): Install {
         await store.markSeeded([seed]);
       }
     }
+    await prepareReach(notices);
     await registerAccess();
     const recorded = store.read().site;
 
@@ -822,7 +1141,7 @@ export function createInstall(options: InstallOptions): Install {
       if (id && existsSync(store.siteFolder()) && (await registry.list()).length === 0) await registry.get(id);
       await afterConnected();
     }
-    if (values.site && recorded?.repository && store.isSeeded("site")) {
+    if (values.site && recorded?.repository && (store.isSeeded("site") || recorded.connectedAt)) {
       const given = (() => {
         try {
           return redactAddress(normalizeRepository(values.site!.repository, values.site!.access, { allowLocal: options.allowLocalRepositories === true }).url);
@@ -843,6 +1162,7 @@ export function createInstall(options: InstallOptions): Install {
   const install: Install = {
     home,
     store,
+    copy,
     registry,
     people,
     siteFolder: () => store.siteFolder(),
@@ -877,10 +1197,17 @@ export function createInstall(options: InstallOptions): Install {
       await install.closeSite();
       await store.reload();
       problem = null;
+      // A restored install starts with no key in memory, and its record is compared with the pin before anything reaches the code host.
+      tokenSource?.forgetAll();
+      const said: string[] = [];
+      const differs = await compareRecord(said, false);
+
+      for (const line of said) notice(line);
       await registerAccess();
       const folder = store.connectedSiteFolder();
 
       if (folder && (await stat(folder).then((info) => info.isDirectory(), () => false))) await registry.admit(folder);
+      return differs;
     },
     async dispose() {
       disposed = true;
@@ -888,6 +1215,9 @@ export function createInstall(options: InstallOptions): Install {
       unregister?.();
       unregister = null;
       jobs.dispose();
+      await tokenSource?.dispose();
+      await copy.dispose();
+      await keyFolder?.dispose();
     },
   };
 

@@ -99,8 +99,8 @@ export async function cloneRepository(
   let lastProgress = -1;
   const result = await runCommand("git", args, {
     cwd: input.directory,
-    // The target folder's registered access (a hosted install's key) applies to the download too.
-    env: gitEnv(undefined, false, input.directory),
+    // Never with a key: a hosted install copies a site from a code host through its own copy of the repository (install/copy.ts).
+    env: gitEnv(),
     timeoutMs: CLONE_TIMEOUT_MS,
     onLine: (line, stream) => {
       if (stream !== "stderr") return;

@@ -2,8 +2,13 @@
  * Everything about the code host on the other end of a remote: credential-free
  * display URLs, compare/pull-request URLs, and plain-language push errors.
  */
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withoutHiddenVariables } from "./command";
 import { runCommand } from "./exec";
 import { say, type Said } from "../messages/said";
+import { cutKeptKeys, cutKeyShapes } from "./key-shapes";
 
 export type HostKind = "github" | "gitlab" | "bitbucket";
 
@@ -16,8 +21,6 @@ export interface RemoteLocation {
 
 /** A query value that signs in: `?access_token=…`, `&private_token=…`, `X-Amz-Signature=…`. The name is kept, the value goes. */
 const SIGNING_VALUE = /([?&](?:[\w.-]*[_.-])?(?:token|secret|password|passwd|pwd|key|apikey|signature|sig|auth|credentials?)(?:[_.-][\w.-]*)?=)[^&\s'"#]+/gi;
-/** Access keys of shapes that can be told apart from anything else, wherever they sit (a folder in an address, say). */
-const KNOWN_KEYS = [/\bgh[pousr]_[A-Za-z0-9]{20,}/g, /\bgithub_pat_[A-Za-z0-9_]{20,}/g, /\bglpat-[A-Za-z0-9_-]{16,}/g];
 
 /**
  * Removes what signs in from the addresses in a text before it is shown or
@@ -32,19 +35,20 @@ const KNOWN_KEYS = [/\bgh[pousr]_[A-Za-z0-9]{20,}/g, /\bgithub_pat_[A-Za-z0-9_]{
  * - `ssh://user:password@host` and other schemes: the password goes and the
  *   user stays (`ssh://git@host` is an address, not a secret);
  * - a query value whose name says it signs in;
- * - GitHub's and GitLab's own key formats, anywhere.
+ * - GitHub's and GitLab's own key formats, anywhere (key-shapes.ts, the
+ *   same list the log's scrubber uses);
+ * - every key this editor was given for the site's repository, by value.
  *
  * A key of no known shape in the path of an address can't be told from a
  * folder name, and is left.
  */
 export function redactRemoteUrl(text: string): string {
-  let out = text
+  const out = text
     .replace(/(\bhttps?:\/\/)[^\s/'"]*@/gi, "$1")
     .replace(/(\b(?!https?:)[a-z][a-z0-9+.-]*:\/\/[^\s/'":@]*):[^\s/'"]*@/gi, "$1@")
     .replace(SIGNING_VALUE, "$1");
 
-  for (const key of KNOWN_KEYS) out = out.replace(key, "");
-  return out;
+  return cutKeyShapes(cutKeptKeys(out), "");
 }
 
 export function parseRemoteUrl(url: string): RemoteLocation | null {
@@ -105,9 +109,14 @@ export function compareUrl(remoteUrl: string, base: string, head: string): strin
  * Opens a pull request with the GitHub CLI when it is installed and signed in
  * for that host. Returns the PR URL, or undefined so the caller falls back to
  * the compare URL. Never throws.
+ *
+ * `gh` gets the process's environment without the names hidden from the
+ * site's commands (a hosted install's secrets, and the variables only the
+ * repository key's program may have), and runs in an empty folder of its own:
+ * `--repo` names the repository, so nothing of the site's repository (its git
+ * settings, its remotes) takes part.
  */
 export async function createPullRequestWithGh(input: {
-  cwd: string;
   remoteUrl: string;
   base: string;
   head: string;
@@ -117,31 +126,34 @@ export async function createPullRequestWithGh(input: {
   const location = parseRemoteUrl(input.remoteUrl);
 
   if (location?.kind !== "github") return undefined;
-  const env = { ...process.env, GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1", NO_COLOR: "1" };
-  const auth = await runCommand("gh", ["auth", "status", "--hostname", location.host], {
-    cwd: input.cwd,
-    env,
-    timeoutMs: 15_000,
-  });
+  const env = { ...withoutHiddenVariables(process.env), GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1", NO_COLOR: "1" };
+  const cwd = await mkdtemp(join(tmpdir(), "galley-gh-")).catch(() => null);
 
-  if (auth.spawnError || auth.code !== 0) return undefined;
-  const created = await runCommand(
-    "gh",
-    [
-      "pr", "create",
-      "--repo", `${location.host}/${location.path}`,
-      "--head", input.head,
-      "--base", input.base,
-      "--title", input.title,
-      "--body", input.body,
-    ],
-    { cwd: input.cwd, env, timeoutMs: 60_000 }
-  );
+  if (!cwd) return undefined;
+  try {
+    const auth = await runCommand("gh", ["auth", "status", "--hostname", location.host], { cwd, env, timeoutMs: 15_000 });
 
-  if (created.code !== 0) return undefined;
-  const url = /https?:\/\/\S+/.exec(created.stdout.toString("utf8"))?.[0];
+    if (auth.spawnError || auth.code !== 0) return undefined;
+    const created = await runCommand(
+      "gh",
+      [
+        "pr", "create",
+        "--repo", `${location.host}/${location.path}`,
+        "--head", input.head,
+        "--base", input.base,
+        "--title", input.title,
+        "--body", input.body,
+      ],
+      { cwd, env, timeoutMs: 60_000 }
+    );
 
-  return url?.trim();
+    if (created.code !== 0) return undefined;
+    const url = /https?:\/\/\S+/.exec(created.stdout.toString("utf8"))?.[0];
+
+    return url?.trim();
+  } finally {
+    await rm(cwd, { recursive: true, force: true }).catch(() => undefined);
+  }
 }
 
 /** Plain words for why a push did not go through. */

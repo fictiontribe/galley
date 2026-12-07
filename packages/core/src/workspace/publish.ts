@@ -16,12 +16,13 @@ import { GalleyError } from "../errors";
 import { isSiteSettingsPath, requireSiteSettings } from "../install/caller";
 import type { ChangeOrigin, GitStatus, HistoryEntry, PublishConfig, PublishRequest, PublishResult } from "../types";
 import type { PendingStatus } from "./changes";
-import { GIT_NETWORK_TIMEOUT_MS, splitNul, type Git, type RepoInfo } from "./git";
+import { GIT_NETWORK_TIMEOUT_MS, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
 import { normalizeRepoPath } from "./paths";
 import { deniedReason, isSecretsFile } from "./policy";
+import { cutKeptKeys, cutKeyShapes } from "./key-shapes";
 import { classifyPushError, compareUrl, createPullRequestWithGh, redactRemoteUrl } from "./remote";
 import type { AuthorSource } from "./author";
-import { say, type Said } from "../messages/said";
+import { english, say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
 
 export interface Identity {
@@ -94,7 +95,7 @@ const DETACHED_BRING_IN = say({
     "The site is showing an older version right now, so newer versions have nowhere to go. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
 });
 const BEHIND = say({
-  id: "uohj2dvz",
+  id: "qfx68fyd",
   defaultMessage:
     "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
 });
@@ -280,9 +281,23 @@ interface PushOutcome {
   detail?: string;
 }
 
-async function push(repo: Git, remote: string, source: string, target: string): Promise<PushOutcome> {
+async function push(repo: Git, remote: string, source: string, target: string, options: { newBranch?: boolean } = {}): Promise<PushOutcome> {
   assertSafeGitRef("remote", remote);
   assertSafeGitRef("branch", target);
+  const via = siteRemoteFor(repo.root);
+
+  if (via) {
+    // A hosted install: the site's repository never talks to the code host. The version goes by its object id,
+    // through the editor's own copy, after the site's pre-push hook has passed (git.ts, install/copy.ts).
+    const resolved = await repo.run(["rev-parse", "-q", "--verify", `${source}^{commit}`], { allowFailure: true, readOnly: true });
+    const commit = resolved.text.trim();
+
+    if (resolved.code !== 0 || !commit) return { pushed: false, pushError: speak(classifyPushError("", false)), detail: `${source} isn't a version` };
+    const info = await repo.info();
+    const localRef = source === "HEAD" ? `refs/heads/${(await repo.currentBranch()) ?? target}` : source;
+
+    return via.push({ top: info?.topLevel ?? repo.root, remote, branch: target, commit, localRef, newBranch: options.newBranch === true });
+  }
   const result = await repo.run(["push", "--", remote, `${source}:refs/heads/${target}`], {
     allowFailure: true,
     timeoutMs: GIT_NETWORK_TIMEOUT_MS,
@@ -296,6 +311,24 @@ async function push(repo: Git, remote: string, source: string, target: string): 
   };
 }
 
+/** Fetches `branch` of `remote` into `ref`: through the editor's own copy on a hosted install, else with the site's own remote. */
+async function fetchInto(repo: Git, remote: string, branch: string, ref: string): Promise<{ ok: true } | { ok: false; stderr: string; timedOut: boolean; problem?: string }> {
+  const via = siteRemoteFor(repo.root);
+
+  if (via) {
+    const info = await repo.info();
+
+    return via.look({ top: info?.topLevel ?? repo.root, remote, branch, ref });
+  }
+  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", remote, `+refs/heads/${branch}:${ref}`], {
+    config: NO_HOOKS,
+    allowFailure: true,
+    timeoutMs: GIT_NETWORK_TIMEOUT_MS,
+  });
+
+  return fetched.code === 0 ? { ok: true } : { ok: false, stderr: fetched.stderr, timedOut: fetched.timedOut };
+}
+
 /**
  * How many versions the code host has on the branch that this copy doesn't.
  * 0 when it can't tell (offline, the branch isn't there yet): the push then
@@ -303,20 +336,17 @@ async function push(repo: Git, remote: string, source: string, target: string): 
  */
 async function behindRemote(repo: Git, remote: string, branch: string): Promise<number> {
   if (!isSafeGitRef(remote) || !isSafeGitRef(branch)) return 0;
-  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", remote, `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`], {
-    config: NO_HOOKS,
-    allowFailure: true,
-    timeoutMs: GIT_NETWORK_TIMEOUT_MS,
-  });
+  const fetched = await fetchInto(repo, remote, branch, `refs/remotes/${remote}/${branch}`);
 
-  if (fetched.code !== 0) return 0;
+  if (!fetched.ok) return 0;
   const count = await repo.run(["rev-list", "--count", `HEAD..refs/remotes/${remote}/${branch}`], { allowFailure: true, readOnly: true });
 
   return count.code === 0 ? Number(count.text.trim()) || 0 : 0;
 }
 
+/** What the site's own checks printed, for "Technical details": with every key this editor holds, and every key shape, cut out. */
 function hookFailureDetail(stdout: string, stderr: string): string {
-  return [stderr.trim(), stdout.trim()].filter(Boolean).join("\n").slice(-8000);
+  return cutKeyShapes(cutKeptKeys([stderr.trim(), stdout.trim()].filter(Boolean).join("\n")), "[redacted]").slice(-8000);
 }
 
 // ─────────────────────────────────────────────────────────────── publish
@@ -459,7 +489,7 @@ async function publishPullRequest(
   if (valid.code !== 0) branchName = `${PRODUCT.slug}/update-${commit.slice(0, 7)}`;
   await repo.run(["branch", branchName, commit]);
 
-  const pushed = await push(repo, remote, `refs/heads/${branchName}`, branchName);
+  const pushed = await push(repo, remote, `refs/heads/${branchName}`, branchName, { newBranch: true });
 
   if (!pushed.pushed) {
     // The changes stay in the working tree, so nothing is lost; the local
@@ -470,10 +500,10 @@ async function publishPullRequest(
   // checkout so the working tree matches the branch it is on.
   await host.restoreToHead(files);
   await host.changed(files, "publish");
-  const remoteUrl = (await repo.remoteUrl(remote)) ?? "";
+  // The pinned address on a hosted install, whatever the site wrote into its own remote.
+  const remoteUrl = siteRemoteFor(repo.root)?.address() ?? (await repo.remoteUrl(remote)) ?? "";
   const pullRequestUrl =
     (await createPullRequestWithGh({
-      cwd: host.root,
       remoteUrl,
       base,
       head: branchName,
@@ -642,7 +672,8 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
     return failure(
       touched,
       say({ id: "d11b9dwr", defaultMessage: "That version can't be undone automatically, because later changes edited the same lines. Nothing was changed. Edit the content back by hand instead." }),
-      applied.stderr.trim()
+      // git quotes the version's subject, which anyone who published could have written: no key rides along.
+      hookFailureDetail("", applied.stderr)
     );
   }
   const identity = await host.identity();
@@ -910,14 +941,10 @@ export async function look(host: RepoHost): Promise<Look | null> {
   if (!isSafeGitRef(source.remote) || !isSafeGitRef(source.branch)) {
     throw new GalleyError("invalid", say({ id: "nefk8msy", defaultMessage: "That remote or branch name isn't valid for git." }));
   }
-  const fetched = await repo.run(["fetch", "--quiet", "--no-tags", "--", source.remote, `+refs/heads/${source.branch}:${source.ref}`], {
-    config: NO_HOOKS,
-    allowFailure: true,
-    timeoutMs: GIT_NETWORK_TIMEOUT_MS,
-  });
+  const fetched = await fetchInto(repo, source.remote, source.branch, source.ref);
 
-  if (fetched.code === 0) return { ok: true };
-  return { ok: false, problem: classifyLookError(fetched.stderr, fetched.timedOut), detail: redactRemoteUrl(fetched.stderr.trim()) };
+  if (fetched.ok) return { ok: true };
+  return { ok: false, problem: fetched.problem ? english(fetched.problem) : classifyLookError(fetched.stderr, fetched.timedOut), detail: redactRemoteUrl(fetched.stderr.trim()) };
 }
 
 /** What the workspace does around files changing: before the copy moves forward, and after (with the files that changed, none when it didn't). */

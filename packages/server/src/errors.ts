@@ -4,6 +4,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { GalleyError, isGalleyError } from "@galley/core";
 import { englishOf, say, speak, type Said } from "@galley/core/messages";
 import type { GalleyErrorShape } from "@galley/core/types";
+import { cutKeptKeys, cutKeyShapes } from "@galley/core/workspace";
 
 /** Per brand/voice.md: what didn't happen and what to do — no "we", no "something went wrong". */
 // i18n: The answer to anything that failed in a way nobody planned for.
@@ -43,11 +44,13 @@ export class RateLimitError extends Error {
   }
 }
 
-/** An error's body, its sentence said in the language of the request being answered. */
+/** An error's body: its sentence said in the language of the request being answered, with every key the editor holds for the site's repository, and every key of a shape it can tell, cut out of it and its detail. */
 export function errorBody(code: GalleyErrorShape["code"], said: Said, detail?: string, reason?: string): { error: GalleyErrorShape } {
-  const message = speak(said);
+  const cut = (text: string) => cutKeyShapes(cutKeptKeys(text), "[redacted]");
+  const message = cut(speak(said));
+  const more = detail ? cut(detail) : undefined;
 
-  return { error: { code, message, ...(detail ? { detail } : {}), ...(reason === undefined ? {} : { reason }) } };
+  return { error: { code, message, ...(more ? { detail: more } : {}), ...(reason === undefined ? {} : { reason }) } };
 }
 
 /**

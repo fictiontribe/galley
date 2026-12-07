@@ -813,6 +813,12 @@
       "src/workspace/media.ts"
     ]
   },
+  "ckg7nwp7": {
+    "message": "The version to publish is damaged in the site's version history, so nothing was sent to the code host. It's saved here. A developer needs to look at the site's version history.",
+    "files": [
+      "src/install/copy.ts"
+    ]
+  },
   "ckpl5mt6": {
     "message": "The editor at https://{editor} stopped answering while the site was being handed over. Choose Check to try again.",
     "files": [
@@ -1136,6 +1142,12 @@
     "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
     "files": [
       "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "de0fjxle": {
+    "message": "That branch name isn't valid for git.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "denb0dy1": {
@@ -1618,6 +1630,12 @@
       "src/media-storage/images-info.ts"
     ]
   },
+  "eq6aqm7a": {
+    "message": "The starter couldn't be sent to the repository.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "erjlaose": {
     "message": "{label} doesn't look right. It should look like {example}.",
     "description": "{label} is the setting's name and {example} an example value, both as the plugin gives them.",
@@ -1632,10 +1650,22 @@
       "src/media-storage/bucket-store.ts"
     ]
   },
+  "esau9yfb": {
+    "message": "Version history couldn't be started.",
+    "files": [
+      "src/workspace/git.ts"
+    ]
+  },
   "esh5vbep": {
     "message": "That name has no letters or numbers to build an address from. Try a few plain words.",
     "files": [
       "src/content/util/text.ts"
+    ]
+  },
+  "esylm99u": {
+    "message": "Git isn't installed on this server.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "et51zbi1": {
@@ -1917,12 +1947,6 @@
     "message": "Build mode is turned off for this site, so the assistant can change content only.",
     "files": [
       "src/ai/runtime.ts"
-    ]
-  },
-  "fn1602t6": {
-    "message": "Version history couldn't be started.",
-    "files": [
-      "src/workspace/git.ts"
     ]
   },
   "fncwhr9z": {
@@ -2300,6 +2324,12 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "gqsvzt6j": {
+    "message": "The editor's copy of the repository couldn't be made again from the code host.",
+    "files": [
+      "src/install/copy.ts"
+    ]
+  },
   "grw50k47": {
     "message": "An attached file arrived empty. Attach it again.",
     "files": [
@@ -2398,6 +2428,12 @@
     "message": "The other server took too long to answer.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "h261np17": {
+    "message": "A git call that carries a key runs only in the editor's own copy of the repository.",
+    "files": [
+      "src/workspace/git.ts"
     ]
   },
   "h2gycs2b": {
@@ -3399,6 +3435,12 @@
     "message": "That file isn't one of this site's.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "k4zolrry": {
+    "message": "That version isn't one the site's version history has.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "k58ia6xp": {
@@ -5290,6 +5332,12 @@
       "src/schedules/dates.ts"
     ]
   },
+  "q3a28dkg": {
+    "message": "The code host didn't accept the access key this editor was given.",
+    "files": [
+      "src/install/copy.ts"
+    ]
+  },
   "q3hsdv9s": {
     "message": "{label} can only be one of: {choices}.",
     "description": "{label} is the setting's name and {choices} its choices, both as the plugin names them.",
@@ -5409,6 +5457,13 @@
     "message": "That site folder doesn't exist.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "qfx68fyd": {
+    "message": "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
+    "files": [
+      "src/install/copy.ts",
+      "src/workspace/publish.ts"
     ]
   },
   "qg2exkk7": {
@@ -5544,6 +5599,13 @@
   },
   "qwzbmfke": {
     "message": "The live address should start with https://.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
+  "qy9rsyot": {
+    "message": "This editor gets its access key from the server it runs on.",
+    "description": "Refusal when someone types an access key on an editor whose key is set on the server it runs on.",
     "files": [
       "src/install/install.ts"
     ]
@@ -5844,6 +5906,12 @@
     "message": "That upload has to start from the beginning. Add the file again.",
     "files": [
       "src/sitebrand/sources.ts"
+    ]
+  },
+  "rz4pqdo0": {
+    "message": "The site's own checks stopped the version from being sent, so nothing reached the code host. It's saved here. Fix what they report, then publish again.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "rzdhjphb": {
@@ -6655,12 +6723,6 @@
       "../server/src/extensions/run.ts"
     ]
   },
-  "uohj2dvz": {
-    "message": "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
-    "files": [
-      "src/workspace/publish.ts"
-    ]
-  },
   "up08462n": {
     "message": "Dependency install failed because the lockfile is out of date with package.json. Run your package manager's install locally and commit the updated lockfile.",
     "files": [
@@ -7031,6 +7093,12 @@
     "message": "{name} doesn't support making a previous version live from here.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "w68ojbgq": {
+    "message": "The code host couldn't be reached to make the editor's copy of the repository.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "w6phfcnu": {
@@ -7447,6 +7515,12 @@
       "src/workspace/preview/controller.ts"
     ]
   },
+  "xcmo5817": {
+    "message": "The site's folder couldn't be set up for its versions.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "xdi1d1bl": {
     "message": "This file isn't text (it may be an image or another kind of file), so it can't be opened here.",
     "files": [
@@ -7730,6 +7804,12 @@
     "description": "{label} is the name of a plugin's list of values.",
     "files": [
       "../server/src/data-sources.ts"
+    ]
+  },
+  "ylo2y1ds": {
+    "message": "That doesn't look like a repository address this editor can use.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "ymmnxkqp": {
@@ -8042,6 +8122,12 @@
     "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "zubyh996": {
+    "message": "The site's version history didn't take the code host's versions as expected, so nothing was changed.",
+    "files": [
+      "src/install/copy.ts"
     ]
   },
   "zuvrv5nk": {

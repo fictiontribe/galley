@@ -32,6 +32,8 @@ export interface StartingSite {
   access: "deploy-key" | "token";
   token?: string;
   starter?: { id: string; look?: string; name?: string };
+  /** The key comes from GALLEY_SITE_TOKEN_COMMAND, not from a stored one. */
+  fromCommand?: boolean;
 }
 
 export interface StartingValues {
@@ -128,6 +130,13 @@ function readFileValues(path: string, warnings: string[]): z.infer<typeof FileSc
   } catch {
     throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) isn't valid JSON.`));
   }
+  // How the site's repository is reached with a key that expires, and where the editor keeps its copy, are set in the server's
+  // environment alone: this file may sit where the site's code can write.
+  const reachKey = environmentOnlyKey(raw);
+
+  if (reachKey !== undefined) {
+    throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) sets “${reachKey}”: that is set in the server's environment only (GALLEY_SITE_TOKEN_COMMAND, its companions, GALLEY_MIRROR_DIR and GALLEY_SITE_REPOSITORY_REPIN), never in this file. Move it there.`));
+  }
   // Signing in through an identity provider is set in the server's environment alone: this file may sit where the site's code can write.
   const oidcKey = raw && typeof raw === "object" && !Array.isArray(raw) ? Object.keys(raw).find((key) => /oidc|openid/i.test(key)) : undefined;
 
@@ -144,6 +153,24 @@ function readFileValues(path: string, warnings: string[]): z.infer<typeof FileSc
     throw new GalleyError("invalid", english(`${path} (GALLEY_INSTALL_CONFIG) has something it can't use${where ? ` at “${where}”` : ""}. Check it against the operator guide.`));
   }
   return parsed.data;
+}
+
+/** A key of the file, at its top or in `site`, that only the environment may set. */
+function environmentOnlyKey(raw: unknown): string | undefined {
+  const pattern = /token.?command|mirror|repin/i;
+
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const top = Object.keys(raw).find((key) => pattern.test(key));
+
+  if (top !== undefined) return top;
+  const site = (raw as { site?: unknown }).site;
+
+  if (site && typeof site === "object" && !Array.isArray(site)) {
+    const inner = Object.keys(site).find((key) => pattern.test(key));
+
+    if (inner !== undefined) return `site.${inner}`;
+  }
+  return undefined;
 }
 
 /** The starting values in `env` and the file it names. Throws a plain GalleyError for a file that can't be used. */
@@ -171,23 +198,39 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
     values.setupTokenSha256 = setupTokenSha256.toLowerCase();
   }
 
+  // With GALLEY_SITE_TOKEN_COMMAND the key comes from a program, and the address from the environment alone (reach.ts checks the rest).
+  const command = Boolean(value(env, "GALLEY_SITE_TOKEN_COMMAND"));
+
+  if (command && fromFile.site) {
+    const which = fromFile.site.token !== undefined ? "site.token" : fromFile.site.access !== undefined ? "site.access" : fromFile.site.branch !== undefined ? "site.branch" : "site.repository";
+
+    throw new GalleyError(
+      "invalid",
+      english(`${file} (GALLEY_INSTALL_CONFIG) sets “${which}”, but with GALLEY_SITE_TOKEN_COMMAND the site's repository is set in the server's environment only (GALLEY_SITE_REPOSITORY, GALLEY_SITE_BRANCH, GALLEY_SITE_FOLDER, GALLEY_SITE_STARTER), and its key comes from the program. Move it there.`)
+    );
+  }
   const repository = value(env, "GALLEY_SITE_REPOSITORY") ?? fromFile.site?.repository;
 
   if (repository) {
-    const token = value(env, "GALLEY_SITE_TOKEN") ?? fromFile.site?.token;
+    const token = command ? undefined : (value(env, "GALLEY_SITE_TOKEN") ?? fromFile.site?.token);
     const accessRaw = value(env, "GALLEY_SITE_ACCESS") ?? fromFile.site?.access;
 
     if (accessRaw !== undefined && accessRaw !== "deploy-key" && accessRaw !== "token") {
       throw new GalleyError("invalid", english(`GALLEY_SITE_ACCESS must be “deploy-key” or “token”, not “${accessRaw.slice(0, 40)}”.`));
     }
-    const access = accessRaw ?? (token ? "token" : "deploy-key");
+    if (command && accessRaw === "deploy-key") throw new GalleyError("invalid", english("GALLEY_SITE_TOKEN_COMMAND is for access keys over HTTPS, and GALLEY_SITE_ACCESS is “deploy-key”. Use one or the other."));
+    // The command is the key's source, as GALLEY_SITE_TOKEN is.
+    const access = accessRaw ?? (token || command ? "token" : "deploy-key");
 
-    if (access === "token" && !token) throw new GalleyError("invalid", english("GALLEY_SITE_ACCESS is “token”, but no access key was given. Set GALLEY_SITE_TOKEN too."));
+    if (access === "token" && !token && !command) throw new GalleyError("invalid", english("GALLEY_SITE_ACCESS is “token”, but no access key was given. Set GALLEY_SITE_TOKEN too."));
     const branch = value(env, "GALLEY_SITE_BRANCH") ?? fromFile.site?.branch;
     const folder = value(env, "GALLEY_SITE_FOLDER") ?? fromFile.site?.folder;
     const starterId = value(env, "GALLEY_SITE_STARTER");
-    const starter = starterId ? { id: starterId } : fromFile.site?.starter;
+    const starterLook = value(env, "GALLEY_SITE_STARTER_LOOK");
+    const starterName = value(env, "GALLEY_SITE_STARTER_NAME");
+    const starter = starterId ? { id: starterId, ...(starterLook ? { look: starterLook } : {}), ...(starterName ? { name: starterName } : {}) } : fromFile.site?.starter;
 
+    if (!starterId && (starterLook || starterName)) warnings.push("GALLEY_SITE_STARTER_LOOK and GALLEY_SITE_STARTER_NAME are used with GALLEY_SITE_STARTER only: they are ignored.");
     values.site = {
       repository,
       access,
@@ -196,6 +239,7 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
       ...(access === "token" && token ? { token } : {}),
       ...(starter ? { starter } : {}),
     };
+    if (command) values.site.fromCommand = true;
   }
 
   const ownerName = value(env, "GALLEY_OWNER_NAME") ?? fromFile.owner?.name;

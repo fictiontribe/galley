@@ -170,8 +170,10 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       const applied = await staged.apply();
       const previousKey = Buffer.from(options.cookieKey);
 
+      let pinNote: string | null = null;
+
       try {
-        await install.reload();
+        pinNote = await install.reload();
         // The restored install's own key from here on: no cookie this server signed before the restore counts.
         options.cookieKey.set(await options.readCookieKey());
         await store.signOutEverywhere();
@@ -185,7 +187,10 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       await rm(file, { force: true });
       log.event(`A backup was restored (it was made ${staged.manifest.createdAt}, by version ${staged.manifest.version}). Everyone was signed out.`);
       await startAgain();
-      job.finish("done", { progress: 1, detail: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with." });
+      job.finish("done", {
+        progress: 1,
+        detail: `The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with.${pinNote ? ` ${pinNote}` : ""}`,
+      });
     } catch (error) {
       const message = speak(
         error instanceof BackupError || (error instanceof GalleyError && error.code !== "internal")

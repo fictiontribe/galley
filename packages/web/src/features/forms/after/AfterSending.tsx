@@ -1,4 +1,5 @@
 import { useMemo, useRef, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import type { FormAction } from "@galley/core/kit";
 import { useFormValue } from "@/features/content/form/context";
 import { insertOp } from "@/features/content/form/ops";
@@ -25,7 +26,8 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
   const allowBuild = useAllowBuild();
   const byOthers = useBuildByOthers();
   const card = useRef<HTMLElement>(null);
-  const kind = actionKind(action.type);
+  const intl = useIntl();
+  const name = intl.formatMessage(actionKind(action.type).label);
   const onKey = (event: KeyboardEvent) => {
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
     event.preventDefault();
@@ -35,17 +37,17 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
   return (
     <section ref={card} className="g-block kit-action" aria-labelledby={`action-${index}`} {...drag.card(index)}>
       <header className="g-block__head kit-action__head" onKeyDown={onKey}>
-        <span className="kit-dest__grip" aria-hidden="true" title="Drag to change the order" {...drag.grip(index, () => card.current)}>
+        <span className="kit-dest__grip" aria-hidden="true" title={/* i18n: Forms, After sending: tooltip of a step's grip, dragged to change the order of the steps. */ intl.formatMessage({ id: "uiza99fl", defaultMessage: "Drag to change the order" })} {...drag.grip(index, () => card.current)}>
           <FormIcon name="grip" />
         </span>
         <span className="kit-action__number">{index + 1}</span>
         <span id={`action-${index}`} className="kit-action__name">
-          {kind.label}
+          {name}
         </span>
         <span className="kit-dest__tools">
-          <ToolButton icon="arrow-up" label={`Move “${kind.label}” up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
-          <ToolButton icon="arrow-down" label={`Move “${kind.label}” down`} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
-          <IconButton icon="trash" label={`Remove “${kind.label}”`} onClick={() => onRemove(index)} />
+          <ToolButton icon="arrow-up" label={/* i18n: Forms, After sending: button that moves a step up. {name} is the step's kind, such as “Go to a page”. */ intl.formatMessage({ id: "n1o8c9yp", defaultMessage: "Move “{name}” up" }, { name })} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
+          <ToolButton icon="arrow-down" label={/* i18n: Forms, After sending: button that moves a step down. {name} is the step's kind, such as “Go to a page”. */ intl.formatMessage({ id: "g4q0qf88", defaultMessage: "Move “{name}” down" }, { name })} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
+          <IconButton icon="trash" label={/* i18n: Forms, After sending: button that removes a step. {name} is the step's kind, such as “Go to a page”. */ intl.formatMessage({ id: "ttkcrugq", defaultMessage: "Remove “{name}”" }, { name })} onClick={() => onRemove(index)} />
         </span>
       </header>
       <div className="g-block__body kit-action__body">
@@ -57,6 +59,7 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
 
 /** "After sending": the steps that run once a submission succeeds, in order, with a live preview of the thank-you. */
 export function AfterSending({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const form = useFormDoc();
   const edits = useEdits();
   const allowBuild = useAllowBuild();
@@ -74,9 +77,16 @@ export function AfterSending({ siteId }: { siteId: string }) {
   const remove = (index: number) => {
     const plan = planRemove(PATH, list, index);
     if (!plan) return;
-    const label = actions[index] ? actionKind(actions[index].type).label : "Step";
+    const step = actions[index];
     edits.apply(...plan.ops);
-    notify({ tone: "neutral", title: `“${label}” removed`, action: { label: "Undo", onClick: () => edits.apply(...plan.undo) }, duration: 10000 });
+    notify({
+      tone: "neutral",
+      title: step
+        ? /* i18n: Forms, After sending: toast title after a step is removed. {name} is the step's kind, such as “Go to a page”. */ intl.formatMessage({ id: "hvkiqdzt", defaultMessage: "“{name}” removed" }, { name: intl.formatMessage(actionKind(step.type).label) })
+        : /* i18n: Forms, After sending: toast title after a step is removed, when its kind isn't known. */ intl.formatMessage({ id: "tb84myuy", defaultMessage: "“Step” removed" }),
+      action: { label: /* i18n: Forms, After sending: the toast's button that puts the removed step back. Short. */ intl.formatMessage({ id: "dl1a4zdy", defaultMessage: "Undo" }), onClick: () => edits.apply(...plan.undo) },
+      duration: 10000,
+    });
   };
   const add = (type: FormAction["type"]) => {
     const ops = [insertOp(PATH, insertIndex(actions, type), toJson(newAction(type, actions)))];
@@ -88,18 +98,19 @@ export function AfterSending({ siteId }: { siteId: string }) {
     edits.apply(...ops);
   };
   const items: MenuItem[] = ACTION_KINDS.map((kind) => {
-    const available = canAdd(actions, kind.type, allowBuild, byOthers ? CODE_BY_OTHERS : undefined);
-    return { id: kind.type, label: kind.label, hint: available.ok ? kind.description : available.reason, disabled: !available.ok, onSelect: () => add(kind.type) };
+    const available = canAdd(actions, kind.type, allowBuild, byOthers ? intl.formatMessage(CODE_BY_OTHERS) : undefined);
+    return { id: kind.type, label: intl.formatMessage(kind.label), hint: available.ok ? intl.formatMessage(kind.description) : available.reason, disabled: !available.ok, onSelect: () => add(kind.type) };
   });
   const answers = useMemo(() => sampleAnswers(form.fields), [form.fields]);
   const notes = actionNotes(actions);
   const addMenu = (
     <Menu
-      label="Add a step"
+      // i18n: Forms, After sending: screen reader label of the menu of kinds of step to add.
+      label={intl.formatMessage({ id: "uhi5pg77", defaultMessage: "Add a step" })}
       items={items}
       trigger={(props) => (
         <button {...props} type="button" className="g-btn g-btn--secondary g-btn--sm">
-          Add a step
+          {/* i18n: Forms, After sending: button that opens the menu of kinds of step to add (a thank-you, a page to go to, a download…). */ intl.formatMessage({ id: "thkkmo5f", defaultMessage: "Add a step" })}
         </button>
       )}
     />
@@ -111,13 +122,22 @@ export function AfterSending({ siteId }: { siteId: string }) {
         <div className="kit-after__main">
           <header className="kit-tab-head">
             <div>
-              <h2 className="app-section__title">After sending</h2>
-              <p className="kit-tab-head__lede">These run in order once the main destination accepts the submission.</p>
+              <h2 className="app-section__title">{/* i18n: Forms: heading of the form builder's tab for what happens once a form is sent. */ intl.formatMessage({ id: "sfbewvu5", defaultMessage: "After sending" })}</h2>
+              <p className="kit-tab-head__lede">
+                {/* i18n: Forms, After sending: under the heading. The main destination is the first under Where it goes. */ intl.formatMessage({ id: "p4l5xf3q", defaultMessage: "These run in order once the main destination accepts the submission." })}
+              </p>
             </div>
             {addMenu}
           </header>
           {actions.length === 0 ? (
-            <EmptyState compact title="Nothing happens after sending yet." body="Add a thank-you, a page to go to, a download, or a conversion to record." actions={addMenu} />
+            <EmptyState
+              compact
+              // i18n: Forms, After sending: title when the form has no steps after sending.
+              title={intl.formatMessage({ id: "towlz578", defaultMessage: "Nothing happens after sending yet." })}
+              // i18n: Forms, After sending: under “Nothing happens after sending yet.”, the kinds of step there are.
+              body={intl.formatMessage({ id: "au7li4on", defaultMessage: "Add a thank-you, a page to go to, a download, or a conversion to record." })}
+              actions={addMenu}
+            />
           ) : (
             <div className={cx("kit-dests", marks.has(AREA_MARKS.afterSubmit) && "kit-dests--flash")}>
               {actions.map((action, index) => (
@@ -132,10 +152,15 @@ export function AfterSending({ siteId }: { siteId: string }) {
             </p>
           ))}
         </div>
-        <aside className="kit-after__preview" aria-label="What the visitor sees after sending">
-          <p className="g-eyebrow">What the visitor sees</p>
+        <aside className="kit-after__preview" aria-label={/* i18n: Forms, After sending: screen reader label of the preview of what replaces the form once it is sent. */ intl.formatMessage({ id: "kvdit5jv", defaultMessage: "What the visitor sees after sending" })}>
+          <p className="g-eyebrow">{/* i18n: Forms, After sending: small heading over the preview of what replaces the form once it is sent. */ intl.formatMessage({ id: "ml4tgagl", defaultMessage: "What the visitor sees" })}</p>
           <ThankYou actions={actions} answers={answers} />
-          <p className="g-hint">Answers appear in place of their names; here each shows as its field’s label.</p>
+          <p className="g-hint">
+            {/* i18n: Forms, After sending: under the preview. A name is a field's {{id}} in the thank-you text; the preview shows each as [the field's label]. */ intl.formatMessage({
+              id: "nujz2wkf",
+              defaultMessage: "Answers appear in place of their names; here each shows as its field’s label.",
+            })}
+          </p>
         </aside>
       </div>
     </div>

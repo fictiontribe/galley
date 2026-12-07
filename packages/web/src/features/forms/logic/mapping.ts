@@ -57,9 +57,12 @@ type NameTable = Partial<Record<Role, string>>;
 
 /** The providers' usual field names (their documented defaults). */
 const USUAL: Record<string, NameTable> = {
+  // i18n-ignore: a provider's own field names, not text.
   hubspot: { email: "email", firstName: "firstname", lastName: "lastname", company: "company", phone: "phone", jobTitle: "jobtitle", country: "country", message: "message", website: "website", city: "city", state: "state", postcode: "zip", companySize: "numemployees" },
   marketo: { email: "Email", firstName: "FirstName", lastName: "LastName", company: "Company", phone: "Phone", jobTitle: "Title", country: "Country", website: "Website", city: "City", state: "State", postcode: "PostalCode", companySize: "NumberOfEmployees" },
+  // i18n-ignore: a provider's own field names, not text.
   salesforce: { email: "email", firstName: "first_name", lastName: "last_name", company: "company", phone: "phone", jobTitle: "title", country: "country", message: "description", website: "URL", city: "city", state: "state", postcode: "zip", companySize: "employees" },
+  // i18n-ignore: a provider's own field names, not text.
   pardot: { email: "email", firstName: "first_name", lastName: "last_name", company: "company", phone: "phone", jobTitle: "job_title", country: "country", message: "comments", website: "website", city: "city", state: "state", postcode: "zip" },
 };
 

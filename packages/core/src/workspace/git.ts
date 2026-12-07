@@ -33,6 +33,13 @@ export interface GitRunOptions {
    */
   readOnly?: boolean;
   onLine?: (line: string, stream: "stdout" | "stderr") => void;
+  /**
+   * A call that talks to the code host and carries a key. Only the editor's
+   * own copy of the repository makes such calls (install/copy.ts, which runs
+   * git itself): `runGit` refuses them, so nothing in a site's repository is
+   * ever given a key.
+   */
+  network?: boolean;
 }
 
 export interface GitResult {
@@ -95,13 +102,38 @@ const BASE_CONFIG = [
 ];
 
 /**
- * How git reaches a repository's remote, per folder: a hosted install
- * registers its own key or access key for its one site's folder (see
- * install/access.ts). Kept here rather than in the process environment so
- * that only git calls made in that folder get it — never the site's own
- * dev, build or install commands, and never another folder's git.
+ * How a hosted install reaches its site's code host: never from the site's
+ * own repository. A hosted install registers, for its one site's folder, a
+ * `SiteRemote` (install/copy.ts): looks and pushes then go through the
+ * editor's own copy of the repository, outside the data folder, where git
+ * reads no settings of the site's, and the site's repository only exchanges
+ * versions with that copy, with no key in reach. Without one (local mode, the
+ * desktop app, a repository on the server's own disk) the site's own remote
+ * is used, as always. No git call in the site's folder is ever given a key,
+ * a helper, an askpass or an SSH key.
  */
-const remoteAccess = new Map<string, Record<string, string>>();
+export type SiteRemoteLook = { ok: true } | { ok: false; stderr: string; timedOut: boolean; problem?: string };
+
+export interface SitePush {
+  pushed: boolean;
+  pushError?: string;
+  detail?: string;
+}
+
+export interface SiteRemote {
+  /** The address the editor is pinned to: what compare links and `gh --repo` name. */
+  address(): string | null;
+  /** Fetches `branch` into the copy, then hands it to the site's `ref`. */
+  look(input: { top: string; remote: string; branch: string; ref: string }): Promise<SiteRemoteLook>;
+  /**
+   * Sends the site's `commit` to `branch`: the site's pre-push hook, the
+   * hand-over into the copy, the ancestry check, the push by object id with
+   * its lease, and the site's `refs/remotes/<remote>/<branch>` brought up.
+   */
+  push(input: { top: string; remote: string; branch: string; commit: string; localRef: string; newBranch: boolean; review?: boolean }): Promise<SitePush>;
+}
+
+const siteRemotes = new Map<string, SiteRemote>();
 
 function folderKey(path: string): string {
   let real = resolve(path);
@@ -109,36 +141,42 @@ function folderKey(path: string): string {
   try {
     real = realpathSync(real);
   } catch {
-    // A folder that doesn't exist yet (a clone's target) is matched by its resolved path.
+    // A folder that doesn't exist yet is matched by its resolved path.
   }
   return real;
 }
 
-/** Every git call whose working folder is `root` or inside it gets `env` added. Returns the way to take it back. */
-export function registerGitAccess(root: string, env: Record<string, string>): () => void {
+/** Looks and pushes for the repository at `root` (or a folder inside it) go through `remote`. Returns the way to take it back. */
+export function registerSiteRemote(root: string, remote: SiteRemote): () => void {
   const keys = [...new Set([resolve(root), folderKey(root)])];
 
-  for (const key of keys) remoteAccess.set(key, env);
+  for (const key of keys) siteRemotes.set(key, remote);
   return () => {
-    for (const key of keys) if (remoteAccess.get(key) === env) remoteAccess.delete(key);
+    for (const key of keys) if (siteRemotes.get(key) === remote) siteRemotes.delete(key);
   };
 }
 
-function accessFor(cwd: string | undefined): Record<string, string> | undefined {
-  if (!cwd || remoteAccess.size === 0) return undefined;
+/** The site remote registered for `cwd`'s repository, if any. */
+export function siteRemoteFor(cwd: string | undefined): SiteRemote | undefined {
+  if (!cwd || siteRemotes.size === 0) return undefined;
   for (const candidate of new Set([resolve(cwd), folderKey(cwd)])) {
-    for (const [root, env] of remoteAccess) {
+    for (const [root, remote] of siteRemotes) {
       const rel = relative(root, candidate);
 
-      if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) return env;
+      if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) return remote;
     }
   }
   return undefined;
 }
 
-export function gitEnv(extra?: Record<string, string>, readOnly = false, cwd?: string): NodeJS.ProcessEnv {
+/**
+ * The environment of every git call in a site's repository: the process's,
+ * without the names hidden from the site's commands (a hosted install's
+ * secrets, and the repository key program's variables). A repository's hooks
+ * (husky's, say) are the site's code: they get what the site's commands get.
+ */
+export function gitEnv(extra?: Record<string, string>, readOnly = false): NodeJS.ProcessEnv {
   return {
-    // A repository's hooks (husky's, say) are the site's code: they get what the site's commands get.
     ...withoutHiddenVariables(process.env),
     GIT_TERMINAL_PROMPT: "0",
     GIT_LITERAL_PATHSPECS: "1",
@@ -149,7 +187,6 @@ export function gitEnv(extra?: Record<string, string>, readOnly = false, cwd?: s
     LC_ALL: "C",
     LANG: "C",
     ...(readOnly ? { GIT_OPTIONAL_LOCKS: "0" } : {}),
-    ...accessFor(cwd),
     ...extra,
   };
 }
@@ -169,11 +206,14 @@ function plainFailure(result: RunResult, args: string[]): Said {
   return say({ id: "p2896aem", defaultMessage: "The site's version history couldn't do that ({command}). The technical details say why." }, { command: args[0] ?? "git" });
 }
 
+export const NETWORK_ONLY_IN_COPY = say({ id: "h261np17", defaultMessage: "A git call that carries a key runs only in the editor's own copy of the repository." });
+
 export async function runGit(cwd: string, args: string[], options: GitRunOptions = {}): Promise<GitResult> {
+  if (options.network) throw new GalleyError("internal", NETWORK_ONLY_IN_COPY, `git ${args[0] ?? ""} in ${cwd}`);
   const fullArgs = [...[...BASE_CONFIG, ...(options.config ?? [])].flatMap((c) => ["-c", c]), ...args];
   const result = await runCommand("git", fullArgs, {
     cwd,
-    env: gitEnv(options.env, options.readOnly, cwd),
+    env: gitEnv(options.env, options.readOnly),
     timeoutMs: options.timeoutMs ?? GIT_TIMEOUT_MS,
     input: options.input,
     onLine: options.onLine,
@@ -187,7 +227,7 @@ export async function runGit(cwd: string, args: string[], options: GitRunOptions
         result.spawnError.message
       );
     }
-    throw new GalleyError("git", say({ id: "fn1602t6", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
+    throw new GalleyError("git", say({ id: "esau9yfb", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
   }
   const out: GitResult = {
     code: result.code,
@@ -196,6 +236,30 @@ export async function runGit(cwd: string, args: string[], options: GitRunOptions
     stderr: result.stderr,
     timedOut: result.timedOut,
   };
+
+  if (out.code !== 0 && !options.allowFailure) throw new GitCommandError(plainFailure(result, args), out, args);
+  return out;
+}
+
+/**
+ * `git -C <root> <args>` started from `/`: a step in the site's repository
+ * whose path is resolved by git itself, not by the process that starts it
+ * (so that, run as another user, it follows no link with the editor's
+ * rights). Hooks off.
+ */
+export async function runGitAt(root: string, args: string[], options: GitRunOptions = {}): Promise<GitResult> {
+  if (options.network) throw new GalleyError("internal", NETWORK_ONLY_IN_COPY, `git ${args[0] ?? ""} in ${root}`);
+  const fullArgs = ["-C", root, ...[...BASE_CONFIG, "core.hooksPath=/dev/null", ...(options.config ?? [])].flatMap((c) => ["-c", c]), ...args];
+  const result = await runCommand("git", fullArgs, {
+    cwd: "/",
+    env: gitEnv(options.env, options.readOnly),
+    timeoutMs: options.timeoutMs ?? GIT_TIMEOUT_MS,
+    input: options.input,
+    onLine: options.onLine,
+  });
+
+  if (result.spawnError) throw new GalleyError("git", say({ id: "esau9yfb", defaultMessage: "Version history couldn't be started." }), result.spawnError.message);
+  const out: GitResult = { code: result.code, stdout: result.stdout, text: result.stdout.toString("utf8"), stderr: result.stderr, timedOut: result.timedOut };
 
   if (out.code !== 0 && !options.allowFailure) throw new GitCommandError(plainFailure(result, args), out, args);
   return out;

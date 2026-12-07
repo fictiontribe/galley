@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useIntl } from "react-intl";
 import { ChatPanel } from "@/features/chat/ChatPanel";
 import { ChatHeadActions } from "@/features/chat/ChatHeadActions";
 import { useChatUi } from "@/features/chat/store";
@@ -16,6 +17,7 @@ export interface AssistantPanelProps {
  * file through its normal tools; the screen shows each change as it lands.
  */
 export function AssistantPanel({ siteId, entryPath }: AssistantPanelProps) {
+  const intl = useIntl();
   const open = useAssistantPanel((s) => s.open);
   const request = useAssistantPanel((s) => s.request);
   const hide = useAssistantPanel((s) => s.hide);
@@ -38,12 +40,22 @@ export function AssistantPanel({ siteId, entryPath }: AssistantPanelProps) {
 
   if (!open) return null;
   return (
-    <aside ref={panel} className="g-pane kit-assistant" aria-label="Assistant">
+    <aside
+      ref={panel}
+      className="g-pane kit-assistant"
+      // i18n: Forms and Scripts: screen reader label of the assistant's panel beside the screen. Short.
+      aria-label={intl.formatMessage({ id: "gnxy1ggx", defaultMessage: "Assistant" })}
+    >
       <div className="g-pane__head kit-assistant__head">
-        <span className="kit-assistant__title">Assistant</span>
+        <span className="kit-assistant__title">{/* i18n: Forms and Scripts: the title of the assistant's panel beside the screen. Short. */ intl.formatMessage({ id: "weq60aa3", defaultMessage: "Assistant" })}</span>
         <span className="g-toolbar__spacer" />
         <ChatHeadActions siteId={siteId} />
-        <IconButton icon="close" label="Close the assistant" onClick={hide} />
+        <IconButton
+          icon="close"
+          // i18n: Forms and Scripts: the close button of the assistant's panel (an icon; its tooltip and screen reader label).
+          label={intl.formatMessage({ id: "q0ten7en", defaultMessage: "Close the assistant" })}
+          onClick={hide}
+        />
       </div>
       <div className="kit-assistant__body">
         <ChatPanel key={request?.send ? request.nonce : "panel"} siteId={siteId} context={entryPath ? { entryPath } : undefined} initialMessage={request?.send} />

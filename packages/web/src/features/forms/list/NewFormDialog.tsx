@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useIntl } from "react-intl";
 import type { Collection } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { invalidate } from "@/lib/query";
@@ -26,6 +27,7 @@ function freeId(base: string, taken: readonly string[]): string {
 
 /** "New form": start blank or from a starting point, name it, and it opens in the builder. */
 export function NewFormDialog({ siteId, collection, open, onClose, taken, onCreated }: NewFormDialogProps) {
+  const intl = useIntl();
   const [starter, setStarter] = useState<FormStarter>(FORM_STARTERS[0] as FormStarter);
   const [name, setName] = useState("");
   const [id, setId] = useState("");
@@ -61,7 +63,7 @@ export function NewFormDialog({ siteId, collection, open, onClose, taken, onCrea
       invalidate(keys.entries(siteId, collection.id));
       onCreated(clean);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The form couldn’t be created.");
+      setError(failure instanceof Error ? failure.message : /* i18n: New form dialog: under the form id when creating the form failed without a reason. */ intl.formatMessage({ id: "df3r7gxp", defaultMessage: "The form couldn’t be created." }));
     } finally {
       setBusy(false);
     }
@@ -71,31 +73,53 @@ export function NewFormDialog({ siteId, collection, open, onClose, taken, onCrea
     <Dialog
       open={open}
       onClose={onClose}
-      title="New form"
-      description="Start from scratch or from a common form. Every part can be changed afterwards."
+      // i18n: New form dialog: its title.
+      title={intl.formatMessage({ id: "p3au8qzk", defaultMessage: "New form" })}
+      // i18n: New form dialog: under the title, above the starting points (Blank, Contact…).
+      description={intl.formatMessage({ id: "mtnnr7nv", defaultMessage: "Start from scratch or from a common form. Every part can be changed afterwards." })}
       size="lg"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Not now
+            {/* i18n: New form dialog: closes it without creating a form. */ intl.formatMessage({ id: "yt5kcxoh", defaultMessage: "Not now" })}
           </Button>
-          <Button variant="primary" busy={busy} busyLabel="Creating…" disabled={!clean || clash} onClick={() => void create()}>
-            Create form
+          <Button
+            variant="primary"
+            busy={busy}
+            // i18n: New form dialog: the “Create form” button while it works.
+            busyLabel={intl.formatMessage({ id: "w9gq6q9h", defaultMessage: "Creating…" })}
+            disabled={!clean || clash}
+            onClick={() => void create()}
+          >
+            {/* i18n: New form dialog: the button that creates the form and opens it in the form builder. */ intl.formatMessage({ id: "asd07g7m", defaultMessage: "Create form" })}
           </Button>
         </>
       }
     >
-      <div className="kit-starters" role="radiogroup" aria-label="Start from">
+      <div
+        className="kit-starters"
+        role="radiogroup"
+        // i18n: New form dialog: screen reader label of the choice of starting point (Blank, Contact…).
+        aria-label={intl.formatMessage({ id: "b4ep5zpm", defaultMessage: "Start from" })}
+      >
         {FORM_STARTERS.map((item) => (
           <button key={item.id} type="button" role="radio" aria-checked={item.id === starter.id} className={cx("kit-starter", item.id === starter.id && "kit-starter--checked")} onClick={() => pick(item)}>
-            <span className="kit-starter__name">{item.label}</span>
-            <span className="kit-starter__description">{item.description}</span>
-            <span className="kit-starter__count">{item.form.fields.length} {item.form.fields.length === 1 ? "field" : "fields"}</span>
+            <span className="kit-starter__name">{intl.formatMessage(item.label)}</span>
+            <span className="kit-starter__description">{intl.formatMessage(item.description)}</span>
+            <span className="kit-starter__count">
+              {/* i18n: New form dialog: how many fields a starting point has. */ intl.formatMessage(
+                { id: "t9z9612w", defaultMessage: "{count, plural, one {# field} other {# fields}}" },
+                { count: item.form.fields.length },
+              )}
+            </span>
           </button>
         ))}
       </div>
       <div className="app-form-row">
-        <Field label="Name">
+        <Field
+          // i18n: New form dialog: label of the new form's name. Short.
+          label={intl.formatMessage({ id: "i3w3vcv3", defaultMessage: "Name" })}
+        >
           <Input
             value={name}
             onChange={(event) => {
@@ -104,7 +128,12 @@ export function NewFormDialog({ siteId, collection, open, onClose, taken, onCrea
             }}
           />
         </Field>
-        <Field label="Form id" hint={clash ? undefined : "How pages refer to it. Lowercase words and hyphens."} error={clash ? "Another form already uses this id." : error}>
+        <Field
+          // i18n: New form dialog: label of the new form's id, the name of its file (lowercase words and hyphens). Short.
+          label={intl.formatMessage({ id: "uxbukbdb", defaultMessage: "Form id" })}
+          hint={clash ? undefined : /* i18n: New form dialog: under Form id. */ intl.formatMessage({ id: "ks36aqz3", defaultMessage: "How pages refer to it. Lowercase words and hyphens." })}
+          error={clash ? /* i18n: New form dialog: under Form id when another form has it. */ intl.formatMessage({ id: "jua9sa4m", defaultMessage: "Another form already uses this id." }) : error}
+        >
           <Input
             mono
             value={id}

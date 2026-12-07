@@ -4,6 +4,7 @@
  * auto-scroll. Keyboard users move cards with Alt+↑/↓ or the move buttons.
  */
 import { useCallback, useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { startEdgeAutoScroll } from "@/features/content/fields/items/autoScroll";
 import { dropTarget, isLowerHalf } from "@/features/content/fields/items/reorder";
 
@@ -22,6 +23,7 @@ export interface ListDrag {
 }
 
 export function useListDrag(scroller: RefObject<HTMLElement | null>, onMove: (from: number, to: number) => void): ListDrag {
+  const intl = useIntl();
   const [state, setStateRaw] = useState<{ from: number; over: number; after: boolean } | null>(null);
   const ref = useRef(state);
   const setState = (next: typeof state) => {
@@ -70,14 +72,20 @@ export function useListDrag(scroller: RefObject<HTMLElement | null>, onMove: (fr
       onDragStart: (event: DragEvent) => {
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData(MIME, String(index));
-        event.dataTransfer.setData("text/plain", `Item ${index + 1}`);
+        event.dataTransfer.setData(
+          "text/plain",
+          /* i18n: Forms and Scripts: the text a dragged card carries, seen only if it is dropped into a text box. {number} counts from 1. */ intl.formatMessage(
+            { id: "i4myzmlg", defaultMessage: "Item {number, number}" },
+            { number: index + 1 },
+          ),
+        );
         const element = image?.();
         if (element) event.dataTransfer.setDragImage(element, 24, 18);
         setState({ from: index, over: index, after: false });
       },
       onDragEnd: () => setState(null),
     }),
-    [],
+    [intl],
   );
 
   return { card, grip };

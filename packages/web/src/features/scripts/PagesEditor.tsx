@@ -1,25 +1,46 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { ScriptEntry } from "@galley/core/kit";
 import { Button, Field, IconButton, Input, SegmentedControl } from "@/ui";
 import { useEdits } from "@/features/forms/file/hooks";
+import { message, type Descriptor } from "@/lib/intl";
 import { pageVerdict, scopeOf, type PageScope } from "./logic/match";
 
-const SCOPES: Array<{ value: PageScope; label: string }> = [
-  { value: "everywhere", label: "Every page" },
-  { value: "only", label: "Only these" },
-  { value: "except", label: "All except" },
+const SCOPES: Array<{ value: PageScope; label: Descriptor }> = [
+  { value: "everywhere", label: /* i18n: An open script's Pages choice: load it on every page. Short (a segmented control). */ message({ id: "foie0jr0", defaultMessage: "Every page" }) },
+  { value: "only", label: /* i18n: An open script's Pages choice: load it only on the pages listed. Short (a segmented control). */ message({ id: "bcuqze1r", defaultMessage: "Only these" }) },
+  { value: "except", label: /* i18n: An open script's Pages choice: load it on every page except those listed. Short (a segmented control). */ message({ id: "rh9tdts6", defaultMessage: "All except" }) },
 ];
 
 function Checker({ entry }: { entry: Pick<ScriptEntry, "include" | "exclude"> }) {
+  const intl = useIntl();
   const [address, setAddress] = useState("");
   const verdict = address.trim() ? pageVerdict(entry, address) : null;
   return (
-    <Field label="Try an address" hint={verdict ? undefined : "Type a page address to see whether this script loads there."}>
-      <Input mono size="sm" placeholder="/pricing/teams/" value={address} onChange={(event) => setAddress(event.target.value)} />
+    <Field
+      // i18n: Label of the box in an open script where a page address is typed to see whether the script loads there.
+      label={intl.formatMessage({ id: "btvglrq3", defaultMessage: "Try an address" })}
+      hint={verdict ? undefined : /* i18n: Hint under “Try an address” in an open script. */ intl.formatMessage({ id: "fp0q16th", defaultMessage: "Type a page address to see whether this script loads there." })}
+    >
+      <Input mono size="sm" placeholder={/* i18n-ignore: a sample page address */ "/pricing/teams/"} value={address} onChange={(event) => setAddress(event.target.value)} />
       {verdict ? (
         <p className={verdict.loads ? "kit-verdict kit-verdict--yes" : "kit-verdict kit-verdict--no"} role="status">
-          {verdict.loads ? "Loads here" : "Doesn’t load here"}
-          {verdict.because ? ` — matches ${verdict.because.pattern}` : verdict.loads ? " — it loads on every page" : " — no pattern matches"}
+          {verdict.because
+            ? verdict.loads
+              ? /* i18n: Result of “Try an address”: the script loads on the address typed. {pattern} is the page address pattern that matched, such as /pricing/*. */ intl.formatMessage(
+                  { id: "lg29vfk8", defaultMessage: "Loads here — matches {pattern}" },
+                  { pattern: verdict.because.pattern },
+                )
+              : /* i18n: Result of “Try an address”: the script doesn't load on the address typed. {pattern} is the page address pattern that matched, such as /admin/**. */ intl.formatMessage(
+                  { id: "pklafpzp", defaultMessage: "Doesn’t load here — matches {pattern}" },
+                  { pattern: verdict.because.pattern },
+                )
+            : verdict.loads
+              ? /* i18n: Result of “Try an address”: the script loads on the address typed, as it loads on every page. */ intl.formatMessage({ id: "j77lzx90", defaultMessage: "Loads here — it loads on every page" })
+              : /* i18n: Result of “Try an address”: the script doesn't load on the address typed, as none of its page address patterns matches. */ intl.formatMessage({
+                  id: "mtsat4j6",
+                  defaultMessage: "Doesn’t load here — no pattern matches",
+                })}
         </p>
       ) : null}
     </Field>
@@ -28,6 +49,7 @@ function Checker({ entry }: { entry: Pick<ScriptEntry, "include" | "exclude"> })
 
 /** Where a script loads: every page, only some, or all but some — with path patterns and a checker. */
 export function PagesEditor({ index, entry }: { index: number; entry: ScriptEntry }) {
+  const intl = useIntl();
   const edits = useEdits();
   const stored = scopeOf(entry);
   const [intended, setIntended] = useState<PageScope | null>(null);
@@ -52,19 +74,34 @@ export function PagesEditor({ index, entry }: { index: number; entry: ScriptEntr
 
   return (
     <div className="kit-insp__group">
-      <Field label="Pages" group>
-        <SegmentedControl label="Pages" options={SCOPES} value={scope} onChange={choose} />
+      <Field label={/* i18n: Label of the choice of the pages an open script loads on. */ intl.formatMessage({ id: "b76tu82p", defaultMessage: "Pages" })} group>
+        <SegmentedControl
+          label={/* i18n: Label of the choice of the pages an open script loads on. */ intl.formatMessage({ id: "b76tu82p", defaultMessage: "Pages" })}
+          options={SCOPES.map((option) => ({ value: option.value, label: intl.formatMessage(option.label) }))}
+          value={scope}
+          onChange={choose}
+        />
       </Field>
       {scope !== "everywhere" ? (
-        <Field label={scope === "only" ? "Load only on" : "Don’t load on"} group hint="A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**).">
+        <Field
+          label={
+            scope === "only"
+              ? /* i18n: Label over the list of page address patterns a script loads on (Pages: Only these). */ intl.formatMessage({ id: "x6se8yab", defaultMessage: "Load only on" })
+              : /* i18n: Label over the list of page address patterns a script doesn't load on (Pages: All except). */ intl.formatMessage({ id: "obeqh989", defaultMessage: "Don’t load on" })
+          }
+          group
+          // i18n: Hint under the list of page address patterns of a script. * and ** are typed as they are; /blog/* and /docs/** are samples.
+          hint={intl.formatMessage({ id: "o3gxcuvc", defaultMessage: "A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**)." })}
+        >
           <ul className="kit-patterns">
             {shown.map((pattern, at) => (
               <li key={at} className="kit-pattern">
                 <Input
                   mono
                   size="sm"
-                  aria-label={`Page pattern ${at + 1}`}
-                  placeholder="/pricing/*"
+                  // i18n: Screen reader label of one page address pattern in a script's list. {position} is its number in the list.
+                  aria-label={intl.formatMessage({ id: "er7fxke3", defaultMessage: "Page pattern {position}" }, { position: at + 1 })}
+                  placeholder={/* i18n-ignore: a sample page address pattern */ "/pricing/*"}
                   value={pattern}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -84,7 +121,14 @@ export function PagesEditor({ index, entry }: { index: number; entry: ScriptEntr
                 {patterns.length > 0 ? (
                   <IconButton
                     icon="close"
-                    label={`Remove ${pattern || "pattern"}`}
+                    label={
+                      pattern
+                        ? /* i18n: Label of the button (a cross) that removes a page address pattern from a script's list. {pattern} is the pattern, such as /pricing/*. */ intl.formatMessage(
+                            { id: "m1xwt9et", defaultMessage: "Remove {pattern}" },
+                            { pattern },
+                          )
+                        : /* i18n: Label of the button (a cross) that removes an empty page address pattern from a script's list. */ intl.formatMessage({ id: "jrd7xh5g", defaultMessage: "Remove pattern" })
+                    }
                     onClick={() => edits.apply(patterns.length === 1 ? { op: "unset", path } : { op: "remove", path, index: at })}
                   />
                 ) : null}
@@ -93,7 +137,7 @@ export function PagesEditor({ index, entry }: { index: number; entry: ScriptEntr
           </ul>
           {patterns.length > 0 ? (
             <Button size="sm" variant="secondary" icon="plus" onClick={() => edits.apply({ op: "insert", path, index: patterns.length, value: "" })}>
-              Add an address
+              {/* i18n: Button that adds a page address pattern to a script's list. */ intl.formatMessage({ id: "vn6sbm6v", defaultMessage: "Add an address" })}
             </Button>
           ) : null}
         </Field>

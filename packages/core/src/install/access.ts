@@ -5,14 +5,15 @@
  *   deploy_key, deploy_key.pub   the install's own ed25519 key (private half 0600)
  *   known_hosts                  code hosts' keys, accepted on first use
  *   site-token                   an access key, when one is used instead (0600)
- *   askpass                      hands git that access key (0700)
  *
  * The private key and the access key never leave this folder: not in a
  * route's answer, a job, an error, a log, the repository address,
- * `.git/config` or any process's arguments. git is pointed at them through
- * its environment — GIT_SSH_COMMAND for the key, GIT_ASKPASS for the access
- * key — registered for the site's folder only (workspace/git.ts), so the
- * site's own commands never see any of it.
+ * `.git/config` or any process's arguments. git is given them only for calls
+ * in the editor's own copy of the repository (copy.ts): GIT_SSH_COMMAND for
+ * the key, and for the access key a credential helper written for one call in
+ * memory outside the data folder (key-folder.ts). An access key can also come
+ * from a program instead of this folder (token-command.ts). The site's own
+ * commands, and every git call in the site's folder, never see any of it.
  */
 import { createHash, randomBytes } from "node:crypto";
 import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
