@@ -27,8 +27,42 @@ src/features/editor
 src/features/proof/ProofScreen.tsx
 src/features/sites
 src/features/wizard
-# lib/may.ts and lib/where.ts still give English pieces (who publishes, where things are kept) to
-# sentences in other areas; those sentences become whole messages as their areas move.
-src/lib
+# src/lib but may.ts and where.ts, which still give English pieces (who publishes, where things are
+# kept) to sentences in other areas; those sentences become whole messages as their areas move.
+src/lib/api.ts
+src/lib/auth.ts
+src/lib/coalesce.ts
+src/lib/collections.ts
+src/lib/credits.ts
+src/lib/desktop.ts
+src/lib/download.ts
+src/lib/entryWrites.ts
+src/lib/events.ts
+src/lib/format.ts
+src/lib/hashScroll.ts
+src/lib/hosted.ts
+src/lib/intl.ts
+src/lib/language.ts
+src/lib/leaveGuard.ts
+src/lib/names.ts
+src/lib/query.ts
+src/lib/session.ts
+src/lib/stores/changes.ts
+src/lib/stores/jobs.ts
+src/lib/stores/meta.ts
+src/lib/stores/preview.ts
+src/lib/stores/site.ts
+src/lib/stores/sites.ts
+src/lib/stores/themes.ts
+src/lib/stores/toasts.ts
+src/lib/stores/ui.ts
+src/lib/sync.ts
+src/lib/theme.ts
+src/lib/themes/apply.ts
+src/lib/themes/catalog.ts
+src/lib/themes/choice.ts
+src/lib/upload.ts
+# Follow-up for features/proof: Site home (screens/site-home/SiteHomeScreen.tsx) shows
+# pendingSummary's English ("1 field edited") as its {summary} until proof/changes.ts moves.
 src/screens
 src/ui

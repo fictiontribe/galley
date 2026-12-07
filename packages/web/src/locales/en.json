@@ -20,6 +20,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "a3ufppgx": {
+    "message": "The default",
+    "description": "Name of a theme in the theme lists before signing in: the editor's default theme, whose own name isn't known yet.",
+    "files": [
+      "src/app/look.ts"
+    ]
+  },
   "a4qhcc0r": {
     "message": "Go to this path",
     "description": "Screen reader label and tooltip of the arrow button beside the Folder path field: goes to the typed path.",
@@ -29,7 +36,7 @@
   },
   "a57j5ahy": {
     "message": "New google api key",
-    "description": "App settings › Images: screen reader name of the field for a new Google key. Google is a company name (written in lower case here).",
+    "description": "App settings › Images: screen reader name of the field for a new Google key. Google is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -519,7 +526,7 @@
   },
   "bsry3ym4": {
     "message": "Saving",
-    "description": "Screen reader label of the Save note button while the note is saved. Keep it short.",
+    "description": "Shown on the Save note button, in place of its label, while the note is saved. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
     ]
@@ -547,7 +554,7 @@
   },
   "bv8u9xrm": {
     "message": "New assistant api key",
-    "description": "App settings › Assistant: screen reader name of the field for a new assistant key (written in lower case here).",
+    "description": "App settings › Assistant: screen reader name of the field for a new assistant key. API is kept as is, written as your language usually writes it.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -834,7 +841,7 @@
   },
   "d3wyt375": {
     "message": "This site’s own fly.io key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own Fly.io key. Fly.io is a company name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -1056,13 +1063,6 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
-  "e0csrxan": {
-    "message": "Show {pane}",
-    "description": "Button on a folded pane of the editor: opens it again. {pane} is the pane's name in lower case (form, preview or assistant).",
-    "files": [
-      "src/ui/SplitPane.tsx"
-    ]
-  },
   "e0k3ijot": {
     "message": "No group",
     "description": "In a site's Details dialog, beside Group: the site is in no group.",
@@ -1217,13 +1217,6 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
-  "elug2b5x": {
-    "message": "Hide {pane}",
-    "description": "Button in the head of an editor pane that folds it to a slim rail. {pane} is the pane's name in lower case (form, preview or assistant).",
-    "files": [
-      "src/features/editor/EditorScreen.tsx"
-    ]
-  },
   "emdtz5sl": {
     "message": "For this app’s screens. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in App settings.",
@@ -1234,6 +1227,13 @@
   "eojcai0a": {
     "message": "Say what the organization is and does in a sentence or two.",
     "description": "New-site steps, About step: shown when the description of the organization the site is for is too short.",
+    "files": [
+      "src/features/wizard/brief.ts"
+    ]
+  },
+  "eozq1mx6": {
+    "message": "Build the site from my brief: {pages}.",
+    "description": "The person's first message to the assistant when it starts building a new site, in their own voice. {pages} lists the pages they asked for, such as “Home, About, Services, and Contact”.",
     "files": [
       "src/features/wizard/brief.ts"
     ]
@@ -1301,6 +1301,13 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "ew9wh7ny": {
+    "message": "Services",
+    "description": "One of the pages a new site starts with: what the organization offers (the site's own page name). See the note on Home.",
+    "files": [
+      "src/features/wizard/brief.ts"
+    ]
+  },
   "experiez": {
     "message": "Close",
     "description": "Button that closes a site's Details dialog. Keep it short.",
@@ -1366,7 +1373,7 @@
   },
   "f7cf0rtt": {
     "message": "Looking",
-    "description": "Screen reader label of the folder browser's main button while the app looks for sites in the chosen folder. Keep it short.",
+    "description": "Shown on the folder browser's main button, in place of its label, while the app looks for sites in the chosen folder. Keep it short.",
     "files": [
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
@@ -1413,6 +1420,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "felah9b5": {
+    "message": "Friendly and playful",
+    "description": "A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.",
+    "files": [
+      "src/features/wizard/brief.ts"
+    ]
+  },
   "fepsal83": {
     "message": "Couldn’t change the default theme",
     "description": "App settings › Theme and appearance: toast title when the Theme for someone new fails to save; the body is the server's reason.",
@@ -1439,6 +1453,13 @@
     "description": "Under a Site settings field whose value was changed, when Galley found no value of its own in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fh73gh7h": {
+    "message": "Replace the image “{text}” with ",
+    "description": "The start of a message to the assistant, put in the chat box after someone clicks an image in the preview; they type the rest. {text} is the image's description. Keep the end open (the trailing space included): their words follow it.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
     ]
   },
   "fhiwr5qk": {
@@ -1520,7 +1541,7 @@
   },
   "fvhlw623": {
     "message": "Saving",
-    "description": "Screen reader label of the Save group or Create group button while the group is saved. Keep it short.",
+    "description": "Shown on the Save group or Create group button, in place of its label, while the group is saved. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
     ]
@@ -1560,6 +1581,20 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "g2p2pq5i": {
+    "message": "Home",
+    "description": "One of the pages a new site starts with: its front page. The new-site steps list these pages, and the person can remove them or add others. They become the names of the site's own pages (in its navigation, and in the brief the assistant builds from), so use the words a small organization's site would use.",
+    "files": [
+      "src/features/wizard/brief.ts"
+    ]
+  },
+  "g4anebay": {
+    "message": "{pane, select, form {Show form} preview {Show preview} chat {Show assistant} other {Show {name}}}",
+    "description": "Button on a folded pane of the editor: opens it again. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
+    "files": [
+      "src/ui/SplitPane.tsx"
+    ]
+  },
   "g5cszxag": {
     "message": "Every site here is already in your list",
     "description": "Label of the checkbox over the sites found in a folder, when every one of them is in the Sites list already (the checkbox is then off).",
@@ -1586,6 +1621,13 @@
     "description": "App settings › Assistant: what the Balanced effort choice means, under the row of choices.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "g9fy01ij": {
+    "message": "Confident and direct",
+    "description": "A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.",
+    "files": [
+      "src/features/wizard/brief.ts"
     ]
   },
   "g9p7kbts": {
@@ -1840,6 +1882,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "h9m1atqv": {
+    "message": "Change “{text}” to ",
+    "description": "The start of a message to the assistant, put in the chat box after someone clicks text on the page in the preview; they type the rest. {text} is the text they clicked. Keep the end open (the trailing space included): their words follow it.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
+    ]
+  },
   "h9xf32u1": {
     "message": "Folders",
     "description": "Screen reader name of the list of folders in the folder browser.",
@@ -1905,7 +1954,7 @@
   },
   "hd15bic1": {
     "message": "This site’s own cloudflare key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own Cloudflare key. Cloudflare is a company name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own Cloudflare key. Cloudflare is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -2036,6 +2085,13 @@
       "src/screens/open/OpenScreen.tsx"
     ]
   },
+  "hwn1serk": {
+    "message": "{pane, select, form {Resize form} preview {Resize preview} chat {Resize assistant} other {Resize {name}}}",
+    "description": "Screen reader name of the divider between two panes of the editor, dragged to resize one of them. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
+    "files": [
+      "src/ui/SplitPane.tsx"
+    ]
+  },
   "hwp0c51y": {
     "message": "Open “{name}” in {product}?",
     "description": "Heading when a link asks to open a site that isn't in this app's list of sites yet. {name} is the site's name; {product} is the name of this app.",
@@ -2066,7 +2122,7 @@
   },
   "i0lu2019": {
     "message": "Opening",
-    "description": "Screen reader label of the folder browser's main button while the chosen site opens. Keep it short.",
+    "description": "Shown on the folder browser's main button, in place of its label, while the chosen site opens. Keep it short.",
     "files": [
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
@@ -2500,7 +2556,7 @@
   },
   "jeammfat": {
     "message": "Saved this site’s own google cloud key",
-    "description": "Site settings › Connections: toast title after this site's own Google Cloud key is saved. Google Cloud is a product name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own Google Cloud key is saved. Google Cloud is a product name: write it as the product does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -2758,8 +2814,8 @@
     ]
   },
   "kde7qfan": {
-    "message": "{input, plural, other {# credits}} to read · {output, plural, other {# credits}} to write",
-    "description": "App settings › Assistant: beside a model, what it costs per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are numbers of Galley AI credits.",
+    "message": "{inputCount, plural, other {{input} credits}} to read · {outputCount, plural, other {{output} credits}} to write",
+    "description": "App settings › Assistant: beside a model, what it costs per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are numbers of Galley AI credits, already formatted; {inputCount} and {outputCount} are the same numbers, for the plurals.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -2801,7 +2857,7 @@
   },
   "kflqeyie": {
     "message": "Cloning",
-    "description": "Screen reader label of the Clone site button, and of the progress bar, while the site is being copied. Keep it short.",
+    "description": "Shown on the Clone site button, in place of its label, while the site is being copied; also the progress bar's screen reader label. Keep it short.",
     "files": [
       "src/screens/sites/CloneDialog.tsx"
     ]
@@ -2892,7 +2948,7 @@
   },
   "krbpl0e6": {
     "message": "This site’s own vercel key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own Vercel key. Vercel is a company name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own Vercel key. Vercel is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -2906,7 +2962,7 @@
   },
   "ksvzcwmu": {
     "message": "Keep it",
-    "description": "Button in the confirmation that removes a site or a group: closes it, keeping what was to be removed. Keep it short.",
+    "description": "Button in the confirmation that takes a site off this app's list: closes it, keeping the site (“it” is the site). Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
     ]
@@ -3249,7 +3305,7 @@
   },
   "lto7jdc7": {
     "message": "This site’s own google cloud key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name: write it as the product does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -3263,7 +3319,7 @@
   },
   "lw1ckzcy": {
     "message": "Saved this site’s own cloudflare key",
-    "description": "Site settings › Connections: toast title after this site's own Cloudflare key is saved. Cloudflare is a company name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own Cloudflare key is saved. Cloudflare is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -3646,6 +3702,13 @@
       "src/screens/settings/PreviewsSection.tsx"
     ]
   },
+  "nmup4bta": {
+    "message": "Nothing written yet.",
+    "description": "Shown where a text's formatted preview would be, when nothing is written yet.",
+    "files": [
+      "src/ui/form/MarkdownPreview.tsx"
+    ]
+  },
   "nnrkyn4o": {
     "message": "Not created yet",
     "description": "Badge beside the settings file's name: the site has no settings file yet.",
@@ -3865,7 +3928,7 @@
   },
   "ofbdn350": {
     "message": "Saved this site’s own vercel key",
-    "description": "Site settings › Connections: toast title after this site's own Vercel key is saved. Vercel is a company name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own Vercel key is saved. Vercel is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -4005,7 +4068,7 @@
   },
   "oyrowlff": {
     "message": "This site’s own images (openai) key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own OpenAI key, used to make images. OpenAI is a company name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own OpenAI key, used to make images. OpenAI is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -4019,7 +4082,7 @@
   },
   "p03fjs46": {
     "message": "New google cloud key file",
-    "description": "App settings: screen reader name of the field for a new Google Cloud key file. Google Cloud is a product name (written in lower case here).",
+    "description": "App settings: screen reader name of the field for a new Google Cloud key file. Google Cloud is a product name: write it as the product does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -4150,6 +4213,13 @@
       "src/app/StatusBar.tsx"
     ]
   },
+  "pfirjpki": {
+    "message": "Keep it",
+    "description": "Button in the confirmation that removes a group of sites: closes it, keeping the group (“it” is the group). Keep it short.",
+    "files": [
+      "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
@@ -4243,7 +4313,7 @@
   },
   "pq2fnubu": {
     "message": "Saved this site’s own images (openai) key",
-    "description": "Site settings › Connections: toast title after this site's own OpenAI key, used to make images, is saved. OpenAI is a company name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own OpenAI key, used to make images, is saved. OpenAI is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -4421,6 +4491,13 @@
     "description": "Hint beside the “Anything else” field: what may go in it.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "qb8tdqnv": {
+    "message": "About",
+    "description": "One of the pages a new site starts with: about the organization (the site's own page name). See the note on Home.",
+    "files": [
+      "src/features/wizard/brief.ts"
     ]
   },
   "qcef46sc": {
@@ -4754,7 +4831,7 @@
   },
   "ri279u0k": {
     "message": "New vercel access key",
-    "description": "App settings: screen reader name of the field for a new Vercel key. Vercel is a company name (written in lower case here).",
+    "description": "App settings: screen reader name of the field for a new Vercel key. Vercel is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -4771,13 +4848,6 @@
     "description": "App settings › Previews field, followed by a menu of times (“20 minutes”, “1 hour”).",
     "files": [
       "src/screens/settings/PreviewsSection.tsx"
-    ]
-  },
-  "rmjh5pcl": {
-    "message": "Resize {pane}",
-    "description": "Screen reader name of the divider between two panes of the editor, dragged to resize one. {pane} is that pane's name in lower case (form, preview or assistant).",
-    "files": [
-      "src/ui/SplitPane.tsx"
     ]
   },
   "rml6rlii": {
@@ -4942,8 +5012,8 @@
     ]
   },
   "s7m3v3la": {
-    "message": "Site limit: {used} of {limit} used.",
-    "description": "App settings › AI credits: how much of this site's own credit limit is used. {used} is a number of credits; {limit} is the limit with its unit, such as “5,000 credits”.",
+    "message": "Site limit: {used} of {limitCount, plural, one {{limit} credit} other {{limit} credits}} used.",
+    "description": "App settings › AI credits: how much of this site's own credit limit is used. {used} and {limit} are numbers of Galley AI credits, already formatted; {limitCount} is the limit as a number, for the plural.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -4967,6 +5037,13 @@
     "description": "Sidebar item and command palette entry: add-ons for this site. Glossary term.",
     "files": [
       "src/app/nav.ts"
+    ]
+  },
+  "sctqzpc9": {
+    "message": "{first} {next}",
+    "description": "Two whole sentences of the Version history status line, one after the other: {first} and then {next}. Join them the way your language puts one sentence after another (Japanese and Chinese: with no space).",
+    "files": [
+      "src/screens/history/sync.ts"
     ]
   },
   "scy0vfq7": {
@@ -5146,7 +5223,7 @@
   },
   "szip8k6e": {
     "message": "Saved this site’s own fly.io key",
-    "description": "Site settings › Connections: toast title after this site's own Fly.io key is saved. Fly.io is a company name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own Fly.io key is saved. Fly.io is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -5237,7 +5314,7 @@
   },
   "tcdqx113": {
     "message": "Moving",
-    "description": "Screen reader label of the Move site button while the site is moved. Keep it short.",
+    "description": "Shown on the Move site button, in place of its label, while the site is moved. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
     ]
@@ -5321,7 +5398,7 @@
   },
   "tpsxz2xk": {
     "message": "{lines} of {file}",
-    "description": "What a screen reader hears for the heading over changed lines of a file's code. {lines} is that heading (“Line 4” or “Lines 4–9”); {file} names the changes, such as “Lines changed in index.md”.",
+    "description": "What a screen reader hears for the heading over changed lines of a file's code. {lines} is that heading (“Line 4” or “Lines 4–9”); {file} is the file's name, such as index.md.",
     "files": [
       "src/ui/diff/SourceDiff.tsx"
     ]
@@ -5615,7 +5692,7 @@
   },
   "uq1hk6wz": {
     "message": "Saved this site’s own images (google) key",
-    "description": "Site settings › Connections: toast title after this site's own Google key, used to make images, is saved. Google is a company name (written in lower case here).",
+    "description": "Site settings › Connections: toast title after this site's own Google key, used to make images, is saved. Google is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -5664,7 +5741,7 @@
   },
   "ux8wmz9q": {
     "message": "New cloudflare access key",
-    "description": "App settings: screen reader name of the field for a new Cloudflare key. Cloudflare is a company name (written in lower case here).",
+    "description": "App settings: screen reader name of the field for a new Cloudflare key. Cloudflare is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -5741,7 +5818,7 @@
   },
   "v4d2aiya": {
     "message": "Browse {collection}",
-    "description": "Button in the editor's empty form pane that opens the site's first collection. {collection} is its name in lower case, such as pages or posts.",
+    "description": "Button in the editor's empty form pane that opens the site's first collection. {collection} is the collection's name as the site names it, such as Pages or Journal (in lower case in English only).",
     "files": [
       "src/features/editor/EditorScreen.tsx"
     ]
@@ -5900,6 +5977,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "vmscav9t": {
+    "message": "Warm and plain",
+    "description": "A tone-of-voice choice in the new-site steps (a chip). The one chosen goes into the brief the assistant builds the site from, as the tone its words should have. Keep it short.",
+    "files": [
+      "src/features/wizard/brief.ts"
+    ]
+  },
   "vp6dfejn": {
     "message": "Use the shared author",
     "description": "Site settings › Connections: button that removes this site's own publishing author, so it uses the one every site shares (set in App settings).",
@@ -5972,7 +6056,7 @@
   },
   "vxx61tiw": {
     "message": "This site’s own images (google) key",
-    "description": "Site settings › Connections: screen reader name of the field for this site's own Google key, used to make images. Google is a company name (written in lower case here).",
+    "description": "Site settings › Connections: screen reader name of the field for this site's own Google key, used to make images. Google is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
@@ -6049,7 +6133,7 @@
   },
   "w8uzvx6p": {
     "message": "New search data",
-    "description": "App settings › Search data: screen reader name of the field for a new search data key (written in lower case here).",
+    "description": "App settings › Search data: screen reader name of the field for a new search data key (the key for the search data service), shown as “New search data”.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -6070,7 +6154,7 @@
   },
   "wckr7zjk": {
     "message": "Removing…",
-    "description": "Screen reader label of the confirm button while a site, or a group, is being removed. Keep it short.",
+    "description": "Shown on the confirm button, in place of its label, while a site, or a group, is being removed. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
     ]
@@ -6126,7 +6210,7 @@
   },
   "wjix5ykx": {
     "message": "Adding…",
-    "description": "Screen reader label of the Add sites button while the sites are being added. Keep it short.",
+    "description": "Shown on the Add sites button, in place of its label, while the sites are being added. Keep it short.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
@@ -6143,6 +6227,13 @@
     "description": "Toast title after discarding changes: an image or file uploaded to the site's storage bucket is no longer used by any page. {name} is its file name.",
     "files": [
       "src/lib/stores/changes.ts"
+    ]
+  },
+  "wn37tazm": {
+    "message": "Build the site from my brief.",
+    "description": "The person's first message to the assistant when it starts building a new site, in their own voice (no pages listed).",
+    "files": [
+      "src/features/wizard/brief.ts"
     ]
   },
   "wn7ro3bw": {
@@ -6164,6 +6255,13 @@
     "description": "Note at the foot of Add sites from a folder. “This list” is the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "wos6p2xu": {
+    "message": "Calm and expert",
+    "description": "A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.",
+    "files": [
+      "src/features/wizard/brief.ts"
     ]
   },
   "wpim8p2d": {
@@ -6304,6 +6402,13 @@
     "description": "Toast title when this browser window stops receiving changes as they happen, because the account has too many windows open; the body is the server's explanation.",
     "files": [
       "src/lib/sync.ts"
+    ]
+  },
+  "x4v016e7": {
+    "message": "Contact",
+    "description": "One of the pages a new site starts with: how to get in touch (the site's own page name). See the note on Home.",
+    "files": [
+      "src/features/wizard/brief.ts"
     ]
   },
   "x52cc2zr": {
@@ -6875,9 +6980,16 @@
   },
   "zcdjjb7b": {
     "message": "New openai api key",
-    "description": "App settings › Images: screen reader name of the field for a new OpenAI key. OpenAI is a company name (written in lower case here).",
+    "description": "App settings › Images: screen reader name of the field for a new OpenAI key. OpenAI is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zdn9omk7": {
+    "message": "Replace the image I clicked with ",
+    "description": "The start of a message to the assistant, put in the chat box after someone clicks an image without a description in the preview; they type the rest. Keep the end open (the trailing space included): their words follow it.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
     ]
   },
   "ze6ltlos": {
@@ -6943,6 +7055,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "zlfsjsh8": {
+    "message": "{pane, select, form {Hide form} preview {Hide preview} chat {Hide assistant} other {Hide {name}}}",
+    "description": "Button in the head of an editor pane that folds it to a slim rail. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
+    "files": [
+      "src/features/editor/EditorScreen.tsx"
+    ]
+  },
   "zmvqdp49": {
     "message": "Set by whoever runs the server, so it can’t be changed here.",
     "description": "App settings › You, on a hosted editor whose publishing name was set by the server's operator.",
@@ -7001,7 +7120,7 @@
   },
   "zwiuxfxf": {
     "message": "New fly.io access key",
-    "description": "App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name (written in lower case here).",
+    "description": "App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
