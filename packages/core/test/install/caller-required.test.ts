@@ -20,6 +20,7 @@ import { formCodeRefusal } from "../../src/site-kit/guard";
 import { recordSettings } from "../../src/site/settings-records";
 import type { GalleyConfig, SiteService } from "../../src/types";
 import { cleanupAll, disposeAll, makeSite, openSite, tempDir } from "../site/helpers";
+import { englishOf } from "../../src/messages/said";
 
 afterEach(async () => {
   requireCallerForGuardedWork(false);
@@ -59,7 +60,7 @@ describe("on a hosted install, guarded work needs someone", () => {
     for (const method of Object.keys(SITE_METHOD_ACCESS) as GuardedSiteMethod[]) {
       const call = () => (site[method] as (...args: unknown[]) => Promise<unknown>).call(site, ...(method === "revert" ? ["0000000"] : []));
 
-      expect(await refusalOf(call), method).toBe(NO_CALLER_REFUSAL);
+      expect(await refusalOf(call), method).toBe(englishOf(NO_CALLER_REFUSAL));
       // Inside a mark it goes ahead: whatever it then says (nothing to publish, no remote), it isn't a refusal for want of someone.
       for (const mark of [asOperator, asEngine]) {
         const message = await mark(call).then(
@@ -67,7 +68,7 @@ describe("on a hosted install, guarded work needs someone", () => {
           (error: unknown) => (error instanceof Error ? error.message : String(error))
         );
 
-        expect(message, `${method} ${mark.name}`).not.toBe(NO_CALLER_REFUSAL);
+        expect(message, `${method} ${mark.name}`).not.toBe(englishOf(NO_CALLER_REFUSAL));
       }
     }
   });
@@ -85,7 +86,7 @@ describe("on a hosted install, guarded work needs someone", () => {
         const refused = await refusalOf(() => (who === "nobody" ? run() : who === "operator" ? asOperator(run) : who === "engine" ? asEngine(run) : withCaller(owner, run)));
 
         if (who === "nobody") {
-          expect(refused, what).toBe(NO_CALLER_REFUSAL);
+          expect(refused, what).toBe(englishOf(NO_CALLER_REFUSAL));
           expect((await site.changes()).files, what).toEqual(before.files);
         } else {
           expect(refused, `${what}: ${who}`).toBeNull();
@@ -105,7 +106,7 @@ describe("on a hosted install, guarded work needs someone", () => {
     const config = (await site.readConfig()) as GalleyConfig;
 
     await withCaller(owner, () => site.saveConfig({ ...config, name: "Owner's name" }));
-    expect(await refusalOf(() => site.discard([CONFIG]))).toBe(NO_CALLER_REFUSAL);
+    expect(await refusalOf(() => site.discard([CONFIG]))).toBe(englishOf(NO_CALLER_REFUSAL));
     expect(readFileSync(join(site.root, CONFIG), "utf8")).toContain("Owner's name");
     expect(await refusalOf(() => asEngine(() => site.discard([CONFIG])))).toBeNull();
   });
@@ -115,14 +116,14 @@ describe("on a hosted install, guarded work needs someone", () => {
     const config = (await site.readConfig()) as GalleyConfig;
 
     requireCallerForGuardedWork(true);
-    expect(await withCaller({ accountId: "c-1", role: "contributor" }, () => refusalOf(() => site.saveConfig({ ...config, name: "x" })))).toBe(SITE_SETTINGS_REFUSAL);
-    expect(await withCaller({ accountId: "c-1", role: "contributor" }, () => refusalOf(() => site.publish({})))).toBe(ROLE_REFUSAL);
+    expect(await withCaller({ accountId: "c-1", role: "contributor" }, () => refusalOf(() => site.saveConfig({ ...config, name: "x" })))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
+    expect(await withCaller({ accountId: "c-1", role: "contributor" }, () => refusalOf(() => site.publish({})))).toBe(englishOf(ROLE_REFUSAL));
     const later = await new Promise<Promise<string | null>>((resolve) => {
       withCaller(owner, () => setTimeout(() => resolve(refusalOf(() => site.saveConfig({ ...config, name: "Later" }))), 5));
     });
 
     expect(await later).toBeNull();
-    expect(await withCaller(owner, () => outsideAnyPerson(() => refusalOf(() => site.saveConfig({ ...config, name: "Nobody's" }))))).toBe(NO_CALLER_REFUSAL);
+    expect(await withCaller(owner, () => outsideAnyPerson(() => refusalOf(() => site.saveConfig({ ...config, name: "Nobody's" }))))).toBe(englishOf(NO_CALLER_REFUSAL));
   });
 
   it("a plugin's callback, fired by an event after the request that set it up has ended, can't publish, write the settings file or write in build mode", async () => {
@@ -166,7 +167,7 @@ describe("on a hosted install, guarded work needs someone", () => {
     await registry.settled();
     expect(published.ok).toBe(true);
     expect(Object.keys(tried)).toHaveLength(6);
-    for (const [what, refusal] of Object.entries(tried)) expect(refusal, what).toBe(NO_CALLER_REFUSAL);
+    for (const [what, refusal] of Object.entries(tried)) expect(refusal, what).toBe(englishOf(NO_CALLER_REFUSAL));
     expect(readFileSync(join(site.root, CONFIG), "utf8")).not.toContain("Plugin's name");
     await registry.dispose();
   });

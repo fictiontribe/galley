@@ -16,6 +16,7 @@ import { createPeople, NO_PASSWORD_FOR_EMAIL, NO_PASSWORD_TO_CHANGE, OWN_EMAIL_R
 import { openInstallState, sha256Hex, signsInWithPassword, STATE_FILE, type InstallStore, type StoredAccount } from "../../src/install/state";
 import { INSTALL_SCHEMA_VERSION } from "../../src/install/types";
 import { tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const PASSWORD = "correct horse battery staple";
 const ISSUER = "https://id.example.com";
@@ -179,11 +180,11 @@ describe("an account with no password, or with an identity", () => {
     expect(await people.verify("pat@example.com", PASSWORD)).toMatchObject({ ok: false, reason: "no-password", account: { id: "pat" } });
     expect(await people.verify("pat@example.com", "")).toMatchObject({ ok: false, reason: "no-password" });
     // Changing it, and changing the e-mail, which needs it.
-    expect((await refusal(people.changePassword("pat", PASSWORD, "a brand new long password"))).message).toBe(NO_PASSWORD_TO_CHANGE);
-    expect((await refusal(people.updateProfile("olive", { email: "olive@elsewhere.example.com", password: PASSWORD }))).message).toBe(NO_PASSWORD_FOR_EMAIL);
-    expect((await refusal(people.updateProfile("olive", { email: "olive@elsewhere.example.com" }))).message).toBe(NO_PASSWORD_FOR_EMAIL);
+    expect((await refusal(people.changePassword("pat", PASSWORD, "a brand new long password"))).message).toBe(englishOf(NO_PASSWORD_TO_CHANGE));
+    expect((await refusal(people.updateProfile("olive", { email: "olive@elsewhere.example.com", password: PASSWORD }))).message).toBe(englishOf(NO_PASSWORD_FOR_EMAIL));
+    expect((await refusal(people.updateProfile("olive", { email: "olive@elsewhere.example.com" }))).message).toBe(englishOf(NO_PASSWORD_FOR_EMAIL));
     // Someone who isn't an owner is refused by the rule they always were.
-    expect((await refusal(people.updateProfile("pat", { email: "pat@elsewhere.example.com", password: PASSWORD }))).message).toBe(OWN_EMAIL_REFUSAL);
+    expect((await refusal(people.updateProfile("pat", { email: "pat@elsewhere.example.com", password: PASSWORD }))).message).toBe(englishOf(OWN_EMAIL_REFUSAL));
     // "Is this an owner's password": an owner with none is passed by, never an error.
     expect(await people.ownerPasswordIs(PASSWORD)).toBe(true);
     expect(await people.ownerPasswordIs("not anyone's password at all")).toBe(false);
@@ -217,7 +218,7 @@ describe("an account with no password, or with an identity", () => {
       }
       return save(change);
     };
-    expect((await refusal(people.changePassword(owner, PASSWORD, "a brand new long password"))).message).toBe(NO_PASSWORD_TO_CHANGE);
+    expect((await refusal(people.changePassword(owner, PASSWORD, "a brand new long password"))).message).toBe(englishOf(NO_PASSWORD_TO_CHANGE));
     expect(store.read().accounts.find((account) => account.id === owner)!.passwordHash).toBeNull();
   });
 });
@@ -264,7 +265,7 @@ describe("the rules for an account with no e-mail apply only to one that signs i
       draft.accounts.push(stored("linked", { role: "editor", name: "Lee", passwordHash: hash }));
     });
     expect((await people.updateProfile("carried", { email: "sam@example.com", password: PASSWORD })).email).toBe("sam@example.com");
-    expect((await refusal(people.updateProfile("linked", { email: "lee@example.com", password: PASSWORD }))).message).toBe(OWN_EMAIL_REFUSAL);
+    expect((await refusal(people.updateProfile("linked", { email: "lee@example.com", password: PASSWORD }))).message).toBe(englishOf(OWN_EMAIL_REFUSAL));
   });
 
   it("publishing waits for a name: whatever the e-mail for an account that signs in through a provider; only the owner from before accounts is let through", () => {

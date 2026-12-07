@@ -29,7 +29,8 @@ import { createSingleSiteRegistry, type SingleSiteRegistry } from "./single-site
 import { hasOwner, mintSetupCode, otherIssuer, SITE_FOLDER, type InstallStore } from "./state";
 import type { StartingValues } from "./starting";
 import type { DeployKeyInfo, InstallFixed, InstallMeta, InstallSite, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./types";
-import { english, say } from "../messages/said";
+import { english, mapStrings, sameMessage, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel"];
 const CONNECTED_ALREADY = say({ id: "dcuavrhj", defaultMessage: "This editor already looks after a site. Each site gets an editor of its own." });
@@ -196,29 +197,29 @@ function validAuthor(author: { name: string; email: string }): { name: string; e
 }
 
 /** What git said, turned into what to do — for this editor, which reaches the repository with its own key or an access key. */
-function accessProblem(stderr: string, access: RepositoryAccess, timedOut = false): string {
-  if (timedOut) return "The code host took too long to answer. Check the address, then try again.";
+function accessProblem(stderr: string, access: RepositoryAccess, timedOut = false): Said {
+  if (timedOut) return say({ id: "fe3mnjib", defaultMessage: "The code host took too long to answer. Check the address, then try again." });
   if (/Could not resolve host|Name or service not known|nodename nor servname|Network is unreachable|Connection refused|Connection timed out|Operation timed out/i.test(stderr)) {
-    return "The code host couldn't be reached from this server. Check the address and the server's internet connection, then try again.";
+    return say({ id: "iaeyy6dl", defaultMessage: "The code host couldn't be reached from this server. Check the address and the server's internet connection, then try again." });
   }
   if (/read.?only|not allowed to push|does not have write access|write access .* denied/i.test(stderr)) {
     return access === "deploy-key"
-      ? "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again."
-      : "The access key can read the repository but not change it. Use a key that may change the repository's contents.";
+      ? say({ id: "hlqagmqj", defaultMessage: "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again." })
+      : say({ id: "goc3p1ri", defaultMessage: "The access key can read the repository but not change it. Use a key that may change the repository's contents." });
   }
   const denied = /Permission denied|publickey|Authentication failed|could not read Username|could not read Password|terminal prompts disabled|returned error: 40[13]|HTTP 40[13]|Invalid username or password|access denied|denied to/i.test(stderr);
   const missing = /repository not found|not found|does not exist|does not appear to be a git repository|No such file or directory/i.test(stderr);
 
   if (access === "deploy-key" && (denied || missing)) {
     // Code hosts answer "not found" to a key they don't know, so as not to tell a stranger the repository exists.
-    return "The repository didn't let this editor in. Add this editor's key to the repository on the code host (with write access), then try again.";
+    return say({ id: "o8v4ui78", defaultMessage: "The repository didn't let this editor in. Add this editor's key to the repository on the code host (with write access), then try again." });
   }
   if (access === "token" && (denied || missing)) {
-    return "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again.";
+    return say({ id: "vb9it439", defaultMessage: "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again." });
   }
-  if (missing) return "There's no repository at that address. Check it, then try again.";
-  if (denied) return "The repository didn't let this editor in. Check its address and how this server reaches it, then try again.";
-  return "The repository couldn't be reached. Check its address, then try again.";
+  if (missing) return say({ id: "ndf9hj2s", defaultMessage: "There's no repository at that address. Check it, then try again." });
+  if (denied) return say({ id: "j8duh7w9", defaultMessage: "The repository didn't let this editor in. Check its address and how this server reaches it, then try again." });
+  return say({ id: "nw6p21gd", defaultMessage: "The repository couldn't be reached. Check its address, then try again." });
 }
 
 interface Remote {
@@ -443,7 +444,7 @@ export function createInstall(options: InstallOptions): Install {
       const remote = await lsRemote(home, address.url, trial.env);
 
       if (!remote.reachable) {
-        return { reachable: false, writable: null, empty: false, defaultBranch: null, message: accessProblem(remote.stderr, access, remote.timedOut) };
+        return { reachable: false, writable: null, empty: false, defaultBranch: null, message: speak(accessProblem(remote.stderr, access, remote.timedOut)) };
       }
       let writable: boolean | null = null;
 
@@ -456,9 +457,9 @@ export function createInstall(options: InstallOptions): Install {
       const empty = remote.refs === 0;
       const message =
         writable === false
-          ? accessProblem("read only", access)
+          ? speak(accessProblem("read only", access))
           : request.starter && !empty
-            ? "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is."
+            ? speak(say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." }))
             : null;
 
       return { reachable: true, writable, empty, defaultBranch: remote.defaultBranch, message };
@@ -592,16 +593,16 @@ export function createInstall(options: InstallOptions): Install {
       } catch (error) {
         await rm(target, { recursive: true, force: true }).catch(() => undefined);
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.
-        const message =
+        const said =
           error instanceof GalleyError && error.code === "git" && error.detail
             ? accessProblem(error.detail, access)
             : error instanceof GalleyError && error.code !== "internal"
-              ? error.message
-              : "The site couldn't be connected because of an unexpected problem. Try again.";
+              ? error.said
+              : say({ id: "m4v3urc8", defaultMessage: "The site couldn't be connected because of an unexpected problem. Try again." });
         // A key the code host doesn't know yet is a step still to take, not a failure.
-        const waiting = access === "deploy-key" && message === accessProblem("Permission denied", "deploy-key");
+        const waiting = access === "deploy-key" && sameMessage(said, accessProblem("Permission denied", "deploy-key"));
 
-        problem = { message, waiting };
+        problem = { message: speak(said), waiting };
         job.finish("error", { detail: problem.message });
       } finally {
         running = null;
@@ -898,6 +899,6 @@ function scrubbed(error: unknown, secrets: string[]): unknown {
   if (secrets.length === 0) return error;
   const scrub = (text: string | undefined) => secrets.reduce((out, secret) => out?.split(secret).join("[redacted]"), text);
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   return new Error(scrub(error instanceof Error ? error.message : String(error)));
 }

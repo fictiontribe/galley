@@ -36,7 +36,8 @@ export const TOKEN_ONLY_SWITCHES_OFF = say({ id: "pzjlb5kf", defaultMessage: "Wi
 /** The server's access token asked to delete an account that is still switched on. */
 export const TOKEN_DELETES_ONLY_SWITCHED_OFF = say({ id: "z7t5lo8o", defaultMessage: "With the server's access token, only an account that is switched off can be deleted. Switch it off first." });
 /** Taking the provider off an account (from a recovery session), or binding another subject in its place (`galley accounts link --replace`), when the list of removed ones is full: the subject it was linked to has nowhere to go. */
-export const REMOVED_LIST_FULL_FOR_TAKE_OFF = english(`This editor remembers at most ${TOMBSTONES_KEPT.toLocaleString("en")} removed accounts, and the list is full, so the subject this account was linked to can't be remembered as removed. Let some of the removed back first (People, under Removed, or \`galley accounts unremove\` on the server), then try again.`);
+// i18n: “This editor” is this app. “People” and “Removed” are the names of a screen and of a list on it; `galley accounts unremove` is a command, kept as it is.
+export const REMOVED_LIST_FULL_FOR_TAKE_OFF = say({ id: "vtkhgovt", defaultMessage: "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}}, and the list is full, so the subject this account was linked to can't be remembered as removed. Let some of the removed back first (People, under Removed, or `galley accounts unremove` on the server), then try again." }, { max: TOMBSTONES_KEPT });
 /** Deleting a linked account when the list of removed ones is full. */
 /** A removed account that signed in through a provider, as the list of removed accounts shows it. */
 export interface RemovedIdentity {
@@ -52,7 +53,8 @@ function removedIdentity(removed: StoredTombstone): RemovedIdentity {
   return { id: removed.id, issuer: removed.issuer, subject: removed.subject, removedAt: removed.removedAt, removedBy: removed.removedBy };
 }
 
-export const REMOVED_LIST_FULL = say({ id: "znz231tf", defaultMessage: "This editor remembers at most {value1} removed accounts that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead." }, { value1: TOMBSTONES_KEPT.toLocaleString("en") });
+// i18n: “This editor” is this app.
+export const REMOVED_LIST_FULL = say({ id: "znz231tf", defaultMessage: "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}} that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead." }, { max: TOMBSTONES_KEPT });
 /** An account with no password (it signs in through a provider) asked to change it. */
 export const NO_PASSWORD_TO_CHANGE = say({ id: "b0qjqw4k", defaultMessage: "This account signs in without a password, so it has none to change." });
 /** An account with no password asked to change its own e-mail, which needs the current password. */
@@ -704,10 +706,12 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         const target = accountOf(draft, accountId);
         const same = (one: { issuer: string; subject: string } | undefined) => one?.issuer === identity.issuer && one.subject === identity.subject;
 
+        // English: an id is typed only at `galley accounts link`; the app links the signed-in person's own account.
         if (!target) throw new GalleyError("not-found", english("No account here has that id. `galley accounts list` shows them."));
         // Kept by issuer, byte for byte, as a start checks: under another one, the removed under the first would be free.
         const otherOne = otherIssuer(draft, identity.issuer);
 
+        // English: a server started with another issuer refuses to start (install.ts), so only `galley accounts link` reaches this.
         if (otherOne !== undefined) {
           throw new GalleyError(
             "conflict",
@@ -716,8 +720,20 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         }
         const other = draft.accounts.find((account) => account !== target && same(account.identity));
 
-        if (other) throw new GalleyError("conflict", english(`That subject already has its own account here (${other.id}${other.name ? `, ${other.name}` : ""}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (\`${PRODUCT.slug} accounts unremove <subject>\`).`));
-        if (draft.tombstones.some((removed) => same(removed))) throw new GalleyError("conflict", english(`That subject is on this editor's list of removed accounts, so it can't be linked. Take it off the list first, on the server with the server stopped: \`${PRODUCT.slug} accounts unremove <subject>\`.`));
+        // Refused here for the app's own link (server oidc/routes.ts) as much as for `galley accounts link`: said, not English.
+        if (other) {
+          const command = `${PRODUCT.slug} accounts unremove <subject>`;
+
+          // i18n: “Subject” is the identity provider's id for a person. {id} is an account's id, {name} the person's name; {command} a command typed on the server.
+          if (other.name) throw new GalleyError("conflict", say({ id: "nzit02v5", defaultMessage: "That subject already has its own account here ({id}, {name}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`)." }, { id: other.id, name: other.name, command }));
+          // i18n: “Subject” is the identity provider's id for a person. {id} is an account's id; {command} a command typed on the server.
+          throw new GalleyError("conflict", say({ id: "imoipmgd", defaultMessage: "That subject already has its own account here ({id}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`)." }, { id: other.id, command }));
+        }
+        if (draft.tombstones.some((removed) => same(removed))) {
+          // i18n: “Subject” is the identity provider's id for a person; “this editor” is this app. {command} is a command typed on the server.
+          throw new GalleyError("conflict", say({ id: "wavst1k2", defaultMessage: "That subject is on this editor's list of removed accounts, so it can't be linked. Take it off the list first, on the server with the server stopped: `{command}`." }, { command: `${PRODUCT.slug} accounts unremove <subject>` }));
+        }
+        // Only `galley accounts link` reaches this: the app refuses to start a link for an account that has one (server oidc/routes.ts).
         if (target.identity && !linkOptions.replace) {
           throw new GalleyError("conflict", english(`That account signs in through the provider already (subject ${target.identity.subject}). To bind another subject in its place, add --replace.`));
         }
@@ -853,7 +869,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       await store.update((draft) => {
         const at = draft.tombstones.findIndex((removed) => removed.id === id);
 
-        if (at < 0) throw new GalleyError("not-found", english(`No removed account has that id. \`${PRODUCT.slug} accounts removed\` lists them.`));
+        // i18n: {command} is a command typed on the server.
+        if (at < 0) throw new GalleyError("not-found", say({ id: "a5pw7vm0", defaultMessage: "No removed account has that id. `{command}` lists them." }, { command: `${PRODUCT.slug} accounts removed` }));
         found = removedIdentity(draft.tombstones.splice(at, 1)[0]!);
       });
       return found!;

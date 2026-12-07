@@ -7,6 +7,7 @@ import { createMediaStorageService, type MediaStorageService } from "../../src/m
 import type { MediaStorageConfig } from "../../src/types";
 import { startFakeS3, type FakeS3 } from "./fakes/s3";
 import { fakeSite, tempHome } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 let fake: FakeS3;
 let home: { home: string; done: () => Promise<void> };
@@ -190,9 +191,9 @@ describe("who may", () => {
     const lowfield = fakeSite();
     const as = <T>(role: "owner" | "editor" | "contributor", run: () => Promise<T>) => withCaller({ accountId: `${role}-1`, role }, run);
 
-    await expect(as("editor", () => service.connect(lowfield.site, { config: r2(), ...R2_KEY }))).rejects.toThrow(ROLE_REFUSAL);
-    await expect(as("editor", () => service.planMove(lowfield.site, { kind: "move", from: "repository", to: "bucket" }))).rejects.toThrow(ROLE_REFUSAL);
-    await expect(as("contributor", () => service.deleteStored(lowfield.site, ["bucket:a.png"]))).rejects.toThrow(ROLE_REFUSAL);
+    await expect(as("editor", () => service.connect(lowfield.site, { config: r2(), ...R2_KEY }))).rejects.toThrow(englishOf(ROLE_REFUSAL));
+    await expect(as("editor", () => service.planMove(lowfield.site, { kind: "move", from: "repository", to: "bucket" }))).rejects.toThrow(englishOf(ROLE_REFUSAL));
+    await expect(as("contributor", () => service.deleteStored(lowfield.site, ["bucket:a.png"]))).rejects.toThrow(englishOf(ROLE_REFUSAL));
     expect(lowfield.saves).toBe(0);
     expect((await as("owner", () => service.connect(lowfield.site, { config: r2(), ...R2_KEY }))).check.ok).toBe(true);
     // Reading where files go is for everyone who edits.

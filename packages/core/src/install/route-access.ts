@@ -20,7 +20,7 @@
 import type { ApiRouteKey } from "../api";
 import type { SiteService } from "../types";
 import { roleMay, type AccessLevel, type AccountRole } from "./accounts";
-import { say } from "../messages/said";
+import { englishOf, say } from "../messages/said";
 
 /**
  * "public":  no sign-in (the answer never says anything about the install).
@@ -393,7 +393,10 @@ export const SITE_SETTINGS_LEVEL: AccessLevel = "manage";
  * mode: by the engine on refusing it, and by the app in the Undo button's
  * place, so nobody is offered an undo that would be refused.
  */
-export const UNDO_BUILD_REFUSAL = "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor.";
+// i18n: “Build mode” lets the assistant change the site's code, not just its content. “Owner” and “editor” are account roles; “this editor” is this app.
+export const UNDO_BUILD_REFUSED = say({ id: "zhhl5x9w", defaultMessage: "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor." });
+/** The same refusal in English, for the app's Undo button (web features/chat/undone.ts), which never imports the engine's catalogs. */
+export const UNDO_BUILD_REFUSAL = englishOf(UNDO_BUILD_REFUSED);
 
 /**
  * The site's own methods (SiteService) that need more than "edit", each by

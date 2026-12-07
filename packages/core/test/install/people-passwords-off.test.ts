@@ -10,6 +10,7 @@ import { GalleyError } from "../../src/errors";
 import { createPeople, PASSWORDS_OFF } from "../../src/install/people";
 import { openInstallState } from "../../src/install/state";
 import { tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const PASSWORD = "correct horse battery staple";
 
@@ -52,7 +53,7 @@ describe("people with passwords off", () => {
       const error = await work.then(() => null, (caught: unknown) => caught);
 
       expect(error).toBeInstanceOf(GalleyError);
-      expect((error as GalleyError).message).toContain(PASSWORDS_OFF);
+      expect((error as GalleyError).message).toContain(englishOf(PASSWORDS_OFF));
     };
 
     expect(people.signInWith()).toBe("provider");

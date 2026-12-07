@@ -109,7 +109,7 @@ export type BackupProblem = "not-a-backup" | "newer-format" | "wrong-passphrase"
 export class BackupError extends GalleyError {
   constructor(
     readonly problem: BackupProblem,
-    said: Said | string
+    said: Said
   ) {
     // Never "unauthorized": a wrong passphrase isn't a sign-in that ended, and a 401 would send the app to its sign-in screen.
     super("invalid", said);
@@ -118,12 +118,14 @@ export class BackupError extends GalleyError {
 }
 
 const NOTHING_CHANGED = say({ id: "evmshyps", defaultMessage: "Nothing was changed." });
-const problems: Record<Exclude<BackupProblem, "newer-schema">, string> = {
-  "not-a-backup": `That file isn't a backup made by ${PRODUCT.name}. ${NOTHING_CHANGED}`,
-  "newer-format": `That backup was made by a newer version of ${PRODUCT.name}. Update this editor, then restore it. ${NOTHING_CHANGED}`,
-  "wrong-passphrase": `That passphrase doesn't open this backup. Check it (capitals count) and try again. ${NOTHING_CHANGED}`,
-  damaged: `That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. ${NOTHING_CHANGED}`,
-  unsafe: `That backup holds something that would be written outside the data folder, so it was refused. ${NOTHING_CHANGED}`,
+const problems: Record<Exclude<BackupProblem, "newer-schema">, Said> = {
+  "not-a-backup": say({ id: "dbs06eyy", defaultMessage: "That file isn't a backup made by {product}. {nothingChanged}" }, { product: PRODUCT.name, nothingChanged: NOTHING_CHANGED }),
+  // i18n: “This editor” is this app.
+  "newer-format": say({ id: "smc2awsm", defaultMessage: "That backup was made by a newer version of {product}. Update this editor, then restore it. {nothingChanged}" }, { product: PRODUCT.name, nothingChanged: NOTHING_CHANGED }),
+  "wrong-passphrase": say({ id: "zlgf2b0t", defaultMessage: "That passphrase doesn't open this backup. Check it (capitals count) and try again. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
+  damaged: say({ id: "qk8tcwnq", defaultMessage: "That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
+  // i18n: The data folder is the folder on the server where this editor keeps everything.
+  unsafe: say({ id: "mpaimbqy", defaultMessage: "That backup holds something that would be written outside the data folder, so it was refused. {nothingChanged}" }, { nothingChanged: NOTHING_CHANGED }),
 };
 
 function fail(problem: Exclude<BackupProblem, "newer-schema">): never {

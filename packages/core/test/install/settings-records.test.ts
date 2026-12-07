@@ -25,6 +25,7 @@ import type { Settings } from "../../src/types";
 import { disposeAll, openSite } from "../site/helpers";
 import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 import { startFakeCloudflare, type FakeCloudflare } from "../deploy/fakes/cloudflare";
+import { englishOf } from "../../src/messages/said";
 
 const ACCOUNT = "acc0123456789abcdef0123456789abc";
 /** Odd spacing on purpose: the engine's bookkeeping must leave every line it doesn't own byte for byte. */
@@ -108,9 +109,9 @@ describe("the engine's bookkeeping in the settings file", () => {
     expect(JSON.parse(after).deploy).toMatchObject({ target: "cloudflare", account: ACCOUNT, project: "lowfield-studio", productionUrl: deployment.url, defaultUrl: deployment.url });
     expectOnlyChanged(before, after, "deploy");
     // Setting up where it goes stays an owner's.
-    expect(await as("editor", () => refusalOf(deploy.configure(site, { target: "cloudflare", account: ACCOUNT, project: "elsewhere" })))).toBe(SITE_SETTINGS_REFUSAL);
+    expect(await as("editor", () => refusalOf(deploy.configure(site, { target: "cloudflare", account: ACCOUNT, project: "elsewhere" })))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
     // The record is a deploy's: below its level it is refused.
-    expect(await as("contributor", () => refusalOf(recordSettings(site, { kind: "deploy-address", defaultUrl: "https://example.com" })))).toBe(ROLE_REFUSAL);
+    expect(await as("contributor", () => refusalOf(recordSettings(site, { kind: "deploy-address", defaultUrl: "https://example.com" })))).toBe(englishOf(ROLE_REFUSAL));
   });
 
   it("a contributor's first save of the redirects list gives the list its place; where the redirects apply is an owner's to say", async () => {
@@ -133,7 +134,7 @@ describe("the engine's bookkeeping in the settings file", () => {
     expect(saved.redirects).toHaveLength(1);
     expect(settings).toEqual({ redirects: { file: "src/data/redirects.json" } });
     // Where they take effect is part of the site's settings: refused below an owner, and nothing is written.
-    for (const who of ["contributor", "editor"] as const) expect(await as(who, () => refusalOf(redirects.configure(site, { host: "netlify" })))).toBe(ROLE_REFUSAL);
+    for (const who of ["contributor", "editor"] as const) expect(await as(who, () => refusalOf(redirects.configure(site, { host: "netlify" })))).toBe(englishOf(ROLE_REFUSAL));
     expect(readFileSync(join(root, "galley.config.json"), "utf8")).toBe(first);
     await as("owner", () => redirects.configure(site, { host: "netlify" }));
     const configured = readFileSync(join(root, "galley.config.json"), "utf8");
@@ -155,7 +156,7 @@ describe("the engine's bookkeeping in the settings file", () => {
 
     // Each record at the lowest level that may make it: the list's place by a contributor, where it applies by an owner.
     await as("contributor", () => recordSettings(site, records[0]!));
-    expect(await as("contributor", () => refusalOf(recordSettings(site, records[1]!)))).toBe(ROLE_REFUSAL);
+    expect(await as("contributor", () => refusalOf(recordSettings(site, records[1]!)))).toBe(englishOf(ROLE_REFUSAL));
     await as("owner", () => recordSettings(site, records[1]!));
     const after = readFileSync(join(root, "galley.config.json"), "utf8");
 
@@ -181,7 +182,7 @@ describe("saving the site's brand", () => {
       const { site } = await openSite(root);
       const inContent = await as(who, () => refusalOf(writeBrandFiles(site, [{ path: "content/brand-notes.md", content: "---\ntitle: Brand\n---\n" }])));
       const outside = await as(who, () => refusalOf(writeBrandFiles(site, [{ path: "content/also.md", content: "---\ntitle: Also\n---\n" }, { path: "galley/brand/brand.json", content: "{}\n" }])));
-      const expected = who === null || roleMay(who, "publish") ? null : BUILD_MODE_REFUSAL;
+      const expected = who === null || roleMay(who, "publish") ? null : englishOf(BUILD_MODE_REFUSAL);
 
       expect(inContent, String(who)).toBe(expected);
       expect(outside, String(who)).toBe(expected);
