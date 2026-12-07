@@ -544,7 +544,7 @@ describe("a stream that carries a value for an extension", () => {
 
       await opened(stream);
       await until(() => stream.events.length >= 2);
-      expect(stream.events[1], value).toEqual({ type: "extension", source: "status", name: STREAM_REFUSED, siteId: "", payload: { code: "invalid", message: NOT_A_VALUE } });
+      expect(stream.events[1], value).toEqual({ type: "extension", source: "status", name: STREAM_REFUSED, siteId: "", payload: { code: "invalid", message: englishOf(NOT_A_VALUE) } });
       stream.stop();
     }
     expect(probe.streams.length).toBe(from);
@@ -569,7 +569,7 @@ describe("a stream that carries a value for an extension", () => {
       await opened(stream);
       await until(() => stream.events.length >= 3);
       expect(stream.status, String(where)).toBe(200);
-      expect(stream.events.slice(1, 3), String(where)).toEqual(["status", "second"].map((source) => ({ type: "extension", source, name: STREAM_REFUSED, siteId: "", payload: { code: "forbidden", message: NOT_FROM_THE_EDITOR } })));
+      expect(stream.events.slice(1, 3), String(where)).toEqual(["status", "second"].map((source) => ({ type: "extension", source, name: STREAM_REFUSED, siteId: "", payload: { code: "forbidden", message: englishOf(NOT_FROM_THE_EDITOR) } })));
       // It is a stream like any other: the editor's own events and an extension's arrive.
       await settled(stream);
     }
