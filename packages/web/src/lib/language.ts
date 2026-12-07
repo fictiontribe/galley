@@ -40,17 +40,33 @@ export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
 };
 
 /**
+ * The languages whose words are all translated and reviewed. Only these are
+ * picked from the browser; the others are previews, used only when chosen (by
+ * the person, or by an owner as a hosted install's default) and marked
+ * "(preview)" in the setting, so nobody lands in a half-translated app because
+ * of their browser. A language joins this set once its catalog has every
+ * message and no drafts (test/i18n/finished-languages.test.ts holds that).
+ */
+export const FINISHED_LANGUAGES: ReadonlySet<AppLanguage> = new Set<AppLanguage>([SOURCE_LANGUAGE]);
+
+/** A listed language that isn't finished yet: used only when chosen (by the person or an owner's install default), never from the browser. */
+export function isPreviewLanguage(language: AppLanguage, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): boolean {
+  return language !== PSEUDO_LANGUAGE && !finished.has(language);
+}
+
+/**
  * The first of the browser's languages (navigator.languages, most wanted
  * first) that the app has: the exact tag, or the same language in another
  * region ("es-MX" → es, "pt-PT" → pt-BR, "zh-CN" → zh-Hans). Chinese written
  * in Traditional characters ("zh-TW", "zh-Hant") is not Simplified Chinese,
  * so it matches nothing and the next language is tried. The pseudo-language
- * is never matched from the browser: it is only ever chosen.
+ * is never matched from the browser: it is only ever chosen. Nor is a preview
+ * language (one not in `finished`): the browser's next language is tried.
  */
-export function matchBrowserLanguage(wanted: readonly string[]): AppLanguage | null {
+export function matchBrowserLanguage(wanted: readonly string[], finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): AppLanguage | null {
   for (const tag of wanted) {
     const match = matchOne(tag);
-    if (match) return match;
+    if (match && finished.has(match)) return match;
   }
   return null;
 }
@@ -69,6 +85,36 @@ function matchOne(tag: string): AppLanguage | null {
 }
 
 /**
+ * The locale numbers and dates are written in, for an app shown in
+ * `language`: the first of the browser's languages (navigator.languages) that
+ * is that language, in its regional form ("en-GB", "en-AU", "es-MX"), so a
+ * reader keeps their region's way of writing them; else the language itself.
+ * Brazilian Portuguese takes only pt-BR, as Portugal's conventions differ, and
+ * Simplified Chinese only a Simplified tag ("zh-CN", not "zh-TW"). The
+ * pseudo-language writes as English. The words stay the language's own, and
+ * so do its plural rules: the base language is the same.
+ */
+export function formatLocale(language: AppLanguage, browser: readonly string[]): string {
+  if (language === PSEUDO_LANGUAGE) return SOURCE_LANGUAGE;
+  for (const tag of browser) {
+    let locale: Intl.Locale;
+    try {
+      locale = new Intl.Locale(tag);
+    } catch {
+      continue;
+    }
+    if (locale.baseName !== PSEUDO_LANGUAGE && writesAs(locale, language)) return locale.baseName;
+  }
+  return language;
+}
+
+function writesAs(locale: Intl.Locale, language: AppLanguage): boolean {
+  if (language === "pt-BR") return locale.language === "pt" && locale.region === "BR";
+  if (language === "zh-Hans") return locale.language === "zh" && locale.maximize().script === "Hans";
+  return locale.language === language;
+}
+
+/**
  * What is saved, where the server keeps it. `own`: the person's choice (local
  * mode: the server's settings; hosted: their account). `installDefault`: on a
  * hosted install, the default an owner set for everyone who hasn't chosen
@@ -80,9 +126,9 @@ export interface SavedLanguage {
   installDefault: AppLanguage | null;
 }
 
-/** What the app shows: the person's own choice, else the install's default, else the browser's, else English. */
-export function resolveLanguage(saved: SavedLanguage, browser: readonly string[]): AppLanguage {
-  return saved.own ?? saved.installDefault ?? matchBrowserLanguage(browser) ?? SOURCE_LANGUAGE;
+/** What the app shows: the person's own choice, else the install's default, else the browser's (finished languages only), else English. */
+export function resolveLanguage(saved: SavedLanguage, browser: readonly string[], finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): AppLanguage {
+  return saved.own ?? saved.installDefault ?? matchBrowserLanguage(browser, finished) ?? SOURCE_LANGUAGE;
 }
 
 /** Right-to-left languages, for a browser that can't say (Firefox has no `Intl.Locale.prototype.getTextInfo`). */

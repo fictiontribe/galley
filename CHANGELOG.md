@@ -20,7 +20,12 @@ entry says how.
   Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
   reviewed. Everything else is still in English, including the rest of those
   screens: the publish dialog, Proof's list of changes and Site settings'
-  connections. It gets translated in the changes that follow. The HTTP API:
+  connections. It gets translated in the changes that follow. Until a
+  language is fully translated and reviewed, the Language setting marks it
+  **(preview)** and the editor never picks it from the browser: it is used
+  only when chosen, by the person or by an owner as a hosted install's
+  default, so nobody opens a half-translated editor because of their browser.
+  Today every language but English is a preview. The HTTP API:
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
@@ -35,6 +40,11 @@ entry says how.
 
 ### Changed
 
+- **Numbers and dates use your browser's regional format for the app's
+  language, else the app's language**, as each area moves to the catalog. An
+  English screen in a British browser writes "2 Nov, 14:05", in an American
+  one "Nov 2, 2:05 PM"; a Russian screen in a German browser writes "2 нояб.,
+  14:05". A 12-hour clock no longer writes a leading zero ("02:05 PM").
 - **Site home is three things**: a place to ask for a change, what's waiting
   to be published (with the way to Version history), and a short **Set up**
   list (put the site online; on a new site, bring a WordPress site) that is

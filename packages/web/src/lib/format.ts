@@ -2,14 +2,16 @@
  * Formatting for people: times, sizes, counts and paths, per voice.md
  * ("2 min ago", "yesterday", "12 Mar, 14:05"; digits; correct plurals).
  *
- * In English (and the pseudo-language, which is English underneath) these
- * keep the voice guide's own wording, with dates and numbers in the
- * viewer's locale as they always were. In any other language the app is
- * shown in, Intl says it that language's way.
+ * Numbers and dates are written in the format locale (lib/language.ts
+ * `formatLocale`, the IntlShape's `locale`): the browser's regional form of
+ * the app's language ("en-GB", "es-MX") when it has one, else the app's
+ * language itself; the pseudo-language writes as English. Times use that
+ * locale's clock. In English the words keep the voice guide's own wording; in
+ * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { Collection } from "@galley/core/types";
-import { currentIntl, currentLanguage } from "./intl";
+import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
 
 /** The app is showing English words (the pseudo-language included): the voice guide's wording applies. */
@@ -33,17 +35,28 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 /**
- * "12 Mar, 14:05" in the viewer's locale and clock; the year is added when it
- * isn't this year. In another language, that language's own way of writing
- * a day and a time ("12 мар., 14:05", "3月12日 14:05").
+ * A day and a time in the format locale, or in `locale` when given: "12 Mar,
+ * 14:05" (en-GB), "Mar 12, 2:05 PM" (en), "12 мар., 14:05", "3月12日 14:05".
+ * The year is added when it isn't this year. A 24-hour clock writes the hour
+ * in two digits; a 12-hour one doesn't ("2:05 PM", never "02:05 PM").
  */
 export function absoluteTime(value: number | string | Date, locale?: string, now: number = Date.now()): string {
   const date = new Date(toMs(value));
+  const writing = locale ?? currentIntl().locale;
   const thisYear = date.getFullYear() === new Date(now).getFullYear();
-  const day: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) };
-  const time: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
-  if (!inEnglish()) return locale ? new Intl.DateTimeFormat(locale, { ...day, ...time }).format(date) : currentIntl().formatDate(date, { ...day, ...time });
-  return `${date.toLocaleDateString(locale, day)}, ${date.toLocaleTimeString(locale, time)}`;
+  const twelveHour = /^h1[12]$/.test(new Intl.DateTimeFormat(writing, { hour: "numeric" }).resolvedOptions().hourCycle ?? "");
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }), hour: twelveHour ? "numeric" : "2-digit", minute: "2-digit" };
+  return locale ? new Intl.DateTimeFormat(locale, options).format(date) : currentIntl().formatDate(date, options);
+}
+
+/** "1,234" (en), "1 234" (ru): in the format locale. */
+export function numberText(value: number): string {
+  return currentIntl().formatNumber(value);
+}
+
+/** A day without a time ("7 December 2026" in en-GB with `options`), in the format locale. */
+export function dateText(value: number | string | Date, options: Intl.DateTimeFormatOptions): string {
+  return currentIntl().formatDate(new Date(toMs(value)), options);
 }
 
 /** "2 мин. назад", "вчера": the app's language's own short words for a time just past. */
@@ -86,18 +99,19 @@ export function relativeTime(value: number | string | Date, now: number = Date.n
   return english ? `${days} days ago` : pastIn(days, "day");
 }
 
+/** Intl's unit identifiers beside the English symbols: in another language Intl writes its own symbol. */
 const SIZE_UNITS = [
-  { symbol: "KB", unit: "kilobyte" },
-  { symbol: "MB", unit: "megabyte" },
-  { symbol: "GB", unit: "gigabyte" },
-  { symbol: "TB", unit: "terabyte" },
+  { symbol: "KB", /* i18n-ignore: an Intl unit identifier */ unit: "kilobyte" },
+  { symbol: "MB", /* i18n-ignore: an Intl unit identifier */ unit: "megabyte" },
+  { symbol: "GB", /* i18n-ignore: an Intl unit identifier */ unit: "gigabyte" },
+  { symbol: "TB", /* i18n-ignore: an Intl unit identifier */ unit: "terabyte" },
 ] as const;
 
 /** "214 KB", "1.6 MB" ("214 КБ" in Russian). Uses 1024 steps, like file browsers. */
 export function bytes(size: number): string {
   if (!Number.isFinite(size) || size < 0) return "";
   const english = inEnglish();
-  if (size < 1024) return english ? `${size} B` : currentIntl().formatNumber(size, { style: "unit", unit: "byte", unitDisplay: "short" });
+  if (size < 1024) return english ? `${size} B` : currentIntl().formatNumber(size, { style: "unit", /* i18n-ignore: an Intl unit identifier */ unit: "byte", unitDisplay: "short" });
   let value = size / 1024;
   let step = 0;
   while (value >= 1024 && step < SIZE_UNITS.length - 1) {
@@ -174,8 +188,7 @@ export function plural(noun: string): string {
  * as each area's text moves into the catalogs.
  */
 export function count(n: number, singular: string, pluralForm: string = plural(singular)): string {
-  // The viewer's own locale for the number while the app is in English, as it always was.
-  return `${n.toLocaleString(inEnglish() ? undefined : currentLanguage())} ${n === 1 ? singular : pluralForm}`;
+  return `${numberText(n)} ${n === 1 ? singular : pluralForm}`;
 }
 
 /**
@@ -215,7 +228,7 @@ export function money(value: number | null): string {
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */
 export function compactNumber(value: number): string {
   if (!inEnglish()) return currentIntl().formatNumber(value, value < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 });
-  if (value < 10_000) return value.toLocaleString();
+  if (value < 10_000) return numberText(value);
   if (value < 1_000_000) return `${Math.round(value / 100) / 10} k`;
   return `${Math.round(value / 100_000) / 10} M`;
 }
@@ -233,7 +246,17 @@ export function dirName(path: string): string {
   return at === -1 ? "" : trimmed.slice(0, at + 1);
 }
 
-/** What the site's own settings file (galley.config.json, at the site's root) is called wherever a person reads it. */
+/* i18n: What the site's own settings file (galley.config.json) is called wherever a person reads
+   it: in Proof, a publish note, the editor. The same words as the Site settings screen. */
+const SITE_SETTINGS_NAME = message({ id: "dqg64kde", defaultMessage: "Site settings" });
+// i18n: The name of a site's front page wherever the app lists pages (Proof, Site home, the editor).
+const HOME_PAGE = message({ id: "a6q0ayvd", defaultMessage: "Home page" });
+
+/**
+ * What the site's own settings file (galley.config.json, at the site's root) is called wherever a person reads it.
+ *
+ * @deprecated English only. `friendlyLabel(PRODUCT.configFile)` says it in the language showing.
+ */
 export const SITE_SETTINGS_LABEL = "Site settings";
 
 /**
@@ -242,16 +265,19 @@ export const SITE_SETTINGS_LABEL = "Site settings";
  * file → "Site settings" (never "Galley.config").
  */
 export function friendlyLabel(path: string): string {
-  if (path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (path === PRODUCT.configFile) return currentIntl().formatMessage(SITE_SETTINGS_NAME);
   const name = fileName(path).replace(/\.[^.]+$/, "");
-  if (name === "index" || name === "") return "Home";
+  if (name === "index" || name === "") {
+    // i18n: The name of a page whose file is the index of its folder (the front page of the site or of a section), when it has no title of its own.
+    return currentIntl().formatMessage({ id: "b34tde9r", defaultMessage: "Home" });
+  }
   const words = name.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** What a person calls the entry: "Home page" for a site's front page, else its title, shortened at a dash. */
 export function entryName(path: string, title: string | null | undefined): string {
-  if (/(^|\/)index\.[a-z0-9]+$/i.test(path) && /\/pages\/index\.|^src\/content\/index\.|^content\/_?index\./i.test(path)) return "Home page";
+  if (/(^|\/)index\.[a-z0-9]+$/i.test(path) && /\/pages\/index\.|^src\/content\/index\.|^content\/_?index\./i.test(path)) return currentIntl().formatMessage(HOME_PAGE);
   // A summary with no title of its own carries its path as one ("src/data/stockists.json"): that isn't a name.
   if (!title || title === path) return friendlyLabel(path);
   const short = title.split(/ [—–|·] /)[0] ?? title;
@@ -274,10 +300,10 @@ export interface NamedThing {
  */
 export function nameOf(thing: NamedThing, collections: readonly Pick<Collection, "kind" | "path" | "label">[] = []): string {
   const { path, title, url } = thing;
-  if (path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (path === PRODUCT.configFile) return currentIntl().formatMessage(SITE_SETTINGS_NAME);
   const data = path ? collections.find((collection) => collection.kind === "data" && collection.path === path) : undefined;
   if (data) return data.label;
-  if (url === "/") return "Home page";
+  if (url === "/") return currentIntl().formatMessage(HOME_PAGE);
   if (path) return entryName(path, title);
   if (title) return entryName("", title);
   return url ?? "";

@@ -308,11 +308,18 @@ export function switcherSections(sites: SiteSummary[], groups: SiteGroup[], rece
     .sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
     .slice(0, recentCount);
   for (const site of recent) taken.add(site.id);
+  const intl = currentIntl();
   const sections: SwitcherSection[] = [];
-  if (pinned.length) sections.push({ label: "Pinned", sites: pinned });
-  if (recent.length) sections.push({ label: "Recent", sites: recent });
+  if (pinned.length) sections.push({ label: /* i18n: Section heading in the site switcher: the sites pinned to the top. Keep it short. */ intl.formatMessage({ id: "kq1bi2jx", defaultMessage: "Pinned" }), sites: pinned });
+  if (recent.length) sections.push({ label: /* i18n: Section heading in the site switcher: the sites opened most recently. Keep it short. */ intl.formatMessage({ id: "bgiqtu0y", defaultMessage: "Recent" }), sites: recent });
   for (const section of groupSites(usable.filter((site) => !taken.has(site.id)), groups)) {
-    if (section.sites.length) sections.push({ label: section.group?.name ?? (groups.length ? "Not in a group" : "Other sites"), sites: section.sites });
+    if (!section.sites.length) continue;
+    const label =
+      section.group?.name ??
+      (groups.length
+        ? /* i18n: Section heading in the site switcher, after the groups: the sites in no group. Group is a glossary term (a set of sites, often one client's). Keep it short. */ intl.formatMessage({ id: "k3ufxpye", defaultMessage: "Not in a group" })
+        : /* i18n: Section heading in the site switcher, after Pinned and Recent, when there are no groups: every other site. Keep it short. */ intl.formatMessage({ id: "zn2qs0is", defaultMessage: "Other sites" }));
+    sections.push({ label, sites: section.sites });
   }
   return sections;
 }
