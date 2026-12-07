@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderApp, startServer, until, type MockServer, type Rendered } from "./harness";
+import { byText, click, renderApp, startServer, until, type MockServer, type Rendered } from "./harness";
 
 type Intl = typeof import("../../src/lib/intl");
 
@@ -33,8 +33,9 @@ const EN_CATALOG = new URL("../../src/locales/en.json", import.meta.url);
  */
 function catalogByEnglish(translations: Record<string, string>): Record<string, { message: string; source: string }> {
   const english: Record<string, { message?: unknown }> = existsSync(EN_CATALOG) ? JSON.parse(readFileSync(EN_CATALOG, "utf8")) : {};
-  const idOf = (text: string) => Object.entries(english).find(([, entry]) => entry?.message === text)?.[0] ?? text;
-  return Object.fromEntries(Object.entries(translations).map(([source, message]) => [idOf(source), { message, source }]));
+  // The same English can be several messages (a button and a breadcrumb), each with its own id.
+  const keysOf = (text: string) => [text, ...Object.entries(english).flatMap(([id, entry]) => (entry?.message === text ? [id] : []))];
+  return Object.fromEntries(Object.entries(translations).flatMap(([source, message]) => keysOf(source).map((key) => [key, { message, source }])));
 }
 
 function languageSelect(): HTMLSelectElement {
@@ -221,5 +222,68 @@ describe("switching language", () => {
     // The same element, so nothing was remounted.
     expect(languageSelect()).toBe(select);
     expect(window.location.pathname).toBe("/settings");
+  });
+
+  it("re-renders a site's screens and the top bar in the new words, the window title too", async () => {
+    const server = await startServer({ mode: "local" });
+    const site = [...server.backend.sites.values()][0]!;
+    page = await renderApp(server, `/sites/${site.id}/settings`);
+    await until(() => expect(byText(document, "button", "Publish")).not.toBeNull());
+    (await intlOfApp()).setCatalogForTests(
+      "en-XA",
+      catalogByEnglish({
+        Publish: "[Ƥûƀļîšĥ]",
+        "Site settings": "[Šîţé šéţţîñĝš]",
+        "Live site": "[Ļîṽé šîţé]",
+      }),
+    );
+    const trail = () => document.querySelector('nav[aria-label="Breadcrumb"]')?.textContent;
+    await until(() => expect(trail()).toBe("Site settings"));
+    await until(() => expect(document.querySelector("input[type=url]")).not.toBeNull());
+    const liveSite = document.querySelector("input[type=url]");
+    const { act } = await import("react");
+    await act(async () => {
+      await (await import(/* @vite-ignore */ "../../src/app/language")).chooseLanguage("en-XA");
+    });
+    await until(() => expect(byText(document, "button", "[Ƥûƀļîšĥ]")).not.toBeNull());
+    expect(trail()).toBe("[Šîţé šéţţîñĝš]");
+    expect(document.querySelector("h1")?.textContent).toBe("[Šîţé šéţţîñĝš]");
+    expect([...document.querySelectorAll("label")].map((label) => label.textContent)).toContain("[Ļîṽé šîţé]");
+    await until(() => expect(document.title.startsWith("[Šîţé šéţţîñĝš] · ")).toBe(true));
+    expect(document.querySelector("input[type=url]")).toBe(liveSite);
+  });
+});
+
+describe("the converted screens in English", () => {
+  it("confirm Discard all with the changes counted and the pages listed", async () => {
+    const server = await startServer({ mode: "local" });
+    const site = [...server.backend.sites.values()][0]!;
+    page = await renderApp(server, `/sites/${site.id}/proof`);
+    await until(() => expect(byText(document, "button", "Discard all")).not.toBeNull());
+    const title = document.querySelector("h1")?.textContent ?? "";
+    const pending = Number(/^(\d+) changes? waiting to be published$/.exec(title)?.[1]);
+    expect(pending).toBeGreaterThan(0);
+    await click(byText(document, "button", "Discard all"));
+    const dialog = () => document.querySelector("dialog[open]");
+    await until(() => expect(dialog()?.textContent).toContain(pending === 1 ? "Discard 1 change?" : `Discard ${pending} changes?`));
+    expect(dialog()?.textContent).toMatch(/This removes your unpublished edits to .+\. What’s already published stays as it is\./);
+    expect(byText(dialog()!, "button", pending === 1 ? "Discard 1 change" : `Discard ${pending} changes`)).not.toBeNull();
+  });
+
+  it("show what was detected under a changed field, in code type", async () => {
+    const server = await startServer({ mode: "local" });
+    const site = [...server.backend.sites.values()][0]!;
+    page = await renderApp(server, `/sites/${site.id}/settings`);
+    const live = () => [...document.querySelectorAll("label")].find((label) => label.textContent === "Live site");
+    await until(() => expect(live()).not.toBeUndefined());
+    const input = document.getElementById(live()!.htmlFor) as HTMLInputElement;
+    const { act } = await import("react");
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "https://other.example.com");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const hint = () => input.closest(".g-field")?.querySelector(".g-hint");
+    await until(() => expect(hint()?.textContent).toMatch(/^(Detected: .+|Nothing was detected) · Use detected$/));
+    if (hint()?.textContent?.startsWith("Detected")) expect(hint()?.querySelector(".g-mono")?.textContent).not.toBe("");
   });
 });
