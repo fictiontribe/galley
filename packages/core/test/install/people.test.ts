@@ -565,3 +565,37 @@ describe("nothing secret crosses the API", () => {
     expect(existsSync(joinPath(home, STATE_FILE))).toBe(true);
   });
 });
+
+describe("the language a person chose for the app", () => {
+  it("is theirs alone, kept in the state file, cleared by null, and never in the list or someone else's session", async () => {
+    const { home, people, owner, join } = await withOwner();
+    const ed = await join("ed@example.com", "editor", "Ed Editor");
+
+    expect(people.session(ed.id)?.language).toBeNull();
+    await people.updateProfile(ed.id, { language: "ja" });
+    expect(people.session(ed.id)?.language).toBe("ja");
+    expect(people.session(owner.id)?.language).toBeNull();
+    expect(JSON.stringify([people.list(), people.get(ed.id)])).not.toContain("language");
+    expect(createPeople(await openInstallState(home)).session(ed.id)?.language).toBe("ja");
+    await people.updateProfile(ed.id, { name: "Ed E." });
+    expect(people.session(ed.id)?.language).toBe("ja");
+    await people.updateProfile(ed.id, { language: null });
+    expect(people.session(ed.id)?.language).toBeNull();
+    expect(readFileSync(joinPath(home, STATE_FILE), "utf8")).not.toContain("language");
+  });
+
+  it("kept as something the app doesn't have (a hand edit, or one since dropped) reads as none, and the install still starts", async () => {
+    const { home, people, join } = await withOwner();
+    const ed = await join("ed@example.com", "editor", "Ed Editor");
+    const file = joinPath(home, STATE_FILE);
+
+    await people.updateProfile(ed.id, { language: "ru" });
+    const state = JSON.parse(readFileSync(file, "utf8")) as { accounts: Array<{ id: string; language?: unknown }> };
+    state.accounts.find((account) => account.id === ed.id)!.language = "klingon";
+    writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
+
+    const again = createPeople(await openInstallState(home));
+
+    expect(again.session(ed.id)).toMatchObject({ name: "Ed Editor", language: null });
+  });
+});

@@ -18,6 +18,7 @@ import { chmod, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "no
 import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
+import { isAppLanguage, type AppLanguage } from "../app-language";
 import type { AccountRole } from "./accounts";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
@@ -71,6 +72,8 @@ export interface StoredAccount {
   identity?: { issuer: string; subject: string };
   /** The provider's time (ms) of this subject's last back-channel logout: a sign-in whose ID token is from before it is refused. */
   providerLogoutAt?: number;
+  /** The language they chose for the editor's own screens. Absent: none chosen, the app follows the browser. */
+  language?: AppLanguage;
 }
 
 /** A removed account that signed in through the provider: that subject's next sign-in is refused, not made into an account again. */
@@ -205,6 +208,8 @@ const AccountSchema = z.object({
   sessionsValidAfter: z.number(),
   identity: z.object({ issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255) }).optional(),
   providerLogoutAt: z.number().optional(),
+  // One that isn't a language the app has (a hand edit, or one since dropped) reads as none: never a reason not to start.
+  language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
 });
 const LinkSchema = z.object({
   id: ID,
