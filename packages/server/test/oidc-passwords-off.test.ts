@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { PASSWORDS_OFF, type AccountSession } from "@galley/core/install";
 import { readSession } from "../src/auth";
 import { call, EDITOR, sandbox, startHosted, type Started } from "./hosted-helpers";
@@ -80,7 +81,7 @@ describe("passwords off", () => {
 
     for (const answer of refusals) {
       expect(answer.status, answer.text).toBe(403);
-      expect(answer.body.error.message).toContain(PASSWORDS_OFF);
+      expect(answer.body.error.message).toContain(englishOf(PASSWORDS_OFF));
     }
     expect(refusals[4]!.body.error.message).toContain("GALLEY_OIDC_OWNER");
     expect(off.server.install!.store.read().links).toEqual([]);

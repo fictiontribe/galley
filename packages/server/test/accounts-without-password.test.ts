@@ -70,13 +70,13 @@ describe("an account with no password", () => {
       const email = await call(port, "PATCH", "/api/account", { cookie: olive.cookie, body: { email: "olive@elsewhere.example.com", password: PASSWORD }, headers: from("203.0.113.5") });
 
       expect(email.status, email.text).toBe(400);
-      expect(email.body.error.message).toBe(NO_PASSWORD_FOR_EMAIL);
+      expect(email.body.error.message).toBe(englishOf(NO_PASSWORD_FOR_EMAIL));
     }
     // Someone who isn't an owner is refused by the rule they always were.
     const own = await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { email: "ed@elsewhere.example.com", password: PASSWORD }, headers: from("203.0.113.5") });
 
     expect(own.status).toBe(403);
-    expect(own.body.error.message).toBe(OWN_EMAIL_REFUSAL);
+    expect(own.body.error.message).toBe(englishOf(OWN_EMAIL_REFUSAL));
     // Nothing changed, and the same address can still sign Sam in: none of it was counted.
     const after = started.server.install!.store.read().accounts;
 

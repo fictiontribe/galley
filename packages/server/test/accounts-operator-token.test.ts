@@ -6,6 +6,7 @@
  * subject; nothing that grants. Each is logged as the token.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { TOKEN_DELETES_ONLY_SWITCHED_OFF, TOKEN_ONLY_SWITCHES_OFF, type AccountSession } from "@galley/core/install";
 import { NO_IDENTITY_PROVIDER, TOKEN_ONLY_LOOKUP } from "../src/accounts-routes";
 import { NEEDS_A_PERSON } from "../src/who";
@@ -83,10 +84,10 @@ describe("on an install without an identity provider", () => {
       await call(port, "POST", "/api/people/sign-out", asToken),
     ];
 
-    for (const answer of refused) expect([answer.status, answer.body.error.message]).toEqual([403, NEEDS_A_PERSON]);
+    for (const answer of refused) expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(NEEDS_A_PERSON)]);
     const lookup = await call(port, "GET", "/api/people/by-identity?subject=ed-subject", asToken);
 
-    expect([lookup.status, lookup.body.error.message]).toEqual([404, NO_IDENTITY_PROVIDER]);
+    expect([lookup.status, lookup.body.error.message]).toEqual([404, englishOf(NO_IDENTITY_PROVIDER)]);
     expect(logText(logs)).not.toContain("switched off");
   });
 });
@@ -116,7 +117,7 @@ describe("on an install with an identity provider", () => {
     expect((await call(port, "GET", `/api/people/by-identity?subject=${"s".repeat(256)}`, asToken)).status).toBe(400);
     const browser = await call(port, "GET", "/api/people/by-identity?subject=ed-subject", { cookie: owner });
 
-    expect([browser.status, browser.body.error.message]).toEqual([403, TOKEN_ONLY_LOOKUP]);
+    expect([browser.status, browser.body.error.message]).toEqual([403, englishOf(TOKEN_ONLY_LOOKUP)]);
     expect((await call(port, "GET", "/api/people/by-identity?subject=ed-subject")).status).toBe(401);
     expect(logText(logs)).toContain("The server's access token read the list of people (3 accounts).");
     expect(logText(logs)).toContain("The server's access token looked an account up by its identity: Olive Owner (Owner).");
@@ -130,7 +131,7 @@ describe("on an install with an identity provider", () => {
     for (const body of [{ disabled: false }, { role: "owner" }, { email: "x@example.com" }, { disabled: true, role: "editor" }]) {
       const answer = await call(port, "PATCH", `/api/people/${ed.id}`, { ...asToken, body });
 
-      expect([answer.status, answer.body.error.message]).toEqual([403, TOKEN_ONLY_SWITCHES_OFF]);
+      expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(TOKEN_ONLY_SWITCHES_OFF)]);
     }
     expect((await call(port, "GET", "/api/account", { cookie: ed.cookie })).status).toBe(200);
     const off = await call(port, "PATCH", `/api/people/${ed.id}`, { ...asToken, body: { disabled: true } });
@@ -142,7 +143,7 @@ describe("on an install with an identity provider", () => {
     // Deleting: only someone switched off.
     const early = await call(port, "DELETE", `/api/people/${olive.id}`, asToken);
 
-    expect([early.status, early.body.error.message]).toEqual([409, TOKEN_DELETES_ONLY_SWITCHED_OFF]);
+    expect([early.status, early.body.error.message]).toEqual([409, englishOf(TOKEN_DELETES_ONLY_SWITCHED_OFF)]);
     expect((await call(port, "DELETE", `/api/people/${ed.id}`, asToken)).status).toBe(200);
     expect(logText(logs)).toContain("The server's access token removed Ed Editor (Editor); they were signed out.");
     expect(server.install!.store.read().tombstones).toEqual([expect.objectContaining({ issuer: ISSUER, subject: "ed-subject", removedBy: null })]);
@@ -158,7 +159,7 @@ describe("on an install with an identity provider", () => {
       await call(port, "POST", "/api/people/invitations", { ...asToken, body: { email: "cy@example.com", role: "owner" } }),
       await call(port, "POST", `/api/people/${olive.id}/password-link`, asToken),
     ]) {
-      expect([answer.status, answer.body.error.message]).toEqual([403, NEEDS_A_PERSON]);
+      expect([answer.status, answer.body.error.message]).toEqual([403, englishOf(NEEDS_A_PERSON)]);
     }
   });
 });

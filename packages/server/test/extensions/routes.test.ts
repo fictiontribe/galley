@@ -425,7 +425,7 @@ describe("routes an embedding program adds", () => {
       expect(await save("editor", ".env", mode), mode).toBe(`refused: ${englishOf(deniedReason(".env", mode)!)}`);
       expect(await save("editor", "../outside.md", mode), mode).toBe("refused: That file is outside the site folder, so it can't be opened or changed here.");
     }
-    expect(deniedReason(".git/config", "build")).toBe("Version-history files can't be changed from here.");
+    expect(englishOf(deniedReason(".git/config", "build")!)).toBe("Version-history files can't be changed from here.");
     expect(await save("contributor", "src/content/pages/by-a-contributor.md", "content")).toBe("done");
   });
 
