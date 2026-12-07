@@ -2246,6 +2246,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ibn984c6": {
+    "message": "This editor’s default ({language}, preview)",
+    "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen, when that language is only partly translated so far. {language} is its own name (for example “Español”). Keep “preview” to one short word.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
   "ibnn7ogn": {
     "message": "Fold {group}",
     "description": "Screen reader label of the arrow beside a group's name on the Sites screen: hides its sites. {group} is the group's name.",
@@ -3347,7 +3354,7 @@
   },
   "m00gmmry": {
     "message": "Same as each person’s browser",
-    "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
+    "description": "First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English.",
     "files": [
       "src/features/language/LanguageField.tsx"
     ]
@@ -4757,6 +4764,13 @@
     "description": "The Send now button's label while it sends versions to the site's repository. Keep it short.",
     "files": [
       "src/screens/history/HistoryScreen.tsx"
+    ]
+  },
+  "r5ceky1c": {
+    "message": "{language} (preview)",
+    "description": "A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “preview” to one short word.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
     ]
   },
   "r6oa1izq": {

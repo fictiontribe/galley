@@ -325,6 +325,7 @@ declare global {
       "iax0cx10": {};
       "ib9bobk7": { count: number; date: MessageValue };
       "ibipvnuc": {};
+      "ibn984c6": { language: MessageValue };
       "ibnn7ogn": { group: MessageValue };
       "ic7i3e13": {};
       "icnzqcaf": { count: number };
@@ -684,6 +685,7 @@ declare global {
       "r2ml4lhn": {};
       "r2n62l0l": {};
       "r3skg94p": {};
+      "r5ceky1c": { language: MessageValue };
       "r6oa1izq": {};
       "r76gc0fr": {};
       "r7ytpexx": {};
