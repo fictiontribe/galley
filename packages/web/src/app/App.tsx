@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { shownIntl, subscribeLanguage } from "@/lib/intl";
 import { ToastViewport } from "@/ui";
 import { ActivityTray } from "./ActivityTray";
-import { Boot, BootSkeleton } from "./Boot";
+import { Boot, BootSkeleton, beginBoot } from "./Boot";
 import { BrandEffects } from "./BrandEffects";
 import { CommandPalette } from "./CommandPalette";
 import { CornerThemeSwitch } from "./ThemeSwitch";
@@ -32,6 +32,7 @@ export interface AppProps {
 
 export function App({ router: Router = BrowserRouter, additions }: AppProps = {}) {
   startLanguage();
+  void beginBoot();
   // A change of language makes this render again, and everything below with
   // it (the elements are new), without remounting: scroll and what is typed
   // stay, and helpers' dates and counts follow the new language too.

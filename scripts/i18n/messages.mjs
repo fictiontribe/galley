@@ -3,19 +3,28 @@
 // used: an object literal with a `defaultMessage` (in intl.formatMessage(…), in message({…}), in a
 // module constant, passed to any helper) or a JSX element with a defaultMessage attribute. Its
 // English stays in the source. Its `id` is written once, by extract, and never changes after that.
+// Its note for translators is a comment that starts with `i18n:`, right before the descriptor, the
+// call it is the first argument of, or the property, attribute, constant or return that takes it:
+// en.json carries the note, and the minifier drops it, so it never ships to the people using the app.
 //
 //   node scripts/i18n/messages.mjs extract --package <dir>
-//       write an id into each descriptor that has none, then src/locales/en.json (the English) and
-//       src/locales/messages.d.ts (each message's values, for react-intl's type checks)
+//       write an id into each descriptor that has none, move a `description` field into its i18n
+//       comment, then write src/locales/en.json (the English and its notes) and
+//       src/locales/messages.d.ts (each message's values, for react-intl's type checks); names the
+//       messages whose English changed since the last en.json, so their translations get redone
 //   node scripts/i18n/messages.mjs compile --package <dir>
 //       write src/locales/en-XA.json, the pseudo-locale, from en.json
 //   node scripts/i18n/messages.mjs check --package <dir> [--strict]
-//       fail when the extraction is out of date, or a translation is malformed, doesn't parse, or takes
-//       other values than its English; with --strict also on missing, extra, stale or draft ones
-//       (a missing translation falls back to English at runtime)
+//       fail when the extraction is out of date, or a translation is malformed, doesn't parse, takes
+//       other values than its English, or is stale without being a draft; with --strict also on
+//       missing, extra, stale or draft ones (a missing translation falls back to English at runtime)
+//   node scripts/i18n/messages.mjs restamp --package <dir> <tag> (<id>… | --all) [--reviewed]
+//       a reviewer checked these translations in src/locales/<tag>.json against today's English:
+//       set their `source` to its hash, and with --reviewed drop their draft mark
 //
 // A translation (src/locales/<tag>.json) keeps `source`, a hash of the English it was made from, so
-// a change to the English shows as stale; `draft: true` marks one still to be reviewed.
+// a change to the English shows as stale; `draft: true` marks one still to be reviewed. A stale
+// translation that isn't a draft would show people the old meaning as if it were checked.
 import { createHash, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -26,7 +35,8 @@ import { printAST } from "@formatjs/icu-messageformat-parser/printer.js";
 
 const ts = createRequire(import.meta.url)("typescript");
 
-/** @typedef {{ id: string | undefined, message: string, description: string | undefined, line: number, at: number, jsx: boolean }} Descriptor `at` is where extract writes the id. */
+/** @typedef {{ start: number, end: number, text: string }} Edit Replace the text from `start` to `end` with `text`. */
+/** @typedef {{ id: string | undefined, message: string, description: string | undefined, line: number, at: number, jsx: boolean, move: Edit[] | undefined }} Descriptor `at` is where extract writes the id; `move`, for a description still in a field, the edits that turn it into an i18n comment. */
 /** @typedef {Record<string, { message: string, description?: string, files: string[] }>} English en.json */
 /** @typedef {Record<string, { message: string, source: string, draft?: boolean }>} Translations <tag>.json */
 /** @typedef {{ messages: number, missing: string[], extra: string[], stale: string[], draft: string[], syntax: string[], mismatch: string[], malformed: string[] }} Comparison */
@@ -40,17 +50,112 @@ const COMPILE = "pnpm i18n:compile";
 const literalText = (node) => (node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : undefined);
 const propertyName = (name) => (name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) ? name.text : undefined);
 
+/** Where an i18n comment starts, anywhere in a file (a JSDoc block included): each must belong to a descriptor. */
+const NOTE_START = /\/\/[ \t]*i18n:|\/\*[\s*]*i18n:/g;
+/** Anything that looks like a note's marker, in any case and spacing: each must be written exactly `i18n:`. */
+const MARKER_LIKE = /\/\/[ \t]*i18n[ \t]*:|\/\*[\s*]*i18n[ \t]*:/gi;
+const MARKER = /^(?:\/\/[ \t]*|\/\*[\s*]*)i18n:$/;
+const NOTE_WIDTH = 100;
+
+/**
+ * The comments right before `node`: on its own line before it, then on the lines above it. Not a
+ * comment that ends the line before (`{ … }, // i18n: …`): that one is about what precedes it. At
+ * the start of a file TypeScript reports the first comments both ways.
+ */
+function commentsBefore(text, node) {
+  const start = node.getStart();
+  const sameLine = (ts.getTrailingCommentRanges(text, node.pos) ?? []).filter((comment) => !text.slice(comment.end, start).includes("\n"));
+  return [...sameLine, ...(ts.getLeadingCommentRanges(text, node.pos) ?? []).filter((comment) => !sameLine.some((seen) => seen.pos === comment.pos))];
+}
+
+/** A comment's text without its markers: `//`, or `/*` (or `/**`), `*\/` and the `*` that starts each inner line. */
+function commentText(text, { pos, end, kind }) {
+  const inner = kind === ts.SyntaxKind.SingleLineCommentTrivia ? text.slice(pos + 2, end) : text.slice(pos + 2, end - 2).replace(/^[ \t]*\*(?!\/)/gm, "");
+  return inner.replace(/\s+/g, " ").trim();
+}
+
+/** Whether `parent` hands `child` on as its value: a call taking it first, parentheses, `as`, `satisfies`, an arrow function returning it. */
+const handsOn = (parent, child) =>
+  (ts.isCallExpression(parent) && parent.arguments[0] === child) ||
+  ts.isParenthesizedExpression(parent) ||
+  ts.isAsExpression(parent) ||
+  ts.isSatisfiesExpression(parent) ||
+  (ts.isArrowFunction(parent) && parent.body === child);
+
+/**
+ * The nodes an i18n comment may come right before, innermost first: the descriptor; what hands it
+ * on (the call it is the first argument of, and so on); then the property, attribute, lone
+ * constant, return or default export that takes the outermost of those. For a JSX element, its
+ * attributes.
+ */
+function noteAnchors(node, jsx) {
+  if (jsx) return [node.attributes];
+  const anchors = [node];
+  let outer = node;
+  while (handsOn(outer.parent, outer)) anchors.push((outer = outer.parent));
+  const parent = outer.parent;
+  if (ts.isPropertyAssignment(parent) && parent.initializer === outer) anchors.push(parent);
+  else if (ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) anchors.push(parent.parent);
+  else if (ts.isReturnStatement(parent) || ts.isExportAssignment(parent)) anchors.push(parent);
+  else if (ts.isVariableDeclaration(parent) && parent.initializer === outer && parent.parent.declarations.length === 1 && ts.isVariableStatement(parent.parent.parent)) anchors.push(parent.parent.parent);
+  return anchors;
+}
+
+/** The i18n comment right before the innermost anchor that has one. A note is that one comment: a comment on the next line is not part of it. */
+function findNote(text, anchors) {
+  for (const anchor of anchors) {
+    const note = commentsBefore(text, anchor).find((comment) => commentText(text, comment).startsWith("i18n:"));
+    if (note) return { at: note.pos, text: commentText(text, note).replace(/^i18n:\s*/, "") };
+  }
+  return undefined;
+}
+
+/** A note written on its own lines at `indent`, ending in a line break and `indent`: `// i18n: …` when it fits in NOTE_WIDTH, else a `/* i18n: … *\/` block wrapped at it. */
+export function noteComment(note, indent) {
+  const single = `// i18n: ${note}`;
+  if (indent.length + single.length <= NOTE_WIDTH) return `${single}\n${indent}`;
+  const lines = [];
+  let line = "/* i18n:";
+  let words = 0;
+  for (const word of note.split(" ")) {
+    if (words > 0 && indent.length + line.length + 1 + word.length > NOTE_WIDTH) {
+      lines.push(line);
+      line = "  ";
+      words = 0;
+    }
+    line += ` ${word}`;
+    words++;
+  }
+  return `${[...lines, `${line} */`].join(`\n${indent}`)}\n${indent}`;
+}
+
+/** @returns {Edit[]} The edits that take a description out of its field and write it as an i18n comment: on its own line above the innermost anchor that starts a line, else inline before the call (or the descriptor). */
+function moveEdits(file, text, anchors, field, siblings, note) {
+  const index = siblings.indexOf(field);
+  const removal = index > 0 ? { start: siblings[index - 1].end, end: field.end, text: "" } : { start: field.getStart(file), end: siblings[index + 1].getStart(file), text: "" };
+  if (!note) return [removal];
+  for (const anchor of anchors) {
+    const start = anchor.getStart(file);
+    const indent = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
+    if (/^[ \t]*$/.test(indent)) return [removal, { start, end: start, text: noteComment(note, indent) }];
+  }
+  const start = anchors[Math.min(1, anchors.length - 1)].getStart(file);
+  return [removal, { start, end: start, text: `/* i18n: ${note} */ ` }];
+}
+
 /** @returns {{ descriptors: Descriptor[], errors: string[] }} The descriptors in one file; `fileName` (relative to the package) is used in errors and picks TSX parsing. */
 export function findDescriptors(sourceText, fileName) {
   const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
-  const file = ts.createSourceFile(fileName, sourceText, options, false, fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  const lineOf = (node) => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+  const file = ts.createSourceFile(fileName, sourceText, options, true, fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const lineAt = (pos) => file.getLineAndCharacterOfPosition(pos).line + 1;
+  const lineOf = (node) => lineAt(node.getStart(file));
   /** @type {Descriptor[]} */
   const descriptors = [];
   const errors = [];
+  const claimed = new Set();
 
-  /** `fields`: a field's name → the node to point at and its value (undefined when it has none, like `{ id }`). */
-  const take = (node, fields, at, jsx) => {
+  /** `fields`: a field's name → the node to point at and its value (undefined when it has none, like `{ id }`). `siblings`: the properties or attributes the fields are among. */
+  const take = (node, fields, siblings, at, jsx) => {
     const problems = [];
     const text = (name) => {
       const field = fields.get(name);
@@ -63,7 +168,7 @@ export function findDescriptors(sourceText, fileName) {
       return value;
     };
     const message = text("defaultMessage");
-    const description = text("description");
+    const field = text("description");
     const id = text("id");
     if (message !== undefined) {
       try {
@@ -72,8 +177,15 @@ export function findDescriptors(sourceText, fileName) {
         problems.push(`${fileName}:${lineOf(fields.get("defaultMessage").at)} defaultMessage is not a valid ICU message (${error.message}): ${JSON.stringify(message)}`);
       }
     }
+    const anchors = noteAnchors(node, jsx);
+    const note = findNote(sourceText, anchors);
+    if (note) claimed.add(note.at);
+    if (note && !note.text) problems.push(`${fileName}:${lineAt(note.at)} the i18n comment is empty`);
+    if (note && field !== undefined) problems.push(`${fileName}:${lineOf(node)} has both an i18n comment and a description field; keep the comment`);
+    const move = field !== undefined ? moveEdits(file, sourceText, anchors, fields.get("description").at, siblings, field.replace(/\s+/g, " ").trim()) : undefined;
+    if (field?.includes("*/")) problems.push(`${fileName}:${lineOf(fields.get("description").at)} description has "*/", which can't be in a comment`);
     if (problems.length > 0) errors.push(...problems);
-    else descriptors.push({ id, message, description, line: lineOf(node), at, jsx });
+    else descriptors.push({ id, message, description: note?.text ?? field, line: lineOf(node), at, jsx, move });
   };
 
   const visit = (node) => {
@@ -84,7 +196,7 @@ export function findDescriptors(sourceText, fileName) {
           return name ? [[name, { at: property, value: ts.isPropertyAssignment(property) ? property.initializer : undefined }]] : [];
         }),
       );
-      if (fields.has("defaultMessage")) take(node, fields, node.properties[0].getStart(file), false);
+      if (fields.has("defaultMessage")) take(node, fields, [...node.properties], node.properties[0].getStart(file), false);
     } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const fields = new Map(
         node.attributes.properties.filter(ts.isJsxAttribute).map((attribute) => {
@@ -92,12 +204,24 @@ export function findDescriptors(sourceText, fileName) {
           return [attribute.name.getText(file), { at: attribute, value }];
         }),
       );
-      if (fields.has("defaultMessage")) take(node, fields, node.attributes.properties[0].getStart(file), true);
+      if (fields.has("defaultMessage")) take(node, fields, [...node.attributes.properties], node.attributes.properties[0].getStart(file), true);
     }
     ts.forEachChild(node, visit);
   };
   visit(file);
+  for (const { index, 0: marker } of sourceText.matchAll(MARKER_LIKE)) {
+    if (!MARKER.test(marker)) errors.push(`${fileName}:${lineAt(index)} write the note's marker as "i18n:", in lower case with the colon right after it, not ${JSON.stringify(marker)}`);
+  }
+  for (const { index } of sourceText.matchAll(NOTE_START)) {
+    if (!claimed.has(index)) errors.push(`${fileName}:${lineAt(index)} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to`);
+  }
   return { descriptors, errors };
+}
+
+/** `sourceText` with each description field moved into an i18n comment (see moveEdits). */
+export function moveDescriptions(sourceText, descriptors) {
+  const edits = descriptors.flatMap((descriptor) => descriptor.move ?? []).sort((a, b) => b.start - a.start || b.end - a.end);
+  return edits.reduce((text, { start, end, text: replacement }) => `${text.slice(0, start)}${replacement}${text.slice(end)}`, sourceText);
 }
 
 /** `sourceText` with an id written into each of its descriptors that has none, as the first property or attribute. An existing id is never touched. */
@@ -263,7 +387,7 @@ function sourceFiles(dir) {
 const scan = (dir) =>
   sourceFiles(dir).map((path) => {
     const text = readFileSync(join(dir, path), "utf8");
-    return { path, text, ...(text.includes("defaultMessage") ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
+    return { path, text, ...(text.includes("defaultMessage") || /i18n[ \t]*:/i.test(text) ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
   });
 
 /** @returns {{ english: English, errors: string[] }} The descriptors with an id, merged by id; one id with two messages is an error. */
@@ -310,22 +434,43 @@ function idMaker(taken) {
 
 const failure = (errors) => ({ output: errors.map((error) => `error: ${error}`).join("\n"), code: 1 });
 
+const unnamed = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
+const inFields = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.move).length, 0);
+
+/** The ids in both the last en.json and `english` whose English differs. */
+function changedEnglish(previousText, english) {
+  let previous;
+  try {
+    previous = JSON.parse(previousText ?? "{}");
+  } catch {
+    return [];
+  }
+  if (previous === null || typeof previous !== "object") return [];
+  return Object.keys(english).filter((id) => typeof previous[id]?.message === "string" && previous[id].message !== english[id].message);
+}
+
 function extract(dir) {
   const scanned = scan(dir);
   const errors = [...scanned.flatMap((file) => file.errors), ...collect(scanned).errors];
   if (errors.length > 0) return failure(errors);
   const newId = idMaker(new Set(scanned.flatMap((file) => file.descriptors.map((descriptor) => descriptor.id)).filter(Boolean)));
   const files = scanned.map((file) => {
-    if (file.descriptors.every((descriptor) => descriptor.id !== undefined)) return file;
-    const text = insertIds(file.text, file.descriptors, newId);
+    if (file.descriptors.every((descriptor) => descriptor.id !== undefined && !descriptor.move)) return file;
+    const moved = moveDescriptions(file.text, file.descriptors);
+    const text = insertIds(moved, findDescriptors(moved, file.path).descriptors, newId);
     return { ...file, text, ...findDescriptors(text, file.path) };
   });
+  const broken = files.flatMap((file) => file.errors);
+  if (broken.length > 0) return failure(broken);
   const { english } = collect(files);
+  const changed = changedEnglish(readText(dir, ENGLISH), english);
   const written = [];
   for (const [index, file] of files.entries()) if (file.text !== scanned[index].text && writeText(dir, file.path, file.text)) written.push(file.path);
   for (const [path, text] of [[ENGLISH, json(english)], [REGISTRY, registryText(english)]]) if (writeText(dir, path, text)) written.push(path);
-  const fresh = scanned.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
-  const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${fresh} new ids.`];
+  const moved = inFields(scanned);
+  const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${unnamed(scanned)} new ids.`];
+  if (moved > 0) lines.push(`Moved ${moved} ${moved === 1 ? "description" : "descriptions"} from a field into an i18n comment.`);
+  if (changed.length > 0) lines.push(`The English of ${changed.length} ${changed.length === 1 ? "message" : "messages"} changed, so ${changed.length === 1 ? "its translations are" : "their translations are"} stale until translated again: ${changed.join(", ")}.`);
   if (written.length > 0) lines.push(`Wrote ${written.join(", ")}.${written.includes(ENGLISH) ? ` Next: ${COMPILE}.` : ""}`);
   return { output: lines.join("\n"), code: 0 };
 }
@@ -350,13 +495,15 @@ function check(dir, strict) {
 
   const lines = [];
   const failed = [];
-  const withoutId = scanned.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
+  const withoutId = unnamed(scanned);
+  const described = inFields(scanned);
   const expected = { [ENGLISH]: json(english), [REGISTRY]: registryText(english), [PSEUDO]: json(pseudoCatalog(english)) };
   const outdated = Object.keys(expected).filter((path) => readText(dir, path) !== expected[path]);
   const reasons = outdated.map((path) => `${path} ${readText(dir, path) === undefined ? "is missing" : "differs"}`);
+  if (described > 0) reasons.unshift(`${described} ${described === 1 ? "message keeps its" : "messages keep their"} description in a field, which ships to everyone`);
   if (withoutId > 0) reasons.unshift(`${withoutId} ${withoutId === 1 ? "message has" : "messages have"} no id`);
   if (reasons.length > 0) {
-    const command = withoutId > 0 || outdated.some((path) => path !== PSEUDO) ? `${EXTRACT} && ${COMPILE}` : COMPILE;
+    const command = withoutId > 0 || described > 0 || outdated.some((path) => path !== PSEUDO) ? `${EXTRACT} && ${COMPILE}` : COMPILE;
     failed.push(`the extraction is out of date (${reasons.join(", ")}). Run \`${command}\` in ${relative(process.cwd(), dir) || "this package"}.`);
   }
 
@@ -378,17 +525,63 @@ function check(dir, strict) {
       ),
     );
   }
+  const pseudoTag = PSEUDO.slice(PSEUDO.lastIndexOf("/") + 1, -".json".length);
+  let staleChecked = 0;
   for (const [tag, result] of rows) {
     for (const column of ERRORS) failed.push(...result[column].map((problem) => `${tag}.json ${column}: ${problem}`));
     if (strict) for (const column of STRICT) if (result[column].length > 0) failed.push(`${tag}.json ${column} (${result[column].length}): ${result[column].join(", ")}`);
+    // The pseudo-locale is made from the English, so the out-of-date extraction above covers it.
+    const checked = strict || tag === pseudoTag ? [] : result.stale.filter((id) => !result.draft.includes(id));
+    if (checked.length > 0) failed.push(`${tag}.json stale, not draft (${checked.length}): ${checked.join(", ")}`);
+    staleChecked += checked.length;
   }
+  if (staleChecked > 0) lines.push("A stale translation was made from English that has changed since. Translate it again and update its source, mark it draft: true (shown, but counted as unreviewed), or delete it (the English shows).");
   if (!strict && rows.some(([, result]) => STRICT.some((column) => result[column].length > 0))) {
     lines.push("Missing translations fall back to English. --strict fails on missing, extra, stale and draft ones.");
   }
   return { output: [...lines, ...failed.map((problem) => `error: ${problem}`)].join("\n"), code: failed.length > 0 ? 1 : 0 };
 }
 
-const USAGE = "usage: node scripts/i18n/messages.mjs <extract|compile|check> --package <dir> [--strict]";
+const USAGE = "usage: node scripts/i18n/messages.mjs <extract|compile|check> --package <dir> [--strict]\n       node scripts/i18n/messages.mjs restamp --package <dir> <tag> (<id>… | --all) [--reviewed]";
+
+/**
+ * Marks translations as checked against today's English: each gets the hash of that English as its
+ * `source`, so it is no longer stale, and with `reviewed` loses its draft mark. Refuses ids the
+ * catalog or the English doesn't have, and translations that don't parse or take other values.
+ */
+function restamp(dir, tag, ids, { all, reviewed }) {
+  if (!tag || (ids.length === 0) === !all) return { output: USAGE, code: 2 };
+  const path = `src/locales/${tag}.json`;
+  if (tag === "en" || path === PSEUDO) return failure([`${path} is made from the source; only translations are restamped.`]);
+  const text = readText(dir, path);
+  if (text === undefined) return failure([`${path} doesn't exist.`]);
+  const scanned = scan(dir);
+  const { english, errors } = collect(scanned);
+  if (errors.length > 0 || scanned.some((file) => file.errors.length > 0)) return failure([...scanned.flatMap((file) => file.errors), ...errors]);
+  let catalog;
+  try {
+    catalog = JSON.parse(text);
+  } catch (error) {
+    return failure([`${path} is not JSON (${error.message}).`]);
+  }
+  const chosen = all ? Object.keys(catalog ?? {}) : ids;
+  const result = compareCatalog(english, Object.fromEntries(chosen.filter((id) => Object.hasOwn(catalog ?? {}, id)).map((id) => [id, catalog[id]])));
+  const problems = [
+    ...chosen.filter((id) => !Object.hasOwn(catalog ?? {}, id)).map((id) => `${path} has no ${id}`),
+    ...result.extra.map((id) => `the English has no ${id} (run ${EXTRACT}?)`),
+    ...[...result.malformed, ...result.syntax, ...result.mismatch].map((problem) => `${path} ${problem}`),
+  ];
+  if (problems.length > 0) return failure(problems);
+  let undrafted = 0;
+  for (const id of chosen) {
+    const { message, draft } = catalog[id];
+    if (draft && reviewed) undrafted++;
+    catalog[id] = { message, source: sourceHash(english[id].message), ...(draft && !reviewed ? { draft } : {}) };
+  }
+  const written = writeText(dir, path, json(catalog));
+  const what = `${chosen.length} ${tag} ${chosen.length === 1 ? "translation" : "translations"}${undrafted > 0 ? `, ${undrafted} no longer ${undrafted === 1 ? "a draft" : "drafts"}` : ""}`;
+  return { output: written ? `Restamped ${what}. Wrote ${path}.` : `${path} already had ${what} stamped.`, code: 0 };
+}
 
 /** Runs one command; returns what the CLI prints and its exit code. */
 export function run(args) {
@@ -399,6 +592,10 @@ export function run(args) {
   if (command === "extract") return extract(resolve(dir));
   if (command === "compile") return compile(resolve(dir));
   if (command === "check") return check(resolve(dir), rest.includes("--strict"));
+  if (command === "restamp") {
+    const [tag, ...ids] = rest.filter((arg, index) => !arg.startsWith("--") && rest[index - 1] !== "--package");
+    return restamp(resolve(dir), tag, ids, { all: rest.includes("--all"), reviewed: rest.includes("--reviewed") });
+  }
   return { output: USAGE, code: 2 };
 }
 

@@ -43,6 +43,18 @@ describe("which language the editor shows", () => {
   it("runs every language left to right", () => {
     for (const language of languageOptions(true)) expect(textDirection(language)).toBe("ltr");
   });
+
+  it("knows right to left from a short list where the browser can't say (Firefox has no getTextInfo)", () => {
+    const getTextInfo = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, "getTextInfo");
+    Reflect.deleteProperty(Intl.Locale.prototype, "getTextInfo");
+    try {
+      expect(textDirection("ar")).toBe("rtl");
+      expect(textDirection("he-IL")).toBe("rtl");
+      expect(textDirection("ru")).toBe("ltr");
+    } finally {
+      if (getTextInfo) Object.defineProperty(Intl.Locale.prototype, "getTextInfo", getTextInfo);
+    }
+  });
 });
 
 describe("the Language setting's list", () => {

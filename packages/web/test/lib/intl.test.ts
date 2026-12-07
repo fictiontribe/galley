@@ -118,6 +118,30 @@ describe("showing a language", () => {
     expect(currentLanguage()).toBe("ja");
   });
 
+  it("shows English when a catalog doesn't arrive, keeps nothing, and loads it on the next try", async () => {
+    const { currentLanguage, languageState, setCatalogForTests, showLanguage, shownIntl, startIn, subscribeLanguage } = await fresh();
+    let arrives = false;
+    const loadRussian = vi.fn(() => (arrives ? Promise.resolve({}) : Promise.reject(new Error("offline"))));
+    setCatalogForTests("ru", loadRussian);
+    const states: string[] = [];
+    subscribeLanguage(() => states.push(languageState("ru")));
+    expect(languageState("ru")).toBe("loading");
+    await expect(startIn("ru")).resolves.toBe(false);
+    expect(shownIntl()?.locale).toBe("en");
+    expect(languageState("ru")).toBe("failed");
+    const retry = showLanguage("ru");
+    expect(languageState("ru")).toBe("loading");
+    await expect(retry).resolves.toBe(false);
+    expect(currentLanguage()).toBe("en");
+    arrives = true;
+    await expect(showLanguage("ru")).resolves.toBe(true);
+    expect(currentLanguage()).toBe("ru");
+    expect(languageState("ru")).toBe("ready");
+    expect(loadRussian).toHaveBeenCalledTimes(3);
+    expect(states.at(-1)).toBe("ready");
+    expect(states).toContain("failed");
+  });
+
   it("starts in English at once", async () => {
     const { shownIntl, startIn } = await fresh();
     void startIn("en");
@@ -131,8 +155,10 @@ describe("catalog files", () => {
     expect(catalogMessages({ a: { message: "Опубликовать", source: "Publish" }, b: { message: "", source: "Proof" }, c: "loose", d: null, e: { source: "x" } })).toEqual({ a: "Опубликовать" });
     expect(catalogMessages(null)).toEqual({});
     expect(catalogMessages([1, 2])).toEqual({});
-    const descriptor = { defaultMessage: "Proof", description: "The screen" };
+    const descriptor = { defaultMessage: "Proof" };
     expect(message(descriptor)).toBe(descriptor);
+    // @ts-expect-error A note for translators is an i18n comment: a description field would ship to everyone.
+    message({ defaultMessage: "Proof", description: "The screen" });
   });
 });
 

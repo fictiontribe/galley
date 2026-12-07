@@ -13,15 +13,22 @@
 //   object-field    a literal under a text field name (OBJECT_FIELDS) in any other object literal:
 //                   menus, options, chips. Not in a message descriptor (it has a defaultMessage).
 //
-// The whole app's count is a warning: the extraction backlog. A path listed in
+// The whole app's count is the extraction backlog, and it only goes down: each folder's count must
+// match its number in src/locales/literal-text-baseline.txt. Above it fails; below it fails too
+// until the same change lowers the number with --update-baseline, so no slack is left for new
+// English. A path listed in
 // src/locales/converted.txt has been moved to the catalogs, so any literal left there fails.
 // Text that must never be translated (a command, a URL example, a file name) takes a marker:
 // `{/* i18n-ignore */}` before JSX text, `/* i18n-ignore */` before an attribute or literal,
 // `// i18n-ignore` on the line above.
 //
-//   node packages/web/scripts/check-literal-text.mjs                  summary, fails on converted paths
+//   node packages/web/scripts/check-literal-text.mjs                  summary; fails on a folder off its
+//                                                                     baseline, or text in a converted path
 //   node packages/web/scripts/check-literal-text.mjs --list [path]    every finding (path relative to packages/web)
-import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+//   node packages/web/scripts/check-literal-text.mjs --update-baseline
+//       write today's counts to the baseline; refuses while any folder is above its number, unless
+//       --allow-rise is given too (for a deliberate, reviewed exception)
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -190,6 +197,41 @@ function folderOf(path) {
   return parts.slice(0, Math.min(depth, parts.length - 1)).join("/");
 }
 
+const BASELINE = "src/locales/literal-text-baseline.txt";
+const BASELINE_HEADER = `# The literal user-facing text left in each folder: the extraction backlog, as
+# scripts/check-literal-text.mjs counts it. The check fails when a folder's count is off its number
+# here. Don't raise a number by hand: move the text into messages, or mark text that must never be
+# translated with i18n-ignore. When a folder has less, lower its number in the same change by
+# running \`node scripts/check-literal-text.mjs --update-baseline\` in packages/web.
+`;
+
+const readLines = (path) =>
+  (existsSync(path) ? readFileSync(path, "utf8") : "")
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim())
+    .filter(Boolean);
+
+/** @returns {{ counts: Map<string, number>, errors: string[] }} The baseline: each folder's highest allowed count (a folder not listed may have none). */
+function readBaseline(webDir) {
+  const counts = new Map();
+  const errors = [];
+  for (const line of readLines(join(webDir, BASELINE))) {
+    const match = /^(\S+)\s+(\d+)$/.exec(line);
+    if (!match) errors.push(`${BASELINE} has a line that isn't "<folder> <count>": ${line}`);
+    else if (counts.has(match[1])) errors.push(`${BASELINE} lists ${match[1]} twice`);
+    else counts.set(match[1], Number(match[2]));
+  }
+  return { counts, errors };
+}
+
+const baselineText = (totals) =>
+  BASELINE_HEADER +
+  [...totals]
+    .filter(([, total]) => total > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([folder, total]) => `${folder} ${total}\n`)
+    .join("");
+
 /** Scans `webDir`/src and returns what the CLI prints and its exit code. */
 export function run(webDir, args = []) {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
@@ -215,6 +257,21 @@ export function run(webDir, args = []) {
     }
     folders.set(folderOf(path), row);
   }
+  const totals = new Map([...folders].map(([folder, row]) => [folder, row.total]));
+  const baseline = readBaseline(webDir);
+  const rises = [...totals].filter(([folder, count]) => count > (baseline.counts.get(folder) ?? 0)).map(([folder, count]) => ({ folder, count, allowed: baseline.counts.get(folder) ?? 0 }));
+  const falls = [...baseline.counts].filter(([folder, allowed]) => (totals.get(folder) ?? 0) < allowed).map(([folder, allowed]) => ({ folder, count: totals.get(folder) ?? 0, allowed }));
+
+  if (args[0] === "--update-baseline") {
+    if (baseline.errors.length > 0) return { output: baseline.errors.map((error) => `error: ${error}`).join("\n"), code: 1 };
+    if (rises.length > 0 && !args.includes("--allow-rise")) {
+      const listed = rises.map(({ folder, count, allowed }) => `${folder} (${allowed} → ${count})`).join(", ");
+      return { output: `error: not raising the baseline for ${listed}. Move the new text into messages, or mark text that must never be translated with i18n-ignore.`, code: 1 };
+    }
+    const written = writeIfChanged(join(webDir, BASELINE), baselineText(totals));
+    return { output: written ? `Wrote ${BASELINE}: ${total} findings in ${[...totals.values()].filter(Boolean).length} folders.` : `${BASELINE} is up to date.`, code: 0 };
+  }
+
   const rows = [...folders].filter(([, row]) => row.total > 0).sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]));
   const width = Math.max(6, ...rows.map(([folder]) => folder.length));
   const table = [["folder", ...COLUMNS], ...rows.map(([folder, row]) => [folder, ...COLUMNS.map((column) => row[column])])].map(([folder, ...cells]) =>
@@ -222,18 +279,28 @@ export function run(webDir, args = []) {
   );
   const withText = scanned.filter(({ findings }) => findings.length > 0).length;
   const output = [`warning: ${total} literal text findings in ${withText} of ${files.length} files, the extraction backlog (--list [path] prints them).`, ...table];
+  const errors = [...baseline.errors];
+  for (const { folder, count, allowed } of rises) {
+    errors.push(`${folder} has ${count} literal text findings, more than its ${allowed} in ${BASELINE}. Move the new text into messages, or mark text that must never be translated with i18n-ignore (--list ${folder} prints them).`);
+  }
+  if (falls.length > 0) {
+    const listed = falls.map(({ folder, count, allowed }) => `${folder} (${allowed} → ${count})`).join(", ");
+    errors.push(`less literal text than the baseline in ${listed}. Lower the baseline in this change, so no new English can take the freed room: node scripts/check-literal-text.mjs --update-baseline (in packages/web).`);
+  }
 
-  const allowlist = join(webDir, "src/locales/converted.txt");
-  const entries = (existsSync(allowlist) ? readFileSync(allowlist, "utf8") : "")
-    .split("\n")
-    .map((line) => line.replace(/#.*/, "").trim().replace(/^\.\//, "").replace(/\/+$/, ""))
-    .filter(Boolean);
+  const entries = readLines(join(webDir, "src/locales/converted.txt")).map((line) => line.replace(/^\.\//, "").replace(/\/+$/, ""));
   const unmatched = entries.filter((entry) => !files.some((path) => covers(entry, path)));
   const leftovers = scanned.filter(({ path }) => entries.some((entry) => covers(entry, path))).flatMap(({ path, findings }) => findings.map((finding) => show(path, finding)));
-  if (unmatched.length > 0) output.push(`error: src/locales/converted.txt lists paths with no source file: ${unmatched.join(", ")}`);
-  if (leftovers.length > 0) output.push(`error: ${leftovers.length} literal text findings in converted paths (src/locales/converted.txt). Move the text into the message catalog, or mark text that must never be translated with i18n-ignore:`, ...leftovers.map((line) => `  ${line}`));
+  if (unmatched.length > 0) errors.push(`src/locales/converted.txt lists paths with no source file: ${unmatched.join(", ")}`);
+  if (leftovers.length > 0) errors.push(`${leftovers.length} literal text findings in converted paths (src/locales/converted.txt). Move the text into the message catalog, or mark text that must never be translated with i18n-ignore:\n${leftovers.map((line) => `  ${line}`).join("\n")}`);
   else if (entries.length > 0) output.push(`Converted paths (${entries.length}) have no literal text.`);
-  return { output: output.join("\n"), code: unmatched.length > 0 || leftovers.length > 0 ? 1 : 0 };
+  return { output: [...output, ...errors.map((error) => `error: ${error}`)].join("\n"), code: errors.length > 0 ? 1 : 0 };
+}
+
+function writeIfChanged(path, text) {
+  if (existsSync(path) && readFileSync(path, "utf8") === text) return false;
+  writeFileSync(path, text);
+  return true;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

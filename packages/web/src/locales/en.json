@@ -629,6 +629,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "te6nz9bc": {
+    "message": "Loading the language",
+    "description": "Screen reader name of the small working mark beside the Language setting while the chosen language's words load.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
   "ter4l0m2": {
     "message": "Couldn’t change the language",
     "description": "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before.",

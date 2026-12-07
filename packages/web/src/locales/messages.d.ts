@@ -94,6 +94,7 @@ declare global {
       "sk7n50cd": {};
       "st1z1i0b": {};
       "sw88emg9": {};
+      "te6nz9bc": {};
       "ter4l0m2": {};
       "tnzpgxtl": { count: number };
       "tqyzcpgp": {};

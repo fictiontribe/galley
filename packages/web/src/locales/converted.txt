@@ -2,7 +2,8 @@
 # literal user-facing text left in a path listed here; everywhere else it is counted as a warning.
 #
 # One path per line, relative to packages/web: a file (src/app/TopBar.tsx) or a folder
-# (src/features/proof). Add an area in the same change that moves its text out.
+# (src/features/proof). Add an area in the same change that moves its text out. List a folder only
+# once every file in it is converted; until then, list the converted files.
 src/features/language
 src/app/TopBar.tsx
 src/features/proof/ProofScreen.tsx

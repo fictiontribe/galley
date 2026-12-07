@@ -1,5 +1,5 @@
 /** The literal-text check (scripts/check-literal-text.mjs) on small probes and a scratch app folder. */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -178,8 +178,10 @@ describe("the literal-text CLI", () => {
     mkdirSync(dirname(join(web, path)), { recursive: true });
     writeFileSync(join(web, path), text);
   };
-  const setUp = (converted: string) => {
+  const read = (path: string) => readFileSync(join(web, path), "utf8");
+  const setUp = (converted: string, baseline = "src/features/proof 2\n") => {
     web = mkdtempSync(join(tmpdir(), "literal-text-"));
+    write("src/locales/literal-text-baseline.txt", `# Allowed per folder\n${baseline}`);
     write("src/app/Done.tsx", `export const Done = () => <p>{t("done")}</p>;\n`);
     write("src/features/proof/Left.tsx", `export const Left = () => (\n  <p title="Proof">Waiting</p>\n);\n`);
     write("src/features/proof/types.d.ts", `declare const x: "Ignored";\n`);
@@ -195,6 +197,50 @@ describe("the literal-text CLI", () => {
     expect(output.split("\n")[0]).toBe("warning: 2 literal text findings in 1 of 2 files, the extraction backlog (--list [path] prints them).");
     expect(output).toMatch(/^src\/features\/proof\s+2\s+1\s+1\s+0\s+0\s+0\s+0$/m);
     expect(output).not.toMatch(/^src\/app\s/m);
+  });
+
+  it("fails when a folder has more literal text than its baseline, a folder missing from it counting as none", () => {
+    setUp("", "src/features/proof 1\n");
+    write("src/app/More.tsx", `export const More = () => <p>More</p>;\n`);
+    const { output, code } = run(web);
+    expect(code).toBe(1);
+    expect(output.split("\n").filter((line) => line.startsWith("error:"))).toEqual([
+      "error: src/app has 1 literal text findings, more than its 0 in src/locales/literal-text-baseline.txt. Move the new text into messages, or mark text that must never be translated with i18n-ignore (--list src/app prints them).",
+      "error: src/features/proof has 2 literal text findings, more than its 1 in src/locales/literal-text-baseline.txt. Move the new text into messages, or mark text that must never be translated with i18n-ignore (--list src/features/proof prints them).",
+    ]);
+  });
+
+  it("fails below the baseline until it is lowered, naming --update-baseline; that lowers it and only --allow-rise raises it", () => {
+    setUp("", "src/features/proof 5\nsrc/features/gone 3\n");
+    expect(run(web)).toEqual({
+      code: 1,
+      output: expect.stringContaining(
+        "error: less literal text than the baseline in src/features/proof (5 → 2), src/features/gone (3 → 0). Lower the baseline in this change, so no new English can take the freed room: node scripts/check-literal-text.mjs --update-baseline (in packages/web).",
+      ),
+    });
+    expect(run(web, ["--update-baseline"])).toEqual({ output: "Wrote src/locales/literal-text-baseline.txt: 2 findings in 1 folders.", code: 0 });
+    expect(read("src/locales/literal-text-baseline.txt")).toMatch(/^# [^\n]+\n(?:#[^\n]*\n)*src\/features\/proof 2\n$/);
+    expect(run(web)).toMatchObject({ code: 0, output: expect.not.stringContaining("less literal text") });
+    expect(run(web, ["--update-baseline"]).output).toBe("src/locales/literal-text-baseline.txt is up to date.");
+
+    write("src/app/More.tsx", `export const More = () => <p>More</p>;\n`);
+    const before = read("src/locales/literal-text-baseline.txt");
+    expect(run(web, ["--update-baseline"])).toEqual({ output: expect.stringContaining("error: not raising the baseline for src/app (0 → 1)."), code: 1 });
+    expect(read("src/locales/literal-text-baseline.txt")).toBe(before);
+    expect(run(web, ["--update-baseline", "--allow-rise"]).code).toBe(0);
+    expect(read("src/locales/literal-text-baseline.txt")).toContain("src/app 1\nsrc/features/proof 2\n");
+  });
+
+  it("fails on a baseline line that isn't a folder and a count, and on a folder listed twice", () => {
+    setUp("", "src/features/proof two\n");
+    expect(run(web)).toMatchObject({ code: 1, output: expect.stringContaining('error: src/locales/literal-text-baseline.txt has a line that isn\'t "<folder> <count>": src/features/proof two') });
+    write("src/locales/literal-text-baseline.txt", "src/features/proof 0\nsrc/features/proof 5\n");
+    expect(run(web)).toMatchObject({ code: 1, output: expect.stringContaining("error: src/locales/literal-text-baseline.txt lists src/features/proof twice") });
+  });
+
+  it("passes a converted folder with no literal text left", () => {
+    setUp("src/app\n");
+    expect(run(web)).toMatchObject({ code: 0, output: expect.stringContaining("Converted paths (1) have no literal text.") });
   });
 
   it("fails on literal text in a converted folder, naming each finding", () => {

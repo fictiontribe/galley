@@ -23,7 +23,7 @@ function files(dir: string): string[] {
 // Comments name examples ("Site settings › Tagline" is a data file's field in a sample label), so only code is read.
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const sources = roots.flatMap(files).map((path) => ({ path, text: code(readFileSync(path, "utf8")) }));
-const sectionsOf = (path: string, pattern: RegExp) => new Set([...readFileSync(join(packages, path), "utf8").matchAll(pattern)].map((match) => match[1]!));
+const sectionsOf = (path: string, pattern: RegExp) => new Set([...code(readFileSync(join(packages, path), "utf8")).matchAll(pattern)].map((match) => match[1]!));
 
 describe("pointers to places in the app", () => {
   it("never say a bare “Settings › …”", () => {
@@ -33,8 +33,8 @@ describe("pointers to places in the app", () => {
 
   it("name only sections the settings screens have", () => {
     const app = sectionsOf("web/src/screens/settings/AppSettingsScreen.tsx", /\{ id: "[a-z]+", label: "([^"]+)" \}/g);
-    // Site settings' section titles are messages: the English is the descriptor's defaultMessage (after an id, once the extract step has written one).
-    const site = new Set([...sectionsOf("web/src/screens/site-settings/SiteSettingsScreen.tsx", /<Group\s+(?:id="[a-z-]+"\s+)?title=\{intl\.formatMessage\(\{\s*(?:id: "[^"]*",\s*)?defaultMessage: "([^"]+)"/g), "Connections"]);
+    // Site settings' section titles are messages: the English is the descriptor's defaultMessage (after an id, once the extract step has written one, and with the note for translators gone with the comments).
+    const site = new Set([...sectionsOf("web/src/screens/site-settings/SiteSettingsScreen.tsx", /<Group\s+(?:id="[a-z-]+"\s+)?title=\{\s*intl\.formatMessage\(\{\s*(?:id: "[^"]*",\s*)?defaultMessage: "([^"]+)"/g), "Connections"]);
     const named = sources.flatMap(({ text }) => [...text.matchAll(/(App|Site) settings › ([A-Z][A-Za-z ]*?[a-z])(?=[^A-Za-z ]|$| [a-z(“])/g)].map((match) => [match[1]!, match[2]!] as const));
     expect(named.length).toBeGreaterThan(5);
     for (const [where, section] of named) expect(where === "App" ? app : site, `${where} settings › ${section}`).toContain(section);

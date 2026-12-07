@@ -154,13 +154,18 @@ export async function startServer(options: MockServerOptions): Promise<MockServe
   return server;
 }
 
-/** Load the app fresh at `path` and render it. */
-export async function renderApp(server: MockServer, path: string): Promise<Rendered> {
+/**
+ * Load the app fresh at `path` and render it. `beforeRender` runs once the
+ * modules are fresh and before the app's are loaded, so a module it imports
+ * is the copy the app will use.
+ */
+export async function renderApp(server: MockServer, path: string, beforeRender?: () => Promise<void>): Promise<Rendered> {
   vi.resetModules();
   localStorage.clear();
   sessionStorage.clear();
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   window.history.replaceState(null, "", path);
+  await beforeRender?.();
   const [{ createElement, act }, { createRoot }, { App }] = await Promise.all([import("react"), import("react-dom/client"), import(/* @vite-ignore */ APP) as Promise<{ App: () => null }>]);
   const container = document.createElement("div");
   document.body.replaceChildren(container);

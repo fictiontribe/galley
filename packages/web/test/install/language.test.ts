@@ -18,6 +18,7 @@ afterEach(async () => {
   page = null;
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 /** The lib/intl the rendered app uses (renderApp loads the app's modules fresh, and this is the same copy). */
@@ -195,6 +196,100 @@ describe("a hosted install's default language", () => {
     expect(languageSelect().value).toBe("");
     expect(cachedChoice()).toBeNull();
     expect(sent(server, "/api/settings")).toEqual([{ language: "fr" }]);
+  });
+});
+
+describe("a language whose words don't arrive", () => {
+  it.each([
+    { where: "local mode", server: { mode: "local" as const }, path: "/settings", saved: "/api/settings" },
+    { where: "a hosted install", server: { mode: "hosted" as const, role: "editor" as const }, path: "/account", saved: "/api/account" },
+  ])("in $where: says so in English, keeps the choice, tries again quietly when the window gets focus and out loud when chosen again", async ({ server: options, path, saved }) => {
+    const server = await startServer(options);
+    page = await renderApp(server, path);
+    await until(() => languageSelect());
+    // A theme of this browser's own: on a hosted install, coming back to the window then asks the server for nothing.
+    (await import(/* @vite-ignore */ "../../src/lib/stores/ui")).useUi.getState().setTheme("dark");
+    const told: string[] = [];
+    (await import(/* @vite-ignore */ "../../src/lib/stores/toasts")).useToasts.subscribe((state, before) => {
+      for (const toast of state.toasts) if (!before.toasts.includes(toast)) told.push(`${toast.title}. ${toast.body}`);
+    });
+    let arrives = false;
+    const loadRussian = vi.fn(() => (arrives ? Promise.resolve({}) : Promise.reject(new Error("offline"))));
+    (await intlOfApp()).setCatalogForTests("ru", loadRussian);
+    expect(languageSelect().value).toBe("");
+
+    await choose("ru");
+    await until(() => expect(told).toEqual(["Couldn’t load Русский. Showing English for now; it will try again. If it keeps failing, reload the page."]));
+    expect(document.documentElement.lang).toBe("en");
+    expect(languageSelect().value).toBe("en");
+    await until(() => expect(sent(server, saved)).toEqual([{ language: "ru" }]));
+    expect(cachedChoice()).toBe("ru");
+
+    const { act } = await import("react");
+    const focus = () =>
+      act(async () => {
+        window.dispatchEvent(new Event("focus"));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    const tries = loadRussian.mock.calls.length;
+    await focus();
+    expect(loadRussian.mock.calls.length).toBeGreaterThan(tries);
+    expect(document.documentElement.lang).toBe("en");
+    expect(told).toHaveLength(1);
+    await choose("ru");
+    await until(() => expect(told).toHaveLength(2));
+    arrives = true;
+    await focus();
+    await until(() => expect(document.documentElement.lang).toBe("ru"));
+    expect(languageSelect().value).toBe("ru");
+    expect(told).toHaveLength(2);
+  });
+});
+
+describe("a language whose words are on their way", () => {
+  it("shows the choice with a quiet working mark until they are in, and English only if they don't arrive", async () => {
+    await openAppSettings();
+    const intl = await intlOfApp();
+    let arrive: (file: unknown) => void = () => undefined;
+    let fail: (error: Error) => void = () => undefined;
+    intl.setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve)));
+    const mark = () => document.querySelector('#language [aria-label="Loading the language"]');
+
+    await choose("ru");
+    expect(languageSelect().value).toBe("ru");
+    expect(languageSelect().getAttribute("aria-busy")).toBe("true");
+    expect(mark()).not.toBeNull();
+    expect(document.documentElement.lang).toBe("en");
+    const { act } = await import("react");
+    await act(async () => arrive({}));
+    await until(() => expect(document.documentElement.lang).toBe("ru"));
+    expect(languageSelect().value).toBe("ru");
+    expect(languageSelect().hasAttribute("aria-busy")).toBe(false);
+    expect(mark()).toBeNull();
+
+    intl.setCatalogForTests("uk", () => new Promise((_, reject) => (fail = reject)));
+    await choose("uk");
+    expect(languageSelect().value).toBe("uk");
+    expect(mark()).not.toBeNull();
+    await act(async () => fail(new Error("offline")));
+    await until(() => expect(languageSelect().value).toBe("en"));
+    expect(mark()).toBeNull();
+  });
+});
+
+describe("opening in a language whose words are on their way", () => {
+  it("asks for /api/meta meanwhile, not once they are in", async () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru"]);
+    const server = await startServer({ mode: "local" });
+    let arrive: (file: unknown) => void = () => undefined;
+    page = await renderApp(server, "/settings", async () => (await intlOfApp()).setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve))));
+    await until(() => expect(server.log.some((entry) => entry.method === "GET" && entry.path === "/api/meta")).toBe(true));
+    expect(document.querySelector('[aria-label="Loading"]')).not.toBeNull();
+    expect(document.querySelector("#language")).toBeNull();
+    const { act } = await import("react");
+    await act(async () => arrive({}));
+    await until(() => languageSelect());
+    expect(document.documentElement.lang).toBe("ru");
   });
 });
 

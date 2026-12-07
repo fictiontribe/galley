@@ -14,6 +14,7 @@ interface Descriptor {
   line: number;
   at: number;
   jsx: boolean;
+  move: unknown[] | undefined;
 }
 type English = Record<string, { message: string; description?: string; files: string[] }>;
 interface Comparison {
@@ -29,6 +30,7 @@ interface Comparison {
 interface Messages {
   findDescriptors: (sourceText: string, fileName: string) => { descriptors: Descriptor[]; errors: string[] };
   insertIds: (sourceText: string, descriptors: Descriptor[], newId: () => string) => string;
+  moveDescriptions: (sourceText: string, descriptors: Descriptor[]) => string;
   registryText: (english: English) => string;
   pseudoLocalize: (message: string) => string;
   sourceHash: (message: string) => string;
@@ -36,7 +38,7 @@ interface Messages {
   run: (args: string[]) => { output: string; code: number };
 }
 const script = fileURLToPath(new URL("../../../../scripts/i18n/messages.mjs", import.meta.url));
-const { findDescriptors, insertIds, registryText, pseudoLocalize, sourceHash, compareCatalog, run } = (await import(script)) as Messages;
+const { findDescriptors, insertIds, moveDescriptions, registryText, pseudoLocalize, sourceHash, compareCatalog, run } = (await import(script)) as Messages;
 
 const ids = (...list: string[]) => {
   const queue = [...list];
@@ -96,6 +98,170 @@ const f = { defaultMessage };`;
         'src/app/Bad.ts:6 defaultMessage is not a valid ICU message (EXPECT_ARGUMENT_CLOSING_BRACE): "Hello {name"',
         "src/app/Bad.ts:8 defaultMessage must be a string literal or a template literal without substitutions",
       ],
+    });
+  });
+});
+
+describe("notes for translators", () => {
+  const notes = (source: string, fileName = "src/app/A.tsx") => {
+    const { descriptors, errors } = findDescriptors(source, fileName);
+    return { notes: descriptors.map(({ message, description, move }) => [message, description, move === undefined ? "comment" : "field"]), errors };
+  };
+
+  it("reads an i18n comment before the descriptor, the call, or the property, attribute or constant given the call", () => {
+    const source = `// i18n: A constant.
+export const A = message({ defaultMessage: "a" });
+const b = intl.formatMessage(/* i18n: Before the descriptor. */ { defaultMessage: "b" });
+const c = /* i18n: Before the call. */ intl.formatMessage({ defaultMessage: "c" });
+notify({
+  // i18n: Above the property.
+  // TODO: a plain comment on the next line is not part of the note.
+  title: intl.formatMessage({ defaultMessage: "d" }),
+});
+const e = (
+  <Field
+    // i18n: Above the attribute.
+    label={intl.formatMessage({ defaultMessage: "e" })}
+    hint={intl.formatMessage(
+      /* i18n: A block comment
+       * on two lines. */
+      { defaultMessage: "f" },
+    )}
+  />
+);
+const g = <FormattedMessage /* i18n: In the tag. */ defaultMessage="g" />;
+const h = intl.formatMessage({ defaultMessage: "h" });`;
+    expect(notes(source)).toEqual({
+      notes: [
+        ["a", "A constant.", "comment"],
+        ["b", "Before the descriptor.", "comment"],
+        ["c", "Before the call.", "comment"],
+        ["d", "Above the property.", "comment"],
+        ["e", "Above the attribute.", "comment"],
+        ["f", "A block comment on two lines.", "comment"],
+        ["g", "In the tag.", "comment"],
+        ["h", undefined, "comment"],
+      ],
+      errors: [],
+    });
+  });
+
+  it("reads a JSDoc note, and one before a return, a default export, an arrow's body, `as const` and a call that hands the descriptor on", () => {
+    const source = `/** i18n: A JSDoc note. */
+export const A = { defaultMessage: "a" } as const;
+function b() {
+  // i18n: Above a return.
+  return intl.formatMessage({ defaultMessage: "b" });
+}
+// i18n: Above an arrow.
+const c = () => intl.formatMessage({ defaultMessage: "c" });
+/* i18n: Before a wrapping call. */ t(message({ defaultMessage: "d" }));
+// i18n: Above a default export.
+export default { defaultMessage: "e" } satisfies Descriptor;`;
+    expect(notes(source, "src/app/A.ts")).toEqual({
+      notes: [
+        ["a", "A JSDoc note.", "comment"],
+        ["b", "Above a return.", "comment"],
+        ["c", "Above an arrow.", "comment"],
+        ["d", "Before a wrapping call.", "comment"],
+        ["e", "Above a default export.", "comment"],
+      ],
+      errors: [],
+    });
+  });
+
+  it("fails on a marker in another case or spacing, which would otherwise be a plain comment", () => {
+    const source = `// I18n: Capital.
+const a = intl.formatMessage({ defaultMessage: "a" });
+const b = /* i18n : Space. */ intl.formatMessage({ defaultMessage: "b" });
+/** I18N: Shouting. */
+const c = message({ defaultMessage: "c" });
+// i18n-ignore: not a note
+const d = <p>{"Galley"}</p>;`;
+    expect(findDescriptors(source, "src/app/A.tsx").errors).toEqual([
+      'src/app/A.tsx:1 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "// I18n:"',
+      'src/app/A.tsx:3 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "/* i18n :"',
+      'src/app/A.tsx:4 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "/** I18N:"',
+    ]);
+  });
+
+  it("leaves a tool's directive below a note out of it", () => {
+    const source = `notify({
+  // i18n: The toast's title.
+  // eslint-disable-next-line no-restricted-syntax
+  title: intl.formatMessage({ defaultMessage: "a" }),
+});`;
+    expect(notes(source, "src/app/A.ts").notes).toEqual([["a", "The toast's title.", "comment"]]);
+  });
+
+  it("never gives the next message a note that ends the line before it", () => {
+    const source = `const labels = {
+  a: { defaultMessage: "A" }, // i18n: For a.
+  b: { defaultMessage: "B" },
+};`;
+    expect(notes(source, "src/app/A.ts")).toEqual({
+      notes: [
+        ["A", undefined, "comment"],
+        ["B", undefined, "comment"],
+      ],
+      errors: ["src/app/A.ts:2 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to"],
+    });
+  });
+
+  it("fails on an i18n comment no message claims, an empty one, and one beside a description field", () => {
+    const source = `// i18n: Too far away.
+
+const a = cond ? intl.formatMessage({ defaultMessage: "a" }) : null;
+const b = /* i18n: */ intl.formatMessage({ defaultMessage: "b" });
+const c = /* i18n: Two. */ intl.formatMessage({ defaultMessage: "c", description: "Notes" });
+const d = x; // i18n: Not a message.`;
+    expect(findDescriptors(source, "src/app/A.ts").errors).toEqual([
+      "src/app/A.ts:4 the i18n comment is empty",
+      "src/app/A.ts:5 has both an i18n comment and a description field; keep the comment",
+      "src/app/A.ts:1 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
+      "src/app/A.ts:6 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
+    ]);
+  });
+
+  it("moves a description field into an i18n comment where it reads best, keeping the note word for word", () => {
+    const long = "A note long enough to wrap: it says where the message shows, what it is, and what each of its values holds.";
+    const source = `export const A = message({
+  id: "aaaaaaa1",
+  defaultMessage: "a",
+  description: "${long}",
+});
+notify({
+  title: intl.formatMessage({ id: "aaaaaaa2", defaultMessage: "b", description: "A toast." }),
+});
+const c = <Button title={cond ? intl.formatMessage({ description: "First.", defaultMessage: "c" }) : undefined} />;
+const d = <FormattedMessage
+  description="An element."
+  defaultMessage="d"
+/>;`;
+    const moved = moveDescriptions(source, findDescriptors(source, "src/app/A.tsx").descriptors);
+    expect(moved).toBe(`/* i18n: A note long enough to wrap: it says where the message shows, what it is, and what each of
+   its values holds. */
+export const A = message({
+  id: "aaaaaaa1",
+  defaultMessage: "a",
+});
+notify({
+  // i18n: A toast.
+  title: intl.formatMessage({ id: "aaaaaaa2", defaultMessage: "b" }),
+});
+const c = <Button title={cond ? /* i18n: First. */ intl.formatMessage({ defaultMessage: "c" }) : undefined} />;
+const d = <FormattedMessage
+  // i18n: An element.
+  defaultMessage="d"
+/>;`);
+    expect(notes(moved, "src/app/A.tsx")).toEqual({
+      notes: [
+        ["a", long, "comment"],
+        ["b", "A toast.", "comment"],
+        ["c", "First.", "comment"],
+        ["d", "An element.", "comment"],
+      ],
+      errors: [],
     });
   });
 });
@@ -284,6 +450,24 @@ describe("the messages CLI", () => {
     expect(read("src/app/labels.ts")).toMatch(/^export const SAVED = message\(\{ id: "[a-z][a-z0-9]{7}", defaultMessage: "Saved" \}\);\n$/);
   });
 
+  it("fails the check on a description field, which extract moves into a comment that stays out of the code", () => {
+    setUp();
+    write("src/app/labels.ts", `export const SAVED = message({ defaultMessage: "Saved", description: "Shown after a save." });\n`);
+    cli("extract");
+    cli("compile");
+    expect(read("src/app/labels.ts")).toMatch(/^\/\/ i18n: Shown after a save\.\nexport const SAVED = message\(\{ id: "[a-z0-9]{8}", defaultMessage: "Saved" \}\);\n$/);
+    expect(Object.values(JSON.parse(read("src/locales/en.json")) as English)).toContainEqual({ message: "Saved", description: "Shown after a save.", files: ["src/app/labels.ts"] });
+    expect(cli("check").code).toBe(0);
+
+    write("src/app/More.ts", `export const MORE = message({ id: "more0001", defaultMessage: "More", description: "A link." });\n`);
+    cli("extract");
+    cli("compile");
+    write("src/app/More.ts", `export const MORE = message({ id: "more0001", defaultMessage: "More", description: "A link." });\n`);
+    const { output, code } = cli("check");
+    expect(code).toBe(1);
+    expect(output).toContain("error: the extraction is out of date (1 message keeps its description in a field, which ships to everyone). Run `pnpm i18n:extract && pnpm i18n:compile`");
+  });
+
   it("fails the check while a descriptor has no id, naming the commands to run", () => {
     setUp();
     cli("extract");
@@ -325,6 +509,59 @@ describe("the messages CLI", () => {
     expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining(`error: ru.json mismatch: ${pages[0]}: the English takes {count, plural}, this takes {n}`) });
     write("src/locales/ru.json", "{ not json");
     expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("error: ru.json malformed: not JSON") });
+  });
+
+  it("fails on a stale translation unless it is a draft, and leaves the generated pseudo-locale to the extraction check", () => {
+    setUp();
+    cli("extract");
+    cli("compile");
+    const saved = Object.entries(JSON.parse(read("src/locales/en.json")) as English).find(([, { message }]) => message === "Saved")![0];
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "Сохранено", source: sourceHash("Saved") } }));
+    expect(cli("check").code).toBe(0);
+
+    write("src/app/labels.ts", read("src/app/labels.ts").replace('"Saved"', '"Saved just now"'));
+    const extracted = cli("extract").output;
+    expect(extracted).toContain(`The English of 1 message changed, so its translations are stale until translated again: ${saved}.`);
+    expect(cli("check").output.split("\n").filter((line) => line.startsWith("error:"))).toEqual([
+      expect.stringMatching(/^error: the extraction is out of date \(src\/locales\/en-XA\.json differs\)/),
+      `error: ru.json stale, not draft (1): ${saved}`,
+    ]);
+    cli("compile");
+    expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("Translate it again and update its source, mark it draft: true") });
+
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "Сохранено", source: sourceHash("Saved"), draft: true } }));
+    expect(cli("check").code).toBe(0);
+    expect(cli("check", "--strict").output).toContain(`error: ru.json stale (1): ${saved}`);
+    expect(cli("extract").output).not.toContain("changed");
+    write("src/locales/en.json", "null");
+    expect(cli("extract")).toMatchObject({ code: 0, output: expect.not.stringContaining("changed") });
+  });
+
+  it("restamps translations a reviewer checked, dropping their draft mark only when asked, and refuses what it can't vouch for", () => {
+    setUp();
+    cli("extract");
+    cli("compile");
+    const entries = Object.entries(JSON.parse(read("src/locales/en.json")) as English);
+    const [pages, saved] = [entries.find(([, { message }]) => message.includes("plural"))![0], entries.find(([, { message }]) => message === "Saved")![0]];
+    const ru = () => JSON.parse(read("src/locales/ru.json")) as Record<string, { message: string; source: string; draft?: boolean }>;
+    write(
+      "src/locales/ru.json",
+      `${JSON.stringify({ [pages]: { message: "{count, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}", source: "00000000", draft: true }, [saved]: { message: "Сохранено", source: "00000000", draft: true } }, null, 2)}\n`,
+    );
+    expect(cli("restamp", "ru", saved)).toMatchObject({ code: 0, output: "Restamped 1 ru translation. Wrote src/locales/ru.json." });
+    expect(ru()[saved]).toEqual({ message: "Сохранено", source: sourceHash("Saved"), draft: true });
+    expect(ru()[pages]!.source).toBe("00000000");
+
+    expect(cli("restamp", "ru", "--all", "--reviewed")).toMatchObject({ code: 0, output: "Restamped 2 ru translations, 2 no longer drafts. Wrote src/locales/ru.json." });
+    expect(Object.values(ru()).map(({ draft }) => draft)).toEqual([undefined, undefined]);
+    expect(cli("check", "--strict")).toMatchObject({ code: 0 });
+    expect(cli("restamp", "ru", "--all", "--reviewed").output).toBe("src/locales/ru.json already had 2 ru translations stamped.");
+
+    expect(cli("restamp", "ru", "nope0000")).toMatchObject({ code: 1, output: "error: src/locales/ru.json has no nope0000" });
+    expect(cli("restamp", "en-XA", "--all")).toMatchObject({ code: 1, output: expect.stringContaining("only translations are restamped") });
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "{n} сохранено", source: "00000000", draft: true } }));
+    expect(cli("restamp", "ru", saved)).toMatchObject({ code: 1, output: `error: src/locales/ru.json ${saved}: the English takes no values, this takes {n}` });
+    expect(cli("restamp", "ru").code).toBe(2);
   });
 
   it("explains its usage", () => {
