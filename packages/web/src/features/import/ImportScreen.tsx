@@ -21,7 +21,7 @@ import { useSite } from "@/lib/stores/site";
 import { notify } from "@/lib/stores/toasts";
 import { Button, ErrorState, ProofMark, Skeleton, buttonClass, cx } from "@/ui";
 import { importKeys } from "./data";
-import { FLOW, FLOW_LABEL, reportHead, reportStanding, type FlowStep } from "./logic";
+import { FLOW, FLOW_LABEL, REPORT_TITLE, reportHead, reportStanding, type FlowStep } from "./logic";
 import { PlanStep } from "./PlanStep";
 import { RebuildAllDialog } from "./RebuildAllDialog";
 import { ReportStep } from "./ReportStep";
@@ -221,7 +221,7 @@ export function ImportScreen() {
             )
           : "",
     },
-    report: report ? reportHead(report, mayPublish) : { title: /* i18n: Heading of the WordPress import's report. */ intl.formatMessage({ id: "x454o7qx", defaultMessage: "Your WordPress site is here" }), lede: "" },
+    report: report ? reportHead(report, mayPublish) : { title: intl.formatMessage(REPORT_TITLE), lede: "" },
   };
 
   if (step === null) {

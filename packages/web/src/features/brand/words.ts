@@ -36,43 +36,10 @@ export const ROLE_LABEL = {
   other: message({ id: "rhrfrqtx", defaultMessage: "Other" }),
 } satisfies Record<ColorRole, unknown>;
 
-/**
- * The same roles in running text, in lower case: "Text on {ground}", "Name of
- * the {role} color". Their own words, so each language can give the form a
- * sentence needs.
- */
-export const ROLE_IN_TEXT = {
-  // i18n: A color role in running text, lower case, as in "Text on background". Same role as the "Background" label.
-  background: message({ id: "vn980ax7", defaultMessage: "background" }),
-  // i18n: A color role in running text, lower case, as in "Text on surface". Same role as the "Surface" label.
-  surface: message({ id: "o2npxcgn", defaultMessage: "surface" }),
-  // i18n: A color role in running text, lower case, as in "Text on muted surface". Same role as the "Muted surface" label.
-  "surface-muted": message({ id: "lu1d8971", defaultMessage: "muted surface" }),
-  // i18n: A color role in running text, lower case, as in "Name of the text color". Same role as the "Text" label.
-  text: message({ id: "vc316i4q", defaultMessage: "text" }),
-  // i18n: A color role in running text, lower case, as in "Name of the muted text color". Same role as the "Muted text" label.
-  "text-muted": message({ id: "kwsmxjrd", defaultMessage: "muted text" }),
-  // i18n: A color role in running text, lower case, as in "Text on accent". Same role as the "Accent" label.
-  accent: message({ id: "v7zl4ld8", defaultMessage: "accent" }),
-  // i18n: A color role in running text, lower case, as in "Name of the text on accent color". Same role as the "Text on accent" label.
-  "accent-text": message({ id: "qnccudp3", defaultMessage: "text on accent" }),
-  // i18n: A color role in running text, lower case, as in "Text on accent, pressed". Same role as the "Accent, pressed" label.
-  "accent-strong": message({ id: "k1wh0k7i", defaultMessage: "accent, pressed" }),
-  // i18n: A color role in running text, lower case, as in "Text on lines". Same role as the "Lines" label (borders and rules).
-  border: message({ id: "aeopygzv", defaultMessage: "lines" }),
-  // i18n: A color role in running text, lower case, as in "Text on dark ground". Same role as the "Dark ground" label.
-  "inverse-background": message({ id: "oojwjdzg", defaultMessage: "dark ground" }),
-  // i18n: A color role in running text, lower case, as in "Name of the text on dark color". Same role as the "Text on dark" label.
-  "inverse-text": message({ id: "wczvq07e", defaultMessage: "text on dark" }),
-  // i18n: A color role in running text, lower case, as in "Text on positive". Same role as the "Positive" label (success).
-  positive: message({ id: "rzaiys1r", defaultMessage: "positive" }),
-  // i18n: A color role in running text, lower case, as in "Text on negative". Same role as the "Negative" label (errors).
-  negative: message({ id: "flcyt4jr", defaultMessage: "negative" }),
-  // i18n: A color role in running text, lower case, as in "Text on notice". Same role as the "Notice" label (warnings).
-  notice: message({ id: "lfexrvgf", defaultMessage: "notice" }),
-  // i18n: A color role in running text, lower case, as in "Text on other". Same role as the "Other" label.
-  other: message({ id: "cwz3qe49", defaultMessage: "other" }),
-} satisfies Record<ColorRole, unknown>;
+/** A role as a select key in a message (ICU keys can't have hyphens): "surface-muted" → "surfaceMuted". */
+export function roleKey(role: ColorRole): string {
+  return role.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
 
 /** A text colour's partner ground: the role its own name already says it sits on. */
 const PARTNER: Partial<Record<ColorRole, ColorRole>> = { "accent-text": "accent", "inverse-text": "inverse-background" };
@@ -91,9 +58,10 @@ export function pairWords(text: ColorRole, ground: ColorRole): string {
   const noun = text === "accent-text" || text === "inverse-text" ? TEXT_NOUN[text] : ROLE_LABEL[text];
   return intl.formatMessage(
     /* i18n: Brand screen, how text reads: one text color on one ground color. {text} is the text color's role as a
-       label (e.g. "Text", "Muted text"); {ground} the role of the color under it, in lower case (e.g. "background"). */
-    { id: "tev5wyij", defaultMessage: "{text} on {ground}" },
-    { text: intl.formatMessage(noun), ground: intl.formatMessage(ROLE_IN_TEXT[ground]) },
+       label (e.g. "Text", "Muted text"); {ground} picks the role of the color under it, in lower case, the same roles
+       as the color labels (Background, Surface, Lines…). */
+    { id: "tev5wyij", defaultMessage: "{text} on {ground, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on accent} accentStrong {accent, pressed} border {lines} inverseBackground {dark ground} inverseText {text on dark} positive {positive} negative {negative} notice {notice} other {other}}" },
+    { text: intl.formatMessage(noun), ground: roleKey(ground) },
   );
 }
 

@@ -405,7 +405,7 @@ export function TranslateDialog({
                               /* i18n: Under the translate dialog's estimate, paid with the person's own AI key. {input} and {output} are
                                  about how many tokens go to and come from the AI; {credits} is what that would be in Galley AI credits;
                                  {model} is the AI model's name (for example “claude-sonnet-4-5”). */
-                              { id: "y7pkg60u", defaultMessage: "~{input, number} input / ~{output, number} output tokens · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}" },
+                              { id: "y7pkg60u", defaultMessage: "~{input, plural, other {# input}} / ~{output, plural, other {# output tokens}} · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}" },
                               { input: plan.estimatedInputTokens, output: plan.estimatedOutputTokens, credits: wholeCredits(plan.estimatedCredits), model: plan.model },
                             )}
                     </div>
@@ -466,7 +466,7 @@ export function TranslateDialog({
                             /* i18n: In the translate dialog's estimate, paid with the person's own AI key, after the Translation Memory
                                badge. {cost} is the US dollars saved (for example “~$0.42”, ~ meaning about); {tokens} is about how many
                                tokens; {count} is how many saved translations matched. */
-                            { id: "yapz58x0", defaultMessage: "Saved {cost} (~{tokens, number} tokens) from {count, plural, one {# memory match} other {# memory matches}}." },
+                            { id: "yapz58x0", defaultMessage: "Saved {cost} (~{tokens, plural, other {# tokens}}) from {count, plural, one {# memory match} other {# memory matches}}." },
                             { cost: formatUsd(plan.tmSavedUsd), tokens: plan.tmSavedTokens, count: plan.tmHits },
                           )}
                     </span>
@@ -536,7 +536,7 @@ export function TranslateDialog({
                     )
                   : intl.formatMessage(
                       // i18n: In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.
-                      { id: "a4kcpels", defaultMessage: "Spent: {cost} ({tokens, number} tokens)" },
+                      { id: "a4kcpels", defaultMessage: "Spent: {cost} ({tokens, plural, other {# tokens}})" },
                       { cost: formatUsd(status.actualUsd), tokens: status.actualInputTokens + status.actualOutputTokens },
                     )}
                 {status.tmReusedSegments > 0

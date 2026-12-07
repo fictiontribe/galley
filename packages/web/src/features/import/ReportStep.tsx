@@ -157,7 +157,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
                       /* i18n: Under a page to rebuild on the WordPress import's report. {builder} is the page builder it was made
                          with (for example “Elementor”); {sections} is how many sections its old layout has; {matched} how many of
                          them match a section type of this site; {started} is yes once a rebuild was started. */
-                      { id: "ft0s9mqn", defaultMessage: "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, number} with a matching section type{started, select, yes { · started} other {}}" },
+                      { id: "ft0s9mqn", defaultMessage: "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, plural, other {# with a matching section type}}{started, select, yes { · started} other {}}" },
                       { builder: rebuild.builder, sections: rebuild.sections, matched: rebuild.matched, started: rebuild.threadId ? "yes" : "no" },
                     )}
                   </span>

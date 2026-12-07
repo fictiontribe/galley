@@ -56,7 +56,7 @@
     ]
   },
   "a4kcpels": {
-    "message": "Spent: {cost} ({tokens, number} tokens)",
+    "message": "Spent: {cost} ({tokens, plural, other {# tokens}})",
     "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
@@ -228,13 +228,6 @@
     "description": "App settings › Usage: how many images were made in the period and what they cost. {cost} is an amount, such as “$0.04” or “16 credits”. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
-    ]
-  },
-  "aeopygzv": {
-    "message": "lines",
-    "description": "A color role in running text, lower case, as in \"Text on lines\". Same role as the \"Lines\" label (borders and rules).",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "afl42ma3": {
@@ -1824,13 +1817,6 @@
     "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "cwz3qe49": {
-    "message": "other",
-    "description": "A color role in running text, lower case, as in \"Text on other\". Same role as the \"Other\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "cx12julx": {
@@ -3625,13 +3611,6 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
-  "flcyt4jr": {
-    "message": "negative",
-    "description": "A color role in running text, lower case, as in \"Text on negative\". Same role as the \"Negative\" label (errors).",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "fle5nfrx": {
     "message": "Steps that {steps}",
     "description": "What a plugin adds: several steps the app runs at certain moments. {steps} is a list, like \"checks each publish first and runs after each publish\".",
@@ -3773,7 +3752,7 @@
     ]
   },
   "ft0s9mqn": {
-    "message": "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, number} with a matching section type{started, select, yes { · started} other {}}",
+    "message": "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, plural, other {# with a matching section type}}{started, select, yes { · started} other {}}",
     "description": "Under a page to rebuild on the WordPress import's report. {builder} is the page builder it was made with (for example “Elementor”); {sections} is how many sections its old layout has; {matched} how many of them match a section type of this site; {started} is yes once a rebuild was started.",
     "files": [
       "src/features/import/ReportStep.tsx"
@@ -3843,8 +3822,8 @@
     ]
   },
   "fwxydyyt": {
-    "message": "Name of the {role} color",
-    "description": "Screen reader label of the field holding a brand color's own name. {role} is the color's role in lower case, such as \"background\" or \"muted text\".",
+    "message": "Name of the {role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on accent} accentStrong {accent, pressed} border {lines} inverseBackground {dark ground} inverseText {text on dark} positive {positive} negative {negative} notice {notice} other {other}} color",
+    "description": "Screen reader label of the field holding a brand color's own name. {role} picks the color's role, in lower case, the same roles as the color labels (Background, Surface, Lines…).",
     "files": [
       "src/features/brand/Specimen.tsx"
     ]
@@ -6523,13 +6502,6 @@
       "src/app/ErrorBoundary.tsx"
     ]
   },
-  "k1wh0k7i": {
-    "message": "accent, pressed",
-    "description": "A color role in running text, lower case, as in \"Text on accent, pressed\". Same role as the \"Accent, pressed\" label.",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "k2jci50v": {
     "message": "Fastest, cheapest; fine for small text changes",
     "description": "App settings › Assistant: what the Quick effort choice means, under the row of choices.",
@@ -7160,13 +7132,6 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
-  "kwsmxjrd": {
-    "message": "muted text",
-    "description": "A color role in running text, lower case, as in \"Name of the muted text color\". Same role as the \"Muted text\" label.",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "kxupxw3r": {
     "message": "Remove {name} from this app?",
     "description": "Title of the confirmation that takes a site off this app's list (its folder stays). {name} is the site's name. Remove is a glossary term, not Delete.",
@@ -7594,13 +7559,6 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
-  "lfexrvgf": {
-    "message": "notice",
-    "description": "A color role in running text, lower case, as in \"Text on notice\". Same role as the \"Notice\" label (warnings).",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "lfkau8fw": {
     "message": "Open a folder",
     "description": "Button under “Open a folder” on the Sites screen before any site is added: opens the folder chooser.",
@@ -7851,13 +7809,6 @@
     "description": "Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name: write it as the product does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
-    ]
-  },
-  "lu1d8971": {
-    "message": "muted surface",
-    "description": "A color role in running text, lower case, as in \"Text on muted surface\". Same role as the \"Muted surface\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "lufywjw3": {
@@ -8596,7 +8547,7 @@
     ]
   },
   "n8tftmz4": {
-    "message": "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, number} published and {discarded, number} discarded.",
+    "message": "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
     "description": "Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
     "files": [
       "src/features/import/logic.ts"
@@ -9036,13 +8987,6 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
-  "o2npxcgn": {
-    "message": "surface",
-    "description": "A color role in running text, lower case, as in \"Text on surface\". Same role as the \"Surface\" label.",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "o47lhq0v": {
     "message": "{count, plural, one {# page was left as it is} other {# pages were left as they are}}",
     "description": "Toast title after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages.",
@@ -9461,13 +9405,6 @@
     "description": "Sites screen, in place of the list, when no site matches the search and filters.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
-    ]
-  },
-  "oojwjdzg": {
-    "message": "dark ground",
-    "description": "A color role in running text, lower case, as in \"Text on dark ground\". Same role as the \"Dark ground\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "oplnauhr": {
@@ -10772,13 +10709,6 @@
       "src/features/brand/words.ts"
     ]
   },
-  "qnccudp3": {
-    "message": "text on accent",
-    "description": "A color role in running text, lower case, as in \"Name of the text on accent color\". Same role as the \"Text on accent\" label.",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "qnmd4rs5": {
     "message": "Versions of this site will be recorded under that name",
     "description": "Site settings › Connections: toast title after this site's own publishing author is saved. Version is a glossary term.",
@@ -11593,7 +11523,7 @@
   },
   "rrub5jbp": {
     "message": "Added from the plugin {plugin}.",
-    "description": "The note saved with a script added from a plugin, shown under it in the Scripts list (it is written into the site's settings, in the language the app shows then). {plugin} is the plugin's name, like \"Example plugin\".",
+    "description": "The note saved with a script added from a plugin, shown under it in the Scripts list. It is written into the site's scripts file (src/data/scripts.json), where colleagues read it too, in the language the app shows then. {plugin} is the plugin's name, like \"Example plugin\".",
     "files": [
       "src/features/plugins/catalog.ts"
     ]
@@ -11680,13 +11610,6 @@
     "description": "Shown in place of the “Open the server page” button to someone who may not open it. “There” is the server page.",
     "files": [
       "src/app/Frames.tsx"
-    ]
-  },
-  "rzaiys1r": {
-    "message": "positive",
-    "description": "A color role in running text, lower case, as in \"Text on positive\". Same role as the \"Positive\" label (success).",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "rzkuydn9": {
@@ -12292,7 +12215,7 @@
     ]
   },
   "sz22dxz0": {
-    "message": "{pending, plural, one {# entry is} other {# entries are}} still waiting there; {outcome, select, both {{published, number} published and {discarded, number} discarded} published {{published, number} published} other {{discarded, number} discarded}}.",
+    "message": "{pending, plural, one {# entry is} other {# entries are}} still waiting there; {outcome, select, both {{published, plural, other {# published}} and {discarded, plural, other {# discarded}}} published {{published, plural, other {# published}}} other {{discarded, plural, other {# discarded}}}}.",
     "description": "Under the next step “Review it in Proof” when some of what the import brought was published or discarded. {pending} is how many entries still wait; {outcome} says which of {published} and {discarded} (how many entries) are above zero, and only those are named.",
     "files": [
       "src/features/import/logic.ts"
@@ -12628,8 +12551,8 @@
     ]
   },
   "tev5wyij": {
-    "message": "{text} on {ground}",
-    "description": "Brand screen, how text reads: one text color on one ground color. {text} is the text color's role as a label (e.g. \"Text\", \"Muted text\"); {ground} the role of the color under it, in lower case (e.g. \"background\").",
+    "message": "{text} on {ground, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on accent} accentStrong {accent, pressed} border {lines} inverseBackground {dark ground} inverseText {text on dark} positive {positive} negative {negative} notice {notice} other {other}}",
+    "description": "Brand screen, how text reads: one text color on one ground color. {text} is the text color's role as a label (e.g. \"Text\", \"Muted text\"); {ground} picks the role of the color under it, in lower case, the same roles as the color labels (Background, Surface, Lines…).",
     "files": [
       "src/features/brand/words.ts"
     ]
@@ -13873,13 +13796,6 @@
       "src/features/brand/words.ts"
     ]
   },
-  "v7zl4ld8": {
-    "message": "accent",
-    "description": "A color role in running text, lower case, as in \"Text on accent\". Same role as the \"Accent\" label.",
-    "files": [
-      "src/features/brand/words.ts"
-    ]
-  },
   "v822jvqp": {
     "message": "Not saved",
     "description": "Badge beside the settings file's name: the form has changes not saved yet.",
@@ -13983,13 +13899,6 @@
     "description": "Placeholder of an empty tag field (such as a post's tags): type a tag here. Keep it short.",
     "files": [
       "src/ui/form/TagInput.tsx"
-    ]
-  },
-  "vc316i4q": {
-    "message": "text",
-    "description": "A color role in running text, lower case, as in \"Name of the text color\". Same role as the \"Text\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "vc61qjxg": {
@@ -14186,13 +14095,6 @@
     "description": "Under a number, in what Bring your WordPress site found on the old site. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/logic.ts"
-    ]
-  },
-  "vn980ax7": {
-    "message": "background",
-    "description": "A color role in running text, lower case, as in \"Text on background\". Same role as the \"Background\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "vnbb0m4m": {
@@ -14641,13 +14543,6 @@
     "description": "Where a theme in the list comes from: it is one of the app's own (Quiet, Plate, Desk).",
     "files": [
       "src/lib/themes/catalog.ts"
-    ]
-  },
-  "wczvq07e": {
-    "message": "text on dark",
-    "description": "A color role in running text, lower case, as in \"Name of the text on dark color\". Same role as the \"Text on dark\" label.",
-    "files": [
-      "src/features/brand/words.ts"
     ]
   },
   "wdr84m4f": {
@@ -15124,13 +15019,6 @@
     "description": "Button on Version history that opens Proof, where the change in the newer versions' way shows. Proof is a glossary term. Keep it short.",
     "files": [
       "src/screens/history/HistoryScreen.tsx"
-    ]
-  },
-  "x454o7qx": {
-    "message": "Your WordPress site is here",
-    "description": "Heading of the WordPress import's report.",
-    "files": [
-      "src/features/import/ImportScreen.tsx"
     ]
   },
   "x45bju3l": {
@@ -15799,7 +15687,7 @@
     ]
   },
   "y7pkg60u": {
-    "message": "~{input, number} input / ~{output, number} output tokens · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}",
+    "message": "~{input, plural, other {# input}} / ~{output, plural, other {# output tokens}} · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}",
     "description": "Under the translate dialog's estimate, paid with the person's own AI key. {input} and {output} are about how many tokens go to and come from the AI; {credits} is what that would be in Galley AI credits; {model} is the AI model's name (for example “claude-sonnet-4-5”).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
@@ -15869,7 +15757,7 @@
     ]
   },
   "yapz58x0": {
-    "message": "Saved {cost} (~{tokens, number} tokens) from {count, plural, one {# memory match} other {# memory matches}}.",
+    "message": "Saved {cost} (~{tokens, plural, other {# tokens}}) from {count, plural, one {# memory match} other {# memory matches}}.",
     "description": "In the translate dialog's estimate, paid with the person's own AI key, after the Translation Memory badge. {cost} is the US dollars saved (for example “~$0.42”, ~ meaning about); {tokens} is about how many tokens; {count} is how many saved translations matched.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
@@ -16877,7 +16765,7 @@
     ]
   },
   "zpat2kb5": {
-    "message": "Of what it brought, {published, number} published and {discarded, number} discarded.",
+    "message": "Of what it brought, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}.",
     "description": "Under the next step “Nothing is waiting in Proof” once some of what the import brought was published and the rest discarded. {published} and {discarded} are how many entries.",
     "files": [
       "src/features/import/logic.ts"

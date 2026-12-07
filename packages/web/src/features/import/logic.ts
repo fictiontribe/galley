@@ -7,6 +7,9 @@ import type { ImportInspection, ImportReportView, ImportRunStatus, ImportStep } 
 import { money, numberText } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
+// i18n: Heading of the WordPress import's report.
+export const REPORT_TITLE = message({ id: "oealheb8", defaultMessage: "Your WordPress site is here" });
+
 export type FlowStep = "source" | "plan" | "run" | "report";
 export const FLOW: FlowStep[] = ["source", "plan", "run", "report"];
 export const FLOW_LABEL: Record<FlowStep, Descriptor> = {
@@ -147,7 +150,7 @@ export function reportHead(report: ImportReportView, mayPublish = true): { title
   }
   const title = report.stopped
     ? /* i18n: Heading of the WordPress import's report when the import was stopped part-way. */ intl.formatMessage({ id: "m6fay7le", defaultMessage: "Part of your WordPress site is here" })
-    : /* i18n: Heading of the WordPress import's report. */ intl.formatMessage({ id: "oealheb8", defaultMessage: "Your WordPress site is here" });
+    : intl.formatMessage(REPORT_TITLE);
   const where =
     standing === "published"
       ? /* i18n: Under the heading of the WordPress import's report once everything it brought was published. */ intl.formatMessage({ id: "vkj9372j", defaultMessage: "Everything it brought is published." })
@@ -156,7 +159,7 @@ export function reportHead(report: ImportReportView, mayPublish = true): { title
             /* i18n: Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of
                changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought;
                {published} and {discarded} split them. */
-            { id: "n8tftmz4", defaultMessage: "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, number} published and {discarded, number} discarded." },
+            { id: "n8tftmz4", defaultMessage: "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}." },
             { total: report.standing!.published + report.standing!.discarded, published: report.standing!.published, discarded: report.standing!.discarded },
           )
         : standing === "some-waiting"
@@ -230,7 +233,7 @@ export function nextSteps(report: ImportReportView, mayPublish = true, mayRebuil
             )
           : intl.formatMessage(
               // i18n: Under the next step “Nothing is waiting in Proof” once some of what the import brought was published and the rest discarded. {published} and {discarded} are how many entries.
-              { id: "zpat2kb5", defaultMessage: "Of what it brought, {published, number} published and {discarded, number} discarded." },
+              { id: "zpat2kb5", defaultMessage: "Of what it brought, {published, plural, other {# published}} and {discarded, plural, other {# discarded}}." },
               { published: report.standing!.published, discarded: report.standing!.discarded },
             ),
     });
@@ -245,7 +248,7 @@ export function nextSteps(report: ImportReportView, mayPublish = true, mayRebuil
         {
           id: "sz22dxz0",
           defaultMessage:
-            "{pending, plural, one {# entry is} other {# entries are}} still waiting there; {outcome, select, both {{published, number} published and {discarded, number} discarded} published {{published, number} published} other {{discarded, number} discarded}}.",
+            "{pending, plural, one {# entry is} other {# entries are}} still waiting there; {outcome, select, both {{published, plural, other {# published}} and {discarded, plural, other {# discarded}}} published {{published, plural, other {# published}}} other {{discarded, plural, other {# discarded}}}}.",
         },
         { pending: report.standing!.pending, outcome: outcome(report.standing!), published: report.standing!.published, discarded: report.standing!.discarded },
       ),

@@ -15,7 +15,7 @@ import { message } from "@/lib/intl";
 import { useQuery } from "@/lib/query";
 import { Badge, Icon, Tag, Tooltip } from "@/ui";
 import { useFontViews } from "./fonts";
-import { BY_HAND, COLOR_ROLE_ORDER, CONFIDENCE_HINT, CONFIDENCE_LABEL, contrastWords, inkFor, pairWords, quotePlace, ROLE_IN_TEXT, ROLE_LABEL, whereFrom } from "./words";
+import { BY_HAND, COLOR_ROLE_ORDER, CONFIDENCE_HINT, CONFIDENCE_LABEL, contrastWords, inkFor, pairWords, quotePlace, ROLE_LABEL, roleKey, whereFrom } from "./words";
 
 interface SheetProps {
   siteId: string;
@@ -132,9 +132,9 @@ function Swatch({ color, onChange, editable }: { color: BrandColor; onChange: (c
           className="brand-swatch__name"
           value={color.name}
           label={intl.formatMessage(
-            // i18n: Screen reader label of the field holding a brand color's own name. {role} is the color's role in lower case, such as "background" or "muted text".
-            { id: "fwxydyyt", defaultMessage: "Name of the {role} color" },
-            { role: intl.formatMessage(ROLE_IN_TEXT[color.role]) },
+            // i18n: Screen reader label of the field holding a brand color's own name. {role} picks the color's role, in lower case, the same roles as the color labels (Background, Surface, Lines…).
+            { id: "fwxydyyt", defaultMessage: "Name of the {role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on accent} accentStrong {accent, pressed} border {lines} inverseBackground {dark ground} inverseText {text on dark} positive {positive} negative {negative} notice {notice} other {other}} color" },
+            { role: roleKey(color.role) },
           )}
           onCommit={(name) => onChange({ ...color, name })}
           disabled={!editable}

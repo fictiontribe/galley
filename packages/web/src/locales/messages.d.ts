@@ -37,7 +37,6 @@ declare global {
       "ad21zh69": { author: MessageValue };
       "ad89cj7z": {};
       "aeabvzxh": { count: number; cost: MessageValue };
-      "aeopygzv": {};
       "afl42ma3": {};
       "agcz8rd1": {};
       "agm49zl6": {};
@@ -265,7 +264,6 @@ declare global {
       "cvu9hf05": {};
       "cw4cvqf2": {};
       "cwrcjnu1": {};
-      "cwz3qe49": {};
       "cx12julx": {};
       "cx181a7l": {};
       "cx369e21": {};
@@ -522,7 +520,6 @@ declare global {
       "fkwpmji0": {};
       "fkxfzq3e": {};
       "fl1vjpap": {};
-      "flcyt4jr": {};
       "fle5nfrx": { steps: MessageValue };
       "flpjs664": {};
       "flyc048v": {};
@@ -553,7 +550,7 @@ declare global {
       "fvx7g4ql": {};
       "fw7fgn7x": {};
       "fwchpklm": { site: MessageValue; group: MessageValue };
-      "fwxydyyt": { role: MessageValue };
+      "fwxydyyt": { role: string };
       "fxesepai": { key: MessageValue };
       "fy0u7xrm": {};
       "fy74xgg0": { value: number; limit: number };
@@ -936,7 +933,6 @@ declare global {
       "k1e2vtjm": {};
       "k1h64zvy": {};
       "k1u1m5um": {};
-      "k1wh0k7i": {};
       "k2jci50v": {};
       "k2md1q79": {};
       "k3k872ek": {};
@@ -1027,7 +1023,6 @@ declare global {
       "kvvqfyus": {};
       "kwo8irun": {};
       "kwshtq0q": {};
-      "kwsmxjrd": {};
       "kxupxw3r": { name: MessageValue };
       "kxvyod8d": {};
       "ky1jwipm": {};
@@ -1089,7 +1084,6 @@ declare global {
       "leocaukl": {};
       "leyszn3r": {};
       "lf7r10or": {};
-      "lfexrvgf": {};
       "lfkau8fw": {};
       "lfmt71uy": {};
       "lg00i4js": { mono: MessageTag; hint: MessageValue };
@@ -1126,7 +1120,6 @@ declare global {
       "lt3mh738": {};
       "lt9prlv6": {};
       "lto7jdc7": {};
-      "lu1d8971": {};
       "lufywjw3": {};
       "lut8odo8": {};
       "lv1czh24": { from: MessageValue };
@@ -1295,7 +1288,6 @@ declare global {
       "o160agol": {};
       "o1co7qkn": {};
       "o1s9lh2u": { count: number };
-      "o2npxcgn": {};
       "o47lhq0v": { count: number };
       "o48kvpwz": {};
       "o4iim73w": {};
@@ -1356,7 +1348,6 @@ declare global {
       "onixflbs": {};
       "onted6l5": {};
       "oojw8ca9": {};
-      "oojwjdzg": {};
       "oplnauhr": { count: number };
       "oqoks80n": {};
       "orfhmmsr": { count: number };
@@ -1543,7 +1534,6 @@ declare global {
       "qmdg84c7": { host: MessageValue };
       "qmtxw1i0": {};
       "qn2xy6gc": {};
-      "qnccudp3": {};
       "qnmd4rs5": {};
       "qoacjjo2": {};
       "qoh3hofk": {};
@@ -1673,7 +1663,6 @@ declare global {
       "rxoybx8t": {};
       "ry63gtio": {};
       "rymxky9j": {};
-      "rzaiys1r": {};
       "rzkuydn9": {};
       "rznbqjrt": { name: MessageValue; mono: MessageTag; email: MessageValue; link: MessageTag };
       "s0q2uok5": { name: MessageValue };
@@ -1808,7 +1797,7 @@ declare global {
       "te8z3zrm": {};
       "tem7kgb5": {};
       "ter4l0m2": {};
-      "tev5wyij": { text: MessageValue; ground: MessageValue };
+      "tev5wyij": { text: MessageValue; ground: string };
       "tewx45o7": {};
       "tfdktl9l": {};
       "tftcaztw": {};
@@ -1986,7 +1975,6 @@ declare global {
       "v71v3nvh": {};
       "v76jkb8c": {};
       "v7eqman8": {};
-      "v7zl4ld8": {};
       "v822jvqp": {};
       "v82ltbbd": { google: MessageValue };
       "v89floug": { count: number };
@@ -2002,7 +1990,6 @@ declare global {
       "vbkhlcfo": {};
       "vbkjz7ul": {};
       "vbzdpufs": {};
-      "vc316i4q": {};
       "vc61qjxg": {};
       "vcrb51ne": {};
       "vdoaiior": {};
@@ -2031,7 +2018,6 @@ declare global {
       "vmscav9t": {};
       "vmy3v66c": { count: number };
       "vn26lo4i": { count: number };
-      "vn980ax7": {};
       "vnbb0m4m": {};
       "vnofp4qi": {};
       "voazy91s": {};
@@ -2096,7 +2082,6 @@ declare global {
       "wckr7zjk": {};
       "wcrmz56z": {};
       "wcyp3vw8": {};
-      "wczvq07e": {};
       "wdr84m4f": {};
       "wecrxp07": { count: number };
       "wehutrz9": { count: number };
@@ -2165,7 +2150,6 @@ declare global {
       "x3822s4b": { first: MessageValue; second: MessageValue };
       "x3exne51": { count: number };
       "x3p5vz8w": {};
-      "x454o7qx": {};
       "x45bju3l": {};
       "x47cev3k": {};
       "x4fgpef8": {};

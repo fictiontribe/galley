@@ -32,8 +32,8 @@
     "source": "6e570efd"
   },
   "a4kcpels": {
-    "message": "[Şƥḗḗḗḗƞŧ: {cost} ({tokens, number} ŧǿǿǿķḗḗƞş)]",
-    "source": "dda3a011"
+    "message": "[Şƥḗḗḗḗƞŧ: {cost} ({tokens,plural,other{# ŧǿǿǿķḗḗƞş}})]",
+    "source": "bec89726"
   },
   "a4ptldr9": {
     "message": "[Ŧħḗḗḗ ƥřḗḗḗṽīīīḗḗḗẇ ƈǿǿǿŭŭŭŀḓƞ''ŧ ƀḗḗ ǿǿƥḗḗƞḗḗḓ ƒřǿǿḿ ħḗḗřḗḗ, şǿǿ ǿǿƞŀẏẏ ŧħḗḗ şīīŧḗḗ''ş ƈǿǿḓḗḗ ẇȧȧş řḗḗȧȧḓ.]",
@@ -130,10 +130,6 @@
   "aeabvzxh": {
     "message": "[{count,plural,one{# īīḿȧȧɠḗ} other{# īīḿȧȧɠḗḗş}}, {cost}]",
     "source": "a5fe4d21"
-  },
-  "aeopygzv": {
-    "message": "[ŀīīƞḗḗş]",
-    "source": "5ea44c39"
   },
   "afl42ma3": {
     "message": "[Ŧřẏẏ ȧȧɠȧȧīīƞ.]",
@@ -1042,10 +1038,6 @@
   "cwrcjnu1": {
     "message": "[Ŧŭŭƞḗḗ īīƞ Ƥřǿǿǿǿƒ]",
     "source": "5992ee8c"
-  },
-  "cwz3qe49": {
-    "message": "[ǿǿŧħḗḗř]",
-    "source": "d9298a10"
   },
   "cx12julx": {
     "message": "[ŬŬşḗḗḓ]",
@@ -2071,10 +2063,6 @@
     "message": "[Ķḗḗẏẏẇǿǿřḓ ƈȧȧƞƞīīƀȧȧŀīīẑȧȧŧīīǿǿƞ ȧȧŀḗḗřŧş]",
     "source": "5acebf30"
   },
-  "flcyt4jr": {
-    "message": "[ƞḗḗɠȧȧŧīīṽḗ]",
-    "source": "09f04951"
-  },
   "fle5nfrx": {
     "message": "[Şŧḗḗḗƥş ŧħȧȧȧŧ {steps}]",
     "source": "629b8835"
@@ -2156,8 +2144,8 @@
     "source": "486e7199"
   },
   "ft0s9mqn": {
-    "message": "[{builder} · {sections,plural,one{# şḗḗƈŧīīǿǿƞ} other{# şḗḗḗƈŧīīǿǿƞş}}, {matched, number} ẇīīīŧħ ȧȧȧ ḿȧȧȧŧƈħīīƞɠ şḗḗƈŧīīǿǿƞ ŧẏẏƥḗḗ{started,select,other{} yes{ · şŧȧȧȧřŧḗḗḗḓ}}]",
-    "source": "1f3c6a76"
+    "message": "[{builder} · {sections,plural,one{# şḗḗƈŧīīǿǿƞ} other{# şḗḗḗƈŧīīǿǿƞş}}, {matched,plural,other{# ẇīīīŧħ ȧȧȧ ḿȧȧȧŧƈħīīƞɠ şḗḗƈŧīīǿǿƞ ŧẏẏƥḗḗ}}{started,select,other{} yes{ · şŧȧȧȧřŧḗḗḗḓ}}]",
+    "source": "4daf4088"
   },
   "ft8pjwqg": {
     "message": "[Şḗḗŧ]",
@@ -2196,8 +2184,8 @@
     "source": "c8151a8b"
   },
   "fwxydyyt": {
-    "message": "[Ƞȧȧȧḿḗḗ ǿǿƒ ŧħḗḗ {role} ƈǿǿŀǿǿř]",
-    "source": "047d4064"
+    "message": "[Ƞȧȧȧḿḗḗ ǿǿƒ ŧħḗḗ {role,select,accent{ȧȧƈƈḗḗƞŧ} accentStrong{ȧȧȧƈƈḗḗḗƞŧ, ƥřḗḗşşḗḗḓ} accentText{ŧḗḗḗẋŧ ǿǿǿƞ ȧȧƈƈḗḗƞŧ} background{ƀȧȧȧƈķɠřǿǿŭŭƞḓ} border{ŀīīƞḗḗş} inverseBackground{ḓȧȧȧřķ ɠřǿǿŭŭƞḓ} inverseText{ŧḗḗḗẋŧ ǿǿǿƞ ḓȧȧřķ} negative{ƞḗḗɠȧȧŧīīṽḗ} notice{ƞǿǿŧīīƈḗ} other{ǿǿŧħḗḗř} positive{ƥǿǿşīīŧīīṽḗ} surface{şŭŭřƒȧȧƈḗḗ} surfaceMuted{ḿŭŭŧḗḗḓ şŭŭřƒȧȧƈḗḗ} text{ŧḗḗḗẋŧ} textMuted{ḿŭŭŭŧḗḗḓ ŧḗḗẋŧ}} ƈǿǿŀǿǿř]",
+    "source": "39491078"
   },
   "fxesepai": {
     "message": "[{key} ǿǿǿƥḗḗḗƞş ŧħḗḗḗ ḗḗḗḓīīīŧǿǿǿř ẇīīŧħ ẏẏǿǿŭŭř řḗḗɋŭŭḗḗşŧ · ƞǿǿŧħīīƞɠ ƈħȧȧƞɠḗḗş ŭŭƞŧīīŀ ȧȧƞ ḗḗḓīīŧǿǿř ǿǿř ǿǿẇƞḗḗř ƥŭŭƀŀīīşħḗḗş]",
@@ -3727,10 +3715,6 @@
     "message": "[ẎẎẎǿǿǿŭŭŭř ƈħȧȧȧƞɠḗḗḗş ȧȧȧřḗḗḗ şȧȧƒḗḗ — ƞǿǿŧħīīƞɠ ẇȧȧş ŀǿǿşŧ. Řḗḗŀǿǿȧȧḓ ŧħḗḗ şƈřḗḗḗḗƞ, ǿǿř ɠǿǿ ƀȧȧƈķ ȧȧƞḓ ŧřẏẏ ȧȧɠȧȧīīƞ.]",
     "source": "dee44790"
   },
-  "k1wh0k7i": {
-    "message": "[ȧȧȧƈƈḗḗḗƞŧ, ƥřḗḗşşḗḗḓ]",
-    "source": "37b61758"
-  },
   "k2jci50v": {
     "message": "[Ƒȧȧȧşŧḗḗḗşŧ, ƈħḗḗḗȧȧȧƥḗḗḗşŧ; ƒīīīƞḗḗ ƒǿǿř şḿȧȧŀŀ ŧḗḗẋŧ ƈħȧȧƞɠḗḗş]",
     "source": "212a9f2b"
@@ -4091,10 +4075,6 @@
     "message": "[Ƞǿǿǿŧ ƞǿǿẇ]",
     "source": "a0e63d7c"
   },
-  "kwsmxjrd": {
-    "message": "[ḿŭŭŭŧḗḗḓ ŧḗḗẋŧ]",
-    "source": "eddaae8b"
-  },
   "kxupxw3r": {
     "message": "[Řḗḗḿǿǿṽḗḗ {name} ƒřǿǿǿḿ ŧħīīīş ȧȧȧƥƥ?]",
     "source": "21cddc06"
@@ -4339,10 +4319,6 @@
     "message": "[Ɓŀǿǿǿƈķḗḗḓ]",
     "source": "18f2a094"
   },
-  "lfexrvgf": {
-    "message": "[ƞǿǿŧīīƈḗ]",
-    "source": "9368a7d2"
-  },
   "lfkau8fw": {
     "message": "[ǾǾƥḗḗƞ ȧȧ ƒǿǿŀḓḗḗř]",
     "source": "fd94cbb4"
@@ -4486,10 +4462,6 @@
   "lto7jdc7": {
     "message": "[Ŧħīīīş şīīīŧḗḗ’ş ǿǿẇƞ ɠǿǿǿǿɠŀḗḗ ƈŀǿǿŭŭḓ ķḗḗẏẏ]",
     "source": "fca6eadb"
-  },
-  "lu1d8971": {
-    "message": "[ḿŭŭŧḗḗḓ şŭŭřƒȧȧƈḗḗ]",
-    "source": "43512e30"
   },
   "lufywjw3": {
     "message": "[ȦȦŀŀǿǿẇ]",
@@ -4912,8 +4884,8 @@
     "source": "ca8f6f42"
   },
   "n8tftmz4": {
-    "message": "[Ƞǿǿǿƞḗḗ ǿǿƒ īīŧ īīş ẇȧȧīīŧīīƞɠ īīƞ Ƥřǿǿǿǿƒ ȧȧƞẏẏ ḿǿǿřḗḗ: {total,plural,one{# ḗḗƞŧřẏẏ} other{# ḗḗƞŧřīīḗḗş}}, {published, number} ƥŭŭŭƀŀīīīşħḗḗḓ ȧȧƞḓ {discarded, number} ḓīīīşƈȧȧřḓḗḗḓ.]",
-    "source": "b0215b8f"
+    "message": "[Ƞǿǿǿƞḗḗ ǿǿƒ īīŧ īīş ẇȧȧīīŧīīƞɠ īīƞ Ƥřǿǿǿǿƒ ȧȧƞẏẏ ḿǿǿřḗḗ: {total,plural,one{# ḗḗƞŧřẏẏ} other{# ḗḗƞŧřīīḗḗş}}, {published,plural,other{# ƥŭŭŭƀŀīīşħḗḗḓ}} ȧȧȧƞḓ {discarded,plural,other{# ḓīīīşƈȧȧřḓḗḗḓ}}.]",
+    "source": "359bfec6"
   },
   "n8to1khu": {
     "message": "[Ƈřḗḗȧȧŧḗ]",
@@ -5163,10 +5135,6 @@
     "message": "[{count,plural,other{ŭŭƥḓȧȧŧḗḗḓ} =1{ŭŭƥḓȧȧŧḗḗḓ}}]",
     "source": "34af5ca5"
   },
-  "o2npxcgn": {
-    "message": "[şŭŭřƒȧȧƈḗḗ]",
-    "source": "763cdc62"
-  },
   "o47lhq0v": {
     "message": "[{count,plural,one{# ƥȧȧȧɠḗḗḗ ẇȧȧş ŀḗḗƒŧ ȧȧş īīŧ īīş} other{# ƥȧȧȧɠḗḗş ẇḗḗřḗḗ ŀḗḗƒŧ ȧȧş ŧħḗḗẏẏ ȧȧřḗḗ}}]",
     "source": "17f8e6ce"
@@ -5406,10 +5374,6 @@
   "oojw8ca9": {
     "message": "[Ƞǿǿǿ şīīīŧḗḗş ḿȧȧŧƈħ.]",
     "source": "d7121483"
-  },
-  "oojwjdzg": {
-    "message": "[ḓȧȧȧřķ ɠřǿǿŭŭƞḓ]",
-    "source": "8dccb684"
   },
   "oplnauhr": {
     "message": "[{count,plural,one{Řḗḗṽīīḗḗẇ # ƈħȧȧȧƞɠḗḗ īīƞ Ƥřǿǿǿǿƒ} other{Řḗḗṽīīḗḗẇ # ƈħȧȧȧƞɠḗḗḗş īīƞ Ƥřǿǿǿǿƒ}}]",
@@ -6155,10 +6119,6 @@
     "message": "[ĪĪĪŧş şŧẏẏẏŀḗḗḗş ȧȧƞḓ ẇǿǿřḓş řḗḗȧȧḓ ȧȧş ḿȧȧŧḗḗřīīȧȧŀ.]",
     "source": "27e1ca11"
   },
-  "qnccudp3": {
-    "message": "[ŧḗḗḗẋŧ ǿǿǿƞ ȧȧƈƈḗḗƞŧ]",
-    "source": "894714c4"
-  },
   "qnmd4rs5": {
     "message": "[Ṽḗḗḗřşīīīǿǿǿƞş ǿǿǿƒ ŧħīīīş şīīŧḗḗ ẇīīŀŀ ƀḗḗ řḗḗƈǿǿřḓḗḗḓ ŭŭƞḓḗḗř ŧħȧȧŧ ƞȧȧḿḗḗ]",
     "source": "a6c9d516"
@@ -6675,10 +6635,6 @@
     "message": "[ȦȦȦƞ ǿǿǿẇƞḗḗḗř ǿǿƒ ŧħīīş ḗḗḓīīŧǿǿř ƈȧȧƞ şḗḗḗḗ ẇħẏẏ ŧħḗḗřḗḗ.]",
     "source": "9fbd2e01"
   },
-  "rzaiys1r": {
-    "message": "[ƥǿǿşīīŧīīṽḗ]",
-    "source": "afa6e9ab"
-  },
   "rzkuydn9": {
     "message": "[Şŧȧȧȧřŧīīīƞɠ…]",
     "source": "bbe5fc3b"
@@ -7024,8 +6980,8 @@
     "source": "479e0609"
   },
   "sz22dxz0": {
-    "message": "[{pending,plural,one{# ḗḗḗƞŧřẏẏ īīş} other{# ḗḗƞŧřīīḗḗş ȧȧřḗḗ}} şŧīīīŀŀ ẇȧȧȧīīīŧīīƞɠ ŧħḗḗřḗḗ; {outcome,select,both{{published, number} ƥŭŭŭƀŀīīīşħḗḗḓ ȧȧƞḓ {discarded, number} ḓīīīşƈȧȧřḓḗḗḓ} other{{discarded, number} ḓīīīşƈȧȧřḓḗḗḓ} published{{published, number} ƥŭŭŭƀŀīīşħḗḗḓ}}.]",
-    "source": "edfd1d92"
+    "message": "[{pending,plural,one{# ḗḗḗƞŧřẏẏ īīş} other{# ḗḗƞŧřīīḗḗş ȧȧřḗḗ}} şŧīīīŀŀ ẇȧȧȧīīīŧīīƞɠ ŧħḗḗřḗḗ; {outcome,select,both{{published,plural,other{# ƥŭŭŭƀŀīīşħḗḗḓ}} ȧȧȧƞḓ {discarded,plural,other{# ḓīīīşƈȧȧřḓḗḗḓ}}} other{{discarded,plural,other{# ḓīīīşƈȧȧřḓḗḗḓ}}} published{{published,plural,other{# ƥŭŭŭƀŀīīşħḗḗḓ}}}}.]",
+    "source": "099ac5b9"
   },
   "szaddb2i": {
     "message": "[Ƈǿǿǿƞŧřīīīƀŭŭŭŧḗḗḗş ȧȧȧ şḗḗḗȧȧȧřƈħȧȧȧƀŀḗḗḗ ḓȧȧȧŧȧȧ şǿǿŭŭřƈḗḗ ƒǿǿř ƒǿǿřḿ ƒīīḗḗŀḓş şǿǿ ḗḗḓīīŧǿǿřş ƈȧȧƞ řḗḗƒḗḗřḗḗƞƈḗḗ ƥřǿǿḓŭŭƈŧş, ŀǿǿƈȧȧŧīīǿǿƞş, ǿǿř ḗḗṽḗḗƞŧş şŧǿǿřḗḗḓ īīƞ ȦȦīīřŧȧȧƀŀḗḗ ẇīīŧħǿǿŭŭŧ ƈǿǿƥẏẏ-ƥȧȧşŧīīƞɠ ĪĪḒş.]",
@@ -7216,8 +7172,8 @@
     "source": "454b91af"
   },
   "tev5wyij": {
-    "message": "[{text} ǿǿǿƞ {ground}]",
-    "source": "70522dde"
+    "message": "[{text} ǿǿǿƞ {ground,select,accent{ȧȧƈƈḗḗƞŧ} accentStrong{ȧȧȧƈƈḗḗḗƞŧ, ƥřḗḗşşḗḗḓ} accentText{ŧḗḗḗẋŧ ǿǿǿƞ ȧȧƈƈḗḗƞŧ} background{ƀȧȧȧƈķɠřǿǿŭŭƞḓ} border{ŀīīƞḗḗş} inverseBackground{ḓȧȧȧřķ ɠřǿǿŭŭƞḓ} inverseText{ŧḗḗḗẋŧ ǿǿǿƞ ḓȧȧřķ} negative{ƞḗḗɠȧȧŧīīṽḗ} notice{ƞǿǿŧīīƈḗ} other{ǿǿŧħḗḗř} positive{ƥǿǿşīīŧīīṽḗ} surface{şŭŭřƒȧȧƈḗḗ} surfaceMuted{ḿŭŭŧḗḗḓ şŭŭřƒȧȧƈḗḗ} text{ŧḗḗḗẋŧ} textMuted{ḿŭŭŭŧḗḗḓ ŧḗḗẋŧ}}]",
+    "source": "4fd814b5"
   },
   "tewx45o7": {
     "message": "[Ŧīīīŧŀḗḗḗ ȧȧȧƞḓ ḓḗḗḗşƈřīīīƥŧīīǿǿƞ ȧȧş ŧħḗḗ ƥȧȧɠḗḗ şḗḗƞḓş ŧħḗḗḿ.]",
@@ -7927,10 +7883,6 @@
     "message": "[ḖḖȧȧşẏẏ ŧǿǿ řḗḗȧḓ]",
     "source": "dc7a6ca6"
   },
-  "v7zl4ld8": {
-    "message": "[ȧȧƈƈḗḗƞŧ]",
-    "source": "a3a7f053"
-  },
   "v822jvqp": {
     "message": "[Ƞǿǿǿŧ şȧȧṽḗḗḓ]",
     "source": "22b3467c"
@@ -7990,10 +7942,6 @@
   "vbzdpufs": {
     "message": "[ȦȦȦḓḓ…]",
     "source": "aa2dcdf5"
-  },
-  "vc316i4q": {
-    "message": "[ŧḗḗḗẋŧ]",
-    "source": "982d9e3e"
   },
   "vc61qjxg": {
     "message": "[Ƈħḗḗḗƈķīīīƞɠ ŧħḗḗ řḗḗƥǿǿşīīŧǿǿřẏẏ…]",
@@ -8106,10 +8054,6 @@
   "vn26lo4i": {
     "message": "[{count,plural,other{ƥǿǿǿşŧş} =1{ƥǿǿǿşŧ}}]",
     "source": "b0d74000"
-  },
-  "vn980ax7": {
-    "message": "[ƀȧȧȧƈķɠřǿǿŭŭƞḓ]",
-    "source": "89b91df1"
   },
   "vnbb0m4m": {
     "message": "[Ƥŭŭŭƀŀīīşħīīƞɠ]",
@@ -8366,10 +8310,6 @@
   "wcyp3vw8": {
     "message": "[Ƈǿǿǿḿḗḗḗş ẇīīŧħ ŧħḗḗ ȧȧƥƥ]",
     "source": "e508576c"
-  },
-  "wczvq07e": {
-    "message": "[ŧḗḗḗẋŧ ǿǿǿƞ ḓȧȧřķ]",
-    "source": "d9428236"
   },
   "wdr84m4f": {
     "message": "[ȦȦƒŧḗḗř]",
@@ -8642,10 +8582,6 @@
   "x3p5vz8w": {
     "message": "[Řḗḗṽīīḗḗẇ īīƞ Ƥřǿǿǿǿƒ]",
     "source": "14f72514"
-  },
-  "x454o7qx": {
-    "message": "[ẎẎẎǿǿŭŭř ẆǿǿřḓƤřḗḗşş şīīŧḗḗ īīş ħḗḗřḗḗ]",
-    "source": "efbac30f"
   },
   "x45bju3l": {
     "message": "[ŬŬƥ ŧǿǿ ḓȧȧŧḗḗ]",
@@ -9028,8 +8964,8 @@
     "source": "c716e5b0"
   },
   "y7pkg60u": {
-    "message": "[~{input, number} īīīƞƥŭŭŭŧ / ~{output, number} ǿǿǿŭŭŭŧƥŭŭŧ ŧǿǿķḗḗƞş · ~{credits,plural,one{# ƈřḗḗḗḓīīŧ} other{# ƈřḗḗḗḓīīŧş}} ḗḗḗɋŭŭīīṽȧȧŀḗḗƞŧ · {model}]",
-    "source": "7d347f7d"
+    "message": "[~{input,plural,other{# īīƞƥŭŭŧ}} / ~{output,plural,other{# ǿǿǿŭŭŧƥŭŭŧ ŧǿǿķḗḗƞş}} · ~{credits,plural,one{# ƈřḗḗḗḓīīŧ} other{# ƈřḗḗḗḓīīŧş}} ḗḗḗɋŭŭīīṽȧȧŀḗḗƞŧ · {model}]",
+    "source": "34257c32"
   },
   "y84a4a4g": {
     "message": "[īīīƞ ŧħḗḗ şīīŧḗḗ, {file}]",
@@ -9068,8 +9004,8 @@
     "source": "0d21bd52"
   },
   "yapz58x0": {
-    "message": "[Şȧȧṽḗḗḓ {cost} (~{tokens, number} ŧǿǿǿķḗḗḗƞş) ƒřǿǿǿḿ {count,plural,one{# ḿḗḗḗḿǿǿřẏẏ ḿȧȧŧƈħ} other{# ḿḗḗḗḿǿǿřẏẏ ḿȧȧŧƈħḗḗş}}.]",
-    "source": "b3d2c066"
+    "message": "[Şȧȧṽḗḗḓ {cost} (~{tokens,plural,other{# ŧǿǿǿķḗḗƞş}}) ƒřǿǿǿǿḿ {count,plural,one{# ḿḗḗḗḿǿǿřẏẏ ḿȧȧŧƈħ} other{# ḿḗḗḗḿǿǿřẏẏ ḿȧȧŧƈħḗḗş}}.]",
+    "source": "552d9a88"
   },
   "ybc81uid": {
     "message": "[Ɓřǿǿǿķḗḗḗƞ 404 ŧȧȧȧřɠḗḗŧş]",
@@ -9644,8 +9580,8 @@
     "source": "69bca5ae"
   },
   "zpat2kb5": {
-    "message": "[ǾǾǾƒ ẇħȧȧȧŧ īīīŧ ƀřǿǿŭŭɠħŧ, {published, number} ƥŭŭŭƀŀīīīşħḗḗḓ ȧȧƞḓ {discarded, number} ḓīīīşƈȧȧřḓḗḗḓ.]",
-    "source": "1dec2257"
+    "message": "[ǾǾǾƒ ẇħȧȧȧŧ īīīŧ ƀřǿǿŭŭɠħŧ, {published,plural,other{# ƥŭŭŭƀŀīīşħḗḗḓ}} ȧȧȧƞḓ {discarded,plural,other{# ḓīīīşƈȧȧřḓḗḗḓ}}.]",
+    "source": "90db7929"
   },
   "zpp5dyn5": {
     "message": "[Ŧħȧȧȧŧ ƒīīīŀḗḗḗ ƈȧȧƞ’ŧ ƀḗḗ ȧȧḓḓḗḗḓ]",

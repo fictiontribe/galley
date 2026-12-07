@@ -143,8 +143,9 @@ export function pluginScriptEntry(entry: ScriptEntry, integration: CatalogScript
     label: integration.name,
     settings,
     note: currentIntl().formatMessage(
-      /* i18n: The note saved with a script added from a plugin, shown under it in the Scripts list (it is written into
-         the site's settings, in the language the app shows then). {plugin} is the plugin's name, like "Example plugin". */
+      /* i18n: The note saved with a script added from a plugin, shown under it in the Scripts list. It is written into
+         the site's scripts file (src/data/scripts.json), where colleagues read it too, in the language the app shows
+         then. {plugin} is the plugin's name, like "Example plugin". */
       { id: "rrub5jbp", defaultMessage: "Added from the plugin {plugin}." },
       { plugin: pluginLabel },
     ),
