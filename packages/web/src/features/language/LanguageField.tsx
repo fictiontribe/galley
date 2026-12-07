@@ -34,8 +34,8 @@ function languageChoices(unchosen: string, chosen: AppLanguage | null): SelectOp
   return [{ value: UNCHOSEN, label: unchosen }, ...listed.map((language) => ({ value: language, label: LANGUAGE_NAMES[language], lang: language }))];
 }
 
-// i18n: Heading of the section in App settings and Your account where the language of the app’s own
-// screens is chosen.
+/* i18n: Heading of the section in App settings and Your account where the language of the app’s own
+   screens is chosen. */
 const HEADING = message({ id: "umik493o", defaultMessage: "Language" });
 
 /** The person's own language: App settings in local mode, Your account on a hosted install. */
@@ -49,14 +49,14 @@ export function LanguageField() {
   const [mark, saved] = useSavedMark();
   const unchosen = installDefault
     ? intl.formatMessage(
-        // i18n: First choice in the Language setting in Your account: the language an owner set for
-        // everyone who hasn't chosen. {language} is its own name (for example “Español”).
+        /* i18n: First choice in the Language setting in Your account: the language an owner set for
+           everyone who hasn't chosen. {language} is its own name (for example “Español”). */
         { id: "dwi4ruyn", defaultMessage: "This editor’s default ({language})" },
         { language: LANGUAGE_NAMES[installDefault] },
       )
     : intl.formatMessage(
-        // i18n: First choice in the Language setting: follow the languages the browser asks for.
-        // {language} is the language that gives, in its own name (for example “Русский”).
+        /* i18n: First choice in the Language setting: follow the languages the browser asks for.
+           {language} is the language that gives, in its own name (for example “Русский”). */
         { id: "zugev5f3", defaultMessage: "Same as my browser ({language})" },
         { language: LANGUAGE_NAMES[resolveLanguage({ own: null, installDefault: null }, navigator.languages)] },
       );
@@ -109,8 +109,8 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
       // i18n: Label of the hosted install's default language in App settings, for owners.
       label={intl.formatMessage({ id: "lvmrdszi", defaultMessage: "Default language for this editor" })}
       aside={mark}
-      // i18n: Hint under the default language in App settings on a hosted install. Your account is
-      // the screen where each person sets their own.
+      /* i18n: Hint under the default language in App settings on a hosted install. Your account is
+         the screen where each person sets their own. */
       hint={intl.formatMessage({
         id: "p97plfhh",
         defaultMessage: "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",

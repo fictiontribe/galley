@@ -65,8 +65,8 @@ function OverrideHint({ overridden, detected, onClear, hint }: { overridden: boo
     <>
       {detected
         ? intl.formatMessage(
-            // i18n: Under a Site settings field whose value was changed: what Galley found in the
-            // site itself. {value} is an address, command, port or path, shown in code type.
+            /* i18n: Under a Site settings field whose value was changed: what Galley found in the
+               site itself. {value} is an address, command, port or path, shown in code type. */
             {
               id: "y097jq4m",
               defaultMessage: "Detected: <code>{value}</code>",
@@ -88,16 +88,16 @@ function PublishModeChoice({ value, detected, onChange }: { value: PublishMode |
   const options: Array<{ mode: PublishMode; title: string; body: string }> = [
     {
       mode: "commit",
-      // i18n: Publishing choice in Site settings: the Publish button puts changes live at once.
-      // Publish is a glossary term.
+      /* i18n: Publishing choice in Site settings: the Publish button puts changes live at once.
+         Publish is a glossary term. */
       title: intl.formatMessage({ id: "a5hi8cii", defaultMessage: "Publish directly" }),
       // i18n: Explains the Publish directly choice in Site settings.
       body: intl.formatMessage({ id: "tqyzcpgp", defaultMessage: "Pressing Publish makes changes live straight away." }),
     },
     {
       mode: "pull-request",
-      // i18n: Publishing choice in Site settings: the Publish button sends changes to a developer
-      // to approve (a pull request).
+      /* i18n: Publishing choice in Site settings: the Publish button sends changes to a developer
+         to approve (a pull request). */
       title: intl.formatMessage({ id: "f5uk3b8p", defaultMessage: "Send for review" }),
       // i18n: Explains the Send for review choice in Site settings.
       body: intl.formatMessage({ id: "sw88emg9", defaultMessage: "Pressing Publish sends the changes to a developer, who approves them before they go live." }),
@@ -172,9 +172,9 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         // i18n: Toast title after saving Site settings.
         title: intl.formatMessage({ id: "k81p3xtm", defaultMessage: "Settings saved" }),
         body: intl.formatMessage(
-          // i18n: Toast after saving Site settings. A collection is a kind of content (pages,
-          // posts, products). The settings file is galley.config.json; Proof lists changes waiting
-          // to be published.
+          /* i18n: Toast after saving Site settings. A collection is a kind of content (pages,
+             posts, products). The settings file is galley.config.json; Proof lists changes waiting
+             to be published. */
           {
             id: "hb7olqwl",
             defaultMessage: "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
@@ -198,8 +198,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         <Group
           // i18n: Site settings section with the site's web addresses.
           title={intl.formatMessage({ id: "sb3ipix7", defaultMessage: "Addresses" })}
-          // i18n: Under the Addresses heading in Site settings. Staging is a test copy of the site;
-          // Proof lists changes waiting to be published.
+          /* i18n: Under the Addresses heading in Site settings. Staging is a test copy of the site;
+             Proof lists changes waiting to be published. */
           description={intl.formatMessage({
             id: "bs2t13am",
             defaultMessage: "Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.",
@@ -245,8 +245,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           <Toggle
             checked={draft.ai?.allowBuild ?? model.ai.allowBuild}
             onChange={(checked) => set(["ai", "allowBuild"], checked === model.ai.allowBuild && draft.ai?.allowBuild === undefined ? undefined : checked)}
-            // i18n: Switch in Site settings. Build mode is a glossary term: the assistant may
-            // change the site's design and code.
+            /* i18n: Switch in Site settings. Build mode is a glossary term: the assistant may
+               change the site's design and code. */
             label={intl.formatMessage({ id: "a7zao9y2", defaultMessage: "Allow build mode" })}
             // i18n: Explains the Allow build mode switch in Site settings. Owners is a role.
             description={intl.formatMessage({
@@ -265,16 +265,16 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         <form className="app-settings__sections" onSubmit={save}>
           <Group
             id="preview"
-            // i18n: Site settings section about how the site's preview (its own dev server) is
-            // started. A noun.
+            /* i18n: Site settings section about how the site's preview (its own dev server) is
+               started. A noun. */
             title={intl.formatMessage({ id: "gy3x87er", defaultMessage: "Preview" })}
             // i18n: Under the Preview heading in Site settings.
             description={intl.formatMessage({ id: "udxi6yrj", defaultMessage: "How the site’s own dev server is started for the preview." })}
           >
             <div className="app-form-row app-form-row--wide-first">
               <Field
-                // i18n: Site settings field: the command that starts the site's dev server, such as
-                // npm run dev.
+                /* i18n: Site settings field: the command that starts the site's dev server, such as
+                   npm run dev. */
                 label={intl.formatMessage({ id: "bgtvnc41", defaultMessage: "Start command" })}
                 hint={<OverrideHint overridden={draft.dev?.command !== undefined} detected={model.dev?.command} onClear={() => set(["dev", "command"], undefined)} />}
               >
@@ -345,8 +345,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Group>
 
           <Group
-            // i18n: Site settings section: files the AI assistant reads first, such as a style
-            // guide.
+            /* i18n: Site settings section: files the AI assistant reads first, such as a style
+               guide. */
             title={intl.formatMessage({ id: "pr2wvbsm", defaultMessage: "Assistant instructions" })}
             // i18n: Under the Assistant instructions heading in Site settings.
             description={intl.formatMessage({
@@ -379,8 +379,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Group>
 
           <Group
-            // i18n: Site settings section showing the site's settings file (galley.config.json) as
-            // it will be saved.
+            /* i18n: Site settings section showing the site's settings file (galley.config.json) as
+               it will be saved. */
             title={intl.formatMessage({ id: "b0eg15fc", defaultMessage: "Settings file" })}
             // i18n: Under the Settings file heading in Site settings.
             description={intl.formatMessage({
@@ -403,8 +403,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
                 {Object.keys(draft).length > 0
                   ? JSON.stringify(draft, null, 2)
                   : intl.formatMessage(
-                      // i18n: Shown in place of the settings file's JSON when nothing differs from
-                      // what was detected. {empty} is an empty JSON object, “{}”, shown as is.
+                      /* i18n: Shown in place of the settings file's JSON when nothing differs from
+                         what was detected. {empty} is an empty JSON object, “{}”, shown as is. */
                       {
                         id: "brsrayr2",
                         defaultMessage: "{empty}  — everything comes from what was detected",
@@ -472,8 +472,8 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
 export function SiteSettingsScreen() {
   const intl = useIntl();
   const { siteId = "" } = useParams();
-  // i18n: Name of the screen with one site's settings, worked out from the site and saved to its
-  // settings file. Breadcrumb, window title and heading.
+  /* i18n: Name of the screen with one site's settings, worked out from the site and saved to its
+     settings file. Breadcrumb, window title and heading. */
   const title = intl.formatMessage({ id: "l2mvkxmg", defaultMessage: "Site settings" });
   useTopBar({ crumbs: [{ label: title }] });
   const detail = useSite((s) => s.detail);
@@ -490,12 +490,12 @@ export function SiteSettingsScreen() {
       invalidate(keys.site(siteId));
       notify({
         tone: "success",
-        // i18n: Toast title after Detect again in Site settings: Galley looked through the site's
-        // files again.
+        /* i18n: Toast title after Detect again in Site settings: Galley looked through the site's
+           files again. */
         title: intl.formatMessage({ id: "x2wnoaoh", defaultMessage: "Site read again" }),
         body: intl.formatMessage(
-          // i18n: Toast after Detect again in Site settings. A collection is a kind of content
-          // (pages, posts, products).
+          /* i18n: Toast after Detect again in Site settings. A collection is a kind of content
+             (pages, posts, products). */
           {
             id: "igza3m5g",
             defaultMessage: "Found {collections, plural, one {# collection} other {# collections}} with {pages, plural, one {# page} other {# pages}}.",
@@ -532,8 +532,8 @@ export function SiteSettingsScreen() {
                 variant="secondary"
                 icon="refresh"
                 busy={detecting}
-                // i18n: The Detect again button in Site settings while Galley reads the site's
-                // files.
+                /* i18n: The Detect again button in Site settings while Galley reads the site's
+                   files. */
                 busyLabel={intl.formatMessage({ id: "xaicws1e", defaultMessage: "Reading the site" })}
                 onClick={() => void detect()}
               >

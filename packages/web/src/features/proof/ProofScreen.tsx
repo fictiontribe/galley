@@ -79,9 +79,9 @@ function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled
         body={
           last
             ? intl.formatMessage(
-                // i18n: Proof's empty state. {when} is how long ago, already in this language (for
-                // example “2 min ago”, “yesterday”, or a date); {author} is a person's name;
-                // {summary} is the first line of that version's description, as written.
+                /* i18n: Proof's empty state. {when} is how long ago, already in this language (for
+                   example “2 min ago”, “yesterday”, or a date); {author} is a person's name;
+                   {summary} is the first line of that version's description, as written. */
                 {
                   id: "euoralsh",
                   defaultMessage: "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",

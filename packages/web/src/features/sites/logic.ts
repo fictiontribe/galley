@@ -84,8 +84,8 @@ function chipWords(waiting: Waiting, intl: IntlShape): Pick<AttentionChip, "labe
   switch (waiting.kind) {
     case "missing":
       return {
-        // i18n: Chip on a site in the Sites list and switcher: the site's folder isn't where it
-        // was.
+        /* i18n: Chip on a site in the Sites list and switcher: the site's folder isn't where it
+           was. */
         label: intl.formatMessage({ id: "pjg6u3b8", defaultMessage: "Folder missing" }),
         // i18n: Tooltip of the Folder missing chip on a site.
         title: intl.formatMessage({ id: "np5zlo85", defaultMessage: "The site’s folder was moved or renamed. Nothing was deleted." }),

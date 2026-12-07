@@ -38,9 +38,9 @@ Run them in `packages/web`.
 ## Notes for translators
 
 Give each message a note: what it is (a button, a toast title, a screen reader label), where it
-shows, and what each value holds. Write it as a comment
-that starts with `i18n:`, right before the descriptor or the call that takes it, or above the
-property, JSX attribute, constant or `return` it is given to:
+shows, and what each value holds. Write it as a comment that starts with `i18n:`, right before
+the descriptor or the call that takes it, or above the property, JSX attribute, constant or
+`return` it is given to:
 
 ```tsx
 // i18n: Toast title after Discard all.
@@ -48,17 +48,19 @@ title: intl.formatMessage({ defaultMessage: "Changes discarded" }),
 
 label={/* i18n: Top bar button that opens Proof. */ intl.formatMessage({ defaultMessage: "Proof" })}
 
-// i18n: Where the Publish button would be, for a Contributor (who may not publish). Editor and
-// owner are roles.
+/* i18n: Where the Publish button would be, for a Contributor (who may not publish). Editor and
+   owner are roles. */
 export const NO_PUBLISH_LINE = message({ defaultMessage: "An editor or owner publishes." });
 ```
 
-The line comments right after the first one continue it (not a directive like
-`// eslint-disable-next-line`), and a JSDoc block that starts with `i18n:` works too. Extract puts the note in `en.json`, and
-the minifier drops the comment, so it never reaches the people using the app. Don't use a
-`description` field: it would ship to every one of them. The check fails on one (extract moves
-it into a comment), and on an `i18n:` comment that sits anywhere else, where no message would
-claim it.
+A note is one comment: one `//` line, or a `/* i18n: … */` block (a JSDoc block works too) when
+it needs more lines. A comment on the next line, like a `// TODO` or a directive, is not part of
+it. The marker is exactly `i18n:`, in lower case with the colon right after it; the check fails
+on `I18n:` or `i18n :`, which would otherwise be plain comments. Extract puts the note in
+`en.json`, and the minifier drops the comment, so it never reaches the people using the app.
+Don't use a `description` field: it would ship to every one of them. The check fails on one
+(extract moves it into a comment), and on an `i18n:` comment that sits anywhere else, where no
+message would claim it.
 
 ## Ids
 

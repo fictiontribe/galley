@@ -52,8 +52,9 @@ const propertyName = (name) => (name && (ts.isIdentifier(name) || ts.isStringLit
 
 /** Where an i18n comment starts, anywhere in a file (a JSDoc block included): each must belong to a descriptor. */
 const NOTE_START = /\/\/[ \t]*i18n:|\/\*[\s*]*i18n:/g;
-/** A line comment that tells a tool something, so it doesn't continue a note above it. */
-const DIRECTIVE = /^(?:@|eslint|prettier|biome|oxlint|i18n-ignore)/;
+/** Anything that looks like a note's marker, in any case and spacing: each must be written exactly `i18n:`. */
+const MARKER_LIKE = /\/\/[ \t]*i18n[ \t]*:|\/\*[\s*]*i18n[ \t]*:/gi;
+const MARKER = /^(?:\/\/[ \t]*|\/\*[\s*]*)i18n:$/;
 const NOTE_WIDTH = 100;
 
 /**
@@ -100,36 +101,32 @@ function noteAnchors(node, jsx) {
   return anchors;
 }
 
-/** The i18n comment right before the innermost anchor that has one, with the line comments that continue it. */
+/** The i18n comment right before the innermost anchor that has one. A note is that one comment: a comment on the next line is not part of it. */
 function findNote(text, anchors) {
   for (const anchor of anchors) {
-    const comments = commentsBefore(text, anchor);
-    const first = comments.findIndex((comment) => commentText(text, comment).startsWith("i18n:"));
-    if (first < 0) continue;
-    const parts = [comments[first]];
-    if (comments[first].kind === ts.SyntaxKind.SingleLineCommentTrivia) {
-      for (const comment of comments.slice(first + 1)) {
-        if (comment.kind !== ts.SyntaxKind.SingleLineCommentTrivia || DIRECTIVE.test(commentText(text, comment))) break;
-        parts.push(comment);
-      }
-    }
-    return { at: comments[first].pos, text: parts.map((part) => commentText(text, part)).join(" ").replace(/^i18n:\s*/, "") };
+    const note = commentsBefore(text, anchor).find((comment) => commentText(text, comment).startsWith("i18n:"));
+    if (note) return { at: note.pos, text: commentText(text, note).replace(/^i18n:\s*/, "") };
   }
   return undefined;
 }
 
-/** `// i18n: …` lines, wrapped at NOTE_WIDTH, each ending in a line break and `indent`. */
-function lineNote(note, indent) {
+/** A note written on its own lines at `indent`, ending in a line break and `indent`: `// i18n: …` when it fits in NOTE_WIDTH, else a `/* i18n: … *\/` block wrapped at it. */
+export function noteComment(note, indent) {
+  const single = `// i18n: ${note}`;
+  if (indent.length + single.length <= NOTE_WIDTH) return `${single}\n${indent}`;
   const lines = [];
-  let line = "// i18n:";
+  let line = "/* i18n:";
+  let words = 0;
   for (const word of note.split(" ")) {
-    if (indent.length + line.length + 1 + word.length > NOTE_WIDTH && line.length > "// i18n:".length) {
+    if (words > 0 && indent.length + line.length + 1 + word.length > NOTE_WIDTH) {
       lines.push(line);
-      line = "//";
+      line = "  ";
+      words = 0;
     }
     line += ` ${word}`;
+    words++;
   }
-  return [...lines, line].map((each) => `${each}\n${indent}`).join("");
+  return `${[...lines, `${line} */`].join(`\n${indent}`)}\n${indent}`;
 }
 
 /** @returns {Edit[]} The edits that take a description out of its field and write it as an i18n comment: on its own line above the innermost anchor that starts a line, else inline before the call (or the descriptor). */
@@ -140,7 +137,7 @@ function moveEdits(file, text, anchors, field, siblings, note) {
   for (const anchor of anchors) {
     const start = anchor.getStart(file);
     const indent = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
-    if (/^[ \t]*$/.test(indent)) return [removal, { start, end: start, text: lineNote(note, indent) }];
+    if (/^[ \t]*$/.test(indent)) return [removal, { start, end: start, text: noteComment(note, indent) }];
   }
   const start = anchors[Math.min(1, anchors.length - 1)].getStart(file);
   return [removal, { start, end: start, text: `/* i18n: ${note} */ ` }];
@@ -212,6 +209,9 @@ export function findDescriptors(sourceText, fileName) {
     ts.forEachChild(node, visit);
   };
   visit(file);
+  for (const { index, 0: marker } of sourceText.matchAll(MARKER_LIKE)) {
+    if (!MARKER.test(marker)) errors.push(`${fileName}:${lineAt(index)} write the note's marker as "i18n:", in lower case with the colon right after it, not ${JSON.stringify(marker)}`);
+  }
   for (const { index } of sourceText.matchAll(NOTE_START)) {
     if (!claimed.has(index)) errors.push(`${fileName}:${lineAt(index)} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to`);
   }
@@ -387,7 +387,7 @@ function sourceFiles(dir) {
 const scan = (dir) =>
   sourceFiles(dir).map((path) => {
     const text = readFileSync(join(dir, path), "utf8");
-    return { path, text, ...(text.includes("defaultMessage") || text.includes("i18n:") ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
+    return { path, text, ...(text.includes("defaultMessage") || /i18n[ \t]*:/i.test(text) ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
   });
 
 /** @returns {{ english: English, errors: string[] }} The descriptors with an id, merged by id; one id with two messages is an error. */

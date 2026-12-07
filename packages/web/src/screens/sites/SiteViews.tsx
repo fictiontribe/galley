@@ -294,8 +294,8 @@ export function GroupSection({
           {section.attention > 0 ? (
             <span className="sites-section__attention">
               {intl.formatMessage(
-                // i18n: Beside a group's site count on the Sites screen: how many of its sites have
-                // something waiting.
+                /* i18n: Beside a group's site count on the Sites screen: how many of its sites have
+                   something waiting. */
                 { id: "icnzqcaf", defaultMessage: "{count, plural, one {# needs attention} other {# need attention}}" },
                 { count: section.attention },
               )}

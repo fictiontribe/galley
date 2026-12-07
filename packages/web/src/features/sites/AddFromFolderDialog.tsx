@@ -131,8 +131,8 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
             label={
               fresh.length
                 ? intl.formatMessage(
-                    // i18n: Checkbox over the sites found in a folder (Add sites from a folder):
-                    // ticks or unticks them all.
+                    /* i18n: Checkbox over the sites found in a folder (Add sites from a folder):
+                       ticks or unticks them all. */
                     { id: "x3exne51", defaultMessage: "{count, plural, one {# new site found} other {# new sites found}}" },
                     { count: fresh.length },
                   )
@@ -142,8 +142,8 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
           {known > 0 ? (
             <span className="g-hint">
               {intl.formatMessage(
-                // i18n: Beside the sites found in a folder: how many of them the Sites list already
-                // has.
+                /* i18n: Beside the sites found in a folder: how many of them the Sites list already
+                   has. */
                 { id: "e2wehzk0", defaultMessage: "{count, plural, one {# site already in your list} other {# sites already in your list}}" },
                 { count: known },
               )}
@@ -172,8 +172,8 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
         {result.skippedLinks > 0 ? (
           <p className="g-hint">
             {intl.formatMessage(
-              // i18n: Under the sites found in a folder: shortcuts (symbolic links) to other
-              // folders the search left alone.
+              /* i18n: Under the sites found in a folder: shortcuts (symbolic links) to other
+                 folders the search left alone. */
               { id: "gdaatomy", defaultMessage: "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}" },
               { count: result.skippedLinks },
             )}
@@ -231,8 +231,8 @@ export function addedMessage(result: AddSitesResult): { title: string; body: str
     : "No sites were added";
   const body = result.skipped.length
     ? intl.formatMessage(
-        // i18n: Toast body after adding sites from a folder. {reasons} is up to two “folder — why”
-        // notes from the server, as written.
+        /* i18n: Toast body after adding sites from a folder. {reasons} is up to two “folder — why”
+           notes from the server, as written. */
         {
           id: "m1ktouic",
           defaultMessage: "{count, plural, one {# folder skipped:} other {# folders skipped:}} {reasons}",

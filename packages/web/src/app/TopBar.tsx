@@ -42,8 +42,8 @@ export function HomeTopBar() {
       <IconButton
         icon="search"
         label={intl.formatMessage(
-          // i18n: Top bar button that opens the command palette. {shortcut} is its keyboard
-          // shortcut, such as ⌘ K.
+          /* i18n: Top bar button that opens the command palette. {shortcut} is its keyboard
+             shortcut, such as ⌘ K. */
           { id: "ypxh5m0x", defaultMessage: "Search and jump ({shortcut})" },
           { shortcut: `${keyName("mod")} K` },
         )}
@@ -61,8 +61,8 @@ const NO_FILES: FileChange[] = [];
 function describeFiles(names: string[], intl: IntlShape): string {
   if (names.length <= 3) return intl.formatList(names);
   const more = intl.formatMessage(
-    // i18n: Last item of a list of page names that was cut short, as in “Home page, About page, and
-    // 2 more”.
+    /* i18n: Last item of a list of page names that was cut short, as in “Home page, About page, and
+       2 more”. */
     { id: "mwtmpte1", defaultMessage: "{count, plural, one {# more} other {# more}}" },
     { count: names.length - 2 },
   );
@@ -75,15 +75,15 @@ function describeFiles(names: string[], intl: IntlShape): string {
  * short line; the whole sentence is its tooltip and what a screen reader
  * reads, and Proof's own page says it in full too.
  */
-// i18n: Where the Publish button would be, for a Contributor (who may not publish): tooltip and
-// screen reader text. Proof is the screen listing changes waiting to be published; Publish puts
-// them live. Editor and owner are roles.
+/* i18n: Where the Publish button would be, for a Contributor (who may not publish): tooltip and
+   screen reader text. Proof is the screen listing changes waiting to be published; Publish puts
+   them live. Editor and owner are roles. */
 export const NO_PUBLISH_LINE = message({
   id: "igcjse92",
   defaultMessage: "You can change the site and see Proof. An editor or owner publishes.",
 });
-// i18n: Short form of the note shown where the Publish button would be, for a Contributor. Editor
-// and owner are roles.
+/* i18n: Short form of the note shown where the Publish button would be, for a Contributor. Editor
+   and owner are roles. */
 export const NO_PUBLISH_SHORT = message({
   id: "lt3mh738",
   defaultMessage: "An editor or owner publishes.",
@@ -124,8 +124,8 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
             value={pending}
             quiet
             label={intl.formatMessage(
-              // i18n: Screen reader label of the count on the Proof button in the top bar: changes
-              // waiting to be checked in Proof.
+              /* i18n: Screen reader label of the count on the Proof button in the top bar: changes
+                 waiting to be checked in Proof. */
               { id: "zbw01jra", defaultMessage: "{count, plural, one {# change to proof} other {# changes to proof}}" },
               { count: pending },
             )}
@@ -162,14 +162,14 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         open={discardOpen}
         onClose={() => setDiscardOpen(false)}
         title={intl.formatMessage(
-          // i18n: Title of the dialog confirming Proof's Discard all: throws away every unpublished
-          // change.
+          /* i18n: Title of the dialog confirming Proof's Discard all: throws away every unpublished
+             change. */
           { id: "a1rsir9h", defaultMessage: "{count, plural, one {Discard # change?} other {Discard # changes?}}" },
           { count: pending },
         )}
         body={intl.formatMessage(
-          // i18n: Body of the dialog confirming Discard all. {pages} is a list of page names, such
-          // as “Home page, About page, and 2 more”.
+          /* i18n: Body of the dialog confirming Discard all. {pages} is a list of page names, such
+             as “Home page, About page, and 2 more”. */
           {
             id: "d9le4hzx",
             defaultMessage: "This removes your unpublished edits to {pages}. What’s already published stays as it is.",

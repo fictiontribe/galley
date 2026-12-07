@@ -114,8 +114,8 @@ export const A = message({ defaultMessage: "a" });
 const b = intl.formatMessage(/* i18n: Before the descriptor. */ { defaultMessage: "b" });
 const c = /* i18n: Before the call. */ intl.formatMessage({ defaultMessage: "c" });
 notify({
-  // i18n: Above the property,
-  // on two lines.
+  // i18n: Above the property.
+  // TODO: a plain comment on the next line is not part of the note.
   title: intl.formatMessage({ defaultMessage: "d" }),
 });
 const e = (
@@ -136,7 +136,7 @@ const h = intl.formatMessage({ defaultMessage: "h" });`;
         ["a", "A constant.", "comment"],
         ["b", "Before the descriptor.", "comment"],
         ["c", "Before the call.", "comment"],
-        ["d", "Above the property, on two lines.", "comment"],
+        ["d", "Above the property.", "comment"],
         ["e", "Above the attribute.", "comment"],
         ["f", "A block comment on two lines.", "comment"],
         ["g", "In the tag.", "comment"],
@@ -168,6 +168,21 @@ export default { defaultMessage: "e" } satisfies Descriptor;`;
       ],
       errors: [],
     });
+  });
+
+  it("fails on a marker in another case or spacing, which would otherwise be a plain comment", () => {
+    const source = `// I18n: Capital.
+const a = intl.formatMessage({ defaultMessage: "a" });
+const b = /* i18n : Space. */ intl.formatMessage({ defaultMessage: "b" });
+/** I18N: Shouting. */
+const c = message({ defaultMessage: "c" });
+// i18n-ignore: not a note
+const d = <p>{"Galley"}</p>;`;
+    expect(findDescriptors(source, "src/app/A.tsx").errors).toEqual([
+      'src/app/A.tsx:1 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "// I18n:"',
+      'src/app/A.tsx:3 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "/* i18n :"',
+      'src/app/A.tsx:4 write the note\'s marker as "i18n:", in lower case with the colon right after it, not "/** I18N:"',
+    ]);
   });
 
   it("leaves a tool's directive below a note out of it", () => {
@@ -224,8 +239,8 @@ const d = <FormattedMessage
   defaultMessage="d"
 />;`;
     const moved = moveDescriptions(source, findDescriptors(source, "src/app/A.tsx").descriptors);
-    expect(moved).toBe(`// i18n: A note long enough to wrap: it says where the message shows, what it is, and what each of
-// its values holds.
+    expect(moved).toBe(`/* i18n: A note long enough to wrap: it says where the message shows, what it is, and what each of
+   its values holds. */
 export const A = message({
   id: "aaaaaaa1",
   defaultMessage: "a",
