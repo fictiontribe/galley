@@ -139,7 +139,7 @@ certificates by itself. This is how this project's own website's editor runs,
 on a small Google Cloud VM.
 
 The files below pull the multi-arch image
-`ghcr.io/fictiontribe/galley:0.4.9` from GitHub Container Registry (published
+`ghcr.io/fictiontribe/galley:0.5.0` from GitHub Container Registry (published
 on each release for `linux/amd64` and `linux/arm64`). To build it locally from
 this repository instead, put your image's name on the `image:` line or pass it
 with `--image`:
@@ -183,7 +183,7 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
    name: galley-acme
    services:
      editor:
-       image: "ghcr.io/fictiontribe/galley:0.4.9"
+       image: "ghcr.io/fictiontribe/galley:0.5.0"
        restart: unless-stopped
        env_file: .env
        # Hardened: an ordinary user, nothing written outside /data and /tmp, no extra powers.
@@ -306,7 +306,7 @@ runs. It makes a fresh setup code, gives the install only its SHA-256, and
 prints the link once at the end.
 
 ```sh
-sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.4.9 --dry-run
+sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.0 --dry-run
 ```
 
 ```
@@ -320,13 +320,13 @@ Would create the install “acme” for git@github.com:example/acme-site.git at 
   network       galley-proxy  (created if it isn't there)
 
 Would run:
-  docker run --rm ghcr.io/fictiontribe/galley:0.4.9 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
+  docker run --rm ghcr.io/fictiontribe/galley:0.5.0 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
   docker network create galley-proxy            (if missing)
   docker compose -f ./galley-installs/proxy/compose.yaml up -d
   docker compose -f ./galley-installs/acme/compose.yaml up -d
   docker compose -f ./galley-installs/proxy/compose.yaml exec caddy caddy reload --config /etc/caddy/Caddyfile
 
-(The image ghcr.io/fictiontribe/galley:0.4.9 isn't on this server yet, so the files can't be shown; the real run pulls it.)
+(The image ghcr.io/fictiontribe/galley:0.5.0 isn't on this server yet, so the files can't be shown; the real run pulls it.)
 
 Then: point cms.example.com and its preview and live names at this server, and open the one-time setup link the real run prints.
 ```
@@ -2214,7 +2214,7 @@ Any server with Docker: the editor “acme”
   Editor:          https://cms.example.com
   Preview:         https://cms-preview.example.com
   Live comparison: https://cms-live.example.com
-  Runs:            ghcr.io/fictiontribe/galley:0.4.9
+  Runs:            ghcr.io/fictiontribe/galley:0.5.0
 
 Creates nothing on an account.
 

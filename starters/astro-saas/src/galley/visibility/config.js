@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The visibility data file — src/data/visibility.json unless the
 // integration names another — read, checked and given its defaults. Every
