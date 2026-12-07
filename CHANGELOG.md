@@ -155,7 +155,7 @@ entry says how.
   code files show line counts. Site home names pages the way Proof does.
 - Proof's **What changed** drops the wordless mark beside each change, and
   Proof drops its eyebrow and the "1 change" chip in the top bar; on Proof
-  only the title says it.
+  the title and the sidebar's count say it.
 - **Media** leads with **Upload**, shows a file's details once one is chosen,
   and says where new files are kept without the word "repository"; its
   storage button is **Storage settings**.
