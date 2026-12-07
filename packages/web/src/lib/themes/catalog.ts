@@ -9,6 +9,7 @@
  * Every one is checked before it is listed; one that fails is left out.
  */
 import { checkTheme, knownThemes, type PluginTheme, type ThemeFile } from "@galley/core/themes";
+import { currentIntl, message, type Descriptor } from "../intl";
 
 export type ThemeOrigin = "builtin" | "community" | "saved" | "plugin" | "mine";
 
@@ -27,12 +28,36 @@ export const COMMUNITY_THEMES: ThemeFile[] = Object.values(COMMUNITY_FILES)
   .map((check) => check.theme!)
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const ORIGIN_WORDS: Record<ThemeOrigin, string> = {
-  builtin: "Comes with the app",
-  community: "From the community",
-  saved: "Saved for everyone here",
-  plugin: "From a plugin",
-  mine: "Saved for me",
+const ORIGIN_MESSAGES = {
+  // i18n: Where a theme in the list comes from: it is one of the app's own (Quiet, Plate, Desk).
+  builtin: message({ defaultMessage: "Comes with the app" }),
+  // i18n: Where a theme in the list comes from: shared by other people in Galley's community folder.
+  community: message({ defaultMessage: "From the community" }),
+  // i18n: Where a theme in the list comes from: saved on this editor for everyone who signs in to it.
+  saved: message({ defaultMessage: "Saved for everyone here" }),
+  // i18n: Where a theme in the list comes from: added by a plugin.
+  plugin: message({ defaultMessage: "From a plugin" }),
+  // i18n: Where a theme in the list comes from: saved by the person signed in, for themselves only.
+  mine: message({ defaultMessage: "Saved for me" }),
+} satisfies Record<ThemeOrigin, Descriptor>;
+
+/** Where each theme comes from, in words. Each reads in the language showing when it is read. */
+export const ORIGIN_WORDS: Readonly<Record<ThemeOrigin, string>> = {
+  get builtin() {
+    return currentIntl().formatMessage(ORIGIN_MESSAGES.builtin);
+  },
+  get community() {
+    return currentIntl().formatMessage(ORIGIN_MESSAGES.community);
+  },
+  get saved() {
+    return currentIntl().formatMessage(ORIGIN_MESSAGES.saved);
+  },
+  get plugin() {
+    return currentIntl().formatMessage(ORIGIN_MESSAGES.plugin);
+  },
+  get mine() {
+    return currentIntl().formatMessage(ORIGIN_MESSAGES.mine);
+  },
 };
 
 /**

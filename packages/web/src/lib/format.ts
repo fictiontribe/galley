@@ -9,7 +9,7 @@
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { Collection } from "@galley/core/types";
-import { currentIntl, currentLanguage } from "./intl";
+import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
 
 /** The app is showing English words (the pseudo-language included): the voice guide's wording applies. */
@@ -86,18 +86,19 @@ export function relativeTime(value: number | string | Date, now: number = Date.n
   return english ? `${days} days ago` : pastIn(days, "day");
 }
 
+/** Intl's unit identifiers beside the English symbols: in another language Intl writes its own symbol. */
 const SIZE_UNITS = [
-  { symbol: "KB", unit: "kilobyte" },
-  { symbol: "MB", unit: "megabyte" },
-  { symbol: "GB", unit: "gigabyte" },
-  { symbol: "TB", unit: "terabyte" },
+  { symbol: "KB", /* i18n-ignore: an Intl unit identifier */ unit: "kilobyte" },
+  { symbol: "MB", /* i18n-ignore: an Intl unit identifier */ unit: "megabyte" },
+  { symbol: "GB", /* i18n-ignore: an Intl unit identifier */ unit: "gigabyte" },
+  { symbol: "TB", /* i18n-ignore: an Intl unit identifier */ unit: "terabyte" },
 ] as const;
 
 /** "214 KB", "1.6 MB" ("214 КБ" in Russian). Uses 1024 steps, like file browsers. */
 export function bytes(size: number): string {
   if (!Number.isFinite(size) || size < 0) return "";
   const english = inEnglish();
-  if (size < 1024) return english ? `${size} B` : currentIntl().formatNumber(size, { style: "unit", unit: "byte", unitDisplay: "short" });
+  if (size < 1024) return english ? `${size} B` : currentIntl().formatNumber(size, { style: "unit", /* i18n-ignore: an Intl unit identifier */ unit: "byte", unitDisplay: "short" });
   let value = size / 1024;
   let step = 0;
   while (value >= 1024 && step < SIZE_UNITS.length - 1) {
@@ -233,7 +234,17 @@ export function dirName(path: string): string {
   return at === -1 ? "" : trimmed.slice(0, at + 1);
 }
 
-/** What the site's own settings file (galley.config.json, at the site's root) is called wherever a person reads it. */
+/* i18n: What the site's own settings file (galley.config.json) is called wherever a person reads
+   it: in Proof, a publish note, the editor. The same words as the Site settings screen. */
+const SITE_SETTINGS_NAME = message({ defaultMessage: "Site settings" });
+// i18n: The name of a site's front page wherever the app lists pages (Proof, Site home, the editor).
+const HOME_PAGE = message({ defaultMessage: "Home page" });
+
+/**
+ * What the site's own settings file (galley.config.json, at the site's root) is called wherever a person reads it.
+ *
+ * @deprecated English only. `friendlyLabel(PRODUCT.configFile)` says it in the language showing.
+ */
 export const SITE_SETTINGS_LABEL = "Site settings";
 
 /**
@@ -242,16 +253,17 @@ export const SITE_SETTINGS_LABEL = "Site settings";
  * file → "Site settings" (never "Galley.config").
  */
 export function friendlyLabel(path: string): string {
-  if (path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (path === PRODUCT.configFile) return currentIntl().formatMessage(SITE_SETTINGS_NAME);
   const name = fileName(path).replace(/\.[^.]+$/, "");
-  if (name === "index" || name === "") return "Home";
+  // i18n: The name of a page whose file is the index of its folder (the front page of the site or of a section), when it has no title of its own.
+  if (name === "index" || name === "") return currentIntl().formatMessage({ defaultMessage: "Home" });
   const words = name.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** What a person calls the entry: "Home page" for a site's front page, else its title, shortened at a dash. */
 export function entryName(path: string, title: string | null | undefined): string {
-  if (/(^|\/)index\.[a-z0-9]+$/i.test(path) && /\/pages\/index\.|^src\/content\/index\.|^content\/_?index\./i.test(path)) return "Home page";
+  if (/(^|\/)index\.[a-z0-9]+$/i.test(path) && /\/pages\/index\.|^src\/content\/index\.|^content\/_?index\./i.test(path)) return currentIntl().formatMessage(HOME_PAGE);
   // A summary with no title of its own carries its path as one ("src/data/stockists.json"): that isn't a name.
   if (!title || title === path) return friendlyLabel(path);
   const short = title.split(/ [—–|·] /)[0] ?? title;
@@ -274,10 +286,10 @@ export interface NamedThing {
  */
 export function nameOf(thing: NamedThing, collections: readonly Pick<Collection, "kind" | "path" | "label">[] = []): string {
   const { path, title, url } = thing;
-  if (path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (path === PRODUCT.configFile) return currentIntl().formatMessage(SITE_SETTINGS_NAME);
   const data = path ? collections.find((collection) => collection.kind === "data" && collection.path === path) : undefined;
   if (data) return data.label;
-  if (url === "/") return "Home page";
+  if (url === "/") return currentIntl().formatMessage(HOME_PAGE);
   if (path) return entryName(path, title);
   if (title) return entryName("", title);
   return url ?? "";
