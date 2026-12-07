@@ -23,9 +23,10 @@ entry says how.
   Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
   Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,
   while Latin words, numbers and punctuation keep the brand fonts. The new
-  fonts come with Galley, and an English screen doesn't download them.
-  Japanese and Simplified Chinese use the system's Japanese or Chinese fonts,
-  and Japanese lines wrap between phrases rather than inside words.
+  fonts come with Galley, and an English screen loads them only where it
+  shows Cyrillic, as the Language menu does. Japanese and Simplified Chinese
+  use the system's Japanese or Chinese fonts, and in Chrome, Edge and the
+  Windows app Japanese lines wrap between phrases rather than inside words.
 
 ### Changed
 
