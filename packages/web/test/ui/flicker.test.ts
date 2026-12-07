@@ -8,19 +8,24 @@
  */
 import { readFileSync } from "node:fs";
 import { URL as NodeURL, fileURLToPath } from "node:url";
-import { createElement } from "react";
+import { createElement, type FunctionComponent } from "react";
 import { createRoot } from "react-dom/client";
+import { RawIntlProvider } from "react-intl";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PLATE, QUIET, checkTheme } from "@galley/core/themes";
 import type { MetaInfo, Settings } from "@galley/core/types";
 import { BrandEffects } from "@/app/BrandEffects";
 import { useLookOnPage } from "@/app/look";
+import { currentIntl } from "@/lib/intl";
 import { clearQueries, setQueryData } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { LOOK_COPY_KEY, useMyThemes, useThemeEdit } from "@/lib/stores/themes";
 import { UI_STORAGE_KEY, useUi } from "@/lib/stores/ui";
 import { keys } from "@/lib/sync";
+
+/** As App renders it: inside the provider of the app's words. */
+const inApp = (component: FunctionComponent) => createElement(RawIntlProvider, { value: currentIntl() }, createElement(component));
 
 const THEME_JS = readFileSync(fileURLToPath(new NodeURL("../../public/theme.js", import.meta.url)), "utf8");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -124,7 +129,7 @@ describe("useLookOnPage boot flicker & wipe prevention", () => {
     const root = createRoot(container);
 
     await act(async () => {
-      root.render(createElement(LookHarness));
+      root.render(inApp(LookHarness));
     });
 
     // While meta === null, pre-painted DOM, localStorage copy, and store state are untouched.
@@ -162,7 +167,7 @@ describe("useLookOnPage boot flicker & wipe prevention", () => {
     const root = createRoot(container);
 
     await act(async () => {
-      root.render(createElement(LookHarness));
+      root.render(inApp(LookHarness));
     });
 
     // Still loading /api/themes: must NOT flash to Quiet!
@@ -218,7 +223,7 @@ describe("BrandEffects focus & layout behavior", () => {
     const root = createRoot(container);
 
     await act(async () => {
-      root.render(createElement(BrandEffects));
+      root.render(inApp(BrandEffects));
     });
 
     expect(document.documentElement.dataset.theme).toBe("dark");
