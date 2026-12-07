@@ -119,18 +119,27 @@ describe("showing a language", () => {
   });
 
   it("shows English when a catalog doesn't arrive, keeps nothing, and loads it on the next try", async () => {
-    const { currentLanguage, setCatalogForTests, showLanguage, shownIntl, startIn } = await fresh();
+    const { currentLanguage, languageState, setCatalogForTests, showLanguage, shownIntl, startIn, subscribeLanguage } = await fresh();
     let arrives = false;
     const loadRussian = vi.fn(() => (arrives ? Promise.resolve({}) : Promise.reject(new Error("offline"))));
     setCatalogForTests("ru", loadRussian);
+    const states: string[] = [];
+    subscribeLanguage(() => states.push(languageState("ru")));
+    expect(languageState("ru")).toBe("loading");
     await expect(startIn("ru")).resolves.toBe(false);
     expect(shownIntl()?.locale).toBe("en");
-    await expect(showLanguage("ru")).resolves.toBe(false);
+    expect(languageState("ru")).toBe("failed");
+    const retry = showLanguage("ru");
+    expect(languageState("ru")).toBe("loading");
+    await expect(retry).resolves.toBe(false);
     expect(currentLanguage()).toBe("en");
     arrives = true;
     await expect(showLanguage("ru")).resolves.toBe(true);
     expect(currentLanguage()).toBe("ru");
+    expect(languageState("ru")).toBe("ready");
     expect(loadRussian).toHaveBeenCalledTimes(3);
+    expect(states.at(-1)).toBe("ready");
+    expect(states).toContain("failed");
   });
 
   it("starts in English at once", async () => {

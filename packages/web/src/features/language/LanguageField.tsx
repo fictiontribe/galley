@@ -10,12 +10,12 @@ import { useIntl } from "react-intl";
 import type { Settings } from "@galley/core/types";
 import { chooseInstallLanguage, chooseLanguage, pseudoOfferedHere } from "@/app/language";
 import { errorShape } from "@/lib/api";
-import { currentLanguage, message, subscribeLanguage } from "@/lib/intl";
+import { currentLanguage, languageState, message, subscribeLanguage } from "@/lib/intl";
 import { LANGUAGE_NAMES, PSEUDO_LANGUAGE, isAppLanguage, languageOptions, resolveLanguage, type AppLanguage } from "@/lib/language";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { useUi } from "@/lib/stores/ui";
-import { Field, Select, type SelectOption } from "@/ui";
+import { Field, Select, Spinner, type SelectOption } from "@/ui";
 import { Section } from "@/features/accounts/parts";
 import { useSavedMark } from "@/screens/settings/SavedMark";
 
@@ -43,6 +43,7 @@ export function LanguageField() {
   const intl = useIntl();
   const chosen = useUi((s) => s.language);
   const showing = useSyncExternalStore(subscribeLanguage, currentLanguage);
+  const words = useSyncExternalStore(subscribeLanguage, () => (chosen === null ? "ready" : languageState(chosen)));
   const installDefault = useUi((s) => s.installLanguage);
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const [mark, saved] = useSavedMark();
@@ -66,7 +67,16 @@ export function LanguageField() {
           ? /* i18n: Label of the Language setting in Your account on a hosted install; a language's name follows it in a list. */ intl.formatMessage({ id: "fhiwr5qk", defaultMessage: "Show the editor in" })
           : /* i18n: Label of the Language setting in App settings; a language's name follows it in a list. */ intl.formatMessage({ id: "l02b2clk", defaultMessage: "Show this app in" })
       }
-      aside={mark}
+      aside={
+        words === "loading" ? (
+          <Spinner
+            // i18n: Screen reader name of the small working mark beside the Language setting while the chosen language's words load.
+            label={intl.formatMessage({ id: "te6nz9bc", defaultMessage: "Loading the language" })}
+          />
+        ) : (
+          mark
+        )
+      }
       hint={
         hosted
           ? /* i18n: Hint under the Language setting in Your account on a hosted install. */ intl.formatMessage({ id: "o5e0qj9i", defaultMessage: "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages." })
@@ -74,8 +84,9 @@ export function LanguageField() {
       }
     >
       <Select
-        // A chosen language is claimed once its words are in, so after a failed load, choosing it again tries again at once.
-        value={chosen === null ? UNCHOSEN : showing}
+        // The choice shows while its words load; if they didn't arrive, the language showing instead, so choosing it again tries again.
+        value={chosen === null ? UNCHOSEN : words === "failed" ? showing : chosen}
+        aria-busy={words === "loading" || undefined}
         options={languageChoices(unchosen, chosen)}
         onChange={(value) => {
           void chooseLanguage(chosenFrom(value)).then((ok) => {

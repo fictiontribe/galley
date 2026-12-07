@@ -246,6 +246,37 @@ describe("a language whose words don't arrive", () => {
   });
 });
 
+describe("a language whose words are on their way", () => {
+  it("shows the choice with a quiet working mark until they are in, and English only if they don't arrive", async () => {
+    await openAppSettings();
+    const intl = await intlOfApp();
+    let arrive: (file: unknown) => void = () => undefined;
+    let fail: (error: Error) => void = () => undefined;
+    intl.setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve)));
+    const mark = () => document.querySelector('#language [aria-label="Loading the language"]');
+
+    await choose("ru");
+    expect(languageSelect().value).toBe("ru");
+    expect(languageSelect().getAttribute("aria-busy")).toBe("true");
+    expect(mark()).not.toBeNull();
+    expect(document.documentElement.lang).toBe("en");
+    const { act } = await import("react");
+    await act(async () => arrive({}));
+    await until(() => expect(document.documentElement.lang).toBe("ru"));
+    expect(languageSelect().value).toBe("ru");
+    expect(languageSelect().hasAttribute("aria-busy")).toBe(false);
+    expect(mark()).toBeNull();
+
+    intl.setCatalogForTests("uk", () => new Promise((_, reject) => (fail = reject)));
+    await choose("uk");
+    expect(languageSelect().value).toBe("uk");
+    expect(mark()).not.toBeNull();
+    await act(async () => fail(new Error("offline")));
+    await until(() => expect(languageSelect().value).toBe("en"));
+    expect(mark()).toBeNull();
+  });
+});
+
 describe("opening in a language whose words are on their way", () => {
   it("asks for /api/meta meanwhile, not once they are in", async () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru"]);

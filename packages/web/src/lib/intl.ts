@@ -75,6 +75,7 @@ export function setCatalogForTests(language: Exclude<AppLanguage, typeof SOURCE_
   testCatalogs.set(language, typeof file === "function" ? (file as () => Promise<unknown>) : () => Promise.resolve(file));
   ready.delete(language);
   loading.delete(language);
+  failed.delete(language);
 }
 
 /** Dates, numbers and plural rules come from the language itself; the pseudo-language is English underneath, so it formats as English. */
@@ -124,6 +125,8 @@ const ENGLISH: Shown = { language: SOURCE_LANGUAGE, intl: makeIntl(SOURCE_LANGUA
 /** Languages whose catalog is in, or known to have none (those show as English). */
 const ready = new Map<AppLanguage, Shown>([[SOURCE_LANGUAGE, ENGLISH]]);
 const loading = new Map<AppLanguage, Promise<Shown | null>>();
+/** Languages whose last finished try didn't bring their catalog. */
+const failed = new Set<AppLanguage>();
 const warnedMissing = new Set<AppLanguage>();
 
 /** Null only while the language the app starts in is loading: App shows its skeleton rather than English for that moment. */
@@ -132,10 +135,15 @@ let shown: Shown | null = ENGLISH;
 let latest = 0;
 const listeners = new Set<() => void>();
 
+function tell(): void {
+  for (const listener of listeners) listener();
+}
+
 /** Null when the catalog didn't arrive (offline, or a newer build replaced its chunk): nothing is kept, so the next try loads it again. */
 function load(language: AppLanguage): Promise<Shown | null> {
   const pending = loading.get(language);
   if (pending) return pending;
+  if (failed.delete(language)) tell();
   const file = testCatalogs.get(language) ?? CATALOG_FILES.get(language);
   const next = (file ? file() : Promise.resolve(null)).then(
     (contents) => {
@@ -151,7 +159,11 @@ function load(language: AppLanguage): Promise<Shown | null> {
       ready.set(language, shownLanguage);
       return shownLanguage;
     },
-    () => null,
+    () => {
+      failed.add(language);
+      tell();
+      return null;
+    },
   );
   loading.set(language, next);
   void next.finally(() => loading.delete(language));
@@ -161,7 +173,7 @@ function load(language: AppLanguage): Promise<Shown | null> {
 function put(next: Shown): void {
   if (shown === next) return;
   shown = next;
-  for (const listener of listeners) listener();
+  tell();
 }
 
 /**
@@ -194,7 +206,7 @@ export function showLanguage(language: AppLanguage): Promise<boolean> {
 export function startIn(language: AppLanguage): Promise<boolean> {
   if (!ready.has(language) && shown !== null) {
     shown = null;
-    for (const listener of listeners) listener();
+    tell();
   }
   return showLanguage(language);
 }
@@ -202,6 +214,16 @@ export function startIn(language: AppLanguage): Promise<boolean> {
 /** The words in the language showing, for plain functions (helpers, stores, toasts). */
 export function currentIntl(): IntlShape {
   return (shown ?? ENGLISH).intl;
+}
+
+/**
+ * Where a language's words are: `ready` (in, or it has no catalog, so it is
+ * English), `loading` (a try is on its way, or none has started) or `failed`
+ * (the last try didn't bring them). Subscribers hear when this changes.
+ */
+export function languageState(language: AppLanguage): "ready" | "loading" | "failed" {
+  if (ready.has(language)) return "ready";
+  return failed.has(language) ? "failed" : "loading";
 }
 
 /** The language showing: English while a chosen language has no catalog yet, or its catalog didn't arrive. */
