@@ -4,7 +4,7 @@
  * and the save that every edit goes through — with Undo, because removing a
  * redirect is one click.
  */
-import type { Redirect, RedirectExportFormat, RedirectsOverview } from "@galley/core/redirects-info";
+import type { Redirect, RedirectExportFormat, RedirectHostId, RedirectsOverview } from "@galley/core/redirects-info";
 import { api, buildUrl, errorShape } from "@/lib/api";
 import { invalidate, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
@@ -26,6 +26,17 @@ export function useRedirectHealth(siteId: string, enabled: boolean) {
 export function setOverview(siteId: string, overview: RedirectsOverview): void {
   setQueryData(redirectKeys.overview(siteId), overview);
   invalidate(redirectKeys.health(siteId));
+}
+
+/** Saves where the site is hosted. It is kept in the site's settings, so the change waits in Proof. */
+export async function chooseHost(siteId: string, host: RedirectHostId | null): Promise<void> {
+  try {
+    setOverview(siteId, await api("PUT /api/sites/:siteId/redirects/settings", { params: { siteId }, body: { host } }));
+  } catch (error) {
+    const shape = errorShape(error);
+
+    notify({ tone: "danger", title: "Couldn’t save where the site is hosted", body: shape.message, detail: shape.detail });
+  }
 }
 
 /** Saves the whole list on top of `base`. Returns the new overview, or null when it couldn't be saved (a toast says why). */

@@ -3,7 +3,7 @@
 .redir-screen { display: grid; gap: var(--space-6); }
 /* The header keeps the same room under it as on every other screen (the grid gap adds the rest). */
 .redir-screen > .app-page-header { margin-block-end: var(--space-2); }
-.redir-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.redir-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--page-aside); gap: var(--space-6); align-items: start; }
 @container page (max-width: 899px) { .redir-layout { grid-template-columns: minmax(0, 1fr); } }
 .redir-main { display: grid; gap: var(--space-3); min-inline-size: 0; container: list / inline-size; }
 .redir-aside { display: grid; gap: var(--space-4); min-inline-size: 0; position: sticky; inset-block-start: 0; }
@@ -40,8 +40,8 @@
 .redir-row:hover, .redir-row:focus-within { background: var(--surface-sunken); }
 .redir-row--editing { background: var(--accent-subtle); }
 .redir-row--editing > .redir-edit { padding-inline: 0; grid-column: 1 / -1; }
-.redir-row__actions { display: flex; justify-content: flex-end; gap: var(--space-0-5); opacity: 0.55; transition: opacity var(--duration-fast) var(--ease-standard); }
-.redir-row:hover .redir-row__actions, .redir-row:focus-within .redir-row__actions { opacity: 1; }
+.redir-row__actions { display: flex; justify-content: flex-end; gap: var(--space-0-5); }
+.redir-row:not(:hover, :focus-within) .redir-row__actions .g-btn:not(:disabled) { color: var(--ink-tertiary); }
 .redir-row__mark { display: inline-grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: var(--radius-pill); }
 .redir-row__mark:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .redir-row__mark--error { color: var(--danger-ink); }
@@ -86,9 +86,9 @@
 
 /* Side panels */
 .redir-panel { display: grid; gap: var(--space-3); }
-.redir-panel__title { margin: 0; font-family: var(--font-text); font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--ink-primary); padding: 0; }
 .redir-panel p { margin: 0; }
 .redir-where__host { display: flex; align-items: baseline; gap: var(--space-2); }
+.redir-where__host--line { display: block; }
 .redir-where__how { color: var(--ink-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 .redir-where__over, .redir-where__leftover { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--warning-ink); }
 .redir-where__leftover { color: var(--ink-secondary); justify-content: space-between; }

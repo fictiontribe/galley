@@ -15,13 +15,14 @@ brand has no class for something, the style lives in `src/styles/app.css`
 | `Select` | **`value`**, **`onChange(value)`**, **`options`** `{value,label,disabled?}[]`, `placeholder`. |
 | `Toggle` | **`checked`**, **`onChange(checked)`**, `label`, `description`, `disabled`, `aria-label` (when no label). `role="switch"`. |
 | `Checkbox` | **`checked`**, **`onChange(checked)`**, **`label`**, `description`, `disabled`. |
-| `Field` | **`label`**, **`children`** (one control), `fieldKey` (mono key, e.g. `hero.heading`), `hint`, `error`, `edited` (true or a word: shows the caret + "Edited"), `hideLabel`, `group` (fieldset/legend for radio sets), `aside`. `useFieldControl()` gives custom controls the id/description. |
+| `Field` | **`label`**, **`children`** (one control), `fieldKey` (mono key, e.g. `hero.heading`), `hint`, `error`, `edited` (`"edited"`, `"new"` or `"moved"`: draws `EditMark`, the transpose in the change color for edited and moved, the caret in the insert color for new), `hideLabel`, `group` (fieldset/legend for radio sets), `aside`. `useFieldControl()` gives custom controls the id/description. |
 | `Tabs` / `TabPanel` | Tabs: **`label`**, **`idBase`**, **`items`** `{id,label,count?,quietCount?}[]`, **`value`**, **`onChange(id)`**. TabPanel: **`idBase`**, **`id`**, **`value`**. Arrow keys move and select. |
 | `SegmentedControl` | **`label`**, **`options`** `{value,label,title?,disabled?}[]`, **`value`**, **`onChange`**. A radio group (arrow keys). |
 | `Tag` | **`children`**, `variant` default·outline·mono, `title`. Neutral metadata. |
 | `Badge` | **`children`** (a word — never colour alone), `tone` neutral·insert·delete·change·success·warning·danger·info·accent, `mark` (override; `null` for none). |
 | `Count` | **`value`**, `quiet`, `label` (spoken text). The little number pill. |
-| `ChangeCount` | `additions`, `deletions`, `changes`, `unit` (singular, "line"). The proof tally ‸4 ꝺ2 with screen-reader words. |
+| `ChangeCount` | `additions`, `deletions`, `changes` (lines). The proof tally ‸4 ꝺ2 with screen-reader words. |
+| `EditMark` | `kind` edited·new·moved (default edited), `children` replaces the word ("3 edits"), `className`. The one "Edited" / "New" / "Moved" mark beside a field or card. |
 | `ProofMark` | **`kind`** caret·dele·transpose·stet·reg·pilcrow·bang·chevron·send, `tone` insert·delete·change, `label` (otherwise decorative). |
 | `Icon` | **`name`** (see `Icon.tsx`: navigation, actions and the six proof marks as SVG), `size`, `label`. 16-unit grid, currentColor. |
 | `Kbd` | **`keys`** e.g. `["mod","K"]` — `mod` renders ⌘ or Ctrl. `keyName(key)` for text. |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MediaConfig, MediaItem } from "@galley/core/types";
-import { filterMedia, folderOf, kindOf, mediaPathForUrl, sortMedia, thumbnailSource } from "@/features/media/mediaPaths";
+import { filterMedia, folderOf, itemForValue, kindOf, mediaPathForUrl, sortMedia, thumbnailSource, valueNames } from "@/features/media/mediaPaths";
 import { fileNameFromPrompt, NAME_LENGTH } from "@/features/media/fileName";
 
 const media: MediaConfig = {
@@ -34,6 +34,30 @@ describe("media paths", () => {
   it("chooses where a thumbnail comes from", () => {
     expect(thumbnailSource("https://example.com/a.png", media, (p) => `raw:${p}`)).toBe("https://example.com/a.png");
     expect(thumbnailSource("/images/a.png", media, (p) => `raw:${p}`)).toBe("raw:public/images/a.png");
+  });
+
+  it("finds the item a field already uses, however its value is written", () => {
+    const stored: MediaConfig = { ...media, storage: { connector: "r2", bucket: "site", prefix: "lowfield", publicUrl: "https://media.example.com" } };
+    const inRepo = item("a b.png", "image/png");
+    const inBucket: MediaItem = { ...item("coat.webp", "image/webp"), path: "bucket:lowfield/coat.webp", url: "https://media.example.com/lowfield/coat.webp", location: "bucket" };
+    const items = [item("other.png", "image/png"), inRepo, inBucket];
+
+    expect(itemForValue(items, "/images/a b.png", media)).toBe(inRepo);
+    expect(itemForValue(items, "/images/a%20b.png?v=2", media)).toBe(inRepo);
+    expect(itemForValue(items, "public/images/a b.png", media)).toBe(inRepo);
+    expect(itemForValue(items, "https://media.example.com/lowfield/coat.webp", null)).toBe(inBucket);
+    expect(itemForValue(items, "https://media.example.com/lowfield/coat.webp?width=640", stored)).toBe(inBucket);
+    expect(itemForValue(items, "https://elsewhere.example/a.png", stored)).toBeNull();
+    expect(itemForValue(items, "", media)).toBeNull();
+    expect(itemForValue(items, undefined, media)).toBeNull();
+  });
+
+  it("knows the chosen image is the one already stored, so Use image writes nothing", () => {
+    const inRepo = item("a b.png", "image/png");
+    expect(valueNames("/images/a%20b.png?v=2", inRepo, media)).toBe(true);
+    expect(valueNames("public/images/a b.png", inRepo, media)).toBe(true);
+    expect(valueNames("/images/other.png", inRepo, media)).toBe(false);
+    expect(valueNames(undefined, inRepo, media)).toBe(false);
   });
 });
 

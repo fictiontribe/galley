@@ -18,6 +18,7 @@ import { chmod, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "no
 import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
+import { isAppLanguage, type AppLanguage } from "../app-language";
 import type { AccountRole } from "./accounts";
 import {
   MAX_COLLECTION_IDS,
@@ -92,6 +93,8 @@ export interface StoredAccount {
   sidebarPolicy?: RoleSidebarPolicy | null;
   /** Per-user saved sidebar order, hidden items, active mode, and saved custom modes. */
   sidebarPreference?: UserSidebarPreference | null;
+  /** The language they chose for the editor's own screens. Absent: none chosen, the app follows the browser. */
+  language?: AppLanguage;
 }
 
 /** A removed account that signed in through the provider: that subject's next sign-in is refused, not made into an account again. */
@@ -273,6 +276,8 @@ const AccountSchema = z.object({
   customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
   sidebarPolicy: RoleSidebarPolicySchema.nullable().optional(),
   sidebarPreference: UserSidebarPreferenceSchema.nullable().optional(),
+  // One that isn't a language the app has (a hand edit, or one since dropped) reads as none: never a reason not to start.
+  language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
 });
 const LinkSchema = z.object({
   id: ID,

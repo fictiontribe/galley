@@ -32,6 +32,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import type { ApiRouteKey } from "@galley/core/api";
+import type { AppLanguage } from "@galley/core/app-language";
 import type { GitStatus, MetaInfo, SiteDetail } from "@galley/core/types";
 import { MIN_INSTALL_PASSWORD_LENGTH } from "@galley/core/install/types";
 import { PRODUCT } from "@galley/core/brand";
@@ -165,6 +166,8 @@ interface MockAccount extends Account {
   password: string;
   /** Their subject at the identity provider, when they sign in through it. */
   subject?: string;
+  /** The language they chose for the app's own screens; theirs alone, never in People. */
+  language?: AppLanguage;
 }
 
 interface MockInvitation extends Invitation {
@@ -354,13 +357,14 @@ export class MockAccounts {
     return {
       ...this.public(person),
       access: [...ROLE_ACCESS[person.role]],
+      language: person.language ?? null,
       ...(sidebarPolicy ? { sidebarPolicy: structuredClone(sidebarPolicy) } : {}),
       ...(sidebarPreference ? { sidebarPreference: structuredClone(sidebarPreference) } : {}),
     };
   }
 
   public(person: MockAccount): Account {
-    const { password: _password, ...account } = person;
+    const { password: _password, language: _language, ...account } = person;
     const customRole = person.customRoleId ? this.customRoles.find((r) => r.id === person.customRoleId) : undefined;
     return {
       ...account,
@@ -522,7 +526,7 @@ export class MockAccounts {
 
   // ── your own account ─────────────────────────────────────────────────
 
-  updateMe(body: { name?: string; email?: string; password?: string }): AccountSession {
+  updateMe(body: { name?: string; email?: string; password?: string; language?: AppLanguage | null }): AccountSession {
     const person = this.me();
     if (body.name !== undefined) {
       if (!body.name.trim()) throw new MockError("invalid", "Add a name. It's what this editor shows, and what your publishes carry.");
@@ -541,6 +545,8 @@ export class MockAccounts {
     }
     if (body.name !== undefined) person.name = body.name.trim();
     if (email !== undefined) person.email = email;
+    if (body.language === null) delete person.language;
+    else if (body.language !== undefined) person.language = body.language;
     if (person.name && person.email) delete person.incomplete;
     return this.session(person);
   }

@@ -172,7 +172,7 @@ const roleIdString = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 // Any string up to the size of an address is a code to look up: a mangled or over-long one gets the same 404 as any other that can't be used, never a different answer.
 const code = z.string().max(4096);
 const loginBody = z.object({ password, email: z.string().max(320).optional() });
-const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional() }).strict();
+const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional(), language: v.appLanguage.nullable().optional() }).strict();
 const passwordBody = z.object({ current: password, next: password }).strict();
 const inviteBody = z
   .object({

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useIntl } from "react-intl";
 import type { BlockType } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
 import { Icon, Input, cx } from "@/ui";
@@ -50,6 +51,7 @@ export interface PaletteListProps {
  * Arrange panel — so there is one way to choose.
  */
 export function PaletteList({ siteId, blocks, layout, onPick, onPress, current, autoFocus, focusToken, disabled }: PaletteListProps) {
+  const intl = useIntl();
   const id = useId();
   useEffect(() => {
     if (focusToken) document.getElementById(`${id}-search`)?.focus();
@@ -57,7 +59,8 @@ export function PaletteList({ siteId, blocks, layout, onPick, onPress, current, 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const shown = useMemo(() => searchBlocks(blocks, query), [blocks, query]);
-  const groups = useMemo(() => (query.trim() ? [{ label: null, blocks: shown }] : groupBlocks(shown)), [shown, query]);
+  // The language too: groupBlocks names the last group in it.
+  const groups = useMemo(() => (query.trim() ? [{ label: null, blocks: shown }] : groupBlocks(shown)), [shown, query, intl]);
   const ordered = groups.flatMap((group) => group.blocks);
   const optionId = (index: number) => `${id}-option-${index}`;
 
@@ -87,8 +90,10 @@ export function PaletteList({ siteId, blocks, layout, onPick, onPress, current, 
           data-autofocus={autoFocus || undefined}
           size="sm"
           value={query}
-          placeholder="Find a section type…"
-          aria-label="Find a section type"
+          // i18n: Placeholder of the search box over the palette of section types (Add a section).
+          placeholder={intl.formatMessage({ id: "nrh413hk", defaultMessage: "Find a section type…" })}
+          // i18n: Screen reader name of the search box over the palette of section types.
+          aria-label={intl.formatMessage({ id: "zexxewg2", defaultMessage: "Find a section type" })}
           role="combobox"
           aria-expanded="true"
           aria-controls={`${id}-list`}
@@ -101,7 +106,7 @@ export function PaletteList({ siteId, blocks, layout, onPick, onPress, current, 
           className="builder-palette__input"
         />
       </div>
-      <div className="builder-palette__list" id={`${id}-list`} role="listbox" aria-label="Section types">
+      <div className="builder-palette__list" id={`${id}-list`} role="listbox" aria-label={/* i18n: Screen reader name of the palette's list of section types. */ intl.formatMessage({ id: "k9xupguj", defaultMessage: "Section types" })}>
         {groups.map((group) => (
           <div key={group.label ?? "all"} role="group" aria-label={group.label ?? undefined} className="builder-palette__group">
             {group.label ? (
@@ -139,7 +144,11 @@ export function PaletteList({ siteId, blocks, layout, onPick, onPress, current, 
             })}
           </div>
         ))}
-        {ordered.length === 0 ? <p className="builder-palette__empty">No section types match “{query}”.</p> : null}
+        {ordered.length === 0 ? (
+          <p className="builder-palette__empty">
+            {/* i18n: In the palette of section types when the search finds none. {query} is what was typed. */ intl.formatMessage({ id: "eglo74ug", defaultMessage: "No section types match “{query}”." }, { query })}
+          </p>
+        ) : null}
       </div>
     </div>
   );

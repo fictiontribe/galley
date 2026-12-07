@@ -4,8 +4,8 @@
  */
 import { useMeta } from "./stores/meta";
 import { coalesceBy } from "./coalesce";
-import { count } from "./format";
 import { connectEvents, onReconnect, subscribe } from "./events";
+import { currentIntl } from "./intl";
 import { invalidate } from "./query";
 import { useChanges } from "./stores/changes";
 import { useJobs } from "./stores/jobs";
@@ -95,7 +95,17 @@ export function startSync(): void {
     if (useSite.getState().siteId !== event.siteId) return;
     void useSite.getState().refresh();
     if (event.brought > 0) {
-      notify({ tone: "neutral", title: "Newer versions brought in", body: `${count(event.brought, "newer version")} from the repository ${event.brought === 1 ? "was" : "were"} brought in.` });
+      const intl = currentIntl();
+      notify({
+        tone: "neutral",
+        // i18n: Toast title on a hosted editor that took in versions of the site published elsewhere (its repository). Version is a glossary term.
+        title: intl.formatMessage({ id: "d4l355u3", defaultMessage: "Newer versions brought in" }),
+        body: intl.formatMessage(
+          // i18n: Toast under “Newer versions brought in”: how many versions from the site's repository the editor took in.
+          { id: "hqqmcs9o", defaultMessage: "{count, plural, one {# newer version from the repository was brought in.} other {# newer versions from the repository were brought in.}}" },
+          { count: event.brought },
+        ),
+      });
     }
   });
 
@@ -128,7 +138,12 @@ export function startSync(): void {
 
   // This account has as many windows of the editor open as it may: said once, in the server's words. The window keeps asking.
   subscribe("stream.limit", (event) => {
-    notify({ tone: "warning", title: "Live updates are paused in this window", body: event.message });
+    notify({
+      tone: "warning",
+      // i18n: Toast title when this browser window stops receiving changes as they happen, because the account has too many windows open; the body is the server's explanation.
+      title: currentIntl().formatMessage({ id: "x4mh954p", defaultMessage: "Live updates are paused in this window" }),
+      body: event.message,
+    });
   });
 
   onReconnect(() => {

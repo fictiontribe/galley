@@ -4,7 +4,7 @@ import { errorShape } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
-import { Badge, Button, Icon, ProofMark, Toggle, cx } from "@/ui";
+import { Badge, Button, Icon, ProofMark, Tag, Toggle, cx } from "@/ui";
 import { pluginIcon } from "./PluginDrawer";
 import { setPluginEnabled } from "./usePlugins";
 import { conflictsOf, contributionLines, missingSettings, plainProblem, sourceWords } from "./words";
@@ -14,6 +14,8 @@ export interface PluginCardProps {
   conflicts: readonly PluginConflict[];
   linkSiteId: string | null;
   siteId?: string;
+  /** The site these plugins were read for: a card that is on for it says "On for <name>". */
+  onFor?: string;
   /** Opens the focused settings & details drawer for this plugin. */
   onInspect: (plugin: PluginInfo) => void;
 }
@@ -38,7 +40,7 @@ function visibleMissing(plugin: PluginInfo, managed: boolean) {
  * on/off switch, and a single Configure / Details button that opens the drawer.
  * Settings are never dumped inline onto the grid.
  */
-export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onInspect }: PluginCardProps) {
+export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onFor, onInspect }: PluginCardProps) {
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const { managed } = useManagedAi();
   const [busy, setBusy] = useState(false);
@@ -86,6 +88,8 @@ export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onInspect }:
             </h3>
             {hasProblems && !plugin.active ? <Badge tone="danger">Not working</Badge> : null}
             {!hasProblems && needsSetup ? <Badge tone="warning">Needs setup</Badge> : null}
+            {/* "Always on" already says it for a plugin that can't be turned off. */}
+            {onFor && plugin.active && plugin.canDisable && !hasProblems && !needsSetup ? <Tag>On for {onFor}</Tag> : null}
           </div>
           <p className="plg-card__meta">
             <span>{originLabel(plugin.source, hosted)}</span>
@@ -111,10 +115,6 @@ export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onInspect }:
           <ProofMark kind="bang" />
           <span>{firstProblem}</span>
         </p>
-      ) : needsSetup ? (
-        <p className="plg-card__alert plg-card__alert--warn">
-          <span>Needs {missing.map((s) => s.label).join(" and ")}</span>
-        </p>
       ) : null}
 
       {visibleChips.length > 0 ? (
@@ -130,7 +130,7 @@ export function PluginCard({ plugin, conflicts, linkSiteId, siteId, onInspect }:
 
       <footer className="plg-card__foot">
         <span className="plg-card__setting-summary g-faint">
-          {hasSettings ? (needsSetup ? "Setup required" : `${plugin.settings.length} ${plugin.settings.length === 1 ? "setting" : "settings"}`) : plugin.name}
+          {hasSettings ? `${plugin.settings.length} ${plugin.settings.length === 1 ? "setting" : "settings"}` : plugin.name}
         </span>
         <Button size="sm" variant={needsSetup || hasProblems ? "secondary" : "quiet"} icon={hasSettings ? "settings" : undefined} onClick={() => onInspect(plugin)}>
           {hasProblems ? "Inspect" : needsSetup ? "Set up" : hasSettings ? "Configure" : "Details"}

@@ -12,6 +12,7 @@
  * The desktop app and the local command line have no accounts: one person,
  * one computer, everything allowed.
  */
+import type { AppLanguage } from "../app-language";
 
 import type { RoleSidebarPolicy, UserSidebarPreference } from "@galley/core/install/roles";
 export * from "@galley/core/install/roles";
@@ -112,6 +113,8 @@ export interface AccountSession extends Account {
   sidebarPolicy?: RoleSidebarPolicy | null;
   /** User's saved sidebar customization preferences. */
   sidebarPreference?: UserSidebarPreference | null;
+  /** The language they chose for the editor's own screens. Null: none chosen, the app follows the browser. Theirs alone: People never shows it. */
+  language: AppLanguage | null;
 }
 
 /** An invitation that hasn't been taken up yet. */

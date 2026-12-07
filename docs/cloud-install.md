@@ -78,7 +78,7 @@ In three places, so no single mistake opens a second site:
   site gets an editor of its own.* — and the "Host the editor online" routes
   with 404: a hosted install never creates other installs.
 - **The web app.** No Sites screen, switcher, groups, New site, Clone, Open a
-  folder or Add from a folder. `/` opens the site. An **Install** page is
+  folder or Add from a folder. `/` opens the site. A **People and server** page is
   added.
 
 `GALLEY_SITES_DIR`, `--sites-dir` and `GALLEY_PREVIEW_PORTS` are ignored on a
@@ -139,7 +139,7 @@ certificates by itself. This is how this project's own website's editor runs,
 on a small Google Cloud VM.
 
 The files below pull the multi-arch image
-`ghcr.io/fictiontribe/galley:0.4.9` from GitHub Container Registry (published
+`ghcr.io/fictiontribe/galley:0.5.0` from GitHub Container Registry (published
 on each release for `linux/amd64` and `linux/arm64`). To build it locally from
 this repository instead, put your image's name on the `image:` line or pass it
 with `--image`:
@@ -183,7 +183,7 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
    name: galley-acme
    services:
      editor:
-       image: "ghcr.io/fictiontribe/galley:0.4.9"
+       image: "ghcr.io/fictiontribe/galley:0.5.0"
        restart: unless-stopped
        env_file: .env
        # Hardened: an ordinary user, nothing written outside /data and /tmp, no extra powers.
@@ -306,7 +306,7 @@ runs. It makes a fresh setup code, gives the install only its SHA-256, and
 prints the link once at the end.
 
 ```sh
-sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.4.9 --dry-run
+sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.0 --dry-run
 ```
 
 ```
@@ -320,13 +320,13 @@ Would create the install “acme” for git@github.com:example/acme-site.git at 
   network       galley-proxy  (created if it isn't there)
 
 Would run:
-  docker run --rm ghcr.io/fictiontribe/galley:0.4.9 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
+  docker run --rm ghcr.io/fictiontribe/galley:0.5.0 host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --proxy shared-proxy …
   docker network create galley-proxy            (if missing)
   docker compose -f ./galley-installs/proxy/compose.yaml up -d
   docker compose -f ./galley-installs/acme/compose.yaml up -d
   docker compose -f ./galley-installs/proxy/compose.yaml exec caddy caddy reload --config /etc/caddy/Caddyfile
 
-(The image ghcr.io/fictiontribe/galley:0.4.9 isn't on this server yet, so the files can't be shown; the real run pulls it.)
+(The image ghcr.io/fictiontribe/galley:0.5.0 isn't on this server yet, so the files can't be shown; the real run pulls it.)
 
 Then: point cms.example.com and its preview and live names at this server, and open the one-time setup link the real run prints.
 ```
@@ -379,7 +379,7 @@ are passed through to `host recipe`. Only the dry run has been run so far.
 5. **Done.** The setup link is dead from here on — for good: a used code is
    never accepted again, even after `--reset-password`. The last screen
    says to sign in with your e-mail and password from now on, and to invite
-   the people who work on the site from the Install page.
+   the people who work on the site from the People and server page.
 
 A first run left half-way (the owner made, the site not connected yet)
 carries on after the owner signs in.
@@ -453,7 +453,7 @@ already uses is left out.
 With the owner's password, a site and the publishing name given, first run finishes by
 itself. With the deploy key, the install starts and waits — without crashing —
 until the key is added: the start-up line says "waiting", and first run and
-the Install page show the public key to add. Each start tries again.
+the People and server page show the public key to add. Each start tries again.
 
 ### Restarts change nothing
 
@@ -474,7 +474,7 @@ Three ways back in, from the gentlest:
   chooses **Forgot your password?** under Sign in, types their e-mail, and
   gets a new-password link by e-mail. The page always ends on the same
   sentence, whether or not the address has an account here.
-- **An owner makes one:** in People on the Install page, in that person's
+- **An owner makes one:** in People on the People and server page, in that person's
   **…** menu, **New-password link**. When the server e-mails it to the
   person, the owner is told so and the link isn't shown: a link that signs
   in as someone stays with them. When it can't be e-mailed, it is shown
@@ -716,7 +716,7 @@ nest: whoever may publish may edit, whoever may manage may publish.
   ([Build mode and the site's settings](#build-mode-and-the-sites-settings)).
 - **Manage** — the install itself: people, stored keys, the repository's
   access, backups and restore, **the site's settings file**, plugins, where
-  the site is hosted and its domain, app-wide settings, the Install page.
+  the site is hosted and its domain, app-wide settings, the People and server page.
 
 | Role | Edit | Publish | Manage |
 | --- | --- | --- | --- |
@@ -725,7 +725,7 @@ nest: whoever may publish may edit, whoever may manage may publish.
 | **Contributor** | yes | — | — |
 
 So an **editor** changes the site, its code and templates included, and
-publishes it, and reads the inbox, but has no Install page, App settings,
+publishes it, and reads the inbox, but has no People and server page, App settings,
 Plugins or site Settings, can't change the site's settings file, and can't
 set up where the site is hosted. A **contributor** changes the site's
 content and sees Proof, and an editor or owner publishes: no Publish, no
@@ -866,7 +866,7 @@ part of your account." rather than anything about setup links.
 from it, and without it a link can be made only on a trial on one computer
 ([One-time links](#one-time-links)).
 
-An owner opens **People** on the Install page and chooses **Invite
+An owner opens **People** on the People and server page and chooses **Invite
 someone**: an e-mail and a role. The invitation link is shown **once**, in a
 dialog with **Copy link**; when the server e-mails links it is also
 e-mailed, and the dialog says so. The person opens it, sees who invited them
@@ -1331,7 +1331,7 @@ sector identifier fixed: treat it as an issuer change.
 
 ### Looking after people
 
-People, on the Install page, is for owners. It lists everyone — name and
+People, on the People and server page, is for owners. It lists everyone — name and
 e-mail, role, when they last signed in — and the open invitations (role, who
 invited, when, whether it was e-mailed, when it stops working). For each
 other person:
@@ -1410,7 +1410,7 @@ an AI tool over MCP fall through to the rest of the chain, as before: the
 site's own author, the repository's own, the install's publishing name, the
 server's own git identity, then the default. The install's publishing name
 is the one first run asks for (or `GALLEY_AUTHOR_NAME` and
-`GALLEY_AUTHOR_EMAIL`); once there are accounts, the Install page and App
+`GALLEY_AUTHOR_EMAIL`); once there are accounts, the People and server page and App
 settings › You show each person their own name instead, so the app no longer
 offers a way to change the install's.
 
@@ -1681,7 +1681,7 @@ as the engine (core `install/caller.ts` `asEngine`), around the one call that
 brings commits in; the events it causes go out as nobody, so a plugin
 reacting to one can't bring commits in or publish.
 
-### The Install page
+### People and server
 
 `/install`, for owners: the address, the preview's and live
 comparison's addresses, the version, when it was set up; the repository and
@@ -1690,7 +1690,7 @@ working at once); **People** ([Looking after people](#looking-after-people));
 the publishing name, which now says each person publishes under their own
 name and points to Your account; **Download a backup** and **Restore**; and
 what is stored where, with sizes and whether a backup carries it. Editors and
-contributors don't have the Install page: a link to it shows "This isn't
+contributors don't have the People and server page: a link to it shows "This isn't
 part of your account." Everyone's own password and **Sign out everywhere**
 are on **Your account** (`/account`). The sizes are measured in the
 background within a time budget and never walk installed packages, so a size
@@ -1726,7 +1726,7 @@ without it the backup can't be opened.
 
 Three ways:
 
-- **In the app** (Install page): **Download a backup** asks for a passphrase
+- **In the app** (People and server page): **Download a backup** asks for a passphrase
   (12+ characters) and downloads `<site>-backup-<date>.bak`. **Restore**
   uploads a file (up to `GALLEY_RESTORE_MAX_MB`, default 2048), checks all of
   it into a staging folder before changing anything, stops the preview,
@@ -2198,7 +2198,7 @@ built the same way (`packages/core/src/hosting/`).
 7. **Later**: **Upgrade to …** (a new image, the disk kept), **Back up**
    (on Fly.io, a snapshot of the disk that Fly.io keeps for 7 days; on
    Google Cloud, a labelled snapshot that stays until deleted; otherwise
-   where the install's Install page downloads one), **Remove the hosted editor** (it lists what it will delete,
+   where the install's People and server page downloads one), **Remove the hosted editor** (it lists what it will delete,
    leaves alone anything whose name or tag changed, keeps the site, its
    repository and live address, says plainly that unpublished changes on the
    install go with it, and asks for the address to be typed).
@@ -2214,7 +2214,7 @@ Any server with Docker: the editor “acme”
   Editor:          https://cms.example.com
   Preview:         https://cms-preview.example.com
   Live comparison: https://cms-live.example.com
-  Runs:            ghcr.io/fictiontribe/galley:0.4.9
+  Runs:            ghcr.io/fictiontribe/galley:0.5.0
 
 Creates nothing on an account.
 
@@ -2341,7 +2341,7 @@ git repositories and started servers:
   (`core/test/install/people-provider*.test.ts`); and `galley accounts`
   (`cli/test/accounts.test.ts`);
 - no lockfile left behind by the preview's package install
-  (`core/test/workspace/install-lockfile.test.ts`); the Install page's
+  (`core/test/workspace/install-lockfile.test.ts`); the People and server page's
   storage sizes (`core/test/install/storage.test.ts`); the repository's
   compose example matching the recipe
   (`core/test/hosting/compose-example.test.ts`); the hosted screens' words
@@ -2351,12 +2351,12 @@ git repositories and started servers:
 browsers against the real `galley serve` from the repository (hosted mode,
 a loopback port, a local bare repository as the site, no outgoing e-mail).
 The first opened the setup link, created the owner, was signed out and in
-again by e-mail and password, finished first run, and on the Install page
+again by e-mail and password, finished first run, and on the People and server page
 invited a contributor: the link was shown once, with when it stops working.
 The second opened that link — the code left the address bar at once —
 chose a name and a password and landed in the site as a contributor: no
 Publish (the line about who publishes instead), no Inbox, Settings, Install
-or App settings; opening the Install page or the inbox by address showed
+or App settings; opening the People and server page or the inbox by address showed
 "This isn't part of your account."; Your account showed its sections. None
 of those screens made a call the server refused. The owner then switched
 the contributor off: their browser was sent to sign-in on its next step and

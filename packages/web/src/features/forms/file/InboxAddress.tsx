@@ -2,9 +2,11 @@
  * "Where should the live site send submissions?" — one step on the Forms
  * screen while a form sends to the inbox and the site kit's settings name no
  * address. Visitors' browsers must be able to reach the address, so it is
- * offered only when they can; on a computer of one's own the screen says
- * so, and what the choices are. (The preview needs none of this: it is
- * handed the address as each page loads.)
+ * offered only when they can; a hosted editor they can't reach says why. On
+ * a computer of one's own there is nothing to set, and each form's Where it
+ * goes already says the live site can't reach this app, so the step stays
+ * away. (The preview needs none of this: it is handed the address as each
+ * page loads.)
  */
 import type { SiteKitStatus } from "@galley/core/api";
 import { errorShape } from "@/lib/api";
@@ -36,6 +38,7 @@ export function InboxAddressStep() {
   const kit = status.data;
   if (!kit || !needsInboxAddress(kit)) return null;
   const { inbox } = kit;
+  if (!hosted && inbox.settable && !(inbox.reachable && inbox.address)) return null;
   const docs = docsPage(docsUrl, "forms");
   const use = async () => {
     setBusy(true);
@@ -64,7 +67,7 @@ export function InboxAddressStep() {
         </p>
         {mayBuild ? (
           <div className="kit-callout__actions">
-            <Button size="sm" variant="primary" busy={busy} busyLabel="Setting…" onClick={() => void use()}>
+            <Button size="sm" variant="secondary" busy={busy} busyLabel="Setting…" onClick={() => void use()}>
               Send them to this inbox
             </Button>
           </div>

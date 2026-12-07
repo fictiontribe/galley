@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, 
 import type { FormField } from "@galley/core/kit";
 import { useChangeKind, useEditCount, useFormValue } from "@/features/content/form/context";
 import { FormIcon } from "@/ui/form/FormIcon";
-import { Icon, Menu, ProofMark, cx, type MenuItem } from "@/ui";
+import { EditMark, Icon, Menu, cx, type MenuItem } from "@/ui";
 import { fieldPath } from "../logic/fieldOps";
 import { isLayout, typeLabel, type PaletteKind } from "../logic/fieldTypes";
 import { isObject } from "../logic/json";
@@ -50,16 +50,13 @@ export interface CanvasFieldProps {
   controls: CanvasFieldControls;
 }
 
-function EditMark({ index }: { index: number }) {
+function CanvasEditMark({ index }: { index: number }) {
   const path = fieldPath(index);
   const edits = useEditCount(path);
   const kind = useChangeKind(path);
   if (edits === 0) return null;
   return (
-    <span className="g-field__state kit-cfield__mark">
-      <ProofMark kind="caret" />
-      {kind === "added" ? "New" : "Edited"}
-    </span>
+    <EditMark kind={kind === "added" ? "new" : "edited"} className="kit-cfield__mark" />
   );
 }
 
@@ -190,7 +187,7 @@ export const CanvasField = memo(function CanvasField(props: CanvasFieldProps) {
         {condition ? <span className="kit-cfield__tag">{condition}</span> : null}
         {!layout && !hidden && field.validation ? <span className="kit-cfield__tag kit-cfield__tag--quiet">Checked</span> : null}
         {flashed ? <span className="kit-cfield__tag kit-cfield__tag--flash">Just changed</span> : null}
-        <EditMark index={index} />
+        <CanvasEditMark index={index} />
       </div>
       <div className="kit-cfield__tools">
         <span

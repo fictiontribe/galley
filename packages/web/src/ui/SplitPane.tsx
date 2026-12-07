@@ -11,6 +11,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useIntl } from "react-intl";
 import { useUi } from "@/lib/stores/ui";
 import { IconButton } from "./Button";
 import { cx } from "./cx";
@@ -26,6 +27,8 @@ export interface PaneSpec {
   /** Maximum width in px for fixed panes. */
   max?: number;
   collapsible?: boolean;
+  /** Starts folded to its rail until the person opens or folds it themselves. */
+  collapsed?: boolean;
 }
 
 export interface SplitPaneProps {
@@ -62,6 +65,7 @@ const BIG_STEP = 64;
  * mounted while collapsed, so a chat or an iframe keeps its state.
  */
 export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
+  const intl = useIntl();
   const container = useRef<HTMLDivElement>(null);
   const paneSizes = useUi((s) => s.paneSizes);
   const collapsedMap = useUi((s) => s.collapsed);
@@ -80,7 +84,7 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
   }, []);
 
   const keyOf = useCallback((paneId: string) => `${id}.${paneId}`, [id]);
-  const chosenCollapsed = useCallback((pane: PaneSpec) => Boolean(pane.collapsible && collapsedMap[keyOf(pane.id)]), [collapsedMap, keyOf]);
+  const chosenCollapsed = useCallback((pane: PaneSpec) => Boolean(pane.collapsible && (collapsedMap[keyOf(pane.id)] ?? pane.collapsed)), [collapsedMap, keyOf]);
   const desiredWidth = useCallback((pane: PaneSpec) => paneSizes[keyOf(pane.id)] ?? pane.size ?? 0, [paneSizes, keyOf]);
 
   // Fit to the container without touching saved preferences: shrink fixed
@@ -233,7 +237,13 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
             <div key={pane.id} className={cx("app-split__pane", collapsed && "app-split__pane--collapsed")} id={`${id}-${pane.id}`}>
               {collapsed ? (
                 <div className="app-rail">
-                  <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={`Show ${pane.label.toLowerCase()}`} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
+                  <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={intl.formatMessage(
+                      /* i18n: Button on a folded pane of the editor: opens it again. One whole phrase per
+                         pane: the form (the page's fields), the preview, the assistant. {name} is a pane's
+                         name as its heading shows it, for any other pane. */
+                      { id: "g4anebay", defaultMessage: "{pane, select, form {Show form} preview {Show preview} chat {Show assistant} other {Show {name}}}" },
+                      { pane: pane.id, name: pane.label },
+                    )} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
                   <button type="button" className="app-rail__label" onClick={() => toggle(pane)} tabIndex={-1}>
                     {pane.label}
                   </button>
@@ -249,7 +259,18 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
                 className={cx("app-split__divider", !target && "app-split__divider--static")}
                 role={target ? "separator" : undefined}
                 aria-orientation={target ? "vertical" : undefined}
-                aria-label={target ? `Resize ${target.pane.label.toLowerCase()}` : undefined}
+                aria-label={
+                  target
+                    ? intl.formatMessage(
+                        /* i18n: Screen reader name of the divider between two panes of the editor, dragged to
+                           resize one of them. One whole phrase per pane: the form (the page's fields), the
+                           preview, the assistant. {name} is a pane's name as its heading shows it, for any
+                           other pane. */
+                        { id: "hwn1serk", defaultMessage: "{pane, select, form {Resize form} preview {Resize preview} chat {Resize assistant} other {Resize {name}}}" },
+                        { pane: target.pane.id, name: target.pane.label },
+                      )
+                    : undefined
+                }
                 aria-controls={target ? `${id}-${target.pane.id}` : undefined}
                 aria-valuenow={target ? widthOf(target.pane) : undefined}
                 aria-valuemin={target ? (target.pane.min ?? DEFAULT_MIN) : undefined}

@@ -105,7 +105,7 @@ export function useAccount(): AccountSession | null {
 
 /** What each role is for, in one line — the People list, invitations, Your account. */
 export const ROLE_LINES: Record<AccountRole, string> = {
-  owner: "Everything, including the people who can sign in, stored keys, backups and the Install page.",
+  owner: "Everything, including the people who can sign in, stored keys, backups and the server page.",
   editor: "Edits the site, checks changes in Proof, publishes, and reads the inbox.",
   contributor: "Edits the site and sees changes in Proof. An editor or owner publishes them.",
 };

@@ -5,12 +5,13 @@
  * that every file fills with an image path is an image field).
  */
 import type { BlockType, Field, FieldType } from "../../types";
+import { IMAGE_KEYS } from "./infer";
 
 /** Types a declared plain string may be refined to by the evidence in the files. */
 const STRING_REFINEMENTS: FieldType[] = ["text", "markdown", "image", "url", "color", "date", "datetime"];
 
 function mergeField(declared: Field, seen: Field | undefined): Field {
-  if (!seen) return declared;
+  if (!seen) return declared.type === "string" && IMAGE_KEYS.includes(declared.key) ? { ...declared, type: "image" } : declared;
   const out: Field = { ...declared };
 
   if (seen.examples && !out.examples) out.examples = seen.examples;

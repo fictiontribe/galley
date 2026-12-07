@@ -15,7 +15,7 @@ export function SitePluginsSummary({ siteId }: { siteId: string }) {
   return (
     <section className="app-settings__section" aria-labelledby="site-plugins-title">
       <header className="app-settings__section-head">
-        <h2 className="app-settings__section-title" id="site-plugins-title">
+        <h2 className="app-section__title" id="site-plugins-title">
           Plugins
         </h2>
         <p className="app-settings__section-text">What plugins add while this site is open, including any the site itself names.</p>
@@ -32,7 +32,7 @@ export function SitePluginsSummary({ siteId }: { siteId: string }) {
         ) : (
           <p className="plg-summary__text">The plugin list can’t be read right now.</p>
         )}
-        <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/plugins`}>
+        <Link className={buttonClass("secondary", "sm")} to={`/plugins?site=${encodeURIComponent(siteId)}`}>
           See plugins
         </Link>
       </div>

@@ -8,6 +8,7 @@
  */
 import type { BlockSample, BlockType, Field, FieldPath, JsonValue, SiteModel } from "@galley/core/types";
 import { collectionForPath } from "@/lib/collections";
+import { currentIntl } from "@/lib/intl";
 import { useSite } from "@/lib/stores/site";
 import { listActions, type ListActionResult } from "../fields/items/listActions";
 import { getAt } from "./paths";
@@ -49,13 +50,14 @@ export function addSection({ store, field, path, block, index, entryPath, model 
     siblings: Array.isArray(siblings) ? siblings : [],
     index,
     entryPath,
-    noun: collection?.singular ?? "page",
+    noun: collection?.singular,
     elsewhere: elsewhere(model, entryPath, block.type),
   });
   const note = borrowedNote(block.label, borrowed);
+  // i18n-ignore: which noun, not text; the list's messages say “section” themselves
   const result = listActions({ store, path, noun: "section", label: (item: JsonValue | undefined) => blockLabel(item, field) }).insert(index, value, {
     kind: block.label,
-    ...(note ? { say: { title: `${block.label} added`, body: note } } : {}),
+    ...(note ? { say: { title: /* i18n: Toast title after adding a section that borrowed values; the toast says which. {label} is the section type's name from the site's config, such as “Film”. */ currentIntl().formatMessage({ id: "wtl53yx5", defaultMessage: "{label} added" }, { label: block.label }), body: note } } : {}),
   });
   return result ? { ...result, borrowed } : null;
 }

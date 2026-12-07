@@ -1,9 +1,11 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useIntl } from "react-intl";
 import type { ChangeOrigin, Collection, Entry, Field, MediaConfig } from "@galley/core/types";
 import { useStore } from "zustand";
 import "@/styles/content.css";
 import { api } from "@/lib/api";
+import { message, type Descriptor } from "@/lib/intl";
 import { useServerEvent } from "@/lib/events";
 import { isOwnCopy, storeWrittenEntry } from "@/lib/entryWrites";
 import { useSite } from "@/lib/stores/site";
@@ -19,6 +21,8 @@ import { IssueSummary } from "./form/IssueSummary";
 import { pathKey } from "./form/paths";
 import { outsideKind } from "./form/outside";
 import { createFormStore, type FormStore } from "./form/store";
+import { splitSharing } from "./form/sharing";
+import { SharingCard } from "./SharingCard";
 import { EntrySessionAdditions, EntryTopAdditions } from "@/additions/places";
 import { EntryPanel } from "@/features/seo/EntryPanel";
 
@@ -32,9 +36,21 @@ export interface EntryFormProps {
 }
 
 type Mode = "form" | "source";
-const MODES: Array<{ value: Mode; label: string; title: string }> = [
-  { value: "form", label: "Form", title: "Edit with fields" },
-  { value: "source", label: "Source", title: "Edit the whole file as text" },
+const MODES: Array<{ value: Mode; label: Descriptor; title: Descriptor }> = [
+  {
+    value: "form",
+    // i18n: Option of the switch above an entry's form: edit it field by field. Short.
+    label: message({ id: "gnmb45sq", defaultMessage: "Form" }),
+    // i18n: Tooltip of the Form option above an entry's form.
+    title: message({ id: "vaoh3atx", defaultMessage: "Edit with fields" }),
+  },
+  {
+    value: "source",
+    // i18n: Option of the switch above an entry's form: edit the entry's file as raw text. Short.
+    label: message({ id: "jxu4n6mo", defaultMessage: "Source" }),
+    // i18n: Tooltip of the Source option above an entry's form.
+    title: message({ id: "swpdy3hu", defaultMessage: "Edit the whole file as text" }),
+  },
 ];
 
 interface FormRootProps {
@@ -68,10 +84,11 @@ function useStableFields(fields: Field[]): Field[] {
 }
 
 function SaveStatus() {
+  const intl = useIntl();
   const busy = useFormState((state) => state.busy);
   return (
     <span className="app-form__status" role="status">
-      {busy ? "Saving…" : ""}
+      {busy ? /* i18n: Beside the Form / Source switch while an entry's change is being saved. Short. */ intl.formatMessage({ id: "dico5svm", defaultMessage: "Saving…" }) : ""}
     </span>
   );
 }
@@ -98,13 +115,15 @@ function useReveal(store: FormStore, scroller: RefObject<HTMLDivElement | null>)
 }
 
 const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setPath, setSelection, navigate, refresh, registerFormStore }: FormRootProps) {
+  const intl = useIntl();
   const entryPath = entry.path;
   const [params] = useSearchParams();
   const origin = useRef<ChangeOrigin | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("form");
   const [showOriginal, setShowOriginal] = useState(() => params.get("original") === "1");
-  const [picker, setPicker] = useState(false);
+  /** The picker's starting value while it's open; null while closed. */
+  const [picker, setPicker] = useState<string | null>(null);
   const pickerResolve = useRef<((url: string | null) => void) | null>(null);
   const i18nQuery = useI18nEntry(siteId, entryPath, collection?.kind === "entries");
   const i18nDetail = i18nQuery.data ?? null;
@@ -136,18 +155,18 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
   useReveal(store, scroller);
 
   const pickImage = useCallback(
-    () =>
+    (current?: string) =>
       new Promise<string | null>((resolve) => {
         pickerResolve.current?.(null);
         pickerResolve.current = resolve;
-        setPicker(true);
+        setPicker(current ?? "");
       }),
     [],
   );
   const closePicker = useCallback((url: string | null) => {
     pickerResolve.current?.(url);
     pickerResolve.current = null;
-    setPicker(false);
+    setPicker(null);
   }, []);
 
   const i18nRef = useMemo(
@@ -178,6 +197,7 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
 
   const fields = useStableFields(entry.fields);
   const { main, extra } = useMemo(() => splitFields(fields, collection), [fields, collection]);
+  const sharing = useMemo(() => splitSharing(main, collection), [main, collection]);
   const switchMode = async (next: Mode) => {
     if (next === mode) return;
     if (next === "source") await store.actions.flush();
@@ -189,7 +209,13 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
     <FormContext.Provider value={context}>
       <div className="app-form" ref={scroller}>
         <div className="app-form__bar">
-          <SegmentedControl label="Edit as" options={MODES} value={mode} onChange={(next) => void switchMode(next)} />
+          <SegmentedControl
+            // i18n: Screen reader name of the Form / Source switch above an entry's form.
+            label={intl.formatMessage({ id: "b6xxr60z", defaultMessage: "Edit as" })}
+            options={MODES.map(({ value, label, title }) => ({ value, label: intl.formatMessage(label), title: intl.formatMessage(title) }))}
+            value={mode}
+            onChange={(next) => void switchMode(next)}
+          />
           <SaveStatus />
         </div>
         {i18nDetail ? (
@@ -217,9 +243,9 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
         ) : (
           <>
             <IssueSummary fields={fields} />
-            {entry.url ? <EntryPanel /> : null}
+            {entry.url && !sharing ? <EntryPanel /> : null}
             <div className="app-form__fields">
-              <FieldList fields={main} extraFields={extra} basePath={[]} showKeys />
+              <FieldList fields={main} skip={sharing?.keys} extraFields={extra} basePath={[]} showKeys />
             </div>
             {entry.body !== null ? (
               <>
@@ -231,10 +257,11 @@ const FormRoot = memo(function FormRoot({ siteId, entry, collection, media, setP
                 </Suspense>
               </>
             ) : null}
+            {sharing ? <SharingCard split={sharing} panel={entry.url ? <EntryPanel /> : null} /> : null}
           </>
         )}
       </div>
-      <MediaPicker siteId={siteId} open={picker} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
+      <MediaPicker siteId={siteId} open={picker !== null} current={picker ?? undefined} onClose={() => closePicker(null)} onPick={(url) => closePicker(url)} />
     </FormContext.Provider>
   );
 });

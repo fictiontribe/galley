@@ -1,0 +1,622 @@
+{
+  "a1rsir9h": {
+    "message": "{count, plural, one {Descartar # alteração?} other {Descartar # alterações?}}",
+    "source": "e946aab5",
+    "draft": true
+  },
+  "a5hi8cii": {
+    "message": "Publicar diretamente",
+    "source": "36eae527",
+    "draft": true
+  },
+  "a7zao9y2": {
+    "message": "Permitir o modo de construção",
+    "source": "1e0dc2fe",
+    "draft": true
+  },
+  "anz0hlwz": {
+    "message": "Site de homologação",
+    "source": "68ec6f54",
+    "draft": true
+  },
+  "augsieja": {
+    "message": "Está tudo salvo.",
+    "source": "d596ba48",
+    "draft": true
+  },
+  "b0eg15fc": {
+    "message": "Arquivo de configurações",
+    "source": "86e17bb7",
+    "draft": true
+  },
+  "bgtvnc41": {
+    "message": "Comando de inicialização",
+    "source": "d2130a53",
+    "draft": true
+  },
+  "brsrayr2": {
+    "message": "{empty}  — tudo vem do que foi detectado",
+    "source": "fda57ae1",
+    "draft": true
+  },
+  "bs2t13am": {
+    "message": "Onde o site é publicado. O endereço de homologação alimenta a comparação lado a lado no editor e na Revisão: suas alterações ao lado do que está em homologação agora.",
+    "source": "2eba72a6",
+    "draft": true
+  },
+  "buli0nmm": {
+    "message": "Confira cada uma. Nada vai ao ar até você publicar.",
+    "source": "26bd66b4",
+    "draft": true
+  },
+  "bwgi2iwh": {
+    "message": "Revisão",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "byu1ukb9": {
+    "message": "Prévia em execução",
+    "source": "0e97e6c8",
+    "draft": true
+  },
+  "c7g43m8g": {
+    "message": "{count, plural, one {# não lido} other {# não lidos}}",
+    "source": "8ea847d1",
+    "draft": true
+  },
+  "c8w92s83": {
+    "message": "Arquivos que o assistente lê antes de cada pedido, como um guia de estilo ou a voz da marca. Um caminho por linha, a partir da pasta do site.",
+    "source": "8b917c7a",
+    "draft": true
+  },
+  "cddpzu1g": {
+    "message": "Usar o valor detectado",
+    "source": "2e62ecc7",
+    "draft": true
+  },
+  "chgxspc0": {
+    "message": "Mídia",
+    "source": "d357175c",
+    "draft": true
+  },
+  "crg11fie": {
+    "message": "Site no ar",
+    "source": "9e36395c",
+    "draft": true
+  },
+  "d9le4hzx": {
+    "message": "Isso remove suas edições não publicadas em {pages}. O que já foi publicado continua como está.",
+    "source": "f58556f6",
+    "draft": true
+  },
+  "dwi4ruyn": {
+    "message": "Padrão deste editor ({language})",
+    "source": "e352dea5",
+    "draft": true
+  },
+  "e2wehzk0": {
+    "message": "{count, plural, one {# site já está na sua lista} other {# sites já estão na sua lista}}",
+    "source": "690677fd",
+    "draft": true
+  },
+  "e5qntlq0": {
+    "message": "Nada para publicar",
+    "source": "a8672cf9",
+    "draft": true
+  },
+  "eeub2ofq": {
+    "message": "{count, plural, one {Descartar # alteração} other {Descartar # alterações}}",
+    "source": "04c99edc",
+    "draft": true
+  },
+  "ehxr0q6r": {
+    "message": "automática",
+    "source": "929260ad",
+    "draft": true
+  },
+  "emdtz5sl": {
+    "message": "Para as telas deste app. O conteúdo de um site mantém seus próprios idiomas.",
+    "source": "8114cdba",
+    "draft": true
+  },
+  "euoralsh": {
+    "message": "Toda alteração chega aqui antes de qualquer coisa ir ao ar. A última versão foi publicada {when} por {author}: “{summary}”.",
+    "source": "f984a611",
+    "draft": true
+  },
+  "evvoemfn": {
+    "message": "Permite que o assistente altere o design e o código do site — layouts, componentes, estilos — e não só páginas e imagens. Quando desativado, ninguém pode ativar um script nem adicionar código personalizado a um formulário, nem mesmo os proprietários.",
+    "source": "3a9cb455",
+    "draft": true
+  },
+  "f4xyst78": {
+    "message": "Tudo aqui foi deduzido do próprio site. Altere só o que precisar de correção; campos vazios mantêm o valor detectado, mostrado em cinza.",
+    "source": "044c8f01",
+    "draft": true
+  },
+  "f5uk3b8p": {
+    "message": "Enviar para aprovação",
+    "source": "f7cb7531",
+    "draft": true
+  },
+  "fbxwlqq5": {
+    "message": "Como este site foi lido",
+    "source": "5d8c7770",
+    "draft": true
+  },
+  "fgrnt10u": {
+    "message": "Nada foi detectado",
+    "source": "57bd5e5a",
+    "draft": true
+  },
+  "fhiwr5qk": {
+    "message": "Mostrar o editor em",
+    "source": "2268f53c",
+    "draft": true
+  },
+  "flyc048v": {
+    "message": "Ver histórico de versões",
+    "source": "a917cd60",
+    "draft": true
+  },
+  "frgbjhnl": {
+    "message": "detectado",
+    "source": "b96da48a",
+    "draft": true
+  },
+  "gdaatomy": {
+    "message": "{count, plural, one {# link para uma pasta não foi seguido.} other {# links para pastas não foram seguidos.}}",
+    "source": "68bd9379",
+    "draft": true
+  },
+  "geg3cmrv": {
+    "message": "Não foi possível alterar o idioma padrão",
+    "source": "0c72354e",
+    "draft": true
+  },
+  "gk592xiu": {
+    "message": "Detectar novamente",
+    "source": "bf673287",
+    "draft": true
+  },
+  "gy3x87er": {
+    "message": "Prévia",
+    "source": "324b134f",
+    "draft": true
+  },
+  "ham8t1lu": {
+    "message": "Na Revisão",
+    "source": "c2dac9cd",
+    "draft": true
+  },
+  "hb7olqwl": {
+    "message": "O site agora tem {count, plural, one {# coleção} other {# coleções}}. O arquivo de configurações aguarda na Revisão, como qualquer outra alteração.",
+    "source": "841df47b",
+    "draft": true
+  },
+  "i38gl5yw": {
+    "message": "{count, plural, one {# versão não enviada} other {# versões não enviadas}}",
+    "source": "42595392",
+    "draft": true
+  },
+  "i49nen16": {
+    "message": "Abrir o editor",
+    "source": "b1ded3ea",
+    "draft": true
+  },
+  "iavxkf6w": {
+    "message": "Alterações",
+    "source": "bbd4b6a8",
+    "draft": true
+  },
+  "icnzqcaf": {
+    "message": "{count, plural, one {# precisa de atenção} other {# precisam de atenção}}",
+    "source": "032132d0",
+    "draft": true
+  },
+  "igcjse92": {
+    "message": "Você pode alterar o site e ver a Revisão. Quem publica é um editor ou proprietário.",
+    "source": "8a1d2914",
+    "draft": true
+  },
+  "igza3m5g": {
+    "message": "{collections, plural, one {Foi encontrada # coleção} other {Foram encontradas # coleções}} com {pages, plural, one {# página} other {# páginas}}.",
+    "source": "d3f596da",
+    "draft": true
+  },
+  "jak4tsyh": {
+    "message": "Salvar as configurações do site",
+    "source": "476e73a1",
+    "draft": true
+  },
+  "jqq0hm4j": {
+    "message": "{count, plural, one {# site} other {# sites}}",
+    "source": "767ddfb0",
+    "draft": true
+  },
+  "jv91wem7": {
+    "message": "Opcional. Usado nas comparações quando informado; caso contrário, é usado o site no ar",
+    "source": "3c9a8f2f",
+    "draft": true
+  },
+  "k81p3xtm": {
+    "message": "Configurações salvas",
+    "source": "74a7f53b",
+    "draft": true
+  },
+  "kaesbvy1": {
+    "message": "A prévia deste site está em execução neste computador.",
+    "source": "61c804a4",
+    "draft": true
+  },
+  "kl69rcok": {
+    "message": "Não foi possível ler o site novamente",
+    "source": "7b71dfec",
+    "draft": true
+  },
+  "ktzax8c6": {
+    "message": "O que é salvo: só o que difere do que foi detectado. Ele fica na raiz do site e é publicado junto com ele.",
+    "source": "761e300f",
+    "draft": true
+  },
+  "l02b2clk": {
+    "message": "Mostrar este app em",
+    "source": "c7ac46b8",
+    "draft": true
+  },
+  "l2mvkxmg": {
+    "message": "Configurações do site",
+    "source": "c9049740",
+    "draft": true
+  },
+  "lcmrcsd1": {
+    "message": "Redefinir",
+    "source": "daee7606",
+    "draft": true
+  },
+  "lcqadodm": {
+    "message": "Pasta para novas imagens",
+    "source": "12b48054",
+    "draft": true
+  },
+  "lhfjavr6": {
+    "message": "As portas são números inteiros de 1 a 65535.",
+    "source": "79e891cd",
+    "draft": true
+  },
+  "lnloa2ue": {
+    "message": "Publicar salva uma versão aqui. O site ainda não está no ar.",
+    "source": "6e2a843e",
+    "draft": true
+  },
+  "lp2lm1cf": {
+    "message": "Não foi possível ler o que está aguardando",
+    "source": "449c62bf",
+    "draft": true
+  },
+  "lsdyz28y": {
+    "message": "{count, plural, one {# alteração} other {# alterações}}",
+    "source": "40e30fe1",
+    "draft": true
+  },
+  "lt3mh738": {
+    "message": "Quem publica é um editor ou proprietário.",
+    "source": "36884cd9",
+    "draft": true
+  },
+  "lvmrdszi": {
+    "message": "Idioma padrão deste editor",
+    "source": "a5a67867",
+    "draft": true
+  },
+  "m00gmmry": {
+    "message": "Igual ao navegador de cada pessoa",
+    "source": "b632f351",
+    "draft": true
+  },
+  "m1ktouic": {
+    "message": "{count, plural, one {# pasta ignorada:} other {# pastas ignoradas:}} {reasons}",
+    "source": "d59bc60a",
+    "draft": true
+  },
+  "mwtmpte1": {
+    "message": "{count, plural, one {mais #} other {mais #}}",
+    "source": "44381042",
+    "draft": true
+  },
+  "n68m9b36": {
+    "message": "O site voltou à última versão publicada.",
+    "source": "7615bcd3",
+    "draft": true
+  },
+  "n8mxcs6x": {
+    "message": "Não foi possível salvar as configurações",
+    "source": "ca8f6f42",
+    "draft": true
+  },
+  "naex1vkq": {
+    "message": "{count, plural, one {Adicionar # site} other {Adicionar # sites}}",
+    "source": "fc15c37d",
+    "draft": true
+  },
+  "nnrkyn4o": {
+    "message": "Ainda não criado",
+    "source": "d9e20636",
+    "draft": true
+  },
+  "np5zlo85": {
+    "message": "A pasta do site foi movida ou renomeada. Nada foi excluído.",
+    "source": "3ec53dfc",
+    "draft": true
+  },
+  "o5e0qj9i": {
+    "message": "Vale só para você: cada pessoa que usa este editor escolhe o próprio idioma. O conteúdo de um site mantém seus próprios idiomas.",
+    "source": "fc9c2e1c",
+    "draft": true
+  },
+  "ogwvm4lf": {
+    "message": "Salvando",
+    "source": "096b7362",
+    "draft": true
+  },
+  "oheo5mzz": {
+    "message": "Avançado",
+    "source": "9f088dbe",
+    "draft": true
+  },
+  "ohywqxwq": {
+    "message": "O endereço que os visitantes usam",
+    "source": "34fed969",
+    "draft": true
+  },
+  "p41o91fa": {
+    "message": "Não foi possível descartar",
+    "source": "d557b9c3",
+    "draft": true
+  },
+  "p97plfhh": {
+    "message": "O que cada pessoa vê até escolher o próprio idioma em Sua conta. Isso nunca altera a escolha que alguém já fez.",
+    "source": "fd804c56",
+    "draft": true
+  },
+  "pfucl4o0": {
+    "message": "Porta",
+    "source": "72e9a59f",
+    "draft": true
+  },
+  "pjg6u3b8": {
+    "message": "Pasta não encontrada",
+    "source": "f06c68a6",
+    "draft": true
+  },
+  "pr2wvbsm": {
+    "message": "Instruções do assistente",
+    "source": "844d8cc3",
+    "draft": true
+  },
+  "qgjgg20c": {
+    "message": "Salvar configurações",
+    "source": "7f3a3b14",
+    "draft": true
+  },
+  "qlp6dfok": {
+    "message": "Você tem configurações não salvas.",
+    "source": "70f58f7e",
+    "draft": true
+  },
+  "qxyngf5k": {
+    "message": "{count, plural, one {# versão ainda fora do ar} other {# versões ainda fora do ar}}",
+    "source": "2d0e8112",
+    "draft": true
+  },
+  "qyghb05w": {
+    "message": "Descartar tudo",
+    "source": "5f30ee87",
+    "draft": true
+  },
+  "rmb1rmgr": {
+    "message": "{count, plural, one {# versão publicada aqui, mas ainda não enviada para a hospedagem do site.} other {# versões publicadas aqui, mas ainda não enviadas para a hospedagem do site.}}",
+    "source": "e3be981f",
+    "draft": true
+  },
+  "sb3ipix7": {
+    "message": "Endereços",
+    "source": "76179aaf",
+    "draft": true
+  },
+  "sgswqv74": {
+    "message": "{count, plural, one {# envio de formulário ainda não lido.} other {# envios de formulário ainda não lidos.}}",
+    "source": "eaac2cd0",
+    "draft": true
+  },
+  "sk2cr0zj": {
+    "message": "Quando alguém clica em Publicar",
+    "source": "413a2196",
+    "draft": true
+  },
+  "sk7n50cd": {
+    "message": "Publicação",
+    "source": "26c81739",
+    "draft": true
+  },
+  "st1z1i0b": {
+    "message": "Nada aguardando.",
+    "source": "a05adbbd",
+    "draft": true
+  },
+  "sw88emg9": {
+    "message": "Clicar em Publicar envia as alterações a um desenvolvedor, que as aprova antes de irem ao ar.",
+    "source": "eb9fc093",
+    "draft": true
+  },
+  "ter4l0m2": {
+    "message": "Não foi possível alterar o idioma",
+    "source": "454b91af",
+    "draft": true
+  },
+  "tnzpgxtl": {
+    "message": "{count, plural, =0 {Nada aguardando publicação} one {# alteração aguardando publicação} other {# alterações aguardando publicação}}",
+    "source": "d4b6c9e7",
+    "draft": true
+  },
+  "tqyzcpgp": {
+    "message": "Clicar em Publicar coloca as alterações no ar imediatamente.",
+    "source": "b736ee60",
+    "draft": true
+  },
+  "u1u6ej2i": {
+    "message": "Assistente",
+    "source": "391e4051",
+    "draft": true
+  },
+  "u954twao": {
+    "message": "{count, plural, one {# site precisa de atenção} other {# sites precisam de atenção}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "uabpncmr": {
+    "message": "Descartando…",
+    "source": "7f7832a9",
+    "draft": true
+  },
+  "udxi6yrj": {
+    "message": "Como o servidor de desenvolvimento do próprio site é iniciado para a prévia.",
+    "source": "442b82e0",
+    "draft": true
+  },
+  "umik493o": {
+    "message": "Idioma",
+    "source": "a4fe6526",
+    "draft": true
+  },
+  "uoppriax": {
+    "message": "Nada aguardando no seu rascunho",
+    "source": "f3979269",
+    "draft": true
+  },
+  "uqmomm2u": {
+    "message": "{count, plural, one {# versão publicada ainda não colocada no ar.} other {# versões publicadas ainda não colocadas no ar.}}",
+    "source": "027e2866",
+    "draft": true
+  },
+  "v3ki7clf": {
+    "message": "As configurações salvas aguardam na Revisão.",
+    "source": "302c125e",
+    "draft": true
+  },
+  "v822jvqp": {
+    "message": "Não salvo",
+    "source": "22b3467c",
+    "draft": true
+  },
+  "vdoaiior": {
+    "message": "Toda alteração chega aqui antes de qualquer coisa ir ao ar. Edite um campo, clique em um texto na página ou peça no chat.",
+    "source": "8284517a",
+    "draft": true
+  },
+  "vdqkcqil": {
+    "message": "O endereço dessa pasta no site",
+    "source": "1543bb3c",
+    "draft": true
+  },
+  "vki8sgam": {
+    "message": "Não foi possível ler o arquivo de configurações do site",
+    "source": "0567a7a6",
+    "draft": true
+  },
+  "vlfmdcu3": {
+    "message": "{count, plural, one {# site precisa de atenção} other {# sites precisam de atenção}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "vu8kwz9t": {
+    "message": "Revisão",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "wagkwy2x": {
+    "message": "Conteúdo do arquivo de configurações",
+    "source": "aa108200",
+    "draft": true
+  },
+  "wfzo2dq1": {
+    "message": "Confira cada uma. Nada vai ao ar até que um editor ou proprietário publique.",
+    "source": "0583bd49",
+    "draft": true
+  },
+  "x2wnoaoh": {
+    "message": "Site lido novamente",
+    "source": "bc5e3614",
+    "draft": true
+  },
+  "x3exne51": {
+    "message": "{count, plural, one {# novo site encontrado} other {# novos sites encontrados}}",
+    "source": "05c8ff8b",
+    "draft": true
+  },
+  "xaicws1e": {
+    "message": "Lendo o site",
+    "source": "258ccd02",
+    "draft": true
+  },
+  "xcf1mzdy": {
+    "message": "Publicar",
+    "source": "859390eb",
+    "draft": true
+  },
+  "y097jq4m": {
+    "message": "Detectado: <code>{value}</code>",
+    "source": "02940245",
+    "draft": true
+  },
+  "yegdwk70": {
+    "message": "{count, plural, one {# alteração aguardando publicação.} other {# alterações aguardando publicação.}}",
+    "source": "be5b04c7",
+    "draft": true
+  },
+  "yei1201y": {
+    "message": "Arquivos de instruções",
+    "source": "8799e335",
+    "draft": true
+  },
+  "yh8su7aw": {
+    "message": "Seus lançamentos agendados abaixo serão publicados automaticamente no horário escolhido.",
+    "source": "57425973",
+    "draft": true
+  },
+  "yjb9bm2f": {
+    "message": "Alterações descartadas",
+    "source": "6fb7a465",
+    "draft": true
+  },
+  "ypxh5m0x": {
+    "message": "Buscar e navegar ({shortcut})",
+    "source": "1cd78a30",
+    "draft": true
+  },
+  "yzh9l0n3": {
+    "message": "Servida em",
+    "source": "6b7de8a1",
+    "draft": true
+  },
+  "z64x7nv8": {
+    "message": "Prévia iniciando",
+    "source": "38c2176f",
+    "draft": true
+  },
+  "z9aoswfb": {
+    "message": "{count, plural, one {# site adicionado} other {# sites adicionados}}",
+    "source": "944b637d",
+    "draft": true
+  },
+  "zbw01jra": {
+    "message": "{count, plural, one {# alteração para revisar} other {# alterações para revisar}}",
+    "source": "5914607f",
+    "draft": true
+  },
+  "zugev5f3": {
+    "message": "Igual ao meu navegador ({language})",
+    "source": "30b8f449",
+    "draft": true
+  }
+}

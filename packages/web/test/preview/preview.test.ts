@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Field, JsonValue, ResolveResult, SourceMatch } from "@galley/core/types";
 import { actionFor, actionForMatch, editFor, fieldPathLabel, findImageFields, matchLabel, placedFieldLabel, plainFieldLabel } from "../../src/features/preview/clickToEdit";
 import { addressToPath, canGo, frameUrl, go, pagePath, parseOverlayMessage, startHistory, visit } from "../../src/features/preview/frames";
+import { fitSheet } from "../../src/features/preview/fit";
 
 const field = (patch: Partial<SourceMatch> = {}): SourceMatch => ({
   path: "src/content/pages/index.md",
@@ -158,5 +159,22 @@ describe("the protocol additions", () => {
     expect(toHex("#2e2bff")).toBe("#2E2BFF");
     expect(toHex(" rgb(46, 43, 255) ")).toBe("#2E2BFF");
     expect(toHex("oklch(0.5 0.2 270)")).toBeNull();
+  });
+});
+
+describe("fitting a page to the pane", () => {
+  it("draws the desktop layout at 1280 and shrinks it into a narrow pane", () => {
+    const fit = fitSheet(1280, { width: 640, height: 500 }, true);
+    expect(fit).toEqual({ width: 1280, height: 1000, scale: 0.5 });
+  });
+  it("lets the desktop layout grow with a wider pane, unshrunk", () => {
+    expect(fitSheet(1280, { width: 1600, height: 900 }, true)).toEqual({ width: 1600, height: 900, scale: 1 });
+  });
+  it("keeps a phone at its width when it fits, and shrinks a tablet that doesn't", () => {
+    expect(fitSheet(390, { width: 800, height: 700 })).toEqual({ width: 390, height: 700, scale: 1 });
+    expect(fitSheet(768, { width: 384, height: 600 })).toEqual({ width: 768, height: 1200, scale: 0.5 });
+  });
+  it("draws nothing odd in a pane with no room yet", () => {
+    expect(fitSheet(1280, { width: 0, height: 0 }, true)).toEqual({ width: 1280, height: 0, scale: 1 });
   });
 });

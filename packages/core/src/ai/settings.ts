@@ -1,6 +1,6 @@
 /**
  * Settings: `<home>/settings.json` (model, effort, image provider, author,
- * appearance and the default theme's id), secrets (a site's own key first, then the environment, then the
+ * appearance, the default theme's id and the app's language), secrets (a site's own key first, then the environment, then the
  * SecretStore — see site-settings.ts) and usage.
  */
 import { randomUUID } from "node:crypto";
@@ -23,6 +23,7 @@ import { currentSiteId, isSiteId } from "../site/scope";
 import { createSiteSettingsStore, describeConnections, resolveSecret } from "./site-settings";
 import { DEFAULT_PREVIEW_POLICY, PREVIEW_LIMITS } from "../site/preview-policy";
 import { isThemeId } from "../themes/contract";
+import { isAppLanguage, type AppLanguage } from "../app-language";
 import { runGit } from "../workspace/git";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel", "fly", "gcp", "search_data"];
@@ -36,6 +37,8 @@ const StoredSettings = z.object({
   // A default theme that isn't a theme's id (a hand edit) is ignored on its own; it never makes the rest of the file unreadable.
   appearance: z.object({ theme: z.enum(["system", "light", "dark"]).optional(), look: z.string().refine(isThemeId).optional().catch(undefined) }).optional(),
   previews: z.object({ maxRunning: z.number().int().optional(), idleMinutes: z.number().int().optional() }).optional(),
+  // Absent: none chosen. One that isn't a language the app has (a hand edit, or one since dropped) reads as none.
+  language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
 });
 type Stored = z.infer<typeof StoredSettings>;
 
@@ -179,6 +182,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       author: ownAuthor ?? { name: data.author?.name || identity.name, email: data.author?.email || identity.email },
       authorSaved: Boolean(data.author?.name?.trim() && data.author.email?.trim()),
       appearance: { theme: data.appearance?.theme ?? "system", ...(data.appearance?.look ? { look: data.appearance.look } : {}) },
+      language: data.language ?? null,
       secrets,
       previews: previewsFrom(data),
     };
@@ -274,6 +278,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       const task = async () => {
         await validatePatch(patch);
         const data = await load();
+        const language = patch.language === undefined ? data.language : (patch.language ?? undefined);
         const next: Stored = {
           ai: { ...data.ai, ...definedOnly(patch.ai) },
           images: { ...data.images, ...definedOnly(patch.images) },
@@ -284,6 +289,7 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
           },
           appearance: { ...data.appearance, ...definedOnly(patch.appearance) },
           ...(patch.previews || data.previews ? { previews: { ...data.previews, ...definedOnly(patch.previews) } } : {}),
+          ...(language ? { language } : {}),
         };
 
         // Switching provider forgets a model chosen for the previous one.

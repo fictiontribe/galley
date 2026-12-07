@@ -51,6 +51,12 @@ export function useLatestDeployJob(siteId: string): Job | null {
   });
 }
 
+/** Whether the site has a host to be put live on (false until known, and with no site). The same answer useDeployStatus reads. */
+export function useHasHost(siteId: string | null): boolean {
+  const query = useQuery(deployKeys.status(siteId ?? ""), () => api("GET /api/sites/:siteId/deploy", { params: { siteId: siteId ?? "" } }), { enabled: Boolean(siteId) });
+  return Boolean(query.data?.config);
+}
+
 export function useDeployStatus(siteId: string) {
   const query = useQuery(deployKeys.status(siteId), () => api("GET /api/sites/:siteId/deploy", { params: { siteId } }));
   const live = useLatestDeployJob(siteId);

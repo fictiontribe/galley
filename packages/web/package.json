@@ -1,6 +1,6 @@
 {
   "name": "@galley/web",
-  "version": "0.4.9",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Galley web UI.",
@@ -24,7 +24,11 @@
     "demo:check": "node demo/scripts/publish.mjs --check",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.test-dom.json && tsc --noEmit -p tsconfig.demo.json",
-    "test": "vitest run"
+    "test": "node scripts/check-css-vars.mjs && node scripts/check-literal-text.mjs && node ../../scripts/i18n/messages.mjs check --package . && vitest run",
+    "i18n:extract": "node ../../scripts/i18n/messages.mjs extract --package .",
+    "i18n:compile": "node ../../scripts/i18n/messages.mjs compile --package .",
+    "i18n:check": "node ../../scripts/i18n/messages.mjs check --package .",
+    "i18n:restamp": "node ../../scripts/i18n/messages.mjs restamp --package ."
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.0",
@@ -42,6 +46,7 @@
     "marked": "^18.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-intl": "^12.2.3",
     "react-router-dom": "^7.18.6",
     "zustand": "^5.1.0"
   },

@@ -7,6 +7,7 @@
  * its refusals are shown in its own words.
  */
 import { useEffect, useState, type FormEvent } from "react";
+import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import { ACCOUNT_ROLES, SIDEBAR_ITEM_IDS, type Account, type AccountRole, type CustomRole, type Invitation, type OneTimeLink, type PeopleAccount, type RemovedPerson } from "@galley/core/install/accounts";
 import { hostedInstall } from "@/lib/hosted";
@@ -127,6 +128,7 @@ function EmailDialog({ person, onClose, onChanged }: { person: Account | null; o
 }
 
 function InviteForm({ customRoles, onInvited }: { customRoles: CustomRole[]; onInvited: (invitation: Invitation, link: OneTimeLink) => void }) {
+  const intl = useIntl();
   const [email, setEmail] = useState("");
   const [selection, setSelection] = useState<string>("editor");
   const [problem, setProblem] = useState<string | null>(null);
@@ -189,7 +191,12 @@ function InviteForm({ customRoles, onInvited }: { customRoles: CustomRole[]; onI
                 <span className="app-model__text">
                   <span className="app-model__name">{`${custom.name} (${roleName(custom.baseRole)})`}</span>
                   <span className="app-model__blurb">
-                    {custom.description || `${custom.sidebar.allowedItems.length} of ${SIDEBAR_ITEM_IDS.length} sidebar tools.`}
+                    {custom.description ||
+                      intl.formatMessage(
+                        // i18n: Fallback summary for a custom role without a description in the invite form. {allowed} and {total} are counts of sidebar tools.
+                        { id: "t2sfgmc8", defaultMessage: "{allowed} of {total} sidebar tools." },
+                        { allowed: custom.sidebar.allowedItems.length, total: SIDEBAR_ITEM_IDS.length },
+                      )}
                   </span>
                 </span>
               </label>
@@ -199,7 +206,7 @@ function InviteForm({ customRoles, onInvited }: { customRoles: CustomRole[]; onI
       </fieldset>
       {problem ? <Problem>{problem}</Problem> : null}
       <div>
-        <Button type="submit" variant="primary" size="sm" icon="plus" busy={busy} busyLabel="Inviting…">
+        <Button type="submit" variant="secondary" size="sm" icon="plus" busy={busy} busyLabel="Inviting…">
           Invite
         </Button>
       </div>
@@ -226,6 +233,7 @@ interface RowProps {
 }
 
 function PersonRow({ person, ways, customRoles, me, onChanged, onProblem, onLink, onRemove, onEmail }: RowProps) {
+  const intl = useIntl();
   const [busy, setBusy] = useState(false);
   const name = personLabel(person);
   // Someone who signs in through the provider: their role and e-mail come from it, and they never get a password here.
@@ -254,7 +262,14 @@ function PersonRow({ person, ways, customRoles, me, onChanged, onProblem, onLink
         const found = customRoles.find((r) => r.id === customId);
         if (!found) return;
         await api("PATCH /api/people/:accountId", { params: { accountId: person.id }, body: { role: found.baseRole, customRoleId: found.id } });
-        notify({ tone: "success", title: `${name}’s role is ${found.name} (${roleName(found.baseRole)}) now` });
+        notify({
+          tone: "success",
+          title: intl.formatMessage(
+            // i18n: Toast after changing a person's role to a custom role. {name} is the person, {role} is the custom role name, {baseRole} is the built-in base role.
+            { id: "lxfd7cq4", defaultMessage: "{name}’s role is {role} ({baseRole}) now" },
+            { name, role: found.name, baseRole: roleName(found.baseRole) },
+          ),
+        });
       } else {
         const nextRole = value as AccountRole;
         await api("PATCH /api/people/:accountId", { params: { accountId: person.id }, body: { role: nextRole } });

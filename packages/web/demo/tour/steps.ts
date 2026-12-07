@@ -173,7 +173,7 @@ export function skipEmpty(state: TourState, facts: Facts): TourState {
 
 /**
  * At Publish with nothing waiting and nothing published since the step
- * began: the visitor discarded every change (the bar's Discard, where the
+ * began: the visitor discarded every change (Proof's Discard all, where the
  * step before asked for one change to be put back), so there is nothing to
  * publish and the step can't be done as it stands. The card then says so
  * and points back at the page; the step carries on once there is a change.

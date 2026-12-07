@@ -1,17 +1,16 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { PluginList } from "@galley/core/api";
 import type { PluginInfo, PluginSource } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
 import { count } from "@/lib/format";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
-import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
-import { Button, Count, EmptyState, ErrorState, Icon, Input, PageHeader, Skeleton, TabPanel, Tabs, buttonClass, cx } from "@/ui";
+import { Button, EmptyState, ErrorState, Icon, Input, Menu, PageHeader, SegmentedControl, Skeleton, TabPanel, Tabs } from "@/ui";
 import "./plugins.css";
 import { AddPluginDialog, TrustNote } from "./AddPlugin";
 import { CreatePluginDialog } from "./CreatePluginDialog";
-import { DIRECTORY_PLUGINS } from "./directory";
+import { DIRECTORY_PLUGINS, FILTER_ABOVE } from "./directory";
 import { PluginCard } from "./PluginCard";
 import { PluginDirectory } from "./PluginDirectory";
 import { PluginDrawer } from "./PluginDrawer";
@@ -54,15 +53,19 @@ interface InstalledViewProps {
   list: PluginList;
   siteId?: string;
   linkSiteId: string | null;
+  /** The site whose plugins these are, named on the cards that are on for it. */
+  onFor?: string;
   onInspect: (plugin: PluginInfo) => void;
   onBrowseDirectory: () => void;
   onCreateWithAi: () => void;
 }
 
-function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory, onCreateWithAi }: InstalledViewProps) {
+function InstalledView({ list, siteId, linkSiteId, onFor, onInspect, onBrowseDirectory, onCreateWithAi }: InstalledViewProps) {
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<InstalledFilter>("all");
+  // A short list is read at a glance; search and the filter come with a long one.
+  const filterable = list.plugins.length > FILTER_ABOVE;
 
   const attentionCount = useMemo(
     () => list.plugins.filter((p) => p.problems.length > 0 || (p.enabled && missingSettings(p).length > 0)).length,
@@ -70,15 +73,16 @@ function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory,
   );
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = filterable ? query.trim().toLowerCase() : "";
+    const status = filterable ? filter : "all";
     return list.plugins.filter((plugin) => {
-      if (filter === "active" && !plugin.active) return false;
-      if (filter === "attention" && plugin.problems.length === 0 && !(plugin.enabled && missingSettings(plugin).length > 0)) return false;
+      if (status === "active" && !plugin.active) return false;
+      if (status === "attention" && plugin.problems.length === 0 && !(plugin.enabled && missingSettings(plugin).length > 0)) return false;
       if (!needle) return true;
       const hay = `${plugin.displayName} ${plugin.name} ${plugin.description ?? ""}`.toLowerCase();
       return hay.includes(needle);
     });
-  }, [list.plugins, query, filter]);
+  }, [list.plugins, query, filter, filterable]);
 
   const groups = ORDER.map((source) => ({
     source,
@@ -95,7 +99,7 @@ function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory,
             <Button variant="secondary" onClick={onBrowseDirectory}>
               Browse directory
             </Button>
-            <Button variant="primary" icon="chat" onClick={onCreateWithAi}>
+            <Button variant="secondary" icon="chat" onClick={onCreateWithAi}>
               Create with AI
             </Button>
           </>
@@ -108,31 +112,30 @@ function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory,
     <div className="plg-installed">
       <AttentionLine list={list} onInspect={onInspect} />
 
-      <div className="plg-toolbar">
-        <div className="plg-search">
-          <Icon name="search" size={16} className="plg-search__icon" />
-          <Input
-            type="search"
-            value={query}
-            placeholder="Filter installed plugins…"
-            aria-label="Filter installed plugins"
-            onChange={(event) => setQuery(event.target.value)}
+      {filterable ? (
+        <div className="plg-toolbar">
+          <div className="plg-search">
+            <Icon name="search" size={16} className="plg-search__icon" />
+            <Input
+              type="search"
+              value={query}
+              placeholder="Filter installed plugins…"
+              aria-label="Filter installed plugins"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <SegmentedControl
+            label="Filter by status"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: "All" },
+              { value: "active", label: "Active" },
+              ...(attentionCount > 0 ? [{ value: "attention" as const, label: "Needs attention" }] : []),
+            ]}
           />
         </div>
-        <div className="plg-pills" role="group" aria-label="Filter by status">
-          <button type="button" className={cx("plg-pill", filter === "all" && "plg-pill--active")} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
-            All ({list.plugins.length})
-          </button>
-          <button type="button" className={cx("plg-pill", filter === "active" && "plg-pill--active")} aria-pressed={filter === "active"} onClick={() => setFilter("active")}>
-            Active ({list.plugins.filter((p) => p.active).length})
-          </button>
-          {attentionCount > 0 ? (
-            <button type="button" className={cx("plg-pill", filter === "attention" && "plg-pill--active")} aria-pressed={filter === "attention"} onClick={() => setFilter("attention")}>
-              Needs attention ({attentionCount})
-            </button>
-          ) : null}
-        </div>
-      </div>
+      ) : null}
 
       {groups.length === 0 ? (
         <EmptyState
@@ -153,16 +156,14 @@ function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory,
       ) : (
         <div className="plg-groups">
           {groups.map(({ source, plugins }) => {
-            const heading = sourceWords(source, hosted);
+            const heading = source === "site" && onFor ? `Named by ${onFor}` : sourceWords(source, hosted);
             return (
               <section key={source} className="plg-group" aria-label={heading}>
-                <h2 className="plg-group__title">
-                  {heading}
-                  <Count value={plugins.length} quiet label={count(plugins.length, "plugin")} />
-                </h2>
+                {/* One group still has its heading, for screen readers, so the cards' own headings sit under one. */}
+                <h2 className={groups.length > 1 ? "app-section__title" : "g-sr"}>{heading}</h2>
                 <div className="plg-grid">
                   {plugins.map((plugin) => (
-                    <PluginCard key={`${plugin.source}-${plugin.name}`} plugin={plugin} conflicts={list.conflicts} linkSiteId={linkSiteId} siteId={siteId} onInspect={onInspect} />
+                    <PluginCard key={`${plugin.source}-${plugin.name}`} plugin={plugin} conflicts={list.conflicts} linkSiteId={linkSiteId} siteId={siteId} onFor={onFor} onInspect={onInspect} />
                   ))}
                 </div>
               </section>
@@ -179,12 +180,12 @@ function InstalledView({ list, siteId, linkSiteId, onInspect, onBrowseDirectory,
 interface ScreenContentProps {
   siteId?: string;
   linkSiteId: string | null;
+  onFor?: string;
   title: string;
   description: string;
-  extraAction?: React.ReactNode;
 }
 
-function PluginsContent({ siteId, linkSiteId, title, description, extraAction }: ScreenContentProps) {
+function PluginsContent({ siteId, linkSiteId, onFor, title, description }: ScreenContentProps) {
   const list = usePluginList(siteId);
   const [tab, setTab] = useState<"installed" | "directory">("installed");
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -209,13 +210,19 @@ function PluginsContent({ siteId, linkSiteId, title, description, extraAction }:
           description={description}
           actions={
             <div className="plg-header-actions">
-              {extraAction}
-              <Button variant="secondary" icon="terminal" onClick={() => openAdd()}>
-                Add plugin
-              </Button>
-              <Button variant="primary" icon="chat" onClick={() => openAi()}>
-                Create with AI
-              </Button>
+              <Menu
+                label="Add plugin"
+                placement="bottom-end"
+                items={[
+                  { id: "install", label: "Install a plugin…", icon: "terminal", onSelect: () => openAdd() },
+                  { id: "create", label: "Create with AI…", icon: "chat", onSelect: () => openAi() },
+                ]}
+                trigger={(props) => (
+                  <Button {...props} variant="secondary">
+                    Add plugin
+                  </Button>
+                )}
+              />
             </div>
           }
         />
@@ -241,6 +248,7 @@ function PluginsContent({ siteId, linkSiteId, title, description, extraAction }:
               list={list.data}
               siteId={siteId}
               linkSiteId={linkSiteId}
+              onFor={onFor}
               onInspect={(plugin) => setSelectedName(plugin.name)}
               onBrowseDirectory={() => setTab("directory")}
               onCreateWithAi={() => openAi()}
@@ -265,39 +273,25 @@ function PluginsContent({ siteId, linkSiteId, title, description, extraAction }:
   );
 }
 
-/** /plugins — clean plugin management, AI plugin studio, and community directory. */
+/**
+ * /plugins — the one Plugins page. Read for a site, so its own plugins are
+ * here and the cards on for it say so: the one a link names (`?site=`, from
+ * inside a site), else the one opened last.
+ */
 export function PluginsScreen() {
   useTopBar({ crumbs: [{ label: "Plugins" }] });
   const hosted = useHostedInstall();
-  const sites = useSites((s) => s.sites);
-  const recent = sites?.find((site) => !site.missing) ?? null;
+  const sites = useSites((s) => s.sites)?.filter((site) => !site.missing);
+  const [params] = useSearchParams();
+  const site = sites?.find((candidate) => candidate.id === params.get("site")) ?? sites?.[0] ?? null;
 
   return (
     <PluginsContent
-      linkSiteId={recent?.id ?? null}
+      siteId={site?.id}
+      linkSiteId={site?.id ?? null}
+      onFor={site?.name}
       title="Plugins"
-      description={`Extend Galley with image & video models, form destinations, scripts, importers, and AI tools. ${hosted ? "Active for this editor." : "Applies across every site you open here."}`}
-    />
-  );
-}
-
-/** /sites/:siteId/plugins — what is active while this site is open, its own plugins included. */
-export function SitePluginsScreen() {
-  const { siteId = "" } = useParams();
-  const siteName = useSite((s) => s.detail?.name);
-  useTopBar({ crumbs: [{ label: "Settings", to: `/sites/${siteId}/settings` }, { label: "Plugins" }] });
-
-  return (
-    <PluginsContent
-      siteId={siteId}
-      linkSiteId={siteId}
-      title="Plugins for this site"
-      description={`Everything active while ${siteName ?? "this site"} is open, including plugins defined in its repository.`}
-      extraAction={
-        <Link className={buttonClass("quiet")} to="/plugins">
-          All plugins
-        </Link>
-      }
+      description={`Plugins add image and video models, form destinations, scripts, importers, and assistant tools to ${hosted ? "this editor" : "every site you open here"}.`}
     />
   );
 }

@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import type { SiteGroup, SiteSummary } from "@galley/core/types";
 import { useSites } from "@/lib/stores/sites";
 import { Icon, Kbd, Popover, cx } from "@/ui";
 import { goToSite, inDesktop, openInNewWindow, rememberHere } from "./actions";
-import { counted, needsAttention, rankSites, shortcutSites, switcherSections } from "./logic";
+import { needsAttention, rankSites, shortcutSites, switcherSections } from "./logic";
 import { AttentionChips, GroupDot, SiteThumb } from "./parts";
 import { useGroups, useTwinLine } from "./store";
 
@@ -40,6 +41,7 @@ function SwitcherSub({ siteId, group }: { siteId: string; group: SiteGroup | und
 }
 
 export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: boolean; onClose: () => void; anchor: RefObject<HTMLElement | null>; currentId: string | null }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const sites = useSites((s) => s.sites);
   const groups = useGroups((s) => s.groups);
@@ -60,9 +62,10 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
   }, [open, groups, loadGroups]);
 
   const rows: Row[] = useMemo(() => {
-    if (query.trim()) return rankSites(all, query, groupList).map((site) => ({ site, section: "Matches" }));
+    if (query.trim()) return rankSites(all, query, groupList).map((site) => ({ site, section: /* i18n-ignore: a row key, never shown */ "Matches" }));
     return switcherSections(all, groupList).flatMap((section) => section.sites.map((site) => ({ site, section: section.label })));
-  }, [all, groupList, query]);
+    // The section names are words in the language showing: a new language names them again.
+  }, [all, groupList, query, intl]);
   const shortcuts = useMemo(() => shortcutSites(all), [all]);
   const attention = all.filter(needsAttention).length;
 
@@ -93,7 +96,17 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
   let lastSection = "";
   const desktop = inDesktop();
   return (
-    <Popover open={open} onClose={onClose} anchor={anchor} placement="bottom-start" className="sites-switcher" role="dialog" aria-label="Switch site" autoFocus={false}>
+    <Popover
+      open={open}
+      onClose={onClose}
+      anchor={anchor}
+      placement="bottom-start"
+      className="sites-switcher"
+      role="dialog"
+      // i18n: Screen reader name of the site switcher, the popover that opens from the site's name at the top of the sidebar.
+      aria-label={intl.formatMessage({ id: "n489kdv6", defaultMessage: "Switch site" })}
+      autoFocus={false}
+    >
       <div className="sites-switcher__search">
         <Icon name="search" />
         <input
@@ -104,8 +117,17 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
           aria-controls={listId}
           aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
           aria-autocomplete="list"
-          aria-label="Find a site"
-          placeholder={all.length > 8 ? `Find one of ${all.length} sites…` : "Find a site…"}
+          // i18n: Screen reader label of the search box at the top of the site switcher.
+          aria-label={intl.formatMessage({ id: "qshvakda", defaultMessage: "Find a site" })}
+          placeholder={
+            all.length > 8
+              ? intl.formatMessage(
+                  // i18n: Placeholder of the search box in the site switcher when there are many sites. {count} is how many sites there are, always more than 8.
+                  { id: "tqcx2bi1", defaultMessage: "{count, plural, other {Find one of # sites…}}" },
+                  { count: all.length },
+                )
+              : /* i18n: Placeholder of the search box in the site switcher. */ intl.formatMessage({ id: "p30a8zpp", defaultMessage: "Find a site…" })
+          }
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -114,9 +136,23 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
           onKeyDown={onKeyDown}
         />
       </div>
-      <div className="sites-switcher__list" id={listId} role="listbox" aria-label="Sites">
+      <div
+        className="sites-switcher__list"
+        id={listId}
+        role="listbox"
+        // i18n: Screen reader name of the list of sites in the site switcher. Sites is a glossary term.
+        aria-label={intl.formatMessage({ id: "yovwvbmr", defaultMessage: "Sites" })}
+      >
         {rows.length === 0 ? (
-          <p className="sites-switcher__empty">{all.length === 0 ? "No sites yet." : `No site matches “${query.trim()}”.`}</p>
+          <p className="sites-switcher__empty">
+            {all.length === 0
+              ? /* i18n: Site switcher, in place of the list, when this app has no sites at all. */ intl.formatMessage({ id: "ro4dllyp", defaultMessage: "No sites yet." })
+              : intl.formatMessage(
+                  // i18n: Site switcher, in place of the list, when no site matches the search. {query} is what was typed.
+                  { id: "uigl1qym", defaultMessage: "No site matches “{query}”." },
+                  { query: query.trim() },
+                )}
+          </p>
         ) : (
           rows.map((row, index) => {
             const heading = row.section !== lastSection ? row.section : null;
@@ -146,7 +182,7 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
                   </span>
                   <AttentionChips site={row.site} limit={2} showClean={false} />
                   {shortcut >= 0 ? <Kbd keys={["mod", String(shortcut + 1)]} className="sites-switcher__kbd" /> : null}
-                  {row.site.id === currentId ? <Icon name="check" label="This site" /> : null}
+                  {row.site.id === currentId ? <Icon name="check" label={/* i18n: Screen reader label of the check mark beside the site that is open, in the site switcher. */ intl.formatMessage({ id: "ohlvaus1", defaultMessage: "This site" })} /> : null}
                 </div>
               </div>
             );
@@ -155,16 +191,28 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
       </div>
       <div className="sites-switcher__foot">
         <Link to="/" className="g-link" onClick={() => (rememberHere(), onClose())}>
-          All sites
+          {/* i18n: Link at the foot of the site switcher to the Sites screen, the list of every site. Keep it short. */ intl.formatMessage({ id: "gbsdeoi7", defaultMessage: "All sites" })}
         </Link>
         {attention > 0 ? (
           <Link to="/?attention=1" className="g-link sites-switcher__attention" onClick={() => (rememberHere(), onClose())}>
-            {counted(attention, "site")} {attention === 1 ? "needs" : "need"} attention
+            {/* i18n: Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder). */ intl.formatMessage({ id: "vlfmdcu3", defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}" }, { count: attention })}
           </Link>
         ) : null}
         <span className="g-toolbar__spacer" />
         <span className="sites-switcher__hint">
-          <Kbd keys={["enter"]} /> open{desktop ? <> · <Kbd keys={["mod", "enter"]} /> new window</> : null}
+          {desktop
+            ? intl.formatMessage(
+                /* i18n: Keyboard hint at the foot of the site switcher in the desktop app. {enter} is the Enter
+                   key and {newWindow} is ⌘ Enter (Ctrl Enter on Windows and Linux), each shown as keys. Keep
+                   it short. */
+                { id: "kffyx0ll", defaultMessage: "{enter} open · {newWindow} new window" },
+                { enter: <Kbd keys={["enter"]} />, newWindow: <Kbd keys={["mod", "enter"]} /> },
+              )
+            : intl.formatMessage(
+                // i18n: Keyboard hint at the foot of the site switcher. {enter} is the Enter key, shown as a key. Keep it short.
+                { id: "l5xprgnz", defaultMessage: "{enter} open" },
+                { enter: <Kbd keys={["enter"]} /> },
+              )}
         </span>
       </div>
     </Popover>

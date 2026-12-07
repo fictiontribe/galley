@@ -5,6 +5,7 @@
  * design tokens (--surface-*, --ink-*, --border-*, --accent-*, --space-*).
  */
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
+import { useIntl } from "react-intl";
 import {
   isPresetCompatibleWithPolicy,
   SIDEBAR_ITEM_META,
@@ -39,6 +40,7 @@ export interface SidebarModeControlProps {
  * inline drag-and-drop customize mode, or reset to default.
  */
 export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
+  const intl = useIntl();
   const [open, setOpen] = useState(false);
   const [savingMode, setSavingMode] = useState(false);
   const [modeName, setModeName] = useState("");
@@ -76,6 +78,13 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
     setSaveError(null);
   };
 
+  // i18n: Trigger button and tooltip label for the sidebar workspace mode switcher. {label} is the active mode's name.
+  const modeAriaLabel = intl.formatMessage({ id: "stjh6k9a", defaultMessage: "Workspace mode: {label}" }, { label });
+  // i18n: Fallback role badge label when a sidebar policy has no named custom role.
+  const customRoleFallback = intl.formatMessage({ id: "m1ubrw4l", defaultMessage: "Custom" });
+  // i18n: Section heading and radio group label for built-in sidebar workspace modes.
+  const workspaceModeHeading = intl.formatMessage({ id: "hhvymud8", defaultMessage: "Workspace mode" });
+
   const triggerBtn = (
     <button
       ref={anchor}
@@ -83,11 +92,15 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
       className={cx("app-sidebar-mode__trigger", open && "app-sidebar-mode__trigger--open", customizing && "app-sidebar-mode__trigger--active")}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={`Workspace mode: ${label}`}
+      aria-label={modeAriaLabel}
       onClick={() => setOpen((v) => !v)}
     >
       <Icon name="rows" />
-      <span className="app-nav__text app-sidebar-mode__name">{customizing ? "Customizing" : label}</span>
+      <span className="app-nav__text app-sidebar-mode__name">
+        {customizing
+          ? /* i18n: Short sidebar button label while the user is actively customizing sidebar items. */ intl.formatMessage({ id: "qzgns365", defaultMessage: "Customizing" })
+          : label}
+      </span>
       <Icon name="chevron-up-down" size={12} className="app-nav__text app-sidebar-mode__chevron" />
     </button>
   );
@@ -95,7 +108,7 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
   return (
     <>
       {collapsed ? (
-        <Tooltip side="right" content={`Workspace mode: ${label}`}>
+        <Tooltip side="right" content={modeAriaLabel}>
           {triggerBtn}
         </Tooltip>
       ) : (
@@ -107,14 +120,28 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
         anchor={anchor}
         placement="top-start"
         role="dialog"
-        aria-label="Workspace mode and sidebar layout"
+        // i18n: Accessible dialog name for the sidebar workspace mode and layout popover.
+        aria-label={intl.formatMessage({ id: "c5phuce9", defaultMessage: "Workspace mode and sidebar layout" })}
         className="g-menu app-sidebar-mode__popover"
       >
         <div className="app-sidebar-mode__panel">
           {account?.customRoleName || policy ? (
             <div className="app-sidebar-mode__role-banner">
-              <Badge mark={null}>{`Role: ${account?.customRoleName ?? "Custom"}`}</Badge>
-              {!effective.canCustomize ? <span className="app-sidebar-mode__role-note">Layout managed by your role</span> : null}
+              <Badge mark={null}>
+                {intl.formatMessage(
+                  // i18n: Badge showing the signed-in user's assigned custom role inside the sidebar mode popover. {role} is the role's name.
+                  { id: "k4rzrn85", defaultMessage: "Role: {role}" },
+                  { role: account?.customRoleName ?? customRoleFallback },
+                )}
+              </Badge>
+              {!effective.canCustomize ? (
+                <span className="app-sidebar-mode__role-note">
+                  {intl.formatMessage(
+                    // i18n: Short note in the sidebar popover when the user's role locks sidebar customization.
+                    { id: "wpdp2ghs", defaultMessage: "Layout managed by your role" },
+                  )}
+                </span>
+              ) : null}
             </div>
           ) : null}
 
@@ -122,8 +149,8 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
             <>
               {compatiblePresets.length > 0 ? (
                 <div className="app-sidebar-mode__section">
-                  <div className="g-eyebrow app-sidebar-mode__heading">Workspace mode</div>
-                  <div className="app-sidebar-mode__list" role="radiogroup" aria-label="Workspace mode">
+                  <div className="g-eyebrow app-sidebar-mode__heading">{workspaceModeHeading}</div>
+                  <div className="app-sidebar-mode__list" role="radiogroup" aria-label={workspaceModeHeading}>
                     {compatiblePresets.map((preset) => {
                       const active = effective.mode === preset.id;
                       return (
@@ -153,7 +180,12 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
               <div className="app-menu__separator" role="separator" />
 
               <div className="app-sidebar-mode__section">
-                <div className="g-eyebrow app-sidebar-mode__heading">Saved modes</div>
+                <div className="g-eyebrow app-sidebar-mode__heading">
+                  {intl.formatMessage(
+                    // i18n: Section heading for the user's saved custom sidebar modes.
+                    { id: "l7yrel6s", defaultMessage: "Saved modes" },
+                  )}
+                </div>
                 {savedModes.length > 0 ? (
                   <div className="app-sidebar-mode__saved-list">
                     {savedModes.map((saved) => {
@@ -176,7 +208,8 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                             icon="trash"
                             size="sm"
                             variant="quiet"
-                            label={`Delete mode ${saved.name}`}
+                            // i18n: Accessible button label to delete a saved sidebar mode. {name} is the mode's name.
+                            label={intl.formatMessage({ id: "xyj73aap", defaultMessage: "Delete mode {name}" }, { name: saved.name })}
                             onClick={() => actions.deleteCustomMode(saved.id)}
                           />
                         </div>
@@ -194,14 +227,19 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                         setModeName(event.target.value);
                         setSaveError(null);
                       }}
-                      placeholder="Mode name…"
-                      aria-label="Custom mode name"
+                      // i18n: Placeholder inside the input for naming a new saved sidebar mode.
+                      placeholder={intl.formatMessage({ id: "ched0c0k", defaultMessage: "Mode name…" })}
+                      // i18n: Accessible label for the input for naming a new saved sidebar mode.
+                      aria-label={intl.formatMessage({ id: "v37hozp3", defaultMessage: "Custom mode name" })}
                       maxLength={48}
                       data-autofocus
                     />
                     <div className="app-sidebar-mode__save-actions">
                       <Button type="submit" size="sm" variant="primary">
-                        Save
+                        {intl.formatMessage(
+                          // i18n: Button to save the newly named custom sidebar mode.
+                          { id: "wizp88sl", defaultMessage: "Save" },
+                        )}
                       </Button>
                       <Button
                         type="button"
@@ -213,7 +251,10 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                           setSaveError(null);
                         }}
                       >
-                        Cancel
+                        {intl.formatMessage(
+                          // i18n: Button to cancel creating a saved sidebar mode.
+                          { id: "vrsygd37", defaultMessage: "Cancel" },
+                        )}
                       </Button>
                     </div>
                     {saveError ? <p className="app-sidebar-mode__error">{saveError}</p> : null}
@@ -228,7 +269,12 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                     }}
                   >
                     <Icon name="plus" />
-                    <span className="app-menu__label">Save current layout as mode…</span>
+                    <span className="app-menu__label">
+                      {intl.formatMessage(
+                        // i18n: Menu button to save the current sidebar arrangement as a named reusable mode.
+                        { id: "bzrfbatt", defaultMessage: "Save current layout as mode…" },
+                      )}
+                    </span>
                   </button>
                 )}
               </div>
@@ -247,7 +293,11 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                   }}
                 >
                   <Icon name="grip" />
-                  <span className="app-menu__label">{customizing ? "Finish customizing" : "Customize sidebar"}</span>
+                  <span className="app-menu__label">
+                    {customizing
+                      ? /* i18n: Menu button to exit inline sidebar customization mode. */ intl.formatMessage({ id: "qvimqvin", defaultMessage: "Finish customizing" })
+                      : /* i18n: Menu button to enter inline sidebar drag-and-drop customization mode. */ intl.formatMessage({ id: "mh21rz4q", defaultMessage: "Customize sidebar" })}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -258,13 +308,24 @@ export function SidebarModeControl({ collapsed }: SidebarModeControlProps) {
                   }}
                 >
                   <Icon name="undo" />
-                  <span className="app-menu__label">Reset to default</span>
+                  <span className="app-menu__label">
+                    {intl.formatMessage(
+                      // i18n: Menu button resetting the sidebar order and visibility back to its default.
+                      { id: "i0x8h9li", defaultMessage: "Reset to default" },
+                    )}
+                  </span>
                 </button>
               </div>
             </>
           ) : (
             <p className="app-sidebar-mode__locked">
-              Your role fixes which sections appear in this sidebar. Ask an owner to change your role if you need other tools.
+              {intl.formatMessage(
+                // i18n: Message inside the sidebar popover when the user's custom role forbids rearranging or hiding sidebar sections.
+                {
+                  id: "ayo83gx4",
+                  defaultMessage: "Your role fixes which sections appear in this sidebar. Ask an owner to change your role if you need other tools.",
+                },
+              )}
             </p>
           )}
         </div>
@@ -301,6 +362,7 @@ export function SidebarCustomizeList({
   allCollectionIds,
   onDone,
 }: SidebarCustomizeListProps) {
+  const intl = useIntl();
   const actions = useSidebarActions();
   const [draggingItem, setDraggingItem] = useState<SidebarItemId | null>(null);
   const [overItem, setOverItem] = useState<SidebarItemId | null>(null);
@@ -357,15 +419,33 @@ export function SidebarCustomizeList({
   };
 
   return (
-    <div className="app-sidebar-customize" role="region" aria-label="Customize sidebar">
+    <div
+      className="app-sidebar-customize"
+      role="region"
+      // i18n: Accessible region label for the inline sidebar customization editor.
+      aria-label={intl.formatMessage({ id: "ti4npadj", defaultMessage: "Customize sidebar" })}
+    >
       <div className="app-sidebar-customize__banner">
-        <span className="app-sidebar-customize__hint">Drag to reorder or hide</span>
+        <span className="app-sidebar-customize__hint">
+          {intl.formatMessage(
+            // i18n: Short instruction banner inside the inline sidebar customization editor.
+            { id: "sd8acpsj", defaultMessage: "Drag to reorder or hide" },
+          )}
+        </span>
         <Button size="sm" variant="primary" onClick={onDone}>
-          Done
+          {intl.formatMessage(
+            // i18n: Button finishing inline sidebar customization.
+            { id: "p6zqt9ez", defaultMessage: "Done" },
+          )}
         </Button>
       </div>
 
-      <div className="app-sidebar-customize__list" role="list" aria-label="Visible sidebar items">
+      <div
+        className="app-sidebar-customize__list"
+        role="list"
+        // i18n: Accessible list label for visible sidebar items during customization.
+        aria-label={intl.formatMessage({ id: "odgnx37i", defaultMessage: "Visible sidebar items" })}
+      >
         {visibleItems.map((id, index) => {
           const meta = SIDEBAR_ITEM_META[id];
           const isHome = id === "home";
@@ -400,7 +480,8 @@ export function SidebarCustomizeList({
                     icon="arrow-up"
                     size="sm"
                     variant="quiet"
-                    label={`Move ${meta.label} up`}
+                    // i18n: Accessible button label to move a sidebar item up one position. {label} is the item's name.
+                    label={intl.formatMessage({ id: "bsve723l", defaultMessage: "Move {label} up" }, { label: meta.label })}
                     disabled={index === 0}
                     onClick={() => actions.moveItemBy(id, -1)}
                   />
@@ -408,7 +489,8 @@ export function SidebarCustomizeList({
                     icon="arrow-down"
                     size="sm"
                     variant="quiet"
-                    label={`Move ${meta.label} down`}
+                    // i18n: Accessible button label to move a sidebar item down one position. {label} is the item's name.
+                    label={intl.formatMessage({ id: "vmsqpzco", defaultMessage: "Move {label} down" }, { label: meta.label })}
                     disabled={index === visibleItems.length - 1}
                     onClick={() => actions.moveItemBy(id, 1)}
                   />
@@ -416,7 +498,11 @@ export function SidebarCustomizeList({
                     icon="eye-off"
                     size="sm"
                     variant="quiet"
-                    label={isHome ? "Site home stays visible" : `Hide ${meta.label}`}
+                    label={
+                      isHome
+                        ? /* i18n: Tooltip on the disabled hide button for Site home in sidebar customization. */ intl.formatMessage({ id: "lfv3hzod", defaultMessage: "Site home stays visible" })
+                        : /* i18n: Accessible button label to hide a sidebar item. {label} is the item's name. */ intl.formatMessage({ id: "i7z1orlj", defaultMessage: "Hide {label}" }, { label: meta.label })
+                    }
                     disabled={!canHide}
                     onClick={() => actions.hideItem(id)}
                   />
@@ -424,7 +510,12 @@ export function SidebarCustomizeList({
               </div>
 
               {id === "content" && visibleCollections.length > 0 ? (
-                <div className="app-sidebar-customize__collections" role="list" aria-label="Visible collections">
+                <div
+                  className="app-sidebar-customize__collections"
+                  role="list"
+                  // i18n: Accessible list label for visible site collections inside sidebar customization.
+                  aria-label={intl.formatMessage({ id: "qvpu1jrm", defaultMessage: "Visible collections" })}
+                >
                   {visibleCollections.map((collection, cIndex) => {
                     const cDragging = draggingCollection === collection.id;
                     const cOver = overCollection === collection.id && draggingCollection !== null && draggingCollection !== collection.id;
@@ -456,7 +547,8 @@ export function SidebarCustomizeList({
                             icon="arrow-up"
                             size="sm"
                             variant="quiet"
-                            label={`Move ${collection.label} up`}
+                            // i18n: Accessible button label to move a collection up one position in the sidebar. {label} is the collection's name.
+                            label={intl.formatMessage({ id: "y1od1htn", defaultMessage: "Move {label} up" }, { label: collection.label })}
                             disabled={cIndex === 0}
                             onClick={() => actions.moveCollectionBy(visibleCollectionIds, allCollectionIds, collection.id, -1)}
                           />
@@ -464,7 +556,8 @@ export function SidebarCustomizeList({
                             icon="arrow-down"
                             size="sm"
                             variant="quiet"
-                            label={`Move ${collection.label} down`}
+                            // i18n: Accessible button label to move a collection down one position in the sidebar. {label} is the collection's name.
+                            label={intl.formatMessage({ id: "nipvue13", defaultMessage: "Move {label} down" }, { label: collection.label })}
                             disabled={cIndex === visibleCollections.length - 1}
                             onClick={() => actions.moveCollectionBy(visibleCollectionIds, allCollectionIds, collection.id, 1)}
                           />
@@ -472,7 +565,8 @@ export function SidebarCustomizeList({
                             icon="eye-off"
                             size="sm"
                             variant="quiet"
-                            label={`Hide ${collection.label}`}
+                            // i18n: Accessible button label to hide a collection from the sidebar. {label} is the collection's name.
+                            label={intl.formatMessage({ id: "qzdlu1tp", defaultMessage: "Hide {label}" }, { label: collection.label })}
                             onClick={() => actions.hideCollection(collection.id)}
                           />
                         </span>
@@ -487,8 +581,18 @@ export function SidebarCustomizeList({
       </div>
 
       {hiddenItems.length > 0 || hiddenCollections.length > 0 ? (
-        <div className="app-sidebar-customize__hidden" role="region" aria-label="Hidden sidebar items">
-          <span className="g-eyebrow app-sidebar-customize__hidden-label">Hidden</span>
+        <div
+          className="app-sidebar-customize__hidden"
+          role="region"
+          // i18n: Accessible region label for hidden sidebar items that can be shown again.
+          aria-label={intl.formatMessage({ id: "p5f2t7mv", defaultMessage: "Hidden sidebar items" })}
+        >
+          <span className="g-eyebrow app-sidebar-customize__hidden-label">
+            {intl.formatMessage(
+              // i18n: Eyebrow heading above hidden sidebar items in customization mode.
+              { id: "bs7615u4", defaultMessage: "Hidden" },
+            )}
+          </span>
           <div className="app-sidebar-customize__hidden-list">
             {hiddenItems.map((id) => {
               const meta = SIDEBAR_ITEM_META[id];
@@ -500,7 +604,8 @@ export function SidebarCustomizeList({
                     icon="eye"
                     size="sm"
                     variant="quiet"
-                    label={`Show ${meta.label}`}
+                    // i18n: Accessible button label to show a hidden sidebar item again. {label} is the item's name.
+                    label={intl.formatMessage({ id: "m0eiwul5", defaultMessage: "Show {label}" }, { label: meta.label })}
                     onClick={() => actions.showItem(id)}
                   />
                 </div>
@@ -514,7 +619,8 @@ export function SidebarCustomizeList({
                   icon="eye"
                   size="sm"
                   variant="quiet"
-                  label={`Show ${collection.label}`}
+                  // i18n: Accessible button label to show a hidden collection in the sidebar again. {label} is the collection's name.
+                  label={intl.formatMessage({ id: "iv6lpx2x", defaultMessage: "Show {label}" }, { label: collection.label })}
                   onClick={() => actions.showCollection(collection.id)}
                 />
               </div>

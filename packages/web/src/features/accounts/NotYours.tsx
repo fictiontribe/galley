@@ -4,6 +4,7 @@
  * while the page was open. A plain page, not an error.
  */
 import type { ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Link, useParams } from "react-router-dom";
 import type { ApiRouteKey } from "@galley/core/api";
 import type { SidebarItemId } from "@galley/core/install/accounts";
@@ -35,17 +36,29 @@ export function NotYours() {
 
 /** Shown when a hosted user directly visits a URL whose sidebar item is disallowed by their custom role. */
 export function NotInRole() {
+  const intl = useIntl();
   const { siteId } = useParams<{ siteId?: string }>();
-  useTopBar({ crumbs: [{ label: "Not part of your role" }] });
+  useTopBar({
+    crumbs: [
+      {
+        // i18n: Breadcrumb label on the page shown when a section is outside the signed-in user's custom role.
+        label: intl.formatMessage({ id: "hi03kefq", defaultMessage: "Not part of your role" }),
+      },
+    ],
+  });
   return (
     <div className="app-screen app-screen--center">
       <EmptyState
         title={NOT_IN_ROLE_TITLE}
-        body="Your role on this editor doesn’t include this section. If you need it, ask an owner of this editor."
+        // i18n: Explanation on the page shown when a signed-in user opens a section not included in their custom role.
+        body={intl.formatMessage({ id: "d7y8xn5l", defaultMessage: "Your role on this editor doesn’t include this section. If you need it, ask an owner of this editor." })}
         mark="stet"
         actions={
           <Link className={buttonClass("primary")} to={siteId ? `/sites/${siteId}` : "/"}>
-            Back to Site home
+            {intl.formatMessage(
+              // i18n: Button returning the user to Site home when a section is outside their custom role.
+              { id: "qkl727io", defaultMessage: "Back to Site home" },
+            )}
           </Link>
         }
       />

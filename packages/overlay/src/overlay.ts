@@ -16,7 +16,7 @@ import { watchPage, type PageArrival } from "./page";
 import { currentPath, watchNavigation, watchScroll } from "./navigation";
 import { allowedFor, parseHostMessage, type OverlayRole } from "./protocol";
 import { mapSections } from "./sections";
-import { ACTIVE_CLASS, HOVER_CLASS, TAG_ACTION_ATTR, TAG_ATTR, applyAppearance, injectStyles } from "./styles";
+import { OVERLAY_ATTR, TAG_ACTION_ATTR, TAG_ATTR, applyAppearance, injectStyles, outlineCss, px } from "./styles";
 import { collapse, editableTarget, findCopy, imageTarget, occurrenceOf, visibleText } from "./text";
 
 /** What the overlay needs from its surroundings (the real window, or a test's). */
@@ -98,6 +98,9 @@ export function createOverlay(env: OverlayEnv): Overlay {
   let lastEdit: { element: Element; outcome: EditOutcome; occurrence: number } | null = null;
   let lastClick: { x: number; y: number } | null = null;
   let highlightTimer: ReturnType<typeof setTimeout> | null = null;
+  let look: { accent: string; theme: "light" | "dark" } | null = null;
+  /** The inverse of the frame's scale in the app: controls and outlines are drawn this much larger, so they keep their size on screen. */
+  let zoom = 1;
   const queue: Outgoing[] = [];
   /** Arrange mode's chrome, made the first time the host turns it on. */
   let arrange: Arrange | null = null;
@@ -136,16 +139,48 @@ export function createOverlay(env: OverlayEnv): Overlay {
       if (box.width <= 0 || box.height <= 0) continue;
       const outline = doc.createElement("div");
       outline.setAttribute("data-galley-mark", "");
-      outline.style.cssText = `position:fixed;left:${Math.round(box.left)}px;top:${Math.round(box.top)}px;width:${Math.round(box.width)}px;height:${Math.round(box.height)}px;border:2px solid ${mark.color};border-radius:4px;box-sizing:border-box;pointer-events:none;`;
+      outline.style.cssText = `position:fixed;left:${Math.round(box.left)}px;top:${Math.round(box.top)}px;width:${Math.round(box.width)}px;height:${Math.round(box.height)}px;border:${px(2, zoom)} solid ${mark.color};border-radius:4px;box-sizing:border-box;pointer-events:none;`;
       nodes.push(outline);
     }
     marksShadow?.replaceChildren(...nodes);
   };
-  const onMarksViewport = () => {
-    if (marksState && marksState.marks.length > 0) drawMarks();
+  /** Hover and active outlines in one shadow root so host-element attributes are never mutated on hover/select. */
+  let outlineHost: HTMLDivElement | null = null;
+  let outlineShadow: ShadowRoot | null = null;
+  let outlineStyle: HTMLStyleElement | null = null;
+  let hoverBox: HTMLDivElement | null = null;
+  let activeBox: HTMLDivElement | null = null;
+  const ensureOutlines = () => {
+    if (outlineHost) return;
+    outlineHost = doc.createElement("div");
+    outlineHost.setAttribute(OVERLAY_ATTR, "");
+    outlineHost.setAttribute("aria-hidden", "true");
+    outlineHost.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483646;";
+    outlineShadow = outlineHost.attachShadow({ mode: "open" });
+    outlineStyle = doc.createElement("style");
+    outlineStyle.textContent = outlineCss(look ?? undefined, zoom);
+    hoverBox = doc.createElement("div");
+    hoverBox.className = "hover";
+    hoverBox.hidden = true;
+    activeBox = doc.createElement("div");
+    activeBox.className = "active";
+    activeBox.hidden = true;
+    outlineShadow.append(outlineStyle, hoverBox, activeBox);
+    doc.documentElement.appendChild(outlineHost);
   };
-  win.addEventListener("scroll", onMarksViewport, { passive: true });
-  win.addEventListener("resize", onMarksViewport, { passive: true });
+  const placeBox = (box: HTMLDivElement | null, element: Element | null) => {
+    if (!box) return;
+    if (!element || !element.isConnected) {
+      box.hidden = true;
+      return;
+    }
+    const rect = element.getBoundingClientRect();
+    box.hidden = false;
+    box.style.left = `${Math.round(rect.left)}px`;
+    box.style.top = `${Math.round(rect.top)}px`;
+    box.style.width = `${Math.round(rect.width)}px`;
+    box.style.height = `${Math.round(rect.height)}px`;
+  };
 
   const send = (message: Outgoing) => {
     if (!hostOrigin) {
@@ -159,6 +194,13 @@ export function createOverlay(env: OverlayEnv): Overlay {
   };
 
   injectStyles(doc);
+  /** The overlay's look and zoom, everywhere it draws. */
+  const restyle = () => {
+    applyAppearance(doc, look ?? undefined, zoom);
+    if (outlineStyle) outlineStyle.textContent = outlineCss(look ?? undefined, zoom);
+    arrange?.appearance(look ?? undefined);
+    arrange?.zoom(zoom);
+  };
   const tag = doc.createElement("div");
   tag.setAttribute(TAG_ATTR, "");
   tag.setAttribute("aria-hidden", "true");
@@ -197,25 +239,27 @@ export function createOverlay(env: OverlayEnv): Overlay {
       follow.textContent = `${TAG_TEXT.follow} ↗`;
       tag.append(follow);
     }
-    // Sits right on the element's edge so the pointer can reach the tag's button without leaving.
-    const top = box.top - 24 >= 4 ? box.top - 24 : box.bottom + 2;
+    // Sits right on the element's edge so the pointer can reach the tag's button without leaving. Drawn `zoom` times its size (a shrunk frame), it keeps its room.
+    const top = box.top - 24 * zoom >= 4 ? box.top - 24 * zoom : box.bottom + 2;
     tag.style.setProperty("top", `${Math.round(top)}px`);
-    tag.style.setProperty("left", `${Math.round(Math.max(4, Math.min(box.left - 2, win.innerWidth - (link || control ? 220 : 120))))}px`);
+    tag.style.setProperty("left", `${Math.round(Math.max(4, Math.min(box.left - 2, win.innerWidth - (link || control ? 220 : 120) * zoom)))}px`);
     tag.setAttribute("data-show", "");
   };
   let leaveTimer: ReturnType<typeof setTimeout> | null = null;
   const setHovered = (element: Element | null, how: "pointer" | "keyboard" = "pointer") => {
     if (leaveTimer) clearTimeout(leaveTimer);
     leaveTimer = null;
-    if (hovered === element) return;
-    hovered?.classList.remove(HOVER_CLASS);
-    hovered = element;
-    if (!element) {
+    const next = element && element.isConnected ? element : null;
+    if (hovered === next) return;
+    hovered = next;
+    if (!next) {
+      if (hoverBox) hoverBox.hidden = true;
       hideTag();
       return;
     }
-    element.classList.add(HOVER_CLASS);
-    showTag(element, how);
+    ensureOutlines();
+    placeBox(hoverBox, next);
+    showTag(next, how);
   };
 
   /** Follow a link from edit mode: same-site links in this frame, others in a new tab. */
@@ -231,15 +275,20 @@ export function createOverlay(env: OverlayEnv): Overlay {
     else win.open(url.href, "_blank", "noopener");
   };
   const setSelected = (element: Element | null) => {
-    selected?.classList.remove(ACTIVE_CLASS);
-    selected = element;
-    element?.classList.add(ACTIVE_CLASS);
+    const next = element && element.isConnected ? element : null;
+    selected = next;
+    if (!next) {
+      if (activeBox) activeBox.hidden = true;
+      return;
+    }
+    ensureOutlines();
+    placeBox(activeBox, next);
   };
 
   const targetAt = (start: EventTarget | null): Element | null => {
     if (!start || (start as Node).nodeType !== 1) return null;
     const element = start as Element;
-    if (element === tag) return null;
+    if (element === tag || element.closest?.(`[${OVERLAY_ATTR}],[${TAG_ATTR}],[data-galley-marks]`)) return null;
     return imageTarget(element) ?? editableTarget(element);
   };
 
@@ -297,12 +346,24 @@ export function createOverlay(env: OverlayEnv): Overlay {
     event.stopImmediatePropagation();
     choose(target, { x: event.clientX, y: event.clientY });
   };
-  // The tag follows its element while the page scrolls under the pointer.
-  const onScrollTag = () => {
-    if (hovered) showTag(hovered, keyboardFocus === hovered ? "keyboard" : "pointer");
-  };
   // Keyboard: a focused link shows how to edit it (Enter) and how to follow it (Ctrl/⌘+Enter).
   let keyboardFocus: Element | null = null;
+  const onViewport = () => {
+    if (marksState && marksState.marks.length > 0) drawMarks();
+    if (hovered) {
+      if (!hovered.isConnected) setHovered(null);
+      else {
+        placeBox(hoverBox, hovered);
+        showTag(hovered, keyboardFocus === hovered ? "keyboard" : "pointer");
+      }
+    }
+    if (selected) {
+      if (!selected.isConnected) setSelected(null);
+      else placeBox(activeBox, selected);
+    }
+  };
+  win.addEventListener("scroll", onViewport, { capture: true, passive: true });
+  win.addEventListener("resize", onViewport, { passive: true });
   /** When the pointer last pressed: focus that follows a click is the pointer's, and keeps the pointer's tag (with its button). */
   let pointerDownAt = 0;
   const onPointerDown = () => {
@@ -349,7 +410,6 @@ export function createOverlay(env: OverlayEnv): Overlay {
       doc.addEventListener("pointerover", onPointerOver, true);
       doc.documentElement.addEventListener("pointerleave", onPointerLeave);
       win.addEventListener("click", onClick, true);
-      win.addEventListener("scroll", onScrollTag, { passive: true });
       doc.addEventListener("pointerdown", onPointerDown, true);
       doc.addEventListener("focusin", onFocusIn, true);
       doc.addEventListener("focusout", onFocusOut, true);
@@ -358,7 +418,6 @@ export function createOverlay(env: OverlayEnv): Overlay {
       doc.removeEventListener("pointerover", onPointerOver, true);
       doc.documentElement.removeEventListener("pointerleave", onPointerLeave);
       win.removeEventListener("click", onClick, true);
-      win.removeEventListener("scroll", onScrollTag);
       doc.removeEventListener("pointerdown", onPointerDown, true);
       doc.removeEventListener("focusin", onFocusIn, true);
       doc.removeEventListener("focusout", onFocusOut, true);
@@ -413,7 +472,6 @@ export function createOverlay(env: OverlayEnv): Overlay {
     highlightTimer = setTimeout(() => setSelected(null), 3500);
   };
 
-  let look: { accent: string; theme: "light" | "dark" } | null = null;
   const scroll = watchScroll(win, (y) => send({ type: "scroll", y }));
   const rememberScroll = () => {
     try {
@@ -450,10 +508,14 @@ export function createOverlay(env: OverlayEnv): Overlay {
         restoreText(message.text, message.newText, message.occurrence);
         return;
       case "appearance":
-        applyAppearance(doc, { accent: message.accent, theme: message.theme });
         tag.setAttribute("data-theme", message.theme);
         look = { accent: message.accent, theme: message.theme };
-        arrange?.appearance(look);
+        restyle();
+        return;
+      case "scale":
+        zoom = 1 / message.scale;
+        restyle();
+        drawMarks();
         return;
       case "arrange":
         if (message.on) setEditMode(false);
@@ -461,6 +523,7 @@ export function createOverlay(env: OverlayEnv): Overlay {
         if (!arrange) {
           arrange = createArrange(win, send, () => page?.current() ?? null);
           if (look) arrange.appearance(look);
+          arrange.zoom(zoom);
         }
         arrange.update(message);
         return;
@@ -552,12 +615,18 @@ export function createOverlay(env: OverlayEnv): Overlay {
       stopNavigation();
       win.removeEventListener("message", onMessage);
       win.removeEventListener("pagehide", rememberScroll);
-      win.removeEventListener("scroll", onMarksViewport);
-      win.removeEventListener("resize", onMarksViewport);
+      win.removeEventListener("scroll", onViewport, true);
+      win.removeEventListener("resize", onViewport);
       marksState = null;
       marksHost?.remove();
       marksHost = null;
       marksShadow = null;
+      outlineHost?.remove();
+      outlineHost = null;
+      outlineShadow = null;
+      outlineStyle = null;
+      hoverBox = null;
+      activeBox = null;
       if (highlightTimer) clearTimeout(highlightTimer);
       if (leaveTimer) clearTimeout(leaveTimer);
       arrange?.dispose();

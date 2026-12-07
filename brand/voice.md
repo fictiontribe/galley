@@ -77,7 +77,10 @@ may say Galley.
   that needs more input ("Rename…") and in placeholders ("Ask for a change…").
 - **Breadcrumb separator** is `›` with a space each side: Home › Hero › Heading.
 - **Times:** relative when recent ("2 min ago", "yesterday"), absolute after a
-  week ("12 Mar, 14:05"). Use the viewer's locale and clock.
+  week ("12 Mar, 14:05"). Write numbers and dates the way the viewer's region
+  writes the app's language: their browser's regional form of it ("en-GB",
+  "es-MX") when they have one, else the language's own. Use that region's
+  clock: "14:05" on a 24-hour clock, "2:05 PM" on a 12-hour one.
 - **Paths and keys** appear in mono, secondary weight, and never on their own:
   always under the human title.
 - **Oxford comma:** yes.

@@ -14,7 +14,7 @@ import { notify } from "@/lib/stores/toasts";
 import { useUi } from "@/lib/stores/ui";
 import { shownTheme, themeKeeper } from "@/lib/theme";
 import { ORIGIN_WORDS, type ListedTheme } from "@/lib/themes/catalog";
-import { Badge, Button, Checkbox, ConfirmDialog, Dialog, PageHeader, cx } from "@/ui";
+import { Badge, Button, Checkbox, ConfirmDialog, Dialog, Icon, Menu, PageHeader, buttonClass, cx, type MenuItem } from "@/ui";
 import { SEED_WORDS, SWITCH_ORDER, SWITCH_WORDS, freeId, freeName, readColour, sameTheme, themeFrom, withOwnDark, withSeed, withSwitch } from "./model";
 import { ThemeSwatch, checked } from "./ThemeSwatch";
 import "./themes.css";
@@ -187,7 +187,7 @@ function Report({ check }: { check: ThemeCheck }) {
   ];
   return (
     <section className="theme-editor__group" aria-labelledby="theme-report-title">
-      <h2 className="app-settings__section-title" id="theme-report-title">
+      <h2 className="app-section__title" id="theme-report-title">
         Readability
       </h2>
       <p className="theme-editor__group-note">{reportSummary(check)} The app checks every theme before it is shown or saved; a saved theme keeps the adjusted colors.</p>
@@ -257,7 +257,7 @@ function Editor({ session, check, mode, onChange, onUndo, actions }: EditorProps
     <div className="theme-editor">
       <div className="theme-editor__controls">
         <header className="theme-editor__group">
-          <h2 className="app-settings__section-title" ref={heading} tabIndex={-1}>
+          <h2 className="app-section__title" ref={heading} tabIndex={-1}>
             {session.origin === "new" ? "A new theme" : `Editing ${session.saved?.name ?? draft.name}`}
           </h2>
           {session.note ? <p className="theme-editor__group-note">{session.note}</p> : null}
@@ -593,12 +593,12 @@ export function ThemesScreen() {
       {check.ok ? null : <p className="g-hint">Fix what the report says before saving.</p>}
       <div className="theme-editor__bar">
         {hosted ? (
-          <Button variant={canManage ? "secondary" : "primary"} disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
             Save for me
           </Button>
         ) : null}
         {canManage ? (
-          <Button variant="primary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
             {hosted ? "Save for everyone here" : "Save"}
           </Button>
         ) : null}
@@ -641,7 +641,7 @@ export function ThemesScreen() {
         ) : (
           <section className="app-settings__section" aria-labelledby="themes-list-title">
             <header className="app-settings__section-head">
-              <h2 className="app-settings__section-title" id="themes-list-title">
+              <h2 className="app-section__title" id="themes-list-title">
                 Every theme
               </h2>
               <p className="app-settings__section-text">{hosted ? "Choose yours: it’s kept in this browser. Make one from any of them." : "Choose the app’s theme, or make one from any of them."}</p>
@@ -661,7 +661,15 @@ export function ThemesScreen() {
                 {themes.map((entry) => {
                   const own = entry.origin === "mine" || (entry.origin === "saved" && canManage);
                   const isDefault = hosted && entry.theme.id === server.data.defaultId;
+                  // The community's themes are bundled when the app is built: they come with it, like the built-ins.
                   const note = [entry.origin === "community" && entry.theme.author ? `By ${entry.theme.author}` : ORIGIN_WORDS[entry.origin], isDefault ? "the theme for someone new" : ""].filter(Boolean).join(" · ");
+                  const more: MenuItem[] = [
+                    ...(hosted && canDefault && !isDefault && entry.origin !== "community" && entry.origin !== "mine" ? [{ id: "default", label: "Make it the default", onSelect: () => void setDefault(entry) }] : []),
+                    ...(own ? [{ id: "edit", label: "Edit", onSelect: () => start(entry, true) }] : []),
+                    { id: "from", label: own ? "Duplicate" : "Make a theme from this one", onSelect: () => start(entry, false) },
+                    { id: "export", label: "Export", onSelect: () => exportTheme(entry.theme) },
+                    ...(own ? ([{ kind: "separator", id: "delete-rule" }, { id: "delete", label: "Delete…", tone: "danger", onSelect: () => setDeleting(entry) }] satisfies MenuItem[]) : []),
+                  ];
                   return (
                     <li key={entry.theme.id} className="theme-list__row" aria-current={entry.theme.id === currentId ? "true" : undefined}>
                       <ThemeSwatch theme={entry.theme} mode={mode} />
@@ -675,27 +683,16 @@ export function ThemesScreen() {
                             Use
                           </Button>
                         ) : null}
-                        {hosted && canDefault && !isDefault && entry.origin !== "community" && entry.origin !== "mine" ? (
-                          <Button size="sm" variant="quiet" onClick={() => void setDefault(entry)}>
-                            Make it the default
-                          </Button>
-                        ) : null}
-                        {own ? (
-                          <Button size="sm" variant="quiet" onClick={() => start(entry, true)}>
-                            Edit
-                          </Button>
-                        ) : null}
-                        <Button size="sm" variant="quiet" onClick={() => start(entry, false)} aria-label={`Make a theme from ${entry.theme.name}`}>
-                          {own ? "Duplicate" : "Make a theme from this one"}
-                        </Button>
-                        <Button size="sm" variant="quiet" icon="download" onClick={() => exportTheme(entry.theme)} aria-label={`Export ${entry.theme.name}`}>
-                          Export
-                        </Button>
-                        {own ? (
-                          <Button size="sm" variant="danger-quiet" onClick={() => setDeleting(entry)} aria-label={`Delete ${entry.theme.name}…`}>
-                            Delete…
-                          </Button>
-                        ) : null}
+                        <Menu
+                          label={`${entry.theme.name} options`}
+                          items={more}
+                          placement="bottom-end"
+                          trigger={(props) => (
+                            <button {...props} type="button" className={buttonClass("quiet", "sm", "g-btn--icon")} aria-label={`More for ${entry.theme.name}`}>
+                              <Icon name="more" />
+                            </button>
+                          )}
+                        />
                       </span>
                     </li>
                   );

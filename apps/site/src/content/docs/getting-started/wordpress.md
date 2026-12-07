@@ -109,7 +109,7 @@ import.
 
 ## In the app: “Bring your WordPress site”
 
-Open it from **Site home** (“Moving from WordPress?”), from the command
+Open it from a new site's **Site home** (“Moving from WordPress?”), from the command
 palette (⌘K › *Bring your WordPress site*), or when you create a site: in the
 new-site wizard choose a starter and tick **Start from my WordPress site** —
 the starter gives the design, and once it is copied the app opens this flow

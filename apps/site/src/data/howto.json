@@ -407,7 +407,7 @@
         {
           "image": "howto/media-in-a-bucket-1",
           "alt": "The Keep media in a bucket window over the Media screen: Which kind of bucket, with Cloudflare R2 (Recommended) chosen above Amazon S3, Another S3-compatible store and Cloudflare Images, and under them the first of R2's steps, Make the bucket.",
-          "do": "Open **Media** and press **Keep media outside the repository**. Choose the kind of bucket — **Cloudflare R2** here.",
+          "do": "Open **Media** and press **Storage settings**. Choose the kind of bucket — **Cloudflare R2** here.",
           "see": "The window lists what to do at the provider: make the bucket, give it a public address, make a key."
         },
         {

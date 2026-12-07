@@ -1,7 +1,7 @@
 {
   "name": "@galley/core",
   "private": true,
-  "version": "0.4.9",
+  "version": "0.5.0",
   "type": "module",
   "description": "Galley engine: site detection, format-preserving content edits, git-native proof and publish, the assistant.",
   "license": "Apache-2.0",
@@ -17,6 +17,7 @@
     "./api": "./src/api.ts",
     "./kit": "./src/kit.ts",
     "./kit-catalog": "./src/kit-catalog.ts",
+    "./app-language": "./src/app-language.ts",
     "./brand": "./src/brand.ts",
     "./content": "./src/content/index.ts",
     "./workspace": "./src/workspace/index.ts",

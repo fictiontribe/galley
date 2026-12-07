@@ -79,20 +79,28 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     const { server, base } = await openAs(role);
     await settle(300);
 
-    // Every role: the site, Proof, Discard, and who is signed in.
+    // Every role: the site, Proof, and who is signed in.
     expect(navLink("Proof")?.getAttribute("href")).toBe(`${base}/proof`);
     expect(byText(topBar(), "button", /^Proof/)).not.toBeNull();
-    expect(byText(topBar(), "button", "Discard")).not.toBeNull();
-    expect(navLink("Your account")?.getAttribute("href")).toBe("/account");
     expect(topBar().querySelector(".accounts-menu")?.getAttribute("aria-label")).toMatch(/^Signed in as /);
 
     expect(Boolean(byText(topBar(), "button", "Publish"))).toBe(mayPublish);
     expect(noPublishLine()).toEqual(mayPublish ? null : { shown: NO_PUBLISH_SHORT, title: NO_PUBLISH, read: NO_PUBLISH });
-    expect(Boolean(navLink("Inbox"))).toBe(mayInbox);
+    // The inbox is opened from Forms; its unread count there is loaded only for someone who may read it.
+    expect(navLink("Inbox")).toBeNull();
     expect(calledInbox(server)).toBe(mayInbox);
-    expect(Boolean(navLink("Settings"))).toBe(mayManage);
-    expect(Boolean(navLink("Install"))).toBe(mayManage);
-    expect(Boolean(navLink("App settings"))).toBe(mayManage);
+    expect(Boolean(navLink("Advanced"))).toBe(mayManage);
+    // The editor's own pages are in the avatar menu, not the site's sidebar.
+    expect(navLink("Your account")).toBeNull();
+    expect(navLink("App settings")).toBeNull();
+    await click(topBar().querySelector(".accounts-menu"));
+    const menu = () => [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent ?? "");
+    await until(() => expect(menu()).toContain("Your account"));
+    expect(menu().includes("People and server")).toBe(mayManage);
+    expect(menu().includes("App settings")).toBe(mayManage);
+    expect(menu().includes("Plugins")).toBe(mayManage);
+    expect(menu()).toContain("Sign out");
+    await click(topBar().querySelector(".accounts-menu"));
 
     // The palette offers the same.
     const { act } = await import("react");
@@ -101,7 +109,7 @@ describe.each<Role>(["owner", "editor", "contributor"])("signed in as the %s", (
     });
     await until(() => expect(document.querySelector('[role="listbox"][aria-label="Results"]')).not.toBeNull());
     const palette = document.querySelector('[role="listbox"][aria-label="Results"]')?.textContent ?? "";
-    expect(palette.includes("Install")).toBe(mayManage);
+    expect(palette.includes("People and server")).toBe(mayManage);
     expect(palette.includes("Site settings")).toBe(mayManage);
     expect(palette).toContain("Your account");
     expect(refusals(server)).toEqual([]);
@@ -293,7 +301,7 @@ describe("local mode", () => {
     expect(document.querySelector(".accounts-menu")).toBeNull();
     expect(navLink("Your account")).toBeNull();
     expect(byText(topBar(), "button", "Publish")).not.toBeNull();
-    expect(navLink("Inbox")).not.toBeNull();
+    expect(navLink("Advanced")).not.toBeNull();
     expect(page.text()).not.toMatch(/Your account|Owner|Contributor|sign out everywhere|Invite/);
     await go("/account");
     await settle(300);

@@ -28,13 +28,6 @@
    that already count them. Once per screen, nowhere else in the app.
    -------------------------------------------------------------------------- */
 .g-root .app-statusbar { background: color-mix(in srgb, var(--surface-paper) 55%, var(--surface-sunken)); color: var(--ink-tertiary); }
-.g-root .app-status--ready .app-status__mark { color: var(--success); }
-.g-root .app-strip { display: inline-flex; gap: 2px; align-items: center; margin-inline-end: 2px; }
-.g-root .app-strip__cell { inline-size: 7px; block-size: 7px; border-radius: 1px; background: var(--_c); box-shadow: inset 0 0 0 1.5px var(--_c); }
-.g-root .app-strip__cell--added { --_c: var(--proof-insert); }
-.g-root .app-strip__cell--modified { --_c: var(--proof-change); background: transparent; }
-.g-root .app-strip__cell--deleted { --_c: var(--proof-delete); background: linear-gradient(to bottom right, transparent 42%, var(--_c) 42% 58%, transparent 58%); }
-.g-root .app-strip__more { font: inherit; color: var(--ink-tertiary); margin-inline-start: 2px; }
 
 /* --------------------------------------------------------------------------
    Sheets on the ground. Which cards lift, and that a card inside a card stays

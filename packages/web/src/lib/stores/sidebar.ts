@@ -28,6 +28,7 @@ import {
   type UserSidebarPreference,
 } from "@galley/core/install/accounts";
 import { api, errorShape } from "../api";
+import { currentIntl } from "../intl";
 import { accountOf, useAccount } from "../may";
 import { useMeta } from "./meta";
 import { notify } from "./toasts";
@@ -139,7 +140,12 @@ function commitPreference(next: UserSidebarPreference): void {
       })
       .catch((caught: unknown) => {
         if (previous) useMeta.getState().setSidebarPreference(previous);
-        notify({ tone: "danger", title: "Couldn’t save sidebar layout", body: errorShape(caught).message });
+        notify({
+          tone: "danger",
+          // i18n: Toast title when saving the user's customized sidebar layout to the server fails; the body is the reason.
+          title: currentIntl().formatMessage({ id: "lf7minho", defaultMessage: "Couldn’t save sidebar layout" }),
+          body: errorShape(caught).message,
+        });
       });
   }
 }
@@ -189,16 +195,37 @@ export function useSidebarActions() {
   }, []);
 
   const saveCustomMode = useCallback((rawName: string): { ok: true; mode: CustomSidebarMode } | { ok: false; error: string } => {
+    const intl = currentIntl();
     const { pref, effective } = currentBasePreference();
-    if (!effective.canCustomize) return { ok: false, error: "Your role manages the sidebar layout." };
+    if (!effective.canCustomize) {
+      return {
+        ok: false,
+        // i18n: Error shown when a user whose role locks the sidebar tries to save a custom workspace mode.
+        error: intl.formatMessage({ id: "nm6xsh0z", defaultMessage: "Your role manages the sidebar layout." }),
+      };
+    }
     const name = rawName.trim().replace(/\s+/g, " ");
-    if (!name) return { ok: false, error: "Give this mode a name." };
+    if (!name) {
+      return {
+        ok: false,
+        // i18n: Validation error when saving a custom sidebar workspace mode without entering a name.
+        error: intl.formatMessage({ id: "fzueth93", defaultMessage: "Give this mode a name." }),
+      };
+    }
     const existing = pref.savedModes ?? [];
     if (existing.length >= MAX_SAVED_SIDEBAR_MODES) {
-      return { ok: false, error: `You can save at most ${MAX_SAVED_SIDEBAR_MODES} custom modes.` };
+      return {
+        ok: false,
+        // i18n: Validation error when the user has already saved the maximum number of custom sidebar modes. {max} is the limit.
+        error: intl.formatMessage({ id: "i1uo9el2", defaultMessage: "You can save at most {max} custom modes." }, { max: MAX_SAVED_SIDEBAR_MODES }),
+      };
     }
     if (existing.some((candidate) => candidate.name.toLowerCase() === name.toLowerCase())) {
-      return { ok: false, error: `A mode named “${name}” already exists.` };
+      return {
+        ok: false,
+        // i18n: Validation error when saving a custom sidebar mode whose name is already used. {name} is the duplicate mode name.
+        error: intl.formatMessage({ id: "fctnixf9", defaultMessage: "A mode named “{name}” already exists." }, { name }),
+      };
     }
     const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     const saved: CustomSidebarMode = {

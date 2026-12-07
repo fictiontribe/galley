@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{Tn as t,yn as n}from"./ui-CBQ2hsY2.js";var r=e(t(),1);function i(e){let{hash:t}=n();(0,r.useEffect)(()=>{if(!e||!t)return;let n=requestAnimationFrame(()=>document.getElementById(decodeURIComponent(t.slice(1)))?.scrollIntoView({block:`start`}));return()=>cancelAnimationFrame(n)},[e,t])}export{i as t};

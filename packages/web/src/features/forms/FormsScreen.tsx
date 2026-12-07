@@ -65,7 +65,7 @@ function OneForm({ siteId, path, formId }: { siteId: string; path: string; formI
           body={`No file for “${formId}” is in the site’s forms. It may have been renamed or deleted.`}
           mark="dele"
           actions={
-            <Link className={buttonClass("primary")} to={`/sites/${siteId}/forms`}>
+            <Link className={buttonClass("secondary")} to={`/sites/${siteId}/forms`}>
               All forms
             </Link>
           }

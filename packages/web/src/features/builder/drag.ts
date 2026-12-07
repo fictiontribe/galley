@@ -7,10 +7,10 @@ export interface FrameBox {
   bottom: number;
 }
 
-/** The pointer in the frame's coordinates, or null when it isn't over the frame. */
-export function frameLocal(box: FrameBox, x: number, y: number): { x: number; y: number } | null {
+/** The pointer in the frame's coordinates, or null when it isn't over the frame. `scale`: how much the frame is shrunk on screen. */
+export function frameLocal(box: FrameBox, x: number, y: number, scale = 1): { x: number; y: number } | null {
   if (x < box.left || x >= box.right || y < box.top || y >= box.bottom) return null;
-  return { x: x - box.left, y: y - box.top };
+  return { x: (x - box.left) / scale, y: (y - box.top) / scale };
 }
 
 /**

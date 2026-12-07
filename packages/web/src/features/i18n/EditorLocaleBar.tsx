@@ -122,7 +122,7 @@ export function EditorLocaleBar({
             {detail.outdated ? <Badge tone="warning">Outdated — source changed</Badge> : null}
           </div>
           {!detail.isDefault && detail.sourceData ? (
-            <Button variant={showOriginal ? "primary" : "quiet"} size="sm" onClick={onToggleOriginal}>
+            <Button variant={showOriginal ? "secondary" : "quiet"} size="sm" onClick={onToggleOriginal}>
               {showOriginal ? `Hide original (${detail.defaultLocale.toUpperCase()})` : `Show original (${detail.defaultLocale.toUpperCase()})`}
             </Button>
           ) : null}

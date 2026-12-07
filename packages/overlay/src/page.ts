@@ -64,7 +64,7 @@ function pageMessage(doc: Document): string | null {
   const body = doc.body;
   if (!body) return null;
   const clone = body.cloneNode(true) as HTMLElement;
-  for (const element of Array.from(clone.querySelectorAll("script,style,template,noscript,[data-galley-arrange],[data-galley-tag]"))) element.remove();
+  for (const element of Array.from(clone.querySelectorAll("script,style,template,noscript,[data-galley-arrange],[data-galley-marks],[data-galley-overlay],[data-galley-tag]"))) element.remove();
   return firstMeaningfulLine(clone.innerText ?? clone.textContent);
 }
 

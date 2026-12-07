@@ -5,8 +5,8 @@
  * can open it and for how long, per the host's docs.
  */
 import { useEffect, useState } from "react";
+import { useIntl } from "react-intl";
 import { errorShape } from "@/lib/api";
-import { count } from "@/lib/format";
 import { usePendingCount } from "@/lib/stores/changes";
 import { useJob, useShowingJob } from "@/lib/stores/jobs";
 import { Button, Dialog, ErrorState, Field, Input } from "@/ui";
@@ -19,6 +19,7 @@ export function SharePreviewButton({ siteId }: { siteId: string }) {
   const status = useDeployStatus(siteId);
   const config = status.data?.config;
   const may = useMay();
+  const intl = useIntl();
   // Making a preview link puts a copy online: a publisher's to do. Without a host yet, sharing starts by choosing one — an owner's.
   if (!may("POST /api/sites/:siteId/deploy")) return null;
   if (status.data && config?.previewOnShare === false) return null;
@@ -31,12 +32,13 @@ export function SharePreviewButton({ siteId }: { siteId: string }) {
       onClick={() => (config ? useDeployUi.getState().setShare(true) : useDeployUi.getState().openSetup("preview"))}
       disabled={!status.data}
     >
-      Share a preview link
+      {/* i18n: Button in Proof: puts the site, unpublished changes included, at an address of its own to send to someone. */ intl.formatMessage({ id: "labr9ra2", defaultMessage: "Share a preview link" })}
     </Button>
   );
 }
 
 export function SharePreviewDialog({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const open = useDeployUi((s) => s.share);
   const setShare = useDeployUi((s) => s.setShare);
   const pending = usePendingCount();
@@ -73,23 +75,38 @@ export function SharePreviewDialog({ siteId }: { siteId: string }) {
   const close = () => setShare(false);
   const state = job?.state ?? null;
 
-  const title = state === "done" ? "The preview link is ready" : state === "running" ? "Making a preview link…" : state === "error" ? "Couldn’t make the preview link" : "Share a preview link";
+  const title =
+    state === "done"
+      ? /* i18n: Title of the Share a preview link dialog once the link works. */ intl.formatMessage({ id: "yr2ob3hb", defaultMessage: "The preview link is ready" })
+      : state === "running"
+        ? /* i18n: Title of the Share a preview link dialog while the link is being made. */ intl.formatMessage({ id: "w6r0nrls", defaultMessage: "Making a preview link…" })
+        : state === "error"
+          ? /* i18n: Title of the Share a preview link dialog after making the link failed. */ intl.formatMessage({ id: "w314eagt", defaultMessage: "Couldn’t make the preview link" })
+          : /* i18n: Title of the Share a preview link dialog, opened from Proof. */ intl.formatMessage({ id: "x6295k8c", defaultMessage: "Share a preview link" });
   const footer =
     state === "done" ? (
       <Button variant="primary" onClick={close} data-autofocus>
-        Done
+        {/* i18n: Button that closes the Share a preview link dialog once the link is ready. Short. */ intl.formatMessage({ id: "aumlwgce", defaultMessage: "Done" })}
       </Button>
     ) : state === "running" ? (
       <Button variant="secondary" onClick={close}>
-        Keep going in the background
+        {/* i18n: Button that closes the dialog while the preview link is still being made; making it carries on. */ intl.formatMessage({ id: "f1zvz1h9", defaultMessage: "Keep going in the background" })}
       </Button>
     ) : (
       <>
         <Button variant="secondary" onClick={close} disabled={busy}>
-          Not now
+          {/* i18n: Button that closes the Share a preview link dialog without making a link. Short. */ intl.formatMessage({ id: "qwun23ed", defaultMessage: "Not now" })}
         </Button>
-        <Button variant="primary" busy={busy} busyLabel="Starting…" onClick={() => void make()}>
-          {state === "error" ? "Try again" : "Make preview link"}
+        <Button
+          variant="primary"
+          busy={busy}
+          // i18n: The Make preview link button while it starts. Short.
+          busyLabel={intl.formatMessage({ id: "aj09qi1p", defaultMessage: "Starting…" })}
+          onClick={() => void make()}
+        >
+          {state === "error"
+            ? /* i18n: Button in the Share a preview link dialog after making the link failed. Short. */ intl.formatMessage({ id: "xcbx1mzq", defaultMessage: "Try again" })
+            : /* i18n: Main button of the Share a preview link dialog. Short. */ intl.formatMessage({ id: "rf13ywww", defaultMessage: "Make preview link" })}
         </Button>
       </>
     );
@@ -101,22 +118,58 @@ export function SharePreviewDialog({ siteId }: { siteId: string }) {
           <DeployProgress job={job} intent="preview" />
         ) : state === "done" && job?.url ? (
           <>
-            <AddressBlock url={job.url} caption="Preview link" />
+            <AddressBlock
+              url={job.url}
+              // i18n: Small heading above the address of a preview link that is ready.
+              caption={intl.formatMessage({ id: "h1syuje3", defaultMessage: "Preview link" })}
+            />
             <p className="deploy-setup__note">
-              <span>This link shows your unpublished changes. The live site stays as it is until you publish. {target?.previewNote}</span>
+              <span>
+                {/* i18n: Under a ready preview link. Followed by the host's own note on who can open it and for how long. */ intl.formatMessage({ id: "eeodtugs", defaultMessage: "This link shows your unpublished changes. The live site stays as it is until you publish." })} {target?.previewNote}
+              </span>
             </p>
           </>
         ) : (
           <>
             {state === "error" && job ? <JobFailure job={job} /> : null}
             <p className="deploy-setup__lede">
-              Puts the site as it is here{pending > 0 ? ` — with your ${count(pending, "unpublished change")} —` : ""} at an address of its own on {host}, so someone can check it before you publish. The live site doesn’t change.
+              {pending > 0
+                ? intl.formatMessage(
+                    /* i18n: Opening line of the Share a preview link dialog, with changes waiting in Proof. {count} is how many
+                       unpublished changes there are; {host} is the host (Cloudflare, Vercel). */
+                    { id: "y0zlrj3y", defaultMessage: "Puts the site as it is here — with your {count, plural, one {# unpublished change} other {# unpublished changes}} — at an address of its own on {host}, so someone can check it before you publish. The live site doesn’t change." },
+                    { count: pending, host },
+                  )
+                : intl.formatMessage(
+                    /* i18n: Opening line of the Share a preview link dialog, with no changes waiting. {host} is the host (Cloudflare, Vercel). */
+                    { id: "jtdph8gn", defaultMessage: "Puts the site as it is here at an address of its own on {host}, so someone can check it before you publish. The live site doesn’t change." },
+                    { host },
+                  )}
             </p>
             <p className="g-hint">{target?.previewNote}</p>
-            <Field label="Note" hint="Optional. Who it’s for, or what to check — kept with the preview.">
-              <Input value={label} maxLength={120} placeholder="For Sam: the new pricing section" onChange={(event) => setLabel(event.target.value)} data-autofocus />
+            <Field
+              // i18n: Label of the optional note kept with a preview link. Short.
+              label={intl.formatMessage({ id: "lfplawo0", defaultMessage: "Note" })}
+              // i18n: Under the Note field of the Share a preview link dialog.
+              hint={intl.formatMessage({ id: "pukqjxxi", defaultMessage: "Optional. Who it’s for, or what to check — kept with the preview." })}
+            >
+              <Input
+                value={label}
+                maxLength={120}
+                // i18n: Sample text in the empty Note field of the Share a preview link dialog. Sam is a sample colleague's name; use a common name in the language.
+                placeholder={intl.formatMessage({ id: "mpbnlfss", defaultMessage: "For Sam: the new pricing section" })}
+                onChange={(event) => setLabel(event.target.value)}
+                data-autofocus
+              />
             </Field>
-            {error ? <ErrorState compact title="Couldn’t make the preview link" message={error} /> : null}
+            {error ? (
+              <ErrorState
+                compact
+                // i18n: Error title in the Share a preview link dialog; the reason follows.
+                title={intl.formatMessage({ id: "vndq8sfc", defaultMessage: "Couldn’t make the preview link" })}
+                message={error}
+              />
+            ) : null}
           </>
         )}
       </div>

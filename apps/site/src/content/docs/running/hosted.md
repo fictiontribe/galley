@@ -14,13 +14,13 @@ This page is for whoever runs Galley on a server so a site can be edited from an
 
 You need a server with Docker and its compose plugin, ports 80 and 443 open, about 2 GB of memory for the editor, and a domain you can add three DNS names to.
 
-**Use the published image** (`ghcr.io/fictiontribe/galley:0.4.9`), or build the image yourself on the server in a clone of the repository. Building needs Docker's BuildKit — the default builder of Docker Engine with its buildx plugin; with Debian's and Ubuntu's own `docker.io` package, install `docker-buildx` beside it. The old builder stops at the Dockerfile's `--platform=$BUILDPLATFORM`.
+**Use the published image** (`ghcr.io/fictiontribe/galley:0.5.0`), or build the image yourself on the server in a clone of the repository. Building needs Docker's BuildKit — the default builder of Docker Engine with its buildx plugin; with Debian's and Ubuntu's own `docker.io` package, install `docker-buildx` beside it. The old builder stops at the Dockerfile's `--platform=$BUILDPLATFORM`.
 
 ```sh
 docker build -t galley .
 ```
 
-**Write the files for one install.** The repository's own [`docker-compose.yml`]({repository}/blob/main/docker-compose.yml), [`Caddyfile`]({repository}/blob/main/Caddyfile) and [`.env.example`]({repository}/blob/main/.env.example) are exactly these files for `cms.example.com`. Copy them — `.env.example` as `.env`, using `ghcr.io/fictiontribe/galley:0.4.9` or the image you built — and change the names, or write them for your own names with the command line:
+**Write the files for one install.** The repository's own [`docker-compose.yml`]({repository}/blob/main/docker-compose.yml), [`Caddyfile`]({repository}/blob/main/Caddyfile) and [`.env.example`]({repository}/blob/main/.env.example) are exactly these files for `cms.example.com`. Copy them — `.env.example` as `.env`, using `ghcr.io/fictiontribe/galley:0.5.0` or the image you built — and change the names, or write them for your own names with the command line:
 
 ```sh
 node packages/cli/bin/galley.js host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --image galley --out acme
@@ -30,7 +30,7 @@ node packages/cli/bin/galley.js host recipe --name acme --address cms.example.co
 ✓ Wrote compose.yaml, Caddyfile, .env to …/acme
 ```
 
-`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.4.9`.
+`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.5.0`.
 
 Copy the folder to the server. Then, in that folder there:
 
@@ -52,7 +52,7 @@ Copy the folder to the server. Then, in that folder there:
 `scripts/create-install.sh` makes one install per run — its own project, its own volume, its own folder — behind one Caddy all of them share, and prints the setup link once at the end. `--dry-run` says what it would do:
 
 ```sh
-sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.4.9 --dry-run
+sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.0 --dry-run
 ```
 
 ```output
@@ -135,12 +135,12 @@ Each starting value is used once, only while the install lacks that thing, so re
 
 ## People and roles
 
-A hosted install has accounts, not one shared password. The owner invites everyone else from **People** on the Install page, each with one of three roles — or, with your own identity provider set up (OpenID Connect, [Signing in through an identity provider](/docs/reference/environment/#signing-in-through-an-identity-provider)), people sign in through it and it gives each their role. People shows the subject each such account signs in as, and the accounts that were removed. Each person connects their own account to the provider on **Your account** while passwords are on, or whoever runs the server links accounts with `galley accounts link`. Deleting someone who signs in through the provider puts their identity on a list of removed accounts until an owner lets them back (People › **Removed**), so switch them off instead if they may come back. The roles:
+A hosted install has accounts, not one shared password. The owner invites everyone else from **People** on the People and server page, each with one of three roles — or, with your own identity provider set up (OpenID Connect, [Signing in through an identity provider](/docs/reference/environment/#signing-in-through-an-identity-provider)), people sign in through it and it gives each their role. People shows the subject each such account signs in as, and the accounts that were removed. Each person connects their own account to the provider on **Your account** while passwords are on, or whoever runs the server links accounts with `galley accounts link`. Deleting someone who signs in through the provider puts their identity on a list of removed accounts until an owner lets them back (People › **Removed**), so switch them off instead if they may come back. The roles:
 
 | Role | What they can do |
 | --- | --- |
 | **Owner** | Everything: the site, Publish, the inbox, and the install itself — people and their e-mail addresses, keys, backups, the site's settings, plugins, where the site is hosted. |
-| **Editor** | Change the site, its code and templates included (build mode), and publish it; undo a publish, get the latest, put the site live; read the inbox. No Install page, keys, site settings or plugins. |
+| **Editor** | Change the site, its code and templates included (build mode), and publish it; undo a publish, get the latest, put the site live; read the inbox. No People and server page, keys, site settings or plugins. |
 | **Contributor** | Change the site's content and see Proof. An editor or owner publishes, and changes the site's code. |
 
 The rule behind it: changing the draft's content is for everyone; what changes the live site or the repository, reading what visitors sent, and changing the site's code and templates need an editor; the install itself, and the site's settings file, need an owner. One table in the code decides it for every request (`packages/core/src/install/route-access.ts`), and a role change applies to that person's next request. What each person sees is in [Sign in to a hosted editor](/docs/editing/signing-in/).
@@ -234,7 +234,7 @@ docker compose start editor
 
 With no owner yet, it prints a fresh setup link instead. A setup code that has been used stays dead: an old code or hash still in the environment is ignored, and a fresh link is made (a notice says so). `GALLEY_PASSWORD` is never put back by it.
 
-## The Install page
+## People and server
 
 `/install`, for owners only: the three addresses and the version; the repository, how it is reached and the install's public key (**Make a new key** replaces it); **People** — everyone, their roles and when they last signed in, the open invitations, **Invite someone**, and for each other person a role, **Change e-mail…**, a new-password link, Sign out, Switch off and Remove (what they published keeps their name); backups; and what is stored where, with sizes (measured in the background, never counting installed packages, so a size can be empty for a while). What the operator set with a starting value is marked "Set by whoever runs the server".
 
@@ -248,9 +248,9 @@ All of it is in the data folder (`/data` in the image, one volume): `install.jso
 
 ## Back it up
 
-**Download a backup** on the Install page asks for a passphrase (12+ characters) and gives you one sealed file: the site with its history and **unpublished changes**, the settings, the stored keys and the accounts. Not in it: installed packages and caches, which are rebuilt — add plugins again after a restore. **The passphrase can't be recovered.**
+**Download a backup** on the People and server page asks for a passphrase (12+ characters) and gives you one sealed file: the site with its history and **unpublished changes**, the settings, the stored keys and the accounts. Not in it: installed packages and caches, which are rebuilt — add plugins again after a restore. **The passphrase can't be recovered.**
 
-**Restore** on the Install page, or on a fresh install's first screen, checks the whole file before changing anything, then signs everyone out; from then on the backup's own people and passwords apply, so anyone added since it was made is gone. Only an owner can restore. The upload takes up to 2048 MB (`GALLEY_RESTORE_MAX_MB`).
+**Restore** on the People and server page, or on a fresh install's first screen, checks the whole file before changing anything, then signs everyone out; from then on the backup's own people and passwords apply, so anyone added since it was made is gone. Only an owner can restore. The upload takes up to 2048 MB (`GALLEY_RESTORE_MAX_MB`).
 
 From a terminal, with the editor stopped, in the install's folder, and `GALLEY_BACKUP_PASSPHRASE` set in your shell:
 

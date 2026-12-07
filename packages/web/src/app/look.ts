@@ -6,9 +6,11 @@
  * app/theme.ts.)
  */
 import { useEffect, useLayoutEffect, useMemo } from "react";
+import { useIntl } from "react-intl";
 import type { ThemesInfo } from "@galley/core/api";
 import { isAppliedTheme, type AppliedTheme, type ThemeFile } from "@galley/core/themes";
 import { api, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { invalidate, setQueryData, useQuery } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { useMyThemes, useThemeEdit } from "@/lib/stores/themes";
@@ -47,12 +49,13 @@ export function useThemeList(): ListedTheme[] {
   const mine = useMyThemes((s) => s.mine);
   const hosted = useMeta((s) => themeKeeper(s.meta) === "browser");
   const fallback = useMeta((s) => serverLook(s.meta?.look));
+  const intl = useIntl();
   return useMemo(() => {
     const listed = listThemes({ brandAccent: accent, saved: server.saved, plugins: server.plugins, mine: hosted ? mine : [] });
     if (!fallback || listed.some((entry) => entry.theme.id === fallback.id)) return listed;
-    const theme: ThemeFile = { contract: 1, id: fallback.id, name: "The default", light: fallback.light, dark: fallback.dark, switches: fallback.switches };
+    const theme: ThemeFile = { contract: 1, id: fallback.id, name: /* i18n: Name of a theme in the theme lists before signing in: the editor's default theme, whose own name isn't known yet. */ intl.formatMessage({ id: "a3ufppgx", defaultMessage: "The default" }), light: fallback.light, dark: fallback.dark, switches: fallback.switches };
     return [...listed.filter((entry) => entry.origin !== "community"), { theme, origin: "saved" as const }, ...listed.filter((entry) => entry.origin === "community")];
-  }, [accent, server, mine, hosted, fallback]);
+  }, [accent, server, mine, hosted, fallback, intl]);
 }
 
 /** The theme on screen now (an edit in progress included). */
@@ -165,7 +168,12 @@ export function chooseLook(id: string, theme?: ThemeFile): void {
       await useMeta.getState().load();
     } catch (caught) {
       if (ticket === latest && useUi.getState().look === id) useUi.setState(before);
-      notify({ tone: "danger", title: "Couldn’t use that theme", body: errorShape(caught).message });
+      notify({
+        tone: "danger",
+        // i18n: Toast title when choosing a theme (Quiet, Plate, Desk or one someone made) couldn't be saved; the body is the reason.
+        title: currentIntl().formatMessage({ id: "leyszn3r", defaultMessage: "Couldn’t use that theme" }),
+        body: errorShape(caught).message,
+      });
     }
   })();
 }

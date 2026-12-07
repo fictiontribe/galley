@@ -99,7 +99,7 @@ function Installed({ open, setOpen, onAdd, warned, mayTurnOn }: { open: Readonly
           mark="caret"
           actions={
             onAdd ? (
-              <Button variant="primary" icon="plus" onClick={onAdd}>
+              <Button variant="secondary" icon="plus" onClick={onAdd}>
                 Add a script
               </Button>
             ) : undefined
@@ -117,12 +117,11 @@ function Installed({ open, setOpen, onAdd, warned, mayTurnOn }: { open: Readonly
   );
 }
 
-function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
+function ScriptsBody({ entry }: { entry: Entry }) {
   const pages = useSite((s) => s.detail?.model.collections.find((collection) => collection.id === "pages")?.url ?? null);
   const publishes = useWhoPublishes();
   useTopBar({
-    crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Scripts" }],
+    crumbs: [{ label: "Scripts" }],
     ...(entry.status === "modified" ? { tag: { label: "Edited", tone: "change" as const } } : entry.status === "added" ? { tag: { label: "New", tone: "insert" as const } } : {}),
   });
   const config = useScriptsDoc();
@@ -164,7 +163,7 @@ function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
           actions={
             // While the list is empty, its own empty state offers this.
             config.scripts.length > 0 && mayTurnOn ? (
-              <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
+              <Button variant="secondary" icon="plus" onClick={() => setAdding(true)}>
                 Add a script
               </Button>
             ) : null
@@ -206,7 +205,7 @@ function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
           ))}
         <div className="kit-scripts-layout">
           <section className="kit-scripts-layout__main" aria-labelledby="installed-title">
-            <h2 id="installed-title" className="kit-tab-head__title">
+            <h2 id="installed-title" className="app-section__title">
               Installed
             </h2>
             <Installed open={open} setOpen={setOpen} onAdd={mayTurnOn ? () => setAdding(true) : null} warned={warned} mayTurnOn={mayTurnOn} />
@@ -222,8 +221,8 @@ function ScriptsBody({ siteId, entry }: { siteId: string; entry: Entry }) {
   );
 }
 
-function Crumbs({ siteId, siteName }: { siteId: string; siteName: string }) {
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Scripts" }] });
+function Crumbs() {
+  useTopBar({ crumbs: [{ label: "Scripts" }] });
   return null;
 }
 
@@ -231,7 +230,6 @@ function Crumbs({ siteId, siteName }: { siteId: string; siteName: string }) {
 export function ScriptsScreen() {
   const { siteId = "" } = useParams();
   const detail = useSite((s) => s.detail);
-  const siteName = detail?.name ?? "Site";
   const file = detail && detail.id === siteId ? scriptsFile(detail.model) : null;
   const entry = useKitEntry(siteId, file?.path ?? null);
 
@@ -265,7 +263,7 @@ export function ScriptsScreen() {
     return (
       <KitFile key={entry.data.path} siteId={siteId} entry={entry.data} marksFor={scriptChangeMarks}>
         <div className="kit-screen">
-          <ScriptsBody siteId={siteId} entry={entry.data} />
+          <ScriptsBody entry={entry.data} />
           <AssistantPanel siteId={siteId} entryPath={entry.data.path} />
         </div>
       </KitFile>
@@ -273,7 +271,7 @@ export function ScriptsScreen() {
   }
   return (
     <div className="kit-screen">
-      <Crumbs siteId={siteId} siteName={siteName} />
+      <Crumbs />
       {body}
       <AssistantPanel siteId={siteId} />
     </div>

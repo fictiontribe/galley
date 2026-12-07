@@ -36,6 +36,9 @@ describe("dragging a palette card onto the page", () => {
     expect(frameLocal(box, 200, 100)).toBeNull();
     expect(frameLocal(box, 1100, 100)).toBeNull();
   });
+  it("undoes the shrink of a page drawn wider than its pane", () => {
+    expect(frameLocal(box, 350, 100, 0.5)).toEqual({ x: 100, y: 120 });
+  });
   it("starts after a small move; a finger only drags sideways so the list still scrolls", () => {
     expect(startsDrag("mouse", 3, 2)).toBe(false);
     expect(startsDrag("mouse", 6, 0)).toBe(true);

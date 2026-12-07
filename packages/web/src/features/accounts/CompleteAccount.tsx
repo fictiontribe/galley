@@ -65,7 +65,7 @@ export function CompleteAccountPrompt() {
       await api("PATCH /api/account", { body: nameOnly ? { name: nextName.trim() } : { name: nextName.trim(), email: nextEmail.trim().toLowerCase(), password } });
       setPassword("");
       await useMeta.getState().load();
-      notify(nameOnly ? { tone: "success", title: "Saved" } : { tone: "success", title: "Saved", body: "From now on, sign in with your e-mail and password." });
+      notify(nameOnly ? { tone: "success", title: "Saved" } : { tone: "success", title: "Saved", body: "From now on, sign in with your email and password." });
     } catch (caught) {
       setProblem(errorShape(caught).message);
     } finally {

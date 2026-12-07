@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { errorShape } from "@/lib/api";
 import { Button } from "./Button";
 import { ProofMark } from "./ProofMark";
@@ -23,7 +24,8 @@ export interface ErrorStateProps {
 }
 
 /** What happened and what to do, with the raw detail one click away. */
-export function ErrorState({ title, error, message, detail, onRetry, retryLabel = "Try again", actions, compact, className }: ErrorStateProps) {
+export function ErrorState({ title, error, message, detail, onRetry, retryLabel, actions, compact, className }: ErrorStateProps) {
+  const intl = useIntl();
   const shape = error !== undefined ? errorShape(error) : null;
   const body = message ?? shape?.message;
   const raw = detail ?? shape?.detail;
@@ -37,7 +39,7 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel 
         {body ? <p className="app-error__body">{body}</p> : null}
         {raw ? (
           <details className="app-details">
-            <summary>Technical details</summary>
+            <summary>{/* i18n: Folded part under an error message that holds the raw error text, for a developer. */ intl.formatMessage({ id: "uw5uo1av", defaultMessage: "Technical details" })}</summary>
             <pre className="app-error__detail">{raw}</pre>
             <Button
               size="sm"
@@ -47,7 +49,9 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel 
                 void navigator.clipboard?.writeText(raw).then(() => setCopied(true));
               }}
             >
-              {copied ? "Copied" : "Copy details"}
+              {copied
+                ? /* i18n: The Copy details button once the raw error text is on the clipboard. Keep it short. */ intl.formatMessage({ id: "jprzoun2", defaultMessage: "Copied" })
+                : /* i18n: Button under Technical details: copies the raw error text to the clipboard. Keep it short. */ intl.formatMessage({ id: "ke7myhyc", defaultMessage: "Copy details" })}
             </Button>
           </details>
         ) : null}
@@ -55,7 +59,7 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel 
           <div className="app-error__actions">
             {onRetry ? (
               <Button size="sm" variant="secondary" icon="refresh" onClick={onRetry}>
-                {retryLabel}
+                {retryLabel ?? /* i18n: Button under an error message: tries what failed again. Keep it short. */ intl.formatMessage({ id: "n33014zv", defaultMessage: "Try again" })}
               </Button>
             ) : null}
             {actions}

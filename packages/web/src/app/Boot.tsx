@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, getSetupCode, setForbiddenHandler, setSetupCode, setUnauthorizedHandler } from "@/lib/api";
 import { exchangeToken, takeTokenFromUrl } from "@/lib/auth";
+import { currentIntl } from "@/lib/intl";
 import { connectEvents, disconnectEvents } from "@/lib/events";
 import { invalidate, setQueryData } from "@/lib/query";
 import { SETUP_PATH, hostedInstall, isHostedInstall, resumesAfterSignIn } from "@/lib/hosted";
@@ -16,13 +18,16 @@ import { useSites } from "@/lib/stores/sites";
 import { keys, startSync } from "@/lib/sync";
 import { ErrorState, Skeleton } from "@/ui";
 import { followSettingsTheme } from "./theme";
+import { followSettingsLanguage } from "./language";
 
 const FORBIDDEN_RELOAD_MS = 5_000;
 
-/** The frame's silhouette while the app finds its server. */
-function BootSkeleton() {
+/** The frame's silhouette while the app finds its server (or, opening in another language, while its words load). */
+export function BootSkeleton() {
+  // Shown outside the words' provider too, while they load: English until they are in.
+  const intl = currentIntl();
   return (
-    <div className="g-app app-frame" aria-busy="true" aria-label="Loading">
+    <div className="g-app app-frame" aria-busy="true" aria-label={/* i18n: Screen reader label of the app's outline shown while it starts. */ intl.formatMessage({ id: "img3mzrp", defaultMessage: "Loading" })}>
       <div className="g-sidebar app-sidebar">
         <Skeleton width={140} height={20} style={{ margin: "6px 8px 16px" }} />
         {[96, 72, 110, 84].map((width, index) => (
@@ -38,34 +43,42 @@ function BootSkeleton() {
   );
 }
 
+let begun: Promise<void> | null = null;
+
 /**
- * Loads /api/meta before anything else renders (the brand and the session
- * live there), hands off a `?token=`, sends signed-out visitors to /login and
- * starts the event stream once signed in.
+ * Hands off a `?token=`, then asks for /api/meta; later calls wait on the
+ * first. App calls it as it first renders, so the request is on its way while
+ * the starting language's words load.
+ */
+export function beginBoot(): Promise<void> {
+  begun ??= (async () => {
+    // A one-time link's code leaves the address bar before anything else happens; its page picks it up.
+    if (linkKindAt(window.location.pathname)) takeLinkCode();
+    const token = takeTokenFromUrl();
+    // On /setup the code is a hosted install's one-time setup code, not a
+    // session: kept in memory for the setup screens, never exchanged.
+    if (token && window.location.pathname === SETUP_PATH) setSetupCode(token);
+    else if (token) await exchangeToken(token);
+    void useMeta.getState().load();
+  })();
+  return begun;
+}
+
+/**
+ * Waits for /api/meta before anything else renders (the brand and the
+ * session live there), sends signed-out visitors to /login and starts the
+ * event stream once signed in.
  */
 export function Boot({ children }: { children: ReactNode }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const location = useLocation();
   const { meta, status, error, load } = useMeta();
   const [tokenChecked, setTokenChecked] = useState(false);
 
   useEffect(() => {
-    // A one-time link's code leaves the address bar before anything else happens; its page picks it up.
-    if (linkKindAt(window.location.pathname)) takeLinkCode();
-    const token = takeTokenFromUrl();
-    // On /setup the code is a hosted install's one-time setup code, not a
-    // session: kept in memory for the setup screens, never exchanged.
-    if (token && window.location.pathname === SETUP_PATH) {
-      setSetupCode(token);
-      setTokenChecked(true);
-      void load();
-      return;
-    }
-    void (token ? exchangeToken(token) : Promise.resolve(true)).then(() => {
-      setTokenChecked(true);
-      void load();
-    });
-  }, [load]);
+    void beginBoot().then(() => setTokenChecked(true));
+  }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -110,6 +123,7 @@ export function Boot({ children }: { children: ReactNode }) {
         setQueryData(keys.settings(), settings);
         // Local mode: the saved theme is the computer's. Hosted: it is where a browser starts, until its person chooses.
         followSettingsTheme(settings);
+        followSettingsLanguage(settings);
       })
       .catch(() => undefined);
   }, [authenticated]);
@@ -118,7 +132,7 @@ export function Boot({ children }: { children: ReactNode }) {
   if (status === "error" || !meta) {
     return (
       <div className="app-boot-error">
-        <ErrorState title="Can’t reach the app’s server" error={error} onRetry={() => void load()} />
+        <ErrorState title={/* i18n: Error title when the app can’t reach its own server as it starts. */ intl.formatMessage({ id: "dshm1ipy", defaultMessage: "Can’t reach the app’s server" })} error={error} onRetry={() => void load()} />
       </div>
     );
   }
