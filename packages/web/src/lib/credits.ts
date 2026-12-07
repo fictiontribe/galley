@@ -42,9 +42,9 @@ export function formatCredits(credits: number): string {
   const value = Number.isFinite(credits) ? Math.max(0, Math.round(credits)) : 0;
 
   return currentIntl().formatMessage(
-    // i18n: An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”. {credits} is the number, already formatted; {count} picks the plural.
-    { id: "l7qf5lrf", defaultMessage: "{count, plural, one {{credits} credit} other {{credits} credits}}" },
-    { count: value, credits: numberText(value) },
+    // i18n: An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”.
+    { id: "l7qf5lrf", defaultMessage: "{count, plural, one {# credit} other {# credits}}" },
+    { count: value },
   );
 }
 
@@ -76,9 +76,9 @@ export function formatPriceStringAsCredits(priceText: string, creditMillicents =
       low === high
         ? formatCredits(low)
         : currentIntl().formatMessage(
-            // i18n: A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} and {high} are the numbers, already formatted; {dash} is the dash between them; {count} (the higher number) picks the plural.
-            { id: "qrvopg0j", defaultMessage: "{count, plural, one {{low}{dash}{high} credit} other {{low}{dash}{high} credits}}" },
-            { count: high, low: numberText(low), high: numberText(high), dash },
+            // i18n: A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} is the lower number, already formatted; {dash} is the dash between them; {high} is the higher number, which the word agrees with.
+            { id: "qrvopg0j", defaultMessage: "{low}{dash}{high, plural, one {# credit} other {# credits}}" },
+            { low: numberText(low), high, dash },
           );
 
     return priceText.replace(rangePattern, replacement);

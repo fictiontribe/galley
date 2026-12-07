@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MeasureSummary, SiteBrandFile, SiteBrandState } from "@galley/core/sitebrand/types";
 import { api } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { useServerEvent } from "@/lib/events";
 import { setQueryData, useQuery } from "@/lib/query";
 import { usePreview } from "@/lib/stores/preview";
@@ -94,15 +95,12 @@ export function useMeasure(siteId: string) {
     setStarting(true);
     try {
       const origin = await previewOrigin(siteId, abort.signal);
-
-      if (!origin) return { pages: [], problem: "The preview couldn't start, so only the site's code was read." };
+      if (!origin) return { pages: [], problem: /* i18n: Toast body on the Brand screen when reading the site: the preview (the site running with its changes) didn't start. */ currentIntl().formatMessage({ id: "tubjjuqo", defaultMessage: "The preview couldn't start, so only the site's code was read." }) };
       const target = await measuredFrom(siteId, origin, abort.signal);
-
-      if (!target) return { pages: [], problem: "The preview couldn't be opened from here, so only the site's code was read." };
+      if (!target) return { pages: [], problem: /* i18n: Toast body on the Brand screen when reading the site: this browser couldn't open the preview (the site running with its changes). */ currentIntl().formatMessage({ id: "a4ptldr9", defaultMessage: "The preview couldn't be opened from here, so only the site's code was read." }) };
       setStarting(false);
       const pages = await measureSite(target.origin, await representativePages(siteId), setProgress, abort.signal);
-
-      return { pages, problem: pages.length ? null : "The preview's pages didn't answer, so only the site's code was read." };
+      return { pages, problem: pages.length ? null : /* i18n: Toast body on the Brand screen when reading the site: none of the preview's pages could be measured. */ currentIntl().formatMessage({ id: "pxkjyaez", defaultMessage: "The preview's pages didn't answer, so only the site's code was read." }) };
     } finally {
       setStarting(false);
       setProgress(null);

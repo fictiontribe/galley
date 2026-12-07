@@ -23,8 +23,14 @@ src/app/rail.ts
 src/app/theme.ts
 src/app/title.ts
 src/components
+src/features/brand
 src/features/editor
+src/features/i18n
+src/features/import
+src/features/plugins
+src/features/seo
 src/features/sites
+src/features/themes
 src/features/wizard
 # src/lib but may.ts and where.ts, which still give English pieces (who publishes, where things are
 # kept) to sentences in other areas; those sentences become whole messages as their areas move.
