@@ -4,8 +4,7 @@
 # translated with i18n-ignore. When a folder has less, lower its number in the same change by
 # running `node scripts/check-literal-text.mjs --update-baseline` in packages/web.
 src/additions 1
-src/app 142
-src/components 7
+src/app 70
 src/features 1
 src/features/accounts 232
 src/features/brand 209
@@ -13,7 +12,6 @@ src/features/builder 57
 src/features/chat 64
 src/features/content 231
 src/features/deploy 208
-src/features/editor 23
 src/features/hosting 189
 src/features/i18n 240
 src/features/import 232
@@ -23,16 +21,4 @@ src/features/plugins 233
 src/features/preview 80
 src/features/proof 252
 src/features/seo 355
-src/features/sites 103
 src/features/themes 148
-src/features/wizard 74
-src/lib 28
-src/screens 6
-src/screens/history 29
-src/screens/login 26
-src/screens/open 14
-src/screens/settings 181
-src/screens/site-home 30
-src/screens/site-settings 61
-src/screens/sites 138
-src/ui 30

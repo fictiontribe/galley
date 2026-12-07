@@ -1,4 +1,6 @@
 import { createContext, useContext, useId, type ReactNode } from "react";
+import { useIntl } from "react-intl";
+import { message, type Descriptor } from "@/lib/intl";
 import { ProofMark } from "./ProofMark";
 import { cx } from "./cx";
 
@@ -45,7 +47,14 @@ export interface FieldProps {
 
 export type EditKind = "edited" | "new" | "moved";
 
-const EDIT_WORDS: Record<EditKind, string> = { edited: "Edited", new: "New", moved: "Moved" };
+const EDIT_WORDS = {
+  // i18n: Beside a field or a card that differs from the live site: it was changed. Keep it short.
+  edited: message({ id: "mgdj1p4k", defaultMessage: "Edited" }),
+  // i18n: Beside a field or a card that isn't on the live site yet: it was added. Keep it short.
+  new: message({ id: "ekywba59", defaultMessage: "New" }),
+  // i18n: Beside a card that changed place since the live site. Keep it short.
+  moved: message({ id: "an6k8goi", defaultMessage: "Moved" }),
+} satisfies Record<EditKind, Descriptor>;
 
 /**
  * What changed since the live site, beside a field or a card: a mark and a
@@ -54,10 +63,11 @@ const EDIT_WORDS: Record<EditKind, string> = { edited: "Edited", new: "New", mov
  * insert colour. `children` replaces the word ("3 edits").
  */
 export function EditMark({ kind = "edited", children, className }: { kind?: EditKind; children?: ReactNode; className?: string }) {
+  const intl = useIntl();
   return (
     <span className={cx("g-field__state", kind === "new" && "g-field__state--new", className)}>
       <ProofMark kind={kind === "new" ? "caret" : "transpose"} />
-      {children ?? EDIT_WORDS[kind]}
+      {children ?? intl.formatMessage(EDIT_WORDS[kind])}
     </span>
   );
 }

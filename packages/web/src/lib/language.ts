@@ -85,6 +85,36 @@ function matchOne(tag: string): AppLanguage | null {
 }
 
 /**
+ * The locale numbers and dates are written in, for an app shown in
+ * `language`: the first of the browser's languages (navigator.languages) that
+ * is that language, in its regional form ("en-GB", "en-AU", "es-MX"), so a
+ * reader keeps their region's way of writing them; else the language itself.
+ * Brazilian Portuguese takes only pt-BR, as Portugal's conventions differ, and
+ * Simplified Chinese only a Simplified tag ("zh-CN", not "zh-TW"). The
+ * pseudo-language writes as English. The words stay the language's own, and
+ * so do its plural rules: the base language is the same.
+ */
+export function formatLocale(language: AppLanguage, browser: readonly string[]): string {
+  if (language === PSEUDO_LANGUAGE) return SOURCE_LANGUAGE;
+  for (const tag of browser) {
+    let locale: Intl.Locale;
+    try {
+      locale = new Intl.Locale(tag);
+    } catch {
+      continue;
+    }
+    if (locale.baseName !== PSEUDO_LANGUAGE && writesAs(locale, language)) return locale.baseName;
+  }
+  return language;
+}
+
+function writesAs(locale: Intl.Locale, language: AppLanguage): boolean {
+  if (language === "pt-BR") return locale.language === "pt" && locale.region === "BR";
+  if (language === "zh-Hans") return locale.language === "zh" && locale.maximize().script === "Hans";
+  return locale.language === language;
+}
+
+/**
  * What is saved, where the server keeps it. `own`: the person's choice (local
  * mode: the server's settings; hosted: their account). `installDefault`: on a
  * hosted install, the default an owner set for everyone who hasn't chosen

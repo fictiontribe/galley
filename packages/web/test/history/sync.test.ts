@@ -4,7 +4,7 @@ import { syncLine } from "@/screens/history/sync";
 
 const NOW = Date.parse("2026-11-24T12:00:00Z");
 const base: GitStatus = { branch: "main", detached: false, hasRemote: true, ahead: 0, behind: 0, clean: true, checkedAt: new Date(NOW - 20_000).toISOString() };
-const options = { checking: false, mayGetLatest: true, maySend: true, recorded: "in this editor", hosted: true, now: NOW };
+const options = { checking: false, mayGetLatest: true, maySend: true, hosted: true, now: NOW };
 const IN_THE_WAY = "The newer versions change about.md, which has unpublished changes here. Discard the change to that file (Proof shows it, so what you wrote can be copied first), then the newer versions can come in.";
 
 describe("what Version history says about newer versions", () => {

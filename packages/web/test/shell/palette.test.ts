@@ -29,7 +29,7 @@ describe("the palette inside a site", () => {
     const sidebar = [...document.querySelectorAll<HTMLAnchorElement>("nav.app-sidebar a.app-nav__item")].map((link) => link.getAttribute("title") ?? "");
     const palette = await openPalette();
     // Proof is an action there: "Open the proof", with the count.
-    const fullName = (label: string) => SITE_SCREENS.find((screen) => screen.label === label)?.fullName ?? label;
+    const fullName = (label: string) => SITE_SCREENS.find((screen) => screen.label.defaultMessage === label)?.fullName?.defaultMessage ?? label;
     for (const name of sidebar.filter((label) => label !== "Proof")) expect(palette).toContain(fullName(name));
     expect(palette).toContain("Open the proof");
     expect(palette).toContain("Site settings");

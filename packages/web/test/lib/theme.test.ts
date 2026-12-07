@@ -21,8 +21,8 @@ describe("one click on the theme switch", () => {
   });
 
   it("is named for what it will do", () => {
-    expect(THEME_ACTION[oneClickTheme("light", false)]).toBe("Switch to dark appearance");
-    expect(THEME_ACTION[oneClickTheme("system", true)]).toBe("Switch to light appearance");
+    expect(THEME_ACTION[oneClickTheme("light", false)].defaultMessage).toBe("Switch to dark appearance");
+    expect(THEME_ACTION[oneClickTheme("system", true)].defaultMessage).toBe("Switch to light appearance");
   });
 });
 
@@ -64,7 +64,7 @@ describe("the command palette's theme rows", () => {
   });
 
   it("runs the theme it names", () => {
-    for (const command of themeCommands("system")) expect(THEME_ACTION[command.theme]).toBe(command.label);
+    for (const command of themeCommands("system")) expect(THEME_ACTION[command.theme].defaultMessage).toBe(command.label);
   });
 });
 

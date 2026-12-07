@@ -6,7 +6,9 @@
  */
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { RawIntlProvider } from "react-intl";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { currentIntl } from "@/lib/intl";
 import { notify, useToasts } from "@/lib/stores/toasts";
 import { ToastViewport } from "@/ui/ToastViewport";
 
@@ -20,7 +22,7 @@ beforeEach(async () => {
   const container = document.createElement("div");
   document.body.replaceChildren(container);
   root = createRoot(container);
-  await act(async () => root.render(createElement(ToastViewport)));
+  await act(async () => root.render(createElement(RawIntlProvider, { value: currentIntl() }, createElement(ToastViewport))));
 });
 afterEach(async () => {
   await act(async () => root.unmount());
