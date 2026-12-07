@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bytes, collectionNouns, compactNumber, count, dirName, entryName, fileName, friendlyLabel, joinWords, money, nameOf, plural, relativeTime, mediaFacts } from "../src/lib/format";
+import { bytes, collectionNouns, compactNumber, count, dirName, entryName, fileName, friendlyLabel, joinWords, money, nameOf, plural, relativeTime, mediaFacts, saidAsDate } from "../src/lib/format";
 
 const NOW = new Date(2026, 10, 23, 15, 0, 0).getTime();
 
@@ -12,6 +12,11 @@ describe("relativeTime", () => {
     expect(relativeTime(NOW - 4 * 86_400_000, NOW)).toBe("4 days ago");
     expect(relativeTime(NOW - 30 * 86_400_000, NOW, "en-GB")).toMatch(/^24 Oct, \d\d:\d\d$/);
     expect(relativeTime(new Date(2025, 2, 12, 14, 5).getTime(), NOW, "en-GB")).toBe("12 Mar 2025, 14:05");
+  });
+
+  it("says when it gives a date, for sentences that need other words before one", () => {
+    for (const ago of [10_000, 2 * 60_000, 3 * 3_600_000, 4 * 86_400_000, 7 * 86_400_000 - 1]) expect(saidAsDate(NOW - ago, NOW)).toBe(false);
+    for (const ago of [7 * 86_400_000, 30 * 86_400_000, -60_000]) expect(saidAsDate(NOW - ago, NOW)).toBe(true);
   });
 });
 
