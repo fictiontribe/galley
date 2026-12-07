@@ -1,0 +1,622 @@
+{
+  "a1rsir9h": {
+    "message": "{count, plural, one {Відкинути # зміну?} few {Відкинути # зміни?} many {Відкинути # змін?} other {Відкинути # зміни?}}",
+    "source": "e946aab5",
+    "draft": true
+  },
+  "a5hi8cii": {
+    "message": "Публікувати одразу",
+    "source": "36eae527",
+    "draft": true
+  },
+  "a7zao9y2": {
+    "message": "Дозволити режим розробки",
+    "source": "1e0dc2fe",
+    "draft": true
+  },
+  "anz0hlwz": {
+    "message": "Тестовий сайт",
+    "source": "68ec6f54",
+    "draft": true
+  },
+  "augsieja": {
+    "message": "Усе збережено.",
+    "source": "d596ba48",
+    "draft": true
+  },
+  "b0eg15fc": {
+    "message": "Файл налаштувань",
+    "source": "86e17bb7",
+    "draft": true
+  },
+  "bgtvnc41": {
+    "message": "Команда запуску",
+    "source": "d2130a53",
+    "draft": true
+  },
+  "brsrayr2": {
+    "message": "{empty}  — усе взято з виявлених значень",
+    "source": "fda57ae1",
+    "draft": true
+  },
+  "bs2t13am": {
+    "message": "Де опубліковано сайт. Адреса тестового сайту забезпечує порівняння поруч у редакторі та в Перевірці: ваші зміни поряд із тим, що зараз на тестовому сайті.",
+    "source": "2eba72a6",
+    "draft": true
+  },
+  "buli0nmm": {
+    "message": "Перевірте кожну. Ніщо не з’явиться на сайті, доки ви їх не опублікуєте.",
+    "source": "26bd66b4",
+    "draft": true
+  },
+  "bwgi2iwh": {
+    "message": "Перевірка",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "byu1ukb9": {
+    "message": "Перегляд працює",
+    "source": "0e97e6c8",
+    "draft": true
+  },
+  "c7g43m8g": {
+    "message": "{count, plural, one {# непрочитана} few {# непрочитані} many {# непрочитаних} other {# непрочитаних}}",
+    "source": "8ea847d1",
+    "draft": true
+  },
+  "c8w92s83": {
+    "message": "Файли, які асистент читає перед кожним запитом, наприклад посібник зі стилю або опис голосу бренду. По одному шляху в рядку, відносно папки сайту.",
+    "source": "8b917c7a",
+    "draft": true
+  },
+  "cddpzu1g": {
+    "message": "Використати виявлене",
+    "source": "2e62ecc7",
+    "draft": true
+  },
+  "chgxspc0": {
+    "message": "Медіа",
+    "source": "d357175c",
+    "draft": true
+  },
+  "crg11fie": {
+    "message": "Робочий сайт",
+    "source": "9e36395c",
+    "draft": true
+  },
+  "d9le4hzx": {
+    "message": "Це видалить ваші неопубліковані зміни на сторінках {pages}. Те, що вже опубліковано, залишиться без змін.",
+    "source": "f58556f6",
+    "draft": true
+  },
+  "dwi4ruyn": {
+    "message": "Типова мова цього редактора ({language})",
+    "source": "e352dea5",
+    "draft": true
+  },
+  "e2wehzk0": {
+    "message": "{count, plural, one {# сайт уже є у вашому списку} few {# сайти вже є у вашому списку} many {# сайтів уже є у вашому списку} other {# сайту вже є у вашому списку}}",
+    "source": "690677fd",
+    "draft": true
+  },
+  "e5qntlq0": {
+    "message": "Нічого публікувати",
+    "source": "a8672cf9",
+    "draft": true
+  },
+  "eeub2ofq": {
+    "message": "{count, plural, one {Відкинути # зміну} few {Відкинути # зміни} many {Відкинути # змін} other {Відкинути # зміни}}",
+    "source": "04c99edc",
+    "draft": true
+  },
+  "ehxr0q6r": {
+    "message": "автоматично",
+    "source": "929260ad",
+    "draft": true
+  },
+  "emdtz5sl": {
+    "message": "Для екранів цього застосунку. Вміст сайту зберігає свої мови.",
+    "source": "8114cdba",
+    "draft": true
+  },
+  "euoralsh": {
+    "message": "Кожна зміна потрапляє сюди, перш ніж щось з’явиться на сайті. Останню версію опубліковано {when} (автор — {author}): «{summary}».",
+    "source": "f984a611",
+    "draft": true
+  },
+  "evvoemfn": {
+    "message": "Дозволяє асистентові змінювати дизайн і код сайту — макети, компоненти, стилі, — а не лише сторінки й зображення. Якщо вимкнено, ніхто, навіть власники, не може ввімкнути скрипт або додати власний код до форми.",
+    "source": "3a9cb455",
+    "draft": true
+  },
+  "f4xyst78": {
+    "message": "Усе тут визначено на основі самого сайту. Змінюйте лише те, що треба виправити; порожні поля зберігають виявлене значення, показане сірим.",
+    "source": "044c8f01",
+    "draft": true
+  },
+  "f5uk3b8p": {
+    "message": "Надсилати на схвалення",
+    "source": "f7cb7531",
+    "draft": true
+  },
+  "fbxwlqq5": {
+    "message": "Як прочитано цей сайт",
+    "source": "5d8c7770",
+    "draft": true
+  },
+  "fgrnt10u": {
+    "message": "Нічого не виявлено",
+    "source": "57bd5e5a",
+    "draft": true
+  },
+  "fhiwr5qk": {
+    "message": "Показувати редактор мовою",
+    "source": "2268f53c",
+    "draft": true
+  },
+  "flyc048v": {
+    "message": "Переглянути історію версій",
+    "source": "a917cd60",
+    "draft": true
+  },
+  "frgbjhnl": {
+    "message": "виявлено",
+    "source": "b96da48a",
+    "draft": true
+  },
+  "gdaatomy": {
+    "message": "{count, plural, one {# посилання на папку пропущено.} few {# посилання на папки пропущено.} many {# посилань на папки пропущено.} other {# посилання на папки пропущено.}}",
+    "source": "68bd9379",
+    "draft": true
+  },
+  "geg3cmrv": {
+    "message": "Не вдалося змінити типову мову",
+    "source": "0c72354e",
+    "draft": true
+  },
+  "gk592xiu": {
+    "message": "Виявити знову",
+    "source": "bf673287",
+    "draft": true
+  },
+  "gy3x87er": {
+    "message": "Попередній перегляд",
+    "source": "324b134f",
+    "draft": true
+  },
+  "ham8t1lu": {
+    "message": "У Перевірці",
+    "source": "c2dac9cd",
+    "draft": true
+  },
+  "hb7olqwl": {
+    "message": "Тепер на сайті {count, plural, one {# колекція} few {# колекції} many {# колекцій} other {# колекції}}. Файл налаштувань чекає в Перевірці, як і будь-яка інша зміна.",
+    "source": "841df47b",
+    "draft": true
+  },
+  "i38gl5yw": {
+    "message": "{count, plural, one {# версію не надіслано} few {# версії не надіслано} many {# версій не надіслано} other {# версії не надіслано}}",
+    "source": "42595392",
+    "draft": true
+  },
+  "i49nen16": {
+    "message": "Відкрити редактор",
+    "source": "b1ded3ea",
+    "draft": true
+  },
+  "iavxkf6w": {
+    "message": "Зміни",
+    "source": "bbd4b6a8",
+    "draft": true
+  },
+  "icnzqcaf": {
+    "message": "{count, plural, one {# потребує уваги} few {# потребують уваги} many {# потребують уваги} other {# потребують уваги}}",
+    "source": "032132d0",
+    "draft": true
+  },
+  "igcjse92": {
+    "message": "Ви можете змінювати сайт і переглядати Перевірку. Публікує редактор або власник.",
+    "source": "8a1d2914",
+    "draft": true
+  },
+  "igza3m5g": {
+    "message": "Знайдено {collections, plural, one {# колекцію} few {# колекції} many {# колекцій} other {# колекції}} з {pages, plural, one {# сторінкою} few {# сторінками} many {# сторінками} other {# сторінки}}.",
+    "source": "d3f596da",
+    "draft": true
+  },
+  "jak4tsyh": {
+    "message": "Збереження налаштувань сайту",
+    "source": "476e73a1",
+    "draft": true
+  },
+  "jqq0hm4j": {
+    "message": "{count, plural, one {# сайт} few {# сайти} many {# сайтів} other {# сайту}}",
+    "source": "767ddfb0",
+    "draft": true
+  },
+  "jv91wem7": {
+    "message": "Необов’язково. Якщо вказано, використовується для порівнянь; якщо ні — робочий сайт",
+    "source": "3c9a8f2f",
+    "draft": true
+  },
+  "k81p3xtm": {
+    "message": "Налаштування збережено",
+    "source": "74a7f53b",
+    "draft": true
+  },
+  "kaesbvy1": {
+    "message": "Попередній перегляд цього сайту працює на цьому комп’ютері.",
+    "source": "61c804a4",
+    "draft": true
+  },
+  "kl69rcok": {
+    "message": "Не вдалося знову прочитати сайт",
+    "source": "7b71dfec",
+    "draft": true
+  },
+  "ktzax8c6": {
+    "message": "Що зберігається: лише те, що відрізняється від виявленого. Файл міститься в корені сайту й публікується разом із ним.",
+    "source": "761e300f",
+    "draft": true
+  },
+  "l02b2clk": {
+    "message": "Показувати цей застосунок мовою",
+    "source": "c7ac46b8",
+    "draft": true
+  },
+  "l2mvkxmg": {
+    "message": "Налаштування сайту",
+    "source": "c9049740",
+    "draft": true
+  },
+  "lcmrcsd1": {
+    "message": "Скинути",
+    "source": "daee7606",
+    "draft": true
+  },
+  "lcqadodm": {
+    "message": "Папка для нових зображень",
+    "source": "12b48054",
+    "draft": true
+  },
+  "lhfjavr6": {
+    "message": "Порт — це ціле число від 1 до 65535.",
+    "source": "79e891cd",
+    "draft": true
+  },
+  "lnloa2ue": {
+    "message": "Публікація зберігає версію тут. Сайт ще не в мережі.",
+    "source": "6e2a843e",
+    "draft": true
+  },
+  "lp2lm1cf": {
+    "message": "Не вдалося прочитати зміни, що чекають на публікацію",
+    "source": "449c62bf",
+    "draft": true
+  },
+  "lsdyz28y": {
+    "message": "{count, plural, one {# зміна} few {# зміни} many {# змін} other {# зміни}}",
+    "source": "40e30fe1",
+    "draft": true
+  },
+  "lt3mh738": {
+    "message": "Публікує редактор або власник.",
+    "source": "36884cd9",
+    "draft": true
+  },
+  "lvmrdszi": {
+    "message": "Типова мова цього редактора",
+    "source": "a5a67867",
+    "draft": true
+  },
+  "m00gmmry": {
+    "message": "Як у браузері кожного користувача",
+    "source": "b632f351",
+    "draft": true
+  },
+  "m1ktouic": {
+    "message": "{count, plural, one {Пропущено # папку:} few {Пропущено # папки:} many {Пропущено # папок:} other {Пропущено # папки:}} {reasons}",
+    "source": "d59bc60a",
+    "draft": true
+  },
+  "mwtmpte1": {
+    "message": "{count, plural, one {ще #} few {ще #} many {ще #} other {ще #}}",
+    "source": "44381042",
+    "draft": true
+  },
+  "n68m9b36": {
+    "message": "Сайт повернуто до останньої опублікованої версії.",
+    "source": "7615bcd3",
+    "draft": true
+  },
+  "n8mxcs6x": {
+    "message": "Не вдалося зберегти налаштування",
+    "source": "ca8f6f42",
+    "draft": true
+  },
+  "naex1vkq": {
+    "message": "{count, plural, one {Додати # сайт} few {Додати # сайти} many {Додати # сайтів} other {Додати # сайту}}",
+    "source": "fc15c37d",
+    "draft": true
+  },
+  "nnrkyn4o": {
+    "message": "Ще не створено",
+    "source": "d9e20636",
+    "draft": true
+  },
+  "np5zlo85": {
+    "message": "Папку сайту переміщено або перейменовано. Нічого не видалено.",
+    "source": "3ec53dfc",
+    "draft": true
+  },
+  "o5e0qj9i": {
+    "message": "Лише для вас: кожен, хто користується цим редактором, обирає власну мову. Вміст сайту зберігає свої мови.",
+    "source": "fc9c2e1c",
+    "draft": true
+  },
+  "ogwvm4lf": {
+    "message": "Збереження",
+    "source": "096b7362",
+    "draft": true
+  },
+  "oheo5mzz": {
+    "message": "Додатково",
+    "source": "9f088dbe",
+    "draft": true
+  },
+  "ohywqxwq": {
+    "message": "Адреса, яку відкривають відвідувачі",
+    "source": "34fed969",
+    "draft": true
+  },
+  "p41o91fa": {
+    "message": "Не вдалося відкинути зміни",
+    "source": "d557b9c3",
+    "draft": true
+  },
+  "p97plfhh": {
+    "message": "Мова, яку бачать користувачі, доки не оберуть власну в розділі «Ваш обліковий запис». Вона ніколи не змінює їхнього власного вибору.",
+    "source": "fd804c56",
+    "draft": true
+  },
+  "pfucl4o0": {
+    "message": "Порт",
+    "source": "72e9a59f",
+    "draft": true
+  },
+  "pjg6u3b8": {
+    "message": "Папку не знайдено",
+    "source": "f06c68a6",
+    "draft": true
+  },
+  "pr2wvbsm": {
+    "message": "Інструкції для асистента",
+    "source": "844d8cc3",
+    "draft": true
+  },
+  "qgjgg20c": {
+    "message": "Зберегти налаштування",
+    "source": "7f3a3b14",
+    "draft": true
+  },
+  "qlp6dfok": {
+    "message": "У вас є незбережені налаштування.",
+    "source": "70f58f7e",
+    "draft": true
+  },
+  "qxyngf5k": {
+    "message": "{count, plural, one {# версія не в мережі} few {# версії не в мережі} many {# версій не в мережі} other {# версії не в мережі}}",
+    "source": "2d0e8112",
+    "draft": true
+  },
+  "qyghb05w": {
+    "message": "Відкинути все",
+    "source": "5f30ee87",
+    "draft": true
+  },
+  "rmb1rmgr": {
+    "message": "{count, plural, one {# версію опубліковано тут, але ще не надіслано на хостинг сайту.} few {# версії опубліковано тут, але ще не надіслано на хостинг сайту.} many {# версій опубліковано тут, але ще не надіслано на хостинг сайту.} other {# версії опубліковано тут, але ще не надіслано на хостинг сайту.}}",
+    "source": "e3be981f",
+    "draft": true
+  },
+  "sb3ipix7": {
+    "message": "Адреси",
+    "source": "76179aaf",
+    "draft": true
+  },
+  "sgswqv74": {
+    "message": "{count, plural, one {# надіслану форму ще не прочитано.} few {# надіслані форми ще не прочитано.} many {# надісланих форм ще не прочитано.} other {# надісланої форми ще не прочитано.}}",
+    "source": "eaac2cd0",
+    "draft": true
+  },
+  "sk2cr0zj": {
+    "message": "Коли хтось натискає «Опублікувати»",
+    "source": "413a2196",
+    "draft": true
+  },
+  "sk7n50cd": {
+    "message": "Публікація",
+    "source": "26c81739",
+    "draft": true
+  },
+  "st1z1i0b": {
+    "message": "Ніщо не чекає на публікацію.",
+    "source": "a05adbbd",
+    "draft": true
+  },
+  "sw88emg9": {
+    "message": "Після натискання «Опублікувати» зміни надходять розробникові, який схвалює їх, перш ніж вони з’являться на сайті.",
+    "source": "eb9fc093",
+    "draft": true
+  },
+  "ter4l0m2": {
+    "message": "Не вдалося змінити мову",
+    "source": "454b91af",
+    "draft": true
+  },
+  "tnzpgxtl": {
+    "message": "{count, plural, =0 {Ніщо не чекає на публікацію} one {# зміна чекає на публікацію} few {# зміни чекають на публікацію} many {# змін чекають на публікацію} other {# зміни чекають на публікацію}}",
+    "source": "d4b6c9e7",
+    "draft": true
+  },
+  "tqyzcpgp": {
+    "message": "Після натискання «Опублікувати» зміни одразу з’являються на сайті.",
+    "source": "b736ee60",
+    "draft": true
+  },
+  "u1u6ej2i": {
+    "message": "Асистент",
+    "source": "391e4051",
+    "draft": true
+  },
+  "u954twao": {
+    "message": "{count, plural, one {# сайт потребує уваги} few {# сайти потребують уваги} many {# сайтів потребують уваги} other {# сайту потребують уваги}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "uabpncmr": {
+    "message": "Відкидання…",
+    "source": "7f7832a9",
+    "draft": true
+  },
+  "udxi6yrj": {
+    "message": "Як запускається власний сервер розробки сайту для попереднього перегляду.",
+    "source": "442b82e0",
+    "draft": true
+  },
+  "umik493o": {
+    "message": "Мова",
+    "source": "a4fe6526",
+    "draft": true
+  },
+  "uoppriax": {
+    "message": "У вашій чернетці нічого немає",
+    "source": "f3979269",
+    "draft": true
+  },
+  "uqmomm2u": {
+    "message": "{count, plural, one {# опубліковану версію ще не викладено в мережу.} few {# опубліковані версії ще не викладено в мережу.} many {# опублікованих версій ще не викладено в мережу.} other {# опублікованої версії ще не викладено в мережу.}}",
+    "source": "027e2866",
+    "draft": true
+  },
+  "v3ki7clf": {
+    "message": "Збережені налаштування чекають у Перевірці.",
+    "source": "302c125e",
+    "draft": true
+  },
+  "v822jvqp": {
+    "message": "Не збережено",
+    "source": "22b3467c",
+    "draft": true
+  },
+  "vdoaiior": {
+    "message": "Кожна зміна потрапляє сюди, перш ніж щось з’явиться на сайті. Відредагуйте поле, клацніть текст на сторінці або попросіть у чаті.",
+    "source": "8284517a",
+    "draft": true
+  },
+  "vdqkcqil": {
+    "message": "Адреса, яку ця папка має на сайті",
+    "source": "1543bb3c",
+    "draft": true
+  },
+  "vki8sgam": {
+    "message": "Не вдалося прочитати файл налаштувань сайту",
+    "source": "0567a7a6",
+    "draft": true
+  },
+  "vlfmdcu3": {
+    "message": "{count, plural, one {# сайт потребує уваги} few {# сайти потребують уваги} many {# сайтів потребують уваги} other {# сайту потребують уваги}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "vu8kwz9t": {
+    "message": "Перевірка",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "wagkwy2x": {
+    "message": "Вміст файлу налаштувань",
+    "source": "aa108200",
+    "draft": true
+  },
+  "wfzo2dq1": {
+    "message": "Перевірте кожну. Ніщо не з’явиться на сайті, доки їх не опублікує редактор або власник.",
+    "source": "0583bd49",
+    "draft": true
+  },
+  "x2wnoaoh": {
+    "message": "Сайт прочитано знову",
+    "source": "bc5e3614",
+    "draft": true
+  },
+  "x3exne51": {
+    "message": "{count, plural, one {Знайдено # новий сайт} few {Знайдено # нові сайти} many {Знайдено # нових сайтів} other {Знайдено # нового сайту}}",
+    "source": "05c8ff8b",
+    "draft": true
+  },
+  "xaicws1e": {
+    "message": "Читання сайту",
+    "source": "258ccd02",
+    "draft": true
+  },
+  "xcf1mzdy": {
+    "message": "Опублікувати",
+    "source": "859390eb",
+    "draft": true
+  },
+  "y097jq4m": {
+    "message": "Виявлено: <code>{value}</code>",
+    "source": "02940245",
+    "draft": true
+  },
+  "yegdwk70": {
+    "message": "{count, plural, one {# зміна чекає на публікацію.} few {# зміни чекають на публікацію.} many {# змін чекають на публікацію.} other {# зміни чекають на публікацію.}}",
+    "source": "be5b04c7",
+    "draft": true
+  },
+  "yei1201y": {
+    "message": "Файли інструкцій",
+    "source": "8799e335",
+    "draft": true
+  },
+  "yh8su7aw": {
+    "message": "Ваші заплановані випуски нижче буде опубліковано автоматично у вибраний для них час.",
+    "source": "57425973",
+    "draft": true
+  },
+  "yjb9bm2f": {
+    "message": "Зміни відкинуто",
+    "source": "6fb7a465",
+    "draft": true
+  },
+  "ypxh5m0x": {
+    "message": "Пошук і перехід ({shortcut})",
+    "source": "1cd78a30",
+    "draft": true
+  },
+  "yzh9l0n3": {
+    "message": "Шлях на сайті",
+    "source": "6b7de8a1",
+    "draft": true
+  },
+  "z64x7nv8": {
+    "message": "Перегляд запускається",
+    "source": "38c2176f",
+    "draft": true
+  },
+  "z9aoswfb": {
+    "message": "{count, plural, one {Додано # сайт} few {Додано # сайти} many {Додано # сайтів} other {Додано # сайту}}",
+    "source": "944b637d",
+    "draft": true
+  },
+  "zbw01jra": {
+    "message": "{count, plural, one {# зміна для перевірки} few {# зміни для перевірки} many {# змін для перевірки} other {# зміни для перевірки}}",
+    "source": "5914607f",
+    "draft": true
+  },
+  "zugev5f3": {
+    "message": "Як у моєму браузері ({language})",
+    "source": "30b8f449",
+    "draft": true
+  }
+}

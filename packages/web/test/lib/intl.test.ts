@@ -135,3 +135,30 @@ describe("catalog files", () => {
     expect(message(descriptor)).toBe(descriptor);
   });
 });
+
+describe("the catalogs under src/locales", () => {
+  const WAITING = { id: "tnzpgxtl", defaultMessage: "{count, plural, =0 {Nothing waiting to be published} one {# change waiting to be published} other {# changes waiting to be published}}" } as const;
+
+  it("load lazily and count in Russian and Ukrainian with one, few and many", async () => {
+    const { currentIntl, showLanguage } = await fresh();
+    await showLanguage("ru");
+    const ru = (count: number) => currentIntl().formatMessage(WAITING, { count });
+    expect([1, 2, 5, 21, 22, 25, 111].map(ru)).toEqual([
+      "1 изменение ожидает публикации",
+      "2 изменения ожидают публикации",
+      "5 изменений ожидают публикации",
+      "21 изменение ожидает публикации",
+      "22 изменения ожидают публикации",
+      "25 изменений ожидают публикации",
+      "111 изменений ожидают публикации",
+    ]);
+    await showLanguage("uk");
+    expect([1, 3, 11].map((count) => currentIntl().formatMessage(WAITING, { count }))).toEqual(["1 зміна чекає на публікацію", "3 зміни чекають на публікацію", "11 змін чекають на публікацію"]);
+  });
+
+  it("count in Japanese with one form", async () => {
+    const { currentIntl, showLanguage } = await fresh();
+    await showLanguage("ja");
+    expect([1, 5].map((count) => currentIntl().formatMessage(WAITING, { count }))).toEqual(["公開待ちの変更 1 件", "公開待ちの変更 5 件"]);
+  });
+});

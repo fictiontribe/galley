@@ -1,0 +1,622 @@
+{
+  "a1rsir9h": {
+    "message": "{count, plural, one {Отменить # изменение?} few {Отменить # изменения?} many {Отменить # изменений?} other {Отменить # изменения?}}",
+    "source": "e946aab5",
+    "draft": true
+  },
+  "a5hi8cii": {
+    "message": "Публиковать сразу",
+    "source": "36eae527",
+    "draft": true
+  },
+  "a7zao9y2": {
+    "message": "Разрешить режим разработки",
+    "source": "1e0dc2fe",
+    "draft": true
+  },
+  "anz0hlwz": {
+    "message": "Тестовый сайт",
+    "source": "68ec6f54",
+    "draft": true
+  },
+  "augsieja": {
+    "message": "Всё сохранено.",
+    "source": "d596ba48",
+    "draft": true
+  },
+  "b0eg15fc": {
+    "message": "Файл настроек",
+    "source": "86e17bb7",
+    "draft": true
+  },
+  "bgtvnc41": {
+    "message": "Команда запуска",
+    "source": "d2130a53",
+    "draft": true
+  },
+  "brsrayr2": {
+    "message": "{empty}  — все значения определены автоматически",
+    "source": "fda57ae1",
+    "draft": true
+  },
+  "bs2t13am": {
+    "message": "Где опубликован сайт. По адресу тестового сайта строится сравнение в редакторе и в «Проверке»: ваши изменения рядом с тем, что сейчас на тестовом сайте.",
+    "source": "2eba72a6",
+    "draft": true
+  },
+  "buli0nmm": {
+    "message": "Проверьте каждое изменение. На сайте ничего не появится, пока вы их не опубликуете.",
+    "source": "26bd66b4",
+    "draft": true
+  },
+  "bwgi2iwh": {
+    "message": "Проверка",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "byu1ukb9": {
+    "message": "Предпросмотр запущен",
+    "source": "0e97e6c8",
+    "draft": true
+  },
+  "c7g43m8g": {
+    "message": "{count, plural, one {# непрочитанное} few {# непрочитанных} many {# непрочитанных} other {# непрочитанного}}",
+    "source": "8ea847d1",
+    "draft": true
+  },
+  "c8w92s83": {
+    "message": "Файлы, которые ассистент читает перед каждым запросом, например руководство по стилю или описание голоса бренда. По одному пути на строку, относительно папки сайта.",
+    "source": "8b917c7a",
+    "draft": true
+  },
+  "cddpzu1g": {
+    "message": "Использовать найденное",
+    "source": "2e62ecc7",
+    "draft": true
+  },
+  "chgxspc0": {
+    "message": "Медиафайлы",
+    "source": "d357175c",
+    "draft": true
+  },
+  "crg11fie": {
+    "message": "Опубликованный сайт",
+    "source": "9e36395c",
+    "draft": true
+  },
+  "d9le4hzx": {
+    "message": "Ваши неопубликованные правки на этих страницах будут отменены: {pages}. Всё, что уже опубликовано, останется как есть.",
+    "source": "f58556f6",
+    "draft": true
+  },
+  "dwi4ruyn": {
+    "message": "По умолчанию в этом редакторе ({language})",
+    "source": "e352dea5",
+    "draft": true
+  },
+  "e2wehzk0": {
+    "message": "{count, plural, one {# сайт уже есть в вашем списке} few {# сайта уже есть в вашем списке} many {# сайтов уже есть в вашем списке} other {# сайта уже есть в вашем списке}}",
+    "source": "690677fd",
+    "draft": true
+  },
+  "e5qntlq0": {
+    "message": "Нечего публиковать",
+    "source": "a8672cf9",
+    "draft": true
+  },
+  "eeub2ofq": {
+    "message": "{count, plural, one {Отменить # изменение} few {Отменить # изменения} many {Отменить # изменений} other {Отменить # изменения}}",
+    "source": "04c99edc",
+    "draft": true
+  },
+  "ehxr0q6r": {
+    "message": "авто",
+    "source": "929260ad",
+    "draft": true
+  },
+  "emdtz5sl": {
+    "message": "Для экранов этого приложения. Содержимое сайта остаётся на своих языках.",
+    "source": "8114cdba",
+    "draft": true
+  },
+  "euoralsh": {
+    "message": "Каждое изменение попадает сюда, прежде чем появиться на сайте. Последняя версия опубликована {when}, автор — {author}: «{summary}».",
+    "source": "f984a611",
+    "draft": true
+  },
+  "evvoemfn": {
+    "message": "Позволяет ассистенту менять дизайн и код сайта — макеты, компоненты, стили, — а не только страницы и изображения. Когда режим выключен, никто, включая владельцев, не может включить скрипт или добавить в форму свой код.",
+    "source": "3a9cb455",
+    "draft": true
+  },
+  "f4xyst78": {
+    "message": "Все значения здесь определены по самому сайту. Меняйте только то, что нужно исправить; в пустых полях остаётся найденное значение, показанное серым.",
+    "source": "044c8f01",
+    "draft": true
+  },
+  "f5uk3b8p": {
+    "message": "Отправлять на согласование",
+    "source": "f7cb7531",
+    "draft": true
+  },
+  "fbxwlqq5": {
+    "message": "Как был прочитан этот сайт",
+    "source": "5d8c7770",
+    "draft": true
+  },
+  "fgrnt10u": {
+    "message": "Ничего не найдено",
+    "source": "57bd5e5a",
+    "draft": true
+  },
+  "fhiwr5qk": {
+    "message": "Язык редактора",
+    "source": "2268f53c",
+    "draft": true
+  },
+  "flyc048v": {
+    "message": "Открыть историю версий",
+    "source": "a917cd60",
+    "draft": true
+  },
+  "frgbjhnl": {
+    "message": "найдено",
+    "source": "b96da48a",
+    "draft": true
+  },
+  "gdaatomy": {
+    "message": "{count, plural, one {# ссылка на папку пропущена.} few {# ссылки на папки пропущены.} many {# ссылок на папки пропущено.} other {# ссылки на папки пропущено.}}",
+    "source": "68bd9379",
+    "draft": true
+  },
+  "geg3cmrv": {
+    "message": "Не удалось изменить язык по умолчанию",
+    "source": "0c72354e",
+    "draft": true
+  },
+  "gk592xiu": {
+    "message": "Определить заново",
+    "source": "bf673287",
+    "draft": true
+  },
+  "gy3x87er": {
+    "message": "Предпросмотр",
+    "source": "324b134f",
+    "draft": true
+  },
+  "ham8t1lu": {
+    "message": "В «Проверке»",
+    "source": "c2dac9cd",
+    "draft": true
+  },
+  "hb7olqwl": {
+    "message": "Теперь на сайте {count, plural, one {# коллекция} few {# коллекции} many {# коллекций} other {# коллекции}}. Файл настроек ждёт в «Проверке», как и любое другое изменение.",
+    "source": "841df47b",
+    "draft": true
+  },
+  "i38gl5yw": {
+    "message": "{count, plural, one {# версия не отправлена} few {# версии не отправлены} many {# версий не отправлено} other {# версии не отправлено}}",
+    "source": "42595392",
+    "draft": true
+  },
+  "i49nen16": {
+    "message": "Открыть редактор",
+    "source": "b1ded3ea",
+    "draft": true
+  },
+  "iavxkf6w": {
+    "message": "Изменения",
+    "source": "bbd4b6a8",
+    "draft": true
+  },
+  "icnzqcaf": {
+    "message": "{count, plural, one {# требует внимания} few {# требуют внимания} many {# требуют внимания} other {# требуют внимания}}",
+    "source": "032132d0",
+    "draft": true
+  },
+  "igcjse92": {
+    "message": "Вы можете изменять сайт и открывать «Проверку». Публикует редактор или владелец.",
+    "source": "8a1d2914",
+    "draft": true
+  },
+  "igza3m5g": {
+    "message": "Найдено: {collections, plural, one {# коллекция, в ней} few {# коллекции, в них} many {# коллекций, в них} other {# коллекции, в них}} {pages, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}.",
+    "source": "d3f596da",
+    "draft": true
+  },
+  "jak4tsyh": {
+    "message": "Сохранение настроек сайта",
+    "source": "476e73a1",
+    "draft": true
+  },
+  "jqq0hm4j": {
+    "message": "{count, plural, one {# сайт} few {# сайта} many {# сайтов} other {# сайта}}",
+    "source": "767ddfb0",
+    "draft": true
+  },
+  "jv91wem7": {
+    "message": "Необязательно. Если указан, используется для сравнения, иначе — опубликованный сайт",
+    "source": "3c9a8f2f",
+    "draft": true
+  },
+  "k81p3xtm": {
+    "message": "Настройки сохранены",
+    "source": "74a7f53b",
+    "draft": true
+  },
+  "kaesbvy1": {
+    "message": "Предпросмотр этого сайта запущен на этом компьютере.",
+    "source": "61c804a4",
+    "draft": true
+  },
+  "kl69rcok": {
+    "message": "Не удалось заново прочитать сайт",
+    "source": "7b71dfec",
+    "draft": true
+  },
+  "ktzax8c6": {
+    "message": "Сохраняется только то, что отличается от найденного. Файл лежит в корне сайта и публикуется вместе с ним.",
+    "source": "761e300f",
+    "draft": true
+  },
+  "l02b2clk": {
+    "message": "Язык приложения",
+    "source": "c7ac46b8",
+    "draft": true
+  },
+  "l2mvkxmg": {
+    "message": "Настройки сайта",
+    "source": "c9049740",
+    "draft": true
+  },
+  "lcmrcsd1": {
+    "message": "Сбросить",
+    "source": "daee7606",
+    "draft": true
+  },
+  "lcqadodm": {
+    "message": "Папка для новых изображений",
+    "source": "12b48054",
+    "draft": true
+  },
+  "lhfjavr6": {
+    "message": "Порт — целое число от 1 до 65535.",
+    "source": "79e891cd",
+    "draft": true
+  },
+  "lnloa2ue": {
+    "message": "При публикации здесь сохраняется версия. Сайт пока не размещён в интернете.",
+    "source": "6e2a843e",
+    "draft": true
+  },
+  "lp2lm1cf": {
+    "message": "Не удалось загрузить изменения, ожидающие публикации",
+    "source": "449c62bf",
+    "draft": true
+  },
+  "lsdyz28y": {
+    "message": "{count, plural, one {# изменение} few {# изменения} many {# изменений} other {# изменения}}",
+    "source": "40e30fe1",
+    "draft": true
+  },
+  "lt3mh738": {
+    "message": "Публикует редактор или владелец.",
+    "source": "36884cd9",
+    "draft": true
+  },
+  "lvmrdszi": {
+    "message": "Язык этого редактора по умолчанию",
+    "source": "a5a67867",
+    "draft": true
+  },
+  "m00gmmry": {
+    "message": "Как в браузере каждого пользователя",
+    "source": "b632f351",
+    "draft": true
+  },
+  "m1ktouic": {
+    "message": "{count, plural, one {# папка пропущена:} few {# папки пропущены:} many {# папок пропущено:} other {# папки пропущено:}} {reasons}",
+    "source": "d59bc60a",
+    "draft": true
+  },
+  "mwtmpte1": {
+    "message": "{count, plural, one {ещё #} few {ещё #} many {ещё #} other {ещё #}}",
+    "source": "44381042",
+    "draft": true
+  },
+  "n68m9b36": {
+    "message": "Сайт возвращён к последней опубликованной версии.",
+    "source": "7615bcd3",
+    "draft": true
+  },
+  "n8mxcs6x": {
+    "message": "Не удалось сохранить настройки",
+    "source": "ca8f6f42",
+    "draft": true
+  },
+  "naex1vkq": {
+    "message": "{count, plural, one {Добавить # сайт} few {Добавить # сайта} many {Добавить # сайтов} other {Добавить # сайта}}",
+    "source": "fc15c37d",
+    "draft": true
+  },
+  "nnrkyn4o": {
+    "message": "Ещё не создан",
+    "source": "d9e20636",
+    "draft": true
+  },
+  "np5zlo85": {
+    "message": "Папку сайта переместили или переименовали. Ничего не удалено.",
+    "source": "3ec53dfc",
+    "draft": true
+  },
+  "o5e0qj9i": {
+    "message": "Только для вас: каждый, кто работает в этом редакторе, выбирает язык сам. Содержимое сайта остаётся на своих языках.",
+    "source": "fc9c2e1c",
+    "draft": true
+  },
+  "ogwvm4lf": {
+    "message": "Сохранение",
+    "source": "096b7362",
+    "draft": true
+  },
+  "oheo5mzz": {
+    "message": "Дополнительно",
+    "source": "9f088dbe",
+    "draft": true
+  },
+  "ohywqxwq": {
+    "message": "Адрес, который открывают посетители",
+    "source": "34fed969",
+    "draft": true
+  },
+  "p41o91fa": {
+    "message": "Не удалось отменить изменения",
+    "source": "d557b9c3",
+    "draft": true
+  },
+  "p97plfhh": {
+    "message": "Язык, который видит пользователь, пока не выберет свой в разделе «Ваш аккаунт». Уже сделанный выбор он не меняет.",
+    "source": "fd804c56",
+    "draft": true
+  },
+  "pfucl4o0": {
+    "message": "Порт",
+    "source": "72e9a59f",
+    "draft": true
+  },
+  "pjg6u3b8": {
+    "message": "Папка не найдена",
+    "source": "f06c68a6",
+    "draft": true
+  },
+  "pr2wvbsm": {
+    "message": "Инструкции для ассистента",
+    "source": "844d8cc3",
+    "draft": true
+  },
+  "qgjgg20c": {
+    "message": "Сохранить настройки",
+    "source": "7f3a3b14",
+    "draft": true
+  },
+  "qlp6dfok": {
+    "message": "У вас есть несохранённые настройки.",
+    "source": "70f58f7e",
+    "draft": true
+  },
+  "qxyngf5k": {
+    "message": "{count, plural, one {# версия не размещена} few {# версии не размещены} many {# версий не размещено} other {# версии не размещено}}",
+    "source": "2d0e8112",
+    "draft": true
+  },
+  "qyghb05w": {
+    "message": "Отменить все",
+    "source": "5f30ee87",
+    "draft": true
+  },
+  "rmb1rmgr": {
+    "message": "{count, plural, one {# версия опубликована здесь, но ещё не отправлена на хостинг сайта.} few {# версии опубликованы здесь, но ещё не отправлены на хостинг сайта.} many {# версий опубликовано здесь, но ещё не отправлено на хостинг сайта.} other {# версии опубликовано здесь, но ещё не отправлено на хостинг сайта.}}",
+    "source": "e3be981f",
+    "draft": true
+  },
+  "sb3ipix7": {
+    "message": "Адреса",
+    "source": "76179aaf",
+    "draft": true
+  },
+  "sgswqv74": {
+    "message": "{count, plural, one {# сообщение из формы ещё не прочитано.} few {# сообщения из форм ещё не прочитаны.} many {# сообщений из форм ещё не прочитано.} other {# сообщения из форм ещё не прочитано.}}",
+    "source": "eaac2cd0",
+    "draft": true
+  },
+  "sk2cr0zj": {
+    "message": "При нажатии кнопки «Опубликовать»",
+    "source": "413a2196",
+    "draft": true
+  },
+  "sk7n50cd": {
+    "message": "Публикация",
+    "source": "26c81739",
+    "draft": true
+  },
+  "st1z1i0b": {
+    "message": "Ожидающих изменений нет.",
+    "source": "a05adbbd",
+    "draft": true
+  },
+  "sw88emg9": {
+    "message": "Кнопка «Опубликовать» отправляет изменения разработчику: он одобряет их, прежде чем они появятся на сайте.",
+    "source": "eb9fc093",
+    "draft": true
+  },
+  "ter4l0m2": {
+    "message": "Не удалось сменить язык",
+    "source": "454b91af",
+    "draft": true
+  },
+  "tnzpgxtl": {
+    "message": "{count, plural, =0 {Нет изменений, ожидающих публикации} one {# изменение ожидает публикации} few {# изменения ожидают публикации} many {# изменений ожидают публикации} other {# изменения ожидают публикации}}",
+    "source": "d4b6c9e7",
+    "draft": true
+  },
+  "tqyzcpgp": {
+    "message": "Кнопка «Опубликовать» сразу размещает изменения на сайте.",
+    "source": "b736ee60",
+    "draft": true
+  },
+  "u1u6ej2i": {
+    "message": "Ассистент",
+    "source": "391e4051",
+    "draft": true
+  },
+  "u954twao": {
+    "message": "{count, plural, one {# сайт требует внимания} few {# сайта требуют внимания} many {# сайтов требуют внимания} other {# сайта требуют внимания}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "uabpncmr": {
+    "message": "Отмена изменений…",
+    "source": "7f7832a9",
+    "draft": true
+  },
+  "udxi6yrj": {
+    "message": "Как запускается собственный dev-сервер сайта для предпросмотра.",
+    "source": "442b82e0",
+    "draft": true
+  },
+  "umik493o": {
+    "message": "Язык",
+    "source": "a4fe6526",
+    "draft": true
+  },
+  "uoppriax": {
+    "message": "В вашем черновике нет ожидающих изменений",
+    "source": "f3979269",
+    "draft": true
+  },
+  "uqmomm2u": {
+    "message": "{count, plural, one {# опубликованная версия ещё не размещена в интернете.} few {# опубликованные версии ещё не размещены в интернете.} many {# опубликованных версий ещё не размещено в интернете.} other {# опубликованной версии ещё не размещено в интернете.}}",
+    "source": "027e2866",
+    "draft": true
+  },
+  "v3ki7clf": {
+    "message": "Сохранённые настройки ждут в «Проверке».",
+    "source": "302c125e",
+    "draft": true
+  },
+  "v822jvqp": {
+    "message": "Не сохранён",
+    "source": "22b3467c",
+    "draft": true
+  },
+  "vdoaiior": {
+    "message": "Каждое изменение попадает сюда, прежде чем появиться на сайте. Измените поле, нажмите на текст на странице или напишите в чат.",
+    "source": "8284517a",
+    "draft": true
+  },
+  "vdqkcqil": {
+    "message": "Адрес этой папки на сайте",
+    "source": "1543bb3c",
+    "draft": true
+  },
+  "vki8sgam": {
+    "message": "Не удалось прочитать файл настроек сайта",
+    "source": "0567a7a6",
+    "draft": true
+  },
+  "vlfmdcu3": {
+    "message": "{count, plural, one {# сайт требует внимания} few {# сайта требуют внимания} many {# сайтов требуют внимания} other {# сайта требуют внимания}}",
+    "source": "7c57336f",
+    "draft": true
+  },
+  "vu8kwz9t": {
+    "message": "Проверка",
+    "source": "7fbb3ccf",
+    "draft": true
+  },
+  "wagkwy2x": {
+    "message": "Содержимое файла настроек",
+    "source": "aa108200",
+    "draft": true
+  },
+  "wfzo2dq1": {
+    "message": "Проверьте каждое изменение. На сайте ничего не появится, пока редактор или владелец их не опубликует.",
+    "source": "0583bd49",
+    "draft": true
+  },
+  "x2wnoaoh": {
+    "message": "Сайт прочитан заново",
+    "source": "bc5e3614",
+    "draft": true
+  },
+  "x3exne51": {
+    "message": "{count, plural, one {Найден # новый сайт} few {Найдено # новых сайта} many {Найдено # новых сайтов} other {Найдено # нового сайта}}",
+    "source": "05c8ff8b",
+    "draft": true
+  },
+  "xaicws1e": {
+    "message": "Чтение сайта",
+    "source": "258ccd02",
+    "draft": true
+  },
+  "xcf1mzdy": {
+    "message": "Опубликовать",
+    "source": "859390eb",
+    "draft": true
+  },
+  "y097jq4m": {
+    "message": "Найдено: <code>{value}</code>",
+    "source": "02940245",
+    "draft": true
+  },
+  "yegdwk70": {
+    "message": "{count, plural, one {# изменение ожидает публикации.} few {# изменения ожидают публикации.} many {# изменений ожидают публикации.} other {# изменения ожидают публикации.}}",
+    "source": "be5b04c7",
+    "draft": true
+  },
+  "yei1201y": {
+    "message": "Файлы инструкций",
+    "source": "8799e335",
+    "draft": true
+  },
+  "yh8su7aw": {
+    "message": "Запланированные выпуски ниже будут опубликованы автоматически в назначенное время.",
+    "source": "57425973",
+    "draft": true
+  },
+  "yjb9bm2f": {
+    "message": "Изменения отменены",
+    "source": "6fb7a465",
+    "draft": true
+  },
+  "ypxh5m0x": {
+    "message": "Поиск и переход ({shortcut})",
+    "source": "1cd78a30",
+    "draft": true
+  },
+  "yzh9l0n3": {
+    "message": "Путь на сайте",
+    "source": "6b7de8a1",
+    "draft": true
+  },
+  "z64x7nv8": {
+    "message": "Предпросмотр запускается",
+    "source": "38c2176f",
+    "draft": true
+  },
+  "z9aoswfb": {
+    "message": "{count, plural, one {Добавлен # сайт} few {Добавлено # сайта} many {Добавлено # сайтов} other {Добавлено # сайта}}",
+    "source": "944b637d",
+    "draft": true
+  },
+  "zbw01jra": {
+    "message": "{count, plural, one {# изменение для проверки} few {# изменения для проверки} many {# изменений для проверки} other {# изменения для проверки}}",
+    "source": "5914607f",
+    "draft": true
+  },
+  "zugev5f3": {
+    "message": "Как в моём браузере ({language})",
+    "source": "30b8f449",
+    "draft": true
+  }
+}
