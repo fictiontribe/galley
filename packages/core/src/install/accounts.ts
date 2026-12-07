@@ -61,6 +61,134 @@ export function roleMay(role: AccountRole, level: AccessLevel): boolean {
 }
 
 /**
+ * What a custom role is built on. Never "owner": a custom role never reaches
+ * the manage level, so none can manage people or roles, and an owner's view
+ * of the install is never narrowed.
+ */
+export const CUSTOM_ROLE_BASES = ["editor", "contributor"] as const satisfies readonly AccountRole[];
+export type CustomRoleBase = (typeof CUSTOM_ROLE_BASES)[number];
+
+/**
+ * A role an owner names: a built-in role's rights, and the site's screens it
+ * shows. What its people may do is `base`'s, read from `Account.role` like
+ * everyone's: nothing reads a custom role to decide a right. `screens` decides
+ * only what the app shows them (the sidebar, the command palette, a screen's
+ * address). `base` is fixed when the role is made, so no edit of a role ever
+ * changes anyone's rights.
+ */
+export interface CustomRole {
+  id: string;
+  /** 1–60 characters; not a built-in role's name; no other custom role here has it, whatever the case. */
+  name: string;
+  base: CustomRoleBase;
+  /**
+   * The screens it shows, by the web app's screen ids (app/nav.ts), checked
+   * here by shape only. A screen the app gains later stays out until an owner
+   * adds it. Site home, Proof and the site's collections are always shown.
+   */
+  screens: string[];
+}
+
+export const CUSTOM_ROLE_LIMITS = { roles: 20, name: 60, screens: 32 } as const;
+
+/** A screen's id as a custom role or a sidebar names it. */
+export const SCREEN_ID = /^[a-z][a-z0-9-]{0,31}$/;
+
+/**
+ * The custom role this person (or invitation) holds, or null. It holds only
+ * while the role exists and its base is their role: a pair left behind by a
+ * role changed some other way (the identity provider, an older version, a
+ * hand edit) reads as none, and they see every screen their role may use.
+ */
+export function customRoleOf(holder: { role: AccountRole | null; customRoleId?: string | null }, roles: readonly CustomRole[]): CustomRole | null {
+  if (!holder.customRoleId) return null;
+  const role = roles.find((candidate) => candidate.id === holder.customRoleId);
+  return role && role.base === holder.role ? role : null;
+}
+
+/**
+ * A row of the site's sidebar a person arranges: a screen's id, or one
+ * collection, `c:<collection id>`. Checked by shape only, so keys an older or
+ * newer app wrote never fail a request or a start; a key the app doesn't know
+ * is ignored where the sidebar is shown.
+ */
+export const SIDEBAR_KEY = /^(?:[a-z][a-z0-9-]{0,31}|c:[^\u0000-\u001f\u007f]{1,200})$/;
+
+export const SIDEBAR_LIMITS = { keys: 200, views: 10, viewName: 40 } as const;
+
+/** The sidebar's rows in a person's order, and the ones they hid. A row not in `order` keeps its own place. */
+export interface SidebarLayout {
+  order: string[];
+  hidden: string[];
+}
+
+/** A layout saved under a name: one of a person's own sidebar views. */
+export interface SidebarView extends SidebarLayout {
+  name: string;
+}
+
+/** The sidebar view showing: one of the app's own (by id), one the person saved (by name), or the one they arranged by hand. */
+export type SidebarShowing = { kind: "built-in"; id: string } | { kind: "saved"; name: string } | { kind: "custom" };
+
+/**
+ * One person's sidebar: the view showing, the arrangement they made by hand
+ * (choosing another view never loses it), and the views they saved. On a
+ * hosted install with accounts it is kept on their account; elsewhere in the
+ * browser. Theirs alone: People never shows it.
+ */
+export interface SidebarPreference {
+  showing: SidebarShowing;
+  custom: SidebarLayout;
+  saved: SidebarView[];
+}
+
+/** Every screen, in the app's order: the sidebar before anyone arranges it. */
+export const DEFAULT_SIDEBAR: SidebarPreference = { showing: { kind: "built-in", id: "everything" }, custom: { order: [], hidden: [] }, saved: [] };
+
+/** A saved view's name as kept: spaces tidied; null when nothing readable is left or it is too long. */
+export function sidebarViewName(raw: string): string | null {
+  const name = raw.replace(/\s+/g, " ").trim();
+  return name && [...name].length <= SIDEBAR_LIMITS.viewName ? name : null;
+}
+
+function sidebarKeys(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const keys = raw.filter((key): key is string => typeof key === "string" && SIDEBAR_KEY.test(key));
+  return [...new Set(keys)].slice(0, SIDEBAR_LIMITS.keys);
+}
+
+function sidebarLayout(raw: unknown): SidebarLayout {
+  const layout = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  return { order: sidebarKeys(layout.order), hidden: sidebarKeys(layout.hidden) };
+}
+
+/**
+ * A kept preference (install.json, the browser's storage) read as far as it
+ * holds: what doesn't read is dropped, the limits are applied, and a view
+ * showing that isn't there any more reads as the default. Never throws.
+ */
+export function readSidebarPreference(raw: unknown): SidebarPreference {
+  if (typeof raw !== "object" || raw === null) return DEFAULT_SIDEBAR;
+  const value = raw as Record<string, unknown>;
+  const saved: SidebarView[] = [];
+  for (const view of Array.isArray(value.saved) ? value.saved : []) {
+    const name = typeof view === "object" && view !== null && typeof (view as Record<string, unknown>).name === "string" ? sidebarViewName((view as { name: string }).name) : null;
+    if (!name || saved.some((other) => other.name.toLowerCase() === name.toLowerCase()) || saved.length >= SIDEBAR_LIMITS.views) continue;
+    saved.push({ name, ...sidebarLayout(view) });
+  }
+  const showing = typeof value.showing === "object" && value.showing !== null ? (value.showing as Record<string, unknown>) : {};
+  const shown: SidebarShowing | null =
+    showing.kind === "custom"
+      ? { kind: "custom" }
+      : showing.kind === "built-in" && typeof showing.id === "string" && SCREEN_ID.test(showing.id)
+        ? { kind: "built-in", id: showing.id }
+        : showing.kind === "saved" && typeof showing.name === "string" && saved.some((view) => view.name === showing.name)
+          ? { kind: "saved", name: showing.name }
+          : null;
+  return { showing: shown ?? DEFAULT_SIDEBAR.showing, custom: sidebarLayout(value.custom), saved };
+}
+
+/**
  * Whether the account still has to choose a name: it has an e-mail and no
  * name (it accepted an invitation with a name someone here already has, or
  * its name held nothing a reader can see). Until it has one it can't
@@ -92,12 +220,18 @@ export interface Account {
   disabled: boolean;
   /** No name or e-mail yet (an owner carried over from the single password): the app asks for them once. */
   incomplete?: boolean;
+  /** Their custom role's id, while they hold it (`customRoleOf`). Their rights are still `role`'s, its base. */
+  customRoleId?: string;
 }
 
 /** The signed-in person, as GET /api/meta tells the app. */
 export interface AccountSession extends Account {
   /** What this person may do, worked out from the role. */
   access: AccessLevel[];
+  /** The custom role they hold: the screens the app shows them. Absent: every screen their role may use. */
+  customRole?: CustomRole;
+  /** Their own sidebar. Null: none kept yet, the default. */
+  sidebar: SidebarPreference | null;
   /** They sign in through the identity provider: they have no password here, and their e-mail and role come from it. */
   viaProvider?: true;
   /** How this browser's session was started (GET /api/meta, for the signed-in person only). */
@@ -111,6 +245,8 @@ export interface Invitation {
   id: string;
   email: string;
   role: AccountRole;
+  /** The custom role it gives, while that role is there (`role` is its base). */
+  customRoleId?: string;
   /** The owner who made it, by name. */
   invitedBy: string;
   createdAt: string;
@@ -192,6 +328,8 @@ export interface People {
   /** Removed people who signed in through the identity provider, most recent first. */
   removed: RemovedPerson[];
   invitations: Invitation[];
+  /** The custom roles owners made here, in the order they were made. */
+  roles: CustomRole[];
   /**
    * This server e-mails links: outgoing e-mail is set up AND the editor's
    * public address is set (a link is only ever built from that address).

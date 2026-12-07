@@ -510,7 +510,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       const stored = ID.test(id) ? store.account(id) : null;
 
       // Whether they sign in through the provider is theirs to know (no password to change, a name the only thing to add); never which subject.
-      return stored ? { ...publicAccount(stored), access: [...ROLE_ACCESS[stored.role]], ...(stored.identity ? { viaProvider: true as const } : {}), language: stored.language ?? null } : null;
+      return stored ? { ...publicAccount(stored), access: [...ROLE_ACCESS[stored.role]], ...(stored.identity ? { viaProvider: true as const } : {}), language: stored.language ?? null, sidebar: stored.sidebar ?? null } : null;
     },
 
     signInWith() {

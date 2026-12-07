@@ -72,6 +72,9 @@ export type AccountsRouteKey = Extract<
   | "POST /api/people/:accountId/password-link"
   | "POST /api/people/:accountId/sign-out"
   | "POST /api/people/sign-out"
+  | "POST /api/people/roles"
+  | "PATCH /api/people/roles/:roleId"
+  | "DELETE /api/people/roles/:roleId"
   | "POST /api/auth/link/check"
   | "POST /api/auth/link"
   | "POST /api/auth/forgot"
@@ -104,6 +107,9 @@ export function accountsHandlers(): Pick<Handlers, AccountsRouteKey> {
     "POST /api/people/:accountId/password-link": () => notHere(),
     "POST /api/people/:accountId/sign-out": () => notHere(),
     "POST /api/people/sign-out": () => notHere(),
+    "POST /api/people/roles": () => notHere(),
+    "PATCH /api/people/roles/:roleId": () => notHere(),
+    "DELETE /api/people/roles/:roleId": () => notHere(),
     "POST /api/auth/link/check": () => notHere(),
     "POST /api/auth/link": () => notHere(),
     "POST /api/auth/forgot": () => notHere(),
@@ -330,7 +336,7 @@ export class MockAccounts {
   }
 
   session(person: MockAccount): AccountSession {
-    return { ...this.public(person), access: [...ROLE_ACCESS[person.role]], language: person.language ?? null };
+    return { ...this.public(person), access: [...ROLE_ACCESS[person.role]], language: person.language ?? null, sidebar: null };
   }
 
   public(person: MockAccount): Account {
@@ -498,6 +504,7 @@ export class MockAccounts {
       accounts: this.accounts.map((account) => this.public(account)),
       removed: [...this.removed],
       invitations: this.invitations.map(({ code: _code, ...invitation }) => invitation),
+      roles: [],
       emailAvailable: this.emailAvailable,
     };
   }
@@ -513,7 +520,9 @@ export class MockAccounts {
     return { invitation: told, link: { url, expiresAt, emailed: this.emailAvailable } };
   }
 
-  inviteBy(body: { email: string; role: AccountRole }): { invitation: Invitation; link: OneTimeLink } {
+  inviteBy(input: { email: string; role: AccountRole } | { email: string; customRoleId: string }): { invitation: Invitation; link: OneTimeLink } {
+    if (!("role" in input)) throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
+    const body = input;
     const email = body.email.trim().toLowerCase();
     if (!EMAIL.test(email)) throw new MockError("invalid", "That e-mail address is missing something. It should look like name@example.com.");
     if (!ACCOUNT_ROLES.includes(body.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
@@ -716,6 +725,15 @@ export function withAccounts(mock: MockBackend, base: Handlers, accounts: MockAc
       return ok;
     },
     "PATCH /api/people/:accountId": ({ params, body }) => accounts.change(params.accountId, body),
+    "POST /api/people/roles": () => {
+      throw new MockError("not-found", "Custom roles aren't in the demo yet.");
+    },
+    "PATCH /api/people/roles/:roleId": () => {
+      throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
+    },
+    "DELETE /api/people/roles/:roleId": () => {
+      throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
+    },
     "DELETE /api/people/:accountId": ({ params }) => {
       accounts.remove(params.accountId);
       return ok;

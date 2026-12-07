@@ -71,6 +71,9 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
   "POST /api/people/:accountId/password-link": "manage",
   "POST /api/people/:accountId/sign-out": "manage",
   "POST /api/people/sign-out": "manage",
+  "POST /api/people/roles": "manage",
+  "PATCH /api/people/roles/:roleId": "manage",
+  "DELETE /api/people/roles/:roleId": "manage",
 
   // ── app-wide settings and keys ─────────────────────────────────────────
   "GET /api/settings": "edit",

@@ -22,6 +22,7 @@ export interface SiteScreen extends Omit<SiteScreenEntry, "label" | "fullName" |
 }
 
 interface SiteScreenEntry {
+  /** Kept in custom roles and people's sidebars (core `SCREEN_ID`): never renamed or reused. */
   id: string;
   label: Descriptor;
   /** The name where the sidebar's group isn't there to say it ("Advanced" is Site settings' own page). */
@@ -36,10 +37,13 @@ interface SiteScreenEntry {
   routeOnceHosted?: ApiRouteKey;
   /** A few words in the palette, beside the name. */
   hint?: Descriptor;
+  /** Opened from another screen and shown with it: a custom role that shows that screen shows this one. */
+  partOf?: string;
 }
 
-export const SITE_SCREENS: readonly SiteScreenEntry[] = [
+const SCREENS = [
   { id: "history", label: /* i18n: Sidebar item and command palette entry: the screen listing published versions, where a publish can be undone. Glossary term. */ message({ id: "km8chsmr", defaultMessage: "Version history" }), icon: "history", path: "history", place: "top" },
+  { id: "media", label: /* i18n: Sidebar item and command palette entry: the site's images, videos and documents. Glossary term. */ message({ defaultMessage: "Media" }), icon: "image", path: "media", place: "content" },
   { id: "forms", label: /* i18n: Sidebar item and command palette entry: the site's forms and the form builder. Glossary term. */ message({ id: "nepz21cq", defaultMessage: "Forms" }), icon: "form", path: "forms", place: "content" },
   { id: "visibility", label: /* i18n: Sidebar item and command palette entry: how the site shows up in search engines and AI answers. Glossary term; keep “&” or the language's “and”. */ message({ id: "nsne7ew7", defaultMessage: "Search & AI" }), icon: "visibility", path: "visibility", place: "site" },
   { id: "languages", label: /* i18n: Sidebar item and command palette entry: the languages the site's content is published in (not this app's own language). Glossary term. */ message({ id: "awehj3fh", defaultMessage: "Languages" }), icon: "languages", path: "languages", place: "site" },
@@ -51,13 +55,29 @@ export const SITE_SCREENS: readonly SiteScreenEntry[] = [
   { id: "plugins", label: /* i18n: Sidebar item and command palette entry: add-ons for this site. Glossary term. */ message({ id: "sbq4s8ii", defaultMessage: "Plugins" }), icon: "plugin", path: "/plugins", place: "settings", route: "POST /api/plugins/enabled", hint: /* i18n: Command palette hint beside Plugins: which plugins are switched on for this site. A few words. */ message({ id: "wpslwink", defaultMessage: "What’s on for this site" }) },
   { id: "settings", label: /* i18n: Sidebar item under the Site settings group: the page of rarer settings. Short label. Glossary term. */ message({ id: "n4r1ud20", defaultMessage: "Advanced" }), fullName: /* i18n: Command palette entry for the same page, where no sidebar group names it: one site's settings. Glossary term. */ message({ id: "dtjga2co", defaultMessage: "Site settings" }), icon: "settings", path: "settings", place: "settings", route: "PUT /api/sites/:siteId/config" },
   // The inbox is what visitors sent, opened from each form in Forms: not offered at all to someone who may not read it.
-  { id: "inbox", label: /* i18n: Command palette entry: where form submissions arrive. Glossary term. */ message({ id: "sjy2je2x", defaultMessage: "Inbox" }), icon: "inbox", path: "inbox", place: "palette", route: "GET /api/sites/:siteId/inbox" },
-];
+  { id: "inbox", label: /* i18n: Command palette entry: where form submissions arrive. Glossary term. */ message({ id: "sjy2je2x", defaultMessage: "Inbox" }), icon: "inbox", path: "inbox", place: "palette", route: "GET /api/sites/:siteId/inbox", partOf: "forms" },
+] as const satisfies readonly SiteScreenEntry[];
 
-/** The screens this person may open on this site (`hosted`: it has a host to be put live on), named in the language showing. */
-export function siteScreens(may: (route: ApiRouteKey) => boolean, hosted: boolean): SiteScreen[] {
+export const SITE_SCREENS: readonly SiteScreenEntry[] = SCREENS;
+
+/** A site screen's id. */
+export type SiteScreenId = (typeof SCREENS)[number]["id"];
+
+/** Whether a custom role that shows `shows` shows this screen: by its own id, or the one it is part of. */
+export function roleShows(screen: { id: string; partOf?: string }, shows: (id: string) => boolean): boolean {
+  return shows(screen.partOf ?? screen.id);
+}
+
+/**
+ * The screens this person may open on this site (`hosted`: it has a host to
+ * be put live on), named in the language showing. `may` is what their role
+ * may call; `shows`, which screens their custom role shows (every one without
+ * one). Neither a person's own sidebar nor a view can bring back a screen
+ * left out here.
+ */
+export function siteScreens(may: (route: ApiRouteKey) => boolean, hosted: boolean, shows: (id: string) => boolean = () => true): SiteScreen[] {
   const intl = currentIntl();
-  return SITE_SCREENS.filter((screen) => !screen.route || may(screen.route) || (hosted && screen.routeOnceHosted !== undefined && may(screen.routeOnceHosted))).map(({ label, fullName, hint, ...screen }) => ({
+  return SITE_SCREENS.filter((screen) => roleShows(screen, shows) && (!screen.route || may(screen.route) || (hosted && screen.routeOnceHosted !== undefined && may(screen.routeOnceHosted)))).map(({ label, fullName, hint, ...screen }) => ({
     ...screen,
     label: intl.formatMessage(label),
     ...(fullName ? { fullName: intl.formatMessage(fullName) } : {}),

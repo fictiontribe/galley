@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
 import { isAppLanguage, type AppLanguage } from "../app-language";
-import type { AccountRole } from "./accounts";
+import { CUSTOM_ROLE_BASES, CUSTOM_ROLE_LIMITS, SCREEN_ID, readSidebarPreference, type AccountRole, type CustomRole, type SidebarPreference } from "./accounts";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
@@ -74,6 +74,10 @@ export interface StoredAccount {
   providerLogoutAt?: number;
   /** The language they chose for the editor's own screens. Absent: none chosen, the app follows the browser. */
   language?: AppLanguage;
+  /** Their custom role's id. It counts only while its base is `role` (accounts.ts `customRoleOf`). */
+  customRoleId?: string;
+  /** How they arranged their own sidebar. Absent: the default. */
+  sidebar?: SidebarPreference;
 }
 
 /** A removed account that signed in through the provider: that subject's next sign-in is refused, not made into an account again. */
@@ -103,6 +107,8 @@ export interface StoredLink {
   email: string;
   /** Invitations: the role the new account gets. */
   role: AccountRole | null;
+  /** Invitations: the custom role the new account gets, while it is there and its base is `role`. */
+  customRoleId?: string;
   /** New-password links: whose password it sets. */
   accountId: string | null;
   /** The account that made it; null: nobody in the app ("forgot my password", or `serve --reset-password`). */
@@ -144,6 +150,8 @@ export interface InstallStateFile {
   lastBackupAt: string | null;
   /** Starting values (environment, install file) already applied once: never applied again, so a person's later change sticks. */
   seeded: string[];
+  /** The custom roles owners made, in the order they were made. */
+  customRoles: CustomRole[];
   /** Removed accounts that signed in through the identity provider (StoredTombstone). */
   tombstones: StoredTombstone[];
   /** Recent back-channel logouts for subjects with no account here (StoredProviderLogout). */
@@ -210,7 +218,15 @@ const AccountSchema = z.object({
   providerLogoutAt: z.number().optional(),
   // One that isn't a language the app has (a hand edit, or one since dropped) reads as none: never a reason not to start.
   language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
+  // Never a reason not to start either: an id that doesn't read is no custom role, and a sidebar is read as far as it holds.
+  customRoleId: ID.optional().catch(undefined),
+  sidebar: z
+    .unknown()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : readSidebarPreference(value))),
 });
+// Counted in UTF-16 units, generously: a name of CUSTOM_ROLE_LIMITS.name characters always fits, so every name accepted is read back.
+const CustomRoleSchema = z.object({ id: ID, name: z.string().min(1).max(400), base: z.enum(CUSTOM_ROLE_BASES), screens: z.array(z.string().regex(SCREEN_ID)).max(CUSTOM_ROLE_LIMITS.screens) });
 const LinkSchema = z.object({
   id: ID,
   kind: z.enum(["invitation", "password"]),
@@ -220,6 +236,7 @@ const LinkSchema = z.object({
   accountId: ID.nullable(),
   createdBy: ID.nullable(),
   madeBy: z.literal("server").optional(),
+  customRoleId: ID.optional().catch(undefined),
   createdByName: z.string().max(200),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -239,6 +256,12 @@ const StateSchema = z.object({
   pendingLiveUrl: z.string().nullable().catch(null),
   lastBackupAt: z.string().nullable(),
   seeded: z.array(z.string()).catch([]),
+  // A custom role that doesn't read (a hand edit, or a base this version doesn't allow) is dropped: its people keep their role.
+  customRoles: z
+    .array(z.unknown())
+    .optional()
+    .catch(undefined)
+    .transform((roles) => (roles ?? []).flatMap((role) => CustomRoleSchema.safeParse(role).data ?? []).slice(0, CUSTOM_ROLE_LIMITS.roles)),
   tombstones: z
     .array(z.object({ id: ID, issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255), removedAt: z.string(), removedBy: ID.nullable() }))
     .max(TOMBSTONES_KEPT),
