@@ -1073,9 +1073,10 @@ export interface ApiRoutes {
   /** The signed-in person. */
   "GET /api/account": { response: AccountSession };
   /**
-   * Change your own name or e-mail. Publishes from now on carry them.
-   * Changing the e-mail needs `password` (your current one): the e-mail is
-   * what a new-password link is sent to.
+   * Change your own name, e-mail or the language the editor shows you; only a
+   * different e-mail needs `password` (your current one). The e-mail is what
+   * a new-password link is sent to, and publishes from now on carry the name
+   * and e-mail. A null language clears the choice.
    */
   "PATCH /api/account": { body: { name?: string; email?: string; password?: string; language?: AppLanguage | null }; response: AccountSession };
   // `email` above: an owner may change their own (with `password`), and so may an
