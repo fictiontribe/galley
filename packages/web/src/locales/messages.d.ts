@@ -452,6 +452,7 @@ declare global {
       "i9pavkpb": {};
       "iavxkf6w": {};
       "ibkk5xk3": { source: MessageValue; count: number };
+      "ibn984c6": { language: MessageValue };
       "ibul4s6y": { first: MessageValue; second: MessageValue; third: MessageValue };
       "icnzqcaf": { count: number };
       "idbmgkkf": {};
@@ -936,6 +937,7 @@ declare global {
       "r2xvil22": {};
       "r3p67nji": {};
       "r3z56ll3": {};
+      "r5ceky1c": { language: MessageValue };
       "r5ig8thk": {};
       "r5uw15pu": {};
       "r64iqj3l": {};

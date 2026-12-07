@@ -1791,6 +1791,10 @@
     "message": "[{source} ({count, number})]",
     "source": "b808169e"
   },
+  "ibn984c6": {
+    "message": "[Ŧħīīīş ḗḗḗḓīīŧǿǿř’ş ḓḗḗƒȧȧŭŭŀŧ ({language}, ƥřḗḗḗṽīīḗḗẇ)]",
+    "source": "ec1140be"
+  },
   "ibul4s6y": {
     "message": "[{first}, {second} ȧȧȧƞḓ {third}]",
     "source": "accbc567"
@@ -3726,6 +3730,10 @@
   "r3z56ll3": {
     "message": "[Ƈǿǿǿŭŭŭŀḓƞ’ŧ ḓŭŭŭƥŀīīƈȧȧŧḗḗ ŧħḗḗ ƒǿǿřḿ]",
     "source": "303fc473"
+  },
+  "r5ceky1c": {
+    "message": "[{language} (ƥřḗḗḗṽīīḗḗẇ)]",
+    "source": "4b76db10"
   },
   "r5ig8thk": {
     "message": "[ȦȦȦḓḓ şŧḗḗƥ]",
