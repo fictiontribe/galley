@@ -1059,7 +1059,7 @@ declare global {
       "l64okwl9": {};
       "l6zuyipw": {};
       "l7jn3ffa": {};
-      "l7qf5lrf": { count: number; credits: MessageValue };
+      "l7qf5lrf": { count: number };
       "l87f3p48": {};
       "l87mir9m": {};
       "l8tlcpl2": {};
@@ -1551,7 +1551,7 @@ declare global {
       "qqjk8ze3": {};
       "qqxaxn2k": { note: MessageValue };
       "qrlor94l": { count: number };
-      "qrvopg0j": { count: number; low: MessageValue; dash: MessageValue; high: MessageValue };
+      "qrvopg0j": { low: MessageValue; dash: MessageValue; high: number };
       "qshvakda": {};
       "qsjnrfap": {};
       "qspdwc7b": {};
@@ -1690,7 +1690,7 @@ declare global {
       "s55nazsr": { count: number };
       "s657a0fb": {};
       "s6inwrbh": {};
-      "s7m3v3la": { used: MessageValue; limitCount: number; limit: MessageValue };
+      "s7m3v3la": { used: MessageValue; limit: number };
       "s7xq37le": {};
       "s8hfqruh": {};
       "s8psqxdf": {};

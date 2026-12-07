@@ -23,38 +23,38 @@ function Tally({ plan }: { plan: ImportPlanView }) {
     {
       key: "posts",
       value: posts,
-      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "c7vd1x11", defaultMessage: "{count, plural, one {post} other {posts}}" }, { count: posts }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "c7vd1x11", defaultMessage: "{count, plural, =1 {post} other {posts}}" }, { count: posts }),
     },
     {
       key: "pages",
       value: pages,
-      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "ox6qeg6o", defaultMessage: "{count, plural, one {page} other {pages}}" }, { count: pages }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "ox6qeg6o", defaultMessage: "{count, plural, =1 {page} other {pages}}" }, { count: pages }),
     },
     {
       key: "images",
       value: images,
-      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "p4epwi09", defaultMessage: "{count, plural, one {image} other {images}}" }, { count: images }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "p4epwi09", defaultMessage: "{count, plural, =1 {image} other {images}}" }, { count: images }),
     },
     {
       key: "authors",
       value: authors,
-      // i18n: Under a number, in what Bring your WordPress site will bring over: the people who wrote the posts. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "sgm2lt4j", defaultMessage: "{count, plural, one {author} other {authors}}" }, { count: authors }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over: the people who wrote the posts. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "sgm2lt4j", defaultMessage: "{count, plural, =1 {author} other {authors}}" }, { count: authors }),
     },
     {
       key: "categories",
       value: categories,
-      // i18n: Under a number, in what Bring your WordPress site will bring over: WordPress post categories. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "jx9njr3y", defaultMessage: "{count, plural, one {category} other {categories}}" }, { count: categories }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over: WordPress post categories. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "jx9njr3y", defaultMessage: "{count, plural, =1 {category} other {categories}}" }, { count: categories }),
     },
     {
       key: "tags",
       value: tags,
-      // i18n: Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} picks the form; the number itself shows above.
-      label: intl.formatMessage({ id: "jmmhlvcj", defaultMessage: "{count, plural, one {tag} other {tags}}" }, { count: tags }),
+      // i18n: Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+      label: intl.formatMessage({ id: "jmmhlvcj", defaultMessage: "{count, plural, =1 {tag} other {tags}}" }, { count: tags }),
     },
   ];
   return (
@@ -166,7 +166,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
           <h2 className="app-section__title" id="imp-questions">
             {intl.formatMessage(
               // i18n: Heading of the questions on Bring your WordPress site's second step, each already answered with a suggestion. {count} is how many.
-              { id: "mdfqmw9q", defaultMessage: "{count, plural, one {One thing to decide} other {# things to decide}}" },
+              { id: "mdfqmw9q", defaultMessage: "{count, plural, =1 {One thing to decide} other {# things to decide}}" },
               { count: plan.questions.length },
             )}
           </h2>

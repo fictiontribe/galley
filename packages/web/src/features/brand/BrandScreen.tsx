@@ -713,7 +713,7 @@ export function BrandScreen() {
                 <Button size="sm" variant="secondary" onClick={() => void readMaterial(unread)}>
                   {intl.formatMessage(
                     // i18n: Button beside "# new files to read" on the Brand screen: read them for the brand. {count} is how many. Short.
-                    { id: "ffxvxs47", defaultMessage: "{count, plural, one {Read it} other {Read them}}" },
+                    { id: "ffxvxs47", defaultMessage: "{count, plural, =1 {Read it} other {Read them}}" },
                     { count: unread.length },
                   )}
                 </Button>

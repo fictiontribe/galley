@@ -518,8 +518,8 @@
     ]
   },
   "aup9ttev": {
-    "message": "{count, plural, one {comment — stays behind} other {comments — stay behind}}",
-    "description": "Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {comment — stays behind} other {comments — stay behind}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -1337,8 +1337,8 @@
     ]
   },
   "c7vd1x11": {
-    "message": "{count, plural, one {post} other {posts}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {post} other {posts}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -1687,7 +1687,7 @@
     ]
   },
   "cnsl0gmj": {
-    "message": "{count, plural, one {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}",
+    "message": "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}",
     "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages. Proof is the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/seo/useVisibility.ts"
@@ -2751,8 +2751,8 @@
     ]
   },
   "ebgmfwtw": {
-    "message": "{count, plural, one {already here} other {already here}}",
-    "description": "Under a number, in what arrived on the WordPress import's report: entries already here and unchanged. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {already here} other {already here}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: entries already here and unchanged. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -3325,7 +3325,7 @@
     ]
   },
   "f63i19br": {
-    "message": "{count, plural, one {{names} is blocked.} other {{names} are blocked.}}",
+    "message": "{count, plural, =1 {{names} is blocked.} other {{names} are blocked.}}",
     "description": "Search & AI, under a crawler choice that is partly on: the crawlers it blocks. {names} is a list of crawlers, such as “OpenAI's training crawler and Common Crawl's crawler”; {count} is how many.",
     "files": [
       "src/features/seo/logic.ts"
@@ -3486,8 +3486,8 @@
     ]
   },
   "ffbuoa4e": {
-    "message": "{count, plural, one {video or embed} other {videos and embeds}}",
-    "description": "Under a number, in what arrived on the WordPress import's report: videos and other embedded content. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {video or embed} other {videos and embeds}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: videos and other embedded content. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -3500,7 +3500,7 @@
     ]
   },
   "ffxvxs47": {
-    "message": "{count, plural, one {Read it} other {Read them}}",
+    "message": "{count, plural, =1 {Read it} other {Read them}}",
     "description": "Button beside \"# new files to read\" on the Brand screen: read them for the brand. {count} is how many. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
@@ -4592,7 +4592,7 @@
     ]
   },
   "h6d346cs": {
-    "message": "{count, plural, one {One couldn't be fixed} other {# couldn't be fixed}}",
+    "message": "{count, plural, =1 {One couldn't be fixed} other {# couldn't be fixed}}",
     "description": "Toast title when Search & AI couldn't make some of the fixes asked for. {count} is how many. The toast's text is the reason, from the server.",
     "files": [
       "src/features/seo/useVisibility.ts"
@@ -5033,7 +5033,7 @@
     ]
   },
   "htant3xi": {
-    "message": "{count, plural, one {Fixed} other {# fixes made}}",
+    "message": "{count, plural, =1 {Fixed} other {# fixes made}}",
     "description": "Toast title after Search & AI fixed findings. {count} is how many fixes were made.",
     "files": [
       "src/features/seo/useVisibility.ts"
@@ -5586,8 +5586,8 @@
     ]
   },
   "ijazahft": {
-    "message": "{count, plural, one {image} other {images}}",
-    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {image} other {images}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -5803,7 +5803,7 @@
     ]
   },
   "izbypztw": {
-    "message": "{count, plural, one {Only {names} is allowed.} other {Only {names} are allowed.}}",
+    "message": "{count, plural, =1 {Only {names} is allowed.} other {Only {names} are allowed.}}",
     "description": "Search & AI, under a crawler choice that is partly off: the only crawlers it allows. {names} is a list of crawlers, such as “ChatGPT's search crawler”; {count} is how many.",
     "files": [
       "src/features/seo/logic.ts"
@@ -6209,8 +6209,8 @@
     ]
   },
   "jmmhlvcj": {
-    "message": "{count, plural, one {tag} other {tags}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {tag} other {tags}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -6426,8 +6426,8 @@
     ]
   },
   "jx9njr3y": {
-    "message": "{count, plural, one {category} other {categories}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post categories. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {category} other {categories}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post categories. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -7035,8 +7035,8 @@
     ]
   },
   "krluxlvr": {
-    "message": "{count, plural, one {page} other {pages}}",
-    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {page} other {pages}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -7385,8 +7385,8 @@
     ]
   },
   "l7qf5lrf": {
-    "message": "{count, plural, one {{credits} credit} other {{credits} credits}}",
-    "description": "An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”. {credits} is the number, already formatted; {count} picks the plural.",
+    "message": "{count, plural, one {# credit} other {# credits}}",
+    "description": "An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”.",
     "files": [
       "src/lib/credits.ts"
     ]
@@ -8148,7 +8148,7 @@
     ]
   },
   "mdfqmw9q": {
-    "message": "{count, plural, one {One thing to decide} other {# things to decide}}",
+    "message": "{count, plural, =1 {One thing to decide} other {# things to decide}}",
     "description": "Heading of the questions on Bring your WordPress site's second step, each already answered with a suggestion. {count} is how many.",
     "files": [
       "src/features/import/PlanStep.tsx"
@@ -9030,8 +9030,8 @@
     ]
   },
   "o1s9lh2u": {
-    "message": "{count, plural, one {updated} other {updated}}",
-    "description": "Under a number, in what arrived on the WordPress import's report: entries already here from an earlier import, changed by this one. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {updated} other {updated}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: entries already here from an earlier import, changed by this one. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -9576,8 +9576,8 @@
     ]
   },
   "ox6qeg6o": {
-    "message": "{count, plural, one {page} other {pages}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {page} other {pages}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -9744,8 +9744,8 @@
     ]
   },
   "p4epwi09": {
-    "message": "{count, plural, one {image} other {images}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {image} other {images}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -10829,8 +10829,8 @@
     ]
   },
   "qrvopg0j": {
-    "message": "{count, plural, one {{low}{dash}{high} credit} other {{low}{dash}{high} credits}}",
-    "description": "A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} and {high} are the numbers, already formatted; {dash} is the dash between them; {count} (the higher number) picks the plural.",
+    "message": "{low}{dash}{high, plural, one {# credit} other {# credits}}",
+    "description": "A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} is the lower number, already formatted; {dash} is the dash between them; {high} is the higher number, which the word agrees with.",
     "files": [
       "src/lib/credits.ts"
     ]
@@ -11249,8 +11249,8 @@
     ]
   },
   "raxvx0rv": {
-    "message": "{count, plural, one {post} other {posts}}",
-    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {post} other {posts}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -11802,8 +11802,8 @@
     ]
   },
   "s7m3v3la": {
-    "message": "Site limit: {used} of {limitCount, plural, one {{limit} credit} other {{limit} credits}} used.",
-    "description": "App settings › AI credits: how much of this site's own credit limit is used. {used} and {limit} are numbers of Galley AI credits, already formatted; {limitCount} is the limit as a number, for the plural.",
+    "message": "Site limit: {used} of {limit, plural, one {# credit} other {# credits}} used.",
+    "description": "App settings › AI credits: how much of this site's own credit limit is used. {used} is a number of Galley AI credits, already formatted; {limit} is the limit, a number of credits.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
@@ -11928,8 +11928,8 @@
     ]
   },
   "sgm2lt4j": {
-    "message": "{count, plural, one {author} other {authors}}",
-    "description": "Under a number, in what Bring your WordPress site will bring over: the people who wrote the posts. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {author} other {authors}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: the people who wrote the posts. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -14175,8 +14175,8 @@
     ]
   },
   "vn26lo4i": {
-    "message": "{count, plural, one {post} other {posts}}",
-    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {post} other {posts}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -14637,8 +14637,8 @@
     ]
   },
   "wecrxp07": {
-    "message": "{count, plural, one {page} other {pages}}",
-    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {page} other {pages}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/ReportStep.tsx"
     ]
@@ -14833,7 +14833,7 @@
     ]
   },
   "wrea4kck": {
-    "message": "{count, plural, one {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "message": "{count, plural, =1 {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
     "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/seo/useVisibility.ts"
@@ -15554,8 +15554,8 @@
     ]
   },
   "xtgx8k5k": {
-    "message": "{count, plural, one {image or file} other {images and files}}",
-    "description": "Under a number, in what Bring your WordPress site found on the old site: its media library. {count} picks the form; the number itself shows above.",
+    "message": "{count, plural, =1 {image or file} other {images and files}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site: its media library. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/logic.ts"
     ]

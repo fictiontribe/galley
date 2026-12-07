@@ -60,7 +60,7 @@ export function useFixes(siteId: string, after: () => unknown) {
           notify({
             tone: "success",
             // i18n: Toast title after Search & AI fixed findings. {count} is how many fixes were made.
-            title: intl.formatMessage({ id: "htant3xi", defaultMessage: "{count, plural, one {Fixed} other {# fixes made}}" }, { count: applied }),
+            title: intl.formatMessage({ id: "htant3xi", defaultMessage: "{count, plural, =1 {Fixed} other {# fixes made}}" }, { count: applied }),
             body: intl.formatMessage(
               /* i18n: Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you”
                  for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is
@@ -68,7 +68,7 @@ export function useFixes(siteId: string, after: () => unknown) {
               {
                 id: "wrea4kck",
                 defaultMessage:
-                  "{count, plural, one {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+                  "{count, plural, =1 {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
               },
               { count: applied, publisher: mayPublish ? "you" : "other" },
             ),
@@ -89,7 +89,7 @@ export function useFixes(siteId: string, after: () => unknown) {
                             title: intl.formatMessage({ id: "o47lhq0v", defaultMessage: "{count, plural, one {# page was left as it is} other {# pages were left as they are}}" }, { count: undone.left.length }),
                             body: intl.formatMessage(
                               // i18n: Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages. Proof is the screen of changes waiting to be published. Glossary term.
-                              { id: "cnsl0gmj", defaultMessage: "{count, plural, one {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}" },
+                              { id: "cnsl0gmj", defaultMessage: "{count, plural, =1 {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}" },
                               { count: undone.left.length },
                             ),
                           });
@@ -106,7 +106,7 @@ export function useFixes(siteId: string, after: () => unknown) {
           notify({
             tone: "warning",
             // i18n: Toast title when Search & AI couldn't make some of the fixes asked for. {count} is how many. The toast's text is the reason, from the server.
-            title: intl.formatMessage({ id: "h6d346cs", defaultMessage: "{count, plural, one {One couldn't be fixed} other {# couldn't be fixed}}" }, { count: result.refused.length }),
+            title: intl.formatMessage({ id: "h6d346cs", defaultMessage: "{count, plural, =1 {One couldn't be fixed} other {# couldn't be fixed}}" }, { count: result.refused.length }),
             body: result.refused[0]!.reason,
           });
         }

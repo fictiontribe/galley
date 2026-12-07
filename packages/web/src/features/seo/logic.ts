@@ -217,13 +217,13 @@ export function audienceChoice(
         state: "mixed",
         /* i18n: Search & AI, under a crawler choice that is partly on: the crawlers it blocks. {names} is a
            list of crawlers, such as “OpenAI's training crawler and Common Crawl's crawler”; {count} is how many. */
-        note: intl.formatMessage({ id: "f63i19br", defaultMessage: "{count, plural, one {{names} is blocked.} other {{names} are blocked.}}" }, { count: blocked.length, names: listed(blocked) }),
+        note: intl.formatMessage({ id: "f63i19br", defaultMessage: "{count, plural, =1 {{names} is blocked.} other {{names} are blocked.}}" }, { count: blocked.length, names: listed(blocked) }),
       }
     : {
         state: "mixed",
         /* i18n: Search & AI, under a crawler choice that is partly off: the only crawlers it allows. {names} is a
            list of crawlers, such as “ChatGPT's search crawler”; {count} is how many. */
-        note: intl.formatMessage({ id: "izbypztw", defaultMessage: "{count, plural, one {Only {names} is allowed.} other {Only {names} are allowed.}}" }, { count: allowed.length, names: listed(allowed) }),
+        note: intl.formatMessage({ id: "izbypztw", defaultMessage: "{count, plural, =1 {Only {names} is allowed.} other {Only {names} are allowed.}}" }, { count: allowed.length, names: listed(allowed) }),
       };
 }
 

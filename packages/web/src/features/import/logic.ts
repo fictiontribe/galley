@@ -51,22 +51,22 @@ export function inspectionFacts(look: ImportInspection): Array<{ value: string; 
   return [
     fact(posts, (count) =>
       intl.formatMessage(
-        // i18n: Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.
-        { id: "vn26lo4i", defaultMessage: "{count, plural, one {post} other {posts}}" },
+        // i18n: Under a number, in what Bring your WordPress site found on the old site. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+        { id: "vn26lo4i", defaultMessage: "{count, plural, =1 {post} other {posts}}" },
         { count },
       ),
     ),
     fact(pages, (count) =>
       intl.formatMessage(
-        // i18n: Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.
-        { id: "krluxlvr", defaultMessage: "{count, plural, one {page} other {pages}}" },
+        // i18n: Under a number, in what Bring your WordPress site found on the old site. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+        { id: "krluxlvr", defaultMessage: "{count, plural, =1 {page} other {pages}}" },
         { count },
       ),
     ),
     fact(media, (count) =>
       intl.formatMessage(
-        // i18n: Under a number, in what Bring your WordPress site found on the old site: its media library. {count} picks the form; the number itself shows above.
-        { id: "xtgx8k5k", defaultMessage: "{count, plural, one {image or file} other {images and files}}" },
+        // i18n: Under a number, in what Bring your WordPress site found on the old site: its media library. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+        { id: "xtgx8k5k", defaultMessage: "{count, plural, =1 {image or file} other {images and files}}" },
         { count },
       ),
     ),
@@ -74,8 +74,8 @@ export function inspectionFacts(look: ImportInspection): Array<{ value: string; 
       comments || null,
       (count) =>
         intl.formatMessage(
-          // i18n: Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} picks the form; the number itself shows above.
-          { id: "aup9ttev", defaultMessage: "{count, plural, one {comment — stays behind} other {comments — stay behind}}" },
+          // i18n: Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.
+          { id: "aup9ttev", defaultMessage: "{count, plural, =1 {comment — stays behind} other {comments — stay behind}}" },
           { count },
         ),
       true,
