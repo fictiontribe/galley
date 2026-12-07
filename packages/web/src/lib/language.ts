@@ -1,13 +1,20 @@
 /**
  * Which language the editor's own screens are shown in, decided in small
- * pure steps (no browser needed to test them): the person's saved choice,
- * else the first of the browser's languages the app has, else English.
+ * pure steps (no browser needed to test them):
  *
- * Where the choice is saved follows the person: in local mode and the
- * desktop app it is the server's settings (one person per computer, App
- * settings); on a hosted install it is their account (Your account). This
- * browser keeps a copy only so the app opens in the right language before
- * either answers.
+ *   local mode, the desktop app   the saved choice (the server's settings),
+ *                                 else the browser's, else English
+ *   a hosted install              the person's own choice (their account),
+ *                                 else the install's default (the server's
+ *                                 settings, set by an owner), else the
+ *                                 browser's, else English
+ *
+ * Where a choice is saved follows the person: in local mode and the desktop
+ * app it is the server's settings (one person per computer, App settings);
+ * on a hosted install it is their account (Your account), and the install's
+ * default is in the server's settings (App settings, for owners). This
+ * browser keeps a copy of both only so the app opens in the right language
+ * before the server answers.
  *
  * Not a site's content languages: those are features/i18n.
  */
@@ -61,9 +68,21 @@ function matchOne(tag: string): AppLanguage | null {
   return APP_LANGUAGES.find((language) => language === locale.language) ?? null;
 }
 
-/** What the app shows: the person's saved choice, else the browser's, else English. */
-export function resolveLanguage(saved: AppLanguage | null, browser: readonly string[]): AppLanguage {
-  return saved ?? matchBrowserLanguage(browser) ?? SOURCE_LANGUAGE;
+/**
+ * What is saved, where the server keeps it. `own`: the person's choice (local
+ * mode: the server's settings; hosted: their account). `installDefault`: on a
+ * hosted install, the default an owner set for everyone who hasn't chosen
+ * (the server's settings); always null in local mode, where those settings
+ * are the person's own. Null: nothing chosen there.
+ */
+export interface SavedLanguage {
+  own: AppLanguage | null;
+  installDefault: AppLanguage | null;
+}
+
+/** What the app shows: the person's own choice, else the install's default, else the browser's, else English. */
+export function resolveLanguage(saved: SavedLanguage, browser: readonly string[]): AppLanguage {
+  return saved.own ?? saved.installDefault ?? matchBrowserLanguage(browser) ?? SOURCE_LANGUAGE;
 }
 
 /** Which way the language's text runs, for `<html dir>`. All of today's run left to right; this is where one that doesn't would say so. */

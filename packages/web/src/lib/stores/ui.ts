@@ -31,12 +31,14 @@ interface UiStore {
   look: string | null;
   lookChosen: boolean;
   /**
-   * The language the person chose for the app's screens, as this browser last
-   * knew it (null: none, the browser's languages decide). The choice itself
-   * lives in the server's settings or the person's account (app/language.ts);
-   * this copy only lets the app open in it before the server answers.
+   * The language the person chose for the app's screens, and on a hosted
+   * install the default an owner set for everyone who hasn't, as this browser
+   * last knew them (null: none). Both live on the server (lib/language.ts
+   * `SavedLanguage`); these copies only let the app open in the right
+   * language before it answers.
    */
   language: AppLanguage | null;
+  installLanguage: AppLanguage | null;
   /** Sidebar shows icons only. Forced below 1024 px by CSS regardless. */
   sidebarCollapsed: boolean;
   /** Pixel widths of fixed panes, keyed "splitId.paneId". */
@@ -54,6 +56,7 @@ interface UiStore {
   /** Show the install's default theme without making it this browser's own choice. */
   followLook: (look: string | null) => void;
   setLanguage: (language: AppLanguage | null) => void;
+  setInstallLanguage: (language: AppLanguage | null) => void;
   toggleSidebar: () => void;
   setPaneSize: (key: string, size: number) => void;
   setCollapsed: (key: string, collapsed: boolean) => void;
@@ -70,6 +73,7 @@ export const useUi = create<UiStore>()(
       look: null,
       lookChosen: false,
       language: null,
+      installLanguage: null,
       sidebarCollapsed: false,
       paneSizes: {},
       collapsed: {},
@@ -80,6 +84,7 @@ export const useUi = create<UiStore>()(
       setLook: (look) => set({ look, lookChosen: look !== null }),
       followLook: (look) => set({ look }),
       setLanguage: (language) => set({ language }),
+      setInstallLanguage: (installLanguage) => set({ installLanguage }),
       toggleSidebar: () => set({ sidebarCollapsed: !get().sidebarCollapsed }),
       setPaneSize: (key, size) => set({ paneSizes: { ...get().paneSizes, [key]: Math.round(size) } }),
       setCollapsed: (key, collapsed) => set({ collapsed: { ...get().collapsed, [key]: collapsed } }),
@@ -98,7 +103,8 @@ export const useUi = create<UiStore>()(
         const look = isThemeId(stored.look) ? stored.look : null;
         const previewWidth = PREVIEW_WIDTHS.includes(stored.previewWidth as PreviewWidth) ? (stored.previewWidth as PreviewWidth) : current.previewWidth;
         const language = isAppLanguage(stored.language) ? stored.language : null;
-        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true, previewWidth, language };
+        const installLanguage = isAppLanguage(stored.installLanguage) ? stored.installLanguage : null;
+        return { ...current, ...stored, look, lookChosen: look !== null && stored.lookChosen === true, previewWidth, language, installLanguage };
       },
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as Partial<UiStore>;

@@ -115,7 +115,7 @@ describe("the Language setting", () => {
     expect(cachedChoice()).toBeNull();
   });
 
-  it("is only in Your account on a hosted install, and saves to the person's account", async () => {
+  it("is in Your account on a hosted install, and saves to the person's account", async () => {
     const server = await startServer({ mode: "hosted", role: "editor" });
     page = await renderApp(server, "/account");
     await until(() => languageSelect());
@@ -133,6 +133,53 @@ describe("the Language setting", () => {
     page = await renderApp(server, "/account");
     await until(() => expect(languageSelect().value).toBe("uk"));
     expect(cachedChoice()).toBe("uk");
+  });
+});
+
+describe("a hosted install's default language", () => {
+  it("is set in App settings, shows for an owner who hasn't chosen, and saves to the server's settings", async () => {
+    const server = await startServer({ mode: "hosted", role: "owner" });
+    page = await renderApp(server, "/settings");
+    await until(() => languageSelect());
+    (await intlOfApp()).setCatalogForTests("es", {});
+    expect(document.querySelector("#language label")?.textContent).toContain("Default language for this editor");
+    expect(languageSelect().options[0]?.textContent).toBe("Same as each person’s browser");
+    await choose("es");
+    await until(() => expect(sent(server, "/api/settings")).toEqual([{ language: "es" }]));
+    expect(sent(server, "/api/account")).toEqual([]);
+    await until(() => expect(document.documentElement.lang).toBe("es"));
+    await until(() => expect(document.querySelector("#language [role=status]")?.textContent).toBe("Saved"));
+    expect(JSON.parse(localStorage.getItem("galley.ui") ?? "{}").state?.installLanguage).toBe("es");
+  });
+
+  it("never outranks a person's own choice, and is what Your account falls back to", async () => {
+    const withDefault = (language: string) => ({
+      mode: "hosted" as const,
+      role: "editor" as const,
+      handlers: (handlers: Record<string, (request: unknown) => unknown>) => ({
+        ...handlers,
+        "GET /api/settings": async (request: unknown) => ({ ...((await handlers["GET /api/settings"]!(request)) as object), language }),
+      }),
+    });
+    let server = await startServer(withDefault("es"));
+    Object.assign(server.accounts!.current()!, { language: "ja" });
+    page = await renderApp(server, "/account");
+    await until(() => expect(JSON.parse(localStorage.getItem("galley.ui") ?? "{}").state?.installLanguage).toBe("es"));
+    expect(languageSelect().value).toBe("ja");
+    expect(cachedChoice()).toBe("ja");
+    const intl = await intlOfApp();
+    intl.setCatalogForTests("ja", {});
+    intl.setCatalogForTests("es", {});
+    const { act } = await import("react");
+    // The settings arriving again, now that both languages have words: the person's own choice still wins.
+    await act(async () => (await import(/* @vite-ignore */ "../../src/app/language")).followInstallLanguage("es"));
+    await until(() => expect(document.documentElement.lang).toBe("ja"));
+    await page.unmount();
+
+    server = await startServer(withDefault("es"));
+    page = await renderApp(server, "/account");
+    await until(() => expect(languageSelect().options[0]?.textContent).toBe("This editor’s default (Español)"));
+    expect(languageSelect().value).toBe("");
   });
 
   it("puts the last language back, with a toast, when the server refuses", async () => {

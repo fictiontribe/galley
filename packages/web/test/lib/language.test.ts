@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection } from "../../src/lib/language";
+import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
 
 describe("which language the editor shows", () => {
-  it("is the saved choice, else the browser's, else English", () => {
-    expect(resolveLanguage("ja", ["ru-RU", "en"])).toBe("ja");
-    expect(resolveLanguage(null, ["ru-RU", "en"])).toBe("ru");
-    expect(resolveLanguage(null, ["de-DE", "nl"])).toBe("en");
-    expect(resolveLanguage(null, [])).toBe("en");
-    expect(resolveLanguage(PSEUDO_LANGUAGE, ["fr"])).toBe(PSEUDO_LANGUAGE);
+  const own = (language: AppLanguage | null) => ({ own: language, installDefault: null });
+
+  it("is the saved choice, else the browser's, else English (local mode)", () => {
+    expect(resolveLanguage(own("ja"), ["ru-RU", "en"])).toBe("ja");
+    expect(resolveLanguage(own(null), ["ru-RU", "en"])).toBe("ru");
+    expect(resolveLanguage(own(null), ["de-DE", "nl"])).toBe("en");
+    expect(resolveLanguage(own(null), [])).toBe("en");
+    expect(resolveLanguage(own(PSEUDO_LANGUAGE), ["fr"])).toBe(PSEUDO_LANGUAGE);
+  });
+
+  it("on a hosted install, is the person's own choice, else the install's default, else the browser's, else English", () => {
+    expect(resolveLanguage({ own: "ja", installDefault: "es" }, ["ru"])).toBe("ja");
+    expect(resolveLanguage({ own: null, installDefault: "es" }, ["ru"])).toBe("es");
+    expect(resolveLanguage({ own: null, installDefault: null }, ["ru"])).toBe("ru");
+    expect(resolveLanguage({ own: null, installDefault: null }, ["de"])).toBe("en");
   });
 
   it("matches the browser's first language the app has, in any region", () => {

@@ -12,7 +12,7 @@ import { shownTheme, themeKeeper } from "@/lib/theme";
 import { useDocumentTitle } from "./title";
 import { followSettingsTheme, usePrintOnPaper, useSystemDark, useThemeFromOtherWindows } from "./theme";
 import { useLookOnPage } from "./look";
-import { followSavedLanguage, followSettingsLanguage } from "./language";
+import { followOwnLanguage, followSettingsLanguage } from "./language";
 
 /**
  * Applies the appearance (data-theme: light, dark or the system's), the
@@ -43,7 +43,7 @@ export function BrandEffects() {
   }, [language]);
 
   useEffect(() => {
-    if (accountLanguage !== undefined) followSavedLanguage(accountLanguage);
+    if (accountLanguage !== undefined) followOwnLanguage(accountLanguage);
   }, [accountLanguage]);
 
   useLayoutEffect(() => {
