@@ -96,7 +96,7 @@ export function sniff(bytes: Uint8Array): { type: SourceType; mime: string } {
 }
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-const megabytes = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
+const megabytes = (bytes: number) => Math.round(bytes / (1024 * 1024));
 
 /** A file name safe to keep: letters, digits, dots and dashes, its extension from the sniffed type. */
 export function safeSourceName(name: string, type: SourceType, mime: string): string {
@@ -298,7 +298,7 @@ export function createSourceStore(home: string) {
     /** Takes one chunk; the last one finishes the upload and returns the source. */
     async receive(siteId: string, input: UploadChunk): Promise<{ uploadId: string; received: number; source: StoredSource | null }> {
       if (!Number.isInteger(input.total) || input.total <= 0) throw new GalleyError("invalid", say({ id: "tcw3wmam", defaultMessage: "That file is empty." }));
-      if (input.total > SOURCE_LIMITS.fileBytes) throw new GalleyError("invalid", say({ id: "b5rmf49y", defaultMessage: "That file is too large. Material can be up to {value1} a file." }, { value1: megabytes(SOURCE_LIMITS.fileBytes) }));
+      if (input.total > SOURCE_LIMITS.fileBytes) throw new GalleyError("invalid", say({ id: "b5rmf49y", defaultMessage: "That file is too large. Material can be up to {megabytes, number} MB a file." }, { megabytes: megabytes(SOURCE_LIMITS.fileBytes) }));
       const chunk = Buffer.from(input.chunk.replace(/\s+/g, ""), "base64");
 
       if (chunk.length === 0 || chunk.length > SOURCE_LIMITS.chunkBytes) throw new GalleyError("invalid", say({ id: "r5zj7msa", defaultMessage: "That part of the upload couldn't be read. Add the file again." }));
@@ -311,7 +311,7 @@ export function createSourceStore(home: string) {
         const stagedBytes = existing.filter((s) => s.staged).reduce((sum, s) => sum + s.bytes, 0);
 
         if (existing.length >= SOURCE_LIMITS.count) throw new GalleyError("invalid", say({ id: "c882k98m", defaultMessage: "A brand can be set up from at most {count} files. Remove some first." }, { count: SOURCE_LIMITS.count }));
-        if (stagedBytes + input.total > SOURCE_LIMITS.stagedBytes) throw new GalleyError("invalid", say({ id: "zlnh8qpv", defaultMessage: "That's more material than can wait to be saved at once ({value1}). Save the brand, or remove some files first." }, { value1: megabytes(SOURCE_LIMITS.stagedBytes) }));
+        if (stagedBytes + input.total > SOURCE_LIMITS.stagedBytes) throw new GalleyError("invalid", say({ id: "zlnh8qpv", defaultMessage: "That's more material than can wait to be saved at once ({megabytes, number} MB). Save the brand, or remove some files first." }, { megabytes: megabytes(SOURCE_LIMITS.stagedBytes) }));
         const id = randomBytes(8).toString("hex");
 
         await mkdir(join(dirOf(siteId), "uploads"), { recursive: true });

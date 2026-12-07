@@ -12,7 +12,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import { createApiClient } from "../ai/runtime";
 import { createGuardedFetch, type GuardedFetch } from "../forms/net";
 import { createJobTracker } from "../site/jobs";
@@ -35,6 +35,7 @@ import { siteBrandFileSchema } from "./schema";
 import type { ApplyPlan, BrandCheckItem, BrandProposal, BrandSource, BrandStep, DriftReport, MeasureSummary, SiteBrandFile, SiteBrandState, SourceManifest } from "./types";
 import { mayBeShown } from "../workspace/policy";
 import { say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface SiteBrandServiceOptions {
   home: string;
@@ -689,7 +690,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         setStep(analysis, index, { state: "done", detail: fails ? `${fails} pair${fails === 1 ? "" : "s"} hard to read` : "Every pair is easy to read" }, job);
       }
       analysis.state = "done";
-      job.finish("done", { progress: 1, detail: "Ready to review" });
+      job.finish("done", { progress: 1, detail: speak(say({ id: "isx3gaex", defaultMessage: "Ready to review" })) });
     } finally {
       if (usage.requests > 0) await options.settings.recordUsage({ ...usage, siteId, at: now().getTime() }).catch((error) => log(`couldn't record the analysis's usage: ${String(error)}`));
     }
@@ -717,14 +718,15 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
 
     if (request.from === "material" && sources.length === 0) throw new GalleyError("invalid", say({ id: "t12c7f5y", defaultMessage: "Add some material first: guidelines, logos, screenshots or a note." }));
     const readSite = request.from === "site" || request.measurements !== undefined;
-    const job = jobs.start("brand", request.from === "site" ? "Reading the brand from the site" : "Setting up the brand from your material");
+    const label = request.from === "site" ? say({ id: "sz26o8ca", defaultMessage: "Reading the brand from the site" }) : say({ id: "habbjxh6", defaultMessage: "Setting up the brand from your material" });
+    const job = jobs.start("brand", speak(label));
     const analysis: Analysis = { jobId: job.id, steps: stepsFor(request, sources, readSite), partial: null, state: "running", controller: new AbortController() };
 
     analyses.set(siteId, analysis);
     job.update({ siteId });
     void run(siteId, request, analysis, job).catch((error: unknown) => {
       const stopped = analysis.controller.signal.aborted;
-      const message = stopped ? "Stopped. Nothing was saved." : error instanceof GalleyError ? error.message : "Reading the brand stopped unexpectedly. Nothing was saved.";
+      const message = speak(stopped ? say({ id: "pqnoy6t9", defaultMessage: "Stopped. Nothing was saved." }) : saidOf(error, say({ id: "k2rko5qt", defaultMessage: "Reading the brand stopped unexpectedly. Nothing was saved." })));
 
       if (!stopped && !(error instanceof GalleyError)) log(`analysis failed: ${error instanceof Error ? error.message : String(error)}`);
       analysis.state = stopped ? "cancelled" : "error";
@@ -757,7 +759,9 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       if (!parsed.success) {
         const issue = parsed.error.issues[0];
 
-        throw new GalleyError("invalid", say({ id: "n2d651dc", defaultMessage: "That change can't be kept: {value1}." }, { value1: issue ? `${issue.path.join(".")} ${issue.message}` : "it isn't a brand" }));
+        if (!issue) throw new GalleyError("invalid", say({ id: "tk9hp5vf", defaultMessage: "That change can't be kept: it isn't a brand." }));
+        // i18n: {problem} names the brand's field and what is wrong with it, in the validator's English (such as “colors.0.hex Invalid string”).
+        throw new GalleyError("invalid", say({ id: "n2d651dc", defaultMessage: "That change can't be kept: {problem}." }, { problem: `${issue.path.join(".")} ${issue.message}` }));
       }
       proposal.brand = parsed.data as SiteBrandFile;
     }
@@ -862,7 +866,8 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     if (!proposal) throw new GalleyError("not-found", say({ id: "zdwq0ucf", defaultMessage: "There's nothing to save yet." }));
     const open = proposal.questions.filter((q) => !q.answer);
 
-    if (open.length) throw new GalleyError("invalid", open.length === 1 ? "Answer the question first: it decides which value the brand keeps." : `Answer the ${open.length} questions first: they decide which values the brand keeps.`);
+    // i18n: {count} is how many questions are still open; Brand is the screen of that name (glossary).
+    if (open.length) throw new GalleyError("invalid", say({ id: "cuk9ftm1", defaultMessage: "{count, plural, =1 {Answer the question first: it decides which value the brand keeps.} other {Answer the # questions first: they decide which values the brand keeps.}}" }, { count: open.length }));
     const sources = await allSources(site, location);
     const saved = await readSavedBrand(site, location);
     const files: Array<{ path: string; content: string | Uint8Array }> = [];

@@ -217,11 +217,11 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
 
   if (model.framework.id !== "astro") {
     // i18n: The site kit adds forms and managed scripts to a site. {framework} is a site framework's name, such as Hugo.
-    return unsupported(say({ defaultMessage: "The site kit works with Astro sites today, and this site is built with {framework}. An adapter guide explains how to bring forms and managed scripts to another framework." }, { framework: framework.name }));
+    return unsupported(say({ id: "seop06gl", defaultMessage: "The site kit works with Astro sites today, and this site is built with {framework}. An adapter guide explains how to bring forms and managed scripts to another framework." }, { framework: framework.name }));
   }
   if (model.routesDir && !model.routesDir.startsWith("src/")) {
     // i18n: The site kit adds forms and managed scripts to a site.
-    return unsupported(say({ defaultMessage: "The site keeps its pages outside src/, and the site kit expects the standard src/ folder." }));
+    return unsupported(say({ id: "nqbbtiw5", defaultMessage: "The site keeps its pages outside src/, and the site kit expects the standard src/ folder." }));
   }
   if (model.kit?.source === "package") {
     // A site using the published package needs no vendored copy; only the wiring can be missing.
@@ -425,7 +425,7 @@ export async function runSiteKitSetup(site: SiteService, options: PlanOptions & 
   const before = await planSiteKit(site, options);
   const model = await site.model();
 
-  if (!before.status.supported) throw new GalleyError("invalid", before.unsupported ?? say({ defaultMessage: "This site can’t take the site kit." }));
+  if (!before.status.supported) throw new GalleyError("invalid", before.unsupported ?? say({ id: "ivt5gvny", defaultMessage: "This site can’t take the site kit." }));
   if (!model.ai.allowBuild) {
     throw new GalleyError("forbidden", say({ id: "h7dpn6le", defaultMessage: "Setting up forms and scripts changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the kit." }));
   }

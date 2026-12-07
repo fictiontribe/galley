@@ -63,7 +63,7 @@ export interface GuardOptions {
 }
 
 export class OutboundRefused extends GalleyError {
-  constructor(said: Said | string, detail?: string) {
+  constructor(said: Said, detail?: string) {
     super("invalid", said, detail);
     this.name = "OutboundRefused";
   }
@@ -265,7 +265,7 @@ export function createGuardedFetch(deps: { resolve?: Resolver; transport?: Trans
 
       if (describeHost(next).toLowerCase() !== firstHost) {
         if (!options.allowCrossHostRedirects) {
-          throw new OutboundRefused(say({ id: "c7c0ogps", defaultMessage: "The address redirected to another site ({value1}), so it wasn't followed." }, { value1: describeHost(next) }), next.origin);
+          throw new OutboundRefused(say({ id: "c7c0ogps", defaultMessage: "The address redirected to another site ({host}), so it wasn't followed." }, { host: describeHost(next) }), next.origin);
         }
         if (init.headers) {
           const scrubbed: Record<string, string> = {};

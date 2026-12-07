@@ -155,7 +155,15 @@ async function discoverAt(start: string, fetcher: Fetcher): Promise<ApiInfo> {
   if (home && (home.status === 401 || home.status === 403)) throw blocked(siteBase, problems.join("; "));
   throw new ImportError(
     "not-wordpress",
-    say({ id: "tyshxlaz", defaultMessage: "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, {value1}{value2}" }, { siteBase, value1: EXPORT_FILE_ROUTE.charAt(0).toLowerCase(), value2: EXPORT_FILE_ROUTE.slice(1) }),
+    // i18n: {siteBase} is the WordPress site's address. “Tools › Export” and “All content” are WordPress's own labels.
+    say(
+      {
+        id: "tyshxlaz",
+        defaultMessage:
+          "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, export a file instead: in WordPress, open Tools › Export, choose “All content”, download the file, and import that.",
+      },
+      { siteBase }
+    ),
     problems.join("; ")
   );
 }

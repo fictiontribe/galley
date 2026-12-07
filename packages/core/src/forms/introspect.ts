@@ -20,6 +20,7 @@ import { GalleyError } from "../errors";
 import type { FormIntrospectField, FormIntrospectResult } from "../api";
 import type { JsonValue } from "../types";
 import { createGuardedFetch, OutboundRefused, type GuardedFetch, type OutboundResponse } from "./net";
+import { say, type Said } from "../messages/said";
 
 export const INTROSPECTABLE_PROVIDERS = ["hubspot", "marketo"] as const;
 
@@ -29,8 +30,8 @@ function text(value: JsonValue | undefined): string {
   return typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
 }
 
-function cantRead(message: string, detail?: string): GalleyError {
-  return new GalleyError("invalid", message, detail);
+function cantRead(said: Said, detail?: string): GalleyError {
+  return new GalleyError("invalid", said, detail);
 }
 
 function parseJson(response: OutboundResponse, provider: string): unknown {
@@ -40,7 +41,7 @@ function parseJson(response: OutboundResponse, provider: string): unknown {
   try {
     return JSON.parse(body) as unknown;
   } catch {
-    throw cantRead(`${provider} answered with something that isn't a form definition.`, body.slice(0, 200));
+    throw cantRead(say({ id: "s9he0960", defaultMessage: "{provider} answered with something that isn't a form definition." }, { provider }), body.slice(0, 200));
   }
 }
 
@@ -139,9 +140,9 @@ async function introspectHubspot(settings: { [key: string]: JsonValue }, fetcher
   const formId = text(settings.formId).toLowerCase();
   const region = text(settings.region).toLowerCase();
 
-  if (!/^[0-9]{4,12}$/.test(portalId)) throw cantRead("Enter the HubSpot Hub ID first: the number in your HubSpot account menu.");
-  if (!/^[0-9a-f-]{36}$/.test(formId)) throw cantRead("Enter the HubSpot form ID first: the long code in the form's address in HubSpot.");
-  if (region && !/^[a-z]{2}[0-9]$/.test(region)) throw cantRead("The data region looks like “eu1” or “na1”.");
+  if (!/^[0-9]{4,12}$/.test(portalId)) throw cantRead(say({ id: "xwsf1csw", defaultMessage: "Enter the HubSpot Hub ID first: the number in your HubSpot account menu." }));
+  if (!/^[0-9a-f-]{36}$/.test(formId)) throw cantRead(say({ id: "nlnit19w", defaultMessage: "Enter the HubSpot form ID first: the long code in the form's address in HubSpot." }));
+  if (region && !/^[a-z]{2}[0-9]$/.test(region)) throw cantRead(say({ id: "qs9dzfap", defaultMessage: "The data region looks like “eu1” or “na1”." }));
   const host = !region || region === "na1" ? "forms.hsforms.com" : `forms-${region}.hsforms.com`;
   const response = await fetcher(`https://${host}/embed/v3/form/${portalId}/${formId}/json`, { headers: { accept: "application/json" } }, {
     allowHost: (name) => HUBSPOT_HOST.test(name),
@@ -151,15 +152,15 @@ async function introspectHubspot(settings: { [key: string]: JsonValue }, fetcher
   const message = typeof json?.message === "string" ? json.message : "";
 
   if (response.status === 404 || /not found/i.test(message)) {
-    throw cantRead(`HubSpot has no form with that ID in account ${portalId}. Check the Hub ID, the form ID and the data region.`, message);
+    throw cantRead(say({ id: "tn829ynf", defaultMessage: "HubSpot has no form with that ID in account {portalId}. Check the Hub ID, the form ID and the data region." }, { portalId }), message);
   }
   if (/embed version 2 or 3/i.test(message)) {
-    throw cantRead("This HubSpot form was made in HubSpot's newer form editor, which doesn't share its fields publicly. Add the fields here by hand, then map them.", message);
+    throw cantRead(say({ id: "rng0ogia", defaultMessage: "This HubSpot form was made in HubSpot's newer form editor, which doesn't share its fields publicly. Add the fields here by hand, then map them." }), message);
   }
-  if (response.status >= 400 || json?.status === "error") throw cantRead("HubSpot didn't share this form's fields. Add them here by hand, then map them.", `HTTP ${response.status} ${message}`);
+  if (response.status >= 400 || json?.status === "error") throw cantRead(say({ id: "wyf1bv7k", defaultMessage: "HubSpot didn't share this form's fields. Add them here by hand, then map them." }), `HTTP ${response.status} ${message}`);
   const fields = hubspotFields(json);
 
-  if (!fields.length) throw cantRead("This HubSpot form has no fields to copy.");
+  if (!fields.length) throw cantRead(say({ id: "xikksqvr", defaultMessage: "This HubSpot form has no fields to copy." }));
   return { fields };
 }
 
@@ -236,16 +237,16 @@ async function introspectMarketo(settings: { [key: string]: JsonValue }, fetcher
   const formId = text(settings.formId);
   const rawHost = text(settings.host);
 
-  if (!/^[0-9]{3}-[A-Z]{3}-[0-9]{3}$/.test(munchkinId)) throw cantRead("Enter the Marketo Munchkin ID first, like 123-ABC-456.");
-  if (!/^[0-9]{1,10}$/.test(formId)) throw cantRead("Enter the Marketo form ID first: the number in the form's embed code.");
+  if (!/^[0-9]{3}-[A-Z]{3}-[0-9]{3}$/.test(munchkinId)) throw cantRead(say({ id: "rva72sgm", defaultMessage: "Enter the Marketo Munchkin ID first, like 123-ABC-456." }));
+  if (!/^[0-9]{1,10}$/.test(formId)) throw cantRead(say({ id: "aqjkg6ei", defaultMessage: "Enter the Marketo form ID first: the number in the form's embed code." }));
   let host: URL;
 
   try {
     host = new URL(/^https?:\/\//i.test(rawHost) ? rawHost : `https://${rawHost}`);
   } catch {
-    throw cantRead("Enter the address your Marketo forms are served from, like https://go.example.com.");
+    throw cantRead(say({ id: "o792hv0p", defaultMessage: "Enter the address your Marketo forms are served from, like https://go.example.com." }));
   }
-  if (!rawHost) throw cantRead("Enter the address your Marketo forms are served from, like https://go.example.com.");
+  if (!rawHost) throw cantRead(say({ id: "joxq1s3j", defaultMessage: "Enter the address your Marketo forms are served from, like https://go.example.com." }));
   const url = new URL("/index.php/form/getForm", host.origin);
 
   url.searchParams.set("munchkinId", munchkinId);
@@ -256,16 +257,16 @@ async function introspectMarketo(settings: { [key: string]: JsonValue }, fetcher
 
   if (json?.error === true || response.status >= 400) {
     if (/subscription not found/i.test(message) || json?.errorCode === "614") {
-      throw cantRead(`Marketo doesn't know Munchkin ID ${munchkinId} at ${host.hostname}. Check both.`, message);
+      throw cantRead(say({ id: "ob863mte", defaultMessage: "Marketo doesn't know Munchkin ID {munchkinId} at {hostname}. Check both." }, { munchkinId, hostname: host.hostname }), message);
     }
     if (/form/i.test(message) && /not found|doesn't exist|does not exist/i.test(message)) {
-      throw cantRead(`Marketo has no approved form ${formId} for this Munchkin ID. Check the form ID, and that the form is approved.`, message);
+      throw cantRead(say({ id: "dwzou3rp", defaultMessage: "Marketo has no approved form {formId} for this Munchkin ID. Check the form ID, and that the form is approved." }, { formId }), message);
     }
-    throw cantRead("Marketo didn't share this form's fields. Check the form is approved, or add the fields here by hand.", `HTTP ${response.status} ${message}`);
+    throw cantRead(say({ id: "vvjbg6ar", defaultMessage: "Marketo didn't share this form's fields. Check the form is approved, or add the fields here by hand." }), `HTTP ${response.status} ${message}`);
   }
   const fields = marketoFields(json);
 
-  if (!fields.length) throw cantRead("This Marketo form has no fields to copy.");
+  if (!fields.length) throw cantRead(say({ id: "dqcxnch3", defaultMessage: "This Marketo form has no fields to copy." }));
   return { fields };
 }
 
@@ -278,9 +279,10 @@ export async function introspectForm(provider: string, settings: { [key: string]
     if (provider === "hubspot") return await introspectHubspot(settings, fetcher);
     if (provider === "marketo") return await introspectMarketo(settings, fetcher);
   } catch (error) {
-    if (error instanceof OutboundRefused) throw cantRead(`The form couldn't be read: ${error.message}`, error.detail);
+    // i18n: {reason} is why the address was refused, a sentence of its own.
+    if (error instanceof OutboundRefused) throw cantRead(say({ id: "u1dk675z", defaultMessage: "The form couldn't be read: {reason}" }, { reason: error.said }), error.detail);
     if (error instanceof GalleyError) throw error;
-    throw cantRead("The provider couldn't be reached. Check the settings and your connection, then try again.", error instanceof Error ? error.message : String(error));
+    throw cantRead(say({ id: "vtim7h4m", defaultMessage: "The provider couldn't be reached. Check the settings and your connection, then try again." }), error instanceof Error ? error.message : String(error));
   }
-  throw cantRead("Fields can't be read from this kind of form. Add them here by hand.", provider);
+  throw cantRead(say({ id: "ngxiii4f", defaultMessage: "Fields can't be read from this kind of form. Add them here by hand." }), provider);
 }

@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT, VERSION } from "@galley/core/brand";
 import { ImportError } from "../errors";
-import { say } from "@galley/core";
+import { english, say, type Said } from "@galley/core";
 
 export const USER_AGENT = `${PRODUCT.name}-WordPress-Import/${VERSION} (static site migration; read-only)`;
 
@@ -202,7 +202,11 @@ export function createFetcher(options: FetcherOptions = {}): Fetcher {
       } catch (error) {
         if (options.signal?.aborted) throw aborted();
         // The server's address guard said no: retrying can't change that, and the person needs its words.
-        if (error instanceof Error && error.name === "OutboundRefused") throw new ImportError("refused", error.message, (error as Error & { detail?: string }).detail);
+        if (error instanceof Error && error.name === "OutboundRefused") {
+          const refused = error as Error & { said?: Said; detail?: string };
+
+          throw new ImportError("refused", refused.said ?? english(error.message), refused.detail);
+        }
         failure = error;
       }
       if (response && !RETRY_STATUSES.has(response.status)) return response;

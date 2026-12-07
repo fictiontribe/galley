@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import { currentCaller, isSiteSettingsPath, requireBuildMode, requireLevel, requireSiteSettings } from "../install/caller";
 import type { EventBus, SettingsService, SiteModel, SiteRegistry, SiteService } from "../types";
 import { currentAccountAuthor, withAccountAuthor } from "../workspace/author";
@@ -23,7 +23,8 @@ import type {
   UpdateScheduleInput,
 } from "./types";
 import { setupScheduleWorkflow } from "./workflow";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 /**
  * Optional authorization check evaluated before executing a scheduled release.
@@ -268,7 +269,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const failed: ScheduledRelease = {
         ...publishing,
         state: "failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: speak(saidOf(error, english(error instanceof Error ? error.message : String(error)))),
       };
 
       await store.upsert(site.id, failed);

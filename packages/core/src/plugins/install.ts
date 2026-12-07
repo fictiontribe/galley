@@ -163,7 +163,8 @@ export async function installPlugin(home: string, spec: string, options: Install
   try {
     await npm(args, dir, env);
   } catch (error) {
-    throw new GalleyError("invalid", say({ id: "m3o78iko", defaultMessage: "npm couldn't install {trimmed}: {value1}" }, { trimmed, value1: npmProblem(error) }), npmProblem(error));
+    // i18n: {spec} is what was asked for: a plugin's package name or a folder. {reason} is npm's own words, in English.
+    throw new GalleyError("invalid", say({ id: "m3o78iko", defaultMessage: "npm couldn't install {spec}: {reason}" }, { spec: trimmed, reason: npmProblem(error) }), npmProblem(error));
   }
   const after = (await readJsonFile<{ dependencies?: Record<string, string> }>(join(dir, "package.json")))?.dependencies ?? {};
   const name = expected ?? Object.keys(after).find((key) => before[key] !== after[key]) ?? null;
@@ -187,7 +188,8 @@ export async function installPlugin(home: string, spec: string, options: Install
 
   if (!loaded.ok) {
     await undo();
-    throw new GalleyError("invalid", say({ id: "y2zffhfp", defaultMessage: "{name} was installed but isn't a working plugin, so it was removed again. {value1}" }, { name, value1: loaded.problems.join(" ") }));
+    // i18n: {name} is the plugin's package name. {problems} says what is wrong with it, for its author, in English.
+    throw new GalleyError("invalid", say({ id: "y2zffhfp", defaultMessage: "{name} was installed but isn't a working plugin, so it was removed again. {problems}" }, { name, problems: loaded.problems.join(" ") }));
   }
   const record: InstalledPlugin = { name, version: manifest.version ?? after[name]!, spec: local ?? trimmed, installedAt: new Date().toISOString() };
   const list = (await readInstalled(home)).filter((item) => item.name !== name);
@@ -205,7 +207,8 @@ export async function removePlugin(home: string, name: string, options: InstallO
   try {
     await npm(["uninstall", "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock", name], pluginsDir(home), { ...(options.env ?? process.env), npm_config_update_notifier: "false" });
   } catch (error) {
-    throw new GalleyError("invalid", say({ id: "o4kyug5t", defaultMessage: "npm couldn't remove {name}: {value1}" }, { name, value1: npmProblem(error) }), npmProblem(error));
+    // i18n: {name} is the plugin's package name. {reason} is npm's own words, in English.
+    throw new GalleyError("invalid", say({ id: "o4kyug5t", defaultMessage: "npm couldn't remove {name}: {reason}" }, { name, reason: npmProblem(error) }), npmProblem(error));
   }
   await writeInstalled(
     home,

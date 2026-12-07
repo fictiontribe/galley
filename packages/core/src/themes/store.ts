@@ -12,7 +12,7 @@ import { GalleyError } from "../errors";
 import { isBuiltinTheme } from "./builtin";
 import { checkTheme, type ThemeCheck } from "./check";
 import { THEME_MAX_BYTES, isThemeId, printable, themeFileText, type ThemeFile } from "./contract";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
 
 /** Enough for any install; a bound so a folder can't fill a menu or a disk. */
 export const MAX_SAVED_THEMES = 100;
@@ -108,7 +108,8 @@ export function createThemeStore(options: { home: string }): ThemeStore {
       return serial(async () => {
         const check = checkTheme(input);
 
-        if (!check.ok || !check.theme) throw new GalleyError("invalid", check.refused.join(" ") || "This theme can’t be used.");
+        // The contrast check's refusals are English sentences built from color names (themes/check.ts): said as they are for now.
+        if (!check.ok || !check.theme) throw new GalleyError("invalid", check.refused.length ? english(check.refused.join(" ")) : say({ id: "hk42o4te", defaultMessage: "This theme can’t be used." }));
         const id = check.theme.id;
 
         if (saveOptions?.id !== undefined && saveOptions.id !== id) throw new GalleyError("invalid", say({ id: "wk32eb5d", defaultMessage: "The theme’s id doesn’t match where it was saved." }));

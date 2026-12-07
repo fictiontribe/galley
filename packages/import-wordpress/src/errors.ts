@@ -12,7 +12,7 @@ export type ImportErrorReason = "blocked" | "not-wordpress" | "unreachable" | "a
 export class ImportError extends GalleyError {
   override readonly reason: ImportErrorReason;
 
-  constructor(reason: ImportErrorReason, said: Said | string, detail?: string) {
+  constructor(reason: ImportErrorReason, said: Said, detail?: string) {
     super(reason === "auth" ? "unauthorized" : reason === "file" || reason === "question" || reason === "refused" ? "invalid" : reason === "aborted" ? "busy" : "not-found", said, detail);
     this.name = "ImportError";
     this.reason = reason;

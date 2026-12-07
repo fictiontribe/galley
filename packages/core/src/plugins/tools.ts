@@ -10,6 +10,7 @@ import type { AssistantTool, ToolContext, ToolOutcome } from "../ai/tools/types"
 import { json } from "../ai/tools/types";
 import type { AgentMode, Checkpoint, PreviewController, SiteService, WriteOptions } from "../types";
 import type { PluginContext, SiteToolContribution, ToolCallContext, ToolInputProperty, ToolInputSchema } from "./types";
+import { say, type Said } from "../messages/said";
 
 function propertySchema(property: ToolInputProperty): z.ZodType {
   let schema: z.ZodType;
@@ -97,8 +98,8 @@ function publicCheckpoint(checkpoint: Checkpoint): Checkpoint {
 }
 
 /** The site's preview as a plugin is handed it: its four public members; one that only reads can't start, stop or restart it. */
-function scopedPreview(preview: PreviewController, scope: { readOnly: boolean; name: string; refusal?: string }): PreviewController {
-  const refuse = () => Promise.reject(new GalleyError("forbidden", scope.refusal ?? `The tool “${scope.name}” said it only reads, so it can't change the site.`));
+function scopedPreview(preview: PreviewController, scope: { readOnly: boolean; name: string; refusal?: Said }): PreviewController {
+  const refuse = () => Promise.reject(new GalleyError("forbidden", scope.refusal ?? onlyReads(scope.name)));
 
   // Answers are the plugin's own copies: a status, or a new promise, never the engine's own.
   return Object.freeze({
@@ -109,14 +110,20 @@ function scopedPreview(preview: PreviewController, scope: { readOnly: boolean; n
   });
 }
 
-export function scopedSite(site: SiteService, scope: { readOnly: boolean; mode: AgentMode; name: string; refusal?: string }): SiteService {
+/** Said when a plugin's tool that declared it only reads tries to change something. */
+function onlyReads(name: string): Said {
+  // i18n: {name} is the title of a plugin's tool.
+  return say({ id: "l180j5vu", defaultMessage: "The tool “{name}” said it only reads, so it can't change the site." }, { name });
+}
+
+export function scopedSite(site: SiteService, scope: { readOnly: boolean; mode: AgentMode; name: string; refusal?: Said }): SiteService {
   /** A member as the plugin may use it: refused, scoped, or the site's own bound to it. */
   const member = (target: SiteService, property: PropertyKey, value: unknown): unknown => {
       // The engine's own members (keyed by a symbol) are not a plugin's, whatever its scope.
       if (typeof property !== "string" || WITHHELD_FROM_PLUGINS.has(property)) return undefined;
       if (typeof value !== "function") return value;
       if (scope.readOnly && WRITES.has(property)) {
-        return () => Promise.reject(new GalleyError("forbidden", scope.refusal ?? `The tool “${scope.name}” said it only reads, so it can't change the site.`));
+        return () => Promise.reject(new GalleyError("forbidden", scope.refusal ?? onlyReads(scope.name)));
       }
       if (property === "writeFile" || property === "deleteFile") {
         return (path: string, ...rest: unknown[]) => {

@@ -125,7 +125,7 @@ export class CaptureSettingsStore {
         for (const raw of patch.extraOrigins) {
           const origin = normaliseOrigin(raw);
 
-          if (!origin) throw new GalleyError("invalid", say({ id: "prgqyyom", defaultMessage: "“{value1}” isn't a web address. Use the full address, like https://www.example.com." }, { value1: raw.slice(0, 80) }));
+          if (!origin) throw new GalleyError("invalid", say({ id: "prgqyyom", defaultMessage: "“{address}” isn't a web address. Use the full address, like https://www.example.com." }, { address: raw.slice(0, 80) }));
           if (!origins.includes(origin)) origins.push(origin);
         }
         if (origins.length > MAX_EXTRA_ORIGINS) throw new GalleyError("invalid", say({ id: "e2z17lz7", defaultMessage: "Up to {maxExtraOrigins} other addresses can be allowed." }, { maxExtraOrigins: MAX_EXTRA_ORIGINS }));
@@ -139,7 +139,7 @@ export class CaptureSettingsStore {
           const addresses = [...new Set(list.map((item) => item.trim().toLowerCase()).filter(Boolean))];
 
           for (const address of addresses) {
-            if (!EMAIL.test(address)) throw new GalleyError("invalid", say({ id: "kf9is7f7", defaultMessage: "“{value1}” isn't an e-mail address." }, { value1: address.slice(0, 80) }));
+            if (!EMAIL.test(address)) throw new GalleyError("invalid", say({ id: "kf9is7f7", defaultMessage: "“{address}” isn't an e-mail address." }, { address: address.slice(0, 80) }));
           }
           if (addresses.length > MAX_NOTIFY_ADDRESSES) throw new GalleyError("invalid", say({ id: "sucl0dmm", defaultMessage: "Up to {maxNotifyAddresses} addresses can be told about each form." }, { maxNotifyAddresses: MAX_NOTIFY_ADDRESSES }));
           if (addresses.length) notify[formId] = addresses;

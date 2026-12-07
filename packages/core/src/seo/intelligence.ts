@@ -263,20 +263,13 @@ function toUserError(error: unknown, managed: boolean, baseUrl: string): GalleyE
   if (error instanceof GalleyError) return error;
   if (error instanceof UpstreamError) {
     if (error.status === 401 || error.status === 403 || error.taskCode === 40100 || error.taskCode === 40101) {
-      return new GalleyError(
-        "unauthorized",
-        managed
-          ? "Live search data couldn't be reached with this workspace's credentials. Try again shortly."
-          : "Live search data credentials were rejected. Check your search data key in App settings."
-      );
+      if (managed) return new GalleyError("unauthorized", say({ id: "eus75ddh", defaultMessage: "Live search data couldn't be reached with this workspace's credentials. Try again shortly." }));
+      // i18n: App settings is the screen of that name.
+      return new GalleyError("unauthorized", say({ id: "n7g7lvzi", defaultMessage: "Live search data credentials were rejected. Check your search data key in App settings." }));
     }
     if (error.status === 402 || error.taskCode === 40200 || error.taskCode === 40202) {
-      return new GalleyError(
-        "forbidden",
-        managed
-          ? "Live search data is temporarily paused for this workspace."
-          : "Your live search data account has insufficient balance to run this query."
-      );
+      if (managed) return new GalleyError("forbidden", say({ id: "nn8p364i", defaultMessage: "Live search data is temporarily paused for this workspace." }));
+      return new GalleyError("forbidden", say({ id: "n66lkm3a", defaultMessage: "Your live search data account has insufficient balance to run this query." }));
     }
     if (error.status === 429 || error.taskCode === 40203) {
       return new GalleyError("invalid", say({ id: "omecpi6g", defaultMessage: "Live search data rate limit reached. Wait a moment and try again." }));
@@ -930,14 +923,10 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const [model, { status, creds }] = await Promise.all([site.model(), resolveStatusAndCreds(site)]);
 
       if (!creds) {
-        throw new GalleyError(
-          "unconfigured",
-          status.managed
-            ? status.disabled
-              ? "Live search intelligence is switched off for this site."
-              : "Live search data isn't connected on this workspace yet."
-            : "Connect a live search data key in App settings to fetch rankings, competitor gaps, and backlinks."
-        );
+        if (status.managed && status.disabled) throw new GalleyError("unconfigured", say({ id: "qcdgvlo8", defaultMessage: "Live search intelligence is switched off for this site." }));
+        if (status.managed) throw new GalleyError("unconfigured", say({ id: "x2pb1wtm", defaultMessage: "Live search data isn't connected on this workspace yet." }));
+        // i18n: App settings is the screen of that name.
+        throw new GalleyError("unconfigured", say({ id: "bcilo71m", defaultMessage: "Connect a live search data key in App settings to fetch rankings, competitor gaps, and backlinks." }));
       }
       const { config } = await loadConfig(site, model, request);
 
@@ -1083,12 +1072,9 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const [model, { status, creds }] = await Promise.all([site.model(), resolveStatusAndCreds(site)]);
 
       if (!creds) {
-        throw new GalleyError(
-          "unconfigured",
-          status.managed
-            ? "Live search intelligence isn't active on this workspace."
-            : "Connect a live search data key in App settings to explore keywords."
-        );
+        if (status.managed) throw new GalleyError("unconfigured", say({ id: "e2ln6qao", defaultMessage: "Live search intelligence isn't active on this workspace." }));
+        // i18n: App settings is the screen of that name.
+        throw new GalleyError("unconfigured", say({ id: "zdrnxech", defaultMessage: "Connect a live search data key in App settings to explore keywords." }));
       }
       const { stored, config } = await loadConfig(site, model);
       const locationCode = request.locationCode ?? config.locationCode ?? DEFAULT_LOCATION_CODE;
