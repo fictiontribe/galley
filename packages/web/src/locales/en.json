@@ -258,13 +258,6 @@
       "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
-  "a78347lm": {
-    "message": "Edit role: {name}",
-    "description": "Dialog title when editing an existing custom role. {name} is the role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "a7da4y4r": {
     "message": "{count, plural, one {# file is waiting in Proof. Publish to keep it.} other {# files are waiting in Proof. Publish to keep them.}}",
     "description": "Toast after the brand was saved. {count} is how many of the site's files it wrote. Proof is the screen of changes waiting to be published; Publish puts them live. Glossary terms.",
@@ -580,13 +573,6 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
-  "agqopfwv": {
-    "message": "Publisher",
-    "description": "Preset template button and suggested name for a publisher custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "agte1fji": {
     "message": "Add GA4 with ID G-… and only load it after consent",
     "description": "Placeholder of the box that asks the assistant to change the scripts. GA4 is Google Analytics 4; G-… is the start of its id.",
@@ -613,13 +599,6 @@
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a step that runs when the site is published). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
-    ]
-  },
-  "ahgmms8o": {
-    "message": "Role name",
-    "description": "Input field label for a custom role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "ahj91e62": {
@@ -1222,13 +1201,6 @@
     "description": "Text under “Open the app from its link first.”. The link is the one this app printed (in the terminal) when it started.",
     "files": [
       "src/screens/open/OpenScreen.tsx"
-    ]
-  },
-  "ayo83gx4": {
-    "message": "Your role fixes which sections appear in this sidebar. Ask an owner to change your role if you need other tools.",
-    "description": "Message inside the sidebar popover when the user's custom role forbids rearranging or hiding sidebar sections.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "ayopkbwh": {
@@ -1994,13 +1966,6 @@
       "src/features/media/video/VideoJobs.tsx"
     ]
   },
-  "bji79mkn": {
-    "message": "Let people with this role rearrange and hide their own sidebar items",
-    "description": "Checkbox label allowing people with this custom role to rearrange and hide their own sidebar items.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "bji7nekp": {
     "message": "Color",
     "description": "Brand screen section heading: the brand's colors. Short.",
@@ -2211,13 +2176,6 @@
       "src/features/plugins/words.ts"
     ]
   },
-  "bng2alsq": {
-    "message": "Content & Marketing",
-    "description": "Preset template button and suggested name for a content and marketing custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "bnjezvgx": {
     "message": "Name it",
     "description": "Label of the file name box for a made video. Short.",
@@ -2414,13 +2372,6 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
-  "bs7615u4": {
-    "message": "Hidden",
-    "description": "Eyebrow heading above hidden sidebar items in customization mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "bs9l4jl4": {
     "message": "Hints and labels",
     "description": "Sample text on the Themes screen, in the quieter text color.",
@@ -2454,13 +2405,6 @@
     "description": "Toast title when an undo was sent to a developer for review instead of going live.",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
-    ]
-  },
-  "bsve723l": {
-    "message": "Move {label} up",
-    "description": "Accessible button label to move a sidebar item up one position. {label} is the item's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "bsyh4wtm": {
@@ -2631,13 +2575,6 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
-  "bwaxjuqb": {
-    "message": "Can edit content and inspect Proof; cannot publish.",
-    "description": "Base access level summary for Contributor in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "bwgi2iwh": {
     "message": "Proof",
     "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
@@ -2776,13 +2713,6 @@
     "description": "Column heading in a Search & AI table: whether the AI answer named the site's brand. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "bzrfbatt": {
-    "message": "Save current layout as mode…",
-    "description": "Menu button to save the current sidebar arrangement as a named reusable mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "bzw33nrw": {
@@ -2965,13 +2895,6 @@
     "description": "Last chip on a plugin's card, when it adds more kinds of things than the card shows. {count} is how many more. Keep it short.",
     "files": [
       "src/features/plugins/PluginCard.tsx"
-    ]
-  },
-  "c5phuce9": {
-    "message": "Workspace mode and sidebar layout",
-    "description": "Accessible dialog name for the sidebar workspace mode and layout popover.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "c60xekwk": {
@@ -3261,13 +3184,6 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
-  "cc3bb3c4": {
-    "message": "Check which tools this role can access, and drag rows (or use arrows) to set their default sidebar order. Unchecked tools stay completely hidden from this role.",
-    "description": "Instructions for checking and reordering sidebar tools in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "ccadzdgx": {
     "message": "Digits only",
     "description": "Form builder, a field's settings: a choice in “Must look like”. Short.",
@@ -3422,13 +3338,6 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
-  "ched0c0k": {
-    "message": "Mode name…",
-    "description": "Placeholder inside the input for naming a new saved sidebar mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "chf5nqdl": {
     "message": "One ink at rest",
     "description": "Themes screen, hint under the Icons choice One tone. Ink is the theme's text color.",
@@ -3504,13 +3413,6 @@
     "description": "Column heading in a Search & AI table: a search query (an SEO keyword). Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "cjt6faop": {
-    "message": "Base access level",
-    "description": "Fieldset legend for choosing a custom role's underlying permission level.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "cjt7umq7": {
@@ -3933,13 +3835,6 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
-  "cwpb1k8j": {
-    "message": "Allowed tools",
-    "description": "Accessible label for the list of allowed sidebar tool chips on a custom role card.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "cwrcjnu1": {
     "message": "Tune in Proof",
     "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
@@ -4323,13 +4218,6 @@
     "description": "Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1.",
     "files": [
       "src/features/content/fields/ListField.tsx"
-    ]
-  },
-  "d7y8xn5l": {
-    "message": "Your role on this editor doesn’t include this section. If you need it, ask an owner of this editor.",
-    "description": "Explanation on the page shown when a signed-in user opens a section not included in their custom role.",
-    "files": [
-      "src/features/accounts/NotYours.tsx"
     ]
   },
   "d7yxu5m2": {
@@ -5753,13 +5641,6 @@
       "src/features/proof/changes.ts"
     ]
   },
-  "ebg8h3mf": {
-    "message": "Allowed sidebar tools & default order",
-    "description": "Fieldset legend for picking allowed sidebar tools and their default order.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "ebgmfwtw": {
     "message": "{count, plural, =1 {already here} other {already here}}",
     "description": "Under a number, in what arrived on the WordPress import's report: entries already here and unchanged. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
@@ -6005,25 +5886,11 @@
       "src/features/builder/PaletteList.tsx"
     ]
   },
-  "ego4v2z9": {
-    "message": "{allowed} of {total} tools",
-    "description": "Count of allowed sidebar tools on a custom role card. {allowed} and {total} are numbers.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "egq5mqrg": {
     "message": "{count, plural, one {Add # field} other {Add # fields}}",
     "description": "Form builder, Add tracking fields: the button that adds the tracking fields the form doesn't have yet.",
     "files": [
       "src/features/forms/editor/Palette.tsx"
-    ]
-  },
-  "egupfxps": {
-    "message": "Full access including People, keys, backups, and site settings.",
-    "description": "Base access level summary for Owner in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "eh0z1f7z": {
@@ -7146,13 +7013,6 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
-  "f6t8f5o6": {
-    "message": "Deleting…",
-    "description": "Busy label while deleting a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "f7cf0rtt": {
     "message": "Looking",
     "description": "Shown on the folder browser's main button, in place of its label, while the app looks for sites in the chosen folder. Keep it short.",
@@ -7286,13 +7146,6 @@
       "src/features/seo/FindingRow.tsx"
     ]
   },
-  "fa55kya5": {
-    "message": "Focused writing workspace with Site home, Proof, Content, and Media.",
-    "description": "Suggested description when starting a custom role from the Simple Writer preset.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "fa56h08k": {
     "message": "Actions",
     "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
@@ -7396,13 +7249,6 @@
     "description": "Confirm button of the dialog that deletes a chat conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
-    ]
-  },
-  "fctnixf9": {
-    "message": "A mode named “{name}” already exists.",
-    "description": "Validation error when saving a custom sidebar mode whose name is already used. {name} is the duplicate mode name.",
-    "files": [
-      "src/lib/stores/sidebar.ts"
     ]
   },
   "fcxv5koz": {
@@ -8056,13 +7902,6 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
-  "fr85um5d": {
-    "message": "Cancel",
-    "description": "Cancel button in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "frb22y8p": {
     "message": "An editor or owner can set it.",
     "description": "Forms: in place of “Send them to this inbox”, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
@@ -8385,13 +8224,6 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
-  "fzueth93": {
-    "message": "Give this mode a name.",
-    "description": "Validation error when saving a custom sidebar workspace mode without entering a name.",
-    "files": [
-      "src/lib/stores/sidebar.ts"
-    ]
-  },
   "g0cwa2b5": {
     "message": "What changed shows the image before and after.",
     "description": "Under “An image has no lines to show.” on Proof's Source tab. What changed is the tab beside it.",
@@ -8495,13 +8327,6 @@
     "description": "One of the pages a new site starts with: its front page. The new-site steps list these pages, and the person can remove them or add others. They become the names of the site's own pages (in its navigation, and in the brief the assistant builds from), so use the words a small organization's site would use.",
     "files": [
       "src/features/wizard/brief.ts"
-    ]
-  },
-  "g2v7c6ot": {
-    "message": "Choose at least one sidebar item for this role.",
-    "description": "Validation error when saving a custom role with zero sidebar items selected.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "g2yzg1vc": {
@@ -8645,13 +8470,6 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
-  "g7inydg7": {
-    "message": "Keep role",
-    "description": "Cancel button label keeping the custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "g7rsd4mh": {
     "message": "A _redirects file travels with the site.",
     "description": "Redirects, Where is this site hosted?: under Cloudflare. _redirects is a file name.",
@@ -8692,13 +8510,6 @@
     "description": "Screen reader name of the suggested answers the assistant offers under its question.",
     "files": [
       "src/features/chat/MessageView.tsx"
-    ]
-  },
-  "g93bg8dv": {
-    "message": "Delete role",
-    "description": "Confirm button label for deleting a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "g95bpvdb": {
@@ -8881,13 +8692,6 @@
     "description": "Name of a theme color on the Themes screen: the dark sidebar's color, like an inked printing plate. Theme color names are labels (Glossary: Themes). Short.",
     "files": [
       "src/features/themes/model.ts"
-    ]
-  },
-  "ge4ib8hr": {
-    "message": "New custom role",
-    "description": "Button opening the dialog to create a new custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "geb0pjwh": {
@@ -10038,13 +9842,6 @@
       "src/features/forms/canvas/InsertMenu.tsx"
     ]
   },
-  "h5xam4or": {
-    "message": "Allow {label}",
-    "description": "Checkbox label allowing or disallowing a sidebar tool for a custom role. {label} is the tool's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "h61lba1o": {
     "message": "{count, plural, one {And # more.} other {And # more.}}",
     "description": "Add many: under the preview, which shows the first 200: how many more redirects the list adds or changes.",
@@ -10491,20 +10288,6 @@
     "description": "Toast body when a chosen file to import isn't a brand file exported from Galley.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
-    ]
-  },
-  "hhvymud8": {
-    "message": "Workspace mode",
-    "description": "Section heading and radio group label for built-in sidebar workspace modes.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
-  "hi03kefq": {
-    "message": "Not part of your role",
-    "description": "Breadcrumb label on the page shown when a section is outside the signed-in user's custom role.",
-    "files": [
-      "src/features/accounts/NotYours.tsx"
     ]
   },
   "hi0woxw2": {
@@ -11060,13 +10843,6 @@
       "src/features/forms/list/FormRow.tsx"
     ]
   },
-  "hwjtazkw": {
-    "message": "Saving…",
-    "description": "Busy label while saving or creating a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "hwn1serk": {
     "message": "{pane, select, form {Resize form} preview {Resize preview} chat {Resize assistant} other {Resize {name}}}",
     "description": "Screen reader name of the divider between two panes of the editor, dragged to resize one of them. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
@@ -11179,13 +10955,6 @@
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
   },
-  "i0x8h9li": {
-    "message": "Reset to default",
-    "description": "Menu button resetting the sidebar order and visibility back to its default.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "i18dv4ga": {
     "message": "${input} to read · ${output} to write",
     "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are amounts in US dollars, after the “$”.",
@@ -11212,13 +10981,6 @@
     "description": "Under “Sent” after Send now. {count} is how many versions were waiting to be sent.",
     "files": [
       "src/features/proof/publishOutcome.ts"
-    ]
-  },
-  "i1uo9el2": {
-    "message": "You can save at most {max} custom modes.",
-    "description": "Validation error when the user has already saved the maximum number of custom sidebar modes. {max} is the limit.",
-    "files": [
-      "src/lib/stores/sidebar.ts"
     ]
   },
   "i1v0qjqd": {
@@ -11513,13 +11275,6 @@
     "description": "Button under a list field that adds an item. {item} is what the site calls one item, in lower case, such as “question”. Short.",
     "files": [
       "src/features/content/fields/ListField.tsx"
-    ]
-  },
-  "i7z1orlj": {
-    "message": "Hide {label}",
-    "description": "Accessible button label to hide a sidebar item. {label} is the item's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "i82buzmj": {
@@ -12299,13 +12054,6 @@
       "src/features/brand/words.ts"
     ]
   },
-  "ipufwafr": {
-    "message": "Start from preset:",
-    "description": "Prefix label before the preset buttons that start a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "ipxtrnwg": {
     "message": "Keep files in a bucket…",
     "description": "Button in the media storage dialog that opens the form to connect a storage bucket.",
@@ -12439,13 +12187,6 @@
       "src/features/import/RunStep.tsx"
     ]
   },
-  "iv6lpx2x": {
-    "message": "Show {label}",
-    "description": "Accessible button label to show a hidden collection in the sidebar again. {label} is the collection's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "iw5kbcpc": {
     "message": "What visitors send through the site’s forms. Kept by this app, not published with the site.",
     "description": "Under the Inbox heading.",
@@ -12465,13 +12206,6 @@
     "description": "Under the next step “Rebuild the page-builder pages”. {rebuilt} is how many of the {count} pages have a rebuild started.",
     "files": [
       "src/features/import/logic.ts"
-    ]
-  },
-  "iwlo4c8t": {
-    "message": "Advanced Editor",
-    "description": "Preset template button and suggested name for an advanced editor custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "iwz5krp0": {
@@ -14140,13 +13874,6 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
-  "k4rzrn85": {
-    "message": "Role: {role}",
-    "description": "Badge showing the signed-in user's assigned custom role inside the sidebar mode popover. {role} is the role's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "k4t301rd": {
     "message": "Preview link",
     "description": "Small heading above the address of a preview link that is ready.",
@@ -14712,13 +14439,6 @@
     "description": "Inbox: button that moves the selected submissions to Spam. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
-    ]
-  },
-  "kiizq3ze": {
-    "message": "Give this role a name.",
-    "description": "Validation error when creating or editing a custom role with an empty name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "kj7hhvb0": {
@@ -15554,13 +15274,6 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
-  "l2i2fjsq": {
-    "message": "Combine a base access level with the exact sidebar tools and default order this role should see.",
-    "description": "Short explanation under the custom role editor dialog title.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "l2jz456c": {
     "message": "It sits where it does on the live site again.",
     "description": "Toast body after a moved section or card was put back in its place on Proof.",
@@ -15734,13 +15447,6 @@
     "description": "An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”.",
     "files": [
       "src/lib/credits.ts"
-    ]
-  },
-  "l7yrel6s": {
-    "message": "Saved modes",
-    "description": "Section heading for the user's saved custom sidebar modes.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "l87f3p48": {
@@ -16086,13 +15792,6 @@
       "src/app/look.ts"
     ]
   },
-  "lf7minho": {
-    "message": "Couldn’t save sidebar layout",
-    "description": "Toast title when saving the user's customized sidebar layout to the server fails; the body is the reason.",
-    "files": [
-      "src/lib/stores/sidebar.ts"
-    ]
-  },
   "lf7r10or": {
     "message": "Blocked",
     "description": "Search & AI, beside an AI crawler someone may not change: it may not read the site. Keep it short.",
@@ -16140,13 +15839,6 @@
     "description": "Label of the optional note kept with a preview link. Short.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
-    ]
-  },
-  "lfv3hzod": {
-    "message": "Site home stays visible",
-    "description": "Tooltip on the disabled hide button for Site home in sidebar customization.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "lg00i4js": {
@@ -16786,13 +16478,6 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
-  "lxfd7cq4": {
-    "message": "{name}’s role is {role} ({baseRole}) now",
-    "description": "Toast after changing a person's role to a custom role. {name} is the person, {role} is the custom role name, {baseRole} is the built-in base role.",
-    "files": [
-      "src/features/accounts/People.tsx"
-    ]
-  },
   "lxgsmafl": {
     "message": "Couldn’t update language settings",
     "description": "Error on the Languages screen when its address and file settings can't be saved.",
@@ -16926,13 +16611,6 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
-  "m0eiwul5": {
-    "message": "Show {label}",
-    "description": "Accessible button label to show a hidden sidebar item again. {label} is the item's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "m0h4vqwo": {
     "message": "Removed ({count, number})",
     "description": "Set the redirects on Cloudflare dialog, the plan: opens the redirects it removes. {count} is how many. Short.",
@@ -17008,13 +16686,6 @@
     "description": "Screen reader name of the Copy button on an upload in the Online screen's history.",
     "files": [
       "src/features/deploy/Online.tsx"
-    ]
-  },
-  "m1ubrw4l": {
-    "message": "Custom",
-    "description": "Fallback role badge label when a sidebar policy has no named custom role.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "m1xwt9et": {
@@ -17589,13 +17260,6 @@
     "description": "Choice in the Stop an unused preview after menu of App settings › Previews: a number of hours. Keep it short.",
     "files": [
       "src/screens/settings/PreviewsSection.tsx"
-    ]
-  },
-  "mh21rz4q": {
-    "message": "Customize sidebar",
-    "description": "Menu button to enter inline sidebar drag-and-drop customization mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "mh74u1p5": {
@@ -18949,13 +18613,6 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
-  "nipvue13": {
-    "message": "Move {label} down",
-    "description": "Accessible button label to move a collection down one position in the sidebar. {label} is the collection's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "njfqcg4n": {
     "message": "The site kit is for Astro sites today.",
     "description": "Forms and Scripts, on a site that isn't built with Astro: the heading. The server's reason follows.",
@@ -19010,13 +18667,6 @@
     "description": "Screen reader label of the tabs on the Search & AI screen.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
-    ]
-  },
-  "nm6xsh0z": {
-    "message": "Your role manages the sidebar layout.",
-    "description": "Error shown when a user whose role locks the sidebar tries to save a custom workspace mode.",
-    "files": [
-      "src/lib/stores/sidebar.ts"
     ]
   },
   "nm9btpr3": {
@@ -19411,13 +19061,6 @@
       "src/features/brand/words.ts"
     ]
   },
-  "nyf0xpb0": {
-    "message": "Delete role {name}",
-    "description": "Accessible button label to delete a custom role. {name} is the role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "nygucera": {
     "message": "Choose…",
     "description": "Placeholder of a choice field before an option is chosen. Short.",
@@ -19705,13 +19348,6 @@
       "src/app/Frames.tsx"
     ]
   },
-  "o59weobt": {
-    "message": "Deleted role “{name}”",
-    "description": "Toast after deleting a custom role. {name} is the deleted role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
@@ -19803,13 +19439,6 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
-  "o8hrgh0p": {
-    "message": "Quick-fill from preset",
-    "description": "Label above quick-fill preset buttons in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "o8lsrw73": {
     "message": "Left out",
     "description": "Add many: a tally over a number: lines that won't be added. Short.",
@@ -19843,13 +19472,6 @@
     "description": "Option of the switch beside a formatted text field: type the text. Short.",
     "files": [
       "src/features/content/fields/MarkdownField.tsx"
-    ]
-  },
-  "o94rhh2t": {
-    "message": "Contributor — edit drafts & Proof",
-    "description": "Base access level option label when configuring a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "o97bkuxh": {
@@ -19985,13 +19607,6 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
-  "objmxzlt": {
-    "message": "Role sidebar tools",
-    "description": "Accessible list label for the checklist of sidebar tools in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "oble44pw": {
     "message": "Reading it used about {credits}.",
     "description": "After \"Nothing is saved yet…\" on the Brand screen: what reading the brand used. {credits} is an amount of Galley AI credits, such as \"120 credits\".",
@@ -20090,13 +19705,6 @@
       "src/features/brand/words.ts"
     ]
   },
-  "odgnx37i": {
-    "message": "Visible sidebar items",
-    "description": "Accessible list label for visible sidebar items during customization.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "odzb2ods": {
     "message": "No pages match this filter",
     "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
@@ -20172,13 +19780,6 @@
     "description": "Add sites from a folder, after Stop looking, when nothing had been found yet.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
-    ]
-  },
-  "ofi2lw2n": {
-    "message": "Description",
-    "description": "Input field label for a custom role's optional description.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "ofuw2wn4": {
@@ -20494,13 +20095,6 @@
     "description": "Button in the video generator that opens the Plugins screen.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
-    ]
-  },
-  "opjmqgc1": {
-    "message": "Saved role “{name}”",
-    "description": "Toast after saving changes to an existing custom role. {name} is the role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "oplnauhr": {
@@ -21084,13 +20678,6 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
-  "p5f2t7mv": {
-    "message": "Hidden sidebar items",
-    "description": "Accessible region label for hidden sidebar items that can be shown again.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "p5q9qn4m": {
     "message": "Opening the editor",
     "description": "Last phase in the list shown while a new site is made.",
@@ -21152,13 +20739,6 @@
     "description": "Toast button that switches a plugin's on/off setting back. Keep it short.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
-    ]
-  },
-  "p6zqt9ez": {
-    "message": "Done",
-    "description": "Button finishing inline sidebar customization.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "p70v9fmf": {
@@ -21341,13 +20921,6 @@
     "description": "Screen reader name of the Put back button on a deleted file's row in Proof. {name} is the page or file's name.",
     "files": [
       "src/features/proof/ChangeList.tsx"
-    ]
-  },
-  "pbhwm7uw": {
-    "message": "Shown when choosing a role for a person.",
-    "description": "Helper text explaining where a custom role's description is displayed.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "pbm6oxg9": {
@@ -21572,13 +21145,6 @@
     "description": "Under “SEO carried over”. {count} is how many page titles set for search engines came across.",
     "files": [
       "src/features/import/ReportStep.tsx"
-    ]
-  },
-  "pgztry9b": {
-    "message": "Create role",
-    "description": "Submit button creating a new custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "ph3iwfye": {
@@ -22246,13 +21812,6 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
-  "pvmwgg8l": {
-    "message": "Review in Proof, manage inbox and version history, and publish online.",
-    "description": "Suggested description when starting a custom role from the Publisher preset.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "pvpb04jm": {
     "message": "Choose another folder",
     "description": "Button under “Couldn’t look in that folder”: opens the folder browser again.",
@@ -22568,13 +22127,6 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
-  "q3w3hkc4": {
-    "message": "People can only customize among the tools checked above; unchecked tools remain inaccessible.",
-    "description": "Helper text under the sidebar customization permission checkbox in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "q3wjzkgx": {
     "message": "Removed",
     "description": "Label over (and alt text of) an image deleted since the last publish, on Proof. Short.",
@@ -22594,13 +22146,6 @@
     "description": "Screen reader label of the mark beside a line removed from a file's code.",
     "files": [
       "src/ui/diff/SourceDiff.tsx"
-    ]
-  },
-  "q4gxp3qm": {
-    "message": "Owner — full admin",
-    "description": "Base access level option label when configuring a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "q4hnculx": {
@@ -23191,13 +22736,6 @@
       "src/features/wizard/NewSiteScreen.tsx"
     ]
   },
-  "qkl727io": {
-    "message": "Back to Site home",
-    "description": "Button returning the user to Site home when a section is outside their custom role.",
-    "files": [
-      "src/features/accounts/NotYours.tsx"
-    ]
-  },
   "qkq1et5n": {
     "message": "Where new media goes",
     "description": "Title of the media storage dialog once something is connected.",
@@ -23569,25 +23107,11 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
-  "qvimqvin": {
-    "message": "Finish customizing",
-    "description": "Menu button to exit inline sidebar customization mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "qvo3zqjo": {
     "message": "Connect the assistant first",
     "description": "Toast title when a page rebuild can't start because no AI is connected for the assistant.",
     "files": [
       "src/features/import/ImportScreen.tsx"
-    ]
-  },
-  "qvpu1jrm": {
-    "message": "Visible collections",
-    "description": "Accessible list label for visible site collections inside sidebar customization.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "qvwnqm75": {
@@ -23756,20 +23280,6 @@
     "description": "Toast title after a storage bucket was connected.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
-    ]
-  },
-  "qzdlu1tp": {
-    "message": "Hide {label}",
-    "description": "Accessible button label to hide a collection from the sidebar. {label} is the collection's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
-  "qzgns365": {
-    "message": "Customizing",
-    "description": "Short sidebar button label while the user is actively customizing sidebar items.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "qzuq8u3a": {
@@ -24150,13 +23660,6 @@
       "src/features/media/MediaDetails.tsx"
     ]
   },
-  "r73tz681": {
-    "message": "Create custom role",
-    "description": "Dialog title when creating a new custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "r75vcpvn": {
     "message": "Needed by {provider}",
     "description": "Forms, a destination's Field names: beside a name the destination requires. {provider} is the destination, such as HubSpot.",
@@ -24521,13 +24024,6 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
-  "rgus1m7z": {
-    "message": "Every tool visible in the sidebar with publishing access.",
-    "description": "Suggested description when starting a custom role from the Advanced Editor preset.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "rgvbaw7b": {
     "message": "Code",
     "description": "Forms, After sending, Run custom code: the field for the code.",
@@ -24575,13 +24071,6 @@
     "description": "App settings: screen reader name of the field for a new Vercel key. Vercel is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
-    ]
-  },
-  "ri2nwf7j": {
-    "message": "Duplicate from preset",
-    "description": "Accessible group label for preset template buttons that start a new custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "rihvxvtx": {
@@ -24788,13 +24277,6 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
-  "rnsgxifz": {
-    "message": "No custom roles yet. Built-in roles ({builtIn}) are always available — create a custom role to simplify the sidebar for writers, marketers, or reviewers.",
-    "description": "Empty state note when no custom roles have been created yet. {builtIn} is the comma-separated list of built-in roles.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "rnw9fm81": {
     "message": "Each time you publish, a version appears here — and you can undo it.",
     "description": "Text under “Nothing published yet.” for someone who may publish and undo.",
@@ -24835,13 +24317,6 @@
     "description": "Button under a chat reply that undoes the changes it made. {count} is how many files it changed.",
     "files": [
       "src/features/chat/MessageView.tsx"
-    ]
-  },
-  "rojd5g16": {
-    "message": "Editor — edit & publish",
-    "description": "Base access level option label when configuring a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "rojf3ul9": {
@@ -24984,13 +24459,6 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
-  "rs07t7jq": {
-    "message": "Created role “{name}”",
-    "description": "Toast after creating a new custom role. {name} is the role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "rs3yl53x": {
     "message": "Group",
     "description": "Screen reader label of the menu on the Sites screen that shows only one group's sites. Group is a glossary term.",
@@ -25087,13 +24555,6 @@
     "description": "Site home: label of the box where a change is asked of the assistant.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
-    ]
-  },
-  "rvv3r62s": {
-    "message": "Can edit, publish, and read the form inbox.",
-    "description": "Base access level summary for Editor in the custom role dialog.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "rvvcbycd": {
@@ -25234,13 +24695,6 @@
     "description": "Title given to the assistant conversation that builds a new site, saved with it and shown in the assistant's list of conversations. {name} is the new site's name.",
     "files": [
       "src/features/wizard/NewSiteScreen.tsx"
-    ]
-  },
-  "s12as7qp": {
-    "message": "Simple Writer",
-    "description": "Preset template button and suggested name for a simple writer custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "s13hfxtw": {
@@ -25635,13 +25089,6 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
-  "sd8acpsj": {
-    "message": "Drag to reorder or hide",
-    "description": "Short instruction banner inside the inline sidebar customization editor.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "sdd524hm": {
     "message": "Pictures uploaded from now on go to Cloudflare Images, which sends each visitor a resized WebP or AVIF; PDFs, videos and anything over its limits go to the bucket, or the repository. Pages use each picture’s full address. Pictures already in the repository stay there.",
     "description": "At the top of the form to connect Cloudflare Images (a product name). WebP and AVIF are picture formats.",
@@ -25815,13 +25262,6 @@
     "description": "Label of the video generator's choice of aspect ratio (16:9, 1:1…). Short.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
-    ]
-  },
-  "sgxkyjii": {
-    "message": "Move {label} up",
-    "description": "Button label moving a sidebar tool up in a custom role's default order. {label} is the tool's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "sh22dpmf": {
@@ -26265,13 +25705,6 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
-  "stjh6k9a": {
-    "message": "Workspace mode: {label}",
-    "description": "Trigger button and tooltip label for the sidebar workspace mode switcher. {label} is the active mode's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "stnxejpq": {
     "message": "Publishes straight away: the changes go live on the site. You can undo it from Version history.",
     "description": "In the Publish dialog, what the button does on a site that publishes directly.",
@@ -26475,25 +25908,11 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
-  "syiyz7va": {
-    "message": "Pages, media, forms, inbox, brand, Search & AI, languages, and redirects.",
-    "description": "Suggested description when starting a custom role from the Content & Marketing preset.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "syn5pu9d": {
     "message": "0 translates all matching pages.",
     "description": "Under the translate dialog's page cap field.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
-    ]
-  },
-  "syq895kk": {
-    "message": "Sidebar presets",
-    "description": "Accessible group label for the sidebar preset quick-fill buttons.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "sysiv6kc": {
@@ -26655,13 +26074,6 @@
     "description": "New form dialog: the name of a starting point for a new form. Short.",
     "files": [
       "src/features/forms/logic/starters.ts"
-    ]
-  },
-  "t2sfgmc8": {
-    "message": "{allowed} of {total} sidebar tools.",
-    "description": "Fallback summary for a custom role without a description in the invite form. {allowed} and {total} are counts of sidebar tools.",
-    "files": [
-      "src/features/accounts/People.tsx"
     ]
   },
   "t37rv5dy": {
@@ -26865,13 +26277,6 @@
     "description": "Option of the Languages screen's status filter: every page.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
-    ]
-  },
-  "t841m55s": {
-    "message": "e.g. Simple Writer",
-    "description": "Placeholder example for a custom role name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "t84uxzbu": {
@@ -27334,13 +26739,6 @@
     "description": "Inbox: button that downloads the chosen form's submissions as a file. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
-    ]
-  },
-  "ti4npadj": {
-    "message": "Customize sidebar",
-    "description": "Accessible region label for the inline sidebar customization editor.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "ti7nq47p": {
@@ -28596,13 +27994,6 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
-  "ubigs8qc": {
-    "message": "Edit",
-    "description": "Button opening the editor dialog for a custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "uboe3lgx": {
     "message": "Copy Astro snippet",
     "description": "Button that copies the code above (for an Astro site; Astro stays as it is).",
@@ -29577,13 +28968,6 @@
       "src/screens/sites/CloneDialog.tsx"
     ]
   },
-  "v37hozp3": {
-    "message": "Custom mode name",
-    "description": "Accessible label for the input for naming a new saved sidebar mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "v3b8ys0j": {
     "message": "Remove",
     "description": "Button on a Translation memory row that deletes that saved translation.",
@@ -30284,13 +29668,6 @@
       "src/features/wizard/brief.ts"
     ]
   },
-  "vmsqpzco": {
-    "message": "Move {label} down",
-    "description": "Accessible button label to move a sidebar item down one position. {label} is the item's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "vmtlfgfr": {
     "message": "Sent for review",
     "description": "Heading in the Publish dialog after Send for review sent the changes to a developer. No full stop: the dialog adds one.",
@@ -30492,13 +29869,6 @@
     "description": "In the translate dialog when the chosen pages and languages need no translation.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
-    ]
-  },
-  "vrsygd37": {
-    "message": "Cancel",
-    "description": "Button to cancel creating a saved sidebar mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "vrygrdio": {
@@ -31327,13 +30697,6 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
-  "we4ie4k5": {
-    "message": "Custom roles",
-    "description": "Section heading on the People and server page for managing custom roles.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "weagk48i": {
     "message": "Chats",
     "description": "Screen reader name of the button that opens the chat panel's conversations menu.",
@@ -31523,13 +30886,6 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
-  "wizp88sl": {
-    "message": "Save",
-    "description": "Button to save the newly named custom sidebar mode.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "wji68q1t": {
     "message": "Reschedule",
     "description": "Button on a scheduled release that opens a dialog to choose a new time. Short.",
@@ -31549,13 +30905,6 @@
     "description": "Step 4 of the prompt Create a plugin with AI writes for an AI coding assistant. {config} is a file name and {pluginsEntry} a line of it, in backticks.",
     "files": [
       "src/features/plugins/directory.ts"
-    ]
-  },
-  "wjr9qnfz": {
-    "message": "Move {label} down",
-    "description": "Button label moving a sidebar tool down in a custom role's default order. {label} is the tool's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "wjseqp64": {
@@ -31766,13 +31115,6 @@
     "description": "Redirects: under a redirect being edited, when the new address starts with neither a slash nor https://.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
-    ]
-  },
-  "wpdp2ghs": {
-    "message": "Layout managed by your role",
-    "description": "Short note in the sidebar popover when the user's role locks sidebar customization.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "wpe7j8vc": {
@@ -32258,13 +31600,6 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
-  "x1djmd1k": {
-    "message": "Couldn’t load custom roles",
-    "description": "Error state heading when custom roles fail to load.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "x1dochk7": {
     "message": "{count, plural, one {# redirect} other {# redirects}}",
     "description": "Redirects: beside the filter menu, how many redirects the list has.",
@@ -32501,13 +31836,6 @@
     "description": "Button on an own domain on the Online screen: opens it in a new tab. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
-    ]
-  },
-  "x62829rl": {
-    "message": "Save role",
-    "description": "Submit button saving edits to an existing custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "x6295k8c": {
@@ -32816,20 +32144,6 @@
     "description": "Label over the colour swatches in the group dialog. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
-    ]
-  },
-  "xezgch3a": {
-    "message": "Fixed sidebar",
-    "description": "Badge on a custom role card indicating users cannot rearrange their sidebar.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
-  "xf0mjg5l": {
-    "message": "Tailor which sidebar tools each team role sees. Every custom role builds on Owner, Editor, or Contributor access.",
-    "description": "Section description under Custom roles on the People and server page.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "xf9mv6iu": {
@@ -33476,13 +32790,6 @@
       "src/features/seo/logic.ts"
     ]
   },
-  "xyj73aap": {
-    "message": "Delete mode {name}",
-    "description": "Accessible button label to delete a saved sidebar mode. {name} is the mode's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
-    ]
-  },
   "xyo4s9xi": {
     "message": "Other",
     "description": "Add a script dialog: heading of the catalogue's last group of scripts. Also searched.",
@@ -33593,13 +32900,6 @@
     "description": "In a plugin's details, when two or more plugins add the same thing and only one of them is used. {others} is the names of the plugins that are ignored, like \"Example plugin\"; {used} is the name of the one used; {id} is the thing's code name, like \"fathom\". Each branch is one kind of thing (as in \"2 image generators\" on the card); other is for a kind this version doesn't know.",
     "files": [
       "src/features/plugins/words.ts"
-    ]
-  },
-  "y1od1htn": {
-    "message": "Move {label} up",
-    "description": "Accessible button label to move a collection up one position in the sidebar. {label} is the collection's name.",
-    "files": [
-      "src/app/SidebarCustomize.tsx"
     ]
   },
   "y23zh0t1": {
@@ -33768,13 +33068,6 @@
     "description": "Heading in the Publish dialog when publishing failed. No full stop: the dialog adds one.",
     "files": [
       "src/features/proof/publishOutcome.ts"
-    ]
-  },
-  "y6o4eh1x": {
-    "message": "Couldn’t delete role",
-    "description": "Error title when deleting a custom role fails.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "y6oy9h8x": {
@@ -34862,13 +34155,6 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
-  "z1xb4nea": {
-    "message": "Anyone assigned to this role keeps their base access level (Owner, Editor, or Contributor), and their sidebar returns to the default built-in tools.",
-    "description": "Confirmation dialog body explaining what happens to people assigned to a deleted custom role.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
-    ]
-  },
   "z22cg7us": {
     "message": "Ask the assistant",
     "description": "Button in the click-to-edit popover for an image: hands it to the AI chat to change. Short.",
@@ -34902,13 +34188,6 @@
     "description": "Toast title after a site was taken off this app's list. {name} is the site's name.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
-    ]
-  },
-  "z2ts66vr": {
-    "message": "Optional short note",
-    "description": "Placeholder for a custom role's optional short description.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "z383dcgj": {
@@ -35469,13 +34748,6 @@
     "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
     "files": [
       "src/features/brand/Start.tsx"
-    ]
-  },
-  "zgjnon56": {
-    "message": "Delete role “{name}”?",
-    "description": "Confirmation dialog title when deleting a custom role. {name} is the role's name.",
-    "files": [
-      "src/features/accounts/RolesManager.tsx"
     ]
   },
   "zgjo3exp": {

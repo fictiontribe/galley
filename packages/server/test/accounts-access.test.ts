@@ -157,9 +157,9 @@ describe("the operator's access token keeps the reach it had", () => {
 describe("local mode", () => {
   it("has no accounts: every account route answers 404, and any session may call the rest as before", async () => {
     const local = testApp();
-    const accountRoutes = routes.filter((route) => /^\S+ \/api\/(account|people|roles|auth\/link|auth\/forgot)/.test(route));
+    const accountRoutes = routes.filter((route) => /^\S+ \/api\/(account|people|auth\/link|auth\/forgot)/.test(route));
 
-    expect(accountRoutes).toHaveLength(22);
+    expect(accountRoutes).toHaveLength(17);
     for (const route of accountRoutes) {
       const { method, path } = urlOf(route);
       const response = await local.call(method, path, method === "GET" || method === "DELETE" ? undefined : {});

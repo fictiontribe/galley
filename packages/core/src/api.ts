@@ -74,23 +74,7 @@ import type { FormProviderInfo, ScriptIntegrationInfo } from "./kit";
 import type { CloudflareCheck, CloudflarePlan, ImportMode, ImportResolutions, ImportReview, Redirect, RedirectExportFormat, RedirectHealth, RedirectHostId, RedirectsOverview, RedirectTrace } from "./redirects/types";
 import type { AddSitesRequest, AddSitesResult, ScanSitesRequest, ScanSitesResult, SiteConnections, SiteGroup, SiteGroupInput, SitePatch, SiteUsageTotals, UndoResult } from "./types";
 import type { DeployKeyInfo, InstallInfo, RestoreUpload, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./install/types";
-import type {
-  Account,
-  AccountRole,
-  AccountSession,
-  CustomRole,
-  CustomRoleInput,
-  CustomRolePatch,
-  Invitation,
-  LinkPreview,
-  OneTimeLink,
-  OperatorAccount,
-  PendingLinkView,
-  People,
-  RoleSidebarPolicy,
-  SidebarPreset,
-  UserSidebarPreference,
-} from "./install/accounts";
+import type { Account, AccountRole, AccountSession, Invitation, LinkPreview, OneTimeLink, OperatorAccount, PendingLinkView, People } from "./install/accounts";
 import type { AppLanguage } from "./app-language";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaLibraryAnswer, MediaMovePlan, MediaMoveRequest, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaUsage } from "./media-storage/contract";
 import type { EditorHostAbsent, EditorHostAccount, EditorHostInfo, HostedEditorBackup, HostedEditorPlan, HostedEditorRemoval, HostedEditorRequest, HostedEditorStatus } from "./hosting/types";
@@ -1099,8 +1083,6 @@ export interface ApiRoutes {
   // account that has none yet. Everyone else's e-mail is changed by an owner, in People.
   /** Change your own password. Your other browsers are signed out; this one stays. */
   "POST /api/account/password": { body: { current: string; next: string }; response: Ok };
-  /** Save the signed-in person's own sidebar customization (mode, item order, hidden items, and saved custom modes). */
-  "PATCH /api/account/sidebar": { body: UserSidebarPreference; response: UserSidebarPreference };
   /**
    * From a recovery session (the link `serve --reset-password` makes) on an
    * account that signs in through the identity provider, with passwords on:
@@ -1144,10 +1126,7 @@ export interface ApiRoutes {
    * A link is only ever built from that public address. Inviting an e-mail that already has an
    * account, or an open invitation, is refused.
    */
-  "POST /api/people/invitations": {
-    body: { email: string; role: AccountRole; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null };
-    response: { invitation: Invitation; link: OneTimeLink };
-  };
+  "POST /api/people/invitations": { body: { email: string; role: AccountRole }; response: { invitation: Invitation; link: OneTimeLink } };
   /**
    * Let a removed person back: their subject is taken off the list of removed
    * accounts, so they may sign in through the identity provider again (as a
@@ -1163,18 +1142,7 @@ export interface ApiRoutes {
    * provider is set up, and only `{ "disabled": true }`; it answers an
    * `OperatorAccount`.
    */
-  "PATCH /api/people/:accountId": {
-    body: { role?: AccountRole; disabled?: boolean; email?: string; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null };
-    response: Account;
-  };
-  /** Custom roles configured on this install and the built-in workspace presets. */
-  "GET /api/roles": { response: { roles: CustomRole[]; presets: SidebarPreset[] } };
-  /** Create a custom role (owner only). */
-  "POST /api/roles": { body: CustomRoleInput; response: CustomRole };
-  /** Update a custom role and keep assigned accounts' base roles in sync (owner only). */
-  "PATCH /api/roles/:roleId": { body: CustomRolePatch; response: CustomRole };
-  /** Delete a custom role, reverting assigned accounts to their built-in base role (owner only). */
-  "DELETE /api/roles/:roleId": { response: Ok };
+  "PATCH /api/people/:accountId": { body: { role?: AccountRole; disabled?: boolean; email?: string }; response: Account };
   /**
    * Remove an account. What they published keeps their name. The last owner
    * can't be removed, and nobody removes themselves. One that signs in through

@@ -14,9 +14,6 @@
  */
 import type { AppLanguage } from "../app-language";
 
-import type { RoleSidebarPolicy, UserSidebarPreference } from "@galley/core/install/roles";
-export * from "@galley/core/install/roles";
-
 /**
  * owner       — everything: the people, the keys, backups, the Install page, the site's settings.
  * editor      — changes the site and publishes it; reads the inbox; no keys, people or Install page.
@@ -95,10 +92,6 @@ export interface Account {
   disabled: boolean;
   /** No name or e-mail yet (an owner carried over from the single password): the app asks for them once. */
   incomplete?: boolean;
-  /** Assigned custom role id on this install, if any. */
-  customRoleId?: string | null;
-  /** Assigned custom role display name (resolved from install roles or pushed from Cloud). */
-  customRoleName?: string | null;
 }
 
 /** The signed-in person, as GET /api/meta tells the app. */
@@ -109,10 +102,6 @@ export interface AccountSession extends Account {
   viaProvider?: true;
   /** How this browser's session was started (GET /api/meta, for the signed-in person only). */
   sessionKind?: "password" | "provider" | "recovery";
-  /** Effective sidebar policy from assigned custom role or Cloud override. */
-  sidebarPolicy?: RoleSidebarPolicy | null;
-  /** User's saved sidebar customization preferences. */
-  sidebarPreference?: UserSidebarPreference | null;
   /** The language they chose for the editor's own screens. Null: none chosen, the app follows the browser. Theirs alone: People never shows it. */
   language: AppLanguage | null;
 }
@@ -122,10 +111,6 @@ export interface Invitation {
   id: string;
   email: string;
   role: AccountRole;
-  /** Custom role id assigned to the invitation, if any. */
-  customRoleId?: string | null;
-  /** Custom role display name assigned to the invitation, if any. */
-  customRoleName?: string | null;
   /** The owner who made it, by name. */
   invitedBy: string;
   createdAt: string;

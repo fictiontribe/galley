@@ -20,20 +20,11 @@ import {
   invitationEmail,
   LINK_PATHS,
   LINK_REFUSED,
-  MAX_COLLECTION_IDS,
   MAX_INSTALL_PASSWORD_LENGTH,
-  MAX_SAVED_SIDEBAR_MODES,
-  normalizeSidebarPolicy,
   NO_PASSWORD_TO_CHANGE,
   PASSWORDS_OFF,
   passwordLinkEmail,
-  ROLE_DESCRIPTION_MAX,
-  ROLE_NAME_MAX,
   ROLE_NAMES,
-  SAVED_MODE_NAME_MAX,
-  SIDEBAR_ITEM_IDS,
-  SIDEBAR_PRESET_IDS,
-  SIDEBAR_PRESET_LIST,
   WRONG_CURRENT_PASSWORD,
   roleMay,
   signsInWithPassword,
@@ -75,7 +66,6 @@ export type AccountsRouteKey = Extract<
   | "GET /api/account"
   | "PATCH /api/account"
   | "POST /api/account/password"
-  | "PATCH /api/account/sidebar"
   | "POST /api/account/identity/remove"
   | "GET /api/people"
   | "GET /api/people/by-identity"
@@ -87,10 +77,6 @@ export type AccountsRouteKey = Extract<
   | "POST /api/people/:accountId/password-link"
   | "POST /api/people/:accountId/sign-out"
   | "POST /api/people/sign-out"
-  | "GET /api/roles"
-  | "POST /api/roles"
-  | "PATCH /api/roles/:roleId"
-  | "DELETE /api/roles/:roleId"
   | "POST /api/auth/link/check"
   | "POST /api/auth/link"
   | "POST /api/auth/forgot"
@@ -120,89 +106,16 @@ const password = z.string().min(1, "it can't be empty").max(MAX_INSTALL_PASSWORD
 const email = z.string().trim().min(1, "it can't be empty").max(320);
 const name = z.string().max(400);
 const role = z.enum(["owner", "editor", "contributor"]);
-const sidebarItem = z.enum(SIDEBAR_ITEM_IDS);
-const sidebarPresetOrCustom = z.enum([...SIDEBAR_PRESET_IDS, "custom"]);
-const sidebarPolicyBody = z.object({
-  preset: sidebarPresetOrCustom.optional(),
-  allowedItems: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length).optional(),
-  defaultOrder: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length).optional(),
-  defaultHidden: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length).optional(),
-  allowedCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).nullable().optional(),
-  allowCustomizeSidebar: z.boolean().optional(),
-});
-const savedSidebarModeBody = z.object({
-  id: z.string().min(1).max(64),
-  name: z.string().min(1).max(SAVED_MODE_NAME_MAX),
-  order: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length),
-  hidden: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length),
-  collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-  hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-});
-const sidebarPreferenceBody = z
-  .object({
-    mode: z.string().min(1).max(64),
-    order: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length),
-    hidden: z.array(sidebarItem).max(SIDEBAR_ITEM_IDS.length),
-    collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-    hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-    savedModes: z.array(savedSidebarModeBody).max(MAX_SAVED_SIDEBAR_MODES).optional(),
-  })
-  .strict();
-const createRoleBody = z
-  .object({
-    name: z.string().min(1).max(ROLE_NAME_MAX * 2),
-    description: z.string().max(ROLE_DESCRIPTION_MAX * 2).optional(),
-    baseRole: role,
-    sidebar: sidebarPolicyBody,
-  })
-  .strict();
-const updateRoleBody = z
-  .object({
-    name: z.string().min(1).max(ROLE_NAME_MAX * 2).optional(),
-    description: z.string().max(ROLE_DESCRIPTION_MAX * 2).optional(),
-    baseRole: role.optional(),
-    sidebar: sidebarPolicyBody.optional(),
-  })
-  .strict()
-  .refine(
-    (value) => value.name !== undefined || value.description !== undefined || value.baseRole !== undefined || value.sidebar !== undefined,
-    "give a name, description, base access level, or sidebar layout to update"
-  );
-const roleIdString = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 // Any string up to the size of an address is a code to look up: a mangled or over-long one gets the same 404 as any other that can't be used, never a different answer.
 const code = z.string().max(4096);
 const loginBody = z.object({ password, email: z.string().max(320).optional() });
 const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional(), language: v.appLanguage.nullable().optional() }).strict();
 const passwordBody = z.object({ current: password, next: password }).strict();
-const inviteBody = z
-  .object({
-    email,
-    role,
-    customRoleId: roleIdString.nullable().optional(),
-    customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
-    sidebarPolicy: sidebarPolicyBody.nullable().optional(),
-  })
-  .strict();
+const inviteBody = z.object({ email, role }).strict();
 const changeBody = z
-  .object({
-    role: role.optional(),
-    disabled: z.boolean().optional(),
-    email: email.optional(),
-    customRoleId: roleIdString.nullable().optional(),
-    customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
-    sidebarPolicy: sidebarPolicyBody.nullable().optional(),
-  })
+  .object({ role: role.optional(), disabled: z.boolean().optional(), email: email.optional() })
   .strict()
-  .refine(
-    (value) =>
-      value.role !== undefined ||
-      value.disabled !== undefined ||
-      value.email !== undefined ||
-      value.customRoleId !== undefined ||
-      value.customRoleName !== undefined ||
-      value.sidebarPolicy !== undefined,
-    "give a role, an e-mail, or whether the account is switched off"
-  );
+  .refine((value) => value.role !== undefined || value.disabled !== undefined || value.email !== undefined, "give a role, an e-mail, or whether the account is switched off");
 const checkBody = z.object({ code }).strict();
 // No password for a link that signs someone in without one (`serve --reset-password`, for an account that signs in through the provider, or with passwords off).
 const useBody = z.object({ code, password: password.optional(), name: name.optional() }).strict();
@@ -724,13 +637,6 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
   },
 
   "POST /api/account/password": changeOwnPassword,
-  "PATCH /api/account/sidebar": async (c, ctx) => {
-    const install = installOf(ctx);
-    const { account } = personOf(c, ctx);
-    const body = await v.body(c, sidebarPreferenceBody);
-
-    return install.people.setSidebarPreference(account.id, body);
-  },
   "POST /api/account/identity/remove": removeOwnIdentity,
 
   // ── people ─────────────────────────────────────────────────────────────
@@ -780,11 +686,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     const body = await v.body(c, inviteBody);
     // Decided before anything is made: without an address to build it from, no invitation is left half-made.
     const address = shownLinkAddress(c, ctx);
-    const { sidebarPolicy, ...inviteRest } = body;
-    const { invitation, link } = await install.people.invite(by.id, {
-      ...inviteRest,
-      ...(sidebarPolicy !== undefined ? { sidebarPolicy: sidebarPolicy === null ? null : normalizeSidebarPolicy(sidebarPolicy) } : {}),
-    });
+    const { invitation, link } = await install.people.invite(by.id, body);
     const url = linkUrl(address, "invitation", link.code);
     const emailed = await deliver(
       ctx,
@@ -826,11 +728,7 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     if (by && body.email !== undefined && viaProvider) {
       throw new GalleyError("conflict", `This person's e-mail comes from ${provider!.config.name}, where they sign in, with each sign-in. Change it there.`);
     }
-    const { sidebarPolicy, ...changeRest } = body;
-    const { before, after } = await install.people.change(by?.id ?? null, target, {
-      ...changeRest,
-      ...(sidebarPolicy !== undefined ? { sidebarPolicy: sidebarPolicy === null ? null : normalizeSidebarPolicy(sidebarPolicy) } : {}),
-    });
+    const { before, after } = await install.people.change(by?.id ?? null, target, body);
 
     if (before.email !== after.email) {
       audit(ctx, `${who} changed the e-mail ${named(after)} signs in with; their open links stopped working.`);
@@ -914,49 +812,6 @@ export const accountsRoutes: Pick<RouteTable, AccountsRouteKey> = {
     await install.people.signOutEveryone();
     signOutHere(c, ctx);
     audit(ctx, `${named(by)} signed everyone out.`);
-    return ok;
-  },
-
-  // ── custom roles ───────────────────────────────────────────────────────
-  "GET /api/roles": async (_c, ctx) => {
-    const install = installOf(ctx);
-
-    return { roles: install.people.listRoles(), presets: SIDEBAR_PRESET_LIST };
-  },
-
-  "POST /api/roles": async (c, ctx) => {
-    const install = installOf(ctx);
-    const by = ownerOrToken(c, ctx, "always");
-    const body = await v.body(c, createRoleBody);
-    const created = await install.people.createRole(by?.id ?? null, body);
-
-    audit(ctx, `${by ? named(by) : BY_TOKEN} created custom role “${created.name}” (${ROLE_NAMES[created.baseRole]}).`);
-    return created;
-  },
-
-  "PATCH /api/roles/:roleId": async (c, ctx) => {
-    const install = installOf(ctx);
-    const by = ownerOrToken(c, ctx, "always");
-    const roleId = c.req.param("roleId") ?? "";
-
-    if (!ID.test(roleId)) throw notFound("That custom role isn't on this editor any more. Reload the list.");
-    const body = await v.body(c, updateRoleBody);
-    const updated = await install.people.updateRole(by?.id ?? null, roleId, body);
-
-    audit(ctx, `${by ? named(by) : BY_TOKEN} updated custom role “${updated.name}” (${ROLE_NAMES[updated.baseRole]}).`);
-    return updated;
-  },
-
-  "DELETE /api/roles/:roleId": async (c, ctx) => {
-    const install = installOf(ctx);
-    const by = ownerOrToken(c, ctx, "always");
-    const roleId = c.req.param("roleId") ?? "";
-
-    if (!ID.test(roleId)) throw notFound("That custom role isn't on this editor any more. Reload the list.");
-    const existing = install.people.listRoles().find((candidate) => candidate.id === roleId);
-
-    await install.people.deleteRole(by?.id ?? null, roleId);
-    audit(ctx, `${by ? named(by) : BY_TOKEN} deleted custom role${existing ? ` “${existing.name}”` : ""}.`);
     return ok;
   },
 

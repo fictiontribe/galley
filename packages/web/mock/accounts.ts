@@ -40,26 +40,18 @@ import {
   ACCOUNT_ROLES,
   INVITATION_DAYS,
   LINK_PATHS,
-  normalizeSidebarPolicy,
-  normalizeUserSidebarPreference,
   PASSWORD_LINK_MINUTES,
   ROLE_ACCESS,
   roleMay,
-  SIDEBAR_PRESET_LIST,
   type AccessLevel,
   type Account,
   type AccountRole,
   type AccountSession,
-  type CustomRole,
-  type CustomRoleInput,
-  type CustomRolePatch,
   type Invitation,
   type LinkPreview,
   type OneTimeLink,
   type People,
   type RemovedPerson,
-  type RoleSidebarPolicy,
-  type UserSidebarPreference,
 } from "@galley/core/install/accounts";
 import type { Handlers, MockBackend, MockRequest } from "./backend.ts";
 import type { MockInstall } from "./install.ts";
@@ -70,7 +62,6 @@ export type AccountsRouteKey = Extract<
   | "GET /api/account"
   | "PATCH /api/account"
   | "POST /api/account/password"
-  | "PATCH /api/account/sidebar"
   | "GET /api/people"
   | "GET /api/people/by-identity"
   | "POST /api/people/invitations"
@@ -81,10 +72,6 @@ export type AccountsRouteKey = Extract<
   | "POST /api/people/:accountId/password-link"
   | "POST /api/people/:accountId/sign-out"
   | "POST /api/people/sign-out"
-  | "GET /api/roles"
-  | "POST /api/roles"
-  | "PATCH /api/roles/:roleId"
-  | "DELETE /api/roles/:roleId"
   | "POST /api/auth/link/check"
   | "POST /api/auth/link"
   | "POST /api/auth/forgot"
@@ -107,7 +94,6 @@ export function accountsHandlers(): Pick<Handlers, AccountsRouteKey> {
     "GET /api/account": () => notHere(),
     "PATCH /api/account": () => notHere(),
     "POST /api/account/password": () => notHere(),
-    "PATCH /api/account/sidebar": () => notHere(),
     "GET /api/people": () => notHere(),
     "GET /api/people/by-identity": () => notHere(),
     "POST /api/people/invitations": () => notHere(),
@@ -118,10 +104,6 @@ export function accountsHandlers(): Pick<Handlers, AccountsRouteKey> {
     "POST /api/people/:accountId/password-link": () => notHere(),
     "POST /api/people/:accountId/sign-out": () => notHere(),
     "POST /api/people/sign-out": () => notHere(),
-    "GET /api/roles": () => notHere(),
-    "POST /api/roles": () => notHere(),
-    "PATCH /api/roles/:roleId": () => notHere(),
-    "DELETE /api/roles/:roleId": () => notHere(),
     "POST /api/auth/link/check": () => notHere(),
     "POST /api/auth/link": () => notHere(),
     "POST /api/auth/forgot": () => notHere(),
@@ -263,9 +245,6 @@ class Tries {
 export class MockAccounts {
   accounts: MockAccount[] = [];
   invitations: MockInvitation[] = [];
-  customRoles: CustomRole[] = [];
-  readonly sidebarPreferences = new Map<string, UserSidebarPreference>();
-  readonly sidebarPolicies = new Map<string, RoleSidebarPolicy>();
   readonly links = new Map<string, MockLink>();
   readonly outbox: MockMail[] = [];
   /** Who the mock's one browser is signed in as. */
@@ -351,72 +330,12 @@ export class MockAccounts {
   }
 
   session(person: MockAccount): AccountSession {
-    const customRole = person.customRoleId ? this.customRoles.find((r) => r.id === person.customRoleId) : undefined;
-    const sidebarPolicy = this.sidebarPolicies.get(person.id) ?? customRole?.sidebar;
-    const sidebarPreference = this.sidebarPreferences.get(person.id);
-    return {
-      ...this.public(person),
-      access: [...ROLE_ACCESS[person.role]],
-      language: person.language ?? null,
-      ...(sidebarPolicy ? { sidebarPolicy: structuredClone(sidebarPolicy) } : {}),
-      ...(sidebarPreference ? { sidebarPreference: structuredClone(sidebarPreference) } : {}),
-    };
+    return { ...this.public(person), access: [...ROLE_ACCESS[person.role]], language: person.language ?? null };
   }
 
   public(person: MockAccount): Account {
     const { password: _password, language: _language, ...account } = person;
-    const customRole = person.customRoleId ? this.customRoles.find((r) => r.id === person.customRoleId) : undefined;
-    return {
-      ...account,
-      ...(person.incomplete ? { incomplete: true } : {}),
-      ...(customRole ? { customRoleName: customRole.name } : {}),
-    };
-  }
-
-  setSidebarPreference(pref: UserSidebarPreference): UserSidebarPreference {
-    const me = this.me();
-    const normalized = normalizeUserSidebarPreference(pref);
-    this.sidebarPreferences.set(me.id, normalized);
-    return structuredClone(normalized);
-  }
-
-  listRoles(): CustomRole[] {
-    return structuredClone(this.customRoles);
-  }
-
-  createRole(input: CustomRoleInput): CustomRole {
-    const name = input.name.trim();
-    if (!name) throw new MockError("invalid", "Give this role a name.");
-    if (["owner", "editor", "contributor"].includes(name.toLowerCase())) throw new MockError("conflict", `“${name}” is a built-in role name.`);
-    if (this.customRoles.some((r) => r.name.toLowerCase() === name.toLowerCase())) throw new MockError("conflict", `A custom role named “${name}” already exists.`);
-    const at = new Date().toISOString();
-    const role: CustomRole = { id: randomUUID(), name, description: (input.description ?? "").trim(), baseRole: input.baseRole, sidebar: normalizeSidebarPolicy(input.sidebar), createdAt: at, updatedAt: at };
-    this.customRoles.push(role);
-    return structuredClone(role);
-  }
-
-  updateRole(roleId: string, patch: CustomRolePatch): CustomRole {
-    const existing = this.customRoles.find((r) => r.id === roleId);
-    if (!existing) throw new MockError("not-found", "That custom role isn't on this editor any more.");
-    if (patch.name !== undefined) existing.name = patch.name.trim();
-    if (patch.description !== undefined) existing.description = patch.description.trim();
-    if (patch.baseRole !== undefined) existing.baseRole = patch.baseRole;
-    if (patch.sidebar !== undefined) existing.sidebar = normalizeSidebarPolicy(patch.sidebar);
-    existing.updatedAt = new Date().toISOString();
-    for (const account of this.accounts) if (account.customRoleId === roleId) account.role = existing.baseRole;
-    return structuredClone(existing);
-  }
-
-  deleteRole(roleId: string): void {
-    const index = this.customRoles.findIndex((r) => r.id === roleId);
-    if (index < 0) throw new MockError("not-found", "That custom role isn't on this editor any more.");
-    this.customRoles.splice(index, 1);
-    for (const account of this.accounts) {
-      if (account.customRoleId === roleId) {
-        delete account.customRoleId;
-        delete account.customRoleName;
-      }
-    }
+    return { ...account, ...(person.incomplete ? { incomplete: true } : {}) };
   }
 
   meta(meta: MetaInfo): MetaInfo {
@@ -594,7 +513,7 @@ export class MockAccounts {
     return { invitation: told, link: { url, expiresAt, emailed: this.emailAvailable } };
   }
 
-  inviteBy(body: { email: string; role: AccountRole; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null }): { invitation: Invitation; link: OneTimeLink } {
+  inviteBy(body: { email: string; role: AccountRole }): { invitation: Invitation; link: OneTimeLink } {
     const email = body.email.trim().toLowerCase();
     if (!EMAIL.test(email)) throw new MockError("invalid", "That e-mail address is missing something. It should look like name@example.com.");
     if (!ACCOUNT_ROLES.includes(body.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
@@ -602,13 +521,7 @@ export class MockAccounts {
     if (!me.name || !me.email) throw new MockError("conflict", "Add your name and e-mail to your account first: an invitation says who sent it.");
     if (this.accounts.some((account) => account.email === email)) throw new MockError("conflict", TAKEN);
     if (this.invitations.some((invitation) => invitation.email === email)) throw new MockError("conflict", "That e-mail has an open invitation already. Take it back first to make a new one.");
-    const customRole = body.customRoleId ? this.customRoles.find((r) => r.id === body.customRoleId) : undefined;
-    const made = this.invite(email, customRole ? customRole.baseRole : body.role, me.name);
-    if (customRole) {
-      made.invitation.customRoleId = customRole.id;
-      made.invitation.customRoleName = customRole.name;
-    }
-    return made;
+    return this.invite(email, body.role, me.name);
   }
 
   takeBack(invitationId: string): void {
@@ -627,7 +540,7 @@ export class MockAccounts {
     return this.accounts.filter((account) => account.id !== person.id && account.role === "owner" && !account.disabled).length;
   }
 
-  change(accountId: string, body: { role?: AccountRole; disabled?: boolean; email?: string; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null }): Account {
+  change(accountId: string, body: { role?: AccountRole; disabled?: boolean; email?: string }): Account {
     if (body.role !== undefined && !ACCOUNT_ROLES.includes(body.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
     const person = this.person(accountId);
     if (person.id === this.me().id) throw new MockError("conflict", ASK_ANOTHER_OWNER);
@@ -636,18 +549,9 @@ export class MockAccounts {
       if (!EMAIL.test(email)) throw new MockError("invalid", NOT_AN_EMAIL);
       if (this.accounts.some((account) => account.id !== person.id && account.email === email)) throw new MockError("conflict", TAKEN);
     }
-    const customRole = body.customRoleId ? this.customRoles.find((r) => r.id === body.customRoleId) : undefined;
-    const effectiveRole = customRole ? customRole.baseRole : (body.role ?? person.role);
-    const losesOwner = person.role === "owner" && !person.disabled && (effectiveRole !== "owner" || body.disabled === true);
+    const losesOwner = person.role === "owner" && !person.disabled && ((body.role !== undefined && body.role !== "owner") || body.disabled === true);
     if (losesOwner && this.otherOwners(person) === 0) throw new MockError("conflict", LAST_OWNER);
-    person.role = effectiveRole;
-    if (customRole) {
-      person.customRoleId = customRole.id;
-      person.customRoleName = customRole.name;
-    } else if (body.customRoleId === null || body.role !== undefined) {
-      delete person.customRoleId;
-      delete person.customRoleName;
-    }
+    if (body.role !== undefined) person.role = body.role;
     if (body.disabled !== undefined) person.disabled = body.disabled;
     if (email !== undefined && email !== person.email) {
       person.email = email;
@@ -799,14 +703,6 @@ export function withAccounts(mock: MockBackend, base: Handlers, accounts: MockAc
     "PATCH /api/account": ({ body }) => accounts.updateMe(body),
     "POST /api/account/password": ({ body }) => {
       accounts.changePassword(body.current, body.next);
-      return ok;
-    },
-    "PATCH /api/account/sidebar": ({ body }) => accounts.setSidebarPreference(body),
-    "GET /api/roles": () => ({ roles: accounts.listRoles(), presets: SIDEBAR_PRESET_LIST }),
-    "POST /api/roles": ({ body }) => accounts.createRole(body),
-    "PATCH /api/roles/:roleId": ({ params, body }) => accounts.updateRole(params.roleId, body),
-    "DELETE /api/roles/:roleId": ({ params }) => {
-      accounts.deleteRole(params.roleId);
       return ok;
     },
     "GET /api/people": () => accounts.people(),
