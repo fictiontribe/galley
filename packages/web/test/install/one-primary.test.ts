@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * One primary button per view, and only these: Publish; a dialog's forward
- * step; Import's step footer; Online's "Put this site online" (brand/README.md,
- * ui/PageHeader.tsx). Publish lives in the top bar and dialogs open over the
+ * step; Import's step footer; Online's "Put this site online"; the one action
+ * of a screen with no site to publish (brand/README.md, ui/PageHeader.tsx). Publish lives in the top bar and dialogs open over the
  * screen, so a screen's own content (`#main`) shows no primary button except
  * on Import and Online. Every screen is rendered as it first opens.
  */

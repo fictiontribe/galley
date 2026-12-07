@@ -8,7 +8,7 @@ export interface PageHeaderProps {
   title: ReactNode;
   /** One or two sentences under the title. */
   description?: ReactNode;
-  /** Buttons on the right, never primary. One primary button per view, and only these: Publish; a dialog's forward step; Import's step footer; Online's "Put this site online". */
+  /** Buttons on the right, never primary. One primary button per view, and only these: Publish; a dialog's forward step; Import's step footer; Online's "Put this site online"; the one action of a screen with no site to publish (the Sites screen with no sites, a site's error frame). */
   actions?: ReactNode;
   className?: string;
 }
