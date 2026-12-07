@@ -15,7 +15,7 @@ import { message } from "@/lib/intl";
 import { useQuery } from "@/lib/query";
 import { Badge, Icon, Tag, Tooltip } from "@/ui";
 import { useFontViews } from "./fonts";
-import { COLOR_ROLE_ORDER, CONFIDENCE_HINT, CONFIDENCE_LABEL, contrastWords, inkFor, pairWords, quotePlace, ROLE_IN_TEXT, ROLE_LABEL, whereFrom } from "./words";
+import { BY_HAND, COLOR_ROLE_ORDER, CONFIDENCE_HINT, CONFIDENCE_LABEL, contrastWords, inkFor, pairWords, quotePlace, ROLE_IN_TEXT, ROLE_LABEL, whereFrom } from "./words";
 
 interface SheetProps {
   siteId: string;
@@ -91,8 +91,6 @@ function Swatch({ color, onChange, editable }: { color: BrandColor; onChange: (c
   const ink = inkFor(color.value);
   const [invalid, setInvalid] = useState(false);
   const intl = useIntl();
-  // i18n: Brand screen: where a color came from when someone changed it on the sheet. Kept with the color in the site's brand file.
-  const byHand = intl.formatMessage({ id: "mfdh02ra", defaultMessage: "Changed by hand" });
 
   return (
     <li className="brand-swatch">
@@ -107,7 +105,7 @@ function Swatch({ color, onChange, editable }: { color: BrandColor; onChange: (c
                 { name: color.name },
               )}
             </span>
-            <input type="color" value={color.value.slice(0, 7).toLowerCase()} onChange={(event) => onChange({ ...color, value: event.target.value.toUpperCase(), confidence: "inferred", evidence: [{ kind: "source", sourceName: byHand }] })} />
+            <input type="color" value={color.value.slice(0, 7).toLowerCase()} onChange={(event) => onChange({ ...color, value: event.target.value.toUpperCase(), confidence: "inferred", evidence: [{ kind: "source", sourceName: BY_HAND }] })} />
             <Icon name="registration" size={14} />
           </label>
         ) : null}
@@ -125,7 +123,7 @@ function Swatch({ color, onChange, editable }: { color: BrandColor; onChange: (c
             const hex = /^#?[0-9a-f]{6}$/i.test(value) ? `#${value.replace("#", "").toUpperCase()}` : null;
 
             setInvalid(!hex);
-            if (hex) onChange({ ...color, value: hex, confidence: "inferred", evidence: [{ kind: "source", sourceName: byHand }] });
+            if (hex) onChange({ ...color, value: hex, confidence: "inferred", evidence: [{ kind: "source", sourceName: BY_HAND }] });
           }}
         />
       </div>

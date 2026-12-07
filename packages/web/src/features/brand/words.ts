@@ -124,6 +124,14 @@ export const CONFIDENCE_HINT = {
   inferred: message({ id: "zkhoc74k", defaultMessage: "Worked out — check it." }),
 } satisfies Record<Confidence, unknown>;
 
+/**
+ * The source name a color gets when someone changes it on the sheet. It is saved in the site's brand
+ * file and read by the engine, so it stays one stable value; `evidenceWords` says it in the language
+ * showing.
+ */
+// i18n-ignore: a value stored in the site's brand file, shown through a message
+export const BY_HAND = "Changed by hand";
+
 /** "page 14 of Guidelines.pdf", "measured on /pricing/", "tokens.css:12". */
 export function evidenceWords(evidence: Evidence): string {
   const intl = currentIntl();
@@ -145,12 +153,22 @@ export function evidenceWords(evidence: Evidence): string {
         ? /* i18n: Brand screen: where a value came from. {host} is a website's address, such as www.example.com. Lower case. */ intl.formatMessage({ id: "qmdg84c7", defaultMessage: "on {host}" }, { host: new URL(evidence.url).hostname })
         : /* i18n: Brand screen: where a value came from, a website someone added whose address isn't known. Lower case. */ intl.formatMessage({ id: "u88h8i7c", defaultMessage: "on the website" });
     case "source":
+      if (evidence.sourceName === BY_HAND) {
+        // i18n: Brand screen: where a color came from when someone changed it on the sheet.
+        return intl.formatMessage({ id: "mfdh02ra", defaultMessage: "Changed by hand" });
+      }
       if (evidence.sourcePage)
-        return intl.formatMessage(
-          // i18n: Brand screen: where a value came from. {page} is a page number in {name}, a file someone added (Guidelines.pdf). Lower case.
-          { id: "j3z77xb9", defaultMessage: "page {page} of {name}" },
-          { page: evidence.sourcePage, name: String(evidence.sourceName) },
-        );
+        return evidence.sourceName
+          ? intl.formatMessage(
+              // i18n: Brand screen: where a value came from. {page} is a page number in {name}, a file someone added (Guidelines.pdf). Lower case.
+              { id: "j3z77xb9", defaultMessage: "page {page} of {name}" },
+              { page: evidence.sourcePage, name: evidence.sourceName },
+            )
+          : intl.formatMessage(
+              // i18n: Brand screen: where a value came from. {page} is a page number in the files someone added (guidelines, logos), when it isn't known which. Lower case. Same words as “your material”.
+              { id: "vwfcneis", defaultMessage: "page {page} of your material" },
+              { page: evidence.sourcePage },
+            );
       return evidence.sourceName ?? /* i18n: Brand screen: where a value came from, the files someone added (guidelines, logos), when it isn't known which. Lower case. */ intl.formatMessage({ id: "e1x86t6a", defaultMessage: "your material" });
   }
 }

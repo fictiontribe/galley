@@ -2057,6 +2057,7 @@ declare global {
       "vuno12wm": {};
       "vvaawed3": {};
       "vw847a1i": {};
+      "vwfcneis": { page: MessageValue };
       "vwigmw40": {};
       "vx4a5omr": { from: MessageValue; to: MessageValue };
       "vx6qh3ee": { name: MessageValue };

@@ -8212,9 +8212,9 @@
   },
   "mfdh02ra": {
     "message": "Changed by hand",
-    "description": "Brand screen: where a color came from when someone changed it on the sheet. Kept with the color in the site's brand file.",
+    "description": "Brand screen: where a color came from when someone changed it on the sheet.",
     "files": [
-      "src/features/brand/Specimen.tsx"
+      "src/features/brand/words.ts"
     ]
   },
   "mfphouar": {
@@ -14368,6 +14368,13 @@
     "description": "Column heading of the Translation memory table: the original text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "vwfcneis": {
+    "message": "page {page} of your material",
+    "description": "Brand screen: where a value came from. {page} is a page number in the files someone added (guidelines, logos), when it isn't known which. Lower case. Same words as “your material”.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "vwigmw40": {
