@@ -17,7 +17,7 @@ export interface BreadcrumbsProps {
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   const intl = useIntl();
   return (
-    <nav aria-label={/* i18n: Screen reader name of the breadcrumb trail in the top bar (where this screen sits, such as Pages › Home). */ intl.formatMessage({ defaultMessage: "Breadcrumb" })} className={className ? `g-crumbs ${className}` : "g-crumbs"}>
+    <nav aria-label={/* i18n: Screen reader name of the breadcrumb trail in the top bar (where this screen sits, such as Pages › Home). */ intl.formatMessage({ id: "sry25wj4", defaultMessage: "Breadcrumb" })} className={className ? `g-crumbs ${className}` : "g-crumbs"}>
       {items.map((item, index) => {
         const last = index === items.length - 1;
         return (

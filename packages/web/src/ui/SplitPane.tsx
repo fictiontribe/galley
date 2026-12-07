@@ -239,7 +239,7 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
                 <div className="app-rail">
                   <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={intl.formatMessage(
                       // i18n: Button on a folded pane of the editor: opens it again. {pane} is the pane's name in lower case (form, preview or assistant).
-                      { defaultMessage: "Show {pane}" },
+                      { id: "e0csrxan", defaultMessage: "Show {pane}" },
                       { pane: pane.label.toLocaleLowerCase(intl.locale) },
                     )} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
                   <button type="button" className="app-rail__label" onClick={() => toggle(pane)} tabIndex={-1}>
@@ -261,7 +261,7 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
                   target
                     ? intl.formatMessage(
                         // i18n: Screen reader name of the divider between two panes of the editor, dragged to resize one. {pane} is that pane's name in lower case (form, preview or assistant).
-                        { defaultMessage: "Resize {pane}" },
+                        { id: "rmjh5pcl", defaultMessage: "Resize {pane}" },
                         { pane: target.pane.label.toLocaleLowerCase(intl.locale) },
                       )
                     : undefined

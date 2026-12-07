@@ -99,10 +99,10 @@ export function startSync(): void {
       notify({
         tone: "neutral",
         // i18n: Toast title on a hosted editor that took in versions of the site published elsewhere (its repository). Version is a glossary term.
-        title: intl.formatMessage({ defaultMessage: "Newer versions brought in" }),
+        title: intl.formatMessage({ id: "d4l355u3", defaultMessage: "Newer versions brought in" }),
         body: intl.formatMessage(
           // i18n: Toast under “Newer versions brought in”: how many versions from the site's repository the editor took in.
-          { defaultMessage: "{count, plural, one {# newer version from the repository was brought in.} other {# newer versions from the repository were brought in.}}" },
+          { id: "hqqmcs9o", defaultMessage: "{count, plural, one {# newer version from the repository was brought in.} other {# newer versions from the repository were brought in.}}" },
           { count: event.brought },
         ),
       });
@@ -138,8 +138,12 @@ export function startSync(): void {
 
   // This account has as many windows of the editor open as it may: said once, in the server's words. The window keeps asking.
   subscribe("stream.limit", (event) => {
-    // i18n: Toast title when this browser window stops receiving changes as they happen, because the account has too many windows open; the body is the server's explanation.
-    notify({ tone: "warning", title: currentIntl().formatMessage({ defaultMessage: "Live updates are paused in this window" }), body: event.message });
+    notify({
+      tone: "warning",
+      // i18n: Toast title when this browser window stops receiving changes as they happen, because the account has too many windows open; the body is the server's explanation.
+      title: currentIntl().formatMessage({ id: "x4mh954p", defaultMessage: "Live updates are paused in this window" }),
+      body: event.message,
+    });
   });
 
   onReconnect(() => {

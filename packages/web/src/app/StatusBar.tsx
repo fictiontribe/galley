@@ -16,16 +16,16 @@ import { DeployStatusItem } from "@/features/deploy/DeployStatusItem";
 import { AttentionIndicator } from "@/features/sites/AttentionIndicator";
 
 // i18n: Status bar item while the site's preview isn't running. Preview is a glossary term. Keep it short.
-const PREVIEW_OFF = message({ defaultMessage: "Preview off" });
+const PREVIEW_OFF = message({ id: "wie11qp8", defaultMessage: "Preview off" });
 const PREVIEW_TEXT = {
   idle: PREVIEW_OFF,
   stopped: PREVIEW_OFF,
   // i18n: Status bar item while the preview's dependencies install, before it starts. Keep it short.
-  installing: message({ defaultMessage: "Preparing preview" }),
+  installing: message({ id: "c8iklio0", defaultMessage: "Preparing preview" }),
   // i18n: Status bar item while the preview starts. Keep it short.
-  starting: message({ defaultMessage: "Preview starting" }),
+  starting: message({ id: "gab57948", defaultMessage: "Preview starting" }),
   // i18n: Status bar item when the preview stopped on a problem. Keep it short.
-  error: message({ defaultMessage: "Preview stopped" }),
+  error: message({ id: "nnxsz6dq", defaultMessage: "Preview stopped" }),
 } satisfies Record<Exclude<PreviewState, "ready">, unknown>;
 
 /**
@@ -51,10 +51,16 @@ function PreviewItem({ siteId }: { siteId: string }) {
           <button
             type="button"
             className="app-link-button app-status__action"
-            // i18n: Toast title from the status bar's Details button: the site's preview stopped on a problem; the body is what the site's build reported.
-            onClick={() => notify({ tone: "danger", title: intl.formatMessage({ defaultMessage: "The preview stopped" }), body: detail })}
+            onClick={() =>
+              notify({
+                tone: "danger",
+                // i18n: Toast title from the status bar's Details button: the site's preview stopped on a problem; the body is what the site's build reported.
+                title: intl.formatMessage({ id: "a1xtiz81", defaultMessage: "The preview stopped" }),
+                body: detail,
+              })
+            }
           >
-            {/* i18n: Status bar link-style button beside “Preview stopped”: shows what went wrong. Keep it short. */ intl.formatMessage({ defaultMessage: "Details" })}
+            {/* i18n: Status bar link-style button beside “Preview stopped”: shows what went wrong. Keep it short. */ intl.formatMessage({ id: "l5ff830h", defaultMessage: "Details" })}
           </button>
         </>
       ) : null}
@@ -75,7 +81,7 @@ function ConnectionItem() {
     return (
       <span className="g-statusbar__item app-status--offline" role="status" title={problem ?? undefined}>
         <ProofMark kind="bang" />
-        {/* i18n: Status bar: the app stopped receiving changes as they happen because too many of its windows are open. */ intl.formatMessage({ defaultMessage: "Live updates paused — too many windows open" })}
+        {/* i18n: Status bar: the app stopped receiving changes as they happen because too many of its windows are open. */ intl.formatMessage({ id: "jp9xuue4", defaultMessage: "Live updates paused — too many windows open" })}
       </span>
     );
   }
@@ -84,7 +90,7 @@ function ConnectionItem() {
     return (
       <span className="g-statusbar__item app-status--offline" role="status">
         <ProofMark kind="bang" />
-        {/* i18n: Status bar: nobody used the window for a while, so the app stopped receiving changes as they happen until someone does. */ intl.formatMessage({ defaultMessage: "Live updates paused — move the pointer or press a key to reconnect" })}
+        {/* i18n: Status bar: nobody used the window for a while, so the app stopped receiving changes as they happen until someone does. */ intl.formatMessage({ id: "svrojzkd", defaultMessage: "Live updates paused — move the pointer or press a key to reconnect" })}
       </span>
     );
   }
@@ -95,10 +101,10 @@ function ConnectionItem() {
       {retryIn
         ? intl.formatMessage(
             // i18n: Status bar: the connection to the app's server dropped; the next try is in {seconds} seconds (“s” is the short unit).
-            { defaultMessage: "Live updates paused — reconnecting in {seconds} s" },
+            { id: "eb369ngn", defaultMessage: "Live updates paused — reconnecting in {seconds} s" },
             { seconds: retryIn },
           )
-        : /* i18n: Status bar: the connection to the app's server dropped and the app is trying again. */ intl.formatMessage({ defaultMessage: "Live updates paused — reconnecting" })}
+        : /* i18n: Status bar: the connection to the app's server dropped and the app is trying again. */ intl.formatMessage({ id: "t3dr33vl", defaultMessage: "Live updates paused — reconnecting" })}
     </span>
   );
 }
@@ -116,7 +122,7 @@ function UnsentItem({ siteId }: { siteId: string }) {
       <ProofMark kind="bang" />
       {intl.formatMessage(
         // i18n: Status bar: versions published in this editor that haven't reached the site's host yet. Version is a glossary term.
-        { defaultMessage: "{count, plural, one {# version not sent yet} other {# versions not sent yet}}" },
+        { id: "ahtw0ttk", defaultMessage: "{count, plural, one {# version not sent yet} other {# versions not sent yet}}" },
         { count: ahead },
       )}
       <span aria-hidden="true">·</span>
@@ -130,8 +136,8 @@ function UnsentItem({ siteId }: { siteId: string }) {
         }}
       >
         {sending
-          ? /* i18n: Status bar button while waiting versions are sent to the site's host. */ intl.formatMessage({ defaultMessage: "Sending…" })
-          : /* i18n: Status bar button: send the waiting versions to the site's host now. Keep it short. */ intl.formatMessage({ defaultMessage: "Send now" })}
+          ? /* i18n: Status bar button while waiting versions are sent to the site's host. */ intl.formatMessage({ id: "pegqkhvx", defaultMessage: "Sending…" })
+          : /* i18n: Status bar button: send the waiting versions to the site's host now. Keep it short. */ intl.formatMessage({ id: "vas2a945", defaultMessage: "Send now" })}
       </button>
     </span>
   );
@@ -151,7 +157,7 @@ function WaitingItem({ siteId }: { siteId: string }) {
   return (
     <Link className="g-statusbar__item app-status--waiting" to={`/sites/${encodeURIComponent(siteId)}/history`}>
       <ProofMark kind="bang" />
-      {/* i18n: Status bar link to Version history on a hosted editor: the site's repository has versions this editor hasn't brought in. */ intl.formatMessage({ defaultMessage: "Newer versions are waiting" })}
+      {/* i18n: Status bar link to Version history on a hosted editor: the site's repository has versions this editor hasn't brought in. */ intl.formatMessage({ id: "w688vgd2", defaultMessage: "Newer versions are waiting" })}
     </Link>
   );
 }
@@ -167,12 +173,12 @@ export function SiteStatusBar({ siteId }: { siteId: string }) {
           {saidAsDate(lastCommit.date)
             ? intl.formatMessage(
                 // i18n: Status bar: when the site was last published. {date} is a date and time, such as “12 Mar, 14:05”.
-                { defaultMessage: "Last published {date}" },
+                { id: "ocv1qucq", defaultMessage: "Last published {date}" },
                 { date: relativeTime(lastCommit.date) },
               )
             : intl.formatMessage(
                 // i18n: Status bar: when the site was last published. {when} is a time just past, such as “2 min ago” or “yesterday”.
-                { defaultMessage: "Last published {when}" },
+                { id: "h4nx7iaf", defaultMessage: "Last published {when}" },
                 { when: relativeTime(lastCommit.date) },
               )}
         </span>

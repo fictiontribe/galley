@@ -77,11 +77,11 @@ export function isApiFailure(value: unknown): value is ApiFailure {
 
 /* i18n: Error message when the app itself failed (not its server), under the error's title. The
    raw error is under Technical details. */
-const SCREEN_FAILED = message({ defaultMessage: "This screen ran into a problem it couldn’t recover from." });
+const SCREEN_FAILED = message({ id: "p1yvur62", defaultMessage: "This screen ran into a problem it couldn’t recover from." });
 
 /* i18n: Error message when the app can't reach its own server (it runs on this computer or the
    editor's host), under the error's title. */
-export const SERVER_UNREACHABLE = message({ defaultMessage: "Can’t reach the app’s server. Check that it’s still running, then try again." });
+export const SERVER_UNREACHABLE = message({ id: "qlasqp0o", defaultMessage: "Can’t reach the app’s server. Check that it’s still running, then try again." });
 
 /** Turn any thrown value into something with a plain message and optional detail. */
 export function errorShape(error: unknown): GalleyErrorShape {
@@ -207,8 +207,8 @@ async function readError(route: string, response: Response): Promise<ApiFailure>
       code: response.status === 404 ? "not-found" : response.status === 401 ? "unauthorized" : "internal",
       message:
         response.status === 404
-          ? /* i18n: Error message when the app's server doesn't recognise a request (the app and its server are different versions), under the error's title. */ currentIntl().formatMessage({ defaultMessage: "The app’s server doesn’t know this request. It may be an older version." })
-          : /* i18n: Error message when the app's server failed a request without saying why, under the error's title. */ currentIntl().formatMessage({ defaultMessage: "The app’s server couldn’t finish this request. Your work is safe." }),
+          ? /* i18n: Error message when the app's server doesn't recognise a request (the app and its server are different versions), under the error's title. */ currentIntl().formatMessage({ id: "sfbepy38", defaultMessage: "The app’s server doesn’t know this request. It may be an older version." })
+          : /* i18n: Error message when the app's server failed a request without saying why, under the error's title. */ currentIntl().formatMessage({ id: "gnsywfnc", defaultMessage: "The app’s server couldn’t finish this request. Your work is safe." }),
       // i18n-ignore: raw detail for a developer, shown under Technical details as it is.
       detail: `${route} → HTTP ${response.status} ${response.statusText}`,
       status: response.status,

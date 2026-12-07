@@ -8,12 +8,21 @@ import { useChangeName } from "@/features/proof/useNames";
 import { Badge, ChangeCount, type BadgeTone } from "@/ui";
 
 const STATUS: Record<FileChange["status"], { label: Descriptor; tone: BadgeTone }> = {
-  // i18n: Badge on a file waiting to be published that is new (on Site home's list of waiting changes). Keep it short.
-  added: { label: message({ defaultMessage: "New" }), tone: "insert" },
-  // i18n: Badge on a file waiting to be published that was changed (on Site home's list of waiting changes). Keep it short.
-  modified: { label: message({ defaultMessage: "Edited" }), tone: "change" },
-  // i18n: Badge on a file waiting to be published that was deleted (on Site home's list of waiting changes). Keep it short.
-  deleted: { label: message({ defaultMessage: "Deleted" }), tone: "delete" },
+  added: {
+    // i18n: Badge on a file waiting to be published that is new (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "hfsldppz", defaultMessage: "New" }),
+    tone: "insert",
+  },
+  modified: {
+    // i18n: Badge on a file waiting to be published that was changed (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "um493bde", defaultMessage: "Edited" }),
+    tone: "change",
+  },
+  deleted: {
+    // i18n: Badge on a file waiting to be published that was deleted (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "xrrym0da", defaultMessage: "Deleted" }),
+    tone: "delete",
+  },
 };
 
 export interface FileChangeRowProps {

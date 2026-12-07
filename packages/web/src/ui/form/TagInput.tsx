@@ -50,10 +50,10 @@ export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder,
           label
             ? intl.formatMessage(
                 // i18n: Screen reader name of the chips already chosen in a tag field (such as a post's tags). {field} is the field's name.
-                { defaultMessage: "{field}: chosen" },
+                { id: "ep39xukb", defaultMessage: "{field}: chosen" },
                 { field: label },
               )
-            : /* i18n: Screen reader name of the chips already chosen in a tag field (such as a post's tags). */ intl.formatMessage({ defaultMessage: "Chosen" })
+            : /* i18n: Screen reader name of the chips already chosen in a tag field (such as a post's tags). */ intl.formatMessage({ id: "f7plzdyf", defaultMessage: "Chosen" })
         }
       >
         {tags.map((tag, index) => (
@@ -61,7 +61,7 @@ export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder,
             <span>{tag}</span>
             <button type="button" className="app-tags__remove" aria-label={intl.formatMessage(
                 // i18n: Screen reader label of the × on a chip in a tag field: removes that tag. {tag} is the tag as typed.
-                { defaultMessage: "Remove {tag}" },
+                { id: "lrow42h8", defaultMessage: "Remove {tag}" },
                 { tag },
               )} onClick={() => onRemove(index)}>
               <Icon name="close" />
@@ -77,7 +77,7 @@ export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder,
         aria-label={field ? undefined : label}
         list={offered.length > 0 ? listId : undefined}
         value={typed}
-        placeholder={tags.length === 0 ? (placeholder ?? /* i18n: Placeholder of an empty tag field (such as a post's tags): type a tag here. Keep it short. */ intl.formatMessage({ defaultMessage: "Add…" })) : undefined}
+        placeholder={tags.length === 0 ? (placeholder ?? /* i18n: Placeholder of an empty tag field (such as a post's tags): type a tag here. Keep it short. */ intl.formatMessage({ id: "vbzdpufs", defaultMessage: "Add…" })) : undefined}
         onChange={(event) => {
           const next = event.target.value;
           const native = event.nativeEvent;

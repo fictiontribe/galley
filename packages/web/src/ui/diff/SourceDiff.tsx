@@ -14,10 +14,12 @@ export interface SourceDiffProps {
 }
 
 function range(intl: IntlShape, start: number, lines: number): string {
-  // i18n: Heading over one changed line of a file's code, with its line number.
-  if (lines <= 1) return intl.formatMessage({ defaultMessage: "Line {line}" }, { line: start });
+  if (lines <= 1) {
+    // i18n: Heading over one changed line of a file's code, with its line number.
+    return intl.formatMessage({ id: "kqiadb5g", defaultMessage: "Line {line}" }, { line: start });
+  }
   // i18n: Heading over a run of changed lines of a file's code: the first and last line numbers.
-  return intl.formatMessage({ defaultMessage: "Lines {first}–{last}" }, { first: start, last: start + lines - 1 });
+  return intl.formatMessage({ id: "m2k5lro5", defaultMessage: "Lines {first}–{last}" }, { first: start, last: start + lines - 1 });
 }
 
 /** A file's changed lines with numbers, proof-marked: carets on what was added, strikes on what was removed. */
@@ -34,7 +36,7 @@ export function SourceDiff({ hunks, label, className }: SourceDiffProps) {
             <span className="g-sr">
               {intl.formatMessage(
                 // i18n: What a screen reader hears for the heading over changed lines of a file's code. {lines} is that heading (“Line 4” or “Lines 4–9”); {file} names the changes, such as “Lines changed in index.md”.
-                { defaultMessage: "{lines} of {file}" },
+                { id: "tpsxz2xk", defaultMessage: "{lines} of {file}" },
                 { lines: range(intl, hunk.newStart || hunk.oldStart, Math.max(hunk.newLines, 1)), file: label },
               )}
             </span>
@@ -47,10 +49,10 @@ export function SourceDiff({ hunks, label, className }: SourceDiffProps) {
           </colgroup>
           <thead className="g-sr">
             <tr>
-              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's number before the change. */ intl.formatMessage({ defaultMessage: "Before" })}</th>
-              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's number after the change. */ intl.formatMessage({ defaultMessage: "After" })}</th>
-              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: whether the line was added or removed. */ intl.formatMessage({ defaultMessage: "Change" })}</th>
-              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's text. */ intl.formatMessage({ defaultMessage: "Text" })}</th>
+              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's number before the change. */ intl.formatMessage({ id: "bsiuww38", defaultMessage: "Before" })}</th>
+              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's number after the change. */ intl.formatMessage({ id: "wdr84m4f", defaultMessage: "After" })}</th>
+              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: whether the line was added or removed. */ intl.formatMessage({ id: "yejjbw8d", defaultMessage: "Change" })}</th>
+              <th scope="col">{/* i18n: Screen reader column header in a table of a file's changed lines: the line's text. */ intl.formatMessage({ id: "bg5lmau3", defaultMessage: "Text" })}</th>
             </tr>
           </thead>
           <tbody>
@@ -59,8 +61,8 @@ export function SourceDiff({ hunks, label, className }: SourceDiffProps) {
                 <td className="ui-source__num">{line.oldNumber ?? ""}</td>
                 <td className="ui-source__num">{line.newNumber ?? ""}</td>
                 <td className="ui-source__mark">
-                  {line.type === "add" ? <ProofMark kind="caret" tone="insert" label={/* i18n: Screen reader label of the mark beside a line added to a file's code. */ intl.formatMessage({ defaultMessage: "Added line" })} /> : null}
-                  {line.type === "del" ? <ProofMark kind="dele" tone="delete" label={/* i18n: Screen reader label of the mark beside a line removed from a file's code. */ intl.formatMessage({ defaultMessage: "Removed line" })} /> : null}
+                  {line.type === "add" ? <ProofMark kind="caret" tone="insert" label={/* i18n: Screen reader label of the mark beside a line added to a file's code. */ intl.formatMessage({ id: "mi1cp8l9", defaultMessage: "Added line" })} /> : null}
+                  {line.type === "del" ? <ProofMark kind="dele" tone="delete" label={/* i18n: Screen reader label of the mark beside a line removed from a file's code. */ intl.formatMessage({ id: "q4bq4o8q", defaultMessage: "Removed line" })} /> : null}
                 </td>
                 <td className="ui-source__text">
                   {parts ? (

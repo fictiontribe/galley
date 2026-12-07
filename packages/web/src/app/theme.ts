@@ -70,7 +70,7 @@ export function chooseTheme(next: ThemeSetting): void {
       notify({
         tone: "danger",
         // i18n: Toast title when choosing light, dark or the computer's appearance couldn't be saved; the body is the reason.
-        title: currentIntl().formatMessage({ defaultMessage: "Couldn’t save the appearance" }),
+        title: currentIntl().formatMessage({ id: "l87f3p48", defaultMessage: "Couldn’t save the appearance" }),
         body: errorShape(caught).message,
       });
     }

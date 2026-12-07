@@ -27,7 +27,7 @@ export function ChangeCount({ additions = 0, deletions = 0, changes = 0, classNa
           <span className="g-sr">
             {intl.formatMessage(
               // i18n: Screen reader text of the tally beside a changed file (in Proof and on Site home): lines added to its code.
-              { defaultMessage: "{count, plural, one {# line added} other {# lines added}}" },
+              { id: "oa36rium", defaultMessage: "{count, plural, one {# line added} other {# lines added}}" },
               { count: additions },
             )}
           </span>
@@ -40,7 +40,7 @@ export function ChangeCount({ additions = 0, deletions = 0, changes = 0, classNa
           <span className="g-sr">
             {intl.formatMessage(
               // i18n: Screen reader text of the tally beside a changed file (in Proof and on Site home): lines removed from its code.
-              { defaultMessage: "{count, plural, one {# line removed} other {# lines removed}}" },
+              { id: "wehutrz9", defaultMessage: "{count, plural, one {# line removed} other {# lines removed}}" },
               { count: deletions },
             )}
           </span>
@@ -53,7 +53,7 @@ export function ChangeCount({ additions = 0, deletions = 0, changes = 0, classNa
           <span className="g-sr">
             {intl.formatMessage(
               // i18n: Screen reader text of the tally beside a changed file: lines changed or moved in its code.
-              { defaultMessage: "{count, plural, one {# line changed} other {# lines changed}}" },
+              { id: "uybvbdpo", defaultMessage: "{count, plural, one {# line changed} other {# lines changed}}" },
               { count: changes },
             )}
           </span>

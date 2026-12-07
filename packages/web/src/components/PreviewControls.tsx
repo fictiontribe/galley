@@ -16,17 +16,17 @@ export function PreviewActions({ siteId, size = "sm" }: { siteId: string; size?:
       notify({
         tone: "danger",
         // i18n: Toast title when the site's preview (its own dev server) fails to start; the body is the reason. Preview is a glossary term.
-        title: intl.formatMessage({ defaultMessage: "Couldn’t start the preview" }),
+        title: intl.formatMessage({ id: "wpim8p2d", defaultMessage: "Couldn’t start the preview" }),
         body: errorShape(error).message,
         detail: errorShape(error).detail,
       }),
     );
 
   return (
-    <Button size={size} variant="secondary" icon="play" busy={pending === "start"} busyLabel={/* i18n: The Start preview button while the preview starts. Keep it short. */ intl.formatMessage({ defaultMessage: "Starting" })} onClick={() => void act(state === "error" ? "restart" : "start")}>
+    <Button size={size} variant="secondary" icon="play" busy={pending === "start"} busyLabel={/* i18n: The Start preview button while the preview starts. Keep it short. */ intl.formatMessage({ id: "dbkmldnn", defaultMessage: "Starting" })} onClick={() => void act(state === "error" ? "restart" : "start")}>
       {state === "error"
-        ? /* i18n: Button that starts the site's preview again after it stopped on a problem. Preview is a glossary term. Keep it short. */ intl.formatMessage({ defaultMessage: "Restart preview" })
-        : /* i18n: Button that starts the site's preview (its own dev server) when it isn't running. Preview is a glossary term. Keep it short. */ intl.formatMessage({ defaultMessage: "Start preview" })}
+        ? /* i18n: Button that starts the site's preview again after it stopped on a problem. Preview is a glossary term. Keep it short. */ intl.formatMessage({ id: "jwwpxf71", defaultMessage: "Restart preview" })
+        : /* i18n: Button that starts the site's preview (its own dev server) when it isn't running. Preview is a glossary term. Keep it short. */ intl.formatMessage({ id: "lzai2n8u", defaultMessage: "Start preview" })}
     </Button>
   );
 }

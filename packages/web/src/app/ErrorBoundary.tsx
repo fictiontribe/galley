@@ -40,16 +40,16 @@ function ScreenCrashed({ error, onRetry }: { error: unknown; onRetry: () => void
     <div className="app-screen app-screen--center">
       <ErrorState
         // i18n: Error title when a screen crashed while showing; the rest of the app keeps working.
-        title={intl.formatMessage({ defaultMessage: "This screen couldn’t be shown" })}
+        title={intl.formatMessage({ id: "svouhgq8", defaultMessage: "This screen couldn’t be shown" })}
         error={error}
         // i18n: Under “This screen couldn’t be shown”. Reload screen and Go back are the buttons below it.
-        message={intl.formatMessage({ defaultMessage: "Your changes are safe — nothing was lost. Reload the screen, or go back and try again." })}
+        message={intl.formatMessage({ id: "k1u1m5um", defaultMessage: "Your changes are safe — nothing was lost. Reload the screen, or go back and try again." })}
         onRetry={onRetry}
         // i18n: Button under “This screen couldn’t be shown”: shows the screen again. Keep it short.
-        retryLabel={intl.formatMessage({ defaultMessage: "Reload screen" })}
+        retryLabel={intl.formatMessage({ id: "yewok7p9", defaultMessage: "Reload screen" })}
         actions={
           <Button size="sm" variant="quiet" onClick={() => window.history.back()}>
-            {/* i18n: Button under “This screen couldn’t be shown”: back to the previous screen. Keep it short. */ intl.formatMessage({ defaultMessage: "Go back" })}
+            {/* i18n: Button under “This screen couldn’t be shown”: back to the previous screen. Keep it short. */ intl.formatMessage({ id: "t7kt58c7", defaultMessage: "Go back" })}
           </Button>
         }
       />

@@ -191,7 +191,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button ref={cancel} variant="secondary" onClick={onClose} disabled={busy}>
-            {cancelLabel ?? /* i18n: The safe button of a confirmation (such as Discard 3 changes?): closes it and changes nothing. Keep it short. */ intl.formatMessage({ defaultMessage: "Keep editing" })}
+            {cancelLabel ?? /* i18n: The safe button of a confirmation (such as Discard 3 changes?): closes it and changes nothing. Keep it short. */ intl.formatMessage({ id: "x1299p88", defaultMessage: "Keep editing" })}
           </Button>
           <Button variant={tone} onClick={confirm} busy={busy} busyLabel={busyLabel}>
             {confirmLabel}
@@ -199,7 +199,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      {error ? <ErrorState compact error={error} title={errorTitle ?? /* i18n: Error title in a confirmation whose action failed, when the screen gave no more specific one. */ intl.formatMessage({ defaultMessage: "That didn’t work" })} /> : null}
+      {error ? <ErrorState compact error={error} title={errorTitle ?? /* i18n: Error title in a confirmation whose action failed, when the screen gave no more specific one. */ intl.formatMessage({ id: "sr490cti", defaultMessage: "That didn’t work" })} /> : null}
     </Dialog>
   );
 }

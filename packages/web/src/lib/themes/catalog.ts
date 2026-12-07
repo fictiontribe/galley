@@ -30,15 +30,15 @@ export const COMMUNITY_THEMES: ThemeFile[] = Object.values(COMMUNITY_FILES)
 
 const ORIGIN_MESSAGES = {
   // i18n: Where a theme in the list comes from: it is one of the app's own (Quiet, Plate, Desk).
-  builtin: message({ defaultMessage: "Comes with the app" }),
+  builtin: message({ id: "wcyp3vw8", defaultMessage: "Comes with the app" }),
   // i18n: Where a theme in the list comes from: shared by other people in Galley's community folder.
-  community: message({ defaultMessage: "From the community" }),
+  community: message({ id: "t9wga2jg", defaultMessage: "From the community" }),
   // i18n: Where a theme in the list comes from: saved on this editor for everyone who signs in to it.
-  saved: message({ defaultMessage: "Saved for everyone here" }),
+  saved: message({ id: "thbpdf0z", defaultMessage: "Saved for everyone here" }),
   // i18n: Where a theme in the list comes from: added by a plugin.
-  plugin: message({ defaultMessage: "From a plugin" }),
+  plugin: message({ id: "vhmkx2lc", defaultMessage: "From a plugin" }),
   // i18n: Where a theme in the list comes from: saved by the person signed in, for themselves only.
-  mine: message({ defaultMessage: "Saved for me" }),
+  mine: message({ id: "r0xmtrnw", defaultMessage: "Saved for me" }),
 } satisfies Record<ThemeOrigin, Descriptor>;
 
 /** Where each theme comes from, in words. Each reads in the language showing when it is read. */

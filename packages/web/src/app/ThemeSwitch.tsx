@@ -54,7 +54,7 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
   useEffect(() => stopHold, []);
 
   // i18n: Heading of the appearance switch's menu (light, dark or the computer's), and the menu's name for screen readers. Appearance is not a theme.
-  const appearance = intl.formatMessage({ defaultMessage: "Appearance" });
+  const appearance = intl.formatMessage({ id: "skgtm0ba", defaultMessage: "Appearance" });
   const items: MenuItem[] = [
     { kind: "heading", id: "heading", label: appearance },
     ...THEME_OPTIONS.map((option) => ({ id: option.value, label: option.label, icon: THEME_ICON[option.value], current: theme === option.value, onSelect: () => chooseTheme(option.value) })),
@@ -81,8 +81,8 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
                   <span>{label}</span>
                   <span className="app-theme-switch__more">
                     {matching
-                      ? /* i18n: Second line of the appearance switch's tooltip while the app follows the computer's light or dark setting. ↓ is the down arrow key. */ intl.formatMessage({ defaultMessage: "Matching your system now. Hold, right-click or press ↓ for more choices" })
-                      : /* i18n: Second line of the appearance switch's tooltip. ↓ is the down arrow key. */ intl.formatMessage({ defaultMessage: "Hold, right-click or press ↓ for more choices" })}
+                      ? /* i18n: Second line of the appearance switch's tooltip while the app follows the computer's light or dark setting. ↓ is the down arrow key. */ intl.formatMessage({ id: "qlaj9zj4", defaultMessage: "Matching your system now. Hold, right-click or press ↓ for more choices" })
+                      : /* i18n: Second line of the appearance switch's tooltip. ↓ is the down arrow key. */ intl.formatMessage({ id: "bn3rgt2n", defaultMessage: "Hold, right-click or press ↓ for more choices" })}
                   </span>
                 </span>
               }
@@ -129,8 +129,8 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
       />
       <span id={descriptionId} className="g-sr">
         {matching
-          ? /* i18n: Screen reader description of the appearance switch while the app follows the computer's setting. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ defaultMessage: "Matching your system now. Press the down arrow, hold, or right-click for Light, Dark and Match my system." })
-          : /* i18n: Screen reader description of the appearance switch. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ defaultMessage: "Press the down arrow, hold, or right-click for Light, Dark and Match my system." })}
+          ? /* i18n: Screen reader description of the appearance switch while the app follows the computer's setting. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ id: "ik7i31d6", defaultMessage: "Matching your system now. Press the down arrow, hold, or right-click for Light, Dark and Match my system." })
+          : /* i18n: Screen reader description of the appearance switch. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ id: "r0x5poqt", defaultMessage: "Press the down arrow, hold, or right-click for Light, Dark and Match my system." })}
       </span>
     </>
   );

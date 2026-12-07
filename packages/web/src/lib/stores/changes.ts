@@ -64,20 +64,20 @@ export const useChanges = create<ChangesStore>((set, get) => {
           title: one
             ? intl.formatMessage(
                 // i18n: Toast title after discarding changes: an image or file uploaded to the site's storage bucket is no longer used by any page. {name} is its file name.
-                { defaultMessage: "{name} isn’t used any more" },
+                { id: "wmv75b5e", defaultMessage: "{name} isn’t used any more" },
                 { name: one.name },
               )
             : intl.formatMessage(
                 // i18n: Toast title after discarding changes: files uploaded to the site's storage bucket that no page uses any more (always more than one).
-                { defaultMessage: "{count, plural, one {# upload isn’t used any more} other {# uploads aren’t used any more}}" },
+                { id: "ecv3uj0j", defaultMessage: "{count, plural, one {# upload isn’t used any more} other {# uploads aren’t used any more}}" },
                 { count: orphaned.length },
               ),
           // i18n: Toast after discarding changes, about uploads no page uses any more (one or more): they stay public in the storage bucket until removed.
-          body: intl.formatMessage({ defaultMessage: "They stay in the bucket, public at their addresses, until you remove them." }),
+          body: intl.formatMessage({ id: "l9mt8y0t", defaultMessage: "They stay in the bucket, public at their addresses, until you remove them." }),
           action: {
             label: one
-              ? /* i18n: Toast button: delete the one unused upload from the storage bucket. Keep it short. */ intl.formatMessage({ defaultMessage: "Remove it" })
-              : /* i18n: Toast button: delete the unused uploads from the storage bucket. Keep it short. */ intl.formatMessage({ defaultMessage: "Remove them" }),
+              ? /* i18n: Toast button: delete the one unused upload from the storage bucket. Keep it short. */ intl.formatMessage({ id: "qi2bp52u", defaultMessage: "Remove it" })
+              : /* i18n: Toast button: delete the unused uploads from the storage bucket. Keep it short. */ intl.formatMessage({ id: "ws4vcej7", defaultMessage: "Remove them" }),
             onClick: () =>
               void api("POST /api/sites/:siteId/media/storage/delete", { params: { siteId }, body: { paths: orphaned.map((item) => item.path) } }).then(
                 async (result) => {
@@ -85,17 +85,22 @@ export const useChanges = create<ChangesStore>((set, get) => {
                     tone: "neutral",
                     title:
                       result.deleted.length === 1
-                        ? /* i18n: Toast title after one unused upload was deleted from the site's storage bucket. */ currentIntl().formatMessage({ defaultMessage: "Removed from the bucket" })
+                        ? /* i18n: Toast title after one unused upload was deleted from the site's storage bucket. */ currentIntl().formatMessage({ id: "dlsp04bm", defaultMessage: "Removed from the bucket" })
                         : currentIntl().formatMessage(
                             // i18n: Toast title after unused uploads were deleted from the site's storage bucket: how many.
-                            { defaultMessage: "{count, plural, one {# removed from the bucket} other {# removed from the bucket}}" },
+                            { id: "ws7erdad", defaultMessage: "{count, plural, one {# removed from the bucket} other {# removed from the bucket}}" },
                             { count: result.deleted.length },
                           ),
                   });
                   await get().refresh();
                 },
-                // i18n: Toast title when deleting unused uploads from the site's storage bucket failed; the body is the reason.
-                (error: unknown) => notify({ tone: "danger", title: currentIntl().formatMessage({ defaultMessage: "Couldn’t remove them" }), body: errorShape(error).message })
+                (error: unknown) =>
+                  notify({
+                    tone: "danger",
+                    // i18n: Toast title when deleting unused uploads from the site's storage bucket failed; the body is the reason.
+                    title: currentIntl().formatMessage({ id: "vl5jhwdx", defaultMessage: "Couldn’t remove them" }),
+                    body: errorShape(error).message,
+                  })
               ),
           },
         });

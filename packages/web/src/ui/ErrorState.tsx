@@ -39,7 +39,7 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel,
         {body ? <p className="app-error__body">{body}</p> : null}
         {raw ? (
           <details className="app-details">
-            <summary>{/* i18n: Folded part under an error message that holds the raw error text, for a developer. */ intl.formatMessage({ defaultMessage: "Technical details" })}</summary>
+            <summary>{/* i18n: Folded part under an error message that holds the raw error text, for a developer. */ intl.formatMessage({ id: "uw5uo1av", defaultMessage: "Technical details" })}</summary>
             <pre className="app-error__detail">{raw}</pre>
             <Button
               size="sm"
@@ -50,8 +50,8 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel,
               }}
             >
               {copied
-                ? /* i18n: The Copy details button once the raw error text is on the clipboard. Keep it short. */ intl.formatMessage({ defaultMessage: "Copied" })
-                : /* i18n: Button under Technical details: copies the raw error text to the clipboard. Keep it short. */ intl.formatMessage({ defaultMessage: "Copy details" })}
+                ? /* i18n: The Copy details button once the raw error text is on the clipboard. Keep it short. */ intl.formatMessage({ id: "jprzoun2", defaultMessage: "Copied" })
+                : /* i18n: Button under Technical details: copies the raw error text to the clipboard. Keep it short. */ intl.formatMessage({ id: "ke7myhyc", defaultMessage: "Copy details" })}
             </Button>
           </details>
         ) : null}
@@ -59,7 +59,7 @@ export function ErrorState({ title, error, message, detail, onRetry, retryLabel,
           <div className="app-error__actions">
             {onRetry ? (
               <Button size="sm" variant="secondary" icon="refresh" onClick={onRetry}>
-                {retryLabel ?? /* i18n: Button under an error message: tries what failed again. Keep it short. */ intl.formatMessage({ defaultMessage: "Try again" })}
+                {retryLabel ?? /* i18n: Button under an error message: tries what failed again. Keep it short. */ intl.formatMessage({ id: "n33014zv", defaultMessage: "Try again" })}
               </Button>
             ) : null}
             {actions}

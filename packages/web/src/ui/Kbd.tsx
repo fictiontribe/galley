@@ -2,16 +2,19 @@ import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
+// i18n: The Control key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
+const CTRL = message({ id: "aplclpqt", defaultMessage: "Ctrl" });
+// i18n: The Alt key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
+const ALT = message({ id: "a90fdm5x", defaultMessage: "Alt" });
+
 /** Symbols read the same everywhere; the names printed on keys are words a language may print its own way. */
 const NAMES: Record<string, string | Descriptor> = {
-  // i18n: The Control key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
-  mod: IS_MAC ? "⌘" : message({ defaultMessage: "Ctrl" }),
+  mod: IS_MAC ? "⌘" : CTRL,
   shift: "⇧",
-  // i18n: The Alt key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
-  alt: IS_MAC ? "⌥" : message({ defaultMessage: "Alt" }),
+  alt: IS_MAC ? "⌥" : ALT,
   enter: "↵",
   // i18n: The Escape key as printed on keyboards, in keyboard shortcuts. Keep it as short as the key's label.
-  escape: message({ defaultMessage: "Esc" }),
+  escape: message({ id: "z5hos0gc", defaultMessage: "Esc" }),
   up: "↑",
   down: "↓",
 };

@@ -5,6 +5,30 @@
 # (src/features/proof). Add an area in the same change that moves its text out. List a folder only
 # once every file in it is converted; until then, list the converted files.
 src/features/language
+# src/app but Sidebar.tsx, CommandPalette.tsx and routes.tsx, which #143 rewrites.
+src/app/ActivityTray.tsx
+src/app/App.tsx
+src/app/Boot.tsx
+src/app/BrandEffects.tsx
+src/app/ErrorBoundary.tsx
+src/app/Frames.tsx
+src/app/StatusBar.tsx
+src/app/ThemeSwitch.tsx
 src/app/TopBar.tsx
+src/app/chrome.ts
+src/app/language.ts
+src/app/look.ts
+src/app/nav.ts
+src/app/rail.ts
+src/app/theme.ts
+src/app/title.ts
+src/components
+src/features/editor
 src/features/proof/ProofScreen.tsx
-src/screens/site-settings/SiteSettingsScreen.tsx
+src/features/sites
+src/features/wizard
+# lib/may.ts and lib/where.ts still give English pieces (who publishes, where things are kept) to
+# sentences in other areas; those sentences become whole messages as their areas move.
+src/lib
+src/screens
+src/ui

@@ -34,9 +34,9 @@ interface MarkWords {
 function markWords(intl: IntlShape): MarkWords {
   return {
     // i18n: Screen reader word before text that was added, inside a proofed change (the text follows after a space).
-    added: intl.formatMessage({ defaultMessage: "Added:" }),
+    added: intl.formatMessage({ id: "jk9fwjyw", defaultMessage: "Added:" }),
     // i18n: Screen reader word before text that was removed, inside a proofed change (the text follows after a space).
-    removed: intl.formatMessage({ defaultMessage: "Removed:" }),
+    removed: intl.formatMessage({ id: "wzz1kiqm", defaultMessage: "Removed:" }),
   };
 }
 
@@ -109,7 +109,7 @@ function Gap({ words }: { words: number }) {
       className="ui-proof__gap"
       title={intl.formatMessage(
         // i18n: Tooltip of the “…” that stands for unchanged words left out of a proofed change.
-        { defaultMessage: "{count, plural, one {# unchanged word} other {# unchanged words}}" },
+        { id: "goa0v89f", defaultMessage: "{count, plural, one {# unchanged word} other {# unchanged words}}" },
         { count: words },
       )}
     >
@@ -117,7 +117,7 @@ function Gap({ words }: { words: number }) {
       <span className="g-sr">
         {intl.formatMessage(
           // i18n: What a screen reader hears for the “…” that stands for unchanged words left out of a proofed change, in brackets.
-          { defaultMessage: "{count, plural, one {(# unchanged word)} other {(# unchanged words)}}" },
+          { id: "tx0cf3kk", defaultMessage: "{count, plural, one {(# unchanged word)} other {(# unchanged words)}}" },
           { count: words },
         )}
       </span>

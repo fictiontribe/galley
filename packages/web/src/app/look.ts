@@ -169,7 +169,7 @@ export function chooseLook(id: string, theme?: ThemeFile): void {
       notify({
         tone: "danger",
         // i18n: Toast title when choosing a theme (Quiet, Plate, Desk or one someone made) couldn't be saved; the body is the reason.
-        title: currentIntl().formatMessage({ defaultMessage: "Couldn’t use that theme" }),
+        title: currentIntl().formatMessage({ id: "leyszn3r", defaultMessage: "Couldn’t use that theme" }),
         body: errorShape(caught).message,
       });
     }

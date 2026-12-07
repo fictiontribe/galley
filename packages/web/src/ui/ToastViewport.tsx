@@ -59,7 +59,7 @@ function ToastItem({ toast }: { toast: Toast }) {
             </Button>
           ) : null,
         )}
-        <IconButton icon="close" label={/* i18n: Screen reader label of the close button on a notification (toast). */ intl.formatMessage({ defaultMessage: "Dismiss" })} onClick={() => dismiss(toast.id)} tooltip={false} />
+        <IconButton icon="close" label={/* i18n: Screen reader label of the close button on a notification (toast). */ intl.formatMessage({ id: "jc36sv13", defaultMessage: "Dismiss" })} onClick={() => dismiss(toast.id)} tooltip={false} />
       </div>
       {toast.body ? (
         <span className="g-toast__body" id={`${id}body`}>
@@ -68,7 +68,7 @@ function ToastItem({ toast }: { toast: Toast }) {
       ) : null}
       {toast.detail ? (
         <details className="g-toast__body app-details">
-          <summary>{/* i18n: Folded part under an error message that holds the raw error text, for a developer. */ intl.formatMessage({ defaultMessage: "Technical details" })}</summary>
+          <summary>{/* i18n: Folded part under an error message that holds the raw error text, for a developer. */ intl.formatMessage({ id: "mn9478ek", defaultMessage: "Technical details" })}</summary>
           <pre className="app-error__detail">{toast.detail}</pre>
         </details>
       ) : null}
@@ -123,7 +123,7 @@ export function ToastViewport({ children }: ToastViewportProps) {
   const placeOf = (toast: Toast) => (toast.focus && toast.action ? "focus" : toast.tone === "danger" ? "assertive" : "polite");
   const list = (place: ReturnType<typeof placeOf>) => toasts.filter((toast) => placeOf(toast) === place).map((toast) => <ToastItem key={toast.id} toast={toast} />);
   return (
-    <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label={/* i18n: Screen reader name of the corner where notifications (toasts) appear. */ intl.formatMessage({ defaultMessage: "Notifications" })}>
+    <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label={/* i18n: Screen reader name of the corner where notifications (toasts) appear. */ intl.formatMessage({ id: "k67io0ct", defaultMessage: "Notifications" })}>
       {children}
       <div className="app-toast-list" aria-live="assertive">
         {list("assertive")}

@@ -236,9 +236,9 @@ export function dirName(path: string): string {
 
 /* i18n: What the site's own settings file (galley.config.json) is called wherever a person reads
    it: in Proof, a publish note, the editor. The same words as the Site settings screen. */
-const SITE_SETTINGS_NAME = message({ defaultMessage: "Site settings" });
+const SITE_SETTINGS_NAME = message({ id: "dqg64kde", defaultMessage: "Site settings" });
 // i18n: The name of a site's front page wherever the app lists pages (Proof, Site home, the editor).
-const HOME_PAGE = message({ defaultMessage: "Home page" });
+const HOME_PAGE = message({ id: "a6q0ayvd", defaultMessage: "Home page" });
 
 /**
  * What the site's own settings file (galley.config.json, at the site's root) is called wherever a person reads it.
@@ -255,8 +255,10 @@ export const SITE_SETTINGS_LABEL = "Site settings";
 export function friendlyLabel(path: string): string {
   if (path === PRODUCT.configFile) return currentIntl().formatMessage(SITE_SETTINGS_NAME);
   const name = fileName(path).replace(/\.[^.]+$/, "");
-  // i18n: The name of a page whose file is the index of its folder (the front page of the site or of a section), when it has no title of its own.
-  if (name === "index" || name === "") return currentIntl().formatMessage({ defaultMessage: "Home" });
+  if (name === "index" || name === "") {
+    // i18n: The name of a page whose file is the index of its folder (the front page of the site or of a section), when it has no title of its own.
+    return currentIntl().formatMessage({ id: "b34tde9r", defaultMessage: "Home" });
+  }
   const words = name.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

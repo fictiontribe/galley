@@ -49,11 +49,11 @@ export type EditKind = "edited" | "new" | "moved";
 
 const EDIT_WORDS = {
   // i18n: Beside a field or a card that differs from the live site: it was changed. Keep it short.
-  edited: message({ defaultMessage: "Edited" }),
+  edited: message({ id: "mgdj1p4k", defaultMessage: "Edited" }),
   // i18n: Beside a field or a card that isn't on the live site yet: it was added. Keep it short.
-  new: message({ defaultMessage: "New" }),
+  new: message({ id: "ekywba59", defaultMessage: "New" }),
   // i18n: Beside a card that changed place since the live site. Keep it short.
-  moved: message({ defaultMessage: "Moved" }),
+  moved: message({ id: "an6k8goi", defaultMessage: "Moved" }),
 } satisfies Record<EditKind, Descriptor>;
 
 /**

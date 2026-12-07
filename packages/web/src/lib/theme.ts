@@ -43,20 +43,20 @@ export function oneClickTheme(setting: ThemeSetting, systemDark: boolean): Shown
  */
 export const THEME_ACTION = {
   // i18n: Name and tooltip of the appearance switch, and a command palette entry: one click turns the app dark. Appearance (light or dark) is not a theme.
-  dark: message({ defaultMessage: "Switch to dark appearance" }),
+  dark: message({ id: "dc4szucf", defaultMessage: "Switch to dark appearance" }),
   // i18n: Name and tooltip of the appearance switch, and a command palette entry: one click turns the app light. Appearance (light or dark) is not a theme.
-  light: message({ defaultMessage: "Switch to light appearance" }),
+  light: message({ id: "m0za5aed", defaultMessage: "Switch to light appearance" }),
   // i18n: Command palette entry: the app follows the computer's light or dark setting.
-  system: message({ defaultMessage: "Match my system’s appearance" }),
+  system: message({ id: "s1ey8fxv", defaultMessage: "Match my system’s appearance" }),
 } satisfies Record<ThemeSetting, Descriptor>;
 
 const THEME_LABEL = {
   // i18n: One of the three appearance choices (a menu item and a segmented control). Keep it short.
-  light: message({ defaultMessage: "Light" }),
+  light: message({ id: "ip8k0ayl", defaultMessage: "Light" }),
   // i18n: One of the three appearance choices (a menu item and a segmented control). Keep it short.
-  dark: message({ defaultMessage: "Dark" }),
+  dark: message({ id: "h2yi2mbx", defaultMessage: "Dark" }),
   // i18n: One of the three appearance choices (a menu item and a segmented control): follow the computer's light or dark setting. Keep it short.
-  system: message({ defaultMessage: "Match my system" }),
+  system: message({ id: "gh62h5c1", defaultMessage: "Match my system" }),
 } satisfies Record<ThemeSetting, Descriptor>;
 
 /** The three choices, in the order every control lists them. A label reads in the language showing when it is read. */

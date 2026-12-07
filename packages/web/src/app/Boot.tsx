@@ -27,7 +27,7 @@ export function BootSkeleton() {
   // Shown outside the words' provider too, while they load: English until they are in.
   const intl = currentIntl();
   return (
-    <div className="g-app app-frame" aria-busy="true" aria-label={/* i18n: Screen reader label of the app's outline shown while it starts. */ intl.formatMessage({ defaultMessage: "Loading" })}>
+    <div className="g-app app-frame" aria-busy="true" aria-label={/* i18n: Screen reader label of the app's outline shown while it starts. */ intl.formatMessage({ id: "img3mzrp", defaultMessage: "Loading" })}>
       <div className="g-sidebar app-sidebar">
         <Skeleton width={140} height={20} style={{ margin: "6px 8px 16px" }} />
         {[96, 72, 110, 84].map((width, index) => (
@@ -132,7 +132,7 @@ export function Boot({ children }: { children: ReactNode }) {
   if (status === "error" || !meta) {
     return (
       <div className="app-boot-error">
-        <ErrorState title={/* i18n: Error title when the app can’t reach its own server as it starts. */ intl.formatMessage({ defaultMessage: "Can’t reach the app’s server" })} error={error} onRetry={() => void load()} />
+        <ErrorState title={/* i18n: Error title when the app can’t reach its own server as it starts. */ intl.formatMessage({ id: "dshm1ipy", defaultMessage: "Can’t reach the app’s server" })} error={error} onRetry={() => void load()} />
       </div>
     );
   }
