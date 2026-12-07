@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+// Reports user-facing text written as literals in the web app's source, the text a translation
+// has to move into a message catalog. A literal is a string or template literal with a letter in
+// it ("·", "—" and "42" are not text). Five kinds:
+//
+//   jsx-text        text between tags (not inside <Trans>, <Plural>, <Select>, <SelectOrdinal>)
+//   attribute       a literal given to a prop people read (TEXT_PROPS), directly or as a branch
+//                   of ?:, &&, ||, ??
+//   jsx-expression  a literal as a JSX child: {"Saved"}, {`${n} found`}, {dirty ? "Unsaved" : "Saved"}
+//   toast           text in notify({ title, body, … }) and the labels in useTopBar({ crumbs, tag })
+//   plural          a noun given to the English-only count(), plural() (lib/format) or counted()
+//                   (features/sites/logic)
+//
+// The whole app's count is a warning: the extraction backlog. A path listed in
+// src/locales/converted.txt has been moved to the catalogs, so any literal left there fails.
+// Text that must never be translated (a command, a URL example, a file name) takes a marker:
+// `{/* i18n-ignore */}` before JSX text, `/* i18n-ignore */` before an attribute or literal,
+// `// i18n-ignore` on the line above.
+//
+//   node packages/web/scripts/check-literal-text.mjs                  summary, fails on converted paths
+//   node packages/web/scripts/check-literal-text.mjs --list [path]    every finding (path relative to packages/web)
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, posix, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ts = createRequire(import.meta.url)("typescript");
+
+/** @typedef {"jsx-text" | "attribute" | "jsx-expression" | "toast" | "plural"} Kind */
+/** @typedef {{ line: number, column: number, kind: Kind, text: string }} Finding */
+const KINDS = ["jsx-text", "attribute", "jsx-expression", "toast", "plural"];
+const COLUMNS = ["total", ...KINDS];
+
+/**
+ * Attribute names whose value people read or hear. HTML and ARIA first; then the text props of the
+ * shared components' types in src/ui (Field, Dialog, ConfirmDialog, EmptyState, ErrorState,
+ * PageHeader, Toggle, Tooltip, Button, IconButton, Menu, Tabs, SegmentedControl, Spinner, ChangeCount,
+ * MarkdownPreview, CodeEditor, SourceDiff, TagInput, ToolButton); then the text props of feature
+ * components that receive literals today (StepHead's lede, FieldShell's note, PreviewStage's caption,
+ * places' fallback, AskBox, SiteStep's Choice, DetailsStep's Part, ItemCards, ConditionEditor,
+ * RedirectTable).
+ */
+const TEXT_PROPS = new Set([
+  "aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "title", "placeholder", "alt",
+  "label", "description", "body", "hint", "error", "message", "detail", "eyebrow", "content", "empty", "unit", "aside",
+  "busyLabel", "confirmLabel", "cancelLabel", "errorTitle", "retryLabel",
+  "lede", "note", "caption", "fallback", "lead", "subject", "text", "badge", "why", "noun", "addLabel", "saveLabel",
+]);
+
+/** A translation library's message components: their text is the message, not a leftover. */
+const MESSAGE_TAGS = new Set(["Trans", "Plural", "Select", "SelectOrdinal"]);
+
+/** Calls whose literal arguments are text, by module (relative to src) and export name. */
+const TRACKED_CALLS = {
+  "lib/format": { count: "plural", plural: "plural" },
+  "features/sites/logic": { counted: "plural" },
+  "lib/stores/toasts": { notify: "toast" },
+  "app/chrome": { useTopBar: "toast" },
+};
+/** Without JSX, a file has findings only where it names a tracked call: parsing the rest is wasted. */
+const TRACKED_NAMES = new RegExp(`\\b(?:${Object.values(TRACKED_CALLS).flatMap(Object.keys).join("|")})\\b`);
+/** Text fields of a toast (title, body, detail, an action's label) and of the top bar (a crumb's or the tag's label). */
+const TOAST_FIELDS = new Set(["title", "body", "detail", "label"]);
+
+const BRANCHES = new Set([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken]);
+const LETTER = /\p{L}/u;
+const ENTITY = /&(?:#\d+|#x[\da-f]+|[a-z]+);/gi;
+const IGNORE_BEFORE = /\/\*\s*i18n-ignore[^*]*\*\/\s*\}?\s*$/;
+const IGNORE_LINE = /\/\/\s*i18n-ignore\b/;
+
+const fromSrc = (fileName) => fileName.replace(/\\/g, "/").replace(/^(?:.*?\/)?src\//, "");
+const bare = (path) => path.replace(/\.[cm]?[jt]sx?$/, "").replace(/\/index$/, "");
+
+/** The import target of `specifier` in `fileName`, relative to src without extension: `@/lib/format` and `../../lib/format` are both `lib/format`. */
+function moduleKey(specifier, fileName) {
+  if (specifier.startsWith("@/")) return bare(specifier.slice(2));
+  if (specifier.startsWith(".")) return bare(posix.join(posix.dirname(fromSrc(fileName)), specifier));
+  return undefined;
+}
+
+/** The string and template literals with a letter that `node` evaluates to, through parentheses and branches. */
+function literals(node) {
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return LETTER.test(node.text) ? [node] : [];
+  if (ts.isTemplateExpression(node)) return LETTER.test(node.head.text + node.templateSpans.map((span) => span.literal.text).join("")) ? [node] : [];
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) return literals(node.expression);
+  if (ts.isConditionalExpression(node)) return [...literals(node.whenTrue), ...literals(node.whenFalse)];
+  if (ts.isBinaryExpression(node) && BRANCHES.has(node.operatorToken.kind)) return [...literals(node.left), ...literals(node.right)];
+  return [];
+}
+
+/** Literals under TOAST_FIELDS keys anywhere in nested object and array literals. */
+function fieldLiterals(node) {
+  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(fieldLiterals);
+  if (!ts.isObjectLiteralExpression(node)) return [];
+  return node.properties.flatMap((property) => {
+    if (!ts.isPropertyAssignment(property)) return [];
+    if (ts.isIdentifier(property.name) && TOAST_FIELDS.has(property.name.text)) return literals(property.initializer).map((literal) => [literal, property]);
+    return fieldLiterals(property.initializer);
+  });
+}
+
+/** @returns {Finding[]} Literal user-facing text in one file. `fileName` (relative to packages/web) picks TSX parsing and resolves relative imports. */
+export function findLiteralText(sourceText, fileName) {
+  const tsx = fileName.endsWith(".tsx");
+  if (!tsx && !TRACKED_NAMES.test(sourceText)) return [];
+  const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
+  const file = ts.createSourceFile(fileName, sourceText, options, false, tsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const lines = sourceText.split("\n");
+
+  const calls = new Map(Object.entries(TRACKED_CALLS[bare(fromSrc(fileName))] ?? {}));
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const tracked = TRACKED_CALLS[moduleKey(statement.moduleSpecifier.text, fileName)];
+    const named = statement.importClause?.namedBindings;
+    if (!tracked || !named || !ts.isNamedImports(named)) continue;
+    for (const element of named.elements) {
+      const kind = tracked[(element.propertyName ?? element.name).text];
+      if (kind) calls.set(element.name.text, kind);
+    }
+  }
+
+  /** @type {Finding[]} */
+  const findings = [];
+  const add = (kind, start, text, anchors) => {
+    const { line, character } = file.getLineAndCharacterOfPosition(start);
+    const marked = anchors.some((anchor) => IGNORE_BEFORE.test(sourceText.slice(Math.max(0, anchor - 300), anchor))) || IGNORE_LINE.test(lines[line - 1] ?? "");
+    if (!marked) findings.push({ line: line + 1, column: character + 1, kind, text });
+  };
+  const addLiteral = (kind, literal, owner) => {
+    const start = literal.getStart(file);
+    const text = ts.isTemplateExpression(literal) ? literal.getText(file).slice(1, -1) : literal.text;
+    add(kind, start, text, owner ? [start, owner.getStart(file)] : [start]);
+  };
+
+  const visit = (node, inMessage) => {
+    if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
+      const message = inMessage || (ts.isJsxElement(node) && MESSAGE_TAGS.has(node.openingElement.tagName.getText(file)));
+      if (ts.isJsxElement(node)) visit(node.openingElement, inMessage);
+      for (const child of node.children) {
+        if (!message && ts.isJsxText(child) && LETTER.test(child.text.replace(ENTITY, ""))) {
+          const start = child.pos + child.text.search(/\S/);
+          add("jsx-text", start, child.text.replace(/\s+/g, " ").trim(), [start]);
+        } else if (!message && ts.isJsxExpression(child) && child.expression) {
+          for (const literal of literals(child.expression)) addLiteral("jsx-expression", literal, child);
+        }
+        visit(child, message);
+      }
+      return;
+    }
+    if (ts.isJsxAttribute(node) && node.initializer && TEXT_PROPS.has(node.name.getText(file))) {
+      const value = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer;
+      for (const literal of value ? literals(value) : []) addLiteral("attribute", literal, node);
+    }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && calls.has(node.expression.text)) {
+      if (calls.get(node.expression.text) === "plural") for (const literal of node.arguments.flatMap(literals)) addLiteral("plural", literal);
+      else if (node.arguments[0]) for (const [literal, property] of fieldLiterals(node.arguments[0])) addLiteral("toast", literal, property);
+    }
+    ts.forEachChild(node, (child) => visit(child, inMessage));
+  };
+  visit(file, false);
+  return findings.sort((a, b) => a.line - b.line || a.column - b.column);
+}
+
+const covers = (entry, path) => path === entry || path.startsWith(entry + "/");
+const show = (path, finding) => `${path}:${finding.line}:${finding.column} ${finding.kind} ${JSON.stringify(finding.text)}`;
+
+/** src/features/proof/X.tsx → src/features/proof; src/app/X.tsx → src/app; src/main.tsx → src. */
+function folderOf(path) {
+  const parts = path.split("/");
+  const depth = parts[1] === "features" || parts[1] === "screens" ? 3 : 2;
+  return parts.slice(0, Math.min(depth, parts.length - 1)).join("/");
+}
+
+/** Scans `webDir`/src and returns what the CLI prints and its exit code. */
+export function run(webDir, args = []) {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
+  const files = walk(join(webDir, "src"))
+    .map((path) => relative(webDir, path).replace(/\\/g, "/"))
+    .filter((path) => /\.tsx?$/.test(path) && !path.endsWith(".d.ts") && !path.startsWith("src/locales/"))
+    .sort();
+  const scanned = files.map((path) => ({ path, findings: findLiteralText(readFileSync(join(webDir, path), "utf8"), path) }));
+
+  if (args[0] === "--list") {
+    const prefix = (args[1] ?? "").replace(/\/+$/, "");
+    const lines = scanned.filter(({ path }) => !prefix || covers(prefix, path)).flatMap(({ path, findings }) => findings.map((finding) => show(path, finding)));
+    return { output: lines.join("\n"), code: 0 };
+  }
+
+  const total = scanned.reduce((sum, { findings }) => sum + findings.length, 0);
+  const folders = new Map();
+  for (const { path, findings } of scanned) {
+    const row = folders.get(folderOf(path)) ?? Object.fromEntries(COLUMNS.map((column) => [column, 0]));
+    for (const finding of findings) {
+      row.total++;
+      row[finding.kind]++;
+    }
+    folders.set(folderOf(path), row);
+  }
+  const rows = [...folders].filter(([, row]) => row.total > 0).sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]));
+  const width = Math.max(6, ...rows.map(([folder]) => folder.length));
+  const table = [["folder", ...COLUMNS], ...rows.map(([folder, row]) => [folder, ...COLUMNS.map((column) => row[column])])].map(([folder, ...cells]) =>
+    [folder.padEnd(width), ...cells.map((cell, index) => String(cell).padStart(COLUMNS[index].length))].join("  "),
+  );
+  const withText = scanned.filter(({ findings }) => findings.length > 0).length;
+  const output = [`warning: ${total} literal text findings in ${withText} of ${files.length} files, the extraction backlog (--list [path] prints them).`, ...table];
+
+  const allowlist = join(webDir, "src/locales/converted.txt");
+  const entries = (existsSync(allowlist) ? readFileSync(allowlist, "utf8") : "")
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim().replace(/^\.\//, "").replace(/\/+$/, ""))
+    .filter(Boolean);
+  const unmatched = entries.filter((entry) => !files.some((path) => covers(entry, path)));
+  const leftovers = scanned.filter(({ path }) => entries.some((entry) => covers(entry, path))).flatMap(({ path, findings }) => findings.map((finding) => show(path, finding)));
+  if (unmatched.length > 0) output.push(`error: src/locales/converted.txt lists paths with no source file: ${unmatched.join(", ")}`);
+  if (leftovers.length > 0) output.push(`error: ${leftovers.length} literal text findings in converted paths (src/locales/converted.txt). Move the text into the message catalog, or mark text that must never be translated with i18n-ignore:`, ...leftovers.map((line) => `  ${line}`));
+  else if (entries.length > 0) output.push(`Converted paths (${entries.length}) have no literal text.`);
+  return { output: output.join("\n"), code: unmatched.length > 0 || leftovers.length > 0 ? 1 : 0 };
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { output, code } = run(join(dirname(fileURLToPath(import.meta.url)), ".."), process.argv.slice(2));
+  console.log(output);
+  process.exitCode = code;
+}

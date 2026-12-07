@@ -1,0 +1,5 @@
+# Areas whose text lives in the message catalogs. scripts/check-literal-text.mjs fails on any
+# literal user-facing text left in a path listed here; everywhere else it is counted as a warning.
+#
+# One path per line, relative to packages/web: a file (src/app/TopBar.tsx) or a folder
+# (src/features/proof). Add an area in the same change that moves its text out.
