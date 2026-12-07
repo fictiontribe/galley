@@ -422,7 +422,7 @@ export const routes: RouteTable = {
     const result = validateConfig((raw as { config: unknown }).config);
 
     // i18n: {problems} lists what the settings check found, in English, as it words them (like a field's checks).
-    if (!result.ok) throw invalid(say({ id: "x3qyqa80", defaultMessage: "The site settings have {count, plural, one {a problem} other {# problems}}: {problems}" }, { count: result.errors.length, problems: result.errors.join(" ") }));
+    if (!result.ok) throw invalid(say({ id: "x3qyqa80", defaultMessage: "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}" }, { count: result.errors.length, problems: result.errors.join(" ") }));
     const baseHash = (raw as { baseHash?: unknown }).baseHash;
 
     if (baseHash !== undefined && baseHash !== null && typeof baseHash !== "string") throw invalid(say({ id: "s4zx7u3r", defaultMessage: "“baseHash” isn't text." }));

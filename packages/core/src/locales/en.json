@@ -489,6 +489,13 @@
       "src/seo/intelligence.ts"
     ]
   },
+  "bd07p0ex": {
+    "message": "A stream's value for an extension is 1 to 128 letters, digits, dots, dashes, underscores or tildes.",
+    "description": "Refusal sent to the editor's window when the value it asked an extension's stream for isn't one. Characters as listed.",
+    "files": [
+      "../server/src/extensions/stream.ts"
+    ]
+  },
   "bd4k3d42": {
     "message": "Saving themes isn’t available on this server.",
     "files": [
@@ -7335,7 +7342,7 @@
     ]
   },
   "x3qyqa80": {
-    "message": "The site settings have {count, plural, one {a problem} other {# problems}}: {problems}",
+    "message": "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}",
     "description": "{problems} lists what the settings check found, in English, as it words them (like a field's checks).",
     "files": [
       "../server/src/routes.ts"

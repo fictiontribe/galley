@@ -46,7 +46,7 @@ import type { ExtensionCaller, SessionRef } from "./types";
 /** What a value a stream carries for an extension may be. */
 const VALUE = /^[A-Za-z0-9._~-]{1,128}$/;
 // i18n: Refusal sent to the editor's window when the value it asked an extension's stream for isn't one. Characters as listed.
-export const NOT_A_VALUE = say({ defaultMessage: "A stream's value for an extension is 1 to 128 letters, digits, dots, dashes, underscores or tildes." });
+export const NOT_A_VALUE = say({ id: "bd07p0ex", defaultMessage: "A stream's value for an extension is 1 to 128 letters, digits, dots, dashes, underscores or tildes." });
 
 export interface StreamDeps {
   callerOf(c: Context): MountCaller | null;
