@@ -1,0 +1,241 @@
+/**
+ * A person's own site sidebar: the views they choose from (the app's
+ * built-in ones and those they saved) and their own arrangement, made by
+ * moving and hiding rows. The decisions are pure functions over the kept
+ * preference (core's `SidebarPreference`); the hooks at the end keep it with
+ * the account on a hosted install, otherwise in this browser.
+ *
+ * Arranging only orders and hides the rows it is given: a screen the
+ * person's role or custom role leaves out never reaches it (nav.ts
+ * `siteScreens`), so no view or arrangement brings one back.
+ */
+import { useCallback } from "react";
+import type { Collection } from "@galley/core/types";
+import { DEFAULT_SIDEBAR, SIDEBAR_LIMITS, sidebarViewName, type SidebarLayout, type SidebarPreference, type SidebarShowing } from "@galley/core/install/accounts";
+import { api, errorShape } from "@/lib/api";
+import { coalesce } from "@/lib/coalesce";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
+import { accountOf } from "@/lib/may";
+import { useMeta } from "@/lib/stores/meta";
+import { notify } from "@/lib/stores/toasts";
+import { useUi } from "@/lib/stores/ui";
+import { SITE_SCREENS, type SiteScreen, type SiteScreenId } from "./nav";
+
+/** The sidebar's groups a row moves within: beside Proof, Content, Site, and the Site settings sub-list. */
+export type RowGroup = "top" | "content" | "site" | "settings";
+const ROW_GROUPS: readonly RowGroup[] = ["top", "content", "site", "settings"];
+
+/** A row a person can move and hide. Search, Site home and Proof are fixed, never rows. */
+export interface Row {
+  /** A screen's id, or `c:<collection id>`. */
+  key: string;
+  group: RowGroup;
+}
+
+export type SidebarRow = Row & ({ screen: SiteScreen; collection?: never } | { collection: Collection; screen?: never });
+
+interface BuiltInView {
+  id: string;
+  name: Descriptor;
+  /** The screens it shows; null: every one. Collections always show. */
+  shows: readonly SiteScreenId[] | null;
+}
+
+/** The app's own views. The first is the default (core `DEFAULT_SIDEBAR`). */
+export const BUILT_IN_VIEWS = [
+  { id: "everything", name: /* i18n: Sidebar view menu: the built-in view that shows every screen. Sidebar view is the arrangement of the site's sidebar. */ message({ id: "wo910ab4", defaultMessage: "Everything" }), shows: null },
+  { id: "simple", name: /* i18n: Sidebar view menu: a built-in view with only the content and Media, for people who mostly write. */ message({ id: "tu0ylbpw", defaultMessage: "Simple" }), shows: ["media"] },
+  { id: "marketing", name: /* i18n: Sidebar view menu: a built-in view for marketing work (Media, Forms, Brand, Search & AI, Languages, Redirects). Keep “&” or the language's “and”. */ message({ id: "esft6h7b", defaultMessage: "Content & Marketing" }), shows: ["media", "forms", "brand", "visibility", "languages", "redirects"] },
+  { id: "review", name: /* i18n: Sidebar view menu: a built-in view for publishing and checking (Version history, Media, Forms, Online). Keep “&” or the language's “and”. */ message({ id: "ulwyn2wh", defaultMessage: "Publisher & Review" }), shows: ["history", "media", "forms", "online"] },
+] as const satisfies readonly BuiltInView[];
+
+const SCREEN_ROWS: readonly string[] = SITE_SCREENS.filter((screen) => screen.place !== "palette").map((screen) => screen.id);
+
+/**
+ * A site's rows in their default order: the screens beside Proof; the
+ * collections of entries, then Media and Forms, then the other collections;
+ * the site's screens; the Site settings sub-list.
+ */
+export function sidebarRows(screens: readonly SiteScreen[], collections: readonly Collection[]): SidebarRow[] {
+  const screenRows = (group: RowGroup): SidebarRow[] => screens.filter((screen) => screen.place === group).map((screen) => ({ key: screen.id, group, screen }));
+  const collectionRows = (entries: boolean): SidebarRow[] =>
+    collections.filter((collection) => (collection.kind === "entries") === entries).map((collection) => ({ key: `c:${collection.id}`, group: "content", collection }));
+  return [...screenRows("top"), ...collectionRows(true), ...screenRows("content"), ...collectionRows(false), ...screenRows("site"), ...screenRows("settings")];
+}
+
+/** The layout showing: a built-in view hides the screens it doesn't list; an unknown view reads as Everything. */
+export function layoutOf(preference: SidebarPreference): SidebarLayout {
+  const { showing } = preference;
+  if (showing.kind === "custom") return preference.custom;
+  if (showing.kind === "saved") {
+    const view = preference.saved.find((candidate) => candidate.name === showing.name);
+    if (view) return { order: view.order, hidden: view.hidden };
+  }
+  const builtIn = showing.kind === "built-in" ? BUILT_IN_VIEWS.find((view) => view.id === showing.id) : undefined;
+  const shows: readonly string[] | null = builtIn?.shows ?? null;
+  return { order: [], hidden: shows ? SCREEN_ROWS.filter((id) => !shows.includes(id)) : [] };
+}
+
+export interface Arranged<R extends Row> {
+  /** Each group's shown rows, in the person's order. */
+  shown: Record<RowGroup, R[]>;
+  /** The rows they hid, in the default order: the Hidden tray. */
+  hidden: R[];
+}
+
+/** One group's rows (shown and hidden) in the person's order: a row the order doesn't name sits right after the row before it by default. */
+function ordered<R extends Row>(group: readonly R[], order: readonly string[]): R[] {
+  const rank = new Map(order.map((key, index) => [key, index]));
+  const placed = group.filter((row) => rank.has(row.key)).sort((a, b) => (rank.get(a.key) ?? 0) - (rank.get(b.key) ?? 0));
+  group.forEach((row, index) => {
+    if (rank.has(row.key)) return;
+    const before = index === 0 ? undefined : group[index - 1];
+    placed.splice(before ? placed.indexOf(before) + 1 : 0, 0, row);
+  });
+  return placed;
+}
+
+function inGroup<R extends Row>(rows: readonly R[], group: RowGroup): R[] {
+  return rows.filter((row) => row.group === group);
+}
+
+/** Orders and splits the rows it is given, and only those: keys it doesn't know are ignored. */
+export function arrange<R extends Row>(rows: readonly R[], layout: SidebarLayout): Arranged<R> {
+  const hidden = new Set(layout.hidden);
+  const shown = {} as Record<RowGroup, R[]>;
+  for (const group of ROW_GROUPS) shown[group] = ordered(inGroup(rows, group), layout.order).filter((row) => !hidden.has(row.key));
+  return { shown, hidden: rows.filter((row) => hidden.has(row.key)) };
+}
+
+/** An edit is the person's own arrangement: started from the layout showing, which it then replaces. */
+function edit(preference: SidebarPreference, change: (layout: SidebarLayout) => SidebarLayout | null): SidebarPreference {
+  const custom = change(layoutOf(preference));
+  return custom ? { ...preference, showing: { kind: "custom" }, custom } : preference;
+}
+
+/**
+ * The order with `group`'s rows in `next`. Only the slots the given rows
+ * hold are rewritten, so a key they don't include (another site's
+ * collection, a screen this person doesn't have) keeps its slot.
+ */
+function reorder(layout: SidebarLayout, rows: readonly Row[], group: RowGroup, next: readonly Row[]): SidebarLayout {
+  const sequence = ROW_GROUPS.flatMap((each) => (each === group ? next : ordered(inGroup(rows, each), layout.order))).map((row) => row.key);
+  const given = new Set(sequence);
+  let at = 0;
+  const order = layout.order.map((key) => (given.has(key) ? (sequence[at++] ?? key) : key));
+  return { order: [...order, ...sequence.slice(at)], hidden: layout.hidden };
+}
+
+/** Moves a row past the nearest shown row above (-1) or below (1) it in its group; at the group's end, nothing changes. */
+export function moveRow(preference: SidebarPreference, rows: readonly Row[], key: string, by: -1 | 1): SidebarPreference {
+  return edit(preference, (layout) => {
+    const row = rows.find((candidate) => candidate.key === key);
+    if (!row || layout.hidden.includes(key)) return null;
+    const group = ordered(inGroup(rows, row.group), layout.order);
+    const shown = group.filter((candidate) => !layout.hidden.includes(candidate.key));
+    const past = shown[shown.indexOf(row) + by];
+    if (!past) return null;
+    const next = group.map((candidate) => (candidate === row ? past : candidate === past ? row : candidate));
+    return reorder(layout, rows, row.group, next);
+  });
+}
+
+/** Puts a row just before `before` (null: at the end of its group). A drop on another group's row changes nothing. */
+export function dropRow(preference: SidebarPreference, rows: readonly Row[], key: string, before: string | null): SidebarPreference {
+  return edit(preference, (layout) => {
+    const row = rows.find((candidate) => candidate.key === key);
+    const target = before === null ? null : rows.find((candidate) => candidate.key === before);
+    if (!row || target === undefined || target === row || (target && target.group !== row.group)) return null;
+    const group = ordered(inGroup(rows, row.group), layout.order);
+    const next = group.filter((candidate) => candidate !== row);
+    next.splice(target ? next.indexOf(target) : next.length, 0, row);
+    if (next.every((candidate, index) => candidate === group[index])) return null;
+    return reorder(layout, rows, row.group, next);
+  });
+}
+
+export function hideRow(preference: SidebarPreference, key: string): SidebarPreference {
+  return edit(preference, (layout) => (layout.hidden.includes(key) ? null : { order: layout.order, hidden: [...layout.hidden, key] }));
+}
+
+export function showRow(preference: SidebarPreference, key: string): SidebarPreference {
+  return edit(preference, (layout) => (layout.hidden.includes(key) ? { order: layout.order, hidden: layout.hidden.filter((hidden) => hidden !== key) } : null));
+}
+
+/** Shows another view. The person's own arrangement stays, to come back to. */
+export function chooseView(preference: SidebarPreference, showing: SidebarShowing): SidebarPreference {
+  return { ...preference, showing };
+}
+
+/** Whether the person has an arrangement of their own to offer beside the views. */
+export function hasCustom(preference: SidebarPreference): boolean {
+  return preference.showing.kind === "custom" || preference.custom.order.length > 0 || preference.custom.hidden.length > 0;
+}
+
+/** The saved view with this name, whatever its case. */
+export function savedNamed(preference: SidebarPreference, name: string): SidebarPreference["saved"][number] | undefined {
+  const lower = name.toLowerCase();
+  return preference.saved.find((view) => view.name.toLowerCase() === lower);
+}
+
+/**
+ * Saves the layout showing under `name` (tidied) and shows it; a view of the
+ * same name, whatever its case, is replaced. Nothing changes for a name that
+ * doesn't read, or a new one past the limit.
+ */
+export function saveView(preference: SidebarPreference, raw: string): SidebarPreference {
+  const name = sidebarViewName(raw);
+  if (!name) return preference;
+  const same = savedNamed(preference, name);
+  if (!same && preference.saved.length >= SIDEBAR_LIMITS.views) return preference;
+  const { order, hidden } = layoutOf(preference);
+  const view = { name, order, hidden };
+  const saved = same ? preference.saved.map((candidate) => (candidate === same ? view : candidate)) : [...preference.saved, view];
+  return { ...preference, saved, showing: { kind: "saved", name } };
+}
+
+/** Deletes a saved view. When it is showing, its layout becomes the person's own, so nothing moves. */
+export function deleteView(preference: SidebarPreference, name: string): SidebarPreference {
+  const view = preference.saved.find((candidate) => candidate.name === name);
+  if (!view) return preference;
+  const saved = preference.saved.filter((candidate) => candidate !== view);
+  const showing = preference.showing.kind === "saved" && preference.showing.name === name;
+  return showing ? { showing: { kind: "custom" }, custom: { order: view.order, hidden: view.hidden }, saved } : { ...preference, saved };
+}
+
+/* i18n: Toast title when the sidebar's arrangement couldn't be saved to the person's account; the
+   sidebar goes back to what was saved. */
+const NOT_SAVED = message({ id: "bitlsubk", defaultMessage: "Couldn’t save your sidebar" });
+
+// One save in flight; changes made meanwhile go in one request after it, with whatever shows by then.
+const sendToAccount = coalesce(async () => {
+  const account = accountOf(useMeta.getState().meta);
+  if (!account) return;
+  try {
+    await api("PATCH /api/account", { body: { sidebar: account.sidebar ?? null } });
+  } catch (caught) {
+    notify({ tone: "danger", title: currentIntl().formatMessage(NOT_SAVED), body: errorShape(caught).message });
+    void useMeta.getState().load();
+  }
+});
+
+/**
+ * The person's sidebar and how to change it. With an account on a hosted
+ * install it is theirs on the server: a change shows at once and is sent
+ * after; refused, a toast says so and what the server holds comes back.
+ * Everywhere else this browser keeps it.
+ */
+export function useSidebarPreference(): readonly [SidebarPreference, (next: SidebarPreference) => void] {
+  const kept = useMeta((s) => {
+    const account = accountOf(s.meta);
+    return account ? (account.sidebar ?? DEFAULT_SIDEBAR) : null;
+  });
+  const local = useUi((s) => s.sidebar);
+  const save = useCallback((next: SidebarPreference) => {
+    if (accountOf(useMeta.getState().meta)) {
+      useMeta.setState((state) => (state.meta?.account ? { meta: { ...state.meta, account: { ...state.meta.account, sidebar: next } } } : state));
+      void sendToAccount();
+    } else useUi.getState().setSidebar(next);
+  }, []);
+  return [kept ?? local, save] as const;
+}

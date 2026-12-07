@@ -426,6 +426,13 @@
       "src/features/sites/actions.ts"
     ]
   },
+  "bitlsubk": {
+    "message": "Couldn’t save your sidebar",
+    "description": "Toast title when the sidebar's arrangement couldn't be saved to the person's account; the sidebar goes back to what was saved.",
+    "files": [
+      "src/app/views.ts"
+    ]
+  },
   "bjuytuui": {
     "message": "Add the sites you look after, <ins><sr>Added: </sr>see what each one is waiting on</ins>, then publish.",
     "description": "Headline of the Sites screen before any site is added. The part in <ins> is drawn as if a proofreader had inserted it by hand; <sr> is read only by screen readers, before the inserted words (“Added:” as in a proofreading mark). Publish is a glossary term.",
@@ -1257,6 +1264,13 @@
     "description": "Shown for a moment beside a setting that saves as it changes (App settings, Your account), and announced to screen readers: the change took effect. Keep it short.",
     "files": [
       "src/screens/settings/SavedMark.tsx"
+    ]
+  },
+  "esft6h7b": {
+    "message": "Content & Marketing",
+    "description": "Sidebar view menu: a built-in view for marketing work (Media, Forms, Brand, Search & AI, Languages, Redirects). Keep “&” or the language's “and”.",
+    "files": [
+      "src/app/views.ts"
     ]
   },
   "etv6a6jp": {
@@ -5473,6 +5487,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "tu0ylbpw": {
+    "message": "Simple",
+    "description": "Sidebar view menu: a built-in view with only the content and Media, for people who mostly write.",
+    "files": [
+      "src/app/views.ts"
+    ]
+  },
   "twcjmkmb": {
     "message": "This site’s own key, ending {hint}",
     "description": "Site settings › Connections: under a key's name, the key this site uses is its own. {hint} is the key's last four characters (or “…”).",
@@ -5653,6 +5674,13 @@
     "description": "App settings › AI credits: small label over the number of credits bought on top of the plan. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "ulwyn2wh": {
+    "message": "Publisher & Review",
+    "description": "Sidebar view menu: a built-in view for publishing and checking (Version history, Media, Forms, Online). Keep “&” or the language's “and”.",
+    "files": [
+      "src/app/views.ts"
     ]
   },
   "um493bde": {
@@ -6262,6 +6290,13 @@
     "description": "Tooltip of the site's name at the top of the sidebar: it opens the site switcher. Keep it short.",
     "files": [
       "src/features/sites/SiteSwitcherButton.tsx"
+    ]
+  },
+  "wo910ab4": {
+    "message": "Everything",
+    "description": "Sidebar view menu: the built-in view that shows every screen. Sidebar view is the arrangement of the site's sidebar.",
+    "files": [
+      "src/app/views.ts"
     ]
   },
   "wojqc4oa": {
@@ -7109,6 +7144,13 @@
     "description": "App settings › Assistant: one of four effort choices in a row of buttons. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zub1z7ob": {
+    "message": "Media",
+    "description": "Sidebar item and command palette entry: the site's images, videos and documents. Glossary term.",
+    "files": [
+      "src/app/nav.ts"
     ]
   },
   "zugev5f3": {

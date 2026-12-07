@@ -65,6 +65,7 @@ declare global {
       "bgiqtu0y": {};
       "bgtvnc41": {};
       "bhlwt5oy": { site: MessageValue };
+      "bitlsubk": {};
       "bjuytuui": { ins: MessageTag; sr: MessageTag };
       "bjwz0ccm": {};
       "bkoz7fpv": {};
@@ -184,6 +185,7 @@ declare global {
       "ep39xukb": { field: MessageValue };
       "ep3itmvl": {};
       "eri9no82": {};
+      "esft6h7b": {};
       "etv6a6jp": {};
       "eu0l5et9": {};
       "eu7q4gfn": {};
@@ -786,6 +788,7 @@ declare global {
       "ttb3xl20": {};
       "ttk1asid": {};
       "ttl5vvyw": {};
+      "tu0ylbpw": {};
       "twcjmkmb": { hint: MessageValue };
       "twlpo7vh": {};
       "tx0cf3kk": { count: number };
@@ -812,6 +815,7 @@ declare global {
       "ugf7jvno": {};
       "uigl1qym": { query: MessageValue };
       "uk3glzwg": {};
+      "ulwyn2wh": {};
       "um493bde": {};
       "umik493o": {};
       "uml2n5m4": {};
@@ -899,6 +903,7 @@ declare global {
       "wn37tazm": {};
       "wn7ro3bw": {};
       "wnpb1ueo": {};
+      "wo910ab4": {};
       "wojqc4oa": {};
       "wos6p2xu": {};
       "wpim8p2d": {};
@@ -1020,6 +1025,7 @@ declare global {
       "zn2qs0is": {};
       "zo6qy9kq": {};
       "zqt3cltu": {};
+      "zub1z7ob": {};
       "zugev5f3": { language: MessageValue };
       "zuj3e0hc": {};
       "zv8xlbnz": {};

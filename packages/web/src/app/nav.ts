@@ -43,7 +43,7 @@ interface SiteScreenEntry {
 
 const SCREENS = [
   { id: "history", label: /* i18n: Sidebar item and command palette entry: the screen listing published versions, where a publish can be undone. Glossary term. */ message({ id: "km8chsmr", defaultMessage: "Version history" }), icon: "history", path: "history", place: "top" },
-  { id: "media", label: /* i18n: Sidebar item and command palette entry: the site's images, videos and documents. Glossary term. */ message({ defaultMessage: "Media" }), icon: "image", path: "media", place: "content" },
+  { id: "media", label: /* i18n: Sidebar item and command palette entry: the site's images, videos and documents. Glossary term. */ message({ id: "zub1z7ob", defaultMessage: "Media" }), icon: "image", path: "media", place: "content" },
   { id: "forms", label: /* i18n: Sidebar item and command palette entry: the site's forms and the form builder. Glossary term. */ message({ id: "nepz21cq", defaultMessage: "Forms" }), icon: "form", path: "forms", place: "content" },
   { id: "visibility", label: /* i18n: Sidebar item and command palette entry: how the site shows up in search engines and AI answers. Glossary term; keep “&” or the language's “and”. */ message({ id: "nsne7ew7", defaultMessage: "Search & AI" }), icon: "visibility", path: "visibility", place: "site" },
   { id: "languages", label: /* i18n: Sidebar item and command palette entry: the languages the site's content is published in (not this app's own language). Glossary term. */ message({ id: "awehj3fh", defaultMessage: "Languages" }), icon: "languages", path: "languages", place: "site" },
