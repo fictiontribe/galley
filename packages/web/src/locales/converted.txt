@@ -12,6 +12,7 @@ src/app/Boot.tsx
 src/app/BrandEffects.tsx
 src/app/ErrorBoundary.tsx
 src/app/Frames.tsx
+src/app/SidebarCustomize.tsx
 src/app/StatusBar.tsx
 src/app/ThemeSwitch.tsx
 src/app/TopBar.tsx
@@ -56,6 +57,7 @@ src/lib/stores/changes.ts
 src/lib/stores/jobs.ts
 src/lib/stores/meta.ts
 src/lib/stores/preview.ts
+src/lib/stores/sidebar.ts
 src/lib/stores/site.ts
 src/lib/stores/sites.ts
 src/lib/stores/themes.ts
@@ -82,3 +84,4 @@ src/features/scripts
 src/features/inbox
 src/features/redirects
 src/features/forms
+src/features/accounts/RolesManager.tsx

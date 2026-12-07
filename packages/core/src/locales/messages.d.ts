@@ -23,6 +23,7 @@ export interface MessageValues {
   "aazactg0": { apex: MessageValue; hostname: MessageValue };
   "ad1bnv3i": {};
   "ad3590fl": { project: MessageValue; email: MessageValue; role: MessageValue };
+  "ae34w3r7": { roleNameMax: MessageValue };
   "aemcbfeb": {};
   "aeu99w1z": { expires: MessageValue };
   "afc18vv5": {};
@@ -89,6 +90,7 @@ export interface MessageValues {
   "bfttiowd": {};
   "bgiv8x2t": {};
   "bjiij1g9": {};
+  "bleh8syh": {};
   "bm1t0wgi": {};
   "bm4a58hk": { host: MessageValue };
   "boaatvhy": { count: number; first: MessageValue; second: MessageValue };
@@ -203,6 +205,7 @@ export interface MessageValues {
   "dpzh10vk": {};
   "dqcxnch3": {};
   "ds0sr9re": {};
+  "dsoakmen": { name: MessageValue };
   "dsszrz42": {};
   "dswavkr4": { name: MessageValue };
   "dsyf64cb": {};
@@ -302,6 +305,7 @@ export interface MessageValues {
   "fhb4c0k5": {};
   "fibf3er3": {};
   "fjjtbza9": {};
+  "fjosmhap": { maxCustomRoles: MessageValue };
   "fjxgyd2w": {};
   "fk1mhwx5": {};
   "fkwetto9": { source: MessageValue };
@@ -472,6 +476,7 @@ export interface MessageValues {
   "ivt5gvny": {};
   "iw9smt2q": {};
   "iwem0xj2": {};
+  "iwilgiw9": { roleDescriptionMax: MessageValue };
   "ix6pzdgc": {};
   "iyq69np8": {};
   "izg92oqw": {};
@@ -486,6 +491,7 @@ export interface MessageValues {
   "j35ckhyk": { size: MessageValue; hostName: MessageValue; max: MessageValue };
   "j3as0c85": { name: MessageValue; hostname: MessageValue };
   "j3li2vn4": {};
+  "j44a2pec": {};
   "j5t3ykqp": {};
   "j6b2bzeo": { problem: MessageValue };
   "j6jdao6d": {};
@@ -582,6 +588,7 @@ export interface MessageValues {
   "l0zwbnaq": {};
   "l15urpt4": {};
   "l180j5vu": { name: MessageValue };
+  "l1se8zqu": { nextName: MessageValue };
   "l2kuogrn": {};
   "l2r3w0ad": {};
   "l3d9vtoj": {};
@@ -796,6 +803,7 @@ export interface MessageValues {
   "p7fzln0x": {};
   "p83vsce3": { size: MessageValue };
   "p9eojuos": {};
+  "p9jwo7gs": { name: MessageValue };
   "pa53pb7y": {};
   "pb8xgy2v": {};
   "pbha16j3": {};
@@ -863,6 +871,7 @@ export interface MessageValues {
   "qfx68fyd": {};
   "qg2exkk7": { name: MessageValue };
   "qgas30iv": {};
+  "qhmubeql": {};
   "qhybpbno": {};
   "qi2ex3yi": { nameLimit: MessageValue };
   "qjf64aee": {};
@@ -1221,6 +1230,7 @@ export interface MessageValues {
   "yagjgxgo": { doing: MessageValue };
   "yao2bxwt": {};
   "yaqne9p0": {};
+  "yaz9x4nl": {};
   "ybdrtco5": {};
   "ycup0cls": {};
   "yd0l74uy": {};

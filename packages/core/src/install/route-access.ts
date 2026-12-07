@@ -54,6 +54,7 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
   "GET /api/account": "edit",
   "PATCH /api/account": "edit",
   "POST /api/account/password": "edit",
+  "PATCH /api/account/sidebar": "edit",
   "POST /api/account/identity/remove": "edit",
   "POST /api/auth/oidc/link": "edit",
   "GET /api/auth/oidc/link/pending": "edit",
@@ -72,6 +73,12 @@ export const ROUTE_ACCESS: Record<ApiRouteKey, RouteAccess> = {
   "POST /api/people/:accountId/password-link": "manage",
   "POST /api/people/:accountId/sign-out": "manage",
   "POST /api/people/sign-out": "manage",
+
+  // ── custom roles ───────────────────────────────────────────────────────
+  "GET /api/roles": "edit",
+  "POST /api/roles": "manage",
+  "PATCH /api/roles/:roleId": "manage",
+  "DELETE /api/roles/:roleId": "manage",
 
   // ── app-wide settings and keys ─────────────────────────────────────────
   "GET /api/settings": "edit",

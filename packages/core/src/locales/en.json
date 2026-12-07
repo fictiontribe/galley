@@ -139,6 +139,12 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "ae34w3r7": {
+    "message": "Keep the role name under {roleNameMax} characters.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "aemcbfeb": {
     "message": "This editor is shutting down.",
     "files": [
@@ -558,6 +564,13 @@
     "message": "Check the user's inline policy is the one Galley shows, with this bucket's name and folder.",
     "files": [
       "src/media-storage/bucket-store.ts"
+    ]
+  },
+  "bleh8syh": {
+    "message": "That custom role isn't on this editor any more. Reload the list.",
+    "files": [
+      "../server/src/accounts-routes.ts",
+      "src/install/people.ts"
     ]
   },
   "bm1t0wgi": {
@@ -1289,6 +1302,12 @@
       "../import-wordpress/src/errors.ts"
     ]
   },
+  "dsoakmen": {
+    "message": "“{name}” is a built-in role name. Choose a different name.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "dsszrz42": {
     "message": "That file is larger than 25 MB. Make it smaller and try again.",
     "files": [
@@ -1914,6 +1933,12 @@
   },
   "fjjtbza9": {
     "message": "That doesn't look like an e-mail address. Check it and try again.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
+  "fjosmhap": {
+    "message": "This editor can hold at most {maxCustomRoles} custom roles. Delete one before creating another.",
     "files": [
       "src/install/people.ts"
     ]
@@ -3002,6 +3027,12 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "iwilgiw9": {
+    "message": "Keep the role description under {roleDescriptionMax} characters.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "ix6pzdgc": {
     "message": "Use the folder's full location, starting from the top of the disk.",
     "files": [
@@ -3090,6 +3121,12 @@
     "message": "The account hash is one word from Hosted Images › Developer Resources: the part after imagedelivery.net/.",
     "files": [
       "src/media-storage/images-info.ts"
+    ]
+  },
+  "j44a2pec": {
+    "message": "Choose a base access level: Owner, Editor or Contributor.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "j5t3ykqp": {
@@ -3701,6 +3738,12 @@
     "description": "{name} is the title of a plugin's tool.",
     "files": [
       "src/plugins/tools.ts"
+    ]
+  },
+  "l1se8zqu": {
+    "message": "A custom role named “{nextName}” already exists. Choose a different name.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "l2kuogrn": {
@@ -5057,6 +5100,12 @@
       "src/hosting/fly.ts"
     ]
   },
+  "p9jwo7gs": {
+    "message": "A custom role named “{name}” already exists. Choose a different name.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "pa53pb7y": {
     "message": "That font isn't one of the site's.",
     "files": [
@@ -5476,6 +5525,12 @@
     "message": "There's no brand to apply yet. Set one up first.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "qhmubeql": {
+    "message": "Give this role a name.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "qhybpbno": {
@@ -7731,6 +7786,12 @@
     "message": "The edit didn't say what to change.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "yaz9x4nl": {
+    "message": "A role name can't contain '<' or >.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "ybdrtco5": {
