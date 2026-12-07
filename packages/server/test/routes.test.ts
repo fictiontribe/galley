@@ -458,6 +458,10 @@ const coveredElsewhere: ApiRouteKey[] = [
   "POST /api/people/:accountId/password-link",
   "POST /api/people/:accountId/sign-out",
   "POST /api/people/sign-out",
+  // Custom roles: test/accounts-roles.test.ts, over real HTTP against a real install.
+  "POST /api/people/roles",
+  "PATCH /api/people/roles/:roleId",
+  "DELETE /api/people/roles/:roleId",
   "POST /api/auth/link/check",
   "POST /api/auth/link",
   "POST /api/auth/forgot",
