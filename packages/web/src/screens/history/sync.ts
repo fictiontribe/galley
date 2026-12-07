@@ -1,6 +1,7 @@
 /** What Version history says about this copy and the repository (pure, so each state can be checked on its own). */
 import type { GitStatus } from "@galley/core/types";
-import { count, relativeTime } from "@/lib/format";
+import { relativeTime, saidAsDate } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 
 /**
  * How long a successful look still counts when a newer one failed. Older
@@ -27,44 +28,127 @@ export interface SyncLineOptions {
   lookFailed?: string | null;
   mayGetLatest: boolean;
   maySend: boolean;
-  /** Where versions are recorded, in the place's own words ("on this computer", "in this editor"). */
-  recorded: string;
-  /** A hosted editor: a look that fails is worth a warning; on a person's own computer it fails quietly. */
+  /** A hosted editor (versions are kept in this editor): a look that fails is worth a warning. On a person's own computer (versions are kept there) it fails quietly. */
   hosted: boolean;
   now?: number;
 }
 
 const withStop = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
 
+/** Whole sentences, each its own message (or the server's own words), said one after another. */
+const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(" ");
+
 export function syncLine(status: GitStatus | null, options: SyncLineOptions): SyncLine {
+  const intl = currentIntl();
   const now = options.now ?? Date.now();
 
-  if (status && !status.hasRemote) return { text: `Versions are kept ${options.recorded} only — they aren’t backed up or shared anywhere.`, tone: "neutral", action: null };
-  if (options.checking) return { text: "Checking the repository…", tone: "neutral", action: null, checking: true };
+  if (status && !status.hasRemote) {
+    return {
+      text: options.hosted
+        ? /* i18n: Version history status line on a hosted editor when the site has no repository to send versions to. */ intl.formatMessage({ id: "ld1xxk8n", defaultMessage: "Versions are kept in this editor only — they aren’t backed up or shared anywhere." })
+        : /* i18n: Version history status line on a person's own computer when the site has no repository to send versions to. */ intl.formatMessage({ id: "mfbanz80", defaultMessage: "Versions are kept on this computer only — they aren’t backed up or shared anywhere." }),
+      tone: "neutral",
+      action: null,
+    };
+  }
+  if (options.checking) {
+    return {
+      // i18n: Version history status line while the app looks at the site's repository (on its code host) for newer versions.
+      text: intl.formatMessage({ id: "vc61qjxg", defaultMessage: "Checking the repository…" }),
+      tone: "neutral",
+      action: null,
+      checking: true,
+    };
+  }
   const problem = options.lookFailed ?? status?.checkProblem ?? null;
   const knownAt = status?.checkedAt ? Date.parse(status.checkedAt) : NaN;
-  const fresh = Number.isFinite(knownAt) && now - knownAt <= FRESH_MS;
-  const checked = Number.isFinite(knownAt) ? `checked ${relativeTime(knownAt, now)}` : null;
+  const known = Number.isFinite(knownAt);
+  const fresh = known && now - knownAt <= FRESH_MS;
+  const asDate = known && saidAsDate(knownAt, now);
+  const when = known ? relativeTime(knownAt, now) : "";
 
   if (!status || (problem && !fresh)) {
-    const reason = problem ? ` ${withStop(problem)}` : "";
-    const last = checked ? ` It was last ${checked}.` : "";
+    const last = !known
+      ? null
+      : asDate
+        ? intl.formatMessage(
+            // i18n: Version history status line, after “Couldn’t check the repository.” and the reason. {date} is a date and time, such as “12 Mar, 14:05”.
+            { id: "gk8y66t8", defaultMessage: "It was last checked {date}." },
+            { date: when },
+          )
+        : intl.formatMessage(
+            // i18n: Version history status line, after “Couldn’t check the repository.” and the reason. {when} is a time just past, such as “2 min ago” or “yesterday”.
+            { id: "m51rkdv8", defaultMessage: "It was last checked {when}." },
+            { when },
+          );
 
-    return { text: `Couldn’t check the repository.${reason}${last}`, tone: options.hosted ? "warning" : "neutral", action: "retry" };
+    return {
+      text: sentences(
+        // i18n: Version history status line when the app couldn't look at the site's repository for newer versions. The reason, from the server, may follow.
+        intl.formatMessage({ id: "c38q5lni", defaultMessage: "Couldn’t check the repository." }),
+        problem ? withStop(problem) : null,
+        last,
+      ),
+      tone: options.hosted ? "warning" : "neutral",
+      action: "retry",
+    };
   }
   if (status.inTheWay?.kind === "separate-ways") return { text: status.inTheWay.message, tone: "warning", action: null };
   if (status.behind > 0) {
-    const waiting = `${count(status.behind, "newer version")} ${status.behind === 1 ? "is" : "are"} waiting in the repository${checked ? ` (${checked})` : ""}.`;
-    const what = status.inTheWay ? ` ${status.inTheWay.message}` : options.mayGetLatest ? "" : " An editor or owner can bring them in.";
+    const count = status.behind;
+    const waiting = !known
+      ? intl.formatMessage(
+          // i18n: Version history status line: versions published elsewhere (in the site's repository) that this copy hasn't brought in yet.
+          { id: "v89floug", defaultMessage: "{count, plural, one {# newer version is waiting in the repository.} other {# newer versions are waiting in the repository.}}" },
+          { count },
+        )
+      : asDate
+        ? intl.formatMessage(
+            /* i18n: Version history status line: versions published elsewhere (in the site's repository) that this copy
+               hasn't brought in yet. {date} is when the app last looked, a date and time such as “12 Mar, 14:05”. */
+            { id: "ib9bobk7", defaultMessage: "{count, plural, one {# newer version is waiting in the repository (checked {date}).} other {# newer versions are waiting in the repository (checked {date}).}}" },
+            { count, date: when },
+          )
+        : intl.formatMessage(
+            /* i18n: Version history status line: versions published elsewhere (in the site's repository) that this copy
+               hasn't brought in yet. {when} is when the app last looked, a time just past such as “2 min ago” or “yesterday”. */
+            { id: "uqi6ew75", defaultMessage: "{count, plural, one {# newer version is waiting in the repository (checked {when}).} other {# newer versions are waiting in the repository (checked {when}).}}" },
+            { count, when },
+          );
+    const what = status.inTheWay
+      ? status.inTheWay.message
+      : options.mayGetLatest
+        ? null
+        : /* i18n: Version history status line, after “# newer versions are waiting in the repository.”, for someone whose role can't bring them in. Editor and owner are roles. */ intl.formatMessage({ id: "ebqxji8u", defaultMessage: "An editor or owner can bring them in." });
 
-    return { text: `${waiting}${what}`, tone: "warning", action: status.inTheWay ? "review" : options.mayGetLatest ? "get-latest" : null };
+    return { text: sentences(waiting, what), tone: "warning", action: status.inTheWay ? "review" : options.mayGetLatest ? "get-latest" : null };
   }
   if (status.ahead > 0) {
     return {
-      text: `${count(status.ahead, "version")} published here ${status.ahead === 1 ? "hasn’t" : "haven’t"} been sent to the repository yet.`,
+      text: intl.formatMessage(
+        // i18n: Version history status line: versions published in this copy that haven't reached the site's repository (on its code host) yet.
+        { id: "ov67t7y7", defaultMessage: "{count, plural, one {# version published here hasn’t been sent to the repository yet.} other {# versions published here haven’t been sent to the repository yet.}}" },
+        { count: status.ahead },
+      ),
       tone: "warning",
       action: options.maySend ? "send" : null,
     };
   }
-  return { text: `In step with the repository${checked ? `, ${checked}` : ""}. Everything published is here.`, tone: "success", action: null };
+  return {
+    text: !known
+      ? /* i18n: Version history status line: this copy matches the site's repository. */ intl.formatMessage({ id: "oec77jvk", defaultMessage: "In step with the repository. Everything published is here." })
+      : asDate
+        ? intl.formatMessage(
+            // i18n: Version history status line: this copy matches the site's repository. {date} is when the app last looked, a date and time such as “12 Mar, 14:05”.
+            { id: "mhum1mbq", defaultMessage: "In step with the repository, checked {date}. Everything published is here." },
+            { date: when },
+          )
+        : intl.formatMessage(
+            // i18n: Version history status line: this copy matches the site's repository. {when} is when the app last looked, a time just past such as “2 min ago” or “yesterday”.
+            { id: "u7s7026t", defaultMessage: "In step with the repository, checked {when}. Everything published is here." },
+            { when },
+          ),
+    tone: "success",
+    action: null,
+  };
 }

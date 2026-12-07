@@ -5,6 +5,7 @@
  */
 import type { SiteBrief } from "@galley/core/types";
 import { joinWords } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 
 export interface BriefDraft {
   name: string;
@@ -57,18 +58,19 @@ export function addPage(pages: string[], name: string): string[] {
 
 /** What stops a step, in one sentence, or null when it can move on. */
 export function stepProblem(step: WizardStep, draft: BriefDraft): string | null {
+  const intl = currentIntl();
   switch (step) {
     case "name":
-      if (!/[\p{L}\p{N}]/u.test(draft.name)) return "Give the site a name with at least one letter or number.";
-      if (draft.name.trim().length > 100) return "That name is too long. Keep it under 100 characters.";
+      if (!/[\p{L}\p{N}]/u.test(draft.name)) return /* i18n: New-site steps, Name step: shown when the site's name has no letter or digit. */ intl.formatMessage({ id: "u2axipgo", defaultMessage: "Give the site a name with at least one letter or number." });
+      if (draft.name.trim().length > 100) return /* i18n: New-site steps, Name step: shown when the site's name is over 100 characters long. */ intl.formatMessage({ id: "nntoede3", defaultMessage: "That name is too long. Keep it under 100 characters." });
       return null;
     case "starter":
-      return draft.starter ? null : "Choose a starter to begin from.";
+      return draft.starter ? null : /* i18n: New-site steps, Starter step: shown when no starter (a ready-made site to begin from) is chosen. Starter is a glossary term. */ intl.formatMessage({ id: "zeb2vx9a", defaultMessage: "Choose a starter to begin from." });
     case "about":
-      return draft.description.trim().length < 12 ? "Say what the organization is and does in a sentence or two." : null;
+      return draft.description.trim().length < 12 ? /* i18n: New-site steps, About step: shown when the description of the organization the site is for is too short. */ intl.formatMessage({ id: "eojcai0a", defaultMessage: "Say what the organization is and does in a sentence or two." }) : null;
     case "style":
-      if (draft.pages.length === 0) return "Add at least one page.";
-      if (draft.brandColor.trim() && !isHexColor(draft.brandColor)) return "The brand color should be a hex value like #2F5D50.";
+      if (draft.pages.length === 0) return /* i18n: New-site steps, Sound and look step: shown when the list of pages the site should have is empty. */ intl.formatMessage({ id: "rp2s7oln", defaultMessage: "Add at least one page." });
+      if (draft.brandColor.trim() && !isHexColor(draft.brandColor)) return /* i18n: New-site steps, Sound and look step: shown when the brand color isn't a hex color code. #2F5D50 is a sample value: keep it as it is. */ intl.formatMessage({ id: "mde0wgr8", defaultMessage: "The brand color should be a hex value like #2F5D50." });
       return null;
     case "create":
       return STEPS.slice(0, -1)

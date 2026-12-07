@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTopBar, type TopBarConfig } from "@/app/chrome";
 import type { BuilderSource } from "@/features/builder/useArrange";
@@ -11,25 +12,38 @@ import { PreviewPane } from "@/features/preview/PreviewPane";
 import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
 import { entryName, friendlyLabel } from "@/lib/format";
+import { message } from "@/lib/intl";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
-const FORM: PaneSpec = { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true };
-const PREVIEW: PaneSpec = { id: "preview", label: "Preview", min: 320, collapsible: true };
-const CHAT: PaneSpec = { id: "chat", label: "Assistant", size: 360, min: 300, max: 560, collapsible: true };
-/** Without a key the assistant can only say how to connect it, so it starts folded to its rail. */
-const PANES_NO_KEY: PaneSpec[] = [FORM, PREVIEW, { ...CHAT, collapsed: true }];
-const PANES: PaneSpec[] = [FORM, PREVIEW, CHAT];
+/* i18n: Name of the editor's left pane, the form with the page's fields: on its folded rail, its head and
+   for screen readers. Form is a glossary term. Keep it short. */
+const FORM_NAME = message({ id: "szhevsvp", defaultMessage: "Form" });
+/* i18n: Name of the editor's middle pane, the site running with your changes: on its folded rail and for
+   screen readers. Preview is a glossary term. Keep it short. */
+const PREVIEW_NAME = message({ id: "vpvcqelz", defaultMessage: "Preview" });
+/* i18n: Name of the editor's right pane, the chat with the assistant: on its folded rail and for screen
+   readers. The assistant is a glossary term. Keep it short. */
+const CHAT_NAME = message({ id: "ze6ltlos", defaultMessage: "Assistant" });
+
+const FORM: Omit<PaneSpec, "label"> = { id: "form", size: 380, min: 300, max: 640, collapsible: true };
+const PREVIEW: Omit<PaneSpec, "label"> = { id: "preview", min: 320, collapsible: true };
+const CHAT: Omit<PaneSpec, "label"> = { id: "chat", size: 360, min: 300, max: 560, collapsible: true };
 
 function CollapseButton({ paneId, side }: { paneId: string; side: "left" | "right" }) {
+  const intl = useIntl();
   const controls = usePaneControls(paneId);
   if (!controls) return null;
   return (
     <IconButton
       icon={side === "left" ? "panel-left" : "panel-right"}
-      label={`Hide ${controls.label.toLowerCase()}`}
+      label={intl.formatMessage(
+        // i18n: Button in the head of an editor pane that folds it to a slim rail. {pane} is the pane's name in lower case (form, preview or assistant).
+        { id: "elug2b5x", defaultMessage: "Hide {pane}" },
+        { pane: controls.label.toLocaleLowerCase(intl.locale) },
+      )}
       onClick={controls.toggle}
       tooltipSide={side === "left" ? "right" : "left"}
     />
@@ -50,32 +64,61 @@ function PaneHead({ children, paneId, side, buttonAt = "end" }: { children: Reac
 
 /** The entry's header: breadcrumbs + Edited tag in the top bar, kind in the form pane. */
 function useEntryHeader(): void {
+  const intl = useIntl();
   const { entry, path, collection, siteId } = useEditor();
   const config: TopBarConfig = {
     crumbs: [
-      collection ? { label: collection.label, to: `/sites/${siteId}/c/${encodeURIComponent(collection.id)}` } : { label: "Editor" },
-      { label: entry ? entryName(entry.path, entry.title) : path ? friendlyLabel(path) : "Choose a page" },
+      collection
+        ? { label: collection.label, to: `/sites/${siteId}/c/${encodeURIComponent(collection.id)}` }
+        : {
+            // i18n: Breadcrumb (and window title) of the editor when the page open belongs to no collection.
+            label: intl.formatMessage({ id: "p9rrauti", defaultMessage: "Editor" }),
+          },
+      {
+        label: entry
+          ? entryName(entry.path, entry.title)
+          : path
+            ? friendlyLabel(path)
+            : /* i18n: Last breadcrumb (and window title) of the editor when no page is open yet. */ intl.formatMessage({ id: "ixhih91u", defaultMessage: "Choose a page" }),
+      },
     ],
     tag:
       entry?.status === "modified"
-        ? { label: "Edited", tone: "change" }
+        ? {
+            // i18n: Tag beside the breadcrumbs: the page open has unpublished changes. Edited is a change state, with New and Deleted. Keep it short.
+            label: intl.formatMessage({ id: "lm8d2x9q", defaultMessage: "Edited" }),
+            tone: "change",
+          }
         : entry?.status === "added"
-          ? { label: "New", tone: "insert" }
+          ? {
+              // i18n: Tag beside the breadcrumbs: the page open is new and not published yet. A change state, with Edited and Deleted. Keep it short.
+              label: intl.formatMessage({ id: "lcn76j58", defaultMessage: "New" }),
+              tone: "insert",
+            }
           : entry?.status === "deleted"
-            ? { label: "Deleted", tone: "delete" }
+            ? {
+                // i18n: Tag beside the breadcrumbs: the page open is deleted, waiting to be published. A change state, with Edited and New. Keep it short.
+                label: intl.formatMessage({ id: "gz2zxe5v", defaultMessage: "Deleted" }),
+                tone: "delete",
+              }
             : undefined,
   };
   useTopBar(config);
 }
 
 function FormPane() {
+  const intl = useIntl();
   const { siteId, path, entry, entryLoading, entryError, entryStatus, refresh, collection, unmatchedUrl } = useEditor();
   const model = useSite((s) => s.detail?.model);
   const first = visibleCollections(model)[0];
 
   const browse = first ? (
     <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/c/${encodeURIComponent(first.id)}`}>
-      Browse {first.label.toLowerCase()}
+      {intl.formatMessage(
+        // i18n: Button in the editor's empty form pane that opens the site's first collection. {collection} is its name in lower case, such as pages or posts.
+        { id: "v4d2aiya", defaultMessage: "Browse {collection}" },
+        { collection: first.label.toLocaleLowerCase(intl.locale) },
+      )}
     </Link>
   ) : null;
 
@@ -84,12 +127,13 @@ function FormPane() {
     body = (
       <EmptyState
         compact
-        title="Nothing to edit at this address."
-        body={
-          <>
-            No page’s content lives at <span className="g-mono">{unmatchedUrl}</span>, so there’s no form for it. The preview shows that address; follow a link there to a page you can edit.
-          </>
-        }
+        title={/* i18n: Heading in the editor's form pane when the address shown in the preview is no page's content. */ intl.formatMessage({ id: "v1krooa2", defaultMessage: "Nothing to edit at this address." })}
+        body={intl.formatMessage(
+          /* i18n: Text under “Nothing to edit at this address.”. {address} is that address on the site, such as
+             /search/, shown in a code font between the <code> tags. */
+          { id: "w5ohnfw1", defaultMessage: "No page’s content lives at <code>{address}</code>, so there’s no form for it. The preview shows that address; follow a link there to a page you can edit." },
+          { address: unmatchedUrl, code: (chunks) => <span className="g-mono">{chunks}</span> },
+        )}
         actions={browse}
       />
     );
@@ -97,8 +141,8 @@ function FormPane() {
     body = (
       <EmptyState
         compact
-        title="Choose a page to edit."
-        body="Pick one from the sidebar, or click a link in the preview."
+        title={/* i18n: Heading in the editor's form pane when no page is open. */ intl.formatMessage({ id: "iddurugv", defaultMessage: "Choose a page to edit." })}
+        body={/* i18n: Text under “Choose a page to edit.”. */ intl.formatMessage({ id: "mnbu8gm8", defaultMessage: "Pick one from the sidebar, or click a link in the preview." })}
         actions={browse}
       />
     );
@@ -114,15 +158,25 @@ function FormPane() {
       </div>
     );
   } else if (entryStatus === "error" && !entry) {
-    body = <ErrorState compact title="Couldn’t open this page" error={entryError} onRetry={() => void refresh()} />;
+    body = (
+      <ErrorState
+        compact
+        title={/* i18n: Error title in the editor's form pane when the page's content couldn't be loaded. */ intl.formatMessage({ id: "yn74oruq", defaultMessage: "Couldn’t open this page" })}
+        error={entryError}
+        onRetry={() => void refresh()}
+      />
+    );
   } else {
     body = <EntryForm siteId={siteId} path={path} />;
   }
 
+  const formName = intl.formatMessage(FORM_NAME);
   return (
-    <section className="g-pane app-pane" aria-label="Form">
+    <section className="g-pane app-pane" aria-label={formName}>
       <PaneHead paneId="form" side="left">
-        <span className="g-eyebrow app-pane-head__title">{entry ? (collection?.singular ?? "Entry") : "Form"}</span>
+        <span className="g-eyebrow app-pane-head__title">
+          {entry ? (collection?.singular ?? /* i18n: Head of the editor's form pane when the page's collection has no name for one of its items. Entry is a glossary term. Keep it short. */ intl.formatMessage({ id: "jgyebmiw", defaultMessage: "Entry" })) : formName}
+        </span>
         <span className="g-toolbar__spacer" />
       </PaneHead>
       <div className="app-pane__fill">{body}</div>
@@ -131,6 +185,7 @@ function FormPane() {
 }
 
 function PreviewPaneShell() {
+  const intl = useIntl();
   const { siteId, urlPath, navigate, previewMode, setPreviewMode, setSelection, entry, formStore } = useEditor();
   const hasLive = Boolean(usePreviewStatus(siteId)?.baselineUrl);
   const compare = hasLive && previewMode === "split";
@@ -167,12 +222,16 @@ function PreviewPaneShell() {
     [entry, formStore, form],
   );
   return (
-    <section className="g-pane app-pane app-pane--preview" aria-label="Preview">
+    <section className="g-pane app-pane app-pane--preview" aria-label={intl.formatMessage(PREVIEW_NAME)}>
       <PaneHead paneId="preview" side="right">
         <WidthControl />
         {hasLive ? (
-          <span className="app-compare" title="Your changes beside the site visitors see now">
-            <Toggle label="Compare with live site" checked={compare} onChange={(on) => setPreviewMode(on ? "split" : "proposed")} />
+          <span className="app-compare" title={/* i18n: Tooltip of the Compare with live site switch above the preview. */ intl.formatMessage({ id: "dnbkxy5c", defaultMessage: "Your changes beside the site visitors see now" })}>
+            <Toggle
+              label={/* i18n: Switch above the preview that shows the live site beside your changes. Live site is a glossary term. Keep it short. */ intl.formatMessage({ id: "pmi371iy", defaultMessage: "Compare with live site" })}
+              checked={compare}
+              onChange={(on) => setPreviewMode(on ? "split" : "proposed")}
+            />
           </span>
         ) : null}
         <span className="g-toolbar__spacer" />
@@ -185,9 +244,10 @@ function PreviewPaneShell() {
 }
 
 function ChatPane({ initialMessage }: { initialMessage?: string }) {
+  const intl = useIntl();
   const { siteId, chatContext } = useEditor();
   return (
-    <section className="g-pane app-pane" aria-label="Assistant">
+    <section className="g-pane app-pane" aria-label={intl.formatMessage(CHAT_NAME)}>
       <PaneHead paneId="chat" side="right" buttonAt="start">
         <ChatHeadActions siteId={siteId} />
       </PaneHead>
@@ -199,8 +259,14 @@ function ChatPane({ initialMessage }: { initialMessage?: string }) {
 }
 
 function EditorLayout() {
+  const intl = useIntl();
   useEntryHeader();
   const ready = useAssistantReady();
+  const panes = useMemo<PaneSpec[]>(() => {
+    const chat = { ...CHAT, label: intl.formatMessage(CHAT_NAME) };
+    // Without a key the assistant can only say how to connect it, so it starts folded to its rail.
+    return [{ ...FORM, label: intl.formatMessage(FORM_NAME) }, { ...PREVIEW, label: intl.formatMessage(PREVIEW_NAME) }, ready === false ? { ...chat, collapsed: true } : chat];
+  }, [intl, ready]);
   const [params, setParams] = useSearchParams();
   // A request typed on Site home arrives as ?ask=…; hand it to the chat once and drop it from the URL.
   const ask = useRef(params.get("ask") ?? undefined);
@@ -217,7 +283,7 @@ function EditorLayout() {
   }, [params, setParams]);
 
   return (
-    <SplitPane id="editor" panes={ready === false ? PANES_NO_KEY : PANES} className="app-editor">
+    <SplitPane id="editor" panes={panes} className="app-editor">
       <FormPane />
       <PreviewPaneShell />
       <ChatPane initialMessage={ask.current} />
