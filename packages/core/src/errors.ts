@@ -27,6 +27,8 @@ export class GalleyError extends Error {
   readonly said: Said;
   readonly detail?: string;
   readonly status: number;
+  /** Finer than `code`, for code to act on (GalleyErrorShape `reason`); the subclasses that have one say it. */
+  readonly reason?: string;
 
   /**
    * `status`: only where the code's own status would say the wrong thing —
@@ -49,7 +51,7 @@ export class GalleyError extends Error {
   }
 
   toJSON(): GalleyErrorShape {
-    return { code: this.code, message: this.message, detail: this.detail, status: this.status };
+    return { code: this.code, message: this.message, detail: this.detail, status: this.status, ...(this.reason === undefined ? {} : { reason: this.reason }) };
   }
 }
 

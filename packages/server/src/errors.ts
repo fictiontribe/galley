@@ -46,10 +46,10 @@ export class RateLimitError extends Error {
 }
 
 /** An error's body, its sentence said in the language of the request being answered. */
-export function errorBody(code: GalleyErrorShape["code"], said: Said | string, detail?: string): { error: GalleyErrorShape } {
+export function errorBody(code: GalleyErrorShape["code"], said: Said | string, detail?: string, reason?: string): { error: GalleyErrorShape } {
   const message = speak(sentence(said));
 
-  return { error: detail ? { code, message, detail } : { code, message } };
+  return { error: { code, message, ...(detail ? { detail } : {}), ...(reason === undefined ? {} : { reason }) } };
 }
 
 /**
@@ -73,7 +73,7 @@ export function errorResponse(c: Context, error: unknown, log: (line: string) =>
 
       log(`${c.req.method} ${new URL(c.req.url).pathname} failed: ${error.message}${cause}`);
     }
-    return c.json(errorBody(error.code, error.said, safeDetail(error)), error.status as ContentfulStatusCode);
+    return c.json(errorBody(error.code, error.said, safeDetail(error), error.reason), error.status as ContentfulStatusCode);
   }
   if (error instanceof AuthError) return c.json(errorBody("unauthorized", error.said), 401);
   if (error instanceof RateLimitError) return c.json(errorBody("busy", error.said), 429);

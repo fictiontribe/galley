@@ -62,7 +62,7 @@ const CODE: Record<DeployReason, GalleyErrorShape["code"]> = {
 };
 
 export class DeployError extends GalleyError {
-  readonly reason: DeployReason;
+  override readonly reason: DeployReason;
 
   constructor(reason: DeployReason, said: Said | string, detail?: string) {
     super(CODE[reason], said, detail);

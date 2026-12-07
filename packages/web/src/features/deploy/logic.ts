@@ -96,11 +96,12 @@ export function currentJob(status: DeployStatus | null | undefined, live: Job | 
 
 export function statusLine(status: DeployStatus | null | undefined, job: Job | null, now: number = Date.now()): StatusLine {
   if (!status) return { text: "Checking whether the site is online…", tone: "neutral", action: null };
-  if (job?.state === "running") return { text: job.detail && job.detail !== "Getting ready…" ? job.detail : job.label, tone: "busy", action: null };
+  // Until the job says what it is doing (progress past its start), its label says what it is for.
+  if (job?.state === "running") return { text: job.detail && (job.progress ?? 0) > 0 ? job.detail : job.label, tone: "busy", action: null };
   // A failure is news only until something newer succeeds.
   const production = status.production;
   const failedAfter = job?.state === "error" && (!production || (job.finishedAt ?? 0) > Date.parse(production.createdAt));
-  if (failedAfter) return { text: job.label.startsWith("Making") ? "Couldn’t make the preview link" : "Couldn’t put the site online", tone: "danger", action: { label: "Details", kind: "details" } };
+  if (failedAfter) return { text: job.intent === "preview" ? "Couldn’t make the preview link" : "Couldn’t put the site online", tone: "danger", action: { label: "Details", kind: "details" } };
   if (!status.config) return { text: "Not online yet", tone: "neutral", action: { label: "Put this site online", kind: "setup" } };
   if (!production) return { text: "Not live yet", tone: "neutral", action: { label: "Put live", kind: "put-live" } };
   if (status.behind !== null && status.behind > 0) {
@@ -227,32 +228,31 @@ export function failureFor(error: { offline?: boolean; shape?: GalleyErrorShape 
   const shape: GalleyErrorShape = "shape" in error && error.shape ? error.shape : (error as GalleyErrorShape);
   if (offline) return { title: "Can’t reach this app", body: "The app isn’t answering. Check that it’s still running, then try again. Nothing was changed.", back: null };
   const message = shape.message ?? "";
-  if (/access key/i.test(message) && /(didn.t accept|first|can.t see)/i.test(message)) return { title: "Check the access key", body: message, back: "key" };
-  if (shape.code === "forbidden" || /Permissions|scope/i.test(message)) return { title: "The access key is missing a permission", body: message, back: "key" };
-  if (shape.code === "conflict" || /name/i.test(message) && shape.code === "invalid") return { title: "That name can’t be used", body: message, back: "name" };
-  if (/workers\.dev address|account ID|team/i.test(message) && shape.code === "unconfigured") return { title: "The account needs one more step", body: message, back: "account" };
+  // By the error's code and reason (core deploy/errors.ts), never its words: they are in the person's language.
+  if (shape.reason === "unauthorized" || shape.reason === "no-key") return { title: "Check the access key", body: message, back: "key" };
+  if (shape.code === "forbidden" || shape.reason === "permission") return { title: "The access key is missing a permission", body: message, back: "key" };
+  if (shape.code === "conflict" || shape.reason === "taken") return { title: "That name can’t be used", body: message, back: "name" };
+  if (shape.reason === "account-setup") return { title: "The account needs one more step", body: message, back: "account" };
   if (shape.code === "busy") return { title: "Already working on it", body: message, back: null };
   return { title: "Couldn’t put the site online", body: message || "Nothing on the live site changed. Try again.", back: null };
 }
 
 /** A failed deploy job sends the person back to the step that can fix it, or nowhere (try again). */
 export function nextStepForJob(job: Job): SetupStep | null {
-  const detail = job.detail ?? "";
-  if (/access key/i.test(detail)) return "key";
-  if (/can.t be used|Choose a different name/i.test(detail)) return "name";
-  if (/workers\.dev address|account/i.test(detail) && !/build/i.test(detail)) return "account";
+  if (job.reason === "unauthorized" || job.reason === "no-key" || job.reason === "permission") return "key";
+  if (job.reason === "taken") return "name";
+  if (job.reason === "account-setup") return "account";
   return null;
 }
 
 /** A failed job's headline, by what kind of trouble it was. */
 export function jobFailureTitle(job: Job): string {
-  const detail = job.detail ?? "";
-  if (/build stopped/i.test(detail)) return "The site couldn’t be built";
-  if (/files|takes at most|takes files up to|takes up to/i.test(detail) && /Nothing was uploaded/.test(detail)) return "The site is too big for this host";
-  if (/can.t reach|took too long/i.test(detail)) return "Couldn’t reach the host";
-  if (/Nothing has been published/i.test(detail)) return "Nothing to put live yet";
-  if (/access key/i.test(detail)) return "The access key needs attention";
-  return job.label.startsWith("Making") ? "Couldn’t make the preview link" : "Couldn’t put the site online";
+  if (job.reason === "build") return "The site couldn’t be built";
+  if (job.reason === "too-large") return "The site is too big for this host";
+  if (job.reason === "offline") return "Couldn’t reach the host";
+  if (job.reason === "unpublished") return "Nothing to put live yet";
+  if (job.reason === "unauthorized" || job.reason === "no-key" || job.reason === "permission") return "The access key needs attention";
+  return job.intent === "preview" ? "Couldn’t make the preview link" : "Couldn’t put the site online";
 }
 
 // ─────────────────────────────────────────────────────────────── progress

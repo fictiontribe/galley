@@ -1469,6 +1469,10 @@ export interface Job {
   url?: string;
   /** Technical detail behind an error, e.g. the last lines of a failed build. Never secrets. */
   output?: string;
+  /** Why a failed job failed, for code to act on (its error's `reason`, as GalleyErrorShape has it). Never shown. */
+  reason?: string;
+  /** A deploy job's aim: a preview link, or the live site. */
+  intent?: "preview" | "production";
 }
 
 // ─────────────────────────────────────────────────────────────── sites
@@ -2091,6 +2095,12 @@ export interface GalleyErrorShape {
   /** Extra detail for logs and expandable UI — never secrets. */
   detail?: string;
   status?: number;
+  /**
+   * Finer than `code`, for code to act on: why it failed (a deploy's
+   * DeployReason, a host's HostingReason, an import's reason). Stable and in
+   * English whatever language `message` is in; never shown.
+   */
+  reason?: string;
 }
 
 export interface WriteOptions {
