@@ -27,7 +27,7 @@ import { safeDetail } from "../errors";
 import { PLACEHOLDER_PROVIDER } from "./catalog";
 import type { GeneratedImage } from "./provider";
 import { capability, keyConfigured, providerInfo, readKey, type ImageProviderSource } from "./providers";
-import { say } from "../../messages/said";
+import { english, say } from "../../messages/said";
 
 export const CANDIDATE_TTL_MS = 2 * 60 * 60 * 1000;
 const ASPECTS: ImageAspect[] = ["1:1", "16:9", "4:3", "3:2", "9:16", "3:4", "2:3"];
@@ -236,12 +236,10 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
       const modelInfo = request.transparent || request.referencePaths?.length ? (await handle.models()).find((item) => item.id === model) : undefined;
 
       if (request.transparent && !capability(handle, modelInfo, "supportsTransparency")) {
-        throw new GalleyError(
-          "invalid",
-          modelInfo?.supportsTransparency === false
-            ? `${modelInfo.label} can't make transparent backgrounds. Turn that off, or choose another model.`
-            : `${handle.label} can't make transparent backgrounds. Turn that off, or choose another provider.`
-        );
+        // i18n: {label} is the name of an image model, such as GPT Image.
+        if (modelInfo?.supportsTransparency === false) throw new GalleyError("invalid", say({ id: "f69jbhgt", defaultMessage: "{label} can't make transparent backgrounds. Turn that off, or choose another model." }, { label: modelInfo.label }));
+        // i18n: {label} is the name of an image provider, such as OpenAI.
+        throw new GalleyError("invalid", say({ id: "psllvztr", defaultMessage: "{label} can't make transparent backgrounds. Turn that off, or choose another provider." }, { label: handle.label }));
       }
       const refs = await references(request.referencePaths, generateOptions.site, capability(handle, modelInfo, "supportsReferences"));
       const count = Math.min(4, Math.max(1, Math.floor(request.count ?? 1)));
@@ -265,8 +263,9 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
           fetchImpl
         );
       } catch (error) {
+        // The provider's own sentence, as it wrote it: not ours to translate.
         if (isProviderError(error)) {
-          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", error.plain, safeDetail(error.detail ?? ""));
+          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", english(error.plain), safeDetail(error.detail ?? ""));
         }
         if (error instanceof GalleyError) throw error;
         throw new GalleyError("ai", say({ id: "zca813ol", defaultMessage: "{label} couldn't make the image. Try again." }, { label: handle.label }), safeDetail(error));

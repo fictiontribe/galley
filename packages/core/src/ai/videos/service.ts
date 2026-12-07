@@ -21,6 +21,7 @@ import { keyConfigured, readKey } from "../images/providers";
 import { filenameFromPrompt } from "../images/service";
 import { mayBeShown } from "../../workspace/policy";
 import { say } from "../../messages/said";
+import { speak } from "../../messages/language";
 
 export const VIDEO_CANDIDATE_TTL_MS = 2 * 60 * 60 * 1000;
 /**
@@ -148,10 +149,14 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
     }
   }
 
+  /** A failed video job's sentence, kept in its status: the provider's own words as it wrote them, else said in the language of whoever started it. */
   function plainFailure(label: string, error: unknown): { message: string; detail: string } {
     if (isProviderError(error)) return { message: error.plain, detail: safeDetail(error.detail ?? "") };
-    if (error instanceof GalleyError) return { message: error.message, detail: safeDetail(error.detail ?? "") };
-    return { message: `${label} couldn't make the video. Try again.`, detail: safeDetail(error) };
+    if (error instanceof GalleyError) return { message: speak(error.said), detail: safeDetail(error.detail ?? "") };
+    // i18n: {label} is the name of a video provider, such as Google Veo.
+    const failed = say({ id: "rry0io5h", defaultMessage: "{label} couldn't make the video. Try again." }, { label });
+
+    return { message: speak(failed), detail: safeDetail(error) };
   }
 
   const service: GalleyVideoService = {
@@ -232,7 +237,8 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             }
             job.update({ detail: state.detail ?? `${handle.label} is making it…`, ...(state.progress !== undefined ? { progress: Math.max(0, Math.min(1, state.progress)) } : {}) });
             if (now() - started > poll.timeoutMs) {
-              throw new GalleyError("ai", say({ id: "h47xvsuv", defaultMessage: "{label} is taking longer than {value1} minutes, so the app stopped waiting. It may still finish there; try again later." }, { label: handle.label, value1: Math.round(poll.timeoutMs / 60_000) }));
+              // i18n: {label} is the name of a video provider, such as Google Veo.
+              throw new GalleyError("ai", say({ id: "h47xvsuv", defaultMessage: "{label} is taking longer than {minutes, plural, one {# minute} other {# minutes}}, so the app stopped waiting. It may still finish there; try again later." }, { label: handle.label, minutes: Math.round(poll.timeoutMs / 60_000) }));
             }
             wait = Math.min(poll.maxMs, Math.round(wait * poll.factor));
           }
@@ -245,7 +251,10 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             const mime = file.mime.split(";")[0]!.trim().toLowerCase();
 
             if (!ACCEPTED[mime]) {
-              throw new GalleyError("ai", say({ id: "ai4w81za", defaultMessage: "{label} sent a kind of video the media library can't keep ({value1}). Only MP4 videos can be added." }, { label: handle.label, value1: mime || "unknown" }));
+              // i18n: {label} is the name of a video provider, such as Google Veo; {mime} the kind of file it sent, such as video/webm.
+              if (mime) throw new GalleyError("ai", say({ id: "ai4w81za", defaultMessage: "{label} sent a kind of video the media library can't keep ({mime}). Only MP4 videos can be added." }, { label: handle.label, mime }));
+              // i18n: {label} is the name of a video provider, such as Google Veo.
+              throw new GalleyError("ai", say({ id: "zrjwq32g", defaultMessage: "{label} sent a kind of video the media library can't keep (unknown). Only MP4 videos can be added." }, { label: handle.label }));
             }
             const id = randomUUID();
             const record: CandidateMeta = {
