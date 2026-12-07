@@ -8,6 +8,7 @@ import type { ConsentCategory, ScriptEntry, ScriptIntegrationInfo } from "@galle
 import { SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import { settingText } from "@/features/forms/logic/json";
 import { pluginScriptIntegration } from "@/features/plugins/catalog";
+import { message, type Descriptor } from "@/lib/intl";
 
 /** The built-in catalogue first; then a kind a plugin active for the site adds (from the last catalogue read). */
 export function integrationOf(kind: string): ScriptIntegrationInfo | null {
@@ -53,32 +54,80 @@ export function newScript(integration: ScriptIntegrationInfo, settings: { [key: 
   };
 }
 
-export const LOAD_WORDS: Record<NonNullable<ScriptEntry["load"]>, { label: string; line: string }> = {
-  eager: { label: "Straight away", line: "Loads with the page. Needed for tags that must see the first page view." },
-  idle: { label: "When idle", line: "Waits until the page has finished loading, so it doesn’t slow the page down." },
-  interaction: { label: "First interaction", line: "Waits for the visitor’s first scroll, tap or key press. Best for chat and pop-ups." },
+/** When a script loads, as the switch and the hint under it say it. */
+export const LOAD_WORDS: Record<NonNullable<ScriptEntry["load"]>, { label: Descriptor; line: Descriptor }> = {
+  eager: {
+    // i18n: Scripts: a choice of when a script loads (a segmented control and a fact in the script's row). Short.
+    label: message({ id: "uqd35fgv", defaultMessage: "Straight away" }),
+    // i18n: Scripts: the line under "When it loads" when "Straight away" is chosen.
+    line: message({ id: "jchrxbjc", defaultMessage: "Loads with the page. Needed for tags that must see the first page view." }),
+  },
+  idle: {
+    // i18n: Scripts: a choice of when a script loads: once the page is idle. Short.
+    label: message({ id: "tss5wl41", defaultMessage: "When idle" }),
+    // i18n: Scripts: the line under "When it loads" when "When idle" is chosen.
+    line: message({ id: "mj6ooq89", defaultMessage: "Waits until the page has finished loading, so it doesn’t slow the page down." }),
+  },
+  interaction: {
+    // i18n: Scripts: a choice of when a script loads: at the visitor's first interaction with the page. Short.
+    label: message({ id: "ptiw580j", defaultMessage: "First interaction" }),
+    // i18n: Scripts: the line under "When it loads" when "First interaction" is chosen.
+    line: message({ id: "k47gp2it", defaultMessage: "Waits for the visitor’s first scroll, tap or key press. Best for chat and pop-ups." }),
+  },
 };
 
-export const CONSENT_WORDS: Record<ConsentCategory, { label: string; line: string }> = {
-  necessary: { label: "Necessary", line: "Always loads. Only for scripts the site can’t work without, or that keep no record of the visitor." },
-  analytics: { label: "Analytics", line: "Measures visits. Loads once the visitor agrees to analytics." },
-  marketing: { label: "Marketing", line: "Advertising and follow-up. Loads once the visitor agrees to marketing." },
-  preferences: { label: "Preferences", line: "Remembers choices and powers extras like chat. Loads once the visitor agrees to preferences." },
+/** The consent categories a script can ask for, as the app names and explains them. */
+export const CONSENT_WORDS: Record<ConsentCategory, { label: Descriptor; line: Descriptor }> = {
+  necessary: {
+    // i18n: Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.
+    label: message({ id: "c42haqtn", defaultMessage: "Necessary" }),
+    // i18n: Scripts: what the "Necessary" consent category means.
+    line: message({ id: "x9u3g8k6", defaultMessage: "Always loads. Only for scripts the site can’t work without, or that keep no record of the visitor." }),
+  },
+  analytics: {
+    // i18n: Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.
+    label: message({ id: "e0gedweb", defaultMessage: "Analytics" }),
+    // i18n: Scripts: what the "Analytics" consent category means.
+    line: message({ id: "qyzlrdd5", defaultMessage: "Measures visits. Loads once the visitor agrees to analytics." }),
+  },
+  marketing: {
+    // i18n: Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.
+    label: message({ id: "ov1yg14p", defaultMessage: "Marketing" }),
+    // i18n: Scripts: what the "Marketing" consent category means.
+    line: message({ id: "v8vhq83f", defaultMessage: "Advertising and follow-up. Loads once the visitor agrees to marketing." }),
+  },
+  preferences: {
+    // i18n: Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.
+    label: message({ id: "i09ikflb", defaultMessage: "Preferences" }),
+    // i18n: Scripts: what the "Preferences" consent category means.
+    line: message({ id: "k6bu2j8v", defaultMessage: "Remembers choices and powers extras like chat. Loads once the visitor agrees to preferences." }),
+  },
 };
 
-export const PLACEMENT_WORDS: Record<NonNullable<ScriptEntry["placement"]>, string> = {
-  head: "In the page head",
-  "body-start": "At the start of the page",
-  "body-end": "At the end of the page",
+/** Where in the page a script goes. */
+export const PLACEMENT_WORDS: Record<NonNullable<ScriptEntry["placement"]>, Descriptor> = {
+  // i18n: Scripts: where in the page's HTML a script is put: inside <head>. An option in a menu, and a line ending in a full stop in the Add a script dialog.
+  head: message({ id: "ymicq8yd", defaultMessage: "In the page head" }),
+  // i18n: Scripts: where in the page's HTML a script is put: first thing in <body>. An option in a menu, and a line in the Add a script dialog.
+  "body-start": message({ id: "zydl2qml", defaultMessage: "At the start of the page" }),
+  // i18n: Scripts: where in the page's HTML a script is put: last thing in <body>. An option in a menu, and a line in the Add a script dialog.
+  "body-end": message({ id: "esye16xw", defaultMessage: "At the end of the page" }),
 };
 
-export const CATEGORY_WORDS: Record<ScriptIntegrationInfo["category"], string> = {
-  "tag-manager": "Tag managers",
-  analytics: "Analytics",
-  advertising: "Advertising",
-  marketing: "Marketing",
-  support: "Support and chat",
-  other: "Other",
+/** The catalogue's groups in the Add a script dialog. */
+export const CATEGORY_WORDS: Record<ScriptIntegrationInfo["category"], Descriptor> = {
+  // i18n: Add a script dialog: heading of a group of scripts in the catalogue (Google Tag Manager and the like). Also searched.
+  "tag-manager": message({ id: "nclf2v26", defaultMessage: "Tag managers" }),
+  // i18n: Add a script dialog: heading of a group of scripts in the catalogue. Also searched.
+  analytics: message({ id: "t8pd40ze", defaultMessage: "Analytics" }),
+  // i18n: Add a script dialog: heading of a group of scripts in the catalogue (ad tracking pixels). Also searched.
+  advertising: message({ id: "pj6ezd31", defaultMessage: "Advertising" }),
+  // i18n: Add a script dialog: heading of a group of scripts in the catalogue. Also searched.
+  marketing: message({ id: "x1zixtu7", defaultMessage: "Marketing" }),
+  // i18n: Add a script dialog: heading of a group of scripts in the catalogue (live chat and help widgets). Also searched.
+  support: message({ id: "x9sz024b", defaultMessage: "Support and chat" }),
+  // i18n: Add a script dialog: heading of the catalogue's last group of scripts. Also searched.
+  other: message({ id: "xyo4s9xi", defaultMessage: "Other" }),
 };
 
 /** The consent category a script asks for (absent = the integration's default, or necessary). */

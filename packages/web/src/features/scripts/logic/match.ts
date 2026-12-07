@@ -6,6 +6,8 @@
  * parts, and "/blog/**" also matches /blog itself; `?` is one character.
  * Everything else is literal. An empty pattern is the home page.
  */
+import { currentIntl } from "@/lib/intl";
+
 /** "https://site.test/Pricing/?a=1#x" → "/Pricing" — the path, with no trailing slash (except the home page). */
 export function normalizePath(address: string): string {
   let path = address.trim();
@@ -77,8 +79,20 @@ export function scopeOf(rule: PageRule): PageScope {
 /** "Every page", "Only /pricing/*", "Every page except /admin/**" */
 export function describePages(rule: PageRule): string {
   const scope = scopeOf(rule);
+  const intl = currentIntl();
   const list = (patterns: string[] | undefined) => (patterns ?? []).map((pattern) => pattern.trim() || "/").join(", ");
-  if (scope === "only") return `Only ${list(rule.include)}${(rule.exclude ?? []).length ? `, not ${list(rule.exclude)}` : ""}`;
-  if (scope === "except") return `Every page except ${list(rule.exclude)}`;
-  return "Every page";
+  if (scope === "only" && (rule.exclude ?? []).length) {
+    // i18n: Scripts: where a script loads, in its row. {include} and {exclude} are lists of page address patterns such as /pricing/*.
+    return intl.formatMessage({ id: "qnc5npc8", defaultMessage: "Only {include}, not {exclude}" }, { include: list(rule.include), exclude: list(rule.exclude) });
+  }
+  if (scope === "only") {
+    // i18n: Scripts: where a script loads, in its row. {include} is a list of page address patterns such as /pricing/*.
+    return intl.formatMessage({ id: "ekjsg351", defaultMessage: "Only {include}" }, { include: list(rule.include) });
+  }
+  if (scope === "except") {
+    // i18n: Scripts: where a script loads, in its row. {exclude} is a list of page address patterns such as /admin/**.
+    return intl.formatMessage({ id: "tju4miu9", defaultMessage: "Every page except {exclude}" }, { exclude: list(rule.exclude) });
+  }
+  // i18n: Scripts: where a script loads, in its row: on every page of the site.
+  return intl.formatMessage({ id: "qgqy71sq", defaultMessage: "Every page" });
 }

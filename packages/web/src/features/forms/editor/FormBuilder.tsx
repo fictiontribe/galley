@@ -132,7 +132,7 @@ function BuilderBody({ siteId, entry }: { siteId: string; entry: Entry }) {
       </header>
       <div className="kit-builder__tabs">
         <Tabs label="Form builder" idBase="form-builder" items={tabs} value={tab} onChange={(next) => setTab(next as BuilderTab)} />
-        <AskBox subject="this form" context={`About the form in ${entry.path}:`} examples={EXAMPLES} placeholder="Add a phone field, make it optional…" />
+        <AskBox label="Ask about this form" context={`About the form in ${entry.path}:`} examples={EXAMPLES} placeholder="Add a phone field, make it optional…" />
       </div>
       <div className="kit-builder__notices">
         <ConflictNotice fields={entry.fields} noun={fileNoun(model, entry.collection)} />

@@ -20,6 +20,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "agte1fji": {
+    "message": "Add GA4 with ID G-… and only load it after consent",
+    "description": "Placeholder of the box that asks the assistant to change the scripts. GA4 is Google Analytics 4; G-… is the start of its id.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "ajo2pgsz": {
+    "message": "Add a script",
+    "description": "Scripts: button that opens the Add a script dialog (in the empty list).",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "anz0hlwz": {
     "message": "Staging site",
     "description": "Site settings field: the address of the site's test copy.",
@@ -34,11 +48,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "aybbfdoq": {
+    "message": "Not set up yet",
+    "description": "Under a script's name, when its id (the container, measurement or pixel id) isn't filled in.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b167im5c": {
+    "message": "Add a script",
+    "description": "Scripts: button beside the heading that opens the Add a script dialog.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "b76tu82p": {
+    "message": "Pages",
+    "description": "Label of the choice of the pages an open script loads on.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "b7au50di": {
+    "message": "Consent",
+    "description": "Label of the choice of the consent a script needs from the visitor.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "bcuqze1r": {
+    "message": "Only these",
+    "description": "An open script's Pages choice: load it only on the pages listed. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
     ]
   },
   "bgtvnc41": {
@@ -62,11 +111,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "btfl56r3": {
+    "message": "No scripts yet.",
+    "description": "Scripts: title of the empty list.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "btvglrq3": {
+    "message": "Try an address",
+    "description": "Label of the box in an open script where a page address is typed to see whether the script loads there.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
   "buli0nmm": {
     "message": "Check each one. Nothing goes live until you publish.",
     "description": "Under Proof's heading for someone who publishes.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "bunjx8b5": {
+    "message": "Note for colleagues",
+    "description": "Label of a script's note field, for the people who work on the site.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
     ]
   },
   "bwgi2iwh": {
@@ -76,11 +146,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "bwhvqudo": {
+    "message": "Ask about scripts",
+    "description": "Label of the box on Scripts that asks the assistant for a change.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "byu1ukb9": {
     "message": "Preview running",
     "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "c42haqtn": {
+    "message": "Necessary",
+    "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "c7g43m8g": {
@@ -118,6 +202,27 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cz0zajwa": {
+    "message": "An editor or owner can add a script or turn one on, because it runs in every visitor's browser. You can turn one off, remove it, or change where it loads.",
+    "description": "Scripts: a note for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "czvodq94": {
+    "message": "Analytics or marketing scripts are switched on with consent off. In many countries visitors must agree before these load.",
+    "description": "Scripts, Consent: a warning when analytics or marketing scripts are on and the site doesn't ask visitors.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "d5n1k59i": {
+    "message": "Off by default, so your own testing isn’t counted as visits or sent to your ad accounts.",
+    "description": "Under the switch “Also load in preview and development”.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "d9le4hzx": {
     "message": "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
     "description": "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
@@ -125,11 +230,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "da0gv7kq": {
+    "message": "Built-in banner",
+    "description": "Scripts, Consent: the site's own consent banner asks visitors. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "devav8gm": {
+    "message": "Ask an owner to connect it.",
+    "description": "After a sentence saying the assistant isn't connected, for someone who may not connect it. Owner is a role.",
+    "files": [
+      "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "dnzdg2iu": {
+    "message": "When it loads",
+    "description": "Label of the choice of when a script loads.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "dwi4ruyn": {
     "message": "This editor’s default ({language})",
     "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "e0gedweb": {
+    "message": "Analytics",
+    "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "e2wehzk0": {
@@ -160,11 +293,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ekjsg351": {
+    "message": "Only {include}",
+    "description": "Scripts: where a script loads, in its row. {include} is a list of page address patterns such as /pricing/*.",
+    "files": [
+      "src/features/scripts/logic/match.ts"
+    ]
+  },
+  "elok51qm": {
+    "message": "Scripts",
+    "description": "Heading of the Scripts screen.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "emdtz5sl": {
     "message": "For this app’s screens. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in App settings.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "er7fxke3": {
+    "message": "Page pattern {position}",
+    "description": "Screen reader label of one page address pattern in a script's list. {position} is its number in the list.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "esye16xw": {
+    "message": "At the end of the page",
+    "description": "Scripts: where in the page's HTML a script is put: last thing in <body>. An option in a menu, and a line in the Add a script dialog.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "euoralsh": {
@@ -179,6 +340,27 @@
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "f0535pcb": {
+    "message": "Custom code can only be added on sites where build mode is allowed. A script address works everywhere.",
+    "description": "In an open custom script, on a site whose settings keep build mode off.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "f0a5f1ug": {
+    "message": "Scripts",
+    "description": "Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "f0tk9mlv": {
+    "message": "No agreement needed",
+    "description": "Scripts, What loads where: the script loads without the visitor's agreement. Short.",
+    "files": [
+      "src/features/scripts/WhatLoadsWhere.tsx"
     ]
   },
   "f4xyst78": {
@@ -209,6 +391,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "fh4pe4nl": {
+    "message": "Off",
+    "description": "Scripts, Consent: “Ask visitors first” is off. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
   "fhiwr5qk": {
     "message": "Show the editor in",
     "description": "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list.",
@@ -223,11 +412,53 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "foie0jr0": {
+    "message": "Every page",
+    "description": "An open script's Pages choice: load it on every page. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "fp0q16th": {
+    "message": "Type a page address to see whether this script loads there.",
+    "description": "Hint under “Try an address” in an open script.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "fpt1172m": {
+    "message": "Who asked for it and why — “added for the spring campaign, ask before removing”",
+    "description": "Placeholder of a script's note field, with a sample note in quotes.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "frgbjhnl": {
     "message": "detected",
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fu7igfyo": {
+    "message": "Ask visitors first",
+    "description": "Scripts, Consent: label of the choice of how the site asks visitors for consent.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "g0tfjzlv": {
+    "message": "{name} is off",
+    "description": "Screen reader label of a script's on/off switch while it is off. {name} is the script's name.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "g3ehnhnx": {
+    "message": "Not now",
+    "description": "Add a script dialog: closes it without adding anything.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
   "gdaatomy": {
@@ -258,6 +489,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "h6o7v5lj": {
+    "message": "Tell Google tags about consent (Consent Mode)",
+    "description": "Scripts, Consent: a switch. Consent Mode is Google's feature of that name.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
   "ham8t1lu": {
     "message": "In Proof",
     "description": "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term.",
@@ -272,6 +510,76 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "heyxpjo8": {
+    "message": "Refuse button",
+    "description": "Scripts, Consent: the field for the words on the consent banner's button that refuses everything.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "hi2likng": {
+    "message": "Connect it",
+    "description": "Link after a sentence saying the assistant isn't connected; opens App settings › Assistant.",
+    "files": [
+      "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "hn6xft2k": {
+    "message": "This script runs code written into the site. An editor or owner can change it.",
+    "description": "In an open custom script with code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "hs1u0glg": {
+    "message": "Preview",
+    "description": "Scripts, Consent: label on the picture of the consent banner as visitors will see it. Short.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "hsihfycw": {
+    "message": "Where to find these in {name}",
+    "description": "Link to the provider's help page on where to find a script's ids. {name} is the provider or script (Google Analytics, Meta Pixel).",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "ht8yhjun": {
+    "message": "Also load in preview and development",
+    "description": "Switch on an open script: also load it in the editor's preview and on the developer's computer.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "hu8bwkle": {
+    "message": "Try",
+    "description": "Before sample requests for the assistant (chips that fill the box). Short.",
+    "files": [
+      "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "hy7d2pjq": {
+    "message": "From an address",
+    "description": "Add a script dialog, custom script: load the script from its web address. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "i09ikflb": {
+    "message": "Preferences",
+    "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "i1wlf4tq": {
+    "message": "Couldn’t open the scripts setup",
+    "description": "Scripts: title of the error shown when the site's scripts setup file can't be read.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "i38gl5yw": {
     "message": "{count, plural, one {# version not sent} other {# versions not sent}}",
     "description": "Chip on a site: versions published in Galley but not yet sent to the site's host.",
@@ -284,6 +592,20 @@
     "description": "Link on Proof, when nothing is waiting, to the site's editor.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "i4pwz5ez": {
+    "message": "Remove {name}",
+    "description": "Label of the button (a bin icon) that removes a script. {name} is the script's name.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "i7e2t61l": {
+    "message": "From the plugin {plugin}",
+    "description": "Add a script dialog: under a script a plugin adds. {plugin} is the plugin's name.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
   "iavxkf6w": {
@@ -314,11 +636,60 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "iokkurv5": {
+    "message": "Accept button",
+    "description": "Scripts, Consent: the field for the words on the consent banner's button that accepts everything.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "iu80x8nm": {
+    "message": "Ask",
+    "description": "Button that sends a request to the assistant from the box on Forms and Scripts. Short.",
+    "files": [
+      "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "j77lzx90": {
+    "message": "Loads here — it loads on every page",
+    "description": "Result of “Try an address”: the script loads on the address typed, as it loads on every page.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "j9j6oqgl": {
+    "message": "Back to the list",
+    "description": "Add a script dialog: button back to the catalogue from the chosen script's settings.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
   "jak4tsyh": {
     "message": "Save the site settings",
     "description": "Screen reader name of the bar at the foot of Site settings with Reset and Save settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jbu9x3bw": {
+    "message": "Ask visitors first",
+    "description": "Scripts, Consent: label of the choice of how the site asks visitors for consent.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "jchrxbjc": {
+    "message": "Loads with the page. Needed for tags that must see the first page view.",
+    "description": "Scripts: the line under \"When it loads\" when \"Straight away\" is chosen.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "jl8sq8tr": {
+    "message": "Switched off",
+    "description": "Scripts, What loads where: why a script doesn't load on the address, beside its name. Short.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
     ]
   },
   "jqq0hm4j": {
@@ -328,6 +699,27 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "jrd7xh5g": {
+    "message": "Remove pattern",
+    "description": "Label of the button (a cross) that removes an empty page address pattern from a script's list.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "jsngrac2": {
+    "message": "It stops loading on the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Undo puts it back where it was, turned off.",
+    "description": "Toast body after removing a script that was on, for someone who may not turn scripts on (so Undo brings it back off). {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles. Undo is the toast's button.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "ju5dzhmi": {
+    "message": "Undo",
+    "description": "Button in the toast after a script was removed; puts it back. Short.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "jv91wem7": {
     "message": "Optional. Used for comparisons when present; otherwise the live site is used",
     "description": "Hint under the Staging site field in Site settings.",
@@ -335,11 +727,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jveqf2nr": {
+    "message": "What loads where",
+    "description": "Scripts: heading of the card where a page address is typed to see which scripts load there.",
+    "files": [
+      "src/features/scripts/WhatLoadsWhere.tsx"
+    ]
+  },
+  "k47gp2it": {
+    "message": "Waits for the visitor’s first scroll, tap or key press. Best for chat and pop-ups.",
+    "description": "Scripts: the line under \"When it loads\" when \"First interaction\" is chosen.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "k6bu2j8v": {
+    "message": "Remembers choices and powers extras like chat. Loads once the visitor agrees to preferences.",
+    "description": "Scripts: what the \"Preferences\" consent category means.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "k9a6n7b8": {
+    "message": "Choices button",
+    "description": "Scripts, Consent: the field for the words on the consent banner's button that opens the choices.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
     ]
   },
   "kaesbvy1": {
@@ -363,6 +783,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kvxvhx9u": {
+    "message": ", script {position} of {total}. Alt and arrow keys move it.",
+    "description": "Screen reader text after a script's name on the button that opens it: its place in the list, and how to move it. Starts with a comma, as it continues the name. {position} and {total} are numbers.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
   "l02b2clk": {
     "message": "Show this app in",
     "description": "Label of the Language setting in App settings; a language's name follows it in a list.",
@@ -375,6 +802,13 @@
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "latsaurf": {
+    "message": "The site asks visitors first, with a small banner. Scripts wait for the categories they need.",
+    "description": "Scripts, Consent: the line under “Ask visitors first” when it is Built-in banner.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
     ]
   },
   "lcmrcsd1": {
@@ -391,11 +825,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "lg29vfk8": {
+    "message": "Loads here — matches {pattern}",
+    "description": "Result of “Try an address”: the script loads on the address typed. {pattern} is the page address pattern that matched, such as /pricing/*.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
   "lhfjavr6": {
     "message": "Ports are whole numbers from 1 to 65535.",
     "description": "Error under the Port field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lj15pi4m": {
+    "message": "New",
+    "description": "Tag in the top bar beside Scripts: the scripts setup file is new, not yet published. Short.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
   "lnloa2ue": {
@@ -433,6 +881,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "lxxckaos": {
+    "message": "Code",
+    "description": "Add a script dialog, custom script: write the script's code into the page. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
@@ -447,11 +902,74 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m1xwt9et": {
+    "message": "Remove {pattern}",
+    "description": "Label of the button (a cross) that removes a page address pattern from a script's list. {pattern} is the pattern, such as /pricing/*.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "m38cqo8z": {
+    "message": "Search — analytics, chat, ads…",
+    "description": "Add a script dialog: placeholder of the search box, with sample words to search for.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "m67fp8zq": {
+    "message": "Consent",
+    "description": "Label of the choice of the consent a script needs from the visitor.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "mabzyyk6": {
+    "message": "This site's settings keep build mode off, so nobody can add a script or turn one on: it runs in every visitor's browser. An owner can turn on “Allow build mode” in Site settings › Assistant. You can still turn one off, remove it, or change where it loads.",
+    "description": "Scripts: a note for everyone when the site's settings keep build mode off. Owner is a role; “Allow build mode” is a switch on Site settings › Assistant (the screen and its section).",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "mj6ooq89": {
+    "message": "Waits until the page has finished loading, so it doesn’t slow the page down.",
+    "description": "Scripts: the line under \"When it loads\" when \"When idle\" is chosen.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "ml8ergub": {
+    "message": "Not on pages matching {pattern}",
+    "description": "Scripts, What loads where: why a script doesn't load on the address. {pattern} is a page address pattern such as /admin/**.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "moruw9o3": {
+    "message": "How it’s added",
+    "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "mtsat4j6": {
+    "message": "Doesn’t load here — no pattern matches",
+    "description": "Result of “Try an address”: the script doesn't load on the address typed, as none of its page address patterns matches.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "n0uahb1h": {
+    "message": "{name} moved",
+    "description": "Notice (read out by screen readers) after a script was moved in the list with the keyboard. {name} is the script's name.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
     ]
   },
   "n68m9b36": {
@@ -475,6 +993,34 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "nbqaz6l4": {
+    "message": "Another consent tool",
+    "description": "Scripts, Consent: the site's own consent tool (OneTrust, Cookiebot…) asks visitors. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "nclf2v26": {
+    "message": "Tag managers",
+    "description": "Add a script dialog: heading of a group of scripts in the catalogue (Google Tag Manager and the like). Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "nhcntdir": {
+    "message": "Add {name}",
+    "description": "Title of the Add a script dialog once a script is picked. {name} is the script's name (Google Analytics, Intercom).",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "nij3u3eo": {
+    "message": "This kind of script isn’t in the catalogue; its settings stay as they are in the file.",
+    "description": "In an open script, when its kind isn't one the catalogue knows (a plugin's that is off, or a typo).",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "nnrkyn4o": {
     "message": "Not created yet",
     "description": "Badge beside the settings file's name: the site has no settings file yet.",
@@ -489,11 +1035,46 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "o02e66z5": {
+    "message": "Privacy policy page",
+    "description": "Scripts, Consent: the field for the address of the site's privacy policy page, linked from the banner.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "o1dn5oxq": {
+    "message": "Pick what to add. You’ll only be asked for what it needs.",
+    "description": "Under the title of the Add a script dialog, before a script is picked.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "o3gxcuvc": {
+    "message": "A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**).",
+    "description": "Hint under the list of page address patterns of a script. * and ** are typed as they are; /blog/* and /docs/** are samples.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "oafm1zg0": {
+    "message": "Text",
+    "description": "Scripts, Consent: the field for the consent banner's text.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "obeqh989": {
+    "message": "Don’t load on",
+    "description": "Label over the list of page address patterns a script doesn't load on (Pages: All except).",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
     ]
   },
   "ogwvm4lf": {
@@ -517,11 +1098,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "okpncv04": {
+    "message": "Code written into the page",
+    "description": "Under a custom script's name, when it has code rather than an address.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "omzdgiyf": {
+    "message": "Waits until your consent tool allows {category, select, analytics {analytics} marketing {marketing} preferences {preferences} other {{category}}}",
+    "description": "Scripts, What loads where: what a script waits for before it loads, when another consent tool (the site's own) asks visitors. {category} is the consent category the script needs.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "ov1yg14p": {
+    "message": "Marketing",
+    "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "p41o91fa": {
     "message": "Couldn’t discard",
     "description": "Title of the error in the Discard all dialog when discarding fails.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "p979avkk": {
+    "message": "It stops loading on the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Undo puts it back where it was.",
+    "description": "Toast body after removing a script. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles. Undo is the toast's button.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
   "p97plfhh": {
@@ -531,11 +1140,32 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "pf15ni0x": {
+    "message": "Analytics, tags and widgets the site loads. Adding or changing one is powerful, so every change waits in Proof like any other until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Under the Scripts heading. Proof is the screen of changes waiting to be published. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ph651bkc": {
+    "message": "How it’s added",
+    "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "pj6ezd31": {
+    "message": "Advertising",
+    "description": "Add a script dialog: heading of a group of scripts in the catalogue (ad tracking pixels). Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "pjg6u3b8": {
@@ -545,11 +1175,60 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "pklafpzp": {
+    "message": "Doesn’t load here — matches {pattern}",
+    "description": "Result of “Try an address”: the script doesn't load on the address typed. {pattern} is the page address pattern that matched, such as /admin/**.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "pqgkfmop": {
+    "message": "Where in the page",
+    "description": "Label of the menu of where in the page's HTML a script goes.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "pqnq3eaf": {
+    "message": "{count, plural, one {# script uses} other {# scripts use}} the name “{id}”. Give each its own, so changes and page rules apply to the right one.",
+    "description": "Scripts: a warning above the list. {count} scripts (two or more) have the same id in the setup file; {id} is that id, as written there.",
+    "files": [
+      "src/features/scripts/logic/duplicates.ts"
+    ]
+  },
   "pr2wvbsm": {
     "message": "Assistant instructions",
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "psrxxks8": {
+    "message": "Scripts",
+    "description": "Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "ptiw580j": {
+    "message": "First interaction",
+    "description": "Scripts: a choice of when a script loads: at the visitor's first interaction with the page. Short.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "qa1begjk": {
+    "message": "Drag to change the order",
+    "description": "Tooltip of the handle that drags a script to another place in the list.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "qeoxg2g4": {
+    "message": "Add a script",
+    "description": "Title of the Add a script dialog.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
   "qgjgg20c": {
@@ -559,11 +1238,53 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qgqy71sq": {
+    "message": "Every page",
+    "description": "Scripts: where a script loads, in its row: on every page of the site.",
+    "files": [
+      "src/features/scripts/logic/match.ts"
+    ]
+  },
   "qlp6dfok": {
     "message": "You have unsaved settings.",
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qnc5npc8": {
+    "message": "Only {include}, not {exclude}",
+    "description": "Scripts: where a script loads, in its row. {include} and {exclude} are lists of page address patterns such as /pricing/*.",
+    "files": [
+      "src/features/scripts/logic/match.ts"
+    ]
+  },
+  "qt6mdzth": {
+    "message": "Waits until the visitor allows {category, select, analytics {analytics} marketing {marketing} preferences {preferences} other {{category}}}",
+    "description": "Scripts, What loads where: what a script waits for before it loads, when the site's own banner asks visitors. {category} is the consent category the script needs.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "qtao9pjh": {
+    "message": "No scripts load on {path}.",
+    "description": "Scripts, What loads where: no script loads on the address. {path} is the page address, such as /pricing.",
+    "files": [
+      "src/features/scripts/WhatLoadsWhere.tsx"
+    ]
+  },
+  "qtq2mg08": {
+    "message": "When it loads",
+    "description": "Label of the choice of when a script loads.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "qu4cskou": {
+    "message": "Your own consent tool asks, and tells the site what visitors agreed to. Scripts wait for it.",
+    "description": "Scripts, Consent: the line under “Ask visitors first” when it is Another consent tool.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
     ]
   },
   "qxyngf5k": {
@@ -580,6 +1301,55 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "qyjg9krh": {
+    "message": "Add analytics, a tag manager, ad tracking or a chat widget. Nothing loads until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Scripts: the empty list's text. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "qyzlrdd5": {
+    "message": "Measures visits. Loads once the visitor agrees to analytics.",
+    "description": "Scripts: what the \"Analytics\" consent category means.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "r0gv5wdn": {
+    "message": "Already chosen for you",
+    "description": "Add a script dialog: heading over the choices made for a new script (when it loads, where, consent, pages).",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "rdkcu8eg": {
+    "message": "Every switched-on script loads for every visitor, without asking.",
+    "description": "Scripts, Consent: the line under “Ask visitors first” when it is Off.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "rfa9gnpp": {
+    "message": "Off",
+    "description": "Tag beside a script's name when it is switched off. Short.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "rh9tdts6": {
+    "message": "All except",
+    "description": "An open script's Pages choice: load it on every page except those listed. Short (a segmented control).",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "rhyk85gb": {
+    "message": "The assistant changed the scripts. What it changed is marked for a moment.",
+    "description": "Scripts: a note after the assistant changed the scripts setup.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "rmb1rmgr": {
     "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
     "description": "Tooltip of the chip counting versions not sent to the site's host.",
@@ -592,6 +1362,13 @@
     "description": "Site settings section with the site's web addresses.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "scuyqry7": {
+    "message": "Add {name}",
+    "description": "Add a script dialog: the button that adds the chosen script. {name} is its name (Google Analytics, Intercom).",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
   "sgswqv74": {
@@ -615,6 +1392,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "slm66px8": {
+    "message": "Scripts",
+    "description": "Heading of the Scripts screen.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "sod5303k": {
+    "message": "An editor or owner can add custom code. A script address works for everyone.",
+    "description": "In an open custom script, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -627,6 +1418,20 @@
     "description": "Explains the Send for review choice in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "t1uz3v89": {
+    "message": "{placement}.",
+    "description": "Add a script dialog: where in the page a new script goes, as a sentence. {placement} is one of “In the page head”, “At the start of the page”, “At the end of the page”.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "t8pd40ze": {
+    "message": "Analytics",
+    "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "te6nz9bc": {
@@ -643,6 +1448,41 @@
       "src/app/language.ts"
     ]
   },
+  "tfaj9wt8": {
+    "message": "Not loaded in preview",
+    "description": "Scripts, What loads where: why a script doesn't load: it is set not to load in the preview. Short.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "thawduwo": {
+    "message": "Only on {patterns}",
+    "description": "Scripts, What loads where: why a script doesn't load on the address. {patterns} is the list of page address patterns it loads on, such as /pricing/*.",
+    "files": [
+      "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "tju4miu9": {
+    "message": "Every page except {exclude}",
+    "description": "Scripts: where a script loads, in its row. {exclude} is a list of page address patterns such as /admin/**.",
+    "files": [
+      "src/features/scripts/logic/match.ts"
+    ]
+  },
+  "tnltyko4": {
+    "message": "Analytics and marketing scripts load without asking, because consent is off. In many countries visitors must agree before these load.",
+    "description": "Scripts: a warning when analytics or marketing scripts are switched on and the site doesn't ask visitors for consent.",
+    "files": [
+      "src/features/scripts/logic/duplicates.ts"
+    ]
+  },
+  "tnwux401": {
+    "message": "This script runs code written into the site. It can only be changed where build mode is allowed.",
+    "description": "In an open custom script with code, on a site whose settings keep build mode off.",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
   "tnzpgxtl": {
     "message": "{count, plural, =0 {Nothing waiting to be published} one {# change waiting to be published} other {# changes waiting to be published}}",
     "description": "Proof's heading. Zero happens when only uploads to the media store wait.",
@@ -657,11 +1497,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "tss5wl41": {
+    "message": "When idle",
+    "description": "Scripts: a choice of when a script loads: once the page is idle. Short.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "u1u6ej2i": {
     "message": "Assistant",
     "description": "Site settings section about what the AI assistant may do on this site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u5kfqqyh": {
+    "message": "Google Analytics is often set up inside the Tag Manager container too. If yours is, page views are counted twice — keep it in one place.",
+    "description": "Scripts: a note above the list when both Google Analytics and Google Tag Manager are switched on. Product names.",
+    "files": [
+      "src/features/scripts/logic/duplicates.ts"
     ]
   },
   "u954twao": {
@@ -699,11 +1553,39 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "uqd35fgv": {
+    "message": "Straight away",
+    "description": "Scripts: a choice of when a script loads (a segmented control and a fact in the script's row). Short.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "uqmomm2u": {
     "message": "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}",
     "description": "Tooltip of the chip counting published versions not yet online.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "uryz0nmi": {
+    "message": "Search scripts",
+    "description": "Add a script dialog: screen reader label of the search box over the catalogue.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "uv1ykhrm": {
+    "message": "Consent",
+    "description": "Scripts: heading of the card about asking visitors for consent before scripts load.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "v0mz6u8w": {
+    "message": "Necessary scripts always load. Leave these off where the law asks for agreement first.",
+    "description": "Scripts, Consent: hint under “On before the visitor chooses”.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
     ]
   },
   "v3ki7clf": {
@@ -713,11 +1595,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v3ydsli3": {
+    "message": "The scripts setup changed outside the app. This shows the latest version.",
+    "description": "Scripts: a note after the scripts setup file changed outside the app (in a code editor, say).",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "v81qt29j": {
+    "message": "Not loaded here ({count})",
+    "description": "Scripts, What loads where: opens the list of the scripts that don't load on the address. {count} is how many.",
+    "files": [
+      "src/features/scripts/WhatLoadsWhere.tsx"
+    ]
+  },
   "v822jvqp": {
     "message": "Not saved",
     "description": "Badge beside the settings file's name: the form has changes not saved yet.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v8vhq83f": {
+    "message": "Advertising and follow-up. Loads once the visitor agrees to marketing.",
+    "description": "Scripts: what the \"Marketing\" consent category means.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "vaz7fw6t": {
+    "message": "Pages",
+    "description": "Label of the choice of the pages an open script loads on.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
     ]
   },
   "vdoaiior": {
@@ -734,6 +1644,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vgass7g2": {
+    "message": "On before the visitor chooses",
+    "description": "Scripts, Consent: label over the consent categories that count as agreed until the visitor chooses.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
   "vki8sgam": {
     "message": "Couldn’t read the site’s settings file",
     "description": "Error in Site settings when the settings file can't be loaded.",
@@ -746,6 +1663,20 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/QuickSwitcher.tsx"
+    ]
+  },
+  "vn6sbm6v": {
+    "message": "Add an address",
+    "description": "Button that adds a page address pattern to a script's list.",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "vrygrdio": {
+    "message": "Title",
+    "description": "Scripts, Consent: the field for the consent banner's title.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
     ]
   },
   "vu8kwz9t": {
@@ -762,11 +1693,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "wan75zhg": {
+    "message": "Now {position} of {total}.",
+    "description": "Notice after a script was moved with the keyboard: its new place. {position} and {total} are numbers.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wltu132a": {
+    "message": "Google Analytics and Tag Manager are told what visitors agreed to, so they can adjust what they record.",
+    "description": "Scripts, Consent: under the Consent Mode switch. Google Analytics and Tag Manager are product names.",
+    "files": [
+      "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "wo8ccysi": {
+    "message": "Name in this app",
+    "description": "Label of the field for a script's own name, shown in this app only (not on the site).",
+    "files": [
+      "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "x0t1fsms": {
+    "message": "Edited",
+    "description": "Tag in the top bar beside Scripts: the scripts setup has changes not yet published. Short.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "x1zixtu7": {
+    "message": "Marketing",
+    "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
     ]
   },
   "x2wnoaoh": {
@@ -783,6 +1749,41 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "x4z1z64d": {
+    "message": "Consent: {category}. {line}",
+    "description": "Add a script dialog: the consent a new script asks for. {category} is a consent category (Necessary, Analytics, Marketing, Preferences); {line} is the sentence explaining it.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "x6se8yab": {
+    "message": "Load only on",
+    "description": "Label over the list of page address patterns a script loads on (Pages: Only these).",
+    "files": [
+      "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "x9sz024b": {
+    "message": "Support and chat",
+    "description": "Add a script dialog: heading of a group of scripts in the catalogue (live chat and help widgets). Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "x9t3sjzs": {
+    "message": "{name} removed",
+    "description": "Toast title after a script was removed from the list. {name} is the script's name.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "x9u3g8k6": {
+    "message": "Always loads. Only for scripts the site can’t work without, or that keep no record of the visitor.",
+    "description": "Scripts: what the \"Necessary\" consent category means.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "xaicws1e": {
     "message": "Reading the site",
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
@@ -797,11 +1798,46 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "xl4ff6pj": {
+    "message": "Writing code into the page is only offered on sites where build mode is allowed, because it runs with full access to every page.",
+    "description": "Add a script dialog, custom script: why Code is off on a site whose settings keep build mode off.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "xum6p75w": {
+    "message": "Nothing matches “{query}”. Try a shorter word, or add a custom script.",
+    "description": "Add a script dialog: when no script matches the search. {query} is what the person typed.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "xyo4s9xi": {
+    "message": "Other",
+    "description": "Add a script dialog: heading of the catalogue's last group of scripts. Also searched.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "xzcxh0oz": {
+    "message": "About the scripts setup in {path}:",
+    "description": "Put before a request to the assistant from Scripts, so it knows which file; shows in the chat as part of the person's message. {path} is the file's path in the site.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "y4xr6r8q": {
+    "message": "Every page. You can limit it to some pages once it’s added.",
+    "description": "Add a script dialog: where a new script loads.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
   "yegdwk70": {
@@ -832,11 +1868,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ymicq8yd": {
+    "message": "In the page head",
+    "description": "Scripts: where in the page's HTML a script is put: inside <head>. An option in a menu, and a line ending in a full stop in the Add a script dialog.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
   "ypxh5m0x": {
     "message": "Search and jump ({shortcut})",
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "ythjh0sl": {
+    "message": "{name} is installed {count, plural, one {# time} other {# times}} with {value}. Visits would be counted more than once — switch one off.",
+    "description": "Scripts: a warning above the list. {name} is a script's name (Google Analytics, or the name someone gave it); {count} is how many times (two or more) it is switched on with the same {value}, an id such as G-ABC123.",
+    "files": [
+      "src/features/scripts/logic/duplicates.ts"
     ]
   },
   "yzh9l0n3": {
@@ -846,11 +1896,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "z254xt0a": {
+    "message": "Page address",
+    "description": "Scripts, What loads where: label of the box for a page address.",
+    "files": [
+      "src/features/scripts/WhatLoadsWhere.tsx"
+    ]
+  },
+  "z2egn8fu": {
+    "message": "An editor or owner can write code into the page: it runs with full access to every page",
+    "description": "Add a script dialog, custom script: why Code is off, for a Contributor (whose role doesn't include build mode). Editor and owner are roles. No full stop in English.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
   "z64x7nv8": {
     "message": "Preview starting",
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "z7nml5xz": {
+    "message": "Add GA4 with ID G-ABC123 and only load it after consent",
+    "description": "Scripts: a sample request for the assistant (clicking it fills the box). GA4 is Google Analytics 4; G-ABC123 is a sample id.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
   "z9aoswfb": {
@@ -867,11 +1938,60 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "zdyekbpv": {
+    "message": "Installed",
+    "description": "Scripts: heading of the list of the site's scripts.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "zg7nvvep": {
+    "message": "Load the chat widget only on /support/**",
+    "description": "Scripts: a sample request for the assistant (clicking it fills the box). /support/** is a page address pattern.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "zkvox2nc": {
+    "message": "The assistant isn’t connected.",
+    "description": "Where a box to ask the assistant would be (Forms, Scripts), when no assistant key is set. A link to connect it follows.",
+    "files": [
+      "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "zqckysfb": {
+    "message": "Turn on the built-in consent banner with Consent Mode",
+    "description": "Scripts: a sample request for the assistant (clicking it fills the box). Consent Mode is Google's feature.",
+    "files": [
+      "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "zti6p10r": {
+    "message": "Looks like {sample}",
+    "description": "Hint under a script's setting: a sample value. {sample} is the sample, such as G-XXXXXXX.",
+    "files": [
+      "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
   "zugev5f3": {
     "message": "Same as my browser ({language})",
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zydl2qml": {
+    "message": "At the start of the page",
+    "description": "Scripts: where in the page's HTML a script is put: first thing in <body>. An option in a menu, and a line in the Add a script dialog.",
+    "files": [
+      "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "zzpjlqro": {
+    "message": "{name} is on",
+    "description": "Screen reader label of a script's on/off switch while it is on. {name} is the script's name.",
+    "files": [
+      "src/features/scripts/ScriptRow.tsx"
     ]
   }
 }
