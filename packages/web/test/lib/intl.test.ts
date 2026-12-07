@@ -131,8 +131,10 @@ describe("catalog files", () => {
     expect(catalogMessages({ a: { message: "Опубликовать", source: "Publish" }, b: { message: "", source: "Proof" }, c: "loose", d: null, e: { source: "x" } })).toEqual({ a: "Опубликовать" });
     expect(catalogMessages(null)).toEqual({});
     expect(catalogMessages([1, 2])).toEqual({});
-    const descriptor = { defaultMessage: "Proof", description: "The screen" };
+    const descriptor = { defaultMessage: "Proof" };
     expect(message(descriptor)).toBe(descriptor);
+    // @ts-expect-error A note for translators is an i18n comment: a description field would ship to everyone.
+    message({ defaultMessage: "Proof", description: "The screen" });
   });
 });
 

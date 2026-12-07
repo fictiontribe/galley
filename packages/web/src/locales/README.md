@@ -5,8 +5,8 @@ with a `defaultMessage` (in `intl.formatMessage(…)`, `message({…})`, a modul
 helper's argument) or a JSX element with a `defaultMessage` attribute. `scripts/i18n/messages.mjs`
 at the repo root makes these files from it.
 
-- `en.json` holds every English message by id, with its description for translators and the files
-  that use it. Generated.
+- `en.json` holds every English message by id, with its note for translators and the files that
+  use it. Generated.
 - `messages.d.ts` lists the values each message takes, so `intl.formatMessage` type-checks them.
   Generated.
 - `en-XA.json` is the pseudo-locale: every message accented, about 40% longer and in brackets, to
@@ -19,11 +19,37 @@ at the repo root makes these files from it.
 Run them in `packages/web`.
 
 - `pnpm i18n:extract` writes an id into each new descriptor, then `en.json` and `messages.d.ts`.
+  It also moves a `description` field into an `i18n:` comment (see below).
 - `pnpm i18n:compile` writes `en-XA.json`.
 - `pnpm i18n:check` runs in `pnpm test`. It fails when the extraction is out of date, or a
   translation is malformed, doesn't parse, or takes other values or tags than its English. With
   `--strict` it also fails on missing, extra, stale and draft translations. A missing translation
   falls back to English at runtime.
+
+## Notes for translators
+
+Give each message a note: what it is (a button, a toast title, a screen reader label), where it
+shows, and what each value holds. Write it as a comment
+that starts with `i18n:`, right before the descriptor or the call that takes it, or above the
+property, JSX attribute, constant or `return` it is given to:
+
+```tsx
+// i18n: Toast title after Discard all.
+title: intl.formatMessage({ defaultMessage: "Changes discarded" }),
+
+label={/* i18n: Top bar button that opens Proof. */ intl.formatMessage({ defaultMessage: "Proof" })}
+
+// i18n: Where the Publish button would be, for a Contributor (who may not publish). Editor and
+// owner are roles.
+export const NO_PUBLISH_LINE = message({ defaultMessage: "An editor or owner publishes." });
+```
+
+The line comments right after the first one continue it (not a directive like
+`// eslint-disable-next-line`), and a JSDoc block that starts with `i18n:` works too. Extract puts the note in `en.json`, and
+the minifier drops the comment, so it never reaches the people using the app. Don't use a
+`description` field: it would ship to every one of them. The check fails on one (extract moves
+it into a comment), and on an `i18n:` comment that sits anywhere else, where no message would
+claim it.
 
 ## Ids
 

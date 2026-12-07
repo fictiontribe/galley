@@ -14,6 +14,7 @@ interface Descriptor {
   line: number;
   at: number;
   jsx: boolean;
+  move: unknown[] | undefined;
 }
 type English = Record<string, { message: string; description?: string; files: string[] }>;
 interface Comparison {
@@ -29,6 +30,7 @@ interface Comparison {
 interface Messages {
   findDescriptors: (sourceText: string, fileName: string) => { descriptors: Descriptor[]; errors: string[] };
   insertIds: (sourceText: string, descriptors: Descriptor[], newId: () => string) => string;
+  moveDescriptions: (sourceText: string, descriptors: Descriptor[]) => string;
   registryText: (english: English) => string;
   pseudoLocalize: (message: string) => string;
   sourceHash: (message: string) => string;
@@ -36,7 +38,7 @@ interface Messages {
   run: (args: string[]) => { output: string; code: number };
 }
 const script = fileURLToPath(new URL("../../../../scripts/i18n/messages.mjs", import.meta.url));
-const { findDescriptors, insertIds, registryText, pseudoLocalize, sourceHash, compareCatalog, run } = (await import(script)) as Messages;
+const { findDescriptors, insertIds, moveDescriptions, registryText, pseudoLocalize, sourceHash, compareCatalog, run } = (await import(script)) as Messages;
 
 const ids = (...list: string[]) => {
   const queue = [...list];
@@ -96,6 +98,155 @@ const f = { defaultMessage };`;
         'src/app/Bad.ts:6 defaultMessage is not a valid ICU message (EXPECT_ARGUMENT_CLOSING_BRACE): "Hello {name"',
         "src/app/Bad.ts:8 defaultMessage must be a string literal or a template literal without substitutions",
       ],
+    });
+  });
+});
+
+describe("notes for translators", () => {
+  const notes = (source: string, fileName = "src/app/A.tsx") => {
+    const { descriptors, errors } = findDescriptors(source, fileName);
+    return { notes: descriptors.map(({ message, description, move }) => [message, description, move === undefined ? "comment" : "field"]), errors };
+  };
+
+  it("reads an i18n comment before the descriptor, the call, or the property, attribute or constant given the call", () => {
+    const source = `// i18n: A constant.
+export const A = message({ defaultMessage: "a" });
+const b = intl.formatMessage(/* i18n: Before the descriptor. */ { defaultMessage: "b" });
+const c = /* i18n: Before the call. */ intl.formatMessage({ defaultMessage: "c" });
+notify({
+  // i18n: Above the property,
+  // on two lines.
+  title: intl.formatMessage({ defaultMessage: "d" }),
+});
+const e = (
+  <Field
+    // i18n: Above the attribute.
+    label={intl.formatMessage({ defaultMessage: "e" })}
+    hint={intl.formatMessage(
+      /* i18n: A block comment
+       * on two lines. */
+      { defaultMessage: "f" },
+    )}
+  />
+);
+const g = <FormattedMessage /* i18n: In the tag. */ defaultMessage="g" />;
+const h = intl.formatMessage({ defaultMessage: "h" });`;
+    expect(notes(source)).toEqual({
+      notes: [
+        ["a", "A constant.", "comment"],
+        ["b", "Before the descriptor.", "comment"],
+        ["c", "Before the call.", "comment"],
+        ["d", "Above the property, on two lines.", "comment"],
+        ["e", "Above the attribute.", "comment"],
+        ["f", "A block comment on two lines.", "comment"],
+        ["g", "In the tag.", "comment"],
+        ["h", undefined, "comment"],
+      ],
+      errors: [],
+    });
+  });
+
+  it("reads a JSDoc note, and one before a return, a default export, an arrow's body, `as const` and a call that hands the descriptor on", () => {
+    const source = `/** i18n: A JSDoc note. */
+export const A = { defaultMessage: "a" } as const;
+function b() {
+  // i18n: Above a return.
+  return intl.formatMessage({ defaultMessage: "b" });
+}
+// i18n: Above an arrow.
+const c = () => intl.formatMessage({ defaultMessage: "c" });
+/* i18n: Before a wrapping call. */ t(message({ defaultMessage: "d" }));
+// i18n: Above a default export.
+export default { defaultMessage: "e" } satisfies Descriptor;`;
+    expect(notes(source, "src/app/A.ts")).toEqual({
+      notes: [
+        ["a", "A JSDoc note.", "comment"],
+        ["b", "Above a return.", "comment"],
+        ["c", "Above an arrow.", "comment"],
+        ["d", "Before a wrapping call.", "comment"],
+        ["e", "Above a default export.", "comment"],
+      ],
+      errors: [],
+    });
+  });
+
+  it("leaves a tool's directive below a note out of it", () => {
+    const source = `notify({
+  // i18n: The toast's title.
+  // eslint-disable-next-line no-restricted-syntax
+  title: intl.formatMessage({ defaultMessage: "a" }),
+});`;
+    expect(notes(source, "src/app/A.ts").notes).toEqual([["a", "The toast's title.", "comment"]]);
+  });
+
+  it("never gives the next message a note that ends the line before it", () => {
+    const source = `const labels = {
+  a: { defaultMessage: "A" }, // i18n: For a.
+  b: { defaultMessage: "B" },
+};`;
+    expect(notes(source, "src/app/A.ts")).toEqual({
+      notes: [
+        ["A", undefined, "comment"],
+        ["B", undefined, "comment"],
+      ],
+      errors: ["src/app/A.ts:2 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to"],
+    });
+  });
+
+  it("fails on an i18n comment no message claims, an empty one, and one beside a description field", () => {
+    const source = `// i18n: Too far away.
+
+const a = cond ? intl.formatMessage({ defaultMessage: "a" }) : null;
+const b = /* i18n: */ intl.formatMessage({ defaultMessage: "b" });
+const c = /* i18n: Two. */ intl.formatMessage({ defaultMessage: "c", description: "Notes" });
+const d = x; // i18n: Not a message.`;
+    expect(findDescriptors(source, "src/app/A.ts").errors).toEqual([
+      "src/app/A.ts:4 the i18n comment is empty",
+      "src/app/A.ts:5 has both an i18n comment and a description field; keep the comment",
+      "src/app/A.ts:1 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
+      "src/app/A.ts:6 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
+    ]);
+  });
+
+  it("moves a description field into an i18n comment where it reads best, keeping the note word for word", () => {
+    const long = "A note long enough to wrap: it says where the message shows, what it is, and what each of its values holds.";
+    const source = `export const A = message({
+  id: "aaaaaaa1",
+  defaultMessage: "a",
+  description: "${long}",
+});
+notify({
+  title: intl.formatMessage({ id: "aaaaaaa2", defaultMessage: "b", description: "A toast." }),
+});
+const c = <Button title={cond ? intl.formatMessage({ description: "First.", defaultMessage: "c" }) : undefined} />;
+const d = <FormattedMessage
+  description="An element."
+  defaultMessage="d"
+/>;`;
+    const moved = moveDescriptions(source, findDescriptors(source, "src/app/A.tsx").descriptors);
+    expect(moved).toBe(`// i18n: A note long enough to wrap: it says where the message shows, what it is, and what each of
+// its values holds.
+export const A = message({
+  id: "aaaaaaa1",
+  defaultMessage: "a",
+});
+notify({
+  // i18n: A toast.
+  title: intl.formatMessage({ id: "aaaaaaa2", defaultMessage: "b" }),
+});
+const c = <Button title={cond ? /* i18n: First. */ intl.formatMessage({ defaultMessage: "c" }) : undefined} />;
+const d = <FormattedMessage
+  // i18n: An element.
+  defaultMessage="d"
+/>;`);
+    expect(notes(moved, "src/app/A.tsx")).toEqual({
+      notes: [
+        ["a", long, "comment"],
+        ["b", "A toast.", "comment"],
+        ["c", "First.", "comment"],
+        ["d", "An element.", "comment"],
+      ],
+      errors: [],
     });
   });
 });
@@ -282,6 +433,24 @@ describe("the messages CLI", () => {
     );
     expect(Object.keys(catalog).every((id) => /^[a-z][a-z0-9]{7}$/.test(id))).toBe(true);
     expect(read("src/app/labels.ts")).toMatch(/^export const SAVED = message\(\{ id: "[a-z][a-z0-9]{7}", defaultMessage: "Saved" \}\);\n$/);
+  });
+
+  it("fails the check on a description field, which extract moves into a comment that stays out of the code", () => {
+    setUp();
+    write("src/app/labels.ts", `export const SAVED = message({ defaultMessage: "Saved", description: "Shown after a save." });\n`);
+    cli("extract");
+    cli("compile");
+    expect(read("src/app/labels.ts")).toMatch(/^\/\/ i18n: Shown after a save\.\nexport const SAVED = message\(\{ id: "[a-z0-9]{8}", defaultMessage: "Saved" \}\);\n$/);
+    expect(Object.values(JSON.parse(read("src/locales/en.json")) as English)).toContainEqual({ message: "Saved", description: "Shown after a save.", files: ["src/app/labels.ts"] });
+    expect(cli("check").code).toBe(0);
+
+    write("src/app/More.ts", `export const MORE = message({ id: "more0001", defaultMessage: "More", description: "A link." });\n`);
+    cli("extract");
+    cli("compile");
+    write("src/app/More.ts", `export const MORE = message({ id: "more0001", defaultMessage: "More", description: "A link." });\n`);
+    const { output, code } = cli("check");
+    expect(code).toBe(1);
+    expect(output).toContain("error: the extraction is out of date (1 message keeps its description in a field, which ships to everyone). Run `pnpm i18n:extract && pnpm i18n:compile`");
   });
 
   it("fails the check while a descriptor has no id, naming the commands to run", () => {

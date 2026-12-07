@@ -5,9 +5,11 @@
  * show is decided elsewhere (lib/language.ts, app/language.ts); this module
  * loads that language's catalog and swaps the words.
  *
- * A message is written where it is used, as `{ defaultMessage, description }`
- * (the English, and a note for translators). The extract step gives each an
- * `id` in the source; the catalogs under src/locales are keyed by those ids.
+ * A message is written where it is used, as `{ defaultMessage }` (the
+ * English), with its note for translators in a comment that starts with
+ * `i18n:` right before it: en.json keeps the note, and the built app doesn't.
+ * The extract step gives each an `id` in the source; the catalogs under
+ * src/locales are keyed by those ids.
  * Formatting never throws: a message without an id yet shows its English, a
  * missing translation shows the English (the catalog check reports it), and a
  * translation that can't be formatted shows the English too.
@@ -15,11 +17,12 @@
 import { createIntl, createIntlCache, ReactIntlErrorCode, type IntlConfig, type IntlShape, type MessageDescriptor } from "react-intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, type AppLanguage } from "./language";
 
-/** A message as the code writes it: its English, a note for translators where the English alone is ambiguous, and its id once the extract step has written one. */
+/** A message as the code writes it: its English, and its id once the extract step has written one. */
 export interface Descriptor {
   id?: string;
   defaultMessage: string;
-  description?: string;
+  /** The note for translators is an i18n comment before the message: a field would ship to everyone. */
+  description?: never;
 }
 
 /**

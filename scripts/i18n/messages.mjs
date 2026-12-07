@@ -3,9 +3,13 @@
 // used: an object literal with a `defaultMessage` (in intl.formatMessage(…), in message({…}), in a
 // module constant, passed to any helper) or a JSX element with a defaultMessage attribute. Its
 // English stays in the source. Its `id` is written once, by extract, and never changes after that.
+// Its note for translators is a comment that starts with `i18n:`, right before the descriptor, the
+// call it is the first argument of, or the property, attribute, constant or return that takes it:
+// en.json carries the note, and the minifier drops it, so it never ships to the people using the app.
 //
 //   node scripts/i18n/messages.mjs extract --package <dir>
-//       write an id into each descriptor that has none, then src/locales/en.json (the English) and
+//       write an id into each descriptor that has none, move a `description` field into its i18n
+//       comment, then write src/locales/en.json (the English and its notes) and
 //       src/locales/messages.d.ts (each message's values, for react-intl's type checks)
 //   node scripts/i18n/messages.mjs compile --package <dir>
 //       write src/locales/en-XA.json, the pseudo-locale, from en.json
@@ -26,7 +30,8 @@ import { printAST } from "@formatjs/icu-messageformat-parser/printer.js";
 
 const ts = createRequire(import.meta.url)("typescript");
 
-/** @typedef {{ id: string | undefined, message: string, description: string | undefined, line: number, at: number, jsx: boolean }} Descriptor `at` is where extract writes the id. */
+/** @typedef {{ start: number, end: number, text: string }} Edit Replace the text from `start` to `end` with `text`. */
+/** @typedef {{ id: string | undefined, message: string, description: string | undefined, line: number, at: number, jsx: boolean, move: Edit[] | undefined }} Descriptor `at` is where extract writes the id; `move`, for a description still in a field, the edits that turn it into an i18n comment. */
 /** @typedef {Record<string, { message: string, description?: string, files: string[] }>} English en.json */
 /** @typedef {Record<string, { message: string, source: string, draft?: boolean }>} Translations <tag>.json */
 /** @typedef {{ messages: number, missing: string[], extra: string[], stale: string[], draft: string[], syntax: string[], mismatch: string[], malformed: string[] }} Comparison */
@@ -40,17 +45,115 @@ const COMPILE = "pnpm i18n:compile";
 const literalText = (node) => (node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : undefined);
 const propertyName = (name) => (name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) ? name.text : undefined);
 
+/** Where an i18n comment starts, anywhere in a file (a JSDoc block included): each must belong to a descriptor. */
+const NOTE_START = /\/\/[ \t]*i18n:|\/\*[\s*]*i18n:/g;
+/** A line comment that tells a tool something, so it doesn't continue a note above it. */
+const DIRECTIVE = /^(?:@|eslint|prettier|biome|oxlint|i18n-ignore)/;
+const NOTE_WIDTH = 100;
+
+/**
+ * The comments right before `node`: on its own line before it, then on the lines above it. Not a
+ * comment that ends the line before (`{ … }, // i18n: …`): that one is about what precedes it. At
+ * the start of a file TypeScript reports the first comments both ways.
+ */
+function commentsBefore(text, node) {
+  const start = node.getStart();
+  const sameLine = (ts.getTrailingCommentRanges(text, node.pos) ?? []).filter((comment) => !text.slice(comment.end, start).includes("\n"));
+  return [...sameLine, ...(ts.getLeadingCommentRanges(text, node.pos) ?? []).filter((comment) => !sameLine.some((seen) => seen.pos === comment.pos))];
+}
+
+/** A comment's text without its markers: `//`, or `/*` (or `/**`), `*\/` and the `*` that starts each inner line. */
+function commentText(text, { pos, end, kind }) {
+  const inner = kind === ts.SyntaxKind.SingleLineCommentTrivia ? text.slice(pos + 2, end) : text.slice(pos + 2, end - 2).replace(/^[ \t]*\*(?!\/)/gm, "");
+  return inner.replace(/\s+/g, " ").trim();
+}
+
+/** Whether `parent` hands `child` on as its value: a call taking it first, parentheses, `as`, `satisfies`, an arrow function returning it. */
+const handsOn = (parent, child) =>
+  (ts.isCallExpression(parent) && parent.arguments[0] === child) ||
+  ts.isParenthesizedExpression(parent) ||
+  ts.isAsExpression(parent) ||
+  ts.isSatisfiesExpression(parent) ||
+  (ts.isArrowFunction(parent) && parent.body === child);
+
+/**
+ * The nodes an i18n comment may come right before, innermost first: the descriptor; what hands it
+ * on (the call it is the first argument of, and so on); then the property, attribute, lone
+ * constant, return or default export that takes the outermost of those. For a JSX element, its
+ * attributes.
+ */
+function noteAnchors(node, jsx) {
+  if (jsx) return [node.attributes];
+  const anchors = [node];
+  let outer = node;
+  while (handsOn(outer.parent, outer)) anchors.push((outer = outer.parent));
+  const parent = outer.parent;
+  if (ts.isPropertyAssignment(parent) && parent.initializer === outer) anchors.push(parent);
+  else if (ts.isJsxExpression(parent) && ts.isJsxAttribute(parent.parent)) anchors.push(parent.parent);
+  else if (ts.isReturnStatement(parent) || ts.isExportAssignment(parent)) anchors.push(parent);
+  else if (ts.isVariableDeclaration(parent) && parent.initializer === outer && parent.parent.declarations.length === 1 && ts.isVariableStatement(parent.parent.parent)) anchors.push(parent.parent.parent);
+  return anchors;
+}
+
+/** The i18n comment right before the innermost anchor that has one, with the line comments that continue it. */
+function findNote(text, anchors) {
+  for (const anchor of anchors) {
+    const comments = commentsBefore(text, anchor);
+    const first = comments.findIndex((comment) => commentText(text, comment).startsWith("i18n:"));
+    if (first < 0) continue;
+    const parts = [comments[first]];
+    if (comments[first].kind === ts.SyntaxKind.SingleLineCommentTrivia) {
+      for (const comment of comments.slice(first + 1)) {
+        if (comment.kind !== ts.SyntaxKind.SingleLineCommentTrivia || DIRECTIVE.test(commentText(text, comment))) break;
+        parts.push(comment);
+      }
+    }
+    return { at: comments[first].pos, text: parts.map((part) => commentText(text, part)).join(" ").replace(/^i18n:\s*/, "") };
+  }
+  return undefined;
+}
+
+/** `// i18n: …` lines, wrapped at NOTE_WIDTH, each ending in a line break and `indent`. */
+function lineNote(note, indent) {
+  const lines = [];
+  let line = "// i18n:";
+  for (const word of note.split(" ")) {
+    if (indent.length + line.length + 1 + word.length > NOTE_WIDTH && line.length > "// i18n:".length) {
+      lines.push(line);
+      line = "//";
+    }
+    line += ` ${word}`;
+  }
+  return [...lines, line].map((each) => `${each}\n${indent}`).join("");
+}
+
+/** @returns {Edit[]} The edits that take a description out of its field and write it as an i18n comment: on its own line above the innermost anchor that starts a line, else inline before the call (or the descriptor). */
+function moveEdits(file, text, anchors, field, siblings, note) {
+  const index = siblings.indexOf(field);
+  const removal = index > 0 ? { start: siblings[index - 1].end, end: field.end, text: "" } : { start: field.getStart(file), end: siblings[index + 1].getStart(file), text: "" };
+  if (!note) return [removal];
+  for (const anchor of anchors) {
+    const start = anchor.getStart(file);
+    const indent = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
+    if (/^[ \t]*$/.test(indent)) return [removal, { start, end: start, text: lineNote(note, indent) }];
+  }
+  const start = anchors[Math.min(1, anchors.length - 1)].getStart(file);
+  return [removal, { start, end: start, text: `/* i18n: ${note} */ ` }];
+}
+
 /** @returns {{ descriptors: Descriptor[], errors: string[] }} The descriptors in one file; `fileName` (relative to the package) is used in errors and picks TSX parsing. */
 export function findDescriptors(sourceText, fileName) {
   const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
-  const file = ts.createSourceFile(fileName, sourceText, options, false, fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  const lineOf = (node) => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+  const file = ts.createSourceFile(fileName, sourceText, options, true, fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const lineAt = (pos) => file.getLineAndCharacterOfPosition(pos).line + 1;
+  const lineOf = (node) => lineAt(node.getStart(file));
   /** @type {Descriptor[]} */
   const descriptors = [];
   const errors = [];
+  const claimed = new Set();
 
-  /** `fields`: a field's name → the node to point at and its value (undefined when it has none, like `{ id }`). */
-  const take = (node, fields, at, jsx) => {
+  /** `fields`: a field's name → the node to point at and its value (undefined when it has none, like `{ id }`). `siblings`: the properties or attributes the fields are among. */
+  const take = (node, fields, siblings, at, jsx) => {
     const problems = [];
     const text = (name) => {
       const field = fields.get(name);
@@ -63,7 +166,7 @@ export function findDescriptors(sourceText, fileName) {
       return value;
     };
     const message = text("defaultMessage");
-    const description = text("description");
+    const field = text("description");
     const id = text("id");
     if (message !== undefined) {
       try {
@@ -72,8 +175,15 @@ export function findDescriptors(sourceText, fileName) {
         problems.push(`${fileName}:${lineOf(fields.get("defaultMessage").at)} defaultMessage is not a valid ICU message (${error.message}): ${JSON.stringify(message)}`);
       }
     }
+    const anchors = noteAnchors(node, jsx);
+    const note = findNote(sourceText, anchors);
+    if (note) claimed.add(note.at);
+    if (note && !note.text) problems.push(`${fileName}:${lineAt(note.at)} the i18n comment is empty`);
+    if (note && field !== undefined) problems.push(`${fileName}:${lineOf(node)} has both an i18n comment and a description field; keep the comment`);
+    const move = field !== undefined ? moveEdits(file, sourceText, anchors, fields.get("description").at, siblings, field.replace(/\s+/g, " ").trim()) : undefined;
+    if (field?.includes("*/")) problems.push(`${fileName}:${lineOf(fields.get("description").at)} description has "*/", which can't be in a comment`);
     if (problems.length > 0) errors.push(...problems);
-    else descriptors.push({ id, message, description, line: lineOf(node), at, jsx });
+    else descriptors.push({ id, message, description: note?.text ?? field, line: lineOf(node), at, jsx, move });
   };
 
   const visit = (node) => {
@@ -84,7 +194,7 @@ export function findDescriptors(sourceText, fileName) {
           return name ? [[name, { at: property, value: ts.isPropertyAssignment(property) ? property.initializer : undefined }]] : [];
         }),
       );
-      if (fields.has("defaultMessage")) take(node, fields, node.properties[0].getStart(file), false);
+      if (fields.has("defaultMessage")) take(node, fields, [...node.properties], node.properties[0].getStart(file), false);
     } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const fields = new Map(
         node.attributes.properties.filter(ts.isJsxAttribute).map((attribute) => {
@@ -92,12 +202,21 @@ export function findDescriptors(sourceText, fileName) {
           return [attribute.name.getText(file), { at: attribute, value }];
         }),
       );
-      if (fields.has("defaultMessage")) take(node, fields, node.attributes.properties[0].getStart(file), true);
+      if (fields.has("defaultMessage")) take(node, fields, [...node.attributes.properties], node.attributes.properties[0].getStart(file), true);
     }
     ts.forEachChild(node, visit);
   };
   visit(file);
+  for (const { index } of sourceText.matchAll(NOTE_START)) {
+    if (!claimed.has(index)) errors.push(`${fileName}:${lineAt(index)} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to`);
+  }
   return { descriptors, errors };
+}
+
+/** `sourceText` with each description field moved into an i18n comment (see moveEdits). */
+export function moveDescriptions(sourceText, descriptors) {
+  const edits = descriptors.flatMap((descriptor) => descriptor.move ?? []).sort((a, b) => b.start - a.start || b.end - a.end);
+  return edits.reduce((text, { start, end, text: replacement }) => `${text.slice(0, start)}${replacement}${text.slice(end)}`, sourceText);
 }
 
 /** `sourceText` with an id written into each of its descriptors that has none, as the first property or attribute. An existing id is never touched. */
@@ -263,7 +382,7 @@ function sourceFiles(dir) {
 const scan = (dir) =>
   sourceFiles(dir).map((path) => {
     const text = readFileSync(join(dir, path), "utf8");
-    return { path, text, ...(text.includes("defaultMessage") ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
+    return { path, text, ...(text.includes("defaultMessage") || text.includes("i18n:") ? findDescriptors(text, path) : { descriptors: [], errors: [] }) };
   });
 
 /** @returns {{ english: English, errors: string[] }} The descriptors with an id, merged by id; one id with two messages is an error. */
@@ -310,22 +429,29 @@ function idMaker(taken) {
 
 const failure = (errors) => ({ output: errors.map((error) => `error: ${error}`).join("\n"), code: 1 });
 
+const unnamed = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
+const inFields = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.move).length, 0);
+
 function extract(dir) {
   const scanned = scan(dir);
   const errors = [...scanned.flatMap((file) => file.errors), ...collect(scanned).errors];
   if (errors.length > 0) return failure(errors);
   const newId = idMaker(new Set(scanned.flatMap((file) => file.descriptors.map((descriptor) => descriptor.id)).filter(Boolean)));
   const files = scanned.map((file) => {
-    if (file.descriptors.every((descriptor) => descriptor.id !== undefined)) return file;
-    const text = insertIds(file.text, file.descriptors, newId);
+    if (file.descriptors.every((descriptor) => descriptor.id !== undefined && !descriptor.move)) return file;
+    const moved = moveDescriptions(file.text, file.descriptors);
+    const text = insertIds(moved, findDescriptors(moved, file.path).descriptors, newId);
     return { ...file, text, ...findDescriptors(text, file.path) };
   });
+  const broken = files.flatMap((file) => file.errors);
+  if (broken.length > 0) return failure(broken);
   const { english } = collect(files);
   const written = [];
   for (const [index, file] of files.entries()) if (file.text !== scanned[index].text && writeText(dir, file.path, file.text)) written.push(file.path);
   for (const [path, text] of [[ENGLISH, json(english)], [REGISTRY, registryText(english)]]) if (writeText(dir, path, text)) written.push(path);
-  const fresh = scanned.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
-  const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${fresh} new ids.`];
+  const moved = inFields(scanned);
+  const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${unnamed(scanned)} new ids.`];
+  if (moved > 0) lines.push(`Moved ${moved} ${moved === 1 ? "description" : "descriptions"} from a field into an i18n comment.`);
   if (written.length > 0) lines.push(`Wrote ${written.join(", ")}.${written.includes(ENGLISH) ? ` Next: ${COMPILE}.` : ""}`);
   return { output: lines.join("\n"), code: 0 };
 }
@@ -350,13 +476,15 @@ function check(dir, strict) {
 
   const lines = [];
   const failed = [];
-  const withoutId = scanned.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
+  const withoutId = unnamed(scanned);
+  const described = inFields(scanned);
   const expected = { [ENGLISH]: json(english), [REGISTRY]: registryText(english), [PSEUDO]: json(pseudoCatalog(english)) };
   const outdated = Object.keys(expected).filter((path) => readText(dir, path) !== expected[path]);
   const reasons = outdated.map((path) => `${path} ${readText(dir, path) === undefined ? "is missing" : "differs"}`);
+  if (described > 0) reasons.unshift(`${described} ${described === 1 ? "message keeps its" : "messages keep their"} description in a field, which ships to everyone`);
   if (withoutId > 0) reasons.unshift(`${withoutId} ${withoutId === 1 ? "message has" : "messages have"} no id`);
   if (reasons.length > 0) {
-    const command = withoutId > 0 || outdated.some((path) => path !== PSEUDO) ? `${EXTRACT} && ${COMPILE}` : COMPILE;
+    const command = withoutId > 0 || described > 0 || outdated.some((path) => path !== PSEUDO) ? `${EXTRACT} && ${COMPILE}` : COMPILE;
     failed.push(`the extraction is out of date (${reasons.join(", ")}). Run \`${command}\` in ${relative(process.cwd(), dir) || "this package"}.`);
   }
 

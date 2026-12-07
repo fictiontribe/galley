@@ -42,7 +42,9 @@ export function HomeTopBar() {
       <IconButton
         icon="search"
         label={intl.formatMessage(
-          { id: "ypxh5m0x", defaultMessage: "Search and jump ({shortcut})", description: "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K." },
+          // i18n: Top bar button that opens the command palette. {shortcut} is its keyboard
+          // shortcut, such as ⌘ K.
+          { id: "ypxh5m0x", defaultMessage: "Search and jump ({shortcut})" },
           { shortcut: `${keyName("mod")} K` },
         )}
         onClick={() => openPalette(true)}
@@ -59,7 +61,9 @@ const NO_FILES: FileChange[] = [];
 function describeFiles(names: string[], intl: IntlShape): string {
   if (names.length <= 3) return intl.formatList(names);
   const more = intl.formatMessage(
-    { id: "mwtmpte1", defaultMessage: "{count, plural, one {# more} other {# more}}", description: "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”." },
+    // i18n: Last item of a list of page names that was cut short, as in “Home page, About page, and
+    // 2 more”.
+    { id: "mwtmpte1", defaultMessage: "{count, plural, one {# more} other {# more}}" },
     { count: names.length - 2 },
   );
   return intl.formatList([...names.slice(0, 2), more]);
@@ -71,15 +75,18 @@ function describeFiles(names: string[], intl: IntlShape): string {
  * short line; the whole sentence is its tooltip and what a screen reader
  * reads, and Proof's own page says it in full too.
  */
+// i18n: Where the Publish button would be, for a Contributor (who may not publish): tooltip and
+// screen reader text. Proof is the screen listing changes waiting to be published; Publish puts
+// them live. Editor and owner are roles.
 export const NO_PUBLISH_LINE = message({
   id: "igcjse92",
   defaultMessage: "You can change the site and see Proof. An editor or owner publishes.",
-  description: "Where the Publish button would be, for a Contributor (who may not publish): tooltip and screen reader text. Proof is the screen listing changes waiting to be published; Publish puts them live. Editor and owner are roles.",
 });
+// i18n: Short form of the note shown where the Publish button would be, for a Contributor. Editor
+// and owner are roles.
 export const NO_PUBLISH_SHORT = message({
   id: "lt3mh738",
   defaultMessage: "An editor or owner publishes.",
-  description: "Short form of the note shown where the Publish button would be, for a Contributor. Editor and owner are roles.",
 });
 
 /**
@@ -112,12 +119,14 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
       <span className="g-toolbar__spacer" />
       {onProof ? null : (
         <Button variant="secondary" size="sm" onClick={() => navigate(`/sites/${siteId}/proof`)}>
-          {intl.formatMessage({ id: "bwgi2iwh", defaultMessage: "Proof", description: "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term)." })}{" "}
+          {/* i18n: Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term). */ intl.formatMessage({ id: "bwgi2iwh", defaultMessage: "Proof" })}{" "}
           <Count
             value={pending}
             quiet
             label={intl.formatMessage(
-              { id: "zbw01jra", defaultMessage: "{count, plural, one {# change to proof} other {# changes to proof}}", description: "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof." },
+              // i18n: Screen reader label of the count on the Proof button in the top bar: changes
+              // waiting to be checked in Proof.
+              { id: "zbw01jra", defaultMessage: "{count, plural, one {# change to proof} other {# changes to proof}}" },
               { count: pending },
             )}
           />
@@ -128,12 +137,12 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
           variant="primary"
           size="sm"
           disabled={pending === 0}
-          title={pending === 0 ? intl.formatMessage({ id: "e5qntlq0", defaultMessage: "Nothing to publish", description: "Tooltip of the disabled Publish button in the top bar when no change is waiting." }) : undefined}
+          title={pending === 0 ? /* i18n: Tooltip of the disabled Publish button in the top bar when no change is waiting. */ intl.formatMessage({ id: "e5qntlq0", defaultMessage: "Nothing to publish" }) : undefined}
           onPointerEnter={() => void loadPublishDialog()}
           onFocus={() => void loadPublishDialog()}
           onClick={() => setPublishOpen(true)}
         >
-          {intl.formatMessage({ id: "xcf1mzdy", defaultMessage: "Publish", description: "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term)." })}
+          {/* i18n: Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term). */ intl.formatMessage({ id: "xcf1mzdy", defaultMessage: "Publish" })}
         </Button>
       ) : (
         <span className="accounts-no-publish" title={noPublishLine}>
@@ -153,29 +162,37 @@ export function SiteTopBar({ siteId }: { siteId: string }) {
         open={discardOpen}
         onClose={() => setDiscardOpen(false)}
         title={intl.formatMessage(
-          { id: "a1rsir9h", defaultMessage: "{count, plural, one {Discard # change?} other {Discard # changes?}}", description: "Title of the dialog confirming Proof's Discard all: throws away every unpublished change." },
+          // i18n: Title of the dialog confirming Proof's Discard all: throws away every unpublished
+          // change.
+          { id: "a1rsir9h", defaultMessage: "{count, plural, one {Discard # change?} other {Discard # changes?}}" },
           { count: pending },
         )}
         body={intl.formatMessage(
+          // i18n: Body of the dialog confirming Discard all. {pages} is a list of page names, such
+          // as “Home page, About page, and 2 more”.
           {
             id: "d9le4hzx",
             defaultMessage: "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
-            description: "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
           },
           { pages: describeFiles(names, intl) },
         )}
         confirmLabel={intl.formatMessage(
-          { id: "eeub2ofq", defaultMessage: "{count, plural, one {Discard # change} other {Discard # changes}}", description: "Confirm button of the Discard all dialog." },
+          // i18n: Confirm button of the Discard all dialog.
+          { id: "eeub2ofq", defaultMessage: "{count, plural, one {Discard # change} other {Discard # changes}}" },
           { count: pending },
         )}
-        busyLabel={intl.formatMessage({ id: "uabpncmr", defaultMessage: "Discarding…", description: "The Discard all dialog's button while the changes are being thrown away." })}
-        errorTitle={intl.formatMessage({ id: "p41o91fa", defaultMessage: "Couldn’t discard", description: "Title of the error in the Discard all dialog when discarding fails." })}
+        // i18n: The Discard all dialog's button while the changes are being thrown away.
+        busyLabel={intl.formatMessage({ id: "uabpncmr", defaultMessage: "Discarding…" })}
+        // i18n: Title of the error in the Discard all dialog when discarding fails.
+        errorTitle={intl.formatMessage({ id: "p41o91fa", defaultMessage: "Couldn’t discard" })}
         onConfirm={async () => {
           await discard();
           notify({
             tone: "neutral",
-            title: intl.formatMessage({ id: "yjb9bm2f", defaultMessage: "Changes discarded", description: "Toast title after Discard all." }),
-            body: intl.formatMessage({ id: "n68m9b36", defaultMessage: "The site is back to its last published version.", description: "Toast body after Discard all." }),
+            // i18n: Toast title after Discard all.
+            title: intl.formatMessage({ id: "yjb9bm2f", defaultMessage: "Changes discarded" }),
+            // i18n: Toast body after Discard all.
+            body: intl.formatMessage({ id: "n68m9b36", defaultMessage: "The site is back to its last published version." }),
           });
         }}
       />
