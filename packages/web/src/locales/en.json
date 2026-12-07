@@ -1,4 +1,11 @@
 {
+  "a1jfynt4": {
+    "message": "New — not published yet",
+    "description": "Status of a file in the site's repository, in the media details beside Status: added since the last publish.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "a1rsir9h": {
     "message": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
     "description": "Title of the dialog confirming Proof's Discard all: throws away every unpublished change.",
@@ -11,6 +18,27 @@
     "description": "Title of the setup dialog while the preview link is made.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "a38ju6yk": {
+    "message": "There are no PNG, JPEG or WebP pictures in media yet. Upload one first.",
+    "description": "In the video generator when media has no picture that can start a video. PNG, JPEG and WebP are file formats.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "a3bys4mo": {
+    "message": "Dismiss {name}",
+    "description": "Screen reader name of the × beside an uploaded file. {name} is the file's name.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
+  "a48r3b4h": {
+    "message": "the service",
+    "description": "Stands for the video service's name in the cost line while none is chosen yet (“the service doesn’t publish a price for this model…”).",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "a4nlzbe8": {
@@ -32,6 +60,13 @@
     "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "a611boza": {
+    "message": "Choose another…",
+    "description": "Button in the video generator that shows the pictures to start from, when one is chosen.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "a6fk0o5t": {
@@ -83,6 +118,20 @@
       "src/features/preview/clickToEdit.ts"
     ]
   },
+  "ac5mnljc": {
+    "message": "Made “{bucket}” at {url}. Its fields below are filled in; make its key (step 3) and paste it.",
+    "description": "After Galley made a bucket. {bucket} is its name; {url} is its address. Step 3 is the numbered step below.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "acbn3hx3": {
+    "message": "Keep media in a bucket",
+    "description": "Title of the media storage dialog's form for a storage bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "acmhrdzr": {
     "message": "{count, plural, one {# published version not live yet} other {# published versions not live yet}}",
     "description": "Status bar line: how many published versions the live site is behind. {count} is that number.",
@@ -95,6 +144,13 @@
     "description": "Title of the dialog that gives a scheduled release a new time.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "ae5162z6": {
+    "message": "Edited",
+    "description": "Badge on a media tile: the file changed since the last publish. Short.",
+    "files": [
+      "src/features/media/MediaGrid.tsx"
     ]
   },
   "aeggognf": {
@@ -111,6 +167,20 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "aepiehsr": {
+    "message": "{provider} needs its API key before it can make videos. <link>Add it in Plugins</link>",
+    "description": "In App settings › Videos when the chosen video service has no key yet. {provider} is its name, such as OpenRouter; <link> opens the Plugins screen.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
+  "af8m2kla": {
+    "message": "Couldn’t read the video services just now.",
+    "description": "In App settings › Videos when the list of video services can't be read.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "afbw57w5": {
     "message": "Live version updated",
     "description": "Toast title after Make live on an earlier upload.",
@@ -123,6 +193,13 @@
     "description": "Under a collection's heading: how many entries it has. {one} and {many} are what one and many entries are called, from the site's config, such as “post” and “posts”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "aghthgjc": {
+    "message": "{provider} — connect in Settings",
+    "description": "Option of the image generator's Provider menu, greyed out until its key is added in App settings. {provider} is the service's name.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "ahj91e62": {
@@ -167,6 +244,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "am7p90bt": {
+    "message": "Copy address",
+    "description": "Tooltip of the button that copies a file's address, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "anz0hlwz": {
     "message": "Staging site",
     "description": "Site settings field: the address of the site's test copy.",
@@ -195,6 +279,20 @@
       "src/features/proof/ChangeList.tsx"
     ]
   },
+  "apeanzp4": {
+    "message": "and {count, plural, one {# more} other {# more}}",
+    "description": "Last line of the list of files a move left in the repository, when the list is cut short. {count} is how many more files there are.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
+    ]
+  },
+  "apjm7pg7": {
+    "message": "Upload",
+    "description": "Button in the empty media library that opens the file chooser. Short.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "apqsl5v2": {
     "message": "Done",
     "description": "Button that closes the setup dialog once the site is online or the preview link works. Short.",
@@ -207,6 +305,20 @@
     "description": "Under the toast title “Live”. {host} is the site's live address.",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "arevfnbz": {
+    "message": "Uploaded",
+    "description": "Status of a file kept in the bucket or Cloudflare Images, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "armsougy": {
+    "message": "Starting",
+    "description": "The confirm button while a move of the site's files starts. Short.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "augsieja": {
@@ -272,6 +384,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "azr7xjgw": {
+    "message": "{from, select, images {Cloudflare Images keeps its pictures} other {The bucket keeps its files}}; remove them once the pages are published.",
+    "description": "In the dialog before bringing files back into the site's repository. {from} says where they are kept now (Cloudflare Images is a product name).",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
@@ -300,6 +419,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "b1x51yn2": {
+    "message": "Delete",
+    "description": "Button in the media details that deletes a file from the site. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "b1yta4x7": {
     "message": "Looking at {path}",
     "description": "Chip above the chat's text box. {path} is the address of the page on screen, such as /about. Short.",
@@ -319,6 +445,13 @@
     "description": "Heading of an empty collection. {noun} is the collection's name in lower case, from the site's config, such as “posts”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "b329n8qu": {
+    "message": "Shape",
+    "description": "Label of the image generator's choice of aspect ratio (16:9, 1:1…). Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "b3hfava1": {
@@ -342,6 +475,20 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "b3wuagbf": {
+    "message": "This video isn’t known any more — the app was restarted or it expired. No further credits will be used for it.",
+    "description": "At the top of Media, for a video the server no longer knows, on Galley Cloud.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "b47jyo2t": {
+    "message": "Video generation isn’t available right now.",
+    "description": "Heading in the video generator on a Galley Cloud site with no video plugin on.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "b52m86x0": {
     "message": "Online settings",
     "description": "The note saved with the version that publishes a site's online settings; it shows in Version history. Online is the screen where the site's host and address are set.",
@@ -361,6 +508,13 @@
     "description": "Badge on the Search and sharing card: how many of its fields were edited since the last publish. Short.",
     "files": [
       "src/features/content/SharingCard.tsx"
+    ]
+  },
+  "b64wcfyo": {
+    "message": "{name} deleted",
+    "description": "Toast title after a file was deleted from media. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "b6xxr60z": {
@@ -389,6 +543,13 @@
     "description": "The New entry dialog's Create button while the entry is being added. Short.",
     "files": [
       "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "bcbpw1en": {
+    "message": "File",
+    "description": "Label in the media details: a file's size and type. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "bda8if8u": {
@@ -433,6 +594,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "bggrfqvc": {
+    "message": "The image provider needs attention",
+    "description": "Error title in the image generator when the image service isn't set up (no key, or a wrong one).",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
@@ -461,6 +629,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "bji2alrb": {
+    "message": "Reading",
+    "description": "Screen reader label of the spinner while a video's state is read, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "bju8fq0t": {
     "message": "What changed",
     "description": "Tab on Proof showing one change in plain words: fields, text and images before and after. Short.",
@@ -473,6 +648,13 @@
     "description": "Title of the error in the delete dialog when the entry couldn't be deleted. {one} is what one entry is called, from the site's config, such as “post”.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "bk1lhqsr": {
+    "message": "Account for the new bucket",
+    "description": "Label of the box for the Cloudflare account a new bucket goes in.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "bl3n0081": {
@@ -510,6 +692,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "bnjezvgx": {
+    "message": "Name it",
+    "description": "Label of the file name box for a made video. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "bnjxs883": {
     "message": "Undo",
     "description": "Button in the Arrange panel for a page that couldn't be drawn: takes back the change it stopped drawing after. Short.",
@@ -538,6 +727,13 @@
       "src/features/content/fields/ListField.tsx"
     ]
   },
+  "bom3eo79": {
+    "message": "“{name}” is in media, ready to use.",
+    "description": "Toast body after a generated file was saved into media. {name} is its file name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "bp1dw8mz": {
     "message": "Close",
     "description": "Button that closes the setup dialog after a failure. Short.",
@@ -545,11 +741,32 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "bq1gj96c": {
+    "message": "Cloudflare Images connected",
+    "description": "Toast title after Cloudflare Images (a product name) was connected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "bq4ul487": {
     "message": "Sort",
     "description": "Screen reader name of the sort choice above a collection's list of entries.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "br8ob9qo": {
+    "message": "Style",
+    "description": "Label of the image generator's style box: the look of the picture. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "brn4jt33": {
+    "message": "Keep it",
+    "description": "Cancel button of the dialog before deleting a file from media. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "brsrayr2": {
@@ -578,6 +795,13 @@
     "description": "Toast title when an undo was sent to a developer for review instead of going live.",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "bsyh4wtm": {
+    "message": "Making the video",
+    "description": "Toast title once a video has started being made.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "bt72d4zu": {
@@ -615,6 +839,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "bxa9ozqi": {
+    "message": "About {amount} — from your Galley AI credits",
+    "description": "The cost line in the video generator on a Galley Cloud site. {amount} is the model's price in credits, such as “16 credits per image”.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
+  "bxilvplu": {
+    "message": "Discard all",
+    "description": "Button that throws away every image the generator made. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "bxqcsbph": {
     "message": "Set your name in {link}.",
     "description": "Publish dialog small print when no publishing name is set yet. {link} is a link to App settings (“App settings”).",
@@ -629,6 +867,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "byfeldv0": {
+    "message": "under {amount}",
+    "description": "Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "byu1ukb9": {
     "message": "Preview running",
     "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
@@ -641,6 +886,13 @@
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "bzw33nrw": {
+    "message": "Finishing…",
+    "description": "Under the name of a move of the site's files on the Media screen, as it ends.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
     ]
   },
   "bzyoz8gb": {
@@ -662,6 +914,13 @@
     "description": "Tooltip of the Click to edit tool. Starts with the tool's name and a colon. Enter is the key; {follow} is the shortcut that follows a link, ⌘Enter on a Mac or Ctrl+Enter elsewhere.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "c1sflt6r": {
+    "message": "Search media…",
+    "description": "Placeholder of the media library's search box.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "c3qwdtxz": {
@@ -692,6 +951,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "c4ztf1xj": {
+    "message": "Move the files to the bucket?",
+    "description": "Title of the dialog before the repository's files move to the bucket.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "c6jy8iyp": {
     "message": "Item",
     "description": "What one item of a list is called when the site's config doesn't say, in a field's place such as “Links › Item 2 › URL”. Short.",
@@ -711,6 +977,13 @@
     "description": "Button on a deleted file's row in Proof that brings it back (after a confirmation). Short.",
     "files": [
       "src/features/proof/ChangeList.tsx"
+    ]
+  },
+  "c8g191nx": {
+    "message": "Changed",
+    "description": "Label in the media details: when a file last changed; the time follows on its own. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "c8vrx5cj": {
@@ -734,6 +1007,13 @@
       "src/features/content/form/labels.ts"
     ]
   },
+  "c9r9n2e5": {
+    "message": "Change the public address",
+    "description": "Label of the box for a new address of the bucket's files, in the media storage dialog.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "c9uid0wd": {
     "message": "Proposed · your changes",
     "description": "Caption over the page with the person's changes in the side-by-side preview. Short.",
@@ -746,6 +1026,13 @@
     "description": "Section heading on the Online screen, above every upload made from here (live versions and preview links).",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "canfnyxh": {
+    "message": "Used on",
+    "description": "Screen reader name of the list of pages that use a stored file, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "cbhqzz5b": {
@@ -767,6 +1054,13 @@
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cds33lic": {
+    "message": "Also remove the Images token from this app",
+    "description": "Checkbox in the dialog after Stop using Images: also forget the saved Cloudflare Images token.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "cdxd3e20": {
@@ -839,6 +1133,13 @@
       "src/features/content/collection/EntryRow.tsx"
     ]
   },
+  "cldk0043": {
+    "message": "{provider} model",
+    "description": "Label of the menu of video models in App settings › Videos, when there is one service. {provider} is its name, such as OpenRouter. Short.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "clmbwav7": {
     "message": "page",
     "description": "What one entry is called when its collection isn't known, in “… from the “Home” page” in the note after adding a section. Short.",
@@ -860,6 +1161,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "cmo3zcdf": {
+    "message": "Optional",
+    "description": "Hint beside the Style box in the image generator: it may be left empty. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "cnlxz3jt": {
     "message": "Recorded as {name} ({email}), from your account.",
     "description": "Publish dialog small print: the version is recorded under the signed-in person's account. {name} and {email} are theirs.",
@@ -879,6 +1187,20 @@
     "description": "In the list of edits that weren't saved, beside a switch the person turned off.",
     "files": [
       "src/features/content/form/labels.ts"
+    ]
+  },
+  "coaoiyb6": {
+    "message": "No plugin that makes videos is on.",
+    "description": "In App settings › Videos when no plugin that makes videos is turned on.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
+  "cpj9mszt": {
+    "message": "Couldn’t change where files go",
+    "description": "Error title in the dialog when storage couldn't be disconnected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "cq1bmrg1": {
@@ -909,6 +1231,20 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "cscaplfz": {
+    "message": "The video made from “{prompt}”",
+    "description": "Screen reader name of the preview of a made video, at the top of Media. {prompt} is the description it was made from.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "ctsuksmz": {
+    "message": "Saved, ending in {hint}",
+    "description": "Beside Token in the media storage dialog. {hint} is the token's last characters.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "cu1zjrby": {
     "message": "Couldn’t get the latest versions",
     "description": "Heading in the Publish dialog when Get the latest failed. No full stop: the dialog adds one.",
@@ -937,6 +1273,20 @@
       "src/features/preview/EditAssist.tsx"
     ]
   },
+  "cy25usqt": {
+    "message": "Where the image comes from",
+    "description": "Screen reader name of the image picker's tabs (From media, Generate).",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
+  "cy4l8hz9": {
+    "message": "Videos",
+    "description": "Option of the Show switch on the Media screen: videos only. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "cyyb65xj": {
     "message": "Remove",
     "description": "Button on an image field: clear it. Short.",
@@ -944,11 +1294,39 @@
       "src/features/content/fields/ImageField.tsx"
     ]
   },
+  "cyzwkk7h": {
+    "message": "The pictures already in Cloudflare Images stay there, and pages that use them keep working.",
+    "description": "Toast body after Stop using Images. Cloudflare Images is a product name.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "d11r6xhf": {
+    "message": "Move the pictures to Cloudflare Images?",
+    "description": "Title of the dialog before the repository's pictures move to Cloudflare Images (a product name).",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "d277klxm": {
     "message": "Try again",
     "description": "Button in the Publish dialog after a failure: back to the form to try again. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "d36wkyja": {
+    "message": "Service",
+    "description": "Label of the menu of video services in App settings › Videos. Short.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
+  "d3cnqnm2": {
+    "message": "A page still uses it: {pages}. Take it out of {count, plural, one {that page} other {those pages}} and publish first.",
+    "description": "Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "d3wl8ahs": {
@@ -963,6 +1341,13 @@
     "description": "Note under the project name when making a preview link.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "d4r5egj2": {
+    "message": "{provider} — unavailable",
+    "description": "Option of the image generator's Provider menu, greyed out on a Galley Cloud site. {provider} is the service's name.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "d59hbhil": {
@@ -984,6 +1369,13 @@
     "description": "Button in the click-to-edit popover for an image: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "d7yxu5m2": {
+    "message": "Missing — paste it again",
+    "description": "Beside Key or Token in the media storage dialog when the saved key is gone.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "d8pub30p": {
@@ -1021,6 +1413,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "da7tut9n": {
+    "message": "Check this site’s AI settings in Galley Cloud.",
+    "description": "Under “Video generation isn’t currently available for this site.” Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "db1c7r2j": {
     "message": "Nothing to send",
     "description": "Toast or dialog heading after Send now, when every published version had already reached the site's host. No full stop.",
@@ -1047,6 +1446,13 @@
     "description": "Button on an upload in the Online screen's history: copies its address. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "dd95ga8o": {
+    "message": "Not now",
+    "description": "Button that closes the video generator without starting. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "ddo4tyur": {
@@ -1084,6 +1490,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "di4cv7hh": {
+    "message": "New pictures go to Cloudflare Images; other files go where they went before. Pictures already in the repository stay where they are.",
+    "description": "Toast body under “Cloudflare Images connected”.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "dico5svm": {
     "message": "Saving…",
     "description": "Beside the Form / Source switch while an entry's change is being saved. Short.",
@@ -1105,6 +1518,20 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "dj9mflab": {
+    "message": "Open full size",
+    "description": "Link in the media details that opens the file in a new tab.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "dkwal3bs": {
+    "message": "transparent backgrounds",
+    "description": "Part of the line under an image model menu: the model can make pictures with see-through backgrounds. Short.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "dloqcsam": {
     "message": "{first}, {second} and {third}",
     "description": "Three page names in a sentence after an undo in chat (\"Undone, except Home, Pricing and About.\").",
@@ -1117,6 +1544,27 @@
     "description": "Publish dialog small print on a server install: who the version is recorded as. {name} and {email} are the publishing name and address; this editor is this Galley app.",
     "files": [
       "src/features/proof/authorLine.ts"
+    ]
+  },
+  "dnz4a7cj": {
+    "message": "It hasn’t been published, so once it’s deleted it can’t be brought back. Pages that use it will show a missing image.",
+    "description": "In the dialog before deleting a file that was never published.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "dora34j2": {
+    "message": "{paths} and {count, plural, one {# more} other {# more}}",
+    "description": "A list of file paths cut short: {paths} is the first few, joined with commas; {count} is how many more there are.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "dosqb8d5": {
+    "message": "Deleted",
+    "description": "Badge in the media details on a file deleted since the last publish. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "dq0y3np3": {
@@ -1161,6 +1609,13 @@
       "src/features/preview/EditAssist.tsx"
     ]
   },
+  "dtdre98c": {
+    "message": "Starting",
+    "description": "The Make the video button while the request is sent. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "dulrulk6": {
     "message": "The assistant will be told which page you’re looking at",
     "description": "Tooltip of the chip above the chat's text box naming the page on screen.",
@@ -1173,6 +1628,13 @@
     "description": "Title of the setup dialog's last step, naming the site's project on the host. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "dvlz71p8": {
+    "message": "Couldn’t load the image providers",
+    "description": "Error in the image generator when its list of image services can't be loaded.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "dvpqdmny": {
@@ -1208,6 +1670,20 @@
     "description": "Button on a scheduled release that shows or hides its files: how many it holds.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "e0a2t651": {
+    "message": "Add the key on the Plugins screen. It’s kept on this {place, select, hosted {server} other {computer}} with the app’s other keys, and never shown again.",
+    "description": "Under “{provider} needs its API key before it can make videos.” {place} is hosted when this editor runs on a server, other on a person's own computer. The Plugins screen is where plugins are turned on and set up.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "e0apxck0": {
+    "message": "Choose one",
+    "description": "Screen reader name of the images the generator made, one to be chosen.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "e196yyzn": {
@@ -1287,6 +1763,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "ebyj1ech": {
+    "message": "{seconds, plural, one {# seconds} other {# seconds}}",
+    "description": "Tooltip of an option of the video generator's Length choice: a number of seconds (English has always said “seconds” here, even for one).",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "ec79aow0": {
     "message": "Source",
     "description": "Tab on Proof showing the file's changed lines (for people who read code). Short.",
@@ -1294,11 +1777,32 @@
       "src/features/proof/ChangeDetail.tsx"
     ]
   },
+  "ecv9g8v8": {
+    "message": "Lowercase words with hyphens; the file type is added for you.",
+    "description": "Under “Name it” for a generated image.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "ecx1821p": {
     "message": "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor.",
     "description": "Under a chat reply made in build mode, in place of Undo, for someone whose role may not use build mode. The same words as the server's refusal. Owner and editor are roles; this editor is this Galley app.",
     "files": [
       "src/features/chat/undone.ts"
+    ]
+  },
+  "ed4s5783": {
+    "message": "Resolution",
+    "description": "Screen reader name of the video generator's choice of resolution.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "edixgx6g": {
+    "message": "Image {number}, {width} × {height}",
+    "description": "Screen reader name of one image the generator made. {number} is its place in the row; {width} and {height} are its size in pixels.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "eeodtugs": {
@@ -1320,6 +1824,20 @@
     "description": "Button in the click-to-edit popover that hands the clicked text to the AI chat to change.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "efpj1tqu": {
+    "message": "This preview can’t be played in the browser. Save it to see it in media, or discard it.",
+    "description": "In place of a made video's preview when the browser can't play it.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "eg6v4m8l": {
+    "message": "Which kind of bucket",
+    "description": "Screen reader name of the choice of storage service (Cloudflare R2, Amazon S3, Cloudflare Images).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "egkqwn1f": {
@@ -1364,6 +1882,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "eibgtrhq": {
+    "message": "New files are kept in the site’s repository.",
+    "description": "In the media storage dialog when nothing is connected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "eil2vm6l": {
     "message": "Check the access key",
     "description": "Error title when the host refused or can't see the access key pasted while putting the site online.",
@@ -1406,6 +1931,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "ekjd8012": {
+    "message": "Use the new address?",
+    "description": "Title of the dialog before every page changes to the bucket's new address.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "ekvl2iah": {
     "message": "{type} (section {number})",
     "description": "One step of a field's place in the click-to-edit list of places (\"Features (section 2) › Button\"). {type} is the section's type, as the site names it; {number} is its place on the page, from 1.",
@@ -1432,6 +1964,13 @@
     "description": "Button that closes the own-domain dialog once the domain shows the site. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "elgo4m18": {
+    "message": "Open Galley Cloud",
+    "description": "Button that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "elswkgp8": {
@@ -1483,11 +2022,25 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "eo3kmdqi": {
+    "message": "AI is switched off for this site.",
+    "description": "Heading in the video generator on a Galley Cloud site whose AI a workspace manager switched off.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "eod54ryd": {
     "message": "{kind, select, section {, section {number} of {total}. Alt and arrow keys move it.} other {, {one} {number} of {total}. Alt and arrow keys move it.}}",
     "description": "Read by screen readers after a card's label and text, so it starts with a comma. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. {number} is its place, counted from 1, of {total}. Alt is the key.",
     "files": [
       "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "eofwtmwa": {
+    "message": "Length in seconds",
+    "description": "Screen reader name of the video generator's choice of length.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "eomi33lj": {
@@ -1546,6 +2099,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "eu09i2gy": {
+    "message": "Move the repository’s files to the bucket…",
+    "description": "Button in the media storage dialog; asks before moving.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "euoralsh": {
     "message": "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",
     "description": "Proof's empty state. {when} is how long ago, already in this language (for example “2 min ago”, “yesterday”, or a date); {author} is a person's name; {summary} is the first line of that version's description, as written.",
@@ -1558,6 +2118,27 @@
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ewchj7vj": {
+    "message": "Video generation isn’t currently available for this site.",
+    "description": "Heading in the video generator on a Galley Cloud site whose chosen video service isn't available.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "ex3h7k6m": {
+    "message": "New pictures go where other files go again",
+    "description": "Toast title after Stop using Images.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "exnsrt06": {
+    "message": "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "eyi356xe": {
@@ -1595,6 +2176,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "f0reitck": {
+    "message": "{path} (read by {readers})",
+    "description": "A file path in a list of what still uses a file, with the source files that read it. {path} is a file path; {readers} is a list of file paths.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "f1zvz1h9": {
     "message": "Keep going in the background",
     "description": "Button that closes the dialog while the preview link is still being made; making it carries on.",
@@ -1607,6 +2195,13 @@
     "description": "Link-style button in the Publish dialog's result that opens the guided setup for choosing a host.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "f2m1061p": {
+    "message": "{provider} (no key)",
+    "description": "Option of the video service menu in App settings › Videos, for a service whose key isn't added yet. {provider} is its name.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
   "f3gdwaty": {
@@ -1644,11 +2239,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f5szp4q1": {
+    "message": "{width} × {height} px",
+    "description": "A picture's width and height in pixels, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "f5uk3b8p": {
     "message": "Send for review",
     "description": "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request).",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "f6jsgnaf": {
+    "message": "Name it",
+    "description": "Label of the file name box for the chosen generated image. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "f828gv8v": {
+    "message": "Images",
+    "description": "Option of the Show switch on the Media screen: images only. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "f89ar1ns": {
@@ -1677,6 +2293,13 @@
     "description": "Under “Couldn’t send” after Send now. {reason} is why, in the server's own words.",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "f9vmp9il": {
+    "message": "Couldn’t load the storage settings",
+    "description": "Error in the media storage dialog when its settings can't be loaded.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "fabspc00": {
@@ -1719,6 +2342,13 @@
     "description": "Confirm button of the dialog that deletes a chat conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "fdq2e1q3": {
+    "message": "Generate",
+    "description": "Button in the empty media library that opens Generate an image. Short.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "fdvd9325": {
@@ -1777,6 +2407,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "fkoj6y5o": {
+    "message": "Key",
+    "description": "Label in the media storage dialog: the bucket's access key. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "flgdaeta": {
     "message": "These can’t be put back, because the sections and items have changed since. Make them again if you still want them:",
     "description": "Over the list of moved, added or removed sections and list items that weren't saved.",
@@ -1798,6 +2435,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "fmis60mi": {
+    "message": "Dismiss",
+    "description": "Tooltip of the × that removes a video from the list at the top of Media. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "fox5x8t6": {
     "message": "Only what you fill in here.",
     "description": "Under Blank in the New entry dialog's Start from choices.",
@@ -1810,6 +2454,13 @@
     "description": "Button that adds the entry in the New entry dialog. {one} is what one entry is called, from the site's config, such as “post”. Short.",
     "files": [
       "src/features/content/collection/NewEntryDialog.tsx"
+    ]
+  },
+  "fqnfb0bh": {
+    "message": "These will be placeholders: simple artwork labelled with your description. Choose an image service below or set a default in <link>Settings</link> to make real images using your Galley AI credits.",
+    "description": "Note in the image generator on a Galley Cloud site while the built-in placeholders are chosen. The image service is chosen in the Provider menu below; <link> opens App settings.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "frgbjhnl": {
@@ -1840,6 +2491,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "fs66wq0u": {
+    "message": "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "fsone2vf": {
     "message": "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
     "description": "In the Publish dialog under “Publishing is paused.”, when the site's repository has versions this copy doesn't have yet.",
@@ -1852,6 +2510,13 @@
     "description": "Under “Nothing to publish.” in the Publish dialog.",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "fvtt3uq6": {
+    "message": "Switched off for this site.",
+    "description": "In App settings › Videos on a Galley Cloud site whose AI is switched off.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
   "fw08tppd": {
@@ -1868,6 +2533,13 @@
       "src/features/proof/ChangeList.tsx"
     ]
   },
+  "fwncsbrx": {
+    "message": "What happens, where, and how the camera moves. A sentence or two is plenty.",
+    "description": "Under “Describe the video” in the video generator.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "fx42bydg": {
     "message": "Couldn’t load the deployments",
     "description": "Error on the Online screen when its history of uploads couldn't be loaded.",
@@ -1882,11 +2554,32 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "fxozbwce": {
+    "message": "Video generation uses your Galley AI credits when a video plugin is enabled.",
+    "description": "Under “Video generation isn’t available right now.” in the video generator.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "fy3d3emt": {
+    "message": "Try a shorter word, or show everything.",
+    "description": "Under the heading when the media library finds nothing.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "fyoyhz6k": {
     "message": "No longer offered by {source}. The page leaves it out until you choose another.",
     "description": "On a picked value its data source no longer has (a plugin's products, say). {source} is the source's name, from the plugin, such as “Team directory”.",
     "files": [
       "src/features/content/fields/dataSource.ts"
+    ]
+  },
+  "fzov0pnx": {
+    "message": "Done",
+    "description": "Button that closes the media storage dialog. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "g0cwa2b5": {
@@ -1908,6 +2601,13 @@
     "description": "Button on the Online screen that opens the dialog for putting the site at the person's own domain (www.example.com).",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "g2egg2bj": {
+    "message": "Also remove the bucket’s key from this app",
+    "description": "Checkbox in the dialog after Stop using the bucket: also forget the bucket's saved key.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "g30evdb7": {
@@ -1945,6 +2645,20 @@
       "src/features/chat/MessageView.tsx"
     ]
   },
+  "g95bpvdb": {
+    "message": "Model",
+    "description": "Label of the image generator's menu of models of the chosen service. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "ga2qbmku": {
+    "message": "{label}: from the environment this app was started with, ending in {hint}.",
+    "description": "In the media storage form for a key set in the environment the app was started with. {label} is the key's name, such as Secret access key; {hint} is its last characters.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "gah9grnd": {
     "message": "Sections can’t be arranged on this page.",
     "description": "Heading in the Arrange panel when the page's sections can't be arranged on the page. Arrange is the preview's tool for moving sections.",
@@ -1971,6 +2685,13 @@
     "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "geb0pjwh": {
+    "message": "Making images",
+    "description": "The image generator's Make images button while the images are made. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "geg3cmrv": {
@@ -2057,6 +2778,27 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "gj6zwkyj": {
+    "message": "Stop putting new pictures in Cloudflare Images?",
+    "description": "Title of the dialog after Stop using Images. Cloudflare Images is a product name.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "gjfmtybt": {
+    "message": "The move finished with {count, plural, one {# problem} other {# problems}}",
+    "description": "Heading on the Media screen when a move of the site's files ended with problems, listed below it.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "gjiucp2m": {
+    "message": "Back",
+    "description": "Button of the media storage form that goes back to the summary without saving. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "gjttyzit": {
     "message": "Change host or project…",
     "description": "Button on the Online screen that opens the guided setup again, to choose another host or project.",
@@ -2083,6 +2825,20 @@
     "description": "In the Publish dialog's result when the site has no host yet, before the button Put this site online.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "gmdqsl5t": {
+    "message": "A workspace manager can turn AI on in Galley Cloud.",
+    "description": "Under “AI is switched off for this site.” in the video generator. Galley Cloud is a product name; a workspace manager is a Cloud role.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "gmm3n2kq": {
+    "message": "Make the video",
+    "description": "Button that starts making the video.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "gnanasme": {
@@ -2134,6 +2890,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "grzwj6ah": {
+    "message": "{name}’s prices",
+    "description": "Link to a storage service's price list. {name} is the service's name, such as Cloudflare R2.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "gs59lwu0": {
     "message": "Add {item}",
     "description": "Button under a list field that adds a row. {item} is what the site calls one item, in lower case, such as “tag”. Short.",
@@ -2153,6 +2916,13 @@
     "description": "In the Publish dialog under “Couldn’t publish.”. {reason} is why, in the server's own words (one or more sentences).",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "gt8730zi": {
+    "message": "Couldn’t connect the bucket",
+    "description": "Toast title when saving a storage connection failed.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "gtp38cf2": {
@@ -2183,11 +2953,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "gx7dwj7q": {
+    "message": "Save to media",
+    "description": "Button that saves a made video into media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "gy3x87er": {
     "message": "Preview",
     "description": "Site settings section about how the site's preview (its own dev server) is started. A noun.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gylargp8": {
+    "message": "Choose a picture…",
+    "description": "Button in the video generator that shows the pictures to start from.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "h02eqf2i": {
@@ -2197,6 +2981,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "h0vejawb": {
+    "message": "Discard and dismiss",
+    "description": "Tooltip of the × beside a made video not saved yet: throws it away and removes it from the list.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "h0wvz5mu": {
     "message": "Its choices come from a plugin that’s switched off here, so type the value.",
     "description": "Under a field whose choices come from a plugin that is switched off; the field is a plain text box meanwhile. Open Plugins follows.",
@@ -2204,11 +2995,25 @@
       "src/features/content/fields/DataSourceField.tsx"
     ]
   },
+  "h1rikrhf": {
+    "message": "Included with your Galley AI credits.",
+    "description": "In App settings › Videos on Galley Cloud: videos are paid for with the AI credits.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "h1syuje3": {
     "message": "Preview link",
     "description": "Small heading above the address of a preview link that is ready.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "h1u2ppyk": {
+    "message": "Delete “{name}” from the bucket?",
+    "description": "Title of the dialog before deleting a file from the site's storage bucket for good. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "h2nd6y4b": {
@@ -2246,6 +3051,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "h4lo7zcd": {
+    "message": "Search media",
+    "description": "Screen reader name of the media library's search box.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "h4pf5dix": {
     "message": "Couldn’t change it. {reason}",
     "description": "Status line under the preview when an edit made by clicking on the page wasn't saved. {reason} is why, a sentence of its own from the server.",
@@ -2260,11 +3072,46 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "h5bvmqy2": {
+    "message": "{name} deleted from the bucket",
+    "description": "Toast title after a file was deleted from the site's storage bucket for good. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "h6t9jvmg": {
+    "message": "Missing — paste it again",
+    "description": "Beside Key or Token in the media storage dialog when the saved key is gone.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "h6y24dw8": {
+    "message": "New",
+    "description": "Badge on a media tile: the file was added since the last publish. Short.",
+    "files": [
+      "src/features/media/MediaGrid.tsx"
+    ]
+  },
   "h7c2ngi9": {
     "message": "One or two plain sentences about this page",
     "description": "Placeholder of a page's description field (also its search or social description).",
     "files": [
       "src/features/content/fields/common.ts"
+    ]
+  },
+  "h9aidl4w": {
+    "message": "The video is ready.",
+    "description": "Under a made video, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "hajjhua4": {
+    "message": "Show",
+    "description": "Screen reader name of the switch that filters the Media screen by kind of file (All, Images, Videos, Documents).",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "ham8t1lu": {
@@ -2295,6 +3142,20 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "hdupij9d": {
+    "message": "Not now",
+    "description": "Cancel button of the dialog before a move of the site's files. Short.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "hgb7bvkq": {
+    "message": "Use image",
+    "description": "Button of the image picker that puts the chosen image in the field. Short.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "hggz6n0d": {
     "message": "Nothing is waiting. Everything here already matches the live site.",
     "description": "The Publish dialog's body when no change waits.",
@@ -2307,6 +3168,13 @@
     "description": "In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "hhn4yl34": {
+    "message": "Make short videos from a description in Media. Included with your Galley AI credits; the dialog shows the credit estimate before anything starts.",
+    "description": "Under App settings › Videos on Galley Cloud. Media is the Media screen; the dialog is Generate a video.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
   "hi0zf5kl": {
@@ -2323,6 +3191,13 @@
       "src/features/proof/StoreUploads.tsx"
     ]
   },
+  "hi8pmpp1": {
+    "message": "Keep editing",
+    "description": "Button of the image picker that closes it without changing the field.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "hingef7n": {
     "message": "The app isn’t answering. Check that it’s still running, then try again. Nothing was changed.",
     "description": "Under “Can’t reach this app”, while putting the site online.",
@@ -2335,6 +3210,34 @@
     "description": "Status bar button when the site has no host yet: opens the guided setup. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "hksuoeb8": {
+    "message": "No video service is set up yet.",
+    "description": "Heading in the video generator when no video plugin is turned on.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "hltdhkau": {
+    "message": "Saving",
+    "description": "The Save to media button while it saves. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "hlxozkdv": {
+    "message": "Videos are made by a plugin. OpenRouter comes with the app: turn it on in Plugins and add its API key, then come back here.",
+    "description": "Under “No video service is set up yet.” OpenRouter is a product name; Plugins is the Plugins screen.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "hm15ik1c": {
+    "message": "New files are kept with the site’s pages.",
+    "description": "Strip at the top of the Media screen when no storage is connected: files go in the site's repository.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "hmoidy6s": {
@@ -2393,6 +3296,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "htk8r8bx": {
+    "message": "Keep pictures in Cloudflare Images",
+    "description": "Title of the media storage dialog's form for Cloudflare Images (a product name).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "htleel7y": {
     "message": "Version history",
     "description": "Button in the toast after publishing: opens Version history, the list of published versions. Screen name. Short.",
@@ -2400,11 +3310,32 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "htupl2l3": {
+    "message": "The files were moved to the bucket",
+    "description": "Heading on the Media screen after the site's files were moved to its storage bucket.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "htx09yjl": {
+    "message": "Published",
+    "description": "Status of a file in the site's repository, in the media details beside Status.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "hvmh78d0": {
     "message": "{count, plural, one {And # more.} other {And # more.}}",
     "description": "Under the issues listed on Proof: how many more there are.",
     "files": [
       "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
+  "hvxl9py4": {
+    "message": "Generate a video",
+    "description": "Title of the video generator dialog on the Media screen.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "hybe94wm": {
@@ -2463,6 +3394,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "i5czov44": {
+    "message": "Also mentioned in {paths}. {count, plural, one {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+    "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "i62lji5w": {
     "message": "Use your own domain",
     "description": "Title of the dialog for putting the site at the person's own domain (www.example.com).",
@@ -2482,6 +3420,20 @@
     "description": "Screen reader text of the spinner while a data source is searched.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "i70girng": {
+    "message": "Image {number}",
+    "description": "Screen reader name of one image the generator made. {number} is its place in the row.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "i7iv6lkt": {
+    "message": "Uploaded — no published page uses it yet",
+    "description": "Status of a file kept in the bucket or Cloudflare Images, in the media details, before any published page uses it.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "i7ri1pto": {
@@ -2582,6 +3534,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "ig1w8ouq": {
+    "message": "{count, plural, one {The file that stayed} other {The # files that stayed}}",
+    "description": "On the Media screen, opens the list of files a move left in the site's repository because a page still uses them. {count} is how many.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "ig9il7ps": {
     "message": "Show all",
     "description": "Button that clears a collection's search and filter. Short.",
@@ -2631,6 +3590,13 @@
       "src/features/builder/SectionOptions.tsx"
     ]
   },
+  "ikzkwojl": {
+    "message": "Checking for real: storing a tiny test picture, reading it back, loading it from the public address…",
+    "description": "In the media storage dialog while Galley checks a bucket or Cloudflare Images connection.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "ilbvrzje": {
     "message": "{reason} They are still waiting in Proof.",
     "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
@@ -2643,6 +3609,20 @@
     "description": "Toast button that undoes Put back. Short.",
     "files": [
       "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "imf7fgu0": {
+    "message": "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings back the published version.",
+    "description": "Toast body after deleting a file that had unpublished changes. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles. Undo is the toast's button.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "imx2sems": {
+    "message": "With the site’s Cloudflare key for putting it online, Galley makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3).",
+    "description": "Under “Make the bucket for me”. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "imy77zhz": {
@@ -2680,6 +3660,13 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "ipxtrnwg": {
+    "message": "Keep files in a bucket…",
+    "description": "Button in the media storage dialog that opens the form to connect a storage bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "irtkybqo": {
     "message": "Publishing…",
     "description": "The Publish dialog's main button while it publishes. Short.",
@@ -2692,6 +3679,13 @@
     "description": "Toast body when Put back on Proof found the page changed since the list was shown.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "ishue89g": {
+    "message": "What’s in it, the mood, the setting. A sentence or two is plenty.",
+    "description": "Under “Describe the image” in the image generator.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "iwjy7zb1": {
@@ -2736,6 +3730,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "iytfvdpt": {
+    "message": "Choose an image",
+    "description": "Title of the image picker, opened from an image field.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "iyvjuavh": {
     "message": "Starting…",
     "description": "Status bar button while putting the site live is starting. Short.",
@@ -2769,6 +3770,13 @@
     "description": "First of three progress steps while putting the site online or making a preview link.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "j39vja7v": {
+    "message": "Check again",
+    "description": "Button in the media storage dialog that checks the connection again.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "j3gien2j": {
@@ -2813,6 +3821,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "j85zkjfc": {
+    "message": "The move stopped",
+    "description": "Heading on the Media screen when a move of the site's files stopped before the end.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "j8jlne4i": {
     "message": "These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them.",
     "description": "Under “Other fields” in the form, once opened.",
@@ -2855,6 +3870,20 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "jerfg5ma": {
+    "message": "{count, plural, one {# of them isn’t published yet: once copied, it is public at its address, and waits in Proof.} other {# of them aren’t published yet: once copied, they are public at their addresses, and wait in Proof.}}",
+    "description": "In the dialog before a move of the site's files. {count} is how many of the files aren't published yet. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "jetddesr": {
+    "message": "Bring the files back to the repository?",
+    "description": "Title of the dialog before files kept in the bucket or Cloudflare Images come back into the repository.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "jf0480aw": {
     "message": "{count, plural, one {# thing to fix} other {# things to fix}}",
     "description": "Heading of the box at the top of the form listing what the site's checks found: how many must be fixed. A “· N things to check” may follow.",
@@ -2890,6 +3919,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "jicedii0": {
+    "message": "Flat editorial illustration",
+    "description": "Placeholder of the image generator's Style box: an example style.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "jkdwyfur": {
     "message": "The site’s own build reported a problem.",
     "description": "Under “The preview stopped” when the site's preview gave no reason of its own.",
@@ -2909,6 +3945,13 @@
     "description": "Tooltip of Put back on a moved section or card on Proof.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "jn1wjcia": {
+    "message": "Nothing left to save from this one.",
+    "description": "At the top of Media, once every video a request made was saved or thrown away.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
     ]
   },
   "jn4q6cb4": {
@@ -2944,6 +3987,13 @@
     "description": "Button on a scheduled release that publishes it now instead of at its time. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "jpf1th4h": {
+    "message": "The site’s Cloudflare key for putting it online",
+    "description": "Beside Token in the media storage dialog when Cloudflare Images uses the key the site is put online with.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "jq5uisn2": {
@@ -3002,6 +4052,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "jtl9lu98": {
+    "message": "{name} wasn’t deleted",
+    "description": "Toast title when a file in the bucket can't be deleted because a page uses it. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "jtqfnjtt": {
     "message": "It comes off the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then you can undo this — the {one} stays in Proof as a deletion you can discard.",
     "description": "Body of the dialog that confirms deleting an entry. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to. {one} is what one entry is called, from the site's config, such as “post”.",
@@ -3028,6 +4085,20 @@
     "description": "Under “Couldn’t put the site online” when the host gave no reason.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "jvquye84": {
+    "message": "Paste a different one",
+    "description": "Link beside a saved key in the media storage form that shows the box to paste another.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "jwknml5f": {
+    "message": "New files go to the bucket.",
+    "description": "In the media storage dialog when a storage bucket is connected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "jx1yvt9s": {
@@ -3065,6 +4136,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "jzf3dbwy": {
+    "message": "Shape",
+    "description": "Screen reader name of the image generator's choice of aspect ratio.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "jzyamftz": {
     "message": "Keep the newer version",
     "description": "Button in the notice about a file that changed while editing: drop the edits that weren't saved. Short.",
@@ -3077,6 +4155,20 @@
     "description": "Item in the chat panel's conversations menu; it asks first.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "k1bdfc5y": {
+    "message": "Keep the repository’s copies too",
+    "description": "Checkbox in the dialog before moving files out of the repository: don't remove them from it.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "k3zsxnop": {
+    "message": "can start from a picture",
+    "description": "Part of the line under the video model menu: the model can begin the video on a chosen picture. Short.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "k4t301rd": {
@@ -3107,11 +4199,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k82ws5om": {
+    "message": "Delete for good",
+    "description": "Button in the media details for a file in the bucket or Cloudflare Images; nothing can bring it back.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "k89ustbm": {
     "message": "Publishing…",
     "description": "Chip on a scheduled release while it publishes. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "k8ita9u9": {
+    "message": "Reading…",
+    "description": "Beside a file being uploaded to media, while the browser reads it.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
+  "k98qhyhx": {
+    "message": "Drop images here, or describe one and the assistant will make it.",
+    "description": "Under “No images yet.” in the media library.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "k9q4yi40": {
@@ -3135,11 +4248,32 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "kcq59upq": {
+    "message": "How many",
+    "description": "Label of the image generator's choice of how many images to make (1 to 4). Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "kd17vm1d": {
+    "message": "Built-in placeholders",
+    "description": "Option of the image generator's Provider menu: Galley's own labelled placeholder artwork.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "kejhgtvc": {
     "message": "Details",
     "description": "Status bar button beside a failure: shows what went wrong. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "kfi56c7m": {
+    "message": "New files go to {named, select, yes {{store}} other {the bucket}} ({bucket}) and are loaded from {host}.",
+    "description": "Strip at the top of the Media screen when a storage bucket is connected. {named} is yes when {store} holds the bucket's service (such as Cloudflare R2); {bucket} is the bucket's name; {host} is the address files load from.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "kfl2o6kz": {
@@ -3226,6 +4360,20 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "kq4athfd": {
+    "message": "Length",
+    "description": "Label of the video generator's choice of length. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "kqsu1y74": {
+    "message": "Bucket",
+    "description": "Label in the media storage dialog: the bucket's name. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "krzl0ao6": {
     "message": "Moved “{item}” in {list} (to position {position})",
     "description": "One move that wasn't saved, in the form's notice about a file that changed while editing. {item} is the section or item's label, such as “Hero”; {list} is where, such as “Sections”; {position} is the place it was moved to, counted from 1.",
@@ -3289,6 +4437,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "kw7ox8gd": {
+    "message": "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — from your Galley AI credits",
+    "description": "The cost line in the video generator on a Galley Cloud site, for a model priced by the video. {amount} is a number of credits or a range (“60–160 credits”); {depends} is resolution when the price depends on it.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "kx4ykffi": {
     "message": "Add section",
     "description": "Button under a page's sections in the form; it opens the Add a section dialog. Short.",
@@ -3310,11 +4465,46 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "ky6iwo08": {
+    "message": "Stop using the bucket",
+    "description": "Button in the media storage dialog; asks before new files stop going to the bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "kydhbgy8": {
+    "message": "Copied",
+    "description": "Tooltip of the copy button in the media details, just after a click. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "kyjhl7m1": {
+    "message": "Kept for {hours, plural, one {# hour} other {# hours}} from when it was made, unless you save it.",
+    "description": "Under a made video, at the top of Media. {hours} is how many hours the server keeps it.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "kysh41d3": {
+    "message": "Image saved",
+    "description": "Toast title after a generated image was saved into media.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "kzcn8udi": {
     "message": "{count, plural, one {Send # change for review?} other {Send # changes for review?}}",
     "description": "Title of the Publish dialog on a site set to Send for review. {count} is how many changes are ticked.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "kzt5ush5": {
+    "message": "Generate",
+    "description": "Tab of the image picker: make a new image from a description. Short.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
     ]
   },
   "kzuqqekf": {
@@ -3387,6 +4577,13 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "l8o8z2w7": {
+    "message": "Couldn’t load the media",
+    "description": "Error in the media library when its list of files can't be loaded.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "l8zepsmz": {
     "message": "{host} stops showing this site, and the live address goes back to {fallback}. The domain itself and its other records aren’t touched. You can use the address again later.",
     "description": "Body of the dialog asking before the site stops using its only own domain. {host} is that domain; {fallback} is the host's own address the site goes back to (lowfield.pages.dev).",
@@ -3406,6 +4603,13 @@
     "description": "Button in Proof: puts the site, unpublished changes included, at an address of its own to send to someone.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "lacg21mr": {
+    "message": "Move them",
+    "description": "Confirm button of the dialog before a move of the site's files. Short.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "laqjgrm0": {
@@ -3436,6 +4640,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "lces2rpy": {
+    "message": "Generate an image",
+    "description": "Title of the image generator dialog on the Media screen.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "lcmrcsd1": {
     "message": "Reset",
     "description": "Button in the save bar of Site settings: forget the unsaved changes.",
@@ -3464,11 +4675,25 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "ldzhy6sn": {
+    "message": "Making the video",
+    "description": "Screen reader label of the spinner while a video is made, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "le13zwl6": {
     "message": "Keep going in the background",
     "description": "Button that closes the setup dialog while the site is still being put online; it carries on.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "le34ehik": {
+    "message": "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings it back.",
+    "description": "Toast body after deleting a published file. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles. Undo is the toast's button.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "lenmc6yo": {
@@ -3506,6 +4731,27 @@
       "src/features/content/fields/DataSourceField.tsx"
     ]
   },
+  "lgv729z9": {
+    "message": "Model",
+    "description": "Label of the video generator's menu of models of the chosen service. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "lgz8muvm": {
+    "message": "The file couldn’t be read.",
+    "description": "Beside a file being uploaded to media, when the browser can't read it.",
+    "files": [
+      "src/features/media/useUploads.ts"
+    ]
+  },
+  "lhbdio35": {
+    "message": "Status",
+    "description": "Label in the media details: whether a file is published. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "lhfjavr6": {
     "message": "Ports are whole numbers from 1 to 65535.",
     "description": "Error under the Port field in Site settings.",
@@ -3534,6 +4780,13 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "lmv8bm8m": {
+    "message": "Looking for pages that use it…",
+    "description": "Under Used on in the media details while the pages that use a stored file are looked up.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "lmz4rizd": {
     "message": "Main text",
     "description": "Small label over a page's main text (its body) on Proof. Short.",
@@ -3548,11 +4801,39 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lnpmy1q4": {
+    "message": "Uploading",
+    "description": "Screen reader label of the spinner beside a file being uploaded to media.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
+  "lnumqijr": {
+    "message": "Token",
+    "description": "Label in the media storage dialog: the Cloudflare Images API token. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "lnxvfkwe": {
+    "message": "Keep using it",
+    "description": "Cancel button of the dialog that stops using a bucket or Cloudflare Images. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "lofwg10c": {
     "message": "How a site marks its sections",
     "description": "Link in the Arrange panel to the documentation on marking a site's sections for Arrange; opens in a new tab.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "loiikv24": {
+    "message": "Account hash",
+    "description": "Label in the media storage dialog: the Cloudflare Images account hash. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "lom49akm": {
@@ -3625,6 +4906,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "lulwewnp": {
+    "message": "No plugin that makes videos is on. OpenRouter comes with the app: turn it on and add its key in <link>Plugins</link>.",
+    "description": "In App settings › Videos when no plugin that makes videos is turned on. OpenRouter is a product name; <link> opens the Plugins screen.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "luttr09j": {
     "message": "Change it in {link}.",
     "description": "Publish dialog small print, after “Recorded as …”. {link} is a link to where the name is set (“App settings › You”, “Site settings › Connections”, “Your account”).",
@@ -3639,6 +4927,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "lwv5kgly": {
+    "message": "Media",
+    "description": "Screen reader name of the grid of files in the media library.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
+  "lx75t7ba": {
+    "message": "Use it",
+    "description": "Confirm button of the dialog before changing the bucket's address. Short.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
   "lxplj4bs": {
     "message": "Couldn’t change it. {reason}",
     "description": "Under a section option in the Arrange panel when the change was refused. {reason} is why, a sentence of its own from the server.",
@@ -3651,6 +4953,20 @@
     "description": "Screen reader name of the main text's formatting toolbar.",
     "files": [
       "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "lz715tgo": {
+    "message": "Open settings",
+    "description": "Button under an image generator error that opens App settings, where the image service's key goes.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "lzwmn6vl": {
+    "message": "{low}–{high} {count, plural, one {credits} other {credits}}",
+    "description": "Part of the cost line in the video generator: a range of Galley AI credits. {low} and {high} are numbers, already written out; {count} is the high one, for the plural (English says credits for every range).",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "lzy2eysq": {
@@ -3679,6 +4995,13 @@
     "description": "The Try again button while it starts. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "m04kwuw9": {
+    "message": "Drawn from your Galley AI credits when the video is made.",
+    "description": "The cost line in the video generator on a Galley Cloud site, when the model has no published price.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "m0594iuy": {
@@ -3716,6 +5039,13 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "m5g25svs": {
+    "message": "{provider} — unavailable",
+    "description": "Option of the video generator's service menu on Galley Cloud, for a service that isn't available. {provider} is its name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "m5igx8gt": {
     "message": "Open Galley Cloud",
     "description": "Button in the chat panel that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
@@ -3751,11 +5081,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "m8a428rm": {
+    "message": "From media",
+    "description": "Tab of the image picker: choose an image already in media. Short.",
+    "files": [
+      "src/features/media/MediaPicker.tsx"
+    ]
+  },
   "m9ka2cdm": {
     "message": "Don’t mention this page",
     "description": "Screen reader name of the × on the “Looking at …” chip above the chat's text box.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "m9xccyey": {
+    "message": "“{name}” is in media, ready to use.",
+    "description": "Toast body after a generated file was saved into media. {name} is its file name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "mapeibpw": {
@@ -3765,6 +5109,20 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "mba9njwk": {
+    "message": "Optional. The video begins on this picture — PNG, JPEG or WebP from media.",
+    "description": "Under “Start from a picture” in the video generator. PNG, JPEG and WebP are file formats.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "mbj95uzq": {
+    "message": "Its unpublished changes are lost; Undo brings back only the published version. Pages that use it will show a missing image once this is published.",
+    "description": "In the dialog before deleting a published file that has unpublished changes. Undo is the button in the toast that follows.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "mc36frpm": {
     "message": "{label} put back",
     "description": "Toast title after Put back restored a field to the live site's value. {label} is the field's name from the site's config.",
@@ -3772,11 +5130,32 @@
       "src/features/content/fields/PutBack.tsx"
     ]
   },
+  "md48l5vn": {
+    "message": "Change settings",
+    "description": "Button in the media storage dialog that opens the connection's settings form.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "mdgbsuap": {
+    "message": "Its account ID",
+    "description": "Hint beside “Account for the new bucket”: the Cloudflare account ID goes there. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "mdvac348": {
     "message": "Keep current",
     "description": "Button beside the search box of a field that picks from a data source: keep the value already chosen. Short.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "mebsakk8": {
+    "message": "Make the bucket for me",
+    "description": "Heading of the box in the bucket form where Galley makes a Cloudflare R2 bucket itself.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "mefer7lh": {
@@ -3800,6 +5179,20 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "mfdcxg47": {
+    "message": "Name for the new bucket",
+    "description": "Label of the box for the name of a new bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "mffoamdo": {
+    "message": "Storage settings",
+    "description": "Button in the strip at the top of the Media screen that opens where new media goes.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "mfi9r76a": {
     "message": "Open on the site",
     "description": "Item in an entry's menu in a collection's list: open its page on the site in a new tab. Short.",
@@ -3814,11 +5207,25 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "mg3ub8vy": {
+    "message": "Keep pictures in Cloudflare Images…",
+    "description": "Button in the media storage dialog that opens the form to connect Cloudflare Images (a product name).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "mg5jwan1": {
     "message": "New chat",
     "description": "Tooltip of the + button in the chat panel's head that starts a new conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "mgmslhlr": {
+    "message": "The pictures were moved to Cloudflare Images",
+    "description": "Heading on the Media screen after the site's pictures were moved to Cloudflare Images (a product name).",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "mh74u1p5": {
@@ -3835,6 +5242,13 @@
       "src/features/content/collection/NewEntryDialog.tsx"
     ]
   },
+  "mimlrf7s": {
+    "message": "Slow push-in on a loaf being sliced on a floured board, morning light from the left…",
+    "description": "Placeholder of the video generator's description box: an example description of a short film.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "miq0hhai": {
     "message": "Couldn’t change that",
     "description": "Toast title when the switch “Put changes live every time I publish” couldn't be saved.",
@@ -3842,11 +5256,46 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "mk28988d": {
+    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. Galley first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
+    "description": "In the dialog before changing the address the bucket's files are loaded from. {references} is how many places, {pages} how many pages; {url} is the new address.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "mkphxhyx": {
+    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} will point at {to, select, repository {the site’s own addresses} other {their full addresses}}.",
+    "description": "In the dialog before a move of the site's files. {references} is how many places in the site's text, {pages} how many pages, {templates} how many of Galley's page templates; {to} says where the files go.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "mkt6o5yv": {
+    "message": "Address on the site",
+    "description": "Screen reader name of the read-only box with a file's address, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "mlkd8pol": {
+    "message": "Adding {name}",
+    "description": "Screen reader name of the progress bar of a file being uploaded to media. {name} is the file's name.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
   "mmc4ft2d": {
     "message": "New {one}",
     "description": "Button that adds an entry to a collection. {one} is what one entry is called, from the site's config, such as “post”. Short.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
+    ]
+  },
+  "mmiwtu1u": {
+    "message": "The video service needs attention",
+    "description": "Error title in the video generator when the video service isn't set up (no key, or a wrong one).",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "mmw5jx0f": {
@@ -3861,6 +5310,13 @@
     "description": "Confirm button of the dialog on Proof that throws away one file's changes. Short.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "mo1u340f": {
+    "message": "Start from a picture",
+    "description": "Label of the video generator's choice of a first frame. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "moe8yvbc": {
@@ -3898,6 +5354,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "mpluocx9": {
+    "message": "These will be placeholders: simple artwork labelled with your description. Choose an image service below to make real images using your Galley AI credits.",
+    "description": "Note in the image generator on a Galley Cloud site while the built-in placeholders are chosen. The image service is chosen in the Provider menu below.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "mqaueo3k": {
     "message": "Couldn’t cancel scheduled release",
     "description": "Toast title when putting a scheduled release back in Proof failed.",
@@ -3912,11 +5375,25 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "mrwqmzjv": {
+    "message": "{provider} lists this model at {price} — charged by {provider}",
+    "description": "The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "mt4vx6f1": {
     "message": "Where it is online is kept with the site, so anyone else who works on it uses the same host and address. Publish the settings to keep them; nothing else goes with them.",
     "description": "Under “The site’s online settings are a change waiting in Proof”, beside the button Publish the settings.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "mtg53isu": {
+    "message": "Couldn’t bring it back",
+    "description": "Toast title when Undo couldn't bring back a deleted file.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "mu7u7ri5": {
@@ -3940,6 +5417,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "mwn9beez": {
+    "message": "{name} is in {place, select, images {Cloudflare Images} bucket {the bucket} other {the site}}.",
+    "description": "Toast body after an upload, one per file. {name} is the file's name; {place} is where it is kept (Cloudflare Images is a product name; the bucket is the site's storage bucket; the site is its repository).",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
@@ -3952,6 +5436,20 @@
     "description": "Screen reader name of the spinner while the site's preview starts.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "mxsgbf9o": {
+    "message": "It’s larger than 25 MB, the most media keeps, so it can’t be saved. Make a shorter or lower-resolution one.",
+    "description": "Beside a made video over the media library's 25 MB limit.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "mxz99k7l": {
+    "message": "{seconds} s",
+    "description": "Option of the video generator's Length choice: a number of seconds, abbreviated. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "mziax8ew": {
@@ -3968,6 +5466,20 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "n0f03xx6": {
+    "message": "Working",
+    "description": "Screen reader label of the spinner while a move of the site's files runs, on the Media screen.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
+    ]
+  },
+  "n0hpz8pe": {
+    "message": "New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files are kept with the site’s pages.",
+    "description": "Strip at the top of the Media screen when Cloudflare Images (a product name) is connected and no bucket.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "n0zeppj4": {
     "message": "Put live",
     "description": "Status bar button beside the line saying the published version isn't live yet: puts it on the live site. Short.",
@@ -3980,6 +5492,20 @@
     "description": "In the Publish dialog under “Couldn’t publish.”, when there is no reason to give.",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "n1fcup19": {
+    "message": "These will be placeholders: simple artwork labelled with your description. An owner of this editor can choose an image service for real images. You can still try everything here.",
+    "description": "Note in the image generator while the built-in placeholders are chosen, for someone who may not change App settings. An owner is a role; this editor is this Galley app.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "n20s874a": {
+    "message": "Folder",
+    "description": "Label in the media storage dialog: the folder inside the bucket the site's files go in. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "n2j6cd0h": {
@@ -3996,11 +5522,32 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "n2v3udsv": {
+    "message": "Connected before Galley marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them.",
+    "description": "In the media storage dialog for a Cloudflare Images connection made by an older Galley. Change settings and Check and connect are the dialog's buttons.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "n2z7ibdd": {
+    "message": "Lowercase words with hyphens; .mp4 is added for you.",
+    "description": "Under “Name it” for a made video. .mp4 is the file type: keep it as it is.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "n42t1ndx": {
     "message": "Couldn’t check that address",
     "description": "Error in the own-domain dialog; the host's or server's reason follows.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "n4m6hptl": {
+    "message": "The r2.dev address is for trying out: connect a custom domain before the site goes live.",
+    "description": "Added to the strip at the top of the Media screen while the bucket uses its r2.dev address (a Cloudflare trial address; keep r2.dev as it is).",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "n60lrpir": {
@@ -4015,6 +5562,13 @@
     "description": "Toast body after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "n6cqlpx4": {
+    "message": "Working…",
+    "description": "Under a video being made, at the top of Media, before the service says more.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
     ]
   },
   "n6f02ri5": {
@@ -4071,6 +5625,13 @@
     "description": "Offer once the site is online: use its live address in Proof.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "n9chmxlf": {
+    "message": "Bring the bucket’s files back…",
+    "description": "Button in the media storage dialog: bring the files kept in the bucket back into the repository; asks first.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "naex1vkq": {
@@ -4150,6 +5711,20 @@
       "src/features/proof/ChangeList.tsx"
     ]
   },
+  "nif3gy7a": {
+    "message": "The repository keeps its copies.",
+    "description": "In the dialog before moving the site's files out of its repository, when Keep the repository's copies too is ticked.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "nkhg700c": {
+    "message": "Not used on any page",
+    "description": "Checkbox on the Media screen that shows only the stored files no page uses.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "nnmrad0r": {
     "message": "your changes",
     "description": "Beside Main text in the list of edits that weren't saved, in place of what was typed.",
@@ -4164,6 +5739,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "no2uf11m": {
+    "message": "{reason} Nothing was added to media.",
+    "description": "Error in the image generator. {reason} is why, a sentence of its own in the server's words.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "nondo7x7": {
+    "message": "Make it",
+    "description": "Button that makes the new bucket. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "noy20m5r": {
     "message": "The preview is at {host}. It shows unpublished changes.",
     "description": "Under “Preview ready”. {host} is the preview link's address.",
@@ -4176,6 +5765,13 @@
     "description": "Tooltip of the Folder missing chip on a site.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "npwjwnf5": {
+    "message": "{count, plural, one {{name} uploaded} other {# files uploaded}}",
+    "description": "Toast title after an upload. {count} is how many files; {name} is the file's name when there is one.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "nqqr9dz3": {
@@ -4311,11 +5907,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "o5j7s99i": {
+    "message": "{provider} — needs its key",
+    "description": "Option of the video generator's service menu, for a service whose key isn't added yet. {provider} is its name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "o5urtnrk": {
     "message": "Keep content mode",
     "description": "Cancel button of the Build mode dialog.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "o63on69g": {
+    "message": "Model",
+    "description": "Label of the menu of video models in App settings › Videos. Short.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
   "o6et5ltl": {
@@ -4325,11 +5935,39 @@
       "src/features/builder/model.ts"
     ]
   },
+  "o8n0ui1p": {
+    "message": "Edited",
+    "description": "Badge in the media details on a file changed since the last publish. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "o8xjue56": {
     "message": "Write",
     "description": "Option of the switch beside a formatted text field: type the text. Short.",
     "files": [
       "src/features/content/fields/MarkdownField.tsx"
+    ]
+  },
+  "o9q0ymi5": {
+    "message": "Checking",
+    "description": "Screen reader label of the spinner while a storage connection is checked.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "oalsef3x": {
+    "message": "Copy",
+    "description": "Button that copies the policy text above it. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "oax9mji1": {
+    "message": "New files go elsewhere (Cloudflare Images for pictures, if it is connected; else the repository). Everything already in the bucket stays there, and pages that use it keep working.",
+    "description": "In the dialog after Stop using the bucket. Cloudflare Images is a product name.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "ob5eksqu": {
@@ -4367,11 +6005,25 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "ocynnorn": {
+    "message": "Size",
+    "description": "Label in the media details: a picture's width and height. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "od5z3d6l": {
     "message": "Put back {name}?",
     "description": "Title of the dialog on Proof that brings back a file deleted since the last publish. {name} is the page or file's name.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "oe2rs111": {
+    "message": "The files are back in the repository",
+    "description": "Heading on the Media screen after files kept in the bucket or Cloudflare Images were brought back into the site's repository.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "ogwvm4lf": {
@@ -4444,11 +6096,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "om8bwgno": {
+    "message": "The files’ address was changed",
+    "description": "Heading on the Media screen after every page was changed to the bucket's new address.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "onqvi2rl": {
     "message": "{kind, select, section {Add section below} other {Add {one} below}}",
     "description": "Item in a section or list item's menu. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
     "files": [
       "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
+  "oo9fp39m": {
+    "message": "Pictures to start from",
+    "description": "Screen reader name of the grid of pictures a video can start from.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "oohapke6": {
@@ -4472,6 +6138,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "oph28df7": {
+    "message": "Open plugins",
+    "description": "Button in the video generator that opens the Plugins screen.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "or102sf8": {
     "message": "Choose…",
     "description": "Placeholder of a field that picks an entry of another collection, before one is chosen. Short.",
@@ -4493,6 +6166,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "osfbirgf": {
+    "message": "Credits {amount}",
+    "description": "Beside a made video's size: what it used of the Galley AI credits. {amount} is a number. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "ost6p75h": {
     "message": "It may have been renamed or hidden in the site’s settings.",
     "description": "Under “This collection isn’t on this site.”",
@@ -4505,6 +6185,13 @@
     "description": "Under the account ID field. {noun} is team on Vercel, account on Cloudflare. {help} is the host's own sentence on where to find the ID.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "otess9rs": {
+    "message": "Provider",
+    "description": "Label of the image generator's menu of image services. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "ouf8l48k": {
@@ -4589,6 +6276,20 @@
     "description": "Tab on Proof showing the changed page in the preview, beside the live site. Short.",
     "files": [
       "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
+  "p0b7euic": {
+    "message": "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. Galley checks first that no page uses it, published or not.",
+    "description": "In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "p0h20ffh": {
+    "message": "Check what changes…",
+    "description": "Button beside the new public address in the media storage dialog; shows what would change before anything does.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "p0hn6oav": {
@@ -4731,6 +6432,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "pfss6u6b": {
+    "message": "{name}’ prices",
+    "description": "Link to a storage service's price list, for a name ending in s (English writes the possessive without a second s). {name} is the service's name.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
@@ -4794,6 +6502,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "pjp19xoo": {
+    "message": "Open Galley Cloud",
+    "description": "Button that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "pkm3inxw": {
     "message": "{title} deleted",
     "description": "Toast title after deleting an entry from a collection's list. {title} is the entry's title.",
@@ -4808,11 +6523,25 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "pla6dmds": {
+    "message": "Stop putting new files in the bucket?",
+    "description": "Title of the dialog after Stop using the bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "plfsnsgl": {
     "message": "Put live",
     "description": "Link-style button in the Publish dialog's result: puts the published version on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "pm4tbw5j": {
+    "message": "{lengths} s",
+    "description": "Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "pmkcl4k7": {
@@ -4829,6 +6558,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "po9b3bxh": {
+    "message": "Recommended",
+    "description": "Badge on the suggested storage service in the media storage form. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "ponhqtmy": {
     "message": "{reason} The versions stay saved here.",
     "description": "Under “Couldn’t send” when Send now failed. {reason} is why, in the server's own words.",
@@ -4843,11 +6579,25 @@
       "src/features/content/fields/ImageField.tsx"
     ]
   },
+  "pqcrqhnc": {
+    "message": "{label} (optional)",
+    "description": "Label of an optional field in the media storage form. {label} is the field's name, such as Folder.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "pqkzimqj": {
     "message": "Kept {place, select, hosted {on the server, in this editor’s own data} other {on this computer only}}. Afterwards only its last four characters are shown.",
     "description": "Under the access key field. {place} is hosted when this editor runs on a server (the key is kept there), other on a person's own computer.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "pr0na85m": {
+    "message": "with sound",
+    "description": "Part of the line under the video model menu: the model adds sound. Short.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "pr2wvbsm": {
@@ -4883,6 +6633,13 @@
     "description": "Under the date and time fields of the Reschedule release dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "pt11vc39": {
+    "message": "{provider} needs its API key before it can make videos.",
+    "description": "Heading in the video generator when the chosen video service has no key yet. {provider} is its name, such as OpenRouter.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "pt5uef5w": {
@@ -4946,6 +6703,13 @@
     "description": "Toast title when restarting the site's preview fails.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "pz5u0q6p": {
+    "message": "— the published version",
+    "description": "After a page's path under Used on in the media details, when only the published version of that page uses the file.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "pz8pdx97": {
@@ -5037,6 +6801,13 @@
     "description": "Expander with the steps for making the host's access key without the pre-filled page.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "q8h48iag": {
+    "message": "Working…",
+    "description": "Under the name of a move of the site's files on the Media screen, while it runs and has no step to name yet.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
     ]
   },
   "q8iwuw2m": {
@@ -5144,6 +6915,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "qhq6tspg": {
+    "message": "Video saved",
+    "description": "Toast title after a generated video was saved into media.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "qiodoqa0": {
     "message": "Open site settings",
     "description": "Button under “The preview stopped” that opens Site settings at its Preview section.",
@@ -5163,6 +6941,13 @@
     "description": "Above a translated field, over the text in the site's original language. {locale} is that language's code in capitals, such as EN.",
     "files": [
       "src/features/content/fields/FieldShell.tsx"
+    ]
+  },
+  "qkq1et5n": {
+    "message": "Where new media goes",
+    "description": "Title of the media storage dialog once something is connected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "ql10u22r": {
@@ -5186,11 +6971,32 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "qno9w89b": {
+    "message": "Bring the pictures in Images back…",
+    "description": "Button in the media storage dialog: bring the pictures kept in Cloudflare Images back into the repository; asks first. Images is Cloudflare Images.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "qp1muykj": {
+    "message": "Saved, ending in {hint}",
+    "description": "Beside Key in the media storage dialog. {hint} is the key's last characters.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "qpe77usb": {
     "message": "Show the form",
     "description": "Button over a page that couldn't be drawn: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "qpm4jtk9": {
+    "message": "Make new ones",
+    "description": "Button of the image generator once there are images to choose from: makes another set. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "qqj7jw8u": {
@@ -5212,6 +7018,34 @@
     "description": "Under the project name field when the name is free. {address} is the site's address to be (lowfield.pages.dev).",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "qswf1sr2": {
+    "message": "Generate an image",
+    "description": "Button at the top of the Media screen that opens the image generator.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "quhqo3r7": {
+    "message": "{label} saved, ending in {hint}.",
+    "description": "In the media storage form for a key already saved. {label} is the key's name, such as Secret access key; {hint} is its last characters.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "qv8zt7bs": {
+    "message": "Discard",
+    "description": "Button that throws a made video away. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "qw5ykxbg": {
+    "message": "Changed — not published yet",
+    "description": "Status of a file in the site's repository, in the media details beside Status: changed since the last publish.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "qwun23ed": {
@@ -5240,6 +7074,13 @@
     "description": "Button on Proof that throws away every unpublished change (after a confirmation).",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "qz78mofp": {
+    "message": "Bucket connected",
+    "description": "Toast title after a storage bucket was connected.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "r01qenhy": {
@@ -5305,6 +7146,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "r45ly5qi": {
+    "message": "The files already in the bucket stay there, and pages that use them keep working.",
+    "description": "Toast body after Stop using the bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "r4cy4und": {
     "message": "Nothing to put live yet",
     "description": "Heading when Put live finds no published version to put on the live site. Above the explanation.",
@@ -5333,6 +7181,20 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "r705kxga": {
+    "message": "Kept in",
+    "description": "Label in the media details: where a file outside the repository is kept. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "r7dxlm45": {
+    "message": "A workspace manager can turn it on in Galley Cloud.",
+    "description": "Under “AI is switched off for this site.” in the video generator. Galley Cloud is a product name; a workspace manager is a Cloud role.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "rac2xdw4": {
     "message": "Apply Translation Memory match: {target}",
     "description": "Tooltip of the Use memory match button above a translated field. Translation Memory is the feature (Languages) that keeps earlier translations; {target} is the saved translation it would put in the field.",
@@ -5345,6 +7207,13 @@
     "description": "Heading after putting the site online failed. Above the host's explanation.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "rcs5gsiv": {
+    "message": "Couldn’t delete the file",
+    "description": "Toast title when a file couldn't be deleted from media.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "rcsud3ua": {
@@ -5389,6 +7258,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "rffsgf2h": {
+    "message": "Undo",
+    "description": "Button in the toast after a file was deleted from media; brings it back. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "rfh5rhtn": {
     "message": "Check again",
     "description": "Button in the own-domain dialog: checks whether the DNS record is seen yet. Short.",
@@ -5417,6 +7293,13 @@
       "src/features/content/form/FormNotices.tsx"
     ]
   },
+  "rl875kg2": {
+    "message": "Status",
+    "description": "Label in the media details: whether a file is published. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "rli5gfp1": {
     "message": "Choose where <strong>{name}</strong> goes: press a ＋ line on the page, or:",
     "description": "In the Arrange panel after a section type is picked; buttons follow. {name} is the section type (“Hero”). ＋ is the add line drawn between sections on the page.",
@@ -5436,6 +7319,20 @@
     "description": "Tooltip of the chip counting versions not sent to the site's host.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "rmnmnidn": {
+    "message": "Don’t start from {name}",
+    "description": "Tooltip of the × beside the chosen first frame in the video generator. {name} is the picture's file name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "rnxo60wr": {
+    "message": "{count, plural, one {# stay where they are: {reason}} other {# stay where they are: {reason}}}",
+    "description": "In the dialog before a move of the site's files. {count} is how many files won't move; {reason} is why, in the server's words.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "rohnrff6": {
@@ -5466,6 +7363,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "rtarbi20": {
+    "message": "Couldn’t read the video services just now. OpenRouter comes with the app: turn it on and add its key in <link>Plugins</link>.",
+    "description": "In App settings › Videos when the list of video services can't be read. OpenRouter is a product name; <link> opens the Plugins screen.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "rtcxsiou": {
     "message": "Page address",
     "description": "Screen reader label of the preview's address field, where a page's path is typed.",
@@ -5480,6 +7384,13 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "ruo6j8dq": {
+    "message": "Videos",
+    "description": "Screen reader name of the videos being made or waiting to be saved, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "rw6yah1m": {
     "message": "Open this page in a new tab",
     "description": "Tooltip and screen reader name of the preview toolbar's button that opens the previewed page in a new browser tab.",
@@ -5492,6 +7403,13 @@
     "description": "In the Arrange panel when the page may not be changed here (it was deleted, or the person's role may not).",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "rxxxz3ye": {
+    "message": "Deleted",
+    "description": "Status of a file in the site's repository, in the media details beside Status: deleted, not yet published.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "rygy5uwr": {
@@ -5513,6 +7431,13 @@
     "description": "Under “This page couldn’t be drawn.” when no change made here is to blame.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "s36jh1wo": {
+    "message": "Move files",
+    "description": "Small heading in the media storage dialog over the buttons that move files between the repository and storage.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "s3wfxw0d": {
@@ -5543,6 +7468,13 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "s5h8qcf0": {
+    "message": "How many",
+    "description": "Screen reader name of the image generator's choice of how many images to make.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "s5pq4ihh": {
     "message": "Can also change the site’s design and code",
     "description": "Tooltip of the Build option of the chat mode switch.",
@@ -5571,6 +7503,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "s91e3xrj": {
+    "message": "AI is switched off for this site.",
+    "description": "Heading in the video generator on a Galley Cloud site whose AI a workspace manager switched off.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "saetcxnp": {
     "message": "Preparing the preview…",
     "description": "Heading in the preview pane while the site's packages are installed, before its preview starts.",
@@ -5592,6 +7531,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sb3toer1": {
+    "message": "New pictures go where other files go. Everything already in Cloudflare Images stays there, and pages that use it keep working.",
+    "description": "In the dialog after Stop using Images. Cloudflare Images is a product name.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "sbaujp3i": {
     "message": "Click to edit",
     "description": "Preview tool: a click on text or an image on the page edits it. A feature name. Short.",
@@ -5606,6 +7552,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "sdd524hm": {
+    "message": "Pictures uploaded from now on go to Cloudflare Images, which sends each visitor a resized WebP or AVIF; PDFs, videos and anything over its limits go to the bucket, or the repository. Pages use each picture’s full address. Pictures already in the repository stay there.",
+    "description": "At the top of the form to connect Cloudflare Images (a product name). WebP and AVIF are picture formats.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "sdirnsi5": {
     "message": "No live site to compare with.",
     "description": "Heading where the live site would show in the preview, when the site has no live or staging address set.",
@@ -5618,6 +7571,13 @@
     "description": "Label of the time field in the Reschedule release dialog. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "se8420k8": {
+    "message": "takes reference pictures",
+    "description": "Part of the line under an image model menu: the model can work from pictures given to it. Short.",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "selg5fna": {
@@ -5655,11 +7615,25 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "sgwndpwr": {
+    "message": "Shape",
+    "description": "Label of the video generator's choice of aspect ratio (16:9, 1:1…). Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "sh8mempo": {
     "message": "Browse: click links and buttons as a visitor would.",
     "description": "Tooltip of the Browse tool. Starts with the tool's name and a colon.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "sh94jwix": {
+    "message": "Close the pictures",
+    "description": "Button in the video generator that hides the grid of pictures to start from.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "shjbh7hw": {
@@ -5704,6 +7678,20 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "slumwnw2": {
+    "message": "Added",
+    "description": "Beside a file once it is uploaded to media. Short.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
+  "sm2jidok": {
+    "message": "Public address",
+    "description": "Label in the media storage dialog: the address the bucket's files load from. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "smp5ue4p": {
     "message": "Recorded as {name}.",
     "description": "Publish dialog small print when no publishing name is set: {name} is the placeholder name versions get (“Site editor”).",
@@ -5739,6 +7727,13 @@
       "src/features/chat/attachments.ts"
     ]
   },
+  "sroepck0": {
+    "message": "These will be placeholders: simple artwork labelled with your description. Choosing an image service in <link>Settings</link> makes real images. You can still try everything here.",
+    "description": "Note in the image generator while the built-in placeholders are chosen. <link> opens App settings, where an image service is chosen.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -5758,6 +7753,13 @@
     "description": "Button after a failure that goes back to the project name step. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "suw5pfn8": {
+    "message": "Media",
+    "description": "Breadcrumb and window title of the Media screen, the site's images and files.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "sw88emg9": {
@@ -5788,6 +7790,13 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "sx2fdeq7": {
+    "message": "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — from your Galley AI credits",
+    "description": "The cost line in the video generator on a Galley Cloud site, for a model priced by the second that picks its own length. {amount} is a number of credits or a range (“60–160 credits”); {depends} is resolution when the price depends on it.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "syh3gac1": {
     "message": "Goes live {time} · {timeZone}",
     "description": "Under the date and time fields when scheduling in the Publish dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
@@ -5800,6 +7809,13 @@
     "description": "Beside a switch field that is off. Short.",
     "files": [
       "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "szn562jw": {
+    "message": "AI is switched off for this site, so only placeholders are available. A workspace manager can turn AI on in <link>Galley Cloud</link>.",
+    "description": "Note in the image generator on a Galley Cloud site whose AI a workspace manager switched off. Galley Cloud is a product name; <link> opens its dashboard. A workspace manager is a Cloud role.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "t02v12e1": {
@@ -5872,6 +7888,13 @@
       "src/features/content/fields/FieldShell.tsx"
     ]
   },
+  "t8fa02hi": {
+    "message": "Use the site’s Cloudflare key (the one for putting it online)",
+    "description": "Checkbox in the Cloudflare Images form: use the Cloudflare key the site is put online with instead of a token of its own.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "t8irh492": {
     "message": "Now serving at {host}.",
     "description": "Under “Live version updated”. {host} is the live address (lowfield.pages.dev).",
@@ -5914,11 +7937,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "tbnbdvkf": {
+    "message": "Every file in the bucket is used on a page.",
+    "description": "Media library, when Not used on any page is ticked and every stored file is used.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "tced1n4g": {
     "message": "Undone. Everything this reply changed is back to how it was.",
     "description": "Under a chat reply after Undo, when every page it changed is back as it was.",
     "files": [
       "src/features/chat/undone.ts"
+    ]
+  },
+  "tcndbwgq": {
+    "message": "With sound",
+    "description": "Switch in the video generator: make the video with sound. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "te6nz9bc": {
@@ -5963,6 +8000,20 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "th1tcl05": {
+    "message": "Couldn’t delete the file",
+    "description": "Error title in the dialog when a file couldn't be deleted from media.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "timibbou": {
+    "message": "Nothing was added to media.",
+    "description": "Added after why making a video failed, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "tipmomsg": {
     "message": "Couldn’t undo this publish",
     "description": "Error heading in the Undo this publish dialog when the undo failed.",
@@ -5975,6 +8026,13 @@
     "description": "Heading of the click-to-edit popover when the clicked text is written into the site's code, not its content.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "tk6ps2ua": {
+    "message": "Folder",
+    "description": "Label in the media details: the folder of the site's repository a file is in. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "tlc9p2y5": {
@@ -5996,6 +8054,13 @@
     "description": "Toast or dialog heading when Send now didn't get the published versions to the site's host. No full stop.",
     "files": [
       "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "tm3em1i9": {
+    "message": "Move files",
+    "description": "Screen reader name of the Move files part of the media storage dialog.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "tmfv3rr7": {
@@ -6026,11 +8091,39 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "toyk7q32": {
+    "message": "Images and files the site uses. Drop files anywhere here, or paste an image.",
+    "description": "Under the Media screen's heading.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "tpn4njvr": {
     "message": "Things to fix",
     "description": "Screen reader name of the box at the top of the form listing what the site's checks found.",
     "files": [
       "src/features/content/form/IssueSummary.tsx"
+    ]
+  },
+  "tqkdpzrv": {
+    "message": "Pictures go to Cloudflare Images; other files go to {bucket, select, yes {the bucket} other {the site’s repository}}.",
+    "description": "In the media storage dialog when Cloudflare Images (a product name) is connected. {bucket} is yes when a storage bucket is connected too.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "tqnvl0wv": {
+    "message": "This is an r2.dev address: rate-limited and meant for trying out. Connect a custom domain to the bucket on Cloudflare before the site goes live, then change the address below.",
+    "description": "In the media storage dialog while the bucket uses its r2.dev address (a Cloudflare trial address; keep r2.dev as it is).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "tqotbt2x": {
+    "message": "The model adds sound to match the picture.",
+    "description": "Under the With sound switch in the video generator.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "tqyzcpgp": {
@@ -6061,6 +8154,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "tvw40qkb": {
+    "message": "Making “{prompt}”",
+    "description": "Screen reader name of the progress bar of a video being made. {prompt} is the description it is made from.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "txhp72z0": {
     "message": "The preview isn’t answering yet. Try again in a moment.",
     "description": "Under “The preview couldn’t be opened” when the preview didn't answer. A Try again button follows.",
@@ -6075,11 +8175,25 @@
       "src/features/content/fields/ChoiceFields.tsx"
     ]
   },
+  "tz31ike8": {
+    "message": "Clear search",
+    "description": "Button that empties the media library's search box.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
   "tzsmw84a": {
     "message": "Change…",
     "description": "Button on an image field that has an image: pick another from Media. Short.",
     "files": [
       "src/features/content/fields/ImageField.tsx"
+    ]
+  },
+  "u1q09a5j": {
+    "message": "It takes a few minutes, and you can leave this screen while it’s made. Media keeps MP4 videos up to 25 MB; a finished video waits {hours, plural, one {# hour} other {# hours}} for you to save it.",
+    "description": "Under the cost line in the video generator. MP4 is a file format; {hours} is how many hours the server keeps a made video.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "u1u6ej2i": {
@@ -6138,11 +8252,25 @@
       "src/features/proof/StoreUploads.tsx"
     ]
   },
+  "u7feturf": {
+    "message": "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — from your Galley AI credits",
+    "description": "The cost line in the video generator on a Galley Cloud site. {amount} is a number of credits or a range (“60–160 credits”); {seconds} is the video's length; {depends} is resolution when the price depends on it.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "u8vx41wy": {
     "message": "Send for review",
     "description": "Main button of the Publish dialog on a site set to send changes to a developer for review. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "u8ylhi6u": {
+    "message": "This video isn’t known any more — the app was restarted or it expired. Nothing more will be charged for it.",
+    "description": "At the top of Media, for a video the server no longer knows.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
     ]
   },
   "u91y3k7t": {
@@ -6157,6 +8285,13 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "u9k3ur6n": {
+    "message": "Variant",
+    "description": "Label in the media storage dialog: the Cloudflare Images variant pictures are sent in. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "u9xjko5l": {
@@ -6180,6 +8315,13 @@
       "src/features/chat/MessageView.tsx"
     ]
   },
+  "ua305uqn": {
+    "message": "Open Galley Cloud",
+    "description": "Button that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "uabpncmr": {
     "message": "Discarding…",
     "description": "The Discard all dialog's button while the changes are being thrown away.",
@@ -6201,6 +8343,20 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "ucf6grbp": {
+    "message": "Couldn’t make that image",
+    "description": "Error title in the image generator when making images failed.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "udd8p0ze": {
+    "message": "New files go to {named, select, yes {{store}} other {the bucket}}. Files already in the repository stay where they are.",
+    "description": "Toast body under “Bucket connected”. {named} is yes when {store} holds the bucket's service, such as Cloudflare R2.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "udll9tvp": {
     "message": "{send} to send · {newLine} new line",
     "description": "Hint under the chat's text box. {send} and {newLine} show keys (Enter; Shift and Enter).",
@@ -6220,6 +8376,20 @@
     "description": "Title of the setup dialog and its button for going back to the account step after a failure. {noun} is team on Vercel, account on Cloudflare.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "uf29y1ba": {
+    "message": "Pictures, PDFs and videos uploaded from now on go to the bucket instead of the site’s repository, and pages use their full public address. Files already in the repository stay there.",
+    "description": "At the top of the form to connect a storage bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "uj4mfn9e": {
+    "message": "Couldn’t start the video",
+    "description": "Error title in the video generator when the video couldn't be started.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "uj9bdz3i": {
@@ -6250,6 +8420,13 @@
       "src/features/content/form/FormNotices.tsx"
     ]
   },
+  "unw8fdec": {
+    "message": "Adding {size}…",
+    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
   "uoppriax": {
     "message": "Nothing waiting in your draft",
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
@@ -6276,6 +8453,13 @@
     "description": "Tooltip of the chip counting published versions not yet online.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "ur9v77wi": {
+    "message": "A sunlit kitchen extension with a long rooflight, timber worktop, plants…",
+    "description": "Placeholder of the image generator's description box: an example description of a picture.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "utspqus6": {
@@ -6313,11 +8497,53 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "ux55m35q": {
+    "message": "Dismiss",
+    "description": "Tooltip of the × that removes a video from the list at the top of Media. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "uxc1l04e": {
+    "message": "{files, plural, one {# file} other {# files}} ({size}) will be copied to {to, select, repository {the repository} images {Cloudflare Images} other {the bucket}}{done, plural, =0 {} one {, # of them already there from an earlier run} other {, # of them already there from an earlier run}}.",
+    "description": "In the dialog before a move of the site's files. {files} is how many files, {size} their size (such as “2.4 MB”); {to} says where they go (Cloudflare Images is a product name); {done} is how many an earlier run already copied.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "uxkeiw5q": {
+    "message": "{count, plural, one {The site is built from that file and a move doesn’t change it. To move what it uses too, put the new addresses there by hand or in build mode, then run the move again.} other {The site is built from those files and a move doesn’t change them. To move what they use too, put the new addresses there by hand or in build mode, then run the move again.}}",
+    "description": "In the dialog before a move, after the files that still use some of the files being moved. Build mode is the assistant's mode that changes the site's code. {count} is how many of those files the move doesn't change.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "uxwy600s": {
     "message": "{count, plural, one {# scheduled release} other {# scheduled releases}}",
     "description": "Heading of the list of scheduled releases on Proof: how many there are.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "uyecxl0y": {
+    "message": "Adding {size}… {percent}%",
+    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, a whole number.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
+  "uyl7dc4z": {
+    "message": "Nothing of this kind in media.",
+    "description": "Media library when no file is of the kind chosen (images, videos, documents).",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
+  "uyng8hog": {
+    "message": "Couldn’t check it",
+    "description": "Toast title when Check again couldn't check a storage connection.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "uywml4a4": {
@@ -6334,11 +8560,39 @@
       "src/features/content/form/FormNotices.tsx"
     ]
   },
+  "v0esuwgf": {
+    "message": "Open plugins",
+    "description": "Button under a video generator error that opens the Plugins screen.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "v0inxtzw": {
+    "message": "Check and connect",
+    "description": "Button of the media storage form: checks the connection for real, then saves it.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "v0rwlhg4": {
+    "message": "Upload",
+    "description": "Button at the top of the Media screen that opens the file chooser. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "v0snstfc": {
     "message": "Create this record where the domain’s DNS is managed. Then check again — it can take a few minutes to be seen.",
     "description": "Above the DNS record the person creates for their domain, when the domain's name isn't known here.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "v1vbe4eu": {
+    "message": "Delivered from",
+    "description": "Label in the media storage dialog: the address Cloudflare Images sends pictures from. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "v1yyy5dx": {
@@ -6362,11 +8616,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v4cwwcdk": {
+    "message": "None of the repository’s copies are removed: {count, plural, one {the file is} other {all # are}} still used by {users}.",
+    "description": "In the dialog before moving the site's files out of its repository, when every copy stays. {count} is how many files stay; {users} is a comma list of the files that still use them.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
+  "v4o6rfsi": {
+    "message": "{name} deleted",
+    "description": "Toast title after a file was deleted from media. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "v4tgucvg": {
     "message": "Changed {when}",
     "description": "Tooltip of an entry's status in a collection's list. {when} is a date and time, such as “12 Mar, 14:05”.",
     "files": [
       "src/features/content/collection/EntryRow.tsx"
+    ]
+  },
+  "v5b35j97": {
+    "message": "Couldn’t save the video service",
+    "description": "Toast title when the video service chosen in App settings › Videos couldn't be saved.",
+    "files": [
+      "src/features/media/video/prefs.ts"
     ]
   },
   "v5dljiki": {
@@ -6381,6 +8656,13 @@
     "description": "Beside the heading of the scheduled releases on Proof. The draft is the changes not yet published.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "v5qa9ehj": {
+    "message": "Stop using the bucket",
+    "description": "Confirm button of the dialog after Stop using the bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "v5sfczb8": {
@@ -6404,11 +8686,32 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "v6x7bbp8": {
+    "message": "Deleting",
+    "description": "The confirm button while a file is being deleted. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "v72jdxrf": {
+    "message": "The key's policy",
+    "description": "Screen reader name of the access policy text to paste for the bucket's key (Amazon S3).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "v7pkyycu": {
     "message": "Put changes live every time I publish",
     "description": "Switch on the Online screen: each publish also puts the new version on the live site.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "v7wafpf5": {
+    "message": "Make images",
+    "description": "Button of the image generator that makes images from the description. Short.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "v822jvqp": {
@@ -6423,6 +8726,20 @@
     "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
     "files": [
       "src/features/content/fields/dataSource.ts"
+    ]
+  },
+  "v9bxc0mk": {
+    "message": "Couldn’t plan it",
+    "description": "Toast title when the plan of a move of the site's files couldn't be made.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "v9vihewa": {
+    "message": "It needs Account › Cloudflare Images › Edit too; the check says if it hasn’t.",
+    "description": "Under the checkbox to use the site's Cloudflare key. Account › Cloudflare Images › Edit is a Cloudflare permission: keep its names as Cloudflare shows them.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "vaoh3atx": {
@@ -6451,6 +8768,13 @@
     "description": "Title of the Publish dialog. {count} is how many changes are ticked.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "vd26ogyk": {
+    "message": "Resolution",
+    "description": "Label of the video generator's choice of resolution (720p, 1080p…). Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "vdoaiior": {
@@ -6502,11 +8826,25 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "vj8ls73x": {
+    "message": "New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files go to {named, select, yes {{store}} other {the bucket}} ({bucket}).",
+    "description": "Strip at the top of the Media screen when Cloudflare Images (a product name) and a storage bucket are both connected. {named} is yes when {store} holds the bucket's service (such as Cloudflare R2); {bucket} is the bucket's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "vjcg0pvw": {
     "message": "Working",
     "description": "Screen reader name of the spinner while the host attaches a domain, when it gives no detail. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "vjkctr6a": {
+    "message": "The bucket",
+    "description": "Screen reader name of the bucket's part of the media storage dialog.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "vki8sgam": {
@@ -6628,11 +8966,32 @@
       "src/features/content/fields/ObjectField.tsx"
     ]
   },
+  "vzds216e": {
+    "message": "Describe the image",
+    "description": "Label of the image generator's description box.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "w0t84m95": {
     "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
     "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "w1fluzvc": {
+    "message": "Dismiss",
+    "description": "Screen reader name of the × that hides how a move of the site's files ended.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
+    ]
+  },
+  "w2440d9w": {
+    "message": "Stopped.",
+    "description": "Under a video that stopped before it was made, at the top of Media.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
     ]
   },
   "w2ni2uah": {
@@ -6663,11 +9022,39 @@
       "src/features/proof/ChangeDetail.tsx"
     ]
   },
+  "w4pjhvre": {
+    "message": "Describe the video",
+    "description": "Label of the video generator's description box.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "w51bbg88": {
     "message": "Desktop",
     "description": "Preview width choice: the page as on a desktop screen. Short.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "w5f9mj8s": {
+    "message": "Open Galley Cloud",
+    "description": "Button that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "w5fts9l7": {
+    "message": "Delete “{name}”?",
+    "description": "Title of the dialog before deleting a file from media. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "w5fv9rxk": {
+    "message": "Then the repository’s copies are removed; they leave the site when you publish.",
+    "description": "In the dialog before moving the site's files out of its repository, after what will be copied.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "w64fqy5w": {
@@ -6684,11 +9071,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "w6jle69s": {
+    "message": "{reason} No credits were used.",
+    "description": "Error in the video generator on Galley Cloud. {reason} is why, a sentence of its own in the server's words.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "w6r0nrls": {
     "message": "Making a preview link…",
     "description": "Title of the Share a preview link dialog while the link is being made.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "w6t6ciu5": {
+    "message": "Review in Proof",
+    "description": "Button under how a move of the site's files ended; opens Proof, the screen of changes waiting to be published.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
     ]
   },
   "w6w6olzc": {
@@ -6703,6 +9104,13 @@
     "description": "The Publish dialog's main button while it sends the changes for review. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "w9864fjs": {
+    "message": "No images yet.",
+    "description": "Heading of the media library when the site has no files yet.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "wacidki7": {
@@ -6726,6 +9134,13 @@
       "src/features/content/body/BodyEditor.tsx"
     ]
   },
+  "wc4pt9nh": {
+    "message": "Add the key",
+    "description": "Button in the video generator that opens the Plugins screen, where the service's key goes.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "wcq01etp": {
     "message": "Clear {noun}",
     "description": "Button on a picked value (tooltip and screen reader name): empty the field. {noun} is the field's name from the site's config, in lower case, such as “product”.",
@@ -6733,11 +9148,25 @@
       "src/features/content/fields/DataSourceField.tsx"
     ]
   },
+  "wdmu7i41": {
+    "message": "All",
+    "description": "Option of the Show switch on the Media screen: every kind of file. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "weagk48i": {
     "message": "Chats",
     "description": "Screen reader name of the button that opens the chat panel's conversations menu.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "wedm8qpx": {
+    "message": "{count, plural, one {# can’t be moved: {problems}.} other {# can’t be moved: {problems}.}}",
+    "description": "In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason in brackets, separated by semicolons.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "weiadn5c": {
@@ -6803,6 +9232,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "wgqntnmm": {
+    "message": "New files don’t go to the bucket any more",
+    "description": "Toast title after Stop using the bucket.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "whgq6w0n": {
     "message": "Couldn’t discard",
     "description": "Error heading in the discard dialog on Proof when discarding or putting back a file failed.",
@@ -6831,6 +9267,27 @@
       "src/features/proof/ScheduledList.tsx"
     ]
   },
+  "wkqmfat0": {
+    "message": "Drop to add to media",
+    "description": "Shown over the media library while files are dragged over it.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
+  "wl2wemft": {
+    "message": "Stop using Images",
+    "description": "Confirm button of the dialog after Stop using Images. Images is Cloudflare Images.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "wl8rs0ld": {
+    "message": "{path}: still used by {pages}",
+    "description": "One line in the list of files a move left in the repository. {path} is the file; {pages} is a comma list of the files that still use it.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "wlenqjoj": {
     "message": "Can’t reach this app",
     "description": "Error title when this Galley app (running on the person's computer or a server) stops answering while putting the site online.",
@@ -6852,6 +9309,34 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "wpe7j8vc": {
+    "message": "What went wrong",
+    "description": "Screen reader name of the list of problems under how a move of the site's files ended.",
+    "files": [
+      "src/features/media/storage/MoveStatus.tsx"
+    ]
+  },
+  "wps5iaef": {
+    "message": "Nothing in media matches “{query}”.",
+    "description": "Media library when a search finds nothing. {query} is what was typed.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
+  "wr57yewq": {
+    "message": "Shape",
+    "description": "Screen reader name of the video generator's choice of aspect ratio.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "ws16oanz": {
+    "message": "This server doesn’t make videos. A newer version of the app does, with a video plugin turned on.",
+    "description": "In the video generator when the server is an older version without videos.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
   "wtan5mrz": {
     "message": "Later",
     "description": "Button that closes the own-domain dialog, to create the DNS record and check later. Short.",
@@ -6866,6 +9351,13 @@
       "src/features/content/form/addSection.ts"
     ]
   },
+  "wuxnx24v": {
+    "message": "Uploads",
+    "description": "Screen reader name of the list of files being uploaded to media.",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
   "ww2ef1ld": {
     "message": "Not online yet",
     "description": "Status bar line when the site has no host yet.",
@@ -6878,6 +9370,13 @@
     "description": "Link to the host's page of access keys. {host} is Cloudflare; API Tokens is the page's name on Cloudflare, so use the name its dashboard shows in the language.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ww8kzhus": {
+    "message": "Couldn’t start",
+    "description": "Error title in the dialog when a move of the site's files couldn't start.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "wx322hi2": {
@@ -6936,6 +9435,20 @@
       "src/features/content/body/SourceView.tsx"
     ]
   },
+  "x4uvgu1v": {
+    "message": "{name} is back",
+    "description": "Toast title after Undo brought back a deleted file. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "x59se245": {
+    "message": "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "x5rgc1wa": {
     "message": "Undone here, not live yet",
     "description": "Toast title when a publish was undone here but the undo didn't reach the site's host.",
@@ -6971,11 +9484,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "x8ekvvup": {
+    "message": "Used on",
+    "description": "Small heading over the pages that use a stored file, in the media details.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "x8y1hxvg": {
     "message": "Italic",
     "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): italic text. Short.",
     "files": [
       "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "x9ix0uqn": {
+    "message": "{count, plural, one {Video} other {Videos}}",
+    "description": "Small heading over the videos being made or waiting to be saved, at the top of Media. {count} is how many. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
     ]
   },
   "xafnl64d": {
@@ -6997,6 +9524,13 @@
     "description": "Button in the main text's formatting toolbar (tooltip and screen reader name): a list with bullets. Short.",
     "files": [
       "src/features/content/body/BodyEditor.tsx"
+    ]
+  },
+  "xbp41alj": {
+    "message": "Stop using Images",
+    "description": "Button in the media storage dialog; asks before new pictures stop going to Cloudflare Images. Images is Cloudflare Images.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "xcbx1mzq": {
@@ -7034,6 +9568,13 @@
       "src/features/proof/ValidationSummary.tsx"
     ]
   },
+  "xg904wqz": {
+    "message": "New",
+    "description": "Badge in the media details on a file added since the last publish. Short.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "xhrln2xs": {
     "message": "Starts a production deploy as soon as this release publishes.",
     "description": "Under “Deploy automatically after publishing”.",
@@ -7046,6 +9587,13 @@
     "description": "Button in the Arrange panel for a page that couldn't be drawn: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "xi9frlnw": {
+    "message": "The address wasn’t changed",
+    "description": "Heading on the Media screen when changing the address of the files in the bucket failed.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "xj7yri8g": {
@@ -7067,6 +9615,13 @@
     "description": "Button beside an edited field: restore the value the live site has. Short.",
     "files": [
       "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "xncyr2c7": {
+    "message": "The bucket policy",
+    "description": "Screen reader name of the bucket policy text to paste (Amazon S3).",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
   "xnf8tna3": {
@@ -7132,6 +9687,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "xsdvefob": {
+    "message": "Make short videos from a description in Media. A plugin makes them and its service charges for each one; the dialog shows the cost before anything starts.",
+    "description": "Under App settings › Videos. Media is the Media screen; the dialog is Generate a video.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "xsj3csgb": {
     "message": "1280 pixels wide or more",
     "description": "Tooltip of the Desktop preview width.",
@@ -7146,6 +9708,13 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "xt95iw0c": {
+    "message": "Cost {amount}",
+    "description": "Beside a made video's size: what the service charged. {amount} is a price, such as “$0.40”. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
   "xtt80kjo": {
     "message": "Restart preview",
     "description": "Button under “The preview stopped” that starts the site's preview again. Short.",
@@ -7158,6 +9727,34 @@
     "description": "Under a data source's search results when there may be more. {count} is how many are shown.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "xv7sfy6j": {
+    "message": "Open the page",
+    "description": "Button under a step of connecting a bucket, opening the provider's page for that step in a new tab.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "xvcag9u9": {
+    "message": "When the bucket gets a new address, such as a custom domain: every page is updated to it.",
+    "description": "Under “Change the public address” in the media storage dialog.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "xvshsk4m": {
+    "message": "Service",
+    "description": "Label of the video generator's menu of video services. Short.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "xw2n57h2": {
+    "message": "Media",
+    "description": "Heading of the Media screen.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "xwyav5x0": {
@@ -7279,6 +9876,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "y8ppshew": {
+    "message": "{provider} doesn’t publish a price for this model. It’s charged to your {provider} account when the video is made.",
+    "description": "The cost line in the video generator when the model has no published price. {provider} is the service's name, such as OpenRouter.",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "y9s4vx1t": {
     "message": "Uploaded since the last publish. They are already public at their addresses, but no published page links to them until you publish the pages that use them. Discarding a page doesn’t remove them.",
     "description": "On Proof, under the heading over uploads to the media store (“In the bucket”).",
@@ -7335,6 +9939,20 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "yfevrncu": {
+    "message": "{provider} — switched off",
+    "description": "Option of the image generator's Provider menu, greyed out on a Galley Cloud site whose AI is switched off. {provider} is the service's name.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "yfhcnc36": {
+    "message": "Videos",
+    "description": "Heading of the Videos section of App settings.",
+    "files": [
+      "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
   "yfkez3it": {
     "message": "Couldn’t copy",
     "description": "Toast title when copying to the clipboard failed.",
@@ -7370,11 +9988,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "yj1pnlp2": {
+    "message": "Save to media",
+    "description": "Button that saves the chosen generated image into media.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
+    ]
+  },
   "yjb9bm2f": {
     "message": "Changes discarded",
     "description": "Toast title after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "yjtxbtma": {
+    "message": "Move the repository’s pictures to Cloudflare Images…",
+    "description": "Button in the media storage dialog; asks before moving. Cloudflare Images is a product name.",
+    "files": [
+      "src/features/media/storage/MoveFiles.tsx"
     ]
   },
   "yk39ebl3": {
@@ -7405,11 +10037,32 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "yngsx9t8": {
+    "message": "Saving",
+    "description": "The Save to media button while it saves. Short.",
+    "files": [
+      "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "ynts7els": {
+    "message": "It takes a few minutes. It waits at the top of Media when it’s ready — you can leave this screen.",
+    "description": "Toast body under “Making the video”. Media is the Media screen.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "yp880kx6": {
     "message": "Search and sharing",
     "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
     "files": [
       "src/features/content/SharingCard.tsx"
+    ]
+  },
+  "ypmnr1yn": {
+    "message": "{reason} Nothing was charged.",
+    "description": "Error in the video generator. {reason} is why, a sentence of its own in the server's words.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "ypxh5m0x": {
@@ -7440,6 +10093,13 @@
       "src/features/content/fields/common.ts"
     ]
   },
+  "yr1sunxk": {
+    "message": "Stopping",
+    "description": "The confirm button while storage is being disconnected. Short.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "yr2ob3hb": {
     "message": "The preview link is ready",
     "description": "Title of the Share a preview link dialog once the link works.",
@@ -7452,6 +10112,13 @@
     "description": "Label of the date field in the Reschedule release dialog. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "yrfklzbf": {
+    "message": "Couldn’t load the video services",
+    "description": "Error in the video generator when its list of video services can't be loaded.",
+    "files": [
+      "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
   "ysyj96pp": {
@@ -7482,11 +10149,25 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "yvd5qdv2": {
+    "message": "Change settings",
+    "description": "Button in the media storage dialog that opens the connection's settings form.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "yvyv08oh": {
     "message": "Couldn’t publish scheduled release",
     "description": "Toast title on Proof when Publish now on a scheduled release failed.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "yx699fcl": {
+    "message": "Details of {name}",
+    "description": "Screen reader name of the media details panel. {name} is the file's name.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "yy2y51xj": {
@@ -7510,6 +10191,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "yzqylo14": {
+    "message": "Generate a video",
+    "description": "Button at the top of the Media screen that opens the video generator.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "z1ts6qwc": {
     "message": "{reason} Nothing here was changed.",
     "description": "Under “Couldn’t get the latest versions.” when a change here is in the way. {reason} is why, in the server's own words.",
@@ -7522,6 +10210,20 @@
     "description": "Button in the click-to-edit popover for an image: hands it to the AI chat to change. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "z3u9qv1c": {
+    "message": "Upload",
+    "description": "Button beside the media library's search box that opens the file chooser. Short.",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
+    ]
+  },
+  "z4qvx0px": {
+    "message": "Pasted image",
+    "description": "Stands for the name of a pasted image with no file name, in the list of uploads until the server names it.",
+    "files": [
+      "src/features/media/useUploads.ts"
     ]
   },
   "z5nyvegb": {
@@ -7543,6 +10245,13 @@
     "description": "Under the own-domain field. www.example.com and example.com are sample domains: keep them.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "z6kw5960": {
+    "message": "No page uses it yet. It is public at its address all the same.",
+    "description": "Under Used on in the media details, for a file kept in the bucket or Cloudflare Images that no page uses.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
     ]
   },
   "z89f4wda": {
@@ -7636,6 +10345,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "zc3rdcjt": {
+    "message": "{place, select, images {Cloudflare Images} bucket {The bucket} named {The bucket ({store})} other {The site}}",
+    "description": "In the media details beside Kept in. {place}: images is Cloudflare Images (a product name), bucket the site's storage bucket, named the bucket with its service's name ({store}, such as Cloudflare R2), other the site's repository.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "zcci10tx": {
     "message": "Duplicate",
     "description": "Item in a section or list item's menu: add a copy right below it. Short.",
@@ -7664,6 +10380,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "zeb8lqg5": {
+    "message": "Technical details",
+    "description": "Opens the technical error text under a failed storage check.",
+    "files": [
+      "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
   "zexxewg2": {
     "message": "Find a section type",
     "description": "Screen reader name of the search box over the palette of section types.",
@@ -7690,6 +10413,13 @@
     "description": "On Proof, a list's value before or after a change, said as how many items it holds (sections, cards, links).",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "zjtl6i6b": {
+    "message": "Open Galley Cloud",
+    "description": "Button under an image generator error that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/media/GeneratePanel.tsx"
     ]
   },
   "zkaymq4m": {
@@ -7727,6 +10457,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "zmxehsvz": {
+    "message": "Larger than 25 MB, so it isn’t shown here. Open it at its address.",
+    "description": "In the media details in place of the preview, for a stored file over 25 MB.",
+    "files": [
+      "src/features/media/MediaDetails.tsx"
+    ]
+  },
   "znhmmbrp": {
     "message": "768 pixels wide",
     "description": "Tooltip of the Tablet preview width.",
@@ -7739,6 +10476,13 @@
     "description": "Cancel button of the Undo this publish dialog: keeps the publish. Short.",
     "files": [
       "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "zpameoym": {
+    "message": "Files no page uses show here, so they can be removed.",
+    "description": "Under “Every file in the bucket is used on a page.”",
+    "files": [
+      "src/features/media/MediaLibraryPane.tsx"
     ]
   },
   "zpg1o0sz": {
@@ -7769,6 +10513,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "zqoqtx3p": {
+    "message": "Documents",
+    "description": "Option of the Show switch on the Media screen: documents such as PDFs only. Short.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
+    ]
+  },
   "zs1qmqar": {
     "message": "Put back the main text?",
     "description": "Title of the dialog that asks before putting back a page's main text with many edits.",
@@ -7781,6 +10532,13 @@
     "description": "Small line above each step of putting a site online. {number} is this step, {total} how many there are. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ztegvcir": {
+    "message": "Delete file",
+    "description": "Confirm button of the dialog before deleting a file from media.",
+    "files": [
+      "src/features/media/MediaScreen.tsx"
     ]
   },
   "ztyvraf4": {
@@ -7809,6 +10567,13 @@
     "description": "A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "zz7l688w": {
+    "message": "Then {removes, plural, one {# of the repository’s copies is removed (it leaves the site when you publish)} other {# of the repository’s copies are removed (they leave the site when you publish)}} and {stays, plural, one {# stays} other {# stay}}: still used by {users}.",
+    "description": "In the dialog before moving the site's files out of its repository. {removes} is how many copies are removed, {stays} how many stay; {users} is a comma list of the files that still use the ones that stay.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   }
 }
