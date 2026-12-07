@@ -13,15 +13,16 @@
 //   object-field    a literal under a text field name (OBJECT_FIELDS) in any other object literal:
 //                   menus, options, chips. Not in a message descriptor (it has a defaultMessage).
 //
-// The whole app's count is the extraction backlog, and it only goes down: each folder's count may
-// not rise above its number in src/locales/literal-text-baseline.txt. When a folder's count falls,
-// lower its number with --update-baseline, so the text can't creep back. A path listed in
+// The whole app's count is the extraction backlog, and it only goes down: each folder's count must
+// match its number in src/locales/literal-text-baseline.txt. Above it fails; below it fails too
+// until the same change lowers the number with --update-baseline, so no slack is left for new
+// English. A path listed in
 // src/locales/converted.txt has been moved to the catalogs, so any literal left there fails.
 // Text that must never be translated (a command, a URL example, a file name) takes a marker:
 // `{/* i18n-ignore */}` before JSX text, `/* i18n-ignore */` before an attribute or literal,
 // `// i18n-ignore` on the line above.
 //
-//   node packages/web/scripts/check-literal-text.mjs                  summary; fails on a folder above its
+//   node packages/web/scripts/check-literal-text.mjs                  summary; fails on a folder off its
 //                                                                     baseline, or text in a converted path
 //   node packages/web/scripts/check-literal-text.mjs --list [path]    every finding (path relative to packages/web)
 //   node packages/web/scripts/check-literal-text.mjs --update-baseline
@@ -198,10 +199,10 @@ function folderOf(path) {
 
 const BASELINE = "src/locales/literal-text-baseline.txt";
 const BASELINE_HEADER = `# The literal user-facing text left in each folder: the extraction backlog, as
-# scripts/check-literal-text.mjs counts it. The check fails when a folder has more than its number
+# scripts/check-literal-text.mjs counts it. The check fails when a folder's count is off its number
 # here. Don't raise a number by hand: move the text into messages, or mark text that must never be
-# translated with i18n-ignore. When a folder has less, lower its number by running
-# \`node scripts/check-literal-text.mjs --update-baseline\` in packages/web.
+# translated with i18n-ignore. When a folder has less, lower its number in the same change by
+# running \`node scripts/check-literal-text.mjs --update-baseline\` in packages/web.
 `;
 
 const readLines = (path) =>
@@ -284,7 +285,7 @@ export function run(webDir, args = []) {
   }
   if (falls.length > 0) {
     const listed = falls.map(({ folder, count, allowed }) => `${folder} (${allowed} → ${count})`).join(", ");
-    output.push(`Less literal text than the baseline in ${listed}. Lower the baseline so it stays down: node scripts/check-literal-text.mjs --update-baseline (in packages/web).`);
+    errors.push(`less literal text than the baseline in ${listed}. Lower the baseline in this change, so no new English can take the freed room: node scripts/check-literal-text.mjs --update-baseline (in packages/web).`);
   }
 
   const entries = readLines(join(webDir, "src/locales/converted.txt")).map((line) => line.replace(/^\.\//, "").replace(/\/+$/, ""));

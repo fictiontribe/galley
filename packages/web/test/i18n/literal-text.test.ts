@@ -210,14 +210,17 @@ describe("the literal-text CLI", () => {
     ]);
   });
 
-  it("passes below the baseline, saying how to lower it; --update-baseline lowers it and only --allow-rise raises it", () => {
+  it("fails below the baseline until it is lowered, naming --update-baseline; that lowers it and only --allow-rise raises it", () => {
     setUp("", "src/features/proof 5\nsrc/features/gone 3\n");
-    const below = run(web);
-    expect(below.code).toBe(0);
-    expect(below.output).toContain("Less literal text than the baseline in src/features/proof (5 → 2), src/features/gone (3 → 0). Lower the baseline so it stays down: node scripts/check-literal-text.mjs --update-baseline (in packages/web).");
+    expect(run(web)).toEqual({
+      code: 1,
+      output: expect.stringContaining(
+        "error: less literal text than the baseline in src/features/proof (5 → 2), src/features/gone (3 → 0). Lower the baseline in this change, so no new English can take the freed room: node scripts/check-literal-text.mjs --update-baseline (in packages/web).",
+      ),
+    });
     expect(run(web, ["--update-baseline"])).toEqual({ output: "Wrote src/locales/literal-text-baseline.txt: 2 findings in 1 folders.", code: 0 });
     expect(read("src/locales/literal-text-baseline.txt")).toMatch(/^# [^\n]+\n(?:#[^\n]*\n)*src\/features\/proof 2\n$/);
-    expect(run(web)).toMatchObject({ code: 0, output: expect.not.stringContaining("Less literal text") });
+    expect(run(web)).toMatchObject({ code: 0, output: expect.not.stringContaining("less literal text") });
     expect(run(web, ["--update-baseline"]).output).toBe("src/locales/literal-text-baseline.txt is up to date.");
 
     write("src/app/More.tsx", `export const More = () => <p>More</p>;\n`);

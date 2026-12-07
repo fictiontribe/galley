@@ -14,8 +14,9 @@ at the repo root makes these files from it.
 - `<tag>.json` (`es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`) are the translations.
 - `converted.txt` lists the areas whose text has moved here, and `literal-text-baseline.txt` how
   much literal text each folder still has. `scripts/check-literal-text.mjs` fails on any text left
-  in a converted area, and on a folder with more than its baseline. When a folder has less, lower
-  its number with `node scripts/check-literal-text.mjs --update-baseline`.
+  in a converted area, and on a folder whose count is off its baseline: more fails, and so does
+  less until the same change lowers the number with
+  `node scripts/check-literal-text.mjs --update-baseline`.
 
 ## Commands
 

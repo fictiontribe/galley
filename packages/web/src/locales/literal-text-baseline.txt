@@ -1,8 +1,8 @@
 # The literal user-facing text left in each folder: the extraction backlog, as
-# scripts/check-literal-text.mjs counts it. The check fails when a folder has more than its number
+# scripts/check-literal-text.mjs counts it. The check fails when a folder's count is off its number
 # here. Don't raise a number by hand: move the text into messages, or mark text that must never be
-# translated with i18n-ignore. When a folder has less, lower its number by running
-# `node scripts/check-literal-text.mjs --update-baseline` in packages/web.
+# translated with i18n-ignore. When a folder has less, lower its number in the same change by
+# running `node scripts/check-literal-text.mjs --update-baseline` in packages/web.
 src/additions 1
 src/app 142
 src/components 7
