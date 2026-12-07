@@ -6,7 +6,7 @@ import type { Collection, Field, FieldChange, FileChange, JsonValue } from "@gal
 import { plainFieldLabel } from "@/features/preview/clickToEdit";
 import { PRODUCT } from "@galley/core/brand";
 import { scriptName } from "@/features/scripts/logic/entries";
-import { entryName, fileName, friendlyLabel } from "@/lib/format";
+import { entryName, fileName, friendlyLabel, numberText } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export type ChangeGroupId = "content" | "media" | "code";
@@ -115,7 +115,7 @@ export function valueWords(value: JsonValue | undefined, typeLabels?: ReadonlyMa
   const plain = (text: string) => ({ text, summary: false });
   if (value === undefined || value === null || value === "") return plain(/* i18n: On Proof, a field's value before or after a change when it has none. */ intl.formatMessage({ id: "r62xhi6j", defaultMessage: "Empty" }));
   if (typeof value === "string") return plain(value);
-  if (typeof value === "number") return plain(value.toLocaleString());
+  if (typeof value === "number") return plain(numberText(value));
   if (typeof value === "boolean") {
     return plain(
       value

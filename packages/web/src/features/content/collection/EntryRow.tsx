@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useIntl } from "react-intl";
 import type { EntrySummary, MediaConfig } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
-import { relativeTime, saidAsDate } from "@/lib/format";
+import { dateText, relativeTime, saidAsDate } from "@/lib/format";
 import { Badge, Icon, Menu, Tag, cx, type MenuItem } from "@/ui";
 import { thumbnailSource } from "@/features/media/mediaPaths";
 import { ListRowAdditions, useHasListRowAdditions } from "@/additions/places";
@@ -36,7 +36,7 @@ export interface EntryRowProps {
 function displayDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return dateText(date, { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function StatusBadges({ entry }: { entry: Pick<EntrySummary, "status" | "draft"> }) {

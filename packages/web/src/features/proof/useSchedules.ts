@@ -1,7 +1,6 @@
 import type { ScheduledRelease } from "@galley/core/schedules/types";
 import { api } from "@/lib/api";
-import { currentLanguage } from "@/lib/intl";
-import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@/lib/language";
+import { dateText } from "@/lib/format";
 import { invalidate, useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
 
@@ -53,27 +52,22 @@ export function combineLocalDateTime(date: string, time: string): string | null 
   return Number.isFinite(combined.getTime()) ? combined.toISOString() : null;
 }
 
-/**
- * Human-readable local date/time label (e.g. "Tue, Dec 2 at 9:00 AM"): in the viewer's locale while
- * the app shows English, as lib/format's times are, and in the app's language otherwise.
- */
+function knownTimeZone(timeZone: string | undefined): boolean {
+  if (!timeZone) return false;
+  try {
+    new Intl.DateTimeFormat(undefined, { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A day and time in the app's language, in `timeZone` when it is one Intl knows (e.g. "Tue, Dec 2, 9:00 AM"). */
 export function formatScheduledTime(iso: string, timeZone?: string): string {
   const parsed = new Date(iso);
   if (!Number.isFinite(parsed.getTime())) return iso;
-  const language = currentLanguage();
-  const locale = language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE ? undefined : language;
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      ...(timeZone ? { timeZone } : {}),
-    }).format(parsed);
-  } catch {
-    return parsed.toLocaleString(locale);
-  }
+  const options: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+  return dateText(parsed, knownTimeZone(timeZone) ? { ...options, timeZone } : options);
 }
 
 export function activeSchedules(items: ScheduledRelease[] | undefined): ScheduledRelease[] {

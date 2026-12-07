@@ -3,7 +3,7 @@ import { useIntl } from "react-intl";
 import type { MediaItem, VideoCandidate } from "@galley/core/types";
 import { api, errorShape, isApiFailure } from "@/lib/api";
 import { usdToCredits, useManagedAi } from "@/lib/credits";
-import { bytes, money } from "@/lib/format";
+import { bytes, money, numberText } from "@/lib/format";
 import { invalidate } from "@/lib/query";
 import { useJob, useShowingJob } from "@/lib/stores/jobs";
 import { notify } from "@/lib/stores/toasts";
@@ -54,7 +54,7 @@ function Candidate({ siteId, candidate, onSaved, onGone }: { siteId: string; can
           {candidate.cost !== undefined ? (
             <span>
               {managed
-                ? /* i18n: Beside a made video's size: what it used of the Galley AI credits. {amount} is a number. Short. */ intl.formatMessage({ id: "osfbirgf", defaultMessage: "Credits {amount}" }, { amount: usdToCredits(candidate.cost, creditMillicents).toLocaleString() })
+                ? /* i18n: Beside a made video's size: what it used of the Galley AI credits. {amount} is a number. Short. */ intl.formatMessage({ id: "osfbirgf", defaultMessage: "Credits {amount}" }, { amount: numberText(usdToCredits(candidate.cost, creditMillicents)) })
                 : /* i18n: Beside a made video's size: what the service charged. {amount} is a price, such as “$0.40”. Short. */ intl.formatMessage({ id: "xt95iw0c", defaultMessage: "Cost {amount}" }, { amount: money(candidate.cost) })}
             </span>
           ) : null}
