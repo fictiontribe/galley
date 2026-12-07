@@ -62,6 +62,7 @@ import type {
   RedirectTrace,
 } from "./types";
 import { say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface RedirectsServiceOptions {
   /** Galley home: what was applied lives in `<home>/state/<siteId>/redirects.json`. */
@@ -199,7 +200,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     });
   }
 
-  const LIST_CHANGED = "The redirects changed while you were working (in another window, or by the assistant). Look at the list again, then repeat your change. Nothing was changed.";
+  const LIST_CHANGED = say({ id: "l9ysl159", defaultMessage: "The redirects changed while you were working (in another window, or by the assistant). Look at the list again, then repeat your change. Nothing was changed." });
 
   async function writeDerived(site: SiteService, plan: DerivedPlan, origin: "user" | "agent"): Promise<void> {
     if (plan.next === null || plan.next === plan.current) return;
@@ -406,7 +407,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       file: loaded.file,
       exists: loaded.text !== null,
       hash: loaded.text?.hash ?? null,
-      ...(loaded.read.ok ? {} : { problem: loaded.read.problem }),
+      ...(loaded.read.ok ? {} : { problem: speak(loaded.read.problem) }),
       redirects: list,
       issues,
       host: { id: host.id, from: host.from, ...(suggestion ? { suggestion } : {}) },
@@ -628,7 +629,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       const probe = await probeCloudflare(context.api, context.target.account);
 
       if (probe.missing.length) throw missingPermissionError(probe.missing);
-      const handle = jobs.start("redirects", "Setting the redirects on Cloudflare");
+      const handle = jobs.start("redirects", speak(say({ id: "zhl6xhv9", defaultMessage: "Setting the redirects on Cloudflare" })));
       const who = await options.settings
         .get()
         .then((settings) => settings.author?.name?.trim() || undefined)
@@ -644,7 +645,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
         .catch((error: unknown) => {
           const shaped = error instanceof GalleyError ? error : new GalleyError("internal", say({ id: "jzh0w7dn", defaultMessage: "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again." }), error instanceof Error ? error.message : String(error));
 
-          handle.finish("error", { detail: shaped.message, ...(shaped.detail ? { output: shaped.detail.slice(0, 4000) } : {}) });
+          handle.finish("error", { detail: speak(shaped.said), ...(shaped.detail ? { output: shaped.detail.slice(0, 4000) } : {}) });
         });
       return handle.snapshot();
     },

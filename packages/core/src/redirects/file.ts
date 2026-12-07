@@ -4,6 +4,7 @@
  * then a readable Proof — one added line per redirect — and two people
  * adding redirects rarely touch the same lines.
  */
+import { say, type Said } from "../messages/said";
 import { canonicalOrder } from "./match";
 import { REDIRECT_STATUSES } from "./info";
 import type { Redirect } from "./types";
@@ -23,7 +24,7 @@ export function serializeList(list: Redirect[]): string {
   return items.length ? `{\n  "redirects": [\n${items.join(",\n")}\n  ]\n}\n` : `{\n  "redirects": []\n}\n`;
 }
 
-export type ReadList = { ok: true; redirects: Redirect[] } | { ok: false; problem: string; redirects: Redirect[] };
+export type ReadList = { ok: true; redirects: Redirect[] } | { ok: false; problem: Said; redirects: Redirect[] };
 
 const JSON_WORD = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/y;
 
@@ -113,6 +114,11 @@ export function firstMistake(text: string): number | null {
   }
 }
 
+/** A list file that can't be read at all, and why. */
+function unreadable(problem: Said): ReadList {
+  return { ok: false, redirects: [], problem };
+}
+
 /** Reads the list file. Anything that isn't plainly a redirect is a problem to fix by hand; nothing is dropped quietly. */
 export function readList(text: string): ReadList {
   let value: unknown;
@@ -127,27 +133,41 @@ export function readList(text: string): ReadList {
     // Where it goes wrong, never what is written there: the parser's own message quotes the file, and this sentence
     // is shown to the assistant and to anyone who may look at the redirects.
     const at = firstMistake(body);
-    const where = at === null ? "" : ` near line ${body.slice(0, at).split("\n").length}, column ${at - body.lastIndexOf("\n", at - 1)}`;
 
-    return { ok: false, redirects: [], problem: `The redirects file has a formatting mistake${where}, so it can't be read. Look there for a missing comma, quote or bracket.` };
+    if (at === null) return unreadable(say({ id: "qz0ylmvq", defaultMessage: "The redirects file has a formatting mistake, so it can't be read. Look there for a missing comma, quote or bracket." }));
+    const line = body.slice(0, at).split("\n").length;
+    const column = at - body.lastIndexOf("\n", at - 1);
+
+    // i18n: {line} and {column} say where in the file the mistake is.
+    return unreadable(say({ id: "up4k9lro", defaultMessage: "The redirects file has a formatting mistake near line {line}, column {column}, so it can't be read. Look there for a missing comma, quote or bracket." }, { line, column }));
   }
   const list = (value as { redirects?: unknown })?.redirects;
 
-  if (!Array.isArray(list)) return { ok: false, redirects: [], problem: "The redirects file should hold a “redirects” list." };
+  // i18n: “redirects” is the list's name in the file; it stays as written.
+  if (!Array.isArray(list)) return unreadable(say({ id: "kfbuf205", defaultMessage: "The redirects file should hold a “redirects” list." }));
   const redirects: Redirect[] = [];
-  const problems: string[] = [];
+  const problems: Said[] = [];
+  const push = (problem: Said) => problems.push(problem);
 
   list.forEach((raw, index) => {
     const item = raw as Partial<Redirect> | null;
-    const where = `Redirect ${index + 1}`;
+    const number = index + 1;
 
-    if (!item || typeof item !== "object") return void problems.push(`${where} isn't a redirect.`);
-    if (typeof item.from !== "string" || !item.from.startsWith("/")) return void problems.push(`${where}: the old address must be a path starting with “/”.`);
-    if (typeof item.to !== "string" || item.to.trim() === "") return void problems.push(`${where} (${item.from}) has no new address.`);
-    if (!REDIRECT_STATUSES.includes(item.status as never)) return void problems.push(`${where} (${item.from}): the status must be 301, 302, 307 or 308.`);
+    // i18n: {number} counts the redirects in the file from 1.
+    if (!item || typeof item !== "object") return push(say({ id: "g858mx2m", defaultMessage: "Redirect {number} isn't a redirect." }, { number }));
+    // i18n: {number} counts the redirects in the file from 1.
+    if (typeof item.from !== "string" || !item.from.startsWith("/")) return push(say({ id: "zuvrv5nk", defaultMessage: "Redirect {number}: the old address must be a path starting with “/”." }, { number }));
+    // i18n: {number} counts the redirects in the file from 1; {from} is its old address.
+    if (typeof item.to !== "string" || item.to.trim() === "") return push(say({ id: "e2bfoqz4", defaultMessage: "Redirect {number} ({from}) has no new address." }, { number, from: item.from }));
+    // i18n: {number} counts the redirects in the file from 1; {from} is its old address.
+    if (!REDIRECT_STATUSES.includes(item.status as never)) return push(say({ id: "akj5molm", defaultMessage: "Redirect {number} ({from}): the status must be 301, 302, 307 or 308." }, { number, from: item.from }));
     redirects.push(ordered({ from: item.from, to: item.to, status: item.status!, ...(typeof item.note === "string" ? { note: item.note } : {}), ...(typeof item.source === "string" ? { source: item.source } : {}) }));
   });
-  if (problems.length) return { ok: false, redirects, problem: problems.length === 1 ? problems[0]! : `${problems[0]} (and ${problems.length - 1} more)` };
+  if (problems.length === 1) return { ok: false, redirects, problem: problems[0]! };
+  // i18n: {problem} is the first problem, a sentence of its own; {more} counts the others.
+  const andMore = (first: Said) => say({ id: "y2pwa4c8", defaultMessage: "{problem} (and {more, plural, other {# more}})" }, { problem: first, more: problems.length - 1 });
+
+  if (problems.length > 1) return { ok: false, redirects, problem: andMore(problems[0]!) };
   return { ok: true, redirects };
 }
 

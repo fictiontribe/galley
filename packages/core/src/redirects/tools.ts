@@ -22,14 +22,15 @@ import { isAbsoluteUrl, isWildcard, lookupKey } from "./path";
 import { siteRoutes } from "./routes";
 import { traceAddress } from "./trace";
 import type { Redirect, RedirectStatus } from "./types";
-import { say } from "../messages/said";
+import { english, englishOf, say } from "../messages/said";
 
 async function loadRedirectsFile(site: SiteService, model: SiteModel) {
   const file = listFileOf(model);
   // The settings name the list. A secrets file named there is not opened: the answer goes to the assistant and to an MCP client.
   const notRead = notReadReason(file);
   const text = notRead ? null : await site.readFile(file).catch(() => null);
-  const read: ReadList = notRead ? { ok: false, problem: notRead, redirects: [] } : text ? readList(text.content) : { ok: true, redirects: [] };
+  // The assistant's and an MCP client's sentence, in English (notReadReason).
+  const read: ReadList = notRead ? { ok: false, problem: english(notRead), redirects: [] } : text ? readList(text.content) : { ok: true, redirects: [] };
 
   return { file, notRead, text, read };
 }
@@ -121,7 +122,7 @@ const listRedirectsTool = defineTool({
       {
         file,
         exists: Boolean(text),
-        ...(read.ok ? {} : { problem: read.problem }),
+        ...(read.ok ? {} : { problem: englishOf(read.problem) }),
         total: read.redirects.length,
         filtered: matching.length,
         offset,
@@ -171,7 +172,7 @@ const addRedirectTool = defineTool({
 
     if (loaded.notRead) return refuse(loaded.notRead);
     if (!loaded.read.ok) {
-      return refuse(`${loaded.read.problem} Fix the redirects file first, then try again. Nothing was changed.`);
+      return refuse(`${englishOf(loaded.read.problem)} Fix the redirects file first, then try again. Nothing was changed.`);
     }
 
     const fromKey = lookupKey(from);
@@ -253,7 +254,7 @@ const removeRedirectTool = defineTool({
 
     if (loaded.notRead) return refuse(loaded.notRead);
     if (!loaded.read.ok) {
-      return refuse(`${loaded.read.problem} Fix the redirects file first, then try again. Nothing was changed.`);
+      return refuse(`${englishOf(loaded.read.problem)} Fix the redirects file first, then try again. Nothing was changed.`);
     }
 
     const from = input.from.trim();
@@ -319,7 +320,7 @@ const checkRedirectsTool = defineTool({
       {
         file,
         exists: Boolean(text),
-        ...(read.ok ? {} : { problem: read.problem }),
+        ...(read.ok ? {} : { problem: englishOf(read.problem) }),
         count: read.redirects.length,
         host: host ? { id: host, name: HOST_INFO[host].name, file: isGeneratedHost(host) ? derivedPath(host, model) : null } : null,
         usage: host ? hostUsage(read.redirects, host) : null,
