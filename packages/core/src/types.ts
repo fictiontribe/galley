@@ -2378,6 +2378,12 @@ export interface SettingsService {
    */
   look?(): Promise<string | undefined>;
   /**
+   * Only the saved language (`language`), read without resolving anything
+   * else: what deciding each request's language needs (local mode: the
+   * person's own; hosted: the install's default).
+   */
+  language?(): Promise<import("./app-language").AppLanguage | null>;
+  /**
    * `siteId` (or, when absent, the site whose request is being served — see
    * site/scope.ts) resolves the keys' status and the author for that site:
    * its own, else the shared ones.

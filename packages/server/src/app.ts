@@ -51,6 +51,7 @@ import { handOffToken, routes, type RouteContext } from "./routes";
 import { fileResponse, notBuiltPage, resolveStatic } from "./static";
 import { themeScript } from "./themes-routes";
 import type { AppOptions, Services } from "./types";
+import { inRequestLanguage } from "./language";
 import { callerOf, personFromCookie, settleCaller } from "./who";
 import { say } from "@galley/core";
 
@@ -85,8 +86,8 @@ export const SETUP_PATH = /^\/api\/setup(?:\/|$)/;
  */
 type SetupBearer = "token" | "code" | "wrong" | "blocked" | "session";
 
-const NEEDS_SETUP_LINK = "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up.";
-const SETUP_LINK_USED = "The setup link has been used already. Sign in instead.";
+const NEEDS_SETUP_LINK = say({ id: "v31z4rrt", defaultMessage: "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up." });
+const SETUP_LINK_USED = say({ id: "ebr7f3dy", defaultMessage: "The setup link has been used already. Sign in instead." });
 
 export function uiContentSecurityPolicy(frameSources: string[]): string {
   return [
@@ -148,6 +149,8 @@ export function createApp(services: Services, options: AppOptions): Hono {
   const app = new Hono();
 
   app.onError((error, c) => errorResponse(c, error, log));
+  // 0. The language the request is answered in, before any guard can refuse it (language.ts).
+  app.use("/api/*", inRequestLanguage(ctx));
   app.notFound((c) => c.json(errorBody("not-found", say({ id: "f1p5aurp", defaultMessage: "There's nothing at this address." })), 404));
 
   // 1. Host + headers
@@ -256,7 +259,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
   const setupRefusal = (c: Context, verdict: SetupBearer | null) =>
     verdict === "blocked"
       ? c.json(errorBody("busy", say({ id: "dd05yxg0", defaultMessage: "Too many attempts. Wait a minute, then try again." })), 429)
-      : c.json(errorBody("unauthorized", install?.store.hasOwner() ? (verdict === "wrong" ? SETUP_LINK_USED : "Sign in to continue.") : NEEDS_SETUP_LINK), 401);
+      : c.json(errorBody("unauthorized", install?.store.hasOwner() ? (verdict === "wrong" ? SETUP_LINK_USED : say({ id: "woigmf2w", defaultMessage: "Sign in to continue." })) : NEEDS_SETUP_LINK), 401);
 
   // 3. Origin (CSRF) — every state-changing request
   app.use("*", async (c, next) => {
@@ -293,7 +296,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
   }
 
   // 4. Who may call the route (core install/route-access.ts).
-  const unauthorized = (c: Context) => c.json(errorBody("unauthorized", options.mode === "local" ? "Open the link printed when the app started to continue." : "Sign in to continue."), 401);
+  const unauthorized = (c: Context) => c.json(errorBody("unauthorized", options.mode === "local" ? say({ id: "dns0k9vb", defaultMessage: "Open the link printed when the app started to continue." }) : say({ id: "ocn0n9yq", defaultMessage: "Sign in to continue." })), 401);
 
   /** A route's level: any session where there are no accounts; on a hosted install a person whose role has it, or the operator's token. */
   const requireLevel =

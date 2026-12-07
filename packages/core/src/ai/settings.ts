@@ -275,6 +275,10 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       return (await load()).appearance?.look;
     },
 
+    async language() {
+      return (await load()).language ?? null;
+    },
+
     update(patch) {
       const task = async () => {
         await validatePatch(patch);
