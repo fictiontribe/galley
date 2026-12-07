@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 interface Finding {
   line: number;
   column: number;
-  kind: "jsx-text" | "attribute" | "jsx-expression" | "toast" | "plural";
+  kind: "jsx-text" | "attribute" | "jsx-expression" | "toast" | "plural" | "object-field";
   text: string;
 }
 interface CheckLiteralText {
@@ -66,7 +66,7 @@ import { useTopBar } from "../../app/chrome";
 notify({ tone: "success", title: "Saved", body: \`\${n} changed.\`, action: { label: "Undo", onClick: undo }, detail: error.detail });
 useTopBar({ crumbs: [{ label: "Sites", to: "/sites" }, { label: name }], tag: { label: "Edited", tone: "change" } });`;
     expect(scan(source, "src/features/proof/Probe.ts")).toEqual(["toast Saved", "toast ${n} changed.", "toast Undo", "toast Sites", "toast Edited"]);
-    expect(scan(`import { notify } from "./bus";\nnotify({ title: "Not a toast" });`, "src/lib/Probe.ts")).toEqual([]);
+    expect(scan(`import { notify } from "./bus";\nnotify({ title: "Not a toast" });`, "src/lib/Probe.ts")).toEqual(["object-field Not a toast"]);
   });
 
   it("reports nouns given to the English plural helpers, wherever they are imported from in the app", () => {
@@ -86,7 +86,7 @@ const e = count(n, noun);`;
 import { count } from "i18n-lib";
 const a = plural(n, { one: "# page", other: "# pages" });
 const b = count(n, "page");`;
-    expect(scan(source, "src/app/Probe.ts")).toEqual([]);
+    expect(scan(source, "src/app/Probe.ts").filter((line) => line.startsWith("plural"))).toEqual([]);
   });
 
   it("leaves text inside <Trans>, <Plural>, <Select> and <SelectOrdinal> alone, but not text props in them", () => {
@@ -98,6 +98,42 @@ const b = count(n, "page");`;
       <Trans>See <a title="The docs">docs</a></Trans>
     </>`;
     expect(scan(source)).toEqual(["attribute The docs"]);
+  });
+
+  it("reports text fields in any other object literal: menus, options, chips", () => {
+    const source = `const MENU = [
+  { id: "home", label: "Site home", hint: "Go to the start", icon: "home", tone: "danger" },
+  { id: "x", label: dirty ? "Discard" : "Close", description: \`From \${name}\`, "aria-label": "Close the menu" },
+];
+const plugin = { name: "seo", group: "tools", tagline: "Checks every page.", nested: { summary: "Three pages", submitLabel: "Send" } };
+const problem = { one: "Leads nowhere", many: "Lead nowhere", reason: "It's built in.", where: "App settings", what: "The ground", does: "Signs you in", blurb: "A file" };
+const empty = { label: "—", title: name };`;
+    expect(scan(source, "src/features/sites/menu.ts")).toEqual([
+      "object-field Site home",
+      "object-field Go to the start",
+      "object-field Discard",
+      "object-field Close",
+      "object-field From \${name}",
+      "object-field Close the menu",
+      "object-field Checks every page.",
+      "object-field Three pages",
+      "object-field Send",
+      "object-field Leads nowhere",
+      "object-field Lead nowhere",
+      "object-field It's built in.",
+      "object-field App settings",
+      "object-field The ground",
+      "object-field Signs you in",
+      "object-field A file",
+    ]);
+  });
+
+  it("leaves message descriptors and the objects already counted as toast to their own kinds", () => {
+    const source = `import { notify } from "@/lib/stores/toasts";
+const SAVED = { id: "abc12345", defaultMessage: "Saved", description: "After a save" };
+const intro = intl.formatMessage({ defaultMessage: "Hello", description: "A greeting" });
+notify({ title: "Published", hint: "Counted once", action: { label: "Undo", description: "Counted once" } });`;
+    expect(scan(source, "src/features/proof/Probe.ts")).toEqual(["toast Published", "toast Undo"]);
   });
 
   it("leaves strings with no letter alone", () => {
@@ -123,8 +159,16 @@ const A = () => (
   </div>
 );
 // i18n-ignore
-const size = count(n, "MB");`;
-    expect(scan(source)).toEqual(["attribute Address", "attribute Instructions file", "jsx-text Settings file"]);
+const size = count(n, "MB");
+const OPTIONS = [
+  { /* i18n-ignore */ label: "UTF-8", hint: "Most sites" },
+  { label: /* i18n-ignore */ "ISO-8859-1" },
+  {
+    // i18n-ignore
+    label: "Shift_JIS",
+  },
+];`;
+    expect(scan(source)).toEqual(["attribute Address", "attribute Instructions file", "jsx-text Settings file", "object-field Most sites"]);
   });
 });
 
@@ -149,7 +193,7 @@ describe("the literal-text CLI", () => {
     const { output, code } = run(web);
     expect(code).toBe(0);
     expect(output.split("\n")[0]).toBe("warning: 2 literal text findings in 1 of 2 files, the extraction backlog (--list [path] prints them).");
-    expect(output).toMatch(/^src\/features\/proof\s+2\s+1\s+1\s+0\s+0\s+0$/m);
+    expect(output).toMatch(/^src\/features\/proof\s+2\s+1\s+1\s+0\s+0\s+0\s+0$/m);
     expect(output).not.toMatch(/^src\/app\s/m);
   });
 

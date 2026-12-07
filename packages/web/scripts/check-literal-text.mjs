@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Reports user-facing text written as literals in the web app's source, the text a translation
 // has to move into a message catalog. A literal is a string or template literal with a letter in
-// it ("·", "—" and "42" are not text). Five kinds:
+// it ("·", "—" and "42" are not text). Six kinds:
 //
 //   jsx-text        text between tags (not inside <Trans>, <Plural>, <Select>, <SelectOrdinal>)
 //   attribute       a literal given to a prop people read (TEXT_PROPS), directly or as a branch
@@ -10,6 +10,8 @@
 //   toast           text in notify({ title, body, … }) and the labels in useTopBar({ crumbs, tag })
 //   plural          a noun given to the English-only count(), plural() (lib/format) or counted()
 //                   (features/sites/logic)
+//   object-field    a literal under a text field name (OBJECT_FIELDS) in any other object literal:
+//                   menus, options, chips. Not in a message descriptor (it has a defaultMessage).
 //
 // The whole app's count is a warning: the extraction backlog. A path listed in
 // src/locales/converted.txt has been moved to the catalogs, so any literal left there fails.
@@ -26,9 +28,9 @@ import { fileURLToPath } from "node:url";
 
 const ts = createRequire(import.meta.url)("typescript");
 
-/** @typedef {"jsx-text" | "attribute" | "jsx-expression" | "toast" | "plural"} Kind */
+/** @typedef {"jsx-text" | "attribute" | "jsx-expression" | "toast" | "plural" | "object-field"} Kind */
 /** @typedef {{ line: number, column: number, kind: Kind, text: string }} Finding */
-const KINDS = ["jsx-text", "attribute", "jsx-expression", "toast", "plural"];
+const KINDS = ["jsx-text", "attribute", "jsx-expression", "toast", "plural", "object-field"];
 const COLUMNS = ["total", ...KINDS];
 
 /**
@@ -47,6 +49,15 @@ const TEXT_PROPS = new Set([
   "lede", "note", "caption", "fallback", "lead", "subject", "text", "badge", "why", "noun", "addLabel", "saveLabel",
 ]);
 
+/**
+ * Object fields whose value people read: the text props, plus the names this app gives text in its
+ * data (a plugin's tagline, a host's blurb, what a token is and where it shows up, what a secret
+ * does, why a choice is unavailable, the one and many forms of a noun) and any name ending in Label.
+ * Not `name`, `group`, `source` or `action`: those hold ids as often as text.
+ */
+const OBJECT_FIELDS = new Set([...TEXT_PROPS, "summary", "tagline", "blurb", "what", "where", "does", "reason", "one", "many"]);
+const isObjectField = (name) => OBJECT_FIELDS.has(name) || name.endsWith("Label");
+
 /** A translation library's message components: their text is the message, not a leftover. */
 const MESSAGE_TAGS = new Set(["Trans", "Plural", "Select", "SelectOrdinal"]);
 
@@ -57,8 +68,6 @@ const TRACKED_CALLS = {
   "lib/stores/toasts": { notify: "toast" },
   "app/chrome": { useTopBar: "toast" },
 };
-/** Without JSX, a file has findings only where it names a tracked call: parsing the rest is wasted. */
-const TRACKED_NAMES = new RegExp(`\\b(?:${Object.values(TRACKED_CALLS).flatMap(Object.keys).join("|")})\\b`);
 /** Text fields of a toast (title, body, detail, an action's label) and of the top bar (a crumb's or the tag's label). */
 const TOAST_FIELDS = new Set(["title", "body", "detail", "label"]);
 
@@ -88,21 +97,23 @@ function literals(node) {
   return [];
 }
 
-/** Literals under TOAST_FIELDS keys anywhere in nested object and array literals. */
-function fieldLiterals(node) {
-  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(fieldLiterals);
+/** Literals under TOAST_FIELDS keys anywhere in nested object and array literals; adds each object literal it walks to `objects`. */
+function fieldLiterals(node, objects) {
+  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap((element) => fieldLiterals(element, objects));
   if (!ts.isObjectLiteralExpression(node)) return [];
+  objects.add(node);
   return node.properties.flatMap((property) => {
     if (!ts.isPropertyAssignment(property)) return [];
     if (ts.isIdentifier(property.name) && TOAST_FIELDS.has(property.name.text)) return literals(property.initializer).map((literal) => [literal, property]);
-    return fieldLiterals(property.initializer);
+    return fieldLiterals(property.initializer, objects);
   });
 }
+
+const propertyName = (property) => (property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) ? property.name.text : undefined);
 
 /** @returns {Finding[]} Literal user-facing text in one file. `fileName` (relative to packages/web) picks TSX parsing and resolves relative imports. */
 export function findLiteralText(sourceText, fileName) {
   const tsx = fileName.endsWith(".tsx");
-  if (!tsx && !TRACKED_NAMES.test(sourceText)) return [];
   const options = { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone };
   const file = ts.createSourceFile(fileName, sourceText, options, false, tsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const lines = sourceText.split("\n");
@@ -132,6 +143,8 @@ export function findLiteralText(sourceText, fileName) {
     add(kind, start, text, owner ? [start, owner.getStart(file)] : [start]);
   };
 
+  /** The object literals in a notify(…) or useTopBar(…) argument: their text is counted as toast. */
+  const counted = new Set();
   const visit = (node, inMessage) => {
     if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
       const message = inMessage || (ts.isJsxElement(node) && MESSAGE_TAGS.has(node.openingElement.tagName.getText(file)));
@@ -153,7 +166,13 @@ export function findLiteralText(sourceText, fileName) {
     }
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && calls.has(node.expression.text)) {
       if (calls.get(node.expression.text) === "plural") for (const literal of node.arguments.flatMap(literals)) addLiteral("plural", literal);
-      else if (node.arguments[0]) for (const [literal, property] of fieldLiterals(node.arguments[0])) addLiteral("toast", literal, property);
+      else if (node.arguments[0]) for (const [literal, property] of fieldLiterals(node.arguments[0], counted)) addLiteral("toast", literal, property);
+    }
+    if (ts.isObjectLiteralExpression(node) && !counted.has(node) && !node.properties.some((property) => propertyName(property) === "defaultMessage")) {
+      for (const property of node.properties) {
+        const name = ts.isPropertyAssignment(property) ? propertyName(property) : undefined;
+        if (name && isObjectField(name)) for (const literal of literals(property.initializer)) addLiteral("object-field", literal, property);
+      }
     }
     ts.forEachChild(node, (child) => visit(child, inMessage));
   };
