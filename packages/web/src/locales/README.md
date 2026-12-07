@@ -19,12 +19,13 @@ at the repo root makes these files from it.
 Run them in `packages/web`.
 
 - `pnpm i18n:extract` writes an id into each new descriptor, then `en.json` and `messages.d.ts`.
-  It also moves a `description` field into an `i18n:` comment (see below).
+  It also moves a `description` field into an `i18n:` comment (see below), and names the messages
+  whose English changed since the last `en.json`: their translations need doing again.
 - `pnpm i18n:compile` writes `en-XA.json`.
 - `pnpm i18n:check` runs in `pnpm test`. It fails when the extraction is out of date, or a
-  translation is malformed, doesn't parse, or takes other values or tags than its English. With
-  `--strict` it also fails on missing, extra, stale and draft translations. A missing translation
-  falls back to English at runtime.
+  translation is malformed, doesn't parse, takes other values or tags than its English, or is stale
+  without being a draft. With `--strict` it also fails on missing, extra, stale and draft
+  translations. A missing translation falls back to English at runtime.
 
 ## Notes for translators
 
@@ -65,10 +66,13 @@ different English extract fails until you delete the copy's id.
 ```
 
 `source` is the first 8 hex digits of the SHA-256 of the English the translation was made from.
-When the English changes, the check counts the translation as stale until someone updates it and
-its `source`. `draft: true` marks a translation still to be reviewed; drop it once it is. Plural
-categories follow the language (Russian uses one, few, many and other), but the values and tags
-must match the English.
+When the English changes, the translation is stale until someone updates it and its `source`. A
+stale translation would show the old meaning as if someone had checked it, so the check fails on
+one, unless it is a draft. When you change English, either get it translated again, mark the
+stale translations `draft: true` (they still show), or delete them (the English shows).
+`draft: true` marks a translation still to be reviewed; drop it once it is. Plural categories
+follow the language (Russian uses one, few, many and other), but the values and tags must match
+the English.
 
 ## The server
 

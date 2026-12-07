@@ -10,16 +10,18 @@
 //   node scripts/i18n/messages.mjs extract --package <dir>
 //       write an id into each descriptor that has none, move a `description` field into its i18n
 //       comment, then write src/locales/en.json (the English and its notes) and
-//       src/locales/messages.d.ts (each message's values, for react-intl's type checks)
+//       src/locales/messages.d.ts (each message's values, for react-intl's type checks); names the
+//       messages whose English changed since the last en.json, so their translations get redone
 //   node scripts/i18n/messages.mjs compile --package <dir>
 //       write src/locales/en-XA.json, the pseudo-locale, from en.json
 //   node scripts/i18n/messages.mjs check --package <dir> [--strict]
-//       fail when the extraction is out of date, or a translation is malformed, doesn't parse, or takes
-//       other values than its English; with --strict also on missing, extra, stale or draft ones
-//       (a missing translation falls back to English at runtime)
+//       fail when the extraction is out of date, or a translation is malformed, doesn't parse, takes
+//       other values than its English, or is stale without being a draft; with --strict also on
+//       missing, extra, stale or draft ones (a missing translation falls back to English at runtime)
 //
 // A translation (src/locales/<tag>.json) keeps `source`, a hash of the English it was made from, so
-// a change to the English shows as stale; `draft: true` marks one still to be reviewed.
+// a change to the English shows as stale; `draft: true` marks one still to be reviewed. A stale
+// translation that isn't a draft would show people the old meaning as if it were checked.
 import { createHash, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -432,6 +434,18 @@ const failure = (errors) => ({ output: errors.map((error) => `error: ${error}`).
 const unnamed = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.id === undefined).length, 0);
 const inFields = (files) => files.reduce((sum, file) => sum + file.descriptors.filter((descriptor) => descriptor.move).length, 0);
 
+/** The ids in both the last en.json and `english` whose English differs. */
+function changedEnglish(previousText, english) {
+  let previous;
+  try {
+    previous = JSON.parse(previousText ?? "{}");
+  } catch {
+    return [];
+  }
+  if (previous === null || typeof previous !== "object") return [];
+  return Object.keys(english).filter((id) => typeof previous[id]?.message === "string" && previous[id].message !== english[id].message);
+}
+
 function extract(dir) {
   const scanned = scan(dir);
   const errors = [...scanned.flatMap((file) => file.errors), ...collect(scanned).errors];
@@ -446,12 +460,14 @@ function extract(dir) {
   const broken = files.flatMap((file) => file.errors);
   if (broken.length > 0) return failure(broken);
   const { english } = collect(files);
+  const changed = changedEnglish(readText(dir, ENGLISH), english);
   const written = [];
   for (const [index, file] of files.entries()) if (file.text !== scanned[index].text && writeText(dir, file.path, file.text)) written.push(file.path);
   for (const [path, text] of [[ENGLISH, json(english)], [REGISTRY, registryText(english)]]) if (writeText(dir, path, text)) written.push(path);
   const moved = inFields(scanned);
   const lines = [`${Object.keys(english).length} messages in ${files.filter((file) => file.descriptors.length > 0).length} files; ${unnamed(scanned)} new ids.`];
   if (moved > 0) lines.push(`Moved ${moved} ${moved === 1 ? "description" : "descriptions"} from a field into an i18n comment.`);
+  if (changed.length > 0) lines.push(`The English of ${changed.length} ${changed.length === 1 ? "message" : "messages"} changed, so ${changed.length === 1 ? "its translations are" : "their translations are"} stale until translated again: ${changed.join(", ")}.`);
   if (written.length > 0) lines.push(`Wrote ${written.join(", ")}.${written.includes(ENGLISH) ? ` Next: ${COMPILE}.` : ""}`);
   return { output: lines.join("\n"), code: 0 };
 }
@@ -506,10 +522,17 @@ function check(dir, strict) {
       ),
     );
   }
+  const pseudoTag = PSEUDO.slice(PSEUDO.lastIndexOf("/") + 1, -".json".length);
+  let staleChecked = 0;
   for (const [tag, result] of rows) {
     for (const column of ERRORS) failed.push(...result[column].map((problem) => `${tag}.json ${column}: ${problem}`));
     if (strict) for (const column of STRICT) if (result[column].length > 0) failed.push(`${tag}.json ${column} (${result[column].length}): ${result[column].join(", ")}`);
+    // The pseudo-locale is made from the English, so the out-of-date extraction above covers it.
+    const checked = strict || tag === pseudoTag ? [] : result.stale.filter((id) => !result.draft.includes(id));
+    if (checked.length > 0) failed.push(`${tag}.json stale, not draft (${checked.length}): ${checked.join(", ")}`);
+    staleChecked += checked.length;
   }
+  if (staleChecked > 0) lines.push("A stale translation was made from English that has changed since. Translate it again and update its source, mark it draft: true (shown, but counted as unreviewed), or delete it (the English shows).");
   if (!strict && rows.some(([, result]) => STRICT.some((column) => result[column].length > 0))) {
     lines.push("Missing translations fall back to English. --strict fails on missing, extra, stale and draft ones.");
   }

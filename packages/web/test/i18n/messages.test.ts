@@ -496,6 +496,32 @@ describe("the messages CLI", () => {
     expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("error: ru.json malformed: not JSON") });
   });
 
+  it("fails on a stale translation unless it is a draft, and leaves the generated pseudo-locale to the extraction check", () => {
+    setUp();
+    cli("extract");
+    cli("compile");
+    const saved = Object.entries(JSON.parse(read("src/locales/en.json")) as English).find(([, { message }]) => message === "Saved")![0];
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "Сохранено", source: sourceHash("Saved") } }));
+    expect(cli("check").code).toBe(0);
+
+    write("src/app/labels.ts", read("src/app/labels.ts").replace('"Saved"', '"Saved just now"'));
+    const extracted = cli("extract").output;
+    expect(extracted).toContain(`The English of 1 message changed, so its translations are stale until translated again: ${saved}.`);
+    expect(cli("check").output.split("\n").filter((line) => line.startsWith("error:"))).toEqual([
+      expect.stringMatching(/^error: the extraction is out of date \(src\/locales\/en-XA\.json differs\)/),
+      `error: ru.json stale, not draft (1): ${saved}`,
+    ]);
+    cli("compile");
+    expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("Translate it again and update its source, mark it draft: true") });
+
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "Сохранено", source: sourceHash("Saved"), draft: true } }));
+    expect(cli("check").code).toBe(0);
+    expect(cli("check", "--strict").output).toContain(`error: ru.json stale (1): ${saved}`);
+    expect(cli("extract").output).not.toContain("changed");
+    write("src/locales/en.json", "null");
+    expect(cli("extract")).toMatchObject({ code: 0, output: expect.not.stringContaining("changed") });
+  });
+
   it("explains its usage", () => {
     expect(run(["translate", "--package", "."])).toEqual({ output: expect.stringContaining("usage:"), code: 2 });
     expect(run(["check"]).code).toBe(2);
