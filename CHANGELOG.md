@@ -35,6 +35,9 @@ entry says how.
 
 ### Changed
 
+- **Numbers and dates follow the app's language, not the browser's region.**
+  An English screen writes "1,234" and "Nov 2, 10:00 AM" on any computer, and
+  a Russian one writes "1 234" and "2 нояб., 10:00".
 - **Site home is three things**: a place to ask for a change, what's waiting
   to be published (with the way to Version history), and a short **Set up**
   list (put the site online; on a new site, bring a WordPress site) that is

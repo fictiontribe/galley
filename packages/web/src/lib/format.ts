@@ -2,10 +2,10 @@
  * Formatting for people: times, sizes, counts and paths, per voice.md
  * ("2 min ago", "yesterday", "12 Mar, 14:05"; digits; correct plurals).
  *
- * In English (and the pseudo-language, which is English underneath) these
- * keep the voice guide's own wording, with dates and numbers in the
- * viewer's locale as they always were. In any other language the app is
- * shown in, Intl says it that language's way.
+ * Numbers and dates follow the app's language, whatever the browser's
+ * region (the pseudo-language is English underneath, so it formats as
+ * English). In English the words keep the voice guide's own wording; in any
+ * other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { Collection } from "@galley/core/types";
@@ -33,17 +33,26 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 /**
- * "12 Mar, 14:05" in the viewer's locale and clock; the year is added when it
- * isn't this year. In another language, that language's own way of writing
- * a day and a time ("12 мар., 14:05", "3月12日 14:05").
+ * A day and a time in the app's language ("Mar 12, 02:05 PM" in English,
+ * "12 мар., 14:05", "3月12日 14:05"), or in `locale` when given; the year is
+ * added when it isn't this year.
  */
 export function absoluteTime(value: number | string | Date, locale?: string, now: number = Date.now()): string {
   const date = new Date(toMs(value));
   const thisYear = date.getFullYear() === new Date(now).getFullYear();
   const day: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) };
   const time: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
-  if (!inEnglish()) return locale ? new Intl.DateTimeFormat(locale, { ...day, ...time }).format(date) : currentIntl().formatDate(date, { ...day, ...time });
-  return `${date.toLocaleDateString(locale, day)}, ${date.toLocaleTimeString(locale, time)}`;
+  return locale ? new Intl.DateTimeFormat(locale, { ...day, ...time }).format(date) : currentIntl().formatDate(date, { ...day, ...time });
+}
+
+/** "1,234" in English, "1 234" in Russian: the app's language, whatever the browser's region. */
+export function numberText(value: number): string {
+  return currentIntl().formatNumber(value);
+}
+
+/** A day without a time ("December 7, 2026" in English with `options`), in the app's language. */
+export function dateText(value: number | string | Date, options: Intl.DateTimeFormatOptions): string {
+  return currentIntl().formatDate(new Date(toMs(value)), options);
 }
 
 /** "2 мин. назад", "вчера": the app's language's own short words for a time just past. */
@@ -175,8 +184,7 @@ export function plural(noun: string): string {
  * as each area's text moves into the catalogs.
  */
 export function count(n: number, singular: string, pluralForm: string = plural(singular)): string {
-  // The viewer's own locale for the number while the app is in English, as it always was.
-  return `${n.toLocaleString(inEnglish() ? undefined : currentLanguage())} ${n === 1 ? singular : pluralForm}`;
+  return `${numberText(n)} ${n === 1 ? singular : pluralForm}`;
 }
 
 /**
@@ -216,7 +224,7 @@ export function money(value: number | null): string {
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */
 export function compactNumber(value: number): string {
   if (!inEnglish()) return currentIntl().formatNumber(value, value < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 });
-  if (value < 10_000) return value.toLocaleString();
+  if (value < 10_000) return numberText(value);
   if (value < 1_000_000) return `${Math.round(value / 100) / 10} k`;
   return `${Math.round(value / 100_000) / 10} M`;
 }

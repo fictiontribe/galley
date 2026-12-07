@@ -10,8 +10,8 @@ import { signOut } from "@/lib/auth";
 import { useHostedInstall, useMeta } from "@/lib/stores/meta";
 import { useAccount } from "@/lib/may";
 import { api, errorShape } from "@/lib/api";
-import { formatCredits, formatUsdAsCredits, usdToCredits, useManagedAi } from "@/lib/credits";
-import { compactNumber, money } from "@/lib/format";
+import { formatUsdAsCredits, usdToCredits, useManagedAi } from "@/lib/credits";
+import { compactNumber, dateText, money, numberText } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { getQueryState, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
@@ -87,49 +87,49 @@ const SECRET_LABEL: Record<SecretName, { name: Descriptor; field: Descriptor }> 
   anthropic: {
     // i18n: App settings › Assistant: name of the key the assistant uses, over its row. API is kept as is.
     name: message({ id: "zl4bcpl2", defaultMessage: "Assistant API key" }),
-    // i18n: App settings › Assistant: screen reader name of the field for a new assistant key (written in lower case here).
+    // i18n: App settings › Assistant: screen reader name of the field for a new assistant key. API is kept as is, written as your language usually writes it.
     field: message({ id: "bv8u9xrm", defaultMessage: "New assistant api key" }),
   },
   openai: {
     // i18n: App settings › Images: name of the OpenAI key, over its row. OpenAI is a company name.
     name: message({ id: "w57molaa", defaultMessage: "OpenAI API key" }),
-    // i18n: App settings › Images: screen reader name of the field for a new OpenAI key. OpenAI is a company name (written in lower case here).
+    // i18n: App settings › Images: screen reader name of the field for a new OpenAI key. OpenAI is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "zcdjjb7b", defaultMessage: "New openai api key" }),
   },
   google: {
     // i18n: App settings › Images: name of the Google key, over its row. Google is a company name.
     name: message({ id: "l2fd1ubx", defaultMessage: "Google API key" }),
-    // i18n: App settings › Images: screen reader name of the field for a new Google key. Google is a company name (written in lower case here).
+    // i18n: App settings › Images: screen reader name of the field for a new Google key. Google is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "a57j5ahy", defaultMessage: "New google api key" }),
   },
   cloudflare: {
     // i18n: App settings: name of the Cloudflare key, over its row. Cloudflare is a company name and a host.
     name: message({ id: "a2f84jq5", defaultMessage: "Cloudflare access key" }),
-    // i18n: App settings: screen reader name of the field for a new Cloudflare key. Cloudflare is a company name (written in lower case here).
+    // i18n: App settings: screen reader name of the field for a new Cloudflare key. Cloudflare is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "ux8wmz9q", defaultMessage: "New cloudflare access key" }),
   },
   vercel: {
     // i18n: App settings: name of the Vercel key, over its row. Vercel is a company name and a host.
     name: message({ id: "tt8l5o1r", defaultMessage: "Vercel access key" }),
-    // i18n: App settings: screen reader name of the field for a new Vercel key. Vercel is a company name (written in lower case here).
+    // i18n: App settings: screen reader name of the field for a new Vercel key. Vercel is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "ri279u0k", defaultMessage: "New vercel access key" }),
   },
   fly: {
     // i18n: App settings: name of the Fly.io key, over its row. Fly.io is a company name.
     name: message({ id: "y8xfvqzf", defaultMessage: "Fly.io access key" }),
-    // i18n: App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name (written in lower case here).
+    // i18n: App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "zwiuxfxf", defaultMessage: "New fly.io access key" }),
   },
   gcp: {
     // i18n: App settings: name of the Google Cloud key file, over its row. Google Cloud is a product name.
     name: message({ id: "l2657fi2", defaultMessage: "Google Cloud key file" }),
-    // i18n: App settings: screen reader name of the field for a new Google Cloud key file. Google Cloud is a product name (written in lower case here).
+    // i18n: App settings: screen reader name of the field for a new Google Cloud key file. Google Cloud is a product name: write it as the product does, whatever the case of the English.
     field: message({ id: "p03fjs46", defaultMessage: "New google cloud key file" }),
   },
   search_data: {
     // i18n: App settings › Search data: name of the search data key, over its row. Search data is a glossary term.
     name: message({ id: "mz5qxkz2", defaultMessage: "Search data" }),
-    // i18n: App settings › Search data: screen reader name of the field for a new search data key (written in lower case here).
+    // i18n: App settings › Search data: screen reader name of the field for a new search data key (the key for the search data service), shown as “New search data”.
     field: message({ id: "w8uzvx6p", defaultMessage: "New search data" }),
   },
 };
@@ -326,7 +326,7 @@ function formatRenewDate(iso: string): string {
   const date = new Date(iso);
 
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  return dateText(date, { day: "numeric", month: "long", year: "numeric" });
 }
 
 function AiCreditsSection() {
@@ -419,7 +419,7 @@ function AiCreditsSection() {
           <div className="app-usage__totals">
             <div className="app-usage__total">
               <span className="g-eyebrow">{/* i18n: App settings › AI credits: small label over the number of credits left. Keep it short. */ intl.formatMessage({ id: "y3tfj02r", defaultMessage: "Left" })}</span>
-              <span className="app-usage__cost">{balance.leftCredits.toLocaleString()}</span>
+              <span className="app-usage__cost">{numberText(balance.leftCredits)}</span>
               <span className="app-usage__sub">
                 {intl.formatMessage(
                   // i18n: App settings › AI credits: under the credits left, about how many ordinary edits by the assistant they pay for. “~” means about.
@@ -430,17 +430,17 @@ function AiCreditsSection() {
             </div>
             <div className="app-usage__total">
               <span className="g-eyebrow">{/* i18n: App settings › AI credits: small label over the number of credits used. Keep it short. */ intl.formatMessage({ id: "cx12julx", defaultMessage: "Used" })}</span>
-              <span className="app-usage__cost">{balance.usedCredits.toLocaleString()}</span>
+              <span className="app-usage__cost">{numberText(balance.usedCredits)}</span>
               <span className="app-usage__sub">{/* i18n: App settings › AI credits: under the credits used: in the current billing period. Keep it short. */ intl.formatMessage({ id: "gjbw19kn", defaultMessage: "this period" })}</span>
             </div>
             <div className="app-usage__total">
               <span className="g-eyebrow">{/* i18n: App settings › AI credits: small label over the number of credits the plan includes. Keep it short. */ intl.formatMessage({ id: "wn7ro3bw", defaultMessage: "Included" })}</span>
-              <span className="app-usage__cost">{balance.includedCredits.toLocaleString()}</span>
+              <span className="app-usage__cost">{numberText(balance.includedCredits)}</span>
               <span className="app-usage__sub">{/* i18n: App settings › AI credits: under the credits included: they come with the Galley Cloud plan. Keep it short. */ intl.formatMessage({ id: "c4b8ea0t", defaultMessage: "with your plan" })}</span>
             </div>
             <div className="app-usage__total">
               <span className="g-eyebrow">{/* i18n: App settings › AI credits: small label over the number of credits bought on top of the plan. Keep it short. */ intl.formatMessage({ id: "uk3glzwg", defaultMessage: "Top-up" })}</span>
-              <span className="app-usage__cost">{balance.topUpCredits.toLocaleString()}</span>
+              <span className="app-usage__cost">{numberText(balance.topUpCredits)}</span>
               <span className="app-usage__sub">{/* i18n: App settings › AI credits: under the top-up number: credits bought on top of the plan. Keep it short. */ intl.formatMessage({ id: "fg6wa6c8", defaultMessage: "added credits" })}</span>
             </div>
           </div>
@@ -455,10 +455,11 @@ function AiCreditsSection() {
                 : /* i18n: App settings › AI credits: trial credits are given once and don't come back each period. */ intl.formatMessage({ id: "oaavj52n", defaultMessage: "Trial credits don’t renew." })}
               {balance.siteLimit
                 ? ` ${intl.formatMessage(
-                    /* i18n: App settings › AI credits: how much of this site's own credit limit is used. {used} is a number of credits;
-                       {limit} is the limit with its unit, such as “5,000 credits”. */
-                    { id: "s7m3v3la", defaultMessage: "Site limit: {used} of {limit} used." },
-                    { used: balance.siteLimit.usedCredits.toLocaleString(), limit: formatCredits(balance.siteLimit.limitCredits) },
+                    /* i18n: App settings › AI credits: how much of this site's own credit limit is used. {used} and {limit}
+                       are numbers of Galley AI credits, already formatted; {limitCount} is the limit as a number, for the
+                       plural. */
+                    { id: "s7m3v3la", defaultMessage: "Site limit: {used} of {limitCount, plural, one {{limit} credit} other {{limit} credits}} used." },
+                    { used: numberText(balance.siteLimit.usedCredits), limit: numberText(balance.siteLimit.limitCredits), limitCount: balance.siteLimit.limitCredits },
                   )}`
                 : ""}
             </span>
@@ -584,9 +585,15 @@ function AssistantSection({ settings }: { settings: Settings }) {
                 {managed
                   ? intl.formatMessage(
                       /* i18n: App settings › Assistant: beside a model, what it costs per million tokens (see the hint below the
-                         list) for what it reads and what it writes. {input} and {output} are numbers of Galley AI credits. */
-                      { id: "kde7qfan", defaultMessage: "{input, plural, other {# credits}} to read · {output, plural, other {# credits}} to write" },
-                      { input: usdToCredits(model.inputPrice, creditMillicents), output: usdToCredits(model.outputPrice, creditMillicents) },
+                         list) for what it reads and what it writes. {input} and {output} are numbers of Galley AI credits, already
+                         formatted; {inputCount} and {outputCount} are the same numbers, for the plurals. */
+                      { id: "kde7qfan", defaultMessage: "{inputCount, plural, other {{input} credits}} to read · {outputCount, plural, other {{output} credits}} to write" },
+                      {
+                        input: numberText(usdToCredits(model.inputPrice, creditMillicents)),
+                        inputCount: usdToCredits(model.inputPrice, creditMillicents),
+                        output: numberText(usdToCredits(model.outputPrice, creditMillicents)),
+                        outputCount: usdToCredits(model.outputPrice, creditMillicents),
+                      },
                     )
                   : intl.formatMessage(
                       /* i18n: App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for
@@ -1199,7 +1206,7 @@ function Totals({ label, totals, managed, creditMillicents }: { label: string; t
 function DayBars({ days, managed, creditMillicents }: { days: UsageSummary["days"]; managed: boolean; creditMillicents: number }) {
   const intl = useIntl();
   const max = Math.max(0.0001, ...days.map((day) => day.cost ?? 0));
-  const label = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const label = (date: string) => dateText(new Date(`${date}T12:00:00`), { day: "numeric", month: "short" });
   return (
     <figure className="app-bars">
       <figcaption className="g-eyebrow">{/* i18n: App settings › Usage: small label over a bar chart of the last 14 days. Keep it short. */ intl.formatMessage({ id: "q2lmt2bc", defaultMessage: "Last 14 days" })}</figcaption>
@@ -1215,7 +1222,7 @@ function DayBars({ days, managed, creditMillicents }: { days: UsageSummary["days
         {days.map((day) => {
           const height = day.cost ? Math.max(3, (day.cost / max) * 100) : 0;
           const formatted = managed ? formatUsdAsCredits(day.cost, creditMillicents) : money(day.cost);
-          const barText = day.cost ? (managed ? usdToCredits(day.cost, creditMillicents).toLocaleString() : money(day.cost)) : "";
+          const barText = day.cost ? (managed ? numberText(usdToCredits(day.cost, creditMillicents)) : money(day.cost)) : "";
           return (
             <div
               key={day.date}
@@ -1340,7 +1347,7 @@ function UsageSection() {
                     <th scope="row" className="g-mono">
                       {row.model}
                     </th>
-                    <td>{row.requests.toLocaleString()}</td>
+                    <td>{numberText(row.requests)}</td>
                     <td>{compactNumber(row.inputTokens)}</td>
                     <td>{compactNumber(row.outputTokens)}</td>
                     <td>{managed ? formatUsdAsCredits(row.cost, creditMillicents) : money(row.cost)}</td>

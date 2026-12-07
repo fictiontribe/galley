@@ -2,8 +2,8 @@
  * Managed AI credits helpers for the web UI: converting USD list prices and
  * usage figures into whole Galley AI credits when `meta.ai.managed` is enabled.
  */
-import { currentIntl, currentLanguage } from "./intl";
-import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
+import { numberText } from "./format";
+import { currentIntl } from "./intl";
 import { useMeta } from "./stores/meta";
 
 export const DEFAULT_CREDIT_MILLICENTS = 250;
@@ -37,12 +37,6 @@ export function usdToCredits(usd: number, creditMillicents = DEFAULT_CREDIT_MILL
   return Math.ceil(millicents / unit);
 }
 
-/** A number in a credit line: in the viewer's own locale while the app is in English, as it always was; else in the app's language. */
-function creditNumber(value: number): string {
-  const language = currentLanguage();
-  return language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE ? value.toLocaleString() : currentIntl().formatNumber(value);
-}
-
 /** "42 credits", "1 credit", "1,250 credits". */
 export function formatCredits(credits: number): string {
   const value = Number.isFinite(credits) ? Math.max(0, Math.round(credits)) : 0;
@@ -50,7 +44,7 @@ export function formatCredits(credits: number): string {
   return currentIntl().formatMessage(
     // i18n: An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”. {credits} is the number, already formatted; {count} picks the plural.
     { id: "l7qf5lrf", defaultMessage: "{count, plural, one {{credits} credit} other {{credits} credits}}" },
-    { count: value, credits: creditNumber(value) },
+    { count: value, credits: numberText(value) },
   );
 }
 
@@ -84,7 +78,7 @@ export function formatPriceStringAsCredits(priceText: string, creditMillicents =
         : currentIntl().formatMessage(
             // i18n: A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} and {high} are the numbers, already formatted; {dash} is the dash between them; {count} (the higher number) picks the plural.
             { id: "qrvopg0j", defaultMessage: "{count, plural, one {{low}{dash}{high} credit} other {{low}{dash}{high} credits}}" },
-            { count: high, low: creditNumber(low), high: creditNumber(high), dash },
+            { count: high, low: numberText(low), high: numberText(high), dash },
           );
 
     return priceText.replace(rangePattern, replacement);
