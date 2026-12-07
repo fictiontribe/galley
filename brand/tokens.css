@@ -26,6 +26,7 @@
      @fontsource-variable/figtree      → import "@fontsource-variable/figtree/wght.css"
      @fontsource/ibm-plex-mono         → import "@fontsource/ibm-plex-mono/400.css"
                                           + "@fontsource/ibm-plex-mono/500.css"
+     Cyrillic (ru, uk)                 → import "brand/fonts/cyrillic.css" after them
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
