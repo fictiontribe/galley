@@ -18,6 +18,7 @@ afterEach(async () => {
   page = null;
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 /** The lib/intl the rendered app uses (renderApp loads the app's modules fresh, and this is the same copy). */
@@ -242,6 +243,22 @@ describe("a language whose words don't arrive", () => {
     await until(() => expect(document.documentElement.lang).toBe("ru"));
     expect(languageSelect().value).toBe("ru");
     expect(told).toHaveLength(2);
+  });
+});
+
+describe("opening in a language whose words are on their way", () => {
+  it("asks for /api/meta meanwhile, not once they are in", async () => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru"]);
+    const server = await startServer({ mode: "local" });
+    let arrive: (file: unknown) => void = () => undefined;
+    page = await renderApp(server, "/settings", async () => (await intlOfApp()).setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve))));
+    await until(() => expect(server.log.some((entry) => entry.method === "GET" && entry.path === "/api/meta")).toBe(true));
+    expect(document.querySelector('[aria-label="Loading"]')).not.toBeNull();
+    expect(document.querySelector("#language")).toBeNull();
+    const { act } = await import("react");
+    await act(async () => arrive({}));
+    await until(() => languageSelect());
+    expect(document.documentElement.lang).toBe("ru");
   });
 });
 

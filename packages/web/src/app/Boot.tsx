@@ -39,10 +39,31 @@ export function BootSkeleton() {
   );
 }
 
+let begun: Promise<void> | null = null;
+
 /**
- * Loads /api/meta before anything else renders (the brand and the session
- * live there), hands off a `?token=`, sends signed-out visitors to /login and
- * starts the event stream once signed in.
+ * Hands off a `?token=`, then asks for /api/meta; later calls wait on the
+ * first. App calls it as it first renders, so the request is on its way while
+ * the starting language's words load.
+ */
+export function beginBoot(): Promise<void> {
+  begun ??= (async () => {
+    // A one-time link's code leaves the address bar before anything else happens; its page picks it up.
+    if (linkKindAt(window.location.pathname)) takeLinkCode();
+    const token = takeTokenFromUrl();
+    // On /setup the code is a hosted install's one-time setup code, not a
+    // session: kept in memory for the setup screens, never exchanged.
+    if (token && window.location.pathname === SETUP_PATH) setSetupCode(token);
+    else if (token) await exchangeToken(token);
+    void useMeta.getState().load();
+  })();
+  return begun;
+}
+
+/**
+ * Waits for /api/meta before anything else renders (the brand and the
+ * session live there), sends signed-out visitors to /login and starts the
+ * event stream once signed in.
  */
 export function Boot({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -51,22 +72,8 @@ export function Boot({ children }: { children: ReactNode }) {
   const [tokenChecked, setTokenChecked] = useState(false);
 
   useEffect(() => {
-    // A one-time link's code leaves the address bar before anything else happens; its page picks it up.
-    if (linkKindAt(window.location.pathname)) takeLinkCode();
-    const token = takeTokenFromUrl();
-    // On /setup the code is a hosted install's one-time setup code, not a
-    // session: kept in memory for the setup screens, never exchanged.
-    if (token && window.location.pathname === SETUP_PATH) {
-      setSetupCode(token);
-      setTokenChecked(true);
-      void load();
-      return;
-    }
-    void (token ? exchangeToken(token) : Promise.resolve(true)).then(() => {
-      setTokenChecked(true);
-      void load();
-    });
-  }, [load]);
+    void beginBoot().then(() => setTokenChecked(true));
+  }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
