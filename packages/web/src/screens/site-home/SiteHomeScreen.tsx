@@ -12,7 +12,7 @@ import { useSite } from "@/lib/stores/site";
 import { keys } from "@/lib/sync";
 import { Button, EmptyState, ErrorState, Kbd, Skeleton, buttonClass } from "@/ui";
 import { useDeployStatus, useDeployUi } from "@/features/deploy/useDeploy";
-import { useMay } from "@/lib/may";
+import { useMay, useShows } from "@/lib/may";
 import { useManagedAi } from "@/lib/credits";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
 import { useAssistantReady } from "@/features/forms/file/assistant";
@@ -137,6 +137,7 @@ function Section({ title, action, children, id }: { title: string; action?: Reac
 
 function PendingSection({ siteId }: { siteId: string }) {
   const intl = useIntl();
+  const showsHistory = useShows()("history");
   const { changes, status, error, refresh } = useChanges();
   const navigate = useNavigate();
   const mayPublish = useMay()("POST /api/sites/:siteId/publish");
@@ -243,11 +244,13 @@ function PendingSection({ siteId }: { siteId: string }) {
         </>
       )}
       {/* When the site was last published is the status bar's, just below. */}
-      <p className="app-section__foot">
-        <Link className="g-link" to={`/sites/${siteId}/history`}>
-          {/* i18n: Site home: link to Version history, the list of published versions. Version history is a glossary term. */ intl.formatMessage({ id: "mczy5imz", defaultMessage: "Version history" })}
-        </Link>
-      </p>
+      {showsHistory ? (
+        <p className="app-section__foot">
+          <Link className="g-link" to={`/sites/${siteId}/history`}>
+            {/* i18n: Site home: link to Version history, the list of published versions. Version history is a glossary term. */ intl.formatMessage({ id: "mczy5imz", defaultMessage: "Version history" })}
+          </Link>
+        </p>
+      ) : null}
     </Section>
   );
 }

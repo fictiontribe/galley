@@ -95,6 +95,17 @@ describe("a custom role", () => {
     expect(page?.text()).not.toContain(NOT_YOURS);
   });
 
+  it("offers no way from Site home to a screen it doesn't show", async () => {
+    const historyLink = (base: string) => document.querySelector(`main a[href="${base}/history"]`);
+    const shown = await openAs({ customRole: WRITERS });
+    await until(() => expect(historyLink(shown.base)).not.toBeNull());
+    await page?.unmount();
+    const hidden = await openAs({ customRole: { ...WRITERS, screens: ["media"] } });
+    await until(() => expect(document.querySelector(`nav.app-sidebar a[href^="${hidden.base}/c/"]`)).not.toBeNull());
+    await settle();
+    expect(historyLink(hidden.base)).toBeNull();
+  });
+
   it("shows the inbox with Forms", async () => {
     const { base } = await openAs({ customRole: { ...WRITERS, screens: ["forms"] } }, "/inbox");
     await until(() => expect(document.querySelector(`nav.app-sidebar a[href="${base}/forms"]`)?.getAttribute("aria-current")).toBe("page"));
