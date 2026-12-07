@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { requestLeave } from "@/lib/leaveGuard";
 import type { SearchHit } from "@galley/core/types";
 import type { ApiRouteKey } from "@galley/core/api";
+import { isSidebarItemId, type SidebarItemId } from "@galley/core/install/accounts";
 import { useAccount, useMay } from "@/lib/may";
+import { useEffectiveSidebar } from "@/lib/stores/sidebar";
 import { api } from "@/lib/api";
 import { collectionIcon, visibleCollections } from "@/lib/collections";
 import { collectionNouns, count } from "@/lib/format";
@@ -37,6 +39,8 @@ interface Command {
   run: () => void;
   /** The route this command exists to reach: left out for someone who may not call it. */
   route?: ApiRouteKey;
+  /** Sidebar section this command belongs to: left out when disallowed by the user's role policy. */
+  sidebarItem?: SidebarItemId;
 }
 
 const THEME_ICON: Record<ThemeSetting, IconName> = { light: "sun", dark: "moon", system: "theme-system" };
@@ -118,6 +122,7 @@ export function CommandPalette() {
   const { hits, searching } = useSearch(open ? siteId : null, query);
   const may = useMay();
   const account = useAccount();
+  const effectiveSidebar = useEffectiveSidebar();
   const hasHost = useHasHost(siteId);
   const theme = useUi((s) => s.theme);
 
@@ -145,24 +150,40 @@ export function CommandPalette() {
   const commands = useMemo<Command[]>(() => {
     const go = (to: string) => () => navigate(to);
     const list: Command[] = [];
+    const disallowed = new Set<SidebarItemId>(effectiveSidebar.disallowed);
+    const allowedCollections = effectiveSidebar.allowedCollections;
     if (siteId && detail) {
       const base = `/sites/${siteId}`;
-      list.push({ id: "home", group: "Go to", label: "Site home", icon: "home", run: go(base) });
-      for (const collection of visibleCollections(detail.model).filter((candidate) => !isKitFile(candidate))) {
+      list.push({ id: "home", group: "Go to", label: "Site home", icon: "home", run: go(base), sidebarItem: "home" });
+      if (!disallowed.has("content")) {
+        for (const collection of visibleCollections(detail.model).filter(
+          (candidate) => !isKitFile(candidate) && (allowedCollections === null || allowedCollections.includes(candidate.id)),
+        )) {
+          list.push({
+            id: `c-${collection.id}`,
+            group: "Go to",
+            label: collection.label,
+            hint: collection.kind === "entries" ? count(collection.count, collection.singular, collectionNouns(collection).many) : undefined,
+            icon: collectionIcon(collection),
+            run: go(`${base}/c/${encodeURIComponent(collection.id)}`),
+            sidebarItem: "content",
+          });
+        }
+      }
+      list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`), sidebarItem: "media" });
+      for (const screen of siteScreens(may, hasHost)) {
+        const sidebarItem: SidebarItemId | undefined = screen.id === "plugins" ? "settings" : isSidebarItemId(screen.id) ? screen.id : undefined;
         list.push({
-          id: `c-${collection.id}`,
+          id: `site-${screen.id}`,
           group: "Go to",
-          label: collection.label,
-          hint: collection.kind === "entries" ? count(collection.count, collection.singular, collectionNouns(collection).many) : undefined,
-          icon: collectionIcon(collection),
-          run: go(`${base}/c/${encodeURIComponent(collection.id)}`),
+          label: screen.fullName ?? screen.label,
+          hint: screen.hint,
+          icon: screen.icon,
+          run: go(screenHref(screen, siteId)),
+          sidebarItem,
         });
       }
-      list.push({ id: "media", group: "Go to", label: "Media", icon: "image", run: go(`${base}/media`) });
-      for (const screen of siteScreens(may, hasHost)) list.push({ id: `site-${screen.id}`, group: "Go to", label: screen.fullName ?? screen.label, hint: screen.hint, icon: screen.icon, run: go(screenHref(screen, siteId)) });
-      list.push(
-        { id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`) },
-      );
+      list.push({ id: "proof", group: "Actions", label: "Open the proof", hint: count(pending, "change"), icon: "proof", run: go(`${base}/proof`), sidebarItem: "proof" });
       if (pending > 0) list.push({ id: "publish", group: "Actions", label: "Publish changes", hint: count(pending, "change"), icon: "publish", run: () => setPublishOpen(true), route: "POST /api/sites/:siteId/publish" });
       if (previewState === "ready") {
         list.push(
@@ -172,7 +193,7 @@ export function CommandPalette() {
       } else list.push({ id: "start", group: "Actions", label: "Start preview", icon: "play", run: () => void runPreview(siteId, "start") });
       list.push(
         { id: "ask", group: "Actions", label: "Ask the assistant", icon: "chat", run: go(`${base}/edit`) },
-        { id: "import-wordpress", group: "Actions", label: "Bring your WordPress site", hint: "Posts, pages and images as changes to check", icon: "download", run: go(`${base}/import`) },
+        { id: "import-wordpress", group: "Actions", label: "Bring your WordPress site", hint: "Posts, pages and images as changes to check", icon: "download", run: go(`${base}/import`), sidebarItem: "content" },
       );
       // A hosted install never makes other installs.
       if (!hosted) {
@@ -193,7 +214,7 @@ export function CommandPalette() {
       if (account) list.push({ id: "account", group: "Go to", label: "Your account", hint: "Name, e-mail and password", icon: "person", run: go("/account") });
       if (!siteId) list.push({ id: "site", group: "Go to", label: "The site", icon: "folder-site", run: go("/") });
       list.push(...themeRows(theme));
-      return list.filter((command) => !command.route || may(command.route));
+      return list.filter((command) => (!command.route || may(command.route)) && (!command.sidebarItem || !disallowed.has(command.sidebarItem)));
     }
     list.push(
       { id: "sites", group: "Go to", label: "All sites", icon: "sites", run: go("/") },
@@ -212,7 +233,7 @@ export function CommandPalette() {
     list.push({ id: "add-sites", group: "Actions", label: "Add sites from a folder", icon: "sites", run: go("/?open=sites") });
     list.push(...themeRows(theme));
     return list;
-  }, [siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, theme, hasHost]);
+  }, [siteId, detail, sites, groups, pending, previewState, navigate, runPreview, setPublishOpen, hosted, account, may, theme, effectiveSidebar, hasHost]);
 
   const visible = useMemo(() => {
     const others = query.trim() ? commands.filter((command) => command.group !== "Sites" && matches(command.label, query)) : commands.filter((command) => command.group !== "Sites");

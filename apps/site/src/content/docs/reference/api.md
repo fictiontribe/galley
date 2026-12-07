@@ -411,16 +411,21 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | `GET /api/account` | The signed-in person. | — | `AccountSession` | Any signed-in person |
 | `PATCH /api/account` | Change your own name, e-mail or the language the editor shows you; only a different e-mail needs `password` (your current one). | `{ name?, email?, password?, language? }` | `AccountSession` | Any signed-in person |
 | `POST /api/account/password` | Change your own password. | `{ current, next }` | `Ok` | Any signed-in person |
+| `PATCH /api/account/sidebar` | Save the signed-in person's own sidebar customization (mode, item order, hidden items, and saved custom modes). | `UserSidebarPreference` | `UserSidebarPreference` | Any signed-in person |
 | `POST /api/account/identity/remove` | From a recovery session (the link `serve --reset-password` makes) on an account that signs in through the identity provider, with passwords on: stop signing in through it, and sign in with this password instead. | `{ password }` | `Ok` | Any signed-in person |
 | `POST /api/auth/oidc/link` | Where an identity provider is set up and passwords are on: start linking your own account to it, with your current password. | `{ password }` | `{ url }` | Any signed-in person |
 | `GET /api/auth/oidc/link/pending` | Who the provider signed in for the link you started, to confirm: their e-mail (only when the provider confirmed it), else their name and subject. | — | `PendingLinkView` | Any signed-in person |
 | `POST /api/auth/oidc/link/confirm` | Connect (or cancel) the link waiting. | `{ connect }` | `Ok` | Any signed-in person |
 | `GET /api/people` | Everyone with an account (role, switched off or not, when they last signed in), the open invitations, and whether this server e-mails links (it needs outgoing e-mail and its public address both set). With the server's access token, where an identity provider is set up: `OperatorPeople` (ids, roles, switched off, subjects; no names or e-mails). | — | `People` | Owners |
 | `GET /api/people/by-identity` | The server's access token only, where an identity provider is set up: the account with this subject at the provider (id, role, switched off), or 404. | `?subject` | `Pick<OperatorAccount, "id" \| "role" \| "disabled">` | The server's access token |
-| `POST /api/people/invitations` | Invite someone. | `{ email, role }` | `{ invitation, link }` | Owners |
+| `POST /api/people/invitations` | Invite someone. | `{ email, role, customRoleId?, customRoleName?, sidebarPolicy? }` | `{ invitation, link }` | Owners |
 | `DELETE /api/people/tombstones/:removedId` | Let a removed person back: their subject is taken off the list of removed accounts, so they may sign in through the identity provider again (as a new account) or be linked. | — | `Ok` | Owners |
 | `DELETE /api/people/invitations/:invitationId` | Take an invitation back: its link stops working. | — | `Ok` | Owners |
-| `PATCH /api/people/:accountId` | Change someone's role or e-mail, or switch their account off or on. | `{ role?, disabled?, email? }` | `Account` | Owners |
+| `PATCH /api/people/:accountId` | Change someone's role or e-mail, or switch their account off or on. | `{ role?, disabled?, email?, customRoleId?, customRoleName?, sidebarPolicy? }` | `Account` | Owners |
+| `GET /api/roles` | Custom roles configured on this install and the built-in workspace presets. | — | `{ roles, presets }` | Any signed-in person |
+| `POST /api/roles` | Create a custom role (owner only). | `CustomRoleInput` | `CustomRole` | Owners |
+| `PATCH /api/roles/:roleId` | Update a custom role and keep assigned accounts' base roles in sync (owner only). | `CustomRolePatch` | `CustomRole` | Owners |
+| `DELETE /api/roles/:roleId` | Delete a custom role, reverting assigned accounts to their built-in base role (owner only). | — | `Ok` | Owners |
 | `DELETE /api/people/:accountId` | Remove an account. | — | `Ok` | Owners |
 | `POST /api/people/:accountId/password-link` | A link for someone to choose a new password (they forgot it). | — | `OneTimeLink` | Owners |
 | `POST /api/people/:accountId/sign-out` | Sign one person out of every browser. | — | `Ok` | Owners |

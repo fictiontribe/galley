@@ -20,6 +20,19 @@ import { z } from "zod";
 import { GalleyError } from "../errors";
 import { isAppLanguage, type AppLanguage } from "../app-language";
 import type { AccountRole } from "./accounts";
+import {
+  MAX_COLLECTION_IDS,
+  MAX_CUSTOM_ROLES,
+  MAX_SAVED_SIDEBAR_MODES,
+  ROLE_DESCRIPTION_MAX,
+  ROLE_NAME_MAX,
+  SAVED_MODE_NAME_MAX,
+  SIDEBAR_ITEM_IDS,
+  SIDEBAR_PRESET_IDS,
+  type CustomRole,
+  type RoleSidebarPolicy,
+  type UserSidebarPreference,
+} from "./roles";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
@@ -72,6 +85,14 @@ export interface StoredAccount {
   identity?: { issuer: string; subject: string };
   /** The provider's time (ms) of this subject's last back-channel logout: a sign-in whose ID token is from before it is refused. */
   providerLogoutAt?: number;
+  /** Assigned custom role id from `install.customRoles`, if any. */
+  customRoleId?: string | null;
+  /** Optional custom role display name override (e.g. pushed from Galley Cloud). */
+  customRoleName?: string | null;
+  /** Optional direct sidebar policy override (e.g. pushed from Galley Cloud). */
+  sidebarPolicy?: RoleSidebarPolicy | null;
+  /** Per-user saved sidebar order, hidden items, active mode, and saved custom modes. */
+  sidebarPreference?: UserSidebarPreference | null;
   /** The language they chose for the editor's own screens. Absent: none chosen, the app follows the browser. */
   language?: AppLanguage;
 }
@@ -103,6 +124,12 @@ export interface StoredLink {
   email: string;
   /** Invitations: the role the new account gets. */
   role: AccountRole | null;
+  /** Invitations: optional custom role id assigned to the new account. */
+  customRoleId?: string | null;
+  /** Invitations: optional custom role display name override. */
+  customRoleName?: string | null;
+  /** Invitations: optional direct sidebar policy override. */
+  sidebarPolicy?: RoleSidebarPolicy | null;
   /** New-password links: whose password it sets. */
   accountId: string | null;
   /** The account that made it; null: nobody in the app ("forgot my password", or `serve --reset-password`). */
@@ -150,6 +177,8 @@ export interface InstallStateFile {
   providerLogouts: StoredProviderLogout[];
   /** When the install first started with passwords off (ms): a session from before it, other than the provider's, is never read again. */
   oidcOnlySince: number | null;
+  /** Custom roles defined on this install (optional in older state files; normalized to `[]`). */
+  customRoles?: CustomRole[];
 }
 
 const SiteRecordSchema = z.object({
@@ -194,6 +223,41 @@ const SPENT_CODES_KEPT = 50;
 
 const ROLE = z.enum(["owner", "editor", "contributor"]);
 const ID = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const SidebarItemSchema = z.enum(SIDEBAR_ITEM_IDS);
+const SidebarPresetOrCustomSchema = z.enum([...SIDEBAR_PRESET_IDS, "custom"]);
+const RoleSidebarPolicySchema = z.object({
+  preset: SidebarPresetOrCustomSchema,
+  allowedItems: z.array(SidebarItemSchema).min(1).max(SIDEBAR_ITEM_IDS.length),
+  defaultOrder: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length).optional(),
+  defaultHidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length).optional(),
+  allowedCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).nullable().optional(),
+  allowCustomizeSidebar: z.boolean(),
+});
+const CustomRoleSchema = z.object({
+  id: ID,
+  name: z.string().min(1).max(ROLE_NAME_MAX),
+  description: z.string().max(ROLE_DESCRIPTION_MAX),
+  baseRole: ROLE,
+  sidebar: RoleSidebarPolicySchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+const CustomSidebarModeSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().min(1).max(SAVED_MODE_NAME_MAX),
+  order: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
+  hidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
+  collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
+  hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
+});
+const UserSidebarPreferenceSchema = z.object({
+  mode: z.string().min(1).max(64),
+  order: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
+  hidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
+  collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
+  hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
+  savedModes: z.array(CustomSidebarModeSchema).max(MAX_SAVED_SIDEBAR_MODES).optional(),
+});
 const AccountSchema = z.object({
   id: ID,
   name: z.string().max(200),
@@ -208,6 +272,10 @@ const AccountSchema = z.object({
   sessionsValidAfter: z.number(),
   identity: z.object({ issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255) }).optional(),
   providerLogoutAt: z.number().optional(),
+  customRoleId: ID.nullable().optional(),
+  customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
+  sidebarPolicy: RoleSidebarPolicySchema.nullable().optional(),
+  sidebarPreference: UserSidebarPreferenceSchema.nullable().optional(),
   // One that isn't a language the app has (a hand edit, or one since dropped) reads as none: never a reason not to start.
   language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
 });
@@ -217,6 +285,9 @@ const LinkSchema = z.object({
   codeSha256: z.string().regex(/^[0-9a-f]{64}$/),
   email: z.string().max(320),
   role: ROLE.nullable(),
+  customRoleId: ID.nullable().optional(),
+  customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
+  sidebarPolicy: RoleSidebarPolicySchema.nullable().optional(),
   accountId: ID.nullable(),
   createdBy: ID.nullable(),
   madeBy: z.literal("server").optional(),
@@ -244,6 +315,7 @@ const StateSchema = z.object({
     .max(TOMBSTONES_KEPT),
   providerLogouts: z.array(z.object({ issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255), at: z.number() })).max(PROVIDER_LOGOUTS_KEPT),
   oidcOnlySince: z.number().nullable(),
+  customRoles: z.array(CustomRoleSchema).max(MAX_CUSTOM_ROLES).optional().default([]),
 });
 
 function folderOf(home: string, site: InstallSiteRecord | null): string {
