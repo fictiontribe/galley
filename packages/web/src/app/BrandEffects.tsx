@@ -1,6 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import faviconUrl from "@brand/logo/favicon.svg?url";
 import { api } from "@/lib/api";
+import { currentLanguage, subscribeLanguage } from "@/lib/intl";
+import { textDirection } from "@/lib/language";
+import { accountOf } from "@/lib/may";
 import { setQueryData } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { keys } from "@/lib/sync";
@@ -9,10 +12,13 @@ import { shownTheme, themeKeeper } from "@/lib/theme";
 import { useDocumentTitle } from "./title";
 import { followSettingsTheme, usePrintOnPaper, useSystemDark, useThemeFromOtherWindows } from "./theme";
 import { useLookOnPage } from "./look";
+import { followSavedLanguage, followSettingsLanguage } from "./language";
 
 /**
  * Applies the appearance (data-theme: light, dark or the system's), the
- * theme (app/look.ts), the favicon and the title to the document. A
+ * theme (app/look.ts), the language (`lang`, `dir`), the favicon and the
+ * title to the document, and follows the language a hosted install keeps on
+ * the signed-in person's account. A
  * white-label brand's accent is not set here on its own: it is the
  * built-in themes' pencil (core themes/builtin.ts), so it arrives with the
  * theme and the two never fight over the same properties.
@@ -23,7 +29,22 @@ export function BrandEffects() {
   const theme = useUi((s) => s.theme);
   const systemDark = useSystemDark();
   const syncedStart = useRef(false);
+  const language = useSyncExternalStore(subscribeLanguage, currentLanguage);
+  // Undefined: no account to follow (local mode, signed out, or a hosted install from before accounts).
+  const accountLanguage = useMeta((s) => {
+    const account = accountOf(s.meta);
+    return account ? (account.language ?? null) : undefined;
+  });
   useDocumentTitle();
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = textDirection(language);
+  }, [language]);
+
+  useEffect(() => {
+    if (accountLanguage !== undefined) followSavedLanguage(accountLanguage);
+  }, [accountLanguage]);
 
   useLayoutEffect(() => {
     let activeTheme = theme;
@@ -63,6 +84,7 @@ export function BrandEffects() {
         .then((settings) => {
           setQueryData(keys.settings(), settings);
           followSettingsTheme(settings);
+          followSettingsLanguage(settings);
         })
         .catch(() => undefined)
         .finally(() => (inflight = false));

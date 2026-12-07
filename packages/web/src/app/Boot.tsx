@@ -16,11 +16,12 @@ import { useSites } from "@/lib/stores/sites";
 import { keys, startSync } from "@/lib/sync";
 import { ErrorState, Skeleton } from "@/ui";
 import { followSettingsTheme } from "./theme";
+import { followSettingsLanguage } from "./language";
 
 const FORBIDDEN_RELOAD_MS = 5_000;
 
-/** The frame's silhouette while the app finds its server. */
-function BootSkeleton() {
+/** The frame's silhouette while the app finds its server (or, opening in another language, while its words load). */
+export function BootSkeleton() {
   return (
     <div className="g-app app-frame" aria-busy="true" aria-label="Loading">
       <div className="g-sidebar app-sidebar">
@@ -110,6 +111,7 @@ export function Boot({ children }: { children: ReactNode }) {
         setQueryData(keys.settings(), settings);
         // Local mode: the saved theme is the computer's. Hosted: it is where a browser starts, until its person chooses.
         followSettingsTheme(settings);
+        followSettingsLanguage(settings);
       })
       .catch(() => undefined);
   }, [authenticated]);
