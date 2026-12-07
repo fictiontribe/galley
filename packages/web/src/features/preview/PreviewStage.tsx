@@ -1,13 +1,16 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { cx } from "@/ui";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { useIntl } from "react-intl";
+import { fitSheet } from "./fit";
 
 export interface SheetProps {
   frameRef: RefObject<HTMLIFrameElement | null>;
   /** Address the frame starts at. Later moves go through the frame's own location, so this is read once. */
   src: string;
   title: string;
-  /** Pixel width of the page, or null for the full width of the table. */
-  width: number | null;
+  /** Pixel width the page is drawn at. */
+  width: number;
+  /** Draw it wider when the table has the room (the desktop layout). */
+  grow?: boolean;
   caption?: ReactNode;
   /** The frame finished loading a page (the host greets its overlay then). */
   onLoad?: () => void;
@@ -19,17 +22,50 @@ export interface SheetProps {
   name: string;
   /** Shown over the page (a page that couldn't be drawn); the frame stays loaded underneath. */
   cover?: ReactNode;
+  /** How much the page is shrunk to fit, each time that changes (the overlay draws its controls that much larger). */
+  onScale?: (scale: number) => void;
 }
 
-/** One page on the proofing table: the site's own page in a frame, set like a sheet. */
-export function Sheet({ frameRef, src, title, width, caption, onLoad, name, cover }: SheetProps) {
+/** The content box of `element`, kept current. */
+function useRoom(element: RefObject<HTMLElement | null>): { width: number; height: number } | null {
+  const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const target = element.current;
+    if (!target) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setRoom({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [element]);
+  return room;
+}
+
+/** One page on the proofing table: the site's own page in a frame, set like a sheet, shrunk to fit. */
+export function Sheet({ frameRef, src, title, width, grow, caption, onLoad, name, cover, onScale }: SheetProps) {
   const [initial] = useState(src);
+  const table = useRef<HTMLDivElement>(null);
+  const room = useRoom(table);
+  const fit = room ? fitSheet(width, room, grow) : null;
+  const scale = fit?.scale;
+  useEffect(() => {
+    if (scale !== undefined) onScale?.(scale);
+    // The callback is the pane's; only a new scale is news.
+  }, [scale]);
   return (
     <div className="preview-side">
       {caption ? <p className="g-eyebrow preview-side__caption">{caption}</p> : null}
-      <div className="g-preview preview-table">
-        <div className={cx("g-preview__frame g-crop preview-sheet", width !== null && "preview-sheet--fixed")} style={width !== null ? { inlineSize: width } : undefined}>
-          <iframe ref={frameRef} name={name} className="preview-sheet__iframe" src={initial} title={title} onLoad={onLoad} />
+      <div ref={table} className="g-preview preview-table">
+        <div className="g-preview__frame g-crop preview-sheet" style={fit ? { inlineSize: fit.width * fit.scale, blockSize: fit.height * fit.scale } : undefined}>
+          <iframe
+            ref={frameRef}
+            name={name}
+            className="preview-sheet__iframe"
+            src={initial}
+            title={title}
+            onLoad={onLoad}
+            style={fit ? { inlineSize: fit.width, blockSize: fit.height, transform: fit.scale < 1 ? `scale(${fit.scale})` : undefined } : undefined}
+          />
         </div>
         {cover ? <div className="app-preview-state preview-cover">{cover}</div> : null}
       </div>
@@ -42,6 +78,7 @@ const clamp = (value: number) => Math.min(0.8, Math.max(0.2, value));
 
 /** The divider between the live and proposed pages: drag it, or use ←/→ (Home/End for the ends). */
 export function Divider({ ratio, onRatio, stage }: { ratio: number; onRatio: (ratio: number) => void; stage: RefObject<HTMLDivElement | null> }) {
+  const intl = useIntl();
   const dragging = useRef(false);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -73,11 +110,13 @@ export function Divider({ ratio, onRatio, stage }: { ratio: number; onRatio: (ra
       className="preview-divider"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Live site and proposed page"
+      // i18n: Screen reader name of the divider between the live site and the page with the person's changes, in the side-by-side preview.
+      aria-label={intl.formatMessage({ id: "d9d5unrg", defaultMessage: "Live site and proposed page" })}
       aria-valuemin={20}
       aria-valuemax={80}
       aria-valuenow={Math.round(ratio * 100)}
-      aria-valuetext={`Live site ${Math.round(ratio * 100)}%`}
+      // i18n: What screen readers say for the side-by-side preview's divider: how much of the width the live site takes. {share} is a percentage, such as 50%.
+      aria-valuetext={intl.formatMessage({ id: "kv49ozuk", defaultMessage: "Live site {share, number, percent}" }, { share: Math.round(ratio * 100) / 100 })}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

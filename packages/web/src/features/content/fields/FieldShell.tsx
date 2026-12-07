@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useIntl } from "react-intl";
 import type { Field as FieldDef, FieldPath } from "@galley/core/types";
 import { FieldFrameAdditions, FieldHeaderAdditions, FieldNoticeAdditions } from "@/additions/places";
 import { Field, ProofMark } from "@/ui";
@@ -24,22 +25,24 @@ export interface FieldShellProps {
 
 /** A required marker people can see and screen readers say. */
 export function RequiredMark() {
+  const intl = useIntl();
   return (
     <>
       <span className="app-required" aria-hidden="true">
         *
       </span>
-      <span className="g-sr"> (required)</span>
+      <span className="g-sr"> {/* i18n: Read by screen readers after a field's name when it must be filled in. */ intl.formatMessage({ id: "kxjfd012", defaultMessage: "(required)" })}</span>
     </>
   );
 }
 
 function SaveNote({ path }: { path: FieldPath }) {
+  const intl = useIntl();
   const state = useSaveState(path);
   if (!state) return null;
   return (
     <span className={`app-save-note app-save-note--${state}`} aria-hidden="true">
-      {state === "saving" ? "Saving…" : "Saved"}
+      {state === "saving" ? /* i18n: Beside a field's name while its change is being saved. Short. */ intl.formatMessage({ id: "idqu5lh3", defaultMessage: "Saving…" }) : /* i18n: Beside a field's name once its change is saved. Short. */ intl.formatMessage({ id: "axdz7pb1", defaultMessage: "Saved" })}
     </span>
   );
 }
@@ -49,6 +52,7 @@ function SaveNote({ path }: { path: FieldPath }) {
  * engine's refusal wins over validation errors; warnings sit with the hint.
  */
 export function FieldShell({ field, path, children, showKey, group, id, note, className, tools }: FieldShellProps) {
+  const intl = useIntl();
   const { siteId, entryPath, i18nRef, store } = useForm();
   const refusal = useRefusal(path);
   const issues = useIssues(path);
@@ -88,7 +92,7 @@ export function FieldShell({ field, path, children, showKey, group, id, note, cl
         </>
       }
       fieldKey={showKey ? field.key : undefined}
-      edited={edits > 0 ? (kind === "added" ? "New" : "Edited") : undefined}
+      edited={edits > 0 ? (kind === "added" ? "new" : "edited") : undefined}
       error={error}
       hint={hint}
       aside={
@@ -104,15 +108,18 @@ export function FieldShell({ field, path, children, showKey, group, id, note, cl
         {sourceText && i18nRef ? (
           <div className="i18n-field-ref">
             <div className="i18n-field-ref__head">
-              <span className="i18n-field-ref__label">Original ({i18nRef.sourceLocale.toUpperCase()})</span>
+              <span className="i18n-field-ref__label">
+                {/* i18n: Above a translated field, over the text in the site's original language. {locale} is that language's code in capitals, such as EN. */ intl.formatMessage({ id: "qk9v7167", defaultMessage: "Original ({locale})" }, { locale: i18nRef.sourceLocale.toUpperCase() })}
+              </span>
               {tmMatch ? (
                 <button
                   type="button"
                   className="i18n-tm-pill"
                   onClick={() => store.actions.edit(path, tmMatch.target, { required: field.required, immediate: true })}
-                  title={`Apply Translation Memory match: ${tmMatch.target}`}
+                  // i18n: Tooltip of the Use memory match button above a translated field. Translation Memory is the feature (Languages) that keeps earlier translations; {target} is the saved translation it would put in the field.
+                  title={intl.formatMessage({ id: "rac2xdw4", defaultMessage: "Apply Translation Memory match: {target}" }, { target: tmMatch.target })}
                 >
-                  Use memory match
+                  {/* i18n: Button above a translated field: put in the translation Translation Memory has saved for this text. Short. */ intl.formatMessage({ id: "t7ntfjkf", defaultMessage: "Use memory match" })}
                 </button>
               ) : null}
             </div>

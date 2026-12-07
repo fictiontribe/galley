@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, FileChange, PublishResult } from "@galley/core/types";
-import { bodyOf, changeBadge, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
-import { publishOutcome, sendOutcome } from "../../src/features/proof/publishOutcome";
+import { GROUP_LABELS, bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
+import { publishOutcome, savesHereOnly, sendOutcome } from "../../src/features/proof/publishOutcome";
 
 const change = (patch: Partial<FileChange> & Pick<FileChange, "path" | "kind">): FileChange => ({ status: "modified", binary: false, additions: 1, deletions: 1, summary: "", ...patch });
 
@@ -16,7 +16,7 @@ describe("grouping changes", () => {
 
   it("groups content, media, then code & settings, titles A–Z", () => {
     const groups = groupChanges(files);
-    expect(groups.map((group) => group.label)).toEqual(["Content", "Media", "Code & settings"]);
+    expect(groups.map((group) => GROUP_LABELS[group.id].defaultMessage)).toEqual(["Content", "Media", "Code & settings"]);
     expect(groups[0]?.files.map((file) => titleOf(file))).toEqual(["About", "Home page"]);
     expect(orderedPaths(groups)).toEqual(["src/content/pages/about.md", "src/content/pages/index.md", "public/images/hero.webp", "galley.config.json", "src/styles/tokens.css"]);
   });
@@ -45,6 +45,18 @@ describe("grouping changes", () => {
   it("names files by what people know them as", () => {
     expect(titleOf(change({ path: "src/content/blog/living-through-a-renovation.md", kind: "content" }))).toBe("Living through a renovation");
     expect(titleOf(change({ path: "public/images/a b.png", kind: "media" }))).toBe("a b.png");
+  });
+});
+
+describe("line tallies", () => {
+  it("count lines only for code: a page, a settings entry and an image say what changed in words", () => {
+    expect(showsLineTally(change({ path: "src/content/pages/index.md", kind: "content", summary: "Changed the eyebrow." }))).toBe(false);
+    expect(showsLineTally(change({ path: "src/data/site.json", kind: "content", collection: "site", summary: "Changed the title." }))).toBe(false);
+    expect(showsLineTally(change({ path: "public/images/logo.svg", kind: "media", summary: "Replaced the image logo.svg" }))).toBe(false);
+    expect(showsLineTally(change({ path: "public/images/hero.webp", kind: "media", binary: true }))).toBe(false);
+    expect(showsLineTally(change({ path: "src/styles/tokens.css", kind: "code", summary: "Changed tokens.css" }))).toBe(true);
+    expect(showsLineTally(change({ path: "galley.config.json", kind: "config" }))).toBe(true);
+    expect(showsLineTally(change({ path: "public/fonts/body.woff2", kind: "other", binary: true }))).toBe(false);
   });
 });
 
@@ -168,8 +180,29 @@ describe("publish outcomes", () => {
     expect(publishOutcome({ ok: false, files: ["a.md"], pushed: false, behind: true, inTheWay: [], error }, commit)).toMatchObject({ canGetLatest: true });
   });
 
+  it("knows when publishing only saves a version here: no remote to push to, no review, no deploy host", () => {
+    const local = { branch: "main", mode: "commit" as const, remote: null, push: false };
+    expect(savesHereOnly(local, false)).toBe(true);
+    expect(savesHereOnly(undefined, false)).toBe(true);
+    expect(savesHereOnly(local, true)).toBe(false);
+    expect(savesHereOnly({ ...local, remote: "origin", push: true }, false)).toBe(false);
+    expect(savesHereOnly({ ...local, remote: "origin", push: false }, false)).toBe(true);
+    expect(savesHereOnly({ ...local, mode: "pull-request" }, false)).toBe(false);
+  });
+
   it("a site with no host keeps versions here, and says so", () => {
     expect(publishOutcome({ ...base, pushed: false }, commit)).toMatchObject({ kind: "saved-local", tone: "success" });
+  });
+
+  it("drops “they stay here” once the site is online, and nothing else", () => {
+    const files = ["a.md", "b.md"];
+    expect(publishOutcome({ ...base, files, pushed: false }, commit)).toMatchObject({
+      kind: "saved-local",
+      title: "Published on this computer",
+      body: "2 changes are saved as a new version. This site isn’t set up to send versions to a host, so they stay here.",
+    });
+    expect(publishOutcome({ ...base, files, pushed: false }, { ...commit, online: true })).toMatchObject({ kind: "saved-local", title: "Published", body: "2 changes are saved as a new version." });
+    expect(publishOutcome({ ...base, files }, { ...commit, online: true })).toMatchObject({ kind: "published", title: "Published" });
   });
 
   it("review requested, with its link", () => {

@@ -149,7 +149,7 @@ export function SetupState({ feature }: SetupStateProps) {
         body={kit.reason}
         actions={
           guide ? (
-            <a className={buttonClass("primary")} href={guide} target="_blank" rel="noreferrer">
+            <a className={buttonClass("secondary")} href={guide} target="_blank" rel="noreferrer">
               Read the adapter guide
             </a>
           ) : null
@@ -158,15 +158,14 @@ export function SetupState({ feature }: SetupStateProps) {
     );
   }
   const { ready: todo, left } = splitSteps(kit);
-  const docsLink = (primary: boolean) =>
-    docs ? (
-      <a className={buttonClass(primary ? "primary" : "secondary")} href={docs} target="_blank" rel="noreferrer">
-        How a developer does it
-      </a>
-    ) : null;
+  const docsLink = docs ? (
+    <a className={buttonClass("secondary")} href={docs} target="_blank" rel="noreferrer">
+      How a developer does it
+    </a>
+  ) : null;
   const askAssistant =
     ready && allowBuild && kit.assistantRequest ? (
-      <Button variant={todo.length > 0 ? "secondary" : "primary"} icon="chat" onClick={() => show({ draft: kit.assistantRequest, mode: "build" })}>
+      <Button variant="secondary" icon="chat" onClick={() => show({ draft: kit.assistantRequest, mode: "build" })}>
         Ask the assistant to finish it
       </Button>
     ) : null;
@@ -181,7 +180,7 @@ export function SetupState({ feature }: SetupStateProps) {
         actions={
           <>
             {askAssistant}
-            {docsLink(!askAssistant)}
+            {docsLink}
           </>
         }
       >
@@ -199,10 +198,10 @@ export function SetupState({ feature }: SetupStateProps) {
         body="Setting it up changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the site kit by hand."
         actions={
           <>
-            <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("primary")} to={`/sites/${siteId}/settings#assistant`}>
+            <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("secondary")} to={`/sites/${siteId}/settings#assistant`}>
               Open Site settings › Assistant
             </SettingsLink>
-            {docsLink(false)}
+            {docsLink}
           </>
         }
       />
@@ -211,7 +210,7 @@ export function SetupState({ feature }: SetupStateProps) {
   // The set-up writes the site's code (build mode): for someone whose role doesn't include that, say who does it instead of offering it.
   if (!mayBuild) {
     return (
-      <EmptyState mark="pilcrow" title={words.title} body={`${words.need} ${SET_UP_BY_OTHERS}`} actions={docsLink(true)}>
+      <EmptyState mark="pilcrow" title={words.title} body={`${words.need} ${SET_UP_BY_OTHERS}`} actions={docsLink}>
         <StepList steps={[...todo, ...left]} />
       </EmptyState>
     );
@@ -223,10 +222,10 @@ export function SetupState({ feature }: SetupStateProps) {
       body={words.body}
       actions={
         <>
-          <Button variant="primary" icon="plus" busy={starting} busyLabel="Starting…" onClick={() => void run()}>
+          <Button variant="secondary" icon="plus" busy={starting} busyLabel="Starting…" onClick={() => void run()}>
             Set it up for me
           </Button>
-          {docsLink(false)}
+          {docsLink}
         </>
       }
     >
@@ -238,7 +237,7 @@ export function SetupState({ feature }: SetupStateProps) {
             ? `The live site’s forms will send to this app’s inbox at ${kit.inbox.address}.`
             : hosted
               ? `Forms in the preview send to this editor’s inbox. This editor’s address${kit.inbox.address ? `, ${editorAddress(kit.inbox.address)},` : ""} isn’t one visitors’ browsers can reach, so the Forms screen then asks where the live site should send submissions.`
-              : "Forms in the preview send to this app’s inbox. Visitors can’t reach it from this computer, so the Forms screen then asks where the live site should send submissions."}
+              : "Forms in the preview send to this app’s inbox. Visitors can’t reach it from this computer, so each form’s Where it goes says where else the live site can send."}
         </p>
       ) : null}
     </EmptyState>
@@ -264,7 +263,7 @@ export function SetupLeftNotice({ step }: { step: SiteKitStep["id"] }) {
         <DeveloperSteps steps={[left]} />
         {ready && allowBuild && status.data.assistantRequest ? (
           <div className="kit-callout__actions">
-            <Button size="sm" variant="primary" icon="chat" onClick={() => show({ draft: status.data!.assistantRequest, mode: "build" })}>
+            <Button size="sm" variant="secondary" icon="chat" onClick={() => show({ draft: status.data!.assistantRequest, mode: "build" })}>
               Ask the assistant to finish it
             </Button>
           </div>

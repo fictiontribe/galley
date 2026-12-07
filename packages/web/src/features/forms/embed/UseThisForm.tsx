@@ -77,7 +77,7 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
       <Field label={slots.length > 1 ? "On the page" : usedOn.length ? `Add it to another page, as a “${slot.blockLabel}” section` : `Add it as a “${slot.blockLabel}” section to`}>
         <Select value={chosen} options={offered.map((item) => ({ value: item.path, label: name(item) }))} placeholder={loading ? "Loading pages…" : undefined} onChange={setPath} />
       </Field>
-      <Button size="sm" variant="primary" busy={busy} busyLabel="Adding…" disabled={!chosen || loading} onClick={() => void add()}>
+      <Button size="sm" variant="secondary" busy={busy} busyLabel="Adding…" disabled={!chosen || loading} onClick={() => void add()}>
         Add to page
       </Button>
     </div>

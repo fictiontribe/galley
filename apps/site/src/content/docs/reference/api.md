@@ -409,7 +409,7 @@ Addresses outside `/api` have their own rules: `/mcp` (the [MCP endpoint](/docs/
 | Route | Does | Takes | Returns | Who |
 | --- | --- | --- | --- | --- |
 | `GET /api/account` | The signed-in person. | — | `AccountSession` | Any signed-in person |
-| `PATCH /api/account` | Change your own name or e-mail. | `{ name?, email?, password? }` | `AccountSession` | Any signed-in person |
+| `PATCH /api/account` | Change your own name, e-mail or the language the editor shows you; only a different e-mail needs `password` (your current one). | `{ name?, email?, password?, language? }` | `AccountSession` | Any signed-in person |
 | `POST /api/account/password` | Change your own password. | `{ current, next }` | `Ok` | Any signed-in person |
 | `POST /api/account/identity/remove` | From a recovery session (the link `serve --reset-password` makes) on an account that signs in through the identity provider, with passwords on: stop signing in through it, and sign in with this password instead. | `{ password }` | `Ok` | Any signed-in person |
 | `POST /api/auth/oidc/link` | Where an identity provider is set up and passwords are on: start linking your own account to it, with your current password. | `{ password }` | `{ url }` | Any signed-in person |

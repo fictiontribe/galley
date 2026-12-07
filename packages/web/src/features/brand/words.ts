@@ -23,7 +23,7 @@ export const ROLE_LABEL: Record<ColorRole, string> = {
 /** A text colour's partner ground: the role its own name already says it sits on. */
 const PARTNER: Partial<Record<ColorRole, ColorRole>> = { "accent-text": "accent", "inverse-text": "inverse-background" };
 /** Those text colours as a noun when they sit on some other ground. */
-const TEXT_NOUN: Partial<Record<ColorRole, string>> = { "accent-text": "The accent’s text colour", "inverse-text": "The dark ground’s text colour" };
+const TEXT_NOUN: Partial<Record<ColorRole, string>> = { "accent-text": "The accent’s text color", "inverse-text": "The dark ground’s text color" };
 
 /** A contrast pair in words: "Text on background", "Text on accent" — never "Text on accent on accent". */
 export function pairWords(text: ColorRole, ground: ColorRole): string {
@@ -75,11 +75,11 @@ export function plan(source: Pick<BrandSource, "type" | "pages" | "limited">): s
   if (source.limited) return source.limited;
   switch (source.type) {
     case "pdf":
-      return `Read page by page${source.pages ? ` (${source.pages === 1 ? "1 page" : `${source.pages} pages`})` : ""}: colours, fonts and the rules it gives.`;
+      return `Read page by page${source.pages ? ` (${source.pages === 1 ? "1 page" : `${source.pages} pages`})` : ""}: colors, fonts and the rules it gives.`;
     case "image":
-      return "Colours measured from its pixels; the picture read for logo, type and mood.";
+      return "Colors measured from its pixels; the picture read for logo, type and mood.";
     case "svg":
-      return "Read as a drawing: its colours and shape. Never run.";
+      return "Read as a drawing: its colors and shape. Never run.";
     case "text":
       return "Read as notes about the brand.";
     case "website":

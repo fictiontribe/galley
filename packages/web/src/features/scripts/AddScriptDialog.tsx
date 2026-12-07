@@ -4,11 +4,10 @@ import type { ScriptEntry, ScriptIntegrationInfo } from "@galley/core/kit";
 import { useParams } from "react-router-dom";
 import { BUILTIN_PLUGIN, hasSnippet, pluginScriptEntry, useSiteCatalog, type CatalogScript } from "@/features/plugins/catalog";
 import { Button, Dialog, Field, Icon, Input, SegmentedControl, Textarea, cx } from "@/ui";
-import { Mark } from "@/features/forms/file/Mark";
 import { settingProblem } from "@/features/forms/logic/settings";
 import { BUILD_MODE_LEVEL } from "@galley/core/install/route-access";
 import { whoMayFirst } from "@/lib/may";
-import { CATEGORY_WORDS, CONSENT_WORDS, LOAD_WORDS, PLACEMENT_WORDS, defaultLoad, markOf, newScript } from "./logic/entries";
+import { CATEGORY_WORDS, CONSENT_WORDS, LOAD_WORDS, PLACEMENT_WORDS, defaultLoad, newScript } from "./logic/entries";
 
 export interface AddScriptDialogProps {
   open: boolean;
@@ -116,7 +115,6 @@ export function AddScriptDialog({ open, onClose, taken, allowBuild, buildByOther
                       setTried(false);
                     }}
                   >
-                    <Mark text={markOf(integration.kind)} />
                     <span className="kit-catalogue__text">
                       <span className="kit-catalogue__name">{integration.name}</span>
                       <span className="kit-catalogue__description">{integration.description}</span>

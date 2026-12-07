@@ -58,6 +58,8 @@ export function parseHostMessage(data: unknown): HostToOverlay | null {
         : null;
     case "appearance":
       return isHexColor(data.accent) && (data.theme === "light" || data.theme === "dark") ? { galley: 1, type: "appearance", accent: data.accent, theme: data.theme } : null;
+    case "scale":
+      return typeof data.scale === "number" && Number.isFinite(data.scale) && data.scale >= 0.05 && data.scale <= 1 ? { galley: 1, type: "scale", scale: data.scale } : null;
     case "arrange": {
       const lists = sectionLists(data.lists);
       if (!lists || typeof data.on !== "boolean" || typeof data.editable !== "boolean" || typeof data.settling !== "boolean" || typeof data.reveal !== "boolean" || !isCount(data.revision)) return null;

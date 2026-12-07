@@ -165,7 +165,7 @@ Secrets are read from the environment or that file only, so they never show up i
 
 ## `galley backup`
 
-Backs up a hosted install's data folder into one file sealed with a passphrase, or puts such a file back — the same file the Install page downloads. Stop the server first. In a container whose only volume is `/data`, write to `/data/backups/`: no backup includes it and no restore replaces it. What a backup holds: [Run a hosted install](/docs/running/hosted/#back-it-up).
+Backs up a hosted install's data folder into one file sealed with a passphrase, or puts such a file back — the same file the People and server page downloads. Stop the server first. In a container whose only volume is `/data`, write to `/data/backups/`: no backup includes it and no restore replaces it. What a backup holds: [Run a hosted install](/docs/running/hosted/#back-it-up).
 
 ```sh
 GALLEY_HOME=/data galley backup create --out /data/backups/site.bak
@@ -178,7 +178,7 @@ Usage: galley backup create --out <file>
        galley backup restore <file>
 Back up a hosted Galley's data folder (GALLEY_HOME), or put a backup
 back in its place, with the server stopped. The file is the same one the app's
-Install page downloads: the site with its history and unpublished changes, the
+People and server page downloads: the site with its history and unpublished changes, the
 settings, the keys and the sign-in, sealed with a passphrase.
 Options
       --out <file>          Where to write the backup (create). Inside the data
@@ -567,7 +567,7 @@ Examples
 
 ## `galley media`
 
-Keeps the site's new media in a bucket (Cloudflare R2 or Amazon S3), and pictures in Cloudflare Images, instead of its repository, as Media › Keep media outside the repository does in the app. `connect` asks only for what the chosen bucket needs, reads the key from the environment or asks for it with nothing shown, and saves only after a real check passes. `move` shows its plan and needs `--yes`. Cloudflare R2 has been run on the real service by the people who built it; Amazon S3, other S3-compatible stores and Cloudflare Images not yet. Details: [Media in a bucket](/docs/configuration/media-storage/).
+Keeps the site's new media in a bucket (Cloudflare R2 or Amazon S3), and pictures in Cloudflare Images, instead of its repository, as Media › Storage settings does in the app. `connect` asks only for what the chosen bucket needs, reads the key from the environment or asks for it with nothing shown, and saves only after a real check passes. `move` shows its plan and needs `--yes`. Cloudflare R2 has been run on the real service by the people who built it; Amazon S3, other S3-compatible stores and Cloudflare Images not yet. Details: [Media in a bucket](/docs/configuration/media-storage/).
 
 Its help (`--help`):
 
@@ -682,7 +682,7 @@ recipe: the files to run one install with Docker, for an operator
       --repository <address>  The site's repository
       --folder <path>         Where the site is inside it ("apps/site")
       --proxy <how>           caddy (default), shared-proxy or tunnel
-      --image <reference>     Default: ghcr.io/fictiontribe/galley:0.4.9
+      --image <reference>     Default: ghcr.io/fictiontribe/galley:0.5.0
       --setup-token-sha256 <hex>  The SHA-256 of a one-time setup code
       --out <folder|->        Write the files there (default -: print them)
 Keys

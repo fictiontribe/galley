@@ -11,6 +11,7 @@
 import { useCallback, useEffect } from "react";
 import type { Settings, VideoProviderInfo } from "@galley/core/types";
 import { api } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { getQueryState, setQueryData, useQuery } from "@/lib/query";
 import { mayCall } from "@/lib/may";
 import { useMeta } from "@/lib/stores/meta";
@@ -54,7 +55,14 @@ export function useVideoPrefs(): VideoPrefs {
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
   const videos = settings.data?.videos;
   const choose = useCallback((provider: string | null, model: string | null = null) => {
-    save(provider, model).catch((error: unknown) => notify({ tone: "danger", title: "Couldn’t save the video service", body: error instanceof Error ? error.message : undefined }));
+    save(provider, model).catch((error: unknown) =>
+      notify({
+        tone: "danger",
+        // i18n: Toast title when the video service chosen in App settings › Videos couldn't be saved.
+        title: currentIntl().formatMessage({ id: "v5b35j97", defaultMessage: "Couldn’t save the video service" }),
+        body: error instanceof Error ? error.message : undefined,
+      }),
+    );
   }, []);
 
   // A choice made before settings had a place for it moves there once.

@@ -12,6 +12,7 @@
  * The desktop app and the local command line have no accounts: one person,
  * one computer, everything allowed.
  */
+import type { AppLanguage } from "../app-language";
 
 /**
  * owner       — everything: the people, the keys, backups, the Install page, the site's settings.
@@ -101,6 +102,8 @@ export interface AccountSession extends Account {
   viaProvider?: true;
   /** How this browser's session was started (GET /api/meta, for the signed-in person only). */
   sessionKind?: "password" | "provider" | "recovery";
+  /** The language they chose for the editor's own screens. Null: none chosen, the app follows the browser. Theirs alone: People never shows it. */
+  language: AppLanguage | null;
 }
 
 /** An invitation that hasn't been taken up yet. */

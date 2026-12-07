@@ -47,7 +47,7 @@ export const LINK_WAIT = "Too many tries from here. Wait a minute, then try agai
 function Sheet({ children }: { children: ReactNode }) {
   const brand = useMeta((s) => s.meta?.brand);
   return (
-    <div className="app-login">
+    <main className="app-login">
       <div className="g-sheet g-crop app-login__sheet">
         <div className="app-login__brand">
           <Logo />
@@ -55,7 +55,7 @@ function Sheet({ children }: { children: ReactNode }) {
         </div>
         {children}
       </div>
-    </div>
+    </main>
   );
 }
 

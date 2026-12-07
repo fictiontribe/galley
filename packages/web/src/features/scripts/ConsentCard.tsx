@@ -30,9 +30,9 @@ export const BANNER_DEFAULTS = {
   settingsLabel: "Choose…",
 };
 
-function BannerPreview({ banner, theme }: { banner: NonNullable<NonNullable<ScriptsConfig["consent"]>["banner"]>; theme: "light" | "dark" }) {
+function BannerPreview({ banner }: { banner: NonNullable<NonNullable<ScriptsConfig["consent"]>["banner"]> }) {
   return (
-    <div className="kit-banner-frame" data-theme={theme}>
+    <div className="kit-banner-frame">
       <div className="kit-banner" aria-hidden="true">
         <p className="kit-banner__title">{banner.title || BANNER_DEFAULTS.title}</p>
         <p className="kit-banner__text">
@@ -44,7 +44,7 @@ function BannerPreview({ banner, theme }: { banner: NonNullable<NonNullable<Scri
           <span className="kit-pv__button kit-pv__button--back">{banner.settingsLabel || BANNER_DEFAULTS.settingsLabel}</span>
         </span>
       </div>
-      <span className="kit-banner-frame__label">{theme === "light" ? "Light" : "Dark"}</span>
+      <span className="kit-banner-frame__label">Preview</span>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function ConsentCard({ config, trackingWithoutConsent }: { config: Script
   return (
     <section className={cx("g-block kit-consent", marks.has("area:consent") && "kit-consent--flash")} aria-labelledby="consent-title">
       <header className="g-block__head">
-        <h2 id="consent-title" className="kit-tab-head__title">
+        <h2 id="consent-title" className="app-section__title">
           Consent
         </h2>
       </header>
@@ -92,10 +92,7 @@ export function ConsentCard({ config, trackingWithoutConsent }: { config: Script
                 <BoundText path={["consent", "banner", "policyUrl"]} label="Privacy policy page" mono placeholder="/privacy/" />
               </div>
             </div>
-            <div className="kit-consent__previews" aria-label="Banner preview">
-              <BannerPreview banner={banner} theme="light" />
-              <BannerPreview banner={banner} theme="dark" />
-            </div>
+            <BannerPreview banner={banner} />
           </>
         ) : null}
         {mode !== "none" ? (

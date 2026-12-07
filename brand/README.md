@@ -20,7 +20,7 @@ runs offline; use the header to switch theme and test other accents).
 | [logo/](logo/) | Mark, wordmark, lockups, favicon, app icon, social card — and [construction rules](logo/README.md). |
 | [voice.md](voice.md) | How the product talks; vocabulary; 32 before → after strings. |
 | [positioning.md](positioning.md) | Descriptions, headlines, audiences, features → benefits, comparisons, FAQ, boilerplate. |
-| `fonts/` | Latin-subset woff2 files for the specimen only, with their OFL licences. The app installs the npm packages. |
+| `fonts/` | Latin-subset woff2 files for the specimen, the Cyrillic faces the app loads ([cyrillic.css](fonts/cyrillic.css)), and their OFL licences. The app installs the Latin faces from npm. |
 
 ---
 
@@ -130,13 +130,48 @@ set at 400–500 with italic for emphasis (the marketing site's product pages
 set their headlines in Figtree 600 instead: see The marketing site); Figtree at 400/500/600; mono uppercase
 labels track +0.08em.
 
+### Other scripts
+
+Figtree and Newsreader are Latin only. Each other script gets faces chosen to
+sit beside them, and Latin words, digits and punctuation inside that text stay
+in the brand faces.
+
+| Script | Beside Figtree | Beside Newsreader | Mono |
+| --- | --- | --- | --- |
+| Cyrillic (Russian, Ukrainian) | **Golos Text** (variable), 22.0 KB | **Source Serif 4** (variable, optical sizes), 93.4 KB; italic 90.4 KB | IBM Plex Mono's own Cyrillic, from its npm package |
+| Japanese | Hiragino Sans, Yu Gothic, Meiryo, Noto Sans JP | Hiragino Mincho, Yu Mincho, Noto Serif JP | Plex Mono, then the sans |
+| Simplified Chinese | PingFang SC, Microsoft YaHei, Noto Sans SC | Songti SC, SimSun, Noto Serif SC | Plex Mono, then the sans |
+
+- **Cyrillic** is self-hosted from `fonts/`. [cyrillic.css](fonts/cyrillic.css)
+  adds the two faces to the `Figtree Variable` and `Newsreader Variable`
+  families for Cyrillic code points only (`unicode-range`), so no component
+  names another font and a page without Cyrillic downloads none of it.
+  `size-adjust` matches x-heights: Golos Text 94.3%, Source Serif 4 93%.
+  The serif's ratio moves with optical size, from 90.6% at 16 px to 96.3% at
+  34 px; 93% is exact for 26 px titles and within half a pixel at the other
+  sizes the app uses. Source Serif 4's ascent and descent are set no larger
+  than Newsreader's, so a line keeps its height. It is the optical-size build, like Newsreader: a 26 px
+  title gets a display cut and a 16 px head a text cut. The weight-only build
+  is 36.5 KB but sets every size in the 14 pt text cut. The files are copied
+  unchanged from Fontsource, `@fontsource-variable/golos-text` 5.3.1 (Google
+  Fonts v7) and `@fontsource-variable/source-serif-4` 5.3.2 (Google Fonts
+  v15), under OFL-1.1 (`fonts/OFL-golos-text.txt`,
+  `fonts/OFL-source-serif-4.txt`).
+- **Japanese and Chinese** use the system's fonts; a CJK webfont is megabytes.
+  tokens.css §9 puts them after the brand faces under `:lang(ja)` and
+  `:lang(zh-Hans)` (the app sets `<html lang>`), sets heading tracking to 0,
+  wraps Japanese between phrases (`word-break: auto-phrase`, Chromium 119+)
+  and breaks lines strictly. Titles stay in the serif. Hiragino Mincho and
+  Songti have no medium weight, so 16 px section heads look lighter than in
+  English.
+
 ## Proof marks
 
 | Mark | Class | Means |
 | --- | --- | --- |
-| Caret ‸ | `.g-mark--caret`, `.g-ins` | Inserted / added / edited |
+| Caret ‸ | `.g-mark--caret`, `.g-ins` | Inserted / added / new — never "edited" |
 | Dele | `.g-mark--dele`, `.g-del` | Deleted / removed / discard |
-| Transpose ∽ | `.g-mark--transpose`, `.g-chg` | Changed or moved |
+| Transpose ∽ | `.g-mark--transpose`, `.g-chg` | Changed, edited or moved (the "Edited" mark everywhere) |
 | Stet ··· | `.g-mark--stet`, `.g-dots` | Let it stand: unchanged, working, waiting |
 | Registration ⌖ | `.g-mark--reg` | In register: published, live, in sync |
 | Pilcrow ¶ | `.g-mark--pilcrow` | A paragraph or body block; empty pages |
@@ -250,7 +285,7 @@ import '../../brand/components.css';
 
 **Do**
 - Show every change with its mark *and* its colour.
-- Keep one primary button per view — usually Publish.
+- One primary button per view, and only these: Publish; a dialog's forward step; Import's step footer; Online's "Put this site online"; the one action of a screen with no site to publish (the Sites screen with no sites, a site's error frame).
 - Put paths and keys in mono, under the human title.
 - Use crop marks and guides where they frame the page being proofed.
 - Keep the accent for action and place; let paper and ink do the rest.

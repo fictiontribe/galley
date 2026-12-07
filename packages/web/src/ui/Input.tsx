@@ -75,6 +75,8 @@ export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /** The language the label is written in, when it isn't the app's (a language's own name), so a screen reader says it right. */
+  lang?: string;
 }
 
 export interface SelectProps extends Omit<ComponentPropsWithRef<"select">, "onChange" | "value"> {
@@ -93,7 +95,7 @@ export function Select({ value, onChange, options, placeholder, className, ...re
       <select className={cx("g-select", className)} value={value} onChange={(event) => onChange(event.target.value)} {...rest} {...control}>
         {placeholder !== undefined ? <option value="">{placeholder}</option> : null}
         {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
+          <option key={option.value} value={option.value} disabled={option.disabled} lang={option.lang}>
             {option.label}
           </option>
         ))}

@@ -11,6 +11,7 @@ import {
   isFiltered,
   matchScore,
   needsAttention,
+  othersNeedingAttention,
   placeFor,
   rankSites,
   rememberPlace,
@@ -38,11 +39,14 @@ describe("what needs attention", () => {
     const busy = site("a", { pendingChanges: 1, facts: facts({ unsent: 2, notLive: 1, unread: 4, pendingChanges: 1 }), previewState: "ready" });
 
     expect(attentionChips(busy).map((chip) => chip.label)).toEqual(["2 versions not sent", "1 version not live", "4 unread", "1 change", "Preview running"]);
-    expect(attentionChips(busy).find((chip) => chip.kind === "preview")?.attention).toBe(false);
+    expect(attentionChips(busy).find((chip) => chip.kind === "preview")).toMatchObject({ attention: false, tone: "success" });
     expect(attentionChips(site("b", { missing: true, pendingChanges: 3 })).map((chip) => chip.label)).toEqual(["Folder missing"]);
     expect(attentionChips(site("c"))).toEqual([]);
     expect(needsAttention(site("d", { previewState: "ready" }))).toBe(false);
-    expect(needsAttention(site("e", { pendingChanges: 2 }))).toBe(true);
+    // Changes waiting to be published are the normal state of a site being edited, not a task.
+    expect(attentionChips(busy).find((chip) => chip.kind === "changes")?.attention).toBe(false);
+    expect(needsAttention(site("e", { pendingChanges: 2 }))).toBe(false);
+    expect(needsAttention(site("e", { facts: facts({ unsent: 1 }) }))).toBe(true);
     expect(attentionScore(site("f", { missing: true }))).toBeGreaterThan(attentionScore(busy));
   });
 
@@ -58,12 +62,19 @@ describe("what needs attention", () => {
 
     expect(sorted.map((entry) => entry.id)).toEqual(["pinned-quiet", "missing", "unsent", "changes", "quiet-new", "quiet-old"]);
   });
+
+  it("counts the sites needing attention apart from the one open", () => {
+    const sites = [site("open", { missing: true }), site("other", { facts: facts({ unsent: 1 }) }), site("edited", { pendingChanges: 3 })];
+    expect(othersNeedingAttention(sites, null)).toBe(2);
+    expect(othersNeedingAttention(sites, "open")).toBe(1);
+    expect(othersNeedingAttention(sites, "other")).toBe(1);
+  });
 });
 
 describe("search, filters and groups", () => {
   const sites = [
     site("a", { name: "North bakery", group: "g1", note: "Dana is the contact", facts: facts({ liveUrl: "https://www.northbakery.example" }) }),
-    site("b", { name: "Clinic", group: "g2", pendingChanges: 2, framework: { id: "eleventy", name: "Eleventy" } }),
+    site("b", { name: "Clinic", group: "g2", pendingChanges: 2, facts: facts({ unsent: 1 }), framework: { id: "eleventy", name: "Eleventy" } }),
     site("c", { name: "Studio", group: "gone" }),
     site("d", { name: "Museum" }),
   ];

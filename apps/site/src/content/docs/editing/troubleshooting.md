@@ -13,7 +13,7 @@ Many messages have a **Technical details** line. You don't need to read it, but 
 
 The preview is your site running on this computer.
 
-- **The preview is off.** Press **Start preview** (on Site home, or in the editor). It starts by itself when you open the editor.
+- **The preview is off.** Press **Start preview** in the editor, or find it with **Search** (⌘K). It starts by itself when you open the editor.
 - **Preparing the preview…** or **Starting the preview…** The first start can take a few minutes. Wait.
 - **The preview stopped.** Press **Restart preview** once. If it stops again, a recent change to the site's design or settings is usually the cause: send the technical details to whoever looks after the site. You can keep editing in the form meanwhile.
 - **Waking the preview…** Previews nobody has used for a while are stopped to keep the computer quick; it starts again by itself.

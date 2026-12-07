@@ -111,7 +111,7 @@ export function AfterSending({ siteId }: { siteId: string }) {
         <div className="kit-after__main">
           <header className="kit-tab-head">
             <div>
-              <h2 className="kit-tab-head__title">After sending</h2>
+              <h2 className="app-section__title">After sending</h2>
               <p className="kit-tab-head__lede">These run in order once the main destination accepts the submission.</p>
             </div>
             {addMenu}

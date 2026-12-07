@@ -23,7 +23,21 @@ describe("the shared tool registry", () => {
     }
     const writers = ALL_TOOLS.filter((tool) => !tool.effect.readOnly).map((tool) => tool.name).sort();
 
-    expect(writers).toEqual(["create_entry", "delete_entry", "edit_file", "generate_image", "run_build", "save_site_config", "update_entry", "write_file"]);
+    expect(writers).toEqual([
+      "add_redirect",
+      "create_entry",
+      "delete_entry",
+      "delete_media",
+      "duplicate_entry",
+      "edit_file",
+      "generate_image",
+      "remove_redirect",
+      "run_build",
+      "save_site_config",
+      "set_glossary_term",
+      "update_entry",
+      "write_file",
+    ]);
     expect(ALL_TOOLS.filter((tool) => tool.effect.openWorld).map((tool) => tool.name)).toEqual(["generate_image"]);
   });
 

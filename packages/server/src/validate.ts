@@ -5,6 +5,7 @@
 import type { Context } from "hono";
 import { z } from "zod";
 import { SECRET_NAMES } from "@galley/core/api";
+import { APP_LANGUAGES, PSEUDO_LANGUAGE } from "@galley/core/app-language";
 import type {
   AgentMode,
   ChatAttachment,
@@ -174,6 +175,9 @@ export const secretBody = z.object({ value: z.string().min(1, "it can't be empty
 
 export const secretName: z.ZodType<SecretName> = z.enum(SECRET_NAMES as [SecretName, ...SecretName[]]);
 
+/** A language the editor's own screens can be shown in, exactly as listed ("pt-BR", never "pt-br"). */
+export const appLanguage = z.enum([...APP_LANGUAGES, PSEUDO_LANGUAGE]);
+
 export const settingsPatchBody: z.ZodType<SettingsPatch> = z.object({
   ai: z.object({ model: nonEmpty.optional(), effort: z.enum(["low", "medium", "high", "xhigh"]).optional() }).optional(),
   images: z.object({ provider: z.string().nullable().optional(), model: z.string().nullable().optional() }).optional(),
@@ -181,6 +185,7 @@ export const settingsPatchBody: z.ZodType<SettingsPatch> = z.object({
   author: z.object({ name: z.string().max(200).optional(), email: z.string().max(320).optional() }).optional(),
   appearance: z.object({ theme: z.enum(["system", "light", "dark"]).optional(), look: z.string().regex(/^[a-z0-9][a-z0-9-]{0,31}$/, "choose one of the themes listed").optional() }).optional(),
   previews: z.object({ maxRunning: z.number().int().optional(), idleMinutes: z.number().int().optional() }).optional(),
+  language: appLanguage.nullable().optional(),
 });
 
 export const openSiteBody: z.ZodType<OpenSiteRequest> = z.object({ path: nonEmpty });

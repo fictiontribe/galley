@@ -27,7 +27,6 @@ Not published yet? You don't need Version history: put changes back in [Proof](/
 ## What the notes on the list mean
 
 - **Latest** — the newest version.
-- **Published here** — published from this computer.
 - **Versions are kept on this computer only** — the site isn't connected to a host or a shared copy yet, so nothing is backed up elsewhere. Ask the site's developer, or [put the site online](/docs/editing/online/).
 
 ## Newer versions from the repository

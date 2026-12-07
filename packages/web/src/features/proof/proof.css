@@ -29,7 +29,6 @@
 .proof-row__select > .g-badge { min-inline-size: 66px; }
 .proof-row__select:focus-visible { outline-offset: -2px; }
 .proof-row[aria-current="true"] { box-shadow: inset 3px 0 0 var(--accent-text); }
-.proof-row__discard { opacity: 0.85; }
 
 .proof-detail { min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface-raised); }
 .proof-detail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6) var(--space-3); }
@@ -43,6 +42,10 @@
 
 .proof-what { display: grid; gap: var(--space-5); max-inline-size: 820px; }
 .proof-fields > .g-change:last-child { border-block-end: 0; }
+/* No gutter column: the line's own strike, underline and color carry the change, the crumb names it. */
+.proof-change { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--space-3); }
+.proof-change > .g-change__head, .proof-change > .g-change__line { grid-column: 1; }
+.proof-change > .g-change__actions { grid-column: 2; }
 .proof-change .g-change__line { font-size: var(--text-md); }
 /* "7 details", "3 items": a count of what changed, not the text itself — plain, so it never reads as a link. */
 .proof-change .proof-summary > span { background: none; color: var(--ink-secondary); padding-inline: 0; }
@@ -130,10 +133,11 @@
   .proof-head { padding-inline: var(--space-4); }
 }
 .publish-author { margin: 0; }
+.publish-later { margin-inline-end: auto; }
 
 /* "In the bucket": uploads since the last publish, outside any commit. */
 .proof-uploads { display: grid; gap: var(--space-2); margin: var(--space-3) var(--space-6); }
-.proof-uploads__title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.proof-uploads__title { margin: 0; font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text); }
 .proof-uploads__lede { margin: 0; font-size: var(--text-sm); color: var(--ink-secondary); line-height: var(--leading-body); }
 .proof-uploads__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1-5); }
 .proof-uploads__item { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-sm); }
@@ -142,7 +146,6 @@
 
 /* Scheduled publishing */
 .proof--scroll { overflow-y: auto; }
-.publish-timing { display: flex; }
 .publish-schedule {
   display: grid; gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -167,7 +170,7 @@
 .scheduled-panel--compact { margin: var(--space-4) 0; }
 .scheduled-panel__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .scheduled-panel__head p, .scheduled-panel__head h2 { margin: 0; }
-.scheduled-panel__title { font-size: var(--text-lg); font-weight: var(--weight-semibold); color: var(--ink-primary); }
+.scheduled-panel__title { font: var(--weight-semibold) var(--text-sm) / var(--leading-sm) var(--font-text); color: var(--ink-primary); }
 .scheduled-panel__hint { font-size: var(--text-xs); color: var(--ink-secondary); }
 .scheduled-panel__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .scheduled-item {

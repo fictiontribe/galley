@@ -10,7 +10,7 @@ For people who look after a site. When a page moves, a redirect sends visitors a
 
 ## Add one
 
-1. Open **Redirects** in the sidebar and press **Add one**.
+1. Open **Site settings › Redirects** in the sidebar and press **Add one**.
 2. Type the old address (`/about-us/`) and the new one (`/atelier/`, or a full address elsewhere). Choose **Permanent** for a page that has moved for good — search engines then pass its standing to the new page.
 
 An old address can cover a whole folder: everything under `/lookbook/` goes to the same place under `/collections/`.
@@ -28,7 +28,7 @@ Nothing is guessed: a line that isn't plainly one redirect comes back with its l
 
 ## Where they take effect
 
-The first time, the screen asks **Where is this site hosted?** — **Cloudflare**, **Netlify**, **Vercel** or **Another host**. Galley then writes the file that host reads and keeps it in step with the list.
+The screen says which host it found, such as *Redirects are written where Netlify reads them*, and saves that choice with the first redirect. **Change** offers the others — **Cloudflare**, **Netlify**, **Vercel** or **Another host**. Galley then writes the file that host reads and keeps it in step with the list.
 
 <figure class="frame" style="padding: clamp(12px, 3vw, 28px); margin-block: 0 1.15em"><img src="/docs/redirects-list@1x.webp" srcset="/docs/redirects-list@1x.webp 1x, /docs/redirects-list.webp 2x" alt="The Redirects screen: eight redirects listed by old address, new address, kind and where they came from, one (/winter-sale/ → /sale/) marked with a warning sign; beside them, Cloudflare as the host, the file public/_redirects In step with the list, 7 of 2,000 exact addresses and 1 of 100 wildcards, and Set them on Cloudflare…" width="1122" height="515" loading="lazy" decoding="async"></figure>
 
@@ -36,7 +36,7 @@ For another host, **Download** the list in its format. On Cloudflare, **Set them
 
 ## Try an address
 
-Type an old address under **Try an address** and press **Try**: it shows every step a visitor takes and where they end up — *Ends on "The Long Afternoon"*.
+Once there is a redirect, type an old address under **Try an address** and press **Try**: it shows every step a visitor takes and where they end up — *Ends on "The Long Afternoon"*.
 
 **Health** lists redirects whose new address has gone, and old addresses the site's own pages still link to.
 

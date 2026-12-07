@@ -14,6 +14,7 @@
  */
 import { PRODUCT } from "../brand";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import type { AppLanguage } from "../app-language";
 import { GalleyError } from "../errors";
 import { ACCOUNT_ROLES, INVITATION_DAYS, PASSWORD_LINK_MINUTES, ROLE_ACCESS, type Account, type AccountRole, type AccountSession, type Invitation, type LinkPreview, type OperatorAccount, type PeopleAccount } from "./accounts";
 import { nameKey, tidyName } from "./names";
@@ -251,11 +252,12 @@ export interface PeopleService {
   /** Changes a person's own password. False: `current` isn't their password. Their other sessions end. */
   changePassword(accountId: string, current: string, next: string): Promise<boolean>;
   /**
-   * A person's own name and e-mail. A different e-mail needs their current
-   * password, and is theirs to change only as an owner or while their
+   * A person's own name, e-mail and language. A different e-mail needs their
+   * current password, and is theirs to change only as an owner or while their
    * account has none yet; everyone else's is changed by an owner (`change`).
+   * A null language clears the choice.
    */
-  updateProfile(accountId: string, input: { name?: string; email?: string; password?: string }): Promise<Account>;
+  updateProfile(accountId: string, input: { name?: string; email?: string; password?: string; language?: AppLanguage | null }): Promise<Account>;
   /** Signs one person out of every browser. */
   signOut(accountId: string): Promise<void>;
   /** Signs everyone out of every browser: the install's own "sign out everywhere", and each person's, so whatever is bound to a person's session (an open event stream) ends too. */
@@ -508,7 +510,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       const stored = ID.test(id) ? store.account(id) : null;
 
       // Whether they sign in through the provider is theirs to know (no password to change, a name the only thing to add); never which subject.
-      return stored ? { ...publicAccount(stored), access: [...ROLE_ACCESS[stored.role]], ...(stored.identity ? { viaProvider: true as const } : {}) } : null;
+      return stored ? { ...publicAccount(stored), access: [...ROLE_ACCESS[stored.role]], ...(stored.identity ? { viaProvider: true as const } : {}), language: stored.language ?? null } : null;
     },
 
     signInWith() {
@@ -1234,6 +1236,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           renamed = name !== target.name;
           target.name = name;
         }
+        if (input.language === null) delete target.language;
+        else if (input.language !== undefined) target.language = input.language;
         // For an account with an identity, only a name is missing: its e-mail comes from the provider or not at all.
         target.incomplete = !target.name || (!target.email && target.identity === undefined);
         updated = publicAccount(target);

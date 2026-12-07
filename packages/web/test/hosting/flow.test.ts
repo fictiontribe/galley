@@ -110,7 +110,7 @@ describe("the Online screen's editor card", () => {
     const siteId = server.install?.site.id;
     if (!siteId) throw new Error("The mock install has no site");
     page = await renderApp(server, `/sites/${siteId}/online`);
-    await until(() => expect(page?.text()).toContain("Deployments"));
+    await until(() => expect(page?.text()).toContain("Where the site lives on the internet."));
     await settle(300);
     expect(page.text()).not.toContain("Host the editor online");
     expect(page.text()).not.toContain("Editor online");
@@ -503,7 +503,7 @@ describe("what removing says", () => {
     // The confirm field has the focus, not "Keep it".
     await until(() => expect(document.activeElement).toBe(field(dialog(), "Type handbook.example.com to confirm")));
     // The backup the warning speaks of is one click away.
-    expect(byText<HTMLAnchorElement>(dialog(), "a", "Open its Install page")?.href).toBe("https://handbook.example.com/install");
+    expect(byText<HTMLAnchorElement>(dialog(), "a", "Open its server page")?.href).toBe("https://handbook.example.com/install");
 
     await type(field(dialog(), "Type handbook.example.com to confirm"), "handbook.example.com");
     await click(dialogButton("Remove the hosted editor"));
@@ -601,7 +601,7 @@ describe("other ways in", () => {
     expect(editorCalls(hosted)).toEqual([]);
   });
 
-  it("a new site's last screen can lead to its Online screen with the flow open", async () => {
+  it("a new site opens in the editor, with no offer on the way to host the editor (the Online screen has that)", async () => {
     const server = await startServer({ mode: "local" });
     page = await renderApp(server, "/new");
     await until(() => expect(page?.text()).toContain("What’s the site called?"));
@@ -614,16 +614,12 @@ describe("other ways in", () => {
     await click(byText(document, "button", "Continue"));
     await until(() => expect(page?.text()).toContain("How should it sound and look?"));
     await click(byText(document, "button", "Continue"));
-    await until(() => expect(byText<HTMLButtonElement>(document, "button", "Create site")?.disabled).toBe(false));
-    await click(byText(document, "button", "Create site"));
+    await until(() => expect(byText<HTMLButtonElement>(document, "button", "Create the site")?.disabled).toBe(false));
+    await click(byText(document, "button", "Create the site"));
 
     await until(() => expect(page?.text()).toContain("Setting up Harbour Dental…"));
-    const action = byText<HTMLButtonElement>(document, "button", "Host the editor online");
-    expect(action?.getAttribute("aria-pressed")).toBe("false");
-    await click(action);
-    expect(action?.getAttribute("aria-pressed")).toBe("true");
-    await until(() => expect(window.location.pathname).toMatch(/^\/sites\/[^/]+\/online$/), 15_000);
-    await until(() => expect(dialogText()).toContain("Choose where the editor runs."));
+    expect(page.text()).not.toContain("Host the editor online");
+    await until(() => expect(window.location.pathname).toMatch(/^\/sites\/[^/]+\/edit$/), 15_000);
   }, 25_000);
 });
 

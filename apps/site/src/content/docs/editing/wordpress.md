@@ -10,7 +10,7 @@ For people who look after a site. The guided move reads a WordPress site — its
 
 ## Bring it over
 
-1. On **Site home**, under **Moving from WordPress?**, press **Bring your WordPress site**.
+1. On a new site's **Site home**, under **Set up**, press **Bring your WordPress site**. (Any time: **Search** (⌘K) › **Bring your WordPress site**.)
 2. **Where it is**: paste the site's address (it's checked as you type), or drop an export file — *here's how to get one* explains WordPress's Tools › Export. Press **Continue**.
 3. **What comes across**: where posts and pages will go, how many there are, and anything to decide — for example *Posts could go into Lookbooks or Journal. Which one should they go into?* (the likely answer is marked **Suggested**). It also lists pages built with a page builder, what happens to your search rankings, and **What stays behind**. Press **Bring over 12 entries** (the number is yours).
 4. **Bringing it over** shows each step as it happens: reading the old site, downloading images, posts, pages.

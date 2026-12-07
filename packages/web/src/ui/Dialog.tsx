@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { Button } from "./Button";
 import { ErrorState } from "./ErrorState";
 import { cx } from "./cx";
@@ -68,8 +69,9 @@ export function Dialog({
     return () => {
       dialog.removeEventListener("cancel", onCancel);
       if (dialog.open) dialog.close();
-      // Back to where focus was; if that control is gone or now disabled (Publish, after publishing), to the screen itself.
-      const returnTo = previous && document.contains(previous) && !previous.matches(":disabled") ? previous : document.getElementById("main");
+      // Back to where focus was; if that was only the page, or the control is gone or now disabled (Publish, after publishing), to the screen itself.
+      const gone = !previous || previous === document.body || previous === document.documentElement || !previous.isConnected || previous.matches(":disabled");
+      const returnTo = gone ? document.getElementById("main") : previous;
       returnTo?.focus({ preventScroll: true });
     };
     // initialFocus is read once on open by design.
@@ -147,11 +149,12 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   busyLabel,
-  cancelLabel = "Keep editing",
+  cancelLabel,
   tone = "danger",
   onConfirm,
   errorTitle,
 }: ConfirmDialogProps) {
+  const intl = useIntl();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -188,7 +191,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button ref={cancel} variant="secondary" onClick={onClose} disabled={busy}>
-            {cancelLabel}
+            {cancelLabel ?? /* i18n: The safe button of a confirmation (such as Discard 3 changes?): closes it and changes nothing. Keep it short. */ intl.formatMessage({ id: "x1299p88", defaultMessage: "Keep editing" })}
           </Button>
           <Button variant={tone} onClick={confirm} busy={busy} busyLabel={busyLabel}>
             {confirmLabel}
@@ -196,7 +199,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      {error ? <ErrorState compact error={error} title={errorTitle ?? "That didn’t work"} /> : null}
+      {error ? <ErrorState compact error={error} title={errorTitle ?? /* i18n: Error title in a confirmation whose action failed, when the screen gave no more specific one. */ intl.formatMessage({ id: "sr490cti", defaultMessage: "That didn’t work" })} /> : null}
     </Dialog>
   );
 }

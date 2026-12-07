@@ -6,7 +6,11 @@
 import { z } from "zod";
 import { PLACEHOLDER_PROVIDER } from "../images/catalog";
 import { GalleyError } from "../../errors";
-import type { EditOp, Entry, FieldPath, JsonValue } from "../../types";
+import { escapePattern } from "../../media-storage/store";
+import type { EditOp, Entry, FieldPath, JsonValue, SiteModel, SiteService } from "../../types";
+import { isMediaFile } from "../../workspace/media";
+import { normalizeRepoPath } from "../../workspace/paths";
+import { mayBeShown, notReadReason } from "../../workspace/policy";
 import { describeFields } from "../site-card";
 import { entryName, plural, quoted } from "./labels";
 import { checkPageDraws, drawWarning } from "./draws";
@@ -100,6 +104,104 @@ function issuesOf(entry: Entry, severity?: "error") {
     .filter((issue) => !severity || issue.severity === severity)
     .slice(0, 20)
     .map((issue) => ({ severity: issue.severity, message: issue.message, ...(issue.field ? { field: issue.field.join(".") } : {}) }));
+}
+
+function urlPathOf(input: string): string {
+  const trimmed = input.trim();
+
+  if (!trimmed) return "/";
+  try {
+    return new URL(trimmed).pathname || "/";
+  } catch {
+    const clean = trimmed.split(/[?#]/)[0] ?? "";
+
+    return clean.startsWith("/") ? clean : `/${clean}`;
+  }
+}
+
+function decodeSafe(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+/** The ways a media address may be written in a file: as stored, decoded, and with JSON-escaped slashes. */
+function mediaSearchForms(url: string): string[] {
+  const decoded = decodeSafe(url);
+
+  return [...new Set([url, decoded, url.replace(/\//g, "\\/"), decoded.replace(/\//g, "\\/")].filter(Boolean))];
+}
+
+function isInsideMediaRoots(path: string, model: SiteModel): boolean {
+  const roots = model.media.roots.length ? model.media.roots : [{ dir: model.media.dir, publicPath: model.media.publicPath }];
+
+  return roots.some((root) => {
+    const dir = normalizeRepoPath(root.dir);
+
+    return dir === "" ? true : path === dir || path.startsWith(`${dir}/`);
+  });
+}
+
+interface MediaReference {
+  path: string;
+  kind: "entry" | "file";
+  title?: string;
+  collection?: string;
+  url?: string | null;
+}
+
+async function findMediaUsage(
+  site: SiteService,
+  model: SiteModel,
+  url: string,
+  selfPath: string | null
+): Promise<{ working: MediaReference[]; published: string[] }> {
+  const forms = mediaSearchForms(url);
+
+  if (forms.length === 0) return { working: [], published: [] };
+  const pattern = forms.map((form) => escapePattern(form)).join("|");
+  let workingPaths: string[] = [];
+  let publishedPaths: string[] = [];
+
+  if (site.grepText) {
+    const [workingHits, publishedHits] = await Promise.all([
+      site.grepText(pattern, { rev: "working" }),
+      site.grepText(pattern, { rev: "base" }).catch(() => []),
+    ]);
+
+    workingPaths = [...new Set(workingHits.map((hit) => hit.path).filter((path) => mayBeShown(path) && path !== selfPath))].sort();
+    publishedPaths = [...new Set(publishedHits.map((hit) => hit.path).filter((path) => mayBeShown(path) && path !== selfPath))].sort();
+  } else {
+    const found = new Set<string>();
+
+    for (const collection of model.collections) {
+      const list = await site.listEntries(collection.id, { limit: 500 }).catch(() => null);
+
+      for (const item of list?.items ?? []) {
+        if (!mayBeShown(item.path) || item.path === selfPath) continue;
+        const entry = await site.readEntry(item.path).catch(() => null);
+
+        if (entry && forms.some((form) => entry.raw.includes(form))) found.add(item.path);
+      }
+    }
+    workingPaths = [...found].sort();
+  }
+
+  const working: MediaReference[] = await Promise.all(
+    workingPaths.slice(0, 100).map(async (path) => {
+      try {
+        const entry = await site.readEntry(path);
+
+        return { path, kind: "entry" as const, title: entry.title, collection: entry.collection, url: entry.url };
+      } catch {
+        return { path, kind: "file" as const };
+      }
+    })
+  );
+
+  return { working, published: publishedPaths.slice(0, 100) };
 }
 
 const listCollections = defineTool({
@@ -575,15 +677,227 @@ const askUser = defineTool({
   },
 });
 
+const entryForUrl = defineTool({
+  name: "entry_for_url",
+  title: "Find an entry by URL",
+  description:
+    "Resolve a live site URL path (such as \"/blog/hello/\" or a full page URL) to the source entry that generates it, returning its file path, collection, slug, title and URL. Use it when someone gives you a page address and you want to read or edit its entry.",
+  input: z.object({
+    url: z.string().min(1).max(2000).describe('The page URL or path, e.g. "/about/" or "https://example.com/blog/hello/".'),
+  }),
+  mode: "any",
+  effect: READ_ONLY,
+  label: (input) => `Finding the page at ${quoted(urlPathOf(input.url))}`,
+  async run(input, ctx) {
+    const urlPath = urlPathOf(input.url);
+    const entry = await ctx.site.entryForUrl(urlPath);
+
+    if (!entry) {
+      return ok({ found: false, url: urlPath, entry: null }, `No entry found for ${quoted(urlPath)}`);
+    }
+    remember(ctx, entry.path, entry.title);
+    return ok(
+      {
+        found: true,
+        path: entry.path,
+        collection: entry.collection,
+        slug: entry.slug,
+        title: entry.title,
+        url: entry.url,
+        ...(entry.date ? { date: entry.date } : {}),
+        ...(entry.draft ? { draft: true } : {}),
+        ...(entry.status !== "clean" ? { status: entry.status } : {}),
+      },
+      `Found ${entryName(entry.path, ctx.model, ctx.titles)}`
+    );
+  },
+});
+
+const duplicateEntry = defineTool({
+  name: "duplicate_entry",
+  title: "Duplicate an entry",
+  description:
+    "Copy an existing entry (its fields, page sections and main text) to a new slug in the same collection, optionally overriding fields such as title, date or draft. Useful for creating a new page or post from an existing one without retyping every section.",
+  input: z.object({
+    path: z.string().min(1).describe("The existing entry's path, as listed by list_entries or read_entry."),
+    slug: z.string().min(1).describe('Slug for the new copy, e.g. "summer-landing". May contain "/" for nested entries.'),
+    overrides: z.record(z.string(), z.unknown()).optional().describe("Optional field values to replace on the copy (such as title, date or draft)."),
+    body: z.string().optional().describe("Optional replacement main text (markdown). Leave out to keep the source entry's body."),
+  }),
+  mode: "any",
+  effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
+  label: (input, ctx) => `Duplicating ${entryName(input.path, ctx.model, ctx.titles)}`,
+  async run(input, ctx) {
+    if (input.overrides !== undefined && !isJson(input.overrides)) {
+      return refuse("The override fields must be plain data (text, numbers, lists or objects).");
+    }
+    const source = await ctx.site.readEntry(input.path);
+    const cloned = JSON.parse(JSON.stringify(source.data)) as Record<string, JsonValue>;
+    const merged: Record<string, JsonValue> = input.overrides
+      ? { ...cloned, ...(input.overrides as Record<string, JsonValue>) }
+      : cloned;
+    const body = input.body !== undefined ? input.body : source.body !== null ? source.body : undefined;
+    const created = await ctx.site.createEntry(
+      {
+        collection: source.collection,
+        slug: input.slug,
+        data: merged,
+        ...(body !== undefined ? { body } : {}),
+      },
+      { origin: "agent", mode: ctx.mode }
+    );
+
+    remember(ctx, created.path, created.title);
+    rememberVersion(ctx, created.path, created.hash);
+    return ok(
+      {
+        source: source.path,
+        path: created.path,
+        collection: created.collection,
+        url: created.url,
+        title: created.title,
+        hash: created.hash,
+        issues: issuesOf(created),
+      },
+      `Duplicated to ${entryName(created.path, ctx.model, ctx.titles)}`
+    );
+  },
+});
+
+const mediaUsage = defineTool({
+  name: "media_usage",
+  title: "Find where a media file is used",
+  description:
+    "Find every entry and file in the site that references a given media path or URL (both in the working copy and in the last published version). Use it before deleting or replacing an image to see which pages depend on it.",
+  input: z.object({
+    media: z.string().min(1).max(2048).describe('The media file path (e.g. "public/images/hero.jpg") or URL (e.g. "/images/hero.jpg" or "https://…") from list_media.'),
+  }),
+  mode: "any",
+  effect: READ_ONLY,
+  label: (input) => `Checking where ${quoted(input.media)} is used`,
+  async run(input, ctx) {
+    const query = input.media.trim();
+    const all = await ctx.site.listMedia();
+    const normalized = query.startsWith("/") || /^https?:\/\//i.test(query) || /^(bucket|images):/.test(query) ? null : (() => {
+      try {
+        return normalizeRepoPath(query);
+      } catch {
+        return null;
+      }
+    })();
+    const item = all.find(
+      (candidate) =>
+        candidate.url === query ||
+        decodeSafe(candidate.url) === decodeSafe(query) ||
+        candidate.path === query ||
+        (normalized !== null && candidate.path === normalized)
+    );
+    const url = item?.url ?? query;
+    const selfPath = item && !/^(bucket|images):/.test(item.path) ? item.path : null;
+    const usage = await findMediaUsage(ctx.site, ctx.model, url, selfPath);
+
+    for (const ref of usage.working) {
+      if (ref.title) remember(ctx, ref.path, ref.title);
+    }
+    const used = usage.working.length > 0 || usage.published.length > 0;
+
+    return ok(
+      {
+        media: {
+          url,
+          ...(item ? { path: item.path, inLibrary: true } : { inLibrary: false }),
+        },
+        used,
+        workingCount: usage.working.length,
+        publishedCount: usage.published.length,
+        working: usage.working,
+        published: usage.published,
+      },
+      used
+        ? `Used in ${plural(usage.working.length, "working file")}${usage.published.length ? ` and ${plural(usage.published.length, "published file")}` : ""}`
+        : "Not referenced anywhere on the site"
+    );
+  },
+});
+
+const deleteMedia = defineTool({
+  name: "delete_media",
+  title: "Delete a media file",
+  description:
+    "Delete an unused media file from the site's repository media folder (e.g. public/images/…). Refuses if any page, post, data file or published file still references it, unless force: true is passed. Never deletes files outside the site's media folders or remote storage files. It can be undone until published.",
+  input: z.object({
+    path: z.string().min(1).max(1000).describe('The repository media file path from list_media, e.g. "public/images/old-banner.jpg".'),
+    force: z.boolean().optional().describe("Delete even if entries or files still reference this media. Default false."),
+  }),
+  mode: "any",
+  effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
+  label: (input) => `Deleting ${quoted(input.path)}`,
+  async run(input, ctx) {
+    const rawPath = input.path.trim();
+
+    if (/^(bucket|images):/.test(rawPath)) {
+      return refuse(
+        "That file is kept outside the repository in remote media storage. Delete it from the Media Library details screen instead.",
+        "Couldn't delete remote media"
+      );
+    }
+    const notRead = notReadReason(rawPath);
+
+    if (notRead) return refuse(notRead, "Couldn't delete that file");
+    const normalized = normalizeRepoPath(rawPath);
+
+    if (!isInsideMediaRoots(normalized, ctx.model)) {
+      return refuse("Only files inside the site's media folders can be deleted with delete_media.", "Couldn't delete that file");
+    }
+    if (!isMediaFile(normalized)) {
+      return refuse("Only images (PNG, JPG, WebP, AVIF, GIF, SVG), PDFs and MP4 videos can be deleted from the media library.", "Couldn't delete that file");
+    }
+    const all = await ctx.site.listMedia();
+    const item = all.find((candidate) => candidate.path === normalized);
+
+    if (!item) {
+      return refuse(`There is no media file at “${normalized}” in the site's media library.`, "Media file not found");
+    }
+    const usage = await findMediaUsage(ctx.site, ctx.model, item.url, item.path);
+    const workingCount = usage.working.length;
+    const publishedCount = usage.published.length;
+
+    if (!input.force && (workingCount > 0 || publishedCount > 0)) {
+      const sample = [...new Set([...usage.working.map((ref) => (ref.title ? `${ref.title} (${ref.path})` : ref.path)), ...usage.published])].slice(0, 5);
+      const more = Math.max(workingCount, publishedCount) > sample.length ? " and more" : "";
+
+      return refuse(
+        `“${item.path}” is still referenced by ${sample.join(", ")}${more}, so it wasn't deleted. Update or remove those references first, or pass force: true only if the person asked to remove it anyway.`,
+        "Kept media file — still in use"
+      );
+    }
+    await ctx.site.deleteFile(item.path, { origin: "agent", mode: ctx.mode });
+    return ok(
+      {
+        deleted: item.path,
+        url: item.url,
+        ...(workingCount > 0 || publishedCount > 0
+          ? { forced: true, stillReferencedBy: usage.working.map((ref) => ref.path), publishedReferences: usage.published }
+          : {}),
+      },
+      `Deleted ${quoted(item.name)}`
+    );
+  },
+});
+
 export const CONTENT_TOOLS: AssistantTool[] = [
   listCollections,
   listEntries,
   readEntry,
+  entryForUrl,
   searchContent,
   updateEntry,
   createEntry,
+  duplicateEntry,
   deleteEntry,
   listMedia,
+  mediaUsage,
+  deleteMedia,
   generateImage,
   validate,
   askUser,

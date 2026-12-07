@@ -514,3 +514,34 @@ describe("publishes carry the person's name", () => {
     180_000
   );
 });
+
+describe("the language a person chose for the app", () => {
+  it("is saved without a password, comes back on /api/account and /api/meta, is cleared by null, and is nobody else's", async () => {
+    const { port, owner } = await withOwner();
+    const ed = await join_(port, owner, "ed@example.com", "editor", "Ed Editor");
+    const mine = async (cookie: string) => (await call<AccountSession>(port, "GET", "/api/account", { cookie })).body.language;
+
+    expect(await mine(ed.cookie)).toBeNull();
+    const saved = await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { language: "ja" } });
+
+    expect(saved.status, saved.text).toBe(200);
+    expect(saved.body).toMatchObject({ name: "Ed Editor", email: "ed@example.com", language: "ja" });
+    expect(await mine(ed.cookie)).toBe("ja");
+    expect((await call<MetaInfo>(port, "GET", "/api/meta", { cookie: ed.cookie })).body.account?.language).toBe("ja");
+    // Another person's account, and what People shows of anyone, are untouched.
+    expect(await mine(owner)).toBeNull();
+    expect((await call<MetaInfo>(port, "GET", "/api/meta", { cookie: owner })).body.account?.language).toBeNull();
+    expect((await call(port, "GET", "/api/people", { cookie: owner })).text).not.toContain("language");
+
+    for (const language of ["xx", "EN", "ru-RU", 7]) {
+      const refused = await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { language } });
+
+      expect(refused.status, JSON.stringify(language)).toBe(400);
+    }
+    expect(await mine(ed.cookie)).toBe("ja");
+
+    expect((await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { language: null } })).body.language).toBeNull();
+    expect(await mine(ed.cookie)).toBeNull();
+    expect((await call<MetaInfo>(port, "GET", "/api/meta", { cookie: ed.cookie })).body.account?.language).toBeNull();
+  });
+});

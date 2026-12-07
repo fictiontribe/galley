@@ -18,11 +18,11 @@ For people who edit a site. The form is the surest way to change anything on a p
 
 **Put back**, beside the field, returns it to what is published. The page in the middle shows the change a moment later.
 
-A field marked **\*** must have a value. The small grey name beside the label of a page's own fields (`title`, `description`) is the field's name in the file, for whoever looks after the site's code.
+A field marked **\*** must have a value. When a field's name in the file says something its label doesn't (`noindex` beside **Hide from search engines**), it shows small and grey beside the label, for whoever looks after the site's code.
 
 ## Sections
 
-- **Move** a section with the up and down arrows on its row, or drag it by its handle.
+- **Move** a section with the up and down arrows on its row, or drag it by its handle. They show when you point at the row or reach it with the keyboard.
 - **⋯** on a section's row: **Add section above**, **Add section below**, **Duplicate**, **Remove section**.
 - **Add section**, under the list, opens **Add a section**: choose a type and it goes at the end of the page, its layout taken from one already on the site and its words empty.
 
@@ -30,7 +30,11 @@ To arrange sections on the page itself, with pictures of each type, use [Arrange
 
 ## Longer text
 
-The main text of a post or page has a toolbar for headings, bold, italic, links, lists, quotes and **Image from media**. The **Search & AI** panel at the top of the form holds the title and description search engines show.
+The main text of a post or page has a toolbar for headings, bold, italic, links, lists, quotes and **Image from media**. On a page without sections, the **Search & AI** panel at the top of the form holds the title and description search engines show; a page built from sections keeps it in **Search and sharing**, below.
+
+## Search and sharing
+
+A page built from sections shows its sections, not its title. There the title, the description, the share image and **Hide from search engines** fold into one **Search and sharing** card after the sections, named by the title, with the **Search & AI** panel inside it.
 
 ## Make or delete a page
 

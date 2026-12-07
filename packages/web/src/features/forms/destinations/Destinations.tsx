@@ -46,13 +46,13 @@ export function Destinations({ siteId, formId }: { siteId: string; formId: strin
   }));
 
   // In the header the button sits at the column's right edge: the menu hangs from that edge so it stays in the column.
-  const addButton = (variant: "primary" | "secondary", placement: "bottom-start" | "bottom-end") => (
+  const addButton = (placement: "bottom-start" | "bottom-end") => (
     <Menu
       label="Destinations"
       items={items}
       placement={placement}
       trigger={(props) => (
-        <button {...props} type="button" className={`g-btn g-btn--${variant} g-btn--sm`}>
+        <button {...props} type="button" className="g-btn g-btn--secondary g-btn--sm">
           Add a destination
         </button>
       )}
@@ -64,10 +64,10 @@ export function Destinations({ siteId, formId }: { siteId: string; formId: strin
       <div className="kit-tab-body__inner">
         <header className="kit-tab-head">
           <div>
-            <h2 className="kit-tab-head__title">Where it goes</h2>
+            <h2 className="app-section__title">Where it goes</h2>
             <p className="kit-tab-head__lede">Each submission goes to every destination below, in order. The first is the main one.</p>
           </div>
-          {form.destinations.length > 0 ? addButton("secondary", "bottom-end") : null}
+          {form.destinations.length > 0 ? addButton("bottom-end") : null}
         </header>
         {form.destinations.length === 0 ? (
           <EmptyState
@@ -76,10 +76,10 @@ export function Destinations({ siteId, formId }: { siteId: string; formId: strin
             body="Add the inbox to keep them in this app, or send them to your CRM."
             actions={
               <>
-                <Button variant="primary" size="sm" onClick={() => add("galley")}>
+                <Button variant="secondary" size="sm" onClick={() => add("galley")}>
                   Use the inbox
                 </Button>
-                {addButton("secondary", "bottom-start")}
+                {addButton("bottom-start")}
               </>
             }
           />

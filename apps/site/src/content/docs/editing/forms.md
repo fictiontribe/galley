@@ -17,7 +17,7 @@ For people who look after a site. Each form is a file in the site, so building o
 
 - Click a field type on the left — **Text**, **Email**, **Choice**, **Consent** and the rest — to add it below the selected field.
 - Click a field in the middle to change its label, whether it's required, and when it shows. Drag to reorder; drag a field's right edge to set its width.
-- On the right: the form's **Name**, its **Button** text ("Say what happens"), what it says **If it can't be sent**, **Appearance** and **Spam protection**.
+- On the right: the form's **Name**, its **Button** text ("Say what happens"), what it says **If it can't be sent**, and two folds: **Appearance** and **Spam protection** (its summary says On or Off; with a Turnstile site key, the secret key goes beside it).
 - **Test** lets you fill the form in as a visitor would.
 
 ## Choose where submissions go
@@ -37,6 +37,6 @@ Press **Use this form**, choose a page under **Add it as a … section to**, and
 
 ## If something's different
 
-- **"Where should the live site send submissions?"** Galley on your own computer can't receive visitors' submissions: the live site's visitors can't reach it. Forms still send to it from the preview, for testing. For the live site, run Galley on a server, or choose a CRM or webhook destination — [See who wrote in](/docs/editing/inbox/#on-the-live-site).
+- **The live site can't send to the inbox.** Galley on your own computer can't receive visitors' submissions: the live site's visitors can't reach it. Forms still send to it from the preview, for testing. A form's **Where it goes** says so; for the live site, run Galley on a server, or choose a CRM or webhook destination — [See who wrote in](/docs/editing/inbox/#on-the-live-site).
 - **The Forms screen offers "Set it up for me".** The site doesn't have Galley's site kit yet. The button adds it as pending changes for you to check; whoever looks after the site's code should look them over. [Forms, for developers](/docs/forms/).
 - **The CRM didn't receive anything.** Check the destination's settings against the CRM's form; the CRM's own documentation is linked beside each one. The docs haven't sent to a real CRM.

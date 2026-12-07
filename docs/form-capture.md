@@ -117,7 +117,7 @@ Nothing flagged as spam is e-mailed or forwarded.
 | --- | --- |
 | Hidden field | A field people can't see; bots fill it in. On unless the form turns it off (`spam.honeypot: false`). |
 | Minimum time | `spam.minSeconds` in the form: sent faster than that is spam. Without JavaScript the time can't be measured, so those posts land in Spam (recoverable). |
-| Cloudflare Turnstile | When the form has a Turnstile site key (`spam.turnstileSiteKey`) **and** the site's Turnstile secret key is set in Capture settings, each submission's token is checked with Cloudflare's `siteverify`. A failed or missing token is spam. Without the secret nothing is checked (the settings say so). A test from the app can't pass the check, so it lands in Spam. |
+| Cloudflare Turnstile | When the form has a Turnstile site key (`spam.turnstileSiteKey`) **and** the site's Turnstile secret key is set beside the site key in the form's Spam protection, each submission's token is checked with Cloudflare's `siteverify`. A failed or missing token is spam. Without the secret nothing is checked (the settings say so). A test from the app can't pass the check, so it lands in Spam. |
 | Repeats | The same answers to the same form within a minute (a double click) are answered with the first one's id and stored once. |
 | Rate limits | **Refused out loud**: `429` with `Retry-After`. Defaults: 5 per minute per visitor address per site, 60 per minute per form; both are in Capture settings. |
 | Size | A submission is at most 64 KB. |

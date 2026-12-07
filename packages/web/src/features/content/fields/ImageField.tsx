@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from "react";
 import type { Field } from "@galley/core/types";
+import { useIntl } from "react-intl";
 import { errorShape, rawFileUrl } from "@/lib/api";
 import { notify } from "@/lib/stores/toasts";
 import { Button, Icon, Input, Spinner, cx } from "@/ui";
@@ -18,6 +19,7 @@ export interface ImageFieldProps extends FieldProps {
 
 /** `image`: a thumbnail, Choose / Remove, drop a file to upload it and use it. */
 export function ImageField({ field, path, showKey, altField }: ImageFieldProps) {
+  const intl = useIntl();
   const { siteId, media, pickImage } = useForm();
   const { value, change: type, commit, focus } = useBinding(field, path);
   const { change } = useBinding(field, path, true);
@@ -28,7 +30,7 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
   const src = url ? thumbnailSource(url, media, (repoPath) => rawFileUrl(siteId, repoPath)) : null;
 
   const choose = async () => {
-    const picked = await pickImage();
+    const picked = await pickImage(url);
     if (picked) change(picked);
   };
 
@@ -41,10 +43,16 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
     try {
       const item = await uploadFile(siteId, file);
       change(item.url);
-      notify({ tone: "success", title: "Image added", body: `“${item.name}” is in media and set as ${field.label.toLowerCase()}.` });
+      notify({
+        tone: "success",
+        // i18n: Toast title after a file dropped on an image field was uploaded and used.
+        title: intl.formatMessage({ id: "rda06kwd", defaultMessage: "Image added" }),
+        // i18n: Toast body after a file dropped on an image field was uploaded. Media is the screen of the site's images and files. {name} is the file's name; {field} is the field's name from the site's config, in lower case.
+        body: intl.formatMessage({ id: "g0lzkxmj", defaultMessage: "“{name}” is in media and set as {field}." }, { name: item.name, field: field.label.toLowerCase() }),
+      });
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "danger", title: "Couldn’t add that image", body: shape.message, detail: shape.detail });
+      notify({ tone: "danger", title: /* i18n: Toast title when a file dropped on an image field couldn't be uploaded; the server's reason follows. */ intl.formatMessage({ id: "vaul6ef4", defaultMessage: "Couldn’t add that image" }), body: shape.message, detail: shape.detail });
     } finally {
       setUploading(false);
     }
@@ -66,7 +74,7 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
         >
           <div className="app-image__thumb" aria-hidden={src ? undefined : true}>
             {uploading ? (
-              <Spinner label="Uploading" />
+              <Spinner label={/* i18n: Screen reader text of the spinner on an image field while a dropped file uploads. */ intl.formatMessage({ id: "pp66b8o2", defaultMessage: "Uploading" })} />
             ) : src && broken !== src ? (
               <img src={src} alt="" loading="lazy" onError={() => setBroken(src)} />
             ) : (
@@ -77,8 +85,10 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
             <Input
               size="sm"
               mono
-              aria-label={`${field.label} address`}
+              // i18n: Screen reader name of the box with an image field's path. {label} is the field's name from the site's config.
+              aria-label={intl.formatMessage({ id: "gs9bgj1g", defaultMessage: "{label} address" }, { label: field.label })}
               value={url}
+              /* i18n-ignore: a sample image path */
               placeholder="/images/…"
               onChange={(event) => type(event.target.value)}
               onBlur={commit}
@@ -86,14 +96,16 @@ export function ImageField({ field, path, showKey, altField }: ImageFieldProps) 
             />
             <div className="app-image__actions">
               <Button size="sm" variant="secondary" onClick={() => void choose()}>
-                {url ? "Change…" : "Choose…"}
+                {url
+                  ? /* i18n: Button on an image field that has an image: pick another from Media. Short. */ intl.formatMessage({ id: "tzsmw84a", defaultMessage: "Change…" })
+                  : /* i18n: Button on an empty image field: pick one from Media. Short. */ intl.formatMessage({ id: "n71ysky7", defaultMessage: "Choose…" })}
               </Button>
               {url ? (
                 <Button size="sm" variant="quiet" onClick={() => change(undefined)}>
-                  Remove
+                  {/* i18n: Button on an image field: clear it. Short. */ intl.formatMessage({ id: "cyyb65xj", defaultMessage: "Remove" })}
                 </Button>
               ) : null}
-              <span className="g-hint app-image__drop">or drop a file here</span>
+              <span className="g-hint app-image__drop">{/* i18n: Beside the Choose… (or Change…) button of an image field. */ intl.formatMessage({ id: "hmoidy6s", defaultMessage: "or drop a file here" })}</span>
             </div>
           </div>
         </div>

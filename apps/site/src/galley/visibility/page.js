@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // What a rendered page says about itself, read from its HTML: the facts the
 // twin, llms.txt, the sitemap and the structured data are built from. Only
@@ -27,6 +27,7 @@ import { pageMarkdown } from "./markdown.js";
  * @property {string} image  og:image, absolute.
  * @property {string} published  article:published_time.
  * @property {string} modified  article:modified_time.
+ * @property {string} [publishAt]  galley:publish-at meta timestamp, when set.
  * @property {string} author  article:author or meta author, when it is a name.
  * @property {string[]} jsonldTypes  The types named in the page's own JSON-LD.
  * @property {{ title: string; href: string; type: string }[]} feeds
@@ -119,6 +120,7 @@ export function readPage(html, where) {
     image: resolve(meta(head, "og:image"), where.url),
     published: meta(head, "article:published_time"),
     modified: meta(head, "article:modified_time"),
+    publishAt: meta(head, "galley:publish-at"),
     author: /^https?:\/\//i.test(author) ? "" : author,
     jsonldTypes: [...types].sort(),
     feeds,

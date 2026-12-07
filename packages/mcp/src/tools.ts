@@ -13,6 +13,7 @@ import { z } from "zod";
 import { GalleyError } from "@galley/core";
 import { notReadReason } from "@galley/core/workspace";
 import { buildSiteCard, loadInstructionFiles, READ_ONLY, type ToolEffect } from "@galley/core/ai";
+import type { ScheduledRelease, ScheduleService } from "@galley/core/schedules";
 import type { AgentMode, ChangeSet, Field, FileChange, JsonValue, PublishResult, SiteModel, SiteService, SourceLocation } from "@galley/core/types";
 
 export interface HarnessContext {
@@ -24,6 +25,7 @@ export interface HarnessContext {
   readOnly: boolean;
   transport: "stdio" | "http";
   productName: string;
+  schedules: ScheduleService;
   describeChanges(siteId: string, changes: ChangeSet): Promise<string>;
   signal: AbortSignal;
 }
@@ -632,6 +634,164 @@ const undoPublish: HarnessTool = {
   },
 };
 
+function sanitizeRemoteUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  return url.replace(/\/\/[^/@\s]+@/, "//");
+}
+
+const gitStatusTool: HarnessTool = {
+  name: "git_status",
+  title: "Show repository git status",
+  group: "publish",
+  description:
+    "Return the site repository's current git status: branch, whether HEAD is detached, remote name and URL, commits ahead/behind the remote, whether the working tree is clean, pending change count, and last commit.",
+  input: z.object({}),
+  effect: READ_ONLY,
+  async run(_input, ctx) {
+    const [status, changes] = await Promise.all([ctx.site.gitStatus(), ctx.site.changes()]);
+    const remoteUrl = sanitizeRemoteUrl(status.remoteUrl);
+    const out = {
+      branch: status.branch,
+      detached: status.detached,
+      hasRemote: status.hasRemote,
+      ...(status.remote ? { remote: status.remote } : {}),
+      ...(remoteUrl ? { remoteUrl } : {}),
+      ahead: status.ahead,
+      behind: status.behind,
+      clean: status.clean,
+      pendingChanges: changes.files.length,
+      ...(status.lastCommit ? { lastCommit: status.lastCommit } : {}),
+      ...(status.checkedAt !== undefined ? { checkedAt: status.checkedAt } : {}),
+      ...(status.checkProblem ? { checkProblem: status.checkProblem } : {}),
+      ...(status.inTheWay ? { inTheWay: status.inTheWay } : {}),
+    };
+
+    return { text: JSON.stringify(out), structured: out };
+  },
+};
+
+/** Never expose raw base64 file snapshots (`contentBase64`) over MCP responses. */
+function redactSchedule(release: ScheduledRelease) {
+  return {
+    id: release.id,
+    state: release.state,
+    scheduledAt: release.scheduledAt,
+    ...(release.timezone ? { timezone: release.timezone } : {}),
+    message: release.message,
+    createdAt: release.createdAt,
+    deployAfterPublish: release.deployAfterPublish,
+    files: release.files.map(({ contentBase64: _contentBase64, ...meta }) => meta),
+    ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
+    ...(release.commit ? { commit: release.commit } : {}),
+    ...(release.deployUrl ? { deployUrl: release.deployUrl } : {}),
+    ...(release.error ? { error: release.error } : {}),
+  };
+}
+
+const listSchedules: HarnessTool = {
+  name: "list_schedules",
+  title: "List scheduled publishes",
+  group: "publish",
+  description:
+    "List scheduled publishes for the site — upcoming, publishing, published, failed or cancelled — with each release's id, scheduled timestamp, message, state and file list.",
+  input: z.object({
+    state: z
+      .enum(["all", "scheduled", "publishing", "published", "failed", "cancelled"])
+      .optional()
+      .describe('Filter by release state. Default "all".'),
+  }),
+  effect: READ_ONLY,
+  async run(input, ctx) {
+    const all = await ctx.schedules.list(ctx.site);
+    const filter = (input.state as string | undefined) ?? "all";
+    const items = (filter === "all" ? all : all.filter((item) => item.state === filter)).map(redactSchedule);
+
+    return { text: JSON.stringify({ count: items.length, total: all.length, schedules: items }) };
+  },
+};
+
+const schedulePublish: HarnessTool = {
+  name: "schedule_publish",
+  title: "Schedule a publish",
+  group: "publish",
+  description:
+    "Schedule pending changes (or specific pending files) to publish automatically at a future ISO-8601 date-time. By default the scheduled files are sealed and held out of the working tree so other changes can still be published immediately. Call this only when the person has asked to schedule a publish.",
+  input: z.object({
+    scheduledAt: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe('Future ISO-8601 date-time when the changes should publish, e.g. "2026-12-15T09:00:00Z" or "2026-12-15T09:00:00-08:00".'),
+    message: z.string().trim().max(500).optional().describe("One plain sentence saying what changes. Generated from the pending changes when left out."),
+    paths: z
+      .array(z.string().min(1).max(1024))
+      .min(1)
+      .max(500)
+      .optional()
+      .describe("Schedule only these pending files (as get_changes lists them). Leave out to schedule every pending change."),
+    timezone: z.string().trim().max(100).optional().describe('Optional IANA timezone for display, e.g. "America/Los_Angeles".'),
+    deployAfterPublish: z.boolean().optional().describe("Also trigger a deploy after publishing when hosting is configured."),
+    holdOutOfWorkingTree: z
+      .boolean()
+      .optional()
+      .describe("Restore scheduled files in the working tree back to HEAD so other changes can still be published immediately. Default true."),
+  }),
+  effect: { readOnly: false, destructive: false, idempotent: false, openWorld: false },
+  async run(input, ctx) {
+    if (ctx.readOnly || !ctx.allowPublish) {
+      return refusal("Scheduling a publish isn't allowed on this connection.");
+    }
+    const changes = await ctx.site.changes();
+    const paths = input.paths as string[] | undefined;
+
+    if (changes.files.length === 0) return refusal("There's nothing waiting to be published.");
+    if (paths) {
+      const unknown = paths.filter((path) => !changes.files.some((file) => file.path === path));
+
+      if (unknown.length) return refusal(`These have no pending changes, so nothing was scheduled: ${unknown.join(", ")}.`);
+    }
+    const selected = paths ? changes.files.filter((file) => paths.includes(file.path)) : changes.files;
+    const message = (input.message as string | undefined)?.trim() || (await ctx.describeChanges(ctx.site.id, { ...changes, files: selected }));
+    const created = await ctx.schedules.create(ctx.site, {
+      scheduledAt: String(input.scheduledAt),
+      message,
+      ...(paths ? { paths } : {}),
+      ...(input.timezone ? { timezone: String(input.timezone) } : {}),
+      ...(input.deployAfterPublish !== undefined ? { deployAfterPublish: Boolean(input.deployAfterPublish) } : {}),
+      ...(input.holdOutOfWorkingTree !== undefined ? { holdOutOfWorkingTree: Boolean(input.holdOutOfWorkingTree) } : {}),
+    });
+
+    return { text: JSON.stringify({ scheduled: true, schedule: redactSchedule(created) }) };
+  },
+};
+
+const cancelSchedule: HarnessTool = {
+  name: "cancel_schedule",
+  title: "Cancel a scheduled publish",
+  group: "publish",
+  description:
+    "Cancel a pending scheduled publish by its id (from list_schedules). By default the sealed changes are restored back to the working tree so they reappear as pending changes in Proof.",
+  input: z.object({
+    id: z.string().trim().min(1).max(100).describe("The scheduled release id from list_schedules."),
+    restoreToProof: z
+      .boolean()
+      .optional()
+      .describe("Restore the sealed files back into the working tree so they reappear in Proof. Default true."),
+  }),
+  effect: { readOnly: false, destructive: true, idempotent: true, openWorld: false },
+  async run(input, ctx) {
+    if (ctx.readOnly || !ctx.allowPublish) {
+      return refusal("Cancelling a scheduled publish isn't allowed on this connection.");
+    }
+    const cancelled = await ctx.schedules.cancel(ctx.site, String(input.id), {
+      ...(input.restoreToProof !== undefined ? { restoreToProof: Boolean(input.restoreToProof) } : {}),
+    });
+
+    return { text: JSON.stringify({ cancelled: true, restoredToProof: input.restoreToProof !== false, schedule: redactSchedule(cancelled) }) };
+  },
+};
+
 // ─────────────────────────────────────────────────────────────── preview
 
 const startPreview: HarnessTool = {
@@ -673,5 +833,21 @@ const stopPreview: HarnessTool = {
 };
 
 export function harnessTools(transport: "stdio" | "http"): HarnessTool[] {
-  return [getSite, findText, addMedia(transport), getChanges, getDiff, discardChanges, publish, getHistory, undoPublish, startPreview, stopPreview];
+  return [
+    getSite,
+    findText,
+    addMedia(transport),
+    getChanges,
+    getDiff,
+    discardChanges,
+    gitStatusTool,
+    publish,
+    getHistory,
+    undoPublish,
+    listSchedules,
+    schedulePublish,
+    cancelSchedule,
+    startPreview,
+    stopPreview,
+  ];
 }

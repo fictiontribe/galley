@@ -45,6 +45,321 @@ entry says how.
 - A program the editor runs can no longer hold it up by leaving a process
   behind that keeps its output open.
 
+## 0.5.0 — 2026-12-08
+
+**A redesigned, simpler admin: a shorter sidebar, a site home with three
+things on it, a quieter editor, and settings that fold away what is set once.
+Also new: scheduled publishing, search data in Search & AI, translating a
+site's content into other languages, the editor's own screens in other
+languages (as previews for now) with type that suits Cyrillic, Japanese
+and Chinese, and the site kit, adapter kit and plugin kit on npm.** This release
+also fixes security problems in the hosted editor, the desktop app, the
+preview and the site kit: everyone should update. Two things work
+differently: changing a site's Brand needs an editor or an owner, and the
+desktop app runs a site's own plugins and adapters only when allowed.
+
+### Added
+
+- **Scheduled publishing.** **Schedule…** in the Publish dialog sets a time.
+  Scheduled changes wait under **Scheduled** in Proof and Version history,
+  where they can be published now, moved to another time or put back in
+  Proof, and other changes can still be published meanwhile. Galley
+  publishes them on time while it is running, and only if the person who
+  scheduled them can still publish; `galley schedule --run-due` does the same
+  from a terminal. The site kit leaves a page with a future `publishAt` out
+  of the sitemap and `llms.txt`.
+- **Sites in more than one language.** Name the languages under `i18n` in
+  `galley.config.json`, or let Galley read them from the Astro config.
+  **Languages** shows what is translated, missing or out of date, and keeps a
+  translation memory and a glossary with the site. **Translate site…** shows
+  the cost before anything is sent, reuses translations the memory already
+  has, and puts the translated pages, addresses and links in Proof. The site
+  kit's `<LocaleHead />` and `<LanguageSelector />` add the links between
+  languages and a language menu.
+- **Search & AI can show how the site does in search.** Once search data is
+  connected in App settings, it shows rankings, pages close to the first
+  page, topics competitors cover that the site doesn't, backlinks to pages
+  that are missing, and AI answers that cite the site. On a server the key is
+  `GALLEY_SEARCH_DATA_KEY`. A finding becomes a change in Proof with **Tune
+  in Proof**, **Draft page → Proof** or **Add 301 → Proof**.
+- **The kits are on npm**: the site kit as `@galleycms/astro`, the adapter kit
+  as `@galleycms/adapter-kit` and the plugin kit as `@galleycms/plugin-kit`,
+  so a site, an adapter or a plugin can depend on a version. Sites can still
+  carry the site kit vendored. **`npx galleycms`** runs the same `galley`
+  command as `npx galley-cms`.
+- **An assistant connected over MCP can do more**: find a page by its
+  address, duplicate an entry, see where a file is used and delete it, list
+  and change redirects, read the site's languages, glossary and forms, and
+  schedule or cancel a publish. Five Agent Skills for working with Galley
+  install with `npx skills add fictiontribe/galley`.
+- **The editor's own screens can be shown in another language.** A
+  **Language** setting in App settings switches them at once, without a
+  reload. On a hosted install each person chooses theirs in Your account, and
+  an owner can set a default for everyone else in App settings. Only a few
+  parts are translated so far: the Language setting itself, the top bar's own
+  buttons, Proof's Discard all dialog, heading, counts and empty states, Site
+  settings apart from its connections, assistant use and plugins, and the
+  status chips and counts on the Sites screen and in the site switcher. They come in Spanish, French, Brazilian Portuguese,
+  Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
+  reviewed. Everything else is still in English, including the rest of those
+  screens: the publish dialog, Proof's list of changes and Site settings'
+  connections. It gets translated in the changes that follow. Until a
+  language is fully translated and reviewed, the Language setting marks it
+  **(preview)** and the editor never picks it from the browser: it is used
+  only when chosen, by the person or by an owner as a hosted install's
+  default, so nobody opens a half-translated editor because of their browser.
+  Today every language but English is a preview. The HTTP API:
+  `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
+  (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
+  pseudo-locale `en-XA`, or null for none chosen).
+- **Russian and Ukrainian are set in type made to sit beside the brand's, and
+  Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
+  Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,
+  while Latin words, numbers and punctuation keep the brand fonts. The new
+  fonts come with Galley, and an English screen loads them only where it
+  shows Cyrillic, as the Language menu does. Japanese and Simplified Chinese
+  use the system's Japanese or Chinese fonts, and in Chrome, Edge and the
+  Windows app Japanese lines wrap between phrases rather than inside words.
+
+### Changed
+
+- **Changing a site's Brand needs an editor or an owner.** A contributor can
+  still see it. In the HTTP API, the Brand routes that change something
+  refuse a contributor.
+- **Numbers and dates use your browser's regional format for the app's
+  language, else the app's language**, as each area moves to the catalog. An
+  English screen in a British browser writes "2 Nov, 14:05", in an American
+  one "Nov 2, 2:05 PM"; a Russian screen in a German browser writes "2 нояб.,
+  14:05". A 12-hour clock no longer writes a leading zero ("02:05 PM").
+- **Site home is three things**: a place to ask for a change, what's waiting
+  to be published (with the way to Version history), and a short **Set up**
+  list (put the site online; on a new site, bring a WordPress site) that is
+  gone once it's done. The list of
+  collections, the preview card, the WordPress card and the recent versions
+  are gone; the preview can still be stopped from Search (⌘K).
+- **A new site without the assistant asks only for a name and a starter.** The
+  brief and look steps are skipped, since nothing would read them, and the
+  Starter step creates the site as the starter is, with a link to connect
+  the assistant.
+- **The number of waiting changes has one home: Proof, beside Publish.** The
+  top bar no longer has Discard (Proof's Discard all does it), the Proof
+  button isn't shown on Proof itself, and the sidebar's count is as quiet as
+  a collection's.
+- **The status bar says when the site was last published, and what needs a
+  look.** It no longer repeats the pending count or "⌘K to jump", shows the
+  preview only when it isn't running (with **Details** when it stopped on a
+  problem), and shows whether the site is online only once it has a host.
+- **Breadcrumbs inside a site no longer start with its name**, which the
+  sidebar already shows. They show depth only ("Forms › Become a stockist").
+- **Version history marks only the latest version.** The "Published here" and
+  "First version" tags and the row's "Put this site online" button are gone.
+- **"Preview running" is green everywhere**, the Sites screen included.
+- **The sidebar's Settings is called Site settings**, as its page is, and the
+  command palette now offers every screen the sidebar does (Search & AI,
+  Languages, Online, Redirects and Inbox were missing), by the same names.
+- **The Sites screen is plainer with a few sites.** Search, the filters and the
+  cards-or-list switch appear from six sites on; a group heading appears once
+  there is a group; New group is in the Add sites menu.
+- **Online is offered to whoever can use it.** Until the site has a host,
+  only an owner sees the Online row and the offer to put the site online; an
+  editor gets Online once there is a host to put the site live on, and a
+  contributor never does.
+- **On a hosted editor with accounts, the avatar menu holds the editor's own pages**: Your
+  account, App settings, People and server, Plugins and Sign out. The site's
+  sidebar no longer has an Editor group below the fold. The Install page is
+  now called **People and server**, with People first; the publishing name
+  that repeated your own account's is gone from it.
+- **A new site is made on a page of its own**, outside the app's sidebar and
+  bars, like first run. Its look step is called "Sound and look", and the
+  offer to host the editor while the site is set up is gone (the Online page
+  has it).
+- **In Forms, "Inbox" beside a form opens its submissions**, with how many are
+  unread.
+- **On your own computer the Forms list no longer opens with a banner**
+  saying the live site can't reach the inbox; each form's Where it goes says
+  it. A hosted editor still offers its inbox address for the live site there.
+- **The inbox's Capture settings no longer ask for the Turnstile secret**; it
+  sits beside the site key in the form builder.
+- **Words.** Online's list of what was put online is called History, and two
+  account messages say "email".
+- **Plugins is one page for the app and each site.** A site's Plugins (in
+  its sidebar, the palette, or an old link) opens it showing what is on for
+  that site.
+- **A shorter site sidebar.** Version history sits under Proof; Forms joins
+  the content and carries the inbox's unread count (each form's Inbox opens
+  its submissions); Online, Brand, Redirects, Scripts, Plugins and the site's
+  own settings (Advanced) are under one **Site settings** row that opens when
+  you need them.
+- **The sidebar's foot keeps only the light/dark switch.** Themes are chosen
+  in App settings › Themes.
+- **Site home says when the assistant isn't connected.** Instead of an ask box
+  that led to a locked chat, one line links to where the key goes, or says to
+  ask an owner.
+- **Site settings** shows what people change: addresses, publishing and
+  build mode. Everything set once (the preview, media folders, assistant
+  instructions, the settings file, how the site was read, connections,
+  assistant use and plugins) is in one closed **Advanced** fold. Field keys
+  are gone, and so is the Online section, which the Online page already has.
+  The save bar says saved settings wait in Proof.
+- **Site settings › Advanced › Connections** lists only the keys and author a site has
+  of its own, with one **Use a different key for this site…** picker. Keys
+  that host the editor itself (Fly.io, Google Cloud) are no longer offered
+  for one site.
+- Without an assistant key, Scripts, the form builder and Brand say so in
+  one line with a link to connect it in App settings, or, for someone who
+  can't, who can.
+- **Languages** is framed like every other screen. With one language it
+  shows that language and one way to add another; **Translate site…**
+  appears once there is a second.
+- **Search & AI** shows the site checks without tabs until search data is
+  connected; connected, the tabs have short names. The checks' counts are
+  one line.
+- The **AI crawlers** panel asks two questions (may AI assistants find and
+  quote the site, may AI companies train on it), shows a split set as mixed,
+  and keeps the per-crawler choices in a fold.
+- Search data has one name everywhere.
+- **Redirects** says in one line where redirects are written for the host
+  it found, and saves that host with the first redirect; **Try an address** appears once there is a redirect.
+- The **Plugins** page shows which plugins are on for the open site, and
+  that site's own plugins sit under its name. **Create with AI** is in the
+  **Add plugin** menu, search and filters show only on a long list, and a
+  card that needs setup says so once.
+- **App settings** shows "Saved" for a moment beside each setting that saves
+  by itself. Your name and email save together when you leave them or press
+  Enter, once both are filled (or both cleared). Preview limits are folded
+  away, and usage says "No assistant use yet." until there is some.
+- A theme row shows **Use**, and its menu holds the rest.
+- **Brand**'s start screen drops its repeated introduction, eyebrows and
+  file-size note.
+- **Scripts**: move a script by dragging its handle, or with Alt and an
+  arrow key on its row, which says where it went; the up and down buttons
+  are gone. Off scripts say
+  Off, the lettered tiles are gone, and the consent card shows one preview.
+- **Form builder**: Appearance and Spam protection start folded, and Spam
+  protection says On or Off. The Turnstile secret key can be set beside the
+  site key.
+- The Scripts, Import and Search & AI breadcrumbs no longer start with the
+  site's name.
+- **Search and sharing.** On a page built from sections, the title,
+  description, share image and the search switch (now called **Hide from
+  search engines**) fold into one card after the sections, named by the
+  title. The title never showed on such a page, so the first field in the
+  form no longer looks like the page's heading.
+- **The preview shows the desktop layout in any pane.** Desktop draws the page
+  1280 pixels wide and shrinks it to fit; tablet and phone shrink the same way
+  in a narrow pane. The width choice is always in reach, and one **Compare
+  with live site** switch, shown once the site has a live address, replaces
+  Proposed, Live site and Side by side.
+- Below 1200 pixels the editor, Proof and the form builder open with the
+  sidebar as its icon rail; its expand button still opens the full sidebar.
+- Without an assistant key the assistant starts folded, and opened shows only
+  how to connect it.
+- **Edited** is marked with the transpose, in the change color, in the form
+  as in the top bar and Proof; the caret now means new only.
+- A field's name in the file shows beside its label only when it says
+  something the label doesn't.
+- Section cards show their grip, arrows and menu when pointed at, reached with
+  the keyboard or open.
+- Long one-line fields wrap so they read whole; Enter still adds no line.
+- A collection shows search and sort past 12 entries, and its Edited / New
+  filter only while something in it is edited or new. **New** is a secondary
+  button there, leaving Publish the one blue button.
+- The editor names the home page **Home page**, as Proof does.
+- **The Publish dialog asks one question.** One change reads as a line, not a
+  checkbox; scheduling sits behind **Schedule…**; Enter in the note publishes;
+  and a successful publish closes the dialog with a toast offering **Undo**
+  and **Version history**, with focus on Undo. The Undo belongs to the site
+  it was published on and goes when another site opens. On a site whose host
+  waits to be told, the result stays open with **Put live**.
+- In the shrunk desktop preview, Arrange's toolbar, labels and add buttons
+  and click to edit's tag and outlines keep their real size.
+- Pages and images in Proof and on site home say what changed in words; only
+  code files show line counts. Site home names pages the way Proof does.
+- Proof's **What changed** drops the wordless mark beside each change, and
+  Proof drops its eyebrow and the "1 change" chip in the top bar; on Proof
+  the title and the sidebar's count say it.
+- **Media** leads with **Upload**, shows a file's details once one is chosen,
+  and says where new files are kept without the word "repository"; its
+  storage button is **Storage settings**.
+- The image picker opens on the field's current image, and choosing that
+  same image again changes nothing.
+- **One blue button per screen.** Publish is the blue button; a screen's own
+  actions (New form, Add a script and the like) are outlined. A dialog's next
+  step, the next step of Import, and **Put this site online** on Online stay
+  blue.
+- **Section titles look the same on every screen**, Settings, Brand, Import,
+  Scripts and the form builder included, and titles inside cards and panels
+  share one smaller style.
+- **Side columns are one width** on site home, Media, Search & AI,
+  Redirects, Scripts, a form's After sending and the theme editor.
+- The editor's form no longer shows the page's file name; the Source tab
+  still has the path.
+
+### Fixed
+
+- **"Needs attention" no longer counts the site you're in, or changes being
+  made.** Inside a site, the status bar counts only the other sites, and
+  unpublished changes alone don't make a site need attention.
+- **Your account › Connect with nothing waiting** shows "Nothing to connect."
+  and the way back to your account, instead of a red "Not found."
+- **Screen readers find the sign-in, first-run, one-time link and open
+  screens' content as the main part of the page**, and notifications as a
+  named region.
+- **First run on a hosted editor scrolls** in a short window: the site step's
+  last fields and its button were out of reach at 768 pixels high. The
+  sign-in and open screens scroll too.
+- Off scripts no longer fail color contrast.
+- The page select on Search & AI has a name for screen readers, and the
+  settings file's contents in Site settings can be scrolled by keyboard.
+- Plugin group titles render in the intended font.
+- Brand says "color".
+- A page's share image is an image field with **Choose…** even before any
+  page has one.
+- Proof and site home show the end of a file's path, never cutting the file
+  name.
+- Proof no longer promises "Nothing goes live until you publish" on a site
+  that isn't online; it says publishing saves a version here.
+- The selected change row in Proof meets contrast in dark.
+- Spacing on Languages, the Inbox, Search & AI and Brand pointed at sizes
+  the app doesn't have; it uses the app's own spacing, and a form's setup
+  steps show their plus in green.
+- Row actions at rest, a disabled option's label, a skipped test step and an
+  ignored brand source are drawn in a lighter ink instead of faded, so they
+  keep their contrast.
+- Media says a file kept with the site is in the site, not "the
+  repository".
+- **Screen readers hear an error notification once**, and a notification's
+  Undo says what it undoes. Closing a dialog that was opened from nowhere in
+  particular puts focus back on the screen. Version history's and the
+  Inbox's headings are in order.
+- The preview ignores a scale too small to use.
+- **Pointing at or selecting something in the preview no longer changes the
+  page's own markup**, so a React site (Next.js, say) no longer reports a
+  hydration error.
+
+### Security
+
+- **A hosted editor no longer fetches addresses inside its own network** when
+  it imports from WordPress, runs Search & AI's checks or compares a page with
+  the live site. **If you run a hosted editor, update.**
+- **A web page open in your browser can no longer reach the preview Galley
+  runs on your computer**, and the preview is shown only inside the editor.
+  **If you run Galley on your computer, update.**
+- **The desktop app asks before a `galley:` link opens a folder, and no longer
+  runs a site's own plugins or adapters** unless it was started with
+  `GALLEY_ALLOW_SITE_PLUGINS=1`. **If you use the desktop app, update.**
+- **The site kit no longer lets a link's address run script** in forms, the
+  consent banner and scripts, and Galley refuses a contributor's or the
+  assistant's change that adds one. **If your site uses the site kit,
+  update, then run Update the site kit's files from Forms or Scripts in each
+  site.**
+- **Someone who can't use build mode can no longer discard changes that only
+  build mode may make.** **If you run a hosted editor, update.**
+- **An uploaded PDF, MP4 or SVG must be the kind of file its name says**, and
+  a backup is read the same way when it is checked as when it is restored.
+  **If you take uploads or backups from people you don't fully trust,
+  update.**
+
 ## 0.4.9 — 2026-11-26
 
 **Full built-in adapters for seven more frameworks, putting an earlier version

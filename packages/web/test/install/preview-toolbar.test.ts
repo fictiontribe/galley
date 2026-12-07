@@ -22,26 +22,35 @@ afterEach(async () => {
 
 async function renderToolbar(arrange: boolean): Promise<HTMLElement> {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  const [{ createElement, act }, { createRoot }, { PreviewToolbar }] = await Promise.all([import("react"), import("react-dom/client"), import("../../src/features/preview/PreviewToolbar")]);
+  const [{ createElement, act }, { createRoot }, { RawIntlProvider }, { currentIntl }, { PreviewToolbar }] = await Promise.all([
+    import("react"),
+    import("react-dom/client"),
+    import("react-intl"),
+    import("../../src/lib/intl"),
+    import("../../src/features/preview/PreviewToolbar"),
+  ]);
   const container = document.createElement("div");
   document.body.replaceChildren(container);
   const root = createRoot(container);
   const none = () => undefined;
   await act(async () =>
     root.render(
-      createElement(PreviewToolbar, {
-        path: "/",
-        onGo: () => null,
-        canBack: false,
-        canForward: false,
-        onBack: none,
-        onForward: none,
-        onReload: none,
-        width: "desktop",
-        onWidth: none,
-        tool: { value: "edit", onChange: none, arrange },
-        openUrl: "https://preview.example.com/",
-      }),
+      createElement(
+        RawIntlProvider,
+        { value: currentIntl() },
+        createElement(PreviewToolbar, {
+          path: "/",
+          onGo: () => null,
+          canBack: false,
+          canForward: false,
+          onBack: none,
+          onForward: none,
+          onReload: none,
+          widths: true,
+          tool: { value: "edit", onChange: none, arrange },
+          openUrl: "https://preview.example.com/",
+        }),
+      ),
     ),
   );
   unmount = async () => act(async () => root.unmount());

@@ -271,7 +271,7 @@ function DriftDialog({ report, onClose }: { report: DriftReport | null; onClose:
               ))}
             </ul>
           ) : (
-            <p>Nothing new: the pages use only the brand’s colours and fonts.</p>
+            <p>Nothing new: the pages use only the brand’s colors and fonts.</p>
           )}
           <h3 className="brand-subhead">In the brand, not seen on these pages</h3>
           {report.unused.length ? (
@@ -494,7 +494,7 @@ export function BrandScreen() {
                   Discard
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   busy={saving}
                   busyLabel="Saving…"
                   disabled={proposal.questions.some((q) => !q.answer) || saver.saving}
@@ -532,7 +532,7 @@ export function BrandScreen() {
             <Specimen siteId={siteId} state={state} brand={brand} onChange={edit} editable />
             <section className="brand-band brand-band--material" aria-labelledby="brand-material">
               <header className="brand-band__label">
-                <h2 id="brand-material" className="brand-band__title">
+                <h2 id="brand-material" className="app-section__title">
                   Material
                 </h2>
               </header>

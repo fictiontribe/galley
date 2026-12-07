@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Field } from "@galley/core/types";
-import { count } from "@/lib/format";
-import { ProofMark, cx } from "@/ui";
+import { useIntl } from "react-intl";
+import { EditMark, ProofMark, cx } from "@/ui";
 import { useEditCount, useFormState, useIssues } from "../form/context";
 import { pathKey, startsWith } from "../form/paths";
 import { type FieldProps } from "./common";
@@ -15,6 +15,7 @@ const NO_FIELDS: Field[] = [];
 
 /** `object`: a group of fields, folded when it's large. */
 export function ObjectField({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const fields = field.fields ?? NO_FIELDS;
   const [open, setOpen] = useState(fields.length <= OPEN_UP_TO);
   const edits = useEditCount(path);
@@ -37,13 +38,10 @@ export function ObjectField({ field, path, showKey }: FieldProps) {
             {field.required ? <RequiredMark /> : null}
           </span>
           {showKey ? <span className="g-field__key">{field.key}</span> : null}
-          {!open ? <span className="g-hint">{count(fields.length, "field")}</span> : null}
+          {!open ? <span className="g-hint">{/* i18n: Beside a folded group of fields in the form: how many fields it holds. */ intl.formatMessage({ id: "t8md3dvy", defaultMessage: "{count, plural, one {# field} other {# fields}}" }, { count: fields.length })}</span> : null}
         </button>
         {edits > 0 ? (
-          <span className="g-field__state">
-            <ProofMark kind="caret" />
-            {edits === 1 ? "Edited" : count(edits, "edit")}
-          </span>
+          <EditMark>{/* i18n: Badge beside a group of fields in the form: how many of them were edited since the last publish. Short. */ intl.formatMessage({ id: "vyss4y9o", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}</EditMark>
         ) : null}
         {edits > 0 ? <PutBack path={path} label={field.label} /> : null}
       </div>

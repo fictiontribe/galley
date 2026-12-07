@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { LINK_PATHS } from "@galley/core/install/accounts";
 import { useHostedInstall } from "@/lib/stores/meta";
 import { Allowed } from "@/features/accounts/NotYours";
@@ -30,7 +30,6 @@ const RedirectsScreen = lazy(() => import("@/features/redirects/RedirectsScreen"
 const ImportScreen = lazy(() => import("@/features/import/ImportScreen").then((m) => ({ default: m.ImportScreen })));
 const NewSiteScreen = lazy(() => import("@/features/wizard/NewSiteScreen").then((m) => ({ default: m.NewSiteScreen })));
 const PluginsScreen = lazy(() => import("@/features/plugins/PluginsScreen").then((m) => ({ default: m.PluginsScreen })));
-const SitePluginsScreen = lazy(() => import("@/features/plugins/PluginsScreen").then((m) => ({ default: m.SitePluginsScreen })));
 const SetupScreen = lazy(() => import("@/features/install/setup/SetupScreen").then((m) => ({ default: m.SetupScreen })));
 const InstallScreen = lazy(() => import("@/features/install/InstallScreen").then((m) => ({ default: m.InstallScreen })));
 const ThemesScreen = lazy(() => import("@/features/themes/ThemesScreen").then((m) => ({ default: m.ThemesScreen })));
@@ -38,13 +37,21 @@ const AccountScreen = lazy(() => import("@/features/accounts/AccountScreen").the
 const LinkScreen = lazy(() => import("@/features/accounts/LinkScreen").then((m) => ({ default: m.LinkScreen })));
 const ConnectScreen = lazy(() => import("@/features/accounts/ConnectScreen").then((m) => ({ default: m.ConnectScreen })));
 
+/** A site's plugins are on the one Plugins page, showing what is on for that site; old links still arrive there. */
+function ToPlugins() {
+  const { siteId = "" } = useParams();
+  return <Navigate to={`/plugins?site=${encodeURIComponent(siteId)}`} replace />;
+}
+
 /**
  * A hosted install has one site: no Sites screen, no /new or /open (their
  * addresses fall through to "not found"), and screens of its own — first
- * run at /setup, the Install page, Your account, and the pages a one-time
- * link opens. With accounts, a screen whose reason to exist is a route the
- * signed-in person may not call shows "this isn't part of your account"
- * (`Allowed`); everywhere else every screen is there, as before.
+ * run at /setup, People and server (/install), Your account, and the pages
+ * a one-time link opens. With accounts, a screen whose reason to exist is a
+ * route the signed-in person may not call shows "this isn't part of your
+ * account" (`Allowed`); everywhere else every screen is there, as before.
+ * Opening a site and making a new one are focused tasks, on pages of their
+ * own outside the app's frame.
  */
 export function AppRoutes() {
   const hosted = useHostedInstall();
@@ -58,11 +65,13 @@ export function AppRoutes() {
           <Route path={LINK_PATHS.password} element={<Suspense fallback={null}><LinkScreen /></Suspense>} />
         </>
       ) : (
-        <Route path="/open" element={<Suspense fallback={null}><OpenScreen /></Suspense>} />
+        <>
+          <Route path="/open" element={<Suspense fallback={null}><OpenScreen /></Suspense>} />
+          <Route path="/new" element={<Suspense fallback={null}><NewSiteScreen /></Suspense>} />
+        </>
       )}
       <Route element={<HomeFrame />}>
         <Route index element={hosted ? <HostedHome /> : <SitesScreen />} />
-        {hosted ? null : <Route path="new" element={<NewSiteScreen />} />}
         <Route path="settings" element={<Allowed route="PATCH /api/settings"><AppSettingsScreen /></Allowed>} />
         {/* Everyone's: anyone signed in chooses and makes their own theme; saving one for everyone is checked where it happens. */}
         <Route path="settings/themes" element={<ThemesScreen />} />
@@ -90,7 +99,7 @@ export function AppRoutes() {
         <Route path="redirects" element={<RedirectsScreen />} />
         <Route path="import" element={<ImportScreen />} />
         <Route path="settings" element={<Allowed route="PUT /api/sites/:siteId/config"><SiteSettingsScreen /></Allowed>} />
-        <Route path="plugins" element={<Allowed route="POST /api/plugins/enabled"><SitePluginsScreen /></Allowed>} />
+        <Route path="plugins" element={<ToPlugins />} />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>
     </Routes>

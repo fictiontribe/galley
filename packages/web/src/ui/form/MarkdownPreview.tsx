@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useIntl } from "react-intl";
 import { Skeleton } from "../Skeleton";
 import { cx } from "../cx";
 
@@ -22,7 +23,8 @@ export interface MarkdownPreviewProps {
 }
 
 /** Read-only rendering of markdown in the writing face. Links and HTML are sanitised. */
-export function MarkdownPreview({ markdown, className, empty = "Nothing written yet." }: MarkdownPreviewProps) {
+export function MarkdownPreview({ markdown, className, empty }: MarkdownPreviewProps) {
+  const intl = useIntl();
   const [html, setHtml] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -34,7 +36,7 @@ export function MarkdownPreview({ markdown, className, empty = "Nothing written 
     };
   }, [markdown]);
 
-  if (!markdown.trim()) return <p className={cx("app-md-preview app-md-preview--empty", className)}>{empty}</p>;
+  if (!markdown.trim()) return <p className={cx("app-md-preview app-md-preview--empty", className)}>{empty ?? /* i18n: Shown where a text's formatted preview would be, when nothing is written yet. */ intl.formatMessage({ id: "nmup4bta", defaultMessage: "Nothing written yet." })}</p>;
   if (html === null) return <Skeleton lines={3} />;
   return <div className={cx("app-md-preview", className)} dangerouslySetInnerHTML={{ __html: html }} />;
 }

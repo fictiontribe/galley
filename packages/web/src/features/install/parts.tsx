@@ -229,7 +229,7 @@ export function RestoreFlow({ onDone, onBusy }: { onDone: () => void; onBusy?: (
   }
   return (
     <div className="app-form-stack">
-      <Field label="Backup file" hint="A file downloaded from an editor’s Install page">
+      <Field label="Backup file" hint="A file downloaded from an editor’s server page">
         <input ref={fileInput} className="install-file-input" type="file" disabled={uploading} onChange={(event) => void choose(event.target.files?.[0])} />
       </Field>
       {uploading ? (

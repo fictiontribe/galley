@@ -570,7 +570,7 @@ async function afterwards(command: string, argv: string[], io: HostIo): Promise<
 
       io.out(`Editor: ${url} (${status.config?.host ?? status.record?.host ?? "unknown host"}) — ${words[status.health]}`);
       if (status.record) io.out(`  Version ${status.record.version}${status.upgradeAvailable ? `; ${status.currentVersion} is available (\`${PRODUCT.slug} host upgrade\`)` : ""}`);
-      else io.out("  It was put online from another computer, so it is managed from there or from its own Install page.");
+      else io.out("  It was put online from another computer, so it is managed from there or from its own People and server page.");
       if (status.pending) {
         io.out("  Still to do:");
         status.pending.steps.forEach((step, index) => io.out(`    ${index + 1}. ${step.title}. ${step.detail}`));

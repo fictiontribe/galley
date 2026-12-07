@@ -13,12 +13,13 @@ import { invalidate } from "@/lib/query";
 import { Button, EmptyState, ErrorState, Input, Menu, PageHeader, Select, Skeleton } from "@/ui";
 import { AddManyDialog } from "./AddManyDialog";
 import { CloudflareDialog } from "./CloudflareDialog";
-import { exportUrl, redirectKeys, saveList, useRedirects } from "./data";
+import { chooseHost, exportUrl, redirectKeys, saveList, useRedirects } from "./data";
 import { HealthCard } from "./HealthCard";
 import { RedirectEditor, RedirectTable, type Row } from "./RedirectTable";
 import { TryAddress } from "./TryAddress";
 import { WhereCard } from "./WhereCard";
-import { importToOpen, issuesByRow, matchesSearch, problemFilters, redirectsCount, waitingImports } from "./words";
+import { detectedHost, importToOpen, issuesByRow, matchesSearch, problemFilters, redirectsCount, waitingImports } from "./words";
+import { useMaySiteSettings } from "@/lib/may";
 import "./redirects.css";
 
 const EMPTY: Redirect = { from: "", to: "", status: 301, source: "manual" };
@@ -35,6 +36,8 @@ export function RedirectsScreen() {
   const [cloudflare, setCloudflare] = useState(false);
   const [params, setParams] = useSearchParams();
   const wanted = params.get("add");
+  // The host is saved in the site's settings, which not every role may change.
+  const maySettings = useMaySiteSettings();
 
   // A link that asks for an import's list (the WordPress report's “Review redirects”) opens its review straight away, once.
   useEffect(() => {
@@ -99,6 +102,7 @@ export function RedirectsScreen() {
     );
   }
 
+  const detected = maySettings ? detectedHost(overview) : null;
   const filters = problemFilters(overview.issues);
   const problemRows = issuesByRow(overview.issues).size;
   const save = (next: Redirect[], undo?: string) => saveList(siteId, overview, next, undo ? { undo: { label: undo, previous: overview.redirects } } : {});
@@ -118,6 +122,7 @@ export function RedirectsScreen() {
     return Boolean(ok);
   };
   const add = async (redirect: Redirect) => {
+    if (detected) await chooseHost(siteId, detected);
     const ok = await save([...overview.redirects, redirect], `Added a redirect from ${redirect.from}`);
 
     if (ok) setAdding(false);
@@ -152,9 +157,9 @@ export function RedirectsScreen() {
                   )}
                 />
               ) : null}
-              {/* Empty, the empty state carries the one primary action. */}
+              {/* Empty, the empty state carries the actions. */}
               {overview.redirects.length ? (
-                <Button variant="primary" icon="plus" disabled={Boolean(overview.problem)} onClick={() => setMany({ open: true, start: null })}>
+                <Button variant="secondary" icon="plus" disabled={Boolean(overview.problem)} onClick={() => setMany({ open: true, start: null })}>
                   Add many
                 </Button>
               ) : null}
@@ -172,11 +177,11 @@ export function RedirectsScreen() {
                   mark="pilcrow"
                   actions={
                     <>
-                      <Button variant="primary" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
-                        Add many
-                      </Button>
                       <Button variant="secondary" onClick={() => setAdding(true)} disabled={Boolean(overview.problem)}>
                         Add one
+                      </Button>
+                      <Button variant="quiet" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
+                        Add many
                       </Button>
                     </>
                   }
@@ -235,13 +240,13 @@ export function RedirectsScreen() {
             )}
           </div>
           <aside className="redir-aside" aria-label="Where redirects take effect">
-            <WhereCard siteId={siteId} overview={overview} onImport={(path) => setMany({ open: true, start: { path, label: path, count: 0 } })} onCloudflare={() => setCloudflare(true)} />
-            <TryAddress siteId={siteId} />
+            <WhereCard siteId={siteId} overview={overview} detected={detected} onImport={(path) => setMany({ open: true, start: { path, label: path, count: 0 } })} onCloudflare={() => setCloudflare(true)} />
+            {overview.redirects.length ? <TryAddress siteId={siteId} /> : null}
             <HealthCard siteId={siteId} overview={overview} />
           </aside>
         </div>
       </div>
-      <AddManyDialog siteId={siteId} open={many.open} start={many.start} overview={overview} onClose={() => setMany({ open: false, start: null })} />
+      <AddManyDialog siteId={siteId} open={many.open} start={many.start} overview={overview} detected={detected} onClose={() => setMany({ open: false, start: null })} />
       {overview.cloudflare ? <CloudflareDialog siteId={siteId} open={cloudflare} onClose={() => setCloudflare(false)} overview={overview} /> : null}
     </div>
   );

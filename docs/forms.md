@@ -135,8 +135,10 @@ is empty, the Forms screen asks "Where should the live site send
 submissions?": when this app is reachable from the internet it offers its
 address and writes it into `src/galley/settings.json` as a pending change
 (`POST /api/sites/:siteId/kit/endpoint`, which takes no address from the
-request); on a computer of one's own it says visitors can't reach the inbox
-and that the choices are a hosted app or another destination.
+request); a hosted editor visitors can't reach says so. On a computer of
+one's own there is nothing to set: each form's Where it goes says visitors
+can't reach the inbox and that the choices are a hosted app or another
+destination.
 
 Other options: `forms.collection` (default `"forms"`), `forms.dir` (default
 `"src/content/forms"`), `forms.allowFormScripts` (default `false`, see

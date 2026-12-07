@@ -119,6 +119,7 @@ export async function connect(engine: Engine, overrides: ServerOverrides = {}): 
     mode: "content",
     allowPublish: true,
     transport: "stdio",
+    home: engine.home,
     brand: { name: PRODUCT.name, version: "0.0.0-test" },
     ...overrides,
   });

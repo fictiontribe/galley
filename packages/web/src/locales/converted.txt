@@ -1,0 +1,74 @@
+# Areas whose text lives in the message catalogs. scripts/check-literal-text.mjs fails on any
+# literal user-facing text left in a path listed here; everywhere else it is counted as a warning.
+#
+# One path per line, relative to packages/web: a file (src/app/TopBar.tsx) or a folder
+# (src/features/proof). Add an area in the same change that moves its text out. List a folder only
+# once every file in it is converted; until then, list the converted files.
+src/features/language
+# src/app but Sidebar.tsx, CommandPalette.tsx and routes.tsx, which #143 rewrites.
+src/app/ActivityTray.tsx
+src/app/App.tsx
+src/app/Boot.tsx
+src/app/BrandEffects.tsx
+src/app/ErrorBoundary.tsx
+src/app/Frames.tsx
+src/app/StatusBar.tsx
+src/app/ThemeSwitch.tsx
+src/app/TopBar.tsx
+src/app/chrome.ts
+src/app/language.ts
+src/app/look.ts
+src/app/nav.ts
+src/app/rail.ts
+src/app/theme.ts
+src/app/title.ts
+src/components
+src/features/editor
+src/features/sites
+src/features/wizard
+# src/lib but may.ts and where.ts, which still give English pieces (who publishes, where things are
+# kept) to sentences in other areas; those sentences become whole messages as their areas move.
+src/lib/api.ts
+src/lib/auth.ts
+src/lib/coalesce.ts
+src/lib/collections.ts
+src/lib/credits.ts
+src/lib/desktop.ts
+src/lib/download.ts
+src/lib/entryWrites.ts
+src/lib/events.ts
+src/lib/format.ts
+src/lib/hashScroll.ts
+src/lib/hosted.ts
+src/lib/intl.ts
+src/lib/language.ts
+src/lib/leaveGuard.ts
+src/lib/names.ts
+src/lib/query.ts
+src/lib/session.ts
+src/lib/stores/changes.ts
+src/lib/stores/jobs.ts
+src/lib/stores/meta.ts
+src/lib/stores/preview.ts
+src/lib/stores/site.ts
+src/lib/stores/sites.ts
+src/lib/stores/themes.ts
+src/lib/stores/toasts.ts
+src/lib/stores/ui.ts
+src/lib/sync.ts
+src/lib/theme.ts
+src/lib/themes/apply.ts
+src/lib/themes/catalog.ts
+src/lib/themes/choice.ts
+src/lib/upload.ts
+# Follow-up for features/proof: Site home (screens/site-home/SiteHomeScreen.tsx) shows
+# pendingSummary's English ("1 field edited") as its {summary} until proof/changes.ts moves.
+src/screens
+src/ui
+src/features/proof
+src/features/chat
+src/features/deploy
+src/features/preview
+src/features/builder
+src/features/content
+src/features/media

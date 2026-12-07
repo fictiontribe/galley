@@ -29,7 +29,9 @@ export interface Arrange {
   placing(field: string | null, label: string | null): void;
   pointer(point: { x: number; y: number } | null): void;
   drop(): void;
-  appearance(look: Appearance): void;
+  appearance(look: Appearance | undefined): void;
+  /** Draw the chrome `zoom` times its size: the app shows the page shrunk by 1/zoom, so the chrome keeps its real size on screen. */
+  zoom(zoom: number): void;
   /** The page's drawn state changed (page.ts): say again where Arrange stands. */
   refresh(): void;
   /** Whether Arrange mode is on (click to edit stays off meanwhile). */
@@ -119,7 +121,9 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
   host.hidden = true;
   const shadow = host.attachShadow({ mode: "open" });
   const style = doc.createElement("style");
-  style.textContent = arrangeCss();
+  let look: Appearance | undefined;
+  let zoom = 1;
+  style.textContent = arrangeCss(look, zoom);
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, html = ""): HTMLElementTagNameMap[K] => {
     const element = doc.createElement(tag);
     element.className = className;
@@ -275,8 +279,9 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
   const schedule = () => {
     if (!frame) frame = win.requestAnimationFrame(paint);
   };
-  const place = (element: HTMLElement, x: number, y: number) => {
-    element.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  /** `scale`: a control drawn larger in a shrunk frame (from its top-left corner, CSS transform-origin). */
+  const place = (element: HTMLElement, x: number, y: number, scale = 1) => {
+    element.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)${scale !== 1 ? ` scale(${scale})` : ""}`;
   };
   /**
    * Whether a fixed or sticky part of the page — a site's sticky header —
@@ -301,7 +306,7 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
     box.style.height = `${Math.round(rect.height)}px`;
     tab.innerHTML = text;
     // Above the box when there is room and nothing of the page's own sits there; inside it otherwise.
-    tab.classList.toggle("inside", rect.top < 22 || coveredAt(rect.left + 12, rect.top - 11, section));
+    tab.classList.toggle("inside", rect.top < 22 * zoom || coveredAt(rect.left + 12 * zoom, rect.top - 11 * zoom, section));
   };
   const gapElement = (at: number): HTMLDivElement => {
     let element = gapPool[at];
@@ -354,11 +359,11 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
         upButton.disabled = current.index === 0;
         downButton.disabled = current.index >= countOf(current.field) - 1;
         bar.setAttribute("aria-label", `${current.label}, section ${current.index + 1} of ${countOf(current.field)}`);
-        const width = bar.offsetWidth || 320;
+        const width = (bar.offsetWidth || 320) * zoom;
         const x = Math.max(4, Math.min(rect.right - width, win.innerWidth - width - 4));
         // The toolbar follows the same rule as the tab: never on top of a sticky header.
-        const top = rect.top - 36 >= 4 && !coveredAt(x + width / 2, rect.top - 18, current.element) ? rect.top - 36 : Math.max(rect.top, 0) + 26;
-        place(bar, x, Math.min(top, Math.max(4, rect.bottom - 34)));
+        const top = rect.top - 36 * zoom >= 4 && !coveredAt(x + width / 2, rect.top - 18 * zoom, current.element) ? rect.top - 36 * zoom : Math.max(rect.top, 0) + 26 * zoom;
+        place(bar, x, Math.min(top, Math.max(4, rect.bottom - 34 * zoom)), zoom);
       }
     } else {
       selBox.hidden = true;
@@ -416,7 +421,7 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
     if (drag?.started) {
       ghost.hidden = false;
       ghost.innerHTML = `${svg("grip")}${escape(drag.label)}`;
-      place(ghost, drag.x + 14, drag.y + 10);
+      place(ghost, drag.x + 14 * zoom, drag.y + 10 * zoom, zoom);
     } else ghost.hidden = true;
   }
 
@@ -806,8 +811,15 @@ export function createArrange(win: Window, send: (message: Outgoing) => void, pa
     drop() {
       if (placing && placingGap !== null) send({ type: "place", field: placing.field, index: placingGap });
     },
-    appearance(look) {
-      style.textContent = arrangeCss(look);
+    appearance(next) {
+      look = next;
+      style.textContent = arrangeCss(look, zoom);
+    },
+    zoom(next) {
+      if (next === zoom) return;
+      zoom = next;
+      style.textContent = arrangeCss(look, zoom);
+      schedule();
     },
     dispose() {
       turnOff();

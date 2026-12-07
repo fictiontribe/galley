@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The built-in consent banner: a small, non-modal region at the foot of the
 // page with three equal choices — accept all, reject all, choose — and the
@@ -11,6 +11,7 @@
 // properties, so a site themes it like its forms.
 
 import { escapeHtml as esc, inlineMarkdown, withBase } from "../shared/markdown.js";
+import { safeHref } from "../shared/url.js";
 
 /** @typedef {import("../kit").ConsentSettings} ConsentSettings */
 /** @typedef {import("../kit").ConsentCategory} ConsentCategory */
@@ -50,7 +51,8 @@ export function renderBanner(consent, categories, options = {}) {
       return `<div class="galley-consent__category"><input type="checkbox" id="${id}"${name === "necessary" ? " checked disabled" : ` data-category="${name}"`}><label for="${id}"><span class="galley-consent__category-name">${esc(info.label)}</span> <span class="galley-consent__category-text">${esc(info.description)}</span></label></div>`;
     })
     .join("");
-  const policy = consent.banner?.policyUrl ? ` <a href="${esc(withBase(consent.banner.policyUrl, base))}">${esc(text.policyLabel)}</a>` : "";
+  const policyHref = consent.banner?.policyUrl ? safeHref(consent.banner.policyUrl, { mode: "href" }) : "";
+  const policy = policyHref ? ` <a href="${esc(withBase(policyHref, base))}">${esc(text.policyLabel)}</a>` : "";
 
   return (
     `<section class="galley-consent" data-galley-consent aria-labelledby="galley-consent-title" hidden>` +
