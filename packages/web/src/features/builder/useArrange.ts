@@ -6,6 +6,7 @@
  * truth for the selection; the page only reports clicks, keys and drops.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import type { ArrangeDeclineCause, BlockType, Entry, Field, HostToOverlay, JsonValue, OverlayToHost } from "@galley/core/types";
 import { listActions, onListChange, undoLastListAction, type ListActions } from "@/features/content/fields/items/listActions";
 import { followIndex } from "@/features/content/fields/items/listPlan";
@@ -14,7 +15,7 @@ import { blockLabel } from "@/features/content/form/summary";
 import type { FormState, FormStore } from "@/features/content/form/store";
 import { toOverlay } from "@/features/preview/frames";
 import { declineKind, declineWords, type DeclineKind, type DeclineWords, type PageReport } from "./declined";
-import { blocksFields, parseSectionKey, positionWords, sectionKey, sectionLists } from "./model";
+import { blocksFields, parseSectionKey, positionOf, sectionKey, sectionLists } from "./model";
 import { followPaletteDrag } from "./placing";
 
 /** What the editor hands the preview so it can arrange the page. */
@@ -62,6 +63,7 @@ export interface Decline {
 }
 
 export function useArrange({ source, on, post, frame, page = null }: ArrangeOptions) {
+  const intl = useIntl();
   const entry = source?.entry ?? null;
   const store = source?.store ?? null;
   const fields = useMemo(() => blocksFields(entry?.fields ?? NO_FIELDS), [entry?.fields]);
@@ -159,6 +161,7 @@ export function useArrange({ source, on, post, frame, page = null }: ArrangeOpti
   // ── acting on sections
   const actionsFor = useMemo(() => {
     const byField = new Map<string, { field: Field; actions: ListActions }>();
+    // i18n-ignore: listActions (features/content) glues this noun into its own English sentences; it moves with that API.
     if (store) for (const field of fields) byField.set(field.key, { field, actions: listActions({ store, path: [field.key], noun: "section", label: (item) => blockLabel(item, field) }) });
     return byField;
   }, [store, fields]);
@@ -175,14 +178,25 @@ export function useArrange({ source, on, post, frame, page = null }: ArrangeOpti
     (block: BlockType, fieldKey: string, index: number) => {
       const target = actionsFor.get(fieldKey);
       if (!target || !editable || !store || !entry) return;
-      const where = positionWords(labelsOf(fieldKey), index);
+      const where = positionOf(labelsOf(fieldKey), index);
       // The form's "Add section" does exactly this: one rule for what a new section starts with.
       if (addSection({ store, field: target.field, path: [fieldKey], block, index, entryPath: entry.path })) {
         select(sectionKey(fieldKey, index), true);
-        setNote(`${block.label} added ${where}. It’s waiting in Proof.`);
+        setNote(
+          intl.formatMessage(
+            /* i18n: Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section
+               type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published. */
+            {
+              id: "e4ydvlup",
+              defaultMessage:
+                "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
+            },
+            { name: block.label, ...where },
+          ),
+        );
       }
     },
-    [actionsFor, editable, labelsOf, select, store, entry],
+    [actionsFor, editable, labelsOf, select, store, entry, intl],
   );
 
   const stopPlacing = useCallback(() => {

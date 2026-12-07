@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BlockType, Field } from "@galley/core/types";
-import { blocksFields, fieldSummary, groupBlocks, humanize, optionFields, optionValue, parseSectionKey, positionWords, searchBlocks, sectionEvidence, sectionKey, sectionLists, shownText } from "@/features/builder/model";
+import { blocksFields, fieldSummary, groupBlocks, humanize, optionFields, optionValue, parseSectionKey, positionOf, searchBlocks, sectionEvidence, sectionKey, sectionLists, shownText } from "@/features/builder/model";
 
 const f = (key: string, type: Field["type"], extra: Partial<Field> = {}): Field => ({ key, label: humanize(key), type, required: false, source: "schema", ...extra });
 const block = (type: string, label: string, fields: Field[] = [], extra: Partial<BlockType> = {}): BlockType => ({ type, label, fields, count: 1, ...extra });
@@ -107,9 +107,9 @@ describe("the palette", () => {
   });
 
   it("says where a new section goes", () => {
-    expect(positionWords([], 0)).toBe("on this page");
-    expect(positionWords(["Hero", "FAQ"], 0)).toBe("at the top of the page");
-    expect(positionWords(["Hero", "FAQ"], 1)).toBe("after “Hero”");
-    expect(positionWords(["Hero", "FAQ"], 2)).toBe("at the end of the page");
+    expect(positionOf([], 0)).toEqual({ place: "empty", after: "" });
+    expect(positionOf(["Hero", "FAQ"], 0)).toEqual({ place: "top", after: "" });
+    expect(positionOf(["Hero", "FAQ"], 1)).toEqual({ place: "after", after: "Hero" });
+    expect(positionOf(["Hero", "FAQ"], 2)).toEqual({ place: "end", after: "" });
   });
 });

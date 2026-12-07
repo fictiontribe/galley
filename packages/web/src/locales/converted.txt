@@ -10,3 +10,5 @@ src/features/proof/ProofScreen.tsx
 src/screens/site-settings/SiteSettingsScreen.tsx
 src/features/chat
 src/features/deploy
+src/features/preview
+src/features/builder

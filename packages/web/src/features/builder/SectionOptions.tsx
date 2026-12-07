@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useIntl } from "react-intl";
 import type { BlockType, Field, JsonValue } from "@galley/core/types";
 import { pathKey } from "@/features/content/form/paths";
 import type { FormStore } from "@/features/content/form/store";
@@ -12,6 +13,7 @@ function useOptionState(store: FormStore, key: string): { saving: boolean; refus
 }
 
 function OptionControl({ store, field, path, item }: { store: FormStore; field: Field; path: Array<string | number>; item: JsonValue | undefined }) {
+  const intl = useIntl();
   const key = pathKey(path);
   const { saving, refusal } = useOptionState(store, key);
   const value = optionValue(item, field);
@@ -26,7 +28,7 @@ function OptionControl({ store, field, path, item }: { store: FormStore; field: 
       typeof value === "string" && field.options?.includes(value) ? (
         <SegmentedControl label={field.label} options={options} value={value} onChange={change} className="builder-option__choices" />
       ) : (
-        <Select value="" placeholder="Choose…" options={options} onChange={change} aria-label={field.label} />
+        <Select value="" placeholder={/* i18n: Placeholder of a section option's dropdown in the Arrange panel, when nothing is chosen yet. Short. */ intl.formatMessage({ id: "fdvd9325", defaultMessage: "Choose…" })} options={options} onChange={change} aria-label={field.label} />
       );
   }
   return (
@@ -39,12 +41,12 @@ function OptionControl({ store, field, path, item }: { store: FormStore; field: 
       )}
       <div className="builder-option__row">
         {control}
-        {saving ? <Spinner label="Saving" /> : null}
+        {saving ? <Spinner label={/* i18n: Screen reader name of the spinner beside a section option in the Arrange panel while it saves. */ intl.formatMessage({ id: "ijn2d9bm", defaultMessage: "Saving" })} /> : null}
       </div>
       {refusal ? (
         <p className="g-error-text" role="alert">
           <ProofMark kind="bang" />
-          <span>Couldn’t change it. {refusal}</span>
+          <span>{/* i18n: Under a section option in the Arrange panel when the change was refused. {reason} is why, a sentence of its own from the server. */ intl.formatMessage({ id: "lxplj4bs", defaultMessage: "Couldn’t change it. {reason}" }, { reason: refusal })}</span>
         </p>
       ) : null}
     </div>
@@ -64,6 +66,7 @@ export interface SectionOptionsProps {
 
 /** A section's options as visual toggles: the schema's short choices and switches, each change one edit. */
 export function SectionOptions({ store, fieldKey, index, item, block, focusToken, disabled }: SectionOptionsProps) {
+  const intl = useIntl();
   const options = optionFields(block);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -75,7 +78,7 @@ export function SectionOptions({ store, fieldKey, index, item, block, focusToken
   if (options.length === 0) {
     return (
       <p className="builder-panel__hint" ref={root} tabIndex={-1}>
-        This section has no options to switch. Its words and pictures are in Edit content.
+        {/* i18n: In the Arrange panel when the selected section has no options. Edit content is the button above it. */ intl.formatMessage({ id: "j53f8hz4", defaultMessage: "This section has no options to switch. Its words and pictures are in Edit content." })}
       </p>
     );
   }

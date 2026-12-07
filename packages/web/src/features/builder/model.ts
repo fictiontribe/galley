@@ -7,6 +7,7 @@
  */
 import type { BlockType, Field, JsonValue, OverlaySection, OverlaySectionList } from "@galley/core/types";
 import { blockLabel, blockTypeOf } from "@/features/content/form/summary";
+import { currentIntl } from "@/lib/intl";
 
 type JsonObject = { [key: string]: JsonValue };
 const isObject = (value: JsonValue | undefined): value is JsonObject => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -173,9 +174,18 @@ export function optionValue(item: JsonValue | undefined, field: Field): JsonValu
 export function fieldSummary(block: BlockType, max = 3): string {
   // What a section holds (words, pictures, lists), not its settings.
   const labels = block.fields.filter((field) => !field.hidden && !SETTING_TYPES.has(field.type) && !/^(id|anchor|slug)$/i.test(field.key)).map((field) => field.label);
-  if (labels.length === 0) return "No fields";
+  if (labels.length === 0) {
+    // i18n: On a section type's card in the palette (Add a section), in place of a description, when the type has no fields.
+    return currentIntl().formatMessage({ id: "k5goi8fl", defaultMessage: "No fields" });
+  }
   const shown = labels.slice(0, max).join(" · ");
-  return labels.length > max ? `${shown} · ${labels.length - max} more` : shown;
+  if (labels.length <= max) return shown;
+  return currentIntl().formatMessage(
+    /* i18n: On a section type's card in the palette (Add a section): its first field names, then how many more it has
+       (“Heading · Text · Image · 2 more”). {fields} is the names joined with “ · ”. */
+    { id: "y41dtflj", defaultMessage: "{fields} · {count, plural, one {# more} other {# more}}" },
+    { fields: shown, count: labels.length - max },
+  );
 }
 
 export interface BlockGroup {
@@ -208,7 +218,13 @@ export function groupBlocks(blocks: readonly BlockType[]): BlockGroup[] {
   const grouped = new Set(groups.flat());
   const out: BlockGroup[] = groups.map((members) => ({ label: (members[0] as BlockType).label.trim().split(/\s+/)[0] as string, blocks: members }));
   const rest = blocks.filter((block) => !grouped.has(block));
-  if (rest.length > 0) out.push({ label: "More sections", blocks: rest });
+  if (rest.length > 0) {
+    out.push({
+      // i18n: Heading of the last group in the palette of section types (Add a section), after the groups the site's own labels make (“Hero”, “Feature”).
+      label: currentIntl().formatMessage({ id: "o6et5ltl", defaultMessage: "More sections" }),
+      blocks: rest,
+    });
+  }
   return out;
 }
 
@@ -222,10 +238,20 @@ export function searchBlocks(blocks: readonly BlockType[], query: string): Block
   });
 }
 
-/** Where a new section goes, in words: "at the top of the page", "after “Hero”". */
-export function positionWords(labels: readonly string[], index: number): string {
-  if (labels.length === 0) return "on this page";
-  if (index >= labels.length) return "at the end of the page";
-  if (index <= 0) return "at the top of the page";
-  return `after “${labels[index - 1]}”`;
+/**
+ * Where a new section goes, as the values of the select a sentence says it
+ * with: on an empty page, at the end, at the top, or after the section
+ * `after` names.
+ */
+export interface Position {
+  place: "empty" | "end" | "top" | "after";
+  /** The label of the section before it (`place` "after"), else "". */
+  after: string;
+}
+
+export function positionOf(labels: readonly string[], index: number): Position {
+  if (labels.length === 0) return { place: "empty", after: "" };
+  if (index >= labels.length) return { place: "end", after: "" };
+  if (index <= 0) return { place: "top", after: "" };
+  return { place: "after", after: labels[index - 1] ?? "" };
 }

@@ -20,6 +20,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a6fk0o5t": {
+    "message": "It isn’t one of this page’s own image fields. If it belongs to a section, change it in the form, in that section’s image field. Otherwise it’s part of the design, and the assistant can change it.",
+    "description": "Under “This image can’t be swapped by clicking.” The form is the page's form beside the preview; the assistant is the AI chat.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "a7zao9y2": {
     "message": "Allow build mode",
     "description": "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code.",
@@ -41,11 +48,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "ac3g4uqc": {
+    "message": "It isn’t stored with the page’s content: it’s part of the site’s design, or worked out from other details, so it can’t be edited here.",
+    "description": "Why clicked text on the previewed page can't be edited there, in the click-to-edit popover under “This text is part of the site’s design.” “The assistant can change it for you.” follows.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
   "acmhrdzr": {
     "message": "{count, plural, one {# published version not live yet} other {# published versions not live yet}}",
     "description": "Status bar line: how many published versions the live site is behind. {count} is that number.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "aeggognf": {
+    "message": "The sections on the page don’t match this page’s content, so they can’t be told apart for certain. The form’s section list still works: add, move and remove them there.",
+    "description": "Under “Sections can’t be arranged on this page.” when the sections drawn don't match the page's content.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "afbw57w5": {
@@ -139,6 +160,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "b0fzbc7n": {
+    "message": "This image is used in more than one place.",
+    "description": "Heading of the click-to-edit popover when the clicked image fills several fields of the page; a list of them follows.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "b11t4x21": {
     "message": "Put it online",
     "description": "Main button of the setup dialog's last step: puts the site online. Short.",
@@ -151,6 +179,20 @@
     "description": "Chip above the chat's text box. {path} is the address of the page on screen, such as /about. Short.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "b24bnjeu": {
+    "message": "Opening the preview",
+    "description": "Screen reader name of the spinner while a hosted editor lets this browser in to the site's preview.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "b3onqtt4": {
+    "message": "The preview stopped",
+    "description": "Heading in the preview pane when the site's preview (its own dev server) stopped with an error.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "b52m86x0": {
@@ -200,6 +242,20 @@
     "description": "The Undo button under a chat reply while it works.",
     "files": [
       "src/features/chat/MessageView.tsx"
+    ]
+  },
+  "bnjxs883": {
+    "message": "Undo",
+    "description": "Button in the Arrange panel for a page that couldn't be drawn: takes back the change it stopped drawing after. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "bnoxmhsc": {
+    "message": "Click a section on the page to select it. Drag it by its handle to move it, or use ＋ between sections to add one.",
+    "description": "In the Arrange panel before a section is selected. ＋ is the add button drawn between sections on the page.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "bnx9qxi2": {
@@ -272,6 +328,20 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "c1nmftzb": {
+    "message": "Click to edit: click text or an image on the page to change it. On a link, Enter edits it and {follow} follows it.",
+    "description": "Tooltip of the Click to edit tool. Starts with the tool's name and a colon. Enter is the key; {follow} is the shortcut that follows a link, ⌘Enter on a Mac or Ctrl+Enter elsewhere.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "c43p9b3q": {
+    "message": "Page width",
+    "description": "Screen reader name of the preview's Desktop / Tablet / Phone switch.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
   "c4l8fywk": {
     "message": "Conversation",
     "description": "Screen reader name of the list of chat messages.",
@@ -293,6 +363,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "c9uid0wd": {
+    "message": "Proposed · your changes",
+    "description": "Caption over the page with the person's changes in the side-by-side preview. Short.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
+    ]
+  },
   "ca9vtlow": {
     "message": "History",
     "description": "Section heading on the Online screen, above every upload made from here (live versions and preview links).",
@@ -307,11 +384,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "cck3q68y": {
+    "message": "Arrange",
+    "description": "Preview tool: move, add and remove the page's sections on the page. A feature name. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cepjpvpg": {
+    "message": "Couldn’t open the preview",
+    "description": "Toast title when opening the previewed page in a new browser tab fails (hosted editor).",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "cf29vmws": {
@@ -342,6 +433,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "cmghpmjy": {
+    "message": "Preparing the preview",
+    "description": "Screen reader name of the spinner while the site's packages are installed for its preview.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
@@ -349,11 +447,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cs14nzz9": {
+    "message": "{file} · line {line}",
+    "description": "Where clicked text is written in the site's code, in the click-to-edit popover. {file} is a file name, {line} a line number in it (\"Header.astro · line 12\").",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
+  "cs3in1ok": {
+    "message": "Preview",
+    "description": "Screen reader name of the toolbar over the preview. Preview is the site's pages with the person's changes.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
   "cwgltsxm": {
     "message": "Copy the {type} value",
     "description": "Screen reader name and tooltip of the copy button on a DNS record. {type} is the record's type (CNAME, TXT).",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "cxifbo6g": {
+    "message": "Save",
+    "description": "Button in the click-to-edit popover that saves the edited text. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "d3wl8ahs": {
@@ -370,6 +489,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "d59hbhil": {
+    "message": "Couldn’t find where this text lives. {reason}",
+    "description": "Status line under the preview when Galley couldn't look up the file and field clicked text is stored in. {reason} is why, a sentence of its own.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
   "d5qvd2it": {
     "message": "This can take a few minutes while the certificate is set up. You can close this; it carries on.",
     "description": "In the own-domain dialog while the host attaches the domain and sets up its HTTPS certificate.",
@@ -377,11 +503,32 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "d69hs331": {
+    "message": "Show the form",
+    "description": "Button in the click-to-edit popover for an image: shows the page's form beside the preview. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "d8pub30p": {
     "message": "Checking…",
     "description": "The Check again button while it checks. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "d8qngh4r": {
+    "message": "Nothing changed.",
+    "description": "Status line under the preview when an edit made by clicking on the page left the stored text as it was.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
+  "d9d5unrg": {
+    "message": "Live site and proposed page",
+    "description": "Screen reader name of the divider between the live site and the page with the person's changes, in the side-by-side preview.",
+    "files": [
+      "src/features/preview/PreviewStage.tsx"
     ]
   },
   "d9le4hzx": {
@@ -398,6 +545,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "ddyrsrg2": {
+    "message": "The preview has no page at this address yet, so there are no sections to arrange. The form’s section list still works.",
+    "description": "Under “This page isn’t in the preview.” in the Arrange panel.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "dfngflbq": {
     "message": "Compare against this address?",
     "description": "Offer once the person's own domain shows the site: use it in Proof.",
@@ -410,6 +564,13 @@
     "description": "Status bar line after putting the site online failed.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "dj1sezbc": {
+    "message": "Add a section",
+    "description": "Button and heading in the Arrange panel: add a section to the page. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "dloqcsam": {
@@ -438,6 +599,13 @@
     "description": "In the Publish dialog's result when publishing doesn't put changes live by itself, before the button Put live.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "dt3w4cnt": {
+    "message": "{reason} The assistant can change it for you.",
+    "description": "Under “This text is part of the site’s design.” in the click-to-edit popover. {reason} is a sentence of its own saying why it can't be edited here. The assistant is the AI chat.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "dulrulk6": {
@@ -489,6 +657,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "e4ydvlup": {
+    "message": "{name} added {place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}. It’s waiting in Proof.",
+    "description": "Read out by screen readers in the Arrange panel after a section is added on the page. {name} is the section type's label (“Hero”); {after} is the label of the section before it. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/builder/useArrange.ts"
+    ]
+  },
   "e4yvgxuf": {
     "message": "Live",
     "description": "Last of three progress steps while putting the site online: the site is live. Short.",
@@ -508,6 +683,13 @@
     "description": "Under a chat reply after Undo, when some pages were put back and others weren't. {pages} names the ones left (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
     "files": [
       "src/features/chat/undone.ts"
+    ]
+  },
+  "ebbytt89": {
+    "message": "This page isn’t in the preview.",
+    "description": "Heading in the Arrange panel when the preview has no page at this address (it shows a not-found page).",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "ecx1821p": {
@@ -531,6 +713,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ef45buiz": {
+    "message": "Ask the assistant to change it",
+    "description": "Button in the click-to-edit popover that hands the clicked text to the AI chat to change.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "eglo74ug": {
+    "message": "No section types match “{query}”.",
+    "description": "In the palette of section types when the search finds none. {query} is what was typed.",
+    "files": [
+      "src/features/builder/PaletteList.tsx"
+    ]
+  },
   "ehxr0q6r": {
     "message": "auto",
     "description": "Placeholder of the empty Port field in Site settings: a port is chosen automatically.",
@@ -550,6 +746,41 @@
     "description": "Title of the dialog that deletes a chat conversation. {title} is the conversation's title.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "eivb9v5w": {
+    "message": "This text appears in more than one place. Choose the one you meant.",
+    "description": "Under “Which one did you mean?” in the click-to-edit popover, when the clicked text is stored in several places.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
+  "ejlsqw1k": {
+    "message": "This image can’t be swapped by clicking.",
+    "description": "Heading of the click-to-edit popover when the clicked image isn't one of the page's image fields.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "ekhwsxkv": {
+    "message": "Arrange: move, add and remove the page’s sections, and switch their options, right on the page.",
+    "description": "Tooltip of the Arrange tool. Starts with the tool's name and a colon.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "ekvl2iah": {
+    "message": "{type} (section {number})",
+    "description": "One step of a field's place in the click-to-edit list of places (\"Features (section 2) › Button\"). {type} is the section's type, as the site names it; {number} is its place on the page, from 1.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
+  "eld93rjn": {
+    "message": "Couldn’t start the preview",
+    "description": "Toast title when the site's preview (its own dev server) fails to start.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "elf6y9mi": {
@@ -685,6 +916,13 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "favdsf9i": {
+    "message": "Waiting for the preview",
+    "description": "Screen reader name of the spinner in the Arrange panel while the site's preview doesn't answer.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
@@ -697,6 +935,13 @@
     "description": "Confirm button of the dialog that deletes a chat conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "fdvd9325": {
+    "message": "Choose…",
+    "description": "Placeholder of a section option's dropdown in the Arrange panel, when nothing is chosen yet. Short.",
+    "files": [
+      "src/features/builder/SectionOptions.tsx"
     ]
   },
   "ffnlhnnn": {
@@ -734,6 +979,13 @@
       "src/features/chat/Composer.tsx"
     ]
   },
+  "fjjng9ur": {
+    "message": "Undoing…",
+    "description": "The Undo button over a page that couldn't be drawn, while the undo works. Short.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "fkkextit": {
     "message": "{host}’s prices",
     "description": "Link to a host's pricing page, under the host's description. {host} is Cloudflare or Vercel.",
@@ -769,6 +1021,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "fxgwluqo": {
+    "message": "Add after “{name}”",
+    "description": "Button in the Arrange panel: adds the picked section type after the selected section. {name} is that section's label. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "g1qmhhul": {
     "message": "Use your own domain…",
     "description": "Button on the Online screen that opens the dialog for putting the site at the person's own domain (www.example.com).",
@@ -783,6 +1042,13 @@
       "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
+  "g87xw1pr": {
+    "message": "Show the form",
+    "description": "Button in the Arrange panel when the page can't be arranged: shows the page's form beside the preview. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "g8xd6a68": {
     "message": "Answers",
     "description": "Screen reader name of the suggested answers the assistant offers under its question.",
@@ -790,11 +1056,32 @@
       "src/features/chat/MessageView.tsx"
     ]
   },
+  "gah9grnd": {
+    "message": "Sections can’t be arranged on this page.",
+    "description": "Heading in the Arrange panel when the page's sections can't be arranged on the page. Arrange is the preview's tool for moving sections.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
+  "gcu1mrvz": {
+    "message": "Couldn’t find where this image lives. {reason}",
+    "description": "Status line under the preview when Galley couldn't look up the field a clicked image is stored in. {reason} is why, a sentence of its own.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
   "gdaatomy": {
     "message": "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}",
     "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "geciysbe": {
+    "message": "It stopped drawing after {what}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added here; an Undo button follows. {what} names that change, in words the form's list actions write (“adding a Film section”).",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "geg3cmrv": {
@@ -823,6 +1110,13 @@
     "description": "Chat mode switch option: the assistant edits content only. Short.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "gh4v74dj": {
+    "message": "Working",
+    "description": "Screen reader name of the spinner in the preview's status line.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "ghc53jtv": {
@@ -860,6 +1154,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "gnanasme": {
+    "message": "{title} › Body text",
+    "description": "Where clicked text is stored, in the click-to-edit popover: the page's main text. {title} is the page's name (\"Home page › Body text\").",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
   "gpdufedz": {
     "message": "Your address answers",
     "description": "Title of the own-domain dialog once the domain shows the site over HTTPS.",
@@ -879,6 +1180,13 @@
     "description": "Note once Proof (the screen of changes waiting to be published) uses the live address.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "gwjejss4": {
+    "message": "Sections can’t be arranged on this page.",
+    "description": "Heading in the Arrange panel when the page's sections can't be arranged on the page. Arrange is the preview's tool for moving sections.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "gx431h5l": {
@@ -916,6 +1224,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "h4pf5dix": {
+    "message": "Couldn’t change it. {reason}",
+    "description": "Status line under the preview when an edit made by clicking on the page wasn't saved. {reason} is why, a sentence of its own from the server.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
   "h54aaemx": {
     "message": "Proof compares your changes against this address.",
     "description": "Note once Proof (the screen of changes waiting to be published) uses the domain as the live address.",
@@ -930,11 +1245,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "hb7ao35u": {
+    "message": "Close",
+    "description": "Button that closes a click-to-edit popover over the page. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "hb7olqwl": {
     "message": "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
     "description": "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "hh0hobdg": {
+    "message": "Pick a section to add <strong>{place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}</strong>.",
+    "description": "In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "hingef7n": {
@@ -963,6 +1292,13 @@
     "description": "Last of three progress steps while making a preview link: the link works.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "hybe94wm": {
+    "message": "Drag one onto the page, or pick one and then choose its place.",
+    "description": "In the Arrange panel above the palette of section types.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "i38gl5yw": {
@@ -998,6 +1334,13 @@
     "description": "Toast title after the site stopped using one of the person's own domains.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "i968izxj": {
+    "message": "Add at the end",
+    "description": "Button in the Arrange panel: adds the picked section type at the end of the page. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "iavxkf6w": {
@@ -1056,6 +1399,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ijn2d9bm": {
+    "message": "Saving",
+    "description": "Screen reader name of the spinner beside a section option in the Arrange panel while it saves.",
+    "files": [
+      "src/features/builder/SectionOptions.tsx"
+    ]
+  },
   "ilbvrzje": {
     "message": "{reason} They are still waiting in Proof.",
     "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
@@ -1098,11 +1448,32 @@
       "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
+  "iyyez2fv": {
+    "message": "Technical details",
+    "description": "Fold-out in the Arrange panel's note holding the technical reason (the page's or the overlay's own words).",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "j058ai70": {
+    "message": "Selected · {number} of {total}",
+    "description": "Eyebrow over the selected section in the Arrange panel. {number} is its place on the page, {total} how many sections there are. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "j17kdj3z": {
     "message": "Building the site",
     "description": "First of three progress steps while putting the site online or making a preview link.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "j53f8hz4": {
+    "message": "This section has no options to switch. Its words and pictures are in Edit content.",
+    "description": "In the Arrange panel when the selected section has no options. Edit content is the button above it.",
+    "files": [
+      "src/features/builder/SectionOptions.tsx"
     ]
   },
   "j5duo0n0": {
@@ -1140,11 +1511,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "jkdwyfur": {
+    "message": "The site’s own build reported a problem.",
+    "description": "Under “The preview stopped” when the site's preview gave no reason of its own.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "jnr2dw6j": {
     "message": "That name can’t be used.",
     "description": "Under the project name field when the host refused the name without saying why.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "jq5uisn2": {
+    "message": "Working",
+    "description": "Screen reader name of the spinner in the Arrange panel while it finds the page's sections.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "jqq0hm4j": {
@@ -1161,6 +1546,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "jv3f5lwp": {
+    "message": "{count, plural, one {# section} other {# sections}}",
+    "description": "Beside the Arrange panel's heading: how many sections the page has. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "jv91wem7": {
     "message": "Optional. Used for comparisons when present; otherwise the live site is used",
     "description": "Hint under the Staging site field in Site settings.",
@@ -1173,6 +1565,13 @@
     "description": "Under “Couldn’t put the site online” when the host gave no reason.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "jytaqwv3": {
+    "message": "Finding the sections on the page…",
+    "description": "In the Arrange panel while the page's sections are matched to its content.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "k06dodnf": {
@@ -1189,6 +1588,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "k5goi8fl": {
+    "message": "No fields",
+    "description": "On a section type's card in the palette (Add a section), in place of a description, when the type has no fields.",
+    "files": [
+      "src/features/builder/model.ts"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -1201,6 +1607,13 @@
     "description": "In the access key step, when a key for the host is already saved. {hint} is the key's last four characters.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "k9xupguj": {
+    "message": "Section types",
+    "description": "Screen reader name of the palette's list of section types.",
+    "files": [
+      "src/features/builder/PaletteList.tsx"
     ]
   },
   "kaesbvy1": {
@@ -1280,11 +1693,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kv49ozuk": {
+    "message": "Live site {share, number, percent}",
+    "description": "What screen readers say for the side-by-side preview's divider: how much of the width the live site takes. {share} is a percentage, such as 50%.",
+    "files": [
+      "src/features/preview/PreviewStage.tsx"
+    ]
+  },
   "kvdwa3pf": {
     "message": "Live",
     "description": "Toast title when the published version is on the live site. Short.",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "kvz0u1nv": {
+    "message": "Forward",
+    "description": "Tooltip of the preview toolbar's button that goes to the next page. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
     ]
   },
   "l02b2clk": {
@@ -1322,6 +1749,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "l6spjk1e": {
+    "message": "The preview isn’t answering.",
+    "description": "Heading in the Arrange panel while the site's preview doesn't answer.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "l8zepsmz": {
     "message": "{host} stops showing this site, and the live address goes back to {fallback}. The domain itself and its other records aren’t touched. You can use the address again later.",
     "description": "Body of the dialog asking before the site stops using its only own domain. {host} is that domain; {fallback} is the host's own address the site goes back to (lowfield.pages.dev).",
@@ -1355,6 +1789,13 @@
     "description": "Site settings field: the folder in the site where uploaded images go.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ldcsezsv": {
+    "message": "Show the site’s error",
+    "description": "Button over a page that couldn't be drawn: uncovers the site's own error page underneath.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "le13zwl6": {
@@ -1399,6 +1840,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lofwg10c": {
+    "message": "How a site marks its sections",
+    "description": "Link in the Arrange panel to the documentation on marking a site's sections for Arrange; opens in a new tab.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "lp2lm1cf": {
     "message": "Couldn’t read what’s waiting",
     "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
@@ -1432,6 +1880,13 @@
     "description": "Label of the hosted install's default language in App settings, for owners.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "lxplj4bs": {
+    "message": "Couldn’t change it. {reason}",
+    "description": "Under a section option in the Arrange panel when the change was refused. {reason} is why, a sentence of its own from the server.",
+    "files": [
+      "src/features/builder/SectionOptions.tsx"
     ]
   },
   "lzy2eysq": {
@@ -1497,6 +1952,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "m6j4oq78": {
+    "message": "The site’s own preview is starting. This can take a moment the first time.",
+    "description": "Under “Starting the preview…” in the preview pane.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "m7z7hiia": {
     "message": "Stop using this address",
     "description": "Confirm button of the dialog asking before the site stops using an own domain.",
@@ -1525,6 +1987,13 @@
       "src/features/deploy/parts.tsx"
     ]
   },
+  "mf1oc8xa": {
+    "message": "Starting the preview…",
+    "description": "Heading in the preview pane while the site's own preview (its dev server) starts.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "mf9j5w6m": {
     "message": "Ask for a change.",
     "description": "Heading of an empty chat.",
@@ -1539,11 +2008,25 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "mh74u1p5": {
+    "message": "Undo",
+    "description": "Button over a page that couldn't be drawn: takes back the change it stopped drawing after. Short.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "miq0hhai": {
     "message": "Couldn’t change that",
     "description": "Toast title when the switch “Put changes live every time I publish” couldn't be saved.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "mmw5jx0f": {
+    "message": "Technical details",
+    "description": "Fold-out over a page that couldn't be drawn, holding the framework's own error line.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "motrfvbe": {
@@ -1574,11 +2057,25 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "mw7qoo9f": {
+    "message": "Undoing…",
+    "description": "The Undo button in the Arrange panel, for a page that couldn't be drawn, while the undo works. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "mx7sh3ab": {
+    "message": "Starting the preview",
+    "description": "Screen reader name of the spinner while the site's preview starts.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "n0zeppj4": {
@@ -1651,6 +2148,27 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "ndcrvcpn": {
+    "message": "390 pixels wide",
+    "description": "Tooltip of the Phone preview width.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "nds8cj8c": {
+    "message": "Reload the page",
+    "description": "Tooltip of the preview toolbar's button that reloads the previewed page.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "neyae3he": {
+    "message": "The preview is off.",
+    "description": "Heading in the preview pane when the site's preview isn't running. A start button follows.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "nh8xnf1o": {
     "message": "Untitled",
     "description": "Stands for a chat conversation with no title, in “{title}” below.",
@@ -1693,6 +2211,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "nrh413hk": {
+    "message": "Find a section type…",
+    "description": "Placeholder of the search box over the palette of section types (Add a section).",
+    "files": [
+      "src/features/builder/PaletteList.tsx"
+    ]
+  },
   "nsxih8hw": {
     "message": "Each publish puts the new version online by itself. Off: you choose when, with Put live.",
     "description": "Under the switch “Put changes live every time I publish”. Put live is a button.",
@@ -1728,6 +2253,27 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "o038p7ru": {
+    "message": "Add the site’s staging or production address in its settings to see what visitors see now beside your changes.",
+    "description": "Under “No live site to compare with.” in the preview. Staging and production are the site's two kinds of address.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "o0sclzxc": {
+    "message": "Tablet",
+    "description": "Preview width choice: the page as on a tablet. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "o12kxg1o": {
+    "message": "part of the design",
+    "description": "After a place in the click-to-edit list of places, when that one is written into the site's code rather than its content.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
@@ -1740,6 +2286,20 @@
     "description": "Cancel button of the Build mode dialog.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "o6et5ltl": {
+    "message": "More sections",
+    "description": "Heading of the last group in the palette of section types (Add a section), after the groups the site's own labels make (“Hero”, “Feature”).",
+    "files": [
+      "src/features/builder/model.ts"
+    ]
+  },
+  "ob68l7bi": {
+    "message": "Live site · production",
+    "description": "Caption over the live site's page in the side-by-side preview, when it shows the site's production address. Short.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "oc0f3x3k": {
@@ -1775,6 +2335,20 @@
     "description": "Hint under the Live site field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "oinmcle6": {
+    "message": "The preview couldn’t be opened",
+    "description": "Heading in the preview pane when a hosted editor can't let this browser in to the site's preview.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "ojmuxu21": {
+    "message": "Section",
+    "description": "Title of the selected section in the Arrange panel when it has no name.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "ok5m3y99": {
@@ -1824,6 +2398,13 @@
     "description": "Beside the chat mode switch when Build is chosen.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "owzszk0i": {
+    "message": "On the page",
+    "description": "Screen reader name of the preview's switch between Click to edit, Arrange and Browse: what a click on the page does.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
     ]
   },
   "oyocb8pi": {
@@ -1910,6 +2491,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "pjbc3yjc": {
+    "message": "This page couldn’t be drawn.",
+    "description": "Heading over a page whose own code failed to render it, in the preview and the Arrange panel.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "pjg6u3b8": {
     "message": "Folder missing",
     "description": "Chip on a site in the Sites list and switcher: the site's folder isn't where it was.",
@@ -1922,6 +2510,13 @@
     "description": "Link-style button in the Publish dialog's result: puts the published version on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "pmkcl4k7": {
+    "message": "Options",
+    "description": "Heading over the selected section's options (its switches and short choices) in the Arrange panel. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "pqkzimqj": {
@@ -1959,6 +2554,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "pydgfnsx": {
+    "message": "Couldn’t restart the preview",
+    "description": "Toast title when restarting the site's preview fails.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "pz8pdx97": {
     "message": "Stop using {host}?",
     "description": "Title of the dialog asking before the site stops using one of the person's own domains. {host} is that domain.",
@@ -1978,6 +2580,13 @@
     "description": "Button after a failure in the setup dialog: starts again. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "q6cmuxco": {
+    "message": "Start it to see your pages as visitors will, with your changes.",
+    "description": "Under “The preview is off.” in the preview pane.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "q790jxxs": {
@@ -2006,6 +2615,13 @@
     "description": "In the Publish dialog's result while the published version is being put on the live site.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "qclpn30z": {
+    "message": "Back",
+    "description": "Tooltip of the preview toolbar's button that goes to the previous page. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
     ]
   },
   "qemg2h9w": {
@@ -2043,6 +2659,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "qiodoqa0": {
+    "message": "Open site settings",
+    "description": "Button under “The preview stopped” that opens Site settings at its Preview section.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "qj4gva28": {
     "message": "Publish the settings",
     "description": "Button at the end of putting a site online: publishes only the online settings change. Short.",
@@ -2055,6 +2678,13 @@
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qpe77usb": {
+    "message": "Show the form",
+    "description": "Button over a page that couldn't be drawn: shows the page's form beside the preview. Short.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "qs7x1j58": {
@@ -2099,6 +2729,20 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "r0bh2i03": {
+    "message": "Live site · staging",
+    "description": "Caption over the live site's page in the side-by-side preview, when it shows the site's staging address. Short.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "r0toh4v7": {
+    "message": "Browse",
+    "description": "Preview tool: clicks on the page work as they do for a visitor (no editing). Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
   "r2f685i6": {
     "message": "Couldn’t use that address",
     "description": "Toast title when setting up the person's own domain for the site failed.",
@@ -2134,6 +2778,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "rdo0oolu": {
+    "message": "Saving…",
+    "description": "Status line under the preview while an edit made by clicking on the page saves.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
   "rf13ywww": {
     "message": "Make preview link",
     "description": "Main button of the Share a preview link dialog. Short.",
@@ -2153,6 +2804,13 @@
     "description": "Main button of the own-domain dialog when the domain already shows the site: makes it the live address. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "rli5gfp1": {
+    "message": "Choose where <strong>{name}</strong> goes: press a ＋ line on the page, or:",
+    "description": "In the Arrange panel after a section type is picked; buttons follow. {name} is the section type (“Hero”). ＋ is the add line drawn between sections on the page.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "rls6t0kh": {
@@ -2183,6 +2841,41 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "rtaiw100": {
+    "message": "Arrange",
+    "description": "Heading of the Arrange panel beside the preview. A feature name. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "rtcxsiou": {
+    "message": "Page address",
+    "description": "Screen reader label of the preview's address field, where a page's path is typed.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "ruh0pvwe": {
+    "message": "This site hasn’t marked its sections for arranging on the page, and they can’t be told apart for certain here. The form’s section list still works: add, move and remove them there.",
+    "description": "Under “Sections can’t be arranged on this page.” when the site's templates carry no section marks. The form is the page's form beside the preview.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
+  "rw6yah1m": {
+    "message": "Open this page in a new tab",
+    "description": "Tooltip and screen reader name of the preview toolbar's button that opens the previewed page in a new browser tab.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "rxu54iu1": {
+    "message": "This page can’t be changed here, so its sections stay where they are.",
+    "description": "In the Arrange panel when the page may not be changed here (it was deleted, or the person's role may not).",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "rygy5uwr": {
     "message": "{noun, select, team {Team ID} other {Account ID}}",
     "description": "Label of the field for the id of the host's account. {noun} is team on Vercel, account on Cloudflare. Short.",
@@ -2195,6 +2888,13 @@
     "description": "Main button of the setup dialog: goes to the next step. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "s03xyoan": {
+    "message": "The site ran into a problem drawing this page, so its sections can’t be arranged here. Your changes are safe, and the form still works.",
+    "description": "Under “This page couldn’t be drawn.” when no change made here is to blame.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "s4i46q0d": {
@@ -2239,11 +2939,39 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "saetcxnp": {
+    "message": "Preparing the preview…",
+    "description": "Heading in the preview pane while the site's packages are installed, before its preview starts.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "salbfpw4": {
+    "message": "Edit content",
+    "description": "Button in the Arrange panel that opens the selected section's card in the page's form. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "sb3ipix7": {
     "message": "Addresses",
     "description": "Site settings section with the site's web addresses.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "sbaujp3i": {
+    "message": "Click to edit",
+    "description": "Preview tool: a click on text or an image on the page edits it. A feature name. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "sdirnsi5": {
+    "message": "No live site to compare with.",
+    "description": "Heading where the live site would show in the preview, when the site has no live or staging address set.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "sfzgpdo5": {
@@ -2253,11 +2981,32 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "sg44nyjk": {
+    "message": "It may be starting or restarting. The page reloads by itself when it answers.",
+    "description": "Under “The preview isn’t answering.” in the Arrange panel.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "sgswqv74": {
     "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
     "description": "Tooltip of the chip counting unread form submissions.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "sh8mempo": {
+    "message": "Browse: click links and buttons as a visitor would.",
+    "description": "Tooltip of the Browse tool. Starts with the tool's name and a colon.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "shjbh7hw": {
+    "message": "It’s written into the site’s design, so it can’t be edited here.",
+    "description": "Why clicked text on the previewed page can't be edited there: it is in the site's code. In the click-to-edit popover; “The assistant can change it for you.” follows.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
     ]
   },
   "sk2cr0zj": {
@@ -2309,6 +3058,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "t06ioc9t": {
+    "message": "Open site settings",
+    "description": "Button under “No live site to compare with.” that opens Site settings.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "t4f32rux": {
     "message": "Attach images (images only — up to {count} at a time, {size} each)",
     "description": "Tooltip and screen reader name of the chat's attach button. {count} is how many images one message takes; {size} a size such as “10 MB”.",
@@ -2328,6 +3084,13 @@
     "description": "Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "t6uij4sf": {
+    "message": "Only pages of this site open here. Type a path such as {example}.",
+    "description": "Error under the preview's address field when the address typed isn't a page of this site. {example} is a sample path, /about/.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "t7ahecc8": {
@@ -2393,6 +3156,27 @@
       "src/app/language.ts"
     ]
   },
+  "tjzns2jp": {
+    "message": "This text is part of the site’s design.",
+    "description": "Heading of the click-to-edit popover when the clicked text is written into the site's code, not its content.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "tlc9p2y5": {
+    "message": "Saved. It’s waiting in Proof.",
+    "description": "Status line under the preview after an edit made by clicking on the page saved. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/preview/useClickToEdit.ts"
+    ]
+  },
+  "tlmed94g": {
+    "message": "Not now",
+    "description": "Button in the Arrange panel that closes the choice of a section to add at a ＋ on the page. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "tnygdtfg": {
     "message": "Reading the page",
     "description": "Shown in chat while the assistant starts on a request, before its first step.",
@@ -2407,6 +3191,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "todiq3r9": {
+    "message": "It stopped drawing after {what}. Undo puts the page back as it was. Your other changes are safe.",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section was moved, removed or copied here; an Undo button follows. {what} names that change, in words the form's list actions write, such as moving “Hero”.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "tqyzcpgp": {
     "message": "Pressing Publish makes changes live straight away.",
     "description": "Explains the Publish directly choice in Site settings.",
@@ -2414,11 +3205,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "tu52or7h": {
+    "message": "Section, selected",
+    "description": "Screen reader name of the Arrange panel's part for the selected section, when its type is unknown.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "tu8fglnz": {
     "message": "Back",
     "description": "Button that goes back a step in the setup dialog. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "txhp72z0": {
+    "message": "The preview isn’t answering yet. Try again in a moment.",
+    "description": "Under “The preview couldn’t be opened” when the preview didn't answer. A Try again button follows.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "u1u6ej2i": {
@@ -2454,6 +3259,13 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "u9xjko5l": {
+    "message": "Proposed page",
+    "description": "Screen reader name of the frame showing the page with the person's changes in the preview.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "ua1reglp": {
@@ -2540,6 +3352,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "uwgyyw10": {
+    "message": "Show the Arrange panel",
+    "description": "Tooltip of the button that opens the folded Arrange panel.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "uywml4a4": {
     "message": "Put the site at a real address with Cloudflare or Vercel. After that, publishing can put changes live by itself, and you can share a preview link before you publish.",
     "description": "On the Online screen when the site has no host yet.",
@@ -2566,6 +3385,20 @@
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v645m39r": {
+    "message": "Saving…",
+    "description": "The Save button of the click-to-edit popover while it saves. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "v6oi913y": {
+    "message": "Couldn’t open the preview",
+    "description": "Toast title when the preview frame can't be let back in to the site's preview (hosted editor).",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "v7pkyycu": {
@@ -2659,6 +3492,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "vr0ipv8o": {
+    "message": "This page couldn’t be drawn.",
+    "description": "Heading over a page whose own code failed to render it, in the preview and the Arrange panel.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "vs30egtq": {
     "message": "A workspace manager can turn it on in Galley Cloud.",
     "description": "Under “AI is switched off for this site.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
@@ -2699,6 +3539,20 @@
     "description": "Title of the Share a preview link dialog after making the link failed.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "w51bbg88": {
+    "message": "Desktop",
+    "description": "Preview width choice: the page as on a desktop screen. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "w64fqy5w": {
+    "message": "This text carries formatting the page doesn’t show, like emphasis or a link, so you’re editing it as it’s stored. Keep the marks where you want them.",
+    "description": "Note in the click-to-edit popover over the page, when the clicked text is edited as stored (with its formatting marks, such as ** or links).",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "w65iv3lv": {
@@ -2743,6 +3597,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "wfur52r2": {
+    "message": "Which one did you mean?",
+    "description": "Heading of the click-to-edit popover when the clicked text is stored in several places; a list of those places follows.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
@@ -2750,11 +3611,32 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "wgqjcw1e": {
+    "message": "Arrange",
+    "description": "Screen reader name of the Arrange panel beside the preview. Arrange is the preview's tool for moving, adding and removing sections.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "wiqvgxn0": {
+    "message": "Hide the Arrange panel",
+    "description": "Tooltip of the button that folds the Arrange panel away.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "wlenqjoj": {
     "message": "Can’t reach this app",
     "description": "Error title when this Galley app (running on the person's computer or a server) stops answering while putting the site online.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "wmgpugz9": {
+    "message": "Live site",
+    "description": "Screen reader name of the frame showing the live site's page in the preview.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
     ]
   },
   "wtan5mrz": {
@@ -2776,6 +3658,13 @@
     "description": "Link to the host's page of access keys. {host} is Cloudflare; API Tokens is the page's name on Cloudflare, so use the name its dashboard shows in the language.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "wx322hi2": {
+    "message": "{name}, selected",
+    "description": "Screen reader name of the Arrange panel's part for the selected section. {name} is its section type (“Hero”).",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "x2wnoaoh": {
@@ -2820,6 +3709,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "xafnl64d": {
+    "message": "Installing what the site needs. The first time can take a few minutes.",
+    "description": "Under “Preparing the preview…” in the preview pane.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "xaicws1e": {
     "message": "Reading the site",
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
@@ -2839,6 +3735,13 @@
     "description": "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term).",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "xhuvfrm1": {
+    "message": "Show the form",
+    "description": "Button in the Arrange panel for a page that couldn't be drawn: shows the page's form beside the preview. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
     ]
   },
   "xnf8tna3": {
@@ -2869,6 +3772,27 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "xrnpruoq": {
+    "message": "Item {number}",
+    "description": "One step of an image field's place in the click-to-edit list (\"Sections › Logos › Items › Item 1 › Image\"), for a list item with no name. {number} counts from 1.",
+    "files": [
+      "src/features/preview/clickToEdit.ts"
+    ]
+  },
+  "xsj3csgb": {
+    "message": "1280 pixels wide or more",
+    "description": "Tooltip of the Desktop preview width.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "xtt80kjo": {
+    "message": "Restart preview",
+    "description": "Button under “The preview stopped” that starts the site's preview again. Short.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
+    ]
+  },
   "xwyav5x0": {
     "message": "Changes pages, posts and images.",
     "description": "Beside the chat mode switch when Content is chosen.",
@@ -2881,6 +3805,13 @@
     "description": "Badge beside the newest version in Version history while it is being put on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "xxrn3pwr": {
+    "message": "What it’s doing",
+    "description": "Fold-out under the starting preview that shows the last lines of the site's own log.",
+    "files": [
+      "src/features/preview/PreviewStates.tsx"
     ]
   },
   "y097jq4m": {
@@ -2918,6 +3849,20 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "y41dtflj": {
+    "message": "{fields} · {count, plural, one {# more} other {# more}}",
+    "description": "On a section type's card in the palette (Add a section): its first field names, then how many more it has (“Heading · Text · Image · 2 more”). {fields} is the names joined with “ · ”.",
+    "files": [
+      "src/features/builder/model.ts"
+    ]
+  },
+  "y4k6m6mu": {
+    "message": "Not now",
+    "description": "Button in the Arrange panel that stops placing a picked section type. Short.",
+    "files": [
+      "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
   "y4qwqj2l": {
     "message": "Send",
     "description": "Screen reader name of the chat's send button (an arrow).",
@@ -2937,6 +3882,13 @@
     "description": "Button that makes the person's own domain the address Proof compares changes against.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "yc80z4ds": {
+    "message": "Edit on the page",
+    "description": "Screen reader name of the click-to-edit popover over the preview.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "ydr6rmka": {
@@ -2972,6 +3924,13 @@
     "description": "Toast title when copying to the clipboard failed.",
     "files": [
       "src/features/deploy/parts.tsx"
+    ]
+  },
+  "yftvb02x": {
+    "message": "Leave as is",
+    "description": "Button in the click-to-edit popover that closes it without saving. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "yh8su7aw": {
@@ -3044,6 +4003,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "yv9deyfs": {
+    "message": "Phone",
+    "description": "Preview width choice: the page as on a phone. Short.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
   "yyws4kkg": {
     "message": "{host} was set up outside this app, so it stays as it is on the host. The live address goes back to {fallback}.",
     "description": "Body of the dialog asking before the site stops listing its only own domain, one set up on the host outside Galley. {host} is that domain; {fallback} is the host's own address the site goes back to (lowfield.pages.dev).",
@@ -3056,6 +4022,13 @@
     "description": "Site settings field: the web address path the image folder has on the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "z22cg7us": {
+    "message": "Ask the assistant",
+    "description": "Button in the click-to-edit popover for an image: hands it to the AI chat to change. Short.",
+    "files": [
+      "src/features/preview/EditAssist.tsx"
     ]
   },
   "z64x7nv8": {
@@ -3107,6 +4080,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "zag66382": {
+    "message": "Finding where this text lives…",
+    "description": "Status line under the preview after a click on text, while Galley looks for the file and field it is stored in.",
+    "files": [
+      "src/features/preview/PreviewPane.tsx"
+    ]
+  },
   "zbw01jra": {
     "message": "{count, plural, one {# change to proof} other {# changes to proof}}",
     "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
@@ -3119,6 +4099,13 @@
     "description": "Section heading on the Online screen, above the site's host and live address.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "zexxewg2": {
+    "message": "Find a section type",
+    "description": "Screen reader name of the search box over the palette of section types.",
+    "files": [
+      "src/features/builder/PaletteList.tsx"
     ]
   },
   "zgnyvku8": {
@@ -3140,6 +4127,13 @@
     "description": "Body of the dialog asking before the site stops listing an own domain that was set up on the host outside Galley. {host} is that domain.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "znhmmbrp": {
+    "message": "768 pixels wide",
+    "description": "Tooltip of the Tablet preview width.",
+    "files": [
+      "src/features/preview/PreviewToolbar.tsx"
     ]
   },
   "zsyk6bpv": {
