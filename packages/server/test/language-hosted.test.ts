@@ -30,7 +30,14 @@ function fakeMail(): { sent: MailMessage[]; transport: MailTransport } {
   return { sent, transport: { from: "editor@example.com", async send(message) { sent.push(message); } } };
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+/** The next e-mail: a forgotten-password link is sent after the answer, in the background. */
+async function nextMail(sent: MailMessage[], before: number): Promise<MailMessage> {
+  for (const started = Date.now(); sent.length <= before; ) {
+    if (Date.now() - started > 15_000) throw new Error("no e-mail arrived");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return sent.at(-1)!;
+}
 
 describe("on a hosted install", () => {
   it("answers in the account's own language, else the install's default, else the browser's; e-mails go in the recipient's", async () => {
@@ -64,13 +71,13 @@ describe("on a hosted install", () => {
     // A new-password link someone asked for: the account's own language, whatever the asking browser says…
     const forgot = (headers: Record<string, string>) => call(started.port, "POST", "/api/auth/forgot", { headers, body: { email: "sam@example.com" } });
     expect((await asOwner("PATCH", "/api/account", { language: "ja" })).status).toBe(200);
+    let before = mail.sent.length;
     await forgot({ "accept-language": "es" });
-    await settle();
-    expect(mail.sent.at(-1)!.subject).toBe(`${EDITOR_HOST} の新しいパスワード`);
+    expect((await nextMail(mail.sent, before)).subject).toBe(`${EDITOR_HOST} の新しいパスワード`);
     // …and with none chosen anywhere, the asking browser's when it is a finished language: Spanish is still a preview, so English.
     expect((await asOwner("PATCH", "/api/account", { language: null })).status).toBe(200);
+    before = mail.sent.length;
     await forgot({ "accept-language": "es-MX, en;q=0.5" });
-    await settle();
-    expect(mail.sent.at(-1)!.subject).toBe(`Choose a new password for ${EDITOR_HOST}`);
+    expect((await nextMail(mail.sent, before)).subject).toBe(`Choose a new password for ${EDITOR_HOST}`);
   }, 60_000);
 });
