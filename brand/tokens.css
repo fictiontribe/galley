@@ -27,6 +27,7 @@
      @fontsource/ibm-plex-mono         → import "@fontsource/ibm-plex-mono/400.css"
                                           + "@fontsource/ibm-plex-mono/500.css"
      Cyrillic (ru, uk)                 → import "brand/fonts/cyrillic.css" after them
+     Japanese, Chinese                 → system faces (§9)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -868,4 +869,34 @@
   --person-10: #5886F2;  --person-10-on: #1A1712;   /* cornflower 5.20 */
   --person-11: #9758C6;  --person-11-on: #FFFFFF;   /* violet    4.64 */
   --person-12: #C360BD;  --person-12-on: #1A1712;   /* orchid    4.87 */
+}
+
+/* --------------------------------------------------------------------------
+   9. Languages. Type for scripts the brand faces don't have.
+   Russian and Ukrainian need nothing here: fonts/cyrillic.css adds Cyrillic
+   to the Figtree and Newsreader families. Japanese and Chinese use the
+   system's CJK faces, placed after the brand faces, so Latin words, digits
+   and most punctuation stay in Figtree, Newsreader and Plex Mono. CJK is set
+   solid, so the display and heading tracking go to 0. Japanese wraps between
+   phrases where the browser can (word-break: auto-phrase), and both wrap
+   strictly (no line starts with a small kana or a closing mark). The app
+   sets <html lang>.
+   -------------------------------------------------------------------------- */
+:root:lang(ja) {
+  --font-display: "Newsreader Variable", "Newsreader", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --font-text:    "Figtree Variable", "Figtree", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "YuGothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", monospace;
+  --tracking-display: 0;
+  --tracking-heading: 0;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+:root:lang(zh-Hans) {
+  --font-display: "Newsreader Variable", "Newsreader", "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-text:    "Figtree Variable", "Figtree", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC", monospace;
+  --tracking-display: 0;
+  --tracking-heading: 0;
+  line-break: strict;
 }
