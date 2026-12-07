@@ -94,7 +94,9 @@ export function Canvas() {
   const lastIndex = visible.length > 0 ? (visible[visible.length - 1]?.index ?? slots.length - 1) : slots.length - 1;
   const onEndOver = (event: DragEvent) => drag.overEnd(lastIndex, event);
   const multi = titles.length > 1;
+  // i18n-ignore: the site's English default (FormDefinition's submitLabel), drawn as visitors will see it.
   const submit = typeof submitLabel === "string" && submitLabel.trim() ? submitLabel : "Send";
+  const next = multi && step < titles.length - 1;
 
   return (
     <div className="kit-canvas" ref={scroller}>
@@ -109,16 +111,22 @@ export function Canvas() {
           <div className={cx("kit-canvas__empty", drag.drop && "kit-canvas__empty--over")} onDragOver={onEndOver} onDrop={drag.dropHere}>
             <EmptyState
               compact
-              title={slots.length === 0 ? "No fields yet." : "No fields on this step yet."}
-              body="Drag a field type here from the left, or pick one."
+              title={
+                slots.length === 0
+                  ? /* i18n: Form builder: on the empty canvas of a form with no fields. */ intl.formatMessage({ id: "nd1dzh44", defaultMessage: "No fields yet." })
+                  : /* i18n: Form builder: on the empty canvas of a step with no fields, in a form with several steps. */ intl.formatMessage({ id: "gzr0sdos", defaultMessage: "No fields on this step yet." })
+              }
+              // i18n: Form builder: under the empty canvas's title. The field types are in the palette on the left.
+              body={intl.formatMessage({ id: "vowhal95", defaultMessage: "Drag a field type here from the left, or pick one." })}
               actions={
                 <InsertMenu
-                  label="Add a field"
+                  // i18n: Form builder: screen reader label of the menu of field types, on the empty canvas.
+                  label={intl.formatMessage({ id: "l0dxxv6s", defaultMessage: "Add a field" })}
                   onPick={(kind) => actions.add(kind, lastIndex + 1)}
                   trigger={(props) => (
                     <button {...props} type="button" className="g-btn g-btn--secondary g-btn--sm">
                       <Icon name="plus" />
-                      Add a field
+                      {/* i18n: Form builder: button on the empty canvas that opens the menu of field types. */ intl.formatMessage({ id: "h13lpx2l", defaultMessage: "Add a field" })}
                     </button>
                   )}
                 />
@@ -126,7 +134,15 @@ export function Canvas() {
             />
           </div>
         ) : (
-          <div className="kit-grid" role="group" aria-label={multi ? `Fields on ${titles[step]}` : "Fields"}>
+          <div
+            className="kit-grid"
+            role="group"
+            aria-label={
+              multi
+                ? /* i18n: Form builder: screen reader label of the canvas's fields on one step. {step} is the step's title. */ intl.formatMessage({ id: "sdrzx8b2", defaultMessage: "Fields on {step}" }, { step: titles[step] })
+                : /* i18n: Form builder: screen reader label of the canvas's fields. */ intl.formatMessage({ id: "hwx9xsfl", defaultMessage: "Fields" })
+            }
+          >
             {visible.map((slot, position) => (
               <CanvasField
                 key={slot.key}
@@ -153,17 +169,26 @@ export function Canvas() {
         <div className="kit-sheet__actions">
           {multi && step > 0 ? (
             <span className="kit-pv__button kit-pv__button--back" aria-hidden="true">
-              Back
+              {/* i18n-ignore: the site runtime's English default, drawn as visitors will see it. */}Back
             </span>
           ) : null}
-          <button type="button" className={cx("kit-pv__button", selected === null && "kit-pv__button--selected")} onClick={() => select(null)} aria-label={`${multi && step < titles.length - 1 ? "Next" : submit} button — edit the form’s settings`}>
-            {multi && step < titles.length - 1 ? (Array.isArray(steps) && isObject(steps[step]) && typeof steps[step].nextLabel === "string" ? steps[step].nextLabel : "Next") : submit}
+          <button
+            type="button"
+            className={cx("kit-pv__button", selected === null && "kit-pv__button--selected")}
+            onClick={() => select(null)}
+            // i18n: Form builder: screen reader label of the form's button drawn on the canvas, which selects the form's own settings. {label} is the button's text as the site shows it (Send, Next).
+            aria-label={intl.formatMessage({ id: "vc6urjr1", defaultMessage: "{label} button — edit the form’s settings" }, { label: next ? /* i18n-ignore: the site runtime's English default */ "Next" : submit })}
+          >
+            {next ? (Array.isArray(steps) && isObject(steps[step]) && typeof steps[step].nextLabel === "string" ? steps[step].nextLabel : /* i18n-ignore: the site runtime's English default, drawn as visitors will see it. */ "Next") : submit}
           </button>
         </div>
       </div>
       {slots.length > 0 ? (
         <p className="kit-canvas__hint">
-          Click a field to change it. Drag to reorder, or use Alt and the arrow keys. Drag a field’s right edge to set its width.
+          {/* i18n: Form builder: a hint under the canvas. Alt is the key's name. */ intl.formatMessage({
+            id: "g712ts4j",
+            defaultMessage: "Click a field to change it. Drag to reorder, or use Alt and the arrow keys. Drag a field’s right edge to set its width.",
+          })}
         </p>
       ) : null}
     </div>

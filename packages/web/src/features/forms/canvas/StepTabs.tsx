@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import { useForm } from "@/features/content/form/context";
-import { count } from "@/lib/format";
 import { Button, Icon, Menu, cx, type MenuItem } from "@/ui";
 import { addStepOps, removeStepOps, renameStepOps, stepCount } from "../logic/fieldOps";
 import { readForm } from "../logic/json";
@@ -15,6 +15,7 @@ export interface StepTabsProps {
 
 /** A multi-step form's steps, as tabs above the canvas: switch, add, rename, remove. */
 export function StepTabs({ titles, counts }: StepTabsProps) {
+  const intl = useIntl();
   const { store } = useForm();
   const edits = useEdits();
   const step = useBuilder((s) => s.step);
@@ -58,7 +59,7 @@ export function StepTabs({ titles, counts }: StepTabsProps) {
     return (
       <div className="kit-steps kit-steps--single">
         <Button size="sm" variant="quiet" icon="plus" onClick={add}>
-          Split into steps
+          {/* i18n: Form builder: button over the canvas of a one-step form that adds a second step. */ intl.formatMessage({ id: "mjaj0nf4", defaultMessage: "Split into steps" })}
         </Button>
       </div>
     );
@@ -66,18 +67,27 @@ export function StepTabs({ titles, counts }: StepTabsProps) {
 
   return (
     <div className="kit-steps">
-      <div className="kit-steps__list" role="tablist" aria-label="Steps of this form">
+      <div className="kit-steps__list" role="tablist" aria-label={/* i18n: Form builder: screen reader label of the tabs of a form's steps. */ intl.formatMessage({ id: "zv4y1keu", defaultMessage: "Steps of this form" })}>
         {titles.map((title, index) => {
           const items: MenuItem[] = [
-            { id: "rename", label: "Rename step…", onSelect: () => rename(index) },
-            { id: "remove", label: "Remove step", tone: "danger", onSelect: () => remove(index), hint: counts[index] ? `${count(counts[index] ?? 0, "field")} move` : undefined },
+            { id: "rename", label: /* i18n: Form builder, a step's menu: renames the step. */ intl.formatMessage({ id: "x05hqfgs", defaultMessage: "Rename step…" }), onSelect: () => rename(index) },
+            {
+              id: "remove",
+              label: /* i18n: Form builder, a step's menu: removes the step. Its fields move to another step. */ intl.formatMessage({ id: "zjz43xmd", defaultMessage: "Remove step" }),
+              tone: "danger",
+              onSelect: () => remove(index),
+              hint: counts[index]
+                ? /* i18n: Form builder, a step's menu: beside Remove step, how many of its fields move to another step. */ intl.formatMessage({ id: "ehw99jxc", defaultMessage: "{count, plural, one {# field move} other {# fields move}}" }, { count: counts[index] ?? 0 })
+                : undefined,
+            },
           ];
           return (
             <span key={index} className={cx("kit-step", index === step && "kit-step--current")}>
               {renaming === index ? (
                 <input
                   className="g-input g-input--sm kit-step__rename"
-                  aria-label={`Name of step ${index + 1}`}
+                  // i18n: Form builder: screen reader label of the box a step's title is typed in when it is renamed. {number} is the step's number.
+                  aria-label={intl.formatMessage({ id: "s7ljlo8x", defaultMessage: "Name of step {number, number}" }, { number: index + 1 })}
                   value={draft}
                   autoFocus
                   onChange={(event) => setDraft(event.target.value)}
@@ -105,11 +115,12 @@ export function StepTabs({ titles, counts }: StepTabsProps) {
                 </button>
               )}
               <Menu
-                label={`${title} options`}
+                // i18n: Form builder: screen reader label of a step's menu. {title} is the step's title.
+                label={intl.formatMessage({ id: "iy5vda0e", defaultMessage: "{title} options" }, { title })}
                 items={items}
                 placement="bottom-end"
                 trigger={(props) => (
-                  <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon kit-step__more" aria-label={`More for ${title}`}>
+                  <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon kit-step__more" aria-label={/* i18n: Form builder: screen reader label of the button that opens a step's menu. {title} is the step's title. */ intl.formatMessage({ id: "j9n1tz4i", defaultMessage: "More for {title}" }, { title })}>
                     <Icon name="chevron-down" />
                   </button>
                 )}
@@ -119,7 +130,7 @@ export function StepTabs({ titles, counts }: StepTabsProps) {
         })}
       </div>
       <Button size="sm" variant="quiet" icon="plus" onClick={add}>
-        Add step
+        {/* i18n: Form builder: button beside the step tabs that adds a step. */ intl.formatMessage({ id: "r5ig8thk", defaultMessage: "Add step" })}
       </Button>
     </div>
   );

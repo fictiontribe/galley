@@ -69,6 +69,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a6cc57yr": {
+    "message": "Choose…",
+    "description": "Form builder and Test run: what a dropdown field shows before anything is chosen, when the form gives it no placeholder of its own.",
+    "files": [
+      "src/features/forms/canvas/FieldPreview.tsx"
+    ]
+  },
   "a6r6r6ke": {
     "message": "{stop, select, no {Check the {setting} — it usually looks like {sample}} other {Check the {setting} — it usually looks like {sample}.}}",
     "description": "Under a setting that doesn't look right, for a form destination (Forms) or a script (Scripts). {setting} is the setting's name, such as “Hub ID”; {sample} is a sample value, such as 12345678 or G-XXXXXXX. {stop} is yes when the sentence needs a full stop after the sample, no when the sample already ends in one (or in “…”).",
@@ -109,6 +116,13 @@
     "description": "Forms list: in a form's Pages column when no page shows it.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "a9053fux": {
+    "message": "Full width — click for half width",
+    "description": "Form builder: tooltip of the ½ button on a field drawn the form's full width.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "a91s5w3t": {
@@ -412,6 +426,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "b753zp83": {
+    "message": "Field {number, number}",
+    "description": "Form builder: the text a field carries while it is dragged, seen only if it is dropped outside the form (in a text editor). {number} is its place in the form.",
+    "files": [
+      "src/features/forms/canvas/useCanvasDrag.ts"
+    ]
+  },
   "b76tu82p": {
     "message": "Pages",
     "description": "Label of the choice of the pages an open script loads on.",
@@ -538,11 +559,25 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "bm7yt0tl": {
+    "message": "Drag to make it half or full width",
+    "description": "Form builder: tooltip of a field's right edge on the canvas, dragged to change its width.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "bnlvb92q": {
     "message": "Back to the form’s settings",
     "description": "Field settings: icon button that closes them and shows the form's own settings.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "boud8sfr": {
+    "message": "Add a field here",
+    "description": "Form builder: screen reader label of the menu of field types, opened by the ＋ after a field.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "bp0tur4y": {
@@ -783,6 +818,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "c8ezrwr7": {
+    "message": "Layout",
+    "description": "Form builder, the ＋ menu between fields: heading over the layout items (a heading, a line of text). Short.",
+    "files": [
+      "src/features/forms/canvas/InsertMenu.tsx"
+    ]
+  },
   "c8w92s83": {
     "message": "Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.",
     "description": "Under the Assistant instructions heading in Site settings.",
@@ -935,6 +977,13 @@
     "description": "Forms, After sending: screen reader label of the toolbar over the thank-you text (bold, italic, link).",
     "files": [
       "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
+  "cxim0jcj": {
+    "message": "Duplicate",
+    "description": "Form builder, a field's menu: adds a copy of the field.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "cxlxxv6y": {
@@ -1131,6 +1180,13 @@
     "description": "Redirects: screen reader label of the menu of formats to download the list in.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "dn126d8l": {
+    "message": "Delete",
+    "description": "Form builder, a field's menu: the key for Remove field, the Delete key. Key name as printed on keyboards.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "dnpc6b7t": {
@@ -1418,6 +1474,13 @@
     "description": "Forms, Test run: screen reader label of the form being tested, when it has no name. Short.",
     "files": [
       "src/features/forms/test/TestRun.tsx"
+    ]
+  },
+  "ehw99jxc": {
+    "message": "{count, plural, one {# field move} other {# fields move}}",
+    "description": "Form builder, a step's menu: beside Remove step, how many of its fields move to another step.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
     ]
   },
   "ehxr0q6r": {
@@ -2218,6 +2281,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "g712ts4j": {
+    "message": "Click a field to change it. Drag to reorder, or use Alt and the arrow keys. Drag a field’s right edge to set its width.",
+    "description": "Form builder: a hint under the canvas. Alt is the key's name.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "g7eewvn4": {
     "message": "This form’s file can’t be read.",
     "description": "Forms list: in place of where a form sends, when its file can't be read and the server gave no reason.",
@@ -2540,6 +2610,13 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
+  "gzr0sdos": {
+    "message": "No fields on this step yet.",
+    "description": "Form builder: on the empty canvas of a step with no fields, in a form with several steps.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "gzwofpaa": {
     "message": "Filled in on the page",
     "description": "Forms, Test run: the value of a hidden field the page fills in as the visitor sends.",
@@ -2559,6 +2636,13 @@
     "description": "Inbox: title while the chosen form has no submissions yet.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "h13lpx2l": {
+    "message": "Add a field",
+    "description": "Form builder: button on the empty canvas that opens the menu of field types.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
     ]
   },
   "h18bkhtp": {
@@ -2587,6 +2671,13 @@
     "description": "Form settings, Appearance, Labels: above each field. Short (a segmented control).",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "h5kbe0vc": {
+    "message": "Fields",
+    "description": "Form builder, the ＋ menu between fields: heading over the field types. Short.",
+    "files": [
+      "src/features/forms/canvas/InsertMenu.tsx"
     ]
   },
   "h61lba1o": {
@@ -2869,6 +2960,13 @@
       "src/features/forms/list/FormRow.tsx"
     ]
   },
+  "hwx9xsfl": {
+    "message": "Fields",
+    "description": "Form builder: screen reader label of the canvas's fields.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "hy7d2pjq": {
     "message": "From an address",
     "description": "Add a script dialog, custom script: load the script from its web address. Short (a segmented control).",
@@ -3058,6 +3156,13 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
+  "idvh6r2k": {
+    "message": "{named, select, yes {{name}} other {Untitled}}, {type}{required, select, yes {, required} other {}}{half, select, yes {, half width} other {}}. Field {position, number} of {total, number}. Alt and arrow keys move it.",
+    "description": "Form builder: what a screen reader says for a field on the canvas. {named} is no when the field has neither a label nor text, so it is called Untitled; {name} is its label or the start of its text. {type} is its type in lower case, such as “email” or “choice · dropdown”. {required} and {half} are yes for a field that must be answered and one drawn half the form's width. {position} of {total} counts the fields on this step. Alt is the key's name.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "ifb8t2lb": {
     "message": "Understood {count, plural, one {# line} other {# lines}}",
     "description": "Add many: how many lines of the pasted list or file were read as redirects. The format's name follows.",
@@ -3212,6 +3317,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "iq4m9ngy": {
+    "message": "Field options",
+    "description": "Form builder: screen reader label of the menu of a field with no label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "irfkudwl": {
     "message": "One per line, like https://landing.example.com",
     "description": "Capture settings dialog: hint under Other addresses allowed to send. https://landing.example.com is a sample address: keep it.",
@@ -3252,6 +3364,13 @@
     "description": "Set the redirects on Cloudflare dialog: link to Cloudflare's dashboard page for access keys. API Tokens is that page's name on Cloudflare: use the name Cloudflare shows in your language.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "iy5vda0e": {
+    "message": "{title} options",
+    "description": "Form builder: screen reader label of a step's menu. {title} is the step's title.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
     ]
   },
   "iy9t5o65": {
@@ -3357,6 +3476,13 @@
     "description": "Add a script dialog: button back to the catalogue from the chosen script's settings.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "j9n1tz4i": {
+    "message": "More for {title}",
+    "description": "Form builder: screen reader label of the button that opens a step's menu. {title} is the step's title.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
     ]
   },
   "jak4tsyh": {
@@ -3548,6 +3674,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "jtw5b5wc": {
+    "message": "Add a field after this one",
+    "description": "Form builder: screen reader label of the ＋ after a field with no label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "ju5dzhmi": {
     "message": "Undo",
     "description": "Button in the toast after a script was removed; puts it back. Short.",
@@ -3581,6 +3714,13 @@
     "description": "Add many: the line number of a sample line under a problem. {line} is the number. Short.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "jvede3fh": {
+    "message": "Half width for this field",
+    "description": "Form builder: screen reader label of a field's ½ switch (pressed when it is half width), for a field with no label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "jveqf2nr": {
@@ -3849,6 +3989,13 @@
       "src/features/forms/FormsScreen.tsx"
     ]
   },
+  "kjecbigd": {
+    "message": "Alt ↑",
+    "description": "Form builder, a field's menu: the keys for Move up, Alt and the up arrow. Key names as printed on keyboards.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "kk09ocm1": {
     "message": "Paste the options",
     "description": "Title of the dialog where the options of a Choice or Checkboxes field are pasted.",
@@ -4059,6 +4206,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "l0dxxv6s": {
+    "message": "Add a field",
+    "description": "Form builder: screen reader label of the menu of field types, on the empty canvas.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "l1xucsve": {
     "message": "Adding…",
     "description": "Forms, Use this form: the “Add to page” button while it works.",
@@ -4078,6 +4232,13 @@
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "l2vd9vh2": {
+    "message": "Drag to move this field",
+    "description": "Form builder: tooltip of a field's grip on the canvas.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "l2zj2ilx": {
@@ -4598,6 +4759,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "mjaj0nf4": {
+    "message": "Split into steps",
+    "description": "Form builder: button over the canvas of a one-step form that adds a second step.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
+    ]
+  },
   "mjqgisbi": {
     "message": "No mail settings",
     "description": "Capture settings dialog: chip beside E-mail alerts when the server can't send e-mail yet. Short.",
@@ -4822,6 +4990,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "n15yipmz": {
+    "message": "Just changed",
+    "description": "Form builder: a tag on a field the assistant or an undo just changed. Short.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "n1gmis5n": {
     "message": "Message when it doesn’t",
     "description": "Field settings, Checks: label of the message visitors see when the answer fails the checks. “When it doesn’t” means when the answer doesn’t pass the checks above.",
@@ -4946,6 +5121,13 @@
     "description": "Redirects: a filter in the Show menu, for one old address sent to two different new ones. A count in brackets follows.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "nd1dzh44": {
+    "message": "No fields yet.",
+    "description": "Form builder: on the empty canvas of a form with no fields.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
     ]
   },
   "nf26jl48": {
@@ -5865,6 +6047,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "pzf6rik8": {
+    "message": "Checked",
+    "description": "Form builder: a tag on a field whose answer is checked (a format, a length, a pattern). Short.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "pzjm659o": {
     "message": "Insert an answer",
     "description": "Forms, thank-you text toolbar: screen reader label of the menu of the form's fields, whose answer is put into the text.",
@@ -5961,6 +6150,13 @@
     "description": "Redirects: under “Where is this site hosted?”",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "q8t19gbw": {
+    "message": "More for this field",
+    "description": "Form builder: screen reader label of the button that opens the menu of a field with no label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "q91kpzc6": {
@@ -6327,6 +6523,13 @@
       "src/features/forms/list/FormList.tsx"
     ]
   },
+  "r5ig8thk": {
+    "message": "Add step",
+    "description": "Form builder: button beside the step tabs that adds a step.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
+    ]
+  },
   "r5uw15pu": {
     "message": "Note",
     "description": "Redirects: screen reader label of the note input of a redirect being edited.",
@@ -6425,6 +6628,13 @@
       "src/features/forms/inspector/AutofillEditor.tsx"
     ]
   },
+  "rekyeaey": {
+    "message": "{label} options",
+    "description": "Form builder: screen reader label of a field's menu. {label} is the field's label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "rf47e1h3": {
     "message": "Choice · dropdown",
     "description": "Form builder: the type of a Choice field shown as a dropdown, over the field's settings and read by screen readers. “Choice” is the palette's name for it. Short.",
@@ -6444,6 +6654,13 @@
     "description": "Forms list: tag beside a form whose file is new, not yet published. Short.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "rfzwk9y8": {
+    "message": "Hidden · {autofill}",
+    "description": "Form builder: on the canvas, under a hidden field's label (one visitors don't see). {autofill} says where the page fills it from, such as “Filled from the campaign link (utm_source, first visit)”.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "rgvbaw7b": {
@@ -6656,6 +6873,20 @@
       "src/features/redirects/TryAddress.tsx"
     ]
   },
+  "s6ma9yi2": {
+    "message": "Add a field after {label}",
+    "description": "Form builder: screen reader label of the ＋ after a field on the canvas. {label} is the field's label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
+  "s7ljlo8x": {
+    "message": "Name of step {number, number}",
+    "description": "Form builder: screen reader label of the box a step's title is typed in when it is renamed. {number} is the step's number.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
+    ]
+  },
   "s8ei4qg2": {
     "message": "On the account’s home page in the Cloudflare dashboard, under Account ID.",
     "description": "Set the redirects on Cloudflare dialog: under the account ID field. Account ID is the label Cloudflare's dashboard shows: use the one it shows in your language.",
@@ -6724,6 +6955,13 @@
     "description": "Inbox: screen reader name of an opened submission. {title} is its most telling answer, such as the sender's name.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "sdrzx8b2": {
+    "message": "Fields on {step}",
+    "description": "Form builder: screen reader label of the canvas's fields on one step. {step} is the step's title.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
     ]
   },
   "sdycdglw": {
@@ -6894,6 +7132,13 @@
       "src/features/forms/after/MessageEditor.tsx"
     ]
   },
+  "ssmn8mqh": {
+    "message": "Move to step",
+    "description": "Form builder, a field's menu: heading over the form's steps, one of which the field can be moved to.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "ssrlew30": {
     "message": "A _redirects file travels with the site.",
     "description": "Redirects, Where is this site hosted?: under Netlify. _redirects is a file name.",
@@ -6943,6 +7188,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "syeu31qz": {
+    "message": "Heading",
+    "description": "Form builder: in place of a heading's words on the canvas while it has none.",
+    "files": [
+      "src/features/forms/canvas/FieldPreview.tsx"
+    ]
+  },
   "sygjlain": {
     "message": "Would record “{name}” {target, select, gtag {with the Google tag} dom {as a page event} other {in the Tag Manager data layer}} with {params}.",
     "description": "Forms, Test run: what a step that records an event for analytics would do. {name} is the event's name; {target} picks where it goes (Google tag and Tag Manager are Google's names: use the ones Google shows in your language); {params} is its values, as “name: value” pairs.",
@@ -6955,6 +7207,20 @@
     "description": "New form dialog: under “Blank”, what that starting point holds.",
     "files": [
       "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "t03zwwy4": {
+    "message": "Move down",
+    "description": "Form builder, a field's menu: moves the field down.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
+  "t1haj9u0": {
+    "message": "Alt ↓",
+    "description": "Form builder, a field's menu: the keys for Move down, Alt and the down arrow. Key names as printed on keyboards.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "t1r6onjp": {
@@ -7067,6 +7333,13 @@
     "description": "Forms, After sending: toast title after a step is removed, when its kind isn't known.",
     "files": [
       "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "tbltvjmy": {
+    "message": "More for {label}",
+    "description": "Form builder: screen reader label of the button that opens a field's menu. {label} is the field's label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "tbnx9bps": {
@@ -7916,6 +8189,13 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "vc6urjr1": {
+    "message": "{label} button — edit the form’s settings",
+    "description": "Form builder: screen reader label of the form's button drawn on the canvas, which selects the form's own settings. {label} is the button's text as the site shows it (Send, Next).",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "vcvs3lbz": {
     "message": "{reason, select, honeypot {Filled in the hidden field bots fill in} tooFast {Sent faster than a person could} turnstile {Didn’t pass the Turnstile check} marked {Marked as spam} other {Caught by the spam checks}}. Real ones can be moved back with “Not spam”.",
     "description": "Inbox: why an opened submission is in Spam. {reason} is honeypot (it filled in a hidden field only bots see), tooFast (it was sent sooner after the page opened than a person could), turnstile (it failed Turnstile, Cloudflare's bot check, a product name), marked (someone marked it as spam), or another check. “Not spam” is the button that moves it back; keep its wording.",
@@ -8021,6 +8301,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "vowhal95": {
+    "message": "Drag a field type here from the left, or pick one.",
+    "description": "Form builder: under the empty canvas's title. The field types are in the palette on the left.",
+    "files": [
+      "src/features/forms/canvas/Canvas.tsx"
+    ]
+  },
   "vp9w0ith": {
     "message": "Show a thank-you message",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
@@ -8061,6 +8348,13 @@
     "description": "Forms: title of the dialog that confirms deleting a form, while it closes.",
     "files": [
       "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "vvftdgv3": {
+    "message": "Move up",
+    "description": "Form builder, a field's menu: moves the field up.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "vw30mowv": {
@@ -8124,6 +8418,13 @@
     "description": "Form builder palette: what the “Email” tile adds, shown on hover and read by screen readers.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "w1dorogx": {
+    "message": "Half width for {label}",
+    "description": "Form builder: screen reader label of a field's ½ switch (pressed when it is half width). {label} is the field's label.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "w22yn43f": {
@@ -8490,6 +8791,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "x05hqfgs": {
+    "message": "Rename step…",
+    "description": "Form builder, a step's menu: renames the step.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
+    ]
+  },
   "x0t1fsms": {
     "message": "Edited",
     "description": "Tag in the top bar beside Scripts: the scripts setup has changes not yet published. Short.",
@@ -8749,6 +9057,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "xm8aan2f": {
+    "message": "Remove field",
+    "description": "Form builder, a field's menu: removes the field from the form.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "xnv2yphy": {
     "message": "First",
     "description": "Field settings, From which visit: the visitor's first visit. Short (a segmented control).",
@@ -8803,6 +9118,13 @@
     "description": "Add a script dialog: when no script matches the search. {query} is what the person typed.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "xwtyl4fe": {
+    "message": "Half width — click for full width",
+    "description": "Form builder: tooltip of the ½ button on a field drawn half the form's width.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
   "xyo4s9xi": {
@@ -9134,6 +9456,13 @@
       "src/features/redirects/HealthCard.tsx"
     ]
   },
+  "yyd6sql5": {
+    "message": "Hidden · sent with the answers",
+    "description": "Form builder: on the canvas, under a hidden field's label (one visitors don't see) that the page doesn't fill in.",
+    "files": [
+      "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
   "yzh9l0n3": {
     "message": "Served from",
     "description": "Site settings field: the web address path the image folder has on the site.",
@@ -9281,6 +9610,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "zgdgi6fv": {
+    "message": "Untitled field",
+    "description": "Form builder and Test run: in place of a field's label while it has none.",
+    "files": [
+      "src/features/forms/canvas/FieldPreview.tsx"
+    ]
+  },
   "zgpvezj0": {
     "message": "Run custom code",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
@@ -9314,6 +9650,13 @@
     "description": "New form dialog: under “Event registration”, what that starting point holds.",
     "files": [
       "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "zjz43xmd": {
+    "message": "Remove step",
+    "description": "Form builder, a step's menu: removes the step. Its fields move to another step.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
     ]
   },
   "zkvox2nc": {
@@ -9426,6 +9769,13 @@
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zv4y1keu": {
+    "message": "Steps of this form",
+    "description": "Form builder: screen reader label of the tabs of a form's steps.",
+    "files": [
+      "src/features/forms/canvas/StepTabs.tsx"
     ]
   },
   "zvheqigs": {
