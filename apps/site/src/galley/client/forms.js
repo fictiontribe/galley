@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // The browser half of the forms: one module for every form on the page.
 // It finds each `.galley-form` the server rendered, then:
@@ -23,7 +23,7 @@ import { registerFormProvider, registeredProvider } from "./registry.js";
 /** @typedef {import("../kit").FormDestination} FormDestination */
 /** @typedef {{ [id: string]: string | string[] }} Values */
 
-export const KIT_VERSION = "0.4.9";
+export const KIT_VERSION = "0.5.0";
 
 /** Built-in providers, each its own chunk. */
 const BUILT_IN = /** @type {Record<string, () => Promise<{ submit: Submitter }>>} */ ({
@@ -528,9 +528,19 @@ function setUp(root) {
           case "redirect":
             if (!leaving) redirect = action;
             break;
-          case "download":
-            if (action.auto && !leaving) /** @type {HTMLAnchorElement | null} */ (success.querySelector(".galley-form__download a"))?.click();
+          case "download": {
+            if (action.auto && !leaving) {
+              const link = /** @type {HTMLAnchorElement | null} */ (success.querySelector(".galley-form__download a"));
+              const raw = link?.getAttribute("href")?.trim() ?? "";
+
+              if (link && raw && !raw.startsWith("//") && !raw.startsWith("/\\")) {
+                const resolved = new URL(raw, location.href);
+
+                if (/^https?:$/.test(resolved.protocol)) link.click();
+              }
+            }
             break;
+          }
           case "event": {
             /** @type {Record<string, string>} */
             const params = {};
