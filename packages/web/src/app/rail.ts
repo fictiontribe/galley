@@ -12,6 +12,8 @@ import { create } from "zustand";
 import { useUi } from "@/lib/stores/ui";
 
 export const RAIL_QUERY = "(max-width: 1199px)";
+/** Below this, CSS shows the rail whatever the person chose. */
+const RAIL_ALWAYS_QUERY = "(max-width: 1023px)";
 
 /** The screens that take the rail on a narrow window. */
 const WIDE_WORK = /^\/sites\/[^/]+\/(edit|proof|forms\/[^/]+)\/?$/;
@@ -28,15 +30,15 @@ export function showsRail({ collapsed, byDefault, opened }: { collapsed: boolean
 /** Opened the full sidebar on a screen that takes the rail by default (this visit only). */
 const useOpened = create<{ opened: boolean }>(() => ({ opened: false }));
 
-function useNarrow(): boolean {
+function useMatches(media: string): boolean {
   return useSyncExternalStore(
     (change) => {
       if (typeof window.matchMedia !== "function") return () => undefined;
-      const query = window.matchMedia(RAIL_QUERY);
+      const query = window.matchMedia(media);
       query.addEventListener("change", change);
       return () => query.removeEventListener("change", change);
     },
-    () => typeof window.matchMedia === "function" && window.matchMedia(RAIL_QUERY).matches,
+    () => typeof window.matchMedia === "function" && window.matchMedia(media).matches,
   );
 }
 
@@ -44,7 +46,7 @@ export function useSidebarRail(): { rail: boolean; toggle: () => void } {
   const collapsed = useUi((s) => s.sidebarCollapsed);
   const toggleSidebar = useUi((s) => s.toggleSidebar);
   const opened = useOpened((s) => s.opened);
-  const byDefault = railByDefault(useLocation().pathname, useNarrow());
+  const byDefault = railByDefault(useLocation().pathname, useMatches(RAIL_QUERY));
   const rail = showsRail({ collapsed, byDefault, opened });
   const toggle = useCallback(() => {
     if (!byDefault) return toggleSidebar();
@@ -54,4 +56,10 @@ export function useSidebarRail(): { rail: boolean; toggle: () => void } {
     } else useOpened.setState({ opened: false });
   }, [byDefault, rail, collapsed, toggleSidebar]);
   return { rail, toggle };
+}
+
+/** Whether the sidebar shows only its icons now: the rail, or a window too narrow for anything else. */
+export function useIconsOnly(): boolean {
+  const { rail } = useSidebarRail();
+  return useMatches(RAIL_ALWAYS_QUERY) || rail;
 }

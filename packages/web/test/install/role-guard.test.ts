@@ -106,9 +106,10 @@ describe("a custom role", () => {
 describe("a screen the person hid from their own sidebar", () => {
   const hidBrand: SidebarPreference = { showing: { kind: "custom" }, custom: { order: [], hidden: ["brand"] }, saved: [] };
 
-  it("still opens by its address and is still in the palette", async () => {
+  it("is left out of the sidebar only: it still opens by its address and is still in the palette", async () => {
     const { base } = await openAs({ sidebar: hidBrand }, "/brand");
     await until(() => expect(document.querySelector(`nav.app-sidebar a[href="${base}/redirects"]`)).not.toBeNull());
+    expect(document.querySelector(`nav.app-sidebar a[href="${base}/brand"]`)).toBeNull();
     await settle();
     expect(page?.text()).not.toContain(NOT_YOURS);
     expect(await openPalette()).toContain("Brand");

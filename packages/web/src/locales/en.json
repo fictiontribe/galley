@@ -251,6 +251,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "au77akqv": {
+    "message": "Site home",
+    "description": "Sidebar item for Site home, the site's start screen. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "augsieja": {
     "message": "Everything is saved.",
     "description": "In the save bar of Site settings.",
@@ -342,6 +349,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "b10s2gre": {
+    "message": "Custom",
+    "description": "Sidebar view menu: the person's own arrangement of the sidebar, made with Customize sidebar.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "b1ztycys": {
     "message": "{keys} to move",
     "description": "Keyboard hint at the foot of the command palette. {keys} is the up and down arrow keys, shown as keys.",
@@ -382,6 +396,13 @@
     "description": "Site settings › Connections: field for the name versions of this site are published under.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "b8l8051h": {
+    "message": "Search and jump",
+    "description": "Tooltip of the sidebar's Search button, which opens the command palette: it searches the site's pages and jumps to screens.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "b9hyof6k": {
@@ -529,6 +550,13 @@
     "description": "App settings › Usage: column heading: what each model cost. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "bpeg3zlu": {
+    "message": "Hidden rows are still in Search.",
+    "description": "Under the Hidden heading while customizing the sidebar: hiding a row only takes it out of the sidebar. Search is the sidebar's search button (⌘K).",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "bqehg97q": {
@@ -753,6 +781,13 @@
     "description": "App settings › AI credits: name of the row about the credits. Galley AI credits is a product name: keep “Galley”.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "cetc13yq": {
+    "message": "{site} — site home",
+    "description": "Screen reader label of the site's name at the top of a hosted editor's sidebar: it goes to Site home. {site} is the site's name.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "cfgq3fed": {
@@ -1019,6 +1054,13 @@
     "description": "Tooltip of the Compare with live site switch above the preview.",
     "files": [
       "src/features/editor/EditorScreen.tsx"
+    ]
+  },
+  "doj7rmyj": {
+    "message": "Proof",
+    "description": "Sidebar item for Proof, the screen listing every change waiting to be published. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "dpjv6rkk": {
@@ -1378,6 +1420,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "evoz97iv": {
+    "message": "Save this view",
+    "description": "Title of the dialog that keeps the sidebar as it is now under a name, as a sidebar view.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "evvoemfn": {
     "message": "Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included.",
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
@@ -1593,6 +1642,13 @@
     "description": "Under the Assistant use heading in Site settings, when AI is paid for with credits. Galley AI credits is a product name: keep “Galley”.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "fla8qapy": {
+    "message": "Give the view a name.",
+    "description": "Error under the name in Save this view when it is empty.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "flpjs664": {
@@ -1896,6 +1952,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "gwgzw4pt": {
+    "message": "Save view",
+    "description": "Button in Save this view: saves the sidebar as it is under the name given. Keep it short.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "gx2re7hw": {
     "message": "Up to {max}. Remove any you don’t need.",
     "description": "Hint beside the list of pages in the new-site steps. {max} is the most pages a new site can start with (12).",
@@ -2036,6 +2099,13 @@
       "src/screens/NotFoundScreen.tsx"
     ]
   },
+  "havemucg": {
+    "message": "{name} moved up, {position, number} of {count, number}",
+    "description": "Said by screen readers after Move up while customizing the sidebar. {name} is the row's name; {position} of {count} is where it is now in its group.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "hazkqask": {
     "message": "Generate images from a description in Media. Without a service, labeled placeholder images are made so layouts can still be tried.",
     "description": "Under the Images heading in App settings. Media is a screen name (glossary term).",
@@ -2139,6 +2209,13 @@
     "description": "Site settings › Assistant use: label over what was used in the last 7 days. Keep it short.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "hkuod72c": {
+    "message": "Editor",
+    "description": "Sidebar heading over the hosted editor's own pages (its server page, App settings), on an install from before accounts. \"Editor\" is this app, not the role.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "hmdrjftj": {
@@ -2554,6 +2631,13 @@
       "src/features/wizard/NewSiteScreen.tsx"
     ]
   },
+  "itelctxv": {
+    "message": "Plugins",
+    "description": "Sidebar item for Plugins outside a site: add-ons for this app's sites. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "itnas4ej": {
     "message": "Replace this site’s key…",
     "description": "Site settings › Connections: button that opens a field to type a new key for this site.",
@@ -2629,6 +2713,13 @@
     "description": "Button in the note dialog of a site that has a note: closes it without changing the note. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "j76uabn0": {
+    "message": "Show {name}",
+    "description": "Button on a hidden row while customizing the sidebar: puts it back in the sidebar. {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "j8xxbj47": {
@@ -2755,6 +2846,13 @@
     "description": "Screen reader word before text that was added, inside a proofed change (the text follows after a space).",
     "files": [
       "src/ui/diff/ProofText.tsx"
+    ]
+  },
+  "jlge9kz6": {
+    "message": "{product} — the site",
+    "description": "Screen reader label of the product's name at the top of a hosted editor's sidebar: it goes to the editor's one site. {product} is the product's name.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "jmjdgt4l": {
@@ -3030,6 +3128,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "kj971o5x": {
+    "message": "Hidden",
+    "description": "Heading over the rows hidden from the sidebar, while customizing it.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "kk9cbmbr": {
     "message": "Prices are in US dollars per million tokens — the units the AI service bills in — for what the assistant reads and what it writes.",
     "description": "App settings › Assistant: under the list of models, how their prices are shown. A token is the unit AI services count text in.",
@@ -3112,6 +3217,13 @@
     "description": "Under the App settings heading on a hosted editor (one site).",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "kshyp8ho": {
+    "message": "New site",
+    "description": "Sidebar item that starts making a new site. Keep it short.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "ksvzcwmu": {
@@ -3352,6 +3464,13 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "lfqweafd": {
+    "message": "Save this view…",
+    "description": "Sidebar view menu: opens a dialog that keeps the sidebar as it is now under a name. The ellipsis says a dialog follows.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "lg00i4js": {
     "message": "Connected · key ending <mono>{hint}</mono> · set when the app was started",
     "description": "App settings: status of an API key that is set. {hint} is the key's last four characters, in code type. The key was given when the app was started (an environment variable), so it can't be changed here.",
@@ -3504,6 +3623,13 @@
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m0lxcye2": {
+    "message": "{name} moved down, {position, number} of {count, number}",
+    "description": "Said by screen readers after Move down while customizing the sidebar. {name} is the row's name; {position} of {count} is where it is now in its group.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "m0za5aed": {
@@ -3674,6 +3800,20 @@
       "src/ui/diff/SourceDiff.tsx"
     ]
   },
+  "mlxaothv": {
+    "message": "Move {name} up",
+    "description": "Button on a sidebar row while customizing the sidebar: moves it up in its group. {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
+  "mm25k5t6": {
+    "message": "It joins the Sidebar view menu. Saving under a name you already use replaces that view.",
+    "description": "Under the title “Save this view”. Sidebar view is the menu in the sidebar's foot.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "mmsniq66": {
     "message": "Couldn’t check for newer versions",
     "description": "Error title on Version history when the app couldn't ask about newer versions in the site's repository.",
@@ -3842,6 +3982,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ncwtb9oa": {
+    "message": "{name} shown",
+    "description": "Said by screen readers after Show while customizing the sidebar: the row is back in the sidebar. {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "nepz21cq": {
     "message": "Forms",
     "description": "Sidebar item and command palette entry: the site's forms and the form builder. Glossary term.",
@@ -3912,6 +4059,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nqbok3rz": {
+    "message": "Customize sidebar",
+    "description": "Sidebar view menu: starts moving and hiding the sidebar's rows, in the sidebar itself.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "nrpf4t5q": {
     "message": "Search data",
     "description": "App settings section heading: rankings, keywords and AI citations fetched for the site. Search data is a glossary term.",
@@ -3959,6 +4113,13 @@
     "description": "Button that signs in through the organization's sign-in service. {provider} is its name, such as Okta or Google.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
+    ]
+  },
+  "nwuqn9sx": {
+    "message": "Sidebar view",
+    "description": "Name of the menu in the sidebar's foot that chooses how the site's sidebar is arranged (its button's label and the menu's heading). Not the site's layouts.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "nxbyx6fb": {
@@ -4192,6 +4353,13 @@
       "src/app/ActivityTray.tsx"
     ]
   },
+  "om6oc8oj": {
+    "message": "{name} hidden",
+    "description": "Said by screen readers after Hide while customizing the sidebar: the row went to the Hidden list. {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "omihhova": {
     "message": "Pick what fits; everything here can be changed later.",
     "description": "Text under “How should it sound and look?” in the new-site steps.",
@@ -4325,6 +4493,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "p8qyxjb7": {
+    "message": "Site",
+    "description": "Screen reader name of the sidebar inside a site.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "p97plfhh": {
     "message": "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
@@ -4421,6 +4596,13 @@
     "description": "Screen reader label of the placeholder cards while the Sites screen loads.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "piw04trb": {
+    "message": "Name",
+    "description": "Field label in Save this view: the view's name. Keep it short.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "pixmhh13": {
@@ -4717,6 +4899,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "qgdjx6ah": {
+    "message": "Move {name} down",
+    "description": "Button on a sidebar row while customizing the sidebar: moves it down in its group. {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "qgjgg20c": {
     "message": "Save settings",
     "description": "Button in the save bar of Site settings.",
@@ -4787,11 +4976,25 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "qn12dpuw": {
+    "message": "Done",
+    "description": "Button in the sidebar's foot while customizing the sidebar: ends it. Keep it short.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "qnmd4rs5": {
     "message": "Versions of this site will be recorded under that name",
     "description": "Site settings › Connections: toast title after this site's own publishing author is saved. Version is a glossary term.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "qo5fzppi": {
+    "message": "Collapse sidebar",
+    "description": "Button in the sidebar's foot that narrows the sidebar to its icons.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "qoacjjo2": {
@@ -4927,6 +5130,13 @@
       "src/lib/themes/catalog.ts"
     ]
   },
+  "r1mtsz7s": {
+    "message": "Cancel",
+    "description": "Button in Save this view: closes it without saving. Keep it short.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "r2824uni": {
     "message": "Stopped.",
     "description": "Line under a job in the activity tray that stopped before finishing, when the job reports nothing more.",
@@ -4948,11 +5158,25 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "r2ow29jq": {
+    "message": "You can keep {max, number} views. Delete one to save another.",
+    "description": "Error in Save this view when the person already has the most saved views they may keep. {max} is that number. Delete is in the Sidebar view menu.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "r3skg94p": {
     "message": "Sending…",
     "description": "The Send now button's label while it sends versions to the site's repository. Keep it short.",
     "files": [
       "src/screens/history/HistoryScreen.tsx"
+    ]
+  },
+  "r4ccxcyo": {
+    "message": "Sites",
+    "description": "Sidebar item for the Sites screen, the list of sites this app looks after. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "r5ceky1c": {
@@ -4995,6 +5219,13 @@
     "description": "App settings › Assistant: hint under the field for the assistant's key. Anthropic is a company name; “API keys” is the name of a page in its console.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "r9elgaj0": {
+    "message": "This site",
+    "description": "Stands in for the site's name while it loads, in “{site} — site home”.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "rbe1ez8g": {
@@ -5242,6 +5473,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "s973g08l": {
+    "message": "Recent",
+    "description": "Sidebar heading over the sites opened most recently. Keep it short.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "sb3ipix7": {
     "message": "Addresses",
     "description": "Site settings section with the site's web addresses.",
@@ -5452,6 +5690,13 @@
       "src/features/sites/AttentionIndicator.tsx"
     ]
   },
+  "t0rb3jz1": {
+    "message": "Hide {name}",
+    "description": "Button on a sidebar row while customizing the sidebar: hides it from the sidebar (it goes to the Hidden list). {name} is the row's name.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "t0uga9is": {
     "message": "Jump to…",
     "description": "Placeholder of the command palette's search box outside a site.",
@@ -5548,6 +5793,13 @@
     "description": "Shown on the Move site button, in place of its label, while the site is moved. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "tcr2oaxc": {
+    "message": "Site",
+    "description": "Sidebar heading over the screens about the whole site (Search & AI, Languages, Site settings).",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "tdhrwus6": {
@@ -5697,6 +5949,13 @@
       "src/app/views.ts"
     ]
   },
+  "tw6tzamf": {
+    "message": "Your account",
+    "description": "Sidebar item for Your account, the signed-in person's own page.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "twcjmkmb": {
     "message": "This site’s own key, ending {hint}",
     "description": "Site settings › Connections: under a key's name, the key this site uses is its own. {hint} is the key's last four characters (or “…”).",
@@ -5844,6 +6103,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ub5g1i15": {
+    "message": "App",
+    "description": "Screen reader name of the sidebar outside a site: the app's own pages.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "ubhwiec6": {
     "message": "Included with your Galley AI credits",
     "description": "App settings › Assistant: status when the assistant is paid for with credits. Galley AI credits is a product name: keep “Galley”.",
@@ -5872,11 +6138,25 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "uikspzmw": {
+    "message": "Content",
+    "description": "Sidebar heading over the site's collections, Media and Forms.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "uk3glzwg": {
     "message": "Top-up",
     "description": "App settings › AI credits: small label over the number of credits bought on top of the plan. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "uk8lr0gk": {
+    "message": "{count, plural, one {# unpublished change} other {# unpublished changes}}",
+    "description": "Screen reader label of the count beside Proof in the sidebar.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "ulwyn2wh": {
@@ -6313,6 +6593,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "vwa62hlt": {
+    "message": "App settings",
+    "description": "Sidebar item for App settings, this app's own settings. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "vxm8dlv7": {
     "message": "Sky",
     "description": "A group's colour (screen reader label and tooltip of its swatch): a light sky blue.",
@@ -6437,6 +6724,13 @@
     "description": "Screen reader column header in a table of a file's changed lines: the line's number after the change.",
     "files": [
       "src/ui/diff/SourceDiff.tsx"
+    ]
+  },
+  "wdvgrkdg": {
+    "message": "Search",
+    "description": "Sidebar button that opens the command palette (⌘K). Keep it short.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "wehutrz9": {
@@ -6733,6 +7027,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "xcb1pfem": {
+    "message": "Expand sidebar",
+    "description": "Button in the sidebar's foot that widens the sidebar from icons to icons and names.",
+    "files": [
+      "src/app/Sidebar.tsx"
+    ]
+  },
   "xcf1mzdy": {
     "message": "Publish",
     "description": "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term).",
@@ -6838,6 +7139,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "xr5qiijb": {
+    "message": "Delete view “{name}”",
+    "description": "Sidebar view menu: deletes the saved view showing; the sidebar stays as it is. {name} is the name the person gave it.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "xr99a1he": {
     "message": "Couldn’t save the setting",
     "description": "App settings › Images: toast title when the image service or model chosen fails to save; the body is the server's reason.",
@@ -6892,6 +7200,13 @@
     "description": "Under the Usage heading in App settings. List prices are the AI services' published prices. {place} is “server” on a hosted editor (in this editor) and “computer” otherwise (on this computer).",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "xxf9np18": {
+    "message": "Keep it to {max, number} characters.",
+    "description": "Error under the name in Save this view when it is too long. {max} is a number.",
+    "files": [
+      "src/app/SidebarViews.tsx"
     ]
   },
   "xzgte47p": {
@@ -7123,6 +7438,13 @@
     "description": "Confirm button that removes a group of sites. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "yob398i1": {
+    "message": "{product} — Sites",
+    "description": "Screen reader label of the product's name at the top of the sidebar: it goes to the Sites screen. {product} is the product's name; Sites is a glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "yovwvbmr": {
@@ -7419,11 +7741,25 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ztw5odme": {
+    "message": "{name} moved, {position, number} of {count, number}",
+    "description": "Said by screen readers after a row is dragged to another place while customizing the sidebar. {name} is the row's name; {position} of {count} is where it is now in its group.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "zub1z7ob": {
     "message": "Media",
     "description": "Sidebar item and command palette entry: the site's images, videos and documents. Glossary term.",
     "files": [
       "src/app/nav.ts"
+    ]
+  },
+  "zubm0thn": {
+    "message": "Site settings",
+    "description": "The sidebar row that opens the screens set once and opened rarely (Online, Brand, Redirects, Scripts, Plugins, Advanced), and the name of that sub-list. Glossary term.",
+    "files": [
+      "src/app/Sidebar.tsx"
     ]
   },
   "zugev5f3": {

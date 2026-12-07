@@ -63,16 +63,23 @@ export function sidebarRows(screens: readonly SiteScreen[], collections: readonl
   return [...screenRows("top"), ...collectionRows(true), ...screenRows("content"), ...collectionRows(false), ...screenRows("site"), ...screenRows("settings")];
 }
 
-/** The layout showing: a built-in view hides the screens it doesn't list; an unknown view reads as Everything. */
-export function layoutOf(preference: SidebarPreference): SidebarLayout {
+/** The view showing as this app reads it: a built-in one it doesn't have (a newer app's), or a saved one that's gone, is Everything. */
+export function showingNow(preference: SidebarPreference): SidebarShowing {
   const { showing } = preference;
+  if (showing.kind === "custom") return showing;
+  const there = showing.kind === "saved" ? preference.saved.some((view) => view.name === showing.name) : BUILT_IN_VIEWS.some((view) => view.id === showing.id);
+  return there ? showing : DEFAULT_SIDEBAR.showing;
+}
+
+/** The layout showing. A built-in view hides the screens it doesn't list. */
+export function layoutOf(preference: SidebarPreference): SidebarLayout {
+  const showing = showingNow(preference);
   if (showing.kind === "custom") return preference.custom;
   if (showing.kind === "saved") {
     const view = preference.saved.find((candidate) => candidate.name === showing.name);
-    if (view) return { order: view.order, hidden: view.hidden };
+    return view ? { order: view.order, hidden: view.hidden } : preference.custom;
   }
-  const builtIn = showing.kind === "built-in" ? BUILT_IN_VIEWS.find((view) => view.id === showing.id) : undefined;
-  const shows: readonly string[] | null = builtIn?.shows ?? null;
+  const shows: readonly string[] | null = BUILT_IN_VIEWS.find((view) => view.id === showing.id)?.shows ?? null;
   return { order: [], hidden: shows ? SCREEN_ROWS.filter((id) => !shows.includes(id)) : [] };
 }
 

@@ -69,6 +69,20 @@ html, body { overflow: hidden; }
 .app-frame--collapsed .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); }
 @media (max-width: 1023px) { .app-frame .app-nav__sub { border-block: var(--border-hair) solid var(--border-subtle); } }
 .app-nav__chevron { display: inline-flex; color: var(--ink-tertiary); }
+/* Customizing the sidebar: a row takes a grip and small buttons, goes nowhere, and a rule shows where a dragged row would land. Only in the full sidebar. */
+.app-nav__row { gap: var(--space-1); padding-inline-end: 2px; cursor: default; }
+.app-nav__row[draggable="true"] { cursor: grab; }
+.app-nav__sub > .app-nav__row { padding-inline-start: var(--space-2); }
+.app-nav__grip { color: var(--ink-tertiary); }
+.app-nav__row-tools { display: inline-flex; flex: none; gap: 1px; }
+.app-nav__row .app-nav__tool { --_h: 22px; }
+.app-nav__row .app-nav__tool[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.app-nav__row--dragging { opacity: 0.5; }
+.app-nav__row[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent); }
+.app-nav__row[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.app-nav__hidden { display: grid; gap: 1px; }
+.app-nav__note { margin: 0 0 var(--space-1); padding-inline: var(--space-2); font-size: var(--text-xs); color: var(--ink-tertiary); }
+.app-sidebar__done { flex: none; }
 /* The foot stays in view when the list is taller than the window (Site settings open at 768px high): it sticks to the bottom over the sidebar's own padding. */
 .app-sidebar__foot { position: sticky; inset-block-end: 0; margin-block: auto calc(-1 * var(--space-3)); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3); background: inherit; }
 .app-sidebar__byline { flex: 1; font-size: var(--text-xs); color: var(--ink-tertiary); }
