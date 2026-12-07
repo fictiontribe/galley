@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import type { EditOp, FieldPath, OverlayRect, OverlayToHost, SourceMatch } from "@galley/core/types";
 import type { EditorSelection } from "@/features/editor/EditorContext";
 import { api, errorShape } from "@/lib/api";
@@ -42,6 +43,7 @@ const IDLE: Assist = { kind: "idle" };
 
 /** The click-to-edit conversation: select → resolve → edit in place, edit as stored, choose, or hand to the assistant. */
 export function useClickToEdit({ siteId, currentPath, send, onSelection }: ClickToEditOptions) {
+  const intl = useIntl();
   const [assist, setAssist] = useState<Assist>(IDLE);
   const [notice, setNotice] = useState<Notice>(null);
   const ticket = useRef(0);
@@ -62,24 +64,32 @@ export function useClickToEdit({ siteId, currentPath, send, onSelection }: Click
    */
   const save = useCallback(
     async (path: string, ops: EditOp[], viaPreview = false): Promise<string | null> => {
-      say({ tone: "working", text: "Saving…" });
+      say({ tone: "working", text: /* i18n: Status line under the preview while an edit made by clicking on the page saves. */ intl.formatMessage({ id: "rdo0oolu", defaultMessage: "Saving…" }) });
+      const failed = (reason: string) =>
+        /* i18n: Status line under the preview when an edit made by clicking on the page wasn't saved. {reason} is
+           why, a sentence of its own from the server. */
+        intl.formatMessage({ id: "h4pf5dix", defaultMessage: "Couldn’t change it. {reason}" }, { reason });
       try {
         const result = await api("PATCH /api/sites/:siteId/entry", { params: { siteId }, query: { path }, body: { ops }, viaPreview });
         const refusal = result.refused[0];
         if (refusal) {
-          say({ tone: "problem", text: `Couldn’t change it. ${refusal.reason}` });
+          say({ tone: "problem", text: failed(refusal.reason) });
           return refusal.reason;
         }
         storeWrittenEntry(siteId, result.entry);
-        say(result.applied > 0 ? { tone: "done", text: "Saved. It’s waiting in Proof." } : { tone: "done", text: "Nothing changed." });
+        say(
+          result.applied > 0
+            ? { tone: "done", text: /* i18n: Status line under the preview after an edit made by clicking on the page saved. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "tlc9p2y5", defaultMessage: "Saved. It’s waiting in Proof." }) }
+            : { tone: "done", text: /* i18n: Status line under the preview when an edit made by clicking on the page left the stored text as it was. */ intl.formatMessage({ id: "d8qngh4r", defaultMessage: "Nothing changed." }) },
+        );
         return null;
       } catch (error) {
         const { message } = errorShape(error);
-        say({ tone: "problem", text: `Couldn’t change it. ${message}` });
+        say({ tone: "problem", text: failed(message) });
         return message;
       }
     },
-    [siteId, say],
+    [siteId, say, intl],
   );
 
   const apply = useCallback(
@@ -120,10 +130,16 @@ export function useClickToEdit({ siteId, currentPath, send, onSelection }: Click
         if (mine !== ticket.current) return;
         setAssist(IDLE);
         send(toOverlay({ type: "cancel-edit" }));
-        say({ tone: "problem", text: `Couldn’t find where this text lives. ${errorShape(error).message}` });
+        say({
+          tone: "problem",
+          text: /* i18n: Status line under the preview when Galley couldn't look up the file and field clicked text is stored in. {reason} is why, a sentence of its own. */ intl.formatMessage(
+            { id: "d59hbhil", defaultMessage: "Couldn’t find where this text lives. {reason}" },
+            { reason: errorShape(error).message },
+          ),
+        });
       }
     },
-    [siteId, currentPath, apply, onSelection, send, say],
+    [siteId, currentPath, apply, onSelection, send, say, intl],
   );
 
   const onSelectImage = useCallback(
@@ -146,10 +162,16 @@ export function useClickToEdit({ siteId, currentPath, send, onSelection }: Click
       } catch (error) {
         if (mine !== ticket.current) return;
         setAssist(IDLE);
-        say({ tone: "problem", text: `Couldn’t find where this image lives. ${errorShape(error).message}` });
+        say({
+          tone: "problem",
+          text: /* i18n: Status line under the preview when Galley couldn't look up the field a clicked image is stored in. {reason} is why, a sentence of its own. */ intl.formatMessage(
+            { id: "gcu1mrvz", defaultMessage: "Couldn’t find where this image lives. {reason}" },
+            { reason: errorShape(error).message },
+          ),
+        });
       }
     },
-    [siteId, currentPath, onSelection, say],
+    [siteId, currentPath, onSelection, say, intl],
   );
 
   const onEdit = useCallback(

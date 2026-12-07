@@ -1,3 +1,4 @@
+import { useIntl } from "react-intl";
 import type { PreviewStatus } from "@galley/core/types";
 import { PreviewActions } from "@/components/PreviewControls";
 import { errorShape } from "@/lib/api";
@@ -8,10 +9,11 @@ import { Button, EmptyState, ErrorState, Spinner, buttonClass } from "@/ui";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
 
 function LogTail({ log, open }: { log: string[]; open?: boolean }) {
+  const intl = useIntl();
   if (log.length === 0) return null;
   return (
     <details className="app-details preview-log" open={open}>
-      <summary>What it’s doing</summary>
+      <summary>{/* i18n: Fold-out under the starting preview that shows the last lines of the site's own log. */ intl.formatMessage({ id: "xxrn3pwr", defaultMessage: "What it’s doing" })}</summary>
       <pre className="app-error__detail preview-log__lines" aria-live="off">
         {log.slice(-14).join("\n")}
       </pre>
@@ -21,6 +23,7 @@ function LogTail({ log, open }: { log: string[]; open?: boolean }) {
 
 /** The preview before it's running: preparing, starting, stopped, or stopped by a problem. */
 export function PreviewStates({ siteId, status }: { siteId: string; status: PreviewStatus | null }) {
+  const intl = useIntl();
   const run = usePreview((s) => s.run);
   const state = status?.state ?? "idle";
 
@@ -29,16 +32,25 @@ export function PreviewStates({ siteId, status }: { siteId: string; status: Prev
       <div className="app-preview-state">
         <ErrorState
           compact
-          title="The preview stopped"
-          message={status?.detail ?? "The site’s own build reported a problem."}
+          // i18n: Heading in the preview pane when the site's preview (its own dev server) stopped with an error.
+          title={intl.formatMessage({ id: "b3onqtt4", defaultMessage: "The preview stopped" })}
+          message={status?.detail ?? /* i18n: Under “The preview stopped” when the site's preview gave no reason of its own. */ intl.formatMessage({ id: "jkdwyfur", defaultMessage: "The site’s own build reported a problem." })}
           detail={status?.log.slice(-40).join("\n") || undefined}
-          retryLabel="Restart preview"
+          // i18n: Button under “The preview stopped” that starts the site's preview again. Short.
+          retryLabel={intl.formatMessage({ id: "xtt80kjo", defaultMessage: "Restart preview" })}
           onRetry={() =>
-            void run(siteId, "restart").catch((error: unknown) => notify({ tone: "danger", title: "Couldn’t restart the preview", body: errorShape(error).message, detail: errorShape(error).detail }))
+            void run(siteId, "restart").catch((error: unknown) =>
+              notify({
+                tone: "danger",
+                title: /* i18n: Toast title when restarting the site's preview fails. */ intl.formatMessage({ id: "pydgfnsx", defaultMessage: "Couldn’t restart the preview" }),
+                body: errorShape(error).message,
+                detail: errorShape(error).detail,
+              }),
+            )
           }
           actions={
             <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("quiet", "sm")} to={`/sites/${siteId}/settings#preview`} fallback={null}>
-              Open site settings
+              {/* i18n: Button under “The preview stopped” that opens Site settings at its Preview section. */ intl.formatMessage({ id: "qiodoqa0", defaultMessage: "Open site settings" })}
             </SettingsLink>
           }
         />
@@ -52,9 +64,26 @@ export function PreviewStates({ siteId, status }: { siteId: string; status: Prev
         <EmptyState
           compact
           mark="reg"
-          title={installing ? "Preparing the preview…" : "Starting the preview…"}
-          body={status?.detail ?? (installing ? "Installing what the site needs. The first time can take a few minutes." : "The site’s own preview is starting. This can take a moment the first time.")}
-          actions={<Spinner label={installing ? "Preparing the preview" : "Starting the preview"} />}
+          title={
+            installing
+              ? /* i18n: Heading in the preview pane while the site's packages are installed, before its preview starts. */ intl.formatMessage({ id: "saetcxnp", defaultMessage: "Preparing the preview…" })
+              : /* i18n: Heading in the preview pane while the site's own preview (its dev server) starts. */ intl.formatMessage({ id: "mf1oc8xa", defaultMessage: "Starting the preview…" })
+          }
+          body={
+            status?.detail ??
+            (installing
+              ? /* i18n: Under “Preparing the preview…” in the preview pane. */ intl.formatMessage({ id: "xafnl64d", defaultMessage: "Installing what the site needs. The first time can take a few minutes." })
+              : /* i18n: Under “Starting the preview…” in the preview pane. */ intl.formatMessage({ id: "m6j4oq78", defaultMessage: "The site’s own preview is starting. This can take a moment the first time." }))
+          }
+          actions={
+            <Spinner
+              label={
+                installing
+                  ? /* i18n: Screen reader name of the spinner while the site's packages are installed for its preview. */ intl.formatMessage({ id: "cmghpmjy", defaultMessage: "Preparing the preview" })
+                  : /* i18n: Screen reader name of the spinner while the site's preview starts. */ intl.formatMessage({ id: "mx7sh3ab", defaultMessage: "Starting the preview" })
+              }
+            />
+          }
         >
           <LogTail log={status?.log ?? []} />
         </EmptyState>
@@ -63,23 +92,34 @@ export function PreviewStates({ siteId, status }: { siteId: string; status: Prev
   }
   return (
     <div className="app-preview-state">
-      <EmptyState compact mark="reg" title="The preview is off." body="Start it to see your pages as visitors will, with your changes." actions={<PreviewActions siteId={siteId} size="md" />} />
+      <EmptyState
+        compact
+        mark="reg"
+        // i18n: Heading in the preview pane when the site's preview isn't running. A start button follows.
+        title={intl.formatMessage({ id: "neyae3he", defaultMessage: "The preview is off." })}
+        // i18n: Under “The preview is off.” in the preview pane.
+        body={intl.formatMessage({ id: "q6cmuxco", defaultMessage: "Start it to see your pages as visitors will, with your changes." })}
+        actions={<PreviewActions siteId={siteId} size="md" />}
+      />
     </div>
   );
 }
 
 /** Live or side by side, with no deployed site to show. */
 export function NoLiveSite({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   return (
     <div className="app-preview-state">
       <EmptyState
         compact
         mark="transpose"
-        title="No live site to compare with."
-        body="Add the site’s staging or production address in its settings to see what visitors see now beside your changes."
+        // i18n: Heading where the live site would show in the preview, when the site has no live or staging address set.
+        title={intl.formatMessage({ id: "sdirnsi5", defaultMessage: "No live site to compare with." })}
+        // i18n: Under “No live site to compare with.” in the preview. Staging and production are the site's two kinds of address.
+        body={intl.formatMessage({ id: "o038p7ru", defaultMessage: "Add the site’s staging or production address in its settings to see what visitors see now beside your changes." })}
         actions={
           <SettingsLink route="PUT /api/sites/:siteId/config" className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/settings`}>
-            Open site settings
+            {/* i18n: Button under “No live site to compare with.” that opens Site settings. */ intl.formatMessage({ id: "t06ioc9t", defaultMessage: "Open site settings" })}
           </SettingsLink>
         }
       />
@@ -97,6 +137,7 @@ export function NoLiveSite({ siteId }: { siteId: string }) {
  * back, so this only names what happened.
  */
 export function PageFailedState({ failure, onReveal, actions = true }: { failure: PageFailure; onReveal: () => void; actions?: boolean }) {
+  const intl = useIntl();
   return (
     <EmptyState
       compact
@@ -107,23 +148,25 @@ export function PageFailedState({ failure, onReveal, actions = true }: { failure
         <>
           {actions && (failure.undo || failure.undoing) ? (
             <Button size="sm" variant="secondary" onClick={failure.undo ?? undefined} disabled={failure.undoing}>
-              {failure.undoing ? "Undoing…" : "Undo"}
+              {failure.undoing
+                ? /* i18n: The Undo button over a page that couldn't be drawn, while the undo works. Short. */ intl.formatMessage({ id: "fjjng9ur", defaultMessage: "Undoing…" })
+                : /* i18n: Button over a page that couldn't be drawn: takes back the change it stopped drawing after. Short. */ intl.formatMessage({ id: "mh74u1p5", defaultMessage: "Undo" })}
             </Button>
           ) : null}
           {actions && failure.showForm ? (
             <Button size="sm" variant="secondary" onClick={failure.showForm}>
-              Show the form
+              {/* i18n: Button over a page that couldn't be drawn: shows the page's form beside the preview. Short. */ intl.formatMessage({ id: "qpe77usb", defaultMessage: "Show the form" })}
             </Button>
           ) : null}
           <Button size="sm" variant="quiet" onClick={onReveal}>
-            Show the site’s error
+            {/* i18n: Button over a page that couldn't be drawn: uncovers the site's own error page underneath. */ intl.formatMessage({ id: "ldcsezsv", defaultMessage: "Show the site’s error" })}
           </Button>
         </>
       }
     >
       {failure.detail ? (
         <details className="app-details preview-log">
-          <summary>Technical details</summary>
+          <summary>{/* i18n: Fold-out over a page that couldn't be drawn, holding the framework's own error line. */ intl.formatMessage({ id: "mmw5jx0f", defaultMessage: "Technical details" })}</summary>
           <pre className="app-error__detail">{failure.detail}</pre>
         </details>
       ) : null}

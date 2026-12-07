@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import type { MediaItem } from "@galley/core/types";
 import { rawFileUrl } from "@/lib/api";
 import { bytes } from "@/lib/format";
@@ -16,8 +17,9 @@ export interface MediaGridProps {
 }
 
 function StatusMark({ status }: { status: MediaItem["status"] }) {
-  if (status === "added") return <Badge tone="insert">New</Badge>;
-  if (status === "modified") return <Badge tone="change">Edited</Badge>;
+  const intl = useIntl();
+  if (status === "added") return <Badge tone="insert">{/* i18n: Badge on a media tile: the file was added since the last publish. Short. */ intl.formatMessage({ id: "h6y24dw8", defaultMessage: "New" })}</Badge>;
+  if (status === "modified") return <Badge tone="change">{/* i18n: Badge on a media tile: the file changed since the last publish. Short. */ intl.formatMessage({ id: "ae5162z6", defaultMessage: "Edited" })}</Badge>;
   return null;
 }
 

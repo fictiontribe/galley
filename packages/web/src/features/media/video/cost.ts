@@ -6,6 +6,8 @@
  */
 import type { ImageProviderInfo, VideoProviderInfo } from "@galley/core/types";
 import { formatCredits, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
+import { money } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 
 export type VideoModel = VideoProviderInfo["models"][number];
 
@@ -22,6 +24,7 @@ export interface ParsedPrice {
 }
 
 /** "$0.03–$0.08 per second" → 0.03, 0.08, per second. A line it can't read is null. */
+// i18n-server-text: reads the provider's English price line ("$0.03–$0.08 per second"): dollars and "per second" / "per video".
 export function parsePrice(price: string | undefined): ParsedPrice | null {
   if (!price) return null;
   const amounts = [...price.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
@@ -30,9 +33,10 @@ export function parsePrice(price: string | undefined): ParsedPrice | null {
   return { low: Math.min(...amounts), high: Math.max(...amounts), unit };
 }
 
+/** "$0.40"; "under $0.01" for an amount that rounds to nothing. */
 function dollars(value: number): string {
-  if (value > 0 && value < 0.01) return "under $0.01";
-  return `$${value.toFixed(2)}`;
+  if (value > 0 && value < 0.01) return /* i18n: Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format. */ currentIntl().formatMessage({ id: "byfeldv0", defaultMessage: "under {amount}" }, { amount: money(0.01) });
+  return money(value);
 }
 
 function range(low: number, high: number): string {
@@ -45,7 +49,11 @@ function creditRange(lowUsd: number, highUsd: number, creditMillicents: number):
   const high = usdToCredits(highUsd, creditMillicents);
 
   if (low === high) return formatCredits(low);
-  return `${low.toLocaleString()}–${high.toLocaleString()} credits`;
+  return currentIntl().formatMessage(
+    // i18n: Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).
+    { id: "lzwmn6vl", defaultMessage: "{low, number}–{high, plural, one {# credits} other {# credits}}" },
+    { low, high },
+  );
 }
 
 /**
@@ -53,32 +61,82 @@ function creditRange(lowUsd: number, highUsd: number, creditMillicents: number):
  * OpenRouter" (or in credits when `creditMillicents` is provided).
  */
 export function costLine(model: VideoModel | undefined, seconds: number | undefined, provider: string, creditMillicents?: number): string {
+  const intl = currentIntl();
   const parsed = parsePrice(model?.price);
 
   if (creditMillicents !== undefined) {
-    const who = "from your Galley AI credits";
-
-    if (!model || !parsed) return "Drawn from your Galley AI credits when the video is made.";
+    if (!model || !parsed) return /* i18n: The cost line in the video generator on a Galley Cloud site, when the model has no published price. */ intl.formatMessage({ id: "m04kwuw9", defaultMessage: "Drawn from your Galley AI credits when the video is made." });
     const ranged = usdToCredits(parsed.high, creditMillicents) > usdToCredits(parsed.low, creditMillicents);
-    const why = ranged && (model.resolutions?.length ?? 0) > 1 ? ", depending on the resolution" : "";
+    const depends = ranged && (model.resolutions?.length ?? 0) > 1 ? "resolution" : "other";
 
     if (parsed.unit === "second") {
-      if (!seconds) return `About ${creditRange(parsed.low, parsed.high, creditMillicents)} a second${why}; this model chooses the length — ${who}`;
-      return `About ${creditRange(parsed.low * seconds, parsed.high * seconds, creditMillicents)} for ${seconds} ${seconds === 1 ? "second" : "seconds"}${why} — ${who}`;
+      if (!seconds) {
+        return intl.formatMessage(
+          /* i18n: The cost line in the video generator on a Galley Cloud site, for a model priced by the second that picks its own length.
+             {amount} is a number of credits or a range (“60–160 credits”); {depends} is resolution when the price depends on it. */
+          { id: "sx2fdeq7", defaultMessage: "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — from your Galley AI credits" },
+          { amount: creditRange(parsed.low, parsed.high, creditMillicents), depends },
+        );
+      }
+      return intl.formatMessage(
+        /* i18n: The cost line in the video generator on a Galley Cloud site. {amount} is a number of credits or a range
+           (“60–160 credits”); {seconds} is the video's length; {depends} is resolution when the price depends on it. */
+        { id: "u7feturf", defaultMessage: "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — from your Galley AI credits" },
+        { amount: creditRange(parsed.low * seconds, parsed.high * seconds, creditMillicents), seconds, depends },
+      );
     }
-    if (parsed.unit === "video") return `About ${creditRange(parsed.low, parsed.high, creditMillicents)} for this video${why} — ${who}`;
-    return `About ${formatPriceStringAsCredits(model.price ?? "", creditMillicents)} — ${who}`;
+    if (parsed.unit === "video") {
+      return intl.formatMessage(
+        /* i18n: The cost line in the video generator on a Galley Cloud site, for a model priced by the video. {amount} is a number
+           of credits or a range (“60–160 credits”); {depends} is resolution when the price depends on it. */
+        { id: "kw7ox8gd", defaultMessage: "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — from your Galley AI credits" },
+        { amount: creditRange(parsed.low, parsed.high, creditMillicents), depends },
+      );
+    }
+    return intl.formatMessage(
+      // i18n: The cost line in the video generator on a Galley Cloud site. {amount} is the model's price in credits, such as “16 credits per image”.
+      { id: "bxa9ozqi", defaultMessage: "About {amount} — from your Galley AI credits" },
+      { amount: formatPriceStringAsCredits(model.price ?? "", creditMillicents) },
+    );
   }
-  const who = `charged by ${provider}`;
-  if (!model || !parsed) return `${provider} doesn’t publish a price for this model. It’s charged to your ${provider} account when the video is made.`;
+  if (!model || !parsed) {
+    return intl.formatMessage(
+      // i18n: The cost line in the video generator when the model has no published price. {provider} is the service's name, such as OpenRouter.
+      { id: "y8ppshew", defaultMessage: "{provider} doesn’t publish a price for this model. It’s charged to your {provider} account when the video is made." },
+      { provider },
+    );
+  }
   const ranged = parsed.high - parsed.low >= 0.005;
-  const why = ranged && (model.resolutions?.length ?? 0) > 1 ? ", depending on the resolution" : "";
+  const depends = ranged && (model.resolutions?.length ?? 0) > 1 ? "resolution" : "other";
   if (parsed.unit === "second") {
-    if (!seconds) return `About ${range(parsed.low, parsed.high)} a second${why}; this model chooses the length — ${who}`;
-    return `About ${range(parsed.low * seconds, parsed.high * seconds)} for ${seconds} ${seconds === 1 ? "second" : "seconds"}${why} — ${who}`;
+    if (!seconds) {
+      return intl.formatMessage(
+        /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a
+           price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name. */
+        { id: "exnsrt06", defaultMessage: "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}" },
+        { amount: range(parsed.low, parsed.high), depends, provider },
+      );
+    }
+    return intl.formatMessage(
+      /* i18n: The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length;
+         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
+      { id: "x59se245", defaultMessage: "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { amount: range(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
+    );
   }
-  if (parsed.unit === "video") return `About ${range(parsed.low, parsed.high)} for this video${why} — ${who}`;
-  return `${provider} lists this model at ${model.price} — ${who}`;
+  if (parsed.unit === "video") {
+    return intl.formatMessage(
+      /* i18n: The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”);
+         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
+      { id: "fs66wq0u", defaultMessage: "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { amount: range(parsed.low, parsed.high), depends, provider },
+    );
+  }
+  return intl.formatMessage(
+    // i18n: The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).
+    { id: "mrwqmzjv", defaultMessage: "{provider} lists this model at {price} — charged by {provider}" },
+    { provider, price: model.price },
+  );
 }
 
 /** The length to start with: 5 seconds where the model offers it, else its shortest. */
@@ -95,20 +153,22 @@ export function choices<T>(list: readonly T[] | undefined): T[] {
 
 /** One line about a model under its picker: lengths, resolutions, first frame, sound. The price is in the option itself. */
 export function modelFacts(model: VideoModel): string {
+  const intl = currentIntl();
   const parts: string[] = [];
-  if (model.durations?.length) parts.push(`${model.durations.join(", ")} s`);
+  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: model.durations.join(", ") }));
   if (model.resolutions?.length) parts.push(model.resolutions.join(" / "));
-  if (model.supportsFirstFrame) parts.push("can start from a picture");
-  if (model.audio) parts.push("with sound");
+  if (model.supportsFirstFrame) parts.push(/* i18n: Part of the line under the video model menu: the model can begin the video on a chosen picture. Short. */ intl.formatMessage({ id: "k3zsxnop", defaultMessage: "can start from a picture" }));
+  if (model.audio) parts.push(/* i18n: Part of the line under the video model menu: the model adds sound. Short. */ intl.formatMessage({ id: "pr0na85m", defaultMessage: "with sound" }));
   return parts.join(" · ");
 }
 
 /** The same line for an image model (App settings and the image dialog): what it can do; its price is in the option. A model's own `supports…` wins over its provider's. */
 export function imageModelFacts(provider: Pick<ImageProviderInfo, "supportsReferences" | "supportsTransparency">, model: ImageProviderInfo["models"][number] | undefined): string {
   if (!model) return "";
+  const intl = currentIntl();
   const parts: string[] = [];
-  if (model.supportsReferences ?? provider.supportsReferences) parts.push("takes reference pictures");
-  if (model.supportsTransparency ?? provider.supportsTransparency) parts.push("transparent backgrounds");
+  if (model.supportsReferences ?? provider.supportsReferences) parts.push(/* i18n: Part of the line under an image model menu: the model can work from pictures given to it. Short. */ intl.formatMessage({ id: "se8420k8", defaultMessage: "takes reference pictures" }));
+  if (model.supportsTransparency ?? provider.supportsTransparency) parts.push(/* i18n: Part of the line under an image model menu: the model can make pictures with see-through backgrounds. Short. */ intl.formatMessage({ id: "dkwal3bs", defaultMessage: "transparent backgrounds" }));
   return parts.join(" · ");
 }
 
