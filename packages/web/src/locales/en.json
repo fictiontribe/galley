@@ -90,6 +90,13 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "adu06ysr": {
+    "message": "All sites",
+    "description": "Command palette entry for the Sites screen, the list of every site. Sites is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "aeabvzxh": {
     "message": "{count, plural, one {# image} other {# images}}, {cost}",
     "description": "App settings › Usage: how many images were made in the period and what they cost. {cost} is an amount, such as “$0.04” or “16 credits”. Keep it short.",
@@ -132,6 +139,13 @@
       "src/app/nav.ts"
     ]
   },
+  "alqq5ydi": {
+    "message": "Plugins",
+    "description": "Command palette entry for Plugins, the add-ons for this app's sites. Glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "amkjlgdr": {
     "message": "Folder path",
     "description": "Screen reader label of the text field at the top of the folder browser, where a folder's full path can be typed.",
@@ -158,6 +172,13 @@
     "description": "Screen reader name of a group's “more” button and menu on the Sites screen. {group} is the group's name.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "ant73z44": {
+    "message": "Name, e-mail and password",
+    "description": "Command palette hint beside Your account: what the page holds.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "antldbrr": {
@@ -300,6 +321,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "ayzx9iok": {
+    "message": "Publish changes",
+    "description": "Command palette action that opens the publish dialog.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "b0a6oj96": {
     "message": "This copy now has the newest published versions.",
     "description": "Toast body after Get latest brought in the newer versions from the site's repository.",
@@ -312,6 +340,13 @@
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b1ztycys": {
+    "message": "{keys} to move",
+    "description": "Keyboard hint at the foot of the command palette. {keys} is the up and down arrow keys, shown as keys.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "b34tde9r": {
@@ -769,6 +804,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "cpeadxsi": {
+    "message": "Switch to {name}",
+    "description": "Command palette entry that opens another site. {name} is the site's name.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "cqd1i3oi": {
     "message": "{reason} Your edits are safe.",
     "description": "Toast body when Get latest failed. {reason} is the server's sentence saying why.",
@@ -788,6 +830,13 @@
     "description": "Site settings › Connections, when this site has no key or publishing author of its own.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "cqusc2lz": {
+    "message": "{keys} to close",
+    "description": "Keyboard hint at the foot of the command palette. {keys} is the Escape key, shown as a key.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "cr7i6wru": {
@@ -839,6 +888,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "d0dufli3": {
+    "message": "Content",
+    "description": "Command palette heading over the site's pages whose words match what was typed.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "d2b6wzuk": {
     "message": "That link isn’t valid. Use the newest one the app printed when it started.",
     "description": "Error under the session link field when the link pasted isn't one this app made. The app prints a new link (in the terminal) each time it starts.",
@@ -865,6 +921,13 @@
     "description": "Button on a finished video job in the activity tray: opens the Media screen, where the new video waits to be saved. Keep it short.",
     "files": [
       "src/app/ActivityTray.tsx"
+    ]
+  },
+  "d6rqdrtj": {
+    "message": "Searching…",
+    "description": "Shown in the command palette while it searches the site's pages.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "d9le4hzx": {
@@ -1112,6 +1175,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "e5mxhcjy": {
+    "message": "Address, password and backups",
+    "description": "Command palette hint beside the server page of a hosted editor from before accounts: what the page holds.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "e5qntlq0": {
     "message": "Nothing to publish",
     "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
@@ -1259,6 +1329,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "eql0qvup": {
+    "message": "Ask the assistant",
+    "description": "Command palette action that opens the editor with the assistant, to ask for a change.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "eri9no82": {
     "message": "Saved",
     "description": "Shown for a moment beside a setting that saves as it changes (App settings, Your account), and announced to screen readers: the change took effect. Keep it short.",
@@ -1322,6 +1399,13 @@
       "src/features/wizard/brief.ts"
     ]
   },
+  "ewpeusem": {
+    "message": "Open {name} in a new window",
+    "description": "Command palette entry in the desktop app that opens another site in a window of its own. {name} is the site's name.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "experiez": {
     "message": "Close",
     "description": "Button that closes a site's Details dialog. Keep it short.",
@@ -1369,6 +1453,13 @@
     "description": "App settings › Theme and appearance, on a hosted editor: the light / dark / match my system choice a person starts with before choosing their own, over a row of three choices (and their name for screen readers).",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "f5fkxn6t": {
+    "message": "Stop preview",
+    "description": "Command palette action that stops the site's preview (its own dev server). Preview is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "f5k3uzoh": {
@@ -1630,6 +1721,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "g8hdduc5": {
+    "message": "Bring your WordPress site",
+    "description": "Command palette action that opens the WordPress import for this site.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "g8r2mv2r": {
     "message": "Good for most requests",
     "description": "App settings › Assistant: what the Balanced effort choice means, under the row of choices.",
@@ -1840,6 +1938,13 @@
       "src/screens/history/HistoryScreen.tsx"
     ]
   },
+  "h0lpm5ma": {
+    "message": "Edit this site from any browser",
+    "description": "Command palette hint beside Host the editor online: what it is for.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "h2dgcy7l": {
     "message": "Version {commit}",
     "description": "First line inside Technical details of a version. {commit} is the version's id in version control (a commit hash, such as 3f2a9c1).",
@@ -1980,6 +2085,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "hef227le": {
+    "message": "Search pages, or jump to…",
+    "description": "Placeholder of the command palette's search box inside a site.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "heyocxy2": {
     "message": "Name",
     "description": "New-site steps: name of the step where the site gets its name, in the numbered list of steps. Keep it short.",
@@ -2013,6 +2125,13 @@
     "description": "Button in the note dialog of a site with no note yet: closes it without adding one. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "hi2cl8zv": {
+    "message": "Generators, destinations, tools",
+    "description": "Command palette hint beside Plugins outside a site: the kinds of plugins there are. A few words.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "hj79uxjy": {
@@ -2547,6 +2666,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jau7jk1e": {
+    "message": "Restart preview",
+    "description": "Command palette action that restarts the site's preview (its own dev server). Preview is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "javr5yfl": {
     "message": "Add a page",
     "description": "Screen reader name of the field where another page for the new site is typed.",
@@ -2720,6 +2846,13 @@
     "description": "Button that starts the site's preview again after it stopped on a problem. Preview is a glossary term. Keep it short.",
     "files": [
       "src/components/PreviewControls.tsx"
+    ]
+  },
+  "jxysoa3q": {
+    "message": "Host the editor online",
+    "description": "Command palette action that starts putting this editor on a server, so the site can be edited from anywhere. \"The editor\" is this app.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "jz32zowt": {
@@ -3443,6 +3576,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "m90eu2n8": {
+    "message": "The site",
+    "description": "Command palette entry outside the site on a hosted editor (which has one site): goes back to it.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "m955wir4": {
     "message": "The first install can take a few minutes. You can leave this screen; the site appears in <link>Sites</link> when it’s ready.",
     "description": "Text under “Setting up {name}…”. The text between <link> and </link> is a link to Sites, the list of sites this app looks after (a glossary term).",
@@ -3602,6 +3742,20 @@
     "description": "App settings › Search data: name of the search data key, over its row. Search data is a glossary term.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "n0gyerln": {
+    "message": "Nothing matches “{query}”. Try a shorter word.",
+    "description": "Shown in the command palette when nothing matches. {query} is what was typed.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
+  "n30ugiac": {
+    "message": "Your account",
+    "description": "Command palette entry for Your account, the signed-in person's own page.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "n33014zv": {
@@ -3791,6 +3945,13 @@
     "description": "Site settings › Connections: the name of the OpenAI key used to make images, as a list row and a menu choice. OpenAI is a company name. Keep it short.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "nvzcztay": {
+    "message": "Results",
+    "description": "Screen reader name of the command palette's list of results.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "nws2lbsl": {
@@ -4374,6 +4535,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "pt6ei9af": {
+    "message": "Open the proof",
+    "description": "Command palette action that opens Proof, the screen listing every change waiting to be published. Proof is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "ptitetz0": {
     "message": "This site uses the shared author again",
     "description": "Site settings › Connections: toast title after this site's own publishing author is removed, so it uses the one every site shares.",
@@ -4689,6 +4857,13 @@
       "src/screens/open/OpenScreen.tsx"
     ]
   },
+  "qvtndday": {
+    "message": "{count, plural, one {# change} other {# changes}}",
+    "description": "Command palette hint beside Open the proof and Publish changes: how many changes are waiting to be published.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "qwffjsd4": {
     "message": "{count, plural, one {# request} other {# requests}}",
     "description": "App settings › Usage: how many requests were made of the assistant in the period above it. Keep it short.",
@@ -4801,6 +4976,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "r783fcbs": {
+    "message": "Go to",
+    "description": "Command palette heading over the screens and pages it can jump to.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "r7ytpexx": {
     "message": "This site’s files are missing.",
     "description": "Heading on a hosted editor whose copy of the site's files is gone from the server.",
@@ -4820,6 +5002,13 @@
     "description": "App settings › Usage: screen reader name of one day's bar in the chart. {date} is a short date, such as “12 Mar”; {cost} an amount, such as “$0.04” or “16 credits”; then the number of requests that day.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "rbhxhh8p": {
+    "message": "Create a new site",
+    "description": "Command palette action that starts making a new site.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "rcv76jgk": {
@@ -5263,6 +5452,13 @@
       "src/features/sites/AttentionIndicator.tsx"
     ]
   },
+  "t0uga9is": {
+    "message": "Jump to…",
+    "description": "Placeholder of the command palette's search box outside a site.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "t2dl22i0": {
     "message": "Kind",
     "description": "Label in a site's Details dialog, beside the site's framework and its version (such as Astro 5.2). Keep it short.",
@@ -5289,6 +5485,13 @@
     "description": "Screen reader name of the list of sites found in a folder, in Add sites from a folder.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "t4rkc8a9": {
+    "message": "Posts, pages and images as changes to check",
+    "description": "Command palette hint beside Bring your WordPress site: what the import makes. Proof checks the changes.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "t6q5vfk2": {
@@ -5732,6 +5935,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "up2cljzf": {
+    "message": "Sites",
+    "description": "Command palette heading over the other sites it can switch to. Sites is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "uq1hk6wz": {
     "message": "Saved this site’s own images (google) key",
     "description": "Site settings › Connections: toast title after this site's own Google key, used to make images, is saved. Google is a company name: write it as the company does, whatever the case of the English.",
@@ -5884,6 +6094,13 @@
     "description": "Version history status line: versions published elsewhere (in the site's repository) that this copy hasn't brought in yet.",
     "files": [
       "src/screens/history/sync.ts"
+    ]
+  },
+  "v8t1ltn5": {
+    "message": "Search pages, or type a command",
+    "description": "Screen reader label of the command palette's search box.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "v95rrx6f": {
@@ -6075,6 +6292,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "vtawfpb3": {
+    "message": "Start preview",
+    "description": "Command palette action that starts the site's preview (its own dev server). Preview is a glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "vtcgudez": {
     "message": "Sites",
     "description": "Breadcrumb and window title of the Sites screen, the list of sites this app looks after. Glossary term.",
@@ -6227,6 +6451,13 @@
     "description": "Under the AI credits heading in App settings, when a workspace manager has switched AI off.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "wfs85kye": {
+    "message": "{keys} to open",
+    "description": "Keyboard hint at the foot of the command palette. {keys} is the Enter key, shown as a key.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "wfzo2dq1": {
@@ -6593,6 +6824,13 @@
       "src/screens/sites/SitesScreen.tsx"
     ]
   },
+  "xqq9ts3e": {
+    "message": "Add sites from a folder",
+    "description": "Command palette action that finds the sites in a folder on this computer and adds them.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "xr3zxi0n": {
     "message": "Opened",
     "description": "Label in a site's Details dialog, beside when the site was last opened in this app. Keep it short.",
@@ -6675,6 +6913,13 @@
     "description": "Error title in Site settings › Assistant use when what the assistant used on this site can't be loaded.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "y1mjsgjy": {
+    "message": "Searching",
+    "description": "Screen reader label of the spinner while the command palette searches the site's pages.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "y3tfj02r": {
@@ -6810,6 +7055,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "yjlf6hre": {
+    "message": "People, address and backups",
+    "description": "Command palette hint beside People and server (an owner's page on a hosted editor): what the page holds.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "ykampwgy": {
     "message": "Keep as it is",
     "description": "Site settings › Connections: button that closes the form without changing anything. Keep it short.",
@@ -6906,6 +7158,13 @@
     "description": "Site settings › Connections: menu of the keys (and the publishing author) this site can have its own of.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "yudqj30y": {
+    "message": "Site home",
+    "description": "Command palette entry that opens Site home, the site's start screen. Glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "ywmid1dc": {
@@ -7076,6 +7335,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "zffjwq0f": {
+    "message": "Search and jump",
+    "description": "Name of the command palette (⌘K), read by screen readers: it searches the site's pages and jumps to screens.",
+    "files": [
+      "src/app/CommandPalette.tsx"
+    ]
+  },
   "zhhkeu7c": {
     "message": "Images",
     "description": "App settings section heading: the service that makes images from a description.",
@@ -7109,6 +7375,13 @@
     "description": "Button in the head of an editor pane that folds it to a slim rail. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
     "files": [
       "src/features/editor/EditorScreen.tsx"
+    ]
+  },
+  "zlrupp6y": {
+    "message": "Actions",
+    "description": "Command palette heading over the things it can do (publish, start the preview, switch the theme).",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "zmvqdp49": {
@@ -7179,6 +7452,13 @@
     "description": "App settings: screen reader name of the field for a new Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zy8n53ml": {
+    "message": "App settings",
+    "description": "Command palette entry for App settings, this app's own settings. Glossary term.",
+    "files": [
+      "src/app/CommandPalette.tsx"
     ]
   },
   "zytpdxtp": {

@@ -14,7 +14,7 @@ import { InboxNavBadge } from "@/features/inbox/InboxNavBadge";
 import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
 import { useSiteSession } from "@/features/sites/session";
 import { useTwinLine } from "@/features/sites/store";
-import { useAccount, useMay } from "@/lib/may";
+import { useAccount, useMay, useShows } from "@/lib/may";
 import { useHasHost } from "@/features/deploy/useDeploy";
 import { serverPageName } from "@/features/install/logic";
 import { useChrome } from "./chrome";
@@ -233,7 +233,7 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
   const may = useMay();
   const account = useAccount();
   const hasHost = useHasHost(siteId);
-  const screens = siteScreens(may, hasHost);
+  const screens = siteScreens(may, hasHost, useShows());
   const place = (where: SiteScreen["place"]) => screens.filter((screen) => screen.place === where);
   const screenItem = (screen: SiteScreen) => (
     <NavItem
@@ -292,7 +292,6 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
                 <Skeleton width={90 - index * 14} height={12} className="app-nav__text" />
               </span>
             ))}
-        <NavItem to={`${base}/media`} icon="image" label="Media" />
         {place("content").map(screenItem)}
         {collections?.filter((collection) => collection.kind !== "entries").map(collectionItem)}
         <NavLabel>Site</NavLabel>

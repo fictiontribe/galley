@@ -48,8 +48,9 @@ function ToPlugins() {
  * addresses fall through to "not found"), and screens of its own — first
  * run at /setup, People and server (/install), Your account, and the pages
  * a one-time link opens. With accounts, a screen whose reason to exist is a
- * route the signed-in person may not call shows "this isn't part of your
- * account" (`Allowed`); everywhere else every screen is there, as before.
+ * route the signed-in person may not call, or one their custom role doesn't
+ * show, says "this isn't part of your account" (`Allowed`); everywhere else
+ * every screen is there, as before.
  * Opening a site and making a new one are focused tasks, on pages of their
  * own outside the app's frame.
  */
@@ -86,19 +87,19 @@ export function AppRoutes() {
         <Route path="c/:collectionId" element={<CollectionScreen />} />
         <Route path="edit" element={<EditorScreen />} />
         <Route path="proof" element={<ProofScreen />} />
-        <Route path="media" element={<MediaScreen />} />
-        <Route path="forms" element={<FormsScreen />} />
-        <Route path="forms/:formId" element={<FormsScreen />} />
-        <Route path="scripts" element={<ScriptsScreen />} />
-        <Route path="brand" element={<BrandScreen />} />
-        <Route path="visibility" element={<VisibilityScreen />} />
-        <Route path="languages" element={<LanguagesScreen />} />
-        <Route path="inbox" element={<Allowed route="GET /api/sites/:siteId/inbox"><InboxScreen /></Allowed>} />
-        <Route path="history" element={<HistoryScreen />} />
-        <Route path="online" element={<OnlineScreen />} />
-        <Route path="redirects" element={<RedirectsScreen />} />
+        <Route path="media" element={<Allowed screen="media"><MediaScreen /></Allowed>} />
+        <Route path="forms" element={<Allowed screen="forms"><FormsScreen /></Allowed>} />
+        <Route path="forms/:formId" element={<Allowed screen="forms"><FormsScreen /></Allowed>} />
+        <Route path="scripts" element={<Allowed screen="scripts"><ScriptsScreen /></Allowed>} />
+        <Route path="brand" element={<Allowed screen="brand"><BrandScreen /></Allowed>} />
+        <Route path="visibility" element={<Allowed screen="visibility"><VisibilityScreen /></Allowed>} />
+        <Route path="languages" element={<Allowed screen="languages"><LanguagesScreen /></Allowed>} />
+        <Route path="inbox" element={<Allowed route="GET /api/sites/:siteId/inbox" screen="inbox"><InboxScreen /></Allowed>} />
+        <Route path="history" element={<Allowed screen="history"><HistoryScreen /></Allowed>} />
+        <Route path="online" element={<Allowed screen="online"><OnlineScreen /></Allowed>} />
+        <Route path="redirects" element={<Allowed screen="redirects"><RedirectsScreen /></Allowed>} />
         <Route path="import" element={<ImportScreen />} />
-        <Route path="settings" element={<Allowed route="PUT /api/sites/:siteId/config"><SiteSettingsScreen /></Allowed>} />
+        <Route path="settings" element={<Allowed route="PUT /api/sites/:siteId/config" screen="settings"><SiteSettingsScreen /></Allowed>} />
         <Route path="plugins" element={<ToPlugins />} />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>

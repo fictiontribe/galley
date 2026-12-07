@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { ApiRouteKey } from "@galley/core/api";
 import { useTopBar } from "@/app/chrome";
-import { useMay } from "@/lib/may";
+import { SITE_SCREENS, roleShows, type SiteScreenId } from "@/app/nav";
+import { useMay, useShows } from "@/lib/may";
 import { EmptyState, buttonClass } from "@/ui";
 
 export const NOT_YOURS_TITLE = "This isn’t part of your account.";
@@ -30,8 +31,15 @@ export function NotYours() {
   );
 }
 
-/** Shows `children` when the signed-in person may call `route` (the page's own reason to exist); otherwise NotYours. */
-export function Allowed({ route, children }: { route: ApiRouteKey; children: ReactNode }) {
+/**
+ * Shows `children` when the signed-in person may call `route` (the page's
+ * own reason to exist) and their custom role shows `screen`; otherwise
+ * NotYours. A screen they hid from their own sidebar still opens.
+ */
+export function Allowed({ route, screen, children }: { route?: ApiRouteKey; screen?: SiteScreenId; children: ReactNode }) {
   const may = useMay();
-  return may(route) ? <>{children}</> : <NotYours />;
+  const shows = useShows();
+  const entry = screen ? SITE_SCREENS.find((candidate) => candidate.id === screen) : undefined;
+  const allowed = (!route || may(route)) && (!entry || roleShows(entry, shows));
+  return allowed ? <>{children}</> : <NotYours />;
 }

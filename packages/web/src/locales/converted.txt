@@ -5,11 +5,12 @@
 # (src/features/proof). Add an area in the same change that moves its text out. List a folder only
 # once every file in it is converted; until then, list the converted files.
 src/features/language
-# src/app but Sidebar.tsx, CommandPalette.tsx and routes.tsx, which #143 rewrites.
+# src/app but Sidebar.tsx, which the sidebar views rewrite.
 src/app/ActivityTray.tsx
 src/app/App.tsx
 src/app/Boot.tsx
 src/app/BrandEffects.tsx
+src/app/CommandPalette.tsx
 src/app/ErrorBoundary.tsx
 src/app/Frames.tsx
 src/app/StatusBar.tsx
@@ -20,8 +21,10 @@ src/app/language.ts
 src/app/look.ts
 src/app/nav.ts
 src/app/rail.ts
+src/app/routes.tsx
 src/app/theme.ts
 src/app/title.ts
+src/app/views.ts
 src/components
 src/features/editor
 src/features/proof/ProofScreen.tsx
