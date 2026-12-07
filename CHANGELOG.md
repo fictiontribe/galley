@@ -24,6 +24,17 @@ entry says how.
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
+- **The server answers in the person's language.** Errors and refusals, and
+  the e-mails it sends (invitations, new-password links, the notices to an
+  account's address), are said in the language each person chose, else the
+  install's default, else their browser's, else English. An e-mail goes in its
+  recipient's language; an invitation in the install's default, else the
+  inviting person's. The assistant answers in the person's language unless
+  they write in another. There are no translations of these yet: they arrive
+  with the rest. Error codes, logs, the command line and MCP stay English. The
+  HTTP API: an error's `message` follows the request's language
+  (`Accept-Language` when the person hasn't chosen one); `code` and `detail`
+  don't change.
 - **Russian and Ukrainian are set in type made to sit beside the brand's, and
   Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
   Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,
