@@ -62,6 +62,7 @@ describe("a starter's archive", () => {
     const first = starterArchive(source);
 
     expect(starterArchive(source).equals(first)).toBe(true);
+    expect(first[9], "gzip's system byte says Unix whichever system built it, so the hash is the same on every system").toBe(3);
     const out = temp("starter-out-");
 
     writeFileSync(join(out, "a.tgz"), first);

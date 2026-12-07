@@ -50,6 +50,13 @@ entry says how.
 - A program the editor runs can no longer hold it up by leaving a process
   behind that keeps its output open.
 
+### Fixed
+
+- A desktop app built on macOS or Windows no longer refuses the Sarking and
+  storefront starters it downloads. Their archives now come out the same on
+  every system; before, one byte of the gzip header named the system that
+  built them, so the hash the app recorded didn't match the published one.
+
 ## 0.5.0 — 2026-12-08
 
 **A redesigned, simpler admin: a shorter sidebar, a site home with three
