@@ -74,7 +74,6 @@
 .app-pick__chosen--sm .app-pick__gone { white-space: normal; }
 .app-pick__actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 .app-simple-list__row--pick > :first-child { flex: 1; min-inline-size: 0; margin-inline-end: var(--space-1); }
-.app-simple-list__row .app-pick .g-btn, .app-simple-list__row .app-pick__chosen .g-btn { opacity: 1; }
 
 /* Markdown field */
 .app-md-field { display: grid; gap: var(--space-1-5); }
@@ -160,7 +159,7 @@
 .app-simple-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1-5); }
 .app-simple-list__row { display: flex; align-items: center; gap: 2px; }
 .app-simple-list__row .g-input { flex: 1; margin-inline-end: var(--space-1); }
-.app-simple-list__row:not(:hover, :focus-within) .g-btn:not(:disabled) { color: var(--ink-tertiary); }
+.app-simple-list__row:not(:hover, :focus-within) .g-btn:not(:disabled, :is(.app-pick, .app-pick__chosen) *) { color: var(--ink-tertiary); }
 
 .app-cards { display: grid; gap: var(--space-2); }
 .app-card { position: relative; min-inline-size: 0; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard); }
