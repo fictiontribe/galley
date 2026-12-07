@@ -33,6 +33,12 @@
 .accounts-invitations { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .accounts-invitation { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: var(--border-hair) solid var(--border-subtle); border-radius: var(--radius-md); }
 
+/* Custom roles: Edit… and Delete… beside each, and the dialog's checklist of screens in the sidebar's groups. */
+.accounts-custom-role__actions { display: flex; flex: none; gap: var(--space-2); }
+.accounts-role-screens { display: grid; gap: var(--space-3); }
+.accounts-role-screens__group { display: grid; gap: var(--space-2); }
+.accounts-role-screens__group > legend { margin-block-end: var(--space-1); }
+
 /* A one-time link, shown once. */
 .accounts-link { display: grid; gap: var(--space-3); }
 .accounts-link__lede { margin: 0; line-height: var(--leading-body); }

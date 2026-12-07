@@ -13,6 +13,13 @@
       "src/app/StatusBar.tsx"
     ]
   },
+  "a296ez66": {
+    "message": "Saving…",
+    "description": "On the role dialog's save button while the role is saved. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "a2f84jq5": {
     "message": "Cloudflare access key",
     "description": "App settings: name of the Cloudflare key, over its row. Cloudflare is a company name and a host.",
@@ -410,6 +417,13 @@
     "description": "Error title in Add sites from a folder when the folder couldn't be looked through; the error below says why.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "ba3kap51": {
+    "message": "Save role",
+    "description": "Button that saves a custom role's new name and screens. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "bb3fs8d6": {
@@ -923,6 +937,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "czzb8sx5": {
+    "message": "Marketing",
+    "description": "Placeholder of a custom role's name: an example of a team's role.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "d0dufli3": {
     "message": "Content",
     "description": "Command palette heading over the site's pages whose words match what was typed.",
@@ -1217,6 +1238,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "e4mppcx5": {
+    "message": "Access set at {provider}",
+    "description": "Under the role choice of someone who signs in through the identity provider: only custom roles with the access it gave them are offered. {provider} is its name, “Acme ID”.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "e5mxhcjy": {
     "message": "Address, password and backups",
     "description": "Command palette hint beside the server page of a hosted editor from before accounts: what the page holds.",
@@ -1490,6 +1518,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "f45y26z3": {
+    "message": "Deleting…",
+    "description": "On the Delete role button while the role is deleted. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "f4xyst78": {
     "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
     "description": "Under the Site settings heading.",
@@ -1565,6 +1600,13 @@
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fdqcbzqi": {
+    "message": "New role",
+    "description": "Title of the dialog that makes a custom role, in People.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "fe2v73bb": {
@@ -1700,6 +1742,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "fvd042n6": {
+    "message": "Make role",
+    "description": "Button that makes the custom role. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "fvhlw623": {
     "message": "Saving",
     "description": "Shown on the Save group or Create group button, in place of its label, while the group is saved. Keep it short.",
@@ -1726,6 +1775,13 @@
     "description": "Text under the heading of the new-site step that asks what the organization does.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "g2g6uvsy": {
+    "message": "Name",
+    "description": "Field label in the role dialog: the custom role's name.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "g2hgvj3o": {
@@ -2449,6 +2505,13 @@
       "src/screens/history/sync.ts"
     ]
   },
+  "ibip5gio": {
+    "message": "A role changes which screens its people see, not what they may do. What they may do is its access, whatever it shows.",
+    "description": "Under the title of the role dialog: the honest limit of a custom role. Its screens narrow the sidebar, the command palette and which screens open; the server still allows whatever its access allows.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "ibipvnuc": {
     "message": "Remove",
     "description": "App settings: button that removes an API key. Keep it short.",
@@ -2568,6 +2631,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "ijul6upc": {
+    "message": "Couldn’t delete the role",
+    "description": "Above the server's reason when a custom role couldn't be deleted.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "ik7i31d6": {
     "message": "Matching your system now. Press the down arrow, hold, or right-click for Light, Dark and Match my system.",
     "description": "Screen reader description of the appearance switch while the app follows the computer's setting. Light, Dark and Match my system are the menu's choices.",
@@ -2643,6 +2713,13 @@
     "description": "Site settings › Connections: button that opens a field to type a new key for this site.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "iu74ruab": {
+    "message": "Editor access",
+    "description": "What a custom role lets its people do: an Editor's rights. Editor is a role name (not the app). Also a choice in the role dialog.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "iux8k7qh": {
@@ -3163,6 +3240,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "klhenv67": {
+    "message": "Site home, Proof, and the site’s collections are always shown.",
+    "description": "Above the checklist of screens in the role dialog. Site home and Proof are glossary terms; the collections are the site's own (Posts, Pages…).",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "klt9hvox": {
     "message": "Open the app from its link first.",
     "description": "Heading when a link from a site's preview reaches this app before the person has opened it from the link it printed (in the terminal) when it started.",
@@ -3189,6 +3273,13 @@
     "description": "Label in the summary of the brief: the tone of voice chosen. Keep it short.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "kpvtyju3": {
+    "message": "Shows {screens}",
+    "description": "Under a custom role in People and in the invite form: the screens it shows, besides those always shown. {screens} is a list of screen names, “Media, Forms, and Brand”.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "kq1bi2jx": {
@@ -3576,6 +3667,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "lt5jt6t7": {
+    "message": "Site",
+    "description": "Heading over the screens in the sidebar's Site group, in the role dialog's checklist. Same word as the sidebar's label.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "lto7jdc7": {
     "message": "This site’s own google cloud key",
     "description": "Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name: write it as the product does, whatever the case of the English.",
@@ -3926,6 +4024,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "n5ybknmw": {
+    "message": "{base, select, editor {Everyone who has it stays an Editor and sees every screen an Editor may use. Open invitations with it invite an Editor.} other {Everyone who has it stays a Contributor and sees every screen a Contributor may use. Open invitations with it invite a Contributor.}}",
+    "description": "Body of the confirmation before deleting a custom role: what happens to the people who have it, and to open invitations with it. {base} is the role it was built on; Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "n6522w9c": {
     "message": "Proof the changes",
     "description": "Item in a site's menu on the Sites screen: opens Proof (glossary term), the screen listing the site's changes waiting to be published.",
@@ -4010,6 +4115,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "nj2al0ug": {
+    "message": "Keep as it is",
+    "description": "Button in the dialog that changes a custom role: closes it without saving. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "njymevhs": {
     "message": "No one can sign in until someone sets it up. Whoever runs the server has the setup link: it was printed when the editor started. Open that link to create the owner’s account and connect the site.",
     "description": "Text under “This editor isn’t set up yet.”. The setup link is a link that works once and opens the editor's first run; owner is a role.",
@@ -4059,6 +4171,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "np7xbx6l": {
+    "message": "A custom role has an Editor’s or a Contributor’s access, and shows its people only the screens you choose.",
+    "description": "Under the Custom roles heading in People. Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "nqbok3rz": {
     "message": "Customize sidebar",
     "description": "Sidebar view menu: starts moving and hiding the sidebar's rows, in the sidebar itself.",
@@ -4085,6 +4204,13 @@
     "description": "Title of the dialog that renames a group of sites or changes its colour. {name} is the group's name. Group is a glossary term (a set of sites, often one client's).",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "ns9892sx": {
+    "message": "Content",
+    "description": "Heading over the screens in the sidebar's Content group, in the role dialog's checklist. Same word as the sidebar's label.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "nsne7ew7": {
@@ -4395,6 +4521,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "ousak6z3": {
+    "message": "Access",
+    "description": "Label over a custom role's access (Editor or Contributor) in the role dialog.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "ouuw4ugb": {
     "message": "That link isn’t one this app can open.",
     "description": "Heading when a link meant to open a page of a site has no site folder in it, or a wrong one.",
@@ -4521,6 +4654,13 @@
       "src/app/nav.ts"
     ]
   },
+  "pal0adze": {
+    "message": "Delete “{name}”?",
+    "description": "Title of the confirmation before deleting a custom role. {name} is the role's name.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "pbqo1pjf": {
     "message": "Quick",
     "description": "App settings › Assistant: one of four effort choices in a row of buttons; how much the assistant reads and thinks before it edits. Keep it short.",
@@ -4533,6 +4673,13 @@
     "description": "App settings › Usage: images or videos whose service didn't say what they cost, so they are left out of the total above.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "pc8j5cl2": {
+    "message": "Shows only Site home, Proof, and the collections",
+    "description": "Under a custom role in People and in the invite form, when it shows no screen beyond those always shown. Site home and Proof are glossary terms.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "pdcvzbkm": {
@@ -4729,6 +4876,13 @@
     "description": "Site settings › Connections: toast title after this site's own publishing author is removed, so it uses the one every site shares.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "ptxqk1en": {
+    "message": "“{name}” is saved",
+    "description": "Toast title after making or changing a custom role in People. {name} is the role's name.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "pu9g1g3k": {
@@ -5438,6 +5592,13 @@
       "src/lib/theme.ts"
     ]
   },
+  "s1jckadt": {
+    "message": "Delete role",
+    "description": "Confirm button that deletes the custom role. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "s2ljo91i": {
     "message": "When one more starts, the one used longest ago stops",
     "description": "Hint under the Running at once field in App settings › Previews.",
@@ -5576,6 +5737,13 @@
     "description": "Item in the menu of a site that has a note (glossary term), on the Sites screen: opens the note to change it.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "slxfrpu9": {
+    "message": "Site settings",
+    "description": "Heading over the screens in the sidebar's Site settings group, in the role dialog's checklist. Glossary term.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "so5em73a": {
@@ -5765,6 +5933,13 @@
     "description": "Text under “Sign in to edit.” when the only way in is the organization's sign-in service. {provider} is its name, such as Okta or Google.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
+    ]
+  },
+  "t9i3zqi2": {
+    "message": "Contributor access",
+    "description": "What a custom role lets its people do: a Contributor's rights. Contributor is a role name. Also a choice in the role dialog.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "t9wga2jg": {
@@ -6215,6 +6390,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "up0hen6q": {
+    "message": "A role keeps the access it was made with. To change what someone may do, give them another role.",
+    "description": "In the dialog that changes a custom role, beside its access, which can't change. Give someone another role in People's list.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "up2cljzf": {
     "message": "Sites",
     "description": "Command palette heading over the other sites it can switch to. Sites is a glossary term.",
@@ -6257,6 +6439,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "utuswbg8": {
+    "message": "Shows",
+    "description": "Label over the checklist of screens a custom role shows, in the role dialog.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "uvwabvzm": {
     "message": "Ways in",
     "description": "Small heading over the numbered ways to add sites, on the Sites screen before any site is added. Keep it short.",
@@ -6269,6 +6458,13 @@
     "description": "Folded part under an error message that holds the raw error text, for a developer.",
     "files": [
       "src/ui/ErrorState.tsx"
+    ]
+  },
+  "uwnuiviz": {
+    "message": "Edit “{name}”",
+    "description": "Title of the dialog that changes a custom role's name and screens. {name} is the role's name.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "ux8wmz9q": {
@@ -6332,6 +6528,13 @@
     "description": "Heading in the editor's form pane when the address shown in the preview is no page's content.",
     "files": [
       "src/features/editor/EditorScreen.tsx"
+    ]
+  },
+  "v1luhb6m": {
+    "message": "Not now",
+    "description": "Button in the New role dialog: closes it without making a role. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "v344r35n": {
@@ -6978,6 +7181,13 @@
       "src/lib/sync.ts"
     ]
   },
+  "x4su2nd4": {
+    "message": "Delete…",
+    "description": "Button beside a custom role in People: asks before deleting it.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "x4v016e7": {
     "message": "Contact",
     "description": "One of the pages a new site starts with: how to get in touch (the site's own page name). See the note on Home.",
@@ -6997,6 +7207,13 @@
     "description": "In an empty group on the Sites screen while a site is being dragged. {group} is the group's name.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "x8akmk5u": {
+    "message": "New role",
+    "description": "Button in People that opens the dialog to make a custom role.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "x8s8m7sm": {
@@ -7300,6 +7517,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "yejg4w2h": {
+    "message": "Edit…",
+    "description": "Button beside a custom role in People: opens the dialog that changes its name and screens.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "yejjbw8d": {
     "message": "Change",
     "description": "Screen reader column header in a table of a file's changed lines: whether the line was added or removed.",
@@ -7363,6 +7587,13 @@
       "src/app/nav.ts"
     ]
   },
+  "yihf5tvt": {
+    "message": "Custom roles",
+    "description": "Heading in People over the roles an owner made.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "yj697kzm": {
     "message": "Back to the brief",
     "description": "Button under the error that goes back to the new-site steps, with what was typed kept. Brief is a glossary term. Keep it short.",
@@ -7417,6 +7648,13 @@
     "description": "Under the heading “Add sites from a folder” on the Sites screen before any site is added. A client is whom a site is for (glossary term).",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "ym0yjyt2": {
+    "message": "Keep it",
+    "description": "The safe button in the confirmation before deleting a custom role. Keep it short.",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
     ]
   },
   "ymoxmaw6": {
