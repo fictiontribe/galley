@@ -66,7 +66,7 @@ describe("an account with no password", () => {
       const change = await call(port, "POST", "/api/account/password", { cookie: ed.cookie, body: { current: PASSWORD, next: "a brand new long password" }, headers: from("203.0.113.5") });
 
       expect(change.status, change.text).toBe(400);
-      expect(change.body.error.message).toBe(NO_PASSWORD_TO_CHANGE);
+      expect(change.body.error.message).toBe(englishOf(NO_PASSWORD_TO_CHANGE));
       const email = await call(port, "PATCH", "/api/account", { cookie: olive.cookie, body: { email: "olive@elsewhere.example.com", password: PASSWORD }, headers: from("203.0.113.5") });
 
       expect(email.status, email.text).toBe(400);

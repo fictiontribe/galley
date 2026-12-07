@@ -5,6 +5,20 @@
       "src/redirects/service.ts"
     ]
   },
+  "a1h354qm": {
+    "message": "look up the name",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "a1pv2aj7": {
+    "message": "list the regions",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "a1x3ozmp": {
     "message": "The brand can't be saved here: its folder isn't one this site lets the app change. Turn on build mode in the site settings, or add the brand folder to the files content mode may change.",
     "files": [
@@ -35,6 +49,13 @@
       "../server/src/import.ts"
     ]
   },
+  "a38tpvs1": {
+    "message": "{host} isn't on a domain this Cloudflare key can see.",
+    "description": "{host} is the editor's web address, such as cms.example.com.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "a3vv57yy": {
     "message": "Google Cloud says the project “{project}” has reached a limit (a quota) and couldn't {doing}. Ask for more on the Quotas page (IAM & Admin › Quotas), or choose another region.",
     "files": [
@@ -45,6 +66,20 @@
     "message": "This file was removed since you opened it. Reopen it to see the latest version.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "a5cf8vsl": {
+    "message": "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web. Add an application password, or upload an export file instead.",
+    "description": "{siteUrl} is the WordPress site's web address. An application password is one WordPress makes under Users › Profile.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
+  "a5pw7vm0": {
+    "message": "No removed account has that id. `{command}` lists them.",
+    "description": "{command} is a command typed on the server.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "a680gu8r": {
@@ -63,6 +98,13 @@
     "message": "That folder holds this app's own settings, so it can't be opened as a site.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "ad3590fl": {
+    "message": "In the Google Cloud console, open IAM & Admin › IAM for the project “{project}”, find {email} (choose Grant access and type it if it isn't listed), choose Edit, then Add another role: “{role}”. Save, wait a minute, then check again.",
+    "description": "{email} is the service account's e-mail address; {role} a Google Cloud role's name as its console shows it, such as “Compute Network Admin”.",
+    "files": [
+      "src/hosting/gcp-api.ts"
     ]
   },
   "aemcbfeb": {
@@ -97,15 +139,30 @@
     ]
   },
   "ai4w81za": {
-    "message": "{label} sent a kind of video the media library can't keep ({value1}). Only MP4 videos can be added.",
+    "message": "{label} sent a kind of video the media library can't keep ({mime}). Only MP4 videos can be added.",
+    "description": "{label} is the name of a video provider, such as Google Veo; {mime} the kind of file it sent, such as video/webm.",
     "files": [
       "src/ai/videos/service.ts"
+    ]
+  },
+  "aiu0gibl": {
+    "message": "make the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "alv8nld3": {
     "message": "Add an assistant key in Settings to ask for changes in words. You can still change everything by hand.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "am0p10xp": {
+    "message": "The password needs at least {min, plural, one {# character} other {# characters}}, because this editor can be reached from the internet.",
+    "description": "“This editor” is this app, which runs on a server.",
+    "files": [
+      "src/install/password.ts"
     ]
   },
   "am2vxezc": {
@@ -163,6 +220,13 @@
       "src/hosting/service.ts"
     ]
   },
+  "arxjwmpq": {
+    "message": "They start with “sk-ant-”.",
+    "description": "“They” are Anthropic's API keys.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "aslzxpno": {
     "message": "Hosting the editor online isn't available on a hosted editor. Use the desktop app for that.",
     "files": [
@@ -179,6 +243,13 @@
     "message": "This person's role is set at {name}, where they sign in, and comes with each sign-in. Change it there.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "au9atq9x": {
+    "message": "delete the tunnel",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "av3iwttl": {
@@ -211,6 +282,13 @@
       "src/forms/net.ts"
     ]
   },
+  "b25n0ipe": {
+    "message": "read {name}",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "b2e1ea2m": {
     "message": "That starter couldn't be found.",
     "files": [
@@ -236,7 +314,7 @@
     ]
   },
   "b6lld2d9": {
-    "message": "Cloudflare couldn't {doing}{value1}. Try again in a moment.",
+    "message": "Cloudflare couldn't {doing}. Try again in a moment.",
     "files": [
       "src/hosting/cloudflare-api.ts"
     ]
@@ -301,6 +379,13 @@
       "src/site/registry.ts"
     ]
   },
+  "bm1t0wgi": {
+    "message": "create the app",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "boaatvhy": {
     "message": "The Cloudflare access key can't change Bulk Redirects yet. Add {value1} to the same key on Cloudflare (My Profile › API Tokens › Edit), then try again. Nothing was changed on Cloudflare.",
     "files": [
@@ -353,6 +438,13 @@
     "message": "This copy of the app doesn't include the site kit's files, so it can't add them to a site.",
     "files": [
       "src/site-kit/source.ts"
+    ]
+  },
+  "byftkcwe": {
+    "message": "{what} {where} Then try again.",
+    "description": "{what} says what the key can't do, {where} how to give it that permission: two sentences of their own.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "byyfm1de": {
@@ -433,6 +525,13 @@
       "src/install/install.ts"
     ]
   },
+  "cakbaq12": {
+    "message": "read the editor's computer",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "cc8ldvtk": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
@@ -461,6 +560,13 @@
     "message": "Cloudflare didn't say which list it created. Nothing else was changed; check again.",
     "files": [
       "src/redirects/cloudflare.ts"
+    ]
+  },
+  "ch4zfrhn": {
+    "message": "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords.",
+    "description": "“Users › Profile › Application passwords” is where WordPress makes the password: use WordPress's own words for it.",
+    "files": [
+      "../server/src/import.ts"
     ]
   },
   "cie0rwl5": {
@@ -554,7 +660,7 @@
     ]
   },
   "cveicvg9": {
-    "message": "Google Cloud couldn't {doing}{value1}. Try again in a moment.",
+    "message": "Google Cloud couldn't {doing}. Try again in a moment.",
     "files": [
       "src/hosting/gcp-api.ts"
     ]
@@ -590,7 +696,8 @@
     ]
   },
   "d4wtxlyw": {
-    "message": "The virtual machine stopped ({value1}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again.",
+    "message": "The virtual machine stopped ({status}) instead of starting. Its serial port log in the Google Cloud console says why; remove it here and try again.",
+    "description": "{status} is Google Cloud's own word for the machine's state, as it gives it: \"terminated\" or \"suspended\".",
     "files": [
       "src/hosting/gcp.ts"
     ]
@@ -601,10 +708,23 @@
       "src/forms/net.ts"
     ]
   },
+  "d70t4n17": {
+    "message": "This editor has stopped: another server is running on its data folder. Ask whoever runs this editor to start it again.",
+    "description": "“This editor” is this app; its data folder is where its server keeps everything.",
+    "files": [
+      "../server/src/server.ts"
+    ]
+  },
   "d7cc2pm1": {
     "message": "I'm still working on the last message. Wait for it to finish, or stop it first.",
     "files": [
       "src/ai/runtime.ts"
+    ]
+  },
+  "d7n6w7b1": {
+    "message": "That couldn't be taken because of an unexpected problem.",
+    "files": [
+      "../server/src/extensions/run.ts"
     ]
   },
   "d8q4vbdr": {
@@ -625,10 +745,30 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "d9lmx183": {
+    "message": "start the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "dalu77k6": {
+    "message": "look up the region",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "dbffgztf": {
     "message": "There are no pending changes selected to schedule.",
     "files": [
       "src/schedules/runner.ts"
+    ]
+  },
+  "dbs06eyy": {
+    "message": "That file isn't a backup made by {product}. {nothingChanged}",
+    "files": [
+      "src/install/backup.ts"
     ]
   },
   "dcuavrhj": {
@@ -647,6 +787,13 @@
     "message": "Too many attempts. Wait a minute, then try again.",
     "files": [
       "../server/src/app.ts"
+    ]
+  },
+  "ddgg46fe": {
+    "message": "add the DNS record for {host}",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "denb0dy1": {
@@ -709,6 +856,13 @@
       "src/install/people.ts"
     ]
   },
+  "dpkh20rf": {
+    "message": "Cloudflare couldn't {doing}: “{message}”. Try again in a moment.",
+    "description": "{message} is Cloudflare's own explanation, in English.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "dpzh10vk": {
     "message": "Someone with that e-mail already has an account here.",
     "files": [
@@ -728,9 +882,17 @@
     ]
   },
   "dswavkr4": {
-    "message": "There is no plugin called “{value1}” here.",
+    "message": "There is no plugin called “{name}” here.",
+    "description": "{name} is a plugin's name.",
     "files": [
       "../server/src/plugin-routes.ts"
+    ]
+  },
+  "dsyf64cb": {
+    "message": "open the web ports to the editor",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "dtd34b0b": {
@@ -755,12 +917,6 @@
     "message": "Add the WordPress user name the application password belongs to.",
     "files": [
       "../server/src/import.ts"
-    ]
-  },
-  "dvkw0iwz": {
-    "message": "The editor couldn't save its own state: {value1}. Nothing was changed. {value2}",
-    "files": [
-      "src/install/state.ts"
     ]
   },
   "dxmvv8eo": {
@@ -791,6 +947,13 @@
     "message": "Up to {maxExtraOrigins} other addresses can be allowed.",
     "files": [
       "src/forms/settings.ts"
+    ]
+  },
+  "e38xdlje": {
+    "message": "The editor couldn't take the site: “{message}”. Choose Check to try again.",
+    "description": "{message} is the editor's own explanation, in whichever language that editor speaks.",
+    "files": [
+      "src/hosting/service.ts"
     ]
   },
   "e5gvhzvl": {
@@ -832,6 +995,7 @@
   },
   "ee31h9x9": {
     "message": "Cloudflare says this access key is {status}. Create a new one and paste it here.",
+    "description": "{status} is Cloudflare's own word for the key's state, such as \"disabled\" or \"expired\".",
     "files": [
       "src/hosting/cloudflare-api.ts"
     ]
@@ -842,10 +1006,24 @@
       "src/redirects/service.ts"
     ]
   },
+  "ee9l1rhi": {
+    "message": "The Cloudflare key can't change the DNS of {zone}: it needs Zone › DNS › Edit.",
+    "description": "{zone} is a domain name, such as example.com.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "eet5equ2": {
     "message": "The request body isn't valid JSON.",
     "files": [
       "../server/src/validate.ts"
+    ]
+  },
+  "eh6atcfn": {
+    "message": "ask for the certificate for {host}",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "ehofqktb": {
@@ -890,6 +1068,13 @@
       "src/redirects/service.ts"
     ]
   },
+  "en7e1mel": {
+    "message": "The Cloudflare key can't make tunnels in the account “{account}”: it needs Account › Cloudflare Tunnel › Edit.",
+    "description": "{account} is the name of an account on Cloudflare.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "esh5vbep": {
     "message": "That name has no letters or numbers to build an address from. Try a few plain words.",
     "files": [
@@ -906,6 +1091,13 @@
     "message": "That group doesn't exist any more.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "euf5sqn6": {
+    "message": "read the editor's disk",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "evmshyps": {
@@ -962,6 +1154,12 @@
       "../server/src/app.ts"
     ]
   },
+  "f1steai6": {
+    "message": "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
   "f52opga8": {
     "message": "The editor's files can't be put in the virtual machine's startup script.",
     "files": [
@@ -972,6 +1170,13 @@
     "message": "Choose the folder your sites are in.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "f69jbhgt": {
+    "message": "{label} can't make transparent backgrounds. Turn that off, or choose another model.",
+    "description": "{label} is the name of an image model, such as GPT Image.",
+    "files": [
+      "src/ai/images/service.ts"
     ]
   },
   "f7m1508i": {
@@ -1017,6 +1222,12 @@
       "src/site/registry.ts"
     ]
   },
+  "fe3mnjib": {
+    "message": "The code host took too long to answer. Check the address, then try again.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "fe5twr1o": {
     "message": "The editor's computer isn't in this computer's record, so it can't be upgraded from here.",
     "files": [
@@ -1041,6 +1252,13 @@
       "src/ai/videos/service.ts"
     ]
   },
+  "fibf3er3": {
+    "message": "list the account's tunnels",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "fjjtbza9": {
     "message": "That doesn't look like an e-mail address. Check it and try again.",
     "files": [
@@ -1048,7 +1266,8 @@
     ]
   },
   "fkwetto9": {
-    "message": "Nothing called “{value1}” offers values here. Check that its plugin is switched on.",
+    "message": "Nothing called “{source}” offers values here. Check that its plugin is switched on.",
+    "description": "{source} is the name a field gives the plugin's list of values, such as “products”.",
     "files": [
       "../server/src/data-sources.ts"
     ]
@@ -1072,7 +1291,8 @@
     ]
   },
   "fq5sp9lj": {
-    "message": "That doesn't look like {value1}. {hint}",
+    "message": "That doesn't look like {secret, select, anthropic {an Anthropic API key} openai {an OpenAI API key} google {a Google AI API key} cloudflare {a Cloudflare access key (API token)} vercel {a Vercel access key (access token)} fly {a Fly.io access key (organization token)} gcp {a key file from Google Cloud (a service account's JSON key)} search_data {a live search data API key} other {the key}}. {hint}",
+    "description": "Which key is chosen by {secret}; each choice is a noun phrase with its article. {hint} is a sentence of its own.",
     "files": [
       "src/ai/secrets.ts"
     ]
@@ -1149,6 +1369,13 @@
       "src/hosting/cloudflare.ts"
     ]
   },
+  "g2w5ezw8": {
+    "message": "Copy it from the page Cloudflare shows right after you create it: one long word of letters and numbers.",
+    "description": "“It” is a Cloudflare access key.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "g44lkobz": {
     "message": "Google Cloud took more than half an hour to {doing}. Look in the Google Cloud console; remove what was made here and try again.",
     "files": [
@@ -1186,10 +1413,24 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "g9fpghdj": {
+    "message": "delete the editor's computer",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "gbykwljp": {
     "message": "This folder isn't under version control, so there's no saved version to go back to. Nothing was changed.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "gcct3a0w": {
+    "message": "give the app a public address",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "gczo6ku9": {
@@ -1204,8 +1445,15 @@
       "src/install/people.ts"
     ]
   },
+  "gel6heyk": {
+    "message": "read the editor's fixed address",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "geshrezm": {
-    "message": "Fly.io couldn't {doing}{value1}. Try again in a moment.",
+    "message": "Fly.io couldn't {doing}. Try again in a moment.",
     "files": [
       "src/hosting/fly.ts"
     ]
@@ -1265,9 +1513,23 @@
     ]
   },
   "gnw9cba6": {
-    "message": "Paste {value1} to save it.",
+    "message": "Paste {secret, select, anthropic {an Anthropic API key} openai {an OpenAI API key} google {a Google AI API key} cloudflare {a Cloudflare access key (API token)} vercel {a Vercel access key (access token)} fly {a Fly.io access key (organization token)} gcp {a key file from Google Cloud (a service account's JSON key)} search_data {a live search data API key} other {the key}} to save it.",
+    "description": "Which key is chosen by {secret}; each choice is a noun phrase with its article.",
     "files": [
       "src/ai/secrets.ts"
+    ]
+  },
+  "gnyw0fe6": {
+    "message": "read the editor's computer",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
+  "goc3p1ri": {
+    "message": "The access key can read the repository but not change it. Use a key that may change the repository's contents.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "gp7cjv72": {
@@ -1343,7 +1605,8 @@
     ]
   },
   "h47xvsuv": {
-    "message": "{label} is taking longer than {value1} minutes, so the app stopped waiting. It may still finish there; try again later.",
+    "message": "{label} is taking longer than {minutes, plural, one {# minute} other {# minutes}}, so the app stopped waiting. It may still finish there; try again later.",
+    "description": "{label} is the name of a video provider, such as Google Veo.",
     "files": [
       "src/ai/videos/service.ts"
     ]
@@ -1378,6 +1641,13 @@
       "src/media-storage/library.ts"
     ]
   },
+  "hchb6kqs": {
+    "message": "read the domain's DNS records",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "hcpytoma": {
     "message": "The forwarding secret “{name}” isn't set. Add it in the inbox's capture settings.",
     "files": [
@@ -1385,9 +1655,17 @@
     ]
   },
   "he7w8d0h": {
-    "message": "“{value1}” isn't a key this app stores.",
+    "message": "“{name}” isn't a key this app stores.",
+    "description": "{name} is the key's name as the request gave it, such as “openai”.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "hhr1n6w0": {
+    "message": "read the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "hinwbj4a": {
@@ -1402,6 +1680,13 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "hj3fexcn": {
+    "message": "They are a single word of letters and numbers, usually starting with “AIza”.",
+    "description": "“They” are Google AI's API keys.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "hjbshwcm": {
     "message": "That video model name doesn't look right.",
     "files": [
@@ -1412,6 +1697,12 @@
     "message": "Live search data couldn't be fetched just now. Try again shortly.",
     "files": [
       "src/seo/intelligence.ts"
+    ]
+  },
+  "hlqagmqj": {
+    "message": "This editor's key can read the repository but not change it. Give the key write access on the code host, then try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "hmqkwnnm": {
@@ -1430,6 +1721,13 @@
     "message": "That translation run isn't known here. Finished pages are waiting in Proof.",
     "files": [
       "../server/src/i18n.ts"
+    ]
+  },
+  "hpe5jggk": {
+    "message": "label the editor's fixed address",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "hpenu7lz": {
@@ -1474,16 +1772,44 @@
       "src/forms/net.ts"
     ]
   },
+  "hxnab201": {
+    "message": "list the app's disks",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "hxyjbyce": {
     "message": "There is no “{value1}” collection on this site.",
     "files": [
       "src/content/entries/entries.ts"
     ]
   },
+  "hydsgugc": {
+    "message": "This computer can't reach {host}. Check your internet connection and try again.",
+    "description": "{host} is the hosting company's name, such as Fly.io or Google Cloud.",
+    "files": [
+      "src/hosting/http.ts"
+    ]
+  },
+  "i1nc9ypr": {
+    "message": "The Cloudflare key can't list your domains: it needs Zone › Zone › Read.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "i50w8y02": {
-    "message": "Add a {value1} first. Paste it in the setup{value2}.",
+    "message": "Add {credential, select, fly {a Fly.io access key} cloudflare {a Cloudflare access key} gcp {a Google Cloud key file} other {its key}} first. Paste it in the setup, or start the app with {variable} set.",
+    "description": "{variable} is the name of a setting the app reads when it starts, such as FLY_API_TOKEN.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "i58iak69": {
+    "message": "list the app's addresses",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "i68jb9u8": {
@@ -1520,6 +1846,12 @@
     "message": "That doesn't look like a repository address.",
     "files": [
       "src/workspace/scaffold.ts"
+    ]
+  },
+  "iaeyy6dl": {
+    "message": "The code host couldn't be reached from this server. Check the address and the server's internet connection, then try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "iat53070": {
@@ -1576,6 +1908,13 @@
       "src/install/access.ts"
     ]
   },
+  "ijhpfne8": {
+    "message": "copy the editor's disk",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "ikwrcsb1": {
     "message": "That site isn't in the list.",
     "files": [
@@ -1583,9 +1922,17 @@
     ]
   },
   "ilrsugte": {
-    "message": "{message}{value1}",
+    "message": "{reason} The key saved before is still the one in use.",
+    "description": "{reason} is a sentence of its own: why the new key wasn't accepted.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "imoipmgd": {
+    "message": "That subject already has its own account here ({id}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`).",
+    "description": "“Subject” is the identity provider's id for a person. {id} is an account's id; {command} a command typed on the server.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "in3i5t71": {
@@ -1642,6 +1989,13 @@
       "src/plugins/settings.ts"
     ]
   },
+  "iu4tjvrh": {
+    "message": "list the app's computers",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "iuqdu8ra": {
     "message": "A backup is being put back. Wait a moment, then sign in again.",
     "files": [
@@ -1660,10 +2014,23 @@
       "../server/src/oidc/routes.ts"
     ]
   },
+  "j1gtj35y": {
+    "message": "The editor couldn't save its own state: the disk reported an error. Nothing was changed. Try again. If it keeps happening, whoever runs this editor should check the disk.",
+    "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
   "j1ts06f4": {
     "message": "Cloudflare Images is connected on its own, beside a bucket: use Keep pictures in Cloudflare Images.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "j29koblp": {
+    "message": "The site didn't answer. Check the address and that the site is up, then try again.",
+    "files": [
+      "../server/src/import.ts"
     ]
   },
   "j2ar5jk6": {
@@ -1691,9 +2058,17 @@
     ]
   },
   "j5hu3aki": {
-    "message": "“{value1}” isn't a key this app stores.",
+    "message": "“{name}” isn't a key this app stores.",
+    "description": "{name} is the key's name as the request gave it, such as “openai”.",
     "files": [
       "../server/src/multisite.ts"
+    ]
+  },
+  "j5ympdhw": {
+    "message": "read the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "j6b2bzeo": {
@@ -1712,6 +2087,12 @@
     "message": "Someone with that e-mail already has an account here.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "j8duh7w9": {
+    "message": "The repository didn't let this editor in. Check its address and how this server reaches it, then try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "j8ebdpxf": {
@@ -1774,6 +2155,13 @@
       "src/sitebrand/sources.ts"
     ]
   },
+  "jfoxjlpg": {
+    "message": "{host} is more than one level below {zone}, and Cloudflare's free certificate covers only one level (like cms.{zone}).",
+    "description": "{host} is a web address, such as a.cms.example.com; {zone} its domain, such as example.com.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "jilrrff2": {
     "message": "Cloudflare didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.",
     "files": [
@@ -1784,6 +2172,13 @@
     "message": "Nothing was created: the plan needs a yes first.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "jji2qd92": {
+    "message": "The editor couldn't save its own state: too many files are open on the server. Nothing was changed. Try again in a moment.",
+    "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
+    "files": [
+      "src/install/state.ts"
     ]
   },
   "jjl5b70q": {
@@ -1799,9 +2194,17 @@
     ]
   },
   "jm4kuyql": {
-    "message": "Google Cloud didn't list any zone in {value1}. Choose another region.",
+    "message": "Google Cloud didn't list any zone in {region}. Choose another region.",
+    "description": "{region} is a Google Cloud region's name, such as \"Iowa (us-central1)\".",
     "files": [
       "src/hosting/gcp.ts"
+    ]
+  },
+  "jm6ogry3": {
+    "message": "move the editor to the new version",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "jmx6w39n": {
@@ -1814,6 +2217,12 @@
     "message": "Plugins aren't available on this server.",
     "files": [
       "../server/src/data-sources.ts"
+    ]
+  },
+  "jnuvvn7f": {
+    "message": "Stopped before anything was written.",
+    "files": [
+      "../server/src/import.ts"
     ]
   },
   "jnvew4tj": {
@@ -1901,6 +2310,13 @@
       "../server/src/errors.ts"
     ]
   },
+  "k13fqoak": {
+    "message": "This editor is stopping. Try again in a moment.",
+    "description": "“This editor” is this app.",
+    "files": [
+      "../server/src/server.ts"
+    ]
+  },
   "k2jgor00": {
     "message": "That request couldn't be read. Check it and try again.",
     "files": [
@@ -1913,16 +2329,31 @@
       "src/media-storage/service.ts"
     ]
   },
-  "k5rxbobf": {
-    "message": "The brand file {brandFile} can't be used. {value1}",
+  "k58ia6xp": {
+    "message": "The editor couldn't save its own state: the server isn't allowed to write to its data folder. Nothing was changed. Whoever runs this editor needs to check who owns that folder.",
+    "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
     "files": [
-      "../server/src/brand.ts"
+      "src/install/state.ts"
+    ]
+  },
+  "k5o01s30": {
+    "message": "In the Google Cloud console, open IAM & Admin › IAM for the project “{project}”, find the service account (choose Grant access and type it if it isn't listed), choose Edit, then Add another role: “{role}”. Save, wait a minute, then check again.",
+    "description": "{role} is a Google Cloud role's name as its console shows it, such as “Compute Network Admin”.",
+    "files": [
+      "src/hosting/gcp-api.ts"
     ]
   },
   "k6az4gbw": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/visibility.ts"
+    ]
+  },
+  "k7250ek8": {
+    "message": "list the project's virtual machines",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "k7ojlkrj": {
@@ -1935,6 +2366,13 @@
     "message": "Describe the video you want in a few words.",
     "files": [
       "src/ai/videos/service.ts"
+    ]
+  },
+  "k8ey0iag": {
+    "message": "On Cloudflare, open My Profile › API Tokens, edit the key, add Zone › DNS › Edit under Permissions and include {zone} under Zone Resources.",
+    "description": "{zone} is a domain name, such as example.com.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "k9mdoe8i": {
@@ -2015,6 +2453,13 @@
       "../server/src/deploy.ts"
     ]
   },
+  "kgmvu1xx": {
+    "message": "First run on the editor is finished, so its setup link no longer works. Open it and sign in.",
+    "description": "“First run” is the name of the editor's one-time setup page.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
   "kkii97vg": {
     "message": "npm finished, but {trimmed} didn't show up among the installed plugins.",
     "files": [
@@ -2075,6 +2520,19 @@
       "src/deploy/routing.ts"
     ]
   },
+  "kw0q90ms": {
+    "message": "This site has no editor online yet.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
+  "kw9khv40": {
+    "message": "They start with “sk-”.",
+    "description": "“They” are OpenAI's API keys.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "kxl66pk0": {
     "message": "That message is too long. Keep it under 20,000 characters, or split it up.",
     "files": [
@@ -2103,6 +2561,13 @@
     "message": "There's no such form on this site.",
     "files": [
       "src/forms/settings.ts"
+    ]
+  },
+  "l2kuogrn": {
+    "message": "copy the editor's disk",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "l3d9vtoj": {
@@ -2171,6 +2636,13 @@
       "src/hosting/service.ts"
     ]
   },
+  "lhfqnrgr": {
+    "message": "Google Cloud didn't let the key {doing} (it needs {permission}). {steps}",
+    "description": "{permission} is Google Cloud's name for a permission, such as compute.instances.create. {steps} is a sentence of its own.",
+    "files": [
+      "src/hosting/gcp-api.ts"
+    ]
+  },
   "lj1j0sys": {
     "message": "If you didn't expect this e-mail, you can ignore it: nothing happens until the link is opened.",
     "files": [
@@ -2218,6 +2690,13 @@
     "message": "The groups changed while you were arranging them. Try again.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "lqvfyylk": {
+    "message": "check the access key",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "ls2s2msl": {
@@ -2268,6 +2747,13 @@
       "src/forms/capture.ts"
     ]
   },
+  "m0u5dk2r": {
+    "message": "Copy it from the page Vercel shows right after you create it: one long word of letters and numbers.",
+    "description": "“It” is a Vercel access key.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "m0zxzcbe": {
     "message": "Too many stored files are being shown at once. Try again in a moment.",
     "files": [
@@ -2302,6 +2788,12 @@
     "message": "The address has no host name.",
     "files": [
       "src/forms/net.ts"
+    ]
+  },
+  "m4v3urc8": {
+    "message": "The site couldn't be connected because of an unexpected problem. Try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "m5h1gbm5": {
@@ -2340,6 +2832,13 @@
       "src/workspace/command.ts"
     ]
   },
+  "m8py7hle": {
+    "message": "Fly.io couldn't {doing}: “{message}”. Try again in a moment.",
+    "description": "{message} is Fly.io's own explanation, in English.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "m9e3henx": {
     "message": "That rebuild isn't known here.",
     "files": [
@@ -2362,12 +2861,6 @@
     "message": "The template “{label}” is for a different kind of entry, not a {singular}.",
     "files": [
       "src/site/service.ts"
-    ]
-  },
-  "mdv3uf7w": {
-    "message": "That doesn't look like {value1}. {hint}",
-    "files": [
-      "src/ai/secrets.ts"
     ]
   },
   "mev0ve0p": {
@@ -2407,10 +2900,31 @@
       "../server/src/redirects.ts"
     ]
   },
+  "mhqkalht": {
+    "message": "Your account can't change the site's settings. Ask an owner of this editor.",
+    "description": "“Owner” is an account role; “this editor” is this app.",
+    "files": [
+      "src/install/caller.ts"
+    ]
+  },
+  "mj7240uo": {
+    "message": "The editor couldn't save its own state: the disk is full. Nothing was changed. Whoever runs this editor needs to free some space on it; then try again.",
+    "description": "“The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
   "mjn7g592": {
     "message": "Only the server's access token looks an account up by its identity.",
     "files": [
       "../server/src/accounts-routes.ts"
+    ]
+  },
+  "mlrubldx": {
+    "message": "Add the domain to Cloudflare (or include it in the key's Zone Resources), or choose “Any server with Docker”.",
+    "description": "“Any server with Docker” is the name of another choice on the same screen.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "moe69hd5": {
@@ -2431,6 +2945,13 @@
       "../server/src/data-url.ts"
     ]
   },
+  "mpaimbqy": {
+    "message": "That backup holds something that would be written outside the data folder, so it was refused. {nothingChanged}",
+    "description": "The data folder is the folder on the server where this editor keeps everything.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
   "mpcwvkpm": {
     "message": "The preview has to be running to check the site against its brand.",
     "files": [
@@ -2449,6 +2970,12 @@
       "src/deploy/service.ts"
     ]
   },
+  "mrbh9nt2": {
+    "message": "Copy the whole key Fly.io shows, including “FlyV1” at the start.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "mrew517h": {
     "message": "The site has {value1} redirects with wildcards or placeholders (or after the first one), and Cloudflare takes up to {value2} of those. {fixRedirects}",
     "files": [
@@ -2459,6 +2986,13 @@
     "message": "Add a {name} access key first. Paste it in the setup{value1}.",
     "files": [
       "src/deploy/service.ts"
+    ]
+  },
+  "mtqu7prr": {
+    "message": "wait for the editor's computer to start",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "mu2yfpz3": {
@@ -2546,6 +3080,12 @@
       "src/workspace/git.ts"
     ]
   },
+  "n623usp1": {
+    "message": "Add {credential, select, fly {a Fly.io access key} cloudflare {a Cloudflare access key} gcp {a Google Cloud key file} other {its key}} first. Paste it in the setup.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
   "n7llz49y": {
     "message": "Visitors' browsers can't reach this app's inbox, so the live site can't send submissions to it. Run the app on a server with a public address, or send the form to another destination.",
     "files": [
@@ -2574,6 +3114,12 @@
     "message": "This site's files can't be searched, so nothing was moved.",
     "files": [
       "src/media-storage/move.ts"
+    ]
+  },
+  "ndf9hj2s": {
+    "message": "There's no repository at that address. Check it, then try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "nefk8msy": {
@@ -2624,6 +3170,12 @@
       "src/ai/settings.ts"
     ]
   },
+  "nm9gvde8": {
+    "message": "Google Cloud stopped unexpectedly. Try again.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "nmcp759o": {
     "message": "There are no page-builder pages to rebuild.",
     "files": [
@@ -2634,6 +3186,12 @@
     "message": "Cloudflare is asking for a pause. Wait a minute, then try again.",
     "files": [
       "src/redirects/cloudflare.ts"
+    ]
+  },
+  "npmugyax": {
+    "message": "On Cloudflare, open My Profile › API Tokens, edit the key, add Account › Cloudflare Tunnel › Edit under Permissions and include that account under Account Resources.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "nr9vamtf": {
@@ -2679,6 +3237,12 @@
       "src/install/account-mail.ts"
     ]
   },
+  "nw6p21gd": {
+    "message": "The repository couldn't be reached. Check its address, then try again.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "nyewmdxz": {
     "message": "Describe the image you want in a few words.",
     "files": [
@@ -2689,6 +3253,13 @@
     "message": "The site didn't answer. Check the address and your connection, then try again — what was already fetched is kept.",
     "files": [
       "../import-wordpress/src/source/http.ts"
+    ]
+  },
+  "nzit02v5": {
+    "message": "That subject already has its own account here ({id}, {name}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`).",
+    "description": "“Subject” is the identity provider's id for a person. {id} is an account's id, {name} the person's name; {command} a command typed on the server.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "o1u0w1pi": {
@@ -2746,7 +3317,8 @@
     ]
   },
   "o4nwwj9e": {
-    "message": "{label} couldn't be searched just now. {value1}",
+    "message": "{label} couldn't be searched just now. {reason}",
+    "description": "{label} is the name of a plugin's list of values; {reason} the plugin's own sentence, as it wrote it.",
     "files": [
       "../server/src/data-sources.ts"
     ]
@@ -2775,6 +3347,13 @@
       "src/install/people.ts"
     ]
   },
+  "o615z2cx": {
+    "message": "read the tunnel",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "o6wcz295": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
@@ -2788,15 +3367,22 @@
     ]
   },
   "o72vc3vr": {
-    "message": "There is no plugin called “{value1}” here.",
+    "message": "There is no plugin called “{name}” here.",
+    "description": "{name} is a plugin's name.",
     "files": [
       "../server/src/plugin-routes.ts"
     ]
   },
   "o8i4wzhd": {
-    "message": "The editor is {doing} right now. Wait for that to finish, then try again.",
+    "message": "{kind, select, create {The editor is being put online right now.} upgrade {The editor is being upgraded right now.} other {The editor is being removed right now.}} Wait for that to finish, then try again.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "o8v4ui78": {
+    "message": "The repository didn't let this editor in. Add this editor's key to the repository on the code host (with write access), then try again.",
+    "files": [
+      "src/install/install.ts"
     ]
   },
   "o9xah044": {
@@ -2823,10 +3409,24 @@
       "src/install/address.ts"
     ]
   },
+  "odppcrr9": {
+    "message": "disconnect the tunnel",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "oeet7drc": {
     "message": "That file can't be shown here.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "oehdoapw": {
+    "message": "Sites can only be kept in this server's sites folder.",
+    "description": "“This server's sites folder” is the one folder the server's operator set for keeping sites.",
+    "files": [
+      "../server/src/fs-list.ts"
     ]
   },
   "ohlyu6xi": {
@@ -2839,6 +3439,13 @@
     "message": "That page isn't in the site any more.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "oir65ziy": {
+    "message": "delete the editor's disk",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "ojb3j9fe": {
@@ -2926,6 +3533,12 @@
       "src/install/account-mail.ts"
     ]
   },
+  "oyjjtsez": {
+    "message": "Paste your login:password or base64 API credentials.",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "oyk72ods": {
     "message": "Someone here is already called “{name}”. Add something that tells the two apart, such as a middle initial.",
     "files": [
@@ -2951,6 +3564,13 @@
       "src/install/people.ts"
     ]
   },
+  "p4cbd1yi": {
+    "message": "check the access key",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "p5w9yjwq": {
     "message": "There's nothing at this address.",
     "files": [
@@ -2961,6 +3581,20 @@
     "message": "That part of the editor isn't running just now. Try again in a moment; if it stays so, whoever runs this editor needs to restart it.",
     "files": [
       "../server/src/extensions/mount.ts"
+    ]
+  },
+  "p8ewdrb8": {
+    "message": "read the editor's fixed address",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "p9eojuos": {
+    "message": "list the organization's apps",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "pa53pb7y": {
@@ -3047,10 +3681,38 @@
       "../server/src/routes.ts"
     ]
   },
+  "plhdjxp0": {
+    "message": "read a DNS record",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "pm6itnon": {
     "message": "The brand is already being read. Wait for it to finish, or stop it.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "pmjc7jq3": {
+    "message": "The editor couldn't save its own state: its data file is in use by something else. Nothing was changed. Try again in a moment.",
+    "description": "“The editor” is this app; its state is what it keeps about its accounts and its site.",
+    "files": [
+      "src/install/state.ts"
+    ]
+  },
+  "pmolj67e": {
+    "message": "look up the region",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "pmupw7pi": {
+    "message": "move the editor to the new version",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "po13jint": {
@@ -3101,6 +3763,13 @@
       "src/redirects/service.ts"
     ]
   },
+  "psllvztr": {
+    "message": "{label} can't make transparent backgrounds. Turn that off, or choose another provider.",
+    "description": "{label} is the name of an image provider, such as OpenAI.",
+    "files": [
+      "src/ai/images/service.ts"
+    ]
+  },
   "psszn7ol": {
     "message": "Keeping media outside the repository isn't available on this server.",
     "files": [
@@ -3123,6 +3792,13 @@
     "message": "That upload isn't here any more. Start it again.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "pukn00tq": {
+    "message": "start the editor's computer",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "puqdqert": {
@@ -3264,10 +3940,23 @@
       "src/site/registry.ts"
     ]
   },
+  "qk8tcwnq": {
+    "message": "That backup file is damaged or incomplete, so it can't be restored. Download it again or use another backup. {nothingChanged}",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
   "qmeek0o5": {
     "message": "This server doesn't keep groups or per-site settings.",
     "files": [
       "../server/src/multisite.ts"
+    ]
+  },
+  "qmlwqlmo": {
+    "message": "list your accounts",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
     ]
   },
   "qneikqqr": {
@@ -3288,16 +3977,24 @@
       "../server/src/import.ts"
     ]
   },
-  "qq15eynp": {
-    "message": "The list of sites in {value1} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again.",
-    "files": [
-      "src/install/migrate.ts"
-    ]
-  },
   "qq8r8hne": {
     "message": "That kind of file can't be added to the media library. Use an image (PNG, JPG, WebP, AVIF, GIF or SVG), a PDF or an MP4 video.",
     "files": [
       "src/workspace/media.ts"
+    ]
+  },
+  "qt4m15oh": {
+    "message": "A check this editor runs before a discard couldn't give its answer, so nothing was discarded. Try again in a moment.",
+    "description": "“A check” is one a plugin added; “this editor” is this app.",
+    "files": [
+      "../server/src/extensions/run.ts"
+    ]
+  },
+  "qvbdbaum": {
+    "message": "list the project's firewall rules",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "qvmxtrqd": {
@@ -3316,6 +4013,13 @@
     "message": "The live address should start with https://.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "r0b42dz5": {
+    "message": "read the connector's key",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "r2ps33lp": {
@@ -3354,10 +4058,23 @@
       "src/sitebrand/sources.ts"
     ]
   },
+  "r77heeko": {
+    "message": "Paste the whole JSON file Google Cloud downloads for a service account's key: it starts with “'{'” and says \"type\": \"service_account\".",
+    "files": [
+      "src/ai/secrets.ts"
+    ]
+  },
   "r7ha0ta7": {
     "message": "That rebuild isn't known here.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "ra16f9qs": {
+    "message": "That backup is larger than this editor accepts ({megabytes} MB). Restore it with `{command}` on the server instead, or ask whoever runs it to raise GALLEY_RESTORE_MAX_MB.",
+    "description": "“This editor” is this app. {command} is a command typed on the server; GALLEY_RESTORE_MAX_MB is a setting's name.",
+    "files": [
+      "../server/src/ops.ts"
     ]
   },
   "rbn6r315": {
@@ -3372,6 +4089,13 @@
       "src/redirects/cloudflare.ts"
     ]
   },
+  "rczwd2rc": {
+    "message": "make the editor's network",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "rd2wzag7": {
     "message": "This is the last owner who can sign in, so they stay an owner and stay switched on. Make someone else an owner first.",
     "files": [
@@ -3384,10 +4108,30 @@
       "../server/src/app.ts"
     ]
   },
+  "re2sfryn": {
+    "message": "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "ref8kvvz": {
     "message": "The site's Cloudflare key is gone, so the bucket can't be removed from here. Remove it in R2 on Cloudflare.",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "rgkb7vei": {
+    "message": "delete {name}",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
+  "rhahnd3i": {
+    "message": "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from $10 a month).",
+    "description": "{zone} is a domain, such as example.com.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "rj4mbp5h": {
@@ -3420,10 +4164,24 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "rmh4w09l": {
+    "message": "look up the app",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "rnb4sbbk": {
     "message": "This item no longer exists. It may have been moved or deleted.",
     "files": [
       "src/site/service.ts"
+    ]
+  },
+  "rneacuyv": {
+    "message": "Putting the editor online stopped unexpectedly. Try again.",
+    "description": "\"The editor\" is the hosted copy of this app being put on the internet.",
+    "files": [
+      "src/hosting/errors.ts"
     ]
   },
   "ro0nqfm4": {
@@ -3438,11 +4196,25 @@
       "src/sitebrand/model.ts"
     ]
   },
+  "ro6qe9hd": {
+    "message": "That work outlived the request that started it, so it is no longer done as the person who asked. Do it while the request is being answered.",
+    "description": "Said to a plugin's work that kept running after the request that started it was answered.",
+    "files": [
+      "src/install/caller.ts"
+    ]
+  },
   "rp1ip7cz": {
     "message": "Your account on {product} at {host} now signs in through {provider}.",
     "description": "E-mail to someone whose account was just connected to the identity provider. {product} is the editor's name (Galley), {host} its hostname, {provider} the identity provider's name.",
     "files": [
       "src/install/account-mail.ts"
+    ]
+  },
+  "rpdfnjek": {
+    "message": "Only someone signed in to this editor, or whoever runs it, can do that. Work that runs on its own, such as a plugin reacting to an event, can't publish, change the site's settings or change anything outside the content.",
+    "description": "“This editor” is this app; “whoever runs it” the person who runs its server.",
+    "files": [
+      "src/install/caller.ts"
     ]
   },
   "rqhp86lx": {
@@ -3461,6 +4233,13 @@
     "message": "That email address doesn't look right. It should look like name@example.com.",
     "files": [
       "src/ai/settings.ts"
+    ]
+  },
+  "rry0io5h": {
+    "message": "{label} couldn't make the video. Try again.",
+    "description": "{label} is the name of a video provider, such as Google Veo.",
+    "files": [
+      "src/ai/videos/service.ts"
     ]
   },
   "rtjv6k57": {
@@ -3511,6 +4290,13 @@
       "src/site/service.ts"
     ]
   },
+  "ry3qu5lj": {
+    "message": "make the editor's subnet",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "ryfbd5km": {
     "message": "That upload has to start from the beginning. Add the file again.",
     "files": [
@@ -3529,16 +4315,16 @@
       "src/redirects/service.ts"
     ]
   },
+  "s1l07mq6": {
+    "message": "That sign-in has ended, so this is no longer done as the person who asked. Sign in again and ask again.",
+    "files": [
+      "src/install/caller.ts"
+    ]
+  },
   "s1w438ow": {
     "message": "Wait for the current reply to finish before undoing.",
     "files": [
       "src/ai/runtime.ts"
-    ]
-  },
-  "s345qx8k": {
-    "message": "Another editor is running on this data folder{value1}. {way}{stale}",
-    "files": [
-      "src/install/lock.ts"
     ]
   },
   "s4zx7u3r": {
@@ -3551,6 +4337,13 @@
     "message": "{passwordsOff} A new-password link can't be made.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "s64fiao8": {
+    "message": "Give the service account the roles “{instance}”, “{network}”, “{security}” (IAM & Admin › IAM), then try again.",
+    "description": "{instance}, {network} and {security} are Google Cloud roles' names as its console shows them.",
+    "files": [
+      "src/hosting/gcp-api.ts"
     ]
   },
   "s65lwfc7": {
@@ -3595,14 +4388,9 @@
       "src/site/starter-download.ts"
     ]
   },
-  "sf8r8ake": {
-    "message": "The brand file {brandFile} can't be used because {reason}.",
-    "files": [
-      "../server/src/brand.ts"
-    ]
-  },
   "sfk8qip6": {
-    "message": "Nothing was created: {message}",
+    "message": "Nothing was created: {problem}",
+    "description": "{problem} is a sentence of its own, the first problem the plan listed.",
     "files": [
       "src/hosting/service.ts"
     ]
@@ -3632,6 +4420,13 @@
       "src/site/registry.ts"
     ]
   },
+  "smc2awsm": {
+    "message": "That backup was made by a newer version of {product}. Update this editor, then restore it. {nothingChanged}",
+    "description": "“This editor” is this app.",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
   "snhzh2rc": {
     "message": "“{targetLocale}” isn't a configured language on this site.",
     "files": [
@@ -3642,6 +4437,12 @@
     "message": "Paste the repository's address, for example git@github.com:you/site.git.",
     "files": [
       "src/install/address.ts"
+    ]
+  },
+  "sp1a0z2a": {
+    "message": "Use names on the same domain, like cms.example.com, cms-preview.example.com and cms-live.example.com.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "ssl5gs2f": {
@@ -3728,6 +4529,13 @@
       "src/ai/threads.ts"
     ]
   },
+  "t49abh0s": {
+    "message": "This site's editor at {url} was put online from another computer, so it is managed from there (or from its own Install page).",
+    "description": "{url} is the editor's web address. “Install” is the name of a page in that editor.",
+    "files": [
+      "src/hosting/service.ts"
+    ]
+  },
   "t4qim5bw": {
     "message": "Switch this person off first: someone who signs in through {name} is removed by switching them off, and deleted after that.",
     "files": [
@@ -3747,6 +4555,13 @@
       "../server/src/redirects.ts"
     ]
   },
+  "t7vxp9jr": {
+    "message": "delete the DNS record for {host}",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "t86aeevc": {
     "message": "Links to choose a new password now go to the new address.",
     "files": [
@@ -3759,6 +4574,13 @@
       "src/redirects/service.ts"
     ]
   },
+  "tb1ymue7": {
+    "message": "create the disk",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "tbretyqj": {
     "message": "Move files to the repository first, then to the other store.",
     "files": [
@@ -3766,9 +4588,17 @@
     ]
   },
   "tbx57jyv": {
-    "message": "There's already {value1} called “{value2}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first.",
+    "message": "There's already {what, select, network {a network} subnet {a subnet} firewall {a firewall rule} address {a fixed address} machine {a virtual machine} snapshot {a snapshot} other {something}} called “{name}” in the project “{project}”. Choose another name, or delete it in the Google Cloud console first.",
+    "description": "{name} is the name the person chose for it.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "tcocp1tk": {
+    "message": "reserve the editor's fixed address",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "tcv1ukkn": {
@@ -3831,6 +4661,13 @@
       "src/install/people.ts"
     ]
   },
+  "tlppeoqw": {
+    "message": "read the domain's DNS records",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "tn1x4435": {
     "message": "Choose whether to put the site live or make a preview.",
     "files": [
@@ -3843,6 +4680,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "tq1ac88o": {
+    "message": "{reason} Use the site's public address, or upload an export file.",
+    "description": "{reason} is a sentence of its own: why the address can't be used.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
   "tr9ebsu3": {
     "message": "“{name}” isn't installed on this computer, so the command “{command}” can't run. Install it, or change the command in the site settings.",
     "files": [
@@ -3853,6 +4697,13 @@
     "message": "Choose one of the group colours.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "treyw2ug": {
+    "message": "list the account's tunnels",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "trxgbk27": {
@@ -3915,6 +4766,13 @@
       "src/deploy/service.ts"
     ]
   },
+  "u1j2ytb6": {
+    "message": "{host} took too long to answer. Check your internet connection and try again.",
+    "description": "{host} is the hosting company's name, such as Fly.io or Google Cloud.",
+    "files": [
+      "src/hosting/http.ts"
+    ]
+  },
   "u1seoui6": {
     "message": "Reference images must be PNG, JPG, WebP or GIF files.",
     "files": [
@@ -3955,6 +4813,13 @@
     "message": "That file isn't in the site's media storage any more.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "u9pdst5w": {
+    "message": "read a certificate",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "u9pe3yy5": {
@@ -4018,7 +4883,7 @@
     ]
   },
   "ujotgn2t": {
-    "message": "The editor couldn't take the site{value1}. Choose Check to try again.",
+    "message": "The editor couldn't take the site. Choose Check to try again.",
     "files": [
       "src/hosting/service.ts"
     ]
@@ -4119,10 +4984,24 @@
       "src/site-kit/setup.ts"
     ]
   },
+  "v70msgc6": {
+    "message": "look up the name {name}",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "v7fknvdy": {
     "message": "If this wasn't you, tell an owner of this editor straight away.",
     "files": [
       "src/install/account-mail.ts"
+    ]
+  },
+  "v7gsb1to": {
+    "message": "delete the certificate for {host}",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive. {host} is a web address's host name.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "v9sijh2g": {
@@ -4131,10 +5010,30 @@
       "src/ai/site-settings.ts"
     ]
   },
+  "vb9it439": {
+    "message": "The repository didn't accept the access key, or there's no repository at that address. Check both, then try again.",
+    "files": [
+      "src/install/install.ts"
+    ]
+  },
   "vd8xdlmr": {
     "message": "Plugin settings can't be saved here.",
     "files": [
       "src/plugins/registry.ts"
+    ]
+  },
+  "vdirtz32": {
+    "message": "Your account can change the site's content, but not its code and templates (build mode). Ask an owner or an editor of this editor.",
+    "description": "“Build mode” lets the assistant change the site's code, not just its content. “Owner” and “editor” are account roles; “this editor” is this app.",
+    "files": [
+      "src/install/caller.ts"
+    ]
+  },
+  "vdiyubw5": {
+    "message": "create the tunnel",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "ve71ioeo": {
@@ -4161,6 +5060,13 @@
       "src/install/install.ts"
     ]
   },
+  "vhn42rc9": {
+    "message": "give back an address",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
+    ]
+  },
   "vhvlfhyg": {
     "message": "That file isn't in one of the site's media stores.",
     "files": [
@@ -4183,6 +5089,12 @@
     "message": "This image provider can't work from reference images. Choose another provider, or leave the references out.",
     "files": [
       "src/ai/images/service.ts"
+    ]
+  },
+  "vnmwgnq0": {
+    "message": "The backup couldn't be put back because of an unexpected problem, so the editor was left as it was. Try again.",
+    "files": [
+      "../server/src/ops.ts"
     ]
   },
   "vnojol7k": {
@@ -4219,6 +5131,13 @@
     "message": "This file isn't part of any collection, so it can't be opened as content.",
     "files": [
       "src/content/entries/entries.ts"
+    ]
+  },
+  "vtkhgovt": {
+    "message": "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}}, and the list is full, so the subject this account was linked to can't be remembered as removed. Let some of the removed back first (People, under Removed, or `galley accounts unremove` on the server), then try again.",
+    "description": "“This editor” is this app. “People” and “Removed” are the names of a screen and of a list on it; `galley accounts unremove` is a command, kept as it is.",
+    "files": [
+      "src/install/people.ts"
     ]
   },
   "vtnyxeng": {
@@ -4275,6 +5194,19 @@
       "../server/src/import.ts"
     ]
   },
+  "w53mcybq": {
+    "message": "That folder can't be added.",
+    "files": [
+      "../server/src/multisite.ts"
+    ]
+  },
+  "w58kdgqb": {
+    "message": "list your domains",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "w5uoic4b": {
     "message": "Too many requests. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again.",
     "files": [
@@ -4287,16 +5219,17 @@
       "src/deploy/service.ts"
     ]
   },
-  "w6vftx6r": {
-    "message": "“{value1}” isn't an event this extension declared.",
+  "w6su7ede": {
+    "message": "Keep the password under {max, plural, one {# character} other {# characters}}.",
     "files": [
-      "../server/src/extensions/run.ts"
+      "src/install/password.ts"
     ]
   },
-  "w6vu475o": {
-    "message": "This server can't take its hold on the data folder {home}, so it won't start: {value1} Check that the folder is there and that the server may write to it.",
+  "w6vftx6r": {
+    "message": "“{event}” isn't an event this extension declared.",
+    "description": "{event} is an event's name as the extension's code gave it.",
     "files": [
-      "src/install/lock.ts"
+      "../server/src/extensions/run.ts"
     ]
   },
   "w83znqex": {
@@ -4311,10 +5244,24 @@
       "../server/src/extensions/run.ts"
     ]
   },
+  "wavst1k2": {
+    "message": "That subject is on this editor's list of removed accounts, so it can't be linked. Take it off the list first, on the server with the server stopped: `{command}`.",
+    "description": "“Subject” is the identity provider's id for a person; “this editor” is this app. {command} is a command typed on the server.",
+    "files": [
+      "src/install/people.ts"
+    ]
+  },
   "wbjz30cj": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/deploy.ts"
+    ]
+  },
+  "wcwzyogb": {
+    "message": "Google Cloud couldn't {doing}: “{message}”. Try again in a moment.",
+    "description": "{message} is Google Cloud's own explanation, in English.",
+    "files": [
+      "src/hosting/gcp-api.ts"
     ]
   },
   "wg3g9wn3": {
@@ -4385,7 +5332,7 @@
     ]
   },
   "wqasvs6n": {
-    "message": "The name “{value1}” is taken on Fly.io — app names there are shared by everyone. Choose another name.",
+    "message": "The name “{name}” is taken on Fly.io — app names there are shared by everyone. Choose another name.",
     "files": [
       "src/hosting/fly.ts"
     ]
@@ -4415,7 +5362,8 @@
     ]
   },
   "wx17108p": {
-    "message": "Google Cloud didn't let the key {doing}{value1}.{steps}",
+    "message": "Google Cloud didn't let the key {doing}. {steps}",
+    "description": "{steps} is a sentence of its own.",
     "files": [
       "src/hosting/gcp-api.ts"
     ]
@@ -4475,7 +5423,8 @@
     ]
   },
   "x3qyqa80": {
-    "message": "The site settings have {value1}: {value2}",
+    "message": "The site settings have {count, plural, one {a problem} other {# problems}}: {problems}",
+    "description": "{problems} lists what the settings check found, in English, as it words them (like a field's checks).",
     "files": [
       "../server/src/routes.ts"
     ]
@@ -4508,6 +5457,13 @@
     "message": "Give the author a name of up to 200 characters.",
     "files": [
       "src/ai/settings.ts"
+    ]
+  },
+  "x817elf0": {
+    "message": "stop the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "x8tq0b9k": {
@@ -4582,6 +5538,13 @@
       "../server/src/ops.ts"
     ]
   },
+  "xf09r2da": {
+    "message": "{reason} Add an application password, or upload an export file instead.",
+    "description": "{reason} is a sentence of its own: what the WordPress site doesn't allow.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
   "xf4mntx9": {
     "message": "The site isn't connected to Cloudflare Images.",
     "files": [
@@ -4606,6 +5569,13 @@
       "src/forms/net.ts"
     ]
   },
+  "xjormowo": {
+    "message": "read the virtual machine",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "xkjwjb7k": {
     "message": "The site's vercel.json doesn't hold a set of settings, so its redirects can't go online. Fix the file, then try again. Nothing was uploaded.",
     "files": [
@@ -4623,6 +5593,13 @@
     "description": "E-mail to the address an account had before its e-mail was changed. {product} is the editor's name (Galley), {host} its hostname.",
     "files": [
       "src/install/account-mail.ts"
+    ]
+  },
+  "xmrwk60a": {
+    "message": "{host} isn't on {zone}, like the editor's address: all three need the same domain.",
+    "description": "{host} is a web address, such as cms-preview.example.com; {zone} its domain, such as example.com.",
+    "files": [
+      "src/hosting/cloudflare.ts"
     ]
   },
   "xo7fh9ta": {
@@ -4661,6 +5638,18 @@
       "../server/src/extensions/mount.ts"
     ]
   },
+  "y030q31f": {
+    "message": "Cloudflare didn't let the access key {doing}. Check the key's permissions on Cloudflare (My Profile › API Tokens), then try again.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
+  "y25fplhl": {
+    "message": "That address doesn't answer the way a WordPress site does. Check it, or upload an export file if it is WordPress behind a login.",
+    "files": [
+      "../server/src/import.ts"
+    ]
+  },
   "y2ieukz4": {
     "message": "That's more redirects than one list can hold here (200,000).",
     "files": [
@@ -4677,12 +5666,6 @@
     "message": "That isn't a folder.",
     "files": [
       "../server/src/fs-list.ts"
-    ]
-  },
-  "y5e046o6": {
-    "message": "There's no way to upgrade a data folder from layout {version}.",
-    "files": [
-      "src/install/migrate.ts"
     ]
   },
   "y9f5k5td": {
@@ -4763,6 +5746,12 @@
       "src/hosting/fly.ts"
     ]
   },
+  "yj9u3800": {
+    "message": "Choose a password.",
+    "files": [
+      "src/install/password.ts"
+    ]
+  },
   "yjs5eppb": {
     "message": "A backup is being put back right now. Wait for that to finish.",
     "files": [
@@ -4775,10 +5764,24 @@
       "src/workspace/media.ts"
     ]
   },
+  "ylhbi44j": {
+    "message": "{label} couldn't be searched just now. Try again in a moment.",
+    "description": "{label} is the name of a plugin's list of values.",
+    "files": [
+      "../server/src/data-sources.ts"
+    ]
+  },
   "ymj6i000": {
     "message": "That starter couldn't be found.",
     "files": [
       "src/workspace/scaffold.ts"
+    ]
+  },
+  "ymmnxkqp": {
+    "message": "It couldn't be started.",
+    "description": "“It” is the rebuild of one imported page by the assistant.",
+    "files": [
+      "../server/src/import.ts"
     ]
   },
   "yo1xx987": {
@@ -4815,6 +5818,13 @@
     "message": "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web (its REST API is switched off or blocked, often by a security plugin). {exportFileRoute}",
     "files": [
       "../import-wordpress/src/source/rest.ts"
+    ]
+  },
+  "yukm4py4": {
+    "message": "check what the key may do",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
     ]
   },
   "yus28qv1": {
@@ -4857,6 +5867,13 @@
     "message": "Vercel is asking for a pause — accounts can only upload so much each day. Wait a while, then try again. Nothing on the live site changed.",
     "files": [
       "src/deploy/vercel.ts"
+    ]
+  },
+  "z49i3tg9": {
+    "message": "delete the app",
+    "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/fly.ts"
     ]
   },
   "z5ig59ga": {
@@ -4937,10 +5954,23 @@
       "src/sitebrand/service.ts"
     ]
   },
+  "zfykgae1": {
+    "message": "On Cloudflare, open My Profile › API Tokens, edit the key and add Zone › Zone › Read under Permissions.",
+    "files": [
+      "src/hosting/cloudflare-api.ts"
+    ]
+  },
   "zhc1wbop": {
     "message": "Give the publishing name, up to 200 characters.",
     "files": [
       "src/install/install.ts"
+    ]
+  },
+  "zhhl5x9w": {
+    "message": "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor.",
+    "description": "“Build mode” lets the assistant change the site's code, not just its content. “Owner” and “editor” are account roles; “this editor” is this app.",
+    "files": [
+      "src/install/route-access.ts"
     ]
   },
   "zi2wde10": {
@@ -4967,6 +5997,12 @@
       "src/hosting/service.ts"
     ]
   },
+  "zlgf2b0t": {
+    "message": "That passphrase doesn't open this backup. Check it (capitals count) and try again. {nothingChanged}",
+    "files": [
+      "src/install/backup.ts"
+    ]
+  },
   "zlgv9hpb": {
     "message": "That password isn't right. Check it and try again.",
     "description": "Sign-in refused for the owner who has no e-mail yet, who signs in with a password alone.",
@@ -4987,7 +6023,8 @@
     ]
   },
   "znz231tf": {
-    "message": "This editor remembers at most {value1} removed accounts that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead.",
+    "message": "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}} that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead.",
+    "description": "“This editor” is this app.",
     "files": [
       "src/install/people.ts"
     ]
@@ -5004,6 +6041,20 @@
       "src/site/service.ts"
     ]
   },
+  "zrjwq32g": {
+    "message": "{label} sent a kind of video the media library can't keep (unknown). Only MP4 videos can be added.",
+    "description": "{label} is the name of a video provider, such as Google Veo.",
+    "files": [
+      "src/ai/videos/service.ts"
+    ]
+  },
+  "zu9zqof3": {
+    "message": "move the editor to the new version",
+    "description": "A step, after “Google Cloud couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/gcp.ts"
+    ]
+  },
   "zueu0slx": {
     "message": "That isn't your current password.",
     "files": [
@@ -5016,6 +6067,13 @@
       "src/workspace/workspace.ts"
     ]
   },
+  "zvj3o0pj": {
+    "message": "set where the tunnel sends the three names",
+    "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
+    "files": [
+      "src/hosting/cloudflare.ts"
+    ]
+  },
   "zw8fa28c": {
     "message": "{passwordsOff} Linking an account is done on the server: `galley accounts link`.",
     "files": [
@@ -5023,7 +6081,7 @@
     ]
   },
   "zy8rq3ki": {
-    "message": "That file is too large. Media files can be up to {value1}.",
+    "message": "That file is too large. Media files can be up to {megabytes} MB.",
     "files": [
       "../server/src/data-url.ts"
     ]

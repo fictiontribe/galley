@@ -51,6 +51,7 @@ import { handOffToken, routes, type RouteContext } from "./routes";
 import { fileResponse, notBuiltPage, resolveStatic } from "./static";
 import { themeScript } from "./themes-routes";
 import type { AppOptions, Services } from "./types";
+import { speak } from "@galley/core/messages";
 import { inRequestLanguage } from "./language";
 import { callerOf, personFromCookie, settleCaller } from "./who";
 import { say } from "@galley/core";
@@ -415,7 +416,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
 
       app.on(method, path, requireLevel(ROUTE_ACCESS[key] as AccessLevel), async (c) => {
         if (!(await services.registry.get(c.req.param("siteId") ?? ""))) return c.json(errorBody("not-found", say({ id: "ru4tspnz", defaultMessage: "That site isn't open here. Open it again from the Sites screen." })), 404);
-        return c.json({ state: "error", url: null, baselineUrl: null, baselineSource: null, log: [], detail } satisfies PreviewStatus);
+        return c.json({ state: "error", url: null, baselineUrl: null, baselineSource: null, log: [], detail: speak(detail) } satisfies PreviewStatus);
       });
       continue;
     }

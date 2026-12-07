@@ -194,7 +194,8 @@ export function createMockServer(options: MockServerOptions): MockServer {
     if (person && rules && !rules.roleMayCall(person.role, route.key)) {
       entry.refused = true;
       // Exactly the real server's refusal (app.ts): the status, the shape, the code and the sentence.
-      return json(403, errorBody("forbidden", rules.ROLE_REFUSAL));
+      // The refusal is a message (core messages/said.ts) without values: its English is as written.
+      return json(403, errorBody("forbidden", rules.ROLE_REFUSAL.kind === "english" ? rules.ROLE_REFUSAL.text : rules.ROLE_REFUSAL.defaultMessage));
     }
 
     const params: Record<string, string> = {};

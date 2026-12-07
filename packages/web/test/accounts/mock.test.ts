@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { BUILD_MODE_LEVEL, ROLE_REFUSAL, SITE_SETTINGS_LEVEL } from "@galley/core/install/route-access";
+import { englishOf } from "@galley/core/messages/said";
 import { roleMay } from "@galley/core/install/accounts";
 import { createMockServer, type MockServer } from "../../mock/server.ts";
 import { BUILD_MODE_REFUSAL, OWN_EMAIL_REFUSAL, SITE_SETTINGS_REFUSAL } from "../../mock/accounts.ts";
@@ -23,7 +24,7 @@ describe("the hosted mock with accounts", () => {
     const publish = await call(server, "POST", `/api/sites/${siteId}/publish`, {});
     expect(publish.status).toBe(403);
     // The real server's refusal to the letter (server app.ts answers with the same sentence from the same table): status, shape, code.
-    expect(publish.json).toEqual({ error: { code: "forbidden", message: ROLE_REFUSAL } });
+    expect(publish.json).toEqual({ error: { code: "forbidden", message: englishOf(ROLE_REFUSAL) } });
     expect((await call(server, "GET", `/api/sites/${siteId}/inbox`)).status).toBe(403);
     expect((await call(server, "GET", "/api/install")).status).toBe(403);
     expect(server.log.filter((entry) => entry.refused).map((entry) => entry.path)).toEqual([`/api/sites/${siteId}/publish`, `/api/sites/${siteId}/inbox`, "/api/install"]);

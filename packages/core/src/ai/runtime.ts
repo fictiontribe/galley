@@ -35,7 +35,7 @@ import { hashText, summaryOf, ThreadStore, titleFrom, type StoredImageRef, type 
 import { buildToolNames, offeredBuildToolNames } from "./tools/index";
 import { BUILD_MODE_REFUSAL, callerMay, currentScope, requireBuildMode, requireLevel } from "../install/caller";
 import type { SiteActor } from "../site/service";
-import { BUILD_MODE_LEVEL, UNDO_BUILD_REFUSAL } from "../install/route-access";
+import { BUILD_MODE_LEVEL, UNDO_BUILD_REFUSAL, UNDO_BUILD_REFUSED } from "../install/route-access";
 import { siteBrandInstructions } from "../sitebrand/tools";
 import { plural } from "./tools/labels";
 import type { ToolContext } from "./tools/types";
@@ -642,7 +642,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
         );
       }
       // Putting a build-mode reply's files back is changing the site's code: the same level as making the change.
-      if (entry.mode === "build") requireLevel(BUILD_MODE_LEVEL, UNDO_BUILD_REFUSAL);
+      if (entry.mode === "build") requireLevel(BUILD_MODE_LEVEL, UNDO_BUILD_REFUSED);
       if (undoing.has(entry)) throw new GalleyError("busy", say({ id: "syjd7o1k", defaultMessage: "That reply is being undone already." }), turnId);
       // Found again by itself once it has run: a reply held or let go meanwhile shifts the list, never what is taken off it.
       undoing.add(entry);
