@@ -3,7 +3,7 @@ import type { FormDefinition } from "@galley/core/kit";
 import { defaultField, kindOfField, PALETTE } from "@/features/forms/logic/fieldTypes";
 import { addStepOps, fieldsOnStep, insertFieldsOps, moveToStepOps, removeStepOps, renameFieldOps, renameStepOps, stepCount, stepTitles, widthOps } from "@/features/forms/logic/fieldOps";
 import { cleanName, idFollowingLabel, nameFromLabel, uniqueName } from "@/features/forms/logic/names";
-import { missingTracking, trackingFields } from "@/features/forms/logic/tracking";
+import { describeAutofill, missingTracking, trackingFields } from "@/features/forms/logic/tracking";
 import { optionsFromLines } from "@/features/forms/logic/options";
 import { slotsOf, structureOf } from "@/features/forms/logic/structure";
 import { FORM_STARTERS } from "@/features/forms/logic/starters";
@@ -181,5 +181,20 @@ describe("starting points", () => {
       const ids = starter.form.fields.map((field) => field.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+});
+
+describe("how a hidden field is filled, in words", () => {
+  it("says each source as the old English did, hyphenated sources included", () => {
+    expect(describeAutofill({})).toBeNull();
+    expect(describeAutofill({ autofill: { from: "page-url" } })).toBe("Filled from the page address");
+    expect(describeAutofill({ autofill: { from: "page-title" } })).toBe("Filled from the page title");
+    expect(describeAutofill({ autofill: { from: "referrer" } })).toBe("Filled from the page the visitor came from");
+    expect(describeAutofill({ autofill: { from: "query", key: "ref" } })).toBe("Filled from the page address (ref)");
+    expect(describeAutofill({ autofill: { from: "cookie", key: "_ga" } })).toBe("Filled from a cookie (_ga)");
+    expect(describeAutofill({ autofill: { from: "utm", key: "utm_source", touch: "first" } })).toBe("Filled from the campaign link (utm_source, first visit)");
+    expect(describeAutofill({ autofill: { from: "utm" } })).toBe("Filled from the campaign link (latest visit)");
+    // A key only counts where the source has one.
+    expect(describeAutofill({ autofill: { from: "page-url", key: "ignored" } })).toBe("Filled from the page address");
   });
 });

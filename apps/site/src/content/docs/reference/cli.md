@@ -147,6 +147,15 @@ that thing yet, so what someone later changes in the app sticks)
   GALLEY_SITE_BRANCH        Default: the repository's own default branch
   GALLEY_SITE_FOLDER        The folder inside the repository that holds the site (e.g. apps/site)
   GALLEY_SITE_STARTER       Send this starter to an empty repository instead
+  GALLEY_SITE_STARTER_LOOK  The starter's look, and GALLEY_SITE_STARTER_NAME its name
+  GALLEY_MIRROR_DIR         Where the editor keeps its own copy of the site's repository,
+                            outside the data folder (required with GALLEY_SITE_TOKEN_COMMAND)
+  GALLEY_SITE_REPOSITORY_REPIN  The pinned address, to keep it when the record differs
+  GALLEY_SITE_TOKEN_COMMAND A program that prints an access token when one is needed,
+                            for tokens that expire: ["/path", "arg", …] or one path
+                            (environment only; not with GALLEY_SITE_TOKEN)
+  GALLEY_SITE_TOKEN_COMMAND_ENV   Variables only that program gets (its credential)
+  GALLEY_SITE_TOKEN_COMMAND_HOME  That program's home folder (default /nonexistent)
   GALLEY_AUTHOR_NAME        The name and e-mail every publish is recorded with
   GALLEY_AUTHOR_EMAIL
   GALLEY_SITE_LIVE_URL      The site's live address

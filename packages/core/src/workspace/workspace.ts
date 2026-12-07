@@ -26,7 +26,7 @@ import { buildChangeSet, buildDiff, readBaseBlob, readStatus, type ChangeContext
 import { SITE_CLOSED } from "./closed";
 import { CheckpointManager, type WorkspaceCheckpoint } from "./checkpoint";
 import { atomicWrite, bytesEqual, hashContent, isTempFile, listWithoutGit, readIfExists, toBytes } from "./files";
-import { git as createGit, splitNul, type Git, type RepoInfo } from "./git";
+import { git as createGit, siteRemoteFor, splitNul, type Git, type RepoInfo } from "./git";
 import { resolveContained, type ResolvedPath, normalizeRepoPath } from "./paths";
 import { deniedReason, mayBeShown, writeRefusal } from "./policy";
 import * as publishing from "./publish";
@@ -288,7 +288,15 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
   /** One look at the code host, with no save lock held. Whoever asks while it is going gets the same look. */
   function sharedLook(): Promise<publishing.Look | null> {
-    looking ??= turn(() => quietGit(() => publishing.look(host)))
+    // Through a hosted install's own copy of the repository (git.ts), a look takes the copy's turn, not the site's:
+    // it isn't held back while a publish runs the site's hooks, and it never moves anything but the record of the code
+    // host. Like every turn, it is refused once the site is closing; and `dispose` waits for one in flight, so that
+    // nothing is handed into the site's folder after it is let go (a restore puts other files there).
+    const take = siteRemoteFor(root)
+      ? <T>(task: () => Promise<T>) => (closedForWrites ? Promise.reject(new GalleyError("forbidden", SITE_CLOSED)) : task())
+      : turn;
+
+    looking ??= take(() => quietGit(() => publishing.look(host)))
       .then((look) => {
         if (look) heard(look);
         return look;
@@ -939,7 +947,8 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     async dispose() {
       closedForWrites = true;
       // What was already running ends first (what was waiting is refused): once this resolves, nothing more lands.
-      await Promise.all([saveLock(async () => undefined), turnLock(async () => undefined)]);
+      // A look through the copy holds no turn of the site's, so it is waited for by itself.
+      await Promise.all([saveLock(async () => undefined), turnLock(async () => undefined), looking?.catch(() => undefined)]);
       disposed = true;
       watcher?.close();
       watcher = null;

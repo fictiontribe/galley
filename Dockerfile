@@ -68,6 +68,9 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 # deploy key. tini: PID 1 that forwards the stop signal and reaps the
 # preview's children. corepack: sites that pin pnpm or yarn get it on first
 # use. (setpriv, which the entrypoint drops root with, is part of the base image.)
+# /mirror: where GALLEY_MIRROR_DIR points in the compose files, the editor's own
+# copy of the site's repository, outside the data folder (a volume mounted there
+# takes its owner and mode over).
 # /run/galley: a folder for GALLEY_SOCKET, the server's own (a named volume
 # mounted there takes this over), which the proxy's container reaches as group
 # node — see GALLEY_SOCKET_MODE below.
@@ -76,6 +79,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && corepack enable \
  && mkdir -p /data && chown node:node /data \
+ && mkdir -p /mirror && chown node:node /mirror && chmod 700 /mirror \
  && mkdir -p /run/galley && chown node:node /run/galley && chmod 750 /run/galley
 
 # NODE_ENV stays unset on purpose: the site's framework usually sits in its

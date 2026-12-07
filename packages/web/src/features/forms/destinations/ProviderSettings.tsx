@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { FieldPath, JsonValue } from "@galley/core/types";
 import type { FormProviderInfo } from "@galley/core/kit";
 import { settingText } from "../logic/json";
@@ -14,6 +15,7 @@ export interface ProviderSettingsProps {
 
 /** A provider's or integration's settings, drawn from the catalogue: labels, examples, required marks, checked as they're filled in. */
 export function ProviderSettings({ path, specs, values }: ProviderSettingsProps) {
+  const intl = useIntl();
   const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
   return (
     <div className="kit-settings" onBlur={(event) => {
@@ -29,7 +31,13 @@ export function ProviderSettings({ path, specs, values }: ProviderSettingsProps)
             <BoundText
               path={[...path, spec.key]}
               label={spec.label}
-              aside={spec.required ? <span className="kit-required">Required</span> : <span className="g-faint">Optional</span>}
+              aside={
+                spec.required ? (
+                  <span className="kit-required">{/* i18n: Forms and Scripts: beside a destination's or script's setting that must be filled in. Short. */ intl.formatMessage({ id: "w8ldaw5g", defaultMessage: "Required" })}</span>
+                ) : (
+                  <span className="g-faint">{/* i18n: Forms and Scripts: beside a destination's or script's setting that may be left empty. Short. */ intl.formatMessage({ id: "fnk0vv9s", defaultMessage: "Optional" })}</span>
+                )
+              }
               placeholder={spec.placeholder}
               hint={problem ? undefined : spec.help}
               error={problem}

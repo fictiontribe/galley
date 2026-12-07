@@ -15,9 +15,9 @@ describe("redirect words", () => {
   });
 
   it("say a wildcard as “everything under”, never as a splat", () => {
-    expect(oldAddressParts("/blog/*")).toEqual({ lead: "Everything under", path: "/blog/" });
-    expect(oldAddressParts("/about/")).toEqual({ lead: null, path: "/about/" });
-    expect(newAddressParts("/journal/:splat")).toEqual({ path: "/journal/", tail: "+ the rest of the address" });
+    expect(oldAddressParts("/blog/*")).toEqual({ wildcard: true, path: "/blog/" });
+    expect(oldAddressParts("/about/")).toEqual({ wildcard: false, path: "/about/" });
+    expect(newAddressParts("/journal/:splat")).toEqual({ path: "/journal/", rest: true });
   });
 
   it("permanent and temporary", () => {

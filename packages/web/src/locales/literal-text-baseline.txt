@@ -6,9 +6,5 @@
 src/additions 1
 src/features 1
 src/features/accounts 232
-src/features/forms 705
 src/features/hosting 189
-src/features/inbox 162
 src/features/install 225
-src/features/redirects 287
-src/features/scripts 135
