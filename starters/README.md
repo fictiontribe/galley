@@ -208,6 +208,7 @@ wizard and in `galley starters`: `package.json`, `starter.json`,
 `galley.config.json` and the pictures `preview` and the looks name. Use
 it for a starter that would push the package past its size limit
 (RELEASING.md, "How the starters travel"); offline, it can't be used.
+Sarking (`astro-blog`) and the storefront (`astro-storefront`) use it.
 
 ## 7. `CONTENT-GUIDE.md`
 

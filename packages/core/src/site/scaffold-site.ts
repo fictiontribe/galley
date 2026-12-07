@@ -113,8 +113,8 @@ export async function scaffoldSite(input: ScaffoldSiteInput): Promise<void> {
   if (look && (!look.file || !manifest.tokens)) {
     throw new GalleyError("invalid", `The look “${look.label}” can't be applied: the starter doesn't say which file holds its colours.`, look.id);
   }
-  // "Ferrow — B2B software" is "the Ferrow starter" in a sentence.
-  const name = (manifest.name ?? basename(input.starterDir)).split(" — ")[0]!.trim();
+  // Two starters are both Caddow, so the words after the dash are what tell them apart: "the Caddow storefront starter".
+  const name = (manifest.name ?? basename(input.starterDir)).split(" — ").join(" ").trim();
 
   await withFullStarter(input.starterDir, { name, ...(input.env ? { env: input.env } : {}), ...(input.onDownload ? { onDownload: input.onDownload } : {}) }, (starterDir) => scaffoldFromStarter({
     starterDir,
