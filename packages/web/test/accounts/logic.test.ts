@@ -9,7 +9,7 @@ import { codeFromHash, completeKind, emailProblem, initials, linkKindAt, loginBo
 
 function meta(role: AccountRole | null, mode: "local" | "hosted" = "hosted"): MetaInfo {
   const account: AccountSession | undefined = role
-    ? { id: "a1", name: "Sam", email: "sam@example.com", role, createdAt: "2026-01-01T00:00:00Z", lastSeenAt: null, disabled: false, access: ROLE_ACCESS[role] }
+    ? { id: "a1", name: "Sam", email: "sam@example.com", role, createdAt: "2026-01-01T00:00:00Z", lastSeenAt: null, disabled: false, access: ROLE_ACCESS[role], language: null }
     : undefined;
   return { mode, authenticated: true, account } as unknown as MetaInfo;
 }

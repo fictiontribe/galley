@@ -2,10 +2,12 @@
  * The Sites screen's and the switcher's pure logic: what needs attention, the
  * order sites are shown in, search and filters, grouping, switcher ranking,
  * the ⌘1…⌘9 sites, and each site's remembered place. No React, no fetching —
- * everything here is unit-tested.
+ * everything here is unit-tested. Words come from the app's current language
+ * (lib/intl).
  */
+import type { IntlShape } from "react-intl";
 import type { SiteGroup, SiteSummary } from "@galley/core/types";
-import { plural } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 
 // ── sites that share a name ──────────────────────────────────────────────
 
@@ -55,47 +57,103 @@ export interface AttentionChip {
   attention: boolean;
 }
 
-/** "1 change", "3 changes" — the voice guide's plurals. */
-export function counted(value: number, one: string, many = plural(one)): string {
-  return `${value.toLocaleString()} ${value === 1 ? one : many}`;
-}
+/** What a site is waiting on, before any words: sorting and filtering read only this, so they never format a message. */
+type Waiting =
+  | { kind: "missing" }
+  | { kind: "unsent" | "notLive" | "unread" | "changes"; count: number }
+  | { kind: "preview"; running: boolean };
+
+const TONE: Record<ChipKind, ChipTone> = { missing: "warning", unsent: "warning", notLive: "info", unread: "accent", changes: "change", preview: "success" };
+const NEEDS_ATTENTION: Record<ChipKind, boolean> = { missing: true, unsent: true, notLive: true, unread: true, changes: false, preview: false };
 
 /** What the site is waiting on, most urgent first. */
-export function attentionChips(site: SiteSummary): AttentionChip[] {
-  const chips: AttentionChip[] = [];
+function waitingOn(site: SiteSummary): Waiting[] {
+  if (site.missing) return [{ kind: "missing" }];
   const facts = site.facts;
+  const waiting: Waiting[] = [];
+  if (facts && facts.unsent > 0) waiting.push({ kind: "unsent", count: facts.unsent });
+  if (facts && facts.notLive !== null && facts.notLive > 0) waiting.push({ kind: "notLive", count: facts.notLive });
+  if (facts && facts.unread > 0) waiting.push({ kind: "unread", count: facts.unread });
+  if (site.pendingChanges > 0) waiting.push({ kind: "changes", count: site.pendingChanges });
+  if (site.previewState === "ready" || site.previewState === "starting" || site.previewState === "installing") waiting.push({ kind: "preview", running: site.previewState === "ready" });
+  return waiting;
+}
 
-  if (site.missing) {
-    chips.push({ kind: "missing", label: "Folder missing", title: "The site’s folder was moved or renamed. Nothing was deleted.", tone: "warning", attention: true });
-    return chips;
+/** The chip's words, in the language the app shows. */
+function chipWords(waiting: Waiting, intl: IntlShape): Pick<AttentionChip, "label" | "title"> {
+  switch (waiting.kind) {
+    case "missing":
+      return {
+        label: intl.formatMessage({ id: "pjg6u3b8", defaultMessage: "Folder missing", description: "Chip on a site in the Sites list and switcher: the site's folder isn't where it was." }),
+        title: intl.formatMessage({ id: "np5zlo85", defaultMessage: "The site’s folder was moved or renamed. Nothing was deleted.", description: "Tooltip of the Folder missing chip on a site." }),
+      };
+    case "unsent":
+      return {
+        label: intl.formatMessage(
+          { id: "i38gl5yw", defaultMessage: "{count, plural, one {# version not sent} other {# versions not sent}}", description: "Chip on a site: versions published in Galley but not yet sent to the site's host." },
+          { count: waiting.count },
+        ),
+        title: intl.formatMessage(
+          { id: "rmb1rmgr", defaultMessage: "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}", description: "Tooltip of the chip counting versions not sent to the site's host." },
+          { count: waiting.count },
+        ),
+      };
+    case "notLive":
+      return {
+        label: intl.formatMessage(
+          { id: "qxyngf5k", defaultMessage: "{count, plural, one {# version not live} other {# versions not live}}", description: "Chip on a site: published versions not yet put online." },
+          { count: waiting.count },
+        ),
+        title: intl.formatMessage(
+          { id: "uqmomm2u", defaultMessage: "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}", description: "Tooltip of the chip counting published versions not yet online." },
+          { count: waiting.count },
+        ),
+      };
+    case "unread":
+      return {
+        label: intl.formatMessage({ id: "c7g43m8g", defaultMessage: "{count, plural, other {# unread}}", description: "Chip on a site: form submissions not read yet, counted." }, { count: waiting.count }),
+        title: intl.formatMessage(
+          { id: "sgswqv74", defaultMessage: "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}", description: "Tooltip of the chip counting unread form submissions." },
+          { count: waiting.count },
+        ),
+      };
+    case "changes":
+      return {
+        label: intl.formatMessage({ id: "lsdyz28y", defaultMessage: "{count, plural, one {# change} other {# changes}}", description: "Chip on a site: changes waiting to be published, counted." }, { count: waiting.count }),
+        title: intl.formatMessage(
+          { id: "yegdwk70", defaultMessage: "{count, plural, one {# change waiting to be published.} other {# changes waiting to be published.}}", description: "Tooltip of the chip counting changes waiting to be published (in Proof)." },
+          { count: waiting.count },
+        ),
+      };
+    case "preview":
+      return {
+        label: waiting.running
+          ? intl.formatMessage({ id: "byu1ukb9", defaultMessage: "Preview running", description: "Chip on a site: its preview (the site's own dev server) is running on this computer." })
+          : intl.formatMessage({ id: "z64x7nv8", defaultMessage: "Preview starting", description: "Chip on a site: its preview (the site's own dev server) is starting on this computer." }),
+        title: intl.formatMessage({ id: "kaesbvy1", defaultMessage: "This site’s preview is running on this computer.", description: "Tooltip of the Preview running or Preview starting chip on a site." }),
+      };
+    default: {
+      const unknown: never = waiting;
+      return unknown;
+    }
   }
-  if (facts && facts.unsent > 0) {
-    chips.push({ kind: "unsent", label: counted(facts.unsent, "version") + " not sent", title: `${counted(facts.unsent, "version")} published here but not sent to the site’s host yet.`, tone: "warning", attention: true });
-  }
-  if (facts && facts.notLive !== null && facts.notLive > 0) {
-    chips.push({ kind: "notLive", label: `${counted(facts.notLive, "version")} not live`, title: `${counted(facts.notLive, "published version")} not put online yet.`, tone: "info", attention: true });
-  }
-  if (facts && facts.unread > 0) {
-    chips.push({ kind: "unread", label: `${facts.unread.toLocaleString()} unread`, title: `${counted(facts.unread, "form submission")} not read yet.`, tone: "accent", attention: true });
-  }
-  if (site.pendingChanges > 0) {
-    chips.push({ kind: "changes", label: counted(site.pendingChanges, "change"), title: `${counted(site.pendingChanges, "change")} waiting to be published.`, tone: "change", attention: false });
-  }
-  if (site.previewState === "ready" || site.previewState === "starting" || site.previewState === "installing") {
-    chips.push({ kind: "preview", label: site.previewState === "ready" ? "Preview running" : "Preview starting", title: "This site’s preview is running on this computer.", tone: "success", attention: false });
-  }
-  return chips;
+}
+
+/** What the site is waiting on, most urgent first, in words. */
+export function attentionChips(site: SiteSummary): AttentionChip[] {
+  const intl = currentIntl();
+  return waitingOn(site).map((waiting) => ({ kind: waiting.kind, tone: TONE[waiting.kind], attention: NEEDS_ATTENTION[waiting.kind], ...chipWords(waiting, intl) }));
 }
 
 const WEIGHT: Record<ChipKind, number> = { missing: 2000, unsent: 400, notLive: 300, unread: 200, changes: 100, preview: 0 };
 
 /** Higher is more urgent; 0 means nothing is waiting. Sorts sites, so changes count here though they aren't attention. */
 export function attentionScore(site: SiteSummary): number {
-  return attentionChips(site).reduce((score, chip) => score + WEIGHT[chip.kind], 0);
+  return waitingOn(site).reduce((score, waiting) => score + WEIGHT[waiting.kind], 0);
 }
 
 export function needsAttention(site: SiteSummary): boolean {
-  return attentionChips(site).some((chip) => chip.attention);
+  return waitingOn(site).some((waiting) => NEEDS_ATTENTION[waiting.kind]);
 }
 
 /** The status bar's count: the site open is left out, since its own screens already say what it waits on. */

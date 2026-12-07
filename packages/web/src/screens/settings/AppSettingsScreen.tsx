@@ -22,6 +22,7 @@ import { useSavedMark } from "./SavedMark";
 import { refreshThemes, useServerThemes, useThemeList } from "@/app/look";
 import { ThemeField } from "@/features/themes/ThemeField";
 import { VideoSettingsSection } from "@/features/media/video/VideoSettingsSection";
+import { InstallLanguageSection, LanguageSection } from "@/features/language/LanguageField";
 import { imageModelFacts, modelOptionLabel } from "@/features/media/video/cost";
 
 const SECTIONS = [
@@ -31,6 +32,7 @@ const SECTIONS = [
   { id: "search-data", label: "Search data" },
   { id: "you", label: "You" },
   { id: "appearance", label: "Theme and appearance" },
+  { id: "language", label: "Language" },
   { id: "previews", label: "Previews" },
   { id: "usage", label: "Usage" },
 ] as const;
@@ -893,6 +895,8 @@ export function AppSettingsScreen() {
                 <SearchDataSettingsSection settings={settings.data} />
                 <YouSection settings={settings.data} />
                 <AppearanceSection settings={settings.data} />
+                {/* On a hosted install each person chooses their own in Your account; this is the default for those who haven't. */}
+                {hosted ? <InstallLanguageSection settings={settings.data} /> : <LanguageSection />}
                 {install ? null : <PreviewsSection settings={settings.data} />}
                 <UsageSection />
               </>

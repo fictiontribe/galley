@@ -1,4 +1,5 @@
 import { useState, type DragEvent, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { SiteGroup, SiteSummary } from "@galley/core/types";
 import { relativeTime } from "@/lib/format";
@@ -6,7 +7,7 @@ import { useMeta } from "@/lib/stores/meta";
 import { usePreview } from "@/lib/stores/preview";
 import { Icon, Menu, Tag, cx, type MenuItem } from "@/ui";
 import { fileSite, inDesktop, openInNewWindow, revealInFinder, siteTarget } from "@/features/sites/actions";
-import { counted, needsAttention, type SiteSection } from "@/features/sites/logic";
+import { needsAttention, type SiteSection } from "@/features/sites/logic";
 import { AttentionChips, Glyph, GroupDot, SiteThumb, hostOf } from "@/features/sites/parts";
 import { useTwinLine } from "@/features/sites/store";
 
@@ -227,6 +228,7 @@ export function GroupSection({
   /** No groups to tell apart: the sites without a heading over them. */
   headless?: boolean;
 }) {
+  const intl = useIntl();
   const [over, setOver] = useState(false);
   const group = section.group;
   const collapsed = Boolean(group?.collapsed);
@@ -286,8 +288,17 @@ export function GroupSection({
           )}
           <GroupDot group={group} />
           <h2 className="sites-section__title">{title}</h2>
-          <span className="sites-section__count">{counted(section.sites.length, "site")}</span>
-          {section.attention > 0 ? <span className="sites-section__attention">{section.attention} {section.attention === 1 ? "needs" : "need"} attention</span> : null}
+          <span className="sites-section__count">
+            {intl.formatMessage({ id: "jqq0hm4j", defaultMessage: "{count, plural, one {# site} other {# sites}}", description: "How many sites a group on the Sites screen holds, beside its name." }, { count: section.sites.length })}
+          </span>
+          {section.attention > 0 ? (
+            <span className="sites-section__attention">
+              {intl.formatMessage(
+                { id: "icnzqcaf", defaultMessage: "{count, plural, one {# needs attention} other {# need attention}}", description: "Beside a group's site count on the Sites screen: how many of its sites have something waiting." },
+                { count: section.attention },
+              )}
+            </span>
+          ) : null}
           <span className="g-toolbar__spacer" />
           {group && groupActions ? (
             <Menu

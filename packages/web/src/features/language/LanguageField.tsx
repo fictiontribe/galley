@@ -1,0 +1,138 @@
+/**
+ * The Language settings: which language the app's own screens are in. The
+ * person's own choice is in App settings in local mode (the computer's one
+ * setting) and in Your account for everyone on a hosted install; a hosted
+ * install's default, for people who haven't chosen, is in its App settings.
+ * Not a site's content languages: those are features/i18n.
+ */
+import { useState } from "react";
+import { useIntl } from "react-intl";
+import type { Settings } from "@galley/core/types";
+import { chooseInstallLanguage, chooseLanguage, pseudoOfferedHere } from "@/app/language";
+import { errorShape } from "@/lib/api";
+import { message } from "@/lib/intl";
+import { LANGUAGE_NAMES, PSEUDO_LANGUAGE, isAppLanguage, languageOptions, resolveLanguage, type AppLanguage } from "@/lib/language";
+import { useMeta } from "@/lib/stores/meta";
+import { notify } from "@/lib/stores/toasts";
+import { useUi } from "@/lib/stores/ui";
+import { Field, Select, type SelectOption } from "@/ui";
+import { Section } from "@/features/accounts/parts";
+import { useSavedMark } from "@/screens/settings/SavedMark";
+
+/** The select's value for "no choice": what comes next in line decides (lib/language.ts `resolveLanguage`). */
+const UNCHOSEN = "";
+
+/** The select's value, read back: a listed language, or none chosen. */
+function chosenFrom(value: string): AppLanguage | null {
+  return isAppLanguage(value) ? value : null;
+}
+
+/** "No choice" first, then each language in its own words, never translated, so someone who can't read the current one still finds theirs. */
+function languageChoices(unchosen: string, chosen: AppLanguage | null): SelectOption[] {
+  // A saved choice of the pseudo-language stays listed where it isn't offered, so the setting shows what is in use.
+  const listed = languageOptions(pseudoOfferedHere() || chosen === PSEUDO_LANGUAGE);
+  return [{ value: UNCHOSEN, label: unchosen }, ...listed.map((language) => ({ value: language, label: LANGUAGE_NAMES[language], lang: language }))];
+}
+
+const HEADING = message({ id: "umik493o", defaultMessage: "Language", description: "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen." });
+
+/** The person's own language: App settings in local mode, Your account on a hosted install. */
+export function LanguageField() {
+  const intl = useIntl();
+  const chosen = useUi((s) => s.language);
+  const installDefault = useUi((s) => s.installLanguage);
+  const hosted = useMeta((s) => s.meta?.mode === "hosted");
+  const [mark, saved] = useSavedMark();
+  const unchosen = installDefault
+    ? intl.formatMessage(
+        { id: "dwi4ruyn", defaultMessage: "This editor’s default ({language})", description: "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”)." },
+        { language: LANGUAGE_NAMES[installDefault] },
+      )
+    : intl.formatMessage(
+        { id: "zugev5f3", defaultMessage: "Same as my browser ({language})", description: "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”)." },
+        { language: LANGUAGE_NAMES[resolveLanguage({ own: null, installDefault: null }, navigator.languages)] },
+      );
+  return (
+    <Field
+      label={
+        hosted
+          ? intl.formatMessage({ id: "fhiwr5qk", defaultMessage: "Show the editor in", description: "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list." })
+          : intl.formatMessage({ id: "l02b2clk", defaultMessage: "Show this app in", description: "Label of the Language setting in App settings; a language's name follows it in a list." })
+      }
+      aside={mark}
+      hint={
+        hosted
+          ? intl.formatMessage({ id: "o5e0qj9i", defaultMessage: "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.", description: "Hint under the Language setting in Your account on a hosted install." })
+          : intl.formatMessage({ id: "emdtz5sl", defaultMessage: "For this app’s screens. A site’s content keeps its own languages.", description: "Hint under the Language setting in App settings." })
+      }
+    >
+      <Select
+        value={chosen ?? UNCHOSEN}
+        options={languageChoices(unchosen, chosen)}
+        onChange={(value) => {
+          void chooseLanguage(chosenFrom(value)).then((ok) => {
+            if (ok) saved();
+          });
+        }}
+      />
+    </Field>
+  );
+}
+
+/** A hosted install's default language, for everyone who hasn't chosen their own: App settings, for the people who look after them. */
+export function InstallLanguageField({ settings }: { settings: Settings }) {
+  const intl = useIntl();
+  const [saving, setSaving] = useState(false);
+  const [mark, saved] = useSavedMark();
+  const current = settings.language ?? null;
+  return (
+    <Field
+      label={intl.formatMessage({ id: "lvmrdszi", defaultMessage: "Default language for this editor", description: "Label of the hosted install's default language in App settings, for owners." })}
+      aside={mark}
+      hint={intl.formatMessage({
+        id: "p97plfhh",
+        defaultMessage: "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",
+        description: "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
+      })}
+    >
+      <Select
+        value={current ?? UNCHOSEN}
+        disabled={saving}
+        options={languageChoices(intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser", description: "First choice of the hosted install's default language: each person sees the language their browser asks for." }), current)}
+        onChange={(value) => {
+          setSaving(true);
+          chooseInstallLanguage(chosenFrom(value))
+            .then(saved)
+            .catch((caught: unknown) =>
+              notify({
+                tone: "danger",
+                title: intl.formatMessage({ id: "geg3cmrv", defaultMessage: "Couldn’t change the default language", description: "Toast title when saving the hosted install's default language fails." }),
+                body: errorShape(caught).message,
+              }),
+            )
+            .finally(() => setSaving(false));
+        }}
+      />
+    </Field>
+  );
+}
+
+/** The Language section: the person's own choice (App settings in local mode, Your account on a hosted install). */
+export function LanguageSection() {
+  const intl = useIntl();
+  return (
+    <Section id="language" title={intl.formatMessage(HEADING)}>
+      <LanguageField />
+    </Section>
+  );
+}
+
+/** The Language section of a hosted install's App settings: its default. */
+export function InstallLanguageSection({ settings }: { settings: Settings }) {
+  const intl = useIntl();
+  return (
+    <Section id="language" title={intl.formatMessage(HEADING)}>
+      <InstallLanguageField settings={settings} />
+    </Section>
+  );
+}

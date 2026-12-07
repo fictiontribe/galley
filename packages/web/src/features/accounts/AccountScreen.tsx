@@ -1,9 +1,9 @@
 /**
  * /account — "Your account", for everyone on a hosted install with
  * accounts: your name and e-mail (what your publishes carry), your role in
- * words, your password, signing yourself out everywhere, and — for people
- * who don't look after the editor's settings — the theme, kept in this
- * browser.
+ * words, your password, signing yourself out everywhere, the language the
+ * editor shows you, and — for people who don't look after the editor's
+ * settings — the theme, kept in this browser.
  */
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -26,6 +26,7 @@ import { NotYours } from "./NotYours";
 import { ThemeField } from "@/features/themes/ThemeField";
 import { emailProblem, nameProblem, providerRefusal } from "./logic";
 import { hostedInstall } from "@/lib/hosted";
+import { LanguageSection } from "@/features/language/LanguageField";
 import { Section } from "./parts";
 import "./accounts.css";
 
@@ -361,6 +362,7 @@ export function AccountScreen() {
           {provider && passwordsOn && !account.viaProvider ? <ConnectProvider provider={provider} /> : null}
           {provider && passwordsOn && account.viaProvider && account.sessionKind === "recovery" ? <RemoveProvider provider={provider} /> : null}
           <SignOutEverywhere />
+          <LanguageSection />
           {may("PATCH /api/settings") ? null : <Appearance />}
         </div>
       </div>

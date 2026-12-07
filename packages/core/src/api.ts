@@ -75,6 +75,7 @@ import type { CloudflareCheck, CloudflarePlan, ImportMode, ImportResolutions, Im
 import type { AddSitesRequest, AddSitesResult, ScanSitesRequest, ScanSitesResult, SiteConnections, SiteGroup, SiteGroupInput, SitePatch, SiteUsageTotals, UndoResult } from "./types";
 import type { DeployKeyInfo, InstallInfo, RestoreUpload, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./install/types";
 import type { Account, AccountRole, AccountSession, Invitation, LinkPreview, OneTimeLink, OperatorAccount, PendingLinkView, People } from "./install/accounts";
+import type { AppLanguage } from "./app-language";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaLibraryAnswer, MediaMovePlan, MediaMoveRequest, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaUsage } from "./media-storage/contract";
 import type { EditorHostAbsent, EditorHostAccount, EditorHostInfo, HostedEditorBackup, HostedEditorPlan, HostedEditorRemoval, HostedEditorRequest, HostedEditorStatus } from "./hosting/types";
 
@@ -1076,7 +1077,7 @@ export interface ApiRoutes {
    * Changing the e-mail needs `password` (your current one): the e-mail is
    * what a new-password link is sent to.
    */
-  "PATCH /api/account": { body: { name?: string; email?: string; password?: string }; response: AccountSession };
+  "PATCH /api/account": { body: { name?: string; email?: string; password?: string; language?: AppLanguage | null }; response: AccountSession };
   // `email` above: an owner may change their own (with `password`), and so may an
   // account that has none yet. Everyone else's e-mail is changed by an owner, in People.
   /** Change your own password. Your other browsers are signed out; this one stays. */

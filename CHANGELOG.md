@@ -7,6 +7,19 @@ entry says how.
 
 ## Unreleased
 
+### Added
+
+- **The editor's own screens can be shown in another language.** A
+  **Language** setting in App settings switches them at once, without a
+  reload. On a hosted install each person chooses theirs in Your account, and
+  an owner can set a default for everyone else in App settings. The top bar,
+  Proof and Site settings come in Spanish, French, Brazilian Portuguese,
+  Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
+  reviewed; the rest of the editor stays in English for now. The HTTP API:
+  `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
+  (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
+  pseudo-locale `en-XA`, or null for none chosen).
+
 ### Changed
 
 - **Site home is three things**: a place to ask for a change, what's waiting

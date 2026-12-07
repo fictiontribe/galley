@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import type { AddSitesResult, ScanSitesResult, SiteGroup } from "@galley/core/types";
 import { api } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { Badge, Button, Checkbox, Dialog, ErrorState, Select, Spinner, Tag } from "@/ui";
-import { counted } from "./logic";
 
 export interface AddFromFolderDialogProps {
   /** The folder to look in; null keeps the dialog closed. */
@@ -24,6 +25,7 @@ function lastSegment(path: string): string {
  * in depth; that happens when each site is opened for the first time.
  */
 export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAnother }: AddFromFolderDialogProps) {
+  const intl = useIntl();
   const [result, setResult] = useState<ScanSitesResult | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [scanning, setScanning] = useState(false);
@@ -126,9 +128,23 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
             checked={allTicked}
             disabled={fresh.length === 0}
             onChange={(on) => setTicked(on ? new Set(fresh.map((site) => site.path)) : new Set())}
-            label={fresh.length ? `${counted(fresh.length, "new site")} found` : "Every site here is already in your list"}
+            label={
+              fresh.length
+                ? intl.formatMessage(
+                    { id: "x3exne51", defaultMessage: "{count, plural, one {# new site found} other {# new sites found}}", description: "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all." },
+                    { count: fresh.length },
+                  )
+                : "Every site here is already in your list"
+            }
           />
-          {known > 0 ? <span className="g-hint">{counted(known, "site")} already in your list</span> : null}
+          {known > 0 ? (
+            <span className="g-hint">
+              {intl.formatMessage(
+                { id: "e2wehzk0", defaultMessage: "{count, plural, one {# site already in your list} other {# sites already in your list}}", description: "Beside the sites found in a folder: how many of them the Sites list already has." },
+                { count: known },
+              )}
+            </span>
+          ) : null}
         </div>
         <ul className="sites-scan__list" aria-label="Sites found">
           {result.sites.map((site) => (
@@ -149,7 +165,14 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
         </ul>
         {result.truncated ? <p className="g-hint">The search stopped at its limit, so there may be more sites further in. Choose a folder closer to them to see the rest.</p> : null}
         {result.cancelled ? <p className="g-hint">The search was stopped, so this list may be incomplete.</p> : null}
-        {result.skippedLinks > 0 ? <p className="g-hint">{counted(result.skippedLinks, "link to a folder", "links to folders")} weren’t followed.</p> : null}
+        {result.skippedLinks > 0 ? (
+          <p className="g-hint">
+            {intl.formatMessage(
+              { id: "gdaatomy", defaultMessage: "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}", description: "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone." },
+              { count: result.skippedLinks },
+            )}
+          </p>
+        ) : null}
         {groups.length > 0 ? (
           <label className="sites-scan__group">
             <span className="g-label">File them under</span>
@@ -182,7 +205,9 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
             Not now
           </Button>
           <Button variant="primary" disabled={ticked.size === 0 || scanning} busy={adding} busyLabel="Adding…" onClick={() => void add()}>
-            {ticked.size > 0 ? `Add ${counted(ticked.size, "site")}` : "Add sites"}
+            {ticked.size > 0
+              ? intl.formatMessage({ id: "naex1vkq", defaultMessage: "{count, plural, one {Add # site} other {Add # sites}}", description: "Button that adds the ticked sites to the Sites list." }, { count: ticked.size })
+              : "Add sites"}
           </Button>
         </>
       }
@@ -194,12 +219,25 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
 }
 
 export function addedMessage(result: AddSitesResult): { title: string; body: string } {
-  const title = result.added.length ? `Added ${counted(result.added.length, "site")}` : "No sites were added";
+  const intl = currentIntl();
+  const title = result.added.length
+    ? intl.formatMessage({ id: "z9aoswfb", defaultMessage: "{count, plural, one {Added # site} other {Added # sites}}", description: "Toast title after adding sites from a folder to the Sites list." }, { count: result.added.length })
+    : "No sites were added";
   const body = result.skipped.length
-    ? `${counted(result.skipped.length, "folder")} skipped: ${result.skipped
-        .slice(0, 2)
-        .map((entry) => `${lastSegment(entry.path)} — ${entry.reason}`)
-        .join(" ")}`
+    ? intl.formatMessage(
+        {
+          id: "m1ktouic",
+          defaultMessage: "{count, plural, one {# folder skipped:} other {# folders skipped:}} {reasons}",
+          description: "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
+        },
+        {
+          count: result.skipped.length,
+          reasons: result.skipped
+            .slice(0, 2)
+            .map((entry) => `${lastSegment(entry.path)} — ${entry.reason}`)
+            .join(" "),
+        },
+      )
     : "Each one opens the first time you choose it. Nothing in their folders changed.";
   return { title, body };
 }

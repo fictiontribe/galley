@@ -1,8 +1,10 @@
-import type { ComponentType, ReactNode } from "react";
+import { useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { RawIntlProvider } from "react-intl";
 import { BrowserRouter } from "react-router-dom";
+import { shownIntl, subscribeLanguage } from "@/lib/intl";
 import { ToastViewport } from "@/ui";
 import { ActivityTray } from "./ActivityTray";
-import { Boot } from "./Boot";
+import { Boot, BootSkeleton } from "./Boot";
 import { BrandEffects } from "./BrandEffects";
 import { CommandPalette } from "./CommandPalette";
 import { CornerThemeSwitch } from "./ThemeSwitch";
@@ -10,6 +12,7 @@ import { CompleteAccountPrompt } from "@/features/accounts/CompleteAccount";
 import { AdditionRoots, AdditionsProvider } from "@/additions/places";
 import type { Addition } from "@/additions/types";
 import { AppRoutes } from "./routes";
+import { startLanguage } from "./language";
 
 export interface AppProps {
   /**
@@ -28,21 +31,30 @@ export interface AppProps {
 }
 
 export function App({ router: Router = BrowserRouter, additions }: AppProps = {}) {
+  startLanguage();
+  // A change of language makes this render again, and everything below with
+  // it (the elements are new), without remounting: scroll and what is typed
+  // stay, and helpers' dates and counts follow the new language too.
+  const intl = useSyncExternalStore(subscribeLanguage, shownIntl);
+  // Opening in a language whose words are still on their way: the frame's silhouette, never English for a moment.
+  if (!intl) return <BootSkeleton />;
   return (
-    <AdditionsProvider additions={additions}>
-      <Router>
-        <BrandEffects />
-        <Boot>
-          <AppRoutes />
-          <CommandPalette />
-          <CornerThemeSwitch />
-          <CompleteAccountPrompt />
-          <AdditionRoots />
-        </Boot>
-        <ToastViewport>
-          <ActivityTray />
-        </ToastViewport>
-      </Router>
-    </AdditionsProvider>
+    <RawIntlProvider value={intl}>
+      <AdditionsProvider additions={additions}>
+        <Router>
+          <BrandEffects />
+          <Boot>
+            <AppRoutes />
+            <CommandPalette />
+            <CornerThemeSwitch />
+            <CompleteAccountPrompt />
+            <AdditionRoots />
+          </Boot>
+          <ToastViewport>
+            <ActivityTray />
+          </ToastViewport>
+        </Router>
+      </AdditionsProvider>
+    </RawIntlProvider>
   );
 }

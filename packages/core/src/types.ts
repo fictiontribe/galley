@@ -1749,6 +1749,8 @@ export interface Settings {
    * (docs/themes.md); absent means the brand's, else Quiet.
    */
   appearance: { theme: "system" | "light" | "dark"; look?: string };
+  /** The language the editor's own screens are shown in. Null: none chosen, the app follows the browser. */
+  language: import("./app-language").AppLanguage | null;
   secrets: SecretStatus[];
   /** Multi-site: the preview limits. Absent from servers that don't manage previews. */
   previews?: PreviewPolicySettings;
@@ -1760,6 +1762,8 @@ export interface SettingsPatch {
   videos?: { provider?: string | null; model?: string | null };
   author?: { name?: string; email?: string };
   appearance?: { theme?: "system" | "light" | "dark"; look?: string };
+  /** Null clears the choice. */
+  language?: import("./app-language").AppLanguage | null;
   previews?: { maxRunning?: number; idleMinutes?: number };
 }
 

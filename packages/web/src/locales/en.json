@@ -1,0 +1,870 @@
+{
+  "a1rsir9h": {
+    "message": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
+    "description": "Title of the dialog confirming Proof's Discard all: throws away every unpublished change.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "a5hi8cii": {
+    "message": "Publish directly",
+    "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "a7zao9y2": {
+    "message": "Allow build mode",
+    "description": "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "anz0hlwz": {
+    "message": "Staging site",
+    "description": "Site settings field: the address of the site's test copy.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "augsieja": {
+    "message": "Everything is saved.",
+    "description": "In the save bar of Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b0eg15fc": {
+    "message": "Settings file",
+    "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bgtvnc41": {
+    "message": "Start command",
+    "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "brsrayr2": {
+    "message": "{empty}  — everything comes from what was detected",
+    "description": "Shown in place of the settings file's JSON when nothing differs from what was detected. {empty} is an empty JSON object, “{}”, shown as is.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bs2t13am": {
+    "message": "Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.",
+    "description": "Under the Addresses heading in Site settings. Staging is a test copy of the site; Proof lists changes waiting to be published.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "buli0nmm": {
+    "message": "Check each one. Nothing goes live until you publish.",
+    "description": "Under Proof's heading for someone who publishes.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "bwgi2iwh": {
+    "message": "Proof",
+    "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "byu1ukb9": {
+    "message": "Preview running",
+    "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "c7g43m8g": {
+    "message": "{count, plural, other {# unread}}",
+    "description": "Chip on a site: form submissions not read yet, counted.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "c8w92s83": {
+    "message": "Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.",
+    "description": "Under the Assistant instructions heading in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cddpzu1g": {
+    "message": "Use detected",
+    "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "chgxspc0": {
+    "message": "Media",
+    "description": "Site settings section about where new images are kept.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "crg11fie": {
+    "message": "Live site",
+    "description": "Site settings field: the address of the published site.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "d9le4hzx": {
+    "message": "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
+    "description": "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "dwi4ruyn": {
+    "message": "This editor’s default ({language})",
+    "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "e2wehzk0": {
+    "message": "{count, plural, one {# site already in your list} other {# sites already in your list}}",
+    "description": "Beside the sites found in a folder: how many of them the Sites list already has.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "e5qntlq0": {
+    "message": "Nothing to publish",
+    "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "eeub2ofq": {
+    "message": "{count, plural, one {Discard # change} other {Discard # changes}}",
+    "description": "Confirm button of the Discard all dialog.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "ehxr0q6r": {
+    "message": "auto",
+    "description": "Placeholder of the empty Port field in Site settings: a port is chosen automatically.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "emdtz5sl": {
+    "message": "For this app’s screens. A site’s content keeps its own languages.",
+    "description": "Hint under the Language setting in App settings.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "euoralsh": {
+    "message": "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",
+    "description": "Proof's empty state. {when} is how long ago, already in this language (for example “2 min ago”, “yesterday”, or a date); {author} is a person's name; {summary} is the first line of that version's description, as written.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "evvoemfn": {
+    "message": "Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included.",
+    "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "f4xyst78": {
+    "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
+    "description": "Under the Site settings heading.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "f5uk3b8p": {
+    "message": "Send for review",
+    "description": "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request).",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fbxwlqq5": {
+    "message": "How this site was read",
+    "description": "Site settings section listing notes on how Galley worked out the site's settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fgrnt10u": {
+    "message": "Nothing was detected",
+    "description": "Under a Site settings field whose value was changed, when Galley found no value of its own in the site.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fhiwr5qk": {
+    "message": "Show the editor in",
+    "description": "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "flyc048v": {
+    "message": "See version history",
+    "description": "Link on Proof's empty state to Version history, the list of published versions.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "frgbjhnl": {
+    "message": "detected",
+    "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gdaatomy": {
+    "message": "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}",
+    "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "geg3cmrv": {
+    "message": "Couldn’t change the default language",
+    "description": "Toast title when saving the hosted install's default language fails.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "gk592xiu": {
+    "message": "Detect again",
+    "description": "Button in Site settings: read the site's files again to work out its settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gy3x87er": {
+    "message": "Preview",
+    "description": "Site settings section about how the site's preview (its own dev server) is started. A noun.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ham8t1lu": {
+    "message": "In Proof",
+    "description": "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "hb7olqwl": {
+    "message": "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
+    "description": "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "i38gl5yw": {
+    "message": "{count, plural, one {# version not sent} other {# versions not sent}}",
+    "description": "Chip on a site: versions published in Galley but not yet sent to the site's host.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "i49nen16": {
+    "message": "Open the editor",
+    "description": "Link on Proof, when nothing is waiting, to the site's editor.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "iavxkf6w": {
+    "message": "Changes",
+    "description": "Screen reader name of the list of changes on Proof (a noun).",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "icnzqcaf": {
+    "message": "{count, plural, one {# needs attention} other {# need attention}}",
+    "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
+    "files": [
+      "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "igcjse92": {
+    "message": "You can change the site and see Proof. An editor or owner publishes.",
+    "description": "Where the Publish button would be, for a Contributor (who may not publish): tooltip and screen reader text. Proof is the screen listing changes waiting to be published; Publish puts them live. Editor and owner are roles.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "igza3m5g": {
+    "message": "Found {collections, plural, one {# collection} other {# collections}} with {pages, plural, one {# page} other {# pages}}.",
+    "description": "Toast after Detect again in Site settings. A collection is a kind of content (pages, posts, products).",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jak4tsyh": {
+    "message": "Save the site settings",
+    "description": "Screen reader name of the bar at the foot of Site settings with Reset and Save settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jqq0hm4j": {
+    "message": "{count, plural, one {# site} other {# sites}}",
+    "description": "How many sites a group on the Sites screen holds, beside its name.",
+    "files": [
+      "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "jv91wem7": {
+    "message": "Optional. Used for comparisons when present; otherwise the live site is used",
+    "description": "Hint under the Staging site field in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "k81p3xtm": {
+    "message": "Settings saved",
+    "description": "Toast title after saving Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kaesbvy1": {
+    "message": "This site’s preview is running on this computer.",
+    "description": "Tooltip of the Preview running or Preview starting chip on a site.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "kl69rcok": {
+    "message": "Couldn’t read the site again",
+    "description": "Toast title when Detect again in Site settings fails.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ktzax8c6": {
+    "message": "What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.",
+    "description": "Under the Settings file heading in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "l02b2clk": {
+    "message": "Show this app in",
+    "description": "Label of the Language setting in App settings; a language's name follows it in a list.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "l2mvkxmg": {
+    "message": "Site settings",
+    "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lcmrcsd1": {
+    "message": "Reset",
+    "description": "Button in the save bar of Site settings: forget the unsaved changes.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lcqadodm": {
+    "message": "Folder for new images",
+    "description": "Site settings field: the folder in the site where uploaded images go.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lhfjavr6": {
+    "message": "Ports are whole numbers from 1 to 65535.",
+    "description": "Error under the Port field in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lnloa2ue": {
+    "message": "Publishing saves a version here. The site isn’t online yet.",
+    "description": "Under Proof's heading when the site has no host to put it online yet.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "lp2lm1cf": {
+    "message": "Couldn’t read what’s waiting",
+    "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "lsdyz28y": {
+    "message": "{count, plural, one {# change} other {# changes}}",
+    "description": "Chip on a site: changes waiting to be published, counted.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "lt3mh738": {
+    "message": "An editor or owner publishes.",
+    "description": "Short form of the note shown where the Publish button would be, for a Contributor. Editor and owner are roles.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "lvmrdszi": {
+    "message": "Default language for this editor",
+    "description": "Label of the hosted install's default language in App settings, for owners.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m00gmmry": {
+    "message": "Same as each person’s browser",
+    "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m1ktouic": {
+    "message": "{count, plural, one {# folder skipped:} other {# folders skipped:}} {reasons}",
+    "description": "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "mwtmpte1": {
+    "message": "{count, plural, one {# more} other {# more}}",
+    "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "n68m9b36": {
+    "message": "The site is back to its last published version.",
+    "description": "Toast body after Discard all.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "n8mxcs6x": {
+    "message": "Couldn’t save the settings",
+    "description": "Error title when saving Site settings fails.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "naex1vkq": {
+    "message": "{count, plural, one {Add # site} other {Add # sites}}",
+    "description": "Button that adds the ticked sites to the Sites list.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "nnrkyn4o": {
+    "message": "Not created yet",
+    "description": "Badge beside the settings file's name: the site has no settings file yet.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "np5zlo85": {
+    "message": "The site’s folder was moved or renamed. Nothing was deleted.",
+    "description": "Tooltip of the Folder missing chip on a site.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "o5e0qj9i": {
+    "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
+    "description": "Hint under the Language setting in Your account on a hosted install.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "ogwvm4lf": {
+    "message": "Saving",
+    "description": "The Save settings button while Site settings are being saved.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "oheo5mzz": {
+    "message": "Advanced",
+    "description": "Folded part of Site settings with the preview, media, instructions and settings file sections.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ohywqxwq": {
+    "message": "The address visitors use",
+    "description": "Hint under the Live site field in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "p41o91fa": {
+    "message": "Couldn’t discard",
+    "description": "Title of the error in the Discard all dialog when discarding fails.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "p97plfhh": {
+    "message": "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",
+    "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "pfucl4o0": {
+    "message": "Port",
+    "description": "Site settings field: the network port the site's dev server listens on.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pjg6u3b8": {
+    "message": "Folder missing",
+    "description": "Chip on a site in the Sites list and switcher: the site's folder isn't where it was.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "pr2wvbsm": {
+    "message": "Assistant instructions",
+    "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qgjgg20c": {
+    "message": "Save settings",
+    "description": "Button in the save bar of Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qlp6dfok": {
+    "message": "You have unsaved settings.",
+    "description": "In the save bar of Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qxyngf5k": {
+    "message": "{count, plural, one {# version not live} other {# versions not live}}",
+    "description": "Chip on a site: published versions not yet put online.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "qyghb05w": {
+    "message": "Discard all",
+    "description": "Button on Proof that throws away every unpublished change (after a confirmation).",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "rmb1rmgr": {
+    "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
+    "description": "Tooltip of the chip counting versions not sent to the site's host.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "sb3ipix7": {
+    "message": "Addresses",
+    "description": "Site settings section with the site's web addresses.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "sgswqv74": {
+    "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
+    "description": "Tooltip of the chip counting unread form submissions.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "sk2cr0zj": {
+    "message": "When someone presses Publish",
+    "description": "Heading of the publishing choice in Site settings. Publish is the button's name (glossary term).",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "sk7n50cd": {
+    "message": "Publishing",
+    "description": "Site settings section: what pressing Publish does.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "st1z1i0b": {
+    "message": "Nothing waiting.",
+    "description": "Proof's empty state title: no change waits to be published.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "sw88emg9": {
+    "message": "Pressing Publish sends the changes to a developer, who approves them before they go live.",
+    "description": "Explains the Send for review choice in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ter4l0m2": {
+    "message": "Couldn’t change the language",
+    "description": "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before.",
+    "files": [
+      "src/app/language.ts"
+    ]
+  },
+  "tnzpgxtl": {
+    "message": "{count, plural, =0 {Nothing waiting to be published} one {# change waiting to be published} other {# changes waiting to be published}}",
+    "description": "Proof's heading. Zero happens when only uploads to the media store wait.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "tqyzcpgp": {
+    "message": "Pressing Publish makes changes live straight away.",
+    "description": "Explains the Publish directly choice in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u1u6ej2i": {
+    "message": "Assistant",
+    "description": "Site settings section about what the AI assistant may do on this site.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u954twao": {
+    "message": "{count, plural, one {# site needs attention} other {# sites need attention}}",
+    "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
+    "files": [
+      "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "uabpncmr": {
+    "message": "Discarding…",
+    "description": "The Discard all dialog's button while the changes are being thrown away.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "udxi6yrj": {
+    "message": "How the site’s own dev server is started for the preview.",
+    "description": "Under the Preview heading in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "umik493o": {
+    "message": "Language",
+    "description": "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "uoppriax": {
+    "message": "Nothing waiting in your draft",
+    "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "uqmomm2u": {
+    "message": "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}",
+    "description": "Tooltip of the chip counting published versions not yet online.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "v3ki7clf": {
+    "message": "Saved settings wait in Proof.",
+    "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v822jvqp": {
+    "message": "Not saved",
+    "description": "Badge beside the settings file's name: the form has changes not saved yet.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vdoaiior": {
+    "message": "Every change lands here before anything goes live. Edit a field, click text on the page, or ask in chat.",
+    "description": "Proof's empty state on a site with no published version yet. Chat is the assistant's panel.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "vdqkcqil": {
+    "message": "The address that folder has on the site",
+    "description": "Hint under the Served from field in Site settings.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vki8sgam": {
+    "message": "Couldn’t read the site’s settings file",
+    "description": "Error in Site settings when the settings file can't be loaded.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vlfmdcu3": {
+    "message": "{count, plural, one {# site needs attention} other {# sites need attention}}",
+    "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
+    "files": [
+      "src/features/sites/QuickSwitcher.tsx"
+    ]
+  },
+  "vu8kwz9t": {
+    "message": "Proof",
+    "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wagkwy2x": {
+    "message": "Settings file contents",
+    "description": "Screen reader name of the box showing the settings file's JSON.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "wfzo2dq1": {
+    "message": "Check each one. Nothing goes live until an editor or owner publishes.",
+    "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "x2wnoaoh": {
+    "message": "Site read again",
+    "description": "Toast title after Detect again in Site settings: Galley looked through the site's files again.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "x3exne51": {
+    "message": "{count, plural, one {# new site found} other {# new sites found}}",
+    "description": "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "xaicws1e": {
+    "message": "Reading the site",
+    "description": "The Detect again button in Site settings while Galley reads the site's files.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "xcf1mzdy": {
+    "message": "Publish",
+    "description": "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term).",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "y097jq4m": {
+    "message": "Detected: <code>{value}</code>",
+    "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "yegdwk70": {
+    "message": "{count, plural, one {# change waiting to be published.} other {# changes waiting to be published.}}",
+    "description": "Tooltip of the chip counting changes waiting to be published (in Proof).",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "yei1201y": {
+    "message": "Instructions files",
+    "description": "Site settings field: paths of the files the assistant reads first.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "yh8su7aw": {
+    "message": "Your scheduled releases below will publish automatically at their chosen time.",
+    "description": "Under Proof's heading when no change waits but releases are scheduled.",
+    "files": [
+      "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "yjb9bm2f": {
+    "message": "Changes discarded",
+    "description": "Toast title after Discard all.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "ypxh5m0x": {
+    "message": "Search and jump ({shortcut})",
+    "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "yzh9l0n3": {
+    "message": "Served from",
+    "description": "Site settings field: the web address path the image folder has on the site.",
+    "files": [
+      "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "z64x7nv8": {
+    "message": "Preview starting",
+    "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
+    "files": [
+      "src/features/sites/logic.ts"
+    ]
+  },
+  "z9aoswfb": {
+    "message": "{count, plural, one {Added # site} other {Added # sites}}",
+    "description": "Toast title after adding sites from a folder to the Sites list.",
+    "files": [
+      "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "zbw01jra": {
+    "message": "{count, plural, one {# change to proof} other {# changes to proof}}",
+    "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
+    "files": [
+      "src/app/TopBar.tsx"
+    ]
+  },
+  "zugev5f3": {
+    "message": "Same as my browser ({language})",
+    "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  }
+}

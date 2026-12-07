@@ -17,6 +17,7 @@
     "./api": "./src/api.ts",
     "./kit": "./src/kit.ts",
     "./kit-catalog": "./src/kit-catalog.ts",
+    "./app-language": "./src/app-language.ts",
     "./brand": "./src/brand.ts",
     "./content": "./src/content/index.ts",
     "./workspace": "./src/workspace/index.ts",

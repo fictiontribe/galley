@@ -162,6 +162,7 @@ export class MockBackend {
       videos: { provider: null, model: null },
       author: { name: author?.author ?? "You", email: author?.email ?? "you@example.com" },
       appearance: { theme: "system" },
+      language: null,
     };
   }
 
@@ -419,6 +420,7 @@ export function createHandlers(mock: MockBackend): Handlers {
       }
       if (body.author) s.author = { ...s.author, ...body.author };
       if (body.appearance) s.appearance = { ...s.appearance, ...body.appearance };
+      if (body.language !== undefined) s.language = body.language;
       if (body.appearance?.look !== undefined && body.appearance.look !== lookBefore) {
         await themes.refresh();
         mock.emit({ type: "themes.updated" });

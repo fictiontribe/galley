@@ -33,7 +33,8 @@ describe("pointers to places in the app", () => {
 
   it("name only sections the settings screens have", () => {
     const app = sectionsOf("web/src/screens/settings/AppSettingsScreen.tsx", /\{ id: "[a-z]+", label: "([^"]+)" \}/g);
-    const site = new Set([...sectionsOf("web/src/screens/site-settings/SiteSettingsScreen.tsx", /<Group (?:id="[a-z-]+" )?title="([^"]+)"/g), "Connections"]);
+    // Site settings' section titles are messages: the English is the descriptor's defaultMessage (after an id, once the extract step has written one).
+    const site = new Set([...sectionsOf("web/src/screens/site-settings/SiteSettingsScreen.tsx", /<Group\s+(?:id="[a-z-]+"\s+)?title=\{intl\.formatMessage\(\{\s*(?:id: "[^"]*",\s*)?defaultMessage: "([^"]+)"/g), "Connections"]);
     const named = sources.flatMap(({ text }) => [...text.matchAll(/(App|Site) settings › ([A-Z][A-Za-z ]*?[a-z])(?=[^A-Za-z ]|$| [a-z(“])/g)].map((match) => [match[1]!, match[2]!] as const));
     expect(named.length).toBeGreaterThan(5);
     for (const [where, section] of named) expect(where === "App" ? app : site, `${where} settings › ${section}`).toContain(section);
