@@ -5,3 +5,4 @@
 # (src/features/proof). Add an area in the same change that moves its text out.
 src/features/language
 src/app/TopBar.tsx
+src/features/proof/ProofScreen.tsx
