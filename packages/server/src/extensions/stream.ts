@@ -32,6 +32,7 @@
  *   is slow but never let go would otherwise go without them and never
  *   know to ask.
  */
+import { speak } from "@galley/core/messages";
 import type { Context } from "hono";
 import { roleMay, type Account } from "@galley/core/install";
 import type { ServerEvent } from "@galley/core/types";
@@ -109,9 +110,9 @@ export function extensionStream(c: Context, runtime: StartedExtensions, deps: St
           // A value from somewhere else, or one that isn't a value, is never shown to an extension. Each extension is told
           // with an object of its own that can't be changed: what one does with it is not what the next is told.
           const outcome = !fromTheEditor
-            ? { refused: { code: "forbidden", message: NOT_FROM_THE_EDITOR }, ended: () => undefined }
+            ? { refused: { code: "forbidden", message: speak(NOT_FROM_THE_EDITOR) }, ended: () => undefined }
             : !VALUE.test(value)
-              ? { refused: { code: "invalid", message: NOT_A_VALUE }, ended: () => undefined }
+              ? { refused: { code: "invalid", message: speak(NOT_A_VALUE) }, ended: () => undefined }
               : runtime.streamOpened(id, Object.freeze({ caller: Object.freeze({ ...reader }), value }), close);
 
           if (outcome.refused) refusals.push({ type: "extension", source: id, name: STREAM_REFUSED, siteId: "", payload: outcome.refused });

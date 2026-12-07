@@ -192,7 +192,7 @@ describe("build mode", () => {
   it("custom code in a form counts as build mode for the person in the app too", async () => {
     const form = (code: string) => JSON.stringify({ title: "Contact", afterSubmit: [{ type: "script", code }] });
 
-    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBe(englishOf(BUILD_MODE_REFUSAL));
+    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toEqual(BUILD_MODE_REFUSAL);
     expect(as("editor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     expect(as(null, () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     // Taking code out stays content editing.
