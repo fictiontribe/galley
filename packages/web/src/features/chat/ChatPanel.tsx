@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
+import { useIntl } from "react-intl";
 import type { AgentMode, ChatContext, SendMessageRequest } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
-import { usePlaceWords } from "@/lib/where";
+import { useHostedInstall } from "@/lib/stores/meta";
 import { keys } from "@/lib/sync";
 import { ConfirmDialog, EmptyState, ErrorState, Icon, IconButton, ProofMark, SegmentedControl, Skeleton, buttonClass } from "@/ui";
 import { checkAttachments } from "./attachments";
@@ -18,7 +20,7 @@ import { useThread } from "./useThread";
 import { continueLine, lastConversation } from "./resume";
 import "./chat.css";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
-import { useMayBuild, useWhoPublishes } from "@/lib/may";
+import { useMay, useMayBuild } from "@/lib/may";
 
 export interface ChatPanelProps {
   siteId: string;
@@ -28,27 +30,50 @@ export interface ChatPanelProps {
   initialMessage?: string;
 }
 
-const MODES: Array<{ value: AgentMode; label: string; title: string }> = [
-  { value: "content", label: "Content", title: "Changes pages, posts and images" },
-  { value: "build", label: "Build", title: "Can also change the site’s design and code" },
+const MODES: ReadonlyArray<{ value: AgentMode; label: Descriptor; title: Descriptor }> = [
+  {
+    value: "content",
+    // i18n: Chat mode switch option: the assistant edits content only. Short.
+    label: message({ id: "gfdl733r", defaultMessage: "Content" }),
+    // i18n: Tooltip of the Content option of the chat mode switch.
+    title: message({ id: "luke6kb7", defaultMessage: "Changes pages, posts and images" }),
+  },
+  {
+    value: "build",
+    // i18n: Chat mode switch option: the assistant may also change the site's design and code. Short.
+    label: message({ id: "ibvkhenj", defaultMessage: "Build" }),
+    // i18n: Tooltip of the Build option of the chat mode switch.
+    title: message({ id: "s5pq4ihh", defaultMessage: "Can also change the site’s design and code" }),
+  },
 ];
-const MODE_LINE: Record<AgentMode, string> = {
-  content: "Changes pages, posts and images.",
-  build: "Can also change the site’s design and code, and check the build.",
+const MODE_LINE: Record<AgentMode, Descriptor> = {
+  // i18n: Beside the chat mode switch when Content is chosen.
+  content: message({ id: "xwyav5x0", defaultMessage: "Changes pages, posts and images." }),
+  // i18n: Beside the chat mode switch when Build is chosen.
+  build: message({ id: "owxkhwb1", defaultMessage: "Can also change the site’s design and code, and check the build." }),
 };
-const STARTERS = ["Make this page’s heading shorter", "Fix any typos on this page", "Suggest a clearer introduction"];
+const STARTERS = [
+  // i18n: A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.
+  message({ id: "s4nfwpke", defaultMessage: "Make this page’s heading shorter" }),
+  // i18n: A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.
+  message({ id: "zy5pjyne", defaultMessage: "Fix any typos on this page" }),
+  // i18n: A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.
+  message({ id: "ixrkmdh9", defaultMessage: "Suggest a clearer introduction" }),
+];
 
 let attachmentId = 0;
 const readFile = (file: File) =>
   new Promise<PendingAttachment>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve({ id: `a${++attachmentId}`, name: file.name || "image", mime: file.type, dataUrl: String(reader.result) });
-    reader.onerror = () => reject(reader.error ?? new Error("The file couldn’t be read."));
+    const name = file.name || /* i18n: The name given to an image attached in chat that has no file name; shows in the list of attached images. */ currentIntl().formatMessage({ id: "prlhmp62", defaultMessage: "image" });
+    reader.onload = () => resolve({ id: `a${++attachmentId}`, name, mime: file.type, dataUrl: String(reader.result) });
+    reader.onerror = () => reject(reader.error ?? new Error(/* i18n: Why an image attached in chat couldn't be used, after “An image couldn’t be read.” */ currentIntl().formatMessage({ id: "xnf8tna3", defaultMessage: "The file couldn’t be read." })));
     reader.readAsDataURL(file);
   });
 
 function NoKey() {
-  const where = usePlaceWords();
+  const intl = useIntl();
+  const hosted = useHostedInstall();
   const { managed, disabled, manageUrl } = useManagedAi();
 
   if (managed) {
@@ -56,11 +81,19 @@ function NoKey() {
     return (
       <div className="chat-nokey">
         <ProofMark kind="reg" className="chat-nokey__mark" />
-        <h3 className="chat-nokey__title">{disabled ? "AI is switched off for this site." : "The assistant isn't connected for this site yet."}</h3>
-        <p className="chat-nokey__body">{disabled ? "A workspace manager can turn it on in Galley Cloud." : "A workspace manager can connect it in Galley Cloud."}</p>
+        <h3 className="chat-nokey__title">
+          {disabled
+            ? /* i18n: Chat panel heading on a Galley Cloud site whose AI a workspace manager switched off. */ intl.formatMessage({ id: "wf6aueyv", defaultMessage: "AI is switched off for this site." })
+            : /* i18n: Chat panel heading on a Galley Cloud site with no assistant connected yet. */ intl.formatMessage({ id: "z8gzjh7d", defaultMessage: "The assistant isn't connected for this site yet." })}
+        </h3>
+        <p className="chat-nokey__body">
+          {disabled
+            ? /* i18n: Under “AI is switched off for this site.” Galley Cloud is a product name; a workspace manager is a Cloud role. */ intl.formatMessage({ id: "vs30egtq", defaultMessage: "A workspace manager can turn it on in Galley Cloud." })
+            : /* i18n: Under “The assistant isn't connected for this site yet.” Galley Cloud is a product name; a workspace manager is a Cloud role. */ intl.formatMessage({ id: "viqswhnl", defaultMessage: "A workspace manager can connect it in Galley Cloud." })}
+        </p>
         {manageUrl ? (
           <a className={buttonClass("secondary", "sm")} href={manageUrl} target="_blank" rel="noopener noreferrer">
-            Open Galley Cloud
+            {/* i18n: Button in the chat panel that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name. */ intl.formatMessage({ id: "m5igx8gt", defaultMessage: "Open Galley Cloud" })}
           </a>
         ) : null}
       </div>
@@ -69,10 +102,27 @@ function NoKey() {
   return (
     <div className="chat-nokey">
       <ProofMark kind="reg" className="chat-nokey__mark" />
-      <h3 className="chat-nokey__title">Connect the assistant.</h3>
-      <p className="chat-nokey__body">{`Paste an API key in Settings. It’s stored ${where.keyStore}. Until then you can still edit in the form and on the page.`}</p>
-      <SettingsLink route="PUT /api/secrets/:name" className={buttonClass("secondary", "sm")} to="/settings" fallback="An owner of this editor can connect it.">
-        Open settings
+      <h3 className="chat-nokey__title">{/* i18n: Chat panel heading when no AI key is set. */ intl.formatMessage({ id: "knm7c35q", defaultMessage: "Connect the assistant." })}</h3>
+      <p className="chat-nokey__body">
+        {intl.formatMessage(
+          /* i18n: Under “Connect the assistant.” in the chat panel. Settings is App settings. {place} is
+             hosted when this editor runs on a server (the key is stored there), other on a person's own computer. */
+          {
+            id: "p4p6m04z",
+            defaultMessage:
+              "Paste an API key in Settings. It’s stored {place, select, hosted {on the server, in this editor’s own data} other {on this computer only}}. Until then you can still edit in the form and on the page.",
+          },
+          { place: hosted ? "hosted" : "other" },
+        )}
+      </p>
+      <SettingsLink
+        route="PUT /api/secrets/:name"
+        className={buttonClass("secondary", "sm")}
+        to="/settings"
+        // i18n: In the chat panel, in place of Open settings for someone who may not change the AI key. An owner is a role; this editor is this Galley app.
+        fallback={intl.formatMessage({ id: "m12ib3dd", defaultMessage: "An owner of this editor can connect it." })}
+      >
+        {/* i18n: Button in the chat panel that opens App settings, where the AI key goes. */ intl.formatMessage({ id: "ixe39e3d", defaultMessage: "Open settings" })}
       </SettingsLink>
     </div>
   );
@@ -80,6 +130,7 @@ function NoKey() {
 
 /** The assistant: a conversation per request, streamed, with every change left in Proof and one click from undone. */
 export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
+  const intl = useIntl();
   const chosen = useChatUi((s) => s.threadBySite[siteId]);
   const setThread = useChatUi((s) => s.setThread);
   const buildConfirmed = useChatUi((s) => Boolean(s.buildConfirmed[siteId]));
@@ -88,7 +139,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   // Build mode is offered only when the site allows it AND the person's role includes it; otherwise there is no toggle and no switch to it at all.
   const mayBuild = useMayBuild();
   const allowBuild = useSite((s) => s.detail?.model.ai.allowBuild ?? false) && mayBuild;
-  const publishes = useWhoPublishes();
+  const mayPublish = useMay()("POST /api/sites/:siteId/publish");
   const threads = useThreads(siteId);
   const settings = useQuery(keys.settings(), () => api("GET /api/settings"));
   const keyReady = useAssistantReady();
@@ -147,7 +198,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
           id = created.id;
         }
         const request: SendMessageRequest = {
-          text: words || "Here are some images.",
+          text: words || /* i18n: Sent as the person's own message to the assistant when they attach images without writing anything; it shows in the conversation as theirs. */ intl.formatMessage({ id: "m88n83j1", defaultMessage: "Here are some images." }),
           mode,
           context: effective,
           ...(attachments.length ? { attachments: attachments.map(({ name, mime, dataUrl }) => ({ name, mime, dataUrl })) } : {}),
@@ -166,7 +217,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         setSending(false);
       }
     },
-    [attachments, keyReady, threadId, siteId, mode, effective, adopt, setThread, settings],
+    [attachments, keyReady, threadId, siteId, mode, effective, adopt, setThread, settings, intl],
   );
 
   // A request typed on Site home: sent once in a fresh conversation (or left in the box until the assistant is connected).
@@ -203,7 +254,13 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   const lastMessage = thread?.messages[thread.messages.length - 1];
   const wasBusy = useRef(false);
   useEffect(() => {
-    if (wasBusy.current && !busy) setAnnounce(lastMessage?.error ? "The assistant stopped." : "The assistant replied.");
+    if (wasBusy.current && !busy) {
+      setAnnounce(
+        lastMessage?.error
+          ? /* i18n: Read out by screen readers when the assistant stops with an error. */ intl.formatMessage({ id: "o031q4cd", defaultMessage: "The assistant stopped." })
+          : /* i18n: Read out by screen readers when the assistant finishes its reply. */ intl.formatMessage({ id: "f9bv58ny", defaultMessage: "The assistant replied." }),
+      );
+    }
     wasBusy.current = busy;
   }, [busy, lastMessage?.error]);
 
@@ -214,7 +271,7 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
       const read = await Promise.all(accepted.map(readFile));
       setAttachments((current) => [...current, ...read]);
     } catch (failure) {
-      setProblems((current) => [...current, `An image couldn’t be read. ${errorShape(failure).message}`]);
+      setProblems((current) => [...current, /* i18n: Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own. */ intl.formatMessage({ id: "t6i5n0c6", defaultMessage: "An image couldn’t be read. {reason}" }, { reason: errorShape(failure).message })]);
     }
   };
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -236,12 +293,19 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         <Skeleton lines={3} />
       </div>
     );
-  } else if (status === "error" && !thread) content = <ErrorState compact title="Couldn’t open this chat" error={error} onRetry={() => void retry()} />;
+  } else if (status === "error" && !thread) content = <ErrorState compact title={/* i18n: Error in the chat panel when a conversation can't be loaded. */ intl.formatMessage({ id: "ep8cimq4", defaultMessage: "Couldn’t open this chat" })} error={error} onRetry={() => void retry()} />;
   else if (!thread || thread.messages.length === 0) {
     const earlier = lastConversation(threads.data, threadId);
     const line = earlier ? continueLine(earlier) : null;
     content = (
-      <EmptyState compact mark="caret" title="Ask for a change." body="Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check.">
+      <EmptyState
+        compact
+        mark="caret"
+        // i18n: Heading of an empty chat.
+        title={intl.formatMessage({ id: "mf9j5w6m", defaultMessage: "Ask for a change." })}
+        // i18n: Under “Ask for a change.” in an empty chat. Proof is the screen of changes waiting to be published.
+        body={intl.formatMessage({ id: "z8mdh9x7", defaultMessage: "Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check." })}
+      >
         {earlier && line ? (
           <button type="button" className="chat-continue" onClick={() => setThread(siteId, earlier.id)}>
             <span className="chat-continue__label">{line.label}</span>
@@ -250,18 +314,21 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         ) : null}
         {keyReady ? (
           <div className="g-quick-replies chat-starters">
-            {STARTERS.map((starter) => (
-              <button key={starter} type="button" className="g-chip" onClick={() => setDraft(starter)}>
-                {starter}
-              </button>
-            ))}
+            {STARTERS.map((descriptor) => {
+              const starter = intl.formatMessage(descriptor);
+              return (
+                <button key={starter} type="button" className="g-chip" onClick={() => setDraft(starter)}>
+                  {starter}
+                </button>
+              );
+            })}
           </div>
         ) : null}
       </EmptyState>
     );
   } else {
     content = (
-      <div className="g-chat" role="log" aria-label="Conversation" aria-busy={busy}>
+      <div className="g-chat" role="log" aria-label={/* i18n: Screen reader name of the list of chat messages. */ intl.formatMessage({ id: "c4l8fywk", defaultMessage: "Conversation" })} aria-busy={busy}>
         {keyReady === false ? <NoKey /> : null}
         {thread.messages.map((message) => (
           <MessageView key={message.id} siteId={siteId} threadId={thread.id} message={message} options={message === lastMessage ? options : []} onReply={(text) => void send(text)} disabled={busy || sending} />
@@ -273,17 +340,33 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
   const chips = (
     <>
       {effective.urlPath ? (
-        <span className="chat-chip" title="The assistant will be told which page you’re looking at">
+        <span className="chat-chip" title={/* i18n: Tooltip of the chip above the chat's text box naming the page on screen. */ intl.formatMessage({ id: "dulrulk6", defaultMessage: "The assistant will be told which page you’re looking at" })}>
           <ProofMark kind="reg" />
-          <span className="chat-chip__text">Looking at {effective.urlPath}</span>
-          <IconButton icon="close" label="Don’t mention this page" size="sm" tooltip={false} onClick={() => setDropped((current) => ({ ...current, page: true }))} />
+          <span className="chat-chip__text">
+            {/* i18n: Chip above the chat's text box. {path} is the address of the page on screen, such as /about. Short. */ intl.formatMessage({ id: "b1yta4x7", defaultMessage: "Looking at {path}" }, { path: effective.urlPath })}
+          </span>
+          <IconButton
+            icon="close"
+            // i18n: Screen reader name of the × on the “Looking at …” chip above the chat's text box.
+            label={intl.formatMessage({ id: "m9ka2cdm", defaultMessage: "Don’t mention this page" })}
+            size="sm"
+            tooltip={false}
+            onClick={() => setDropped((current) => ({ ...current, page: true }))}
+          />
         </span>
       ) : null}
       {effective.selection ? (
-        <span className="chat-chip" title="The text you picked on the page">
+        <span className="chat-chip" title={/* i18n: Tooltip of the chip above the chat's text box quoting the text selected on the page. */ intl.formatMessage({ id: "gf6wstur", defaultMessage: "The text you picked on the page" })}>
           <Icon name="quote" />
           <span className="chat-chip__text">“{effective.selection.text}”</span>
-          <IconButton icon="close" label="Don’t mention the selected text" size="sm" tooltip={false} onClick={() => setDropped((current) => ({ ...current, selection: effective.selection?.text ?? null }))} />
+          <IconButton
+            icon="close"
+            // i18n: Screen reader name of the × on the chip quoting the selected text, above the chat's text box.
+            label={intl.formatMessage({ id: "h02eqf2i", defaultMessage: "Don’t mention the selected text" })}
+            size="sm"
+            tooltip={false}
+            onClick={() => setDropped((current) => ({ ...current, selection: effective.selection?.text ?? null }))}
+          />
         </span>
       ) : null}
     </>
@@ -320,15 +403,16 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
           {allowBuild ? (
             <div className="chat-mode">
               <SegmentedControl
-                label="What the assistant may change"
-                options={MODES}
+                // i18n: Screen reader name of the chat's Content / Build switch.
+                label={intl.formatMessage({ id: "cbhqzz5b", defaultMessage: "What the assistant may change" })}
+                options={MODES.map(({ value, label, title }) => ({ value, label: intl.formatMessage(label), title: intl.formatMessage(title) }))}
                 value={mode}
                 onChange={(next) => {
                   if (next === "build" && !buildConfirmed) setAskBuild(true);
                   else setMode(next);
                 }}
               />
-              <span className="chat-mode__line">{MODE_LINE[mode]}</span>
+              <span className="chat-mode__line">{intl.formatMessage(MODE_LINE[mode])}</span>
             </div>
           ) : null}
           {sendError ? (
@@ -351,7 +435,11 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
             onStop={stop}
             busy={busy}
             disabled={sending}
-            placeholder={busy ? "Working… you can type the next request" : "Ask for a change…"}
+            placeholder={
+              busy
+                ? /* i18n: Placeholder of the chat's text box while the assistant works. */ intl.formatMessage({ id: "zgnyvku8", defaultMessage: "Working… you can type the next request" })
+                : /* i18n: Placeholder of the chat's text box. */ intl.formatMessage({ id: "f89ar1ns", defaultMessage: "Ask for a change…" })
+            }
             history={promptHistory(thread)}
             attachments={attachments}
             onAttach={(files) => void addFiles(files)}
@@ -364,10 +452,23 @@ export function ChatPanel({ siteId, context, initialMessage }: ChatPanelProps) {
         open={askBuild}
         onClose={() => setAskBuild(false)}
         tone="primary"
-        title="Let the assistant change the site’s code?"
-        body={`In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until ${publishes}.`}
-        confirmLabel="Use build mode"
-        cancelLabel="Keep content mode"
+        // i18n: Title of the dialog shown the first time someone switches chat to Build mode.
+        title={intl.formatMessage({ id: "ffnlhnnn", defaultMessage: "Let the assistant change the site’s code?" })}
+        body={intl.formatMessage(
+          /* i18n: Body of the dialog shown the first time someone switches chat to Build mode. Proof is the
+             screen of changes waiting to be published. {publisher} is you when the person may publish,
+             other when an editor or owner (roles) publishes for them. */
+          {
+            id: "gx431h5l",
+            defaultMessage:
+              "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+          },
+          { publisher: mayPublish ? "you" : "other" },
+        )}
+        // i18n: Confirm button of the Build mode dialog.
+        confirmLabel={intl.formatMessage({ id: "u5x6u2vz", defaultMessage: "Use build mode" })}
+        // i18n: Cancel button of the Build mode dialog.
+        cancelLabel={intl.formatMessage({ id: "o5urtnrk", defaultMessage: "Keep content mode" })}
         onConfirm={() => {
           confirmBuild(siteId);
           setMode("build");

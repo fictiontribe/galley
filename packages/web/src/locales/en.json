@@ -41,11 +41,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "b1yta4x7": {
+    "message": "Looking at {path}",
+    "description": "Chip above the chat's text box. {path} is the address of the page on screen, such as /about. Short.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bmrl0274": {
+    "message": "Undoing",
+    "description": "The Undo button under a chat reply while it works.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
     ]
   },
   "brsrayr2": {
@@ -83,6 +97,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "c4l8fywk": {
+    "message": "Conversation",
+    "description": "Screen reader name of the list of chat messages.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "c7g43m8g": {
     "message": "{count, plural, other {# unread}}",
     "description": "Chip on a site: form submissions not read yet, counted.",
@@ -95,6 +116,13 @@
     "description": "Under the Assistant instructions heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cbhqzz5b": {
+    "message": "What the assistant may change",
+    "description": "Screen reader name of the chat's Content / Build switch.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "cddpzu1g": {
@@ -125,6 +153,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "dloqcsam": {
+    "message": "{first}, {second} and {third}",
+    "description": "Three page names in a sentence after an undo in chat (\"Undone, except Home, Pricing and About.\").",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
+  "dulrulk6": {
+    "message": "The assistant will be told which page you’re looking at",
+    "description": "Tooltip of the chip above the chat's text box naming the page on screen.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "dwi4ruyn": {
     "message": "This editor’s default ({language})",
     "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
@@ -146,6 +188,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "e6pzpz0q": {
+    "message": "Undone, except {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+    "description": "Under a chat reply after Undo, when some pages were put back and others weren't. {pages} names the ones left (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
+  "ecx1821p": {
+    "message": "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor.",
+    "description": "Under a chat reply made in build mode, in place of Undo, for someone whose role may not use build mode. The same words as the server's refusal. Owner and editor are roles; this editor is this Galley app.",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
   "eeub2ofq": {
     "message": "{count, plural, one {Discard # change} other {Discard # changes}}",
     "description": "Confirm button of the Discard all dialog.",
@@ -160,11 +216,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "eitrj3nf": {
+    "message": "Delete “{title}”?",
+    "description": "Title of the dialog that deletes a chat conversation. {title} is the conversation's title.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "embtvsqg": {
+    "message": "Rename this chat…",
+    "description": "Item in the chat panel's conversations menu.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
   "emdtz5sl": {
     "message": "For this app’s screens. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in App settings.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "ep8cimq4": {
+    "message": "Couldn’t open this chat",
+    "description": "Error in the chat panel when a conversation can't be loaded.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "euoralsh": {
@@ -181,6 +258,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ezbx6fc1": {
+    "message": "Attached images",
+    "description": "Screen reader name of the list of images attached to the chat message being written.",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
+  "ezdtxkpg": {
+    "message": "Continue your last conversation",
+    "description": "Link in an empty chat pane that reopens the most recent conversation; its title and time follow on the next line.",
+    "files": [
+      "src/features/chat/resume.ts"
+    ]
+  },
   "f4xyst78": {
     "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
     "description": "Under the Site settings heading.",
@@ -195,11 +286,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f89ar1ns": {
+    "message": "Ask for a change…",
+    "description": "Placeholder of the chat's text box.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "f9bv58ny": {
+    "message": "The assistant replied.",
+    "description": "Read out by screen readers when the assistant finishes its reply.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fcq0jhn6": {
+    "message": "Delete chat",
+    "description": "Confirm button of the dialog that deletes a chat conversation.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "ffnlhnnn": {
+    "message": "Let the assistant change the site’s code?",
+    "description": "Title of the dialog shown the first time someone switches chat to Build mode.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "fgrnt10u": {
@@ -216,6 +335,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "fi8jihu2": {
+    "message": "Ask for a change",
+    "description": "Screen reader label of the chat's text box, where people write a request to the assistant.",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
   "flyc048v": {
     "message": "See version history",
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
@@ -228,6 +354,13 @@
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "g8xd6a68": {
+    "message": "Answers",
+    "description": "Screen reader name of the suggested answers the assistant offers under its question.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
     ]
   },
   "gdaatomy": {
@@ -244,6 +377,27 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "gf6wstur": {
+    "message": "The text you picked on the page",
+    "description": "Tooltip of the chip above the chat's text box quoting the text selected on the page.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "gfdl733r": {
+    "message": "Content",
+    "description": "Chat mode switch option: the assistant edits content only. Short.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "ghc53jtv": {
+    "message": "Nothing was put back: {pages}. {count, plural, one {It was changed again after this reply, so it was left as it is.} other {They were changed again after this reply, so they were left as they are.}}",
+    "description": "Under a chat reply after Undo, when no page could be put back. {pages} names the pages (“Home”, “Home and Pricing”, “Home, Pricing and 3 more”); {count} is how many there are.",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
   "gk592xiu": {
     "message": "Detect again",
     "description": "Button in Site settings: read the site's files again to work out its settings.",
@@ -251,11 +405,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "gqgwo3v0": {
+    "message": "“{name}” is {size}, larger than {limit}. Make it smaller and attach it again.",
+    "description": "Chat, a file someone tried to attach is refused. {name} is its file name; {size} and {limit} are sizes such as “12.4 MB”.",
+    "files": [
+      "src/features/chat/attachments.ts"
+    ]
+  },
+  "gx431h5l": {
+    "message": "In build mode the assistant can also change the site’s design — its layouts, components and styles — and run the site’s build to check its work. Every change still waits in Proof until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Body of the dialog shown the first time someone switches chat to Build mode. Proof is the screen of changes waiting to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "gy3x87er": {
     "message": "Preview",
     "description": "Site settings section about how the site's preview (its own dev server) is started. A noun.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "h02eqf2i": {
+    "message": "Don’t mention the selected text",
+    "description": "Screen reader name of the × on the chip quoting the selected text, above the chat's text box.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "ham8t1lu": {
@@ -293,6 +468,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "ibvkhenj": {
+    "message": "Build",
+    "description": "Chat mode switch option: the assistant may also change the site's design and code. Short.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "icnzqcaf": {
     "message": "{count, plural, one {# needs attention} other {# need attention}}",
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
@@ -312,6 +494,20 @@
     "description": "Toast after Detect again in Site settings. A collection is a kind of content (pages, posts, products).",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ixe39e3d": {
+    "message": "Open settings",
+    "description": "Button in the chat panel that opens App settings, where the AI key goes.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "ixrkmdh9": {
+    "message": "Suggest a clearer introduction",
+    "description": "A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "jak4tsyh": {
@@ -335,6 +531,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k06dodnf": {
+    "message": "Delete this chat…",
+    "description": "Item in the chat panel's conversations menu; it asks first.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -356,6 +559,27 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "knm7c35q": {
+    "message": "Connect the assistant.",
+    "description": "Chat panel heading when no AI key is set.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "kpe9dm3n": {
+    "message": "Deleting…",
+    "description": "The confirm button of the delete-chat dialog while it works.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "ksd3cwuk": {
+    "message": "“{title}” · {when}",
+    "description": "Under “Continue your last conversation”: {title} is the conversation's title, {when} how long ago it was active (“5 min ago”, “yesterday”, or a date).",
+    "files": [
+      "src/features/chat/resume.ts"
+    ]
+  },
   "ktzax8c6": {
     "message": "What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.",
     "description": "Under the Settings file heading in Site settings.",
@@ -375,6 +599,13 @@
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "l4oonrbp": {
+    "message": "Only {count, plural, one {# image fits} other {# images fit}} in one message, so “{name}” wasn’t added.",
+    "description": "Chat, a file someone tried to attach is refused. {count} is how many images one message takes; {name} is the file's name.",
+    "files": [
+      "src/features/chat/attachments.ts"
     ]
   },
   "lcmrcsd1": {
@@ -426,6 +657,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "luke6kb7": {
+    "message": "Changes pages, posts and images",
+    "description": "Tooltip of the Content option of the chat mode switch.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "lvmrdszi": {
     "message": "Default language for this editor",
     "description": "Label of the hosted install's default language in App settings, for owners.",
@@ -440,11 +678,53 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "m12ib3dd": {
+    "message": "An owner of this editor can connect it.",
+    "description": "In the chat panel, in place of Open settings for someone who may not change the AI key. An owner is a role; this editor is this Galley app.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "m1ktouic": {
     "message": "{count, plural, one {# folder skipped:} other {# folders skipped:}} {reasons}",
     "description": "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "m5igx8gt": {
+    "message": "Open Galley Cloud",
+    "description": "Button in the chat panel that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "m88n83j1": {
+    "message": "Here are some images.",
+    "description": "Sent as the person's own message to the assistant when they attach images without writing anything; it shows in the conversation as theirs.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "m9ka2cdm": {
+    "message": "Don’t mention this page",
+    "description": "Screen reader name of the × on the “Looking at …” chip above the chat's text box.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "mf9j5w6m": {
+    "message": "Ask for a change.",
+    "description": "Heading of an empty chat.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "mg5jwan1": {
+    "message": "New chat",
+    "description": "Tooltip of the + button in the chat panel's head that starts a new conversation.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
     ]
   },
   "mwtmpte1": {
@@ -461,6 +741,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "n702agh2": {
+    "message": "Chat name",
+    "description": "Screen reader name of the field where a chat conversation is renamed.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
   "n8mxcs6x": {
     "message": "Couldn’t save the settings",
     "description": "Error title when saving Site settings fails.",
@@ -473,6 +760,13 @@
     "description": "Button that adds the ticked sites to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "nh8xnf1o": {
+    "message": "Untitled",
+    "description": "Stands for a chat conversation with no title, in “{title}” below.",
+    "files": [
+      "src/features/chat/resume.ts"
     ]
   },
   "nnrkyn4o": {
@@ -489,11 +783,39 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nqqr9dz3": {
+    "message": "Recent chats",
+    "description": "Heading in the chat panel's conversations menu, above the latest conversations.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "nzehygr1": {
+    "message": "New chat",
+    "description": "Item in the chat panel's conversations menu that starts a new conversation.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "o031q4cd": {
+    "message": "The assistant stopped.",
+    "description": "Read out by screen readers when the assistant stops with an error.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "o5urtnrk": {
+    "message": "Keep content mode",
+    "description": "Cancel button of the Build mode dialog.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "ogwvm4lf": {
@@ -517,11 +839,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "owxkhwb1": {
+    "message": "Can also change the site’s design and code, and check the build.",
+    "description": "Beside the chat mode switch when Build is chosen.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "p41o91fa": {
     "message": "Couldn’t discard",
     "description": "Title of the error in the Discard all dialog when discarding fails.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "p4p6m04z": {
+    "message": "Paste an API key in Settings. It’s stored {place, select, hosted {on the server, in this editor’s own data} other {on this computer only}}. Until then you can still edit in the form and on the page.",
+    "description": "Under “Connect the assistant.” in the chat panel. Settings is App settings. {place} is hosted when this editor runs on a server (the key is stored there), other on a person's own computer.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "p97plfhh": {
@@ -538,6 +874,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "pfy6biko": {
+    "message": "Couldn’t rename the chat",
+    "description": "Toast title when renaming a chat conversation fails.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
   "pjg6u3b8": {
     "message": "Folder missing",
     "description": "Chip on a site in the Sites list and switcher: the site's folder isn't where it was.",
@@ -550,6 +893,27 @@
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "prlhmp62": {
+    "message": "image",
+    "description": "The name given to an image attached in chat that has no file name; shows in the list of attached images.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "q790jxxs": {
+    "message": "“{name}” isn’t an image. Attach PNG, JPG, WebP, GIF, AVIF or SVG files.",
+    "description": "Chat, a file someone tried to attach is refused. {name} is its file name. PNG, JPG… are file formats.",
+    "files": [
+      "src/features/chat/attachments.ts"
+    ]
+  },
+  "qfb1flhw": {
+    "message": "Chats",
+    "description": "Screen reader name of the chat panel's conversations menu.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
     ]
   },
   "qgjgg20c": {
@@ -580,11 +944,53 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "rls6t0kh": {
+    "message": "Review in Proof",
+    "description": "Button under a chat reply that opens Proof (the screen of changes waiting to be published) at what the reply changed.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
+    ]
+  },
   "rmb1rmgr": {
     "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
     "description": "Tooltip of the chip counting versions not sent to the site's host.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "rohnrff6": {
+    "message": "{count, plural, one {Undo this change} other {Undo these # changes}}",
+    "description": "Button under a chat reply that undoes the changes it made. {count} is how many files it changed.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
+    ]
+  },
+  "s4nfwpke": {
+    "message": "Make this page’s heading shorter",
+    "description": "A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "s4pwca4m": {
+    "message": "{first}, {second} and {count, plural, one {# more} other {# more}}",
+    "description": "Page names in a sentence after an undo in chat: two names, then how many more (\"Undone, except Home, Pricing and 3 more.\").",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
+  "s5pq4ihh": {
+    "message": "Can also change the site’s design and code",
+    "description": "Tooltip of the Build option of the chat mode switch.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "s6i6ajpl": {
+    "message": "{first} and {second}",
+    "description": "Two page names in a sentence after an undo in chat (\"Undone, except Home and Pricing.\").",
+    "files": [
+      "src/features/chat/undone.ts"
     ]
   },
   "sb3ipix7": {
@@ -615,6 +1021,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sriep97s": {
+    "message": "That file",
+    "description": "Stands for a file to attach to a chat message that has no name, in “{name}” of the messages below.",
+    "files": [
+      "src/features/chat/attachments.ts"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -629,6 +1042,34 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "t4f32rux": {
+    "message": "Attach images (images only — up to {count} at a time, {size} each)",
+    "description": "Tooltip and screen reader name of the chat's attach button. {count} is how many images one message takes; {size} a size such as “10 MB”.",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
+  "t5zqii1v": {
+    "message": "Stop",
+    "description": "Button in chat that stops the assistant while it works. Keep it short.",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
+  "t6i5n0c6": {
+    "message": "An image couldn’t be read. {reason}",
+    "description": "Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "tced1n4g": {
+    "message": "Undone. Everything this reply changed is back to how it was.",
+    "description": "Under a chat reply after Undo, when every page it changed is back as it was.",
+    "files": [
+      "src/features/chat/undone.ts"
+    ]
+  },
   "te6nz9bc": {
     "message": "Loading the language",
     "description": "Screen reader name of the small working mark beside the Language setting while the chosen language's words load.",
@@ -641,6 +1082,13 @@
     "description": "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before.",
     "files": [
       "src/app/language.ts"
+    ]
+  },
+  "tnygdtfg": {
+    "message": "Reading the page",
+    "description": "Shown in chat while the assistant starts on a request, before its first step.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
     ]
   },
   "tnzpgxtl": {
@@ -664,11 +1112,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "u5x6u2vz": {
+    "message": "Use build mode",
+    "description": "Confirm button of the Build mode dialog.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "u7b2i93q": {
+    "message": "Review in Proof",
+    "description": "Button under a chat reply that opens Proof (the screen of changes waiting to be published) at the pages an undo left.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
+    ]
+  },
   "u954twao": {
     "message": "{count, plural, one {# site needs attention} other {# sites need attention}}",
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "ua1reglp": {
+    "message": "The assistant:",
+    "description": "Read by screen readers before each of the assistant's messages in chat.",
+    "files": [
+      "src/features/chat/MessageView.tsx"
     ]
   },
   "uabpncmr": {
@@ -678,11 +1147,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "udll9tvp": {
+    "message": "{send} to send · {newLine} new line",
+    "description": "Hint under the chat's text box. {send} and {newLine} show keys (Enter; Shift and Enter).",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
   "udxi6yrj": {
     "message": "How the site’s own dev server is started for the preview.",
     "description": "Under the Preview heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "uj9bdz3i": {
+    "message": "Assistant",
+    "description": "Chat panel heading when no conversation is open: the AI assistant.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
     ]
   },
   "umik493o": {
@@ -734,6 +1217,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "viqswhnl": {
+    "message": "A workspace manager can connect it in Galley Cloud.",
+    "description": "Under “The assistant isn't connected for this site yet.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "viryifwp": {
+    "message": "“{title}”",
+    "description": "Under “Continue your last conversation”: {title} is the conversation's title.",
+    "files": [
+      "src/features/chat/resume.ts"
+    ]
+  },
   "vki8sgam": {
     "message": "Couldn’t read the site’s settings file",
     "description": "Error in Site settings when the settings file can't be loaded.",
@@ -748,6 +1245,13 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "vs30egtq": {
+    "message": "A workspace manager can turn it on in Galley Cloud.",
+    "description": "Under “AI is switched off for this site.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "vu8kwz9t": {
     "message": "Proof",
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
@@ -755,11 +1259,32 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "w0t84m95": {
+    "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
+    "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "weagk48i": {
+    "message": "Chats",
+    "description": "Screen reader name of the button that opens the chat panel's conversations menu.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "wf6aueyv": {
+    "message": "AI is switched off for this site.",
+    "description": "Chat panel heading on a Galley Cloud site whose AI a workspace manager switched off.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   },
   "wfzo2dq1": {
@@ -797,11 +1322,53 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "xnf8tna3": {
+    "message": "The file couldn’t be read.",
+    "description": "Why an image attached in chat couldn't be used, after “An image couldn’t be read.”",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "xoqit3vz": {
+    "message": "Delete “this chat”?",
+    "description": "Title of the dialog that deletes a chat conversation, while it closes.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "xwyav5x0": {
+    "message": "Changes pages, posts and images.",
+    "description": "Beside the chat mode switch when Content is chosen.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "y0ujbzro": {
+    "message": "Couldn’t delete the chat",
+    "description": "Error title in the delete-chat dialog when deleting fails.",
+    "files": [
+      "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "y4qwqj2l": {
+    "message": "Send",
+    "description": "Screen reader name of the chat's send button (an arrow).",
+    "files": [
+      "src/features/chat/Composer.tsx"
+    ]
+  },
+  "y5d5u3ks": {
+    "message": "Remove {name}",
+    "description": "Button (an ×) that takes an attached image off the chat message being written. {name} is its file name.",
+    "files": [
+      "src/features/chat/Composer.tsx"
     ]
   },
   "yegdwk70": {
@@ -853,6 +1420,20 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "z8gzjh7d": {
+    "message": "The assistant isn't connected for this site yet.",
+    "description": "Chat panel heading on a Galley Cloud site with no assistant connected yet.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "z8mdh9x7": {
+    "message": "Say it in plain words. The assistant reads the page, makes the change, and leaves it in Proof for you to check.",
+    "description": "Under “Ask for a change.” in an empty chat. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "z9aoswfb": {
     "message": "{count, plural, one {Added # site} other {Added # sites}}",
     "description": "Toast title after adding sites from a folder to the Sites list.",
@@ -867,11 +1448,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "zgnyvku8": {
+    "message": "Working… you can type the next request",
+    "description": "Placeholder of the chat's text box while the assistant works.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
+    ]
+  },
   "zugev5f3": {
     "message": "Same as my browser ({language})",
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zy5pjyne": {
+    "message": "Fix any typos on this page",
+    "description": "A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.",
+    "files": [
+      "src/features/chat/ChatPanel.tsx"
     ]
   }
 }

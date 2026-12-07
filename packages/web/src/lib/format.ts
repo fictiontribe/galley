@@ -51,12 +51,23 @@ function pastIn(value: number, unit: Intl.RelativeTimeFormatUnit): string {
   return currentIntl().formatRelativeTime(-value, unit, { numeric: "auto", style: "short" });
 }
 
+/**
+ * Whether relativeTime says `value` as a date ("12 Mar, 14:05": a time ahead,
+ * or a week ago and more) rather than as a time just past ("2 min ago",
+ * "yesterday"). Some languages need a word before a date only (French "le",
+ * Portuguese "em"), so a sentence around it takes one message for each.
+ */
+export function saidAsDate(value: number | string | Date, now: number = Date.now()): boolean {
+  const diff = now - toMs(value);
+  return diff < 0 || diff >= 7 * DAY;
+}
+
 /** "just now", "2 min ago", "3 h ago", "yesterday", "4 days ago", then absolute after a week. */
 export function relativeTime(value: number | string | Date, now: number = Date.now(), locale?: string): string {
   const ms = toMs(value);
   if (Number.isNaN(ms)) return "";
+  if (saidAsDate(ms, now)) return absoluteTime(ms, locale, now);
   const diff = now - ms;
-  if (diff < 0) return absoluteTime(ms, locale, now);
   const english = inEnglish();
   if (diff < 45_000) return english ? "just now" : pastIn(0, "second");
   if (diff < HOUR) {
@@ -71,11 +82,8 @@ export function relativeTime(value: number | string | Date, now: number = Date.n
   }
   const yesterday = new Date(now - DAY);
   if (sameDay(date, yesterday)) return english ? "yesterday" : pastIn(1, "day");
-  if (diff < 7 * DAY) {
-    const days = Math.max(2, Math.round(diff / DAY));
-    return english ? `${days} days ago` : pastIn(days, "day");
-  }
-  return absoluteTime(ms, locale, now);
+  const days = Math.max(2, Math.round(diff / DAY));
+  return english ? `${days} days ago` : pastIn(days, "day");
 }
 
 const SIZE_UNITS = [
