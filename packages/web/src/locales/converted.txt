@@ -5,6 +5,7 @@
 # (src/features/proof). Add an area in the same change that moves its text out. List a folder only
 # once every file in it is converted; until then, list the converted files.
 src/features/language
+src/features/i18n
 src/app/TopBar.tsx
 src/features/proof/ProofScreen.tsx
 src/screens/site-settings/SiteSettingsScreen.tsx

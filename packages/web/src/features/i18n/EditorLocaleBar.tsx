@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { I18nCounterpart, I18nEntryDetail, I18nLocaleSummary } from "@galley/core/i18n/types";
 import { api } from "@/lib/api";
 import { invalidate } from "@/lib/query";
@@ -30,6 +31,7 @@ export function EditorLocaleBar({
   onSwitchPath,
   onRefresh,
 }: EditorLocaleBarProps) {
+  const intl = useIntl();
   const [creatingLocale, setCreatingLocale] = useState<string | null>(null);
   const [translateOpen, setTranslateOpen] = useState(false);
 
@@ -75,12 +77,22 @@ export function EditorLocaleBar({
 
   return (
     <>
-      <div className="i18n-editor-bar" aria-label="Page languages">
+      <div
+        className="i18n-editor-bar"
+        // i18n: Screen reader name of the bar above a page's fields, on a site with its content in several languages: the page's versions in each language.
+        aria-label={intl.formatMessage({ id: "wrfx7qk8", defaultMessage: "Page languages" })}
+      >
         <div className="i18n-editor-bar__row">
-          <div className="i18n-editor-bar__pills" role="group" aria-label="Switch language">
+          <div
+            className="i18n-editor-bar__pills"
+            role="group"
+            // i18n: Screen reader name of the row of language buttons above a page's fields. Each button opens the page in one of the site's content languages.
+            aria-label={intl.formatMessage({ id: "t1gm6txf", defaultMessage: "Switch language" })}
+          >
             {detail.counterparts.map((cp) => {
               const active = cp.locale.toLowerCase() === detail.locale.toLowerCase();
               const missing = cp.state === "missing";
+              const code = missing ? `+ ${cp.locale.toUpperCase()}` : cp.locale.toUpperCase();
 
               return (
                 <button
@@ -91,10 +103,23 @@ export function EditorLocaleBar({
                   onClick={() => void switchTo(cp)}
                   title={
                     cp.isDefault
-                      ? `${cp.label} (Default)`
+                      ? intl.formatMessage(
+                          // i18n: Tooltip of the button for the site's default content language, above a page's fields. {language} is the language's name as the site gives it (for example “English”).
+                          { id: "rpzdkl29", defaultMessage: "{language} (Default)" },
+                          { language: cp.label },
+                        )
                       : missing
-                        ? `Create ${cp.label} draft`
-                        : `${cp.label} · ${cp.state}`
+                        ? intl.formatMessage(
+                            // i18n: Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).
+                            { id: "s2xtvwts", defaultMessage: "Create {language} draft" },
+                            { language: cp.label },
+                          )
+                        : intl.formatMessage(
+                            /* i18n: Tooltip of a language button above a page's fields. {language} is the language's name as the site
+                               gives it (for example “Español”); then the state of the page's translation into it, lower case. */
+                            { id: "rmw73vr4", defaultMessage: "{language} · {state, select, outdated {outdated} other {translated}}" },
+                            { language: cp.label, state: cp.state },
+                          )
                   }
                 >
                   {!missing && !cp.isDefault ? (
@@ -104,26 +129,45 @@ export function EditorLocaleBar({
                     />
                   ) : null}
                   <span>
-                    {missing ? `+ ${cp.locale.toUpperCase()}` : cp.locale.toUpperCase()}
-                    {cp.isDefault ? " (Default)" : ""}
+                    {cp.isDefault
+                      ? intl.formatMessage(
+                          // i18n: The button for the site's default content language, above a page's fields. {code} is the language's code in capitals (for example “EN”). Keep it short.
+                          { id: "omn8dbus", defaultMessage: "{code} (Default)" },
+                          { code },
+                        )
+                      : code}
                   </span>
                 </button>
               );
             })}
           </div>
           <Button variant="secondary" size="sm" icon="languages" onClick={() => setTranslateOpen(true)}>
-            Translate page…
+            {/* i18n: Button above a page's fields that opens the dialog to translate this page into the site's other content languages with AI. */ intl.formatMessage({ id: "ev3btufc", defaultMessage: "Translate page…" })}
           </Button>
         </div>
 
         <div className="i18n-editor-bar__meta">
           <div className="i18n-editor-bar__row">
             {detail.currentUrl ? <Tag variant="mono">{detail.currentUrl}</Tag> : null}
-            {detail.outdated ? <Badge tone="warning">Outdated — source changed</Badge> : null}
+            {detail.outdated ? (
+              <Badge tone="warning">
+                {/* i18n: Badge above a page's fields: this translation was made from an older version of the page in the default language. Keep it short. */ intl.formatMessage({ id: "svd3eb6h", defaultMessage: "Outdated — source changed" })}
+              </Badge>
+            ) : null}
           </div>
           {!detail.isDefault && detail.sourceData ? (
             <Button variant={showOriginal ? "secondary" : "quiet"} size="sm" onClick={onToggleOriginal}>
-              {showOriginal ? `Hide original (${detail.defaultLocale.toUpperCase()})` : `Show original (${detail.defaultLocale.toUpperCase()})`}
+              {showOriginal
+                ? intl.formatMessage(
+                    // i18n: Button above a translated page's fields that hides the page's text in the default language, shown beside each field. {code} is that language's code in capitals (for example “EN”).
+                    { id: "n18hfdp1", defaultMessage: "Hide original ({code})" },
+                    { code: detail.defaultLocale.toUpperCase() },
+                  )
+                : intl.formatMessage(
+                    // i18n: Button above a translated page's fields that shows the page's text in the default language beside each field. {code} is that language's code in capitals (for example “EN”).
+                    { id: "el8r9wdb", defaultMessage: "Show original ({code})" },
+                    { code: detail.defaultLocale.toUpperCase() },
+                  )}
             </Button>
           ) : null}
         </div>
@@ -155,11 +199,25 @@ export function OriginalBodyReference({
   defaultLocale: string;
   sourceBody: string;
 }) {
+  const intl = useIntl();
   if (!sourceBody.trim()) return null;
   return (
-    <div className="i18n-field-ref" aria-label={`Original ${defaultLocale} body`}>
+    <div
+      className="i18n-field-ref"
+      aria-label={intl.formatMessage(
+        // i18n: Screen reader name of the box above a translated page's body that shows the body in the default language. {code} is that language's code as the site writes it (for example “en”).
+        { id: "y67bqwzi", defaultMessage: "Original {code} body" },
+        { code: defaultLocale },
+      )}
+    >
       <div className="i18n-field-ref__head">
-        <span className="i18n-field-ref__label">Original body ({defaultLocale.toUpperCase()})</span>
+        <span className="i18n-field-ref__label">
+          {intl.formatMessage(
+            // i18n: Label of the box above a translated page's body that shows the body in the default language. {code} is that language's code in capitals (for example “EN”).
+            { id: "rhgjdaiy", defaultMessage: "Original body ({code})" },
+            { code: defaultLocale.toUpperCase() },
+          )}
+        </span>
       </div>
       <p className="i18n-field-ref__text">{sourceBody}</p>
     </div>

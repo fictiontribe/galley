@@ -6,6 +6,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "a4kcpels": {
+    "message": "Spent: {cost} ({tokens, number} tokens)",
+    "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "a5bl50rc": {
+    "message": "Try switching the status filter or clearing the search box.",
+    "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "a5hi8cii": {
     "message": "Publish directly",
     "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
@@ -20,11 +34,60 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "acce8vjs": {
+    "message": "Product name",
+    "description": "Placeholder of the Glossary tab's note field: a sample note about a term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ach4wx78": {
+    "message": "Translate {count, plural, one {# page} other {# pages}} ({cost})",
+    "description": "The translate dialog's main button, paid with the person's own AI key. {count} is how many page translations; {cost} is the estimated price in US dollars (for example “~$0.42”, ~ meaning about).",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "acn8e6qs": {
+    "message": "Search memory",
+    "description": "Screen reader name of the Translation memory tab's search box.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "agcz8rd1": {
+    "message": "Add language",
+    "description": "Button on the Languages screen that opens the Add a language dialog (a content language of the site).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "aj2nos4y": {
+    "message": "Estimated cost: ~{credits, plural, one {# credit} other {# credits}}",
+    "description": "Headline of the translate dialog's estimate, paid with Galley AI credits. {credits} is about how many credits it costs.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "anz0hlwz": {
     "message": "Staging site",
     "description": "Site settings field: the address of the site's test copy.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "aovt753s": {
+    "message": "Do not translate",
+    "description": "Checkbox on the Glossary tab: the term stays as it is in every translation.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "asrvfdlc": {
+    "message": "Language selector & hreflang tags",
+    "description": "Heading on the Languages screen: adding a language menu and hreflang tags (code that tells search engines about each language's version of a page) to the site. hreflang stays as it is.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "augsieja": {
@@ -34,11 +97,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "awhoamr7": {
+    "message": "Pair",
+    "description": "Column heading of the Translation memory table: the two language codes, from and to.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b588l2g2": {
+    "message": "Missing & outdated pages",
+    "description": "Option in the translate dialog's “Pages to include” menu: pages with no translation yet and pages whose translation was made from an older version of the original.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "bfwaq2rq": {
+    "message": "Rule",
+    "description": "Label of the Glossary tab's choice of how a term is translated.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "bgtvnc41": {
@@ -62,11 +146,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "bt1bke3e": {
+    "message": "Keep verbatim",
+    "description": "Button on a Glossary row: keep the term exactly as written in every translation.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "buli0nmm": {
     "message": "Check each one. Nothing goes live until you publish.",
     "description": "Under Proof's heading for someone who publishes.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "buwlblbt": {
+    "message": "Cancel",
+    "description": "Button that closes the Add a language dialog without adding.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "bwgi2iwh": {
@@ -76,11 +174,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "bwjyd04b": {
+    "message": "Remove",
+    "description": "Button on a language's card that removes the language from the site's settings.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "byu1ukb9": {
     "message": "Preview running",
     "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "c60xekwk": {
+    "message": "Shown in language selectors and the editor.",
+    "description": "Under the Add a language dialog's name field. The editor is this app.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "c7g43m8g": {
@@ -97,6 +209,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "caaeo07p": {
+    "message": "Translate",
+    "description": "Button on a page's row on the Languages screen: translate it with AI.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
@@ -111,11 +230,53 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cjgiz1pb": {
+    "message": "Add a language",
+    "description": "Title of the dialog that adds a content language to the site (Languages screen).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ckyti1u5": {
+    "message": "Off keeps the default language at the root (/pricing/); on puts every language under its own prefix.",
+    "description": "Under the “Prefix default language” switch. /pricing/ is a sample address.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cxi6d9nl": {
+    "message": "Common languages",
+    "description": "Label of the Add a language dialog's row of quick picks, each a language named in itself.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "d0e0hv3z": {
+    "message": "Couldn’t load Translation Memory",
+    "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "d26l00b1": {
+    "message": "{count, plural, one {# TM reused} other {# TM reused}}",
+    "description": "After what the translation has cost so far, in the translate dialog. {count} is how many pieces of text came from Translation Memory (TM) at no cost.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "d81kte4w": {
+    "message": "Opening…",
+    "description": "A page's Edit manually button on the Languages screen while its translation opens.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "d9le4hzx": {
@@ -125,11 +286,81 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "dcquq21v": {
+    "message": "Search saved segments…",
+    "description": "Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dj936gua": {
+    "message": "Target language for new memory entry",
+    "description": "Screen reader name of the Translation memory tab's menu: the language of the saved translation being added.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dl1q7s7t": {
+    "message": "Stored in <code>{file}</code>. Exact matches are reused automatically for <strong>0 AI credits ($0.00)</strong> and offered as one-click pills while editing manually.",
+    "description": "At the top of the Languages screen's Translation memory tab (glossary term: saved translations). {file} is a file name in code type; <strong> is bold. “Pills” are the small buttons that insert a saved translation.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dnh6e0hm": {
+    "message": "{count, plural, one {# segment} other {# segments}} reused for 0 credits (saving ~{credits, plural, one {# credit} other {# credits}}).",
+    "description": "In the translate dialog's estimate, paid with Galley AI credits, after the Translation Memory badge. {count} is how many pieces of text (segments) come from saved translations; {credits} is about how many credits that saves.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "doy6amfh": {
+    "message": "Re-translate…",
+    "description": "Button on a language's card, when every page is translated: opens the translate dialog to translate again.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dr3bqmmr": {
+    "message": "Languages",
+    "description": "Heading, breadcrumb and window title of Languages, the screen for the site's content languages (glossary term; not this app's Language setting).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "dwi4ruyn": {
     "message": "This editor’s default ({language})",
     "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "dwlemvh8": {
+    "message": "Target languages",
+    "description": "Label of the translate dialog's checkboxes, one per content language of the site to translate into.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "dznl5cd2": {
+    "message": "Cancel",
+    "description": "Button that closes the translate dialog without translating.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "e0vjxgi8": {
+    "message": "AI requests",
+    "description": "Label of a figure in the translate dialog's estimate: how many requests go to the AI.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "e2mfwve3": {
+    "message": "Enter both a language code (like “es” or “fr-CA”) and a label.",
+    "description": "Error in the Add a language dialog when the code or the label is empty. “es” and “fr-CA” are language codes: keep them.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "e2wehzk0": {
@@ -139,11 +370,32 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "e4fpzphu": {
+    "message": "Source words",
+    "description": "Label of a figure in the translate dialog's estimate: how many words the original pages have.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "e5qntlq0": {
     "message": "Nothing to publish",
     "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "e6j7d34b": {
+    "message": "Actions",
+    "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "eet8dz37": {
+    "message": "Translate “{title}”",
+    "description": "Title of the translate dialog for one page. {title} is the page's title, as written on the site.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "eeub2ofq": {
@@ -160,6 +412,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "el8r9wdb": {
+    "message": "Show original ({code})",
+    "description": "Button above a translated page's fields that shows the page's text in the default language beside each field. {code} is that language's code in capitals (for example “EN”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
   "emdtz5sl": {
     "message": "For this app’s screens. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in App settings.",
@@ -167,11 +426,53 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "empx1at1": {
+    "message": "Status filter",
+    "description": "Screen reader name of the Pages tab's menu that filters pages by translation status.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "eo1mi0gg": {
+    "message": "Display label",
+    "description": "Label of the Add a language dialog's field for the language's name, as the site shows it.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "eoptcotv": {
+    "message": "Segments to translate",
+    "description": "Label of a figure in the translate dialog's estimate: how many pieces of text (segments) need AI, of all of them.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "ep6fyi79": {
+    "message": "Term",
+    "description": "Column heading of the Glossary table: the word or name.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "esyxdfe0": {
+    "message": "Translate site…",
+    "description": "Button on the Languages screen that opens the dialog to translate the whole site with AI.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "euoralsh": {
     "message": "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",
     "description": "Proof's empty state. {when} is how long ago, already in this language (for example “2 min ago”, “yesterday”, or a date); {author} is a person's name; {summary} is the first line of that version's description, as written.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "ev3btufc": {
+    "message": "Translate page…",
+    "description": "Button above a page's fields that opens the dialog to translate this page into the site's other content languages with AI.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
     ]
   },
   "evvoemfn": {
@@ -188,6 +489,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f5fx8v5v": {
+    "message": "Syncing…",
+    "description": "The Sync Astro i18n config button while it writes.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "f5uk3b8p": {
     "message": "Send for review",
     "description": "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request).",
@@ -195,11 +503,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "fa56h08k": {
+    "message": "Actions",
+    "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fend4vx7": {
+    "message": "Translated",
+    "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "fgrnt10u": {
@@ -216,6 +538,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "fkxfzq3e": {
+    "message": "URL slugs & file layout",
+    "description": "Heading on the Languages screen's “Language selector & URLs” tab. Slugs are the last part of a page's address.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "flyc048v": {
     "message": "See version history",
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
@@ -223,11 +552,39 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "fqr86nap": {
+    "message": "Default",
+    "description": "Badge on the Languages screen's card for the site's default content language. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "frgbjhnl": {
     "message": "detected",
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fw7fgn7x": {
+    "message": "Search pages or URLs…",
+    "description": "Placeholder of the Pages tab's search box. URLs are page addresses.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "g2yzg1vc": {
+    "message": "Status",
+    "description": "Column heading of the Languages screen's Pages table: the translation's status.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gbgrhi9j": {
+    "message": "Couldn’t save Translation Memory",
+    "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "gdaatomy": {
@@ -251,6 +608,41 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "glbs1vgx": {
+    "message": "Glossary preferred language",
+    "description": "Screen reader name of the Glossary tab's menu: the site's content language the preferred translation is for.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "glwei4vp": {
+    "message": "Translation progress items",
+    "description": "Screen reader name of the translate dialog's list of pages, each with how its translation went.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "gp3248q3": {
+    "message": "File organization strategy",
+    "description": "Screen reader name of the menu of how translated pages' files are laid out in the site.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "grlw3dvv": {
+    "message": "Remove",
+    "description": "Button on a Glossary row that deletes the term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gw4cgpuq": {
+    "message": "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
+    "description": "Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead} and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and {xDefault} are link attributes, {manifest} is a file name.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "gy3x87er": {
     "message": "Preview",
     "description": "Site settings section about how the site's preview (its own dev server) is started. A noun.",
@@ -265,11 +657,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "haoz839i": {
+    "message": "Waiting",
+    "description": "Badge on a page in the translate dialog's progress list: not translated yet. Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "hb7olqwl": {
     "message": "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
     "description": "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "hv6vrvvd": {
+    "message": "Text direction",
+    "description": "Label of the Add a language dialog's menu: which way the language's text runs.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "i38gl5yw": {
@@ -284,6 +690,20 @@
     "description": "Link on Proof, when nothing is waiting, to the site's editor.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "i6sm6ou3": {
+    "message": "Allow translation",
+    "description": "Button on a Glossary row: let translations translate the term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "i8ezht4t": {
+    "message": "Source ({code})",
+    "description": "Label of the Translation memory tab's field for the original text. {code} is the default language's code (for example “en”).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "iavxkf6w": {
@@ -314,11 +734,74 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "iip50qc7": {
+    "message": "Target language",
+    "description": "Label of the Translation memory tab's menu of the site's content languages.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ilhp5wij": {
+    "message": "Couldn’t add language",
+    "description": "Error title in the Add a language dialog.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "j0qswfyy": {
+    "message": "Translation memory",
+    "description": "Tab on the Languages screen. Glossary term (saved pairs of original and translated text). Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "j3p68z0d": {
+    "message": "Prefix default language (/{code}/…)",
+    "description": "Switch on the Languages screen: put the default language's pages under its own prefix too. {code} is that language's code (for example “en”).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "jak4tsyh": {
     "message": "Save the site settings",
     "description": "Screen reader name of the bar at the foot of Site settings with Reset and Save settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jd9s868u": {
+    "message": "Rule",
+    "description": "Column heading of the Glossary table: how the term is translated.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "jg64g4v7": {
+    "message": "Estimated cost: {cost}",
+    "description": "Headline of the translate dialog's estimate, paid with the person's own AI key. {cost} is the price in US dollars (for example “~$0.42”, ~ meaning about).",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jm7g9ow9": {
+    "message": "Confirm large batch (~{credits, plural, one {# credit} other {# credits}} exceeds 600 credits)",
+    "description": "Checkbox in the translate dialog that must be ticked before a costly run. {credits} is about how many Galley AI credits it costs.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jnhvjbiy": {
+    "message": "Translated",
+    "description": "Option of the Languages screen's status filter: pages whose translation is up to date.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "jpjv757r": {
+    "message": "Switch to “{option}” if you want to refresh existing translations.",
+    "description": "In the translate dialog when the chosen pages and languages need no translation. {option} is the “Re-translate all pages” option of the “Pages to include” menu, as translated there.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "jqq0hm4j": {
@@ -328,6 +811,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "jsqi0plt": {
+    "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation lands in Proof for review.",
+    "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "jv91wem7": {
     "message": "Optional. Used for comparisons when present; otherwise the live site is used",
     "description": "Hint under the Staging site field in Site settings.",
@@ -335,11 +825,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jyeek5wm": {
+    "message": "Missing",
+    "description": "Status badge of a page on the Languages screen: it has no translation into the chosen language yet. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "jz2cq6jv": {
     "message": "The plugin list can’t be read right now.",
     "description": "Plugins section of Site settings, when the list of plugins couldn't be loaded.",
     "files": [
       "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
+  "jztl4rsc": {
+    "message": "{count, plural, one {# page} other {# pages}}",
+    "description": "A figure in the translate dialog's estimate, under “Translations”. {count} is how many page translations.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "k4lmmizd": {
+    "message": "Skipped",
+    "description": "Badge on a page in the translate dialog's progress list: left out (the reason shows beside it). Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "k4pt0w6u": {
+    "message": "For example: es, fr, de, pt-BR, ja, ar.",
+    "description": "Under the Add a language dialog's code field. The codes are language codes: keep them.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "k81p3xtm": {
@@ -356,6 +874,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "kjrdezmf": {
+    "message": "Translate page",
+    "description": "Title of the translate dialog for one page.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "kl69rcok": {
     "message": "Couldn’t read the site again",
     "description": "Toast title when Detect again in Site settings fails.",
@@ -363,11 +888,60 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kqzgae4t": {
+    "message": "Saving…",
+    "description": "The Save URL settings button while it saves.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ksgjqg1p": {
+    "message": "Saving…",
+    "description": "A Translation memory or Glossary add button while it saves.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ktyz94th": {
+    "message": "Copied",
+    "description": "The Copy Astro snippet button for a moment after it copied.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "ktzax8c6": {
     "message": "What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.",
     "description": "Under the Settings file heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kvvqfyus": {
+    "message": "Note (optional)",
+    "description": "Label of the Glossary tab's field for a note about the term, sent to the AI with it.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "kz8gvoj9": {
+    "message": "Right to left (RTL)",
+    "description": "Option of the Add a language dialog's text direction menu. RTL stays as it is.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "kzcx6ucm": {
+    "message": "Translate URL slugs (e.g. /pricing/ → /es/precios/)",
+    "description": "Checkbox in the translate dialog: also translate the last part of each page's address. The example shows an English address and its Spanish one; you may use an example in your language.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "kzr9wwwo": {
+    "message": "Translate page slugs per language (/pricing/ ↔ /es/precios/). Home pages always stay at {home}.",
+    "description": "Under the “Localize URL slugs” switch. The addresses are an English one and its Spanish one; you may use an example in your language. {home} is the address pattern of a language's home page, /<locale>/, in code.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "l02b2clk": {
@@ -405,6 +979,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "lj5d7215": {
+    "message": "Couldn’t load languages",
+    "description": "Error on the Languages screen when the site's content languages can't be read.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "lnloa2ue": {
     "message": "Publishing saves a version here. The site isn’t online yet.",
     "description": "Under Proof's heading when the site has no host to put it online yet.",
@@ -417,6 +998,20 @@
     "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "lpz5gqnb": {
+    "message": "Adds the language to {file} in Proof. Nothing is published until you publish.",
+    "description": "Under the Add a language dialog's title. {file} is the site's settings file name, galley.config.json. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lr3txc8e": {
+    "message": "Text direction",
+    "description": "Screen reader name of the Add a language dialog's menu: which way the language's text runs.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "lsdyz28y": {
@@ -440,11 +1035,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "lxgsmafl": {
+    "message": "Couldn’t update language settings",
+    "description": "Error on the Languages screen when its address and file settings can't be saved.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m0lnqnl2": {
+    "message": "Language selector & URLs",
+    "description": "Tab on the Languages screen: the site's language menu and the addresses of each language's pages. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "m1ktouic": {
@@ -461,11 +1070,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "n18hfdp1": {
+    "message": "Hide original ({code})",
+    "description": "Button above a translated page's fields that hides the page's text in the default language, shown beside each field. {code} is that language's code in capitals (for example “EN”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "n411sjqx": {
+    "message": "All languages",
+    "description": "Option of the Translation memory tab's language filter: every content language of the site.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "n4ulhhs1": {
+    "message": "Stop after this page",
+    "description": "Button in the translate dialog while it translates: stop once the page being translated is done.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "n68m9b36": {
     "message": "The site is back to its last published version.",
     "description": "Toast body after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "n87s13x6": {
+    "message": "Add segment",
+    "description": "Button on the Translation memory tab that saves a pair of original and translated text (a segment).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "n8mxcs6x": {
@@ -496,6 +1133,27 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nvj6ukjo": {
+    "message": "Translation",
+    "description": "Column heading of the Translation memory table: the translated text.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "o0k6lmy9": {
+    "message": "Needs translation",
+    "description": "Option of the Languages screen's status filter: pages whose translation is missing or outdated.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "o0n9vp1e": {
+    "message": "Term",
+    "description": "Label of the Glossary tab's field for a word or name the site's translations treat a set way.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
@@ -503,11 +1161,53 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "o9ju82b8": {
+    "message": "Get in touch",
+    "description": "Placeholder of the Translation memory tab's original text field: a sample phrase from a site, in the site's default language.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "oa6xu2xb": {
+    "message": "{count, plural, one {Translate # missing…} other {Translate # missing…}}",
+    "description": "Button on a language's card that opens the translate dialog for that language. {count} is how many pages are missing or outdated.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "oc4693ie": {
+    "message": "Localize URL slugs",
+    "description": "Switch on the Languages screen: give each language's pages addresses in that language.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "oc5evov6": {
     "message": "See plugins",
     "description": "Link button in Site settings' Plugins section that opens the Plugins screen.",
     "files": [
       "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
+  "odzb2ods": {
+    "message": "No pages match this filter",
+    "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ofelqb7t": {
+    "message": "Translate site",
+    "description": "Title of the translate dialog for every page of the site.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "ofuw2wn4": {
+    "message": "Target language",
+    "description": "Screen reader name of the Pages tab's menu of the site's content languages to translate into.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "ogwvm4lf": {
@@ -524,11 +1224,53 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ohow4wgg": {
+    "message": "Language code (BCP-47)",
+    "description": "Label of the Add a language dialog's code field. BCP-47 is the standard for language codes: keep it.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "ohywqxwq": {
     "message": "The address visitors use",
     "description": "Hint under the Live site field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "omn8dbus": {
+    "message": "{code} (Default)",
+    "description": "The button for the site's default content language, above a page's fields. {code} is the language's code in capitals (for example “EN”). Keep it short.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "onixflbs": {
+    "message": "Glossary",
+    "description": "Tab on the Languages screen. Glossary term (the site's terms that translations keep or render a set way). Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "onted6l5": {
+    "message": "From memory (0 credits)",
+    "description": "Badge on a page in the translate dialog's progress list: every part came from Translation memory (saved translations), at no cost. Glossary term. Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "oqoks80n": {
+    "message": "Filter memory by language",
+    "description": "Screen reader name of the Translation memory tab's language filter.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "oyx7cado": {
+    "message": "Pages to include",
+    "description": "Screen reader name of the translate dialog's menu of which pages to translate.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "p41o91fa": {
@@ -545,6 +1287,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "pa7ztmia": {
+    "message": "Default URL ({code})",
+    "description": "Column heading of the Languages screen's Pages table: the page's address in the default language. {code} is that language's code (for example “en”).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pdhdvu4k": {
+    "message": "Saving…",
+    "description": "A Translation memory or Glossary add button while it saves.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
@@ -559,11 +1315,60 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "pk5cbuts": {
+    "message": "AI is switched off for this site. A workspace manager can turn it on in <link>Galley Cloud</link>.",
+    "description": "In the translate dialog when the site's Galley Cloud workspace has AI switched off. “Galley Cloud” stays as it is; <link> makes it a link to the workspace's settings, when there is one. Workspace manager covers the workspace's owners and admins.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "po5i9qss": {
+    "message": "Automatic translations fill Translation Memory automatically, or add recurring phrases above.",
+    "description": "Empty state of the Translation memory tab. Translation Memory is a glossary term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pqbmyhlz": {
+    "message": "Translate pages, edit them beside the original, and keep each language’s addresses in step.",
+    "description": "Under the Languages screen's heading.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pqvdvnnu": {
+    "message": "Sync Astro i18n config",
+    "description": "Button on the Languages screen that writes these language settings into the site's Astro config file too. Astro stays as it is; i18n is the usual short form of internationalization.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "pr2wvbsm": {
     "message": "Assistant instructions",
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pubhr3b0": {
+    "message": "“{code}” is already configured on this site.",
+    "description": "Error in the Add a language dialog when the site already has that language. {code} is the code typed (for example “es”).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pz3e60gi": {
+    "message": "Translated",
+    "description": "Status badge of a page on the Languages screen: its translation into the chosen language is up to date. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "qbr2tktx": {
+    "message": "Ponte en contacto",
+    "description": "Placeholder of the Translation memory tab's translated text field: the sample “Get in touch” in another language (Spanish here). Use a language other than yours.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "qgjgg20c": {
@@ -580,6 +1385,27 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qoq4re3y": {
+    "message": "Prueba",
+    "description": "Placeholder of the Glossary tab's preferred translation field: a sample word in another language (Spanish here, “Prueba”, a test). Use a language other than yours.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "qu2rjfqr": {
+    "message": "BYOK estimate",
+    "description": "Badge on the translate dialog's estimate: a price estimate for the person's own AI key (BYOK: bring your own key). Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "qxvjp4n0": {
+    "message": "{count, plural, one {# missing} other {# missing}}",
+    "description": "On a language's card on the Languages screen. {count} is how many pages have no translation yet.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "qxyngf5k": {
     "message": "{count, plural, one {# version not live} other {# versions not live}}",
     "description": "Chip on a site: published versions not yet put online.",
@@ -594,11 +1420,88 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "r2kk271i": {
+    "message": "Connect an Anthropic key in App settings to run automatic AI translation. Manual translation and 100% Translation Memory matches still work without a key.",
+    "description": "In the translate dialog when no AI key is connected. App settings is a screen; Translation Memory is a glossary term; “Anthropic” stays as it is.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "rb8iva2c": {
+    "message": "Couldn’t save glossary",
+    "description": "Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "rhgjdaiy": {
+    "message": "Original body ({code})",
+    "description": "Label of the box above a translated page's body that shows the body in the default language. {code} is that language's code in capitals (for example “EN”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
   "rmb1rmgr": {
     "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
     "description": "Tooltip of the chip counting versions not sent to the site's host.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "rmw73vr4": {
+    "message": "{language} · {state, select, outdated {outdated} other {translated}}",
+    "description": "Tooltip of a language button above a page's fields. {language} is the language's name as the site gives it (for example “Español”); then the state of the page's translation into it, lower case.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "rpegmyhd": {
+    "message": "Language",
+    "description": "Label of the Glossary tab's menu of the site's content languages (not this app's language).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "rpzdkl29": {
+    "message": "{language} (Default)",
+    "description": "Tooltip of the button for the site's default content language, above a page's fields. {language} is the language's name as the site gives it (for example “English”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "rrxzcu7l": {
+    "message": "Pages",
+    "description": "Tab on the Languages screen: every page and its translation. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "rzkuydn9": {
+    "message": "Starting…",
+    "description": "The translate dialog's main button while the translation starts.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "s1qvhuku": {
+    "message": "Target languages",
+    "description": "Screen reader name of the translate dialog's checkboxes, one per content language of the site to translate into.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "s2xtvwts": {
+    "message": "Create {language} draft",
+    "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "s657a0fb": {
+    "message": "Outdated",
+    "description": "Option of the Languages screen's status filter: pages whose translation was made from an older version of the original.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "sb3ipix7": {
@@ -608,11 +1511,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sci8fvg5": {
+    "message": "Note",
+    "description": "Column heading of the Glossary table: the note about the term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "sdqv6l74": {
+    "message": "Re-translate all pages",
+    "description": "Option in the translate dialog's “Pages to include” menu: translate every page again, existing translations included.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "sgswqv74": {
     "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
     "description": "Tooltip of the chip counting unread form submissions.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "si1wmlfp": {
+    "message": "{count, plural, one {# translated} other {# translated}}",
+    "description": "On a language's card on the Languages screen. {count} is how many pages have an up-to-date translation.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "sid3oy0c": {
+    "message": "Close",
+    "description": "Button that closes the translate dialog once the translation has finished.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "sk2cr0zj": {
@@ -636,11 +1567,95 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "stv7uq82": {
+    "message": "No glossary terms yet",
+    "description": "Empty state of the Glossary tab (glossary term: the site's terms for translation).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "svd3eb6h": {
+    "message": "Outdated — source changed",
+    "description": "Badge above a page's fields: this translation was made from an older version of the page in the default language. Keep it short.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "svtlvlbe": {
+    "message": "Home pages always stay at {home} (index).",
+    "description": "Under the translate dialog's “Translate URL slugs” checkbox. {home} is the address pattern of a language's home page, /<locale>/, in code.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "sw88emg9": {
     "message": "Pressing Publish sends the changes to a developer, who approves them before they go live.",
     "description": "Explains the Send for review choice in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "syn5pu9d": {
+    "message": "0 translates all matching pages.",
+    "description": "Under the translate dialog's page cap field.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "szctv3n4": {
+    "message": "Every page then appears here with its translation and its address in that language.",
+    "description": "Empty state of the Languages screen while the site has only one content language.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t1gm6txf": {
+    "message": "Switch language",
+    "description": "Screen reader name of the row of language buttons above a page's fields. Each button opens the page in one of the site's content languages.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "t53zvgxd": {
+    "message": "Filename suffix (precios.es.md)",
+    "description": "Option of the file organization menu: the language code in each file's name. The file name is an example: keep it, or use a translated page name.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t7v5g5t8": {
+    "message": "All pages",
+    "description": "Option of the Languages screen's status filter: every page.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t87m44k3": {
+    "message": "Page",
+    "description": "Column heading of the Languages screen's Pages table: the page.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "tc1c9qsu": {
+    "message": "No AI call required — ready to apply immediately even without an AI key.",
+    "description": "Under the translate dialog's estimate when every translation comes from Translation Memory.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "tcflir8n": {
+    "message": "Missing pages only",
+    "description": "Option in the translate dialog's “Pages to include” menu: only pages with no translation yet.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "tdwl41ve": {
+    "message": "Spent: {credits, plural, one {# credit} other {# credits}}",
+    "description": "In the translate dialog while it translates: what it has cost so far. {credits} is how many Galley AI credits.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "te6nz9bc": {
@@ -664,6 +1679,20 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "tphn7zce": {
+    "message": "Add language",
+    "description": "The Add a language dialog's button that adds the language to the site.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "tqfjs4b7": {
+    "message": "Save URL settings",
+    "description": "Button on the Languages screen that saves the address and file settings.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "tqyzcpgp": {
     "message": "Pressing Publish makes changes live straight away.",
     "description": "Explains the Publish directly choice in Site settings.",
@@ -671,11 +1700,53 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "tt0tozz2": {
+    "message": "Language workspace",
+    "description": "Screen reader name of the Languages screen's tabs.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "txz4zpj6": {
+    "message": "{count, plural, one {Apply # from memory (0 credits)} other {Apply # from memory (0 credits)}}",
+    "description": "The translate dialog's main button when every translation already sits in Translation memory (glossary term), so nothing is spent. {count} is how many page translations it applies.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "u1u6ej2i": {
     "message": "Assistant",
     "description": "Site settings section about what the AI assistant may do on this site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u36e72pk": {
+    "message": "Adding…",
+    "description": "The Add a language dialog's button while the language is being added.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "u3cqle0w": {
+    "message": "Add brand names, product names, or terminology rules to keep translations consistent.",
+    "description": "Empty state of the Glossary tab.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "u43oaxo0": {
+    "message": "Outdated",
+    "description": "Status badge of a page on the Languages screen: its translation was made from an older version of the original. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "u8owv9g2": {
+    "message": "Confirm large batch ({cost} / ~{credits, plural, one {# credit} other {# credits}})",
+    "description": "Checkbox in the translate dialog that must be ticked before a costly run. {cost} is the estimated price in US dollars (for example “~$4.20”, ~ meaning about); {credits} is that in Galley AI credits.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "u954twao": {
@@ -692,11 +1763,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "uboe3lgx": {
+    "message": "Copy Astro snippet",
+    "description": "Button that copies the code above (for an Astro site; Astro stays as it is).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "udxi6yrj": {
     "message": "How the site’s own dev server is started for the preview.",
     "description": "Under the Preview heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ulvbgeti": {
+    "message": "Preferred translation",
+    "description": "Label of the Glossary tab's field for how the term should be translated into the chosen language.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "umik493o": {
@@ -720,6 +1805,34 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "usra9jhn": {
+    "message": "Galley AI credits",
+    "description": "Badge on the translate dialog's estimate: paid with Galley AI credits. “Galley” stays as it is. Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "utxswrg5": {
+    "message": "Select at least one target language to calculate the translation estimate.",
+    "description": "In the translate dialog when no target language is ticked.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "uw167bxq": {
+    "message": "Translation Memory",
+    "description": "Badge in the translate dialog's estimate, before what saved translations save. Glossary term (Translation memory).",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "v3b8ys0j": {
+    "message": "Remove",
+    "description": "Button on a Translation memory row that deletes that saved translation.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "v3ki7clf": {
     "message": "Saved settings wait in Proof.",
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
@@ -727,11 +1840,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v76jkb8c": {
+    "message": "Translate",
+    "description": "The translate dialog's main button before there is anything to translate.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "v822jvqp": {
     "message": "Not saved",
     "description": "Badge beside the settings file's name: the form has changes not saved yet.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vb9v23cw": {
+    "message": "Translation",
+    "description": "Label of the Translation memory tab's field for the translated text.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "vdoaiior": {
@@ -748,6 +1875,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vk44z2t0": {
+    "message": "Failed",
+    "description": "Badge on a page in the translate dialog's progress list: its translation failed. Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "vki8sgam": {
     "message": "Couldn’t read the site’s settings file",
     "description": "Error in Site settings when the settings file can't be loaded.",
@@ -760,6 +1894,27 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/QuickSwitcher.tsx"
+    ]
+  },
+  "vnofp4qi": {
+    "message": "0 credits ($0.00) — 100% matched from Translation Memory",
+    "description": "Headline of the translate dialog's estimate when every translation already sits in Translation Memory (glossary term), so nothing is spent.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "vrp9vfcg": {
+    "message": "Everything selected is already up to date",
+    "description": "In the translate dialog when the chosen pages and languages need no translation.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "vs2hiz8g": {
+    "message": "Couldn’t load glossary",
+    "description": "Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "vt25kbgl": {
@@ -776,6 +1931,20 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "vw847a1i": {
+    "message": "Source",
+    "description": "Column heading of the Translation memory table: the original text.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "vxrpf7ol": {
+    "message": "Translations",
+    "description": "Label of a figure in the translate dialog's estimate: how many page translations.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "w5qjsnub": {
     "message": "What plugins add while this site is open, including any the site itself names.",
     "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
@@ -790,11 +1959,81 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "wfivgakq": {
+    "message": "Translate {count, plural, one {# page} other {# pages}} (~{credits, plural, one {# credit} other {# credits}})",
+    "description": "The translate dialog's main button, paid with Galley AI credits. {count} is how many page translations; {credits} is about how many credits it costs.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wk9cc8r6": {
+    "message": "Add a second language to start translating",
+    "description": "Empty state of the Languages screen while the site has only one content language.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wohka3ea": {
+    "message": "Edit manually",
+    "description": "Button on a page's row on the Languages screen: open its translation to write by hand, beside the original.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wpyjt0h7": {
+    "message": "{count, plural, one {# saved segments} other {# saved segments}}",
+    "description": "Tag on the Translation memory tab: how many pairs of original and translated text (segments) are saved. {count} is the number. English says “segments” for any number.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wrfx7qk8": {
+    "message": "Page languages",
+    "description": "Screen reader name of the bar above a page's fields, on a site with its content in several languages: the page's versions in each language.",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "ww0teesb": {
+    "message": "Do not translate",
+    "description": "Badge in the Glossary table: the term stays as it is in every translation. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wy0oalta": {
+    "message": "{count, plural, one {Review # translation in Proof} other {Review # translations in Proof}}",
+    "description": "Button in the translate dialog once it has finished: opens Proof (glossary term, the screen of changes waiting to be published). {count} is how many translations were written.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "wz35cx5w": {
+    "message": "No saved memory segments yet",
+    "description": "Empty state of the Translation memory tab (glossary term: saved translations).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wzgh5f6u": {
+    "message": "File organization",
+    "description": "Label of the menu of how translated pages' files are laid out in the site.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wzrehg27": {
+    "message": "Context note",
+    "description": "Badge in the Glossary table: the term has only a note for the AI, no set translation. Keep it short.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "x2wnoaoh": {
@@ -811,6 +2050,20 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "x4ywijhp": {
+    "message": "Defaults to the lowercase language code.",
+    "description": "Under the Add a language dialog's URL prefix field.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "x5ixrj4c": {
+    "message": "Actions",
+    "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "xaicws1e": {
     "message": "Reading the site",
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
@@ -825,11 +2078,95 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "xe74por9": {
+    "message": "Pages to include",
+    "description": "Label of the translate dialog's menu of which pages to translate.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "xm05sq4u": {
+    "message": "URL prefix (optional)",
+    "description": "Label of the Add a language dialog's field for the part of the address before that language's pages (for example /es/).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "xm5uceag": {
+    "message": "Left to right (LTR)",
+    "description": "Option of the Add a language dialog's text direction menu. LTR stays as it is.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "xvxx6xnf": {
+    "message": "Billed from workspace AI credits · {count, plural, one {# AI request} other {# AI requests}} · {model}",
+    "description": "Under the translate dialog's estimate, paid with Galley AI credits. {count} is how many AI requests it makes; {model} is the AI model's name (for example “claude-sonnet-4-5”).",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "xxnv7c9x": {
+    "message": "Couldn’t open translation",
+    "description": "Error on the Languages screen's Pages tab when a page's translation can't be opened or made.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "y4b7s9sp": {
+    "message": "Free via TM",
+    "description": "Badge on the translate dialog's estimate: free, because it all comes from Translation Memory (TM). Keep it short.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "y50rra1v": {
+    "message": "Localized URL ({code})",
+    "description": "Column heading of the Languages screen's Pages table: the page's address in the chosen language. {code} is that language's code (for example “es”).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "y67bqwzi": {
+    "message": "Original {code} body",
+    "description": "Screen reader name of the box above a translated page's body that shows the body in the default language. {code} is that language's code as the site writes it (for example “en”).",
+    "files": [
+      "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "y6iiwc8s": {
+    "message": "{count, plural, one {Detected # languages automatically from <code>{file}</code>.} other {Detected # languages automatically from <code>{file}</code>.}}",
+    "description": "On the Languages screen when the site's languages were read from its Astro config. {count} is how many; English says “languages” for any number. {file} is the config file's name pattern, in code type.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "y7pkg60u": {
+    "message": "~{input, number} input / ~{output, number} output tokens · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}",
+    "description": "Under the translate dialog's estimate, paid with the person's own AI key. {input} and {output} are about how many tokens go to and come from the AI; {credits} is what that would be in Galley AI credits; {model} is the AI model's name (for example “claude-sonnet-4-5”).",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "yapz58x0": {
+    "message": "Saved {cost} (~{tokens, number} tokens) from {count, plural, one {# memory match} other {# memory matches}}.",
+    "description": "In the translate dialog's estimate, paid with the person's own AI key, after the Translation Memory badge. {cost} is the US dollars saved (for example “~$0.42”, ~ meaning about); {tokens} is about how many tokens; {count} is how many saved translations matched.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "yc2efvl4": {
+    "message": "Controls how translated files are stored in Git and how localized URLs are built. Changes land in Proof.",
+    "description": "Under the “URL slugs & file layout” heading on the Languages screen. Git stays as it is; Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "yegdwk70": {
@@ -853,11 +2190,25 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "yhjrvty1": {
+    "message": "Folder per language (es/precios.md)",
+    "description": "Option of the file organization menu: one folder per language. The file path is an example: keep it, or use a translated page name.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "yjb9bm2f": {
     "message": "Changes discarded",
     "description": "Toast title after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "ynaeu0in": {
+    "message": "{count, plural, one {# outdated} other {# outdated}}",
+    "description": "On a language's card on the Languages screen. {count} is how many pages have a translation made from an older version of the original.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "ypxh5m0x": {
@@ -874,6 +2225,13 @@
       "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
+  "yxk405no": {
+    "message": "Translation progress",
+    "description": "Screen reader name of the translate dialog's progress bar.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "yzh9l0n3": {
     "message": "Served from",
     "description": "Site settings field: the web address path the image folder has on the site.",
@@ -886,6 +2244,13 @@
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "z8bwf178": {
+    "message": "Filter pages",
+    "description": "Screen reader name of the Pages tab's search box.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
   "z9aoswfb": {
@@ -902,6 +2267,27 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "zfq76elf": {
+    "message": "{count, number} of {total, number}",
+    "description": "A figure in the translate dialog's estimate, under “Segments to translate”. {count} is how many need AI; {total} is how many there are.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "ziufb2yw": {
+    "message": "Add term",
+    "description": "Button on the Glossary tab that adds the term.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "zkoslnz0": {
+    "message": "Configured languages",
+    "description": "Screen reader name of the Languages screen's cards, one per content language of the site.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
   "zn70daq6": {
     "message": "Plugins",
     "description": "Heading of the Plugins section in Site settings. Glossary term (the Plugins screen).",
@@ -909,11 +2295,32 @@
       "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
+  "zr126969": {
+    "message": "Page cap (optional)",
+    "description": "Label of the translate dialog's number field: the most pages to translate in this run.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
   "zugev5f3": {
     "message": "Same as my browser ({language})",
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zuhwofx0": {
+    "message": "Stored in <code>{file}</code>. Brand names and preferred translations are injected into every automatic translation prompt.",
+    "description": "At the top of the Languages screen's Glossary tab (glossary term: the site's terms for translation). {file} is a file name in code type. A prompt is what is sent to the AI.",
+    "files": [
+      "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "zyq81s56": {
+    "message": "Couldn’t run translation",
+    "description": "Error in the translate dialog when the estimate or the translation can't run.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   }
 }
