@@ -206,6 +206,102 @@ describe("the hosted mock: what a request asks for, by role", () => {
   });
 });
 
+describe("the hosted mock: custom roles, as the server keeps them", () => {
+  type Role = { id: string; name: string; base: string; screens: string[] };
+  type Person = { id: string; name: string; role: string; customRoleId?: string };
+
+  async function make(server: MockServer, body: { name: string; base: string; screens: string[] }): Promise<Role> {
+    const made = await call(server, "POST", "/api/people/roles", body);
+    expect(made.status).toBe(200);
+    return made.json as unknown as Role;
+  }
+  async function person(server: MockServer, name: string): Promise<Person> {
+    const people = (await call(server, "GET", "/api/people")).json as { accounts: Person[] };
+    return people.accounts.find((account) => account.name === name)!;
+  }
+
+  it("makes, changes and deletes a role; refuses an owner base, a taken or built-in name in any case, and a base on change", async () => {
+    const server = createMockServer({ mode: "hosted", setup: "done", role: "owner" });
+    const marketing = await make(server, { name: "  Marketing   team ", base: "editor", screens: ["media", "forms", "media"] });
+    expect(marketing).toMatchObject({ name: "Marketing team", base: "editor", screens: ["media", "forms"] });
+    expect(((await call(server, "GET", "/api/people")).json as { roles: Role[] }).roles).toEqual([marketing]);
+
+    expect(await call(server, "POST", "/api/people/roles", { name: "Admins", base: "owner", screens: [] })).toMatchObject({ status: 400 });
+    expect(await call(server, "POST", "/api/people/roles", { name: "MARKETING TEAM", base: "contributor", screens: [] })).toMatchObject({ status: 409 });
+    expect(await call(server, "POST", "/api/people/roles", { name: "editor", base: "editor", screens: [] })).toMatchObject({ status: 409 });
+    expect(await call(server, "POST", "/api/people/roles", { name: "Writers", base: "contributor", screens: ["Not An Id"] })).toMatchObject({ status: 400 });
+
+    expect(await call(server, "PATCH", `/api/people/roles/${marketing.id}`, { base: "contributor" })).toMatchObject({ status: 400 });
+    const changed = await call(server, "PATCH", `/api/people/roles/${marketing.id}`, { name: "Marketing", screens: ["brand"] });
+    expect(changed.json).toEqual({ ...marketing, name: "Marketing", screens: ["brand"] });
+
+    expect((await call(server, "DELETE", `/api/people/roles/${marketing.id}`)).status).toBe(200);
+    expect((await call(server, "DELETE", `/api/people/roles/${marketing.id}`)).status).toBe(404);
+    expect(((await call(server, "GET", "/api/people")).json as { roles: Role[] }).roles).toEqual([]);
+  });
+
+  it("gives a custom role as its base, takes it off with a role or null, and refuses a role with a custom role, yourself and the last owner", async () => {
+    const server = createMockServer({ mode: "hosted", setup: "done", role: "owner" });
+    const writers = await make(server, { name: "Writers", base: "contributor", screens: ["media"] });
+    const robin = await person(server, "Robin Park");
+
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: writers.id })).json).toMatchObject({ role: "contributor", customRoleId: writers.id });
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { role: "editor", customRoleId: writers.id })).status).toBe(400);
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: "gone" })).status).toBe(404);
+    expect(await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: null })).toMatchObject({ status: 200, json: { role: "contributor" } });
+    expect(await person(server, "Robin Park")).not.toHaveProperty("customRoleId");
+    await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: writers.id });
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { role: "editor" })).json).not.toHaveProperty("customRoleId");
+
+    const sam = server.accounts!.current()!;
+    expect(await call(server, "PATCH", `/api/people/${sam.id}`, { customRoleId: writers.id })).toMatchObject({ status: 409, json: { error: { message: "Ask another owner to change your own account." } } });
+
+    // The last owner who can sign in: the first owner acting (no sign-in, as before accounts) is switched off, and Robin is the only other.
+    await call(server, "PATCH", `/api/people/${robin.id}`, { role: "owner" });
+    server.accounts!.signedIn = null;
+    server.accounts!.accounts.find((account) => account.id === sam.id)!.disabled = true;
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: writers.id })).json).toEqual({ error: { code: "conflict", message: expect.stringContaining("This is the last owner who can sign in") } });
+    expect(server.accounts!.accounts.find((account) => account.id === robin.id)?.role).toBe("owner");
+  });
+
+  it("someone who signs in through the provider takes only a custom role with their role as its base", async () => {
+    const server = createMockServer({ mode: "hosted", setup: "done", role: "owner", provider: { name: "Acme ID", people: ["robin@example.com"] } });
+    const writers = await make(server, { name: "Writers", base: "contributor", screens: [] });
+    const reviewers = await make(server, { name: "Reviewers", base: "editor", screens: ["history"] });
+    const robin = await person(server, "Robin Park");
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: writers.id })).json).toEqual({ error: { code: "conflict", message: "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there." } });
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { role: "contributor" })).status).toBe(409);
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: reviewers.id })).json).toMatchObject({ role: "editor", customRoleId: reviewers.id });
+    expect((await call(server, "PATCH", `/api/people/${robin.id}`, { customRoleId: null })).json).toMatchObject({ role: "editor" });
+  });
+
+  it("invites with a custom role, tells the new account it in meta, and only while its base is their role", async () => {
+    const server = createMockServer({ mode: "hosted", setup: "done", role: "owner" });
+    const writers = await make(server, { name: "Writers", base: "contributor", screens: ["media"] });
+    expect((await call(server, "POST", "/api/people/invitations", { email: "ana@example.com", role: "editor", customRoleId: writers.id })).status).toBe(400);
+    const invited = (await call(server, "POST", "/api/people/invitations", { email: "ana@example.com", customRoleId: writers.id })).json as { invitation: { role: string; customRoleId?: string }; link: { url: string } };
+    expect(invited.invitation).toMatchObject({ role: "contributor", customRoleId: writers.id });
+
+    expect((await call(server, "POST", "/api/auth/link", { code: invited.link.url.split("#")[1], password: "a long password", name: "Ana" })).status).toBe(200);
+    const meta = async () => ((await call(server, "GET", "/api/meta")).json as { account: { role: string; customRole?: Role } }).account;
+    expect(await meta()).toMatchObject({ role: "contributor", customRole: writers });
+    // A role changed some other way (the provider, a hand edit) leaves the pair behind: it reads as no custom role.
+    server.accounts!.current()!.role = "editor";
+    expect(await meta()).not.toHaveProperty("customRole");
+  });
+
+  it("keeps each person's own sidebar: read as far as it holds, cleared by null, never in People", async () => {
+    const server = createMockServer({ mode: "hosted", setup: "done", role: "editor" });
+    const sidebar = { showing: { kind: "custom" }, custom: { order: ["brand", "media"], hidden: ["scripts", "Not A Key"] }, saved: [] };
+    expect(((await call(server, "PATCH", "/api/account", { sidebar })).json as { sidebar: unknown }).sidebar).toEqual({ showing: { kind: "custom" }, custom: { order: ["brand", "media"], hidden: ["scripts"] }, saved: [] });
+    expect(((await call(server, "GET", "/api/meta")).json as { account: { sidebar: unknown } }).account.sidebar).toMatchObject({ custom: { hidden: ["scripts"] } });
+    server.accounts!.signedIn = server.accounts!.accounts.find((account) => account.role === "owner")!.id;
+    expect(JSON.stringify((await call(server, "GET", "/api/people")).json)).not.toContain("sidebar");
+    server.accounts!.signedIn = server.accounts!.accounts.find((account) => account.name === "Robin Park")!.id;
+    expect(((await call(server, "PATCH", "/api/account", { sidebar: null })).json as { sidebar: unknown }).sidebar).toBeNull();
+  });
+});
+
 describe("the local mock", () => {
   it("has no accounts: every account route answers “not here”, nothing is refused for a role", async () => {
     const server = createMockServer({ mode: "local" });

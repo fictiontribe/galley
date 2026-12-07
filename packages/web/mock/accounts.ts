@@ -20,6 +20,9 @@
  *   legacy                       an install from before accounts: one owner with no
  *                                name or e-mail, who signs in with the password alone
  *
+ * No custom roles to start with: an owner makes them in People (or a test,
+ * through the routes).
+ *
  * The mock has one browser: `signedIn` is whoever that browser is signed in
  * as. A test that sets `backend.authenticated = true` without signing in is
  * the first owner, as before accounts.
@@ -38,20 +41,29 @@ import { MIN_INSTALL_PASSWORD_LENGTH } from "@galley/core/install/types";
 import { PRODUCT } from "@galley/core/brand";
 import {
   ACCOUNT_ROLES,
+  CUSTOM_ROLE_BASES,
+  CUSTOM_ROLE_LIMITS,
   INVITATION_DAYS,
   LINK_PATHS,
   PASSWORD_LINK_MINUTES,
   ROLE_ACCESS,
+  ROLE_NAMES,
+  SCREEN_ID,
+  customRoleOf,
+  readSidebarPreference,
   roleMay,
   type AccessLevel,
   type Account,
   type AccountRole,
   type AccountSession,
+  type CustomRole,
+  type CustomRoleBase,
   type Invitation,
   type LinkPreview,
   type OneTimeLink,
   type People,
   type RemovedPerson,
+  type SidebarPreference,
 } from "@galley/core/install/accounts";
 import type { Handlers, MockBackend, MockRequest } from "./backend.ts";
 import type { MockInstall } from "./install.ts";
@@ -156,6 +168,8 @@ interface MockAccount extends Account {
   subject?: string;
   /** The language they chose for the app's own screens; theirs alone, never in People. */
   language?: AppLanguage;
+  /** How they arranged their own sidebar; theirs alone, never in People. */
+  sidebar?: SidebarPreference;
 }
 
 interface MockInvitation extends Invitation {
@@ -187,6 +201,8 @@ const LAST_OWNER = "This is the last owner who can sign in, so they stay an owne
 const SIGN_IN_REFUSED = "That e-mail and password don't match an account here. Check them and try again.";
 const TAKEN = "Someone with that e-mail already has an account here.";
 const NOT_AN_EMAIL = "That e-mail address is missing something. It should look like name@example.com.";
+const ROLE_GONE = "That role isn't on this editor any more. Reload the list.";
+const ROLE_FROM_PROVIDER = "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there.";
 /** What someone without the level is told when a request asks for build mode, or would write the site's settings file (the real server's sentences, core install/caller.ts). */
 export const BUILD_MODE_REFUSAL = "Your account can change the site's content, but not its code and templates (build mode). Ask an owner or an editor of this editor.";
 export const SITE_SETTINGS_REFUSAL = "Your account can't change the site's settings. Ask an owner of this editor.";
@@ -251,6 +267,8 @@ class Tries {
 export class MockAccounts {
   accounts: MockAccount[] = [];
   invitations: MockInvitation[] = [];
+  /** The custom roles owners made, in the order they were made. */
+  roles: CustomRole[] = [];
   readonly links = new Map<string, MockLink>();
   readonly outbox: MockMail[] = [];
   /** Who the mock's one browser is signed in as. */
@@ -286,6 +304,7 @@ export class MockAccounts {
   seed(finished: boolean): void {
     this.accounts = [];
     this.invitations = [];
+    this.roles = [];
     this.links.clear();
     if (!this.install.password) return;
     const created = new Date(Date.now() - 12 * 86_400_000).toISOString();
@@ -336,12 +355,14 @@ export class MockAccounts {
   }
 
   session(person: MockAccount): AccountSession {
-    return { ...this.public(person), access: [...ROLE_ACCESS[person.role]], language: person.language ?? null, sidebar: null };
+    const customRole = customRoleOf(person, this.roles);
+    return { ...this.public(person), access: [...ROLE_ACCESS[person.role]], ...(customRole ? { customRole } : {}), language: person.language ?? null, sidebar: person.sidebar ?? null };
   }
 
+  /** A custom role id goes out only while it holds (`customRoleOf`). */
   public(person: MockAccount): Account {
-    const { password: _password, language: _language, ...account } = person;
-    return { ...account, ...(person.incomplete ? { incomplete: true } : {}) };
+    const { password: _password, language: _language, sidebar: _sidebar, customRoleId: _customRoleId, ...account } = person;
+    return { ...account, ...(person.incomplete ? { incomplete: true } : {}), ...(customRoleOf(person, this.roles) ? { customRoleId: person.customRoleId } : {}) };
   }
 
   meta(meta: MetaInfo): MetaInfo {
@@ -436,7 +457,8 @@ export class MockAccounts {
       const name = body.name?.trim() ?? "";
       if (!name) throw new MockError("invalid", "Add a name. It's what this editor shows, and what your publishes carry.");
       const invitation = this.invitations.find((candidate) => candidate.id === link.invitationId) as MockInvitation;
-      const person: MockAccount = { id: randomUUID(), name, email: invitation.email, role: invitation.role, createdAt: new Date().toISOString(), lastSeenAt: null, disabled: false, password: body.password };
+      const customRole = customRoleOf(invitation, this.roles);
+      const person: MockAccount = { id: randomUUID(), name, email: invitation.email, role: invitation.role, createdAt: new Date().toISOString(), lastSeenAt: null, disabled: false, password: body.password, ...(customRole ? { customRoleId: customRole.id } : {}) };
       this.accounts.push(person);
       this.invitations = this.invitations.filter((candidate) => candidate.id !== invitation.id);
       link.used = true;
@@ -451,7 +473,7 @@ export class MockAccounts {
 
   // ── your own account ─────────────────────────────────────────────────
 
-  updateMe(body: { name?: string; email?: string; password?: string; language?: AppLanguage | null }): AccountSession {
+  updateMe(body: { name?: string; email?: string; password?: string; language?: AppLanguage | null; sidebar?: SidebarPreference | null }): AccountSession {
     const person = this.me();
     if (body.name !== undefined) {
       if (!body.name.trim()) throw new MockError("invalid", "Add a name. It's what this editor shows, and what your publishes carry.");
@@ -472,6 +494,8 @@ export class MockAccounts {
     if (email !== undefined) person.email = email;
     if (body.language === null) delete person.language;
     else if (body.language !== undefined) person.language = body.language;
+    if (body.sidebar === null) delete person.sidebar;
+    else if (body.sidebar !== undefined) person.sidebar = readSidebarPreference(body.sidebar);
     if (person.name && person.email) delete person.incomplete;
     return this.session(person);
   }
@@ -503,34 +527,91 @@ export class MockAccounts {
     return {
       accounts: this.accounts.map((account) => this.public(account)),
       removed: [...this.removed],
-      invitations: this.invitations.map(({ code: _code, ...invitation }) => invitation),
-      roles: [],
+      invitations: this.invitations.map(({ code: _code, customRoleId, ...invitation }) => ({ ...invitation, ...(customRoleOf({ role: invitation.role, customRoleId }, this.roles) ? { customRoleId } : {}) })),
+      roles: this.roles.map((role) => ({ ...role, screens: [...role.screens] })),
       emailAvailable: this.emailAvailable,
     };
   }
 
-  private invite(email: string, role: AccountRole, invitedBy: string): { invitation: Invitation; link: OneTimeLink } {
+  private invite(email: string, role: AccountRole, invitedBy: string, customRoleId?: string): { invitation: Invitation; link: OneTimeLink } {
     const expiresAt = days(INVITATION_DAYS);
     const id = randomUUID();
     const { code, url } = this.mint({ kind: "invitation", invitationId: id, expiresAt, used: false });
-    const invitation: MockInvitation = { id, email, role, invitedBy, createdAt: new Date().toISOString(), expiresAt, emailed: this.emailAvailable, code };
+    const invitation: MockInvitation = { id, email, role, ...(customRoleId ? { customRoleId } : {}), invitedBy, createdAt: new Date().toISOString(), expiresAt, emailed: this.emailAvailable, code };
     this.invitations.push(invitation);
     if (this.emailAvailable) this.outbox.push({ to: email, kind: "invitation", url });
     const { code: _code, ...told } = invitation;
     return { invitation: told, link: { url, expiresAt, emailed: this.emailAvailable } };
   }
 
-  inviteBy(input: { email: string; role: AccountRole } | { email: string; customRoleId: string }): { invitation: Invitation; link: OneTimeLink } {
-    if (!("role" in input)) throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
-    const body = input;
-    const email = body.email.trim().toLowerCase();
+  /** A role, or a custom role whose base becomes the role: exactly one, as the server's body asks. */
+  inviteBy(input: { email: string; role?: AccountRole; customRoleId?: string }): { invitation: Invitation; link: OneTimeLink } {
+    if ((input.role === undefined) === (input.customRoleId === undefined)) throw new MockError("invalid", "The request isn't right: give a role or a custom role.");
+    const email = input.email.trim().toLowerCase();
     if (!EMAIL.test(email)) throw new MockError("invalid", "That e-mail address is missing something. It should look like name@example.com.");
-    if (!ACCOUNT_ROLES.includes(body.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
+    if (input.role !== undefined && !ACCOUNT_ROLES.includes(input.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
     const me = this.me();
     if (!me.name || !me.email) throw new MockError("conflict", "Add your name and e-mail to your account first: an invitation says who sent it.");
     if (this.accounts.some((account) => account.email === email)) throw new MockError("conflict", TAKEN);
     if (this.invitations.some((invitation) => invitation.email === email)) throw new MockError("conflict", "That e-mail has an open invitation already. Take it back first to make a new one.");
-    return this.invite(email, body.role, me.name);
+    const custom = input.customRoleId === undefined ? null : this.role(input.customRoleId);
+    return this.invite(email, custom ? custom.base : (input.role as AccountRole), me.name, custom?.id);
+  }
+
+  // ── custom roles ──────────────────────────────────────────────────────
+
+  private role(roleId: string): CustomRole {
+    const role = this.roles.find((candidate) => candidate.id === roleId);
+    if (!role) throw new MockError("not-found", ROLE_GONE);
+    return role;
+  }
+
+  /** As the server keeps one: spaces tidied, 1 to 60 characters, not a built-in role's name, no other role's name in any case. */
+  private roleName(raw: string, exceptId: string | null): string {
+    const name = raw.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!name || [...name].length > CUSTOM_ROLE_LIMITS.name) throw new MockError("invalid", `Give the role a name of 1 to ${CUSTOM_ROLE_LIMITS.name} characters.`);
+    const folded = name.toLowerCase();
+    if (Object.values(ROLE_NAMES).some((builtIn) => builtIn.toLowerCase() === folded)) throw new MockError("conflict", "Owner, Editor and Contributor are the built-in roles. Choose another name.");
+    if (this.roles.some((role) => role.id !== exceptId && role.name.toLowerCase() === folded)) throw new MockError("conflict", `There's a role called “${name}” already. Choose another name.`);
+    return name;
+  }
+
+  /** Screen ids are checked by shape only; repeats go. */
+  private screens(raw: string[]): string[] {
+    raw.forEach((id, index) => {
+      if (!SCREEN_ID.test(id)) throw new MockError("invalid", `“screens[${index}]” isn't right: that isn't a screen's id.`);
+    });
+    if (raw.length > CUSTOM_ROLE_LIMITS.screens) throw new MockError("invalid", `“screens” isn't right: at most ${CUSTOM_ROLE_LIMITS.screens}.`);
+    return [...new Set(raw)];
+  }
+
+  createRole(body: { name: string; base: CustomRoleBase; screens: string[] }): CustomRole {
+    if (!CUSTOM_ROLE_BASES.includes(body.base)) throw new MockError("invalid", `“base” isn't right: Invalid option: expected one of ${CUSTOM_ROLE_BASES.map((base) => `"${base}"`).join("|")}.`);
+    const name = this.roleName(body.name, null);
+    const screens = this.screens(body.screens);
+    if (this.roles.length >= CUSTOM_ROLE_LIMITS.roles) throw new MockError("conflict", `This editor has ${CUSTOM_ROLE_LIMITS.roles} custom roles, as many as it keeps. Delete one first.`);
+    const role: CustomRole = { id: randomUUID(), name, base: body.base, screens };
+    this.roles.push(role);
+    return { ...role, screens: [...screens] };
+  }
+
+  /** Its name and screens only: the base never changes, so nobody's rights do. */
+  changeRole(roleId: string, body: { name?: string; screens?: string[] }): CustomRole {
+    if ("base" in body) throw new MockError("invalid", "“base” isn't expected here.");
+    if (body.name === undefined && body.screens === undefined) throw new MockError("invalid", "The request isn't right: give a name or the screens.");
+    const role = this.role(roleId);
+    const name = body.name === undefined ? role.name : this.roleName(body.name, role.id);
+    const screens = body.screens === undefined ? role.screens : this.screens(body.screens);
+    role.name = name;
+    role.screens = screens;
+    return { ...role, screens: [...screens] };
+  }
+
+  /** Its people and open invitations keep its base role. */
+  removeRole(roleId: string): void {
+    const role = this.role(roleId);
+    this.roles = this.roles.filter((candidate) => candidate.id !== role.id);
+    for (const holder of [...this.accounts, ...this.invitations]) if (holder.customRoleId === role.id) delete holder.customRoleId;
   }
 
   takeBack(invitationId: string): void {
@@ -549,18 +630,34 @@ export class MockAccounts {
     return this.accounts.filter((account) => account.id !== person.id && account.role === "owner" && !account.disabled).length;
   }
 
-  change(accountId: string, body: { role?: AccountRole; disabled?: boolean; email?: string }): Account {
+  /**
+   * A role, a custom role (its base becomes the role; null takes it off), an
+   * e-mail, switched off or on. The route's own checks first: never a role
+   * with a custom role, and for someone who signs in through the provider,
+   * which sets their role and e-mail, only a custom role with their role as
+   * its base.
+   */
+  change(accountId: string, body: { role?: AccountRole; customRoleId?: string | null; disabled?: boolean; email?: string }): Account {
+    if (body.role !== undefined && typeof body.customRoleId === "string") throw new MockError("invalid", "The request isn't right: give a role or a custom role, not both.");
     if (body.role !== undefined && !ACCOUNT_ROLES.includes(body.role)) throw new MockError("invalid", "Choose a role: Owner, Editor or Contributor.");
     const person = this.person(accountId);
+    const provider = person.subject ? this.options.provider?.name : undefined;
+    if (provider && body.role !== undefined) throw new MockError("conflict", `This person's role is set at ${provider}, where they sign in, and comes with each sign-in. Change it there.`);
+    if (provider && body.email !== undefined) throw new MockError("conflict", `This person's e-mail comes from ${provider}, where they sign in, with each sign-in. Change it there.`);
     if (person.id === this.me().id) throw new MockError("conflict", ASK_ANOTHER_OWNER);
     const email = body.email === undefined ? undefined : body.email.trim().toLowerCase();
     if (email !== undefined) {
       if (!EMAIL.test(email)) throw new MockError("invalid", NOT_AN_EMAIL);
       if (this.accounts.some((account) => account.id !== person.id && account.email === email)) throw new MockError("conflict", TAKEN);
     }
-    const losesOwner = person.role === "owner" && !person.disabled && ((body.role !== undefined && body.role !== "owner") || body.disabled === true);
+    const custom = typeof body.customRoleId === "string" ? this.role(body.customRoleId) : null;
+    if (provider && custom && custom.base !== person.role) throw new MockError("conflict", ROLE_FROM_PROVIDER);
+    const role = custom ? custom.base : (body.role ?? person.role);
+    const losesOwner = person.role === "owner" && !person.disabled && (role !== "owner" || body.disabled === true);
     if (losesOwner && this.otherOwners(person) === 0) throw new MockError("conflict", LAST_OWNER);
-    if (body.role !== undefined) person.role = body.role;
+    person.role = role;
+    if (custom) person.customRoleId = custom.id;
+    else if (body.role !== undefined || body.customRoleId === null) delete person.customRoleId;
     if (body.disabled !== undefined) person.disabled = body.disabled;
     if (email !== undefined && email !== person.email) {
       person.email = email;
@@ -725,14 +822,11 @@ export function withAccounts(mock: MockBackend, base: Handlers, accounts: MockAc
       return ok;
     },
     "PATCH /api/people/:accountId": ({ params, body }) => accounts.change(params.accountId, body),
-    "POST /api/people/roles": () => {
-      throw new MockError("not-found", "Custom roles aren't in the demo yet.");
-    },
-    "PATCH /api/people/roles/:roleId": () => {
-      throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
-    },
-    "DELETE /api/people/roles/:roleId": () => {
-      throw new MockError("not-found", "That role isn't on this editor any more. Reload the list.");
+    "POST /api/people/roles": ({ body }) => accounts.createRole(body),
+    "PATCH /api/people/roles/:roleId": ({ params, body }) => accounts.changeRole(params.roleId, body),
+    "DELETE /api/people/roles/:roleId": ({ params }) => {
+      accounts.removeRole(params.roleId);
+      return ok;
     },
     "DELETE /api/people/:accountId": ({ params }) => {
       accounts.remove(params.accountId);
