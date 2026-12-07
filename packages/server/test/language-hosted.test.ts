@@ -3,7 +3,8 @@
  * their account's and the install's default is an owner's: and the e-mails,
  * each in its recipient's language — an invitation in the install's default,
  * else the inviting person's; a new-password link in the account's own,
- * else the install's default, else the asking browser's.
+ * else the install's default, else the asking browser's (a finished language
+ * only: the others are previews, used only when chosen).
  */
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
@@ -35,6 +36,7 @@ describe("on a hosted install", () => {
   it("answers in the account's own language, else the install's default, else the browser's; e-mails go in the recipient's", async () => {
     setCatalogForTests("ru", catalog({ [NOTHING_HERE]: "Здесь ничего нет.", [INVITED]: "{invitedBy} приглашает вас в {host}", [NEW_PASSWORD]: "Новый пароль для {host}" }));
     setCatalogForTests("uk", catalog({ [NOTHING_HERE]: "Тут нічого немає.", [INVITED]: "{invitedBy} запрошує вас до {host}" }));
+    // Translated, but a preview: never taken from a browser.
     setCatalogForTests("es", catalog({ [NOTHING_HERE]: "Aquí no hay nada.", [NEW_PASSWORD]: "Elige una contraseña nueva para {host}" }));
     setCatalogForTests("ja", catalog({ [NEW_PASSWORD]: "{host} の新しいパスワード" }));
     const mail = fakeMail();
@@ -45,7 +47,7 @@ describe("on a hosted install", () => {
     const asOwner = (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => call(started.port, method, path, { cookie: owner, headers, ...(body === undefined ? {} : { body }) });
     const missing = async (headers: Record<string, string> = {}) => (await asOwner("GET", "/api/no-such-route", undefined, headers)).body.error.message;
 
-    expect(await missing({ "accept-language": "es" })).toBe("Aquí no hay nada.");
+    expect(await missing({ "accept-language": "es" })).toBe(NOTHING_HERE);
     expect((await asOwner("PATCH", "/api/settings", { language: "uk" })).status).toBe(200);
     expect(await missing({ "accept-language": "es" })).toBe("Тут нічого немає.");
     expect((await asOwner("PATCH", "/api/account", { language: "ru" })).status).toBe(200);
@@ -65,10 +67,10 @@ describe("on a hosted install", () => {
     await forgot({ "accept-language": "es" });
     await settle();
     expect(mail.sent.at(-1)!.subject).toBe(`${EDITOR_HOST} の新しいパスワード`);
-    // …and with none chosen anywhere, the asking browser's.
+    // …and with none chosen anywhere, the asking browser's when it is a finished language: Spanish is still a preview, so English.
     expect((await asOwner("PATCH", "/api/account", { language: null })).status).toBe(200);
     await forgot({ "accept-language": "es-MX, en;q=0.5" });
     await settle();
-    expect(mail.sent.at(-1)!.subject).toBe(`Elige una contraseña nueva para ${EDITOR_HOST}`);
+    expect(mail.sent.at(-1)!.subject).toBe(`Choose a new password for ${EDITOR_HOST}`);
   }, 60_000);
 });

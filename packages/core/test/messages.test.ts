@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../src/errors";
 import { currentLanguage, format, inSharedLanguage, recipientLanguage, setCatalogForTests, speak, withLanguage } from "../src/messages/language";
 import { english, englishOf, mapStrings, say } from "../src/messages/said";
-import { acceptedLanguages, matchBrowserLanguage, resolveLanguage } from "../src/app-language";
+import { acceptedLanguages, APP_LANGUAGES, matchBrowserLanguage, resolveLanguage } from "../src/app-language";
 
 afterEach(() => {
   setCatalogForTests("ru", null);
@@ -100,16 +100,19 @@ describe("the language rule", () => {
     expect(acceptedLanguages("")).toEqual([]);
   });
 
-  it("matches the eight languages and never the pseudo-language", () => {
-    expect(matchBrowserLanguage(acceptedLanguages("zh-TW, pt-PT;q=0.8"))).toBe("pt-BR");
-    expect(matchBrowserLanguage(["en-XA", "es-MX"])).toBe("es");
-    expect(matchBrowserLanguage(["zh-TW"])).toBeNull();
+  const finished = new Set(APP_LANGUAGES);
+
+  it("matches the finished languages, never the pseudo-language, and never a preview from the browser", () => {
+    expect(matchBrowserLanguage(acceptedLanguages("zh-TW, pt-PT;q=0.8"), finished)).toBe("pt-BR");
+    expect(matchBrowserLanguage(["en-XA", "es-MX"], finished)).toBe("es");
+    expect(matchBrowserLanguage(["zh-TW"], finished)).toBeNull();
+    expect(matchBrowserLanguage(["ru", "en"])).toBe("en");
   });
 
   it("puts the person's choice before the install's default before the browser", () => {
     expect(resolveLanguage({ own: "ja", installDefault: "uk" }, ["ru"])).toBe("ja");
     expect(resolveLanguage({ own: null, installDefault: "uk" }, ["ru"])).toBe("uk");
-    expect(resolveLanguage({ own: null, installDefault: null }, ["ru"])).toBe("ru");
-    expect(resolveLanguage({ own: null, installDefault: null }, ["de"])).toBe("en");
+    expect(resolveLanguage({ own: null, installDefault: null }, ["ru"], finished)).toBe("ru");
+    expect(resolveLanguage({ own: null, installDefault: null }, ["de"], finished)).toBe("en");
   });
 });

@@ -1,8 +1,8 @@
 /**
  * The language a request is answered in (language.ts): the person's own
- * choice, else the browser's Accept-Language among the app's languages, else
- * English — for an error a route throws, a guard's refusal and a route that
- * doesn't exist alike, while the log stays English.
+ * choice, else the first finished language of the browser's Accept-Language,
+ * else English — for an error a route throws, a guard's refusal and a route
+ * that doesn't exist alike, while the log stays English.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +12,11 @@ import { createSettingsService } from "@galley/core/ai";
 import { setCatalogForTests } from "@galley/core/messages";
 import english from "../../core/src/locales/en.json" with { type: "json" };
 import pseudo from "../../core/src/locales/en-XA.json" with { type: "json" };
+import { Hono } from "hono";
+import type { AppLanguage } from "@galley/core/app-language";
 import { createApp } from "../src/app";
+import { requestLanguage } from "../src/language";
+import type { RouteContext } from "../src/routes";
 import { appOptions, buildServices, json, TOKEN } from "./helpers";
 
 const homes: string[] = [];
@@ -27,6 +31,12 @@ const OUTSIDE = "This request came from outside the app, so it was blocked.";
 const idsOf = (message: string): string[] => Object.entries(english).filter(([, entry]) => entry.message === message).map(([id]) => id);
 const translate = (language: "ru" | "fr" | "es", pairs: Record<string, string>) =>
   setCatalogForTests(language, Object.fromEntries(Object.entries(pairs).flatMap(([message, translation]) => idsOf(message).map((id) => [id, translation]))));
+
+function serveContext() {
+  const home = mkdtempSync(join(tmpdir(), "galley-request-language-"));
+  homes.push(home);
+  return { services: buildServices({ settings: createSettingsService({ home, env: {} }) }), options: appOptions() };
+}
 
 function serve(language: string | null = null) {
   const home = mkdtempSync(join(tmpdir(), "galley-request-language-"));
@@ -63,24 +73,31 @@ describe("the request's language", () => {
     expect(refused).toMatchObject({ status: 403, body: { error: { code: "forbidden", message: "Запрос пришёл извне, поэтому он заблокирован." } } });
   });
 
-  it("falls back to the browser's languages in their order of preference, and then to English", async () => {
-    translate("fr", { [SITE_GONE]: "Ce site n'est pas ouvert ici." });
+  it("never takes a preview language from the browser: only a finished one, else English", async () => {
     translate("ru", { [SITE_GONE]: "Этот сайт здесь не открыт." });
     const { call } = serve();
-    const message = async (header: string) => (await call("GET", "/api/sites/nope", { "accept-language": header })).body.error.message;
 
-    expect(await message("de-DE, fr-CA;q=0.8, ru;q=0.5")).toBe("Ce site n'est pas ouvert ici.");
-    expect(await message("ru;q=0.5, fr;q=0.4")).toBe("Этот сайт здесь не открыт.");
-    expect(await message("zh-TW, de")).toBe(SITE_GONE);
-    expect(await message("en-XA")).toBe(SITE_GONE);
-    expect(await message("")).toBe(SITE_GONE);
+    expect((await call("GET", "/api/sites/nope", { "accept-language": "ru-RU, ru;q=0.9" })).body.error.message).toBe(SITE_GONE);
   });
 
-  it("puts the person's choice before the browser's", async () => {
-    translate("es", { [SITE_GONE]: "Ese sitio no está abierto aquí." });
-    translate("fr", { [SITE_GONE]: "Ce site n'est pas ouvert ici." });
+  it("reads the browser's languages by preference, matching finished languages only, then English", async () => {
+    const finished = new Set<AppLanguage>(["en", "fr", "ru", "es"]);
+    const { services, options } = serveContext();
+    const probe = new Hono().get("/", async (c) => c.json(await requestLanguage(c, { services, options } as unknown as RouteContext, finished)));
+    const language = async (header: string) => ((await (await probe.request("/", { headers: { "accept-language": header } })).json()) as { language: string }).language;
 
-    expect((await serve("es").call("GET", "/api/sites/nope", { "accept-language": "fr" })).body.error.message).toBe("Ese sitio no está abierto aquí.");
+    expect(await language("de-DE, fr-CA;q=0.8, ru;q=0.5")).toBe("fr");
+    expect(await language("ru;q=0.5, fr;q=0.4")).toBe("ru");
+    expect(await language("ja, es-MX;q=0.5")).toBe("es");
+    expect(await language("zh-TW, de")).toBe("en");
+    expect(await language("en-XA")).toBe("en");
+    expect(await language("")).toBe("en");
+  });
+
+  it("puts the person's choice before the browser's, a preview language included", async () => {
+    translate("es", { [SITE_GONE]: "Ese sitio no está abierto aquí." });
+
+    expect((await serve("es").call("GET", "/api/sites/nope", { "accept-language": "en" })).body.error.message).toBe("Ese sitio no está abierto aquí.");
   });
 
   it("reads the pseudo-language from its real catalog", async () => {
