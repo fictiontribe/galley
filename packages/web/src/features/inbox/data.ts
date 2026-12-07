@@ -7,6 +7,7 @@ import type { CaptureSettings, InboxFilter } from "@galley/core/api";
 import type { FormDefinition } from "@galley/core/kit";
 import { api } from "@/lib/api";
 import { useServerEvent } from "@/lib/events";
+import { currentIntl } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { sampleAnswers } from "./summary";
 
@@ -60,22 +61,60 @@ export interface TestOutcome {
  * the same request a visitor's browser makes, through the same checks.
  */
 export async function sendTestSubmission(settings: CaptureSettings, formId: string, definition: FormDefinition, openedAt: number): Promise<TestOutcome> {
+  const intl = currentIntl();
   const body = {
     form: formId,
     values: sampleAnswers(definition),
-    page: { url: window.location.origin + "/", title: "Test from the inbox", referrer: "" },
+    page: {
+      url: window.location.origin + "/",
+      // i18n: Inbox: the page title a test submission says it was sent from; shows under "Sent from" when the submission is opened.
+      title: intl.formatMessage({ id: "hoyrgtq3", defaultMessage: "Test from the inbox" }),
+      referrer: "",
+    },
     meta: { honeypot: "", elapsedMs: Math.max(Date.now() - openedAt, 1000 * ((definition.spam?.minSeconds ?? 0) + 1)), test: true },
   };
   let response: Response;
   try {
     response = await fetch(settings.captureAddress, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "omit" });
   } catch {
-    return { ok: false, message: "The capture address couldn’t be reached from this browser." };
+    return {
+      ok: false,
+      // i18n: Inbox: why a test submission failed: the request didn't get through. The capture address is where the site's forms send submissions.
+      message: intl.formatMessage({ id: "nn1fladq", defaultMessage: "The capture address couldn’t be reached from this browser." }),
+    };
   }
   const json = (await response.json().catch(() => null)) as { ok?: boolean; message?: string; errors?: Record<string, string> } | null;
-  if (response.ok && json?.ok) return { ok: true, message: "Test submission received." };
-  if (response.status === 422 && json?.errors) return { ok: false, message: "The form refused the test answers.", errors: json.errors };
-  if (response.status === 429) return { ok: false, message: json?.message ?? "Too many submissions in a short time. Wait a minute and try again." };
-  if (response.status === 403) return { ok: false, message: "The capture address refused this browser’s address. Add it to the allowed addresses in capture settings." };
-  return { ok: false, message: json?.message ?? `The capture address answered ${response.status}.` };
+  if (response.ok && json?.ok) {
+    return {
+      ok: true,
+      // i18n: Inbox: a test submission went through.
+      message: intl.formatMessage({ id: "bku53eyj", defaultMessage: "Test submission received." }),
+    };
+  }
+  if (response.status === 422 && json?.errors) {
+    return {
+      ok: false,
+      // i18n: Inbox: a test submission failed the form's own rules; the fields and why follow in a list.
+      message: intl.formatMessage({ id: "trghfwsn", defaultMessage: "The form refused the test answers." }),
+      errors: json.errors,
+    };
+  }
+  if (response.status === 429) {
+    return {
+      ok: false,
+      message: json?.message ?? /* i18n: Inbox: a test submission was refused because too many arrived at once (rate limit). */ intl.formatMessage({ id: "fi73hd23", defaultMessage: "Too many submissions in a short time. Wait a minute and try again." }),
+    };
+  }
+  if (response.status === 403) {
+    return {
+      ok: false,
+      /* i18n: Inbox: a test submission was refused because this browser's address (its origin) isn't allowed to send. Capture
+         settings is the dialog where allowed addresses are added. */
+      message: intl.formatMessage({ id: "lyocp8mb", defaultMessage: "The capture address refused this browser’s address. Add it to the allowed addresses in capture settings." }),
+    };
+  }
+  return {
+    ok: false,
+    message: json?.message ?? /* i18n: Inbox: a test submission failed with an unexpected answer. {status} is the HTTP status code, such as 500. */ intl.formatMessage({ id: "zmo9kkna", defaultMessage: "The capture address answered {status}." }, { status: String(response.status) }),
+  };
 }

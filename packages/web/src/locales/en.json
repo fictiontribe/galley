@@ -1,9 +1,23 @@
 {
+  "a0qwuox5": {
+    "message": "Spam",
+    "description": "Inbox: a choice of which submissions show: Spam, the caught ones. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "a1rsir9h": {
     "message": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
     "description": "Title of the dialog confirming Proof's Discard all: throws away every unpublished change.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "a5h9w7rd": {
+    "message": "Inbox",
+    "description": "Heading of the Inbox, where form submissions arrive.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "a5hi8cii": {
@@ -18,6 +32,13 @@
     "description": "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "aag453cq": {
+    "message": "Build a form",
+    "description": "Inbox: link (a button) to Forms, when the site has no forms.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "agte1fji": {
@@ -69,6 +90,20 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "b1kygtyo": {
+    "message": "Copy this key now. It isn’t shown again.",
+    "description": "Capture settings dialog: above a new key, shown once.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "b61n0tpm": {
+    "message": "The site’s own addresses: <code>{addresses}</code>.",
+    "description": "Capture settings dialog, Who can send: the site's own addresses, which may always send. {addresses} is a list of web addresses joined by commas, shown in code type.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "b76tu82p": {
     "message": "Pages",
     "description": "Label of the choice of the pages an open script loads on.",
@@ -97,6 +132,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "bku53eyj": {
+    "message": "Test submission received.",
+    "description": "Inbox: a test submission went through.",
+    "files": [
+      "src/features/inbox/data.ts"
+    ]
+  },
   "brsrayr2": {
     "message": "{empty}  — everything comes from what was detected",
     "description": "Shown in place of the settings file's JSON when nothing differs from what was detected. {empty} is an empty JSON object, “{}”, shown as is.",
@@ -111,6 +153,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "bs42dji0": {
+    "message": "Webhook",
+    "description": "Inbox, Sent on: the destination that posts each submission to an address of the team's choosing.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "btfl56r3": {
     "message": "No scripts yet.",
     "description": "Scripts: title of the empty list.",
@@ -123,6 +172,13 @@
     "description": "Label of the box in an open script where a page address is typed to see whether the script loads there.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "bul7dkhh": {
+    "message": "Remove",
+    "description": "Capture settings dialog: button that removes a forwarding secret. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "buli0nmm": {
@@ -160,6 +216,20 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "bze6410c": {
+    "message": "Delete",
+    "description": "Inbox: button on an opened submission that deletes it (Undo is offered). Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "c09ciwh5": {
+    "message": "No forms yet.",
+    "description": "Inbox: title when the site has no forms.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "c42haqtn": {
     "message": "Necessary",
     "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
@@ -181,6 +251,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "capny05t": {
+    "message": "Set",
+    "description": "Capture settings dialog: chip beside a secret's name: it has a value (never shown). Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
@@ -195,11 +272,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cpg0yncm": {
+    "message": "It goes through the same checks as a visitor’s.",
+    "description": "Inbox: beside Send a test submission: a test is checked like a visitor's submission.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "crqjspbx": {
+    "message": "Submission",
+    "description": "Inbox: heading of an opened submission that has no answers to name it by.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "cz0zajwa": {
@@ -216,11 +307,32 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "d3r684em": {
+    "message": "Not spam",
+    "description": "Inbox: button that moves the selected spam submissions back to the inbox. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "d3yzncqe": {
+    "message": "E-mail addresses, separated by commas",
+    "description": "Capture settings dialog, E-mail alerts: hint under a form's box (labelled with the form's name) of who gets its alerts.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "d5n1k59i": {
     "message": "Off by default, so your own testing isn’t counted as visits or sent to your ad accounts.",
     "description": "Under the switch “Also load in preview and development”.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "d5ynzq8r": {
+    "message": "No spam.",
+    "description": "Inbox: title of Spam (the list of caught submissions) when it is empty.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "d9le4hzx": {
@@ -258,6 +370,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "dwnn480x": {
+    "message": "Per form, each minute",
+    "description": "Capture settings dialog, Spam protection: label of the most submissions one form may take in a minute.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "dye76o1q": {
+    "message": "Campaign",
+    "description": "Inbox, How they arrived: the campaign's name (utm_campaign). Short.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
   "e0gedweb": {
     "message": "Analytics",
     "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
@@ -277,6 +403,20 @@
     "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "e6plmyn0": {
+    "message": "Marked read",
+    "description": "Toast title after a submission was marked read.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ec10j0sm": {
+    "message": "Per visitor, each minute",
+    "description": "Capture settings dialog, Spam protection: label of the most submissions one visitor may send in a minute.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "eeub2ofq": {
@@ -328,6 +468,27 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "et0c2rki": {
+    "message": "Capture address",
+    "description": "Capture settings dialog: heading of the section with the address the site's forms send to.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "etvta9x2": {
+    "message": "Secret saved",
+    "description": "Toast after a forwarding secret was added in the Capture settings dialog.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "eunzp6pk": {
+    "message": "Spam {count}",
+    "description": "Inbox: a choice of which submissions show: Spam, the caught ones, and how many. {count} is a number. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "euoralsh": {
     "message": "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",
     "description": "Proof's empty state. {when} is how long ago, already in this language (for example “2 min ago”, “yesterday”, or a date); {author} is a person's name; {summary} is the first line of that version's description, as written.",
@@ -342,11 +503,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ewcfcqw8": {
+    "message": "Unread {count}",
+    "description": "Inbox: a choice of which submissions show: the unread ones, and how many. {count} is a number. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "f0535pcb": {
     "message": "Custom code can only be added on sites where build mode is allowed. A script address works everywhere.",
     "description": "In an open custom script, on a site whose settings keep build mode off.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "f05c3gl7": {
+    "message": "Show",
+    "description": "Inbox: screen reader name of the control that picks which submissions show (All, Unread, Spam). Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "f0a5f1ug": {
@@ -377,11 +552,53 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f9mi6t20": {
+    "message": "Sends elsewhere, not here",
+    "description": "Inbox: under a form's name when its submissions go to other destinations, not the inbox.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "fagv0j5d": {
+    "message": "{count, plural, one {# spam submission} other {# spam submissions}}",
+    "description": "Inbox: how many submissions are in Spam, the list of caught submissions. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fcxv5koz": {
+    "message": "Sent on",
+    "description": "Inbox: small heading over the form's other destinations an opened submission was sent on to. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "fcz4c1cz": {
+    "message": "Forwarding secrets",
+    "description": "Capture settings dialog: heading of the section of secret values a form's destinations can use.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "fehe5ck4": {
+    "message": "Secret removed",
+    "description": "Toast after a forwarding secret was removed in the Capture settings dialog.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "feqe8ld7": {
+    "message": "A key ending in {hint} is in use.",
+    "description": "Capture settings dialog: which key is in use. {hint} is the key's last few characters.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "fgrnt10u": {
@@ -403,6 +620,20 @@
     "description": "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "fi73hd23": {
+    "message": "Too many submissions in a short time. Wait a minute and try again.",
+    "description": "Inbox: a test submission was refused because too many arrived at once (rate limit).",
+    "files": [
+      "src/features/inbox/data.ts"
+    ]
+  },
+  "fjolb9zi": {
+    "message": "{error} Nothing was removed.",
+    "description": "Toast when deleting submissions failed. {error} is the server's explanation, one or more sentences.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "flyc048v": {
@@ -440,6 +671,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "fsh4ovsj": {
+    "message": "Moved to the inbox",
+    "description": "Toast title after the selected submissions were moved out of Spam, back to the inbox.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "fu7igfyo": {
     "message": "Ask visitors first",
     "description": "Scripts, Consent: label of the choice of how the site asks visitors for consent.",
@@ -461,6 +699,20 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "g983ivvm": {
+    "message": "Not sent on",
+    "description": "Inbox: chip on a submission one of the form's other destinations didn't get. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "gbfi2q59": {
+    "message": "Unread",
+    "description": "Inbox: screen reader text after an unread submission's row.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "gdaatomy": {
     "message": "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}",
     "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
@@ -475,11 +727,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "giu2bt0s": {
+    "message": "Secret value",
+    "description": "Capture settings dialog: screen reader label of the box for a new forwarding secret's value.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "gk592xiu": {
     "message": "Detect again",
     "description": "Button in Site settings: read the site's files again to work out its settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gpva2stf": {
+    "message": "Turn off",
+    "description": "Capture settings dialog: button that removes the key, so programs on other servers can't send. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "gy3x87er": {
@@ -489,11 +755,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "h0cr0bjj": {
+    "message": "Nothing here yet.",
+    "description": "Inbox: title while the chosen form has no submissions yet.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "h18bkhtp": {
+    "message": "All",
+    "description": "Inbox: a choice of which submissions show: every one not in Spam. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "h6o7v5lj": {
     "message": "Tell Google tags about consent (Consent Mode)",
     "description": "Scripts, Consent: a switch. Consent Mode is Google's feature of that name.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "h84mshmr": {
+    "message": "A submission opens here.",
+    "description": "Inbox: the empty pane beside a form that has no submissions yet.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "ham8t1lu": {
@@ -524,11 +811,32 @@
       "src/features/forms/file/AskBox.tsx"
     ]
   },
+  "hles8zze": {
+    "message": "Spam",
+    "description": "Inbox: button on an opened submission that moves it to Spam. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hn0wrhab": {
+    "message": "Forms",
+    "description": "Inbox: screen reader name of the column that lists the site's forms.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "hn6xft2k": {
     "message": "This script runs code written into the site. An editor or owner can change it.",
     "description": "In an open custom script with code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "hoyrgtq3": {
+    "message": "Test from the inbox",
+    "description": "Inbox: the page title a test submission says it was sent from; shows under \"Sent from\" when the submission is opened.",
+    "files": [
+      "src/features/inbox/data.ts"
     ]
   },
   "hs1u0glg": {
@@ -552,11 +860,32 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "hu42tdg1": {
+    "message": "Select all shown",
+    "description": "Inbox: screen reader label of the checkbox that selects every submission in the list.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "hu8bwkle": {
     "message": "Try",
     "description": "Before sample requests for the assistant (chips that fill the box). Short.",
     "files": [
       "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "humli9yf": {
+    "message": "Test",
+    "description": "Inbox: chip on an opened test submission (one sent with Send a test submission). Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hvc0lj8g": {
+    "message": "Mark read",
+    "description": "Inbox: button on an opened submission that marks it read. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "hy7d2pjq": {
@@ -587,6 +916,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "i41jmpua": {
+    "message": "Test submission received",
+    "description": "Toast title after a test submission arrived in the inbox.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "i49nen16": {
     "message": "Open the editor",
     "description": "Link on Proof, when nothing is waiting, to the site's editor.",
@@ -608,6 +944,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "i7oqu4f3": {
+    "message": "Visitors’ browsers can’t reach <code>{host}</code>. To collect real submissions, run this app on a server with a public address (hosted mode), or send the form to a webhook or your CRM instead.",
+    "description": "Inbox: a warning when the app runs on a computer of one's own. {host} is this app's host, such as localhost:4321, shown in code type. Hosted mode is the app running on a server.",
+    "files": [
+      "src/features/inbox/ReachNote.tsx"
+    ]
+  },
   "iavxkf6w": {
     "message": "Changes",
     "description": "Screen reader name of the list of changes on Proof (a noun).",
@@ -620,6 +963,13 @@
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "ifj3gkwo": {
+    "message": "Give the editor a public address, or send the form to a webhook or your CRM instead.",
+    "description": "Inbox and Forms: what to do when visitors' browsers can't reach this editor. A webhook and a CRM are other places a form can send to.",
+    "files": [
+      "src/features/inbox/ReachNote.tsx"
     ]
   },
   "igcjse92": {
@@ -636,6 +986,48 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "iika1pbw": {
+    "message": "Test visitor",
+    "description": "Inbox: the answer a test submission gives to a name field.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
+  "iivgf35r": {
+    "message": "{count, plural, one {# selected} other {# selected}}",
+    "description": "Inbox: how many submissions are selected, beside the buttons that act on them. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ij2bueok": {
+    "message": "{count, plural, one {Delete #} other {Delete #}}",
+    "description": "Inbox: button that deletes the selected submissions (Undo is offered). {count} is how many are selected. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "iktwx48d": {
+    "message": "{count, plural, one {# unread submission} other {# unread submissions}}",
+    "description": "Screen reader label of the count beside Inbox in the sidebar. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxNavBadge.tsx"
+    ]
+  },
+  "imdlicm7": {
+    "message": "Couldn’t delete",
+    "description": "Toast title when deleting submissions failed.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "io457ob2": {
+    "message": "Retry",
+    "description": "Inbox, Sent on: button that tries again to send the submission to a destination that didn't get it. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "iokkurv5": {
     "message": "Accept button",
     "description": "Scripts, Consent: the field for the words on the consent banner's button that accepts everything.",
@@ -643,11 +1035,39 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "ioxu53xy": {
+    "message": "Show more",
+    "description": "Inbox: button under the list that loads more submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "irfkudwl": {
+    "message": "One per line, like https://landing.example.com",
+    "description": "Capture settings dialog: hint under Other addresses allowed to send. https://landing.example.com is a sample address: keep it.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "iu80x8nm": {
     "message": "Ask",
     "description": "Button that sends a request to the assistant from the box on Forms and Scripts. Short.",
     "files": [
       "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "iw5kbcpc": {
+    "message": "What visitors send through the site’s forms. Kept by this app, not published with the site.",
+    "description": "Under the Inbox heading.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "j1ttgyxi": {
+    "message": "Mark read",
+    "description": "Inbox: button that marks the selected submissions read. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "j77lzx90": {
@@ -685,11 +1105,25 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "jf5qeyoo": {
+    "message": "(no answers)",
+    "description": "Inbox: a submission's row when it has no answers to show.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "jl8sq8tr": {
     "message": "Switched off",
     "description": "Scripts, What loads where: why a script doesn't load on the address, beside its name. Short.",
     "files": [
       "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "jlojdl1l": {
+    "message": "Search answers",
+    "description": "Inbox: screen reader label of the box that searches the chosen form's submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "jqq0hm4j": {
@@ -713,6 +1147,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "jtqhecnb": {
+    "message": "Capture settings saved",
+    "description": "Toast after the Capture settings dialog was saved.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "ju5dzhmi": {
     "message": "Undo",
     "description": "Button in the toast after a script was removed; puts it back. Short.",
@@ -732,6 +1173,13 @@
     "description": "Scripts: heading of the card where a page address is typed to see which scripts load there.",
     "files": [
       "src/features/scripts/WhatLoadsWhere.tsx"
+    ]
+  },
+  "jzo37ub6": {
+    "message": "Alerts are sent from {address}.",
+    "description": "Capture settings dialog, E-mail alerts: the address alerts come from. {address} is an e-mail address.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "k47gp2it": {
@@ -762,6 +1210,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "k9qq3zz0": {
+    "message": "Submissions the spam checks catch land here, so you can rescue a real one.",
+    "description": "Inbox: text of Spam (the list of caught submissions) when it is empty.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "kaesbvy1": {
     "message": "This site’s preview is running on this computer.",
     "description": "Tooltip of the Preview running or Preview starting chip on a site.",
@@ -769,11 +1224,60 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "kafmfupe": {
+    "message": "Send a test submission",
+    "description": "Inbox: button that sends a sample submission through the form's capture address.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kdz8ofdm": {
+    "message": "Not spam",
+    "description": "Inbox: button on an opened spam submission that moves it back to the inbox. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kf5zvhh5": {
+    "message": "Choose a submission to read it in full.",
+    "description": "Inbox: the empty pane beside the list while no submission is open.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "khs9437m": {
+    "message": "Add secret",
+    "description": "Capture settings dialog: button that adds the forwarding secret typed beside it.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "kih5knpd": {
+    "message": "Spam",
+    "description": "Inbox: button that moves the selected submissions to Spam. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "kl69rcok": {
     "message": "Couldn’t read the site again",
     "description": "Toast title when Detect again in Site settings fails.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kndqmjdn": {
+    "message": "{count, plural, one {# submission} other {# submissions}}",
+    "description": "Inbox: screen reader label of the number beside a form's name: how many submissions it has. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kpkv9rsh": {
+    "message": "All read.",
+    "description": "Inbox: title of the Unread filter when every submission has been read.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "ktzax8c6": {
@@ -839,11 +1343,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "lim6eo89": {
+    "message": "Moved to Spam",
+    "description": "Toast title after a submission was moved to Spam, the inbox's list of caught submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "lj15pi4m": {
     "message": "New",
     "description": "Tag in the top bar beside Scripts: the scripts setup file is new, not yet published. Short.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "lkzgfhww": {
+    "message": "No e-mail can be sent yet: this server has no mail settings. Whoever runs it sets <code>GALLEY_SMTP_URL</code> and <code>GALLEY_MAIL_FROM</code>. Addresses saved here are kept until then.",
+    "description": "Capture settings dialog, E-mail alerts: when the server can't send e-mail. GALLEY_SMTP_URL and GALLEY_MAIL_FROM are settings names, shown in code type: copy them exactly. Whoever runs the server is the person or team who installed this app on it.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "llamx0gh": {
+    "message": "They’re gone from this app’s files.",
+    "description": "Toast after submissions were deleted: this app kept them in its own files (Undo is offered).",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "lmin91uq": {
+    "message": "Make a new key",
+    "description": "Capture settings dialog: button that replaces the key in use with a new one.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "lmw8zdqj": {
+    "message": "Came from {address}",
+    "description": "Inbox, Sent from: the page the visitor came from before the form's page. {address} is its web address.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "lnloa2ue": {
@@ -858,6 +1397,13 @@
     "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "ls7mc6ib": {
+    "message": "It’s at the top of the list, marked Test.",
+    "description": "Toast after a test submission arrived. Test is the chip on test submissions; keep its wording.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "lsdyz28y": {
@@ -888,11 +1434,25 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "lyocp8mb": {
+    "message": "The capture address refused this browser’s address. Add it to the allowed addresses in capture settings.",
+    "description": "Inbox: a test submission was refused because this browser's address (its origin) isn't allowed to send. Capture settings is the dialog where allowed addresses are added.",
+    "files": [
+      "src/features/inbox/data.ts"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m1kf623s": {
+    "message": "Source",
+    "description": "Inbox, How they arrived: the campaign's source (utm_source), such as a newsletter or a search engine. Short.",
+    "files": [
+      "src/features/inbox/summary.ts"
     ]
   },
   "m1ktouic": {
@@ -916,11 +1476,32 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "m3yg3728": {
+    "message": "Sent",
+    "description": "Toast title after a submission was sent again to a destination and arrived. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "m67fp8zq": {
     "message": "Consent",
     "description": "Label of the choice of the consent a script needs from the visitor.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "m81fa39s": {
+    "message": "Values a server-side destination uses without them being in the site’s files: write <code>{syntax}</code> in its address or a header.",
+    "description": "Capture settings dialog, Forwarding secrets. A destination is where a form sends its submissions. {syntax} is the code to write, {{secret:name}}, shown in code type.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "m9ld3s9u": {
+    "message": "Open the form builder",
+    "description": "Inbox: link (a button) to the form builder, the editing view of Forms.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "mabzyyk6": {
@@ -930,11 +1511,25 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "mgacql0c": {
+    "message": "Restored {count, plural, one {# submission} other {# submissions}}",
+    "description": "Toast title after Undo brought deleted submissions back. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "mj6ooq89": {
     "message": "Waits until the page has finished loading, so it doesn’t slow the page down.",
     "description": "Scripts: the line under \"When it loads\" when \"When idle\" is chosen.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "mjqgisbi": {
+    "message": "No mail settings",
+    "description": "Capture settings dialog: chip beside E-mail alerts when the server can't send e-mail yet. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "ml8ergub": {
@@ -958,6 +1553,13 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "mvzeujsi": {
+    "message": "Nothing in the inbox.",
+    "description": "Inbox: title when all of the chosen form's submissions are in Spam.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
@@ -972,11 +1574,32 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "n0vxghqk": {
+    "message": "Marked unread",
+    "description": "Toast title after a submission was marked unread.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "n2yiuf64": {
+    "message": "Send again",
+    "description": "Inbox, Sent on: button that sends the submission to a destination that already got it, once more. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "n68m9b36": {
     "message": "The site is back to its last published version.",
     "description": "Toast body after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "n79likti": {
+    "message": "Turn on with a key",
+    "description": "Capture settings dialog: button that makes a key, so programs on other servers can send.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "n8mxcs6x": {
@@ -1007,6 +1630,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "nfzylog3": {
+    "message": "Inbox",
+    "description": "Breadcrumb and window title of the Inbox, where form submissions arrive.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "nhcntdir": {
     "message": "Add {name}",
     "description": "Title of the Add a script dialog once a script is picked. {name} is the script's name (Google Analytics, Intercom).",
@@ -1014,11 +1644,46 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "nhlh7097": {
+    "message": "Copy",
+    "description": "Capture settings dialog: button that copies the new key. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "nij3u3eo": {
     "message": "This kind of script isn’t in the catalogue; its settings stay as they are in the file.",
     "description": "In an open script, when its kind isn't one the catalogue knows (a plugin's that is off, or a typo).",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "njqcuogc": {
+    "message": "Sending…",
+    "description": "Inbox, Sent on: the Send again or Retry button while it sends.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "nlclsnd1": {
+    "message": "This form sends elsewhere.",
+    "description": "Inbox: title when the chosen form's submissions go to other destinations, not the inbox.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "nn1fladq": {
+    "message": "The capture address couldn’t be reached from this browser.",
+    "description": "Inbox: why a test submission failed: the request didn't get through. The capture address is where the site's forms send submissions.",
+    "files": [
+      "src/features/inbox/data.ts"
+    ]
+  },
+  "nn9k2fob": {
+    "message": "Forms",
+    "description": "Inbox: small heading over the list of the site's forms. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "nnrkyn4o": {
@@ -1035,6 +1700,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nsm0yexq": {
+    "message": "Forms on the site send what visitors write here, with an e-mail alert if you like. Build one to start.",
+    "description": "Inbox: text when the site has no forms.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "o02e66z5": {
     "message": "Privacy policy page",
     "description": "Scripts, Consent: the field for the address of the site's privacy policy page, linked from the banner.",
@@ -1049,6 +1721,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "o2g7wsuz": {
+    "message": "Not sent",
+    "description": "Inbox, Sent on: chip beside a destination that didn't get the submission. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "o3gxcuvc": {
     "message": "A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**).",
     "description": "Hint under the list of page address patterns of a script. * and ** are typed as they are; /blog/* and /docs/** are samples.",
@@ -1061,6 +1740,13 @@
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "oa19oalr": {
+    "message": "How they arrived",
+    "description": "Inbox: small heading over an opened submission's campaign details (its utm_* values). Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "oafm1zg0": {
@@ -1119,11 +1805,46 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "owo3kehm": {
+    "message": "Couldn’t open the inbox",
+    "description": "Title of the error shown when the inbox can't be loaded.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "p1lnu6cd": {
+    "message": "Submissions to {name}",
+    "description": "Inbox: screen reader heading of the list of submissions. {name} is the form's name.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "p41o91fa": {
     "message": "Couldn’t discard",
     "description": "Title of the error in the Discard all dialog when discarding fails.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "p6hakron": {
+    "message": "Sent",
+    "description": "Inbox, Sent on: chip beside a destination that got the submission. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "p6lgfjql": {
+    "message": "Saving…",
+    "description": "Capture settings dialog: the Save settings button while it saves.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "p70v9fmf": {
+    "message": "Sent from",
+    "description": "Inbox: small heading over the page an opened submission was sent from. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "p979avkk": {
@@ -1138,6 +1859,13 @@
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "pdfmadab": {
+    "message": "E-mail alert",
+    "description": "Inbox, Sent on: the destination that e-mails people when a submission arrives.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "pf15ni0x": {
@@ -1159,6 +1887,20 @@
     "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "pih6kalk": {
+    "message": "value",
+    "description": "Capture settings dialog: placeholder of the box for a new forwarding secret's value. Short, lower case.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "pizw3c49": {
+    "message": "Moved to the inbox",
+    "description": "Toast title after a submission was moved out of Spam, back to the inbox.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "pj6ezd31": {
@@ -1210,11 +1952,39 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "pt5zzkbz": {
+    "message": "It goes through the same checks as a visitor’s and lands in Spam, because a test can’t pass the Turnstile check.",
+    "description": "Inbox: beside Send a test submission, when the form uses Turnstile (Cloudflare's bot check, a product name). Spam is the inbox's list of caught submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "ptiw580j": {
     "message": "First interaction",
     "description": "Scripts: a choice of when a script loads: at the visitor's first interaction with the page. Short.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "pupmtycu": {
+    "message": "Capture settings",
+    "description": "Title of the Inbox's Capture settings dialog: how the site's forms send submissions to this app.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "pvtrpqnr": {
+    "message": "Sending from another server",
+    "description": "Capture settings dialog: heading of the section on a key that lets a program on another server send submissions.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "q4hnculx": {
+    "message": " Previews on this computer can send too.",
+    "description": "Capture settings dialog, Who can send: added after the sentence before it, so it starts with a space. Previews are the site's preview pages.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "qa1begjk": {
@@ -1259,6 +2029,20 @@
       "src/features/scripts/logic/match.ts"
     ]
   },
+  "qng79cpf": {
+    "message": "Test",
+    "description": "Inbox: chip on a test submission (one sent with Send a test submission). Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "qopcuo7j": {
+    "message": "Medium",
+    "description": "Inbox, How they arrived: the campaign's medium (utm_medium), such as e-mail or cpc. Short.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
   "qt6mdzth": {
     "message": "Waits until the visitor allows {category, select, analytics {analytics} marketing {marketing} preferences {preferences} other {{category}}}",
     "description": "Scripts, What loads where: what a script waits for before it loads, when the site's own banner asks visitors. {category} is the consent category the script needs.",
@@ -1285,6 +2069,20 @@
     "description": "Scripts, Consent: the line under “Ask visitors first” when it is Another consent tool.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "qvc63uo0": {
+    "message": "Keep as it was",
+    "description": "Capture settings dialog: button that closes it without saving.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "qxdgwwjt": {
+    "message": "Yes",
+    "description": "Inbox: the answer shown for a ticked box (a checkbox or a consent box) in a submission.",
+    "files": [
+      "src/features/inbox/summary.ts"
     ]
   },
   "qxyngf5k": {
@@ -1322,6 +2120,27 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "r2q3mjfm": {
+    "message": "Search answers…",
+    "description": "Inbox: placeholder of the box that searches the chosen form's submissions. Answers are what visitors filled in.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "r8sjrh7x": {
+    "message": "Spam",
+    "description": "Inbox: chip on an opened submission the spam checks caught or someone marked as spam. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rdis14n2": {
+    "message": "Add a form to choose who hears about it.",
+    "description": "Capture settings dialog, E-mail alerts: when the site has no forms yet.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "rdkcu8eg": {
     "message": "Every switched-on script loads for every visitor, without asking.",
     "description": "Scripts, Consent: the line under “Ask visitors first” when it is Off.",
@@ -1350,11 +2169,60 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "rj91yij1": {
+    "message": "Couldn’t restore them",
+    "description": "Toast title when Undo couldn't bring deleted submissions back.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rlp6i5e6": {
+    "message": "Its submissions go to another service, so they don’t arrive here. Add the inbox as one of its destinations to keep a copy here too.",
+    "description": "Inbox: text when the chosen form's submissions go to other destinations. A destination is where a form sends its submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "rmb1rmgr": {
     "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
     "description": "Tooltip of the chip counting versions not sent to the site's host.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "rqi6fcb9": {
+    "message": "{detail} {attempts, plural, one {# try} other {# tries}}.",
+    "description": "Inbox, Sent on: what a destination answered, then how many times sending was tried. {detail} is the destination's answer, a sentence (it can be empty); {attempts} is a number, always more than 1.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rqie9ddj": {
+    "message": "E-mail alerts",
+    "description": "Capture settings dialog: heading of the section on who gets an e-mail when a submission arrives.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "rs6rpmwp": {
+    "message": "New submissions show up here until you open them.",
+    "description": "Inbox: text of the Unread filter when every submission has been read.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "s49fr2bp": {
+    "message": "Nothing mentions “{query}”.",
+    "description": "Inbox: title when a search found no submissions. {query} is what was searched for.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "saa5dos7": {
+    "message": "Off",
+    "description": "Capture settings dialog: chip beside Sending from another server when no key is in use. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "sb3ipix7": {
@@ -1371,11 +2239,25 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "sdiwlvau": {
+    "message": "Submission from {title}",
+    "description": "Inbox: screen reader name of an opened submission. {title} is its most telling answer, such as the sender's name.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "sgswqv74": {
     "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
     "description": "Tooltip of the chip counting unread form submissions.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "si4k7hki": {
+    "message": "Couldn’t load the submissions",
+    "description": "Inbox: title of the error shown when the chosen form's submissions can't be loaded.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "sk2cr0zj": {
@@ -1427,6 +2309,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "t4swuqdu": {
+    "message": "Content",
+    "description": "Inbox, How they arrived: which ad or link was clicked (utm_content). Short.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
   "t8pd40ze": {
     "message": "Analytics",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
@@ -1462,6 +2351,13 @@
       "src/features/scripts/logic/loads.ts"
     ]
   },
+  "thtt8ajk": {
+    "message": "Export",
+    "description": "Inbox: button that downloads the chosen form's submissions as a file. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "tju4miu9": {
     "message": "Every page except {exclude}",
     "description": "Scripts: where a script loads, in its row. {exclude} is a list of page address patterns such as /admin/**.",
@@ -1490,6 +2386,20 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "tpl1pj19": {
+    "message": "Submission",
+    "description": "Inbox: screen reader name of the pane that shows one submission in full.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "tqq1qr3w": {
+    "message": "Secret name",
+    "description": "Capture settings dialog: screen reader label of the box for a new forwarding secret's name.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "tqyzcpgp": {
     "message": "Pressing Publish makes changes live straight away.",
     "description": "Explains the Publish directly choice in Site settings.",
@@ -1497,11 +2407,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "trcqqso9": {
+    "message": "Moved to Spam",
+    "description": "Toast title after the selected submissions were moved to Spam, the inbox's list of caught submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "trghfwsn": {
+    "message": "The form refused the test answers.",
+    "description": "Inbox: a test submission failed the form's own rules; the fields and why follow in a list.",
+    "files": [
+      "src/features/inbox/data.ts"
+    ]
+  },
   "tss5wl41": {
     "message": "When idle",
     "description": "Scripts: a choice of when a script loads: once the page is idle. Short.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "tv8l42cz": {
+    "message": "Deleted {count, plural, one {# submission} other {# submissions}}",
+    "description": "Toast title after submissions were deleted. {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "tyq8hmq9": {
+    "message": "Mail is set up",
+    "description": "Capture settings dialog: chip beside E-mail alerts when the server can send e-mail. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "u1u6ej2i": {
@@ -1516,6 +2454,13 @@
     "description": "Scripts: a note above the list when both Google Analytics and Google Tag Manager are switched on. Product names.",
     "files": [
       "src/features/scripts/logic/duplicates.ts"
+    ]
+  },
+  "u6tu0bkg": {
+    "message": "Everything for this form is in Spam.",
+    "description": "Inbox: text when all of the chosen form's submissions are in Spam, the list of caught submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "u954twao": {
@@ -1537,6 +2482,27 @@
     "description": "Under the Preview heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ufkdz4wo": {
+    "message": "Browsers always say which site they’re on, and only this site’s addresses are let in. A program on a server says nothing, so it needs a key, sent as the <code>X-Capture-Key</code> header.",
+    "description": "Capture settings dialog, Sending from another server. X-Capture-Key is the name of an HTTP header, shown in code type: copy it exactly.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "ug1v49bf": {
+    "message": "A hidden field and a minimum time catch most bots. What they catch goes to Spam, not away.",
+    "description": "Capture settings dialog, Spam protection. Spam is the inbox's list of caught submissions.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "uhr1wbyn": {
+    "message": "Spam protection",
+    "description": "Capture settings dialog: heading of the section on catching spam and limiting how many submissions arrive.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "umik493o": {
@@ -1567,6 +2533,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "ure5q1hc": {
+    "message": "This is a test submission sent from the inbox.",
+    "description": "Inbox: the answer a test submission gives to a long-text field. It arrives in the inbox and any e-mail alert.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
   "uryz0nmi": {
     "message": "Search scripts",
     "description": "Add a script dialog: screen reader label of the search box over the catalogue.",
@@ -1574,11 +2547,25 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "ut7min6r": {
+    "message": "{count, plural, one {# submission} other {# submissions}}",
+    "description": "Inbox: how many submissions the chosen form has in the list shown (all or unread). {count} is a number.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "uv1ykhrm": {
     "message": "Consent",
     "description": "Scripts: heading of the card about asking visitors for consent before scripts load.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "uzchkgb4": {
+    "message": "Couldn’t change that",
+    "description": "Toast title when marking a submission read, unread, spam or not spam failed.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "v0mz6u8w": {
@@ -1600,6 +2587,13 @@
     "description": "Scripts: a note after the scripts setup file changed outside the app (in a code editor, say).",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "v6kqduis": {
+    "message": "Unread",
+    "description": "Inbox: a choice of which submissions show: the unread ones. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "v81qt29j": {
@@ -1628,6 +2622,13 @@
     "description": "Label of the choice of the pages an open script loads on.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "vcvs3lbz": {
+    "message": "{reason, select, honeypot {Filled in the hidden field bots fill in} tooFast {Sent faster than a person could} turnstile {Didn’t pass the Turnstile check} marked {Marked as spam} other {Caught by the spam checks}}. Real ones can be moved back with “Not spam”.",
+    "description": "Inbox: why an opened submission is in Spam. {reason} is honeypot (it filled in a hidden field only bots see), tooFast (it was sent sooner after the page opened than a person could), turnstile (it failed Turnstile, Cloudflare's bot check, a product name), marked (someone marked it as spam), or another check. “Not spam” is the button that moves it back; keep its wording.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "vdoaiior": {
@@ -1679,11 +2680,46 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "vu4ey3te": {
+    "message": "Couldn’t change them",
+    "description": "Toast title when marking the selected submissions read, spam or not spam failed.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "vu8kwz9t": {
     "message": "Proof",
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "w22yn43f": {
+    "message": "Submissions",
+    "description": "Inbox: screen reader heading of the list of submissions, when no form is chosen.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "w2numzjl": {
+    "message": "Mark unread",
+    "description": "Inbox: button on an opened submission that marks it unread. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "w56i8d6h": {
+    "message": "Term",
+    "description": "Inbox, How they arrived: the paid search term (utm_term). Short.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
+  "w9o2frva": {
+    "message": "Undo",
+    "description": "Button in the toast after submissions were deleted; brings them back. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "wagkwy2x": {
@@ -1700,11 +2736,32 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "wdee7ls2": {
+    "message": "name",
+    "description": "Capture settings dialog: placeholder of the box for a new forwarding secret's name. Short, lower case.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "wdvyei5p": {
+    "message": "Marked read",
+    "description": "Toast title after the selected submissions were marked read.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "widlbn3q": {
+    "message": "Still not sent",
+    "description": "Toast title when sending a submission to a destination again failed again.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "wltu132a": {
@@ -1721,6 +2778,41 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "wrz5qatf": {
+    "message": "Couldn’t send it again",
+    "description": "Toast title when the request to send a submission to a destination again failed.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "wtlnd7n5": {
+    "message": "Capture settings…",
+    "description": "Inbox: button that opens the Capture settings dialog.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ww1u8ety": {
+    "message": "When someone sends “{name}”, it arrives here first.",
+    "description": "Inbox: text while the chosen form has no submissions yet. {name} is the form's name.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "wxy8w4r1": {
+    "message": "Sending…",
+    "description": "Inbox: the Send a test submission button while it sends.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "wyxdz49b": {
+    "message": "Who can send",
+    "description": "Capture settings dialog: heading of the section on which web addresses (origins) may send submissions.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "x0t1fsms": {
     "message": "Edited",
     "description": "Tag in the top bar beside Scripts: the scripts setup has changes not yet published. Short.",
@@ -1735,6 +2827,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "x2vwxbr4": {
+    "message": "Select {summary}",
+    "description": "Inbox: screen reader label of a submission's checkbox. {summary} is its most telling answer, such as the sender's name.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "x2wnoaoh": {
     "message": "Site read again",
     "description": "Toast title after Detect again in Site settings: Galley looked through the site's files again.",
@@ -1747,6 +2846,13 @@
     "description": "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "x4avqfpk": {
+    "message": "Key on",
+    "description": "Capture settings dialog: chip beside Sending from another server when a key is in use. Short.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
   "x4z1z64d": {
@@ -1791,6 +2897,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "xbqrrzfu": {
+    "message": "No answers were sent.",
+    "description": "Inbox: an opened submission that came with no answers.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "xcf1mzdy": {
     "message": "Publish",
     "description": "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term).",
@@ -1833,11 +2946,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "y0yl0yq5": {
+    "message": "Try a shorter word, or look in Spam.",
+    "description": "Inbox: text when a search found no submissions. Spam is the inbox's list of caught submissions.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
   "y4xr6r8q": {
     "message": "Every page. You can limit it to some pages once it’s added.",
     "description": "Add a script dialog: where a new script loads.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "y6cjw5zy": {
+    "message": "Other addresses allowed to send",
+    "description": "Capture settings dialog: label of the box for more web addresses that may send submissions.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "yed77d1w": {
+    "message": "This editor’s address, <code>{address}</code>, isn’t one visitors’ browsers can reach, so the live site’s forms can’t send to this inbox.",
+    "description": "Inbox and Forms: a warning on a hosted editor whose address isn't public. {address} is the editor's address, such as https://cms.localhost, shown in code type.",
+    "files": [
+      "src/features/inbox/ReachNote.tsx"
     ]
   },
   "yegdwk70": {
@@ -1875,6 +3009,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "yp29rcd7": {
+    "message": "Test",
+    "description": "Inbox: the answer a test submission gives to a short text field.",
+    "files": [
+      "src/features/inbox/summary.ts"
+    ]
+  },
   "ypxh5m0x": {
     "message": "Search and jump ({shortcut})",
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
@@ -1887,6 +3028,20 @@
     "description": "Scripts: a warning above the list. {name} is a script's name (Google Analytics, or the name someone gave it); {count} is how many times (two or more) it is switched on with the same {value}, an id such as G-ABC123.",
     "files": [
       "src/features/scripts/logic/duplicates.ts"
+    ]
+  },
+  "ywsp7o2p": {
+    "message": "How this site’s forms reach the inbox. Kept by this app, not published with the site.",
+    "description": "Under the Capture settings dialog's title.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "yxz23b80": {
+    "message": "{count, plural, one {# new} other {# new}}",
+    "description": "Inbox: chip beside a form's name: how many of its submissions are unread. {count} is a number. Short.",
+    "files": [
+      "src/features/inbox/InboxScreen.tsx"
     ]
   },
   "yzh9l0n3": {
@@ -1931,6 +3086,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "zav2zgfv": {
+    "message": "The site has no live or staging address in its settings yet, so only the addresses below can send.",
+    "description": "Capture settings dialog, Who can send: when the site's settings have no live or staging address.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "zbw01jra": {
     "message": "{count, plural, one {# change to proof} other {# changes to proof}}",
     "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
@@ -1952,11 +3114,25 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "zgzua17x": {
+    "message": "Save settings",
+    "description": "Capture settings dialog: button that saves it.",
+    "files": [
+      "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
   "zkvox2nc": {
     "message": "The assistant isn’t connected.",
     "description": "Where a box to ask the assistant would be (Forms, Scripts), when no assistant key is set. A link to connect it follows.",
     "files": [
       "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "zmo9kkna": {
+    "message": "The capture address answered {status}.",
+    "description": "Inbox: a test submission failed with an unexpected answer. {status} is the HTTP status code, such as 500.",
+    "files": [
+      "src/features/inbox/data.ts"
     ]
   },
   "zqckysfb": {

@@ -18,7 +18,6 @@ src/features/forms 699
 src/features/hosting 189
 src/features/i18n 240
 src/features/import 232
-src/features/inbox 162
 src/features/install 225
 src/features/media 362
 src/features/plugins 233
