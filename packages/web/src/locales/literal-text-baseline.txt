@@ -22,7 +22,6 @@ src/features/preview 80
 src/features/proof 252
 src/features/redirects 287
 src/features/scripts 135
-src/features/seo 355
 src/features/sites 103
 src/features/themes 148
 src/features/wizard 74

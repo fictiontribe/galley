@@ -1,4 +1,11 @@
 {
+  "a08v5y9g": {
+    "message": "Draft page → Proof",
+    "description": "Button in a Search & AI table: the assistant drafts a new page for the search query, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "a1kzgyx8": {
     "message": "Rebuild every page-builder page",
     "description": "Title of the dialog that rebuilds every imported page made with a page builder (a WordPress layout plugin).",
@@ -76,6 +83,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a8b8vypb": {
+    "message": "Redirect destination",
+    "description": "Column heading in a Search & AI table: the address a redirect sends visitors to. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "a9neg7dt": {
     "message": "Found inside a PDF.",
     "description": "Brand screen, after what a font is shown in: the font came inside a PDF someone added.",
@@ -83,11 +97,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "aajxosjd": {
+    "message": "{count, plural, one {Recovered # referring domain} other {Recovered # referring domains}}",
+    "description": "The note saved with a redirect made on Search & AI's Backlinks tab, shown later on the Redirects screen. {count} is how many other sites linked to the missing address.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "abna611q": {
     "message": "Add an assistant tool create_linear_issue that creates a Linear issue with title, description, and team ID using a Linear API key stored as a secret setting, gated behind a toggle setting.",
     "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Linear Editorial Task Tool blueprint. The person reads and edits it, then AI writes the plugin from it. Keep create_linear_issue as written: code names.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "abs9ukql": {
+    "message": "United States",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "acce8vjs": {
@@ -146,6 +174,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "ahqtnvj9": {
+    "message": "No referring domains returned in this snapshot.",
+    "description": "Search & AI's Backlinks tab when the search data had no referring domains. A snapshot is the search data as fetched at one time.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "aj2nos4y": {
     "message": "Estimated cost: ~{credits, plural, one {# credit} other {# credits}}",
     "description": "Headline of the translate dialog's estimate, paid with Galley AI credits. {credits} is about how many credits it costs.",
@@ -174,6 +209,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "aopcdy33": {
+    "message": "Broken backlinks you can recover with a 301 redirect",
+    "description": "Heading on Search & AI's Overview tab: links from other sites to missing pages, which a permanent (301) redirect can send to a live page.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "aovt753s": {
     "message": "Do not translate",
     "description": "Checkbox on the Glossary tab: the term stays as it is in every translation.",
@@ -200,6 +242,13 @@
     "description": "The assistant (the AI you chat with), in \"Shows up in …\" on a plugin's details. Lower case in running text. Glossary term.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "asm7anq1": {
+    "message": "Prompt",
+    "description": "Column heading in a Search & AI table: a question asked of an AI assistant. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "asnep6mn": {
@@ -272,6 +321,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "azpfx1il": {
+    "message": "Striking distance (#4–#20)",
+    "description": "Choice in the position filter of Search & AI's rankings table: ranked 4th to 20th (the SEO term “striking distance”).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
@@ -314,11 +370,32 @@
       "src/features/import/logic.ts"
     ]
   },
+  "bbsh4yye": {
+    "message": "{path} was drafted for “{keyword}”. Review and publish from Proof.",
+    "description": "Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "bc2ea0mj": {
+    "message": "Fixing…",
+    "description": "Search & AI: a finding's fix button while the fix is being made.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
+    ]
+  },
   "bc9k1ptz": {
     "message": "Open the proof",
     "description": "Link on the Brand screen that opens Proof, the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "bd5iv4mz": {
+    "message": "Top competitor content gaps",
+    "description": "Heading on Search & AI's Overview tab: topics competitors rank for and the site doesn't.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "beawsatd": {
@@ -370,11 +447,25 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "bk8uclbg": {
+    "message": "Connect the assistant in App settings to write these. Nothing is sent until then.",
+    "description": "In the assistant's writing dialog (Search & AI) when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "bkfngno7": {
     "message": "Muted surface",
     "description": "Brand screen, color role label: a quieter surface.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "bla9yglp": {
+    "message": "Couldn’t read that page",
+    "description": "Toast title when the page an AI agent would read couldn't be fetched (Search & AI). The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "blg71mbj": {
@@ -410,6 +501,20 @@
     "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A host is a service that puts sites on the internet, like Cloudflare.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "bqhlh310": {
+    "message": "Vol / mo",
+    "description": "Column heading in a Search & AI table, short for “search volume per month”: how often the query is searched each month. Keep it very short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "bqjkay21": {
+    "message": "Start the preview to check your latest changes.",
+    "description": "Search & AI, the last sentence of the note on how the site was checked, when the build checked is older than the latest changes.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "brsrayr2": {
@@ -461,6 +566,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "buz1mzqv": {
+    "message": "Rank",
+    "description": "Column heading in a Search & AI table: a domain's authority score from the search data provider. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "bv52sj20": {
     "message": "Review the proposal",
     "description": "Screen reader label of the Brand screen's bar for saving or discarding a proposed brand.",
@@ -510,6 +622,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "bzp3z40a": {
+    "message": "Brand",
+    "description": "Column heading in a Search & AI table: whether the AI answer named the site's brand. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "c0l85pwk": {
     "message": "Reset filter",
     "description": "Button that clears the Plugins screen's filter. Keep it short.",
@@ -538,11 +657,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "c6uzp8t4": {
+    "message": "Search & AI",
+    "description": "Breadcrumb, window title and heading of the Search & AI screen: how the site shows up in search engines and AI answers. Glossary term.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "c79t1w0d": {
+    "message": "No backlink data loaded yet.",
+    "description": "Empty state title of Search & AI's Backlinks tab, before search data was fetched.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "c7g43m8g": {
     "message": "{count, plural, other {# unread}}",
     "description": "Chip on a site: form submissions not read yet, counted.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "c7pik3r7": {
+    "message": "Australia",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "c7vd1x11": {
@@ -559,6 +699,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "c9eurkpo": {
+    "message": "This site publishes {files}, set in <code>{file}</code>.",
+    "description": "Search & AI, what the site kit is set to publish for AI agents. {files} is a comma list of what it publishes, such as “llms.txt, agent.md (a short guide for agents)”; {file} is the site's settings file, shown in code type.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "c9iklh4h": {
     "message": "kept outside the site",
     "description": "Brand screen, after a file's kind and size: where it is kept (in this app, not in the site). Lower case.",
@@ -571,6 +718,13 @@
     "description": "Under the next step “Set the redirects”. {count} is how many old addresses get a redirect. English says “keep” for one too.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "c9ryc1km": {
+    "message": "Page to read",
+    "description": "Screen reader label of the menu of pages, in the Search & AI panel that shows what an AI agent reads.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "c9y8cljc": {
@@ -671,6 +825,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cinsq8iw": {
+    "message": "Backlinks",
+    "description": "Column heading in a Search & AI table: how many links from that domain point at the site. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "cj2l7g2v": {
     "message": "Couldn’t load the import",
     "description": "Error when the WordPress import's report can't be read.",
@@ -683,6 +844,13 @@
     "description": "Title of the dialog that adds a content language to the site (Languages screen).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "cjqadi06": {
+    "message": "Keyword",
+    "description": "Column heading in a Search & AI table: a search query (an SEO keyword). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "cjt7umq7": {
@@ -706,11 +874,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "clrlsj7h": {
+    "message": "Mentioned",
+    "description": "Badge in Search & AI's AI answer citations: the answer named the site's brand. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "clxihtoz": {
+    "message": "Search data settings",
+    "description": "Screen reader label of the bar of search data settings on Search & AI (domain, region, fetch button).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "clyyu77z": {
     "message": "No voice guide yet. It is written by the assistant from the site’s own words or your guidelines.",
     "description": "Brand screen's Voice section before there is a voice guide (how the site writes).",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "cmdazqsq": {
+    "message": "Do several at once in {group}",
+    "description": "Screen reader label of the buttons that act on several findings at once in a group of Search & AI checks. {group} is the group's name, such as “Titles and descriptions”.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "cmr988sn": {
+    "message": "Saving…",
+    "description": "The save button of the AI crawler choices while they are saved (Search & AI).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "cn0ro46v": {
@@ -725,6 +921,13 @@
     "description": "Heading of Bring your WordPress site's first step. WordPress stays as it is.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cnsl0gmj": {
+    "message": "{count, plural, one {It was changed again after the fix, so the fix is still there. Check it in Proof.} other {They were changed again after the fix, so the fix is still there. Check them in Proof.}}",
+    "description": "Toast after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
     ]
   },
   "co8hffow": {
@@ -769,6 +972,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "cui6n27y": {
+    "message": "Connect the assistant in App settings first.",
+    "description": "Tooltip on a Search & AI button that has the assistant write, when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
+    ]
+  },
   "cvn0zvm7": {
     "message": "The material doesn’t set sizes, so each font is shown at a typical size. Read the site once it has pages to measure the real ones.",
     "description": "Brand screen, under the fonts, when the brand was read from added files that don't give text sizes.",
@@ -788,6 +998,13 @@
     "description": "One-line summary of the Slack / Discord Publish Notifier plugin, on its card in the Plugins screen's Directory.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "cwrcjnu1": {
+    "message": "Tune in Proof",
+    "description": "Button in a Search & AI table: the assistant improves the page's title, description and opening for the search query, and the changes wait in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "cwz3qe49": {
@@ -832,6 +1049,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "czo8dga3": {
+    "message": "Allowed",
+    "description": "Search & AI, beside an AI crawler someone may not change: it may read the site. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "d0e0hv3z": {
     "message": "Couldn’t load Translation Memory",
     "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
@@ -853,6 +1077,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "d1fpvaah": {
+    "message": "no broken 404 targets",
+    "description": "Under the referring domains figure on Search & AI's Overview tab: no missing addresses (404) on the site have links from other sites.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "d1psjiyd": {
     "message": "The dark ground’s text color",
     "description": "Brand screen, start of a contrast pair, as in \"The dark ground’s text color on surface\": the color made for text on the dark ground, used on another color.",
@@ -872,6 +1103,13 @@
     "description": "Under the redirects heading on the WordPress import's report. Redirects is a screen (glossary term); “The WordPress import’s redirects” is the name of the list there.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "d3hhbog9": {
+    "message": "Checking…",
+    "description": "The Check again button on Search & AI while the checks run.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "d4e2d2y9": {
@@ -923,6 +1161,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dea1z3c0": {
+    "message": "Model training",
+    "description": "Search & AI, under an AI crawler's name: it collects pages to train AI models. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "dek0444o": {
     "message": "Couldn't plan the change",
     "description": "Error in the apply dialog when the plan for writing the brand into the site can't be made.",
@@ -930,11 +1175,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "dfewv0os": {
+    "message": "Fetch search data",
+    "description": "Button on Search & AI that fetches search data for the first time. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "dfmowjr4": {
     "message": "Command",
     "description": "Screen-reader label of the shell command that installs a plugin, in the Install a plugin dialog.",
     "files": [
       "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "dhkursjm": {
+    "message": "Backlinks",
+    "description": "Tab on Search & AI about links to the site from other sites. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "dicx3diu": {
@@ -993,11 +1252,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dp3ar26w": {
+    "message": "Answers with links",
+    "description": "Search & AI, under an AI crawler's name: it finds pages to show and link in an AI assistant's answers. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "dp3jeey0": {
     "message": "Rebuilding…",
     "description": "State of a page in the rebuild-all queue: being rebuilt now. Keep it short.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "dpbv27ul": {
+    "message": "Top referring domains",
+    "description": "Heading on Search & AI's Backlinks tab: the other sites that link to this one most.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "dpid9u4m": {
+    "message": "Domain rankings ({count})",
+    "description": "Heading on Search & AI's Rankings tab: the search queries the site's domain ranks for. {count} is how many are shown.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "dpkh7m0v": {
@@ -1019,6 +1299,13 @@
     "description": "Heading, breadcrumb and window title of Languages, the screen for the site's content languages (glossary term; not this app's Language setting).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "drnnczd9": {
+    "message": "{sampled, plural, one {# of {total, plural, one {# page} other {# pages}} was checked as sent.} other {# of {total, plural, one {# page} other {# pages}} were checked as sent.}}",
+    "description": "Search & AI, in the note on how the site was checked: how many of the site's pages were fetched and checked as the server sends them. {sampled} is how many were checked (fewer than {total}, the pages the site has).",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "drtwp7in": {
@@ -1063,6 +1350,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "dvyczbsg": {
+    "message": "Start the preview to open them.",
+    "description": "Search & AI, after what the site publishes for AI agents, when no preview runs to open those files in.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "dw3mw0po": {
     "message": "Note",
     "description": "Brand screen chip naming the kind of a file someone added: a text file of notes. Short.",
@@ -1103,6 +1397,13 @@
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (makes images from a description). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "dxu99o77": {
+    "message": "Couldn’t explore that keyword",
+    "description": "Toast title when the keyword explorer on Search & AI couldn't fetch data for a search query. The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "dxugf38i": {
@@ -1168,6 +1469,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "e3xc08bk": {
+    "message": "Not in site routes",
+    "description": "Search & AI's Backlinks tab, under a missing address that matches none of the site's pages.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "e4e68ysp": {
     "message": "Put it online",
     "description": "Link button beside a next step on the WordPress import's report that opens Online (glossary term), to put the site on a host.",
@@ -1187,6 +1495,20 @@
     "description": "Button that removes the value of a plugin's secret setting (a key or token). Keep it short.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "e56q566d": {
+    "message": "Est. visits / mo",
+    "description": "Label of a figure on Search & AI's Overview tab, short for “estimated visits per month”. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "e5ivjzrv": {
+    "message": "External sites still link to {count, plural, one {# missing URL} other {# missing URLs}} on {domain}. Redirect them to live pages in 1 click.",
+    "description": "Search & AI's Overview tab, about links from other sites to missing pages. {count} is how many missing addresses; {domain} is the site's domain, such as example.com.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "e5qntlq0": {
@@ -1210,11 +1532,39 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "e8ssjctd": {
+    "message": "AI is switched off for this site.",
+    "description": "Tooltip on a Search & AI button that has the assistant write, when Galley Cloud has AI switched off for this site.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "ebgmfwtw": {
     "message": "{count, plural, one {already here} other {already here}}",
     "description": "Under a number, in what arrived on the WordPress import's report: entries already here and unchanged. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "ec56b2xt": {
+    "message": "AI is switched off for this site. A workspace manager can turn it on in {cloud}.",
+    "description": "Search & AI, where the assistant would write, when Galley Cloud has AI switched off for this site. {cloud} is “Galley Cloud” (a product name), a link when there is one. A workspace manager is a Galley Cloud workspace owner or admin.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "ee6o8az6": {
+    "message": "transactional",
+    "description": "Badge on a search query (Search & AI): the person searching wants to buy or act. An SEO term; lower case in English. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "eeo84qtq": {
+    "message": "From the content; the site may add its name to the title.",
+    "description": "Under the search result sketch in the editor's Search & AI panel: the title comes from the page's fields; the site may add its own name to it.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "eet8dz37": {
@@ -1266,6 +1616,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "eiduz9bv": {
+    "message": "Undo",
+    "description": "Button on the toast after Search & AI fixed findings: puts the pages back as they were.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
+    ]
+  },
   "el8r9wdb": {
     "message": "Show original ({code})",
     "description": "Button above a translated page's fields that shows the page's text in the default language beside each field. {code} is that language's code in capitals (for example “EN”).",
@@ -1308,6 +1665,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "eob8joen": {
+    "message": "KD",
+    "description": "Column heading in a Search & AI table, short for “keyword difficulty” (an SEO score of how hard it is to rank, 0–100). Keep it very short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "eoptcotv": {
     "message": "Segments to translate",
     "description": "Label of a figure in the translate dialog's estimate: how many pieces of text (segments) need AI, of all of them.",
@@ -1322,6 +1686,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "eqp7d5lf": {
+    "message": "Crawler rules changed",
+    "description": "Toast title after the AI crawler choices were saved (Search & AI).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "eqy1xew5": {
     "message": "Application password",
     "description": "Label of the field for a WordPress application password. “Application password” is a WordPress feature: use the name WordPress shows in your language.",
@@ -1334,6 +1705,13 @@
     "description": "Sample heading set in the brand's heading font, when the site has no short line of its own. {name} is the brand's name, such as \"Caddow\".",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ernrdtcd": {
+    "message": "Enter a route on this site, like /pricing/ or /.",
+    "description": "Toast on Search & AI's Backlinks tab when a redirect's destination isn't an address on the site. /pricing/ and / are sample addresses.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "esyeiet1": {
@@ -1413,6 +1791,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "f2roi87v": {
+    "message": "Connect the assistant in App settings first.",
+    "description": "Tooltip on a Search & AI button that has the assistant write, when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "f2t2a7zl": {
     "message": "{count, plural, one {# kind of site it can read} other {# kinds of site it can read}}",
     "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A kind of site is a framework the app can open and edit, like Astro.",
@@ -1432,6 +1817,13 @@
     "description": "While Bring your WordPress site reads an address or an uploaded file. {address} is the site's address (for example “www.example.com”) or the file's name.",
     "files": [
       "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "f3kva1yq": {
+    "message": "Write with the assistant",
+    "description": "Title of the assistant's writing dialog (Search & AI) before it knows what it will write.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "f47i7grx": {
@@ -1462,6 +1854,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f63i19br": {
+    "message": "{count, plural, one {{names} is blocked.} other {{names} are blocked.}}",
+    "description": "Search & AI, under a crawler choice that is partly on: the crawlers it blocks. {names} is a list of crawlers, such as “OpenAI's training crawler and Common Crawl's crawler”; {count} is how many.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "f7e9d9z5": {
     "message": "No price known for this model",
     "description": "In place of the rebuild-all dialog's cost when the AI model's price isn't known.",
@@ -1476,6 +1875,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "f7zzdh4x": {
+    "message": "{count, plural, one {Write alt text for # image} other {Write alt text for # images}}",
+    "description": "Search & AI button and dialog title: the assistant writes alt text (the text describing an image for people who can't see it). {count} is how many images.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "f8p4y8ub": {
     "message": "Check against the site",
     "description": "Brand screen button that measures the site's pages and compares them with the brand.",
@@ -1488,6 +1894,13 @@
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (the plugin needs no other packages). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "fa12ar1a": {
+    "message": "Open the page",
+    "description": "Link on a Search & AI finding that opens the page in the editor.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "fa56h08k": {
@@ -1525,6 +1938,13 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "feluzv7j": {
+    "message": "The page’s own markdown version: {from}.",
+    "description": "Search & AI, over what an AI agent receives for a page. {from} is the address it was read from.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "fend4vx7": {
     "message": "Translated",
     "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
@@ -1544,6 +1964,13 @@
     "description": "Button beside \"# new files to read\" on the Brand screen: read them for the brand. {count} is how many. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fg7ab2uc": {
+    "message": "Couldn't make the fix",
+    "description": "Toast title when a Search & AI fix failed. The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
     ]
   },
   "fg97p9wd": {
@@ -1616,6 +2043,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "fl1vjpap": {
+    "message": "Keyword cannibalization alerts",
+    "description": "Heading on Search & AI's Overview tab: search queries for which several of the site's own pages compete (the SEO term “keyword cannibalization”).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "flcyt4jr": {
     "message": "negative",
     "description": "A color role in running text, lower case, as in \"Text on negative\". Same role as the \"Negative\" label (errors).",
@@ -1665,6 +2099,20 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "fok4ieg2": {
+    "message": "Drafting…",
+    "description": "A Draft page button in a Search & AI table while the assistant drafts the page.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "fp0u0l00": {
+    "message": "Search data updated",
+    "description": "Toast title after search data (rankings, keywords, backlinks) was fetched again for Search & AI. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "fp8p19ls": {
     "message": "AI tools",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (actions the assistant can take in chat). Keep it short.",
@@ -1677,6 +2125,13 @@
     "description": "Brand screen button on a file left out of the brand: use it again. Short.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "fq9b8109": {
+    "message": "Topic",
+    "description": "Column heading in a Search & AI table: a subject a competitor ranks for. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "fqr86nap": {
@@ -1700,6 +2155,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "fs4qedjk": {
+    "message": "Requests to the assistant",
+    "description": "In the assistant's writing dialog (Search & AI): label of how many requests will be sent to the assistant.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "fsoqycwk": {
+    "message": "Nothing to check yet.",
+    "description": "Search & AI's empty state title, when the site has no pages yet.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "ft0s9mqn": {
     "message": "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, number} with a matching section type{started, select, yes { · started} other {}}",
     "description": "Under a page to rebuild on the WordPress import's report. {builder} is the page builder it was made with (for example “Elementor”); {sections} is how many sections its old layout has; {matched} how many of them match a section type of this site; {started} is yes once a rebuild was started.",
@@ -1721,6 +2190,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "fvx7g4ql": {
+    "message": "Rankings",
+    "description": "Tab on Search & AI with the search queries the site ranks for. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "fw7fgn7x": {
     "message": "Search pages or URLs…",
     "description": "Placeholder of the Pages tab's search box. URLs are page addresses.",
@@ -1733,6 +2209,20 @@
     "description": "Screen reader label of the field holding a brand color's own name. {role} is the color's role in lower case, such as \"background\" or \"muted text\".",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "fy0u7xrm": {
+    "message": "Every organic keyword your domain ranks for, matched to the page behind it.",
+    "description": "Under the domain rankings heading on Search & AI. Organic means unpaid search results.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "fy74xgg0": {
+    "message": "{value, plural, other {# px}}, flagged past {limit, number}.",
+    "description": "Search & AI, in a finding's evidence: a width in pixels. {value} is the measured width; {limit} is the width past which it is flagged.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "fyows41t": {
@@ -1749,6 +2239,13 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "g0l7njwt": {
+    "message": "Write it for me",
+    "description": "Button on a Search & AI finding about a missing description shown in results: the assistant writes it.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "g2yzg1vc": {
     "message": "Status",
     "description": "Column heading of the Languages screen's Pages table: the translation's status.",
@@ -1763,11 +2260,25 @@
       "src/features/plugins/AddPlugin.tsx"
     ]
   },
+  "g41qomk3": {
+    "message": "Measured",
+    "description": "Search & AI, after a finding's explanation: the finding was measured on the site itself.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "g575fv91": {
     "message": "Couldn’t remove the {label}",
     "description": "Toast title when removing a plugin's secret setting failed. {label} is the setting's name from the plugin, like \"API key\".",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "gb4faf47": {
+    "message": "Pages",
+    "description": "Screen reader label of the list of pages in the assistant's writing dialog (Search & AI).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "gbgrhi9j": {
@@ -1796,6 +2307,13 @@
     "description": "Brand screen, color role label: the color for errors.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "gd6n5prc": {
+    "message": "Review in Proof",
+    "description": "Button in the dialog after the assistant tuned a page (Search & AI): opens Proof, the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "gdaatomy": {
@@ -1831,6 +2349,20 @@
     "description": "Brand screen, color role label: a dark background (a dark band or footer).",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "giaxxviv": {
+    "message": "Live keyword explorer",
+    "description": "Heading on Search & AI's Rankings tab: a tool that looks up search queries live.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "gig2dxh7": {
+    "message": "Pages already on page 1–2 where sharper titles, descriptions, or openings can lift clicks right away.",
+    "description": "Under the striking-distance quick wins heading on Search & AI. “Page 1–2” means the first and second page of search results.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "ginxtpd1": {
@@ -1882,6 +2414,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "gldioakj": {
+    "message": "Comparing…",
+    "description": "The Add & compare button on Search & AI while search data is fetched for the competitors.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "glh8aijl": {
     "message": "Adds a controlled assistant tool (gated by an explicit toggle) that creates a Linear issue linked to the current page when requested in chat.",
     "description": "What the Linear Editorial Task Tool plugin does, on its card in the Plugins screen's Directory.",
@@ -1903,6 +2442,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "gm37950x": {
+    "message": "What AI crawlers may read, and how plainly the site says who it is.",
+    "description": "Search & AI, under the name of the group of checks about AI crawlers and AI assistants.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "godlb55r": {
     "message": "Don’t sign in",
     "description": "Button in Bring your WordPress site that hides the user name and application password fields.",
@@ -1922,6 +2468,34 @@
     "description": "Screen reader name of the menu of how translated pages' files are laid out in the site.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gpjdvkcg": {
+    "message": "{count, plural, other {idea}}",
+    "description": "Screen reader text after a number on a badge in the editor's Search & AI panel: how many suggestions there are. English keeps “idea” for any number (“3 idea”).",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
+  "gqjejze6": {
+    "message": "Details search engines read to show richer results.",
+    "description": "Search & AI, under the name of the group of checks about structured data (schema.org details in the page).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "gr734hss": {
+    "message": "Ranking keywords",
+    "description": "Label of a figure on Search & AI's Overview tab: how many search queries the site ranks for. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "gr8mz5il": {
+    "message": "{count, plural, other {# must fix}}",
+    "description": "Search & AI: how many findings must be fixed, on a group's badge and in the tally sentence. {count} is a number (English keeps \"must fix\" for any number).",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "grfvtxr5": {
@@ -1952,6 +2526,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "gt6z0ahh": {
+    "message": "Site coverage",
+    "description": "Column heading in a Search & AI table: which of the site's pages already covers the query. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "gtuj06vx": {
     "message": "An afterPublish hook that detects newly published blog posts and creates a draft email in Buttondown or Kit using the post title, standfirst, and URL.",
     "description": "What the Newsletter Broadcast Hook plugin does, on its card in the Plugins screen's Directory. Keep afterPublish as written: code names.",
@@ -1966,11 +2547,25 @@
       "src/features/plugins/AddPlugin.tsx"
     ]
   },
+  "gvbh7ntr": {
+    "message": "An editor or owner can change these rules.",
+    "description": "Search & AI, under the AI crawler choices, for someone whose role may not change them (robots.txt is part of the site's code). Editor and owner are roles.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "gw4cgpuq": {
     "message": "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
     "description": "Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead} and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and {xDefault} are link attributes, {manifest} is a file name.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gx5d56ki": {
+    "message": "Tuning…",
+    "description": "A Tune button in a Search & AI table while the assistant works on the page.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "gy2uoz68": {
@@ -2015,11 +2610,25 @@
       "src/features/brand/words.ts"
     ]
   },
+  "h3rg25b0": {
+    "message": "{domains, plural, other {# domains}} · {links, plural, other {# links}}",
+    "description": "Search & AI's Backlinks tab: how many other sites (domains) and how many links point at a missing address. {domains} and {links} are numbers.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "h3x6cher": {
     "message": "Browse directory",
     "description": "Button on the empty Installed tab of the Plugins screen: opens the Directory tab. Keep it short.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "h4zo7lw5": {
+    "message": "Compare against top 3 live results and stage improvements in Proof",
+    "description": "Tooltip on the Tune in Proof button (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "h58e50dc": {
@@ -2029,11 +2638,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "h6d346cs": {
+    "message": "{count, plural, one {One couldn't be fixed} other {# couldn't be fixed}}",
+    "description": "Toast title when Search & AI couldn't make some of the fixes asked for. {count} is how many. The toast's text is the reason, from the server.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
+    ]
+  },
   "h7la253x": {
     "message": "{kind, select, file {From an export of {address}} other {From {address}}}",
     "description": "At the foot of the WordPress import's report: where it came from. {kind} is file for an export file, else the site itself; {address} is the old site's address (for example “www.example.com”).",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "h7vd887w": {
+    "message": "AI answer citation tracking isn't enabled on this search data account.",
+    "description": "Search & AI's AI answer citations when the search data account doesn't include them.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "h94gaxg7": {
@@ -2169,6 +2792,34 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "hlwywrcq": {
+    "message": "{count, plural, one {Change # rule} other {Change # rules}}",
+    "description": "Button on the bar of crawler choices not yet saved: saves them. {count} is how many crawler rules change. Keep it short.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "hncxj8xc": {
+    "message": "llms-full.txt (the whole site in one file)",
+    "description": "Search & AI, an item in the list of what the site publishes for AI agents (“This site publishes …”). llms-full.txt is a file name.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "hpaxmtvk": {
+    "message": "Tune",
+    "description": "Button in Search & AI's rankings table: the assistant improves the page for the query, and the changes wait in Proof. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "hpkoswcm": {
+    "message": "All positions",
+    "description": "Choice in the position filter of Search & AI's rankings table: every ranking.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "hrnz9d91": {
     "message": "Corners",
     "description": "Brand screen subheading: the brand's corner roundings. Short.",
@@ -2176,11 +2827,39 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "hs5fhpud": {
+    "message": "Block {blocked}; allow {allowed}. Nothing changes until you confirm.",
+    "description": "Search & AI, the bar of crawler choices not yet saved: what will change. {blocked} and {allowed} are lists of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "hsd0tvy7": {
+    "message": "Fixing…",
+    "description": "The Fix all button of a group of Search & AI checks while the fixes are made.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "hshw9vop": {
+    "message": "Idea",
+    "description": "Badge on a Search & AI finding that is only a suggestion, not a problem. Keep it short.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "hsuou4dt": {
     "message": "No plugins match that filter.",
     "description": "Title on the Plugins screen's Installed tab when no plugin matches the filter.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "htant3xi": {
+    "message": "{count, plural, one {Fixed} other {# fixes made}}",
+    "description": "Toast title after Search & AI fixed findings. {count} is how many fixes were made.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
     ]
   },
   "hv2atinb": {
@@ -2232,6 +2911,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "i068veqk": {
+    "message": "Close",
+    "description": "Button that closes the dialog after the assistant tuned a page (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "i099igr3": {
     "message": "{title} · started before",
     "description": "A page in the rebuild-all dialog whose rebuild was started before. {title} is the page's title. Keep it short.",
@@ -2281,6 +2967,13 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "i5e1a0wu": {
+    "message": "No rankings match this filter.",
+    "description": "Search & AI's rankings table when the filter leaves nothing.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "i6im3wpt": {
     "message": "Bring it over again",
     "description": "A next step on the WordPress import's report once everything it brought was discarded.",
@@ -2293,6 +2986,20 @@
     "description": "Button on a Glossary row: let translations translate the term.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "i78evmgh": {
+    "message": "Shown in search results and browser tabs.",
+    "description": "Hint under the Title field in the editor's Search & AI panel.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
+  "i82buzmj": {
+    "message": "Couldn’t check this page. {error}",
+    "description": "Error in the editor's Search & AI panel. {error} is the error's own text (it may be empty, and may be in English).",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "i8ezht4t": {
@@ -2358,11 +3065,32 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "idqz4tgt": {
+    "message": "No changes were needed.",
+    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file: the page was already good.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "ieanr1rx": {
+    "message": "Page",
+    "description": "Column heading in a Search & AI table: the site's page. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "iegnufvq": {
     "message": "Couldn't check against the site",
     "description": "Toast title when the site's pages couldn't be measured to compare them with the brand.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "if8fept6": {
+    "message": "navigational",
+    "description": "Badge on a search query (Search & AI): the person searching wants a particular site. An SEO term; lower case in English. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "ifd69r7p": {
@@ -2377,6 +3105,13 @@
     "description": "Heading of Bring your WordPress site's third step once the import finished.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "ifk5id4z": {
+    "message": "AI assistants may find and quote the site",
+    "description": "Search & AI, a checkbox over the AI crawlers: whether AI assistants (ChatGPT, Claude, Perplexity…) may find and quote the site in their answers.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "igcjse92": {
@@ -2428,6 +3163,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "ik2fm0yq": {
+    "message": "{value, plural, other {# pixels wide}}, flagged past {limit, number}.",
+    "description": "Search & AI, in a finding's evidence: an image file's width in pixels. {value} is the measured width; {limit} is the width past which it is flagged.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
+    ]
+  },
   "ikt3tj5x": {
     "message": "AI Blueprint",
     "description": "On a blueprint's card in the Plugins screen's Directory, as its badge and where a plugin's author would be: a ready idea for a plugin that AI writes for you. Keep it short.",
@@ -2449,6 +3191,13 @@
       "src/features/plugins/catalog.ts"
     ]
   },
+  "iovo1fxz": {
+    "message": "Block",
+    "description": "Search & AI, one side of a switch beside an AI crawler: keep it from reading the site. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "ip02e4n2": {
     "message": "{variant} logo",
     "description": "Alt text of a logo on the Brand screen. {variant} is the brand's own name for this version of the logo, such as \"primary\" or \"wordmark\".",
@@ -2461,6 +3210,13 @@
     "description": "Brand screen, color role label: the text color used on the dark ground.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "iq189g0p": {
+    "message": "Seed keyword",
+    "description": "Screen reader label of the keyword explorer's field on Search & AI: the query to start from.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "ir2xxvk7": {
@@ -2498,11 +3254,46 @@
       "src/features/import/logic.ts"
     ]
   },
+  "izbypztw": {
+    "message": "{count, plural, one {Only {names} is allowed.} other {Only {names} are allowed.}}",
+    "description": "Search & AI, under a crawler choice that is partly off: the only crawlers it allows. {names} is a list of crawlers, such as “ChatGPT's search crawler”; {count} is how many.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "j0qswfyy": {
     "message": "Translation memory",
     "description": "Tab on the Languages screen. Glossary term (saved pairs of original and translated text). Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "j14kxq1x": {
+    "message": "Left as it is",
+    "description": "Badge on a page in the assistant's writing batch (Search & AI): the page was left unchanged. Keep it short.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "j2a8i2f5": {
+    "message": "Content gaps ({count})",
+    "description": "Heading on Search & AI's Competitors tab: queries competitors rank for and the site doesn't. {count} is how many.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "j3i2muxe": {
+    "message": "United Kingdom",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "j3p4duqi": {
+    "message": "Unmatched route",
+    "description": "Search & AI, in a table row whose address matches none of the site's pages. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "j3p68z0d": {
@@ -2517,6 +3308,27 @@
     "description": "Brand screen: where a value came from. {page} is a page number in {name}, a file someone added (Guidelines.pdf). Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "j3zuy5k7": {
+    "message": "Each item says whether it is measured on the site, documented by the search engine or AI provider (with a link to their page), or a judgment.",
+    "description": "Fine print under the Search & AI checks, explaining the label after each finding (Measured, Documented by…, A judgment).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "j49mierk": {
+    "message": "No markdown version, so this is the page’s text as sent, before any script runs — {from}.",
+    "description": "Search & AI, over what an AI agent receives for a page that has no markdown version. {from} is the address it was read from.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "j4aa2e1f": {
+    "message": "Documented by {owner}",
+    "description": "Search & AI, after a finding's explanation, linking to the source: who documents the advice. {owner} is an organisation's name as it writes it, for example “Google” or “W3C”.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "j5nkfjg0": {
@@ -2540,11 +3352,25 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "j810kgzh": {
+    "message": "Documented",
+    "description": "Search & AI, after a finding's explanation: the advice is documented (by the search engine or AI provider).",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "j834n9kw": {
     "message": "Reading the brand",
     "description": "Brand screen heading while the brand (colors, fonts, voice) is read from the site or from added files.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "j9lsgrb9": {
+    "message": "Rewrite the opening",
+    "description": "Search & AI button and dialog title for a batch: the assistant rewrites the opening paragraph of several pages.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "j9yq5nye": {
@@ -2582,6 +3408,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "jf2yaljt": {
+    "message": "The whole site",
+    "description": "Link at the foot of the editor's Search & AI panel to the Search & AI screen, which checks every page.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "jg64g4v7": {
     "message": "Estimated cost: {cost}",
     "description": "Headline of the translate dialog's estimate, paid with the person's own AI key. {cost} is the price in US dollars (for example “~$0.42”, ~ meaning about).",
@@ -2603,11 +3436,32 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "jhsi99co": {
+    "message": "Not covered yet",
+    "description": "Search & AI's keyword explorer, when none of the site's pages covers the query.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "jjvzsnjr": {
     "message": "Stopping…",
     "description": "The Stop the import button while the import stops.",
     "files": [
       "src/features/import/RunStep.tsx"
+    ]
+  },
+  "jk6iu5hj": {
+    "message": "Remove {domain}",
+    "description": "Screen reader label of the button that removes a competitor on Search & AI. {domain} is the competitor's domain, such as example.com.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "jlyggznz": {
+    "message": "Exploring…",
+    "description": "The Explore button on Search & AI while it looks the query up.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "jm7g9ow9": {
@@ -2622,6 +3476,20 @@
     "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "jmwp0kgn": {
+    "message": "Nothing to fix on this page.",
+    "description": "The editor's Search & AI panel when the page has no findings.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
+  "jn39364l": {
+    "message": "Title",
+    "description": "In the dialog after the assistant tuned a page (Search & AI): label over the page title before and after.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "jnhvjbiy": {
@@ -2659,6 +3527,13 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "jpwtc7tg": {
+    "message": "Pages",
+    "description": "In the assistant's writing dialog (Search & AI): label of how many pages will be written.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "jqq0hm4j": {
     "message": "{count, plural, one {# site} other {# sites}}",
     "description": "How many sites a group on the Sites screen holds, beside its name.",
@@ -2687,11 +3562,32 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "js39t0mj": {
+    "message": "What an agent receives",
+    "description": "Screen reader label of the text an AI agent receives for a page (Search & AI).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "js9q9jh5": {
+    "message": "Ready to fetch search data.",
+    "description": "Empty state title of the Overview tab on Search & AI, before any search data was fetched. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "jsqi0plt": {
     "message": "Upfront cost and Translation Memory savings are calculated before anything is sent. Every translation lands in Proof for review.",
     "description": "Under the translate dialog's title. Translation Memory (saved translations, reused for free) and Proof (the screen of changes waiting to be published) are glossary terms.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jt7nld9l": {
+    "message": "{count} in the top 3",
+    "description": "Under the ranking keywords figure on Search & AI's Overview tab. {count} is how many of those queries rank in the first three results, as a number already formatted.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "jv62vy7m": {
@@ -2757,6 +3653,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "k04yrl53": {
+    "message": "Changes are waiting in Proof.",
+    "description": "In the dialog after the assistant tuned a page (Search & AI), after the page's file. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "k0u606va": {
     "message": "Everything is a pending change: nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
     "description": "Under the heading of the WordPress import's report while all it brought waits to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
@@ -2769,6 +3672,13 @@
     "description": "Heading on Bring your WordPress site's second step: where the posts and pages land on this site.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "k1h64zvy": {
+    "message": "Fetch search data above to load domain rankings.",
+    "description": "Search & AI's rankings table before search data was fetched.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "k1wh0k7i": {
@@ -2790,6 +3700,13 @@
     "description": "About plugins, on the Plugins screen and in the Install a plugin dialog, after \"A plugin is code that runs inside this app…\". server: in a hosted editor (the app runs on a server); other: the app runs on this computer, and the last sentence is about running it on a server instead.",
     "files": [
       "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "k3zhx3b2": {
+    "message": "Top live search results compared",
+    "description": "In the dialog after the assistant tuned a page (Search & AI): label over the top search results the page was compared with.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "k4h52q59": {
@@ -2820,6 +3737,13 @@
       "src/features/import/RunStep.tsx"
     ]
   },
+  "k6ag73io": {
+    "message": "Block {blocked}. Nothing changes until you confirm.",
+    "description": "Search & AI, the bar of crawler choices not yet saved: what will change. {blocked} is a list of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "k6dm672t": {
     "message": "Numbers",
     "description": "Brand screen, voice: label for how the site writes numbers. Short.",
@@ -2839,6 +3763,13 @@
     "description": "Brand screen, when files were added since the brand was last read. {count} is how many.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "k6x74t6s": {
+    "message": "Couldn’t start writing",
+    "description": "Error in the dialog where the assistant writes for several pages (Search & AI).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "k7wwva30": {
@@ -2890,6 +3821,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "kamema4e": {
+    "message": "Competitors",
+    "description": "Tab on Search & AI comparing the site with competitors' sites. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "kat31lq5": {
     "message": "Show fewer",
     "description": "Link-style button that shortens the list of redirects on the WordPress import's report again.",
@@ -2932,6 +3870,13 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "kg5374e7": {
+    "message": "{count, plural, other {# citations}}",
+    "description": "Badge on Search & AI: how many AI answers cite the site. {count} is how many. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "kgxgyc3h": {
     "message": "Rebuild the page-builder pages",
     "description": "A next step on the WordPress import's report: pages made with a page builder (a WordPress layout plugin) to rebuild from this site's sections.",
@@ -2939,11 +3884,25 @@
       "src/features/import/logic.ts"
     ]
   },
+  "kici1per": {
+    "message": "{count, plural, one {# idea} other {# ideas}}",
+    "description": "Search & AI: how many suggestions (findings that aren't problems) there are, on a group's badge and in the tally sentence. {count} is a number.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "kjrdezmf": {
     "message": "Translate page",
     "description": "Title of the translate dialog for one page.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "kjyyrz69": {
+    "message": "{tally}.",
+    "description": "Search & AI's tally of findings, in bold at the top of the site checks. {tally} is a list such as “1 must fix, 1 should fix, and 2 ideas”, already in this language.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "kkhjgh95": {
@@ -3058,6 +4017,13 @@
       "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
+  "kumnpiji": {
+    "message": "AI answer citations",
+    "description": "Label of a figure and heading on Search & AI: how often AI assistants' answers cite the site. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "kuukueie": {
     "message": "What to do next",
     "description": "Screen reader name of the numbered next steps on the WordPress import's report.",
@@ -3149,6 +4115,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "l0qhdnjn": {
+    "message": "{count, plural, other {# should fix}}",
+    "description": "Search & AI: how many findings should be fixed, on a group's badge and in the tally sentence. {count} is a number (English keeps \"should fix\" for any number).",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "l0zic9vx": {
     "message": "Command copied",
     "description": "Read by screen readers after the Install a plugin dialog copied the command.",
@@ -3170,6 +4143,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "l31geonv": {
+    "message": "Add a competitor domain above to uncover content gaps.",
+    "description": "Search & AI's content gaps before any competitor was added.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "l45d9y3k": {
     "message": "Nothing added. Guidelines, logos and screenshots can be added any time; their findings come back here to review.",
     "description": "Brand screen's Material section when no files were added.",
@@ -3182,6 +4162,20 @@
     "description": "Toast title when the site's pages couldn't be measured, so the brand was read from the site's code alone.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "l5dp2sn2": {
+    "message": "{count, plural, other {must fix}}",
+    "description": "Screen reader text after a number on a badge in the editor's Search & AI panel: how many findings must be fixed (“2 must fix”).",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
+  "l64okwl9": {
+    "message": "Choose your tracked domain above and select Fetch search data to load rankings, striking-distance quick wins, competitor gaps, backlinks, and AI citations.",
+    "description": "Empty state of the Overview tab on Search & AI. “Fetch search data” is the label of the button above; use the same words. Striking-distance quick wins are queries the site ranks 4th to 20th for.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "l6zuyipw": {
@@ -3198,11 +4192,25 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "la0x8k0z": {
+    "message": "Source",
+    "description": "Badge in Search & AI's AI answer citations: the answer only linked the site as a source. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "la5nu3kk": {
     "message": "Couldn't open the brand",
     "description": "Error on the Brand screen when the site's brand can't be loaded.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "lc8g8cwl": {
+    "message": "Same as",
+    "description": "Search & AI, a label before the other pages that have the same title or text as this one.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "lcmrcsd1": {
@@ -3240,11 +4248,32 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "le4dney3": {
+    "message": "Not now",
+    "description": "Button that closes the assistant's writing dialog (Search & AI) without writing.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "lehzd9zj": {
     "message": "Paste it into Claude Code, Cursor, or any coding agent.",
     "description": "Toast body after Copy agent prompt. Claude Code and Cursor are product names.",
     "files": [
       "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "leocaukl": {
+    "message": "No title",
+    "description": "Search & AI, in the sketch of how a page would look in a search result, in place of a page that has no title.",
+    "files": [
+      "src/features/seo/ResultPreview.tsx"
+    ]
+  },
+  "lf7r10or": {
+    "message": "Blocked",
+    "description": "Search & AI, beside an AI crawler someone may not change: it may not read the site. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "lfexrvgf": {
@@ -3296,6 +4325,20 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "lm0hpsp0": {
+    "message": "striking distance",
+    "description": "Under the quick wins figure on Search & AI's Overview tab: the SEO term for ranking just below the top results.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "lm54lgxs": {
+    "message": "{count, plural, one {# rule will change} other {# rules will change}}",
+    "description": "Search & AI, in bold on the bar of crawler choices not yet saved. {count} is how many crawler rules will change.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "lnloa2ue": {
     "message": "Publishing saves a version here. The site isn’t online yet.",
     "description": "Under Proof's heading when the site has no host to put it online yet.",
@@ -3303,11 +4346,25 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lnmifjwp": {
+    "message": "Links",
+    "description": "Column heading in a Search & AI table: how many links from other sites point at the address. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "lofmw17g": {
     "message": "{count, plural, one {# page was built with {builder}} other {# pages were built with {builder}}}",
     "description": "Title of the box about pages made with a page builder (a WordPress layout plugin). {count} is how many pages; {builder} is its name (for example “Elementor”).",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "losq1fpw": {
+    "message": "Add competitor domain",
+    "description": "Screen reader label of the field for a competitor's domain on Search & AI.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "lp2lm1cf": {
@@ -3324,11 +4381,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "lpi20wei": {
+    "message": "{value, plural, other {# bytes}}, flagged past {limit, number}.",
+    "description": "Search & AI, in a finding's evidence: a file size in bytes. {value} is the measured size; {limit} is the size past which it is flagged.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
+    ]
+  },
   "lpz5gqnb": {
     "message": "Adds the language to {file} in Proof. Nothing is published until you publish.",
     "description": "Under the Add a language dialog's title. {file} is the site's settings file name, galley.config.json. Proof is the screen of changes waiting to be published (glossary term).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lq12av83": {
+    "message": "(nothing)",
+    "description": "Search & AI, in place of what an AI agent receives for a page, when it is empty.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "lqvmupne": {
@@ -3380,6 +4451,27 @@
       "src/features/brand/words.ts"
     ]
   },
+  "lufywjw3": {
+    "message": "Allow",
+    "description": "Search & AI, one side of a switch beside an AI crawler: let it read the site. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "lut8odo8": {
+    "message": "Cited page",
+    "description": "Column heading in a Search & AI table: the site's page the AI answer cited. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "lv1czh24": {
+    "message": "Read from {from}.",
+    "description": "Search & AI, over what an AI agent receives for a page. {from} is where it was read (a file or an address).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "lvmrdszi": {
     "message": "Default language for this editor",
     "description": "Label of the hosted install's default language in App settings, for owners.",
@@ -3429,6 +4521,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "m0rjyket": {
+    "message": "Ask an owner to connect search data to see rankings, competitors and backlinks.",
+    "description": "Search & AI, over the site checks, before search data is connected, for someone who may not connect it. Owner is a role. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "m1ktouic": {
     "message": "{count, plural, one {# folder skipped:} other {# folders skipped:}} {reasons}",
     "description": "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
@@ -3436,11 +4535,32 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m3xzm6b9": {
+    "message": "Competitor domains (up to 3)",
+    "description": "Heading on Search & AI's Competitors tab: the competitors' domains to compare with (at most three).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "m53nq4ht": {
+    "message": "Tuned for “{keyword}”",
+    "description": "Title of the dialog after the assistant tuned a page for a search query (Search & AI). {keyword} is the query.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "m61yphr3": {
     "message": "Not working",
     "description": "Red badge on a plugin's card and in its details: it is switched on, but a problem stops it. Keep it short.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "m6chj7e3": {
+    "message": "{value, plural, other {# characters}}, flagged past {limit, number}.",
+    "description": "Search & AI, in a finding's evidence: a length in characters. {value} is the measured length; {limit} is the length past which it is flagged.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "m6fay7le": {
@@ -3464,11 +4584,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "m869vty6": {
+    "message": "Check search volume, keyword difficulty, intent, and whether your site already covers a topic.",
+    "description": "Under the live keyword explorer heading on Search & AI. Search volume, keyword difficulty and intent are SEO terms.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "m9nwebsm": {
     "message": "That file is empty. Export it from WordPress again.",
     "description": "Error in Bring your WordPress site when the dropped export file is empty.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "mc76j619": {
+    "message": "Found",
+    "description": "Search & AI, a label before the value a finding is about (a title, an image file), and the screen reader label of a list of such values.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "mdfqmw9q": {
@@ -3492,6 +4626,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "mfphouar": {
+    "message": "Couldn’t tune page",
+    "description": "Toast title when the assistant couldn't tune a page for a search query (Search & AI). The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "mik9cv56": {
     "message": "{place, select, server {Set by this server’s environment · ends in <mono>{hint}</mono>} other {Set by this computer’s environment · ends in <mono>{hint}</mono>}}",
     "description": "A plugin's secret setting (a key or token) whose value comes from the environment the app was started in, never shown: only its last four characters. {hint} is those characters, like \"4f2a\", in code type. server: the app runs on a server (a hosted editor).",
@@ -3504,6 +4645,13 @@
     "description": "Link button on the WordPress import's report that opens Redirects (glossary term) with the import's list.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "mnr7in0x": {
+    "message": "Check again",
+    "description": "Button on Search & AI that runs the site's checks again.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "mns37nbn": {
@@ -3534,6 +4682,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "mqvcroof": {
+    "message": "Couldn’t add redirect",
+    "description": "Toast title when a redirect couldn't be added on Search & AI's Backlinks tab. The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "mrf6tb76": {
     "message": "5. Keep error messages short and plain, and verify the module has valid syntax before finishing.",
     "description": "Step 5, the last, of the prompt Create a plugin with AI writes for an AI coding assistant.",
@@ -3548,11 +4703,25 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "muingxdt": {
+    "message": "Start the preview",
+    "description": "Button on Search & AI that starts the site's preview, so the pages can be checked as they are sent.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "mul2qsiq": {
     "message": "{plugin} is off",
     "description": "Toast title after a plugin is switched off. {plugin} is its name, like \"OpenRouter\".",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "mvpthln0": {
+    "message": "Couldn’t check the site",
+    "description": "Error on Search & AI when the site's checks couldn't run.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "mw4srzak": {
@@ -3625,6 +4794,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "n70nu0e1": {
+    "message": "Filter rankings",
+    "description": "Screen reader label of the field that filters the rankings table on Search & AI.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "n87s13x6": {
     "message": "Add segment",
     "description": "Button on the Translation memory tab that saves a pair of original and translated text (a segment).",
@@ -3688,6 +4864,20 @@
       "src/features/plugins/AddPlugin.tsx"
     ]
   },
+  "naxjheo6": {
+    "message": "Written",
+    "description": "Badge on a page in the assistant's writing batch (Search & AI): the text was written. Keep it short.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "nbhsu022": {
+    "message": "Search data is switched off for this site.",
+    "description": "Search & AI, over the site checks, when Galley Cloud has search data switched off for this site. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "nc6tu5vt": {
     "message": "Their words and images come across; their layouts are rebuilt from this site’s own sections, one page at a time with the assistant, after the import.",
     "description": "In the box about pages made with a page builder, on Bring your WordPress site's second step. Sections are the site's own building blocks for pages.",
@@ -3730,6 +4920,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "nlczyaxe": {
+    "message": "Search and AI sections",
+    "description": "Screen reader label of the tabs on the Search & AI screen.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "nmvdhokq": {
     "message": "Would add",
     "description": "Heading in the details of a plugin that is switched off or not working, over the list of what it adds once it works.",
@@ -3758,11 +4955,25 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nq1d30ff": {
+    "message": "Unmatched routes",
+    "description": "Choice in the position filter of Search & AI's rankings table: rankings whose address matches none of the site's pages.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "nrddvd5t": {
     "message": "The voice in a few sentences",
     "description": "Screen reader label of the field summing up how the site writes (its voice), on the Brand screen.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ntj8kxfr": {
+    "message": "Nothing to write: every page already has its {kind, select, description {description} alt {alt text} title {title} intro {opening} faq {questions and answers} other {}}.",
+    "description": "The assistant's writing dialog (Search & AI) when there is nothing to write. {kind} says what would have been written: a page's description (shown in search results), the alt text of an image, a page's title, its opening paragraph, or its questions and answers.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "ntupgvdy": {
@@ -3779,6 +4990,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "nurbj0k5": {
+    "message": "{count, plural, other {# competing}}",
+    "description": "Badge on Search & AI's Overview tab: how many search queries several of the site's pages compete for. {count} is how many. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "nuytqwsq": {
+    "message": "Top 3",
+    "description": "Choice in the position filter of Search & AI's rankings table: the first three results.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "nvj6ukjo": {
     "message": "Translation",
     "description": "Column heading of the Translation memory table: the translated text.",
@@ -3791,6 +5016,13 @@
     "description": "Brand screen, color role label: cards and panels on the background.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "nyqc3hf9": {
+    "message": "{count, plural, other {All # rankings}}",
+    "description": "Button on Search & AI's Overview tab that opens the Rankings tab. {count} is how many queries the site ranks for. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "nz5hamaa": {
@@ -3835,6 +5067,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "o160agol": {
+    "message": "Draft page staged in Proof",
+    "description": "Toast title after the assistant drafted a new page for a search query (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "o1co7qkn": {
     "message": "Generate images with FLUX, Gemini, GPT Image, or Recraft and video clips with Veo or Kling through a single OpenRouter API key.",
     "description": "What the OpenRouter plugin does, on its card in the Plugins screen's Directory. FLUX, Gemini, GPT Image, Recraft, Veo and Kling are model names.",
@@ -3854,6 +5093,13 @@
     "description": "A color role in running text, lower case, as in \"Text on surface\". Same role as the \"Surface\" label.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "o47lhq0v": {
+    "message": "{count, plural, one {# page was left as it is} other {# pages were left as they are}}",
+    "description": "Toast title after Undo of a Search & AI fix, when some pages couldn't be put back. {count} is how many pages.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
     ]
   },
   "o4iim73w": {
@@ -3898,6 +5144,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "o9d6qz4z": {
+    "message": "{count, plural, one {# request to the assistant, one per page} other {# requests to the assistant, one per page}}",
+    "description": "Tooltip on a Search & AI button that has the assistant write for several pages. {count} is how many requests it sends.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "o9ju82b8": {
     "message": "Get in touch",
     "description": "Placeholder of the Translation memory tab's original text field: a sample phrase from a site, in the site's default language.",
@@ -3910,6 +5163,20 @@
     "description": "Button on a language's card that opens the translate dialog for that language. {count} is how many pages are missing or outdated.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "oas2ak0o": {
+    "message": "This site is set to publish no agent-readable version, in <code>{file}</code>.",
+    "description": "Search & AI, when the site kit is set to publish nothing for AI agents. {file} is the site's settings file, shown in code type.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "oaxop1vv": {
+    "message": "Title",
+    "description": "Field label in the editor's Search & AI panel: the page's title.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "oble44pw": {
@@ -3952,6 +5219,20 @@
     "description": "Heading of the WordPress import's report.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "oejyp20r": {
+    "message": "Pages",
+    "description": "Search & AI, a label before the pages a finding is about.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
+    ]
+  },
+  "of6fa1t3": {
+    "message": "Headings, length and the words on each page.",
+    "description": "Search & AI, under the name of the group of checks about the pages' content.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "ofelqb7t": {
@@ -4003,6 +5284,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "oj8r4146": {
+    "message": "Following these rules is up to each crawler: reputable ones say they do.",
+    "description": "Under the AI crawlers heading on Search & AI.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "omdd2rft": {
     "message": "Switch the domain",
     "description": "A next step on the WordPress import's report: point the site's domain at the new site.",
@@ -4036,6 +5324,13 @@
     "description": "A color role in running text, lower case, as in \"Text on dark ground\". Same role as the \"Dark ground\" label.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "oplnauhr": {
+    "message": "{count, plural, one {Review # change in Proof} other {Review # changes in Proof}}",
+    "description": "Button in the assistant's writing dialog (Search & AI) when it has finished: opens Proof, the screen of changes waiting to be published. {count} is how many changes it wrote. Glossary term (Proof).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "oqoks80n": {
@@ -4073,6 +5368,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "ot6lnlsj": {
+    "message": "Couldn't write",
+    "description": "Badge on a page in the assistant's writing batch (Search & AI): writing failed. Keep it short.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "otqabhhf": {
     "message": "{count, plural, one {# form destination} other {# form destinations}}",
     "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). A form destination is where a form's submissions go (Glossary: Destination).",
@@ -4092,6 +5394,13 @@
     "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "oxpsek5e": {
+    "message": "Referring domains",
+    "description": "Label of a figure on Search & AI: how many other sites (domains) link to this one. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "oy6vh2al": {
@@ -4136,6 +5445,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "p0hdhbvx": {
+    "message": "How search engines and AI assistants find, read and quote this site — what needs fixing, and ideas worth a look. Fixes wait in Proof like any other change.",
+    "description": "Under the Search & AI screen's heading. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "p0yj3omw": {
     "message": "1. Write it as a single self-contained ES module at {file} (or a descriptive filename in {folder}) with zero external npm dependencies if possible (use Node built-ins and the {fetch} provided in context).",
     "description": "Step 1 of the prompt Create a plugin with AI writes for an AI coding assistant. {file}, {folder} and {fetch} are code in backticks, like `./tools/plugin.mjs`. ES module, npm and Node are technical names.",
@@ -4143,11 +5459,39 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "p0yo9d7l": {
+    "message": "Couldn’t change the crawler rules",
+    "description": "Toast title when the AI crawler choices couldn't be saved (Search & AI). The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "p14elfi1": {
+    "message": "Couldn’t draft page",
+    "description": "Toast title when the assistant couldn't draft a new page for a search query (Search & AI). The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "p2029yox": {
+    "message": "Backlink summary",
+    "description": "Screen reader label of the row of backlink figures on Search & AI's Backlinks tab.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "p26pk3w7": {
     "message": "Nothing in the directory matches “{query}”. You can generate a bespoke plugin for it in seconds with AI.",
     "description": "Under \"No matching plugins yet.\" in the Plugins screen's Directory. {query} is what the person searched for.",
     "files": [
       "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "p3ag01j2": {
+    "message": "Connect the assistant in App settings to have it write these. It uses one request per page, and only what each page already says.",
+    "description": "Under the buttons that have the assistant write for several pages (Search & AI), when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "p41o91fa": {
@@ -4162,6 +5506,13 @@
     "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "p5c2lzxs": {
+    "message": "Tuned page",
+    "description": "Title of the dialog after the assistant tuned a page for a search query (Search & AI), before its result is known.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "p6w0ydm9": {
@@ -4206,6 +5557,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pavmlwt0": {
+    "message": "Snapshot updated.",
+    "description": "Toast after search data was fetched for Search & AI but nothing new came back. A snapshot is the search data as fetched at one time.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "pazs8m3r": {
     "message": "Open Proof",
     "description": "Link button in the rebuild-all dialog that opens Proof (glossary term).",
@@ -4218,6 +5576,13 @@
     "description": "First sentences under the heading of the WordPress import's report when the import was stopped part-way; the report's own line follows.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "pbz6cpde": {
+    "message": "No top-10 competitor gaps found in the latest snapshot.",
+    "description": "Search & AI's content gaps when none was found. A snapshot is the search data as fetched at one time.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "pcm27a94": {
@@ -4255,11 +5620,25 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "pfojka0b": {
+    "message": "Write it for me",
+    "description": "Button on a Search & AI finding about an image without alt text: the assistant writes it.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pgih6clf": {
+    "message": "Starting…",
+    "description": "The assistant's writing dialog's start button while the batch starts (Search & AI).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "pgwkxulx": {
@@ -4274,6 +5653,13 @@
     "description": "Category filter in the Plugins screen's Directory: plugins for editors' everyday work. Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "pitaiuvx": {
+    "message": "Close",
+    "description": "Button that closes the assistant's writing dialog (Search & AI) when it has finished.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "pivtcxb0": {
@@ -4311,6 +5697,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "pmf7xizi": {
+    "message": "Fetch search data from Overview to check AI answer citations.",
+    "description": "Search & AI's AI answer citations before search data was fetched. Overview is a tab on the same screen.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "pmgln4n7": {
+    "message": "Intent",
+    "description": "Column heading in a Search & AI table: the search intent (what the person searching wants). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "pmsu16bs": {
     "message": "Not used yet",
     "description": "Brand screen, under one of the site's section types that no page uses yet.",
@@ -4330,6 +5730,13 @@
     "description": "Under the Languages screen's heading.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pqnedagw": {
+    "message": "Select Fetch search data above to inspect referring domains and broken 404 URLs that still hold live external links.",
+    "description": "Empty state of Search & AI's Backlinks tab. “Fetch search data” is the label of the button above; use the same words.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "pqvdvnnu": {
@@ -4360,6 +5767,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pv529gnt": {
+    "message": "from organic search",
+    "description": "Under the estimated visits figure on Search & AI's Overview tab: the visits come from unpaid search results.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "px63fk5o": {
     "message": "Analytics script",
     "description": "Chip in the Create a plugin with AI dialog that fills in an idea for an analytics script. Keep it short.",
@@ -4372,6 +5786,13 @@
     "description": "Toast body on the Brand screen when reading the site: none of the preview's pages could be measured.",
     "files": [
       "src/features/brand/useBrand.ts"
+    ]
+  },
+  "pxp8xz65": {
+    "message": "External sites still point at these missing routes. Stage a permanent 301 redirect directly into Proof with zero AI credits.",
+    "description": "Under the backlink recovery heading on Search & AI. Proof is the screen of changes waiting to be published (glossary term); a redirect costs no AI credits.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "py9v8stl": {
@@ -4395,6 +5816,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "q0ewh0uq": {
+    "message": "not enabled on key",
+    "description": "Under the AI answer citations figure on Search & AI's Overview tab: the search data account (its key) doesn't include citation tracking.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "q15fa3y6": {
     "message": "This plugin doesn’t declare any contributions yet.",
     "description": "In a plugin's details, when it adds nothing (no generators, scripts, tools…).",
@@ -4407,6 +5835,13 @@
     "description": "A file's size in kilobytes, on the Brand screen. {size} is a number such as 214. Write the unit as your language shortens it.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "q1ru9zyn": {
+    "message": "The change to the crawler choices is waiting in Proof. The site writes them into robots.txt once {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast after the AI crawler choices were saved, on a site whose site kit writes robots.txt. {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "q2ako3b0": {
@@ -4444,6 +5879,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "q9a893us": {
+    "message": "Add 301 → Proof",
+    "description": "Button on Search & AI's Backlinks tab: adds a permanent (301) redirect, which waits in Proof (the screen of changes waiting to be published; glossary term). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "qaspgfew": {
     "message": "Worth a look",
     "description": "Brand screen heading (and screen reader label) over notes from reading the brand that someone should check. Short.",
@@ -4465,6 +5907,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "qgg4ezl1": {
+    "message": "Open archive",
+    "description": "Search & AI, under a crawler's name: it collects pages into a public archive of the web (Common Crawl), which AI companies train on. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "qgh1g317": {
     "message": "Discard",
     "description": "Brand screen button that throws away the proposed brand.",
@@ -4472,11 +5921,32 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "qghn9qer": {
+    "message": "Crawler by crawler",
+    "description": "Search & AI, a disclosure under the two AI crawler choices that opens each crawler's state, for someone who may not change them.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "qgjgg20c": {
     "message": "Save settings",
     "description": "Button in the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qhieza6h": {
+    "message": "Search region",
+    "description": "Screen reader label of the menu of countries to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "qicgrjqf": {
+    "message": "Updated {when}",
+    "description": "Search & AI, when search data was last fetched. {when} is a short date and time, already in this language, such as “Nov 30, 10:15 AM”.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "qjgzdzwo": {
@@ -4491,6 +5961,13 @@
     "description": "In Bring your WordPress site, to read a site that hides its content. “Application password” is a WordPress feature: use the name WordPress shows in your language. {path} is WordPress's “Users › Profile › Application passwords”, as WordPress shows it in your language; <strong> is bold.",
     "files": [
       "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "qkzqukfj": {
+    "message": "Destination must start with /",
+    "description": "Toast title on Search & AI's Backlinks tab when a redirect's destination isn't an address on the site (it must start with “/”).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "qldyqlj8": {
@@ -4533,6 +6010,20 @@
     "description": "Placeholder of the Glossary tab's preferred translation field: a sample word in another language (Spanish here, “Prueba”, a test). Use a language other than yours.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "qqjk8ze3": {
+    "message": "Written only from what each page already says. Everything waits in Proof; nothing is published.",
+    "description": "Under the title of the assistant's writing dialog (Search & AI). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "qrlor94l": {
+    "message": "{count, plural, other {# broken}}",
+    "description": "Badge on Search & AI's Overview tab: how many missing addresses on the site other sites still link to. {count} is how many. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "qspdwc7b": {
@@ -4654,6 +6145,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "r3hhso7k": {
+    "message": "Action",
+    "description": "Column heading in a Search & AI table over each row's button. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "r3kk8yq6": {
     "message": "It’s kept with the app’s own keys and never shown again — only its last four characters.",
     "description": "Toast body after a plugin's secret setting (a key or token) is saved.",
@@ -4710,6 +6208,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "r5zmpzd0": {
+    "message": "Adding…",
+    "description": "The Add 301 button on Search & AI's Backlinks tab while the redirect is added.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "r7rhy3r2": {
     "message": "Voice",
     "description": "Brand screen section heading: how the site writes (its tone, rules and words). Short.",
@@ -4724,11 +6229,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "r86e3d0a": {
+    "message": "What an AI agent reads",
+    "description": "Heading of the Search & AI panel that shows what an AI agent receives when it reads one of the site's pages.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "r8tzalcx": {
     "message": "Secret setting",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a setting for a key or token, kept secret). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "r9bqtyra": {
+    "message": "Reading…",
+    "description": "The Show button while it reads the page (Search & AI).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "ra7a4a2x": {
@@ -4766,6 +6285,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "rfiu4cev": {
+    "message": "Refreshing…",
+    "description": "The fetch button on Search & AI while search data is fetched.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "rfj1872p": {
     "message": "Every Galley plugin is a single JavaScript file with zero build step. Describe what you want and let AI write and wire it into your site.",
     "description": "Under the title of the Create a plugin with AI dialog. JavaScript is a programming language's name.",
@@ -4780,6 +6306,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "rg1emi41": {
+    "message": "Create a schema-valid draft in Proof",
+    "description": "Tooltip on the Draft page button (Search & AI): the draft fits the site's content model. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "rhgjdaiy": {
     "message": "Original body ({code})",
     "description": "Label of the box above a translated page's body that shows the body in the default language. {code} is that language's code in capitals (for example “EN”).",
@@ -4792,6 +6325,20 @@
     "description": "Brand screen, color role label: a color with no other role.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "rj17sstf": {
+    "message": "agent.md (a short guide for agents)",
+    "description": "Search & AI, an item in the list of what the site publishes for AI agents (“This site publishes …”). agent.md is a file name.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "rjrv5jiv": {
+    "message": "No AI answer citations found for {domain} yet.",
+    "description": "Search & AI's AI answer citations when none was found. {domain} is the site's domain, such as example.com.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "rk0pqj3q": {
@@ -4822,11 +6369,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "rmklwv31": {
+    "message": "Approximate search result",
+    "description": "Search & AI: the label over a sketch of how a page would likely look in a desktop search result (an estimate, not the real thing).",
+    "files": [
+      "src/features/seo/ResultPreview.tsx"
+    ]
+  },
   "rmw73vr4": {
     "message": "{language} · {state, select, outdated {outdated} other {translated}}",
     "description": "Tooltip of a language button above a page's fields. {language} is the language's name as the site gives it (for example “Español”); then the state of the page's translation into it, lower case.",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "ro1ot3e9": {
+    "message": "Filter by position",
+    "description": "Screen reader label of the position filter of Search & AI's rankings table.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "rojf3ul9": {
@@ -4841,6 +6402,13 @@
     "description": "Badge on a plugin's card in the Plugins screen's Directory: this app already has it. Glossary: Installed. Keep it short.",
     "files": [
       "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "rojx42op": {
+    "message": "{count, plural, one {and # more page} other {and # more pages}}",
+    "description": "The last line of the list of pages in the assistant's writing dialog (Search & AI), after the first eight. {count} is how many more pages there are.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "rpa0d9qv": {
@@ -4883,6 +6451,13 @@
     "description": "Tab on the Languages screen: every page and its translation. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "rtawd9b8": {
+    "message": "An agent-readable version is an llms.txt file and a plain-text copy of each page.",
+    "description": "Search & AI, explaining agent-readable versions on a site without the site kit. llms.txt is a file name.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "rtunldd6": {
@@ -4962,11 +6537,25 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "s55nazsr": {
+    "message": "{count, plural, one {Write the # missing description} other {Write the # missing descriptions}}",
+    "description": "Search & AI button and dialog title: the assistant writes the descriptions shown in search results that are missing. {count} is how many pages.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "s657a0fb": {
     "message": "Outdated",
     "description": "Option of the Languages screen's status filter: pages whose translation was made from an older version of the original.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "s6inwrbh": {
+    "message": "AI crawlers",
+    "description": "Heading of the AI crawlers panel on Search & AI: bots that read the site for AI companies.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "s7xq37le": {
@@ -4997,6 +6586,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sba8jv8b": {
+    "message": "Likely cut short in results.",
+    "description": "Hint under the Title field in the editor's Search & AI panel, before “Shown in search results and browser tabs.”, when the title is likely too wide for a search result.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "sbwx8p4t": {
     "message": "Not set — needed",
     "description": "A plugin's secret setting (a key or token) that has no value yet, and the plugin needs it. In the plugin's details.",
@@ -5023,6 +6619,13 @@
     "description": "Brand screen drop zone for adding brand material (files that say what the brand is).",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "sg81wean": {
+    "message": "301 redirect added to Proof",
+    "description": "Toast title after a permanent (301) redirect was added on Search & AI's Backlinks tab. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "sgm2lt4j": {
@@ -5067,11 +6670,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "slvyk107": {
+    "message": "Canada",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "sm8mct3j": {
+    "message": "{count, plural, other {View all #}}",
+    "description": "Button on Search & AI's Overview tab that opens the Competitors tab. {count} is how many content gaps there are. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "smy3gb87": {
     "message": "The import couldn’t finish",
     "description": "Heading of Bring your WordPress site's third step when the import failed.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "sn4jh8q6": {
+    "message": "Query",
+    "description": "Column heading in a Search & AI table: the search query typed into a search engine. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "sp24f2ur": {
@@ -5088,6 +6712,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "sq0ymwqr": {
+    "message": "({volume}/mo)",
+    "description": "Search & AI, after a search query: how often it is searched each month. {volume} is the number, already formatted.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "sq62x6n5": {
     "message": "AI tool",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (an action the assistant can take in chat). Keep it short.",
@@ -5102,11 +6733,25 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "srqzqjcf": {
+    "message": "Waiting",
+    "description": "Badge on a page in the assistant's writing batch (Search & AI): not written yet. Keep it short.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "srxakguz": {
     "message": "Everything lands as pending changes — nothing goes live. You can leave this screen; it keeps going.",
     "description": "Under the steps of a running WordPress import.",
     "files": [
       "src/features/import/RunStep.tsx"
+    ]
+  },
+  "ss1r7ban": {
+    "message": "Description shown in results",
+    "description": "Field label in the editor's Search & AI panel: the page's description, the short text search engines show under its title.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "ss256e4z": {
@@ -5121,6 +6766,13 @@
     "description": "Brand screen, color role label: the color pages sit on.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "st1qjc8p": {
+    "message": "Add & compare",
+    "description": "Button on Search & AI's Competitors tab: adds the competitor and fetches search data to compare. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "st1z1i0b": {
@@ -5144,6 +6796,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "stzhqcpu": {
+    "message": "Suggest a title",
+    "description": "Button on a Search & AI finding about a page title: the assistant suggests a better one.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "sun0gv79": {
     "message": "Paste the address of the site’s home page. It’s checked as you type.",
     "description": "Under Bring your WordPress site's address box before an address is typed.",
@@ -5156,6 +6815,13 @@
     "description": "Brand screen type scale label: the text style of small print. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "sv6b84zd": {
+    "message": "The title and description people see in search results and AI answers.",
+    "description": "Search & AI, under the name of the group of checks about titles and descriptions.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "svd3eb6h": {
@@ -5228,6 +6894,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "t0v3f739": {
+    "message": "Paired with the collection and section types already defined in your site’s schema.",
+    "description": "Under the content gaps heading on Search & AI: each gap is matched to a place in the site's content model (its collections and section types).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "t1gm6txf": {
     "message": "Switch language",
     "description": "Screen reader name of the row of language buttons above a page's fields. Each button opens the page in one of the site's content languages.",
@@ -5247,6 +6920,20 @@
     "description": "In place of the OpenRouter plugin's key, when the AI that Galley Cloud provides is switched off for this site.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "t43ol3sg": {
+    "message": "No unredirected broken backlink targets found.",
+    "description": "Search & AI's Backlinks tab when every missing address with links already has a redirect.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "t4q0qkpx": {
+    "message": "Recover broken backlinks",
+    "description": "Button on Search & AI's Overview tab that opens the Backlinks tab, where broken backlinks get redirects.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "t53zvgxd": {
@@ -5282,6 +6969,13 @@
     "description": "Option of the Languages screen's status filter: every page.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t84uxzbu": {
+    "message": "Domain rank",
+    "description": "Label of a figure on Search & AI's Backlinks tab: the domain's authority score from the search data provider. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "t87m44k3": {
@@ -5324,6 +7018,13 @@
     "description": "The Forms screen, in \"Shows up in …\" on a plugin's details. Glossary term.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "taq1j070": {
+    "message": "Pos",
+    "description": "Column heading in a Search & AI table, short for “position”: where the page ranks in search results (#1 is first). Keep it very short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "tc1c9qsu": {
@@ -5389,6 +7090,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "tewx45o7": {
+    "message": "Title and description as the page sends them.",
+    "description": "Under the search result sketch in the editor's Search & AI panel: the title and description were read from the page itself.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "tfdktl9l": {
     "message": "Finish bringing it over",
     "description": "A next step on the WordPress import's report when the import was stopped part-way.",
@@ -5410,11 +7118,32 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "th9otit0": {
+    "message": "No description, so the search engine picks text from the page.",
+    "description": "Search & AI, in the sketch of a search result, in place of a page's missing description.",
+    "files": [
+      "src/features/seo/ResultPreview.tsx"
+    ]
+  },
+  "thib1gfv": {
+    "message": "Write",
+    "description": "The assistant's writing dialog's start button before it knows what it will write (Search & AI).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "thienubi": {
     "message": "Data source",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (offers values to pick in fields, like products). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "tjdz1m1y": {
+    "message": "Find high-intent keywords where competitors rank in the top 10 and your site has no ranking page yet.",
+    "description": "Under the competitor domains heading on Search & AI. High-intent keywords are queries from people likely to act.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "tk4cbf2c": {
@@ -5445,6 +7174,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "tlk2mt3x": {
+    "message": "Nothing to fix.",
+    "description": "Search & AI's tally of findings, in bold at the top of the site checks, when there are none.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "tn9ppknr": {
     "message": "Questions answered",
     "description": "Brand screen heading over the questions from reading the brand, once all are answered.",
@@ -5457,6 +7193,27 @@
     "description": "Proof's heading. Zero happens when only uploads to the media store wait.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "tovyif7r": {
+    "message": "Included in plan",
+    "description": "Badge on Search & AI when Galley Cloud's plan includes search data. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "tp7hkrk5": {
+    "message": "informational",
+    "description": "Badge on a search query (Search & AI): the person searching wants to learn something. An SEO term; lower case in English. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "tpd1164e": {
+    "message": "Region",
+    "description": "Search & AI, label of the menu of countries to fetch search data for. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "tphn7zce": {
@@ -5515,11 +7272,46 @@
       "src/features/import/logic.ts"
     ]
   },
+  "tu8ullhi": {
+    "message": "CPC",
+    "description": "Column heading in a Search & AI table, short for “cost per click” (what advertisers pay for the query). Keep it very short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "tubjjuqo": {
     "message": "The preview couldn't start, so only the site's code was read.",
     "description": "Toast body on the Brand screen when reading the site: the preview (the site running with its changes) didn't start.",
     "files": [
       "src/features/brand/useBrand.ts"
+    ]
+  },
+  "tumr4z2z": {
+    "message": "Couldn’t fetch search data",
+    "description": "Toast title when search data couldn't be fetched for Search & AI. The toast's text is the error, from the server.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "tv4gy27a": {
+    "message": "Tracked domain",
+    "description": "Search & AI, label of the field for the domain whose search data is fetched (such as example.com).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "tvj9in2c": {
+    "message": "Alt text, file sizes and share pictures.",
+    "description": "Search & AI, under the name of the group of checks about images. Share pictures are the images shown when a page is shared on social media.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "tvyg89tl": {
+    "message": "{chatgpt} & AI Overviews",
+    "description": "Under the AI answer citations figure on Search & AI's Overview tab: where the citations were looked for. {chatgpt} is “ChatGPT”, a product name. AI Overviews is a Google feature: use the name Google shows in this language.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "tw4amr31": {
@@ -5536,11 +7328,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "tx6o4g9n": {
+    "message": "No striking-distance keywords (#4–#20) found for {domain} in this snapshot.",
+    "description": "Search & AI's Overview tab when no query ranks 4th to 20th. {domain} is the site's domain, such as example.com. A snapshot is the search data as fetched at one time.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "txz4zpj6": {
     "message": "{count, plural, one {Apply # from memory (0 credits)} other {Apply # from memory (0 credits)}}",
     "description": "The translate dialog's main button when every translation already sits in Translation memory (glossary term), so nothing is spent. {count} is how many page translations it applies.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "txz7md2f": {
+    "message": "Stop after this page",
+    "description": "Button in the assistant's writing dialog (Search & AI) while it writes: stops once the current page is done.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
     ]
   },
   "u011qabo": {
@@ -5557,11 +7363,32 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "u1bvat8f": {
+    "message": "{count, plural, other {Up to # pages. The rest stay on the list for later.}}",
+    "description": "Hint under “Write at most” in the assistant's writing dialog (Search & AI). {count} is how many pages could be written (always more than one).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "u1u6ej2i": {
     "message": "Assistant",
     "description": "Site settings section about what the AI assistant may do on this site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u22yzvjm": {
+    "message": "AI companies may train on it",
+    "description": "Search & AI, a checkbox over the AI crawlers: whether AI companies may train their models on the site.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "u28ah613": {
+    "message": "Keep as it is",
+    "description": "Button on the bar of AI crawler choices not yet saved (Search & AI): drops them.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "u36e72pk": {
@@ -5576,6 +7403,13 @@
     "description": "Empty state of the Glossary tab.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "u3fzxdl2": {
+    "message": "Site checks",
+    "description": "Tab on Search & AI with the checks of the site's own pages. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "u43oaxo0": {
@@ -5613,6 +7447,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "u7pwk0dl": {
+    "message": "{count, plural, one {# request} other {# requests}}, one per page",
+    "description": "In the assistant's writing dialog (Search & AI): how many requests will be sent to the assistant, one for each page. {count} is how many.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "u841j91u": {
     "message": "Tools › Export",
     "description": "WordPress's menu path to its export screen, quoted in Bring your WordPress site. Use the labels WordPress shows in your language (Tools, then Export); › joins the menu to its item.",
@@ -5625,6 +7466,13 @@
     "description": "Brand screen: where a value came from, a website someone added whose address isn't known. Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "u88shhm1": {
+    "message": "The new robots.txt is waiting in Proof. Crawlers see it once {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast after the AI crawler choices were saved into the site's robots.txt file. {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "u8owv9g2": {
@@ -5697,6 +7545,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "uczh0uh9": {
+    "message": "One or two plain sentences about this page.",
+    "description": "Hint under the description field in the editor's Search & AI panel.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "udujwtla": {
     "message": "Left behind on purpose",
     "description": "Disclosure on the WordPress import's report: what the import doesn't bring by design, and why.",
@@ -5709,6 +7564,13 @@
     "description": "Under the Preview heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "udypseq1": {
+    "message": "Filter keywords or routes…",
+    "description": "Placeholder of the field that filters the rankings table on Search & AI. Routes are the site's addresses.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "ufx8gyrk": {
@@ -5732,6 +7594,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "ujacc85i": {
+    "message": "If blocked: {consequence} <link>{vendor}’s page</link>",
+    "description": "Search & AI, under an AI crawler: what blocking it does, then a link to the company's own page about its crawlers. {consequence} is a sentence from that page (in English); {vendor} is the company's name as it writes it, such as OpenAI or Anthropic.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "ujnmahaa": {
     "message": "Choose…",
     "description": "Placeholder of the list of choices of a plugin's setting that has nothing chosen yet.",
@@ -5744,6 +7613,13 @@
     "description": "Label of the Glossary tab's field for how the term should be translated into the chosen language.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ulwk2w8l": {
+    "message": "{count, plural, other {should fix}}",
+    "description": "Screen reader text after a number on a badge in the editor's Search & AI panel: how many findings should be fixed (“2 should fix”).",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "umik493o": {
@@ -5767,11 +7643,25 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "uon8gu27": {
+    "message": "Domain",
+    "description": "Column heading in a Search & AI table: another site's domain, such as example.com. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "uoppriax": {
     "message": "Nothing waiting in your draft",
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "up120rru": {
+    "message": "vs",
+    "description": "Search & AI, between two of the site's pages that compete for the same search query, as in “/coats/ (#5) vs /shop/coats/ (#9)”. A space goes on each side of it. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "uqmomm2u": {
@@ -5795,6 +7685,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "ute2konv": {
+    "message": "Model",
+    "description": "In the assistant's writing dialog (Search & AI): label of the AI model that will write.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "utxswrg5": {
     "message": "Select at least one target language to calculate the translation estimate.",
     "description": "In the translate dialog when no target language is ticked.",
@@ -5802,11 +7699,39 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "utzfc7kg": {
+    "message": "Broken 404 backlink recovery",
+    "description": "Heading on Search & AI's Backlinks tab: redirecting missing addresses (404) that other sites link to.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "uuykz7rb": {
+    "message": "Progress",
+    "description": "Screen reader label of the progress bar in the assistant's writing dialog (Search & AI).",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "uw167bxq": {
     "message": "Translation Memory",
     "description": "Badge in the translate dialog's estimate, before what saved translations save. Glossary term (Translation memory).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "uwqmhl49": {
+    "message": "Rival",
+    "description": "Column heading in a Search & AI table: the competitor's site that ranks for the query. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "uwyuvi2s": {
+    "message": "In the preview: <llms>llms.txt</llms> · <twin>this page’s markdown version</twin>",
+    "description": "Search & AI, links that open what the site publishes for AI agents in the running preview: the llms.txt file (a file name), and the markdown copy of the page chosen below.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "ux0knsph": {
@@ -5821,6 +7746,34 @@
     "description": "Under “Search rankings” before an import. {count} is how many canonical addresses (the address search engines should treat as a page's own) come across.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "uxjx36r1": {
+    "message": "Rewrite the opening",
+    "description": "Button on a Search & AI finding about a page's opening paragraph: the assistant rewrites it.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "uxvphm6e": {
+    "message": "Must fix",
+    "description": "Badge on a Search & AI finding: it must be fixed (the most serious). Keep it short.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "uyphlxjg": {
+    "message": "What it does · <code>{token}</code>",
+    "description": "Search & AI, a disclosure under an AI crawler that opens what it does. {token} is the crawler's name in robots.txt, such as GPTBot, shown in code type.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "v1sgs1oy": {
+    "message": "{count, plural, other {Fix all #}}",
+    "description": "Button in a group of Search & AI checks: makes every fix the group offers. {count} is how many fixes. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "v2lk0wv4": {
@@ -5893,6 +7846,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v82ltbbd": {
+    "message": "{google} says its search doesn’t use them, and so far there is little evidence that other AI systems read them. Offering one is a choice, not a requirement.",
+    "description": "Search & AI, about agent-readable versions (llms.txt and markdown copies of pages). {google} is “Google”, the company.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "v9mzh4ni": {
     "message": "Generate with AI",
     "description": "Button on a blueprint's card in the Plugins screen's Directory: opens Create a plugin with AI with the blueprint's idea filled in. Keep it short.",
@@ -5912,6 +7872,13 @@
     "description": "Heading of one of the two ways to set up a site's brand: read it from the site's own pages and code.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "vb85pc3s": {
+    "message": "The proposal",
+    "description": "Search & AI, link to the llms.txt proposal (the document that describes it).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
     ]
   },
   "vb9v23cw": {
@@ -5949,11 +7916,39 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vfd7dagk": {
+    "message": "No competitors added yet.",
+    "description": "Search & AI's Competitors tab before any competitor domain was added.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "vfg5wbyc": {
+    "message": "Description",
+    "description": "In the dialog after the assistant tuned a page (Search & AI): label over the page's description (shown in search results) before and after.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "vg93kcb5": {
     "message": "Details",
     "description": "Button on an installed plugin's card in the Plugins screen's Directory, for one without settings: opens its details. Keep it short.",
     "files": [
       "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "vii4nprh": {
+    "message": "In good shape",
+    "description": "Badge beside a group of Search & AI checks that found nothing. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "vk1bmjww": {
+    "message": "Connect the assistant in App settings to draft pages",
+    "description": "Tooltip on the Draft page button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "vk44z2t0": {
@@ -6054,6 +8049,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "vpsdmakz": {
+    "message": "Draft questions and answers",
+    "description": "Button on a Search & AI finding: the assistant drafts questions and answers (an FAQ) for the page.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "vq1yojpb": {
     "message": "Paste it here",
     "description": "Placeholder of the box for a plugin's secret setting (a key or token), when the plugin gives no sample.",
@@ -6080,6 +8082,13 @@
     "description": "Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "vs5nydom": {
+    "message": "Prompts in {chatgpt} and {google} AI Overviews where your domain or brand appears.",
+    "description": "Under the AI answer citations heading on Search & AI. {chatgpt} is “ChatGPT” and {google} is “Google” (names). AI Overviews is a Google feature: use the name Google shows in this language.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "vt25kbgl": {
@@ -6117,6 +8126,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "vwigmw40": {
+    "message": "First seen",
+    "description": "Column heading in a Search & AI table: the date a link from that domain was first found. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "vx4a5omr": {
+    "message": "{from} → {to} is staged in your redirects list. Review and publish from Proof.",
+    "description": "Toast after a redirect was added on Search & AI's Backlinks tab. {from} is the missing address and {to} where it now sends visitors. Proof is a screen (glossary term).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "vxrpf7ol": {
     "message": "Translations",
     "description": "Label of a figure in the translate dialog's estimate: how many page translations.",
@@ -6145,6 +8168,20 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "vzd8nkjz": {
+    "message": "Topics where rivals rank in the top 10 and {domain} has no ranking page yet.",
+    "description": "Under the competitor content gaps heading on Search & AI. {domain} is the site's domain, such as example.com.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "w1z0csl4": {
+    "message": "Refresh search data",
+    "description": "Button on Search & AI that fetches search data again. Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "w5qjsnub": {
     "message": "What plugins add while this site is open, including any the site itself names.",
     "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
@@ -6157,6 +8194,13 @@
     "description": "Brand screen, under a picture someone added: what reading it will do.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "w8c9n3a3": {
+    "message": "Explore",
+    "description": "Button of the keyword explorer on Search & AI: looks the query up.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "w98ayxak": {
@@ -6178,6 +8222,13 @@
     "description": "A plugin's secret setting (a key or token) that has a value, never shown: only its last four characters. environment: the value comes from the environment the app was started in; {hint} is the last four characters, like \"4f2a\".",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "wc1sa4uw": {
+    "message": "Checked from the content; start the preview to check the page as sent.",
+    "description": "Foot of the editor's Search & AI panel when no preview runs: the page was checked from its content files only. Followed by the link “The whole site”.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
     ]
   },
   "wcrmz56z": {
@@ -6250,6 +8301,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "wnibtef4": {
+    "message": "Connect the assistant in App settings to tune pages",
+    "description": "Tooltip on the Tune in Proof button (Search & AI) when no assistant is connected. App settings is a screen.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "wnzdut9l": {
     "message": "Read as notes about the brand.",
     "description": "Brand screen, under a text file someone added: what reading it will do.",
@@ -6262,6 +8320,13 @@
     "description": "Button on a page's row on the Languages screen: open its translation to write by hand, beside the original.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "womo83nh": {
+    "message": "Whether search engines may show each page, and which address they use.",
+    "description": "Search & AI, under the name of the group of checks about indexing: whether search engines may list each page, and under which preferred address.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "wpv9ing8": {
@@ -6283,6 +8348,13 @@
     "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "wrea4kck": {
+    "message": "{count, plural, one {The change is waiting in Proof.} other {The changes are waiting in Proof.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Toast after Search & AI fixed findings. {count} is how many changes; {publisher} is “you” for someone who may publish, else “other” (only an editor or owner, roles, may publish). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/seo/useVisibility.ts"
     ]
   },
   "wrfx7qk8": {
@@ -6313,11 +8385,25 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "wu6tk8m3": {
+    "message": "Once the site has pages, this shows how search engines and AI assistants see them.",
+    "description": "Search & AI's empty state, when the site has no pages yet.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "ww0teesb": {
     "message": "Do not translate",
     "description": "Badge in the Glossary table: the term stays as it is in every translation. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wxgm9667": {
+    "message": "Top live results for “{keyword}”",
+    "description": "Label over the top search results for a query in Search & AI's keyword explorer. {keyword} is the query.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "wxyybqej": {
@@ -6376,6 +8462,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wzeo29g4": {
+    "message": "Suggested fit",
+    "description": "Column heading in a Search & AI table: where on the site a new page for the query would fit (a collection and section types). Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "wzgh5f6u": {
     "message": "File organization",
     "description": "Label of the menu of how translated pages' files are laid out in the site.",
@@ -6423,6 +8516,20 @@
     "description": "Heading of the WordPress import's report.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "x47cev3k": {
+    "message": "Striking-distance quick wins (#4–#20)",
+    "description": "Heading on Search & AI's Overview tab: search queries the site ranks 4th to 20th for, which small changes could lift.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "x4fgpef8": {
+    "message": "Only the content files were checked. Start the preview to also check the pages as visitors and crawlers get them: headings, preferred addresses, structured data and the sitemap.",
+    "description": "Search & AI, a note when no preview runs: only the site's content files were checked, not the pages as the server sends them.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "x4pi6hoe": {
@@ -6474,6 +8581,13 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "x9pk837t": {
+    "message": "Choose crawler by crawler",
+    "description": "Search & AI, a disclosure under the two AI crawler choices that opens one switch per crawler.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "xaezglt0": {
     "message": "“{note}”",
     "description": "The note someone wrote about a file they added to the brand, in quotation marks. {note} is the note. Use your language's quotation marks.",
@@ -6486,6 +8600,13 @@
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "xbcd8z63": {
+    "message": "Try a topic or query (e.g. planned maintenance software)",
+    "description": "Placeholder of the keyword explorer's field on Search & AI, with a sample query.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "xcageqrl": {
@@ -6621,6 +8742,20 @@
       "src/features/plugins/PluginCard.tsx"
     ]
   },
+  "xrlsxzm6": {
+    "message": "a markdown version of every page",
+    "description": "Search & AI, an item in the list of what the site publishes for AI agents (“This site publishes …”): a markdown copy of each page.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "xsfqgmhk": {
+    "message": "Germany",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "xtgx8k5k": {
     "message": "{count, plural, one {image or file} other {images and files}}",
     "description": "Under a number, in what Bring your WordPress site found on the old site: its media library. {count} picks the form; the number itself shows above.",
@@ -6628,11 +8763,39 @@
       "src/features/import/logic.ts"
     ]
   },
+  "xtw4acbi": {
+    "message": "{count, plural, other {# broken 404 targets}}",
+    "description": "Under the referring domains figure on Search & AI's Overview tab: how many missing addresses (404) on the site other sites still link to. {count} is how many.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "xu1gm6xe": {
     "message": "Create with AI…",
     "description": "Item in the Plugins screen's Add plugin menu: opens the Create a plugin with AI dialog.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "xu6c0p9s": {
+    "message": "Redirect target for {path}",
+    "description": "Screen reader label of the field for where a missing address should redirect (Search & AI). {path} is the missing address, such as /old-catalogue/.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "xuna67bl": {
+    "message": "Home page",
+    "description": "The site's first page, at “/”, in a menu of pages. Glossary term.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "xvrk67lh": {
+    "message": "Overview",
+    "description": "Tab on Search & AI with the summary of search data. Keep it short.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "xvxx6xnf": {
@@ -6654,6 +8817,13 @@
     "description": "Error on the Languages screen's Pages tab when a page's translation can't be opened or made.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "xy2ktg7x": {
+    "message": "Allow {allowed}. Nothing changes until you confirm.",
+    "description": "Search & AI, the bar of crawler choices not yet saved: what will change. {allowed} is a list of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "xyxnwvrk": {
@@ -6761,6 +8931,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "y8pje66o": {
+    "message": "Quick wins (#4–#20)",
+    "description": "Label of a figure on Search & AI's Overview tab: queries the site ranks 4th to 20th for, which small changes could lift. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "y954uh91": {
     "message": "Fathom Analytics, publish webhook, and word-count tool.",
     "description": "One-line summary of the Starter Example Plugin plugin, on its card in the Plugins screen's Directory.",
@@ -6782,6 +8959,27 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "ybc81uid": {
+    "message": "Broken 404 targets",
+    "description": "Label of a figure on Search & AI's Backlinks tab: missing addresses (404) on the site that other sites still link to. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "ybfxqfix": {
+    "message": "Broken path",
+    "description": "Column heading in a Search & AI table: an address on the site that no longer exists but other sites still link to. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "ybnc1vuj": {
+    "message": "{count, plural, other {# more}}",
+    "description": "The last item of a list of more than three names, after the first three (“A, B, C, and 2 more”). {count} is how many names were left out.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "yc2efvl4": {
     "message": "Controls how translated files are stored in Git and how localized URLs are built. Changes land in Proof.",
     "description": "Under the “URL slugs & file layout” heading on the Languages screen. Git stays as it is; Proof is the screen of changes waiting to be published (glossary term).",
@@ -6796,11 +8994,32 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "yd99bvho": {
+    "message": "Starting…",
+    "description": "The Start the preview button while the preview starts (Search & AI).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "ydj091ar": {
+    "message": "A judgment, not proven",
+    "description": "Search & AI, after a finding's explanation: the finding is an opinion, not something measured or documented.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "ye8v0ia1": {
     "message": "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over.",
     "description": "Under the heading of the WordPress import's report once everything it brought was discarded. Proof is the screen of changes waiting to be published (glossary term).",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "yedyy48p": {
+    "message": "How AI systems see this site",
+    "description": "Heading (and screen reader label) of the side column of Search & AI about AI crawlers and agents.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "yegdwk70": {
@@ -6824,6 +9043,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "ygutlhrv": {
+    "message": "{count, plural, one {Draft questions and answers for # page} other {Draft questions and answers for # pages}}",
+    "description": "Search & AI button and dialog title: the assistant drafts questions and answers (an FAQ) for several pages. {count} is how many pages.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "yh8su7aw": {
     "message": "Your scheduled releases below will publish automatically at their chosen time.",
     "description": "Under Proof's heading when no change waits but releases are scheduled.",
@@ -6836,6 +9062,13 @@
     "description": "Option of the file organization menu: one folder per language. The file path is an example: keep it, or use a translated page name.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "yin2jnuu": {
+    "message": "Platform",
+    "description": "Column heading in a Search & AI table: the AI product that answered, such as ChatGPT. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "yjb9bm2f": {
@@ -6887,6 +9120,34 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "yqeknu45": {
+    "message": "<link>Connect search data</link> to see rankings, competitors and backlinks.",
+    "description": "Search & AI, over the site checks, before search data is connected. The tag is a link to where it is connected (App settings). Search data is a glossary term.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "yr9cg5ro": {
+    "message": "Edit every Search & AI setting",
+    "description": "Link at the foot of Search & AI that opens the site's Search & AI settings file in the editor. Search & AI is a screen (glossary term).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "ysf31yfu": {
+    "message": "Unsaved crawler choices",
+    "description": "Screen reader label of the bar of AI crawler choices not yet saved (Search & AI).",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "ysjnn1lt": {
+    "message": "In good shape",
+    "description": "Badge in the editor's Search & AI panel when the page has no findings. Keep it short.",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "yt47yozl": {
     "message": "Done",
     "description": "Button that closes a plugin's details.",
@@ -6901,6 +9162,13 @@
       "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
+  "ytmv8awi": {
+    "message": "Should fix",
+    "description": "Badge on a Search & AI finding: it should be fixed. Keep it short.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
   "yu9u7wep": {
     "message": "Start the import again: what arrived stays as it is and the rest follows. Nothing is duplicated.",
     "description": "Under the next step “Finish bringing it over” on the WordPress import's report.",
@@ -6908,11 +9176,32 @@
       "src/features/import/logic.ts"
     ]
   },
+  "yvkru071": {
+    "message": "Fetches for a person",
+    "description": "Search & AI, under an AI crawler's name: it visits a page when a person asks an AI assistant something. Keep it short.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
+  "yvr8mkc3": {
+    "message": "Write at most",
+    "description": "Label of a number field in the assistant's writing dialog (Search & AI): the most pages to write this time.",
+    "files": [
+      "src/features/seo/BatchDialog.tsx"
+    ]
+  },
   "yxk405no": {
     "message": "Translation progress",
     "description": "Screen reader name of the translate dialog's progress bar.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "yza5cjtz": {
+    "message": "{value, plural, other {# words}}, flagged past {limit, number}.",
+    "description": "Search & AI, in a finding's evidence: a number of words. {value} is the measured count; {limit} is the count past which it is flagged.",
+    "files": [
+      "src/features/seo/FindingRow.tsx"
     ]
   },
   "yzh9l0n3": {
@@ -7048,11 +9337,25 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "zdmxe47c": {
+    "message": "Search data summary",
+    "description": "Screen reader label of the row of search data figures on Search & AI's Overview tab.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "zdu6a4bi": {
     "message": "All",
     "description": "Category filter in the Plugins screen's Directory: every plugin. Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "zef6f3s0": {
+    "message": "commercial",
+    "description": "Badge on a search query (Search & AI): the person searching is comparing before buying. An SEO term; lower case in English. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "zfhlha2v": {
@@ -7069,6 +9372,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "zfxou2h5": {
+    "message": "Show",
+    "description": "Button in the Search & AI panel: shows what an AI agent receives for the chosen page.",
+    "files": [
+      "src/features/seo/AiPanel.tsx"
+    ]
+  },
   "zgeg2nz5": {
     "message": "This site has no pages yet, so there is nothing to read from it.",
     "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
@@ -7076,11 +9386,39 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "zh2bhgio": {
+    "message": "External domains linking to {domain}.",
+    "description": "Under the top referring domains heading on Search & AI. {domain} is the site's domain, such as example.com.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "zh71ihnq": {
+    "message": "{count, plural, one {Suggest # clearer title} other {Suggest # clearer titles}}",
+    "description": "Search & AI button and dialog title: the assistant suggests clearer page titles. {count} is how many pages.",
+    "files": [
+      "src/features/seo/logic.ts"
+    ]
+  },
+  "zh8mm6f6": {
+    "message": "Total backlinks",
+    "description": "Label of a figure on Search & AI's Backlinks tab: how many links from other sites point at this one. Keep it short.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
   "zh996ose": {
     "message": "About plugin permissions and security",
     "description": "Disclosure at the foot of the Plugins screen that opens the note about what a plugin may do.",
     "files": [
       "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "zhfydhia": {
+    "message": "France",
+    "description": "A country in the menu of regions to fetch search data for (Search & AI).",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   },
   "zi79hpe9": {
@@ -7102,6 +9440,13 @@
     "description": "Button on the Glossary tab that adds the term.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "zkbg64xy": {
+    "message": "Links that lead nowhere, and pages nothing links to.",
+    "description": "Search & AI, under the name of the group of checks about links.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "zkhoc74k": {
@@ -7230,6 +9575,27 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "zush15yv": {
+    "message": "{keywords, plural, other {# ranking keywords}} and {wins, plural, other {# quick wins}} loaded for {domain}.",
+    "description": "Toast after search data was fetched for Search & AI. {keywords} is how many search queries the site ranks for; {wins} is how many of them are quick wins (ranked 4 to 20, close to the top); {domain} is the site's domain, such as example.com.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "zv3y5i78": {
+    "message": "Opening paragraph",
+    "description": "In the dialog after the assistant tuned a page (Search & AI): label over the page's first paragraph before and after.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "zvh5zhlw": {
+    "message": "Search & AI",
+    "description": "Title of the Search & AI panel in the editor, beside a page's fields. Glossary term (the Search & AI screen).",
+    "files": [
+      "src/features/seo/EntryPanel.tsx"
+    ]
+  },
   "zvk0mxse": {
     "message": "{article, select, an {That doesn’t look like an {label} — it looks like {example}} other {That doesn’t look like a {label} — it looks like {example}}}{stop, select, none {} other {.}}",
     "description": "Error under a plugin's setting whose value isn't in the form the plugin expects. {label} is the setting's name from the plugin, like \"API key\"; {example} is a sample value, like \"sk-or-v1-…\". {article} picks English \"a\" or \"an\": your branches may be the same. {stop} is none when the sample already ends in \"…\", else period.",
@@ -7256,6 +9622,13 @@
     "description": "Brand screen, while reading: label over the colors found so far. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "zzueavg2": {
+    "message": "(empty)",
+    "description": "In the dialog after the assistant tuned a page for a search query (Search & AI): an empty value before the change.",
+    "files": [
+      "src/features/seo/IntelligencePanels.tsx"
     ]
   }
 }
