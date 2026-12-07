@@ -192,7 +192,7 @@ describe("build mode", () => {
   it("custom code in a form counts as build mode for the person in the app too", async () => {
     const form = (code: string) => JSON.stringify({ title: "Contact", afterSubmit: [{ type: "script", code }] });
 
-    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBe(BUILD_MODE_REFUSAL);
+    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBe(englishOf(BUILD_MODE_REFUSAL));
     expect(as("editor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     expect(as(null, () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     // Taking code out stays content editing.
@@ -205,7 +205,7 @@ describe("build mode", () => {
     const edited = await as("contributor", () => site.updateEntry(path, [{ op: "set", path: ["afterSubmit"], value: [{ type: "script", code: "track()" }] }], { origin: "user" }));
 
     expect(edited.applied).toBe(0);
-    expect(edited.refused[0]?.reason).toBe(BUILD_MODE_REFUSAL);
+    expect(edited.refused[0]?.reason).toBe(englishOf(BUILD_MODE_REFUSAL));
     expect(await as("contributor", () => refusalOf(site.writeFile(path, JSON.stringify({ ...data, afterSubmit: [{ type: "script", code: "x()" }] }), { origin: "user", mode: "content" })))).not.toBeNull();
     expect(readFileSync(join(site.root, path), "utf8")).toBe(before);
   });

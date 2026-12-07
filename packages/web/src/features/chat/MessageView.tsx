@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import { useNavigate } from "react-router-dom";
 import type { ChatAttachment, ChatMessage, ChatOption, ToolActivity } from "@galley/core/types";
 import { api, errorShape, rawFileUrl } from "@/lib/api";
-import { count } from "@/lib/format";
 import { useMayBuild } from "@/lib/may";
 import { useNameOf } from "@/lib/names";
 import { Button, ProofMark } from "@/ui";
@@ -43,6 +43,7 @@ function Thumbnails({ siteId, attachments }: { siteId: string; attachments: Chat
 }
 
 function TurnActions({ siteId, threadId, message }: { siteId: string; threadId: string; message: ChatMessage }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const nameOf = useNameOf();
   // Not offered where it would be refused: the reason stands in the button's place.
@@ -71,7 +72,7 @@ function TurnActions({ siteId, threadId, message }: { siteId: string; threadId: 
         {note}
         <div className="chat-turn__actions">
           <Button size="sm" variant="secondary" icon="proof" onClick={() => navigate(`/sites/${siteId}/proof?path=${encodeURIComponent(left[0] ?? "")}`)}>
-            Review in Proof
+            {/* i18n: Button under a chat reply that opens Proof (the screen of changes waiting to be published) at the pages an undo left. */ intl.formatMessage({ id: "u7b2i93q", defaultMessage: "Review in Proof" })}
           </Button>
         </div>
       </div>
@@ -92,11 +93,23 @@ function TurnActions({ siteId, threadId, message }: { siteId: string; threadId: 
     <div className="chat-turn">
       <div className="chat-turn__actions">
         <Button size="sm" variant="secondary" icon="proof" onClick={() => navigate(`/sites/${siteId}/proof?path=${encodeURIComponent(changed[0] ?? "")}`)}>
-          Review in Proof
+          {/* i18n: Button under a chat reply that opens Proof (the screen of changes waiting to be published) at what the reply changed. */ intl.formatMessage({ id: "rls6t0kh", defaultMessage: "Review in Proof" })}
         </Button>
         {refusal ? null : (
-          <Button size="sm" variant="quiet" icon="undo" busy={busy} busyLabel="Undoing" onClick={() => void undo()}>
-            {changed.length === 1 ? "Undo this change" : `Undo these ${count(changed.length, "change")}`}
+          <Button
+            size="sm"
+            variant="quiet"
+            icon="undo"
+            busy={busy}
+            // i18n: The Undo button under a chat reply while it works.
+            busyLabel={intl.formatMessage({ id: "bmrl0274", defaultMessage: "Undoing" })}
+            onClick={() => void undo()}
+          >
+            {intl.formatMessage(
+              // i18n: Button under a chat reply that undoes the changes it made. {count} is how many files it changed.
+              { id: "rohnrff6", defaultMessage: "{count, plural, =1 {Undo this change} other {Undo these # changes}}" },
+              { count: changed.length },
+            )}
           </Button>
         )}
       </div>
@@ -128,6 +141,7 @@ export interface MessageViewProps {
 
 /** One message: the person's words, or the assistant's tool lines, reply, question and turn actions. */
 export function MessageView({ siteId, threadId, message, options, onReply, disabled }: MessageViewProps) {
+  const intl = useIntl();
   if (message.role === "user") {
     return (
       <div className="g-msg g-msg--user">
@@ -141,7 +155,7 @@ export function MessageView({ siteId, threadId, message, options, onReply, disab
     <div className="g-msg g-msg--assistant">
       <span className="g-msg__by" aria-hidden="true" />
       <div className="g-msg__body">
-        <span className="g-sr">The assistant:</span>
+        <span className="g-sr">{/* i18n: Read by screen readers before each of the assistant's messages in chat. */ intl.formatMessage({ id: "ua1reglp", defaultMessage: "The assistant:" })}</span>
         {(message.tools ?? []).map((tool) => (
           <Activity key={tool.id} tool={tool} />
         ))}
@@ -152,7 +166,7 @@ export function MessageView({ siteId, threadId, message, options, onReply, disab
               <i />
               <i />
             </span>
-            <span className="g-activity__text">Reading the page</span>
+            <span className="g-activity__text">{/* i18n: Shown in chat while the assistant starts on a request, before its first step. */ intl.formatMessage({ id: "tnygdtfg", defaultMessage: "Reading the page" })}</span>
           </div>
         ) : null}
         {message.text ? <Markdown text={message.text} /> : null}
@@ -163,7 +177,7 @@ export function MessageView({ siteId, threadId, message, options, onReply, disab
           </p>
         ) : null}
         {options.length > 0 ? (
-          <div className="g-quick-replies" role="group" aria-label="Answers">
+          <div className="g-quick-replies" role="group" aria-label={/* i18n: Screen reader name of the suggested answers the assistant offers under its question. */ intl.formatMessage({ id: "g8xd6a68", defaultMessage: "Answers" })}>
             {options.map((option) => (
               <button key={option.label} type="button" className="g-chip" disabled={disabled} title={option.detail} onClick={() => onReply(option.label)}>
                 {option.label}

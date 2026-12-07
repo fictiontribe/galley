@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import type { OverlayToHost, PreviewStatus } from "@galley/core/types";
 import { PreviewHostAdditions } from "@/additions/places";
 import { ArrangePanel } from "@/features/builder/ArrangePanel";
@@ -74,6 +75,7 @@ const originOf = (url: string | null): string | null => {
 const firstAddress = (entry: EntrySession | undefined, role: Role): string | null => (entry ? (role === "proposed" ? entry.first.preview : entry.first.baseline) : null);
 
 function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = true, onSelection, onAsk, highlight, onShowForm, builder, widths = true, entry }: PreviewPaneProps & { status: PreviewStatus; entry?: EntrySession }) {
+  const intl = useIntl();
   // A message is only ever taken from the origin a frame was loaded from: on a hosted install, its entry address's.
   const origins: Record<Role, string | null> = entry
     ? { proposed: originOf(entry.first.preview), live: originOf(entry.first.baseline) }
@@ -137,7 +139,13 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         sent.current[role] = path;
         loadFrame(role, address);
       },
-      (error: unknown) => notify({ tone: "danger", title: "Couldn’t open the preview", body: errorShape(error).message, detail: errorShape(error).detail }),
+      (error: unknown) =>
+        notify({
+          tone: "danger",
+          title: /* i18n: Toast title when the preview frame can't be let back in to the site's preview (hosted editor). */ intl.formatMessage({ id: "v6oi913y", defaultMessage: "Couldn’t open the preview" }),
+          body: errorShape(error).message,
+          detail: errorShape(error).detail,
+        }),
     );
   };
   const reenterRef = useRef(reenter);
@@ -152,7 +160,12 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
           (address) => (address ? tab.location.replace(address) : tab.close()),
           (error: unknown) => {
             tab.close();
-            notify({ tone: "danger", title: "Couldn’t open the preview", body: errorShape(error).message, detail: errorShape(error).detail });
+            notify({
+              tone: "danger",
+              title: /* i18n: Toast title when opening the previewed page in a new browser tab fails (hosted editor). */ intl.formatMessage({ id: "cepjpvpg", defaultMessage: "Couldn’t open the preview" }),
+              body: errorShape(error).message,
+              detail: errorShape(error).detail,
+            });
           },
         );
       }
@@ -342,11 +355,17 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
     }
   };
 
-  const liveCaption = status.baselineSource === "production" ? "Live site · production" : "Live site · staging";
+  const liveCaption =
+    status.baselineSource === "production"
+      ? /* i18n: Caption over the live site's page in the side-by-side preview, when it shows the site's production address. Short. */ intl.formatMessage({ id: "ob68l7bi", defaultMessage: "Live site · production" })
+      : /* i18n: Caption over the live site's page in the side-by-side preview, when it shows the site's staging address. Short. */ intl.formatMessage({ id: "r0bh2i03", defaultMessage: "Live site · staging" });
   const pixel = WIDTHS[width];
   const startAt = at.current[primary] ?? shown;
   const { assist, notice } = clickToEdit;
-  const line = assist.kind === "resolving" ? { tone: "working" as const, text: "Finding where this text lives…" } : notice;
+  const line =
+    assist.kind === "resolving"
+      ? { tone: "working" as const, text: /* i18n: Status line under the preview after a click on text, while Galley looks for the file and field it is stored in. */ intl.formatMessage({ id: "zag66382", defaultMessage: "Finding where this text lives…" }) }
+      : notice;
 
   return (
     <div className="preview">
@@ -354,7 +373,13 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         path={shown}
         onGo={(address) => {
           const path = addressToPath(address, [status.url, status.baselineUrl]);
-          if (!path) return "Only pages of this site open here. Type a path such as /about/.";
+          if (!path) {
+            return intl.formatMessage(
+              /* i18n: Error under the preview's address field when the address typed isn't a page of this site. {example} is a sample path, /about/. */
+              { id: "t6uij4sf", defaultMessage: "Only pages of this site open here. Type a path such as {example}." },
+              { example: "/about/" },
+            );
+          }
           goTo(path);
           return null;
         }}
@@ -373,7 +398,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
       <div ref={stage} className={`preview-stage preview-stage--${mode}`} style={mode === "split" ? { gridTemplateColumns: `${ratio}fr auto ${1 - ratio}fr` } : undefined}>
         {mode !== "proposed" ? (
           origins.live ? (
-            <Sheet key="live" frameRef={frames.live} name={frameName("live", editable)} src={firstAddress(entry, "live") ? entryAddress(firstAddress(entry, "live") as string, startAt) : frameUrl(bases.live ?? origins.live, startAt)} title="Live site" width={pixel} grow={width === "desktop"} caption={mode === "split" ? liveCaption : undefined} onLoad={() => greet("live")} />
+            <Sheet key="live" frameRef={frames.live} name={frameName("live", editable)} src={firstAddress(entry, "live") ? entryAddress(firstAddress(entry, "live") as string, startAt) : frameUrl(bases.live ?? origins.live, startAt)} title={/* i18n: Screen reader name of the frame showing the live site's page in the preview. */ intl.formatMessage({ id: "wmgpugz9", defaultMessage: "Live site" })} width={pixel} grow={width === "desktop"} caption={mode === "split" ? liveCaption : undefined} onLoad={() => greet("live")} />
           ) : (
             <div key="live" className="preview-side">
               <NoLiveSite siteId={siteId} />
@@ -382,13 +407,13 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
         ) : null}
         {mode === "split" ? <Divider key="divider" ratio={ratio} onRatio={setRatio} stage={stage} /> : null}
         {mode !== "live" && origins.proposed ? (
-          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title="Proposed page" width={pixel} grow={width === "desktop"} onScale={onProposedScale} caption={mode === "split" ? "Proposed · your changes" : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
+          <Sheet key="proposed" frameRef={frames.proposed} name={frameName("proposed", editable)} src={firstAddress(entry, "proposed") ? entryAddress(firstAddress(entry, "proposed") as string, startAt) : frameUrl(bases.proposed ?? origins.proposed, startAt)} title={/* i18n: Screen reader name of the frame showing the page with the person's changes in the preview. */ intl.formatMessage({ id: "u9xjko5l", defaultMessage: "Proposed page" })} width={pixel} grow={width === "desktop"} onScale={onProposedScale} caption={mode === "split" ? /* i18n: Caption over the page with the person's changes in the side-by-side preview. Short. */ intl.formatMessage({ id: "c9uid0wd", defaultMessage: "Proposed · your changes" }) : undefined} onLoad={() => greet("proposed")} cover={failure && revealed !== page?.at ? <PageFailedState failure={failure} actions={!arranging} onReveal={() => setRevealed(page?.at ?? null)} /> : undefined} />
         ) : null}
       </div>
       </div>
       {line ? (
         <div className={`preview-notice preview-notice--${line.tone}`} role="status">
-          {line.tone === "working" ? <Spinner label="Working" /> : <ProofMark kind={line.tone === "done" ? "caret" : "bang"} tone={line.tone === "done" ? "insert" : undefined} />}
+          {line.tone === "working" ? <Spinner label={/* i18n: Screen reader name of the spinner in the preview's status line. */ intl.formatMessage({ id: "gh4v74dj", defaultMessage: "Working" })} /> : <ProofMark kind={line.tone === "done" ? "caret" : "bang"} tone={line.tone === "done" ? "insert" : undefined} />}
           <span>{line.text}</span>
         </div>
       ) : (
@@ -426,6 +451,7 @@ function RunningPreview({ siteId, status, urlPath, onNavigate, mode, editable = 
  * time it's shown, and says honestly what it's doing until it's ready.
  */
 export function PreviewPane(props: PreviewPaneProps) {
+  const intl = useIntl();
   const { siteId } = props;
   const status = usePreviewStatus(siteId);
   const run = usePreview((s) => s.run);
@@ -435,8 +461,15 @@ export function PreviewPane(props: PreviewPaneProps) {
   useEffect(() => {
     if (started.current || !status || status.state !== "idle") return;
     started.current = true;
-    run(siteId, "start").catch((error: unknown) => notify({ tone: "danger", title: "Couldn’t start the preview", body: errorShape(error).message, detail: errorShape(error).detail }));
-  }, [siteId, status, run]);
+    run(siteId, "start").catch((error: unknown) =>
+      notify({
+        tone: "danger",
+        title: /* i18n: Toast title when the site's preview (its own dev server) fails to start. */ intl.formatMessage({ id: "eld93rjn", defaultMessage: "Couldn’t start the preview" }),
+        body: errorShape(error).message,
+        detail: errorShape(error).detail,
+      }),
+    );
+  }, [siteId, status, run, intl]);
 
   if (!status || status.state !== "ready" || !status.url) return <PreviewStates siteId={siteId} status={status} />;
   // A restart (a new start time) or new addresses ask for fresh entry addresses: a new EnteredPreview.
@@ -450,6 +483,7 @@ export function PreviewPane(props: PreviewPaneProps) {
  * running preview. See entry.ts.
  */
 function EnteredPreview(props: PreviewPaneProps & { status: PreviewStatus }) {
+  const intl = useIntl();
   const { siteId } = props;
   const [entry, setEntry] = useState<EntrySession | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
@@ -477,8 +511,9 @@ function EnteredPreview(props: PreviewPaneProps & { status: PreviewStatus }) {
       <div className="app-preview-state">
         <ErrorState
           compact
-          title="The preview couldn’t be opened"
-          message={failed !== null ? errorShape(failed).message : "The preview isn’t answering yet. Try again in a moment."}
+          // i18n: Heading in the preview pane when a hosted editor can't let this browser in to the site's preview.
+          title={intl.formatMessage({ id: "oinmcle6", defaultMessage: "The preview couldn’t be opened" })}
+          message={failed !== null ? errorShape(failed).message : /* i18n: Under “The preview couldn’t be opened” when the preview didn't answer. A Try again button follows. */ intl.formatMessage({ id: "txhp72z0", defaultMessage: "The preview isn’t answering yet. Try again in a moment." })}
           detail={failed !== null ? errorShape(failed).detail : undefined}
           onRetry={() => setAttempt((count) => count + 1)}
         />
@@ -488,7 +523,7 @@ function EnteredPreview(props: PreviewPaneProps & { status: PreviewStatus }) {
   if (!entry) {
     return (
       <div className="app-preview-state" aria-busy="true">
-        <Spinner label="Opening the preview" />
+        <Spinner label={/* i18n: Screen reader name of the spinner while a hosted editor lets this browser in to the site's preview. */ intl.formatMessage({ id: "b24bnjeu", defaultMessage: "Opening the preview" })} />
       </div>
     );
   }

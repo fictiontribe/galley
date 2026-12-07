@@ -136,6 +136,11 @@ function failure(files: string[], error: Said, detail?: string): PublishResult {
   return { ok: false, files, pushed: false, error: speak(error), ...(detail ? { detail } : {}) };
 }
 
+/** Nothing differs from what is published: said, and marked so the app can tell it apart from a failure. */
+function nothingToPublish(files: string[], error: Said): PublishResult {
+  return { ...failure(files, error), reason: "nothing" };
+}
+
 /** Paths never committed by the app, whatever the user selects: secrets and installed packages. */
 function neverPublish(path: string): boolean {
   const lower = path.toLowerCase().split("/");
@@ -338,12 +343,12 @@ export async function publish(
     const wanted = [...new Set(request.paths.map((p) => normalizeRepoPath(p)))];
 
     files = wanted.filter((p) => statuses.has(p));
-    if (files.length === 0) return failure([], say({ id: "t2b1jswc", defaultMessage: "None of those files have changes to publish." }));
+    if (files.length === 0) return nothingToPublish([], say({ id: "t2b1jswc", defaultMessage: "None of those files have changes to publish." }));
   } else {
     files = [...statuses.keys()];
   }
   files = files.filter((p) => !neverPublish(p)).sort();
-  if (files.length === 0) return failure([], say({ id: "z08yaufl", defaultMessage: "There's nothing to publish." }));
+  if (files.length === 0) return nothingToPublish([], say({ id: "z08yaufl", defaultMessage: "There's nothing to publish." }));
 
   const message = withTrailer(await composeMessage(request.message, describe, files));
   const identity = await host.identity();
@@ -382,7 +387,7 @@ export async function publish(
     const output = `${commit.text}\n${commit.stderr}`;
 
     if (/nothing to commit|no changes added to commit|nothing added to commit/i.test(output)) {
-      return failure(files, say({ id: "urwpt771", defaultMessage: "There's nothing to publish — these files match the last published version." }));
+      return nothingToPublish(files, say({ id: "urwpt771", defaultMessage: "There's nothing to publish — these files match the last published version." }));
     }
     if (commit.timedOut) {
       return failure(files, say({ id: "ee5fkftm", defaultMessage: "The site's own checks took too long, so nothing was published. Try again." }), hookFailureDetail(commit.text, commit.stderr));

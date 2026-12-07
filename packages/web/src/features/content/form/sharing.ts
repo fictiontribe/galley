@@ -1,4 +1,5 @@
 import type { Collection, Field } from "@galley/core/types";
+import { currentIntl, message } from "@/lib/intl";
 
 /**
  * A page built from sections shows its sections, not its title (that is the
@@ -16,7 +17,8 @@ export interface SharingSplit {
   titleKey: string | null;
 }
 
-export const HIDE_FROM_SEARCH = "Hide from search engines";
+// i18n: Label of a page's noindex switch, in the Search and sharing card of a page built from sections.
+const HIDE_FROM_SEARCH = message({ id: "dq0y3np3", defaultMessage: "Hide from search engines" });
 
 const DESCRIPTION = ["description", "metaDescription", "meta_description", "seoDescription"];
 const SHARE_IMAGE = ["image", "shareImage", "share_image", "ogImage", "og_image", "socialImage"];
@@ -33,7 +35,7 @@ export function splitSharing(fields: readonly Field[], collection: Collection | 
   if (picked.length === 0) return null;
   return {
     keys: picked.map((field) => field.key),
-    fields: picked.map((field) => (NOINDEX.includes(field.key) && field.type === "boolean" ? { ...field, label: HIDE_FROM_SEARCH } : field)),
+    fields: picked.map((field) => (NOINDEX.includes(field.key) && field.type === "boolean" ? { ...field, label: currentIntl().formatMessage(HIDE_FROM_SEARCH) } : field)),
     titleKey: picked.some((field) => field.key === titleKey) ? titleKey : null,
   };
 }

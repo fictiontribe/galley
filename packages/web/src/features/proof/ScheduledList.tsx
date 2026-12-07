@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { ScheduledRelease } from "@galley/core/schedules/types";
 import { api, errorShape } from "@/lib/api";
-import { count, fileName } from "@/lib/format";
+import { fileName } from "@/lib/format";
 import { invalidate } from "@/lib/query";
 import { useMay } from "@/lib/may";
 import { useChanges } from "@/lib/stores/changes";
@@ -30,6 +31,7 @@ function ScheduleRow({
   mayPublish: boolean;
   onReschedule: (item: ScheduledRelease) => void;
 }) {
+  const intl = useIntl();
   const [expanded, setExpanded] = useState(false);
   const [busyAction, setBusyAction] = useState<"run" | "cancel" | null>(null);
   const tz = item.timezone || localTimeZone();
@@ -46,13 +48,24 @@ function ScheduleRow({
       void useChanges.getState().refresh();
       void useSite.getState().refresh();
       if (done.state === "failed") {
-        notify({ tone: "danger", title: "Couldn’t publish scheduled release", body: done.error ?? "The publish didn’t finish." });
+        notify({
+          tone: "danger",
+          // i18n: Toast title on Proof when Publish now on a scheduled release failed.
+          title: intl.formatMessage({ id: "yvyv08oh", defaultMessage: "Couldn’t publish scheduled release" }),
+          body: done.error ?? /* i18n: Toast body under “Couldn’t publish scheduled release”, when there is no reason to give. */ intl.formatMessage({ id: "r6z7kify", defaultMessage: "The publish didn’t finish." }),
+        });
       } else {
-        notify({ tone: "success", title: "Published", body: `“${done.message}” is live now.` });
+        notify({
+          tone: "success",
+          // i18n: Toast title after Publish now on a scheduled release went live.
+          title: intl.formatMessage({ id: "c4usgr6k", defaultMessage: "Published" }),
+          // i18n: Toast body after Publish now on a scheduled release. {note} is the release's note, as written.
+          body: intl.formatMessage({ id: "kpkym468", defaultMessage: "“{note}” is live now." }, { note: done.message }),
+        });
       }
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "danger", title: "Couldn’t publish scheduled release", body: shape.message, detail: shape.detail });
+      notify({ tone: "danger", title: /* i18n: Toast title on Proof when Publish now on a scheduled release failed. */ intl.formatMessage({ id: "p60gmwx8", defaultMessage: "Couldn’t publish scheduled release" }), body: shape.message, detail: shape.detail });
     } finally {
       setBusyAction(null);
     }
@@ -69,19 +82,26 @@ function ScheduleRow({
       void useChanges.getState().refresh();
       notify({
         tone: "success",
-        title: "Put back in Proof",
-        body: `“${item.message}” is back in Proof as pending changes.`,
+        // i18n: Toast title after a scheduled release was cancelled and its changes went back to waiting in Proof.
+        title: intl.formatMessage({ id: "aip5ns8j", defaultMessage: "Put back in Proof" }),
+        // i18n: Toast body under “Put back in Proof”. {note} is the release's note, as written.
+        body: intl.formatMessage({ id: "p25qnkhi", defaultMessage: "“{note}” is back in Proof as pending changes." }, { note: item.message }),
       });
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "danger", title: "Couldn’t cancel scheduled release", body: shape.message, detail: shape.detail });
+      notify({ tone: "danger", title: /* i18n: Toast title when putting a scheduled release back in Proof failed. */ intl.formatMessage({ id: "mqaueo3k", defaultMessage: "Couldn’t cancel scheduled release" }), body: shape.message, detail: shape.detail });
     } finally {
       setBusyAction(null);
     }
   };
 
   const badgeTone = item.state === "failed" ? "danger" : item.state === "publishing" ? "warning" : "accent";
-  const badgeLabel = item.state === "failed" ? "Failed" : item.state === "publishing" ? "Publishing…" : "Scheduled";
+  const badgeLabel =
+    item.state === "failed"
+      ? /* i18n: Chip on a scheduled release whose publish failed. Short. */ intl.formatMessage({ id: "lfnlfqa8", defaultMessage: "Failed" })
+      : item.state === "publishing"
+        ? /* i18n: Chip on a scheduled release while it publishes. Short. */ intl.formatMessage({ id: "k89ustbm", defaultMessage: "Publishing…" })
+        : /* i18n: Chip on a scheduled release waiting for its time. Short. */ intl.formatMessage({ id: "p0jqnxhd", defaultMessage: "Scheduled" });
 
   return (
     <li className="scheduled-item">
@@ -99,7 +119,7 @@ function ScheduleRow({
           <span>{item.author.name}</span>
           <span aria-hidden="true"> · </span>
           <button type="button" className="app-link-button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-            {count(item.files.length, "file")}
+            {/* i18n: Button on a scheduled release that shows or hides its files: how many it holds. */ intl.formatMessage({ id: "dyhdohoi", defaultMessage: "{count, plural, one {# file} other {# files}}" }, { count: item.files.length })}
           </button>
         </p>
         {item.error ? (
@@ -113,7 +133,13 @@ function ScheduleRow({
               <li key={file.path} className="g-mono">
                 <span>{fileName(file.path)}</span>{" "}
                 <span className="g-faint">{file.path}</span>{" "}
-                <span className="scheduled-item__file-status">({file.status})</span>
+                <span className="scheduled-item__file-status">
+                  {intl.formatMessage(
+                    // i18n: After a file's path in a scheduled release's list: whether the release adds, edits or deletes it. In parentheses.
+                    { id: "a9a7ec33", defaultMessage: "{status, select, added {(added)} modified {(modified)} other {(deleted)}}" },
+                    { status: file.status },
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -121,14 +147,30 @@ function ScheduleRow({
       </div>
       {mayPublish && item.state !== "publishing" ? (
         <div className="scheduled-item__actions">
-          <Button size="sm" variant="secondary" busy={busyAction === "run"} busyLabel="Publishing…" disabled={busyAction !== null} onClick={() => void runNow()}>
-            Publish now
+          <Button
+            size="sm"
+            variant="secondary"
+            busy={busyAction === "run"}
+            // i18n: The Publish now button on a scheduled release while it publishes. Short.
+            busyLabel={intl.formatMessage({ id: "f05euvdn", defaultMessage: "Publishing…" })}
+            disabled={busyAction !== null}
+            onClick={() => void runNow()}
+          >
+            {/* i18n: Button on a scheduled release that publishes it now instead of at its time. Short. */ intl.formatMessage({ id: "jpel37sd", defaultMessage: "Publish now" })}
           </Button>
           <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>
-            Reschedule
+            {/* i18n: Button on a scheduled release that opens a dialog to choose a new time. Short. */ intl.formatMessage({ id: "wji68q1t", defaultMessage: "Reschedule" })}
           </Button>
-          <Button size="sm" variant="quiet" busy={busyAction === "cancel"} busyLabel="Restoring…" disabled={busyAction !== null} onClick={() => void cancel()}>
-            Put back in Proof
+          <Button
+            size="sm"
+            variant="quiet"
+            busy={busyAction === "cancel"}
+            // i18n: The Put back in Proof button on a scheduled release while its changes go back. Short.
+            busyLabel={intl.formatMessage({ id: "jsy6nycp", defaultMessage: "Restoring…" })}
+            disabled={busyAction !== null}
+            onClick={() => void cancel()}
+          >
+            {/* i18n: Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short. */ intl.formatMessage({ id: "ocx0i5id", defaultMessage: "Put back in Proof" })}
           </Button>
         </div>
       ) : null}
@@ -137,6 +179,7 @@ function ScheduleRow({
 }
 
 export function ScheduledList({ siteId, compact = false }: { siteId: string; compact?: boolean }) {
+  const intl = useIntl();
   const schedules = useSchedules(siteId);
   const mayPublish = useMay()("POST /api/sites/:siteId/schedules");
   const upcoming = activeSchedules(schedules.data?.items);
@@ -170,12 +213,18 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
       setEditing(null);
       notify({
         tone: "success",
-        title: "Rescheduled",
-        body: `“${updated.message}” will go live ${formatScheduledTime(updated.scheduledAt, tz)}.`,
+        // i18n: Toast title after a scheduled release got a new time.
+        title: intl.formatMessage({ id: "v5sfczb8", defaultMessage: "Rescheduled" }),
+        body: intl.formatMessage(
+          /* i18n: Toast body under “Rescheduled”. {note} is the release's note, as written; {time} is its new day and time in the
+             viewer's own format, for example “Tue, Dec 2, 9:00 AM”. */
+          { id: "h2nd6y4b", defaultMessage: "“{note}” will go live {time}." },
+          { note: updated.message, time: formatScheduledTime(updated.scheduledAt, tz) },
+        ),
       });
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "danger", title: "Couldn’t reschedule", body: shape.message, detail: shape.detail });
+      notify({ tone: "danger", title: /* i18n: Toast title when giving a scheduled release a new time failed. */ intl.formatMessage({ id: "aeh6967f", defaultMessage: "Couldn’t reschedule" }), body: shape.message, detail: shape.detail });
     } finally {
       setSaving(false);
     }
@@ -185,12 +234,14 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
     <section className={compact ? "scheduled-panel scheduled-panel--compact" : "scheduled-panel"} aria-labelledby="scheduled-panel-title">
       <div className="scheduled-panel__head">
         <div>
-          <p className="g-eyebrow">Scheduled</p>
+          <p className="g-eyebrow">{/* i18n: Small label over the list of scheduled releases on Proof. Short. */ intl.formatMessage({ id: "bl3n0081", defaultMessage: "Scheduled" })}</p>
           <h2 id="scheduled-panel-title" className="scheduled-panel__title">
-            {count(upcoming.length, "scheduled release")}
+            {/* i18n: Heading of the list of scheduled releases on Proof: how many there are. */ intl.formatMessage({ id: "uxwy600s", defaultMessage: "{count, plural, one {# scheduled release} other {# scheduled releases}}" }, { count: upcoming.length })}
           </h2>
         </div>
-        <p className="scheduled-panel__hint">Held safely outside your draft until their publish time arrives.</p>
+        <p className="scheduled-panel__hint">
+          {/* i18n: Beside the heading of the scheduled releases on Proof. The draft is the changes not yet published. */ intl.formatMessage({ id: "v5q806yv", defaultMessage: "Held safely outside your draft until their publish time arrives." })}
+        </p>
       </div>
       <ul className="scheduled-panel__list">
         {upcoming.map((item) => (
@@ -200,33 +251,46 @@ export function ScheduledList({ siteId, compact = false }: { siteId: string; com
       <Dialog
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title="Reschedule release"
+        // i18n: Title of the dialog that gives a scheduled release a new time.
+        title={intl.formatMessage({ id: "actd922x", defaultMessage: "Reschedule release" })}
         size="sm"
         dismissible={!saving}
         footer={
           <>
             <Button variant="secondary" onClick={() => setEditing(null)} disabled={saving}>
-              Cancel
+              {/* i18n: Cancel button of the Reschedule release dialog. Short. */ intl.formatMessage({ id: "m3igveof", defaultMessage: "Cancel" })}
             </Button>
-            <Button variant="primary" busy={saving} busyLabel="Saving…" disabled={!isFuture} onClick={() => void saveReschedule()}>
-              Save new time
+            <Button
+              variant="primary"
+              busy={saving}
+              // i18n: The Save new time button while it saves. Short.
+              busyLabel={intl.formatMessage({ id: "hi0zf5kl", defaultMessage: "Saving…" })}
+              disabled={!isFuture}
+              onClick={() => void saveReschedule()}
+            >
+              {/* i18n: Confirm button of the Reschedule release dialog. Short. */ intl.formatMessage({ id: "l39jcwjt", defaultMessage: "Save new time" })}
             </Button>
           </>
         }
       >
         <div className="publish-schedule">
           <div className="publish-schedule__grid">
-            <Field label="Publish date">
+            <Field label={/* i18n: Label of the date field in the Reschedule release dialog. Short. */ intl.formatMessage({ id: "yr6825x3", defaultMessage: "Publish date" })}>
               <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
             </Field>
-            <Field label="Publish time">
+            <Field label={/* i18n: Label of the time field in the Reschedule release dialog. Short. */ intl.formatMessage({ id: "sdnb9l2n", defaultMessage: "Publish time" })}>
               <Input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
             </Field>
           </div>
           <p className={isFuture ? "publish-schedule__summary" : "publish-schedule__summary publish-schedule__summary--error"}>
             {nextIso && isFuture
-              ? `Goes live ${formatScheduledTime(nextIso, tz)} · ${tz}`
-              : "Choose a date and time in the future."}
+              ? intl.formatMessage(
+                  /* i18n: Under the date and time fields of the Reschedule release dialog. {time} is the chosen day and time in the viewer's
+                     own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”. */
+                  { id: "psat4kjt", defaultMessage: "Goes live {time} · {timeZone}" },
+                  { time: formatScheduledTime(nextIso, tz), timeZone: tz },
+                )
+              : /* i18n: Under the date and time fields of the Reschedule release dialog, when the chosen time has passed. */ intl.formatMessage({ id: "q614ixy6", defaultMessage: "Choose a date and time in the future." })}
           </p>
         </div>
       </Dialog>

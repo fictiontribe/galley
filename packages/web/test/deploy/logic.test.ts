@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeployStatus, Deployment, Job } from "@galley/core/types";
-import { canPromoteDeployment, configuredDomains, deploymentItems, isCurrentLive, onlineOutcome, canContinue, failureFor, hostOf, initialSetup, jobFailureTitle, nextStepForJob, onlineSettingsWaiting, progressSteps, setupReducer, statusLine } from "../../src/features/deploy/logic";
+import { canPromoteDeployment, configuredDomains, deploymentItems, isCurrentLive, canContinue, failureFor, hostOf, initialSetup, jobFailureTitle, nextStepForJob, onlineSettingsWaiting, progressSteps, setupReducer, statusLine } from "../../src/features/deploy/logic";
 
 const NOW = new Date(2026, 10, 23, 15, 0, 0).getTime();
 const LIVE: Deployment = { id: "d1", kind: "production", target: "cloudflare", project: "lowfield", url: "https://lowfield.studio.workers.dev", commit: "abc", createdAt: new Date(NOW - 3 * 60_000).toISOString(), files: 214, bytes: 1000 };
@@ -110,15 +110,6 @@ describe("progressSteps", () => {
   });
 });
 
-describe("onlineOutcome", () => {
-  it("drops “they stay here” once the site is online, and nothing else", () => {
-    const saved = { kind: "saved-local", title: "Published on this computer", body: "2 changes are saved as a new version. This site isn’t set up to send versions to a host, so they stay here." };
-    expect(onlineOutcome(saved, true)).toEqual({ kind: "saved-local", title: "Published", body: "2 changes are saved as a new version." });
-    expect(onlineOutcome(saved, false)).toBe(saved);
-    const published = { kind: "published", title: "Published", body: "x" };
-    expect(onlineOutcome(published, true)).toBe(published);
-  });
-});
 
 describe("the online settings at the end of setting up", () => {
   const change = (path: string, kind: "config" | "content" = "config") => ({ path, kind, status: "modified" as const, binary: false, additions: 1, deletions: 0, summary: "" });

@@ -803,6 +803,8 @@ export interface PublishResult {
   pushError?: string;
   pullRequestUrl?: string;
   error?: string;
+  /** Why it didn't publish, for code to act on: "nothing" when nothing differs from what is published. `error` says it in the person's language. */
+  reason?: "nothing";
   /** Technical detail behind `error`/`pushError` (a failing check's output, the code host's reply) — for an expandable "details" view. */
   detail?: string;
   /** What plugins' publish checks warned about. The publish went ahead regardless. */
@@ -1473,6 +1475,8 @@ export interface Job {
   reason?: string;
   /** A deploy job's aim: a preview link, or the live site. */
   intent?: "preview" | "production";
+  /** Started by the app on its own (a publish put live by itself), not by a person's click. */
+  automatic?: true;
 }
 
 // ─────────────────────────────────────────────────────────────── sites

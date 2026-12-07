@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, Field, FieldType } from "@galley/core/types";
-import { HIDE_FROM_SEARCH, splitSharing } from "@/features/content/form/sharing";
+import { splitSharing } from "@/features/content/form/sharing";
 import { keyAddsToLabel } from "@/features/content/fields/common";
 
 const field = (key: string, type: FieldType = "string", extra: Partial<Field> = {}): Field => ({ key, label: key.charAt(0).toUpperCase() + key.slice(1), type, required: false, source: "schema", ...extra });
 const pages = { id: "pages", titleField: "title" } as Collection;
+const HIDE_FROM_SEARCH = "Hide from search engines";
 
 const sectionsPage = [field("title"), field("description", "text"), field("image", "image"), field("imageAlt"), field("noindex", "boolean"), field("sections", "blocks")];
 

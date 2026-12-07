@@ -6,8 +6,10 @@
  */
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useIntl } from "react-intl";
 import { errorShape } from "@/lib/api";
 import { useServerEvent } from "@/lib/events";
+import { currentIntl } from "@/lib/intl";
 import { notify } from "@/lib/stores/toasts";
 import { useChrome } from "@/app/chrome";
 import { useMay } from "@/lib/may";
@@ -34,21 +36,42 @@ function useFinishToasts(siteId: string) {
     const job = event.job;
     if ((job.kind !== "deploy" && job.kind !== "domain") || job.siteId !== siteId || job.state === "running") return;
     const ui = useDeployUi.getState();
+    const intl = currentIntl();
     if (job.kind === "domain") {
       if (ui.domain) return;
-      if (job.state === "done") notify({ tone: job.url ? "success" : "neutral", title: job.url ? `${hostOf(job.url)} answers` : "One DNS record to go", body: job.url ? "It’s the site’s live address now." : job.detail });
-      else notify({ tone: "danger", title: "Couldn’t use that address", body: job.detail, detail: job.output });
+      if (job.state === "done") {
+        notify({
+          tone: job.url ? "success" : "neutral",
+          title: job.url
+            ? /* i18n: Toast title when the person's own domain started answering for the site. {host} is that domain (www.example.com). */ intl.formatMessage({ id: "g30evdb7", defaultMessage: "{host} answers" }, { host: hostOf(job.url) })
+            : /* i18n: Toast title when a domain needs one DNS record the person creates at their DNS provider before it works. */ intl.formatMessage({ id: "qa25gbjl", defaultMessage: "One DNS record to go" }),
+          body: job.url ? /* i18n: Under “{host} answers”: the domain is now the site's live address. */ intl.formatMessage({ id: "u62bow63", defaultMessage: "It’s the site’s live address now." }) : job.detail,
+        });
+      } else {
+        notify({
+          tone: "danger",
+          // i18n: Toast title when setting up the person's own domain for the site failed.
+          title: intl.formatMessage({ id: "r2f685i6", defaultMessage: "Couldn’t use that address" }),
+          body: job.detail,
+          detail: job.output,
+        });
+      }
       return;
     }
     // An open dialog (setup, share, or the Publish dialog's result) is already showing this job.
     if (ui.setup.open || ui.share || useChrome.getState().publishOpen) return;
     if (job.state === "done" && job.url) {
-      const preview = job.label.startsWith("Making");
+      const preview = job.intent === "preview";
+      const host = hostOf(job.url);
       notify({
         tone: "success",
-        title: preview ? "Preview ready" : "Live",
-        body: preview ? `The preview is at ${hostOf(job.url)}. It shows unpublished changes.` : `The published version is online at ${hostOf(job.url)}.`,
-        action: { label: "Open", onClick: () => window.open(job.url, "_blank", "noopener") },
+        title: preview
+          ? /* i18n: Toast title when a preview link is ready. Short. */ intl.formatMessage({ id: "ereftd52", defaultMessage: "Preview ready" })
+          : /* i18n: Toast title when the published version is on the live site. Short. */ intl.formatMessage({ id: "kvdwa3pf", defaultMessage: "Live" }),
+        body: preview
+          ? /* i18n: Under “Preview ready”. {host} is the preview link's address. */ intl.formatMessage({ id: "noy20m5r", defaultMessage: "The preview is at {host}. It shows unpublished changes." }, { host })
+          : /* i18n: Under the toast title “Live”. {host} is the site's live address. */ intl.formatMessage({ id: "aqbanm7a", defaultMessage: "The published version is online at {host}." }, { host }),
+        action: { label: /* i18n: Toast button that opens the preview link or live site in a new tab. Short. */ intl.formatMessage({ id: "dydiqyb3", defaultMessage: "Open" }), onClick: () => window.open(job.url, "_blank", "noopener") },
       });
     } else if (job.state === "error") {
       notify({ tone: "danger", title: jobFailureTitle(job), body: job.detail, detail: job.output });
@@ -57,6 +80,7 @@ function useFinishToasts(siteId: string) {
 }
 
 export function DeployStatusItem({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const status = useDeployStatus(siteId);
   const statusNow = statusLine(status.data, status.job);
   const [starting, setStarting] = useState(false);
@@ -99,7 +123,7 @@ export function DeployStatusItem({ siteId }: { siteId: string }) {
             <>
               <span aria-hidden="true">·</span>
               <button type="button" className="app-link-button app-status__action" disabled={starting} onClick={act}>
-                {starting ? "Starting…" : line.action.label}
+                {starting ? /* i18n: Status bar button while putting the site live is starting. Short. */ intl.formatMessage({ id: "iyvjuavh", defaultMessage: "Starting…" }) : line.action.label}
               </button>
             </>
           ) : null}

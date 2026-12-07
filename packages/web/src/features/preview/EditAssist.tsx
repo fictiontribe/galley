@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import type { OverlayRect, SourceMatch } from "@galley/core/types";
 import { MediaPicker } from "@/features/media/MediaPicker";
 import { useSite } from "@/lib/stores/site";
@@ -42,6 +43,7 @@ function anchorStyle(frame: HTMLIFrameElement | null, rect: OverlayRect | null):
 }
 
 function StoredEditor({ match, label, error, onSave, onClose }: { match: SourceMatch; label: string; error?: string; onSave: (value: string) => Promise<void>; onClose: () => void }) {
+  const intl = useIntl();
   const [value, setValue] = useState(match.value);
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -73,7 +75,12 @@ function StoredEditor({ match, label, error, onSave, onClose }: { match: SourceM
       />
       <p className="preview-assist__note">
         <ProofMark kind="pilcrow" />
-        <span>This text carries formatting the page doesn’t show, like emphasis or a link, so you’re editing it as it’s stored. Keep the marks where you want them.</span>
+        <span>
+          {/* i18n: Note in the click-to-edit popover over the page, when the clicked text is edited as stored (with its formatting marks, such as ** or links). */ intl.formatMessage({
+            id: "w64fqy5w",
+            defaultMessage: "This text carries formatting the page doesn’t show, like emphasis or a link, so you’re editing it as it’s stored. Keep the marks where you want them.",
+          })}
+        </span>
       </p>
       {error ? (
         <p className="g-error-text" role="alert">
@@ -83,10 +90,18 @@ function StoredEditor({ match, label, error, onSave, onClose }: { match: SourceM
       ) : null}
       <div className="preview-assist__actions">
         <Button type="button" variant="quiet" size="sm" onClick={onClose}>
-          Leave as is
+          {/* i18n: Button in the click-to-edit popover that closes it without saving. Short. */ intl.formatMessage({ id: "yftvb02x", defaultMessage: "Leave as is" })}
         </Button>
-        <Button type="submit" variant="secondary" size="sm" busy={busy} busyLabel="Saving…" disabled={value === match.value}>
-          Save
+        <Button
+          type="submit"
+          variant="secondary"
+          size="sm"
+          busy={busy}
+          // i18n: The Save button of the click-to-edit popover while it saves. Short.
+          busyLabel={intl.formatMessage({ id: "v645m39r", defaultMessage: "Saving…" })}
+          disabled={value === match.value}
+        >
+          {/* i18n: Button in the click-to-edit popover that saves the edited text. Short. */ intl.formatMessage({ id: "cxifbo6g", defaultMessage: "Save" })}
         </Button>
       </div>
     </form>
@@ -95,6 +110,7 @@ function StoredEditor({ match, label, error, onSave, onClose }: { match: SourceM
 
 /** The popovers of click to edit: edit as stored, choose a place, design text, which image. */
 export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onChoose, onChooseSpot, onPickImage, onAsk, onShowForm }: EditAssistProps) {
+  const intl = useIntl();
   const collections = useSite((s) => s.detail?.model.collections);
   const rect = "rect" in assist ? assist.rect : null;
   const anchor = useRef<HTMLDivElement>(null);
@@ -104,10 +120,12 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
     onClose();
     frame.current?.focus();
   };
+  // i18n: Button that closes a click-to-edit popover over the page. Short.
+  const closeLabel = intl.formatMessage({ id: "hb7ao35u", defaultMessage: "Close" });
   const closeButton = (
     <div className="preview-assist__actions">
       <Button variant="quiet" size="sm" onClick={close}>
-        Close
+        {closeLabel}
       </Button>
     </div>
   );
@@ -119,7 +137,9 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
       case "choose":
         return (
           <div className="preview-assist">
-            <p className="preview-assist__title">Which one did you mean?</p>
+            <p className="preview-assist__title">
+              {/* i18n: Heading of the click-to-edit popover when the clicked text is stored in several places; a list of those places follows. */ intl.formatMessage({ id: "wfur52r2", defaultMessage: "Which one did you mean?" })}
+            </p>
             <p className="preview-assist__text">{assist.reason}</p>
             <ul className="preview-assist__choices">
               {assist.matches.map((match) => (
@@ -127,7 +147,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
                   <button type="button" className="preview-assist__choice" onClick={() => onChoose(match)}>
                     {/* With each section's place, so two buttons that say the same thing can be told apart. */}
                     <span>{label(match, true)}</span>
-                    {!match.editable || match.location.kind === "source" ? <span className="g-faint"> · part of the design</span> : null}
+                    {!match.editable || match.location.kind === "source" ? <span className="g-faint"> · {/* i18n: After a place in the click-to-edit list of places, when that one is written into the site's code rather than its content. */ intl.formatMessage({ id: "o12kxg1o", defaultMessage: "part of the design" })}</span> : null}
                   </button>
                 </li>
               ))}
@@ -138,11 +158,19 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
       case "design":
         return (
           <div className="preview-assist">
-            <p className="preview-assist__title">This text is part of the site’s design.</p>
-            <p className="preview-assist__text">{assist.reason} The assistant can change it for you.</p>
+            <p className="preview-assist__title">
+              {/* i18n: Heading of the click-to-edit popover when the clicked text is written into the site's code, not its content. */ intl.formatMessage({ id: "tjzns2jp", defaultMessage: "This text is part of the site’s design." })}
+            </p>
+            <p className="preview-assist__text">
+              {intl.formatMessage(
+                /* i18n: Under “This text is part of the site’s design.” in the click-to-edit popover. {reason} is a sentence of its own saying why it can't be edited here. The assistant is the AI chat. */
+                { id: "dt3w4cnt", defaultMessage: "{reason} The assistant can change it for you." },
+                { reason: assist.reason },
+              )}
+            </p>
             <div className="preview-assist__actions">
               <Button variant="quiet" size="sm" onClick={onClose}>
-                Close
+                {closeLabel}
               </Button>
               {onAsk ? (
                 <Button
@@ -155,7 +183,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
                     onClose();
                   }}
                 >
-                  Ask the assistant to change it
+                  {/* i18n: Button in the click-to-edit popover that hands the clicked text to the AI chat to change. */ intl.formatMessage({ id: "ef45buiz", defaultMessage: "Ask the assistant to change it" })}
                 </Button>
               ) : null}
             </div>
@@ -164,13 +192,18 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
       case "image-unknown":
         return (
           <div className="preview-assist">
-            <p className="preview-assist__title">This image can’t be swapped by clicking.</p>
+            <p className="preview-assist__title">
+              {/* i18n: Heading of the click-to-edit popover when the clicked image isn't one of the page's image fields. */ intl.formatMessage({ id: "ejlsqw1k", defaultMessage: "This image can’t be swapped by clicking." })}
+            </p>
             <p className="preview-assist__text">
-              It isn’t one of this page’s own image fields. If it belongs to a section, change it in the form, in that section’s image field. Otherwise it’s part of the design, and the assistant can change it.
+              {/* i18n: Under “This image can’t be swapped by clicking.” The form is the page's form beside the preview; the assistant is the AI chat. */ intl.formatMessage({
+                id: "a6fk0o5t",
+                defaultMessage: "It isn’t one of this page’s own image fields. If it belongs to a section, change it in the form, in that section’s image field. Otherwise it’s part of the design, and the assistant can change it.",
+              })}
             </p>
             <div className="preview-assist__actions">
               <Button variant="quiet" size="sm" onClick={onClose}>
-                Close
+                {closeLabel}
               </Button>
               {onShowForm ? (
                 <Button
@@ -183,7 +216,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
                     onClose();
                   }}
                 >
-                  Show the form
+                  {/* i18n: Button in the click-to-edit popover for an image: shows the page's form beside the preview. Short. */ intl.formatMessage({ id: "d69hs331", defaultMessage: "Show the form" })}
                 </Button>
               ) : null}
               {onAsk ? (
@@ -196,7 +229,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
                     onClose();
                   }}
                 >
-                  Ask the assistant
+                  {/* i18n: Button in the click-to-edit popover for an image: hands it to the AI chat to change. Short. */ intl.formatMessage({ id: "z22cg7us", defaultMessage: "Ask the assistant" })}
                 </Button>
               ) : null}
             </div>
@@ -206,7 +239,9 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
         if (assist.chosen) return null;
         return (
           <div className="preview-assist">
-            <p className="preview-assist__title">This image is used in more than one place.</p>
+            <p className="preview-assist__title">
+              {/* i18n: Heading of the click-to-edit popover when the clicked image fills several fields of the page; a list of them follows. */ intl.formatMessage({ id: "b0fzbc7n", defaultMessage: "This image is used in more than one place." })}
+            </p>
             <ul className="preview-assist__choices">
               {assist.spots.map((spot) => (
                 <li key={JSON.stringify(spot.path)}>
@@ -227,7 +262,7 @@ export function EditAssist({ siteId, assist, frame, onClose, onSaveStored, onCho
   return (
     <>
       <div ref={anchor} className="preview-anchor" style={anchorStyle(frame.current, rect)} aria-hidden="true" />
-      <Popover open={surface !== null} onClose={close} anchor={anchor} placement="bottom-start" role="dialog" aria-label="Edit on the page" className="preview-assist-surface">
+      <Popover open={surface !== null} onClose={close} anchor={anchor} placement="bottom-start" role="dialog" aria-label={/* i18n: Screen reader name of the click-to-edit popover over the preview. */ intl.formatMessage({ id: "yc80z4ds", defaultMessage: "Edit on the page" })} className="preview-assist-surface">
         {surface}
       </Popover>
       {assist.kind === "image" ? <MediaPicker siteId={siteId} open={assist.chosen !== null} onClose={onClose} onPick={(url) => void onPickImage(url)} /> : null}

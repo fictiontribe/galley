@@ -524,7 +524,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       },
     };
 
-    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
+    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", ...(start.auto ? { automatic: true as const } : {}), detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
     lastJob.set(site.id, job.id);
     const done = execute(site, config, start, job).then(
       (record) => {
