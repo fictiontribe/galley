@@ -2,6 +2,7 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import {
   createPeople,
   INSTALL_SCHEMA_VERSION,
@@ -252,7 +253,7 @@ describe("custom roles and sidebar preferences in install.people", () => {
     await people.change(owner.id, joined.account.id, { customRoleId: customOwnerRole.id });
     expect(people.get(joined.account.id)?.role).toBe("owner");
     await people.change(joined.account.id, owner.id, { disabled: true });
-    await expect(people.updateRole(joined.account.id, customOwnerRole.id, { baseRole: "editor" })).rejects.toThrow(LAST_OWNER);
+    await expect(people.updateRole(joined.account.id, customOwnerRole.id, { baseRole: "editor" })).rejects.toThrow(englishOf(LAST_OWNER));
     // Re-enable Sam so we can test deleteRole cleanly.
     await people.change(joined.account.id, owner.id, { disabled: false });
 
