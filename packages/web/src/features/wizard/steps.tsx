@@ -5,7 +5,7 @@ import { joinWords } from "@/lib/format";
 import type { QueryResult } from "@/lib/query";
 import { ErrorState, Field, IconButton, Input, ProofMark, Skeleton, Textarea, cx } from "@/ui";
 import { SettingsLink } from "@/features/accounts/SettingsLink";
-import { DEFAULT_COLOR, MAX_PAGES, TONES, addPage, isHexColor, type BriefDraft } from "./brief";
+import { DEFAULT_COLOR, MAX_PAGES, addPage, isHexColor, tones, type BriefDraft } from "./brief";
 
 interface StepProps {
   draft: BriefDraft;
@@ -193,7 +193,7 @@ export function StyleStep({ draft, update, heading }: StepProps) {
       />
       <Field label={/* i18n: Label of the row of tone choices (chips) in the new-site steps. */ intl.formatMessage({ id: "xmpfl0er", defaultMessage: "Tone of voice" })} group>
         <div className="g-quick-replies wizard-tones">
-          {TONES.map((tone) => (
+          {tones().map((tone) => (
             <button key={tone} type="button" className="g-chip" aria-pressed={draft.tone === tone} onClick={() => update({ tone: draft.tone === tone ? "" : tone })}>
               {draft.tone === tone ? <ProofMark kind="caret" tone="insert" /> : null}
               {tone}

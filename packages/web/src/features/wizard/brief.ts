@@ -5,7 +5,7 @@
  */
 import type { SiteBrief } from "@galley/core/types";
 import { joinWords } from "@/lib/format";
-import { currentIntl } from "@/lib/intl";
+import { currentIntl, message } from "@/lib/intl";
 
 export interface BriefDraft {
   name: string;
@@ -37,13 +37,49 @@ export function stepsFor(draft: Pick<BriefDraft, "fromWordPress">, keyReady: boo
   return STEPS;
 }
 
-export const DEFAULT_PAGES = ["Home", "About", "Services", "Contact"];
-export const TONES = ["Warm and plain", "Confident and direct", "Calm and expert", "Friendly and playful"];
+const DEFAULT_PAGE_NAMES = [
+  /* i18n: One of the pages a new site starts with: its front page. The new-site steps list these pages,
+     and the person can remove them or add others. They become the names of the site's own pages (in its
+     navigation, and in the brief the assistant builds from), so use the words a small organization's
+     site would use. */
+  message({ id: "g2p2pq5i", defaultMessage: "Home" }),
+  // i18n: One of the pages a new site starts with: about the organization (the site's own page name). See the note on Home.
+  message({ id: "qb8tdqnv", defaultMessage: "About" }),
+  // i18n: One of the pages a new site starts with: what the organization offers (the site's own page name). See the note on Home.
+  message({ id: "ew9wh7ny", defaultMessage: "Services" }),
+  // i18n: One of the pages a new site starts with: how to get in touch (the site's own page name). See the note on Home.
+  message({ id: "x4v016e7", defaultMessage: "Contact" }),
+];
+
+const TONE_NAMES = [
+  /* i18n: A tone-of-voice choice in the new-site steps (a chip). The one chosen goes into the brief the
+     assistant builds the site from, as the tone its words should have. Keep it short. */
+  message({ id: "vmscav9t", defaultMessage: "Warm and plain" }),
+  // i18n: A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.
+  message({ id: "g9fy01ij", defaultMessage: "Confident and direct" }),
+  // i18n: A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.
+  message({ id: "wos6p2xu", defaultMessage: "Calm and expert" }),
+  // i18n: A tone-of-voice choice in the new-site steps (a chip). See the note on “Warm and plain”.
+  message({ id: "felah9b5", defaultMessage: "Friendly and playful" }),
+];
+
+/** The pages a new brief starts with, named in the language showing: they become the site's own page names. */
+export function defaultPages(): string[] {
+  const intl = currentIntl();
+  return DEFAULT_PAGE_NAMES.map((name) => intl.formatMessage(name));
+}
+
+/** The tones offered, in the language showing; the one chosen goes into the brief as it reads. */
+export function tones(): string[] {
+  const intl = currentIntl();
+  return TONE_NAMES.map((tone) => intl.formatMessage(tone));
+}
+
 export const DEFAULT_COLOR = "#2F5D50";
 export const MAX_PAGES = 12;
 
 export function emptyDraft(starter = ""): BriefDraft {
-  return { name: "", starter, description: "", audience: "", tone: "", pages: [...DEFAULT_PAGES], brandColor: DEFAULT_COLOR, notes: "" };
+  return { name: "", starter, description: "", audience: "", tone: "", pages: defaultPages(), brandColor: DEFAULT_COLOR, notes: "" };
 }
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -90,7 +126,15 @@ export function toBrief(draft: BriefDraft): SiteBrief {
   return brief;
 }
 
-/** The short line the chat shows as the person's first message. */
+/** The short line the chat shows as the person's first message, in their language. */
 export function briefMessage(brief: SiteBrief): string {
-  return brief.pages?.length ? `Build the site from my brief: ${joinWords(brief.pages)}.` : "Build the site from my brief.";
+  const intl = currentIntl();
+  return brief.pages?.length
+    ? intl.formatMessage(
+        /* i18n: The person's first message to the assistant when it starts building a new site, in their
+           own voice. {pages} lists the pages they asked for, such as “Home, About, Services, and Contact”. */
+        { id: "eozq1mx6", defaultMessage: "Build the site from my brief: {pages}." },
+        { pages: joinWords(brief.pages) },
+      )
+    : /* i18n: The person's first message to the assistant when it starts building a new site, in their own voice (no pages listed). */ intl.formatMessage({ id: "wn37tazm", defaultMessage: "Build the site from my brief." });
 }
