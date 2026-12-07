@@ -66,7 +66,7 @@ const testCatalogs = new Map<AppLanguage, unknown>();
  * src/locales, in the file's own shape (null: as if it had none). Forgets
  * what was loaded for it before, so the next `showLanguage` reads this.
  */
-export function setCatalogForTests(language: AppLanguage, file: unknown): void {
+export function setCatalogForTests(language: Exclude<AppLanguage, typeof SOURCE_LANGUAGE>, file: unknown): void {
   testCatalogs.set(language, file);
   ready.delete(language);
   loading.delete(language);

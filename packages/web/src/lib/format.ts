@@ -1,9 +1,22 @@
 /**
  * Formatting for people: times, sizes, counts and paths, per voice.md
  * ("2 min ago", "yesterday", "12 Mar, 14:05"; digits; correct plurals).
+ *
+ * In English (and the pseudo-language, which is English underneath) these
+ * keep the voice guide's own wording, with dates and numbers in the
+ * viewer's locale as they always were. In any other language the app is
+ * shown in, Intl says it that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { Collection } from "@galley/core/types";
+import { currentIntl, currentLanguage } from "./intl";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
+
+/** The app is showing English words (the pseudo-language included): the voice guide's wording applies. */
+function inEnglish(): boolean {
+  const language = currentLanguage();
+  return language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE;
+}
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -19,13 +32,23 @@ function sameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-/** "12 Mar, 14:05" in the viewer's locale and clock; the year is added when it isn't this year. */
+/**
+ * "12 Mar, 14:05" in the viewer's locale and clock; the year is added when it
+ * isn't this year. In another language, that language's own way of writing
+ * a day and a time ("12 мар., 14:05", "3月12日 14:05").
+ */
 export function absoluteTime(value: number | string | Date, locale?: string, now: number = Date.now()): string {
   const date = new Date(toMs(value));
   const thisYear = date.getFullYear() === new Date(now).getFullYear();
-  const day = date.toLocaleDateString(locale, { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) });
-  const time = date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
-  return `${day}, ${time}`;
+  const day: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) };
+  const time: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+  if (!inEnglish()) return locale ? new Intl.DateTimeFormat(locale, { ...day, ...time }).format(date) : currentIntl().formatDate(date, { ...day, ...time });
+  return `${date.toLocaleDateString(locale, day)}, ${date.toLocaleTimeString(locale, time)}`;
+}
+
+/** "2 мин. назад", "вчера": the app's language's own short words for a time just past. */
+function pastIn(value: number, unit: Intl.RelativeTimeFormatUnit): string {
+  return currentIntl().formatRelativeTime(-value, unit, { numeric: "auto", style: "short" });
 }
 
 /** "just now", "2 min ago", "3 h ago", "yesterday", "4 days ago", then absolute after a week. */
@@ -34,30 +57,48 @@ export function relativeTime(value: number | string | Date, now: number = Date.n
   if (Number.isNaN(ms)) return "";
   const diff = now - ms;
   if (diff < 0) return absoluteTime(ms, locale, now);
-  if (diff < 45_000) return "just now";
-  if (diff < HOUR) return `${Math.max(1, Math.round(diff / MINUTE))} min ago`;
+  const english = inEnglish();
+  if (diff < 45_000) return english ? "just now" : pastIn(0, "second");
+  if (diff < HOUR) {
+    const minutes = Math.max(1, Math.round(diff / MINUTE));
+    return english ? `${minutes} min ago` : pastIn(minutes, "minute");
+  }
   const date = new Date(ms);
   const today = new Date(now);
-  if (diff < DAY && sameDay(date, today)) return `${Math.round(diff / HOUR)} h ago`;
+  if (diff < DAY && sameDay(date, today)) {
+    const hours = Math.round(diff / HOUR);
+    return english ? `${hours} h ago` : pastIn(hours, "hour");
+  }
   const yesterday = new Date(now - DAY);
-  if (sameDay(date, yesterday)) return "yesterday";
-  if (diff < 7 * DAY) return `${Math.max(2, Math.round(diff / DAY))} days ago`;
+  if (sameDay(date, yesterday)) return english ? "yesterday" : pastIn(1, "day");
+  if (diff < 7 * DAY) {
+    const days = Math.max(2, Math.round(diff / DAY));
+    return english ? `${days} days ago` : pastIn(days, "day");
+  }
   return absoluteTime(ms, locale, now);
 }
 
-/** "214 KB", "1.6 MB". Uses 1024 steps, like file browsers. */
+const SIZE_UNITS = [
+  { symbol: "KB", unit: "kilobyte" },
+  { symbol: "MB", unit: "megabyte" },
+  { symbol: "GB", unit: "gigabyte" },
+  { symbol: "TB", unit: "terabyte" },
+] as const;
+
+/** "214 KB", "1.6 MB" ("214 КБ" in Russian). Uses 1024 steps, like file browsers. */
 export function bytes(size: number): string {
   if (!Number.isFinite(size) || size < 0) return "";
-  if (size < 1024) return `${size} B`;
-  const units = ["KB", "MB", "GB", "TB"];
+  const english = inEnglish();
+  if (size < 1024) return english ? `${size} B` : currentIntl().formatNumber(size, { style: "unit", unit: "byte", unitDisplay: "short" });
   let value = size / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
+  let step = 0;
+  while (value >= 1024 && step < SIZE_UNITS.length - 1) {
     value /= 1024;
-    unit++;
+    step++;
   }
   const rounded = value >= 100 ? Math.round(value) : Math.round(value * 10) / 10;
-  return `${rounded} ${units[unit]}`;
+  const { symbol, unit } = SIZE_UNITS[step] ?? SIZE_UNITS[0];
+  return english ? `${rounded} ${symbol}` : currentIntl().formatNumber(rounded, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 1 });
 }
 
 /** Image facts as the specimen shows them: "1600 × 900 · 214 KB" (size alone when dimensions are unknown). */
@@ -95,6 +136,10 @@ const SAME = new Set(["news", "series", "species", "sheep", "fish", "data", "med
  * The plural of a noun by English rules — "story" → "stories", "box" →
  * "boxes", "person" → "people" — changing only its last word ("team member"
  * → "team members") and keeping that word's capital.
+ *
+ * @deprecated English only. Write the count into the sentence as an ICU
+ * plural message instead (`{count, plural, one {# story} other {# stories}}`),
+ * so each language can say it its own way.
  */
 export function plural(noun: string): string {
   const match = /^(.*?)([A-Za-z]+)([^A-Za-z]*)$/.exec(noun);
@@ -113,9 +158,16 @@ export function plural(noun: string): string {
   return `${lead}${capital(out)}${tail}`;
 }
 
-/** "1 change", "3 changes", "4 stories", "0 changes". Pass the plural when English rules can't know it. */
+/**
+ * "1 change", "3 changes", "4 stories", "0 changes". Pass the plural when English rules can't know it.
+ *
+ * @deprecated English nouns only. Write the count into the whole sentence as
+ * an ICU plural message instead (`{count, plural, one {# change} other {# changes}}`),
+ * as each area's text moves into the catalogs.
+ */
 export function count(n: number, singular: string, pluralForm: string = plural(singular)): string {
-  return `${n.toLocaleString()} ${n === 1 ? singular : pluralForm}`;
+  // The viewer's own locale for the number while the app is in English, as it always was.
+  return `${n.toLocaleString(inEnglish() ? undefined : currentLanguage())} ${n === 1 ? singular : pluralForm}`;
 }
 
 /**
@@ -133,22 +185,28 @@ export function collectionNouns(collection: { label: string; singular: string })
   return { one, many: labelIsPlural ? label : plural(one) };
 }
 
-/** "Home page, About page and one image" — a list joined the way people say it. */
-export function joinWords(items: string[], conjunction = "and"): string {
+/** "Home page, About page and one image" — a list joined the way people say it, in the app's language ("A, B и C"). */
+export function joinWords(items: string[], conjunction: "and" | "or" = "and"): string {
+  if (!inEnglish()) return currentIntl().formatList(items, { type: conjunction === "or" ? "disjunction" : "conjunction" });
   if (items.length <= 1) return items[0] ?? "";
   if (items.length === 2) return `${items[0]} ${conjunction} ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
-/** US dollars for usage: "$0.42", "$12.30", "<$0.01". */
+/** US dollars for usage: "$0.42", "$12.30", "<$0.01" ("12,30 $" in Russian). */
 export function money(value: number | null): string {
   if (value === null) return "—";
+  if (!inEnglish()) {
+    const usd = (amount: number) => currentIntl().formatNumber(amount, { style: "currency", currency: "USD" });
+    return value > 0 && value < 0.01 ? `<${usd(0.01)}` : usd(value);
+  }
   if (value > 0 && value < 0.01) return "<$0.01";
   return `$${value.toFixed(2)}`;
 }
 
-/** "12,400" or "1.2 M" for token counts. */
+/** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */
 export function compactNumber(value: number): string {
+  if (!inEnglish()) return currentIntl().formatNumber(value, value < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 });
   if (value < 10_000) return value.toLocaleString();
   if (value < 1_000_000) return `${Math.round(value / 100) / 10} k`;
   return `${Math.round(value / 100_000) / 10} M`;
