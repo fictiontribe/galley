@@ -64,7 +64,8 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
   const rows: Row[] = useMemo(() => {
     if (query.trim()) return rankSites(all, query, groupList).map((site) => ({ site, section: /* i18n-ignore: a row key, never shown */ "Matches" }));
     return switcherSections(all, groupList).flatMap((section) => section.sites.map((site) => ({ site, section: section.label })));
-  }, [all, groupList, query]);
+    // The section names are words in the language showing: a new language names them again.
+  }, [all, groupList, query, intl]);
   const shortcuts = useMemo(() => shortcutSites(all), [all]);
   const attention = all.filter(needsAttention).length;
 

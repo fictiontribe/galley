@@ -1,7 +1,7 @@
 /** What Version history says about this copy and the repository (pure, so each state can be checked on its own). */
 import type { GitStatus } from "@galley/core/types";
 import { relativeTime, saidAsDate } from "@/lib/format";
-import { currentIntl } from "@/lib/intl";
+import { currentIntl, message } from "@/lib/intl";
 
 /**
  * How long a successful look still counts when a newer one failed. Older
@@ -35,8 +35,16 @@ export interface SyncLineOptions {
 
 const withStop = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
 
-/** Whole sentences, each its own message (or the server's own words), said one after another. */
-const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(" ");
+/* i18n: Two whole sentences of the Version history status line, one after the other: {first} and then
+   {next}. Join them the way your language puts one sentence after another (Japanese and Chinese: with no
+   space). */
+const NEXT_SENTENCE = message({ id: "sctqzpc9", defaultMessage: "{first} {next}" });
+
+/** Whole sentences, each its own message (or the server's own words), said one after another as the language joins them. */
+function sentences(...parts: (string | null)[]): string {
+  const [head = "", ...rest] = parts.filter((part): part is string => Boolean(part));
+  return rest.reduce((first, next) => currentIntl().formatMessage(NEXT_SENTENCE, { first, next }), head);
+}
 
 export function syncLine(status: GitStatus | null, options: SyncLineOptions): SyncLine {
   const intl = currentIntl();

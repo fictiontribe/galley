@@ -290,10 +290,8 @@ export function SitesScreen() {
   const usageFor = (siteId: string) => usage.data?.sites.find((entry) => entry.siteId === siteId);
   // i18n: Button and menu name on the Sites screen: the menu of ways to add sites (and a group). Keep it short.
   const addSites = intl.formatMessage({ id: "o6o34uvr", defaultMessage: "Add sites" });
-  // i18n: Screen reader label of the confirm button while a site, or a group, is being removed. Keep it short.
+  // i18n: Shown on the confirm button, in place of its label, while a site, or a group, is being removed. Keep it short.
   const removingLabel = intl.formatMessage({ id: "wckr7zjk", defaultMessage: "Removing…" });
-  // i18n: Button in the confirmation that removes a site or a group: closes it, keeping what was to be removed. Keep it short.
-  const keepIt = intl.formatMessage({ id: "ksvzcwmu", defaultMessage: "Keep it" });
 
   const actions: SiteMenuActions = {
     move: setMoving,
@@ -510,7 +508,8 @@ export function SitesScreen() {
         // i18n: Confirm button that takes a site off this app's list. Remove is a glossary term, not Delete. Keep it short.
         confirmLabel={intl.formatMessage({ id: "ad89cj7z", defaultMessage: "Remove site" })}
         busyLabel={removingLabel}
-        cancelLabel={keepIt}
+        // i18n: Button in the confirmation that takes a site off this app's list: closes it, keeping the site (“it” is the site). Keep it short.
+        cancelLabel={intl.formatMessage({ id: "ksvzcwmu", defaultMessage: "Keep it" })}
         // i18n: Error title when taking a site off this app's list failed; the error below says why.
         errorTitle={intl.formatMessage({ id: "v0jujt2m", defaultMessage: "Couldn’t remove the site" })}
         onConfirm={async () => {
@@ -541,7 +540,8 @@ export function SitesScreen() {
         // i18n: Confirm button that removes a group of sites. Keep it short.
         confirmLabel={intl.formatMessage({ id: "yo6e5yd2", defaultMessage: "Remove group" })}
         busyLabel={removingLabel}
-        cancelLabel={keepIt}
+        // i18n: Button in the confirmation that removes a group of sites: closes it, keeping the group (“it” is the group). Keep it short.
+        cancelLabel={intl.formatMessage({ id: "pfirjpki", defaultMessage: "Keep it" })}
         // i18n: Error title when removing a group of sites failed; the error below says why.
         errorTitle={intl.formatMessage({ id: "zk1nvzf6", defaultMessage: "Couldn’t remove the group" })}
         onConfirm={async () => {

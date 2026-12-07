@@ -38,8 +38,11 @@ export function LoginScreen() {
   const title = intl.formatMessage({ id: "ut1dmwt4", defaultMessage: "Sign in" });
   useEffect(() => {
     document.title = meta ? `${title} · ${meta.brand.productName}` : "";
+  }, [meta, title]);
+  // Not on a change of language: words arriving late must not take the caret from a field someone is typing in.
+  useEffect(() => {
     (emailInput.current ?? input.current)?.focus();
-  }, [meta, signInAnyway, forgot, title]);
+  }, [meta, signInAnyway, forgot]);
 
   if (!meta) return null;
   if (meta.authenticated) return <Navigate to={next} replace />;
