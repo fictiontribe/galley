@@ -4,6 +4,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { GalleyError } from "../errors";
+import { cutKeptKeys, cutKeyShapes } from "../workspace/key-shapes";
 
 /**
  * Every secret value this process has handled. Scrubbing by value catches keys
@@ -23,10 +24,17 @@ const KEY_PATTERNS: RegExp[] = [
   /\b(?:key|token|secret|authorization)\s*[:=]\s*["']?[A-Za-z0-9._:-]{12,}/gi,
 ];
 
+/**
+ * `text` without any secret this process knows: the keys it handled, the
+ * site's repository keys it was given (workspace/key-shapes.ts), and every
+ * key shape it can tell apart, the code hosts' included (the same list
+ * `redactRemoteUrl` uses).
+ */
 export function scrubSecrets(text: string): string {
-  let out = text;
+  let out = cutKeptKeys(text);
 
   for (const secret of knownSecrets) out = out.split(secret).join("[redacted]");
+  out = cutKeyShapes(out, "[redacted]");
   for (const pattern of KEY_PATTERNS) out = out.replace(pattern, "[redacted]");
   return out;
 }
