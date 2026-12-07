@@ -12,6 +12,8 @@ describe("relativeTime", () => {
     expect(relativeTime(NOW - 4 * 86_400_000, NOW)).toBe("4 days ago");
     expect(relativeTime(NOW - 30 * 86_400_000, NOW, "en-GB")).toMatch(/^24 Oct, \d\d:\d\d$/);
     expect(relativeTime(new Date(2025, 2, 12, 14, 5).getTime(), NOW, "en-GB")).toBe("12 Mar 2025, 14:05");
+    // A 12-hour clock writes the hour without a leading zero.
+    expect(relativeTime(new Date(2025, 2, 12, 14, 5).getTime(), NOW, "en-US")).toBe("Mar 12, 2025, 2:05 PM");
   });
 
   it("says when it gives a date, for sentences that need other words before one", () => {

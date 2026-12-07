@@ -2,10 +2,12 @@
  * Formatting for people: times, sizes, counts and paths, per voice.md
  * ("2 min ago", "yesterday", "12 Mar, 14:05"; digits; correct plurals).
  *
- * Numbers and dates follow the app's language, whatever the browser's
- * region (the pseudo-language is English underneath, so it formats as
- * English). In English the words keep the voice guide's own wording; in any
- * other language Intl says them that language's way.
+ * Numbers and dates are written in the format locale (lib/language.ts
+ * `formatLocale`, the IntlShape's `locale`): the browser's regional form of
+ * the app's language ("en-GB", "es-MX") when it has one, else the app's
+ * language itself; the pseudo-language writes as English. Times use that
+ * locale's clock. In English the words keep the voice guide's own wording; in
+ * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { Collection } from "@galley/core/types";
@@ -33,24 +35,26 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 /**
- * A day and a time in the app's language ("Mar 12, 02:05 PM" in English,
- * "12 мар., 14:05", "3月12日 14:05"), or in `locale` when given; the year is
- * added when it isn't this year.
+ * A day and a time in the format locale, or in `locale` when given: "12 Mar,
+ * 14:05" (en-GB), "Mar 12, 2:05 PM" (en), "12 мар., 14:05", "3月12日 14:05".
+ * The year is added when it isn't this year. A 24-hour clock writes the hour
+ * in two digits; a 12-hour one doesn't ("2:05 PM", never "02:05 PM").
  */
 export function absoluteTime(value: number | string | Date, locale?: string, now: number = Date.now()): string {
   const date = new Date(toMs(value));
+  const writing = locale ?? currentIntl().locale;
   const thisYear = date.getFullYear() === new Date(now).getFullYear();
-  const day: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) };
-  const time: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
-  return locale ? new Intl.DateTimeFormat(locale, { ...day, ...time }).format(date) : currentIntl().formatDate(date, { ...day, ...time });
+  const twelveHour = /^h1[12]$/.test(new Intl.DateTimeFormat(writing, { hour: "numeric" }).resolvedOptions().hourCycle ?? "");
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }), hour: twelveHour ? "numeric" : "2-digit", minute: "2-digit" };
+  return locale ? new Intl.DateTimeFormat(locale, options).format(date) : currentIntl().formatDate(date, options);
 }
 
-/** "1,234" in English, "1 234" in Russian: the app's language, whatever the browser's region. */
+/** "1,234" (en), "1 234" (ru): in the format locale. */
 export function numberText(value: number): string {
   return currentIntl().formatNumber(value);
 }
 
-/** A day without a time ("December 7, 2026" in English with `options`), in the app's language. */
+/** A day without a time ("7 December 2026" in en-GB with `options`), in the format locale. */
 export function dateText(value: number | string | Date, options: Intl.DateTimeFormatOptions): string {
   return currentIntl().formatDate(new Date(toMs(value)), options);
 }

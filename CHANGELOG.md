@@ -35,9 +35,11 @@ entry says how.
 
 ### Changed
 
-- **Numbers and dates follow the app's language, not the browser's region.**
-  An English screen writes "1,234" and "Nov 2, 10:00 AM" on any computer, and
-  a Russian one writes "1 234" and "2 нояб., 10:00".
+- **Numbers and dates use your browser's regional format for the app's
+  language, else the app's language**, as each area moves to the catalog. An
+  English screen in a British browser writes "2 Nov, 14:05", in an American
+  one "Nov 2, 2:05 PM"; a Russian screen in a German browser writes "2 нояб.,
+  14:05". A 12-hour clock no longer writes a leading zero ("02:05 PM").
 - **Site home is three things**: a place to ask for a change, what's waiting
   to be published (with the way to Version history), and a short **Set up**
   list (put the site online; on a new site, bring a WordPress site) that is
