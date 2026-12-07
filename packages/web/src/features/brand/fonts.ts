@@ -15,6 +15,7 @@ export function renders(family: string): boolean {
   const context = canvas.getContext("2d");
 
   if (!context) return false;
+  // i18n-ignore: measured, never shown.
   const sample = "Hamburgefonstiv 0123 &@";
   const width = (stack: string) => {
     context.font = `32px ${stack}`;

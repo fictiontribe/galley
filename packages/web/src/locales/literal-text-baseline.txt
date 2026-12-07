@@ -8,7 +8,6 @@ src/app 142
 src/components 7
 src/features 1
 src/features/accounts 232
-src/features/brand 209
 src/features/builder 57
 src/features/chat 64
 src/features/content 231

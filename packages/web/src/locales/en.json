@@ -6,11 +6,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "a1ypvfdd": {
+    "message": "Read from the site’s styles and sections",
+    "description": "Point under \"Read it from this site\".",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "a4kcpels": {
     "message": "Spent: {cost} ({tokens, number} tokens)",
     "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "a4ptldr9": {
+    "message": "The preview couldn't be opened from here, so only the site's code was read.",
+    "description": "Toast body on the Brand screen when reading the site: this browser couldn't open the preview (the site running with its changes).",
+    "files": [
+      "src/features/brand/useBrand.ts"
     ]
   },
   "a5bl50rc": {
@@ -27,11 +41,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a7da4y4r": {
+    "message": "{count, plural, one {# file is waiting in Proof. Publish to keep it.} other {# files are waiting in Proof. Publish to keep them.}}",
+    "description": "Toast after the brand was saved. {count} is how many of the site's files it wrote. Proof is the screen of changes waiting to be published; Publish puts them live. Glossary terms.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "a7zao9y2": {
     "message": "Allow build mode",
     "description": "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "a9neg7dt": {
+    "message": "Found inside a PDF.",
+    "description": "Brand screen, after what a font is shown in: the font came inside a PDF someone added.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "acce8vjs": {
@@ -53,6 +81,20 @@
     "description": "Screen reader name of the Translation memory tab's search box.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "aeopygzv": {
+    "message": "lines",
+    "description": "A color role in running text, lower case, as in \"Text on lines\". Same role as the \"Lines\" label (borders and rules).",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "afl42ma3": {
+    "message": "Try again.",
+    "description": "Body of an error toast on the Brand screen when no reason is known.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "agcz8rd1": {
@@ -104,6 +146,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ax4nis84": {
+    "message": "Change {name}",
+    "description": "Screen reader label of a brand color's color picker. {name} is the color's own name in the brand, such as \"Harbour blue\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
@@ -118,6 +167,27 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "b5nucw8u": {
+    "message": "Material",
+    "description": "Brand screen section heading over the files someone added (guidelines, logos, screenshots, notes) and websites.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "b6hng5wr": {
+    "message": "{from, select, site {A proposal read from the site. Check it, answer any questions, then save it.} both {A proposal from the site and your material. Check it, answer any questions, then save it.} other {A proposal from your material. Check it, answer any questions, then save it.}}",
+    "description": "Under the Brand screen's heading while a brand read by the assistant waits to be checked and saved. {from} is where it was read: \"site\" (the site itself), \"both\" (the site and files someone added), else the added files (\"material\") alone.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "bc9k1ptz": {
+    "message": "Open the proof",
+    "description": "Link on the Brand screen that opens Proof, the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "bfwaq2rq": {
     "message": "Rule",
     "description": "Label of the Glossary tab's choice of how a term is translated.",
@@ -130,6 +200,27 @@
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bji7nekp": {
+    "message": "Color",
+    "description": "Brand screen section heading: the brand's colors. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "bjsx9fr0": {
+    "message": "Add",
+    "description": "Button beside the Brand screen's website field: add that website as brand material. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "bkfngno7": {
+    "message": "Muted surface",
+    "description": "Brand screen, color role label: a quieter surface.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "brsrayr2": {
@@ -165,6 +256,13 @@
     "description": "Button that closes the Add a language dialog without adding.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "bv52sj20": {
+    "message": "Review the proposal",
+    "description": "Screen reader label of the Brand screen's bar for saving or discarding a proposed brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "bwgi2iwh": {
@@ -209,6 +307,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "c9iklh4h": {
+    "message": "kept outside the site",
+    "description": "Brand screen, after a file's kind and size: where it is kept (in this app, not in the site). Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "caaeo07p": {
     "message": "Translate",
     "description": "Button on a page's row on the Languages screen: translate it with AI.",
@@ -216,11 +321,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "cb5rtd76": {
+    "message": "Brand saved",
+    "description": "Toast title after the brand was saved into the site's files.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cfmwv95l": {
+    "message": "The brand file can't be read.",
+    "description": "Brand screen when the site's brand file is damaged; the server's reason shows under it.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "chgxspc0": {
@@ -244,11 +363,53 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "clyyu77z": {
+    "message": "No voice guide yet. It is written by the assistant from the site’s own words or your guidelines.",
+    "description": "Brand screen's Voice section before there is a voice guide (how the site writes).",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "cn0ro46v": {
+    "message": "PDF",
+    "description": "Brand screen chip naming the kind of a file someone added. PDF is the format's name: keep it unless your language adds a noun. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "co8hffow": {
+    "message": "“{quote}”",
+    "description": "A line quoted from the site's own words on the Brand screen, in quotation marks. {quote} is the line. Use your language's quotation marks.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cvn0zvm7": {
+    "message": "The material doesn’t set sizes, so each font is shown at a typical size. Read the site once it has pages to measure the real ones.",
+    "description": "Brand screen, under the fonts, when the brand was read from added files that don't give text sizes.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "cwz3qe49": {
+    "message": "other",
+    "description": "A color role in running text, lower case, as in \"Text on other\". Same role as the \"Other\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "cx369e21": {
+    "message": "Measuring the site",
+    "description": "Title of a hidden frame the Brand screen loads the site's pages in to measure their colors and fonts.",
+    "files": [
+      "src/features/brand/measure.ts"
     ]
   },
   "cxi6d9nl": {
@@ -258,6 +419,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "cy87yusr": {
+    "message": "seen on {pages}",
+    "description": "Brand screen, after a contrast pair: the pages it was seen on. {pages} is a list of page addresses, such as \"/, /pricing/\". Lower case.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "d0e0hv3z": {
     "message": "Couldn’t load Translation Memory",
     "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
@@ -265,11 +433,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "d0p5cdcn": {
+    "message": "Type",
+    "description": "Brand screen section heading: the brand's fonts and text sizes (typography). Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "d1psjiyd": {
+    "message": "The dark ground’s text color",
+    "description": "Brand screen, start of a contrast pair, as in \"The dark ground’s text color on surface\": the color made for text on the dark ground, used on another color.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "d26l00b1": {
     "message": "{count, plural, one {# TM reused} other {# TM reused}}",
     "description": "After what the translation has cost so far, in the translate dialog. {count} is how many pieces of text came from Translation Memory (TM) at no cost.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "d4e2d2y9": {
+    "message": "Nothing new: the pages use only the brand’s colors and fonts.",
+    "description": "Dialog comparing the site with its brand, when the pages use nothing outside the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "d81kte4w": {
@@ -293,6 +482,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dek0444o": {
+    "message": "Couldn't plan the change",
+    "description": "Error in the apply dialog when the plan for writing the brand into the site can't be made.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "dj936gua": {
     "message": "Target language for new memory entry",
     "description": "Screen reader name of the Translation memory tab's menu: the language of the saved translation being added.",
@@ -314,6 +510,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "dnt6q33l": {
+    "message": "Applied",
+    "description": "Toast title after the brand was written into the site's style file. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "doy6amfh": {
     "message": "Re-translate…",
     "description": "Button on a language's card, when every page is translated: opens the translate dialog to translate again.",
@@ -321,11 +524,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dpkh7m0v": {
+    "message": "Opening the brand…",
+    "description": "Under the Brand screen's heading while it loads.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "dq2efwix": {
+    "message": "The accent’s text color",
+    "description": "Brand screen, start of a contrast pair, as in \"The accent’s text color on background\": the color made for text on the accent, used on another color.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "dr3bqmmr": {
     "message": "Languages",
     "description": "Heading, breadcrumb and window title of Languages, the screen for the site's content languages (glossary term; not this app's Language setting).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dtyh0p9l": {
+    "message": "That change couldn't be kept: {reason}",
+    "description": "Error on the Brand screen when an edit to the brand couldn't be saved. {reason} is the server's own message.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "dw3mw0po": {
+    "message": "Note",
+    "description": "Brand screen chip naming the kind of a file someone added: a text file of notes. Short.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "dwi4ruyn": {
@@ -342,6 +573,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "dxugf38i": {
+    "message": "Pictures: {item}",
+    "description": "Brand screen, under \"Don’t\": something to avoid in the brand's pictures. {item} is the brand's own rule, such as \"stock photos of handshakes\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "dznl5cd2": {
     "message": "Cancel",
     "description": "Button that closes the translate dialog without translating.",
@@ -349,11 +587,25 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "e0ksl3lb": {
+    "message": "Colors: {colors}",
+    "description": "Screen reader label of a logo's color chips on the Brand screen. {colors} is a list of color values, such as \"#2F5D50, #FFFFFF\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "e0vjxgi8": {
     "message": "AI requests",
     "description": "Label of a figure in the translate dialog's estimate: how many requests go to the AI.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "e1x86t6a": {
+    "message": "your material",
+    "description": "Brand screen: where a value came from, the files someone added (guidelines, logos), when it isn't known which. Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "e2mfwve3": {
@@ -391,6 +643,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "e8ltfiak": {
+    "message": "The site already wears the brand: nothing to change.",
+    "description": "Apply dialog when the site's style file already has every brand value.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "eet8dz37": {
     "message": "Translate “{title}”",
     "description": "Title of the translate dialog for one page. {title} is the page's title, as written on the site.",
@@ -403,6 +662,27 @@
     "description": "Confirm button of the Discard all dialog.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "efn4uiif": {
+    "message": "Headlines",
+    "description": "Brand screen, voice: label for how headlines are capitalised. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "eg440scf": {
+    "message": "Body text runs here at the size people read the site in, on its own ground.",
+    "description": "Sample paragraph set in the brand's body font, when the site has no long line of its own.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ehs94sfy": {
+    "message": "Couldn't read the brand",
+    "description": "Toast title when reading the brand from the site failed.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "ehxr0q6r": {
@@ -454,11 +734,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "erahbwfk": {
+    "message": "{name}, set in its own type",
+    "description": "Sample heading set in the brand's heading font, when the site has no short line of its own. {name} is the brand's name, such as \"Caddow\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "esyeiet1": {
+    "message": "Learn more",
+    "description": "Sample link in a section drawn in the brand's colors and fonts. Sample text, set in the site's fonts. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "esyxdfe0": {
     "message": "Translate site…",
     "description": "Button on the Languages screen that opens the dialog to translate the whole site with AI.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "etr2v8sh": {
+    "message": "Used by the assistant",
+    "description": "Small label on the Brand screen over the text the assistant is given about the brand. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "euoralsh": {
@@ -482,6 +783,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f47i7grx": {
+    "message": "Applying…",
+    "description": "Label of the apply dialog's main button while the brand is written into the site. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "f4xyst78": {
     "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
     "description": "Under the Site settings heading.",
@@ -501,6 +809,13 @@
     "description": "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request).",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "f8p4y8ub": {
+    "message": "Check against the site",
+    "description": "Brand screen button that measures the site's pages and compares them with the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "fa56h08k": {
@@ -524,11 +839,39 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "ffxvxs47": {
+    "message": "{count, plural, one {Read it} other {Read them}}",
+    "description": "Button beside \"# new files to read\" on the Brand screen: read them for the brand. {count} is how many. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fg97p9wd": {
+    "message": "Couldn't read the material",
+    "description": "Toast title when reading the files someone added (guidelines, logos, notes) failed.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "fgrnt10u": {
     "message": "Nothing was detected",
     "description": "Under a Site settings field whose value was changed, when Galley found no value of its own in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fhfz32yx": {
+    "message": "{case, select, sentence {Sentence case} title {Title Case} upper {Upper case} other {Mixed}}",
+    "description": "Brand screen, voice: how the site capitalises headlines. \"sentence\": only the first word; \"title\": Every Main Word (written that way on purpose); \"upper\": all capitals; otherwise mixed. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "fhg6640s": {
+    "message": "Couldn't save the brand",
+    "description": "Toast title when saving the brand failed.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "fhiwr5qk": {
@@ -538,11 +881,32 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "fiaf8fol": {
+    "message": "And an existing website, if there is one",
+    "description": "Label of the Brand screen field for a website to read for the brand, under the drop zone for files.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "fj25zvs2": {
+    "message": "Measuring {path} — {number} of {total}",
+    "description": "Brand screen step while one page is measured. {path} is the page's address (e.g. /pricing/), {number} which page this is and {total} how many will be measured (at most 5).",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "fkxfzq3e": {
     "message": "URL slugs & file layout",
     "description": "Heading on the Languages screen's “Language selector & URLs” tab. Slugs are the last part of a page's address.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "flcyt4jr": {
+    "message": "negative",
+    "description": "A color role in running text, lower case, as in \"Text on negative\". Same role as the \"Negative\" label (errors).",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "flyc048v": {
@@ -552,11 +916,32 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "fnhtijkq": {
+    "message": "Loading",
+    "description": "Screen reader label of the spinner while the Brand screen loads.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fp9b20uu": {
+    "message": "Use it",
+    "description": "Brand screen button on a file left out of the brand: use it again. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "fqr86nap": {
     "message": "Default",
     "description": "Badge on the Languages screen's card for the site's default content language. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "fr51fep1": {
+    "message": "Measuring the site",
+    "description": "Brand screen heading while the site's pages are measured in the preview (the site running with its changes).",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "frgbjhnl": {
@@ -566,11 +951,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "fto1tqah": {
+    "message": "{first} and {count, plural, one {# more} other {# more}}",
+    "description": "Brand screen: where a value came from, the first place (such as \"measured on the home page\") and how many others.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "fw7fgn7x": {
     "message": "Search pages or URLs…",
     "description": "Placeholder of the Pages tab's search box. URLs are page addresses.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "fwxydyyt": {
+    "message": "Name of the {role} color",
+    "description": "Screen reader label of the field holding a brand color's own name. {role} is the color's role in lower case, such as \"background\" or \"muted text\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "g2yzg1vc": {
@@ -587,6 +986,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "gd2fvfd5": {
+    "message": "Negative",
+    "description": "Brand screen, color role label: the color for errors.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "gdaatomy": {
     "message": "{count, plural, one {# link to a folder wasn’t followed.} other {# links to folders weren’t followed.}}",
     "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
@@ -599,6 +1005,27 @@
     "description": "Toast title when saving the hosted install's default language fails.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "gi1rpjgh": {
+    "message": "Dark ground",
+    "description": "Brand screen, color role label: a dark background (a dark band or footer).",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "ginxtpd1": {
+    "message": "That change couldn't be kept: try again.",
+    "description": "Error on the Brand screen when an edit to the brand couldn't be saved, no reason known.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "gj5t5jvb": {
+    "message": "<strong>Nothing is saved yet.</strong> Saving writes the brand into the site as changes you can check in Proof.",
+    "description": "Brand screen bar over a brand the assistant proposed. <strong> marks the words in bold. Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "gk592xiu": {
@@ -615,11 +1042,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "glhfck76": {
+    "message": "The assistant isn’t connected, so the voice guide can’t be written yet.",
+    "description": "Brand screen when no AI provider is connected: the assistant (the AI you chat with) writes the voice guide.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "glwei4vp": {
     "message": "Translation progress items",
     "description": "Screen reader name of the translate dialog's list of pages, each with how its translation went.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "gotcvbf4": {
+    "message": "Positive",
+    "description": "Brand screen, color role label: the color for success.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "gp3248q3": {
@@ -636,6 +1077,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "gsoks2pm": {
+    "message": "Couldn't check against the site",
+    "description": "Toast title when comparing the site's pages with the brand failed.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "gw4cgpuq": {
     "message": "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
     "description": "Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead} and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and {xDefault} are link attributes, {manifest} is a file name.",
@@ -643,11 +1091,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "gy2uoz68": {
+    "message": "Changing…",
+    "description": "Label of the Brand screen's Ask button while the assistant changes the brand. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "gy3x87er": {
     "message": "Preview",
     "description": "Site settings section about how the site's preview (its own dev server) is started. A noun.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "h0sar19z": {
+    "message": "Measured {pages}. {count, plural, other {# things match the brand.}}",
+    "description": "Under the title of the dialog comparing the site's pages with its brand. {pages} is a list of page addresses (e.g. \"/, /pricing/\"); {count} how many colors and fonts match. English says \"things\" for every number.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "h2otqrxv": {
+    "message": "Lines",
+    "description": "Brand screen, color role label: the color of borders and rules.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "h58e50dc": {
+    "message": "Brand file (for another site)",
+    "description": "Brand screen Export menu item: download the brand as a file another site can import.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "ham8t1lu": {
@@ -671,11 +1147,95 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "hfusi8nb": {
+    "message": "Don’t",
+    "description": "Brand screen subheading over the brand's layout and picture rules to avoid. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hfxh55dn": {
+    "message": "{name} removed",
+    "description": "Toast title after a file or website was removed from the brand's material. {name} is its name.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "hgyjbwq6": {
+    "message": "Design tokens (W3C format)",
+    "description": "Brand screen Export menu item: download the brand as design tokens in the W3C design tokens format. W3C is a standards body's name.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hh74vszi": {
+    "message": "{role, select, display {Headings} body {Body} mono {Code and labels} other {Other}}",
+    "description": "Brand screen label over one of the brand's fonts: what it is used for. \"display\" is the headings' font, \"body\" running text's, \"mono\" code's and labels'. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hhnc39mb": {
+    "message": "Accent",
+    "description": "Brand screen, color role label: the brand's highlight color (buttons, links).",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "hhuastgk": {
+    "message": "It isn't a brand file.",
+    "description": "Toast body when a chosen file to import isn't a brand file exported from Galley.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hjmmd8bk": {
+    "message": "Couldn't read the brand",
+    "description": "Error on the Brand screen when reading the brand failed.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hrnz9d91": {
+    "message": "Corners",
+    "description": "Brand screen subheading: the brand's corner roundings. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hv2atinb": {
+    "message": "Open the proof",
+    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "hv6vrvvd": {
     "message": "Text direction",
     "description": "Label of the Add a language dialog's menu: which way the language's text runs.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "hw1xvppm": {
+    "message": "Apply",
+    "description": "Main button of the dialog that writes the brand into the site, before its plan has loaded. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hymx4qos": {
+    "message": "Clear space: {space}",
+    "description": "Brand screen, under a logo: the empty space to keep around it. {space} is the brand's own rule, such as \"the height of the B\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "hzjovnen": {
+    "message": "{count, plural, one {# question before saving} other {# questions before saving}}",
+    "description": "Brand screen heading over questions reading the brand left open; all must be answered before saving it. {count} is how many are open.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "i38gl5yw": {
@@ -706,6 +1266,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "i9d2auq5": {
+    "message": "Punctuation",
+    "description": "Brand screen, voice: label for the site's punctuation rules. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "iavxkf6w": {
     "message": "Changes",
     "description": "Screen reader name of the list of changes on Proof (a noun).",
@@ -713,11 +1280,39 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "iblfegmg": {
+    "message": "Found inside {file}.",
+    "description": "Brand screen, after what a font is shown in: the font came inside a file someone added. {file} is its name, such as Guidelines.pdf.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ibvz86pe": {
+    "message": "Made to the site’s brand: “{direction}”",
+    "description": "Note under an image or video generator's form: the brand's direction for pictures, sent with the description. {direction} is that direction in the site's own words, shortened (e.g. \"Warm daylight, real workshops, no stock poses\"). Brand is the site's measured colors, fonts and voice.",
+    "files": [
+      "src/features/brand/BrandDirectionNote.tsx"
+    ]
+  },
   "icnzqcaf": {
     "message": "{count, plural, one {# needs attention} other {# need attention}}",
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "iegnufvq": {
+    "message": "Couldn't check against the site",
+    "description": "Toast title when the site's pages couldn't be measured to compare them with the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "ifd69r7p": {
+    "message": "In use",
+    "description": "Brand screen section heading over a sample section drawn in the brand. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "igcjse92": {
@@ -748,6 +1343,27 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ip02e4n2": {
+    "message": "{variant} logo",
+    "description": "Alt text of a logo on the Brand screen. {variant} is the brand's own name for this version of the logo, such as \"primary\" or \"wordmark\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "iptbzjq0": {
+    "message": "Text on dark",
+    "description": "Brand screen, color role label: the text color used on the dark ground.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "iugqp6iq": {
+    "message": "Ask for a change… “make the accent warmer and check the contrast still passes”",
+    "description": "Placeholder of the Brand screen's field for asking the assistant to change the brand, with a sample request in quotes (translate it too).",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "j0qswfyy": {
     "message": "Translation memory",
     "description": "Tab on the Languages screen. Glossary term (saved pairs of original and translated text). Keep it short.",
@@ -760,6 +1376,41 @@
     "description": "Switch on the Languages screen: put the default language's pages under its own prefix too. {code} is that language's code (for example “en”).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "j3z77xb9": {
+    "message": "page {page} of {name}",
+    "description": "Brand screen: where a value came from. {page} is a page number in {name}, a file someone added (Guidelines.pdf). Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "j5nkfjg0": {
+    "message": "{count, plural, other {Set it up from # files}}",
+    "description": "Brand screen button that reads the files someone added for the brand. {count} is how many are used (not left out). Shown when more than one file was added.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "j6bm806s": {
+    "message": "Material",
+    "description": "Screen reader label of the list of files and websites added to the brand.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "j834n9kw": {
+    "message": "Reading the brand",
+    "description": "Brand screen heading while the brand (colors, fonts, voice) is read from the site or from added files.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "jabreo5w": {
+    "message": "Read page by page: colors, fonts and the rules it gives.",
+    "description": "Brand screen, under a PDF someone added: what reading it will do.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "jak4tsyh": {
@@ -783,6 +1434,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "jgn7e75b": {
+    "message": "This kind of file can't be read here.",
+    "description": "Brand screen, under a file someone dropped that isn't a PDF, picture, SVG or text file.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "jm7g9ow9": {
     "message": "Confirm large batch (~{credits, plural, one {# credit} other {# credits}} exceeds 600 credits)",
     "description": "Checkbox in the translate dialog that must be ticked before a costly run. {credits} is about how many Galley AI credits it costs.",
@@ -797,6 +1455,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "jopugyes": {
+    "message": "Brand",
+    "description": "Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "jpjv757r": {
     "message": "Switch to “{option}” if you want to refresh existing translations.",
     "description": "In the translate dialog when the chosen pages and languages need no translation. {option} is the “Re-translate all pages” option of the “Pages to include” menu, as translated there.",
@@ -809,6 +1474,20 @@
     "description": "How many sites a group on the Sites screen holds, beside its name.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "jr6sx8v9": {
+    "message": "A sample section in the brand",
+    "description": "Screen reader label of a small sample section drawn in the brand's colors and fonts.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "js2lr0qe": {
+    "message": "Nothing about the site changes",
+    "description": "Point under \"Read it from this site\": reading the brand doesn't edit the site.",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "jsqi0plt": {
@@ -846,6 +1525,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "k1wh0k7i": {
+    "message": "accent, pressed",
+    "description": "A color role in running text, lower case, as in \"Text on accent, pressed\". Same role as the \"Accent, pressed\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "k3k872ek": {
+    "message": "Written down: in the site's styles, or stated in material you added.",
+    "description": "Tooltip on the Brand screen's \"Declared\" chip. Material is the files someone added (guidelines, logos).",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "k4lmmizd": {
     "message": "Skipped",
     "description": "Badge on a page in the translate dialog's progress list: left out (the reason shows beside it). Keep it short.",
@@ -860,11 +1553,53 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "k6dm672t": {
+    "message": "Numbers",
+    "description": "Brand screen, voice: label for how the site writes numbers. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "k6p02ocq": {
+    "message": "Read page by page ({pages, plural, one {# page} other {# pages}}): colors, fonts and the rules it gives.",
+    "description": "Brand screen, under a PDF someone added: what reading it will do. {pages} is how many pages it has.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "k6pndcpt": {
+    "message": "{count, plural, one {# new file to read} other {# new files to read}}",
+    "description": "Brand screen, when files were added since the brand was last read. {count} is how many.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "k7wwva30": {
+    "message": "Import a brand…",
+    "description": "Brand screen Export menu item: choose a brand file exported from another site.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "k982tct9": {
+    "message": "Measured",
+    "description": "Brand screen chip under a value: how sure it is. Measured means seen in use on the site's pages or in a file's pixels. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "k9mrngan": {
+    "message": "Reading…",
+    "description": "Label of the website field's Add button while the website is read. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "kaesbvy1": {
@@ -881,6 +1616,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "kkhjgh95": {
+    "message": "Show fewer",
+    "description": "Link-style button on the Brand screen that folds a long list of notes back to the first few.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "kl69rcok": {
     "message": "Couldn’t read the site again",
     "description": "Toast title when Detect again in Site settings fails.",
@@ -888,11 +1630,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "knk87lr0": {
+    "message": "Show fewer",
+    "description": "Link-style button on the Brand screen that folds the list of contrast pairs back to the main ones.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "kqpy8o6z": {
+    "message": "Apply to the site",
+    "description": "Brand screen button that opens the dialog writing the brand's colors and fonts into the site's style file.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "kqzgae4t": {
     "message": "Saving…",
     "description": "The Save URL settings button while it saves.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "krdfcky6": {
+    "message": "Checked against the site",
+    "description": "Title of the dialog listing how the site's pages differ from its brand (colors and fonts).",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "krsffpai": {
+    "message": "Adding {name}",
+    "description": "Screen reader label of the progress bar while a file is added to the brand. {name} is the file's name.",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "ksgjqg1p": {
@@ -921,6 +1691,27 @@
     "description": "Label of the Glossary tab's field for a note about the term, sent to the AI with it.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "kwsmxjrd": {
+    "message": "muted text",
+    "description": "A color role in running text, lower case, as in \"Name of the muted text color\". Same role as the \"Muted text\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "ky1jwipm": {
+    "message": "Choose files…",
+    "description": "Button in the Brand screen's drop zone that opens the file picker.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "kyqwfpgg": {
+    "message": "Read as a drawing: its colors and shape. Never run.",
+    "description": "Brand screen, under an SVG drawing someone added: what reading it will do. \"Never run\" means its code is never executed.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "kz8gvoj9": {
@@ -958,6 +1749,27 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "l45d9y3k": {
+    "message": "Nothing added. Guidelines, logos and screenshots can be added any time; their findings come back here to review.",
+    "description": "Brand screen's Material section when no files were added.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "l4hb5hsu": {
+    "message": "Read from the code only",
+    "description": "Toast title when the site's pages couldn't be measured, so the brand was read from the site's code alone.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "la5nu3kk": {
+    "message": "Couldn't open the brand",
+    "description": "Error on the Brand screen when the site's brand can't be loaded.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "lcmrcsd1": {
     "message": "Reset",
     "description": "Button in the save bar of Site settings: forget the unsaved changes.",
@@ -970,6 +1782,27 @@
     "description": "Site settings field: the folder in the site where uploaded images go.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ldjhfaeb": {
+    "message": "Words",
+    "description": "Brand screen table caption over the words the site prefers and the words it avoids.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "le0nyal6": {
+    "message": "Light",
+    "description": "Brand screen, pictures: label for the light in the brand's pictures (e.g. \"soft daylight\"). Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "lfexrvgf": {
+    "message": "notice",
+    "description": "A color role in running text, lower case, as in \"Text on notice\". Same role as the \"Notice\" label (warnings).",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "lhfjavr6": {
@@ -1000,6 +1833,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lpegmjna": {
+    "message": "Changes {count, plural, one {# value} other {# values}} in {file}. You'll see the site before and after in Proof.",
+    "description": "Under the title of the dialog that writes the brand into the site. {count} is how many values change, {file} the site's style file (e.g. src/styles/tokens.css). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "lpz5gqnb": {
     "message": "Adds the language to {file} in Proof. Nothing is published until you publish.",
     "description": "Under the Add a language dialog's title. {file} is the site's settings file name, galley.config.json. Proof is the screen of changes waiting to be published (glossary term).",
@@ -1028,6 +1868,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "lt9prlv6": {
+    "message": "Declared",
+    "description": "Brand screen chip under a value: how sure it is. Declared means written down in the site's styles or in material. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "lu1d8971": {
+    "message": "muted surface",
+    "description": "A color role in running text, lower case, as in \"Text on muted surface\". Same role as the \"Muted surface\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "lvmrdszi": {
     "message": "Default language for this editor",
     "description": "Label of the hosted install's default language in App settings, for owners.",
@@ -1040,6 +1894,13 @@
     "description": "Error on the Languages screen when its address and file settings can't be saved.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lyoudgo3": {
+    "message": "Save the brand",
+    "description": "Brand screen button that saves the proposed brand into the site (as changes waiting in Proof).",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "m00gmmry": {
@@ -1061,6 +1922,41 @@
     "description": "Toast body after adding sites from a folder. {reasons} is up to two “folder — why” notes from the server, as written.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "m756kfp3": {
+    "message": "Everything in the brand is in use.",
+    "description": "Dialog comparing the site with its brand, when the measured pages use every brand color and font.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "me9q6311": {
+    "message": "Notice",
+    "description": "Brand screen, color role label: the color for notices and warnings.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "mfdh02ra": {
+    "message": "Changed by hand",
+    "description": "Brand screen: where a color came from when someone changed it on the sheet. Kept with the color in the site's brand file.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "mp90tyzm": {
+    "message": "Heading 1",
+    "description": "Brand screen type scale label: the first-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "mqdthf2f": {
+    "message": "Leave out",
+    "description": "Brand screen button on a file added to the brand: don't read it for the brand, but keep it. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "mwtmpte1": {
@@ -1112,11 +2008,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "n9ekfwpe": {
+    "message": "{count, plural, one {Add # file} other {Add # files}}",
+    "description": "Brand screen button that uploads the chosen files as brand material. {count} is how many.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "naex1vkq": {
     "message": "{count, plural, one {Add # site} other {Add # sites}}",
     "description": "Button that adds the ticked sites to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "nflc1pwp": {
+    "message": "{size} MB",
+    "description": "A file's size in megabytes, on the Brand screen. {size} is a number such as 1.6 or 60. Write the unit as your language shortens it.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "ni8l185q": {
+    "message": "Against the brand",
+    "description": "Heading (and screen reader label) of the notes on Proof that list pending changes not matching the site's brand (its colors, fonts and voice). Short.",
+    "files": [
+      "src/features/brand/BrandCheckNotes.tsx"
+    ]
+  },
+  "nla2mv31": {
+    "message": "Set it up from your material",
+    "description": "Heading of one of the two ways to set up a site's brand: from files someone adds (guidelines, logos, notes).",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "nn7hc2a8": {
+    "message": "{area}% of the page",
+    "description": "After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, such as 12.5.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "nnrkyn4o": {
@@ -1133,11 +2064,46 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nrddvd5t": {
+    "message": "The voice in a few sentences",
+    "description": "Screen reader label of the field summing up how the site writes (its voice), on the Brand screen.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ntupgvdy": {
+    "message": "{count, plural, one {Apply # change} other {Apply # changes}}",
+    "description": "Main button of the dialog that writes the brand into the site. {count} is how many values it changes.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "nujlkjj5": {
+    "message": "goes into the site ({folder}) when you save",
+    "description": "Brand screen, after a file's kind and size: where it will be kept. {folder} is a folder in the site, such as galley/brand/sources/. Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "nvj6ukjo": {
     "message": "Translation",
     "description": "Column heading of the Translation memory table: the translated text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "nxwsc0f9": {
+    "message": "Surface",
+    "description": "Brand screen, color role label: cards and panels on the background.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "nzost6ie": {
+    "message": "Body",
+    "description": "Brand screen type scale label: the text style of running text. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "o0k6lmy9": {
@@ -1154,11 +2120,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "o2npxcgn": {
+    "message": "surface",
+    "description": "A color role in running text, lower case, as in \"Text on surface\". Same role as the \"Surface\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "o4iim73w": {
+    "message": "In the brand, not seen on these pages",
+    "description": "Heading in the dialog comparing the site with its brand, over brand colors and fonts the measured pages don't use.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "o6zf4sq4": {
+    "message": "Shadows",
+    "description": "Brand screen subheading: the brand's shadows. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "o9ju82b8": {
@@ -1175,6 +2162,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "oble44pw": {
+    "message": "Reading it used about {credits}.",
+    "description": "After \"Nothing is saved yet…\" on the Brand screen: what reading the brand used. {credits} is an amount of Galley AI credits, such as \"120 credits\".",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "oc4693ie": {
     "message": "Localize URL slugs",
     "description": "Switch on the Languages screen: give each language's pages addresses in that language.",
@@ -1187,6 +2181,13 @@
     "description": "Link button in Site settings' Plugins section that opens the Plugins screen.",
     "files": [
       "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
+  "ode30ybo": {
+    "message": "Inferred",
+    "description": "Brand screen chip under a value: how sure it is. Inferred means worked out, not seen. Short.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "odzb2ods": {
@@ -1259,11 +2260,39 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "oojwjdzg": {
+    "message": "dark ground",
+    "description": "A color role in running text, lower case, as in \"Text on dark ground\". Same role as the \"Dark ground\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "oqoks80n": {
     "message": "Filter memory by language",
     "description": "Screen reader name of the Translation memory tab's language filter.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "osxftytf": {
+    "message": "Fonts: {fonts}",
+    "description": "Brand screen, while reading: the fonts found so far. {fonts} is a list of font names, such as \"Inter, Newsreader\".",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "oszor502": {
+    "message": "Large text only",
+    "description": "Brand screen badge on a color pair with enough contrast only for big headings. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "oy6vh2al": {
+    "message": "On the site, not in the brand",
+    "description": "Heading in the dialog comparing the site with its brand, over colors and fonts the pages use that the brand doesn't have.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "oyx7cado": {
@@ -1273,11 +2302,46 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "ozopre7v": {
+    "message": "Label",
+    "description": "Brand screen type scale label: the text style of small labels. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "ozvnueri": {
+    "message": "Remove",
+    "description": "Brand screen button that removes a file or website from the brand's material. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "ozvt1ufm": {
+    "message": "Drawing (SVG)",
+    "description": "Brand screen chip naming the kind of a file someone added: a vector drawing. SVG is the format's name. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "p41o91fa": {
     "message": "Couldn’t discard",
     "description": "Title of the error in the Discard all dialog when discarding fails.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "p7on7ieu": {
+    "message": "The brand’s files have changes waiting.",
+    "description": "Beside the Unpublished badge on the Brand screen.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "p7y0g7gr": {
+    "message": "Logo",
+    "description": "Brand screen section heading: the brand's logos. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "p97plfhh": {
@@ -1301,11 +2365,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pesa6wjm": {
+    "message": "{place, select, home {measured on the home page} unknown {measured on a page} other {measured on {page}}}",
+    "description": "Brand screen: where a value came from, in lower case after a chip (\"Measured\"). {page} is a page's address on the site, such as /pricing/. \"home\" and \"unknown\" are the site's home page and a page whose address isn't known.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "pevu7wb8": {
+    "message": "Note about {name}",
+    "description": "Screen reader label of the note field beside a file being added to the brand. {name} is the file's name.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "pfucl4o0": {
     "message": "Port",
     "description": "Site settings field: the network port the site's dev server listens on.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pivtcxb0": {
+    "message": "AI is switched off for this site. Colors, fonts and sizes can still be read, and a workspace manager can turn AI on in <link>Galley Cloud</link>.",
+    "description": "Brand screen on a Galley Cloud site whose AI is off. A workspace manager is a Galley Cloud workspace owner or admin. <link> is a link to Galley Cloud's dashboard; Galley Cloud stays in English.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "pivxje5q": {
+    "message": "Muted text",
+    "description": "Brand screen, color role label: quieter text (hints, captions).",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "pjg6u3b8": {
@@ -1320,6 +2412,13 @@
     "description": "In the translate dialog when the site's Galley Cloud workspace has AI switched off. “Galley Cloud” stays as it is; <link> makes it a link to the workspace's settings, when there is one. Workspace manager covers the workspace's owners and admins.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "pmsu16bs": {
+    "message": "Not used yet",
+    "description": "Brand screen, under one of the site's section types that no page uses yet.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "po5i9qss": {
@@ -1357,11 +2456,67 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pxkjyaez": {
+    "message": "The preview's pages didn't answer, so only the site's code was read.",
+    "description": "Toast body on the Brand screen when reading the site: none of the preview's pages could be measured.",
+    "files": [
+      "src/features/brand/useBrand.ts"
+    ]
+  },
+  "pyzgmguz": {
+    "message": "Heading 6",
+    "description": "Brand screen type scale label: the sixth-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "pz3e60gi": {
     "message": "Translated",
     "description": "Status badge of a page on the Languages screen: its translation into the chosen language is up to date. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "q1pqz6mq": {
+    "message": "{size} KB",
+    "description": "A file's size in kilobytes, on the Brand screen. {size} is a number such as 214. Write the unit as your language shortens it.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "q2am0zih": {
+    "message": "Website",
+    "description": "Brand screen chip naming the kind of material: a website whose address someone added. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "q2ru1b20": {
+    "message": "Pictures and layout",
+    "description": "Brand screen section heading: the brand's direction for pictures, and its layout dos and don'ts. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "q6t0edfa": {
+    "message": "Heading 5",
+    "description": "Brand screen type scale label: the fifth-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "q951tpm8": {
+    "message": "Remove {name}",
+    "description": "Screen reader label of the button that takes a chosen file off the Brand screen's list before it is added. {name} is the file's name.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "qaspgfew": {
+    "message": "Worth a look",
+    "description": "Brand screen heading (and screen reader label) over notes from reading the brand that someone should check. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "qbr2tktx": {
@@ -1371,11 +2526,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "qgh1g317": {
+    "message": "Discard",
+    "description": "Brand screen button that throws away the proposed brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "qgjgg20c": {
     "message": "Save settings",
     "description": "Button in the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qldyqlj8": {
+    "message": "This computer doesn't have it, so it's named here and shown in a stand-in.",
+    "description": "Brand screen, under a font's name: the font isn't on this computer, so the samples use another font.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "qlp6dfok": {
@@ -1385,6 +2554,27 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qmdg84c7": {
+    "message": "on {host}",
+    "description": "Brand screen: where a value came from. {host} is a website's address, such as www.example.com. Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "qn2xy6gc": {
+    "message": "Its styles and words read as material.",
+    "description": "Brand screen, under a website someone added: what reading it will do.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "qnccudp3": {
+    "message": "text on accent",
+    "description": "A color role in running text, lower case, as in \"Name of the text on accent color\". Same role as the \"Text on accent\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "qoq4re3y": {
     "message": "Prueba",
     "description": "Placeholder of the Glossary tab's preferred translation field: a sample word in another language (Spanish here, “Prueba”, a test). Use a language other than yours.",
@@ -1392,11 +2582,53 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "qspdwc7b": {
+    "message": "Heading 2",
+    "description": "Brand screen type scale label: the second-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qsud6zs6": {
+    "message": "{role, select, display {display font} body {body font} mono {mono font} other {other font}}",
+    "description": "Screen reader label of the field holding a brand font's name. \"display\" is the headings' font, \"mono\" the code font. Lower case.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "qu2rjfqr": {
     "message": "BYOK estimate",
     "description": "Badge on the translate dialog's estimate: a price estimate for the person's own AI key (BYOK: bring your own key). Keep it short.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "qwpnu5gb": {
+    "message": "{count, plural, one {On # page} other {On # pages}}",
+    "description": "Brand screen, under one of the site's section types: how many pages use it.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qwueg2ii": {
+    "message": "Shown in the real font.",
+    "description": "Brand screen, under a font's name: the samples are set in the font itself.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qxc46ltn": {
+    "message": "Lead",
+    "description": "Brand screen type scale label: the text style of an introduction paragraph (a lead). Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qxetf46o": {
+    "message": "Not now",
+    "description": "Button that closes the Brand screen's apply dialog without changing anything.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "qxvjp4n0": {
@@ -1420,11 +2652,46 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "qzytj9pf": {
+    "message": "What it is told about the brand, word for word",
+    "description": "Brand screen: opens the exact text the assistant is given about the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "r2kk271i": {
     "message": "Connect an Anthropic key in App settings to run automatic AI translation. Manual translation and 100% Translation Memory matches still work without a key.",
     "description": "In the translate dialog when no AI key is connected. App settings is a screen; Translation Memory is a glossary term; “Anthropic” stays as it is.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "r3nrs371": {
+    "message": "That file couldn't be added. Try again.",
+    "description": "Brand screen, under a file whose upload failed for no known reason.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "r46e48rn": {
+    "message": "Ask",
+    "description": "Button that sends a request to the assistant to change the brand. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "r7rhy3r2": {
+    "message": "Voice",
+    "description": "Brand screen section heading: how the site writes (its tone, rules and words). Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "r7xzg5vg": {
+    "message": "Sample section",
+    "description": "Small label over a sample section drawn in the brand's colors and fonts. Sample text, set in the site's fonts. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "rb8iva2c": {
@@ -1434,11 +2701,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "rfoidqbn": {
+    "message": "Sections",
+    "description": "Brand screen section heading: the kinds of section the site's pages are built from (glossary: Section). Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "rhgjdaiy": {
     "message": "Original body ({code})",
     "description": "Label of the box above a translated page's body that shows the body in the default language. {code} is that language's code in capitals (for example “EN”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "rhrfrqtx": {
+    "message": "Other",
+    "description": "Brand screen, color role label: a color with no other role.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "rkmn9qgd": {
+    "message": "Button",
+    "description": "Brand screen type scale label: the text style of buttons. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "rmb1rmgr": {
@@ -1448,11 +2736,25 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "rmh49jyj": {
+    "message": "Say",
+    "description": "Column heading on the Brand screen's word list: the word the site uses. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "rmw73vr4": {
     "message": "{language} · {state, select, outdated {outdated} other {translated}}",
     "description": "Tooltip of a language button above a page's fields. {language} is the language's name as the site gives it (for example “Español”); then the state of the page's translation into it, lower case.",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "rojf3ul9": {
+    "message": "a file",
+    "description": "Brand screen: where a value came from, when the file's name isn't known. Lower case, in running text.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "rpegmyhd": {
@@ -1476,6 +2778,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "rtunldd6": {
+    "message": "Reading it cost about {cost}.",
+    "description": "After \"Nothing is saved yet…\" on the Brand screen: what reading the brand cost. {cost} is US dollars, such as $0.42.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "rzaiys1r": {
+    "message": "positive",
+    "description": "A color role in running text, lower case, as in \"Text on positive\". Same role as the \"Positive\" label (success).",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "rzkuydn9": {
     "message": "Starting…",
     "description": "The translate dialog's main button while the translation starts.",
@@ -1495,6 +2811,13 @@
     "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "s3llt1jv": {
+    "message": "The site’s look and voice, written down.",
+    "description": "Under the Brand screen's heading before the site has a brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "s657a0fb": {
@@ -1523,6 +2846,13 @@
     "description": "Option in the translate dialog's “Pages to include” menu: translate every page again, existing translations included.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "segld1bs": {
+    "message": "Drop guidelines, logos, screenshots, photos or notes here — as many as you like.",
+    "description": "Brand screen drop zone for adding brand material (files that say what the brand is).",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "sgswqv74": {
@@ -1560,6 +2890,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ssmuw1rp": {
+    "message": "Background",
+    "description": "Brand screen, color role label: the color pages sit on.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -1567,11 +2904,25 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "st2capcp": {
+    "message": "Starting the preview",
+    "description": "Brand screen step while the preview (the site running with its changes) starts.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "stv7uq82": {
     "message": "No glossary terms yet",
     "description": "Empty state of the Glossary tab (glossary term: the site's terms for translation).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "suy270y9": {
+    "message": "Small",
+    "description": "Brand screen type scale label: the text style of small print. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "svd3eb6h": {
@@ -1593,6 +2944,13 @@
     "description": "Explains the Send for review choice in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "swhlztj1": {
+    "message": "Brand guidelines, logos, screenshots, photos, notes. Each is read for what it says about the look and the voice.",
+    "description": "Under \"Set it up from your material\" on the Brand screen.",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "syn5pu9d": {
@@ -1623,6 +2981,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "t56p775c": {
+    "message": "Measuring…",
+    "description": "Label of the Brand screen's \"Check against the site\" button while the pages are measured. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "t7a3cz8o": {
+    "message": "Drawn straight into the page’s header, so there’s no file to show. Add the logo file as material to keep it with the brand.",
+    "description": "Brand screen, where a logo's picture would be: the site draws it in code. Material is the files someone added to the brand.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "t7v5g5t8": {
     "message": "All pages",
     "description": "Option of the Languages screen's status filter: every page.",
@@ -1635,6 +3007,13 @@
     "description": "Column heading of the Languages screen's Pages table: the page.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t8f6i9xb": {
+    "message": "Loading the font…",
+    "description": "Brand screen, under a font's name while the font loads.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "tc1c9qsu": {
@@ -1665,11 +3044,53 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "te8z3zrm": {
+    "message": "The colors, fonts and sizes the pages really use, the sections they are built from, and a voice guide written from the site’s own words.",
+    "description": "Under \"Read it from this site\" on the Brand screen.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "tem7kgb5": {
+    "message": "Working",
+    "description": "Screen reader label of the spinner beside a Brand screen step that is running.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "ter4l0m2": {
     "message": "Couldn’t change the language",
     "description": "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before.",
     "files": [
       "src/app/language.ts"
+    ]
+  },
+  "tev5wyij": {
+    "message": "{text} on {ground}",
+    "description": "Brand screen, how text reads: one text color on one ground color. {text} is the text color's role as a label (e.g. \"Text\", \"Muted text\"); {ground} the role of the color under it, in lower case (e.g. \"background\").",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "tfzz7jrz": {
+    "message": "That address couldn't be read.",
+    "description": "Brand screen, under the website field when the address someone gave couldn't be read.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "tkmkdzaq": {
+    "message": "Heading 3",
+    "description": "Brand screen type scale label: the third-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "tn9ppknr": {
+    "message": "Questions answered",
+    "description": "Brand screen heading over the questions from reading the brand, once all are answered.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "tnzpgxtl": {
@@ -1693,11 +3114,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "tqgll3y2": {
+    "message": "Heading 4",
+    "description": "Brand screen type scale label: the fourth-level heading's text style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "tqyzcpgp": {
     "message": "Pressing Publish makes changes live straight away.",
     "description": "Explains the Publish directly choice in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "tr84ghw4": {
+    "message": "Value of {name}",
+    "description": "Screen reader label of the field holding a brand color's value (such as #2F5D50). {name} is the color's own name in the brand.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "tt0tozz2": {
@@ -1707,11 +3142,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "tubjjuqo": {
+    "message": "The preview couldn't start, so only the site's code was read.",
+    "description": "Toast body on the Brand screen when reading the site: the preview (the site running with its changes) didn't start.",
+    "files": [
+      "src/features/brand/useBrand.ts"
+    ]
+  },
+  "tw4amr31": {
+    "message": "{token} · line {line}",
+    "description": "Apply dialog, under one change: where it is in the site's style file. {token} is a code name (e.g. --color-accent), {line} a line number.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "twyr00x3": {
+    "message": "The site’s look and voice. The assistant works inside it.",
+    "description": "Under the Brand screen's heading once the site has a saved brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "txz4zpj6": {
     "message": "{count, plural, one {Apply # from memory (0 credits)} other {Apply # from memory (0 credits)}}",
     "description": "The translate dialog's main button when every translation already sits in Translation memory (glossary term), so nothing is spent. {count} is how many page translations it applies.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "u0rcv8ga": {
+    "message": "Not",
+    "description": "Column heading on the Brand screen's word list: the words the site avoids instead. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "u1u6ej2i": {
@@ -1740,6 +3203,34 @@
     "description": "Status badge of a page on the Languages screen: its translation was made from an older version of the original. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "u4tdqcu7": {
+    "message": "Subjects",
+    "description": "Brand screen, pictures: label for what the brand's pictures show. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "u53s799h": {
+    "message": "Smallest: {size}",
+    "description": "Brand screen, under a logo: the smallest size to show it at. {size} is the brand's own rule, such as \"24px tall\".",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "u7kbdgzg": {
+    "message": "Text on accent",
+    "description": "Brand screen, color role label: the text color used on the accent color.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "u88h8i7c": {
+    "message": "on the website",
+    "description": "Brand screen: where a value came from, a website someone added whose address isn't known. Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "u8owv9g2": {
@@ -1826,6 +3317,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "v2lk0wv4": {
+    "message": "Don’t use",
+    "description": "Badge on a logo the brand says not to use any more. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "v2noxe31": {
+    "message": "Unknown",
+    "description": "Brand screen chip on a chosen file whose kind can't be read. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "v3b8ys0j": {
     "message": "Remove",
     "description": "Button on a Translation memory row that deletes that saved translation.",
@@ -1847,6 +3352,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "v7eqman8": {
+    "message": "Easy to read",
+    "description": "Brand screen badge on a text and ground color pair with enough contrast. Short.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "v7zl4ld8": {
+    "message": "accent",
+    "description": "A color role in running text, lower case, as in \"Text on accent\". Same role as the \"Accent\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "v822jvqp": {
     "message": "Not saved",
     "description": "Badge beside the settings file's name: the form has changes not saved yet.",
@@ -1854,11 +3373,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vaayd247": {
+    "message": "Read it from this site",
+    "description": "Heading of one of the two ways to set up a site's brand: read it from the site's own pages and code.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "vb9v23cw": {
     "message": "Translation",
     "description": "Label of the Translation memory tab's field for the translated text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "vc316i4q": {
+    "message": "text",
+    "description": "A color role in running text, lower case, as in \"Name of the text color\". Same role as the \"Text\" label.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "vdoaiior": {
@@ -1873,6 +3406,13 @@
     "description": "Hint under the Served from field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vek07xct": {
+    "message": "Seen in use: on the site's pages, or in the pixels of a file you added.",
+    "description": "Tooltip on the Brand screen's \"Measured\" chip. Material is the files someone added (guidelines, logos).",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "vk44z2t0": {
@@ -1896,11 +3436,39 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "vlpwxxke": {
+    "message": "That change couldn't be made.",
+    "description": "Error under the Brand screen's \"Ask for a change\" field when the assistant couldn't change the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "vmf68n4x": {
+    "message": "Text",
+    "description": "Brand screen, color role label: the main text color.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
+  "vn980ax7": {
+    "message": "background",
+    "description": "A color role in running text, lower case, as in \"Text on background\". Same role as the \"Background\" label.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "vnofp4qi": {
     "message": "0 credits ($0.00) — 100% matched from Translation Memory",
     "description": "Headline of the translate dialog's estimate when every translation already sits in Translation Memory (glossary term), so nothing is spent.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "vopc5pgf": {
+    "message": "Get started",
+    "description": "Sample button text set in the brand's button style. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "vrp9vfcg": {
@@ -1931,6 +3499,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "vuno12wm": {
+    "message": "Link",
+    "description": "Brand screen type scale label: the text style of links. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "vw847a1i": {
     "message": "Source",
     "description": "Column heading of the Translation memory table: the original text.",
@@ -1945,6 +3520,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "vyajt8d7": {
+    "message": "Read it from this site",
+    "description": "Button on the Brand screen that reads the brand from the site's own pages and code.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "vyna1k9l": {
+    "message": "{size} B",
+    "description": "A file's size in bytes, on the Brand screen. {size} is a number such as 512. Write the unit as your language shortens it.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "w5qjsnub": {
     "message": "What plugins add while this site is open, including any the site itself names.",
     "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
@@ -1952,11 +3541,25 @@
       "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
+  "w6cfypuq": {
+    "message": "Colors measured from its pixels; the picture read for logo, type and mood.",
+    "description": "Brand screen, under a picture someone added: what reading it will do.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "wczvq07e": {
+    "message": "text on dark",
+    "description": "A color role in running text, lower case, as in \"Name of the text on dark color\". Same role as the \"Text on dark\" label.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "wfivgakq": {
@@ -1978,6 +3581,27 @@
     "description": "Empty state of the Languages screen while the site has only one content language.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wlln153c": {
+    "message": "No colors were found.",
+    "description": "Brand screen's Color section when reading found no colors.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "wmpcq5jg": {
+    "message": "Brand",
+    "description": "Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "wnzdut9l": {
+    "message": "Read as notes about the brand.",
+    "description": "Brand screen, under a text file someone added: what reading it will do.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "wohka3ea": {
@@ -2008,11 +3632,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wxyybqej": {
+    "message": "{count, plural, one {Show all # pairs the pages use} other {Show all # pairs the pages use}}",
+    "description": "Link-style button on the Brand screen under the main contrast pairs. {count} is how many text and ground color pairs the site's pages use.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "wy0oalta": {
     "message": "{count, plural, one {Review # translation in Proof} other {Review # translations in Proof}}",
     "description": "Button in the translate dialog once it has finished: opens Proof (glossary term, the screen of changes waiting to be published). {count} is how many translations were written.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "wyb9n6pc": {
+    "message": "Remove",
+    "description": "Link-style button that takes a chosen file off the list before it is added. Short.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "wyebf1hb": {
+    "message": "Accent, pressed",
+    "description": "Brand screen, color role label: the accent color when a button is pressed.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "wz35cx5w": {
@@ -2036,6 +3681,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "x2qtvf8y": {
+    "message": "Space",
+    "description": "Brand screen subheading: the brand's spacing steps. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "x2wnoaoh": {
     "message": "Site read again",
     "description": "Toast title after Detect again in Site settings: Galley looked through the site's files again.",
@@ -2043,11 +3695,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "x3822s4b": {
+    "message": "{first} and {second}",
+    "description": "Brand screen: two places a value came from, such as \"measured on the home page\" and \"tokens.css:12\". Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "x3exne51": {
     "message": "{count, plural, one {# new site found} other {# new sites found}}",
     "description": "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "x4pi6hoe": {
+    "message": "Export",
+    "description": "Brand screen menu button: export the brand, or import one. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "x4ywijhp": {
@@ -2064,11 +3730,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "x7xcx40b": {
+    "message": "Measured in the preview, page by page",
+    "description": "Point under \"Read it from this site\". The preview is the site running with its changes.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "xaezglt0": {
+    "message": "“{note}”",
+    "description": "The note someone wrote about a file they added to the brand, in quotation marks. {note} is the note. Use your language's quotation marks.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "xaicws1e": {
     "message": "Reading the site",
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "xcageqrl": {
+    "message": "Apply the brand to the site",
+    "description": "Title of the dialog that writes the brand's colors and fonts into the site's style file.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "xcf1mzdy": {
@@ -2083,6 +3770,20 @@
     "description": "Label of the translate dialog's menu of which pages to translate.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "xf9mv6iu": {
+    "message": "Ask for a change to the brand",
+    "description": "Screen reader label of the Brand screen's field for asking the assistant to change the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "xkeekxsv": {
+    "message": "How text reads",
+    "description": "Brand screen subheading over each text color on each ground color, with its contrast.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "xm05sq4u": {
@@ -2113,6 +3814,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "xyxnwvrk": {
+    "message": "Unpublished",
+    "description": "Badge on the Brand screen: the brand's files have changes not yet published. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
@@ -2120,11 +3828,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "y23zh0t1": {
+    "message": "Set it up from 1 file",
+    "description": "Brand screen button that reads the one file someone added for the brand.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "y4b7s9sp": {
     "message": "Free via TM",
     "description": "Badge on the translate dialog's estimate: free, because it all comes from Translation Memory (TM). Keep it short.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "y4ixlpvp": {
+    "message": "Saving…",
+    "description": "Label of the Brand screen's \"Save the brand\" button while it saves. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "y4mfvyxg": {
+    "message": "{count, plural, one {Show # more} other {Show # more}}",
+    "description": "Link-style button on the Brand screen under the first few notes from reading the brand. {count} is how many more there are.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "y50rra1v": {
@@ -2148,11 +3877,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "y6oy9h8x": {
+    "message": "{count, plural, one {# change to {file} is waiting in Proof.} other {# changes to {file} are waiting in Proof.}}",
+    "description": "Toast after the brand was written into the site. {count} is how many changes, {file} the site's style file (e.g. src/styles/tokens.css). Proof is the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "y7pkg60u": {
     "message": "~{input, number} input / ~{output, number} output tokens · ~{credits, plural, one {# credit} other {# credits}} equivalent · {model}",
     "description": "Under the translate dialog's estimate, paid with the person's own AI key. {input} and {output} are about how many tokens go to and come from the AI; {credits} is what that would be in Galley AI credits; {model} is the AI model's name (for example “claude-sonnet-4-5”).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "y84a4a4g": {
+    "message": "in the site, {file}",
+    "description": "Brand screen, after a file's kind and size: where the file is kept. {file} is its path in the site, such as galley/brand/sources/logo.svg. Lower case.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "yapz58x0": {
@@ -2204,6 +3947,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ykm4x82h": {
+    "message": "Files to add",
+    "description": "Screen reader label of the list of files chosen on the Brand screen, before they are added.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
   "ynaeu0in": {
     "message": "{count, plural, one {# outdated} other {# outdated}}",
     "description": "On a language's card on the Languages screen. {count} is how many pages have a translation made from an older version of the original.",
@@ -2239,11 +3989,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "z0sh4wet": {
+    "message": "Export",
+    "description": "Name of the Brand screen's Export menu, for screen readers. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "z1mafrb8": {
+    "message": "Couldn't import that brand",
+    "description": "Toast title when a chosen brand file couldn't be imported.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "z64x7nv8": {
     "message": "Preview starting",
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "z754usjf": {
+    "message": "A note, such as “old logo, do not use”",
+    "description": "Placeholder of the note field beside a file being added to the brand, with a sample note in quotes (translate it too).",
+    "files": [
+      "src/features/brand/Start.tsx"
     ]
   },
   "z8bwf178": {
@@ -2253,11 +4024,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "z8gca0kn": {
+    "message": "Brand",
+    "description": "Breadcrumb and window title of the Brand screen: the site's measured colors, fonts and voice. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "z9aoswfb": {
     "message": "{count, plural, one {Added # site} other {Added # sites}}",
     "description": "Toast title after adding sites from a folder to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "z9fcoa43": {
+    "message": "Hard to read",
+    "description": "Brand screen badge on a color pair without enough contrast. Short.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "zbw01jra": {
@@ -2267,11 +4052,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "zfhlha2v": {
+    "message": "Home page",
+    "description": "Brand screen, under a quoted line of the site's own words: the page it was taken from, the site's home page.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "zfq76elf": {
     "message": "{count, number} of {total, number}",
     "description": "A figure in the translate dialog's estimate, under “Segments to translate”. {count} is how many need AI; {total} is how many there are.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "zgeg2nz5": {
+    "message": "This site has no pages yet, so there is nothing to read from it.",
+    "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
+    "files": [
+      "src/features/brand/Start.tsx"
+    ]
+  },
+  "zi79hpe9": {
+    "message": "Stop",
+    "description": "Button on the Brand screen that stops reading the brand.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "zitpug7m": {
+    "message": "Palette",
+    "description": "Brand screen, pictures: label for the colors of the brand's pictures. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "ziufb2yw": {
@@ -2281,11 +4094,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "zkhoc74k": {
+    "message": "Worked out — check it.",
+    "description": "Tooltip on the Brand screen's \"Inferred\" chip.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "zkoslnz0": {
     "message": "Configured languages",
     "description": "Screen reader name of the Languages screen's cards, one per content language of the site.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "zl2um72r": {
+    "message": "Picture",
+    "description": "Brand screen chip naming the kind of a file someone added: a photo or picture. Short.",
+    "files": [
+      "src/features/brand/words.ts"
     ]
   },
   "zn70daq6": {
@@ -2295,11 +4122,39 @@
       "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
+  "znmr3034": {
+    "message": "Buttons",
+    "description": "Brand screen, voice: label for how the site words its buttons. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "zp545m3q": {
+    "message": "{count, plural, one {# in the content} other {# in the content}}",
+    "description": "Brand screen, under one of the site's section types: how many times the site's content uses it.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
   "zr126969": {
     "message": "Page cap (optional)",
     "description": "Label of the translate dialog's number field: the most pages to translate in this run.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "zslv8lig": {
+    "message": "Do",
+    "description": "Brand screen subheading over the brand's layout rules to follow. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "zswn8vjo": {
+    "message": "Space and shape",
+    "description": "Brand screen section heading: the brand's spacing, corner rounding and shadows. Short.",
+    "files": [
+      "src/features/brand/Specimen.tsx"
     ]
   },
   "zugev5f3": {
@@ -2316,11 +4171,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "zwtcogp8": {
+    "message": "Open the proof",
+    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "zyq81s56": {
     "message": "Couldn’t run translation",
     "description": "Error in the translate dialog when the estimate or the translation can't run.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "zz4yymbt": {
+    "message": "Found so far",
+    "description": "Brand screen, while reading: label over the colors found so far. Short.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
     ]
   }
 }
