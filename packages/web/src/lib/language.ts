@@ -85,10 +85,15 @@ export function resolveLanguage(saved: SavedLanguage, browser: readonly string[]
   return saved.own ?? saved.installDefault ?? matchBrowserLanguage(browser) ?? SOURCE_LANGUAGE;
 }
 
-/** Which way the language's text runs, for `<html dir>`. All of today's run left to right; this is where one that doesn't would say so. */
-export function textDirection(language: AppLanguage): "ltr" | "rtl" {
-  const info = (new Intl.Locale(language) as Intl.Locale & { getTextInfo?: () => { direction?: string } }).getTextInfo?.();
-  return info?.direction === "rtl" ? "rtl" : "ltr";
+/** Right-to-left languages, for a browser that can't say (Firefox has no `Intl.Locale.prototype.getTextInfo`). */
+const RIGHT_TO_LEFT: ReadonlySet<string> = new Set(["ar", "he", "fa", "ur"]);
+
+/** Which way a language's text runs, for `<html dir>`. All of the app's languages today run left to right. */
+export function textDirection(tag: string): "ltr" | "rtl" {
+  const locale = new Intl.Locale(tag);
+  const info = (locale as Intl.Locale & { getTextInfo?: () => { direction?: string } }).getTextInfo?.();
+  if (info) return info.direction === "rtl" ? "rtl" : "ltr";
+  return RIGHT_TO_LEFT.has(locale.language) ? "rtl" : "ltr";
 }
 
 /**
