@@ -7,63 +7,109 @@
  */
 import type { RedirectHostId, RedirectIssue, RedirectIssueCode, RedirectsOverview, RedirectStatus } from "@galley/core/redirects-info";
 import { HOST_INFO } from "@galley/core/redirects-info";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export function isWildcard(from: string): boolean {
   return from.endsWith("*");
 }
 
-/** The parts of an old address for display: "Everything under" + "/blog/", or just the path. */
-export function oldAddressParts(from: string): { lead: string | null; path: string } {
-  return isWildcard(from) ? { lead: "Everything under", path: from.slice(0, -1) } : { lead: null, path: from };
+/** An old address for display: a wildcard ("/blog/*") is said as everything under its path ("/blog/"). */
+export function oldAddressParts(from: string): { wildcard: boolean; path: string } {
+  return isWildcard(from) ? { wildcard: true, path: from.slice(0, -1) } : { wildcard: false, path: from };
 }
 
-/** The parts of a new address: "/journal/" + "and the rest of the address" when it carries what the wildcard matched. */
-export function newAddressParts(to: string): { path: string; tail: string | null } {
-  return to.endsWith(":splat") ? { path: to.slice(0, -":splat".length), tail: "+ the rest of the address" } : { path: to, tail: null };
+/** A new address for display: "/journal/:splat" is "/journal/" with the rest of the old address after it. */
+export function newAddressParts(to: string): { path: string; rest: boolean } {
+  return to.endsWith(":splat") ? { path: to.slice(0, -":splat".length), rest: true } : { path: to, rest: false };
 }
 
-export function kindWord(status: RedirectStatus): "Permanent" | "Temporary" {
-  return status === 301 || status === 308 ? "Permanent" : "Temporary";
+/** 301 and 308 are permanent, 302 and 307 temporary. */
+export function kindOf(status: RedirectStatus): "permanent" | "temporary" {
+  return status === 301 || status === 308 ? "permanent" : "temporary";
 }
 
-export const KIND_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "301", label: "Permanent (301)" },
-  { value: "308", label: "Permanent, keeps the method (308)" },
-  { value: "302", label: "Temporary (302)" },
-  { value: "307", label: "Temporary, keeps the method (307)" },
+/** "Permanent" or "Temporary", as the list's Kind column says it. */
+export function kindWord(status: RedirectStatus): string {
+  return currentIntl().formatMessage(
+    // i18n: Redirects: the kind of a redirect, beside its status code (301, 302…) in the list, the Add many preview and Try an address. Short.
+    { id: "i5p9fyjx", defaultMessage: "{kind, select, permanent {Permanent} other {Temporary}}" },
+    { kind: kindOf(status) },
+  );
+}
+
+export const KIND_OPTIONS: Array<{ value: string; label: Descriptor }> = [
+  { value: "301", label: /* i18n: Redirects: a choice in the Kind menu when editing a redirect. 301 is the status code. Short. */ message({ id: "q5bf7cty", defaultMessage: "Permanent (301)" }) },
+  {
+    value: "308",
+    label: /* i18n: Redirects: a choice in the Kind menu when editing a redirect: permanent, and the browser repeats the request the same way (a form post stays a post). 308 is the status code. */ message({
+      id: "r66m16sr",
+      defaultMessage: "Permanent, keeps the method (308)",
+    }),
+  },
+  { value: "302", label: /* i18n: Redirects: a choice in the Kind menu when editing a redirect. 302 is the status code. Short. */ message({ id: "l912qbln", defaultMessage: "Temporary (302)" }) },
+  {
+    value: "307",
+    label: /* i18n: Redirects: a choice in the Kind menu when editing a redirect: temporary, and the browser repeats the request the same way (a form post stays a post). 307 is the status code. */ message({
+      id: "jwvf1nrr",
+      defaultMessage: "Temporary, keeps the method (307)",
+    }),
+  },
 ];
+
+/** Where a redirect came from, by the import that brought it in. */
+const SOURCE_NAMES: Record<string, Descriptor> = {
+  // i18n: Redirects: the Came from column, for a redirect brought in by the WordPress import. Short.
+  wordpress: message({ id: "wbtul7f2", defaultMessage: "WordPress import" }),
+  // i18n: Redirects: the Came from column, for a redirect from a list pasted into Add many. Short.
+  list: message({ id: "yuk33x4o", defaultMessage: "Pasted list" }),
+  // i18n: Redirects: the Came from column, for a redirect read from an Apache (.htaccess) file. Short.
+  apache: message({ id: "anq9wf88", defaultMessage: "Apache file" }),
+  // i18n: Redirects: the Came from column, for a redirect read from an nginx configuration file. nginx is a product name. Short.
+  nginx: message({ id: "kecqjmgp", defaultMessage: "nginx file" }),
+  // i18n: Redirects: the Came from column, for a redirect read from a _redirects file (a file name: keep it as it is). Short.
+  "redirects-file": message({ id: "pob8pyc0", defaultMessage: "_redirects file" }),
+  // i18n: Redirects: the Came from column, for a redirect read from a list exported from Cloudflare. Short.
+  "cloudflare-csv": message({ id: "rqu407m5", defaultMessage: "Cloudflare list" }),
+  // i18n: Redirects: the Came from column, for a redirect read from Vercel's settings file (vercel.json). Short.
+  "vercel-json": message({ id: "ll0n695k", defaultMessage: "Vercel settings" }),
+};
 
 /** "import:wordpress" → "WordPress import". */
 export function sourceLabel(source: string | undefined): string {
-  if (!source || source === "manual") return "Added here";
+  const intl = currentIntl();
+  if (!source || source === "manual") return /* i18n: Redirects: the Came from column, for a redirect someone added on this screen. Short. */ intl.formatMessage({ id: "t20x53nv", defaultMessage: "Added here" });
   const kind = source.replace(/^import:/, "");
-  const names: Record<string, string> = {
-    wordpress: "WordPress import",
-    list: "Pasted list",
-    apache: "Apache file",
-    nginx: "nginx file",
-    "redirects-file": "_redirects file",
-    "cloudflare-csv": "Cloudflare list",
-    "vercel-json": "Vercel settings",
-  };
+  const name = SOURCE_NAMES[kind];
 
-  return names[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
+  return name ? intl.formatMessage(name) : kind.charAt(0).toUpperCase() + kind.slice(1);
 }
 
 /** Problem filters, in the order they're offered, with the words for each. */
-export const PROBLEM_LABELS: Partial<Record<RedirectIssueCode, { one: string; many: string }>> = {
-  loop: { one: "Goes round in a circle", many: "Go round in a circle" },
-  conflict: { one: "Sent to two places", many: "Sent to two places" },
-  self: { one: "Points at itself", many: "Point at themselves" },
-  "live-page": { one: "Hides a live page", many: "Hide live pages" },
-  "broken-target": { one: "Leads nowhere", many: "Lead nowhere" },
-  chain: { one: "Takes more than one step", many: "Take more than one step" },
-  duplicate: { one: "Listed twice", many: "Listed twice" },
-  "from-query": { one: "Old address has a query", many: "Old addresses with a query" },
-  "case-twin": { one: "Differs only in capitals", many: "Differ only in capitals" },
-  "host-unsupported": { one: "Changed for the host", many: "Changed for the host" },
-  "host-limit": { one: "Too long for the host", many: "Too long for the host" },
-  "splat-without-wildcard": { one: "Can't work as written", many: "Can't work as written" },
+export const PROBLEM_LABELS: Partial<Record<RedirectIssueCode, Descriptor>> = {
+  // i18n: Redirects: a filter in the Show menu, for redirects that lead back to where they started. A count in brackets follows.
+  loop: message({ id: "yn17ej3v", defaultMessage: "Go round in a circle" }),
+  // i18n: Redirects: a filter in the Show menu, for one old address sent to two different new ones. A count in brackets follows.
+  conflict: message({ id: "nct2rdfm", defaultMessage: "Sent to two places" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects whose new address is their own old address. A count in brackets follows.
+  self: message({ id: "n3k31glg", defaultMessage: "Point at themselves" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects whose old address is a page that still exists, so visitors never see it. A count in brackets follows.
+  "live-page": message({ id: "sm2j7khd", defaultMessage: "Hide live pages" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects whose new address has nothing at it. A count in brackets follows.
+  "broken-target": message({ id: "gyaj3kd4", defaultMessage: "Lead nowhere" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects that lead to another redirect. A count in brackets follows.
+  chain: message({ id: "amfw8qs1", defaultMessage: "Take more than one step" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects that are in the list twice. A count in brackets follows.
+  duplicate: message({ id: "i2oh3hsy", defaultMessage: "Listed twice" }),
+  // i18n: Redirects: a filter in the Show menu, for old addresses with a query (?a=1). A count in brackets follows.
+  "from-query": message({ id: "znhzzpe3", defaultMessage: "Old addresses with a query" }),
+  // i18n: Redirects: a filter in the Show menu, for old addresses that differ from another only in capital letters. A count in brackets follows.
+  "case-twin": message({ id: "uq7auycc", defaultMessage: "Differ only in capitals" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects written differently in the host's file because the host can't take them as they are. A count in brackets follows.
+  "host-unsupported": message({ id: "bt1cuxzp", defaultMessage: "Changed for the host" }),
+  // i18n: Redirects: a filter in the Show menu, for redirects longer than the host allows. A count in brackets follows.
+  "host-limit": message({ id: "nr4nfocd", defaultMessage: "Too long for the host" }),
+  // i18n: Redirects: a filter in the Show menu, for a new address that takes the rest of the old one when the old one isn't a wildcard. A count in brackets follows.
+  "splat-without-wildcard": message({ id: "jckcar3q", defaultMessage: "Can't work as written" }),
 };
 
 /** Issues by the position they're about, for marking rows. The first index of each issue is its own row. */
@@ -90,7 +136,9 @@ export function problemFilters(issues: RedirectIssue[]): Array<{ code: RedirectI
       rows.get(issue.code)!.add(row);
     }
   }
-  return (Object.keys(PROBLEM_LABELS) as RedirectIssueCode[]).filter((code) => rows.has(code)).map((code) => ({ code, label: PROBLEM_LABELS[code]!.many, count: rows.get(code)!.size }));
+  const intl = currentIntl();
+
+  return (Object.keys(PROBLEM_LABELS) as RedirectIssueCode[]).filter((code) => rows.has(code)).map((code) => ({ code, label: intl.formatMessage(PROBLEM_LABELS[code]!), count: rows.get(code)!.size }));
 }
 
 /** Search: old address, new address and note, ignoring capitals. */
@@ -107,11 +155,6 @@ export function visibleWindow(scrollTop: number, viewport: number, rowHeight: nu
   const end = Math.min(total, Math.ceil((scrollTop + viewport) / rowHeight) + overscan);
 
   return { start, end };
-}
-
-/** "412 redirects", "1 redirect". */
-export function redirectsCount(count: number): string {
-  return `${count.toLocaleString()} ${count === 1 ? "redirect" : "redirects"}`;
 }
 
 /** Usage as a share of a limit, for the meters (0–1, capped). */
@@ -146,6 +189,9 @@ export function detectedHost(overview: Pick<RedirectsOverview, "host" | "redirec
 /** Where the redirects go, in one line: "Redirects are written where Netlify reads them." */
 export function hostLine(host: RedirectHostId): string {
   const { name, file } = HOST_INFO[host];
+  const intl = currentIntl();
 
-  return file ? `Redirects are written where ${name} reads them.` : "Redirects are downloaded in the host’s own format.";
+  return file
+    ? /* i18n: Redirects: where the redirects go, before the first one. {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage({ id: "h93aspdd", defaultMessage: "Redirects are written where {host} reads them." }, { host: name })
+    : /* i18n: Redirects: where the redirects go, before the first one, for a host this app can't write a file for. */ intl.formatMessage({ id: "aailnz0i", defaultMessage: "Redirects are downloaded in the host’s own format." });
 }

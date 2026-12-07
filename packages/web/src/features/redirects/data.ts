@@ -6,6 +6,7 @@
  */
 import type { Redirect, RedirectExportFormat, RedirectHostId, RedirectsOverview } from "@galley/core/redirects-info";
 import { api, buildUrl, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { invalidate, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
 
@@ -35,12 +36,20 @@ export async function chooseHost(siteId: string, host: RedirectHostId | null): P
   } catch (error) {
     const shape = errorShape(error);
 
-    notify({ tone: "danger", title: "Couldn’t save where the site is hosted", body: shape.message, detail: shape.detail });
+    notify({
+      tone: "danger",
+      // i18n: Redirects: toast title when choosing where the site is hosted failed. The server's reason follows.
+      title: currentIntl().formatMessage({ id: "kpxls9vt", defaultMessage: "Couldn’t save where the site is hosted" }),
+      body: shape.message,
+      detail: shape.detail,
+    });
   }
 }
 
 /** Saves the whole list on top of `base`. Returns the new overview, or null when it couldn't be saved (a toast says why). */
 export async function saveList(siteId: string, base: RedirectsOverview, redirects: Redirect[], options: { undo?: { label: string; previous: Redirect[] } } = {}): Promise<RedirectsOverview | null> {
+  const intl = currentIntl();
+
   try {
     const overview = await api("PUT /api/sites/:siteId/redirects", { params: { siteId }, body: { redirects, baseHash: base.hash } });
 
@@ -51,12 +60,20 @@ export async function saveList(siteId: string, base: RedirectsOverview, redirect
       notify({
         tone: "success",
         title: label,
-        body: "It's waiting in Proof.",
+        // i18n: Redirects: toast body under what was just done to the list (“Removed the redirect from /old/”). Proof is the screen of changes waiting to be published.
+        body: intl.formatMessage({ id: "r64iqj3l", defaultMessage: "It's waiting in Proof." }),
         action: {
-          label: "Undo",
+          // i18n: Redirects: button in the toast that reverses what was just done to the list. Short.
+          label: intl.formatMessage({ id: "m22thy6y", defaultMessage: "Undo" }),
           onClick: () => {
             void saveList(siteId, overview, previous).then((restored) => {
-              if (restored) notify({ tone: "success", title: "Put back" });
+              if (restored) {
+                notify({
+                  tone: "success",
+                  // i18n: Redirects: toast title after Undo put the list back as it was. Short.
+                  title: currentIntl().formatMessage({ id: "ojuk5mhv", defaultMessage: "Put back" }),
+                });
+              }
             });
           },
         },
@@ -66,7 +83,13 @@ export async function saveList(siteId: string, base: RedirectsOverview, redirect
   } catch (error) {
     const shape = errorShape(error);
 
-    notify({ tone: "danger", title: "Couldn’t save the redirects", body: shape.message, detail: shape.detail });
+    notify({
+      tone: "danger",
+      // i18n: Redirects: toast title when saving the list failed. The server's reason follows.
+      title: intl.formatMessage({ id: "km1q5dfm", defaultMessage: "Couldn’t save the redirects" }),
+      body: shape.message,
+      detail: shape.detail,
+    });
     if (shape.code === "conflict") invalidate(redirectKeys.all(siteId));
     return null;
   }

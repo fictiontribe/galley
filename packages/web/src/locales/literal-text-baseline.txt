@@ -23,7 +23,6 @@ src/features/media 362
 src/features/plugins 233
 src/features/preview 80
 src/features/proof 252
-src/features/redirects 287
 src/features/seo 355
 src/features/sites 103
 src/features/themes 148

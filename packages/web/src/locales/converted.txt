@@ -10,3 +10,4 @@ src/features/proof/ProofScreen.tsx
 src/screens/site-settings/SiteSettingsScreen.tsx
 src/features/scripts
 src/features/inbox
+src/features/redirects

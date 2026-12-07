@@ -5,6 +5,7 @@
  * itself), and their health. Every change is a pending change for Proof.
  */
 import { useEffect, useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import { useParams, useSearchParams } from "react-router-dom";
 import type { Redirect, RedirectImportSource } from "@galley/core/redirects-info";
 import { useTopBar } from "@/app/chrome";
@@ -18,13 +19,14 @@ import { HealthCard } from "./HealthCard";
 import { RedirectEditor, RedirectTable, type Row } from "./RedirectTable";
 import { TryAddress } from "./TryAddress";
 import { WhereCard } from "./WhereCard";
-import { detectedHost, importToOpen, issuesByRow, matchesSearch, problemFilters, redirectsCount, waitingImports } from "./words";
+import { detectedHost, importToOpen, issuesByRow, matchesSearch, problemFilters, waitingImports } from "./words";
 import { useMaySiteSettings } from "@/lib/may";
 import "./redirects.css";
 
 const EMPTY: Redirect = { from: "", to: "", status: 301, source: "manual" };
 
 export function RedirectsScreen() {
+  const intl = useIntl();
   const { siteId = "" } = useParams();
   const query = useRedirects(siteId);
   const overview = query.data;
@@ -56,7 +58,7 @@ export function RedirectsScreen() {
     );
   }, [wanted, overview, setParams]);
 
-  useTopBar({ crumbs: [{ label: "Redirects" }] });
+  useTopBar({ crumbs: [{ label: /* i18n: Top bar crumb of the Redirects screen. Redirects is a screen name. */ intl.formatMessage({ id: "p5y4l5e8", defaultMessage: "Redirects" }) }] });
   // The list or the host's file changed (here, in Proof, by the assistant, outside the app): read it again.
   useServerEvent("changes.updated", (event) => {
     if (event.siteId === siteId) invalidate(redirectKeys.all(siteId));
@@ -96,7 +98,12 @@ export function RedirectsScreen() {
     return (
       <div className="app-screen">
         <div className="app-screen__inner">
-          <ErrorState title="Couldn’t load the redirects" error={query.error} onRetry={() => void query.refetch()} />
+          <ErrorState
+            // i18n: Redirects: error title when the list couldn't be loaded. The reason and a retry button follow.
+            title={intl.formatMessage({ id: "cao9o25f", defaultMessage: "Couldn’t load the redirects" })}
+            error={query.error}
+            onRetry={() => void query.refetch()}
+          />
         </div>
       </div>
     );
@@ -112,7 +119,8 @@ export function RedirectsScreen() {
     setEditing(null);
     void save(
       overview.redirects.filter((_, at) => at !== index),
-      `Removed the redirect from ${target.from}`
+      // i18n: Redirects: toast title after a redirect was deleted, with Undo. {from} is its old address, such as /old-page/.
+      intl.formatMessage({ id: "gi640t87", defaultMessage: "Removed the redirect from {from}" }, { from: target.from }),
     );
   };
   const update = async (index: number, redirect: Redirect) => {
@@ -123,17 +131,23 @@ export function RedirectsScreen() {
   };
   const add = async (redirect: Redirect) => {
     if (detected) await chooseHost(siteId, detected);
-    const ok = await save([...overview.redirects, redirect], `Added a redirect from ${redirect.from}`);
+    const ok = await save(
+      [...overview.redirects, redirect],
+      // i18n: Redirects: toast title after a redirect was added, with Undo. {from} is its old address, such as /old-page/.
+      intl.formatMessage({ id: "ij1z5qgb", defaultMessage: "Added a redirect from {from}" }, { from: redirect.from }),
+    );
 
     if (ok) setAdding(false);
     return Boolean(ok);
   };
   const exportItems = [
-    { id: "csv", label: "Spreadsheet (CSV)" },
-    { id: "redirects-file", label: "_redirects file" },
+    { id: "csv", label: /* i18n: Redirects, Download menu: the list as a spreadsheet. CSV is a file format. */ intl.formatMessage({ id: "qpyxckn4", defaultMessage: "Spreadsheet (CSV)" }) },
+    { id: "redirects-file", label: /* i18n: Redirects, Download menu: the list as a _redirects file (a file name: keep it as it is). */ intl.formatMessage({ id: "r701p5qk", defaultMessage: "_redirects file" }) },
+    // i18n-ignore: a product name and its file name
     { id: "vercel-json", label: "Vercel (vercel.json)" },
-    { id: "cloudflare-csv", label: "Cloudflare Bulk Redirects list" },
-    { id: "nginx", label: "nginx configuration" },
+    { id: "cloudflare-csv", label: /* i18n: Redirects, Download menu: the list in the format Cloudflare's Bulk Redirects (a Cloudflare product name) imports. */ intl.formatMessage({ id: "y421cp4h", defaultMessage: "Cloudflare Bulk Redirects list" }) },
+    { id: "nginx", label: /* i18n: Redirects, Download menu: the list as lines of nginx configuration. nginx is a product name. */ intl.formatMessage({ id: "aslawhhb", defaultMessage: "nginx configuration" }) },
+    // i18n-ignore: a product name and its file name
     { id: "apache", label: "Apache (.htaccess)" },
   ] as const;
 
@@ -141,18 +155,21 @@ export function RedirectsScreen() {
     <div className="app-screen">
       <div className="app-screen__inner redir-screen">
         <PageHeader
-          title="Redirects"
-          description="When a page moves, a redirect sends visitors and search engines from its old address to the new one."
+          // i18n: Redirects: the screen's title. Redirects is a screen name.
+          title={intl.formatMessage({ id: "sdycdglw", defaultMessage: "Redirects" })}
+          // i18n: Redirects: under the screen's title.
+          description={intl.formatMessage({ id: "p922paq6", defaultMessage: "When a page moves, a redirect sends visitors and search engines from its old address to the new one." })}
           actions={
             <>
               {overview.redirects.length ? (
                 <Menu
-                  label="Download"
+                  // i18n: Redirects: screen reader label of the menu of formats to download the list in.
+                  label={intl.formatMessage({ id: "dn0ggme6", defaultMessage: "Download" })}
                   placement="bottom-end"
                   items={exportItems.map((item) => ({ id: item.id, label: item.label, icon: "download" as const, onSelect: () => window.open(exportUrl(siteId, item.id), "_blank", "noopener") }))}
                   trigger={(props) => (
                     <Button variant="secondary" icon="download" {...props}>
-                      Download
+                      {/* i18n: Redirects: button that opens the menu of formats to download the list in. Short. */ intl.formatMessage({ id: "n4qgbciu", defaultMessage: "Download" })}
                     </Button>
                   )}
                 />
@@ -160,28 +177,37 @@ export function RedirectsScreen() {
               {/* Empty, the empty state carries the actions. */}
               {overview.redirects.length ? (
                 <Button variant="secondary" icon="plus" disabled={Boolean(overview.problem)} onClick={() => setMany({ open: true, start: null })}>
-                  Add many
+                  {/* i18n: Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short. */ intl.formatMessage({ id: "ca6guznn", defaultMessage: "Add many" })}
                 </Button>
               ) : null}
             </>
           }
         />
-        {overview.problem ? <ErrorState compact title="The redirects file can’t be read" message={overview.problem} /> : null}
+        {overview.problem ? (
+          <ErrorState
+            compact
+            // i18n: Redirects: error title when the site's redirects file can't be read. The reason follows.
+            title={intl.formatMessage({ id: "p7wglxdw", defaultMessage: "The redirects file can’t be read" })}
+            message={overview.problem}
+          />
+        ) : null}
         <div className="redir-layout">
           <div className="redir-main">
             {overview.redirects.length === 0 && !adding ? (
               <div className="app-card redir-empty">
                 <EmptyState
-                  title="No redirects yet."
-                  body="A redirect sends visitors from an old address to a new one, so old links and search results keep working after a page moves."
+                  // i18n: Redirects: title of the screen before the first redirect.
+                  title={intl.formatMessage({ id: "tc5mqp40", defaultMessage: "No redirects yet." })}
+                  // i18n: Redirects: under “No redirects yet.”
+                  body={intl.formatMessage({ id: "o2oyh73m", defaultMessage: "A redirect sends visitors from an old address to a new one, so old links and search results keep working after a page moves." })}
                   mark="pilcrow"
                   actions={
                     <>
                       <Button variant="secondary" onClick={() => setAdding(true)} disabled={Boolean(overview.problem)}>
-                        Add one
+                        {/* i18n: Redirects: button that adds one redirect. Short. */ intl.formatMessage({ id: "bw06ivgh", defaultMessage: "Add one" })}
                       </Button>
                       <Button variant="quiet" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
-                        Add many
+                        {/* i18n: Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short. */ intl.formatMessage({ id: "xm1mgqxu", defaultMessage: "Add many" })}
                       </Button>
                     </>
                   }
@@ -190,7 +216,10 @@ export function RedirectsScreen() {
                   <div className="redir-empty__offers">
                     {overview.imports.map((source) => (
                       <Button key={source.path} variant="quiet" icon="download" onClick={() => setMany({ open: true, start: source })}>
-                        {`Bring in ${source.label.replace(/^The /, "the ")} (${source.count.toLocaleString()})`}
+                        {/* i18n: Redirects, before the first redirect: a button that reads a list of redirects already in the site. {source} names it (such as “the WordPress import's redirects”); {count} is how many it has. */ intl.formatMessage(
+                          { id: "vlmffyx7", defaultMessage: "Bring in {source} ({count, number})" },
+                          { source: source.label.replace(/^The /, "the "), count: source.count },
+                        )}
                       </Button>
                     ))}
                   </div>
@@ -202,44 +231,97 @@ export function RedirectsScreen() {
                   .filter((source) => source.path.startsWith("wordpress-import/"))
                   .map((source) => (
                     <div key={source.path} className="app-card redir-offer" role="note">
-                      <span>{`${source.label}: ${(source.waiting ?? source.count).toLocaleString()} ${(source.waiting ?? source.count) === 1 ? "isn’t" : "aren’t"} in the list yet.`}</span>
+                      <span>
+                        {/* i18n: Redirects: above the list, when the WordPress import brought redirects not added yet. {source} names that list (“The WordPress import's redirects”); {count} is how many aren't in the list. */ intl.formatMessage(
+                          { id: "kgayvre6", defaultMessage: "{source}: {count, plural, one {# isn’t} other {# aren’t}} in the list yet." },
+                          { source: source.label, count: source.waiting ?? source.count },
+                        )}
+                      </span>
                       <Button size="sm" variant="secondary" icon="download" disabled={Boolean(overview.problem)} onClick={() => setMany({ open: true, start: source })}>
-                        Review them
+                        {/* i18n: Redirects: button that opens the imported redirects not added yet, to check and add them. Short. */ intl.formatMessage({ id: "lpyc4x9v", defaultMessage: "Review them" })}
                       </Button>
                     </div>
                   ))}
                 <div className="redir-toolbar">
-                  <Input size="sm" type="search" value={search} placeholder="Find an address or note" aria-label="Find a redirect" onChange={(event) => setSearch(event.target.value)} />
+                  <Input
+                    size="sm"
+                    type="search"
+                    value={search}
+                    // i18n: Redirects: placeholder of the search box over the list.
+                    placeholder={intl.formatMessage({ id: "t5lxyccr", defaultMessage: "Find an address or note" })}
+                    // i18n: Redirects: screen reader label of the search box over the list.
+                    aria-label={intl.formatMessage({ id: "b2ycqdil", defaultMessage: "Find a redirect" })}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
                   <Select
                     value={filter}
                     onChange={setFilter}
-                    aria-label="Show"
+                    // i18n: Redirects: screen reader label of the menu that filters the list (All, With problems, a kind of problem).
+                    aria-label={intl.formatMessage({ id: "clawkll1", defaultMessage: "Show" })}
                     options={[
-                      { value: "all", label: `All (${overview.redirects.length.toLocaleString()})` },
-                      ...(problemRows ? [{ value: "problems", label: `With problems (${problemRows.toLocaleString()})` }] : []),
-                      ...filters.map((item) => ({ value: item.code, label: `${item.label} (${item.count.toLocaleString()})` })),
+                      { value: "all", label: /* i18n: Redirects: filter menu option: every redirect. {count} is how many. Short. */ intl.formatMessage({ id: "wnpxg09u", defaultMessage: "All ({count, number})" }, { count: overview.redirects.length }) },
+                      ...(problemRows
+                        ? [{ value: "problems", label: /* i18n: Redirects: filter menu option: redirects with any problem. {count} is how many. Short. */ intl.formatMessage({ id: "v2jgwhwr", defaultMessage: "With problems ({count, number})" }, { count: problemRows }) }]
+                        : []),
+                      ...filters.map((item) => ({
+                        value: item.code,
+                        label: /* i18n: Redirects: filter menu option for one kind of problem. {problem} is the kind (Go round in a circle, Lead nowhere…); {count} is how many redirects have it. */ intl.formatMessage(
+                          { id: "e794xz5y", defaultMessage: "{problem} ({count, number})" },
+                          { problem: item.label, count: item.count },
+                        ),
+                      })),
                     ]}
                   />
-                  <span className="redir-toolbar__count g-faint">{redirectsCount(overview.redirects.length)}</span>
+                  <span className="redir-toolbar__count g-faint">
+                    {/* i18n: Redirects: beside the filter menu, how many redirects the list has. */ intl.formatMessage(
+                      { id: "x1dochk7", defaultMessage: "{count, plural, one {# redirect} other {# redirects}}" },
+                      { count: overview.redirects.length },
+                    )}
+                  </span>
                   <Button size="sm" variant="secondary" icon="plus" onClick={() => (setAdding(true), setEditing(null))} disabled={adding || Boolean(overview.problem)}>
-                    Add one
+                    {/* i18n: Redirects: button that adds one redirect. Short. */ intl.formatMessage({ id: "ijgo36va", defaultMessage: "Add one" })}
                   </Button>
                 </div>
                 {adding ? (
                   <div className="app-card redir-adding">
-                    <RedirectEditor initial={EMPTY} saveLabel="Add" onCancel={() => setAdding(false)} onSave={add} />
+                    <RedirectEditor
+                      initial={EMPTY}
+                      // i18n: Redirects: the button that saves a new redirect. Short.
+                      saveLabel={intl.formatMessage({ id: "ps56rozt", defaultMessage: "Add" })}
+                      onCancel={() => setAdding(false)}
+                      onSave={add}
+                    />
                   </div>
                 ) : null}
                 {rows.length ? (
                   <RedirectTable rows={rows} issues={overview.issues} total={overview.redirects.length} editing={editing} onEdit={setEditing} onSave={update} onDelete={remove} />
                 ) : overview.redirects.length ? (
-                  <EmptyState compact title="Nothing matches." body={search ? `No redirect mentions “${search}”.` : "No redirect has that problem."} actions={<Button variant="secondary" size="sm" onClick={() => (setSearch(""), setFilter("all"))}>Show all</Button>} />
+                  <EmptyState
+                    compact
+                    // i18n: Redirects: when no redirect matches the search or filter.
+                    title={intl.formatMessage({ id: "mslx00vh", defaultMessage: "Nothing matches." })}
+                    body={
+                      search
+                        ? /* i18n: Redirects: under “Nothing matches.” after a search. {search} is what the person typed. */ intl.formatMessage({ id: "fmc3rmbu", defaultMessage: "No redirect mentions “{search}”." }, { search })
+                        : /* i18n: Redirects: under “Nothing matches.” when filtering by a kind of problem. */ intl.formatMessage({ id: "qjhbi6dh", defaultMessage: "No redirect has that problem." })
+                    }
+                    actions={
+                      <Button variant="secondary" size="sm" onClick={() => (setSearch(""), setFilter("all"))}>
+                        {/* i18n: Redirects: clears the search and the filter. Short. */ intl.formatMessage({ id: "hsrllezw", defaultMessage: "Show all" })}
+                      </Button>
+                    }
+                  />
                 ) : null}
-                <p className="redir-order g-hint">Exact addresses come first and wildcards after, the most specific first — the order every host needs. The list keeps it by itself.</p>
+                <p className="redir-order g-hint">
+                  {/* i18n: Redirects: under the list, why it can't be reordered. A wildcard is an old address that covers everything under it (/blog/*). */ intl.formatMessage({
+                    id: "z0uwlx2y",
+                    defaultMessage: "Exact addresses come first and wildcards after, the most specific first — the order every host needs. The list keeps it by itself.",
+                  })}
+                </p>
               </>
             )}
           </div>
-          <aside className="redir-aside" aria-label="Where redirects take effect">
+          <aside className="redir-aside" aria-label={/* i18n: Redirects: screen reader label of the side column (where the redirects take effect, Try an address, Health). */ intl.formatMessage({ id: "se5jphxq", defaultMessage: "Where redirects take effect" })}>
             <WhereCard siteId={siteId} overview={overview} detected={detected} onImport={(path) => setMany({ open: true, start: { path, label: path, count: 0 } })} onCloudflare={() => setCloudflare(true)} />
             {overview.redirects.length ? <TryAddress siteId={siteId} /> : null}
             <HealthCard siteId={siteId} overview={overview} />
