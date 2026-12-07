@@ -122,12 +122,25 @@ describe("moving and hiding rows", () => {
     expect(content(showRow(moved, "media"))).toEqual(["forms", "media", "c:posts", "c:pages"]);
   });
 
-  it("keeps the slots of keys it wasn't given (another site's collections, screens this person doesn't have)", () => {
-    const moved = moveRow(custom(["c:news", "media", "scripts", "c:posts", "forms", "c:pages"]), rows, "c:posts", -1);
-    const order = moved.custom.order;
-    expect(order[0]).toBe("c:news");
-    expect(order[2]).toBe("scripts");
-    expect(content(moved)).toEqual(["c:posts", "media", "forms", "c:pages"]);
+  it("moves only the rows it is given: another site's rows keep their order", () => {
+    const siteA: Row[] = [
+      { key: "media", group: "content" },
+      { key: "c:posts", group: "content" },
+      { key: "forms", group: "content" },
+      { key: "c:pages", group: "content" },
+    ];
+    const siteB: Row[] = [
+      { key: "c:docs", group: "content" },
+      { key: "media", group: "content" },
+      { key: "forms", group: "content" },
+    ];
+    const start = custom(["media", "c:posts", "forms", "c:pages"]);
+    expect(content(start, siteA)).toEqual(["media", "c:posts", "forms", "c:pages"]);
+    for (const edited of [moveRow(start, siteB, "c:docs", 1), dropRow(start, siteB, "c:docs", null), dropRow(moveRow(start, siteB, "c:docs", 1), siteB, "c:docs", "media")]) {
+      expect(content(edited, siteA)).toEqual(["media", "c:posts", "forms", "c:pages"]);
+    }
+    expect(content(moveRow(start, siteB, "c:docs", 1), siteB)).toEqual(["media", "c:docs", "forms"]);
+    expect(content(dropRow(start, siteB, "c:docs", null), siteB)).toEqual(["media", "forms", "c:docs"]);
   });
 
   it("drops a row before another in its group, or at the group's end; a drop in another group changes nothing", () => {

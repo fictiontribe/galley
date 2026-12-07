@@ -121,19 +121,25 @@ function edit(preference: SidebarPreference, change: (layout: SidebarLayout) => 
 }
 
 /**
- * The order with `group`'s rows in `next`. Only the slots the given rows
- * hold are rewritten, so a key they don't include (another site's
- * collection, a screen this person doesn't have) keeps its slot.
+ * `order` naming every row of `group` (as it shows now): a row it didn't name
+ * goes in right after the row shown before it. Nothing already named moves,
+ * so keys these rows don't include (another site's collections, a screen
+ * this person doesn't have) keep their places among everything else.
  */
-function reorder(layout: SidebarLayout, rows: readonly Row[], group: RowGroup, next: readonly Row[]): SidebarLayout {
-  const sequence = ROW_GROUPS.flatMap((each) => (each === group ? next : ordered(inGroup(rows, each), layout.order))).map((row) => row.key);
-  const given = new Set(sequence);
-  let at = 0;
-  const order = layout.order.map((key) => (given.has(key) ? (sequence[at++] ?? key) : key));
-  return { order: [...order, ...sequence.slice(at)], hidden: layout.hidden };
+function naming(order: readonly string[], group: readonly Row[]): string[] {
+  const next = [...order];
+  group.forEach((row, index) => {
+    if (next.includes(row.key)) return;
+    const before = group
+      .slice(0, index)
+      .reverse()
+      .find((candidate) => next.includes(candidate.key));
+    next.splice(before ? next.indexOf(before.key) + 1 : 0, 0, row.key);
+  });
+  return next;
 }
 
-/** Moves a row past the nearest shown row above (-1) or below (1) it in its group; at the group's end, nothing changes. */
+/** Moves a row past the nearest shown row above (-1) or below (1) it in its group; at the group's end, nothing changes. Only the two rows change places. */
 export function moveRow(preference: SidebarPreference, rows: readonly Row[], key: string, by: -1 | 1): SidebarPreference {
   return edit(preference, (layout) => {
     const row = rows.find((candidate) => candidate.key === key);
@@ -142,22 +148,27 @@ export function moveRow(preference: SidebarPreference, rows: readonly Row[], key
     const shown = group.filter((candidate) => !layout.hidden.includes(candidate.key));
     const past = shown[shown.indexOf(row) + by];
     if (!past) return null;
-    const next = group.map((candidate) => (candidate === row ? past : candidate === past ? row : candidate));
-    return reorder(layout, rows, row.group, next);
+    const order = naming(layout.order, group);
+    const [at, other] = [order.indexOf(row.key), order.indexOf(past.key)];
+    order[at] = past.key;
+    order[other] = row.key;
+    return { order, hidden: layout.hidden };
   });
 }
 
-/** Puts a row just before `before` (null: at the end of its group). A drop on another group's row changes nothing. */
+/** Puts a row just before `before` (null: at the end of its group). A drop on another group's row changes nothing; only the dropped row moves. */
 export function dropRow(preference: SidebarPreference, rows: readonly Row[], key: string, before: string | null): SidebarPreference {
   return edit(preference, (layout) => {
     const row = rows.find((candidate) => candidate.key === key);
     const target = before === null ? null : rows.find((candidate) => candidate.key === before);
     if (!row || target === undefined || target === row || (target && target.group !== row.group)) return null;
     const group = ordered(inGroup(rows, row.group), layout.order);
-    const next = group.filter((candidate) => candidate !== row);
-    next.splice(target ? next.indexOf(target) : next.length, 0, row);
-    if (next.every((candidate, index) => candidate === group[index])) return null;
-    return reorder(layout, rows, row.group, next);
+    const at = group.indexOf(row);
+    if (target ? group[at + 1] === target : at === group.length - 1) return null;
+    const order = naming(layout.order, group).filter((candidate) => candidate !== key);
+    const last = group.filter((candidate) => candidate !== row).at(-1);
+    order.splice(target ? order.indexOf(target.key) : last ? order.indexOf(last.key) + 1 : order.length, 0, key);
+    return { order, hidden: layout.hidden };
   });
 }
 
