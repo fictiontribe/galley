@@ -8,6 +8,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ROLE_REFUSAL, roleMayCall } from "@galley/core/install/route-access";
+import { englishOf } from "@galley/core/messages/said";
 import { byText, click, refusals, renderApp, settle, startServer, until, type MockServer, type Rendered } from "./harness";
 
 let page: Rendered | null = null;
@@ -210,7 +211,7 @@ describe("a direct visit to a page the account doesn't include", () => {
       await until(() => expect(page?.text()).toContain(NOT_YOURS));
       expect(page.text()).toContain("ask an owner of this editor");
       expect(page.text()).not.toMatch(/Couldn’t/);
-      expect(page.text()).not.toContain(ROLE_REFUSAL);
+      expect(page.text()).not.toContain(englishOf(ROLE_REFUSAL));
       await page.unmount();
       page = null;
     }
@@ -283,7 +284,7 @@ describe("when the server refuses anyway", () => {
     await click(byText(document, "button", "Undo this publish"));
     const dialog = [...document.querySelectorAll("dialog")].find((element) => element.open);
     await click(byText(dialog ?? document, "button", "Undo this publish"));
-    await until(() => expect(page?.text()).toContain(ROLE_REFUSAL));
+    await until(() => expect(page?.text()).toContain(englishOf(ROLE_REFUSAL)));
     await until(() => expect(metaCalls()).toBeGreaterThan(before));
     // The page now shows what a contributor sees.
     await until(() => expect(noPublishLine()).toEqual({ shown: NO_PUBLISH_SHORT, title: NO_PUBLISH, read: NO_PUBLISH }));
