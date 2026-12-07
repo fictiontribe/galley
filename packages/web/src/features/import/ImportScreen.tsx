@@ -253,7 +253,7 @@ export function ImportScreen() {
           ) : step === "report" && report && reportStanding(report) === "discarded" ? (
             <>
               <span className="g-toolbar__spacer" />
-              <Button variant="primary" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
+              <Button variant="secondary" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
                 Start again
               </Button>
             </>
@@ -263,7 +263,7 @@ export function ImportScreen() {
                 Import again
               </Button>
               <span className="g-toolbar__spacer" />
-              <Link className={buttonClass("primary", "md")} to={`/sites/${siteId}/proof`}>
+              <Link className={buttonClass("secondary", "md")} to={`/sites/${siteId}/proof`}>
                 Open Proof
               </Link>
             </>

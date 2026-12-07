@@ -173,7 +173,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
         {record ? (
           <div className="deploy-card__actions">
             {record.setup === "pending" && !data.pending ? (
-              <Button variant="primary" size="sm" icon="external" onClick={() => openFirstRun(siteId)}>
+              <Button variant="secondary" size="sm" icon="external" onClick={() => openFirstRun(siteId)}>
                 Finish setting it up
               </Button>
             ) : null}
@@ -203,7 +203,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
             {data.pending.files.length ? <FilesList files={data.pending.files} /> : null}
             {notYet ? <p className="deploy-card__line deploy-card__line--warning">{notYet}</p> : null}
             <div className="deploy-card__actions">
-              <Button variant="primary" size="sm" busy={busy === "check"} busyLabel="Checking…" onClick={() => void act("check")}>
+              <Button variant="secondary" size="sm" busy={busy === "check"} busyLabel="Checking…" onClick={() => void act("check")}>
                 I’ve started it — check
               </Button>
             </div>

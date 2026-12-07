@@ -29,9 +29,9 @@
 .app-inbox__check { inline-size: 16px; block-size: 16px; accent-color: var(--accent); margin: 0; flex: none; }
 .app-inbox__rows { list-style: none; margin: 0; padding: 0; overflow-y: auto; max-block-size: 640px; }
 .app-inbox__row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); padding-inline-start: var(--space-4); border-block-end: var(--border-hair) solid var(--border-subtle); }
-.app-inbox__row > .app-inbox__check { margin-block-start: var(--space-3-5, 14px); }
+.app-inbox__row > .app-inbox__check { margin-block-start: var(--space-3); }
 .app-inbox__row[aria-current="true"] { background: var(--accent-subtle); box-shadow: inset 3px 0 0 var(--accent-text); }
-.app-inbox__open { display: grid; gap: 2px; padding: var(--space-2-5, 10px) var(--space-4) var(--space-2-5, 10px) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; min-inline-size: 0; }
+.app-inbox__open { display: grid; gap: 2px; padding: var(--space-2) var(--space-4) var(--space-2) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; min-inline-size: 0; }
 .app-inbox__open:focus-visible { outline-offset: -2px; }
 .app-inbox__line { display: flex; align-items: baseline; gap: var(--space-2); min-inline-size: 0; }
 .app-inbox__who { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -54,7 +54,7 @@
 .app-inbox__detail-actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
 .app-inbox__spam-note { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--danger-tint); color: var(--danger-ink); font-size: var(--text-sm); }
 .app-inbox__answers { margin: 0; display: grid; border-block-start: var(--border-hair) solid var(--border-subtle); }
-.app-inbox__answer { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-2-5, 10px); border-block-end: var(--border-hair) solid var(--border-subtle); }
+.app-inbox__answer { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-2); border-block-end: var(--border-hair) solid var(--border-subtle); }
 .app-inbox__answer dt { color: var(--ink-secondary); font-size: var(--text-sm); }
 .app-inbox__answer dd { margin: 0; overflow-wrap: anywhere; }
 .app-inbox__long { white-space: pre-wrap; }

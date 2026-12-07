@@ -50,7 +50,7 @@ export function ConflictNotice({ fields, noun = "page" }: { fields: readonly Fie
         ) : null}
         <div className="app-notice__actions">
           {edits > 0 ? (
-            <Button size="sm" variant="primary" onClick={() => store.actions.reapply()}>
+            <Button size="sm" variant="secondary" onClick={() => store.actions.reapply()}>
               Put my edits back
             </Button>
           ) : null}

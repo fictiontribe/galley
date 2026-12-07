@@ -42,7 +42,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
     const saved = await upload(files);
     const last = saved[saved.length - 1];
     if (last) onSelect(last);
-    // Say plainly where each file went once any went outside the repository, or not where it would have.
+    // Say plainly where each file went once any went outside the site, or not where it would have.
     if (saved.some((item) => isStored(item) || item.placement)) {
       const lines = saved.map((item) => item.placement ?? `${item.name} is in ${placeWords(item)}.`);
       notify({ tone: "neutral", title: saved.length === 1 ? `${saved[0]!.name} uploaded` : `${saved.length} files uploaded`, body: lines.join(" ") });
@@ -70,11 +70,11 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
         body="Drop images here, or describe one and the assistant will make it."
         actions={
           <>
-            <Button variant="primary" icon="upload" onClick={() => fileInput.current?.click()}>
+            <Button variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
               Upload
             </Button>
             {onGenerate ? (
-              <Button variant="secondary" onClick={onGenerate}>
+              <Button variant="quiet" onClick={onGenerate}>
                 Generate
               </Button>
             ) : null}

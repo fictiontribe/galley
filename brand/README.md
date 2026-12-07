@@ -250,7 +250,7 @@ import '../../brand/components.css';
 
 **Do**
 - Show every change with its mark *and* its colour.
-- Keep one primary button per view — usually Publish.
+- One primary button per view, and only these: Publish; a dialog's forward step; Import's step footer; Online's "Put this site online"; the one action of a screen with no site to publish (the Sites screen with no sites, a site's error frame).
 - Put paths and keys in mono, under the human title.
 - Use crop marks and guides where they frame the page being proofed.
 - Keep the accent for action and place; let paper and ink do the rest.

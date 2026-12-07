@@ -106,7 +106,7 @@ export function PageFailedState({ failure, onReveal, actions = true }: { failure
       actions={
         <>
           {actions && (failure.undo || failure.undoing) ? (
-            <Button size="sm" variant="primary" onClick={failure.undo ?? undefined} disabled={failure.undoing}>
+            <Button size="sm" variant="secondary" onClick={failure.undo ?? undefined} disabled={failure.undoing}>
               {failure.undoing ? "Undoing…" : "Undo"}
             </Button>
           ) : null}

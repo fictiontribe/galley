@@ -108,14 +108,14 @@ export function MediaScreen() {
           description="Images and files the site uses. Drop files anywhere here, or paste an image."
           actions={
             <>
-              <Button variant="secondary" icon="play" onClick={() => setMakingVideo(true)}>
-                Generate a video
+              <Button variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
+                Upload
               </Button>
-              <Button variant="secondary" icon="plus" onClick={() => setGenerating(true)}>
+              <Button variant="quiet" icon="plus" onClick={() => setGenerating(true)}>
                 Generate an image
               </Button>
-              <Button variant="primary" icon="upload" onClick={() => fileInput.current?.click()}>
-                Upload
+              <Button variant="quiet" icon="play" onClick={() => setMakingVideo(true)}>
+                Generate a video
               </Button>
             </>
           }

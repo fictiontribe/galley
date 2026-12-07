@@ -10,10 +10,10 @@ import { EntryForm } from "@/features/content/EntryForm";
 import { PreviewPane } from "@/features/preview/PreviewPane";
 import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
-import { entryName, fileName, friendlyLabel } from "@/lib/format";
+import { entryName, friendlyLabel } from "@/lib/format";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
-import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Tag, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
+import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
 import { EditorProvider, useEditor } from "./EditorContext";
 
 const FORM: PaneSpec = { id: "form", label: "Form", size: 380, min: 300, max: 640, collapsible: true };
@@ -48,7 +48,7 @@ function PaneHead({ children, paneId, side, buttonAt = "end" }: { children: Reac
   );
 }
 
-/** The entry's header: breadcrumbs + Edited tag in the top bar, kind and file chip in the form pane. */
+/** The entry's header: breadcrumbs + Edited tag in the top bar, kind in the form pane. */
 function useEntryHeader(): void {
   const { entry, path, collection, siteId } = useEditor();
   const config: TopBarConfig = {
@@ -124,11 +124,6 @@ function FormPane() {
       <PaneHead paneId="form" side="left">
         <span className="g-eyebrow app-pane-head__title">{entry ? (collection?.singular ?? "Entry") : "Form"}</span>
         <span className="g-toolbar__spacer" />
-        {path ? (
-          <Tag variant="mono" title={path}>
-            {fileName(path)}
-          </Tag>
-        ) : null}
       </PaneHead>
       <div className="app-pane__fill">{body}</div>
     </section>

@@ -1089,7 +1089,7 @@ export type HostToOverlay =
    */
   | { galley: 1; type: "appearance"; accent: string; theme: "light" | "dark" }
   /**
-   * How much the app shrinks the frame to fit its pane (0 < scale ≤ 1; the
+   * How much the app shrinks the frame to fit its pane (0.05 ≤ scale ≤ 1; the
    * desktop layout drawn at 1280 px in a narrow pane). The overlay draws its
    * controls, labels and outlines that much larger, so they keep their real
    * size on screen.

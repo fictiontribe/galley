@@ -67,7 +67,7 @@ export function InboxAddressStep() {
         </p>
         {mayBuild ? (
           <div className="kit-callout__actions">
-            <Button size="sm" variant="primary" busy={busy} busyLabel="Setting…" onClick={() => void use()}>
+            <Button size="sm" variant="secondary" busy={busy} busyLabel="Setting…" onClick={() => void use()}>
               Send them to this inbox
             </Button>
           </div>

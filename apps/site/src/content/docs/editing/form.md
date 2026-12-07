@@ -30,7 +30,7 @@ To arrange sections on the page itself, with pictures of each type, use [Arrange
 
 ## Longer text
 
-The main text of a post or page has a toolbar for headings, bold, italic, links, lists, quotes and **Image from media**. The **Search & AI** panel at the top of the form holds the title and description search engines show.
+The main text of a post or page has a toolbar for headings, bold, italic, links, lists, quotes and **Image from media**. On a page without sections, the **Search & AI** panel at the top of the form holds the title and description search engines show; a page built from sections keeps it in **Search and sharing**, below.
 
 ## Search and sharing
 

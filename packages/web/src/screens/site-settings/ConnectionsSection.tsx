@@ -63,7 +63,7 @@ function KeyForm({ siteId, name, onChange, onDone }: { siteId: string; name: Sec
       <Field label={`This site’s own ${label.title.toLowerCase()} key`} hideLabel error={error ?? undefined} hint={label.what}>
         <Input type="password" mono size="sm" autoComplete="off" spellCheck={false} value={value} placeholder={label.placeholder} onChange={(event) => setValue(event.target.value)} autoFocus />
       </Field>
-      <Button type="submit" size="sm" variant="primary" disabled={!value.trim()} busy={busy} busyLabel="Saving">
+      <Button type="submit" size="sm" variant="secondary" disabled={!value.trim()} busy={busy} busyLabel="Saving">
         Save key
       </Button>
       <Button type="button" size="sm" variant="quiet" onClick={onDone}>
@@ -102,7 +102,7 @@ function AuthorForm({ siteId, initial, onChange, onDone }: { siteId: string; ini
       <Field label="Email">
         <Input size="sm" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
       </Field>
-      <Button type="submit" size="sm" variant="primary" disabled={!name.trim() || !email.trim()} busy={busy} busyLabel="Saving">
+      <Button type="submit" size="sm" variant="secondary" disabled={!name.trim() || !email.trim()} busy={busy} busyLabel="Saving">
         Save author
       </Button>
       <Button type="button" size="sm" variant="quiet" onClick={onDone}>
@@ -267,7 +267,7 @@ export function ConnectionsSection({ siteId }: { siteId: string }) {
       {hosted ? null : (
       <section className="app-settings__section" id="connections">
         <header className="app-settings__section-head">
-          <h2 className="app-settings__section-title">Connections</h2>
+          <h2 className="app-section__title">Connections</h2>
           <p className="app-settings__section-text">
             Keys and a publishing author for this site alone, used instead of the shared ones in App settings. Keys are kept on this computer only.
           </p>
@@ -297,7 +297,7 @@ export function ConnectionsSection({ siteId }: { siteId: string }) {
       )}
       <section className="app-settings__section" id="site-usage">
         <header className="app-settings__section-head">
-          <h2 className="app-settings__section-title">Assistant use</h2>
+          <h2 className="app-section__title">Assistant use</h2>
           <p className="app-settings__section-text">
             {managed
               ? "What the assistant has used on this site, in Galley AI credits."

@@ -2,8 +2,9 @@
 /**
  * Redirects before the first one: the host the site's files point to is shown
  * as the choice in one line, without saving it (opening a screen puts nothing
- * in Proof). The first redirect saved saves it too. "Add one" is the one
- * primary action, and "Try an address" waits until there is something to try.
+ * in Proof). The first redirect saved saves it too. "Add one" leads the empty
+ * state and "Add many" is quiet beside it; "Try an address" waits until there
+ * is something to try.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { byText, click, renderApp, settle, startServer, type, until, type MockServer, type Rendered } from "./harness";
@@ -42,13 +43,15 @@ describe("Redirects before the first one", () => {
     expect(writes(server)).toEqual([]);
   });
 
-  it("makes Add one the primary action and the page header's quiet", async () => {
+  it("leads the empty state with Add one and leaves the blue to Publish", async () => {
     const server = await startServer({ mode: "local" });
     await open(server);
     const empty = document.querySelector(".redir-empty")!;
-    expect(byText(empty, "button", "Add one")?.className).toContain("g-btn--primary");
-    expect(byText(empty, "button", "Add many")?.className).not.toContain("g-btn--primary");
-    expect(document.querySelectorAll(".app-screen__inner .g-btn--primary")).toHaveLength(1);
+    const actions = [...empty.querySelectorAll<HTMLButtonElement>("button")].filter((button) => /^Add (one|many)$/.test(button.textContent ?? ""));
+    expect(actions.map((button) => button.textContent)).toEqual(["Add one", "Add many"]);
+    expect(actions[0]!.className).toContain("g-btn--secondary");
+    expect(actions[1]!.className).toContain("g-btn--quiet");
+    expect(document.querySelectorAll(".app-screen__inner .g-btn--primary")).toHaveLength(0);
   });
 
   it("opens today's choice from Change, with the detected host as the current one", async () => {

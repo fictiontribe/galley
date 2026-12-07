@@ -56,7 +56,7 @@ export function FailedNote({ failure }: { failure: PageFailure }) {
       {failure.undo || failure.undoing || failure.showForm ? (
         <div className="builder-note__actions">
           {failure.undo || failure.undoing ? (
-            <Button size="sm" variant="primary" onClick={failure.undo ?? undefined} disabled={failure.undoing}>
+            <Button size="sm" variant="secondary" onClick={failure.undo ?? undefined} disabled={failure.undoing}>
               {failure.undoing ? "Undoing…" : "Undo"}
             </Button>
           ) : null}
@@ -219,7 +219,7 @@ export function ArrangePanel({ siteId, arrange, onShowForm, failure = null }: Ar
                 <div className="builder-placing__actions">
                   <Button
                     size="sm"
-                    variant="primary"
+                    variant="secondary"
                     onClick={() => {
                       arrange.insertAt(placing.block, placing.field, labels.length);
                       arrange.stopPlacing();

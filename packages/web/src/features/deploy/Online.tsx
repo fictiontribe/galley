@@ -78,7 +78,7 @@ export function OnlineCard({ siteId }: { siteId: string }) {
           </p>
           <div className="deploy-card__actions">
             {mayPutLive && (data.behind !== 0 || !data.production) ? (
-              <Button variant="primary" size="sm" disabled={status.job?.state === "running"} onClick={() => void putLive(siteId)}>
+              <Button variant="secondary" size="sm" disabled={status.job?.state === "running"} onClick={() => void putLive(siteId)}>
                 Put live
               </Button>
             ) : null}

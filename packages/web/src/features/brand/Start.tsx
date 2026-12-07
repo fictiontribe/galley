@@ -100,7 +100,7 @@ export function SourceDrop({ siteId, onAdded, compact }: { siteId: string; onAdd
       ) : null}
       {ready ? (
         <div className="brand-pending__actions">
-          <Button variant="primary" onClick={() => void send()}>
+          <Button variant="secondary" onClick={() => void send()}>
             {ready === 1 ? "Add 1 file" : `Add ${ready} files`}
           </Button>
         </div>
@@ -218,7 +218,7 @@ export function Start({ siteId, state, onReadSite, onReadMaterial, onChange }: {
         <li>Read from the site’s styles and sections</li>
         <li>Nothing about the site changes</li>
       </ul>
-      <Button variant={state.hasPages ? "primary" : "secondary"} size="lg" onClick={onReadSite} disabled={!state.hasPages}>
+      <Button variant="secondary" size="lg" onClick={onReadSite} disabled={!state.hasPages}>
         Read it from this site
       </Button>
       {!state.hasPages ? <p className="brand-way__hint">This site has no pages yet, so there is nothing to read from it.</p> : null}
@@ -234,7 +234,7 @@ export function Start({ siteId, state, onReadSite, onReadMaterial, onChange }: {
       <WebsiteField siteId={siteId} onAdded={onChange} />
       <SourceList siteId={siteId} sources={state.sources} staged={state.staged} settings={state.settings} onChange={onChange} />
       {state.sources.some((s) => !s.ignored) ? (
-        <Button variant="primary" size="lg" onClick={onReadMaterial}>
+        <Button variant="secondary" size="lg" onClick={onReadMaterial}>
           {state.sources.length === 1 ? "Set it up from 1 file" : `Set it up from ${state.sources.filter((s) => !s.ignored).length} files`}
         </Button>
       ) : null}

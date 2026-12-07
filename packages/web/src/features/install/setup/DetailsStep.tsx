@@ -18,7 +18,7 @@ function Part({ title, why, children }: { title: string; why: string; children: 
   return (
     <section className="setup__part">
       <div>
-        <h2 className="setup__part-title">{title}</h2>
+        <h2 className="app-section__title">{title}</h2>
         <p className="setup__part-why">{why}</p>
       </div>
       {children}

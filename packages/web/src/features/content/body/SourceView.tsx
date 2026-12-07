@@ -27,7 +27,7 @@ type Status = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind
  * saved and the reason is shown.
  */
 export function SourceView({ raw, format }: SourceViewProps) {
-  const { store } = useForm();
+  const { store, entryPath } = useForm();
   const [text, setText] = useState(raw);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,7 +61,9 @@ export function SourceView({ raw, format }: SourceViewProps) {
     <div className="app-source">
       <p className="g-margin-note app-source__note">
         <ProofMark kind="stet" />
-        <span>The whole file, as text. Changes save as you type; the form picks them up when you go back.</span>
+        <span>
+          The whole file, <span className="g-mono">{entryPath}</span>, as text. Changes save as you type; the form picks them up when you go back.
+        </span>
       </p>
       {status.kind === "unreadable" ? (
         <ErrorState

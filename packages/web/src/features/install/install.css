@@ -10,7 +10,6 @@
 .setup__readonly-value { overflow-wrap: anywhere; }
 .setup__part { display: grid; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: var(--border-hair) solid var(--border-subtle); }
 .setup__part:first-of-type { padding-block-start: 0; border-block-start: 0; }
-.setup__part-title { margin: 0; font-weight: var(--weight-semibold); font-size: var(--text-md); }
 .setup__part-why { margin: 0; color: var(--ink-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
 .setup__check { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); }
 .setup__check > .g-mark, .setup__check > .g-icon { flex: none; margin-block-start: 2px; }

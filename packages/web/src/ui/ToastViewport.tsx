@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useToasts, type Toast } from "@/lib/stores/toasts";
 import { Button, IconButton } from "./Button";
 import { ProofMark, type MarkKind } from "./ProofMark";
@@ -11,6 +11,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   const [paused, setPaused] = useState(false);
   const remaining = useRef(toast.duration ?? (toast.action || toast.tone === "danger" ? 0 : 6000));
   const first = useRef<HTMLButtonElement>(null);
+  const id = useId();
   useEffect(() => {
     if (toast.focus) first.current?.focus();
   }, [toast.focus]);
@@ -26,18 +27,18 @@ function ToastItem({ toast }: { toast: Toast }) {
   }, [paused, dismiss, toast.id]);
 
   const urgent = toast.tone === "danger";
-  // An error interrupts (role="alert"); anything else is read out by the viewport's standing live region.
   return (
     <div
       className={cx("g-toast", toast.tone !== "neutral" && `g-toast--${toast.tone}`, "app-toast")}
-      role={urgent ? "alert" : undefined}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       <ProofMark kind={MARK[toast.tone]} />
-      <span className="g-toast__title">{toast.title}</span>
+      <span className="g-toast__title" id={`${id}title`}>
+        {toast.title}
+      </span>
       <div className="g-toast__actions">
         {[toast.action, toast.also].map((action, index) =>
           action ? (
@@ -46,6 +47,7 @@ function ToastItem({ toast }: { toast: Toast }) {
               ref={index === 0 ? first : undefined}
               size="sm"
               variant={urgent && index === 0 ? "secondary" : "quiet"}
+              aria-describedby={toast.body ? `${id}title ${id}body` : `${id}title`}
               onClick={() => {
                 action.onClick();
                 dismiss(toast.id);
@@ -57,7 +59,11 @@ function ToastItem({ toast }: { toast: Toast }) {
         )}
         <IconButton icon="close" label="Dismiss" onClick={() => dismiss(toast.id)} tooltip={false} />
       </div>
-      {toast.body ? <span className="g-toast__body">{toast.body}</span> : null}
+      {toast.body ? (
+        <span className="g-toast__body" id={`${id}body`}>
+          {toast.body}
+        </span>
+      ) : null}
       {toast.detail ? (
         <details className="g-toast__body app-details">
           <summary>Technical details</summary>
@@ -108,15 +114,21 @@ export function ToastViewport({ children }: ToastViewportProps) {
   const toasts = useToasts((s) => s.toasts);
   const region = useRef<HTMLDivElement>(null);
   useToastRoom(region);
-  // The toasts go into a live region that is always there: a status node added together with its words is often not read out.
+  // The toasts go into live regions that are always there: a status node added together with its words is often not read out.
+  // Errors interrupt from one beside the polite one, never inside it: a live region in another is read twice or not at all.
+  // A toast that takes focus is read by the focus, through its action's description, so it sits outside both.
+  const placeOf = (toast: Toast) => (toast.focus && toast.action ? "focus" : toast.tone === "danger" ? "assertive" : "polite");
+  const list = (place: ReturnType<typeof placeOf>) => toasts.filter((toast) => placeOf(toast) === place).map((toast) => <ToastItem key={toast.id} toast={toast} />);
   return (
     <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label="Notifications">
       {children}
-      <div className="app-toast-list" aria-live="polite">
-        {toasts.map((toast) => (
-          <ToastItem key={toast.id} toast={toast} />
-        ))}
+      <div className="app-toast-list" aria-live="assertive">
+        {list("assertive")}
       </div>
+      <div className="app-toast-list" aria-live="polite">
+        {list("polite")}
+      </div>
+      <div className="app-toast-list">{list("focus")}</div>
     </div>
   );
 }

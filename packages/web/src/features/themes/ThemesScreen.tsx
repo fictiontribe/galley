@@ -187,7 +187,7 @@ function Report({ check }: { check: ThemeCheck }) {
   ];
   return (
     <section className="theme-editor__group" aria-labelledby="theme-report-title">
-      <h2 className="app-settings__section-title" id="theme-report-title">
+      <h2 className="app-section__title" id="theme-report-title">
         Readability
       </h2>
       <p className="theme-editor__group-note">{reportSummary(check)} The app checks every theme before it is shown or saved; a saved theme keeps the adjusted colors.</p>
@@ -257,7 +257,7 @@ function Editor({ session, check, mode, onChange, onUndo, actions }: EditorProps
     <div className="theme-editor">
       <div className="theme-editor__controls">
         <header className="theme-editor__group">
-          <h2 className="app-settings__section-title" ref={heading} tabIndex={-1}>
+          <h2 className="app-section__title" ref={heading} tabIndex={-1}>
             {session.origin === "new" ? "A new theme" : `Editing ${session.saved?.name ?? draft.name}`}
           </h2>
           {session.note ? <p className="theme-editor__group-note">{session.note}</p> : null}
@@ -593,12 +593,12 @@ export function ThemesScreen() {
       {check.ok ? null : <p className="g-hint">Fix what the report says before saving.</p>}
       <div className="theme-editor__bar">
         {hosted ? (
-          <Button variant={canManage ? "secondary" : "primary"} disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "mine")} busy={busy === "me"} busyLabel="Saving" onClick={() => void save("me")}>
             Save for me
           </Button>
         ) : null}
         {canManage ? (
-          <Button variant="primary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
+          <Button variant="secondary" disabled={!check.ok || busy !== null || (!dirty && session.origin === "saved")} busy={busy === "everyone"} busyLabel="Saving" onClick={() => void save("everyone")}>
             {hosted ? "Save for everyone here" : "Save"}
           </Button>
         ) : null}
@@ -641,7 +641,7 @@ export function ThemesScreen() {
         ) : (
           <section className="app-settings__section" aria-labelledby="themes-list-title">
             <header className="app-settings__section-head">
-              <h2 className="app-settings__section-title" id="themes-list-title">
+              <h2 className="app-section__title" id="themes-list-title">
                 Every theme
               </h2>
               <p className="app-settings__section-text">{hosted ? "Choose yours: it’s kept in this browser. Make one from any of them." : "Choose the app’s theme, or make one from any of them."}</p>

@@ -20,7 +20,7 @@ export function NotFoundScreen() {
         }
         mark="dele"
         actions={
-          <Link className={buttonClass("primary")} to={siteId ? `/sites/${siteId}` : "/"}>
+          <Link className={buttonClass("secondary")} to={siteId ? `/sites/${siteId}` : "/"}>
             {siteId ? "Go to site home" : hosted ? "Go to the site" : "Go to sites"}
           </Link>
         }

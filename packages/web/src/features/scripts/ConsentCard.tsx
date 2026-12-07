@@ -64,7 +64,7 @@ export function ConsentCard({ config, trackingWithoutConsent }: { config: Script
   return (
     <section className={cx("g-block kit-consent", marks.has("area:consent") && "kit-consent--flash")} aria-labelledby="consent-title">
       <header className="g-block__head">
-        <h2 id="consent-title" className="kit-tab-head__title">
+        <h2 id="consent-title" className="app-section__title">
           Consent
         </h2>
       </header>

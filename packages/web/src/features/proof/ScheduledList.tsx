@@ -121,7 +121,7 @@ function ScheduleRow({
       </div>
       {mayPublish && item.state !== "publishing" ? (
         <div className="scheduled-item__actions">
-          <Button size="sm" variant="primary" busy={busyAction === "run"} busyLabel="Publishing…" disabled={busyAction !== null} onClick={() => void runNow()}>
+          <Button size="sm" variant="secondary" busy={busyAction === "run"} busyLabel="Publishing…" disabled={busyAction !== null} onClick={() => void runNow()}>
             Publish now
           </Button>
           <Button size="sm" variant="secondary" disabled={busyAction !== null} onClick={() => onReschedule(item)}>

@@ -281,7 +281,7 @@ export function SitesScreen() {
                 { id: "group", label: "New group…", icon: "plus", onSelect: () => setEditingGroup("new") },
               ]}
               trigger={(props) => (
-                <button type="button" className="g-btn g-btn--primary" {...props}>
+                <button type="button" className="g-btn g-btn--secondary" {...props}>
                   <Icon name="plus" />
                   Add sites
                   <Icon name="chevron-down" />

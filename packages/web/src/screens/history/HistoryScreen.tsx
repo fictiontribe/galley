@@ -84,7 +84,7 @@ function SyncStatus({ siteId }: { siteId: string }) {
       {line.action === "send" ? (
         <Button
           size="sm"
-          variant="primary"
+          variant="secondary"
           busy={sending}
           busyLabel="Sending…"
           onClick={() => {
@@ -125,7 +125,7 @@ function VersionRow({ item, onUndo, latest, first }: { item: HistoryEntry; onUnd
       </span>
       <div className="app-version__main">
         <div className="app-version__head">
-          <h3 className="app-version__message">{note.title}</h3>
+          <h2 className="app-version__message">{note.title}</h2>
           {latest ? <Badge tone="success">Latest</Badge> : null}
         </div>
         <p className="app-version__meta">

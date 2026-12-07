@@ -68,8 +68,9 @@ export function Dialog({
     return () => {
       dialog.removeEventListener("cancel", onCancel);
       if (dialog.open) dialog.close();
-      // Back to where focus was; if that control is gone or now disabled (Publish, after publishing), to the screen itself.
-      const returnTo = previous && document.contains(previous) && !previous.matches(":disabled") ? previous : document.getElementById("main");
+      // Back to where focus was; if that was only the page, or the control is gone or now disabled (Publish, after publishing), to the screen itself.
+      const gone = !previous || previous === document.body || previous === document.documentElement || !previous.isConnected || previous.matches(":disabled");
+      const returnTo = gone ? document.getElementById("main") : previous;
       returnTo?.focus({ preventScroll: true });
     };
     // initialFocus is read once on open by design.

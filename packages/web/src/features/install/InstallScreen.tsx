@@ -30,7 +30,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
   return (
     <section className="app-settings__section" id={id} aria-labelledby={`${id}-title`}>
       <header className="app-settings__section-head">
-        <h2 className="app-settings__section-title" id={`${id}-title`}>
+        <h2 className="app-section__title" id={`${id}-title`}>
           {title}
         </h2>
         {description ? <p className="app-settings__section-text">{description}</p> : null}
@@ -191,7 +191,7 @@ function Password({ info, onChanged }: { info: InstallInfo; onChanged: () => voi
           <p className="g-hint">Changing it signs out every other browser signed in to this editor. This one stays signed in.</p>
           {problem ? <Problem>{problem}</Problem> : null}
           <div>
-            <Button type="submit" variant="primary" size="sm" busy={busy} busyLabel="Changing…">
+            <Button type="submit" variant="secondary" size="sm" busy={busy} busyLabel="Changing…">
               Change password
             </Button>
           </div>
@@ -335,7 +335,7 @@ function Backup({ info, onChanged }: { info: InstallInfo; onChanged: () => void 
     <Section id="backup" title="Backup" description="One file with everything this editor keeps, to put back here or on a new server.">
       <p className="install-note">{info.lastBackupAt ? `Last backup downloaded ${relativeTime(info.lastBackupAt)}.` : "No backup has been downloaded yet."}</p>
       <div className="install-actions">
-        <Button variant="primary" icon="download" onClick={() => setBackingUp(true)}>
+        <Button variant="secondary" icon="download" onClick={() => setBackingUp(true)}>
           Download a backup…
         </Button>
         <Button variant="secondary" icon="upload" onClick={() => setRestoring(true)}>

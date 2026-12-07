@@ -124,7 +124,7 @@ export function RedirectEditor({ initial, onSave, onCancel, saveLabel }: EditorP
       <Select value={String(status)} onChange={(value) => setStatus(Number(value) as RedirectStatus)} options={KIND_OPTIONS} aria-label="Kind" />
       <Input size="sm" value={note} placeholder="Note (optional)" aria-label="Note" onChange={(event) => setNote(event.target.value)} />
       <span className="redir-edit__actions">
-        <Button size="sm" variant="primary" busy={busy} busyLabel="Saving…" onClick={() => void save()}>
+        <Button size="sm" variant="secondary" busy={busy} busyLabel="Saving…" onClick={() => void save()}>
           {saveLabel}
         </Button>
         <Button size="sm" variant="quiet" onClick={onCancel}>

@@ -44,7 +44,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
       <Tally plan={plan} />
 
       <section className="imp-block" aria-labelledby="imp-where">
-        <h2 className="imp-block__title" id="imp-where">
+        <h2 className="app-section__title" id="imp-where">
           Where it goes
         </h2>
         <ul className="imp-routes">
@@ -89,7 +89,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
 
       {plan.questions.length ? (
         <section className="imp-block" aria-labelledby="imp-questions">
-          <h2 className="imp-block__title" id="imp-questions">
+          <h2 className="app-section__title" id="imp-questions">
             {plan.questions.length === 1 ? "One thing to decide" : `${plan.questions.length} things to decide`}
           </h2>
           {plan.questions.map((question) => {
@@ -113,7 +113,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
       ) : null}
 
       <section className="imp-block" aria-labelledby="imp-search">
-        <h2 className="imp-block__title" id="imp-search">
+        <h2 className="app-section__title" id="imp-search">
           Search rankings
         </h2>
         <ul className="imp-ticks">
@@ -125,7 +125,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
       </section>
 
       <section className="imp-block" aria-labelledby="imp-behind">
-        <h2 className="imp-block__title" id="imp-behind">
+        <h2 className="app-section__title" id="imp-behind">
           What stays behind
         </h2>
         <dl className="imp-pairs imp-pairs--wide">

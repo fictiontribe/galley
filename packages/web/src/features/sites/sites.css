@@ -54,7 +54,7 @@
 .sites-section__fold:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .sites-section__fold--none { cursor: default; }
 .sites-section__fold--none:hover { background: transparent; }
-.sites-section__title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-lg) var(--font-display); }
+.sites-section__title { margin: 0; font: var(--weight-medium) var(--text-lg) / var(--leading-lg) var(--font-display); letter-spacing: var(--tracking-heading); }
 .sites-section__count { font-size: var(--text-xs); color: var(--ink-tertiary); }
 .sites-section__attention { font-size: var(--text-xs); color: var(--warning); font-weight: var(--weight-medium); }
 .sites-section__empty { margin: 0; padding: var(--space-5); border: var(--border-hair) dashed var(--border-default); border-radius: var(--radius-md); color: var(--ink-tertiary); font-size: var(--text-sm); text-align: center; }

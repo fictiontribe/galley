@@ -99,7 +99,7 @@ function InstalledView({ list, siteId, linkSiteId, onFor, onInspect, onBrowseDir
             <Button variant="secondary" onClick={onBrowseDirectory}>
               Browse directory
             </Button>
-            <Button variant="primary" icon="chat" onClick={onCreateWithAi}>
+            <Button variant="secondary" icon="chat" onClick={onCreateWithAi}>
               Create with AI
             </Button>
           </>
