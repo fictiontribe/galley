@@ -6,47 +6,135 @@
  */
 import { normalizeColor } from "@galley/core/sitebrand/color";
 import { SWITCHES, darkFromLight, themeIdFrom, type SeedName, type SwitchName, type ThemeFile, type ThemeMode, type ThemeSeeds } from "@galley/core/themes";
+import { message } from "@/lib/intl";
 
-/** Each colour, in plain words, with one line on what it colours. */
-export const SEED_WORDS: Record<SeedName, { label: string; what: string }> = {
-  paper: { label: "Paper", what: "The ground everything sits on; sheets, wells and lines are drawn from it" },
-  ink: { label: "Ink", what: "Text, and every quieter text, line and edge drawn from it" },
-  pencil: { label: "Pencil", what: "The one action, where you are, focus and the assistant’s hand" },
-  plate: { label: "Plate", what: "The dark sidebar and status line, when the sidebar is a plate" },
-  table: { label: "Table", what: "The ground under a page while you proof it" },
-};
+/**
+ * Each colour, in plain words, with one line on what it colours. Its name is
+ * a label people learn (Paper, Ink, Pencil…), and so is its dark one.
+ */
+export const SEED_WORDS = {
+  paper: {
+    // i18n: Name of a theme color on the Themes screen: the ground this app's screens sit on. Theme color names are labels (Glossary: Themes). Short.
+    label: message({ id: "k7tfp926", defaultMessage: "Paper" }),
+    // i18n: The Paper theme color's name when dark mode shows. Short.
+    dark: message({ id: "l2wuzt69", defaultMessage: "Dark paper" }),
+    // i18n: Themes screen, under the Paper color: what it colors. Sheets are the panels on the paper; wells are sunken boxes.
+    what: message({ id: "w8hjejt6", defaultMessage: "The ground everything sits on; sheets, wells and lines are drawn from it" }),
+  },
+  ink: {
+    // i18n: Name of a theme color on the Themes screen: the color of this app's text. Theme color names are labels (Glossary: Themes). Short.
+    label: message({ id: "rfk57sny", defaultMessage: "Ink" }),
+    // i18n: The Ink theme color's name when dark mode shows. Short.
+    dark: message({ id: "d1mh44o6", defaultMessage: "Dark ink" }),
+    // i18n: Themes screen, under the Ink color: what it colors.
+    what: message({ id: "etjs4ih4", defaultMessage: "Text, and every quieter text, line and edge drawn from it" }),
+  },
+  pencil: {
+    // i18n: Name of a theme color on the Themes screen: this app's accent color. Theme color names are labels (Glossary: Themes). Short.
+    label: message({ id: "f27v2v21", defaultMessage: "Pencil" }),
+    // i18n: The Pencil theme color's name when dark mode shows. Short.
+    dark: message({ id: "uvdb8xyv", defaultMessage: "Dark pencil" }),
+    // i18n: Themes screen, under the Pencil color: what it colors. "The one action" is the main button; "the assistant’s hand" is what the assistant (the AI) marks.
+    what: message({ id: "ahsoch61", defaultMessage: "The one action, where you are, focus and the assistant’s hand" }),
+  },
+  plate: {
+    // i18n: Name of a theme color on the Themes screen: the dark sidebar's color, like an inked printing plate. Theme color names are labels (Glossary: Themes). Short.
+    label: message({ id: "gdlo9erq", defaultMessage: "Plate" }),
+    // i18n: The Plate theme color's name when dark mode shows. Short.
+    dark: message({ id: "balb5ahc", defaultMessage: "Dark plate" }),
+    // i18n: Themes screen, under the Plate color: what it colors. "When the sidebar is a plate" refers to the Sidebar choice named Plate.
+    what: message({ id: "ayqu6got", defaultMessage: "The dark sidebar and status line, when the sidebar is a plate" }),
+  },
+  table: {
+    // i18n: Name of a theme color on the Themes screen: the ground under a page shown on Proof, like a work table. Theme color names are labels (Glossary: Themes). Short.
+    label: message({ id: "w8k2padv", defaultMessage: "Table" }),
+    // i18n: The Table theme color's name when dark mode shows. Short.
+    dark: message({ id: "ylvm68ch", defaultMessage: "Dark table" }),
+    // i18n: Themes screen, under the Table color: what it colors. To proof is to check changes on Proof, the screen of changes waiting to be published.
+    what: message({ id: "yg62o8ny", defaultMessage: "The ground under a page while you proof it" }),
+  },
+} satisfies Record<SeedName, unknown>;
 
-export const SWITCH_WORDS: Record<SwitchName, { label: string; choices: Record<string, { label: string; hint: string }> }> = {
+export const SWITCH_WORDS = {
   sidebar: {
-    label: "Sidebar",
+    // i18n: Themes screen heading of a choice: how this app's sidebar looks. Short.
+    label: message({ id: "c4p0qksi", defaultMessage: "Sidebar" }),
     choices: {
-      sheet: { label: "Paper", hint: "On the page’s edge; where you are is a sheet" },
-      desk: { label: "Desk", hint: "A toned desk, a step darker than the page" },
-      plate: { label: "Plate", hint: "An inked plate with light words" },
+      sheet: {
+        // i18n: Themes screen, a Sidebar choice: the sidebar is the Paper color (a theme color's name). Short.
+        label: message({ id: "qvwnqm75", defaultMessage: "Paper" }),
+        // i18n: Themes screen, hint under the Sidebar choice Paper. A sheet is a raised panel.
+        hint: message({ id: "cf8y7nfy", defaultMessage: "On the page’s edge; where you are is a sheet" }),
+      },
+      desk: {
+        // i18n: Themes screen, a Sidebar choice: the sidebar is a toned desk under the page. Theme material name, a label. Short.
+        label: message({ id: "hyse3dhh", defaultMessage: "Desk" }),
+        // i18n: Themes screen, hint under the Sidebar choice Desk.
+        hint: message({ id: "baqoqm3b", defaultMessage: "A toned desk, a step darker than the page" }),
+      },
+      plate: {
+        // i18n: Themes screen, a Sidebar choice: the sidebar is the Plate color (a theme color's name). Short.
+        label: message({ id: "e6f5spg1", defaultMessage: "Plate" }),
+        // i18n: Themes screen, hint under the Sidebar choice Plate.
+        hint: message({ id: "tyebjd39", defaultMessage: "An inked plate with light words" }),
+      },
     },
   },
   assist: {
-    label: "Assistant",
+    // i18n: Themes screen heading of a choice: how the assistant's fields and panel look. The assistant is the AI you chat with. Short.
+    label: message({ id: "m2jkpt68", defaultMessage: "Assistant" }),
     choices: {
-      ruled: { label: "Ruled", hint: "Its fields edged in pencil" },
-      washed: { label: "Washed", hint: "Its fields, pane and suggestions washed in pencil" },
+      ruled: {
+        // i18n: Themes screen, an Assistant choice: its fields have a pencil-colored edge. Short.
+        label: message({ id: "drqjlewj", defaultMessage: "Ruled" }),
+        // i18n: Themes screen, hint under the Assistant choice Ruled. Pencil is the theme's accent color.
+        hint: message({ id: "o5e27quq", defaultMessage: "Its fields edged in pencil" }),
+      },
+      washed: {
+        // i18n: Themes screen, an Assistant choice: its fields and panel are tinted with a wash of pencil color. Short.
+        label: message({ id: "zehwxvgw", defaultMessage: "Washed" }),
+        // i18n: Themes screen, hint under the Assistant choice Washed. Pencil is the theme's accent color.
+        hint: message({ id: "h1xkvl0e", defaultMessage: "Its fields, pane and suggestions washed in pencil" }),
+      },
     },
   },
   icons: {
-    label: "Icons",
+    // i18n: Themes screen heading of a choice: how this app's icons look. Short.
+    label: message({ id: "zgjo3exp", defaultMessage: "Icons" }),
     choices: {
-      "one-tone": { label: "One tone", hint: "One ink at rest" },
-      duotone: { label: "Two tone", hint: "A pencil tint at rest in lists of places" },
+      "one-tone": {
+        // i18n: Themes screen, an Icons choice: icons in one color. Short.
+        label: message({ id: "y2jtree4", defaultMessage: "One tone" }),
+        // i18n: Themes screen, hint under the Icons choice One tone. Ink is the theme's text color.
+        hint: message({ id: "chf5nqdl", defaultMessage: "One ink at rest" }),
+      },
+      duotone: {
+        // i18n: Themes screen, an Icons choice: icons in two colors. Short.
+        label: message({ id: "e1q7xdj6", defaultMessage: "Two tone" }),
+        // i18n: Themes screen, hint under the Icons choice Two tone. Pencil is the theme's accent color.
+        hint: message({ id: "snlhpawo", defaultMessage: "A pencil tint at rest in lists of places" }),
+      },
     },
   },
   depth: {
-    label: "Depth",
+    // i18n: Themes screen heading of a choice: how raised panels and edges look. Short.
+    label: message({ id: "vdswywk5", defaultMessage: "Depth" }),
     choices: {
-      soft: { label: "Soft", hint: "Hairlines and a whisper of shadow" },
-      lit: { label: "Lit", hint: "A crisp edge and a layered fall" },
+      soft: {
+        // i18n: Themes screen, a Depth choice: thin lines and faint shadows. Short.
+        label: message({ id: "xz18btzv", defaultMessage: "Soft" }),
+        // i18n: Themes screen, hint under the Depth choice Soft.
+        hint: message({ id: "yxtptbv5", defaultMessage: "Hairlines and a whisper of shadow" }),
+      },
+      lit: {
+        // i18n: Themes screen, a Depth choice: sharper edges and deeper shadows, as if lit. Short.
+        label: message({ id: "n86zf8q7", defaultMessage: "Lit" }),
+        // i18n: Themes screen, hint under the Depth choice Lit.
+        hint: message({ id: "lo9yum97", defaultMessage: "A crisp edge and a layered fall" }),
+      },
     },
   },
-};
+} satisfies { [K in SwitchName]: { label: unknown; choices: Record<(typeof SWITCHES)[K][number], { label: unknown; hint: unknown }> } };
 
 export const SWITCH_ORDER = Object.keys(SWITCHES) as SwitchName[];
 

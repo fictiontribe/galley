@@ -48,6 +48,13 @@
       "src/features/brand/useBrand.ts"
     ]
   },
+  "a52r54ol": {
+    "message": "One sentence about it (optional)",
+    "description": "Label of a theme's description field on the Themes screen.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "a5bl50rc": {
     "message": "Try switching the status filter or clearing the search box.",
     "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
@@ -139,6 +146,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ad21zh69": {
+    "message": "By {author}",
+    "description": "Themes screen, under a community theme's name: who made it. {author} is their name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "aeopygzv": {
     "message": "lines",
     "description": "A color role in running text, lower case, as in \"Text on lines\". Same role as the \"Lines\" label (borders and rules).",
@@ -158,6 +172,13 @@
     "description": "Button on the Languages screen that opens the Add a language dialog (a content language of the site).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "agz5f8is": {
+    "message": "the theme for someone new",
+    "description": "Themes screen, under the default theme's name on a hosted editor: the theme a person sees until they choose one. Lower case, after \" · \".",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ah6ybe6p": {
@@ -181,6 +202,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "ahsoch61": {
+    "message": "The one action, where you are, focus and the assistant’s hand",
+    "description": "Themes screen, under the Pencil color: what it colors. \"The one action\" is the main button; \"the assistant’s hand\" is what the assistant (the AI) marks.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "aj2nos4y": {
     "message": "Estimated cost: ~{credits, plural, one {# credit} other {# credits}}",
     "description": "Headline of the translate dialog's estimate, paid with Galley AI credits. {credits} is about how many credits it costs.",
@@ -193,6 +221,13 @@
     "description": "Heading on Bring your WordPress site's second step: what keeps the site's place in search results.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "akbp0jm3": {
+    "message": "Done",
+    "description": "Sample stamp on the Themes screen: a success. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "an8y4p2n": {
@@ -314,6 +349,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "ayqu6got": {
+    "message": "The dark sidebar and status line, when the sidebar is a plate",
+    "description": "Themes screen, under the Plate color: what it colors. \"When the sidebar is a plate\" refers to the Sidebar choice named Plate.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "aysg8ewl": {
     "message": "Adds a Notion destination to the Forms screen so every contact or lead form submission creates a new row in your chosen Notion database.",
     "description": "What the Notion Form Destination plugin does, on its card in the Plugins screen's Directory.",
@@ -333,6 +375,27 @@
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b0qqt2dw": {
+    "message": "You’re using it now.",
+    "description": "Toast after saving a theme: the app now shows it.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "b2t4432d": {
+    "message": "Import…",
+    "description": "Themes screen button that opens a file picker to import a theme file. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "b4uz48z7": {
+    "message": "Fix what the report says before saving.",
+    "description": "Themes editor, above the save buttons, when the readability check refuses the theme.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "b588l2g2": {
@@ -368,6 +431,20 @@
     "description": "Error in Bring your WordPress site when the export file is too big to upload. {menu} is WordPress's “Tools › Export”, as WordPress shows it in your language.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "balb5ahc": {
+    "message": "Dark plate",
+    "description": "The Plate theme color's name when dark mode shows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
+  "baqoqm3b": {
+    "message": "A toned desk, a step darker than the page",
+    "description": "Themes screen, hint under the Sidebar choice Desk.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "bbsh4yye": {
@@ -461,6 +538,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "bl2sh6xd": {
+    "message": "Edit",
+    "description": "Theme menu item: open this theme in the editor. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "bl4s5wom": {
+    "message": "About it",
+    "description": "Themes screen group heading over a theme's name, description and author. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "bla9yglp": {
     "message": "Couldn’t read that page",
     "description": "Toast title when the page an AI agent would read couldn't be fetched (Search & AI). The toast's text is the error, from the server.",
@@ -529,6 +620,13 @@
     "description": "Under the Addresses heading in Site settings. Staging is a test copy of the site; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bs9l4jl4": {
+    "message": "Hints and labels",
+    "description": "Sample text on the Themes screen, in the quieter text color.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "bt1bke3e": {
@@ -634,6 +732,13 @@
     "description": "Button that clears the Plugins screen's filter. Keep it short.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "c4p0qksi": {
+    "message": "Sidebar",
+    "description": "Themes screen heading of a choice: how this app's sidebar looks. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "c4yn0ud5": {
@@ -804,6 +909,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "cf8y7nfy": {
+    "message": "On the page’s edge; where you are is a sheet",
+    "description": "Themes screen, hint under the Sidebar choice Paper. A sheet is a raised panel.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "cfmwv95l": {
     "message": "The brand file can't be read.",
     "description": "Brand screen when the site's brand file is damaged; the server's reason shows under it.",
@@ -816,6 +928,20 @@
     "description": "On a plugin's card in the Plugins screen's Directory: its code is in the Galley project's public repository, to read or copy.",
     "files": [
       "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "chci4kl5": {
+    "message": "Saved for you as {name}: the one saved for everyone stays as it was.",
+    "description": "Themes editor note after saving for oneself a copy of a theme saved for everyone. {name} is the copy's name, such as \"Harbour copy\".",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "chf5nqdl": {
+    "message": "One ink at rest",
+    "description": "Themes screen, hint under the Icons choice One tone. Ink is the theme's text color.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "chgxspc0": {
@@ -1049,6 +1175,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "czi7pxqg": {
+    "message": "Choose or make a theme",
+    "description": "Button in settings that opens the Themes screen.",
+    "files": [
+      "src/features/themes/ThemeField.tsx"
+    ]
+  },
   "czo8dga3": {
     "message": "Allowed",
     "description": "Search & AI, beside an AI crawler someone may not change: it may read the site. Keep it short.",
@@ -1082,6 +1215,13 @@
     "description": "Under the referring domains figure on Search & AI's Overview tab: no missing addresses (404) on the site have links from other sites.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "d1mh44o6": {
+    "message": "Dark ink",
+    "description": "The Ink theme color's name when dark mode shows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "d1psjiyd": {
@@ -1140,6 +1280,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "d9r799sg": {
+    "message": "Save for me",
+    "description": "Themes editor button on a hosted editor: save the theme for oneself, in this browser. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "dbotw4d4": {
     "message": "Then restart the app: a plugin added with the command shows up here after a restart. This window stays signed in.",
     "description": "Under the command in the Install a plugin dialog, when the app runs on this computer.",
@@ -1154,11 +1301,25 @@
       "src/features/plugins/PluginDrawer.tsx"
     ]
   },
+  "dckh5f7i": {
+    "message": "This file isn’t a theme: it can’t be read.",
+    "description": "Themes screen, why a chosen file can't be imported: it isn't readable as a theme file.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "dcquq21v": {
     "message": "Search saved segments…",
     "description": "Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "de6ltg5i": {
+    "message": "Every theme",
+    "description": "Themes screen heading over the list of every theme this app has.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "dea1z3c0": {
@@ -1222,6 +1383,13 @@
     "description": "At the top of the Languages screen's Translation memory tab (glossary term: saved translations). {file} is a file name in code type; <strong> is bold. “Pills” are the small buttons that insert a saved translation.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dm3k3isi": {
+    "message": "Technical details",
+    "description": "Disclosure under the Themes screen's readability check. Technical details is a glossary term.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "dn6td7wd": {
@@ -1301,11 +1469,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dri9uc28": {
+    "message": "Dark",
+    "description": "Themes screen, Technical details table: a theme's dark mode. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "drnnczd9": {
     "message": "{sampled, plural, one {# of {total, plural, one {# page} other {# pages}} was checked as sent.} other {# of {total, plural, one {# page} other {# pages}} were checked as sent.}}",
     "description": "Search & AI, in the note on how the site was checked: how many of the site's pages were fetched and checked as the server sends them. {sampled} is how many were checked (fewer than {total}, the pages the site has).",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "drqjlewj": {
+    "message": "Ruled",
+    "description": "Themes screen, an Assistant choice: its fields have a pencil-colored edge. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "drtwp7in": {
@@ -1334,6 +1516,13 @@
     "description": "The idea the Publish check chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it. Keep beforePublish as written: a code name.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "dtkik7rb": {
+    "message": "Saving",
+    "description": "Label of a Themes editor save button while it saves. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "dtyh0p9l": {
@@ -1392,6 +1581,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "dxhnxa1g": {
+    "message": "Text on the paper",
+    "description": "Sample text on the Themes screen, set on the Paper color (a theme color).",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "dxlrzlze": {
     "message": "Image generator",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (makes images from a description). Keep it short.",
@@ -1439,6 +1635,13 @@
     "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).",
     "files": [
       "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "e1q7xdj6": {
+    "message": "Two tone",
+    "description": "Themes screen, an Icons choice: icons in two colors. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "e1x86t6a": {
@@ -1497,6 +1700,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "e4qdj0pd": {
+    "message": "A quieter line",
+    "description": "Sample text on the Themes screen, in the quieter text color.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "e56q566d": {
     "message": "Est. visits / mo",
     "description": "Label of a figure on Search & AI's Overview tab, short for “estimated visits per month”. Keep it short.",
@@ -1518,11 +1728,32 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "e6f5spg1": {
+    "message": "Plate",
+    "description": "Themes screen, a Sidebar choice: the sidebar is the Plate color (a theme color's name). Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "e6j7d34b": {
     "message": "Actions",
     "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "e6p2wmzg": {
+    "message": "Deleting…",
+    "description": "Label of the delete button while the theme is deleted. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "e7z6b27m": {
+    "message": "Duplicate",
+    "description": "Theme menu item: start a new theme as a copy of one's own. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "e8ltfiak": {
@@ -1551,6 +1782,13 @@
     "description": "Search & AI, where the assistant would write, when Galley Cloud has AI switched off for this site. {cloud} is “Galley Cloud” (a product name), a link when there is one. A workspace manager is a Galley Cloud workspace owner or admin.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "eco8icbx": {
+    "message": "This opens GitHub in a new tab with your theme filled in as a new file in the public themes folder, where you propose it with your own GitHub account. Once it is accepted, it comes with the next version of the app for everyone.",
+    "description": "Dialog for sharing a theme. GitHub stays in English. \"The public themes folder\" is the folder of community themes in Galley's public code.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ee6o8az6": {
@@ -1621,6 +1859,13 @@
     "description": "Button on the toast after Search & AI fixed findings: puts the pages back as they were.",
     "files": [
       "src/features/seo/useVisibility.ts"
+    ]
+  },
+  "eks4pkjc": {
+    "message": "Share with the community…",
+    "description": "Themes editor button that opens the dialog for proposing the theme to the community's themes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "el8r9wdb": {
@@ -1714,6 +1959,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "es5zy1lf": {
+    "message": "Share with the community",
+    "description": "Title of the dialog for proposing a theme to the community's shared themes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "esyeiet1": {
     "message": "Learn more",
     "description": "Sample link in a section drawn in the brand's colors and fonts. Sample text, set in the site's fonts. Short.",
@@ -1728,6 +1980,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "etbgkva1": {
+    "message": "OK",
+    "description": "Button that closes the dialog about a file that can't be imported. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "etjs4ih4": {
+    "message": "Text, and every quieter text, line and edge drawn from it",
+    "description": "Themes screen, under the Ink color: what it colors.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "etr2v8sh": {
     "message": "Used by the assistant",
     "description": "Small label on the Brand screen over the text the assistant is given about the brand. Short.",
@@ -1740,6 +2006,13 @@
     "description": "Under the third step's heading while the import runs. {source} is the WordPress site's title and {site} this site's name, each when known ({sourceNamed}, {siteNamed} yes); else “the old site” and “this site”.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "eueer8ja": {
+    "message": "From {file}. Check it, then save it.",
+    "description": "Themes editor, under the heading of an imported theme. {file} is the imported file's name, such as harbour.json.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "euoralsh": {
@@ -1777,6 +2050,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "ey5y388i": {
+    "message": "Nothing was added. A theme file says what it is in a few lines; this one has problems:",
+    "description": "Under the title of the dialog when a file can't be imported as a theme; the list of problems follows.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "ez7y34xq": {
     "message": "Start again",
     "description": "Button beside a next step on the WordPress import's report: run the import again.",
@@ -1789,6 +2069,20 @@
     "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Stripe Product Picker blueprint. The person reads and edits it, then AI writes the plugin from it. Keep dataSource and lookup_stripe_product as written: code names.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "f27gd70w": {
+    "message": "Kept in this browser. Someone who can manage this editor can save themes for everyone.",
+    "description": "Themes editor, under the save button on a hosted editor, for someone who can't manage it. Editor here is this app, not a role.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "f27v2v21": {
+    "message": "Pencil",
+    "description": "Name of a theme color on the Themes screen: this app's accent color. Theme color names are labels (Glossary: Themes). Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "f2roi87v": {
@@ -1950,6 +2244,13 @@
     "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "ff3wibza": {
+    "message": "That isn’t a color. Write it like {example}, or pick one.",
+    "description": "Themes screen, under a color's value field when what was typed isn't a color. {example} is the color's current value, such as #2F5D50.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ffbuoa4e": {
@@ -2183,11 +2484,25 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "ftnsclmz": {
+    "message": "Focused",
+    "description": "Sample button on the Themes screen, drawn with keyboard focus. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "fto1tqah": {
     "message": "{first} and {count, plural, one {# more} other {# more}}",
     "description": "Brand screen: where a value came from, the first place (such as \"measured on the home page\") and how many others.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "fv72ymmr": {
+    "message": "App settings",
+    "description": "Breadcrumb on the Themes screen that opens App settings. Glossary term.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "fvx7g4ql": {
@@ -2225,6 +2540,13 @@
       "src/features/seo/FindingRow.tsx"
     ]
   },
+  "fykokwps": {
+    "message": "Your changes to this theme aren’t saved. The app goes back to the theme you had.",
+    "description": "Dialog when someone leaves the Themes editor with unsaved edits, while it closes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "fyows41t": {
     "message": "{plugin} settings",
     "description": "Screen-reader label of the group of a plugin's settings in its details. {plugin} is the plugin's name, like \"OpenRouter\".",
@@ -2244,6 +2566,20 @@
     "description": "Button on a Search & AI finding about a missing description shown in results: the assistant writes it.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "g1u0r6ey": {
+    "message": "{name} can’t be added",
+    "description": "Title of the dialog when a chosen file can't be imported as a theme. {name} is the file's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "g24d5v9f": {
+    "message": "Delete {name}?",
+    "description": "Title of the dialog confirming a theme's deletion. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "g2yzg1vc": {
@@ -2321,6 +2657,13 @@
     "description": "Under the sites found in a folder: shortcuts (symbolic links) to other folders the search left alone.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "gdlo9erq": {
+    "message": "Plate",
+    "description": "Name of a theme color on the Themes screen: the dark sidebar's color, like an inked printing plate. Theme color names are labels (Glossary: Themes). Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "geg3cmrv": {
@@ -2498,6 +2841,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "grac7qvd": {
+    "message": "Make it the default",
+    "description": "Theme menu item on a hosted editor: make this theme the one people see until they choose their own.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "grfvtxr5": {
     "message": "Nothing new arrived this time.",
     "description": "Under the next step “Review it in Proof” when the import brought nothing new.",
@@ -2601,6 +2951,13 @@
     "description": "The names of what a plugin adds, when there are too many to list: the first three, then how many more. {names} is a comma list, like \"GTM, GA4, Meta Pixel\"; {count} is how many are left out.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "h1xkvl0e": {
+    "message": "Its fields, pane and suggestions washed in pencil",
+    "description": "Themes screen, hint under the Assistant choice Washed. Pencil is the theme's accent color.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "h2otqrxv": {
@@ -2715,6 +3072,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "he454v2o": {
+    "message": "Delete this theme?",
+    "description": "Title of the dialog confirming a theme's deletion, while it closes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "hfusi8nb": {
     "message": "Don’t",
     "description": "Brand screen subheading over the brand's layout and picture rules to avoid. Short.",
@@ -2792,11 +3156,25 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "hk25uocn": {
+    "message": "Text on the table, under a page you proof",
+    "description": "Sample text on the Themes screen, set on the Table color: the ground under a page shown on Proof.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "hlwywrcq": {
     "message": "{count, plural, one {Change # rule} other {Change # rules}}",
     "description": "Button on the bar of crawler choices not yet saved: saves them. {count} is how many crawler rules change. Keep it short.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "hmjvxnkt": {
+    "message": "{moved, plural, =0 {Every color reads as it is} one {# color was adjusted so everything stays readable} other {# colors were adjusted so everything stays readable}}{warned, plural, =0 {} one {; # thing to know} other {; # things to know}}.",
+    "description": "Themes screen, readability check of the theme being edited. {moved} is how many of its colors the check changed so text stays readable; {warned} how many warnings it has (nothing when 0).",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "hncxj8xc": {
@@ -2855,6 +3233,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "ht5wbofu": {
+    "message": "A theme sets the app’s paper, ink and pencil colors and a few materials. Light or dark is separate: the switch beside the theme picker.",
+    "description": "Under the Themes screen's heading. Paper, ink and pencil are theme color names (labels); light or dark mode is a separate switch.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "htant3xi": {
     "message": "{count, plural, one {Fixed} other {# fixes made}}",
     "description": "Toast title after Search & AI fixed findings. {count} is how many fixes were made.",
@@ -2897,6 +3282,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "hyse3dhh": {
+    "message": "Desk",
+    "description": "Themes screen, a Sidebar choice: the sidebar is a toned desk under the page. Theme material name, a label. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "hzjovnen": {
     "message": "{count, plural, one {# question before saving} other {# questions before saving}}",
     "description": "Brand screen heading over questions reading the brand left open; all must be answered before saving it. {count} is how many are open.",
@@ -2916,6 +3308,13 @@
     "description": "A page in the rebuild-all dialog whose rebuild was started before. {title} is the page's title. Keep it short.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "i1xms2q2": {
+    "message": "Save",
+    "description": "Themes editor button that saves the theme with this app's settings. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "i2202mll": {
@@ -2972,6 +3371,13 @@
     "description": "A next step on the WordPress import's report once everything it brought was discarded.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "i6qzmdsc": {
+    "message": "Your name, shown with it if you share it (optional)",
+    "description": "Label of a theme's author field on the Themes screen. Sharing sends the theme to the community's themes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "i6sm6ou3": {
@@ -3163,6 +3569,13 @@
       "src/features/seo/FindingRow.tsx"
     ]
   },
+  "ik7xtpg0": {
+    "message": "The app checks every theme before it is shown or saved; a saved theme keeps the adjusted colors.",
+    "description": "Themes screen, after the readability check's summary.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "ikt3tj5x": {
     "message": "AI Blueprint",
     "description": "On a blueprint's card in the Plugins screen's Directory, as its badge and where a plugin's author would be: a ready idea for a plugin that AI writes for you. Keep it short.",
@@ -3324,6 +3737,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "j5iro8l3": {
+    "message": "Not now",
+    "description": "Button that closes the share dialog without sharing.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "j5nkfjg0": {
     "message": "{count, plural, other {Set it up from # files}}",
     "description": "Brand screen button that reads the files someone added for the brand. {count} is how many are used (not left out). Shown when more than one file was added.",
@@ -3343,6 +3763,13 @@
     "description": "Heading on the WordPress import's report: what came across for search engines. SEO stays as it is.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "j783jy7n": {
+    "message": "<sr>Adjusted: </sr>{text}",
+    "description": "Themes screen, one color the check changed so text stays readable. <sr> is read only by screen readers. {text} is the check's own words.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "j810kgzh": {
@@ -3436,6 +3863,20 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "jhxced2p": {
+    "message": "Leave without saving your theme?",
+    "description": "Title of the dialog when someone leaves the Themes editor with unsaved edits.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "jjr0d59y": {
+    "message": "Readability",
+    "description": "Themes screen heading over the check that a theme's text stays readable (contrast). Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "jjvzsnjr": {
     "message": "Stopping…",
     "description": "The Stop the import button while the import stops.",
@@ -3525,6 +3966,13 @@
     "description": "In the assistant's writing dialog (Search & AI): label of how many pages will be written.",
     "files": [
       "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "jqm2cjcg": {
+    "message": "Theme saved",
+    "description": "Toast title after saving a theme with this app's settings.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "jqq0hm4j": {
@@ -3681,6 +4129,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "k2md1q79": {
+    "message": "Another place",
+    "description": "Sample sidebar item on the Themes screen. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "k3k872ek": {
     "message": "Written down: in the site's styles, or stated in material you added.",
     "description": "Tooltip on the Brand screen's \"Declared\" chip. Material is the files someone added (guidelines, logos).",
@@ -3765,6 +4220,13 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "k7tfp926": {
+    "message": "Paper",
+    "description": "Name of a theme color on the Themes screen: the ground this app's screens sit on. Theme color names are labels (Glossary: Themes). Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "k7wwva30": {
     "message": "Import a brand…",
     "description": "Brand screen Export menu item: choose a brand file exported from another site.",
@@ -3791,6 +4253,13 @@
     "description": "The button on WordPress's export screen that saves the export file, quoted in Bring your WordPress site. Use the label WordPress shows in your language.",
     "files": [
       "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "k8dhihwq": {
+    "message": "Contrast",
+    "description": "Column heading in the Themes screen's contrast table: the measured contrast ratio. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "k982tct9": {
@@ -4136,6 +4605,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "l2wuzt69": {
+    "message": "Dark paper",
+    "description": "The Paper theme color's name when dark mode shows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "l31geonv": {
     "message": "Add a competitor domain above to uncover content gaps.",
     "description": "Search & AI's content gaps before any competitor was added.",
@@ -4185,6 +4661,20 @@
       "src/features/plugins/PluginDirectory.tsx"
     ]
   },
+  "l8tlcpl2": {
+    "message": "Save for everyone here",
+    "description": "Themes editor button on a hosted editor: save the theme for everyone who signs in to it. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "l92nhj1k": {
+    "message": "Make a theme from this one",
+    "description": "Theme menu item: start a new theme as a copy of this one (built-in or shared).",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "la0x8k0z": {
     "message": "Source",
     "description": "Badge in Search & AI's AI answer citations: the answer only linked the site as a source. Keep it short.",
@@ -4206,6 +4696,13 @@
       "src/features/seo/FindingRow.tsx"
     ]
   },
+  "lc9nr7to": {
+    "message": "People who haven’t chosen their own see it now.",
+    "description": "Toast after making a theme the default on a hosted editor.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "lcmrcsd1": {
     "message": "Reset",
     "description": "Button in the save bar of Site settings: forget the unsaved changes.",
@@ -4218,6 +4715,13 @@
     "description": "Site settings field: the folder in the site where uploaded images go.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lcwntl14": {
+    "message": "Kept with this app’s settings, never in a site.",
+    "description": "Themes editor, under the save button: where a saved theme is kept.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ld418k8h": {
@@ -4234,6 +4738,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "ldlc8obl": {
+    "message": "<sr>Note: </sr>{text}",
+    "description": "Themes screen, one warning about a theme. <sr> is read only by screen readers. {text} is the check's own words.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "le0nyal6": {
     "message": "Light",
     "description": "Brand screen, pictures: label for the light in the brand's pictures (e.g. \"soft daylight\"). Short.",
@@ -4246,6 +4757,13 @@
     "description": "Button that closes the assistant's writing dialog (Search & AI) without writing.",
     "files": [
       "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "le4vkfb2": {
+    "message": "Themes",
+    "description": "Breadcrumb and window title of the Themes screen: the colors of this app's own screens (not a site's look). Glossary term.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "lehzd9zj": {
@@ -4344,6 +4862,13 @@
     "description": "Column heading in a Search & AI table: how many links from other sites point at the address. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "lo9yum97": {
+    "message": "A crisp edge and a layered fall",
+    "description": "Themes screen, hint under the Depth choice Lit.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "lofmw17g": {
@@ -4528,6 +5053,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m2jkpt68": {
+    "message": "Assistant",
+    "description": "Themes screen heading of a choice: how the assistant's fields and panel look. The assistant is the AI you chat with. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "m3xzm6b9": {
     "message": "Competitor domains (up to 3)",
     "description": "Heading on Search & AI's Competitors tab: the competitors' domains to compare with (at most three).",
@@ -4591,6 +5123,20 @@
       "src/features/import/logic.ts"
     ]
   },
+  "magc84wr": {
+    "message": "Inserted",
+    "description": "Sample stamp on the Themes screen: text added in a change. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "majybdyb": {
+    "message": "Ask for a change…",
+    "description": "Sample of the assistant's field on the Themes screen, its placeholder.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "mc76j619": {
     "message": "Found",
     "description": "Search & AI, a label before the value a finding is about (a title, an image file), and the screen reader label of a list of such values.",
@@ -4612,6 +5158,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "meysc113": {
+    "message": "Colors",
+    "description": "Themes screen group heading over a theme's colors (Paper, Ink, Pencil…). Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "mf7e7vd6": {
+    "message": "A new theme",
+    "description": "Themes screen heading while making a theme not yet saved.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "mfdh02ra": {
     "message": "Changed by hand",
     "description": "Brand screen: where a color came from when someone changed it on the sheet. Kept with the color in the site's brand file.",
@@ -4626,6 +5186,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "mhzb1dev": {
+    "message": "Export",
+    "description": "Theme menu item that downloads the theme as a file. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "mik9cv56": {
     "message": "{place, select, server {Set by this server’s environment · ends in <mono>{hint}</mono>} other {Set by this computer’s environment · ends in <mono>{hint}</mono>}}",
     "description": "A plugin's secret setting (a key or token) whose value comes from the environment the app was started in, never shown: only its last four characters. {hint} is those characters, like \"4f2a\", in code type. server: the app runs on a server (a hosted editor).",
@@ -4638,6 +5205,13 @@
     "description": "Link button on the WordPress import's report that opens Redirects (glossary term) with the import's list.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "mk5fn024": {
+    "message": "Couldn’t change the default theme",
+    "description": "Toast title when making a theme the default failed; the server's reason shows under it.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "mnr7in0x": {
@@ -4696,6 +5270,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "mtdoa588": {
+    "message": "Dark colors",
+    "description": "Themes screen group heading over a theme's colors in dark mode. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "muingxdt": {
     "message": "Start the preview",
     "description": "Button on Search & AI that starts the site's preview, so the pages can be checked as they are sent.",
@@ -4717,6 +5298,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "mvwz1od0": {
+    "message": "Themes",
+    "description": "Heading of the Themes screen: the colors of this app's own screens (not a site's look). Glossary term.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "mw4srzak": {
     "message": "{kind, select, pages {{count, plural, one {# WordPress pages} other {# WordPress pages}}} other {{count, plural, one {# WordPress posts} other {# WordPress posts}}}}",
     "description": "What comes from the WordPress site, before an arrow to where it lands on this site. {kind} is pages or posts; {count} is how many. English uses the plural for any number. WordPress stays as it is.",
@@ -4736,6 +5324,13 @@
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "mx0nzoqt": {
+    "message": "Saved for you, in this browser",
+    "description": "Toast title after saving a theme for oneself, kept in this browser.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "mxo1oqg2": {
@@ -4792,6 +5387,13 @@
     "description": "Screen reader label of the field that filters the rankings table on Search & AI.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "n86zf8q7": {
+    "message": "Lit",
+    "description": "Themes screen, a Depth choice: sharper edges and deeper shadows, as if lit. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "n87s13x6": {
@@ -4899,11 +5501,25 @@
       "src/features/brand/words.ts"
     ]
   },
+  "ngpcr4rl": {
+    "message": "It goes from this editor for everyone here. Anyone using it goes back to the default theme. Sites aren’t affected.",
+    "description": "Dialog confirming the deletion of a theme saved for everyone on this editor (this app). Sites aren't affected: themes only color this app.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "ni8l185q": {
     "message": "Against the brand",
     "description": "Heading (and screen reader label) of the notes on Proof that list pending changes not matching the site's brand (its colors, fonts and voice). Short.",
     "files": [
       "src/features/brand/BrandCheckNotes.tsx"
+    ]
+  },
+  "nkf4m31h": {
+    "message": "Set dark colors myself",
+    "description": "Themes screen checkbox: choose the dark mode colors by hand instead of having them made from the light ones.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "nla2mv31": {
@@ -5018,6 +5634,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "nz05ric6": {
+    "message": "Choose the app’s theme, or make one from any of them.",
+    "description": "Under the Themes screen's list heading.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "nz5hamaa": {
     "message": "{count, plural, one {# image generator} other {# image generators}}",
     "description": "What a plugin adds, counted: on its card and in its details (then followed by their names). An image generator makes images from a description.",
@@ -5044,6 +5667,13 @@
     "description": "One-line summary of the Notion Form Destination plugin, on its card in the Plugins screen's Directory.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "o0j53y0h": {
+    "message": "Keep it",
+    "description": "Button that closes the delete dialog and keeps the theme. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "o0k6lmy9": {
@@ -5107,6 +5737,13 @@
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "o5e27quq": {
+    "message": "Its fields edged in pencil",
+    "description": "Themes screen, hint under the Assistant choice Ruled. Pencil is the theme's accent color.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "o6dmrumi": {
@@ -5466,6 +6103,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "p1qxbdaj": {
+    "message": "Preview updated.",
+    "description": "Read out by screen readers on the Themes screen after an edit, before the readability summary. The preview is this app shown in the theme.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "p2029yox": {
     "message": "Backlink summary",
     "description": "Screen reader label of the row of backlink figures on Search & AI's Backlinks tab.",
@@ -5508,6 +6152,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "p6g9ai5a": {
+    "message": "Discard changes",
+    "description": "Themes editor button that closes the editor and throws away unsaved edits (after asking). Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "p6w0ydm9": {
     "message": "Undo",
     "description": "Toast button that switches a plugin's on/off setting back. Keep it short.",
@@ -5541,6 +6192,27 @@
     "description": "The idea Generate with AI puts in the Create a plugin with AI box, for the Slack / Discord Publish Notifier blueprint. The person reads and edits it, then AI writes the plugin from it. Keep afterPublish as written: code names.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "p9vethmc": {
+    "message": "The whole app shows your changes as you make them, in this browser only, until you save.",
+    "description": "Themes screen, under the editor's heading.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "pa36nt2h": {
+    "message": "Made from your colors above. Switch to dark to see them.",
+    "description": "Themes screen, under \"Dark colors\" when they are made from the light ones. \"Switch to dark\" means turning on dark mode.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "pa6fdkme": {
+    "message": "Your changes to {name} aren’t saved. The app goes back to the theme you had.",
+    "description": "Dialog when someone leaves the Themes editor with unsaved edits. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "pa7ztmia": {
@@ -5641,6 +6313,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "pi288kck": {
+    "message": "Couldn’t delete the theme",
+    "description": "Error title in the delete dialog when deleting the theme failed.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "pidsn3ap": {
     "message": "Workflows",
     "description": "Category filter in the Plugins screen's Directory: plugins for editors' everyday work. Keep it short.",
@@ -5676,6 +6355,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "pjfchc0e": {
+    "message": "For me: kept in this browser. For everyone here: kept with this editor, never in the site.",
+    "description": "Themes editor, under the save buttons on a hosted editor, for someone who can manage it. Editor here is this app, not a role.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "pjg6u3b8": {
     "message": "Folder missing",
     "description": "Chip on a site in the Sites list and switcher: the site's folder isn't where it was.",
@@ -5688,6 +6374,13 @@
     "description": "In the translate dialog when the site's Galley Cloud workspace has AI switched off. “Galley Cloud” stays as it is; <link> makes it a link to the workspace's settings, when there is one. Workspace manager covers the workspace's owners and admins.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "pkw5ugw6": {
+    "message": "Export",
+    "description": "Themes editor button that downloads the theme as a file. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "pmf7xizi": {
@@ -5711,11 +6404,32 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "pmswexyx": {
+    "message": "Leave without saving",
+    "description": "Button that leaves the Themes editor and throws away unsaved edits.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "pnpru9sn": {
+    "message": "It goes from this browser. If you’re using it, the app goes back to the default theme. Sites aren’t affected.",
+    "description": "Dialog confirming the deletion of a theme kept in this browser. Sites aren't affected: themes only color this app.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "po5i9qss": {
     "message": "Automatic translations fill Translation Memory automatically, or add recurring phrases above.",
     "description": "Empty state of the Translation memory tab. Translation Memory is a glossary term.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ppw1xr8k": {
+    "message": "Delete…",
+    "description": "Theme menu item that deletes the theme (after asking). Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "pqbmyhlz": {
@@ -5744,6 +6458,13 @@
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "psh43b9d": {
+    "message": "Light",
+    "description": "Themes screen, Technical details table: a theme's light mode. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "pt7ukzhw": {
@@ -5823,6 +6544,13 @@
       "src/features/plugins/PluginDrawer.tsx"
     ]
   },
+  "q1l10uxg": {
+    "message": "Failed",
+    "description": "Sample stamp on the Themes screen: an error. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "q1pqz6mq": {
     "message": "{size} KB",
     "description": "A file's size in kilobytes, on the Brand screen. {size} is a number such as 214. Write the unit as your language shortens it.",
@@ -5891,6 +6619,20 @@
     "description": "Placeholder of the Translation memory tab's translated text field: the sample “Get in touch” in another language (Spanish here). Use a language other than yours.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "qd4jk1hx": {
+    "message": "Couldn’t save the theme",
+    "description": "Toast title when saving a theme failed; the server's reason shows under it.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "qd89l5jy": {
+    "message": "Editing {name}",
+    "description": "Themes screen heading while changing a saved theme. {name} is the theme's name, such as Harbour.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "qeir95j2": {
@@ -6012,6 +6754,13 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "qqxaxn2k": {
+    "message": "In use · {note}",
+    "description": "Themes screen, under the name of the theme this app shows now. {note} is where the theme comes from, such as \"Comes with the app\".",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "qrlor94l": {
     "message": "{count, plural, other {# broken}}",
     "description": "Badge on Search & AI's Overview tab: how many missing addresses on the site other sites still link to. {count} is how many. Keep it short.",
@@ -6054,6 +6803,13 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "qvwnqm75": {
+    "message": "Paper",
+    "description": "Themes screen, a Sidebar choice: the sidebar is the Paper color (a theme color's name). Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "qw3ifnhy": {
     "message": "Start again",
     "description": "Button on the WordPress import's report, once everything it brought was discarded: back to the first step.",
@@ -6073,6 +6829,13 @@
     "description": "Brand screen, under a font's name: the samples are set in the font itself.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qwyjfdpt": {
+    "message": "<sr>Can’t be used: </sr>{text}",
+    "description": "Themes screen, one problem that stops a theme being used. <sr> is read only by screen readers. {text} is the check's own words.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "qx1ijrqz": {
@@ -6122,6 +6885,13 @@
     "description": "Brand screen: opens the exact text the assistant is given about the brand.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "r0miss23": {
+    "message": "Saved for everyone here",
+    "description": "Toast title after saving a theme for everyone who signs in to this hosted editor.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "r0ywf43f": {
@@ -6222,6 +6992,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "r82djfmy": {
+    "message": "{name} deleted",
+    "description": "Toast title after a theme was deleted. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "r86e3d0a": {
     "message": "What an AI agent reads",
     "description": "Heading of the Search & AI panel that shows what an AI agent receives when it reads one of the site's pages.",
@@ -6278,6 +7055,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "rf4lytut": {
+    "message": "Needs you",
+    "description": "Sample stamp on the Themes screen: a warning, something needs the person. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "rfiu4cev": {
     "message": "Refreshing…",
     "description": "The fetch button on Search & AI while search data is fetched.",
@@ -6290,6 +7074,13 @@
     "description": "Under the title of the Create a plugin with AI dialog. JavaScript is a programming language's name.",
     "files": [
       "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "rfk57sny": {
+    "message": "Ink",
+    "description": "Name of a theme color on the Themes screen: the color of this app's text. Theme color names are labels (Glossary: Themes). Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "rfoidqbn": {
@@ -6327,6 +7118,13 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
+  "rjpl1ecz": {
+    "message": "{file} in this editor’s themes folder was left out: {reason}",
+    "description": "Themes screen warning about a theme file the server couldn't use. {file} is its file name (harbour.json); {reason} the server's own words.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "rjrv5jiv": {
     "message": "No AI answer citations found for {domain} yet.",
     "description": "Search & AI's AI answer citations when none was found. {domain} is the site's domain, such as example.com.",
@@ -6360,6 +7158,13 @@
     "description": "Column heading on the Brand screen's word list: the word the site uses. Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "rmhqg5q8": {
+    "message": "Open GitHub",
+    "description": "Button in the share dialog that opens GitHub in a new tab. GitHub stays in English. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "rmklwv31": {
@@ -6458,6 +7263,13 @@
     "description": "After \"Nothing is saved yet…\" on the Brand screen: what reading the brand cost. {cost} is US dollars, such as $0.42.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "rxfi159w": {
+    "message": "{name} is the theme for someone new",
+    "description": "Toast title after making a theme the default on a hosted editor. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "rxoybx8t": {
@@ -6691,6 +7503,20 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "snlhpawo": {
+    "message": "A pencil tint at rest in lists of places",
+    "description": "Themes screen, hint under the Icons choice Two tone. Pencil is the theme's accent color.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
+  "sp067i5k": {
+    "message": "Name",
+    "description": "Label of a theme's name field on the Themes screen. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "sp24f2ur": {
     "message": "Copied prompt",
     "description": "The Copy agent prompt button, after it copied the prompt. Keep it short.",
@@ -6724,6 +7550,13 @@
     "description": "Button on Bring your WordPress site's second step that starts the import.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "srm9p91w": {
+    "message": "Publish",
+    "description": "Sample primary button on the Themes screen. Publish is a glossary term (the button that puts changes live). Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "srqzqjcf": {
@@ -7174,6 +8007,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "tm4lfxz1": {
+    "message": "Changed",
+    "description": "Sample stamp on the Themes screen: something changed. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "tn9ppknr": {
     "message": "Questions answered",
     "description": "Brand screen heading over the questions from reading the brand, once all are answered.",
@@ -7342,6 +8182,20 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "ty56iyo6": {
+    "message": "Deleted",
+    "description": "Sample stamp on the Themes screen: text taken out in a change. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "tyebjd39": {
+    "message": "An inked plate with light words",
+    "description": "Themes screen, hint under the Sidebar choice Plate.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "u011qabo": {
     "message": "Didn’t come across",
     "description": "Heading on the WordPress import's report over what the import couldn't bring.",
@@ -7426,6 +8280,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "u6sf4vbb": {
+    "message": "Choose yours: it’s kept in this browser. Make one from any of them.",
+    "description": "Under the Themes screen's list heading on a hosted editor, where each person picks their own theme.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "u7dnhu19": {
     "message": "Back",
     "description": "Button on Bring your WordPress site's second step that goes back to the first.",
@@ -7438,6 +8299,13 @@
     "description": "Brand screen, color role label: the text color used on the accent color.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "u7n79x44": {
+    "message": "{count, plural, one {Saved with # color adjusted so everything stays readable. You’re using it now.} other {Saved with # colors adjusted so everything stays readable. You’re using it now.}}",
+    "description": "Toast after saving a theme. {count} is how many of its colors the check changed so text stays readable.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "u7pwk0dl": {
@@ -7468,6 +8336,13 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
+  "u8g20b8a": {
+    "message": "Contrast of each pair the check measures",
+    "description": "Screen reader caption of the Themes screen's contrast table.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "u8owv9g2": {
     "message": "Confirm large batch ({cost} / ~{credits, plural, one {# credit} other {# credits}})",
     "description": "Checkbox in the translate dialog that must be ticked before a costly run. {cost} is the estimated price in US dollars (for example “~$4.20”, ~ meaning about); {credits} is that in Galley AI credits.",
@@ -7480,6 +8355,13 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "u9i3i36v": {
+    "message": "A theme file is a few hundred bytes; this one is {size} KB, so it isn’t a theme.",
+    "description": "Themes screen, why a chosen file can't be imported: it is far too big. {size} is its size in kilobytes, such as 240.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ua89h4un": {
@@ -7545,6 +8427,13 @@
       "src/features/seo/EntryPanel.tsx"
     ]
   },
+  "ud9rsgyl": {
+    "message": "Text on the paper and on a sheet, a button, the current place in the sidebar, the assistant’s field, proof stamps, people, focus and the table, all drawn in this theme.",
+    "description": "Screen reader description of the Themes screen's sample. Paper, sheet and table are theme colors and surfaces; proof stamps are the small badges on Proof.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "udujwtla": {
     "message": "Left behind on purpose",
     "description": "Disclosure on the WordPress import's report: what the import doesn't bring by design, and why.",
@@ -7599,6 +8488,13 @@
     "description": "Placeholder of the list of choices of a plugin's setting that has nothing chosen yet.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "uknji9tu": {
+    "message": "Done",
+    "description": "Themes editor button that closes the editor. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ulvbgeti": {
@@ -7664,6 +8560,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "ur48a7wd": {
+    "message": "Where you are",
+    "description": "Sample sidebar item on the Themes screen, shown as the current place. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "us1njb5x": {
     "message": "{count, plural, one {Rebuild # page from this site’s sections} other {Rebuild # pages from this site’s sections}}",
     "description": "Heading on the WordPress import's report over the pages made with a page builder (a WordPress layout plugin). {count} is how many. Sections are the site's own building blocks for pages.",
@@ -7704,6 +8607,13 @@
     "description": "Screen reader label of the progress bar in the assistant's writing dialog (Search & AI).",
     "files": [
       "src/features/seo/BatchDialog.tsx"
+    ]
+  },
+  "uvdb8xyv": {
+    "message": "Dark pencil",
+    "description": "The Pencil theme color's name when dark mode shows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "uw167bxq": {
@@ -7902,6 +8812,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vdswywk5": {
+    "message": "Depth",
+    "description": "Themes screen heading of a choice: how raised panels and edges look. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "vek07xct": {
     "message": "Seen in use: on the site's pages, or in the pixels of a file you added.",
     "description": "Tooltip on the Brand screen's \"Measured\" chip. Material is the files someone added (guidelines, logos).",
@@ -7986,6 +8903,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "vm649ktq": {
+    "message": "{name} options",
+    "description": "Screen reader name of a theme's menu in the Themes list. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "vmf68n4x": {
     "message": "Text",
     "description": "Brand screen, color role label: the main text color.",
@@ -8035,6 +8959,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "voh3rjde": {
+    "message": "Preview and saving",
+    "description": "Screen reader label of the Themes editor's side column: the sample and the save buttons.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "vopc5pgf": {
     "message": "Get started",
     "description": "Sample button text set in the brand's button style. Short.",
@@ -8063,6 +8994,13 @@
       "src/features/plugins/PluginDrawer.tsx"
     ]
   },
+  "vqpxm1zr": {
+    "message": "A sample of the app in this theme",
+    "description": "Screen reader label of the Themes screen's sample of this app drawn in the theme being edited.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "vrp9vfcg": {
     "message": "Everything selected is already up to date",
     "description": "In the translate dialog when the chosen pages and languages need no translation.",
@@ -8089,6 +9027,13 @@
     "description": "Second sentence of the Plugins section of Site settings, when some plugins have problems. {count} is how many.",
     "files": [
       "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
+  "vu3i5r4f": {
+    "message": "Theme",
+    "description": "Field label in settings: the theme (colors) of this app's own screens. Glossary: Themes. Short.",
+    "files": [
+      "src/features/themes/ThemeField.tsx"
     ]
   },
   "vu8kwz9t": {
@@ -8133,6 +9078,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "vx6qh3ee": {
+    "message": "Made from {name}.",
+    "description": "Themes editor, under the heading of a new theme started from another. {name} is that theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "vxrpf7ol": {
     "message": "Translations",
     "description": "Label of a figure in the translate dialog's estimate: how many page translations.",
@@ -8175,6 +9127,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "w43zn4g9": {
+    "message": "Saved as <mono>{file}</mono>",
+    "description": "Under a theme's name field: the file it is saved as. {file} is a file name such as harbour.json; <mono> sets it in code type.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "w5qjsnub": {
     "message": "What plugins add while this site is open, including any the site itself names.",
     "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
@@ -8194,6 +9153,20 @@
     "description": "Button of the keyword explorer on Search & AI: looks the query up.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "w8hjejt6": {
+    "message": "The ground everything sits on; sheets, wells and lines are drawn from it",
+    "description": "Themes screen, under the Paper color: what it colors. Sheets are the panels on the paper; wells are sunken boxes.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
+  "w8k2padv": {
+    "message": "Table",
+    "description": "Name of a theme color on the Themes screen: the ground under a page shown on Proof, like a work table. Theme color names are labels (Glossary: Themes). Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "w98ayxak": {
@@ -8469,6 +9442,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wzv2oiu3": {
+    "message": "This theme can’t be used yet.",
+    "description": "Themes screen, readability check: the theme being edited has problems that stop it being used.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "x17m4xnd": {
+    "message": "Undo last change",
+    "description": "Themes editor button that undoes the last edit to the theme. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "x2qtvf8y": {
     "message": "Space",
     "description": "Brand screen subheading: the brand's spacing steps. Short.",
@@ -8537,6 +9524,13 @@
     "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "x5q58q0b": {
+    "message": "Pair",
+    "description": "Column heading in the Themes screen's contrast table: a text and ground color pair. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "x5qk38gl": {
@@ -8616,6 +9610,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "xdloiyuz": {
+    "message": "Use",
+    "description": "Button beside a theme in the Themes list: show the app in this theme. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "xe74por9": {
     "message": "Pages to include",
     "description": "Label of the translate dialog's menu of which pages to translate.",
@@ -8649,6 +9650,13 @@
     "description": "Placeholder of the box that filters the Plugins screen's Installed tab by name.",
     "files": [
       "src/features/plugins/PluginsScreen.tsx"
+    ]
+  },
+  "xhzxauvk": {
+    "message": "Mode",
+    "description": "Column heading in the Themes screen's contrast table: light or dark. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "xihlg60b": {
@@ -8705,6 +9713,13 @@
     "description": "Option of the Add a language dialog's text direction menu. LTR stays as it is.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "xo0mimhw": {
+    "message": "Keep editing",
+    "description": "Button that closes the dialog and goes back to editing the theme.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "xo9jf52q": {
@@ -8819,6 +9834,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "xz18btzv": {
+    "message": "Soft",
+    "description": "Themes screen, a Depth choice: thin lines and faint shadows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
@@ -8845,6 +9867,13 @@
     "description": "Brand screen button that reads the one file someone added for the brand.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "y2jtree4": {
+    "message": "One tone",
+    "description": "Themes screen, an Icons choice: icons in one color. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "y3er9n0e": {
@@ -8931,6 +9960,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "y97je4is": {
+    "message": "This app sends nothing itself and needs no account of its own: it only opens that page, and you choose there whether to propose it.",
+    "description": "Share dialog, under the buttons.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
   "ya3cmdc0": {
     "message": "Online",
     "description": "The Online screen, in \"Shows up in …\" on a plugin's details. Glossary term.",
@@ -8978,6 +10014,13 @@
     "description": "Under the first step's heading, right after a new site was made to import into. {siteNamed} is yes when the new site has a name, {site}; else the sentence says “Your new site”.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "ycnmuw84": {
+    "message": "Text on a sheet",
+    "description": "Sample text on the Themes screen, set on a sheet (a raised panel).",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "yd99bvho": {
@@ -9029,6 +10072,27 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "yfgw19ed": {
+    "message": "Note",
+    "description": "Sample stamp on the Themes screen: information. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "yg4toml4": {
+    "message": "Delete theme",
+    "description": "Button that deletes the theme, in the confirmation dialog. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "yg62o8ny": {
+    "message": "The ground under a page while you proof it",
+    "description": "Themes screen, under the Table color: what it colors. To proof is to check changes on Proof, the screen of changes waiting to be published.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "ygutlhrv": {
     "message": "{count, plural, one {Draft questions and answers for # page} other {Draft questions and answers for # pages}}",
     "description": "Search & AI button and dialog title: the assistant drafts questions and answers (an FAQ) for several pages. {count} is how many pages.",
@@ -9048,6 +10112,13 @@
     "description": "Option of the file organization menu: one folder per language. The file path is an example: keep it, or use a translated page name.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "yhvk8lxk": {
+    "message": "From {file}. Check it, then save it: this app already has a theme called {id}, so this one is saved as {newId}.",
+    "description": "Themes editor, under the heading of an imported theme whose id another theme already has. {file} is the imported file's name (harbour.json); {id} the id taken (harbour); {newId} the one it gets instead (harbour-2).",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "yin2jnuu": {
@@ -9083,6 +10154,20 @@
     "description": "A screen and its section, in \"Shows up in …\" on a plugin's details. Glossary: App settings.",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "ylvm68ch": {
+    "message": "Dark table",
+    "description": "The Table theme color's name when dark mode shows. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
+  "yn4u45gu": {
+    "message": "More for {name}",
+    "description": "Screen reader label of the button that opens a theme's menu in the Themes list. {name} is the theme's name.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "ynaeu0in": {
@@ -9183,6 +10268,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "yxtptbv5": {
+    "message": "Hairlines and a whisper of shadow",
+    "description": "Themes screen, hint under the Depth choice Soft.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "yza5cjtz": {
     "message": "{value, plural, other {# words}}, flagged past {limit, number}.",
     "description": "Search & AI, in a finding's evidence: a number of words. {value} is the measured count; {limit} is the count past which it is flagged.",
@@ -9258,6 +10350,13 @@
     "description": "Screen reader name of the Pages tab's search box.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "z8fdq8b5": {
+    "message": "At least",
+    "description": "Column heading in the Themes screen's contrast table: the lowest contrast ratio allowed. Short.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "z8gca0kn": {
@@ -9344,6 +10443,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "zehwxvgw": {
+    "message": "Washed",
+    "description": "Themes screen, an Assistant choice: its fields and panel are tinted with a wash of pencil color. Short.",
+    "files": [
+      "src/features/themes/model.ts"
+    ]
+  },
   "zfhlha2v": {
     "message": "Home page",
     "description": "Brand screen, under a quoted line of the site's own words: the page it was taken from, the site's home page.",
@@ -9370,6 +10476,13 @@
     "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "zgjo3exp": {
+    "message": "Icons",
+    "description": "Themes screen heading of a choice: how this app's icons look. Short.",
+    "files": [
+      "src/features/themes/model.ts"
     ]
   },
   "zh2bhgio": {
@@ -9510,6 +10623,20 @@
     "description": "Under the next step “Nothing is waiting in Proof” once some of what the import brought was published and the rest discarded. {published} and {discarded} are how many entries.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "zpp5dyn5": {
+    "message": "That file can’t be added",
+    "description": "Title of the dialog when a chosen file can't be imported as a theme, while it closes.",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "zqri5pj2": {
+    "message": "{label}, as a color value",
+    "description": "Screen reader label of a theme color's value field. {label} is the color's name, such as \"Paper\" or \"Dark ink\".",
+    "files": [
+      "src/features/themes/ThemesScreen.tsx"
     ]
   },
   "zr126969": {
