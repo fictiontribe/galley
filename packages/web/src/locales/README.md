@@ -85,6 +85,14 @@ translation still to be reviewed; `pnpm i18n:restamp <tag> <id>… --reviewed` d
 is. Plural categories follow the language (Russian uses one, few, many and other), but the
 values and tags must match the English.
 
+## When a language doesn't load
+
+Each catalog is its own chunk, loaded the first time its language shows. If it doesn't arrive
+(offline, or a newer build replaced it), the app shows English, a toast says so in English, and
+the next focus of the window or choosing the language again tries again. Some browsers keep a
+failed dynamic import for the life of the page, and a chunk a newer build replaced never comes
+back, so a retry can keep failing: the toast tells people to reload the page if it does.
+
 ## The server
 
 The server's messages get their own catalogs in its `src/locales`, made by the same tool with the

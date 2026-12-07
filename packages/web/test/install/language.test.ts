@@ -219,7 +219,7 @@ describe("a language whose words don't arrive", () => {
     expect(languageSelect().value).toBe("");
 
     await choose("ru");
-    await until(() => expect(told).toEqual(["Couldn’t load Русский. Showing English for now; it will try again."]));
+    await until(() => expect(told).toEqual(["Couldn’t load Русский. Showing English for now; it will try again. If it keeps failing, reload the page."]));
     expect(document.documentElement.lang).toBe("en");
     expect(languageSelect().value).toBe("en");
     await until(() => expect(sent(server, saved)).toEqual([{ language: "ru" }]));

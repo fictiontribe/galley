@@ -61,7 +61,7 @@ function afterShowing(language: AppLanguage, loaded: boolean): void {
   if (toldNotLoaded.has(language)) return;
   toldNotLoaded.add(language);
   // i18n-ignore: English on purpose, as the language that didn't load is the one a translation would be in.
-  notify({ tone: "warning", title: `Couldn’t load ${LANGUAGE_NAMES[language]}`, body: "Showing English for now; it will try again." });
+  notify({ tone: "warning", title: `Couldn’t load ${LANGUAGE_NAMES[language]}`, body: "Showing English for now; it will try again. If it keeps failing, reload the page." });
 }
 
 function showSaved(): Promise<void> {
