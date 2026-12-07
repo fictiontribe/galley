@@ -64,7 +64,7 @@ Costs about $12.00 a month:
 Nothing was created (--dry-run).
 ```
 
-Then `galley host status`, `check`, `upgrade`, `backup` and `remove`; `--preview-address` and `--live-address` set the other two names. Until a release carries it, run it from a clone of the repository. Every option: [Command line](/docs/reference/cli/#galley-host).
+Then `galley host status`, `check`, `upgrade`, `backup` and `remove`; `--preview-address` and `--live-address` set the other two names. Every option: [Command line](/docs/reference/cli/#galley-host).
 
 ## Next
 

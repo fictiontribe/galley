@@ -193,7 +193,6 @@ Intent, not a promise. The longer version is [ROADMAP.md](ROADMAP.md).
 - Hosting the editor online from the app (Fly.io, Cloudflare, your own
   server), run on the real services
 - The desktop app for Windows and Linux, tried by people and signed
-- The site kit, adapter kit and plugin kit on npm
 
 **Later**
 
@@ -265,7 +264,7 @@ change between minor versions ([what the numbers mean](RELEASING.md#what-the-ver
   code host end to end.
 - **Kits (`@galleycms/*`)**: the site kit (`@galleycms/astro`, which sites
   can also carry vendored), `@galleycms/adapter-kit` and `@galleycms/plugin-kit`
-  are wired into the release workflow. The plugins remain built into
+  are on npm from 0.5.0. The plugins remain built into
   `galley-cms`.
 
 Every push runs the type checks, the tests, the app build and the site build

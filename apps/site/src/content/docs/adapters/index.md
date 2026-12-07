@@ -56,7 +56,7 @@ ok    Entries survive an edit and its undo, byte for byte
 All 16 checks passed.
 ```
 
-The kit isn't on npm yet; neither is any adapter.
+The kit is on npm from 0.5.0; no adapter is yet.
 
 ## Next
 
