@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import type { MediaItem } from "@galley/core/types";
 import { errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { apiWithProgress } from "@/lib/upload";
 import { invalidate } from "@/lib/query";
 import { keys } from "@/lib/sync";
@@ -24,7 +25,7 @@ export function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error("The file couldn’t be read."));
+    reader.onerror = () => reject(reader.error ?? new Error(/* i18n: Beside a file being uploaded to media, when the browser can't read it. */ currentIntl().formatMessage({ id: "lgz8muvm", defaultMessage: "The file couldn’t be read." })));
     reader.readAsDataURL(file);
   });
 }
@@ -57,7 +58,12 @@ export function useUploads(siteId: string) {
 
   const upload = useCallback(
     async (files: File[], directory?: string): Promise<MediaItem[]> => {
-      const created = files.map((file) => ({ id: nextId++, name: file.name || "Pasted image", size: file.size, state: "reading" as UploadState }));
+      const created = files.map((file) => ({
+        id: nextId++,
+        name: file.name || /* i18n: Stands for the name of a pasted image with no file name, in the list of uploads until the server names it. */ currentIntl().formatMessage({ id: "z4qvx0px", defaultMessage: "Pasted image" }),
+        size: file.size,
+        state: "reading" as UploadState,
+      }));
       setTasks((current) => [...current.filter((task) => task.state !== "done"), ...created]);
       const done: MediaItem[] = [];
       await Promise.all(

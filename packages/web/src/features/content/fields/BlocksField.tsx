@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { BlockType, Field, FieldPath, JsonValue } from "@galley/core/types";
-import { count } from "@/lib/format";
+import { useIntl } from "react-intl";
 import { Button, EditMark } from "@/ui";
 import { useEditCount, useForm, useFormValue } from "../form/context";
 import { addSection } from "../form/addSection";
@@ -9,13 +9,14 @@ import { type FieldProps } from "./common";
 import { FieldList } from "./FieldList";
 import { RequiredMark } from "./FieldShell";
 import { ItemCards } from "./items/ItemCards";
-import { SectionPalette } from "./SectionPalette";
+import { SectionPalette, type SectionPosition } from "./SectionPalette";
 
 const NO_FIELDS: Field[] = [];
 const NO_BLOCKS: BlockType[] = [];
 
 /** `blocks`: the page's sections — fold, reorder, duplicate, remove, and add from the site's own section types. */
 export function BlocksField({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const { store, entryPath } = useForm();
   const value = useFormValue(path);
   const items = Array.isArray(value) ? value : [];
@@ -42,18 +43,18 @@ export function BlocksField({ field, path, showKey }: FieldProps) {
       const block = blockTypeOf(item, field);
       return (
         <>
-          {block ? null : <p className="g-hint">This section type isn’t described by the site, so its fields get plain controls.</p>}
+          {block ? null : <p className="g-hint">{/* i18n: Inside a section whose type the site's config doesn't describe. */ intl.formatMessage({ id: "jlad24m1", defaultMessage: "This section type isn’t described by the site, so its fields get plain controls." })}</p>}
           <FieldList fields={block?.fields ?? NO_FIELDS} basePath={itemPath} skip={skip} />
         </>
       );
     },
-    [field, skip],
+    [field, skip, intl],
   );
 
-  const positionWords = (index: number): string => {
-    if (index >= items.length) return items.length === 0 ? "on this page" : "at the end of the page";
-    if (index === 0) return "at the top of the page";
-    return `after “${blockLabel(items[index - 1], field)}”`;
+  const positionOf = (index: number): SectionPosition => {
+    if (index >= items.length) return items.length === 0 ? { at: "only" } : { at: "end" };
+    if (index === 0) return { at: "top" };
+    return { at: "after", label: blockLabel(items[index - 1], field) };
   };
 
   const add = (block: BlockType) => {
@@ -72,17 +73,17 @@ export function BlocksField({ field, path, showKey }: FieldProps) {
           {field.required ? <RequiredMark /> : null}
         </span>
         {showKey ? <span className="g-field__key">{field.key}</span> : null}
-        <span className="g-hint">{count(items.length, "section")}</span>
+        <span className="g-hint">{/* i18n: Beside a page's Sections heading in the form: how many sections it has. */ intl.formatMessage({ id: "db4gu5aw", defaultMessage: "{count, plural, one {# section} other {# sections}}" }, { count: items.length })}</span>
         {edits > 0 ? (
-          <EditMark>{edits === 1 ? "Edited" : count(edits, "edit")}</EditMark>
+          <EditMark>{/* i18n: Badge beside a page's sections in the form: how many of their fields were edited since the last publish. Short. */ intl.formatMessage({ id: "i1v0qjqd", defaultMessage: "{count, plural, =1 {Edited} other {# edits}}" }, { count: edits })}</EditMark>
         ) : null}
       </div>
-      {items.length === 0 ? <p className="app-sections__empty">No sections yet. Add the first one from the types this site already uses.</p> : null}
-      <ItemCards path={path} noun="section" describe={describe} renderBody={renderBody} onAdd={setPalette} added={added} />
+      {items.length === 0 ? <p className="app-sections__empty">{/* i18n: In the form, for a page with no sections yet. */ intl.formatMessage({ id: "eyi356xe", defaultMessage: "No sections yet. Add the first one from the types this site already uses." })}</p> : null}
+      <ItemCards path={path} /* i18n-ignore: which noun, not text; ItemCard says “section” in its own messages */ noun="section" describe={describe} renderBody={renderBody} onAdd={setPalette} added={added} />
       <Button size="sm" variant="quiet" icon="plus" className="app-add" onClick={() => setPalette(items.length)} disabled={blocks.length === 0}>
-        Add section
+        {/* i18n: Button under a page's sections in the form; it opens the Add a section dialog. Short. */ intl.formatMessage({ id: "kx4ykffi", defaultMessage: "Add section" })}
       </Button>
-      <SectionPalette open={palette !== null} onClose={() => setPalette(null)} blocks={blocks} position={positionWords(palette ?? items.length)} onPick={add} />
+      <SectionPalette open={palette !== null} onClose={() => setPalette(null)} blocks={blocks} position={positionOf(palette ?? items.length)} onPick={add} />
     </section>
   );
 }

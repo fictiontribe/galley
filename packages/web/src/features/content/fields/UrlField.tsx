@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { useIntl } from "react-intl";
 import type { SearchHit } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { Icon, IconButton, Input } from "@/ui";
@@ -38,6 +39,7 @@ function usePageSuggestions(siteId: string, typed: string, active: boolean): Sea
 
 /** `url`: an address, with pages of this site suggested and a way to open it. */
 export function UrlField({ field, path, showKey }: FieldProps) {
+  const intl = useIntl();
   const { siteId, preview } = useForm();
   const { value, change, commit, focus } = useBinding(field, path);
   const [active, setActive] = useState(false);
@@ -54,7 +56,7 @@ export function UrlField({ field, path, showKey }: FieldProps) {
         <Input
           value={text}
           list={listId}
-          placeholder={placeholderFor(field) ?? "/contact/"}
+          placeholder={placeholderFor(field) ?? /* i18n-ignore: a sample address */ "/contact/"}
           onChange={(event) => change(event.target.value)}
           onFocus={() => {
             setActive(true);
@@ -73,11 +75,20 @@ export function UrlField({ field, path, showKey }: FieldProps) {
           ))}
         </datalist>
         {external ? (
-          <a className="g-btn g-btn--quiet g-btn--sm g-btn--icon" href={text} target="_blank" rel="noreferrer noopener" aria-label={`Open ${text} in a new tab`} title="Open in a new tab">
+          <a
+            className="g-btn g-btn--quiet g-btn--sm g-btn--icon"
+            href={text}
+            target="_blank"
+            rel="noreferrer noopener"
+            // i18n: Screen reader name of the button beside a link field that opens the link. {url} is the link.
+            aria-label={intl.formatMessage({ id: "ns1snh06", defaultMessage: "Open {url} in a new tab" }, { url: text })}
+            // i18n: Tooltip of the button beside a link field that opens the link.
+            title={intl.formatMessage({ id: "vdr1t2j1", defaultMessage: "Open in a new tab" })}
+          >
             <Icon name="external" />
           </a>
         ) : internal ? (
-          <IconButton icon="eye" label="Show in the preview" onClick={() => preview(text.split("#")[0] ?? text)} />
+          <IconButton icon="eye" label={/* i18n: Button beside a link to a page of this site (tooltip and screen reader name): show that page in the preview. */ intl.formatMessage({ id: "e4b823t8", defaultMessage: "Show in the preview" })} onClick={() => preview(text.split("#")[0] ?? text)} />
         ) : null}
       </span>
     </FieldShell>

@@ -8,17 +8,10 @@ src/app 70
 src/features 1
 src/features/accounts 232
 src/features/brand 209
-src/features/builder 57
-src/features/chat 64
-src/features/content 231
-src/features/deploy 208
 src/features/hosting 189
 src/features/i18n 240
 src/features/import 232
 src/features/install 225
-src/features/media 362
 src/features/plugins 233
-src/features/preview 80
-src/features/proof 252
 src/features/seo 355
 src/features/themes 148
