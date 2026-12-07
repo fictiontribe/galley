@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import type { SiteGroup, SiteSummary } from "@galley/core/types";
 import { useSites } from "@/lib/stores/sites";
 import { Icon, Kbd, Popover, cx } from "@/ui";
 import { goToSite, inDesktop, openInNewWindow, rememberHere } from "./actions";
-import { counted, needsAttention, rankSites, shortcutSites, switcherSections } from "./logic";
+import { needsAttention, rankSites, shortcutSites, switcherSections } from "./logic";
 import { AttentionChips, GroupDot, SiteThumb } from "./parts";
 import { useGroups, useTwinLine } from "./store";
 
@@ -40,6 +41,7 @@ function SwitcherSub({ siteId, group }: { siteId: string; group: SiteGroup | und
 }
 
 export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: boolean; onClose: () => void; anchor: RefObject<HTMLElement | null>; currentId: string | null }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const sites = useSites((s) => s.sites);
   const groups = useGroups((s) => s.groups);
@@ -159,7 +161,7 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
         </Link>
         {attention > 0 ? (
           <Link to="/?attention=1" className="g-link sites-switcher__attention" onClick={() => (rememberHere(), onClose())}>
-            {counted(attention, "site")} {attention === 1 ? "needs" : "need"} attention
+            {intl.formatMessage({ defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}", description: "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder)." }, { count: attention })}
           </Link>
         ) : null}
         <span className="g-toolbar__spacer" />
