@@ -24,7 +24,7 @@
     "demo:check": "node demo/scripts/publish.mjs --check",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.test-dom.json && tsc --noEmit -p tsconfig.demo.json",
-    "test": "node scripts/check-css-vars.mjs && vitest run"
+    "test": "node scripts/check-css-vars.mjs && node scripts/check-literal-text.mjs && vitest run"
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.0",
