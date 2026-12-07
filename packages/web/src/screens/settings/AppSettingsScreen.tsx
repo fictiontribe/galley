@@ -895,7 +895,7 @@ export function AppSettingsScreen() {
                 <SearchDataSettingsSection settings={settings.data} />
                 <YouSection settings={settings.data} />
                 <AppearanceSection settings={settings.data} />
-                {/* On a hosted install each person chooses their own in Your account; here is the default for who hasn't. */}
+                {/* On a hosted install each person chooses their own in Your account; this is the default for those who haven't. */}
                 {hosted ? <InstallLanguageSection settings={settings.data} /> : <LanguageSection />}
                 {install ? null : <PreviewsSection settings={settings.data} />}
                 <UsageSection />

@@ -96,12 +96,12 @@ async function save(keeper: ReturnType<typeof languageKeeper>, language: AppLang
 
 /**
  * The person chose a language (null: none, so a hosted install's default or
- * else their browser decides). It
- * shows at once and is saved where it lives: the computer's settings in local
- * mode, their account when signed in on a hosted install, otherwise only this
- * browser. Refused, it is put back and a toast says so. Resolves true once it
- * is showing and saved; false when the server refused it or a later choice
- * overtook it (that one says when it is saved).
+ * else their browser decides). It shows at once and is saved where it lives:
+ * the computer's settings in local mode, their account when signed in on a
+ * hosted install, otherwise only this browser. Refused, it is put back and a
+ * toast says so. Resolves true once it is showing and saved; false when the
+ * server refused it or a later choice overtook it (that one says when it is
+ * saved).
  */
 export function chooseLanguage(next: AppLanguage | null): Promise<boolean> {
   const ui = useUi.getState();

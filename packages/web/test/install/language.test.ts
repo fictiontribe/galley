@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 /**
- * The Language setting: App settings has it in local mode and saves it to
- * the computer's settings; Your account has it on a hosted install and saves
- * it to the person's account. Choosing shows the language at once, with no
- * reload, and a refused save puts the last one back.
+ * The Language settings: App settings has the person's own in local mode and
+ * saves it to the computer's settings; Your account has it on a hosted
+ * install and saves it to the person's account, and that install's App
+ * settings has its default for people who haven't chosen. Choosing shows the
+ * language at once, with no reload, and a refused save puts the last one back.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
