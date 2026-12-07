@@ -19,11 +19,11 @@ function describeStep(intl: IntlShape, action: FormAction, answers: Answers): st
       const seconds = action.delaySeconds || 0;
       return action.url
         ? /* i18n: Forms, Test run: what a “Go to a page” step would do. {url} is the page's address; {seconds} is the wait before going (0: none). */ intl.formatMessage(
-            { id: "wh1ag8zp", defaultMessage: "Would go to {url}{seconds, plural, =0 {} other { after # seconds}} — not followed in a test." },
+            { id: "wh1ag8zp", defaultMessage: "Would go to {url}{seconds, plural, =0 {} one { after # second} other { after # seconds}} — not followed in a test." },
             { url: action.url, seconds },
           )
         : /* i18n: Forms, Test run: what a “Go to a page” step would do when no page is chosen yet. {seconds} is the wait before going (0: none). */ intl.formatMessage(
-            { id: "pnlub8aq", defaultMessage: "Would go to (no page chosen){seconds, plural, =0 {} other { after # seconds}} — not followed in a test." },
+            { id: "pnlub8aq", defaultMessage: "Would go to (no page chosen){seconds, plural, =0 {} one { after # second} other { after # seconds}} — not followed in a test." },
             { seconds },
           );
     }

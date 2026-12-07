@@ -77,7 +77,7 @@ export function StepTabs({ titles, counts }: StepTabsProps) {
               tone: "danger",
               onSelect: () => remove(index),
               hint: counts[index]
-                ? /* i18n: Form builder, a step's menu: beside Remove step, how many of its fields move to another step. */ intl.formatMessage({ id: "ehw99jxc", defaultMessage: "{count, plural, one {# field move} other {# fields move}}" }, { count: counts[index] ?? 0 })
+                ? /* i18n: Form builder, a step's menu: beside Remove step, how many of its fields move to another step. */ intl.formatMessage({ id: "ehw99jxc", defaultMessage: "{count, plural, one {# field moves} other {# fields move}}" }, { count: counts[index] ?? 0 })
                 : undefined,
             },
           ];

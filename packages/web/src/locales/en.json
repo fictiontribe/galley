@@ -1477,7 +1477,7 @@
     ]
   },
   "ehw99jxc": {
-    "message": "{count, plural, one {# field move} other {# fields move}}",
+    "message": "{count, plural, one {# field moves} other {# fields move}}",
     "description": "Form builder, a step's menu: beside Remove step, how many of its fields move to another step.",
     "files": [
       "src/features/forms/canvas/StepTabs.tsx"
@@ -5880,7 +5880,7 @@
     ]
   },
   "pnlub8aq": {
-    "message": "Would go to (no page chosen){seconds, plural, =0 {} other { after # seconds}} — not followed in a test.",
+    "message": "Would go to (no page chosen){seconds, plural, =0 {} one { after # second} other { after # seconds}} — not followed in a test.",
     "description": "Forms, Test run: what a “Go to a page” step would do when no page is chosen yet. {seconds} is the wait before going (0: none).",
     "files": [
       "src/features/forms/test/TestRun.tsx"
@@ -8589,7 +8589,7 @@
     ]
   },
   "wh1ag8zp": {
-    "message": "Would go to {url}{seconds, plural, =0 {} other { after # seconds}} — not followed in a test.",
+    "message": "Would go to {url}{seconds, plural, =0 {} one { after # second} other { after # seconds}} — not followed in a test.",
     "description": "Forms, Test run: what a “Go to a page” step would do. {url} is the page's address; {seconds} is the wait before going (0: none).",
     "files": [
       "src/features/forms/test/TestRun.tsx"
