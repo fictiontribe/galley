@@ -139,7 +139,7 @@ export function useFieldActions(): FieldActions {
             ? /* i18n: Toast title after a form field was removed. {name} is the field's label, or its name when it has no label. */ intl.formatMessage({ id: "dafnfmjd", defaultMessage: "{name} removed" }, { name })
             : /* i18n: Toast title after a form field with no label was removed. */ intl.formatMessage({ id: "v3t9py79", defaultMessage: "Field removed" }),
           body: went
-            ? /* i18n: Toast after a form field was removed with the rules, mappings or answers passed to a page that named it. {uses} lists them, such as “2 rules and 1 mapping”. Undo is the toast's button. */ intl.formatMessage(
+            ? /* i18n: Toast after a form field was removed with the rules, mappings or answers passed to a page that named it. {uses} lists them, such as “2 rules and 1 mapping”, joined the way your language joins a list; rephrase around it (“… went too: {uses}”) if the list needs a case of its own. Undo is the toast's button. */ intl.formatMessage(
                 { id: "eg9ka9ox", defaultMessage: "The {uses} that named it went too, so nothing points at a missing field. Undo puts all of it back." },
                 { uses: went },
               )

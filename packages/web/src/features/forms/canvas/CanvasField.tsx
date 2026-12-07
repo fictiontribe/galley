@@ -66,7 +66,7 @@ function spokenField(intl: IntlShape, field: FormField, position: number, total:
   const name = field.label?.trim() || field.text?.trim().slice(0, 60);
   return intl.formatMessage(
     /* i18n: Form builder: what a screen reader says for a field on the canvas. {named} is no when the field has neither a label nor text, so it is
-       called Untitled; {name} is its label or the start of its text. {type} is its type in lower case, such as “email” or “choice · dropdown”.
+       called Untitled; {name} is its label or the start of its text. {type} is its type as the palette names it, such as “Email” or “Choice · dropdown”.
        {required} and {half} are yes for a field that must be answered and one drawn half the form's width. {position} of {total} counts the
        fields on this step. Alt is the key's name. */
     {
@@ -77,7 +77,7 @@ function spokenField(intl: IntlShape, field: FormField, position: number, total:
     {
       named: name ? "yes" : "no",
       name: name ?? "",
-      type: typeLabel(field).toLowerCase(),
+      type: typeLabel(field),
       required: field.required ? "yes" : "no",
       half: field.width === "half" ? "yes" : "no",
       position,

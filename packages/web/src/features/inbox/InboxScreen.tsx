@@ -862,7 +862,7 @@ export function InboxScreen() {
                       value: "unread",
                       label: form?.unread
                         ? /* i18n: Inbox: a choice of which submissions show: the unread ones, and how many. {count} is a number. Short. */ intl.formatMessage(
-                            { id: "ewcfcqw8", defaultMessage: "Unread {count}" },
+                            { id: "ewcfcqw8", defaultMessage: "Unread {count, number}" },
                             { count: form.unread },
                           )
                         : /* i18n: Inbox: a choice of which submissions show: the unread ones. Short. */ intl.formatMessage({ id: "v6kqduis", defaultMessage: "Unread" }),
@@ -871,7 +871,7 @@ export function InboxScreen() {
                       value: "spam",
                       label: form?.spam
                         ? /* i18n: Inbox: a choice of which submissions show: Spam, the caught ones, and how many. {count} is a number. Short. */ intl.formatMessage(
-                            { id: "eunzp6pk", defaultMessage: "Spam {count}" },
+                            { id: "eunzp6pk", defaultMessage: "Spam {count, number}" },
                             { count: form.spam },
                           )
                         : /* i18n: Inbox: a choice of which submissions show: Spam, the caught ones. Short. */ intl.formatMessage({ id: "a0qwuox5", defaultMessage: "Spam" }),

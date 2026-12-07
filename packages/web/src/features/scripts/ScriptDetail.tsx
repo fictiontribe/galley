@@ -89,7 +89,7 @@ export function ScriptDetail({ index, entry }: { index: number; entry: ScriptEnt
       </div>
       <div className="kit-script-detail__col">
         <PagesEditor index={index} entry={entry} />
-        <Field label={/* i18n: Label of the choice of when a script loads. */ intl.formatMessage({ id: "qtq2mg08", defaultMessage: "When it loads" })} group hint={intl.formatMessage(LOAD_WORDS[load].line)}>
+        <Field label={/* i18n: Label of the choice of when a script loads. */ intl.formatMessage({ id: "dnzdg2iu", defaultMessage: "When it loads" })} group hint={intl.formatMessage(LOAD_WORDS[load].line)}>
           <SegmentedControl
             label={/* i18n: Label of the choice of when a script loads. */ intl.formatMessage({ id: "dnzdg2iu", defaultMessage: "When it loads" })}
             options={(Object.keys(LOAD_WORDS) as Array<keyof typeof LOAD_WORDS>).map((value) => ({ value, label: intl.formatMessage(LOAD_WORDS[value].label) }))}
@@ -99,7 +99,7 @@ export function ScriptDetail({ index, entry }: { index: number; entry: ScriptEnt
         </Field>
         <Field label={/* i18n: Label of the choice of the consent a script needs from the visitor. */ intl.formatMessage({ id: "b7au50di", defaultMessage: "Consent" })} group hint={intl.formatMessage(CONSENT_WORDS[consent].line)}>
           <SegmentedControl
-            label={/* i18n: Label of the choice of the consent a script needs from the visitor. */ intl.formatMessage({ id: "m67fp8zq", defaultMessage: "Consent" })}
+            label={/* i18n: Label of the choice of the consent a script needs from the visitor. */ intl.formatMessage({ id: "b7au50di", defaultMessage: "Consent" })}
             options={CATEGORIES.map((value) => ({ value, label: intl.formatMessage(CONSENT_WORDS[value].label) }))}
             value={consent}
             onChange={(next) => edits.choose(p("consent"), next)}

@@ -332,7 +332,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
             </Link>
           ) : maySettings ? (
             <button type="button" className="app-link-button" onClick={() => setChanging(true)}>
-              {/* i18n: Redirects: link-style button that opens the choice of the site's host. Short. */ intl.formatMessage({ id: "jzhhktp0", defaultMessage: "Change" })}
+              {/* i18n: Redirects: link-style button that opens the choice of the site's host. Short. */ intl.formatMessage({ id: "g4045c9v", defaultMessage: "Change" })}
             </button>
           ) : null}
         </p>

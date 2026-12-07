@@ -161,7 +161,7 @@ export function AddScriptDialog({ open, onClose, taken, allowBuild, buildByOther
           {custom ? (
             <Field
               // i18n: Add a script dialog, custom script: label of the choice between a script address and code written into the page.
-              label={intl.formatMessage({ id: "ph651bkc", defaultMessage: "How it’s added" })}
+              label={intl.formatMessage({ id: "moruw9o3", defaultMessage: "How it’s added" })}
               group
               hint={
                 allowBuild

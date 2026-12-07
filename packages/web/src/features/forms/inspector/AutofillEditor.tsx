@@ -82,7 +82,7 @@ export function AutofillEditor({ index, autofill }: { index: number; autofill: F
         >
           <SegmentedControl
             // i18n: Field settings, Filled from a campaign code: label of the choice between the visitor's latest and first visit.
-            label={intl.formatMessage({ id: "tupa66eu", defaultMessage: "From which visit" })}
+            label={intl.formatMessage({ id: "npmd2ct1", defaultMessage: "From which visit" })}
             options={[
               { value: "last", label: /* i18n: Field settings, From which visit: the visit when the form was sent. Short (a segmented control). */ intl.formatMessage({ id: "tjp4rll9", defaultMessage: "Latest" }) },
               { value: "first", label: /* i18n: Field settings, From which visit: the visitor's first visit. Short (a segmented control). */ intl.formatMessage({ id: "xnv2yphy", defaultMessage: "First" }) },

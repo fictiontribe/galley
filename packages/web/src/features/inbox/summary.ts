@@ -164,18 +164,15 @@ function sampleFor(field: FormField): string | string[] | undefined {
       return field.required ? "yes" : undefined;
     case "hidden":
       return field.defaultValue || (field.required ? "test" : undefined);
-    case "textarea": {
-      const intl = currentIntl();
-      // i18n: Inbox: the answer a test submission gives to a long-text field. It arrives in the inbox and any e-mail alert.
-      return intl.formatMessage({ id: "ure5q1hc", defaultMessage: "This is a test submission sent from the inbox." });
-    }
+    // A test's answers are stored with the submission and shown back to every editor and in e-mail alerts, so,
+    // like the page title it is sent with, they stay in one language rather than the sender's.
+    case "textarea":
+      // i18n-ignore: a stored answer, shown back to everyone.
+      return "This is a test submission sent from the inbox.";
     default: {
       if (field.defaultValue) return field.defaultValue;
-      const intl = currentIntl();
-      const base =
-        /name/i.test(field.id) || /name/i.test(field.label ?? "")
-          ? /* i18n: Inbox: the answer a test submission gives to a name field. */ intl.formatMessage({ id: "iika1pbw", defaultMessage: "Test visitor" })
-          : /* i18n: Inbox: the answer a test submission gives to a short text field. */ intl.formatMessage({ id: "yp29rcd7", defaultMessage: "Test" });
+      // i18n-ignore: stored answers, shown back to everyone.
+      const base = /name/i.test(field.id) || /name/i.test(field.label ?? "") ? "Test visitor" : "Test";
       const min = field.validation?.minLength ?? 0;
       return base.length >= min ? base : base.padEnd(min, "x");
     }

@@ -24,7 +24,8 @@ describe("one free-mailbox list, one pattern guard", () => {
   });
 
   it("says a pattern could stall the site's form before Proof does, and lets every preset through", () => {
-    expect(patternProblem("(a+)+$")).toBe("This pattern could be slow enough to stall the site’s form; simplify it.");
+    // The builder's message is core's PATTERN_RISK_MESSAGE with a typographic apostrophe: a reword in core fails here.
+    expect(patternProblem("(a+)+$")).toBe(shared.PATTERN_RISK_MESSAGE.replaceAll("'", "’"));
     expect(patternProblem("([")).toMatch(/^This pattern can’t be read/);
     for (const preset of PATTERN_PRESETS) expect(patternProblem(preset.pattern), preset.id).toBeNull();
   });
@@ -55,7 +56,7 @@ describe("removing a field takes what names it, under one Undo", () => {
   it("removes the rules, mapping and passed answers with the field; Undo puts back the same bytes", () => {
     const uses = fieldUsesOps(form, 0);
 
-    expect(describeUses(uses)).toBe("3 rules, 1 mapping and 2 answers passed to a page");
+    expect(describeUses(uses)).toBe("3 rules, 1 mapping, and 2 answers passed to a page");
     const removed = applyEdits(text, "json", [...uses.ops, { op: "remove", path: ["fields"], index: 0 }]);
 
     expect(removed.refused).toEqual([]);

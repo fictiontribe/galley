@@ -74,7 +74,7 @@ export function PagesEditor({ index, entry }: { index: number; entry: ScriptEntr
 
   return (
     <div className="kit-insp__group">
-      <Field label={/* i18n: Label of the choice of the pages an open script loads on. */ intl.formatMessage({ id: "vaz7fw6t", defaultMessage: "Pages" })} group>
+      <Field label={/* i18n: Label of the choice of the pages an open script loads on. */ intl.formatMessage({ id: "b76tu82p", defaultMessage: "Pages" })} group>
         <SegmentedControl
           label={/* i18n: Label of the choice of the pages an open script loads on. */ intl.formatMessage({ id: "b76tu82p", defaultMessage: "Pages" })}
           options={SCOPES.map((option) => ({ value: option.value, label: intl.formatMessage(option.label) }))}

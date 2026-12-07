@@ -149,7 +149,7 @@ export function SetupState({ feature }: SetupStateProps) {
       title: intl.formatMessage({ id: "lb0ffi7k", defaultMessage: "Forms and scripts are set up" }),
       body: done.detail,
       ...(done.output ? { detail: done.output } : {}),
-      action: { label: /* i18n: Toast button that opens Proof, the screen of changes waiting to be published. Short. */ intl.formatMessage({ id: "zfkbs5gj", defaultMessage: "Open Proof" }), onClick: () => navigate(`/sites/${siteId}/proof`) },
+      action: { label: /* i18n: Toast button that opens Proof, the screen of changes waiting to be published. Short. */ intl.formatMessage({ id: "udnzphrs", defaultMessage: "Open Proof" }), onClick: () => navigate(`/sites/${siteId}/proof`) },
       duration: 12000,
     });
   };
@@ -221,7 +221,7 @@ export function SetupState({ feature }: SetupStateProps) {
         body={
           /* i18n: Forms and Scripts: under “… are nearly set up.”, before the list of parts the set-up left. {count} is
              how many; the colon introduces the list. */ intl.formatMessage(
-            { id: "g537yoi7", defaultMessage: "Set-up did everything it could without guessing. {count, plural, one {One part of the site’s code is} other {# parts of the site’s code are}} left:" },
+            { id: "g537yoi7", defaultMessage: "Set-up did everything it could without guessing. {count, plural, =1 {One part of the site’s code is} other {# parts of the site’s code are}} left:" },
             { count: left.length },
           )
         }
@@ -338,9 +338,9 @@ export function SetupLeftNotice({ step }: { step: SiteKitStep["id"] }) {
       <ProofMark kind="bang" className="kit-callout__mark" />
       <div className="kit-callout__main">
         <p className="kit-callout__title">
-          {/* i18n: Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name in lower case, such as “scripts in the layout”. */ intl.formatMessage(
+          {/* i18n: Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name as the set-up list shows it, such as “Scripts in the layout”. */ intl.formatMessage(
             { id: "zsvm42v0", defaultMessage: "One part of the set-up is left: {step}" },
-            { step: left.label.toLowerCase() },
+            { step: left.label },
           )}
         </p>
         {left.detail ? (

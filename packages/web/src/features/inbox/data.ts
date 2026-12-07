@@ -67,8 +67,8 @@ export async function sendTestSubmission(settings: CaptureSettings, formId: stri
     values: sampleAnswers(definition),
     page: {
       url: window.location.origin + "/",
-      // i18n: Inbox: the page title a test submission says it was sent from; shows under "Sent from" when the submission is opened.
-      title: intl.formatMessage({ id: "hoyrgtq3", defaultMessage: "Test from the inbox" }),
+      // i18n-ignore: stored with the submission and shown back to every editor and in e-mail alerts, so it stays in one language.
+      title: "Test from the inbox",
       referrer: "",
     },
     meta: { honeypot: "", elapsedMs: Math.max(Date.now() - openedAt, 1000 * ((definition.spam?.minSeconds ?? 0) + 1)), test: true },

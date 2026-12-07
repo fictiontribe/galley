@@ -236,11 +236,11 @@ export function describeValidation(field: FormField): string | null {
     );
   }
   if (v.min !== undefined && v.max !== undefined) {
-    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest and largest number allowed. Lower case. */ intl.formatMessage({ id: "x8akytp1", defaultMessage: "{min} to {max}" }, { min: v.min, max: v.max }));
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest and largest number allowed. Lower case. */ intl.formatMessage({ id: "x8akytp1", defaultMessage: "{min, number} to {max, number}" }, { min: v.min, max: v.max }));
   } else if (v.min !== undefined) {
-    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest number allowed. Lower case. */ intl.formatMessage({ id: "xd8rznzq", defaultMessage: "{min} or more" }, { min: v.min }));
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest number allowed. Lower case. */ intl.formatMessage({ id: "xd8rznzq", defaultMessage: "{min, number} or more" }, { min: v.min }));
   } else if (v.max !== undefined) {
-    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case. */ intl.formatMessage({ id: "kxd2k064", defaultMessage: "{max} or less" }, { max: v.max }));
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case. */ intl.formatMessage({ id: "kxd2k064", defaultMessage: "{max, number} or less" }, { max: v.max }));
   }
   const choice = patternChoice(v);
   if (choice === "custom") parts.push(/* i18n: Form builder: one of a field's rules in the line under it on the canvas: the answer must match a custom pattern (a regular expression). Lower case. */ intl.formatMessage({ id: "dbf292e5", defaultMessage: "custom check" }));

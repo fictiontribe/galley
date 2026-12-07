@@ -73,7 +73,7 @@ function ChoiceStyle({ index, field }: { index: number; field: FormField }) {
   const edits = useEdits();
   if (field.type !== "select" && field.type !== "radio") return null;
   return (
-    <Field label={/* i18n: Field settings of a Choice field: label of the choice between a dropdown and a list of options. */ intl.formatMessage({ id: "td54zf2i", defaultMessage: "Show as" })} group>
+    <Field label={/* i18n: Field settings of a Choice field: label of the choice between a dropdown and a list of options. */ intl.formatMessage({ id: "j4ryqf4p", defaultMessage: "Show as" })} group>
       <SegmentedControl
         // i18n: Field settings of a Choice field: label of the choice between a dropdown and a list of options.
         label={intl.formatMessage({ id: "j4ryqf4p", defaultMessage: "Show as" })}
@@ -197,7 +197,7 @@ export function FieldInspector({ index, fieldKey }: { index: number; fieldKey: s
         >
           <SegmentedControl
             // i18n: Field settings: label of the choice of the field's width.
-            label={intl.formatMessage({ id: "se64ohi9", defaultMessage: "Width" })}
+            label={intl.formatMessage({ id: "k9iptch7", defaultMessage: "Width" })}
             options={[
               { value: "full", label: /* i18n: Field settings, Width: the whole width of the form. Short (a segmented control). */ intl.formatMessage({ id: "equ9g2ox", defaultMessage: "Full" }) },
               { value: "half", label: /* i18n: Field settings, Width: half the width of the form. Short (a segmented control). */ intl.formatMessage({ id: "gau05ykz", defaultMessage: "Half" }) },

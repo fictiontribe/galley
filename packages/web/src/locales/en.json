@@ -1169,8 +1169,8 @@
     ]
   },
   "b58lwwfr": {
-    "message": "{count, plural, one {an answer passed to a page} other {# answers passed to a page}}",
-    "description": "Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”. Where your language's “one” form also covers 21, 31…, write # there.",
+    "message": "{count, plural, =1 {an answer passed to a page} other {# answers passed to a page}}",
+    "description": "Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”.",
     "files": [
       "src/features/forms/logic/fieldOps.ts"
     ]
@@ -4201,7 +4201,7 @@
   },
   "eg9ka9ox": {
     "message": "The {uses} that named it went too, so nothing points at a missing field. Undo puts all of it back.",
-    "description": "Toast after a form field was removed with the rules, mappings or answers passed to a page that named it. {uses} lists them, such as “2 rules and 1 mapping”. Undo is the toast's button.",
+    "description": "Toast after a form field was removed with the rules, mappings or answers passed to a page that named it. {uses} lists them, such as “2 rules and 1 mapping”, joined the way your language joins a list; rephrase around it (“… went too: {uses}”) if the list needs a case of its own. Undo is the toast's button.",
     "files": [
       "src/features/forms/editor/useFieldActions.ts"
     ]
@@ -4697,7 +4697,7 @@
     ]
   },
   "eunzp6pk": {
-    "message": "Spam {count}",
+    "message": "Spam {count, number}",
     "description": "Inbox: a choice of which submissions show: Spam, the caught ones, and how many. {count} is a number. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
@@ -4739,7 +4739,7 @@
     ]
   },
   "ewcfcqw8": {
-    "message": "Unread {count}",
+    "message": "Unread {count, number}",
     "description": "Inbox: a choice of which submissions show: the unread ones, and how many. {count} is a number. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
@@ -6016,6 +6016,7 @@
     "message": "Forms",
     "description": "Forms: the screen's heading.",
     "files": [
+      "src/features/forms/FormsScreen.tsx",
       "src/features/forms/list/FormList.tsx"
     ]
   },
@@ -6048,7 +6049,7 @@
     ]
   },
   "g537yoi7": {
-    "message": "Set-up did everything it could without guessing. {count, plural, one {One part of the site’s code is} other {# parts of the site’s code are}} left:",
+    "message": "Set-up did everything it could without guessing. {count, plural, =1 {One part of the site’s code is} other {# parts of the site’s code are}} left:",
     "description": "Forms and Scripts: under “… are nearly set up.”, before the list of parts the set-up left. {count} is how many; the colon introduces the list.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
@@ -7629,13 +7630,6 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
-  "hoyrgtq3": {
-    "message": "Test from the inbox",
-    "description": "Inbox: the page title a test submission says it was sent from; shows under \"Sent from\" when the submission is opened.",
-    "files": [
-      "src/features/inbox/data.ts"
-    ]
-  },
   "hp8bsfvx": {
     "message": "Preview ready",
     "description": "Last of three progress steps while making a preview link: the link works.",
@@ -8336,13 +8330,6 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
-  "ibul4s6y": {
-    "message": "{first}, {second} and {third}",
-    "description": "Toast after removing a form field: the three kinds of thing that went with it: rules, mappings and answers passed to a page.",
-    "files": [
-      "src/features/forms/logic/fieldOps.ts"
-    ]
-  },
   "ibvkhenj": {
     "message": "Build",
     "description": "Chat mode switch option: the assistant may also change the site's design and code. Short.",
@@ -8429,7 +8416,7 @@
   },
   "idvh6r2k": {
     "message": "{named, select, yes {{name}} other {Untitled}}, {type}{required, select, yes {, required} other {}}{half, select, yes {, half width} other {}}. Field {position, number} of {total, number}. Alt and arrow keys move it.",
-    "description": "Form builder: what a screen reader says for a field on the canvas. {named} is no when the field has neither a label nor text, so it is called Untitled; {name} is its label or the start of its text. {type} is its type in lower case, such as “email” or “choice · dropdown”. {required} and {half} are yes for a field that must be answered and one drawn half the form's width. {position} of {total} counts the fields on this step. Alt is the key's name.",
+    "description": "Form builder: what a screen reader says for a field on the canvas. {named} is no when the field has neither a label nor text, so it is called Untitled; {name} is its label or the start of its text. {type} is its type as the palette names it, such as “Email” or “Choice · dropdown”. {required} and {half} are yes for a field that must be answered and one drawn half the form's width. {position} of {total} counts the fields on this step. Alt is the key's name.",
     "files": [
       "src/features/forms/canvas/CanvasField.tsx"
     ]
@@ -8539,13 +8526,6 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
-  "iika1pbw": {
-    "message": "Test visitor",
-    "description": "Inbox: the answer a test submission gives to a name field.",
-    "files": [
-      "src/features/inbox/summary.ts"
-    ]
-  },
   "iivgf35r": {
     "message": "{count, plural, one {# selected} other {# selected}}",
     "description": "Inbox: how many submissions are selected, beside the buttons that act on them. {count} is a number.",
@@ -8586,13 +8566,6 @@
     "description": "Small print under it, for someone who did the setup already. The text between <button> and </button> is a button that shows the sign-in form. Keep the button's words short.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
-    ]
-  },
-  "ijgo36va": {
-    "message": "Add one",
-    "description": "Redirects: button that adds one redirect. Short.",
-    "files": [
-      "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
   "ijlru381": {
@@ -9295,13 +9268,6 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
-  "jbu9x3bw": {
-    "message": "Ask visitors first",
-    "description": "Scripts, Consent: label of the choice of how the site asks visitors for consent.",
-    "files": [
-      "src/features/scripts/ConsentCard.tsx"
-    ]
-  },
   "jbzkgk86": {
     "message": "No title yet",
     "description": "Beside “Search and sharing” in place of the page's title while it has none.",
@@ -9988,13 +9954,6 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
-  "jzhhktp0": {
-    "message": "Change",
-    "description": "Redirects: link-style button that opens the choice of the site's host. Short.",
-    "files": [
-      "src/features/redirects/WhereCard.tsx"
-    ]
-  },
   "jzo37ub6": {
     "message": "Alerts are sent from {address}.",
     "description": "Capture settings dialog, E-mail alerts: the address alerts come from. {address} is an e-mail address.",
@@ -10520,13 +10479,6 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
-  "kj9ik3fp": {
-    "message": "Forms",
-    "description": "Forms: the screen's heading.",
-    "files": [
-      "src/features/forms/FormsScreen.tsx"
-    ]
-  },
   "kjdadwje": {
     "message": "Empty",
     "description": "On a folded section or list item's card in place of its text, while it has none. Short.",
@@ -10962,7 +10914,7 @@
     ]
   },
   "kxd2k064": {
-    "message": "{max} or less",
+    "message": "{max, number} or less",
     "description": "Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
@@ -12067,13 +12019,6 @@
       "src/components/PreviewControls.tsx"
     ]
   },
-  "lzcbdid6": {
-    "message": "{first} and {second}",
-    "description": "Toast after removing a form field: two kinds of thing that went with it, such as “2 rules” and “1 mapping”.",
-    "files": [
-      "src/features/forms/logic/fieldOps.ts"
-    ]
-  },
   "lzwmn6vl": {
     "message": "{low, number}–{high, plural, one {# credits} other {# credits}}",
     "description": "Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
@@ -12275,13 +12220,6 @@
     "description": "Set the redirects on Cloudflare dialog: opens the steps to make the access key. {permissions} lists Cloudflare's permission names, as Cloudflare shows them.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
-    ]
-  },
-  "m67fp8zq": {
-    "message": "Consent",
-    "description": "Label of the choice of the consent a script needs from the visitor.",
-    "files": [
-      "src/features/scripts/ScriptDetail.tsx"
     ]
   },
   "m6j4oq78": {
@@ -15504,13 +15442,6 @@
       "src/screens/history/HistoryScreen.tsx"
     ]
   },
-  "ph651bkc": {
-    "message": "How it’s added",
-    "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
-    "files": [
-      "src/features/scripts/AddScriptDialog.tsx"
-    ]
-  },
   "phrgx0g5": {
     "message": "Publishing is paused",
     "description": "Heading in the Publish dialog when the site's repository has newer versions, so nothing was published. No full stop: the dialog adds one.",
@@ -15887,13 +15818,6 @@
     "description": "Form settings, multi-step form: label of the words on the button that goes on from a step. {step} is the step's title, or “Step 1”, “Step 2”… when it has none.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
-    ]
-  },
-  "psrxxks8": {
-    "message": "Scripts",
-    "description": "Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads.",
-    "files": [
-      "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
   "psuitezg": {
@@ -16967,13 +16891,6 @@
       "src/features/scripts/WhatLoadsWhere.tsx"
     ]
   },
-  "qtq2mg08": {
-    "message": "When it loads",
-    "description": "Label of the choice of when a script loads.",
-    "files": [
-      "src/features/scripts/ScriptDetail.tsx"
-    ]
-  },
   "qttntfgz": {
     "message": "Choose the folder your site lives in. Nothing changes until you publish.",
     "description": "Under the title “Open a site” in the folder browser. Publish is a glossary term.",
@@ -17273,13 +17190,6 @@
     "description": "App settings › You: error when an e-mail is typed but no name. Version is a glossary term.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
-    ]
-  },
-  "r2nis3mu": {
-    "message": "New form",
-    "description": "Forms: button that opens the New form dialog. Short.",
-    "files": [
-      "src/features/forms/list/FormList.tsx"
     ]
   },
   "r2q3mjfm": {
@@ -17706,6 +17616,7 @@
     "message": "Forms",
     "description": "Breadcrumb in the top bar: the Forms screen. Short.",
     "files": [
+      "src/features/forms/FormsScreen.tsx",
       "src/features/forms/list/FormList.tsx"
     ]
   },
@@ -18493,13 +18404,6 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
-  "se64ohi9": {
-    "message": "Width",
-    "description": "Field settings: label of the choice of the field's width.",
-    "files": [
-      "src/features/forms/inspector/FieldInspector.tsx"
-    ]
-  },
   "se8420k8": {
     "message": "takes reference pictures",
     "description": "Part of the line under an image model menu: the model can work from pictures given to it. Short.",
@@ -18708,13 +18612,6 @@
     "description": "Form settings, Spam protection: under the Turnstile secret key box once one is saved. {ending} is the secret's last few characters. “The check” is Turnstile's invisible check on the form.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
-    ]
-  },
-  "slm66px8": {
-    "message": "Scripts",
-    "description": "Heading of the Scripts screen.",
-    "files": [
-      "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
   "slumwnw2": {
@@ -19466,13 +19363,6 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
-  "td54zf2i": {
-    "message": "Show as",
-    "description": "Field settings of a Choice field: label of the choice between a dropdown and a list of options.",
-    "files": [
-      "src/features/forms/inspector/FieldInspector.tsx"
-    ]
-  },
   "tdhrwus6": {
     "message": "Waiting",
     "description": "Label in a site's Details dialog, beside the chips saying what the site is waiting on (versions not sent, unread form submissions, changes). Keep it short.",
@@ -19562,13 +19452,6 @@
     "description": "Error title in the dialog when a file couldn't be deleted from media.",
     "files": [
       "src/features/media/MediaScreen.tsx"
-    ]
-  },
-  "th5lufzu": {
-    "message": "Forms",
-    "description": "Breadcrumb in the top bar: the Forms screen. Short.",
-    "files": [
-      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "thawduwo": {
@@ -20040,13 +19923,6 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
-  "tupa66eu": {
-    "message": "From which visit",
-    "description": "Field settings, Filled from a campaign code: label of the choice between the visitor's latest and first visit.",
-    "files": [
-      "src/features/forms/inspector/AutofillEditor.tsx"
-    ]
-  },
   "tuqsgjgc": {
     "message": "{type} {number}",
     "description": "One step of a field's place in the click-to-edit list of places (“Features (section 2) › Question 3 › Answer”): an item within a section. {type} is what the site calls the item; {number} is its place, from 1.",
@@ -20506,7 +20382,8 @@
     "message": "Open Proof",
     "description": "Toast button that opens Proof, the screen of changes waiting to be published. Short.",
     "files": [
-      "src/features/forms/file/AiReadable.tsx"
+      "src/features/forms/file/AiReadable.tsx",
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "udxi6yrj": {
@@ -20794,13 +20671,6 @@
     "description": "Placeholder of the image generator's description box: an example description of a picture.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
-    ]
-  },
-  "ure5q1hc": {
-    "message": "This is a test submission sent from the inbox.",
-    "description": "Inbox: the answer a test submission gives to a long-text field. It arrives in the inbox and any e-mail alert.",
-    "files": [
-      "src/features/inbox/summary.ts"
     ]
   },
   "urj9tccv": {
@@ -21343,7 +21213,7 @@
     ]
   },
   "v81qt29j": {
-    "message": "Not loaded here ({count})",
+    "message": "Not loaded here ({count, number})",
     "description": "Scripts, What loads where: opens the list of the scripts that don't load on the address. {count} is how many.",
     "files": [
       "src/features/scripts/WhatLoadsWhere.tsx"
@@ -21445,13 +21315,6 @@
     "description": "Toast title when a file dropped on an image field couldn't be uploaded; the server's reason follows.",
     "files": [
       "src/features/content/fields/ImageField.tsx"
-    ]
-  },
-  "vaz7fw6t": {
-    "message": "Pages",
-    "description": "Label of the choice of the pages an open script loads on.",
-    "files": [
-      "src/features/scripts/PagesEditor.tsx"
     ]
   },
   "vbcl81pk": {
@@ -23352,7 +23215,7 @@
     ]
   },
   "x8akytp1": {
-    "message": "{min} to {max}",
+    "message": "{min, number} to {max, number}",
     "description": "Form builder: one of a number field's rules in the line under it on the canvas: the smallest and largest number allowed. Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
@@ -23492,7 +23355,7 @@
     ]
   },
   "xd8rznzq": {
-    "message": "{min} or more",
+    "message": "{min, number} or more",
     "description": "Form builder: one of a number field's rules in the line under it on the canvas: the smallest number allowed. Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
@@ -23666,13 +23529,6 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
-  "xm1mgqxu": {
-    "message": "Add many",
-    "description": "Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short.",
-    "files": [
-      "src/features/redirects/RedirectsScreen.tsx"
-    ]
-  },
   "xm8aan2f": {
     "message": "Remove field",
     "description": "Form builder, a field's menu: removes the field from the form.",
@@ -23755,13 +23611,6 @@
     "description": "Title of the dialog that deletes a chat conversation, while it closes.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
-    ]
-  },
-  "xos4po0g": {
-    "message": "Site",
-    "description": "Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short.",
-    "files": [
-      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "xoxy79uy": {
@@ -24646,13 +24495,6 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
-  "yp29rcd7": {
-    "message": "Test",
-    "description": "Inbox: the answer a test submission gives to a short text field.",
-    "files": [
-      "src/features/inbox/summary.ts"
-    ]
-  },
   "yp880kx6": {
     "message": "Search and sharing",
     "description": "Screen reader name of the folding card, on a page built from sections, with the fields for search results and shared links.",
@@ -25367,13 +25209,6 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
-  "zfkbs5gj": {
-    "message": "Open Proof",
-    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Short.",
-    "files": [
-      "src/features/forms/file/SetupState.tsx"
-    ]
-  },
   "zg0bpp8f": {
     "message": "Changed {when}",
     "description": "Tooltip of an entry's status in a collection's list. {when} is how long ago, such as “2 min ago” or “yesterday”.",
@@ -25719,7 +25554,7 @@
   },
   "zsvm42v0": {
     "message": "One part of the set-up is left: {step}",
-    "description": "Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name in lower case, such as “scripts in the layout”.",
+    "description": "Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name as the set-up list shows it, such as “Scripts in the layout”.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
     ]

@@ -174,7 +174,7 @@ export function FormList({ siteId, collection }: { siteId: string; collection: C
           actions={
             items.length > 0 ? (
               <Button variant="secondary" icon="plus" onClick={() => setCreating(true)}>
-                {/* i18n: Forms: button that opens the New form dialog. Short. */ intl.formatMessage({ id: "r2nis3mu", defaultMessage: "New form" })}
+                {/* i18n: Forms: button that opens the New form dialog. Short. */ intl.formatMessage({ id: "kfclhswu", defaultMessage: "New form" })}
               </Button>
             ) : null
           }

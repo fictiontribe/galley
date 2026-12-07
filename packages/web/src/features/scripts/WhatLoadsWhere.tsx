@@ -51,7 +51,7 @@ export function WhatLoadsWhere({ config, suggestions }: { config: ScriptsConfig;
           )}
           {result.skipped.length > 0 ? (
             <details className="app-details">
-              <summary>{/* i18n: Scripts, What loads where: opens the list of the scripts that don't load on the address. {count} is how many. */ intl.formatMessage({ id: "v81qt29j", defaultMessage: "Not loaded here ({count})" }, { count: result.skipped.length })}</summary>
+              <summary>{/* i18n: Scripts, What loads where: opens the list of the scripts that don't load on the address. {count} is how many. */ intl.formatMessage({ id: "v81qt29j", defaultMessage: "Not loaded here ({count, number})" }, { count: result.skipped.length })}</summary>
               <ul className="kit-where__skipped">
                 {result.skipped.map((item) => (
                   <li key={item.index}>

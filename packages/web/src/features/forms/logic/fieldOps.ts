@@ -7,6 +7,7 @@
 import type { FieldPath } from "@galley/core/types";
 import type { FormDefinition, FormField } from "@galley/core/kit";
 import { insertOp, removeOp, type DataOp } from "@/features/content/form/ops";
+import { joinWords } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 import { toJson } from "./json";
 
@@ -215,7 +216,7 @@ export function fieldUsesOps(form: FormDefinition, index: number): FieldUses {
   return out;
 }
 
-/** "2 rules and 1 mapping" — what went with the field, for the toast. */
+/** "2 rules and 1 mapping" — what went with the field, for the toast, as a list in the language showing. */
 export function describeUses(uses: Pick<FieldUses, "rules" | "mappings" | "answers">): string | null {
   const intl = currentIntl();
   const parts = [
@@ -232,19 +233,11 @@ export function describeUses(uses: Pick<FieldUses, "rules" | "mappings" | "answe
         )
       : null,
     uses.answers
-      ? /* i18n: Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”. Where your language's “one” form also covers 21, 31…, write # there. */ intl.formatMessage(
-          { id: "b58lwwfr", defaultMessage: "{count, plural, one {an answer passed to a page} other {# answers passed to a page}}" },
+      ? /* i18n: Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”. */ intl.formatMessage(
+          { id: "b58lwwfr", defaultMessage: "{count, plural, =1 {an answer passed to a page} other {# answers passed to a page}}" },
           { count: uses.answers },
         )
       : null,
   ].filter((part): part is string => part !== null);
-  const [first, second, third] = parts;
-  if (first === undefined) return null;
-  if (second === undefined) return first;
-  if (third === undefined) {
-    // i18n: Toast after removing a form field: two kinds of thing that went with it, such as “2 rules” and “1 mapping”.
-    return intl.formatMessage({ id: "lzcbdid6", defaultMessage: "{first} and {second}" }, { first, second });
-  }
-  // i18n: Toast after removing a form field: the three kinds of thing that went with it: rules, mappings and answers passed to a page.
-  return intl.formatMessage({ id: "ibul4s6y", defaultMessage: "{first}, {second} and {third}" }, { first, second, third });
+  return parts.length ? joinWords(parts) : null;
 }

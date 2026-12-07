@@ -27,14 +27,14 @@ function Loading() {
 function NoForms({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const siteName = useSite((s) => s.detail?.name) ?? /* i18n: Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short. */ intl.formatMessage({ id: "sg80ilkv", defaultMessage: "Site" });
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: /* i18n: Breadcrumb in the top bar: the Forms screen. Short. */ intl.formatMessage({ id: "th5lufzu", defaultMessage: "Forms" }) }] });
+  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: /* i18n: Breadcrumb in the top bar: the Forms screen. Short. */ intl.formatMessage({ id: "rihvxvtx", defaultMessage: "Forms" }) }] });
   return (
     <div className="kit-screen">
       <div className="app-screen">
         <div className="app-screen__inner">
           <PageHeader
             // i18n: Forms: the screen's heading.
-            title={intl.formatMessage({ id: "kj9ik3fp", defaultMessage: "Forms" })}
+            title={intl.formatMessage({ id: "g3qlctpw", defaultMessage: "Forms" })}
           />
           <SetupState feature="forms" />
         </div>
@@ -46,7 +46,7 @@ function NoForms({ siteId }: { siteId: string }) {
 
 function FormCrumbs({ siteId, formId }: { siteId: string; formId: string }) {
   const intl = useIntl();
-  const siteName = useSite((s) => s.detail?.name) ?? /* i18n: Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short. */ intl.formatMessage({ id: "xos4po0g", defaultMessage: "Site" });
+  const siteName = useSite((s) => s.detail?.name) ?? /* i18n: Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short. */ intl.formatMessage({ id: "sg80ilkv", defaultMessage: "Site" });
   useTopBar({
     crumbs: [
       { label: siteName, to: `/sites/${siteId}` },

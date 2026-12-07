@@ -207,7 +207,7 @@ export function RedirectsScreen() {
                         {/* i18n: Redirects: button that adds one redirect. Short. */ intl.formatMessage({ id: "bw06ivgh", defaultMessage: "Add one" })}
                       </Button>
                       <Button variant="quiet" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
-                        {/* i18n: Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short. */ intl.formatMessage({ id: "xm1mgqxu", defaultMessage: "Add many" })}
+                        {/* i18n: Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short. */ intl.formatMessage({ id: "ca6guznn", defaultMessage: "Add many" })}
                       </Button>
                     </>
                   }
@@ -218,6 +218,7 @@ export function RedirectsScreen() {
                       <Button key={source.path} variant="quiet" icon="download" onClick={() => setMany({ open: true, start: source })}>
                         {/* i18n: Redirects, before the first redirect: a button that reads a list of redirects already in the site. {source} names it (such as “the WordPress import's redirects”); {count} is how many it has. */ intl.formatMessage(
                           { id: "vlmffyx7", defaultMessage: "Bring in {source} ({count, number})" },
+                          // i18n-server-text: source.label is the server's English; the regex only lowers a leading "The". S gives the label a mid-sentence form.
                           { source: source.label.replace(/^The /, "the "), count: source.count },
                         )}
                       </Button>
@@ -279,7 +280,7 @@ export function RedirectsScreen() {
                     )}
                   </span>
                   <Button size="sm" variant="secondary" icon="plus" onClick={() => (setAdding(true), setEditing(null))} disabled={adding || Boolean(overview.problem)}>
-                    {/* i18n: Redirects: button that adds one redirect. Short. */ intl.formatMessage({ id: "ijgo36va", defaultMessage: "Add one" })}
+                    {/* i18n: Redirects: button that adds one redirect. Short. */ intl.formatMessage({ id: "bw06ivgh", defaultMessage: "Add one" })}
                   </Button>
                 </div>
                 {adding ? (

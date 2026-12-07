@@ -195,7 +195,7 @@ function ScriptsBody({ entry }: { entry: Entry }) {
       <div className="app-screen__inner">
         <PageHeader
           // i18n: Heading of the Scripts screen.
-          title={intl.formatMessage({ id: "slm66px8", defaultMessage: "Scripts" })}
+          title={intl.formatMessage({ id: "elok51qm", defaultMessage: "Scripts" })}
           description={intl.formatMessage(
             /* i18n: Under the Scripts heading. Proof is the screen of changes waiting to be published. {publisher} is
                you for someone who may publish, other for a Contributor; editor and owner are roles. */
@@ -290,7 +290,7 @@ function ScriptsBody({ entry }: { entry: Entry }) {
 
 function Crumbs() {
   const intl = useIntl();
-  useTopBar({ crumbs: [{ label: /* i18n: Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads. */ intl.formatMessage({ id: "psrxxks8", defaultMessage: "Scripts" }) }] });
+  useTopBar({ crumbs: [{ label: /* i18n: Breadcrumb and window title of Scripts, the screen of the analytics, tags and widgets the site loads. */ intl.formatMessage({ id: "f0a5f1ug", defaultMessage: "Scripts" }) }] });
   return null;
 }
 

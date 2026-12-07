@@ -85,7 +85,7 @@ export function ConsentCard({ config, trackingWithoutConsent }: { config: Script
         </h2>
       </header>
       <div className="g-block__body kit-consent__body">
-        <Field label={/* i18n: Scripts, Consent: label of the choice of how the site asks visitors for consent. */ intl.formatMessage({ id: "jbu9x3bw", defaultMessage: "Ask visitors first" })} group hint={intl.formatMessage(MODE_LINES[mode])}>
+        <Field label={/* i18n: Scripts, Consent: label of the choice of how the site asks visitors for consent. */ intl.formatMessage({ id: "fu7igfyo", defaultMessage: "Ask visitors first" })} group hint={intl.formatMessage(MODE_LINES[mode])}>
           <SegmentedControl
             label={/* i18n: Scripts, Consent: label of the choice of how the site asks visitors for consent. */ intl.formatMessage({ id: "fu7igfyo", defaultMessage: "Ask visitors first" })}
             options={MODES.map((option) => ({ value: option.value, label: intl.formatMessage(option.label) }))}
