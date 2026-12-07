@@ -162,8 +162,8 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
             busy={opening}
             busyLabel={
               purpose === "parent"
-                ? /* i18n: Screen reader label of the folder browser's main button while the app looks for sites in the chosen folder. Keep it short. */ intl.formatMessage({ id: "f7cf0rtt", defaultMessage: "Looking" })
-                : /* i18n: Screen reader label of the folder browser's main button while the chosen site opens. Keep it short. */ intl.formatMessage({ id: "i0lu2019", defaultMessage: "Opening" })
+                ? /* i18n: Shown on the folder browser's main button, in place of its label, while the app looks for sites in the chosen folder. Keep it short. */ intl.formatMessage({ id: "f7cf0rtt", defaultMessage: "Looking" })
+                : /* i18n: Shown on the folder browser's main button, in place of its label, while the chosen site opens. Keep it short. */ intl.formatMessage({ id: "i0lu2019", defaultMessage: "Opening" })
             }
             onClick={() => void submit(openPath)}
           >

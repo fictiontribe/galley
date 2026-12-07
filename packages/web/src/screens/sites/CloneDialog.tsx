@@ -70,7 +70,7 @@ export function CloneDialog({ open, onClose }: CloneDialogProps) {
 
   const running = job?.state === "running";
   const percent = job?.progress !== undefined ? Math.round(job.progress * 100) : null;
-  // i18n: Screen reader label of the Clone site button, and of the progress bar, while the site is being copied. Keep it short.
+  // i18n: Shown on the Clone site button, in place of its label, while the site is being copied; also the progress bar's screen reader label. Keep it short.
   const cloning = intl.formatMessage({ id: "kflqeyie", defaultMessage: "Cloning" });
 
   return (

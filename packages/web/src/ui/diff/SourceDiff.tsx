@@ -8,7 +8,7 @@ import "./diff.css";
 
 export interface SourceDiffProps {
   hunks: DiffHunk[];
-  /** Accessible name of the table, e.g. "Lines changed in index.md". */
+  /** The file's name, e.g. "index.md": each hunk's caption says "Lines 4–9 of index.md" to screen readers. */
   label: string;
   className?: string;
 }
@@ -35,7 +35,7 @@ export function SourceDiff({ hunks, label, className }: SourceDiffProps) {
             </span>
             <span className="g-sr">
               {intl.formatMessage(
-                // i18n: What a screen reader hears for the heading over changed lines of a file's code. {lines} is that heading (“Line 4” or “Lines 4–9”); {file} names the changes, such as “Lines changed in index.md”.
+                // i18n: What a screen reader hears for the heading over changed lines of a file's code. {lines} is that heading (“Line 4” or “Lines 4–9”); {file} is the file's name, such as index.md.
                 { id: "tpsxz2xk", defaultMessage: "{lines} of {file}" },
                 { lines: range(intl, hunk.newStart || hunk.oldStart, Math.max(hunk.newLines, 1)), file: label },
               )}

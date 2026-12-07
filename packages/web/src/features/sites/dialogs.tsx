@@ -82,7 +82,7 @@ export function GroupDialog({ open, group, onClose, onSaved }: { open: boolean; 
             variant="primary"
             disabled={!name.trim()}
             busy={busy}
-            busyLabel={/* i18n: Screen reader label of the Save group or Create group button while the group is saved. Keep it short. */ intl.formatMessage({ id: "fvhlw623", defaultMessage: "Saving" })}
+            busyLabel={/* i18n: Shown on the Save group or Create group button, in place of its label, while the group is saved. Keep it short. */ intl.formatMessage({ id: "fvhlw623", defaultMessage: "Saving" })}
             onClick={() => void save()}
           >
             {group
@@ -170,7 +170,7 @@ export function NoteDialog({ site, onClose }: { site: SiteSummary | null; onClos
               ? /* i18n: Button in the note dialog of a site that has a note: closes it without changing the note. Keep it short. */ intl.formatMessage({ id: "j4kkcjn6", defaultMessage: "Keep as it is" })
               : /* i18n: Button in the note dialog of a site with no note yet: closes it without adding one. Keep it short. */ intl.formatMessage({ id: "hi0woxw2", defaultMessage: "Not now" })}
           </Button>
-          <Button variant="primary" busy={busy} busyLabel={/* i18n: Screen reader label of the Save note button while the note is saved. Keep it short. */ intl.formatMessage({ id: "bsry3ym4", defaultMessage: "Saving" })} onClick={() => void save()}>
+          <Button variant="primary" busy={busy} busyLabel={/* i18n: Shown on the Save note button, in place of its label, while the note is saved. Keep it short. */ intl.formatMessage({ id: "bsry3ym4", defaultMessage: "Saving" })} onClick={() => void save()}>
             {/* i18n: Button in the note dialog: saves the site's note. Keep it short. */ intl.formatMessage({ id: "swy9lgo9", defaultMessage: "Save note" })}
           </Button>
         </>
@@ -239,7 +239,7 @@ export function MoveDialog({ site, groups, onClose, onNewGroup }: { site: SiteSu
           <Button
             variant="primary"
             busy={busy}
-            busyLabel={/* i18n: Screen reader label of the Move site button while the site is moved. Keep it short. */ intl.formatMessage({ id: "tcdqx113", defaultMessage: "Moving" })}
+            busyLabel={/* i18n: Shown on the Move site button, in place of its label, while the site is moved. Keep it short. */ intl.formatMessage({ id: "tcdqx113", defaultMessage: "Moving" })}
             disabled={group === (site?.group ?? "")}
             onClick={() => void move()}
           >

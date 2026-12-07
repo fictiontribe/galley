@@ -261,7 +261,7 @@ export function AddFromFolderDialog({ path, groups, onClose, onAdded, onChooseAn
             variant="primary"
             disabled={ticked.size === 0 || scanning}
             busy={adding}
-            busyLabel={/* i18n: Screen reader label of the Add sites button while the sites are being added. Keep it short. */ intl.formatMessage({ id: "wjix5ykx", defaultMessage: "Adding…" })}
+            busyLabel={/* i18n: Shown on the Add sites button, in place of its label, while the sites are being added. Keep it short. */ intl.formatMessage({ id: "wjix5ykx", defaultMessage: "Adding…" })}
             onClick={() => void add()}
           >
             {ticked.size > 0

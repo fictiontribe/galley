@@ -41,9 +41,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     // i18n: Site settings › Connections: hint under the field for this site's own OpenAI key. OpenAI is a company name.
     what: message({ id: "h8vuzvvc", defaultMessage: "The OpenAI key image generation uses for this site." }),
     placeholder: /* i18n-ignore: the start of a sample key */ "sk-…",
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own OpenAI key, used to make images. OpenAI is a company name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own OpenAI key, used to make images. OpenAI is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "oyrowlff", defaultMessage: "This site’s own images (openai) key" }),
-    // i18n: Site settings › Connections: toast title after this site's own OpenAI key, used to make images, is saved. OpenAI is a company name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own OpenAI key, used to make images, is saved. OpenAI is a company name: write it as the company does, whatever the case of the English.
     saved: message({ id: "pq2fnubu", defaultMessage: "Saved this site’s own images (openai) key" }),
   },
   google: {
@@ -52,9 +52,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     // i18n: Site settings › Connections: hint under the field for this site's own Google AI key. Google is a company name.
     what: message({ id: "aswkh03m", defaultMessage: "The Google AI key image generation uses for this site." }),
     placeholder: /* i18n-ignore: the start of a sample key */ "AIza…",
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own Google key, used to make images. Google is a company name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own Google key, used to make images. Google is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "vxx61tiw", defaultMessage: "This site’s own images (google) key" }),
-    // i18n: Site settings › Connections: toast title after this site's own Google key, used to make images, is saved. Google is a company name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own Google key, used to make images, is saved. Google is a company name: write it as the company does, whatever the case of the English.
     saved: message({ id: "uq1hk6wz", defaultMessage: "Saved this site’s own images (google) key" }),
   },
   search_data: {
@@ -75,9 +75,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     what: message({ id: "l87mir9m", defaultMessage: "The Cloudflare access key used to put this site online." }),
     // i18n: Site settings › Connections: placeholder of the empty Cloudflare key field. Cloudflare is a company name.
     placeholder: message({ id: "ovf2en7d", defaultMessage: "Cloudflare API token" }),
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own Cloudflare key. Cloudflare is a company name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own Cloudflare key. Cloudflare is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "hd15bic1", defaultMessage: "This site’s own cloudflare key" }),
-    // i18n: Site settings › Connections: toast title after this site's own Cloudflare key is saved. Cloudflare is a company name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own Cloudflare key is saved. Cloudflare is a company name: write it as the company does, whatever the case of the English.
     saved: message({ id: "lw1ckzcy", defaultMessage: "Saved this site’s own cloudflare key" }),
   },
   vercel: {
@@ -86,9 +86,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     what: message({ id: "flpjs664", defaultMessage: "The Vercel access key used to put this site online." }),
     // i18n: Site settings › Connections: placeholder of the empty Vercel key field. Vercel is a company name.
     placeholder: message({ id: "yfao93g7", defaultMessage: "Vercel access token" }),
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own Vercel key. Vercel is a company name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own Vercel key. Vercel is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "krbpl0e6", defaultMessage: "This site’s own vercel key" }),
-    // i18n: Site settings › Connections: toast title after this site's own Vercel key is saved. Vercel is a company name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own Vercel key is saved. Vercel is a company name: write it as the company does, whatever the case of the English.
     saved: message({ id: "ofbdn350", defaultMessage: "Saved this site’s own vercel key" }),
   },
   fly: {
@@ -96,9 +96,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     // i18n: Site settings › Connections: hint under the field for this site's own Fly.io key. Fly.io is a company name.
     what: message({ id: "tn32io9e", defaultMessage: "A Fly.io access key." }),
     placeholder: /* i18n-ignore: the start of a sample key */ "FlyV1 …",
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own Fly.io key. Fly.io is a company name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own Fly.io key. Fly.io is a company name: write it as the company does, whatever the case of the English.
     field: message({ id: "d3wyt375", defaultMessage: "This site’s own fly.io key" }),
-    // i18n: Site settings › Connections: toast title after this site's own Fly.io key is saved. Fly.io is a company name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own Fly.io key is saved. Fly.io is a company name: write it as the company does, whatever the case of the English.
     saved: message({ id: "szip8k6e", defaultMessage: "Saved this site’s own fly.io key" }),
   },
   gcp: {
@@ -106,9 +106,9 @@ const LABELS: Record<SecretName, KeyWords> = {
     // i18n: Site settings › Connections: hint under the field for this site's own Google Cloud key file. Google Cloud is a product name.
     what: message({ id: "mds59zqu", defaultMessage: "A Google Cloud key file." }),
     placeholder: "{ … }",
-    // i18n: Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name (written in lower case here).
+    // i18n: Site settings › Connections: screen reader name of the field for this site's own Google Cloud key. Google Cloud is a product name: write it as the product does, whatever the case of the English.
     field: message({ id: "lto7jdc7", defaultMessage: "This site’s own google cloud key" }),
-    // i18n: Site settings › Connections: toast title after this site's own Google Cloud key is saved. Google Cloud is a product name (written in lower case here).
+    // i18n: Site settings › Connections: toast title after this site's own Google Cloud key is saved. Google Cloud is a product name: write it as the product does, whatever the case of the English.
     saved: message({ id: "jeammfat", defaultMessage: "Saved this site’s own google cloud key" }),
   },
 };
