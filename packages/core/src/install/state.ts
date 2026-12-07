@@ -345,6 +345,8 @@ export interface InstallStore {
   hasOwner(): boolean;
   /** One account as it is kept (a copy), without copying the whole state: read on every request and every event a person is sent. */
   account(id: string): StoredAccount | null;
+  /** The custom roles (a copy), without copying the whole state: read with every GET /api/meta. */
+  customRoles(): CustomRole[];
 
   /** Whether `code` is the live setup code. Never true once an owner exists. */
   setupCodeMatches(code: string): boolean;
@@ -635,6 +637,7 @@ export async function openInstallState(home: string, options: OpenInstallStateOp
 
       return found ? { ...found } : null;
     },
+    customRoles: () => structuredClone(state.customRoles),
 
     setupCodeSpent(code) {
       const sha = "plain" in code ? sha256Hex(code.plain) : code.sha256.toLowerCase();
