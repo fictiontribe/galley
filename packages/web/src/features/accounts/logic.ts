@@ -67,9 +67,9 @@ export function roleLabel(role: AccountRole, custom: CustomRole | null | undefin
   if (!custom) return roleName(role);
   return currentIntl().formatMessage(
     /* i18n: A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an
-       owner gave it; {base} is the built-in role whose access it has: Editor or Contributor. */
-    { id: "yb8dlkcl", defaultMessage: "{name} ({base})" },
-    { name: custom.name, base: roleName(custom.base) },
+       owner gave it; in brackets, the built-in role whose access it has (Editor or Contributor; glossary terms, as role names). */
+    { id: "yb8dlkcl", defaultMessage: "{name} ({base, select, editor {Editor} other {Contributor}})" },
+    { name: custom.name, base: custom.base },
   );
 }
 

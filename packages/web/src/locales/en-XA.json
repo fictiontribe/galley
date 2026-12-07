@@ -10384,8 +10384,8 @@
     "source": "cc4315b8"
   },
   "r2ow29jq": {
-    "message": "[ẎẎǿǿŭŭ ƈȧȧƞ ķḗḗḗƥ {max, number} ṽīīīḗḗẇş. Ḓḗḗŀḗḗŧḗḗ ǿǿƞḗḗ ŧǿǿ şȧȧṽḗḗ ȧȧƞǿǿŧħḗḗř.]",
-    "source": "2dfc9f4e"
+    "message": "[ẎẎǿǿŭŭ ƈȧȧƞ ķḗḗḗƥ {max,plural,other{# ṽīīḗḗẇş}}. Ḓḗḗḗŀḗḗŧḗḗ ǿǿƞḗḗ ŧǿǿ şȧȧṽḗḗ ȧȧƞǿǿŧħḗḗř.]",
+    "source": "bd87f779"
   },
   "r32lfa0l": {
     "message": "[Ƈħḗḗḗƈķ ȧȧɠȧȧīīƞ…]",
@@ -14504,8 +14504,8 @@
     "source": "10e58624"
   },
   "xxf9np18": {
-    "message": "[Ķḗḗḗḗƥ īīŧ ŧǿǿ {max, number} ƈħȧȧȧřȧȧȧƈŧḗḗřş.]",
-    "source": "e9aa0440"
+    "message": "[Ķḗḗḗḗƥ īīŧ ŧǿǿ {max,plural,other{# ƈħȧȧȧřȧȧƈŧḗḗřş}}.]",
+    "source": "0b0a1fd1"
   },
   "xxnv7c9x": {
     "message": "[Ƈǿǿǿŭŭŭŀḓƞ’ŧ ǿǿƥḗḗƞ ŧřȧȧƞşŀȧȧŧīīǿǿƞ]",
@@ -14704,8 +14704,8 @@
     "source": "552d9a88"
   },
   "yb8dlkcl": {
-    "message": "[{name} ({base})]",
-    "source": "542894c9"
+    "message": "[{name} ({base,select,editor{ḖḖḓīīŧǿř} other{Ƈǿǿƞŧřīīƀŭŭŧǿǿř}})]",
+    "source": "dfdf5753"
   },
   "ybc81uid": {
     "message": "[Ɓřǿǿǿķḗḗḗƞ 404 ŧȧȧȧřɠḗḗŧş]",

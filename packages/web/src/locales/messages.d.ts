@@ -3680,7 +3680,7 @@ declare global {
       "ya3cmdc0": {};
       "yakrzh81": {};
       "yapz58x0": { cost: MessageValue; tokens: number; count: number };
-      "yb8dlkcl": { name: MessageValue; base: MessageValue };
+      "yb8dlkcl": { name: MessageValue; base: string };
       "ybc81uid": {};
       "ybfxqfix": {};
       "ybnc1vuj": { count: number };

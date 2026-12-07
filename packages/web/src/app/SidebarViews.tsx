@@ -123,14 +123,14 @@ function SaveViewDialog({ open, onClose, preference, save }: { open: boolean; on
     if (!tidy) {
       setError(
         name.trim()
-          ? /* i18n: Error under the name in Save this view when it is too long. {max} is a number. */ intl.formatMessage({ id: "xxf9np18", defaultMessage: "Keep it to {max, number} characters." }, { max: SIDEBAR_LIMITS.viewName })
+          ? /* i18n: Error under the name in Save this view when it is too long. {max} is a number. */ intl.formatMessage({ id: "xxf9np18", defaultMessage: "Keep it to {max, plural, other {# characters}}." }, { max: SIDEBAR_LIMITS.viewName })
           : /* i18n: Error under the name in Save this view when it is empty. */ intl.formatMessage({ id: "fla8qapy", defaultMessage: "Give the view a name." }),
       );
       return;
     }
     if (!savedNamed(preference, tidy) && preference.saved.length >= SIDEBAR_LIMITS.views) {
       // i18n: Error in Save this view when the person already has the most saved views they may keep. {max} is that number. Delete is in the Sidebar view menu.
-      setError(intl.formatMessage({ id: "r2ow29jq", defaultMessage: "You can keep {max, number} views. Delete one to save another." }, { max: SIDEBAR_LIMITS.views }));
+      setError(intl.formatMessage({ id: "r2ow29jq", defaultMessage: "You can keep {max, plural, other {# views}}. Delete one to save another." }, { max: SIDEBAR_LIMITS.views }));
       return;
     }
     save(saveView(preference, tidy));

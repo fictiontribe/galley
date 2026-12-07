@@ -18172,7 +18172,7 @@
     ]
   },
   "r2ow29jq": {
-    "message": "You can keep {max, number} views. Delete one to save another.",
+    "message": "You can keep {max, plural, other {# views}}. Delete one to save another.",
     "description": "Error in Save this view when the person already has the most saved views they may keep. {max} is that number. Delete is in the Sidebar view menu.",
     "files": [
       "src/app/SidebarViews.tsx"
@@ -25382,7 +25382,7 @@
     ]
   },
   "xxf9np18": {
-    "message": "Keep it to {max, number} characters.",
+    "message": "Keep it to {max, plural, other {# characters}}.",
     "description": "Error under the name in Save this view when it is too long. {max} is a number.",
     "files": [
       "src/app/SidebarViews.tsx"
@@ -25732,8 +25732,8 @@
     ]
   },
   "yb8dlkcl": {
-    "message": "{name} ({base})",
-    "description": "A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an owner gave it; {base} is the built-in role whose access it has: Editor or Contributor.",
+    "message": "{name} ({base, select, editor {Editor} other {Contributor}})",
+    "description": "A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an owner gave it; in brackets, the built-in role whose access it has (Editor or Contributor; glossary terms, as role names).",
     "files": [
       "src/features/accounts/logic.ts"
     ]
