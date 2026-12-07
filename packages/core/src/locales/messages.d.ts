@@ -506,7 +506,6 @@ export interface MessageValues {
   "jkf6i6ak": { count: number; max: number; dynamicMax: number; fixRedirects: MessageValue };
   "jm4kuyql": { region: MessageValue };
   "jm6ogry3": {};
-  "jmx6w39n": {};
   "jnl8ezsf": {};
   "jnuvvn7f": {};
   "jnvew4tj": { others: number; name: MessageValue; size: MessageValue; hostName: MessageValue; max: MessageValue };

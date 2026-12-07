@@ -24,7 +24,7 @@ import type { PluginRegistry } from "./registry";
 import { PACKAGE_NAME, pluginFromModule, validatePlugin } from "./validate";
 import { say } from "../messages/said";
 
-export const PLUGIN_KEYWORD = say({ id: "jmx6w39n", defaultMessage: "galley-plugin" });
+export const PLUGIN_KEYWORD = "galley-plugin";
 
 export interface InstalledPlugin {
   name: string;

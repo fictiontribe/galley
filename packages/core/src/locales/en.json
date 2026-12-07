@@ -3223,12 +3223,6 @@
       "src/hosting/fly.ts"
     ]
   },
-  "jmx6w39n": {
-    "message": "galley-plugin",
-    "files": [
-      "src/plugins/install.ts"
-    ]
-  },
   "jnl8ezsf": {
     "message": "Plugins aren't available on this server.",
     "files": [
