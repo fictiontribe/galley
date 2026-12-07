@@ -1,14 +1,28 @@
 import type { ReactNode } from "react";
+import { useIntl } from "react-intl";
 import type { FileChange } from "@galley/core/types";
 import { dirName, fileName, mediaFacts } from "@/lib/format";
+import { message, type Descriptor } from "@/lib/intl";
 import { showsLineTally } from "@/features/proof/changes";
 import { useChangeName } from "@/features/proof/useNames";
 import { Badge, ChangeCount, type BadgeTone } from "@/ui";
 
-const STATUS: Record<FileChange["status"], { label: string; tone: BadgeTone }> = {
-  added: { label: "New", tone: "insert" },
-  modified: { label: "Edited", tone: "change" },
-  deleted: { label: "Deleted", tone: "delete" },
+const STATUS: Record<FileChange["status"], { label: Descriptor; tone: BadgeTone }> = {
+  added: {
+    // i18n: Badge on a file waiting to be published that is new (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "hfsldppz", defaultMessage: "New" }),
+    tone: "insert",
+  },
+  modified: {
+    // i18n: Badge on a file waiting to be published that was changed (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "um493bde", defaultMessage: "Edited" }),
+    tone: "change",
+  },
+  deleted: {
+    // i18n: Badge on a file waiting to be published that was deleted (on Site home's list of waiting changes). Keep it short.
+    label: message({ id: "xrrym0da", defaultMessage: "Deleted" }),
+    tone: "delete",
+  },
 };
 
 export interface FileChangeRowProps {
@@ -38,11 +52,12 @@ export function FilePath({ path, children }: { path: string; children?: ReactNod
 
 /** One pending file, per the specimen: status badge, title over path, a line tally for code, actions. */
 export function FileChangeRow({ change, actions, current }: FileChangeRowProps) {
+  const intl = useIntl();
   const status = STATUS[change.status];
   const title = useChangeName()(change);
   return (
     <div className="g-file app-file" role="listitem" aria-current={current || undefined}>
-      <Badge tone={status.tone}>{status.label}</Badge>
+      <Badge tone={status.tone}>{intl.formatMessage(status.label)}</Badge>
       <div className="g-file__main">
         <span className="g-file__title">{title}</span>
         <FilePath path={change.path}>
