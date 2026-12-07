@@ -560,7 +560,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const name = request.name?.trim() ?? "";
       const nameProblem = editorNameProblem(name);
 
-      // The web checks the name and addresses with these same rules and words its own refusal (features/hosting/logic.ts), as the command line does: only a caller that skipped that check reads these.
+      // English: the web runs these same checks before it asks (features/hosting/logic.ts), as the command line does, so only a caller that skipped them reads these.
       if (nameProblem) throw new HostingError("invalid", english(nameProblem));
       const resolved = resolveAddresses(request);
 
