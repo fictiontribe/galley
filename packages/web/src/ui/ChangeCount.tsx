@@ -1,42 +1,62 @@
-import { plural } from "@/lib/format";
+import { useIntl } from "react-intl";
 import { ProofMark } from "./ProofMark";
 
 export interface ChangeCountProps {
-  /** Lines (or items) added — caret. */
+  /** Lines added — caret. */
   additions?: number;
-  /** Lines (or items) removed — dele. */
+  /** Lines removed — dele. */
   deletions?: number;
-  /** Items changed or moved — transpose. */
+  /** Lines changed or moved — transpose. */
   changes?: number;
-  /** Unit for screen readers, singular: "line" (default) or e.g. "field" — "1 line added", "3 lines added". */
-  unit?: string;
   className?: string;
 }
 
-/** The proof tally: "‸4 ꝺ2" — counts that carry their marks, as in the specimen's file rows. */
-export function ChangeCount({ additions = 0, deletions = 0, changes = 0, unit = "line", className }: ChangeCountProps) {
-  const words = (n: number) => (n === 1 ? unit : plural(unit));
+/**
+ * The proof tally: "‸4 ꝺ2" — counts that carry their marks, as in the
+ * specimen's file rows. Screen readers hear each count as a whole phrase
+ * ("4 lines added") in place of the bare number.
+ */
+export function ChangeCount({ additions = 0, deletions = 0, changes = 0, className }: ChangeCountProps) {
+  const intl = useIntl();
   return (
     <span className={className ? `g-tally ${className}` : "g-tally"}>
       {additions > 0 ? (
         <span className="g-tally__ins">
           <ProofMark kind="caret" />
-          {additions}
-          <span className="g-sr"> {words(additions)} added</span>
+          <span aria-hidden="true">{additions}</span>
+          <span className="g-sr">
+            {intl.formatMessage(
+              // i18n: Screen reader text of the tally beside a changed file (in Proof and on Site home): lines added to its code.
+              { defaultMessage: "{count, plural, one {# line added} other {# lines added}}" },
+              { count: additions },
+            )}
+          </span>
         </span>
       ) : null}
       {deletions > 0 ? (
         <span className="g-tally__del">
           <ProofMark kind="dele" />
-          {deletions}
-          <span className="g-sr"> {words(deletions)} removed</span>
+          <span aria-hidden="true">{deletions}</span>
+          <span className="g-sr">
+            {intl.formatMessage(
+              // i18n: Screen reader text of the tally beside a changed file (in Proof and on Site home): lines removed from its code.
+              { defaultMessage: "{count, plural, one {# line removed} other {# lines removed}}" },
+              { count: deletions },
+            )}
+          </span>
         </span>
       ) : null}
       {changes > 0 ? (
         <span className="g-tally__chg">
           <ProofMark kind="transpose" />
-          {changes}
-          <span className="g-sr"> {words(changes)} changed</span>
+          <span aria-hidden="true">{changes}</span>
+          <span className="g-sr">
+            {intl.formatMessage(
+              // i18n: Screen reader text of the tally beside a changed file: lines changed or moved in its code.
+              { defaultMessage: "{count, plural, one {# line changed} other {# lines changed}}" },
+              { count: changes },
+            )}
+          </span>
         </span>
       ) : null}
     </span>

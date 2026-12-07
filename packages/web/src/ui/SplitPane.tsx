@@ -11,6 +11,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useIntl } from "react-intl";
 import { useUi } from "@/lib/stores/ui";
 import { IconButton } from "./Button";
 import { cx } from "./cx";
@@ -64,6 +65,7 @@ const BIG_STEP = 64;
  * mounted while collapsed, so a chat or an iframe keeps its state.
  */
 export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
+  const intl = useIntl();
   const container = useRef<HTMLDivElement>(null);
   const paneSizes = useUi((s) => s.paneSizes);
   const collapsedMap = useUi((s) => s.collapsed);
@@ -235,7 +237,11 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
             <div key={pane.id} className={cx("app-split__pane", collapsed && "app-split__pane--collapsed")} id={`${id}-${pane.id}`}>
               {collapsed ? (
                 <div className="app-rail">
-                  <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={`Show ${pane.label.toLowerCase()}`} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
+                  <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={intl.formatMessage(
+                      // i18n: Button on a folded pane of the editor: opens it again. {pane} is the pane's name in lower case (form, preview or assistant).
+                      { defaultMessage: "Show {pane}" },
+                      { pane: pane.label.toLocaleLowerCase(intl.locale) },
+                    )} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
                   <button type="button" className="app-rail__label" onClick={() => toggle(pane)} tabIndex={-1}>
                     {pane.label}
                   </button>
@@ -251,7 +257,15 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
                 className={cx("app-split__divider", !target && "app-split__divider--static")}
                 role={target ? "separator" : undefined}
                 aria-orientation={target ? "vertical" : undefined}
-                aria-label={target ? `Resize ${target.pane.label.toLowerCase()}` : undefined}
+                aria-label={
+                  target
+                    ? intl.formatMessage(
+                        // i18n: Screen reader name of the divider between two panes of the editor, dragged to resize one. {pane} is that pane's name in lower case (form, preview or assistant).
+                        { defaultMessage: "Resize {pane}" },
+                        { pane: target.pane.label.toLocaleLowerCase(intl.locale) },
+                      )
+                    : undefined
+                }
                 aria-controls={target ? `${id}-${target.pane.id}` : undefined}
                 aria-valuenow={target ? widthOf(target.pane) : undefined}
                 aria-valuemin={target ? (target.pane.min ?? DEFAULT_MIN) : undefined}

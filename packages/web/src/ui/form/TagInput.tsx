@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import { useFieldControl } from "../Field";
 import { Icon } from "../Icon";
 
@@ -15,7 +16,8 @@ export interface TagInputProps {
 }
 
 /** Chips with a text box: Enter or comma adds, Backspace on an empty box removes the last chip. */
-export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder = "Add…", onFocus, label }: TagInputProps) {
+export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder, onFocus, label }: TagInputProps) {
+  const intl = useIntl();
   const field = useFieldControl();
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -42,11 +44,26 @@ export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder 
 
   return (
     <div className="app-tags" onClick={(event) => event.target === event.currentTarget && input.current?.focus()}>
-      <ul className="app-tags__list" aria-label={label ? `${label}: chosen` : "Chosen"}>
+      <ul
+        className="app-tags__list"
+        aria-label={
+          label
+            ? intl.formatMessage(
+                // i18n: Screen reader name of the chips already chosen in a tag field (such as a post's tags). {field} is the field's name.
+                { defaultMessage: "{field}: chosen" },
+                { field: label },
+              )
+            : /* i18n: Screen reader name of the chips already chosen in a tag field (such as a post's tags). */ intl.formatMessage({ defaultMessage: "Chosen" })
+        }
+      >
         {tags.map((tag, index) => (
           <li key={`${tag}-${index}`} className="app-tags__chip">
             <span>{tag}</span>
-            <button type="button" className="app-tags__remove" aria-label={`Remove ${tag}`} onClick={() => onRemove(index)}>
+            <button type="button" className="app-tags__remove" aria-label={intl.formatMessage(
+                // i18n: Screen reader label of the × on a chip in a tag field: removes that tag. {tag} is the tag as typed.
+                { defaultMessage: "Remove {tag}" },
+                { tag },
+              )} onClick={() => onRemove(index)}>
               <Icon name="close" />
             </button>
           </li>
@@ -60,7 +77,7 @@ export function TagInput({ tags, onAdd, onRemove, suggestions = [], placeholder 
         aria-label={field ? undefined : label}
         list={offered.length > 0 ? listId : undefined}
         value={typed}
-        placeholder={tags.length === 0 ? placeholder : undefined}
+        placeholder={tags.length === 0 ? (placeholder ?? /* i18n: Placeholder of an empty tag field (such as a post's tags): type a tag here. Keep it short. */ intl.formatMessage({ defaultMessage: "Add…" })) : undefined}
         onChange={(event) => {
           const next = event.target.value;
           const native = event.nativeEvent;

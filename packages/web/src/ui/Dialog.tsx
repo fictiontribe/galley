@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { Button } from "./Button";
 import { ErrorState } from "./ErrorState";
 import { cx } from "./cx";
@@ -148,11 +149,12 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   busyLabel,
-  cancelLabel = "Keep editing",
+  cancelLabel,
   tone = "danger",
   onConfirm,
   errorTitle,
 }: ConfirmDialogProps) {
+  const intl = useIntl();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -189,7 +191,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button ref={cancel} variant="secondary" onClick={onClose} disabled={busy}>
-            {cancelLabel}
+            {cancelLabel ?? /* i18n: The safe button of a confirmation (such as Discard 3 changes?): closes it and changes nothing. Keep it short. */ intl.formatMessage({ defaultMessage: "Keep editing" })}
           </Button>
           <Button variant={tone} onClick={confirm} busy={busy} busyLabel={busyLabel}>
             {confirmLabel}
@@ -197,7 +199,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      {error ? <ErrorState compact error={error} title={errorTitle ?? "That didn’t work"} /> : null}
+      {error ? <ErrorState compact error={error} title={errorTitle ?? /* i18n: Error title in a confirmation whose action failed, when the screen gave no more specific one. */ intl.formatMessage({ defaultMessage: "That didn’t work" })} /> : null}
     </Dialog>
   );
 }

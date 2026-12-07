@@ -1,18 +1,25 @@
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
+
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-const NAMES: Record<string, string> = {
-  mod: IS_MAC ? "⌘" : "Ctrl",
+/** Symbols read the same everywhere; the names printed on keys are words a language may print its own way. */
+const NAMES: Record<string, string | Descriptor> = {
+  // i18n: The Control key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
+  mod: IS_MAC ? "⌘" : message({ defaultMessage: "Ctrl" }),
   shift: "⇧",
-  alt: IS_MAC ? "⌥" : "Alt",
+  // i18n: The Alt key as printed on keyboards, in keyboard shortcuts (Windows and Linux). Keep it as short as the key's label.
+  alt: IS_MAC ? "⌥" : message({ defaultMessage: "Alt" }),
   enter: "↵",
-  escape: "Esc",
+  // i18n: The Escape key as printed on keyboards, in keyboard shortcuts. Keep it as short as the key's label.
+  escape: message({ defaultMessage: "Esc" }),
   up: "↑",
   down: "↓",
 };
 
 /** The platform's name for a key: "mod" → ⌘ or Ctrl. */
 export function keyName(key: string): string {
-  return NAMES[key] ?? key;
+  const name = NAMES[key] ?? key;
+  return typeof name === "string" ? name : currentIntl().formatMessage(name);
 }
 
 export interface KbdProps {

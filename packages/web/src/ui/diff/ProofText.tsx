@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useIntl, type IntlShape } from "react-intl";
 import { cx } from "../cx";
 import { richParts, type InlineStyle, type RichPart } from "./inlineMarkdown";
 import type { ProofPart } from "./wordDiff";
@@ -24,19 +25,34 @@ function split(text: string): [string, string, string] {
   return match ? [match[1] ?? "", match[2] ?? "", match[3] ?? ""] : ["", text, ""];
 }
 
-function mark(part: Extract<ProofPart, { kind: "ins" | "del" }>, key: number, plain: boolean, inkIn: boolean): ReactNode {
+/** What a screen reader hears before inserted and struck text. */
+interface MarkWords {
+  added: string;
+  removed: string;
+}
+
+function markWords(intl: IntlShape): MarkWords {
+  return {
+    // i18n: Screen reader word before text that was added, inside a proofed change (the text follows after a space).
+    added: intl.formatMessage({ defaultMessage: "Added:" }),
+    // i18n: Screen reader word before text that was removed, inside a proofed change (the text follows after a space).
+    removed: intl.formatMessage({ defaultMessage: "Removed:" }),
+  };
+}
+
+function mark(part: Extract<ProofPart, { kind: "ins" | "del" }>, key: number, plain: boolean, inkIn: boolean, words: MarkWords): ReactNode {
   const [lead, core, trail] = split(part.text);
   if (!core) return part.kind === "ins" ? part.text : null;
   const ink = inkIn ? "g-ink-in" : undefined;
   const node =
     part.kind === "ins" ? (
       <ins className={cx("g-ins", plain && "g-ins--plain", ink)}>
-        <span className="g-sr">Added: </span>
+        <span className="g-sr">{words.added} </span>
         {core}
       </ins>
     ) : (
       <del className={cx("g-del", plain && "g-del--plain", ink)}>
-        <span className="g-sr">Removed: </span>
+        <span className="g-sr">{words.removed} </span>
         {core}
       </del>
     );
@@ -60,7 +76,7 @@ function styled(text: string, style: InlineStyle, stored: boolean | undefined): 
   return node;
 }
 
-function richMark(part: Exclude<RichPart, { kind: "gap" }>, key: number, plain: boolean, inkIn: boolean): ReactNode {
+function richMark(part: Exclude<RichPart, { kind: "gap" }>, key: number, plain: boolean, inkIn: boolean, words: MarkWords): ReactNode {
   const [lead, core, trail] = split(part.text);
   if (!core) return part.kind === "ins" ? <span key={key}>{part.text}</span> : null;
   const ink = inkIn ? "g-ink-in" : undefined;
@@ -68,12 +84,12 @@ function richMark(part: Exclude<RichPart, { kind: "gap" }>, key: number, plain: 
   const node =
     part.kind === "ins" ? (
       <ins className={cx("g-ins", plain && "g-ins--plain", ink)}>
-        <span className="g-sr">Added: </span>
+        <span className="g-sr">{words.added} </span>
         {inner}
       </ins>
     ) : (
       <del className={cx("g-del", plain && "g-del--plain", ink)}>
-        <span className="g-sr">Removed: </span>
+        <span className="g-sr">{words.removed} </span>
         {inner}
       </del>
     );
@@ -87,23 +103,38 @@ function richMark(part: Exclude<RichPart, { kind: "gap" }>, key: number, plain: 
 }
 
 function Gap({ words }: { words: number }) {
+  const intl = useIntl();
   return (
-    <span className="ui-proof__gap" title={`${words} unchanged words`}>
+    <span
+      className="ui-proof__gap"
+      title={intl.formatMessage(
+        // i18n: Tooltip of the “…” that stands for unchanged words left out of a proofed change.
+        { defaultMessage: "{count, plural, one {# unchanged word} other {# unchanged words}}" },
+        { count: words },
+      )}
+    >
       <span aria-hidden="true"> … </span>
-      <span className="g-sr">{`(${words} unchanged words)`}</span>
+      <span className="g-sr">
+        {intl.formatMessage(
+          // i18n: What a screen reader hears for the “…” that stands for unchanged words left out of a proofed change, in brackets.
+          { defaultMessage: "{count, plural, one {(# unchanged word)} other {(# unchanged words)}}" },
+          { count: words },
+        )}
+      </span>
     </span>
   );
 }
 
 /** Text proofed in place: insertions underlined with a caret, deletions struck with a dele, folds as “…”. */
 export function ProofText({ parts, plain = false, inkIn = false, markdown = false, className }: ProofTextProps) {
+  const words = markWords(useIntl());
   if (markdown) {
     return (
       <span className={cx("ui-proof", "ui-proof--rendered", className)}>
         {richParts(parts).map((part, index) => {
           if (part.kind === "gap") return <Gap key={index} words={part.words} />;
           if (part.kind === "same") return <span key={index}>{styled(part.text, part.style, part.stored)}</span>;
-          return richMark(part, index, plain, inkIn);
+          return richMark(part, index, plain, inkIn, words);
         })}
       </span>
     );
@@ -113,7 +144,7 @@ export function ProofText({ parts, plain = false, inkIn = false, markdown = fals
       {parts.map((part, index) => {
         if (part.kind === "same") return <span key={index}>{part.text}</span>;
         if (part.kind === "gap") return <Gap key={index} words={part.words} />;
-        return mark(part, index, plain, inkIn);
+        return mark(part, index, plain, inkIn, words);
       })}
     </span>
   );
