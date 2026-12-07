@@ -6,7 +6,7 @@
 # once every file in it is converted; until then, list the converted files.
 src/features/language
 src/app/TopBar.tsx
-src/features/proof/ProofScreen.tsx
+src/features/proof
 src/screens/site-settings/SiteSettingsScreen.tsx
 src/features/chat
 src/features/deploy

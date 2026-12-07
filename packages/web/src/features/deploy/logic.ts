@@ -340,19 +340,3 @@ export function progressSteps(job: Job | null, intent: SetupIntent): ProgressSte
 export function targetName(targets: DeployTargetInfo[] | undefined, id: string | null | undefined): string {
   return targets?.find((target) => target.id === id)?.name ?? (id === "vercel" ? "Vercel" : "Cloudflare");
 }
-
-/**
- * A site that is online through a host doesn't need a git remote to be live:
- * "saved here, they stay here" would contradict the deploy note under the
- * Publish dialog's result. Only that sentence changes; every other outcome is
- * shown as it is.
- */
-export function onlineOutcome<T extends { kind: string; title: string; body: string }>(outcome: T, online: boolean): T {
-  if (!online || outcome.kind !== "saved-local") return outcome;
-  return {
-    ...outcome,
-    // i18n: Title of the Publish dialog's result on a site that is online: the changes were published. Short.
-    title: currentIntl().formatMessage({ id: "zxclby52", defaultMessage: "Published" }),
-    body: outcome.body.replace(/ This site isn’t set up to send versions to a host, so they stay here\.$/, ""),
-  };
-}

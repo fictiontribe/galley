@@ -13,6 +13,20 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "a4nlzbe8": {
+    "message": "Media",
+    "description": "On Proof, the heading over the changes to images and other media files, and the label over one of them. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "a4s6mjd3": {
+    "message": "Getting the latest…",
+    "description": "The Get the latest button while it brings in the newer versions. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "a5hi8cii": {
     "message": "Publish directly",
     "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
@@ -41,6 +55,20 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "a88r44du": {
+    "message": "{count, plural, one {# detail} other {# details}}",
+    "description": "On Proof, a group of fields' value before or after a change, said as how many details it holds.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "a9a7ec33": {
+    "message": "{status, select, added {(added)} modified {(modified)} other {(deleted)}}",
+    "description": "After a file's path in a scheduled release's list: whether the release adds, edits or deletes it. In parentheses.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "abm7f0kl": {
     "message": "Each time the site goes live or a preview link is made, it’s listed here.",
     "description": "Under “Nothing put online yet.” on the Online screen.",
@@ -62,6 +90,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "actd922x": {
+    "message": "Reschedule release",
+    "description": "Title of the dialog that gives a scheduled release a new time.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "aeggognf": {
     "message": "The sections on the page don’t match this page’s content, so they can’t be told apart for certain. The form’s section list still works: add, move and remove them there.",
     "description": "Under “Sections can’t be arranged on this page.” when the sections drawn don't match the page's content.",
@@ -69,11 +104,39 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "aeh6967f": {
+    "message": "Couldn’t reschedule",
+    "description": "Toast title when giving a scheduled release a new time failed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "afbw57w5": {
     "message": "Live version updated",
     "description": "Toast title after Make live on an earlier upload.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "ahj91e62": {
+    "message": "What goes · {chosen} of {total}",
+    "description": "Heading over the Publish dialog's list of changes to tick. {chosen} is how many are ticked, {total} how many there are.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "ahmpnc6t": {
+    "message": "{count, plural, one {# change will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.} other {# changes will go live {time} ({timeZone}). You can reschedule, publish early, or put them back in Proof any time.}}",
+    "description": "In the Publish dialog under “Scheduled.”. {count} is how many changes the release holds; {time} is the day and time it publishes, in the viewer's own format (for example “Tue, Dec 2, 9:00 AM”); {timeZone} is the time zone's name (for example “Europe/London”).",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "aip5ns8j": {
+    "message": "Put back in Proof",
+    "description": "Toast title after a scheduled release was cancelled and its changes went back to waiting in Proof.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "aj09qi1p": {
@@ -111,6 +174,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "ap44urmh": {
+    "message": "Edited",
+    "description": "Chip on a row of Proof's list of changes: the page or file was edited since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
   "apqsl5v2": {
     "message": "Done",
     "description": "Button that closes the setup dialog once the site is online or the preview link works. Short.",
@@ -139,11 +209,25 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "avka468v": {
+    "message": "{name}: {summary}",
+    "description": "Under the Publish dialog's title when one change waits. {name} is the page or file's name; {summary} is what changed, in the server's words, starting lower case (“changed the eyebrow.”).",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "avs4z9ff": {
     "message": "Put this site online",
     "description": "Button on the Online screen that opens the guided setup for choosing a host.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "axcccjw9": {
+    "message": "What changed, in a few words",
+    "description": "Placeholder of the Publish dialog's note field.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "azdzir0k": {
@@ -188,6 +272,13 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "b3hfava1": {
+    "message": "A developer can change those, or set this site’s own author in {link}.",
+    "description": "Publish dialog small print, after “Recorded as … from the site’s own version settings.” Those settings are the repository's, outside Galley. {link} is a link to the place to set the site's own author (“Site settings › Connections”).",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
   "b3onqtt4": {
     "message": "The preview stopped",
     "description": "Heading in the preview pane when the site's preview (its own dev server) stopped with an error.",
@@ -195,11 +286,25 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "b3v22e0x": {
+    "message": "Published",
+    "description": "Toast or dialog heading after a publish went live. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "b52m86x0": {
     "message": "Online settings",
     "description": "The note saved with the version that publishes a site's online settings; it shows in Version history. Online is the screen where the site's host and address are set.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "b5d844ps": {
+    "message": "{plugin} will stop this publish",
+    "description": "Heading of the plugin warnings in the Publish dialog when a plugin's check would refuse the publish. {plugin} is the plugin's name.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "b8foug9c": {
@@ -216,11 +321,32 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "bfktc4hf": {
+    "message": "Added at {position}",
+    "description": "On Proof, the chip beside a section or card added to a list. {position} is its place in the list, counted from 1. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "bgajctto": {
+    "message": "This takes back “{note}” from {when}. It adds a new version on top, so Version history keeps everything — and you can undo the undo.",
+    "description": "Body of the Undo this publish dialog. {note} is the version's note, as written; {when} is its date and time (“12 Mar, 14:05”), always a date.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bgw7b8f1": {
+    "message": "Recorded as {name} ({email}), from the site’s own version settings.",
+    "description": "Publish dialog small print: the version is recorded under the author set in the site's repository (outside Galley). {name} and {email} are that author's.",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "bhv9lu5h": {
@@ -237,11 +363,32 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "bju8fq0t": {
+    "message": "What changed",
+    "description": "Tab on Proof showing one change in plain words: fields, text and images before and after. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
+  "bl3n0081": {
+    "message": "Scheduled",
+    "description": "Small label over the list of scheduled releases on Proof. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "bmrl0274": {
     "message": "Undoing",
     "description": "The Undo button under a chat reply while it works.",
     "files": [
       "src/features/chat/MessageView.tsx"
+    ]
+  },
+  "bmu52yu9": {
+    "message": "{name} comes back as it was when it was last published.",
+    "description": "Body of the dialog on Proof that brings back a deleted file. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "bnjxs883": {
@@ -279,6 +426,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "brtldhgt": {
+    "message": "It reads as it does on the live site again. The fields keep their edits.",
+    "description": "Toast body under “Put back the main text”. The fields are the page's other fields, which stay edited.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "bs2t13am": {
     "message": "Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.",
     "description": "Under the Addresses heading in Site settings. Staging is a test copy of the site; Proof lists changes waiting to be published.",
@@ -286,11 +440,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "bstaqcso": {
+    "message": "Sent for review",
+    "description": "Toast title when an undo was sent to a developer for review instead of going live.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "bt72d4zu": {
     "message": "Where the site lives",
     "description": "Screen reader name of the list of hosts (Cloudflare, Vercel) to put the site on.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "btbe0zzs": {
+    "message": "Discarded changes to {name}",
+    "description": "Toast after discarding one file's changes on Proof. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
     ]
   },
   "buli0nmm": {
@@ -305,6 +473,20 @@
     "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "bxqcsbph": {
+    "message": "Set your name in {link}.",
+    "description": "Publish dialog small print when no publishing name is set yet. {link} is a link to App settings (“App settings”).",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
+  "bxs1bzz7": {
+    "message": "{count, plural, one {Schedule # change} other {Schedule # changes}}",
+    "description": "Main button of the Publish dialog once Schedule… is chosen. {count} is how many changes are ticked. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "byu1ukb9": {
@@ -335,6 +517,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "c3qwdtxz": {
+    "message": "Discard",
+    "description": "Confirm button of the dialog on Proof that throws away a new page or file. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "c43p9b3q": {
     "message": "Page width",
     "description": "Screen reader name of the preview's Desktop / Tablet / Phone switch.",
@@ -349,11 +538,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "c4usgr6k": {
+    "message": "Published",
+    "description": "Toast title after Publish now on a scheduled release went live.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "c7g43m8g": {
     "message": "{count, plural, other {# unread}}",
     "description": "Chip on a site: form submissions not read yet, counted.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "c7wc7ja6": {
+    "message": "Put back",
+    "description": "Button on a deleted file's row in Proof that brings it back (after a confirmation). Short.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
     ]
   },
   "c8w92s83": {
@@ -412,6 +615,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "cf435kr2": {
+    "message": "This image can’t be shown here.",
+    "description": "On Proof, in place of an image that couldn't be loaded.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "chgxspc0": {
     "message": "Media",
     "description": "Site settings section about where new images are kept.",
@@ -440,6 +650,27 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "cmn5p90y": {
+    "message": "Discard {name}?",
+    "description": "Title of the dialog on Proof that throws away a page or file added since the last publish. {name} is its name.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "cnlxz3jt": {
+    "message": "Recorded as {name} ({email}), from your account.",
+    "description": "Publish dialog small print: the version is recorded under the signed-in person's account. {name} and {email} are theirs.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
+  "cnrlwf83": {
+    "message": "New",
+    "description": "Chip beside a change's name on Proof: the page or file is new since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
   "crg11fie": {
     "message": "Live site",
     "description": "Site settings field: the address of the published site.",
@@ -461,6 +692,20 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "cu1zjrby": {
+    "message": "Couldn’t get the latest versions",
+    "description": "Heading in the Publish dialog when Get the latest failed. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "cun6ebjg": {
+    "message": "{count, plural, one {# new} other {# new}}",
+    "description": "On Site home, one part of the list of what is waiting to be published: pages or files added. Lower case.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "cwgltsxm": {
     "message": "Copy the {type} value",
     "description": "Screen reader name and tooltip of the copy button on a DNS record. {type} is the record's type (CNAME, TXT).",
@@ -473,6 +718,13 @@
     "description": "Button in the click-to-edit popover that saves the edited text. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "d277klxm": {
+    "message": "Try again",
+    "description": "Button in the Publish dialog after a failure: back to the form to try again. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "d3wl8ahs": {
@@ -531,11 +783,25 @@
       "src/features/preview/PreviewStage.tsx"
     ]
   },
+  "d9i30hcj": {
+    "message": "Remove",
+    "description": "Button on an unused upload on Proof that deletes it from the media store for good. Short.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
   "d9le4hzx": {
     "message": "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
     "description": "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "db1c7r2j": {
+    "message": "Nothing to send",
+    "description": "Toast or dialog heading after Send now, when every published version had already reached the site's host. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "dckbzufa": {
@@ -550,6 +816,13 @@
     "description": "Under “This page isn’t in the preview.” in the Arrange panel.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "de9cz62r": {
+    "message": "Published",
+    "description": "Toast or dialog heading after a publish on a site that is online through a deploy host (it goes live from here). No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "dfngflbq": {
@@ -578,6 +851,20 @@
     "description": "Three page names in a sentence after an undo in chat (\"Undone, except Home, Pricing and About.\").",
     "files": [
       "src/features/chat/undone.ts"
+    ]
+  },
+  "dmtvip1t": {
+    "message": "Recorded as {name} ({email}), this editor’s publishing name.",
+    "description": "Publish dialog small print on a server install: who the version is recorded as. {name} and {email} are the publishing name and address; this editor is this Galley app.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
+  "dq4dcnp6": {
+    "message": "{reason} Nothing was changed.",
+    "description": "Toast body under “Couldn’t undo this publish”. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
   "dqdrmjwq": {
@@ -636,11 +923,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "dxmgsizw": {
+    "message": "<strong>{plugin}</strong> stops this publish — {message}",
+    "description": "An item in the issues box on Proof: a plugin's check that refuses the publish. {plugin} is the plugin's name (shown bold), {message} its reason, in the plugin's own words.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
   "dydiqyb3": {
     "message": "Open",
     "description": "Toast button that opens the preview link or live site in a new tab. Short.",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "dyhdohoi": {
+    "message": "{count, plural, one {# file} other {# files}}",
+    "description": "Button on a scheduled release that shows or hides its files: how many it holds.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "e196yyzn": {
@@ -692,6 +993,20 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "ebdc334n": {
+    "message": "This removes your unpublished edits to {name}. What’s already published stays as it is.",
+    "description": "Body of the dialog on Proof that throws away the unpublished changes to one page or file. {name} is its name.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "ec79aow0": {
+    "message": "Source",
+    "description": "Tab on Proof showing the file's changed lines (for people who read code). Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
   "ecx1821p": {
     "message": "Your account can't undo this reply: it changed the site's code and templates (build mode). Ask an owner or an editor of this editor.",
     "description": "Under a chat reply made in build mode, in place of Undo, for someone whose role may not use build mode. The same words as the server's refusal. Owner and editor are roles; this editor is this Galley app.",
@@ -720,11 +1035,32 @@
       "src/features/preview/EditAssist.tsx"
     ]
   },
+  "egkqwn1f": {
+    "message": "Nothing to put back",
+    "description": "Toast title after Put back on a page's main text on Proof, when nothing differed.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "eglo74ug": {
     "message": "No section types match “{query}”.",
     "description": "In the palette of section types when the search finds none. {query} is what was typed.",
     "files": [
       "src/features/builder/PaletteList.tsx"
+    ]
+  },
+  "eh4buq5s": {
+    "message": "{where, select, images {In Cloudflare Images} both {In the bucket and Cloudflare Images} other {In the bucket}}",
+    "description": "Heading on Proof over files uploaded to the media store since the last publish. {where} is images when they are kept in Cloudflare Images, both when some are there and some in the site's bucket (storage), other when they are all in the bucket.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
+  "ehnadtqe": {
+    "message": "Show all",
+    "description": "Link button on Proof that unfolds a long value shown in part. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "ehxr0q6r": {
@@ -776,6 +1112,13 @@
       "src/features/preview/clickToEdit.ts"
     ]
   },
+  "eky6dx3y": {
+    "message": "View request",
+    "description": "Toast button that opens the review request (on the code host) in a new tab. Short.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "eld93rjn": {
     "message": "Couldn’t start the preview",
     "description": "Toast title when the site's preview (its own dev server) fails to start.",
@@ -804,6 +1147,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "em0x8bcx": {
+    "message": "Publish undone",
+    "description": "Toast title after a publish was undone.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "embtvsqg": {
     "message": "Rename this chat…",
     "description": "Item in the chat panel's conversations menu.",
@@ -818,11 +1168,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "enqn3e92": {
+    "message": "Sending…",
+    "description": "The Try sending again button in the Publish dialog while it sends. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "ep8cimq4": {
     "message": "Couldn’t open this chat",
     "description": "Error in the chat panel when a conversation can't be loaded.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "epoaz8g9": {
+    "message": "No",
+    "description": "On Proof, the value of a switched-off yes/no field, before or after a change.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "epvm7nnr": {
@@ -832,11 +1196,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "eqyodmvx": {
+    "message": "Undo",
+    "description": "Button in the toast after publishing: asks to undo that publish. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "ereftd52": {
     "message": "Preview ready",
     "description": "Toast title when a preview link is ready. Short.",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "es5vit97": {
+    "message": "A developer can approve “these changes” before it goes live.",
+    "description": "In the Publish dialog under “Sent for review.”, when the person wrote no note.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "euoralsh": {
@@ -867,6 +1245,20 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "eze2sf7r": {
+    "message": "Suggesting a note…",
+    "description": "Placeholder of the Publish dialog's note field while the assistant suggests one.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "f05euvdn": {
+    "message": "Publishing…",
+    "description": "The Publish now button on a scheduled release while it publishes. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "f1zvz1h9": {
     "message": "Keep going in the background",
     "description": "Button that closes the dialog while the preview link is still being made; making it carries on.",
@@ -879,6 +1271,20 @@
     "description": "Link-style button in the Publish dialog's result that opens the guided setup for choosing a host.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "f3gdwaty": {
+    "message": "Saved, not live yet",
+    "description": "Heading in the Publish dialog when a version was published here but didn't reach the site's host. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "f4pbxb93": {
+    "message": "{count, plural, one {Your # change is recorded here as a new version but didn’t reach the site’s host.} other {Your # changes are recorded here as a new version but didn’t reach the site’s host.}} {reason}",
+    "description": "In the Publish dialog under “Saved, not live yet.”. {count} is how many changes were published; {reason} is why they didn't reach the host, in the server's own words.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "f4xyst78": {
@@ -909,11 +1315,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "f9i74by5": {
+    "message": "{reason} The versions stay saved here, ready to send.",
+    "description": "Under “Couldn’t send” after Send now. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "fabspc00": {
     "message": "Getting ready…",
     "description": "Under the progress steps while putting the site online or making a preview link, before the host reports anything.",
     "files": [
       "src/features/deploy/parts.tsx"
+    ]
+  },
+  "fabw8vqx": {
+    "message": "{count, plural, one {# change is saved as a new version. This site isn’t set up to send versions to a host, so they stay here.} other {# changes are saved as a new version. This site isn’t set up to send versions to a host, so they stay here.}}",
+    "description": "Under “Published on this computer” (or “in this editor”) on a site with no host. {count} is how many changes were published.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "favdsf9i": {
@@ -928,6 +1348,13 @@
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fclshk2o": {
+    "message": "Yes",
+    "description": "On Proof, the value of a switched-on yes/no field, before or after a change.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "fcq0jhn6": {
@@ -993,6 +1420,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "fltpmn5r": {
+    "message": "Couldn’t show the source",
+    "description": "Error on Proof's Source tab when the file's changed lines can't be loaded.",
+    "files": [
+      "src/features/proof/SourceView.tsx"
+    ]
+  },
   "flyc048v": {
     "message": "See version history",
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
@@ -1007,11 +1441,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "frpx98y1": {
+    "message": "How to see this change",
+    "description": "Screen reader name of Proof's tabs that show one change three ways (What changed, On the page, Source).",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
+  "fs0fszoc": {
+    "message": "Couldn’t undo",
+    "description": "Toast title when undoing Put back on a page's main text failed.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "fsone2vf": {
+    "message": "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
+    "description": "In the Publish dialog under “Publishing is paused.”, when the site's repository has versions this copy doesn't have yet.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "ftfnl8zw": {
+    "message": "Everything here already matches the live site.",
+    "description": "Under “Nothing to publish.” in the Publish dialog.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "fw08tppd": {
     "message": "Use a different key",
     "description": "Link-style button beside the saved key: shows the field to paste another one.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "fwauzd45": {
+    "message": "Deleted",
+    "description": "Chip on a row of Proof's list of changes: the page or file was deleted since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
     ]
   },
   "fx42bydg": {
@@ -1028,6 +1497,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "g0cwa2b5": {
+    "message": "What changed shows the image before and after.",
+    "description": "Under “An image has no lines to show.” on Proof's Source tab. What changed is the tab beside it.",
+    "files": [
+      "src/features/proof/SourceView.tsx"
+    ]
+  },
   "g1qmhhul": {
     "message": "Use your own domain…",
     "description": "Button on the Online screen that opens the dialog for putting the site at the person's own domain (www.example.com).",
@@ -1040,6 +1516,13 @@
     "description": "Toast title when the person's own domain started answering for the site. {host} is that domain (www.example.com).",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "g54880y6": {
+    "message": "Couldn’t show the main text",
+    "description": "Error on Proof when a page's main text (before and after) can't be loaded.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "g87xw1pr": {
@@ -1061,6 +1544,13 @@
     "description": "Heading in the Arrange panel when the page's sections can't be arranged on the page. Arrange is the preview's tool for moving sections.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "gcbv35rf": {
+    "message": "Publish time",
+    "description": "Label of the time field when scheduling a release in the Publish dialog. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "gcu1mrvz": {
@@ -1126,11 +1616,32 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "ghihssmd": {
+    "message": "To use another name, set it in {link}.",
+    "description": "Publish dialog small print, after “Recorded as … from this computer’s settings.” {link} is a link to App settings, its You section (“App settings › You”).",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
   "ghyzv4ef": {
     "message": "Address",
     "description": "Label of the field for the person's own domain. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "gip0xkkr": {
+    "message": "Undo this publish?",
+    "description": "Title of the dialog that asks before undoing a publish (from the Publish toast's Undo).",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "gizo0sva": {
+    "message": "App settings",
+    "description": "Link in the Publish dialog's small print to App settings, where the publishing name is set. Screen name.",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "gjttyzit": {
@@ -1161,6 +1672,13 @@
       "src/features/preview/clickToEdit.ts"
     ]
   },
+  "gnbfrogs": {
+    "message": "Try sending again",
+    "description": "Button in the Publish dialog that sends again the versions that didn't reach the site's host. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "gpdufedz": {
     "message": "Your address answers",
     "description": "Title of the own-domain dialog once the domain shows the site over HTTPS.",
@@ -1173,6 +1691,20 @@
     "description": "Chat, a file someone tried to attach is refused. {name} is its file name; {size} and {limit} are sizes such as “12.4 MB”.",
     "files": [
       "src/features/chat/attachments.ts"
+    ]
+  },
+  "gr3ojowe": {
+    "message": "Putting back",
+    "description": "The Put back button on one change on Proof while it works. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "gseppilu": {
+    "message": "{reason} Your changes are safe here.",
+    "description": "In the Publish dialog under “Couldn’t publish.”. {reason} is why, in the server's own words (one or more sentences).",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "gtp38cf2": {
@@ -1217,11 +1749,39 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "h2nd6y4b": {
+    "message": "“{note}” will go live {time}.",
+    "description": "Toast body under “Rescheduled”. {note} is the release's note, as written; {time} is its new day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "h33b5ptp": {
     "message": "Couldn’t make that version live",
     "description": "Toast title when Make live on an earlier upload failed; the reason follows.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "h402rva5": {
+    "message": "Put back",
+    "description": "Button on one change on Proof that undoes it, back to the published version. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "h49gh6us": {
+    "message": "{count, plural, one {# removed} other {# removed}}",
+    "description": "On Site home, one part of the list of what is waiting to be published: pages or files deleted. Lower case.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "h4f59j1j": {
+    "message": "{name} hasn’t been published, so it will be removed. Everything else stays as it is.",
+    "description": "Body of the dialog on Proof that throws away a page or file never published. {name} is its name.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "h4pf5dix": {
@@ -1259,11 +1819,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "hcgv9cw0": {
+    "message": "{reason} Your changes are still here, waiting.",
+    "description": "In the Publish dialog under “Couldn’t send for review.”. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "hggz6n0d": {
+    "message": "Nothing is waiting. Everything here already matches the live site.",
+    "description": "The Publish dialog's body when no change waits.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "hh0hobdg": {
     "message": "Pick a section to add <strong>{place, select, empty {on this page} end {at the end of the page} top {at the top of the page} other {after “{after}”}}</strong>.",
     "description": "In the Arrange panel after a ＋ on the page was pressed; the palette of section types follows. {after} is the label of the section before that place.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "hi0zf5kl": {
+    "message": "Saving…",
+    "description": "The Save new time button while it saves. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "hi1v52gw": {
+    "message": "{name} wasn’t removed",
+    "description": "Toast title on Proof when an upload couldn't be removed from the media store. {name} is the file name.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
     ]
   },
   "hingef7n": {
@@ -1294,11 +1882,53 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "hrr5rmd2": {
+    "message": "This copy now has the newest published versions. Your edits are still here.",
+    "description": "Toast body under “Up to date”. This copy is the site's files where Galley runs.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "hrr6xzg8": {
+    "message": "{count, plural, one {# item moved} other {# items moved}}",
+    "description": "On Site home, one part of the list of what is waiting to be published: sections or cards moved to another place in their list. Lower case.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "htleel7y": {
+    "message": "Version history",
+    "description": "Button in the toast after publishing: opens Version history, the list of published versions. Screen name. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "hvmh78d0": {
+    "message": "{count, plural, one {And # more.} other {And # more.}}",
+    "description": "Under the issues listed on Proof: how many more there are.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
   "hybe94wm": {
     "message": "Drag one onto the page, or pick one and then choose its place.",
     "description": "In the Arrange panel above the palette of section types.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "i1alg95s": {
+    "message": "You can still publish",
+    "description": "Heading of the plugin warnings in the Publish dialog when none stops the publish.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "i1peif8j": {
+    "message": "{count, plural, one {# version published here has reached the site’s host.} other {# versions published here have reached the site’s host.}} The site usually updates within a minute.",
+    "description": "Under “Sent” after Send now. {count} is how many versions were waiting to be sent.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "i38gl5yw": {
@@ -1343,6 +1973,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "ia0hkb18": {
+    "message": "No lines changed.",
+    "description": "Proof's Source tab when the file changed but none of its lines did.",
+    "files": [
+      "src/features/proof/SourceView.tsx"
+    ]
+  },
   "iavxkf6w": {
     "message": "Changes",
     "description": "Screen reader name of the list of changes on Proof (a noun).",
@@ -1378,6 +2015,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "ido55l99": {
+    "message": "Couldn’t send",
+    "description": "Toast or dialog heading when Send now couldn't reach the server. No full stop.",
+    "files": [
+      "src/features/proof/sendNow.ts"
+    ]
+  },
   "iek86mrj": {
     "message": "Put live",
     "description": "Button on the Online screen that puts the newest published version on the live site. Short.",
@@ -1399,6 +2043,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ih94v68m": {
+    "message": "Couldn’t send",
+    "description": "Toast or dialog heading when Send now failed. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "iidky2ow": {
+    "message": "This takes back the publish from {when}. It adds a new version on top, so Version history keeps everything — and you can undo the undo.",
+    "description": "Body of the Undo this publish dialog, for a version with no note. {when} is its date and time (“12 Mar, 14:05”), always a date.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "ijn2d9bm": {
     "message": "Saving",
     "description": "Screen reader name of the spinner beside a section option in the Arrange panel while it saves.",
@@ -1411,6 +2069,48 @@
     "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "imy77zhz": {
+    "message": "{reason} Your changes are safe here.",
+    "description": "In the Publish dialog under “Couldn’t publish.” or “Couldn’t schedule.”. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "ipdwaziq": {
+    "message": "App settings › You",
+    "description": "Link in the Publish dialog's small print to the You section of App settings, where the publishing name is set. Screen names.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
+  "irtkybqo": {
+    "message": "Publishing…",
+    "description": "The Publish dialog's main button while it publishes. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "is9cbie7": {
+    "message": "The page changed since this list was shown. Check the list again, then put it back.",
+    "description": "Toast body when Put back on Proof found the page changed since the list was shown.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "iwjy7zb1": {
+    "message": "Deleted",
+    "description": "Beside a change in the Publish dialog's list: the page or file was deleted. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "ixcgb1c5": {
+    "message": "Not now",
+    "description": "Button that closes the Publish dialog without taking the way on it offers. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "ixe39e3d": {
@@ -1469,6 +2169,20 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "j3gien2j": {
+    "message": "See version history",
+    "description": "Button in the Publish dialog that goes to Version history, the list of published versions. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "j47spdx0": {
+    "message": "Saves the changes as a new version {place, select, hosted {in this editor} other {on this computer}}. This site isn’t set up to send versions to a host.",
+    "description": "In the Publish dialog, what the button does on a site with no host. {place} is hosted when this editor runs on a server, other on a person's own computer.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "j53f8hz4": {
     "message": "This section has no options to switch. Its words and pictures are in Edit content.",
     "description": "In the Arrange panel when the selected section has no options. Edit content is the button above it.",
@@ -1497,11 +2211,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jarz7ouv": {
+    "message": "Couldn’t remove the file",
+    "description": "Toast title on Proof when removing an upload from the media store failed.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
+  "jdv1kvde": {
+    "message": "Added",
+    "description": "On Proof, the chip beside a change: a section, card or field was added (no place in a list to name). Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "jf8xrz0o": {
     "message": "Live at",
     "description": "Small heading above the site's live address once it is online. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "jfejqugh": {
+    "message": "{count, plural, one {# field edited} other {# fields edited}}",
+    "description": "On Site home, one part of the list of what is waiting to be published (“2 fields edited, 1 item moved, 1 new”), lower case.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "jfqsebp0": {
+    "message": "Show the whole text",
+    "description": "Link button on Proof that unfolds a page's main text shown in part. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "jg02hyxk": {
@@ -1518,11 +2260,46 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "jm1wpi9c": {
+    "message": "Move it back to where it is on the live site",
+    "description": "Tooltip of Put back on a moved section or card on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "jn4q6cb4": {
+    "message": "Couldn’t put back {name}",
+    "description": "Toast title when Put back on one change on Proof failed. {name} is the field or section's name as the form shows it (“Hero › Heading”).",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "jnn72bb6": {
+    "message": "Recorded as {name} ({email}), from your app settings.",
+    "description": "Publish dialog small print: the version is recorded under the name set in App settings. {name} and {email} are that name and address.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
   "jnr2dw6j": {
     "message": "That name can’t be used.",
     "description": "Under the project name field when the host refused the name without saying why.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "joxbp098": {
+    "message": "New — everything in it will go live when {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "On Proof, about a page or file added since the last publish. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "jpel37sd": {
+    "message": "Publish now",
+    "description": "Button on a scheduled release that publishes it now instead of at its time. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "jq5uisn2": {
@@ -1537,6 +2314,27 @@
     "description": "How many sites a group on the Sites screen holds, beside its name.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "jr7nn993": {
+    "message": "{where, select, images {{name} removed from Cloudflare Images} both {{name} removed from the bucket and Cloudflare Images} other {{name} removed from the bucket}}",
+    "description": "Toast on Proof after an unused upload was removed for good. {name} is the file name. {where} is images when the site's uploads are kept in Cloudflare Images, both when some are there and some in the site's bucket (storage), other when they are all in the bucket.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
+  "jsatz169": {
+    "message": "{count, plural, one {# problem} other {# problems}}",
+    "description": "Heading of the box on Proof that lists what the site's rules and plugins found, when all of it are problems.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
+  "jsy6nycp": {
+    "message": "Restoring…",
+    "description": "The Put back in Proof button on a scheduled release while its changes go back. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "jtdph8gn": {
@@ -1574,6 +2372,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "jywtqdt2": {
+    "message": "Publish date",
+    "description": "Label of the date field when scheduling a release in the Publish dialog. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "k06dodnf": {
     "message": "Delete this chat…",
     "description": "Item in the chat panel's conversations menu; it asks first.",
@@ -1602,6 +2407,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k89ustbm": {
+    "message": "Publishing…",
+    "description": "Chip on a scheduled release while it publishes. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "k9q4yi40": {
     "message": "A key is saved, ending in {hint}.",
     "description": "In the access key step, when a key for the host is already saved. {hint} is the key's last four characters.",
@@ -1628,6 +2440,20 @@
     "description": "Status bar button beside a failure: shows what went wrong. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "kfl2o6kz": {
+    "message": "It reads as it does on the live site again.",
+    "description": "Toast body after a field or section was put back on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "kg9czt4n": {
+    "message": "New",
+    "description": "Beside a change in the Publish dialog's list: the page or file is new. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "kgtnchiw": {
@@ -1679,6 +2505,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "kpkym468": {
+    "message": "“{note}” is live now.",
+    "description": "Toast body after Publish now on a scheduled release. {note} is the release's note, as written.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "ksd3cwuk": {
     "message": "“{title}” · {when}",
     "description": "Under “Continue your last conversation”: {title} is the conversation's title, {when} how long ago it was active (“5 min ago”, “yesterday”, or a date).",
@@ -1686,11 +2519,25 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "kt7j6hag": {
+    "message": "Up to date",
+    "description": "Toast title after Get the latest brought in newer published versions.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "ktzax8c6": {
     "message": "What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.",
     "description": "Under the Settings file heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kuh2366j": {
+    "message": "Changed order, still at {position}",
+    "description": "On Proof, the line under a section or card whose place number stayed the same while the items around it changed. {position} is its place in the list, counted from 1.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "kv49ozuk": {
@@ -1714,6 +2561,27 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "ky134gxg": {
+    "message": "A developer can approve “{note}” before it goes live.",
+    "description": "In the Publish dialog under “Sent for review.”. {note} is the note the person wrote for Version history.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "kzcn8udi": {
+    "message": "{count, plural, one {Send # change for review?} other {Send # changes for review?}}",
+    "description": "Title of the Publish dialog on a site set to Send for review. {count} is how many changes are ticked.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "kzuqqekf": {
+    "message": "Couldn’t schedule",
+    "description": "Heading in the Publish dialog when scheduling a release failed. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "l02b2clk": {
     "message": "Show this app in",
     "description": "Label of the Language setting in App settings; a language's name follows it in a list.",
@@ -1728,11 +2596,25 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "l2jz456c": {
+    "message": "It sits where it does on the live site again.",
+    "description": "Toast body after a moved section or card was put back in its place on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "l2mvkxmg": {
     "message": "Site settings",
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "l39jcwjt": {
+    "message": "Save new time",
+    "description": "Confirm button of the Reschedule release dialog. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "l4oonrbp": {
@@ -1749,6 +2631,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "l5yrvewl": {
+    "message": "Put back",
+    "description": "Confirm button of the Put back the main text dialog. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "l6spjk1e": {
     "message": "The preview isn’t answering.",
     "description": "Heading in the Arrange panel while the site's preview doesn't answer.",
@@ -1763,11 +2652,32 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "l9li1xet": {
+    "message": "Nothing to publish",
+    "description": "Heading in the Publish dialog when nothing differs from what is published. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "labr9ra2": {
     "message": "Share a preview link",
     "description": "Button in Proof: puts the site, unpublished changes included, at an address of its own to send to someone.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "laqjgrm0": {
+    "message": "Put back the main text",
+    "description": "Toast title after a page's main text was put back to the published one on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "lbdqpvmt": {
+    "message": "Site settings › Connections",
+    "description": "Link in the Publish dialog's small print to the Connections section of Site settings, where the site's own author is set. Screen names.",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "lc9mg49s": {
@@ -1791,6 +2701,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "lcrk66g8": {
+    "message": "Discard",
+    "description": "Button on a row in Proof that throws away that file's unpublished changes (after a confirmation). Short.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
   "ldcsezsv": {
     "message": "Show the site’s error",
     "description": "Button over a page that couldn't be drawn: uncovers the site's own error page underneath.",
@@ -1805,11 +2722,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "lenmc6yo": {
+    "message": "After",
+    "description": "Label over (and alt text of) the changed image, beside the published one, on Proof. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "lffmors5": {
     "message": "Unpublished changes",
     "description": "On the Online screen's history, for a preview link: what it shows.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "lfnlfqa8": {
+    "message": "Failed",
+    "description": "Chip on a scheduled release whose publish failed. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "lfplawo0": {
@@ -1833,6 +2764,27 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "liuijr34": {
+    "message": "Back",
+    "description": "Button in the Publish dialog that leaves scheduling and goes back to publishing now. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "lmpdcc9v": {
+    "message": "Recorded as {name} ({email}), this site’s own author.",
+    "description": "Publish dialog small print: the version is recorded under the author set for this site. {name} and {email} are that author's.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
+  "lmz4rizd": {
+    "message": "Main text",
+    "description": "Small label over a page's main text (its body) on Proof. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "lnloa2ue": {
     "message": "Publishing saves a version here. The site isn’t online yet.",
     "description": "Under Proof's heading when the site has no host to put it online yet.",
@@ -1854,6 +2806,20 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lre857ph": {
+    "message": "Before",
+    "description": "Label over (and alt text of) the published image, beside the changed one, on Proof. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "ls15h1kr": {
+    "message": "You can still publish. These are worth a look first.",
+    "description": "On Proof, under the heading of the issues box, when nothing found stops a publish.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
   "lsdyz28y": {
     "message": "{count, plural, one {# change} other {# changes}}",
     "description": "Chip on a site: changes waiting to be published, counted.",
@@ -1868,11 +2834,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ltn9zwwy": {
+    "message": "Published {place, select, hosted {in this editor} other {on this computer}}",
+    "description": "Toast or dialog heading after a publish on a site with no host: the version is kept where Galley runs. {place} is hosted when this editor runs on a server, other on a person's own computer. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "luke6kb7": {
     "message": "Changes pages, posts and images",
     "description": "Tooltip of the Content option of the chat mode switch.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "luttr09j": {
+    "message": "Change it in {link}.",
+    "description": "Publish dialog small print, after “Recorded as …”. {link} is a link to where the name is set (“App settings › You”, “Site settings › Connections”, “Your account”).",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "lvmrdszi": {
@@ -1945,6 +2925,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "m3igveof": {
+    "message": "Cancel",
+    "description": "Cancel button of the Reschedule release dialog. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "m5igx8gt": {
     "message": "Open Galley Cloud",
     "description": "Button in the chat panel that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
@@ -1978,6 +2965,13 @@
     "description": "Screen reader name of the × on the “Looking at …” chip above the chat's text box.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "mapeibpw": {
+    "message": "The undo is recorded {place, select, hosted {in this editor} other {on this computer}} but didn’t reach the shared copy. {reason}",
+    "description": "Toast body under “Undone here, not live yet”. {place} is hosted when this editor runs on a server, other on a person's own computer. The shared copy is the site's code host. {reason} is why it didn't get there, in the server's own words.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
   "mefer7lh": {
@@ -2029,6 +3023,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "mnpitjac": {
+    "message": "Discard changes",
+    "description": "Confirm button of the dialog on Proof that throws away one file's changes. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "motrfvbe": {
     "message": "Not now",
     "description": "Button that closes the own-domain dialog without changing anything. Short.",
@@ -2036,11 +3037,32 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "mowlfcls": {
+    "message": "Use the published version of the main text",
+    "description": "Tooltip of Put back on a page's main text on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "mpbnlfss": {
     "message": "For Sam: the new pricing section",
     "description": "Sample text in the empty Note field of the Share a preview link dialog. Sam is a sample colleague's name; use a common name in the language.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "mpdrv0v1": {
+    "message": "Show the exact characters that are saved, with their formatting marks",
+    "description": "Tooltip of Show as stored on Proof: shows the text's Markdown marks (*, _, [ ]) as saved.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "mqaueo3k": {
+    "message": "Couldn’t cancel scheduled release",
+    "description": "Toast title when putting a scheduled release back in Proof failed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "mt4vx6f1": {
@@ -2078,11 +3100,32 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "mziax8ew": {
+    "message": "Moved",
+    "description": "On Proof, the chip beside a section or card that moved to another place in its list. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "mzslnqie": {
+    "message": "Discarding…",
+    "description": "The same button while the changes are thrown away. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "n0zeppj4": {
     "message": "Put live",
     "description": "Status bar button beside the line saying the published version isn't live yet: puts it on the live site. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "n1adiloe": {
+    "message": "The publish didn’t finish. Your changes are safe here.",
+    "description": "In the Publish dialog under “Couldn’t publish.”, when there is no reason to give.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "n2j6cd0h": {
@@ -2118,6 +3161,13 @@
     "description": "Screen reader name of the field where a chat conversation is renamed.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "n76s8qs4": {
+    "message": "This change can’t be put back on its own.",
+    "description": "Toast body when one change on Proof can't be undone without others.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "n85csizw": {
@@ -2169,6 +3219,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "nflxxd98": {
+    "message": "Undoing…",
+    "description": "The same button while the undo runs. Short.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "nh8xnf1o": {
     "message": "Untitled",
     "description": "Stands for a chat conversation with no title, in “{title}” below.",
@@ -2181,6 +3238,13 @@
     "description": "Button beside the newest version in Version history: puts it on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "nicq5lvc": {
+    "message": "Discard {name}",
+    "description": "Screen reader name of the Discard button on a row in Proof. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
     ]
   },
   "nnrkyn4o": {
@@ -2225,11 +3289,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "nw9n2ees": {
+    "message": "Couldn’t put back the main text",
+    "description": "Error heading in the Put back the main text dialog when it failed.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "nwmu0zvl": {
     "message": "Lowercase letters, digits and dashes.",
     "description": "Under the project name field, before the name is checked with the host: the characters a name may have.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "nx4c9cah": {
+    "message": "Deleted",
+    "description": "Chip beside a change's name on Proof: the page or file was deleted since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
     ]
   },
   "nxvaspje": {
@@ -2295,6 +3373,13 @@
       "src/features/builder/model.ts"
     ]
   },
+  "ob5eksqu": {
+    "message": "Recorded as {name} ({email}), from {place, select, hosted {the server’s} other {this computer’s}} settings.",
+    "description": "Publish dialog small print: the version is recorded under the name set on the machine Galley runs on. {name} and {email} are that name and address. {place} is hosted when this editor runs on a server, other on a person's own computer.",
+    "files": [
+      "src/features/proof/authorLine.ts"
+    ]
+  },
   "ob68l7bi": {
     "message": "Live site · production",
     "description": "Caption over the live site's page in the side-by-side preview, when it shows the site's production address. Short.",
@@ -2314,6 +3399,20 @@
     "description": "Question above the list of the host's accounts the key can use. {noun} is team on Vercel, account on Cloudflare.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ocx0i5id": {
+    "message": "Put back in Proof",
+    "description": "Button on a scheduled release that cancels it and puts its changes back to waiting in Proof. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "od5z3d6l": {
+    "message": "Put back {name}?",
+    "description": "Title of the dialog on Proof that brings back a file deleted since the last publish. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "ogwvm4lf": {
@@ -2351,6 +3450,27 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "ojrhsktt": {
+    "message": "Removed from {position}",
+    "description": "On Proof, the chip beside a section or card taken out of a list. {position} is the place it had, counted from 1. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "ojt1g5dy": {
+    "message": "Put back",
+    "description": "Confirm button of the dialog on Proof that brings back a deleted file. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "ojzro3jf": {
+    "message": "{summary} The Source view shows each line.",
+    "description": "On Proof, about a changed file with nothing to show in words. {summary} is what changed, in the server's words (a sentence). Source is the tab beside it.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "ok5m3y99": {
     "message": "It’s free. {host} gives the address after the first upload.",
     "description": "Under the project name field when the name is free. {host} is Cloudflare or Vercel.",
@@ -2370,6 +3490,13 @@
     "description": "Badge on the Online screen's history: this upload is what the live site shows. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "or8qj86o": {
+    "message": "Moved from {from} to {to}",
+    "description": "On Proof, the line under a section or card that moved. {from} and {to} are its old and new places in the list, counted from 1.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "otd0fjqc": {
@@ -2407,6 +3534,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "oyf8lb5s": {
+    "message": "Putting back…",
+    "description": "The same button while it works. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "oyocb8pi": {
     "message": "Check",
     "description": "Main button of the own-domain dialog: checks the typed domain with the host and shows the plan. Short.",
@@ -2421,11 +3555,46 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "p06p78en": {
+    "message": "On the page",
+    "description": "Tab on Proof showing the changed page in the preview, beside the live site. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
   "p0hn6oav": {
     "message": "Where the site lives on the internet. What’s live is what an editor or owner has published.",
     "description": "Under the Online screen's heading, for a Contributor (who may not publish). Editor and owner are roles.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "p0jqnxhd": {
+    "message": "Scheduled",
+    "description": "Chip on a scheduled release waiting for its time. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "p0mxptn2": {
+    "message": "{plugin} will stop this publish until it’s fixed.",
+    "description": "On Proof, under the heading of the issues box, when a plugin's check would refuse the publish. {plugin} is the plugin's name.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
+  "p25qnkhi": {
+    "message": "“{note}” is back in Proof as pending changes.",
+    "description": "Toast body under “Put back in Proof”. {note} is the release's note, as written.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "p2z432i3": {
+    "message": "Couldn’t put back the main text",
+    "description": "Toast title when putting a page's main text back on Proof failed.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "p41o91fa": {
@@ -2449,11 +3618,25 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "p60gmwx8": {
+    "message": "Couldn’t publish scheduled release",
+    "description": "Toast title on Proof when Publish now on a scheduled release failed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "p68kyo7r": {
     "message": "The site’s online settings are a change waiting in Proof",
     "description": "Heading at the end of putting a site online: its online settings (host, address) were saved as a change in Proof, the screen of changes waiting to be published.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "p7p46uiy": {
+    "message": "After:",
+    "description": "Read by screen readers before a field's new value on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "p97plfhh": {
@@ -2463,6 +3646,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "passticf": {
+    "message": "Keep editing",
+    "description": "Cancel button of the Put back the main text dialog: keeps the edits. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "pbggcld9": {
+    "message": "Put back {name}",
+    "description": "Screen reader name of the Put back button on a deleted file's row in Proof. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
   "pbrbpva9": {
     "message": "Recommended",
     "description": "Badge beside the host Galley suggests for putting the site online. Short.",
@@ -2470,11 +3667,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "pbxe9sj1": {
+    "message": "The site is back to how it was before {when}. That undo is now in Version history too.",
+    "description": "Toast body under “Publish undone”. {when} is the date and time of the version that was undone (“12 Mar, 14:05”), always a date.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "pfla5m1i": {
     "message": "Couldn’t publish the settings",
     "description": "Title when publishing the online settings at the end of putting a site online failed.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "pfqlm68w": {
+    "message": "Before:",
+    "description": "Read by screen readers before a field's published value on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "pfucl4o0": {
@@ -2491,6 +3702,41 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "pgvwzzp9": {
+    "message": "{kind} · “{name}”",
+    "description": "On Proof, a section or list item before or after a change: {kind} is its type as the site names it (“Hero”, “FAQ”), {name} its heading or title, as written.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "phrgx0g5": {
+    "message": "Publishing is paused",
+    "description": "Heading in the Publish dialog when the site's repository has newer versions, so nothing was published. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "phx2jpgn": {
+    "message": "The versions published here have reached the site’s host. The site usually updates within a minute.",
+    "description": "Under “Sent” after Send now, when how many versions were waiting isn't known.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "pi3el2nx": {
+    "message": "Only the file’s details changed, such as its line endings.",
+    "description": "Under “No lines changed.” on Proof's Source tab.",
+    "files": [
+      "src/features/proof/SourceView.tsx"
+    ]
+  },
+  "pj7arf8j": {
+    "message": "Deploy automatically after publishing",
+    "description": "Checkbox when scheduling in the Publish dialog, on a site with a host: also put the release live.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "pjbc3yjc": {
     "message": "This page couldn’t be drawn.",
     "description": "Heading over a page whose own code failed to render it, in the preview and the Arrange panel.",
@@ -2505,6 +3751,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "pktczepc": {
+    "message": "Discard the changes to {name}?",
+    "description": "Title of the dialog on Proof that throws away the unpublished changes to one page or file. {name} is its name.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "plfsnsgl": {
     "message": "Put live",
     "description": "Link-style button in the Publish dialog's result: puts the published version on the live site. Short.",
@@ -2517,6 +3770,20 @@
     "description": "Heading over the selected section's options (its switches and short choices) in the Arrange panel. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "pmtow2s3": {
+    "message": "Put back {name}",
+    "description": "Toast title after Put back on one change on Proof. {name} is the field or section's name as the form shows it (“Hero › Heading”).",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "ponhqtmy": {
+    "message": "{reason} The versions stay saved here.",
+    "description": "Under “Couldn’t send” when Send now failed. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "pqkzimqj": {
@@ -2540,6 +3807,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "psat4kjt": {
+    "message": "Goes live {time} · {timeZone}",
+    "description": "Under the date and time fields of the Reschedule release dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "ptwl51cx": {
     "message": "Not now",
     "description": "Button that closes the setup dialog at its first step. Short.",
@@ -2547,11 +3821,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "pucrkzbw": {
+    "message": "None",
+    "description": "On Proof, the value of an empty list field, before or after a change.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "pukqjxxi": {
     "message": "Optional. Who it’s for, or what to check — kept with the preview.",
     "description": "Under the Note field of the Share a preview link dialog.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "punzkhdl": {
+    "message": "Show emphasis and links as they appear on the page",
+    "description": "Tooltip of Show as it reads on Proof: shows text with its bold, italics and links rendered.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "pydgfnsx": {
@@ -2568,6 +3856,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "q0ktfg4c": {
+    "message": "Put back",
+    "description": "Button on Proof that puts a page's main text back to the published one. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "q3q9eisz": {
     "message": "Proof can show your changes beside what visitors see now. Use this address for that.",
     "description": "Under “Compare against the live site?”. Proof is the screen of changes waiting to be published.",
@@ -2575,11 +3870,39 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "q3wjzkgx": {
+    "message": "Removed",
+    "description": "Label over (and alt text of) an image deleted since the last publish, on Proof. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "q48ziwv1": {
     "message": "Try again",
     "description": "Button after a failure in the setup dialog: starts again. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "q4ktyxnk": {
+    "message": "Removed",
+    "description": "On Proof, the chip beside a change: a section, card or field was taken out (no place in a list to name). Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "q4qz11v6": {
+    "message": "The text already matches the published version.",
+    "description": "Toast body under “Nothing to put back”.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "q614ixy6": {
+    "message": "Choose a date and time in the future.",
+    "description": "Under the date and time fields of the Reschedule release dialog, when the chosen time has passed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "q6cmuxco": {
@@ -2596,11 +3919,32 @@
       "src/features/chat/attachments.ts"
     ]
   },
+  "q7c89thp": {
+    "message": "New",
+    "description": "Chip on a row of Proof's list of changes: the page or file is new since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
   "q7mvz48d": {
     "message": "Do it by hand",
     "description": "Expander with the steps for making the host's access key without the pre-filled page.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "q8iwuw2m": {
+    "message": "Show all",
+    "description": "Link button on Proof that unfolds a long changed text shown in part. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "q9eso48t": {
+    "message": "Done",
+    "description": "Button that closes the Publish dialog once it is done. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "qa25gbjl": {
@@ -2624,6 +3968,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "qcpc9ndz": {
+    "message": "“{name}”",
+    "description": "On Proof, a list item before or after a change, by its heading or title as written ({name}), in quotation marks.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "qemg2h9w": {
     "message": "your own address",
     "description": "After the person's own domain on the Online screen (“www.example.com · your own address”).",
@@ -2636,6 +3987,13 @@
     "description": "Screen reader name of the chat panel's conversations menu.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "qfoh8jmq": {
+    "message": "Couldn’t undo this publish",
+    "description": "Toast title when undoing a publish failed.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
   "qgjgg20c": {
@@ -2659,6 +4017,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "qhg3d5rw": {
+    "message": "Show as it reads",
+    "description": "Toggle button on Proof that shows a changed text as it reads on the page. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "qiodoqa0": {
     "message": "Open site settings",
     "description": "Button under “The preview stopped” that opens Site settings at its Preview section.",
@@ -2680,11 +4045,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qn9prmdu": {
+    "message": "Undo this publish",
+    "description": "Confirm button of the Undo this publish dialog. Short.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "qpe77usb": {
     "message": "Show the form",
     "description": "Button over a page that couldn't be drawn: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "qqj7jw8u": {
+    "message": "Content",
+    "description": "On Proof, the heading over the changes to pages and entries, and the label over one of them. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "qs6tyz9g": {
+    "message": "View request",
+    "description": "Link button in the Publish dialog that opens the review request (on the code host) in a new tab. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "qs7x1j58": {
@@ -2743,6 +4129,20 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "r1v46ye2": {
+    "message": "Technical details",
+    "description": "Disclosure in the Publish dialog that shows the technical reason a publish or send failed.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "r24x99h7": {
+    "message": "{count, plural, one {Publish # change} other {Publish # changes}}",
+    "description": "Main button of the Publish dialog. {count} is how many changes are ticked. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "r2f685i6": {
     "message": "Couldn’t use that address",
     "description": "Toast title when setting up the person's own domain for the site failed.",
@@ -2762,6 +4162,20 @@
     "description": "Heading when Put live finds no published version to put on the live site. Above the explanation.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "r62xhi6j": {
+    "message": "Empty",
+    "description": "On Proof, a field's value before or after a change when it has none.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "r6z7kify": {
+    "message": "The publish didn’t finish.",
+    "description": "Toast body under “Couldn’t publish scheduled release”, when there is no reason to give.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "rbgtb74u": {
@@ -2806,6 +4220,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "rk72ywy5": {
+    "message": "{name} is back",
+    "description": "Toast after putting back a deleted file on Proof. {name} is the page or file's name.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
   "rli5gfp1": {
     "message": "Choose where <strong>{name}</strong> goes: press a ＋ line on the page, or:",
     "description": "In the Arrange panel after a section type is picked; buttons follow. {name} is the section type (“Hero”). ＋ is the add line drawn between sections on the page.",
@@ -2839,6 +4260,13 @@
     "description": "Error title when putting the site online is already under way.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "rr0hlzxz": {
+    "message": "Use the published version of this field",
+    "description": "Tooltip of Put back on a changed field on Proof.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "rtaiw100": {
@@ -2939,6 +4367,13 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "s6rngeno": {
+    "message": "Scheduling…",
+    "description": "The Publish dialog's main button while it schedules. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "saetcxnp": {
     "message": "Preparing the preview…",
     "description": "Heading in the preview pane while the site's packages are installed, before its preview starts.",
@@ -2967,11 +4402,25 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "sbqg8d5l": {
+    "message": "Edited",
+    "description": "Beside a change in the Publish dialog's list: the page or file was edited. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "sdirnsi5": {
     "message": "No live site to compare with.",
     "description": "Heading where the live site would show in the preview, when the site has no live or staging address set.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "sdnb9l2n": {
+    "message": "Publish time",
+    "description": "Label of the time field in the Reschedule release dialog. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "sfzgpdo5": {
@@ -3009,6 +4458,13 @@
       "src/features/preview/clickToEdit.ts"
     ]
   },
+  "sk023402": {
+    "message": "Choose a date and time in the future.",
+    "description": "Under the date and time fields when scheduling in the Publish dialog, when the chosen time has passed.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "sk2cr0zj": {
     "message": "When someone presses Publish",
     "description": "Heading of the publishing choice in Site settings. Publish is the button's name (glossary term).",
@@ -3023,11 +4479,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sko0l4zx": {
+    "message": "A developer can approve the undo before it goes live.",
+    "description": "Toast body under “Sent for review” after undoing a publish.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "sl86vu5b": {
     "message": "Keep it",
     "description": "Cancel button of the dialog asking before the site stops using an own domain. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "smp5ue4p": {
+    "message": "Recorded as {name}.",
+    "description": "Publish dialog small print when no publishing name is set: {name} is the placeholder name versions get (“Site editor”).",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "sriep97s": {
@@ -3044,6 +4514,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "stnxejpq": {
+    "message": "Publishes straight away: the changes go live on the site. You can undo it from Version history.",
+    "description": "In the Publish dialog, what the button does on a site that publishes directly.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "stpzqtqb": {
     "message": "Change the name",
     "description": "Button after a failure that goes back to the project name step. Short.",
@@ -3058,11 +4535,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "syh3gac1": {
+    "message": "Goes live {time} · {timeZone}",
+    "description": "Under the date and time fields when scheduling in the Publish dialog. {time} is the chosen day and time in the viewer's own format, for example “Tue, Dec 2, 9:00 AM”; {timeZone} is the time zone's name, for example “Europe/London”.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "t06ioc9t": {
     "message": "Open site settings",
     "description": "Button under “No live site to compare with.” that opens Site settings.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "t1eq2w9v": {
+    "message": "Sent",
+    "description": "Toast or dialog heading after Send now got published versions to the site's host. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "t4f32rux": {
@@ -3091,6 +4582,13 @@
     "description": "Error under the preview's address field when the address typed isn't a page of this site. {example} is a sample path, /about/.",
     "files": [
       "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "t6unxdug": {
+    "message": "The file changed. The Source view shows each line.",
+    "description": "On Proof, about a changed file with nothing to show in words. Source is the tab beside it.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "t7ahecc8": {
@@ -3156,6 +4654,27 @@
       "src/app/language.ts"
     ]
   },
+  "tfkqiwbn": {
+    "message": "Sends the changes for review. A developer approves them before they go live.",
+    "description": "In the Publish dialog, what the button does on a site set to Send for review.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "tfujmely": {
+    "message": "Send now",
+    "description": "Toast button that sends versions not yet at the site's host. Short.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "tipmomsg": {
+    "message": "Couldn’t undo this publish",
+    "description": "Error heading in the Undo this publish dialog when the undo failed.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "tjzns2jp": {
     "message": "This text is part of the site’s design.",
     "description": "Heading of the click-to-edit popover when the clicked text is written into the site's code, not its content.",
@@ -3177,6 +4696,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "tm1muc3j": {
+    "message": "Couldn’t send",
+    "description": "Toast or dialog heading when Send now didn't get the published versions to the site's host. No full stop.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "tnygdtfg": {
     "message": "Reading the page",
     "description": "Shown in chat while the assistant starts on a request, before its first step.",
@@ -3196,6 +4722,13 @@
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section was moved, removed or copied here; an Undo button follows. {what} names that change, in words the form's list actions write, such as moving “Hero”.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "toirkr6j": {
+    "message": "Show as stored",
+    "description": "Toggle button on Proof that shows a changed text's exact saved characters, formatting marks included. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "tqyzcpgp": {
@@ -3233,6 +4766,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "u5rpqiku": {
+    "message": "The undo didn’t go through. Nothing was changed.",
+    "description": "Toast body under “Couldn’t undo this publish”, when there is no reason to give.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
   "u5x6u2vz": {
     "message": "Use build mode",
     "description": "Confirm button of the Build mode dialog.",
@@ -3247,11 +4787,39 @@
       "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
+  "u6i3kc0n": {
+    "message": "Not used by any page",
+    "description": "Chip on an upload on Proof: no page uses the file, so it can be removed. Short.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
   "u7b2i93q": {
     "message": "Review in Proof",
     "description": "Button under a chat reply that opens Proof (the screen of changes waiting to be published) at the pages an undo left.",
     "files": [
       "src/features/chat/MessageView.tsx"
+    ]
+  },
+  "u7ecju3g": {
+    "message": "Used on a page",
+    "description": "Chip on an upload on Proof: a page uses the file. Short.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
+  "u8vx41wy": {
+    "message": "Send for review",
+    "description": "Main button of the Publish dialog on a site set to send changes to a developer for review. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "u91y3k7t": {
+    "message": "Undo",
+    "description": "Toast button that brings back the main text as it was before Put back. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "u954twao": {
@@ -3280,6 +4848,13 @@
     "description": "The Discard all dialog's button while the changes are being thrown away.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "ub4mp9j8": {
+    "message": "{count, plural, one {# thing to check} other {# things to check}}",
+    "description": "Heading of the box on Proof that lists what the site's rules and plugins found, when all of it is worth a look (nothing that stops a publish).",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
     ]
   },
   "udll9tvp": {
@@ -3338,6 +4913,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "uq5f7xyy": {
+    "message": "Only spacing or line breaks changed.",
+    "description": "On Proof, in place of a page's main text when only its spacing or line breaks differ.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "uqmomm2u": {
     "message": "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}",
     "description": "Tooltip of the chip counting published versions not yet online.",
@@ -3352,11 +4934,32 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "utzs3wjq": {
+    "message": "Moved",
+    "description": "On Proof, the line under a section or card that moved, when its old and new places aren't known.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "uw6sf5fb": {
+    "message": "Open in editor",
+    "description": "Button on Proof that opens the changed page in the editor. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
+    ]
+  },
   "uwgyyw10": {
     "message": "Show the Arrange panel",
     "description": "Tooltip of the button that opens the folded Arrange panel.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "uxwy600s": {
+    "message": "{count, plural, one {# scheduled release} other {# scheduled releases}}",
+    "description": "Heading of the list of scheduled releases on Proof: how many there are.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "uywml4a4": {
@@ -3387,6 +4990,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v5q806yv": {
+    "message": "Held safely outside your draft until their publish time arrives.",
+    "description": "Beside the heading of the scheduled releases on Proof. The draft is the changes not yet published.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "v5sfczb8": {
+    "message": "Rescheduled",
+    "description": "Toast title after a scheduled release got a new time.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
   "v645m39r": {
     "message": "Saving…",
     "description": "The Save button of the click-to-edit popover while it saves. Short.",
@@ -3415,6 +5032,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vcyvjy1e": {
+    "message": "{count, plural, one {Publish # change?} other {Publish # changes?}}",
+    "description": "Title of the Publish dialog. {count} is how many changes are ticked.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "vdoaiior": {
     "message": "Every change lands here before anything goes live. Edit a field, click text on the page, or ask in chat.",
     "description": "Proof's empty state on a site with no published version yet. Chat is the assistant's panel.",
@@ -3434,6 +5058,13 @@
     "description": "Button on an upload in the Online screen's history: opens its address in a new tab. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "vhhfrj4r": {
+    "message": "A page uses it now. Take it out of the page first.",
+    "description": "Toast body under “… wasn’t removed”: a page started using the file.",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
     ]
   },
   "viqswhnl": {
@@ -3471,6 +5102,20 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "vmtlfgfr": {
+    "message": "Sent for review",
+    "description": "Heading in the Publish dialog after Send for review sent the changes to a developer. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "vmums45h": {
+    "message": "Code & settings",
+    "description": "On Proof, the heading over the changes to the site's code and settings files, and the label over one of them. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "vmurm15v": {
     "message": "One DNS record to go",
     "description": "Title of the own-domain dialog when the person still has to create one DNS record at their DNS provider.",
@@ -3506,6 +5151,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "vtru1zdw": {
+    "message": "Putting back…",
+    "description": "The same button while the file comes back. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
   "vu8kwz9t": {
     "message": "Proof",
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
@@ -3518,6 +5170,13 @@
     "description": "Badge on the Online screen's history: this upload was live before. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "vwxen609": {
+    "message": "Get the latest",
+    "description": "Button in the Publish dialog that brings in the newer published versions from the site's repository. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "vx3ugfi0": {
@@ -3539,6 +5198,13 @@
     "description": "Title of the Share a preview link dialog after making the link failed.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "w4g1zii1": {
+    "message": "Edited",
+    "description": "Chip beside a change's name on Proof: the page or file was edited since the last publish. Short.",
+    "files": [
+      "src/features/proof/ChangeDetail.tsx"
     ]
   },
   "w51bbg88": {
@@ -3569,6 +5235,20 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "w6w6olzc": {
+    "message": "This throws away {count, plural, one {# changed word} other {# changed words}} in the main text and puts back the published text. The fields keep their edits.",
+    "description": "Body of the Put back the main text dialog. {count} is how many words were changed. The fields are the page's other fields.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "w8c55fkz": {
+    "message": "Sending…",
+    "description": "The Publish dialog's main button while it sends the changes for review. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
@@ -3588,6 +5268,13 @@
     "description": "Button beside the site's live address on the Online screen: copies it. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "weqbes0g": {
+    "message": "{count, plural, one {Schedule # change?} other {Schedule # changes?}}",
+    "description": "Title of the Publish dialog once Schedule… is chosen. {count} is how many changes are ticked.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "wf6aueyv": {
@@ -3618,11 +5305,32 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "whgq6w0n": {
+    "message": "Couldn’t discard",
+    "description": "Error heading in the discard dialog on Proof when discarding or putting back a file failed.",
+    "files": [
+      "src/features/proof/ChangeList.tsx"
+    ]
+  },
+  "wiqq1xjb": {
+    "message": "{count, plural, one {# change is live.} other {# changes are live.}} The site usually updates within a minute.",
+    "description": "Under “Published” after a publish went live. {count} is how many changes were published.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "wiqvgxn0": {
     "message": "Hide the Arrange panel",
     "description": "Tooltip of the button that folds the Arrange panel away.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "wji68q1t": {
+    "message": "Reschedule",
+    "description": "Button on a scheduled release that opens a dialog to choose a new time. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "wlenqjoj": {
@@ -3667,6 +5375,27 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "wxocbdmt": {
+    "message": "Schedule…",
+    "description": "Button in the Publish dialog that shows the date and time fields to publish later. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "x08ww1d4": {
+    "message": "Scheduled changes are held safely outside your draft so you can keep editing and publishing other pages right away.",
+    "description": "In the Publish dialog when scheduling. The draft is the changes not yet published.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "x1fnpwfe": {
+    "message": "Putting back",
+    "description": "The Put back button on a page's main text while it works. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "x2wnoaoh": {
     "message": "Site read again",
     "description": "Toast title after Detect again in Site settings: Galley looked through the site's files again.",
@@ -3679,6 +5408,13 @@
     "description": "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "x5rgc1wa": {
+    "message": "Undone here, not live yet",
+    "description": "Toast title when a publish was undone here but the undo didn't reach the site's host.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
   "x5wfbyds": {
@@ -3737,11 +5473,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "xduwocxv": {
+    "message": "Scheduled",
+    "description": "Heading in the Publish dialog after scheduling a release. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "xfcj5goo": {
+    "message": "{errors, plural, one {# problem} other {# problems}} and {warnings, plural, one {# thing to check} other {# things to check}}",
+    "description": "Heading of the box on Proof that lists what the site's rules and plugins found. {errors} counts problems, {warnings} things worth a look.",
+    "files": [
+      "src/features/proof/ValidationSummary.tsx"
+    ]
+  },
+  "xhrln2xs": {
+    "message": "Starts a production deploy as soon as this release publishes.",
+    "description": "Under “Deploy automatically after publishing”.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "xhuvfrm1": {
     "message": "Show the form",
     "description": "Button in the Arrange panel for a page that couldn't be drawn: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "xjxl1ntr": {
+    "message": "Discarding…",
+    "description": "The same button while it is thrown away. Short.",
+    "files": [
+      "src/features/proof/changes.ts"
     ]
   },
   "xnf8tna3": {
@@ -3758,6 +5522,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "xo5rg4e2": {
+    "message": "Couldn’t publish",
+    "description": "Heading in the Publish dialog when publishing failed. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "xoqit3vz": {
     "message": "Delete “this chat”?",
     "description": "Title of the dialog that deletes a chat conversation, while it closes.",
@@ -3772,6 +5543,13 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "xqxknb4k": {
+    "message": "{title}.",
+    "description": "Heading of the Publish dialog once it is done: {title} is how it went (“Published”, “Couldn’t send”), then a full stop.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "xrnpruoq": {
     "message": "Item {number}",
     "description": "One step of an image field's place in the click-to-edit list (\"Sections › Logos › Items › Item 1 › Image\"), for a list item with no name. {number} counts from 1.",
@@ -3779,11 +5557,25 @@
       "src/features/preview/clickToEdit.ts"
     ]
   },
+  "xscprlms": {
+    "message": "{count, plural, one {# change is saved as a new version.} other {# changes are saved as a new version.}}",
+    "description": "Under “Published” on a site that is online through a deploy host; a note on putting it live follows. {count} is how many changes were published.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "xsj3csgb": {
     "message": "1280 pixels wide or more",
     "description": "Tooltip of the Desktop preview width.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "xt2u1la7": {
+    "message": "Your account",
+    "description": "Link in the Publish dialog's small print to the person's own account page. Screen name.",
+    "files": [
+      "src/features/proof/authorLine.ts"
     ]
   },
   "xtt80kjo": {
@@ -3835,6 +5627,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "y2ik4nnv": {
+    "message": "Not yet",
+    "description": "Button in the Publish dialog that closes it without publishing. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "y2uw07ac": {
     "message": "Add another domain…",
     "description": "Button under the own domains on the Online screen: opens the dialog for one more.",
@@ -3847,6 +5646,13 @@
     "description": "The setup dialog's main button while the host checks what was entered. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "y3fkvs8i": {
+    "message": "Try again",
+    "description": "Toast button after Send now failed: sends again. Short.",
+    "files": [
+      "src/features/proof/sendNow.ts"
     ]
   },
   "y41dtflj": {
@@ -3877,6 +5683,27 @@
       "src/features/chat/Composer.tsx"
     ]
   },
+  "y6jqivrd": {
+    "message": "Couldn’t publish",
+    "description": "Heading in the Publish dialog when publishing failed. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "y756o59h": {
+    "message": "{count, plural, one {the text of # page edited} other {the text of # pages edited}}",
+    "description": "On Site home, one part of the list of what is waiting to be published: pages whose main text was edited. Lower case.",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "y9s4vx1t": {
+    "message": "Uploaded since the last publish. They are already public at their addresses, but no published page links to them until you publish the pages that use them. Discarding a page doesn’t remove them.",
+    "description": "On Proof, under the heading over uploads to the media store (“In the bucket”).",
+    "files": [
+      "src/features/proof/StoreUploads.tsx"
+    ]
+  },
   "yakrzh81": {
     "message": "Use this address",
     "description": "Button that makes the person's own domain the address Proof compares changes against.",
@@ -3896,6 +5723,13 @@
     "description": "Error title when the project name typed while putting the site online is taken or not allowed by the host.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "ydwi9vu9": {
+    "message": "Main text",
+    "description": "Screen reader name of the part of Proof showing a page's main text (its body) before and after.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "yegdwk70": {
@@ -3940,6 +5774,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "yhci5pud": {
+    "message": "{reason} The versions stay saved here.",
+    "description": "Under “Couldn’t send” when Send now failed. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/sendNow.ts"
+    ]
+  },
   "yi40yokx": {
     "message": "Putting the site online…",
     "description": "Title of the setup dialog while the site is put online.",
@@ -3982,11 +5823,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "yql62q5p": {
+    "message": "Sending didn’t finish. The versions stay saved here.",
+    "description": "Under “Couldn’t send” when Send now failed and there is no reason to give.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "yr2ob3hb": {
     "message": "The preview link is ready",
     "description": "Title of the Share a preview link dialog once the link works.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "yr6825x3": {
+    "message": "Publish date",
+    "description": "Label of the date field in the Reschedule release dialog. Short.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
     ]
   },
   "ysyj96pp": {
@@ -4003,11 +5858,32 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "yv7uinkt": {
+    "message": "{kind, select, page {This page will be removed from the site when {publisher, select, you {you publish} other {an editor or owner publishes}}.} other {This file will be removed from the site when {publisher, select, you {you publish} other {an editor or owner publishes}}.}}",
+    "description": "On Proof, about a page or file deleted since the last publish. {kind} is page for a page of the site, other for any other file. {publisher} is you when the person may publish, other when an editor or owner (roles) publishes for them.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
   "yv9deyfs": {
     "message": "Phone",
     "description": "Preview width choice: the page as on a phone. Short.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "yvyv08oh": {
+    "message": "Couldn’t publish scheduled release",
+    "description": "Toast title on Proof when Publish now on a scheduled release failed.",
+    "files": [
+      "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "yy2y51xj": {
+    "message": "Note for version history",
+    "description": "Label of the Publish dialog's field for a short note on what changed, kept with the version in Version history.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
     ]
   },
   "yyws4kkg": {
@@ -4024,11 +5900,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "z1ts6qwc": {
+    "message": "{reason} Nothing here was changed.",
+    "description": "Under “Couldn’t get the latest versions.” when a change here is in the way. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "z22cg7us": {
     "message": "Ask the assistant",
     "description": "Button in the click-to-edit popover for an image: hands it to the AI chat to change. Short.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "z5nyvegb": {
+    "message": "An image has no lines to show.",
+    "description": "Proof's Source tab for an image (a file with no lines of text).",
+    "files": [
+      "src/features/proof/SourceView.tsx"
     ]
   },
   "z64x7nv8": {
@@ -4043,6 +5933,13 @@
     "description": "Under the own-domain field. www.example.com and example.com are sample domains: keep them.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "z89f4wda": {
+    "message": "Everything published here has already reached the site’s host.",
+    "description": "Under “Nothing to send” after Send now.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
     ]
   },
   "z8gzjh7d": {
@@ -4115,6 +6012,20 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "zhe90nw7": {
+    "message": "{count, plural, one {# item} other {# items}}",
+    "description": "On Proof, a list's value before or after a change, said as how many items it holds (sections, cards, links).",
+    "files": [
+      "src/features/proof/changes.ts"
+    ]
+  },
+  "zkaymq4m": {
+    "message": "Couldn’t send for review",
+    "description": "Heading in the Publish dialog when Send for review couldn't reach the code host. No full stop: the dialog adds one.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
   "zknr759l": {
     "message": "Live · updated {when}",
     "description": "On the Online screen under the live address, when the site is up to date. {when} is how long ago it was last put live (“3 min ago”, “yesterday”).",
@@ -4129,11 +6040,53 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "zm0drp6h": {
+    "message": "Review in Proof",
+    "description": "Button in the Publish dialog that goes to Proof to see the change in the way. Short.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
   "znhmmbrp": {
     "message": "768 pixels wide",
     "description": "Tooltip of the Tablet preview width.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "zo1t5al6": {
+    "message": "Keep it",
+    "description": "Cancel button of the Undo this publish dialog: keeps the publish. Short.",
+    "files": [
+      "src/features/proof/UndoPublishDialog.tsx"
+    ]
+  },
+  "zphc4971": {
+    "message": "{reason} Your edits are safe.",
+    "description": "Under “Couldn’t get the latest versions.”. {reason} is why, in the server's own words.",
+    "files": [
+      "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "zq2owi1q": {
+    "message": "The versions stay saved here, ready to send.",
+    "description": "Under “Couldn’t send” after Send now, when there is no reason to give.",
+    "files": [
+      "src/features/proof/publishOutcome.ts"
+    ]
+  },
+  "zqi9kb41": {
+    "message": "New image",
+    "description": "Label over (and alt text of) an image added since the last publish, on Proof. Short.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "zs1qmqar": {
+    "message": "Put back the main text?",
+    "description": "Title of the dialog that asks before putting back a page's main text with many edits.",
+    "files": [
+      "src/features/proof/WhatChanged.tsx"
     ]
   },
   "zsyk6bpv": {
@@ -4148,13 +6101,6 @@
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
-    ]
-  },
-  "zxclby52": {
-    "message": "Published",
-    "description": "Title of the Publish dialog's result on a site that is online: the changes were published. Short.",
-    "files": [
-      "src/features/deploy/logic.ts"
     ]
   },
   "zy5pjyne": {

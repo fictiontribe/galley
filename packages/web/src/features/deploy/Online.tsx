@@ -18,7 +18,6 @@ import { keys } from "@/lib/sync";
 import { Badge, Button, EmptyState, ErrorState, Icon, PageHeader, Skeleton, Toggle, buttonClass } from "@/ui";
 import { putLive } from "./DeployStatusItem";
 import { canPromoteDeployment, deploymentItems, hostOf, isCurrentLive, statusLine, targetName } from "./logic";
-export { onlineOutcome } from "./logic";
 import { copyText, DeployProgress } from "./parts";
 import { DomainSection } from "./Domain";
 import { deployKeys, promoteDeployment, setAutoDeploy, useDeployStatus, useDeployTargets, useDeployUi, useLatestDeployJob } from "./useDeploy";
