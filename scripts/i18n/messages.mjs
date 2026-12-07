@@ -18,6 +18,9 @@
 //       fail when the extraction is out of date, or a translation is malformed, doesn't parse, takes
 //       other values than its English, or is stale without being a draft; with --strict also on
 //       missing, extra, stale or draft ones (a missing translation falls back to English at runtime)
+//   node scripts/i18n/messages.mjs restamp --package <dir> <tag> (<id>… | --all) [--reviewed]
+//       a reviewer checked these translations in src/locales/<tag>.json against today's English:
+//       set their `source` to its hash, and with --reviewed drop their draft mark
 //
 // A translation (src/locales/<tag>.json) keeps `source`, a hash of the English it was made from, so
 // a change to the English shows as stale; `draft: true` marks one still to be reviewed. A stale
@@ -539,7 +542,46 @@ function check(dir, strict) {
   return { output: [...lines, ...failed.map((problem) => `error: ${problem}`)].join("\n"), code: failed.length > 0 ? 1 : 0 };
 }
 
-const USAGE = "usage: node scripts/i18n/messages.mjs <extract|compile|check> --package <dir> [--strict]";
+const USAGE = "usage: node scripts/i18n/messages.mjs <extract|compile|check> --package <dir> [--strict]\n       node scripts/i18n/messages.mjs restamp --package <dir> <tag> (<id>… | --all) [--reviewed]";
+
+/**
+ * Marks translations as checked against today's English: each gets the hash of that English as its
+ * `source`, so it is no longer stale, and with `reviewed` loses its draft mark. Refuses ids the
+ * catalog or the English doesn't have, and translations that don't parse or take other values.
+ */
+function restamp(dir, tag, ids, { all, reviewed }) {
+  if (!tag || (ids.length === 0) === !all) return { output: USAGE, code: 2 };
+  const path = `src/locales/${tag}.json`;
+  if (tag === "en" || path === PSEUDO) return failure([`${path} is made from the source; only translations are restamped.`]);
+  const text = readText(dir, path);
+  if (text === undefined) return failure([`${path} doesn't exist.`]);
+  const scanned = scan(dir);
+  const { english, errors } = collect(scanned);
+  if (errors.length > 0 || scanned.some((file) => file.errors.length > 0)) return failure([...scanned.flatMap((file) => file.errors), ...errors]);
+  let catalog;
+  try {
+    catalog = JSON.parse(text);
+  } catch (error) {
+    return failure([`${path} is not JSON (${error.message}).`]);
+  }
+  const chosen = all ? Object.keys(catalog ?? {}) : ids;
+  const result = compareCatalog(english, Object.fromEntries(chosen.filter((id) => Object.hasOwn(catalog ?? {}, id)).map((id) => [id, catalog[id]])));
+  const problems = [
+    ...chosen.filter((id) => !Object.hasOwn(catalog ?? {}, id)).map((id) => `${path} has no ${id}`),
+    ...result.extra.map((id) => `the English has no ${id} (run ${EXTRACT}?)`),
+    ...[...result.malformed, ...result.syntax, ...result.mismatch].map((problem) => `${path} ${problem}`),
+  ];
+  if (problems.length > 0) return failure(problems);
+  let undrafted = 0;
+  for (const id of chosen) {
+    const { message, draft } = catalog[id];
+    if (draft && reviewed) undrafted++;
+    catalog[id] = { message, source: sourceHash(english[id].message), ...(draft && !reviewed ? { draft } : {}) };
+  }
+  const written = writeText(dir, path, json(catalog));
+  const what = `${chosen.length} ${tag} ${chosen.length === 1 ? "translation" : "translations"}${undrafted > 0 ? `, ${undrafted} no longer ${undrafted === 1 ? "a draft" : "drafts"}` : ""}`;
+  return { output: written ? `Restamped ${what}. Wrote ${path}.` : `${path} already had ${what} stamped.`, code: 0 };
+}
 
 /** Runs one command; returns what the CLI prints and its exit code. */
 export function run(args) {
@@ -550,6 +592,10 @@ export function run(args) {
   if (command === "extract") return extract(resolve(dir));
   if (command === "compile") return compile(resolve(dir));
   if (command === "check") return check(resolve(dir), rest.includes("--strict"));
+  if (command === "restamp") {
+    const [tag, ...ids] = rest.filter((arg, index) => !arg.startsWith("--") && rest[index - 1] !== "--package");
+    return restamp(resolve(dir), tag, ids, { all: rest.includes("--all"), reviewed: rest.includes("--reviewed") });
+  }
   return { output: USAGE, code: 2 };
 }
 

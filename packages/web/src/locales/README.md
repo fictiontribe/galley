@@ -30,6 +30,10 @@ Run them in `packages/web`.
   translation is malformed, doesn't parse, takes other values or tags than its English, or is stale
   without being a draft. With `--strict` it also fails on missing, extra, stale and draft
   translations. A missing translation falls back to English at runtime.
+- `pnpm i18n:restamp <tag> <id>…` is for a reviewer who checked those translations against
+  today's English: it sets their `source` to its hash, and with `--reviewed` drops their `draft`.
+  `--all` instead of ids takes the whole catalog. It refuses a translation that doesn't parse or
+  takes other values than its English.
 
 ## Notes for translators
 
@@ -70,13 +74,14 @@ different English extract fails until you delete the copy's id.
 ```
 
 `source` is the first 8 hex digits of the SHA-256 of the English the translation was made from.
-When the English changes, the translation is stale until someone updates it and its `source`. A
-stale translation would show the old meaning as if someone had checked it, so the check fails on
-one, unless it is a draft. When you change English, either get it translated again, mark the
-stale translations `draft: true` (they still show), or delete them (the English shows).
-`draft: true` marks a translation still to be reviewed; drop it once it is. Plural categories
-follow the language (Russian uses one, few, many and other), but the values and tags must match
-the English.
+When the English changes, the translation is stale until someone updates it and its `source`
+(`pnpm i18n:restamp` writes the hash, so nobody computes it by hand). A stale translation would
+show the old meaning as if someone had checked it, so the check fails on one, unless it is a
+draft. When you change English, either get it translated again, mark the stale translations
+`draft: true` (they still show), or delete them (the English shows). `draft: true` marks a
+translation still to be reviewed; `pnpm i18n:restamp <tag> <id>… --reviewed` drops it once it
+is. Plural categories follow the language (Russian uses one, few, many and other), but the
+values and tags must match the English.
 
 ## The server
 

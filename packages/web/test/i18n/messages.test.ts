@@ -522,6 +522,33 @@ describe("the messages CLI", () => {
     expect(cli("extract")).toMatchObject({ code: 0, output: expect.not.stringContaining("changed") });
   });
 
+  it("restamps translations a reviewer checked, dropping their draft mark only when asked, and refuses what it can't vouch for", () => {
+    setUp();
+    cli("extract");
+    cli("compile");
+    const entries = Object.entries(JSON.parse(read("src/locales/en.json")) as English);
+    const [pages, saved] = [entries.find(([, { message }]) => message.includes("plural"))![0], entries.find(([, { message }]) => message === "Saved")![0]];
+    const ru = () => JSON.parse(read("src/locales/ru.json")) as Record<string, { message: string; source: string; draft?: boolean }>;
+    write(
+      "src/locales/ru.json",
+      `${JSON.stringify({ [pages]: { message: "{count, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}", source: "00000000", draft: true }, [saved]: { message: "Сохранено", source: "00000000", draft: true } }, null, 2)}\n`,
+    );
+    expect(cli("restamp", "ru", saved)).toMatchObject({ code: 0, output: "Restamped 1 ru translation. Wrote src/locales/ru.json." });
+    expect(ru()[saved]).toEqual({ message: "Сохранено", source: sourceHash("Saved"), draft: true });
+    expect(ru()[pages]!.source).toBe("00000000");
+
+    expect(cli("restamp", "ru", "--all", "--reviewed")).toMatchObject({ code: 0, output: "Restamped 2 ru translations, 2 no longer drafts. Wrote src/locales/ru.json." });
+    expect(Object.values(ru()).map(({ draft }) => draft)).toEqual([undefined, undefined]);
+    expect(cli("check", "--strict")).toMatchObject({ code: 0 });
+    expect(cli("restamp", "ru", "--all", "--reviewed").output).toBe("src/locales/ru.json already had 2 ru translations stamped.");
+
+    expect(cli("restamp", "ru", "nope0000")).toMatchObject({ code: 1, output: "error: src/locales/ru.json has no nope0000" });
+    expect(cli("restamp", "en-XA", "--all")).toMatchObject({ code: 1, output: expect.stringContaining("only translations are restamped") });
+    write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "{n} сохранено", source: "00000000", draft: true } }));
+    expect(cli("restamp", "ru", saved)).toMatchObject({ code: 1, output: `error: src/locales/ru.json ${saved}: the English takes no values, this takes {n}` });
+    expect(cli("restamp", "ru").code).toBe(2);
+  });
+
   it("explains its usage", () => {
     expect(run(["translate", "--package", "."])).toEqual({ output: expect.stringContaining("usage:"), code: 2 });
     expect(run(["check"]).code).toBe(2);
