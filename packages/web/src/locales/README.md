@@ -12,7 +12,10 @@ at the repo root makes these files from it.
 - `en-XA.json` is the pseudo-locale: every message accented, about 40% longer and in brackets, to
   show text that isn't translated or doesn't fit. Generated.
 - `<tag>.json` (`es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`) are the translations.
-- `converted.txt` lists the areas whose text has moved here (see `scripts/check-literal-text.mjs`).
+- `converted.txt` lists the areas whose text has moved here, and `literal-text-baseline.txt` how
+  much literal text each folder still has. `scripts/check-literal-text.mjs` fails on any text left
+  in a converted area, and on a folder with more than its baseline. When a folder has less, lower
+  its number with `node scripts/check-literal-text.mjs --update-baseline`.
 
 ## Commands
 
