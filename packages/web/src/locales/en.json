@@ -223,6 +223,13 @@
       "src/features/redirects/HealthCard.tsx"
     ]
   },
+  "ar550d6b": {
+    "message": "Add a detail",
+    "description": "Forms, After sending, Record a conversion: button that adds a detail (a name and a value) sent with the conversion.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "asd07g7m": {
     "message": "Create form",
     "description": "New form dialog: the button that creates the form and opens it in the form builder.",
@@ -249,6 +256,13 @@
     "description": "Field settings, Options: button that adds an option to the list.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "au7li4on": {
+    "message": "Add a thank-you, a page to go to, a download, or a conversion to record.",
+    "description": "Forms, After sending: under “Nothing happens after sending yet.”, the kinds of step there are.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "augsieja": {
@@ -398,6 +412,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "bc066ppe": {
+    "message": "Value of {name}",
+    "description": "Forms, After sending, Record a conversion: screen reader label of a detail's value box. {name} is the detail's name, such as form_name.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "bc89dyc8": {
     "message": "Turning it on…",
     "description": "Forms: the “Turn it on” button for the AI-readable version while it works.",
@@ -433,11 +454,32 @@
       "src/features/forms/logic/settings.ts"
     ]
   },
+  "bfs3r1nh": {
+    "message": "Choose from media…",
+    "description": "Forms, After sending, Offer a download: button that opens Media to choose the file.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
+  "bfygh6lt": {
+    "message": "An editor or owner can add or change custom code.",
+    "description": "Forms, After sending: why Run custom code is off in the Add a step menu, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bhn5mu47": {
+    "message": "Details sent with it",
+    "description": "Forms, After sending, Record a conversion: label over the extra details sent with the conversion, each a name and a value.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "bil3imx7": {
@@ -636,6 +678,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "bz94ktjm": {
+    "message": "This code runs on the live site with the visitor’s answers — and only if the site’s developer has allowed form code. Only add code from someone you trust; it waits in Proof like every other change.",
+    "description": "Forms, After sending, Run custom code: a warning over the code. Proof is the screen where changes wait before they are published.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "bze6410c": {
     "message": "Delete",
     "description": "Inbox: button on an opened submission that deletes it (Undo is offered). Short.",
@@ -825,11 +874,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "ct2hh44u": {
+    "message": "Name",
+    "description": "Forms, After sending, Record a conversion: screen reader label of a detail's name box.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "cvdenpia": {
     "message": "Couldn’t set up forms and scripts",
     "description": "Toast title when the site kit's set-up couldn't start; the body is the server's reason.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "cvxp14y1": {
+    "message": "Formatting",
+    "description": "Forms, After sending: screen reader label of the toolbar over the thank-you text (bold, italic, link).",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
     ]
   },
   "cxlxxv6y": {
@@ -893,6 +956,13 @@
     "description": "Capture settings dialog, E-mail alerts: hint under a form's box (labelled with the form's name) of who gets its alerts.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "d4qe7uic": {
+    "message": "A page event, for your own code",
+    "description": "Forms, After sending, Record a conversion: an option of “Where it’s recorded”: an event on the page that the site's own code can listen for.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "d5n1k59i": {
@@ -998,6 +1068,13 @@
     "description": "Set the redirects on Cloudflare dialog: the Apply on Cloudflare button while it starts. Short.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "dl1a4zdy": {
+    "message": "Undo",
+    "description": "Forms, After sending: the toast's button that puts the removed step back. Short.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "dlsyz6mh": {
@@ -1686,6 +1763,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "fef9h8qq": {
+    "message": "Use this file",
+    "description": "Forms, Choose a file to offer dialog: button that uses the selected file for the download.",
+    "files": [
+      "src/features/forms/after/FilePicker.tsx"
+    ]
+  },
   "fehe5ck4": {
     "message": "Secret removed",
     "description": "Toast after a forwarding secret was removed in the Capture settings dialog.",
@@ -1803,6 +1887,13 @@
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "fm8deu5l": {
+    "message": "{wait, select, yes {{carry, select, yes {After {seconds, number} s, the visitor goes to <code>{page}</code> with {fields} in the address.} other {After {seconds, number} s, the visitor goes to <code>{page}</code>.}}} other {{carry, select, yes {The visitor goes to <code>{page}</code> with {fields} in the address.} other {The visitor goes to <code>{page}</code>.}}}}",
+    "description": "Forms, preview of what replaces a sent form: a note of the page the visitor goes to next. {wait} is yes when the page changes after {seconds} seconds (“s” is the short unit), so the thank-you is read first. {page} is the page's address, shown in code type, or “(no page chosen yet)”. {carry} is yes when answers are added to the address; {fields} are those fields' names, such as email, company.",
+    "files": [
+      "src/features/forms/after/ThankYou.tsx"
     ]
   },
   "fmc3rmbu": {
@@ -1992,6 +2083,13 @@
     "description": "Redirects: link-style button that opens the choice of the site's host. Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "g4q0qf88": {
+    "message": "Move “{name}” down",
+    "description": "Forms, After sending: button that moves a step down. {name} is the step's kind, such as “Go to a page”.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "g4xx8eq6": {
@@ -2428,6 +2526,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "hcm38pid": {
+    "message": "Link",
+    "description": "Forms, thank-you text toolbar: makes the selected words a link. Short.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "hdrw7a6s": {
     "message": "Save",
     "description": "Redirects: the button that saves a redirect being edited in the list. Short.",
@@ -2489,6 +2594,13 @@
     "description": "Inbox: button on an opened submission that moves it to Spam. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hlhqja9f": {
+    "message": "Optional, e.g. {sample}. Use {syntax} for an answer.",
+    "description": "Forms, After sending, Record a conversion: hint under “Details sent with it”. {sample} is a sample detail (form_name: demo) and {syntax} is how an answer is put in ({{field}}): keep both as they are.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "hmmrmc7w": {
@@ -2608,6 +2720,20 @@
     "description": "Inbox: button on an opened submission that marks it read. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hvkiqdzt": {
+    "message": "“{name}” removed",
+    "description": "Forms, After sending: toast title after a step is removed. {name} is the step's kind, such as “Go to a page”.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "hw656hqx": {
+    "message": "Remove {name}",
+    "description": "Forms, After sending, Record a conversion: button that removes a detail. {name} is the detail's name, such as form_name.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "hw8p3owk": {
@@ -2881,6 +3007,13 @@
     "description": "Redirects: button that adds one redirect. Short.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "ijlru381": {
+    "message": "File",
+    "description": "Forms, After sending, Offer a download: the field for the file visitors download.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "ikew8apw": {
@@ -3394,6 +3527,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k95yy5m0": {
+    "message": "Address",
+    "description": "Forms, After sending, Notify another service: the field for the web address the answers are posted to.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "k9a6n7b8": {
     "message": "Choices button",
     "description": "Scripts, Consent: the field for the words on the consent banner's button that opens the choices.",
@@ -3674,6 +3814,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "kvdit5jv": {
+    "message": "What the visitor sees after sending",
+    "description": "Forms, After sending: screen reader label of the preview of what replaces the form once it is sent.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "kvwqagqs": {
     "message": "Lets the inbox verify the check. One secret serves every form on this site that shows it.",
     "description": "Form settings, Spam protection: under the Turnstile secret key box before one is saved. “The check” is Turnstile's invisible check on the form.",
@@ -3686,6 +3833,13 @@
     "description": "Screen reader text after a script's name on the button that opens it: its place in the list, and how to move it. Starts with a comma, as it continues the name. {position} and {total} are numbers.",
     "files": [
       "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "kvyru0qe": {
+    "message": "(no page chosen yet)",
+    "description": "Forms, preview of what replaces a sent form: in place of the page the visitor goes to, while none is chosen. Shown in code type.",
+    "files": [
+      "src/features/forms/after/ThankYou.tsx"
     ]
   },
   "kxd2k064": {
@@ -3947,6 +4101,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "lt3e7ncf": {
+    "message": "Choose the file to offer.",
+    "description": "Forms, After sending, Offer a download: shown under File while no file is chosen.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "lt3mh738": {
     "message": "An editor or owner publishes.",
     "description": "Short form of the note shown where the Publish button would be, for a Contributor. Editor and owner are roles.",
@@ -4199,6 +4360,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "mhh3ttwk": {
+    "message": "Start the download straight away",
+    "description": "Forms, After sending, Offer a download: a switch.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "mj6ooq89": {
     "message": "Waits until the page has finished loading, so it doesn’t slow the page down.",
     "description": "Scripts: the line under \"When it loads\" when \"When idle\" is chosen.",
@@ -4211,6 +4379,13 @@
     "description": "Capture settings dialog: chip beside E-mail alerts when the server can't send e-mail yet. Short.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "ml4tgagl": {
+    "message": "What the visitor sees",
+    "description": "Forms, After sending: small heading over the preview of what replaces the form once it is sent.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "ml8ergub": {
@@ -4423,6 +4598,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "n1o8c9yp": {
+    "message": "Move “{name}” up",
+    "description": "Forms, After sending: button that moves a step up. {name} is the step's kind, such as “Go to a page”.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "n2yiuf64": {
     "message": "Send again",
     "description": "Inbox, Sent on: button that sends the submission to a destination that already got it, once more. Short.",
@@ -4442,6 +4624,13 @@
     "description": "Redirects: button that opens the menu of formats to download the list in. Short.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "n4xcbt2i": {
+    "message": "A copy of the answers is posted here after sending. Nobody waits for it, so a slow service doesn’t hold the visitor up.",
+    "description": "Forms, After sending, Notify another service: hint under Address.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "n68m9b36": {
@@ -4661,6 +4850,13 @@
       "src/features/forms/list/FormList.tsx"
     ]
   },
+  "nujz2wkf": {
+    "message": "Answers appear in place of their names; here each shows as its field’s label.",
+    "description": "Forms, After sending: under the preview. A name is a field's {{id}} in the thank-you text; the preview shows each as [the field's label].",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "nv9yyzy7": {
     "message": "Ends on “{title}”, <code>{address}</code>, after {count, plural, one {# step} other {# steps}}.",
     "description": "Try an address: the redirects end on a page of the site after more than one redirect. {title} is the page's title, {address} its address in code type, {count} the number of redirects (two or more).",
@@ -4696,6 +4892,13 @@
       "src/features/redirects/HealthCard.tsx"
     ]
   },
+  "nzc1jdzp": {
+    "message": "Google tag (gtag)",
+    "description": "Forms, After sending, Record a conversion: an option of “Where it’s recorded”. Google tag is Google's product; gtag is its code name, kept as it is.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "nztx0ac2": {
     "message": "Scripts are nearly set up.",
     "description": "Scripts: the heading when the site kit's set-up did all it could and some parts are left for a developer or the assistant.",
@@ -4715,6 +4918,13 @@
     "description": "Scripts, Consent: the field for the address of the site's privacy policy page, linked from the banner.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "o037ofh6": {
+    "message": "Added to the page address, so the next page can use them. Avoid anything private.",
+    "description": "Forms, After sending, Go to a page: hint under “Carry these answers in the address”.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "o0rfs5l3": {
@@ -5032,6 +5242,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "p4l5xf3q": {
+    "message": "These run in order once the main destination accepts the submission.",
+    "description": "Forms, After sending: under the heading. The main destination is the first under Where it goes.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "p5d49dxl": {
     "message": "Couldn’t start",
     "description": "Set the redirects on Cloudflare dialog: error title when applying the plan failed to start. The reason follows.",
@@ -5067,11 +5284,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "p7c2g3wp": {
+    "message": "Keep editing",
+    "description": "Forms, Choose a file to offer dialog: closes it without choosing a file.",
+    "files": [
+      "src/features/forms/after/FilePicker.tsx"
+    ]
+  },
   "p7wglxdw": {
     "message": "The redirects file can’t be read",
     "description": "Redirects: error title when the site's redirects file can't be read. The reason follows.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "p8xv5iav": {
+    "message": "Start with / for a page on this site, or https:// for another site.",
+    "description": "Forms: shown under a page address field when the address starts with neither / nor https://.",
+    "files": [
+      "src/features/forms/after/PageAddress.tsx"
     ]
   },
   "p922paq6": {
@@ -5375,6 +5606,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "pzjm659o": {
+    "message": "Insert an answer",
+    "description": "Forms, thank-you text toolbar: screen reader label of the menu of the form's fields, whose answer is put into the text.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "pzsckk3w": {
     "message": "Couldn’t add the redirects",
     "description": "Add many: toast title when adding the list's redirects failed. The server's reason follows.",
@@ -5676,6 +5914,13 @@
       "src/features/inbox/summary.ts"
     ]
   },
+  "qxf1sdty": {
+    "message": "For developers: JavaScript, called with `values` (the answers) after the form is sent.",
+    "description": "Forms, After sending, Run custom code: hint under Code. `values` is the code's name for the answers: keep it as it is.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "qxhpxza2": {
     "message": "It’s on {first}, {second} and {count, plural, one {# more page} other {# more pages}}.",
     "description": "Forms, Use this form: the pages a form already shows on, when there are four or more. {first} and {second} are page names (Contact, Home page); {count} is how many other pages (two or more).",
@@ -5767,6 +6012,13 @@
       "src/features/forms/logic/starters.ts"
     ]
   },
+  "r3p67nji": {
+    "message": "Gives visitors time to read the thank-you.",
+    "description": "Forms, After sending, Go to a page: hint under “Wait before changing page (seconds)”.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "r3z56ll3": {
     "message": "Couldn’t duplicate the form",
     "description": "Forms: toast title when Duplicate failed; the body is the server's reason.",
@@ -5793,6 +6045,13 @@
     "description": "Redirects: a choice in the Kind menu when editing a redirect: permanent, and the browser repeats the request the same way (a form post stays a post). 308 is the status code.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "r6r07gks": {
+    "message": "Choose a file to offer",
+    "description": "Forms, After sending, Offer a download: title of the dialog that picks the file from Media.",
+    "files": [
+      "src/features/forms/after/FilePicker.tsx"
     ]
   },
   "r701p5qk": {
@@ -5877,6 +6136,13 @@
     "description": "Forms list: tag beside a form whose file is new, not yet published. Short.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "rgvbaw7b": {
+    "message": "Code",
+    "description": "Forms, After sending, Run custom code: the field for the code.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "rh9tdts6": {
@@ -5970,6 +6236,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "rr8yfego": {
+    "message": "Bold",
+    "description": "Forms, thank-you text toolbar: makes the selected words bold. Short.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "rs6rpmwp": {
     "message": "New submissions show up here until you open them.",
     "description": "Inbox: text of the Unread filter when every submission has been read.",
@@ -6052,6 +6325,13 @@
     "description": "Inbox: title when a search found no submissions. {query} is what was searched for.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "s4ymees1": {
+    "message": "An editor or owner can add or change custom code. It stays as it is.",
+    "description": "Forms, After sending, Run custom code: in place of the code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "s5vthtlb": {
@@ -6166,6 +6446,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "sfbewvu5": {
+    "message": "After sending",
+    "description": "Forms: heading of the form builder's tab for what happens once a form is sent.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "sg80ilkv": {
     "message": "Site",
     "description": "Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short.",
@@ -6178,6 +6465,13 @@
     "description": "Tooltip of the chip counting unread form submissions.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "sh22dpmf": {
+    "message": "Where it’s recorded",
+    "description": "Forms, After sending, Record a conversion: label of the choice of where the conversion is sent on the page.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "si4k7hki": {
@@ -6276,6 +6570,13 @@
     "description": "Add many: closes the dialog without adding anything.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "ss410ouf": {
+    "message": "Answers appear where you put their names in double braces.",
+    "description": "Forms: screen reader hint of the thank-you text box. Double braces are {{ and }} around a field's name.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
     ]
   },
   "ssrlew30": {
@@ -6432,6 +6733,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "tb84myuy": {
+    "message": "“Step” removed",
+    "description": "Forms, After sending: toast title after a step is removed, when its kind isn't known.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "tbnx9bps": {
     "message": "Undo",
     "description": "Toast button that puts the removed option back. Short.",
@@ -6521,6 +6829,20 @@
     "description": "Scripts, What loads where: why a script doesn't load on the address. {patterns} is the list of page address patterns it loads on, such as /pricing/*.",
     "files": [
       "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "thkkmo5f": {
+    "message": "Add a step",
+    "description": "Forms, After sending: button that opens the menu of kinds of step to add (a thank-you, a page to go to, a download…).",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "thsr7zx9": {
+    "message": "Wait before changing page (seconds)",
+    "description": "Forms, After sending, Go to a page: the field for how long the thank-you shows before the page changes.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "thtt8ajk": {
@@ -6628,6 +6950,13 @@
       "src/features/forms/logic/starters.ts"
     ]
   },
+  "towlz578": {
+    "message": "Nothing happens after sending yet.",
+    "description": "Forms, After sending: title when the form has no steps after sending.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "tpiylcfl": {
     "message": "Would post a copy of the answers to {url}.",
     "description": "Forms, Test run: what a webhook step would do. {url} is the webhook's address.",
@@ -6703,6 +7032,13 @@
     "description": "Scripts: a choice of when a script loads: once the page is idle. Short.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "ttkcrugq": {
+    "message": "Remove “{name}”",
+    "description": "Forms, After sending: button that removes a step. {name} is the step's kind, such as “Go to a page”.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "ttyqya7s": {
@@ -6887,6 +7223,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "uhi5pg77": {
+    "message": "Add a step",
+    "description": "Forms, After sending: screen reader label of the menu of kinds of step to add.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
   "uhr1wbyn": {
     "message": "Spam protection",
     "description": "Capture settings dialog: heading of the section on catching spam and limiting how many submissions arrive.",
@@ -6899,6 +7242,13 @@
     "description": "Toast after removing a form field: how many “show only when…” rules named it and went with it. Part of a list, such as “2 rules and 1 mapping”.",
     "files": [
       "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
+  "uiza99fl": {
+    "message": "Drag to change the order",
+    "description": "Forms, After sending: tooltip of a step's grip, dragged to change the order of the steps.",
+    "files": [
+      "src/features/forms/after/AfterSending.tsx"
     ]
   },
   "ujwypzwr": {
@@ -6985,6 +7335,13 @@
       "src/features/inbox/summary.ts"
     ]
   },
+  "urj9tccv": {
+    "message": "Italic",
+    "description": "Forms, thank-you text toolbar: makes the selected words italic. Short.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "uryz0nmi": {
     "message": "Search scripts",
     "description": "Add a script dialog: screen reader label of the search box over the catalogue.",
@@ -7041,11 +7398,25 @@
       "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
+  "uygesft6": {
+    "message": "Insert an answer",
+    "description": "Forms, thank-you text toolbar: button that opens the menu of the form's fields, whose answer is put into the text.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "uzchkgb4": {
     "message": "Couldn’t change that",
     "description": "Toast title when marking a submission read, unread, spam or not spam failed.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "uzfcyxfr": {
+    "message": "A page on this site (/thanks/), or a full address.",
+    "description": "Forms: hint under a page address field (Go to a page). /thanks/ is a sample page address: keep it as it is.",
+    "files": [
+      "src/features/forms/after/PageAddress.tsx"
     ]
   },
   "v08sxxr4": {
@@ -7475,6 +7846,13 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
+  "waai6y5o": {
+    "message": "Title",
+    "description": "Forms, After sending, Show a thank-you message: the field for the thank-you's title.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "wagkwy2x": {
     "message": "Settings file contents",
     "description": "Screen reader name of the box showing the settings file's JSON.",
@@ -7601,6 +7979,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "wnwouj1r": {
+    "message": "Conversion name",
+    "description": "Forms, After sending, Record a conversion: the field for the event name the site sends to analytics.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "wo8ccysi": {
     "message": "Name in this app",
     "description": "Label of the field for a script's own name, shown in this app only (not on the site).",
@@ -7692,6 +8077,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "wyow7s34": {
+    "message": "Custom code can only be changed on sites where build mode is allowed. It stays as it is.",
+    "description": "Forms, After sending, Run custom code: in place of the code, on a site whose settings keep build mode off.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "wyxdz49b": {
     "message": "Who can send",
     "description": "Capture settings dialog: heading of the section on which web addresses (origins) may send submissions.",
@@ -7734,6 +8126,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "x2mz1gxx": {
+    "message": "Carry these answers in the address",
+    "description": "Forms, After sending, Go to a page: label over the form's fields to tick, whose answers are added to the page's address.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "x2na0ks9": {
     "message": "Hidden / tracking",
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field visitors never see, filled in on the page, such as a campaign code. Short.",
@@ -7760,6 +8159,13 @@
     "description": "Checkbox over the sites found in a folder (Add sites from a folder): ticks or unticks them all.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "x3z6j462": {
+    "message": "Otherwise the visitor gets a button to press.",
+    "description": "Forms, After sending, Offer a download: under “Start the download straight away”.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "x4avqfpk": {
@@ -7965,6 +8371,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "xuh87go3": {
+    "message": "No fields to quote yet",
+    "description": "Forms, thank-you text toolbar: the only item of Insert an answer while the form has no fields.",
+    "files": [
+      "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
   "xum6p75w": {
     "message": "Nothing matches “{query}”. Try a shorter word, or add a custom script.",
     "description": "Add a script dialog: when no script matches the search. {query} is what the person typed.",
@@ -8061,6 +8474,13 @@
     "description": "Forms: title of the dialog that confirms deleting a form. {name} is the form's name.",
     "files": [
       "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "y7xqg22w": {
+    "message": "Message",
+    "description": "Forms, After sending, Show a thank-you message: the field for the thank-you's text.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "y9uy69yz": {
@@ -8245,6 +8665,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "yxxa6zaw": {
+    "message": "Page",
+    "description": "Forms, After sending, Go to a page: the field for the page the visitor goes to.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "yxz23b80": {
     "message": "{count, plural, one {# new} other {# new}}",
     "description": "Inbox: chip beside a form's name: how many of its submissions are unread. {count} is a number. Short.",
@@ -8420,6 +8847,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "zj9qbv1y": {
+    "message": "The name your analytics or ads count, e.g. generate_lead.",
+    "description": "Forms, After sending, Record a conversion: hint under “Conversion name”. generate_lead is a sample event name: keep it as it is.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "zjl5xqyw": {
     "message": "Name, email, which session, and dietary needs.",
     "description": "New form dialog: under “Event registration”, what that starting point holds.",
@@ -8469,6 +8903,13 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "zpf5uk9s": {
+    "message": "Use an address that starts with https://.",
+    "description": "Forms, After sending, Notify another service: shown under Address when it doesn't start with https://.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
   "zq9fymkm": {
     "message": "A short form that unlocks a file.",
     "description": "New form dialog: under “Gated download”, what that starting point holds.",
@@ -8481,6 +8922,13 @@
     "description": "Scripts: a sample request for the assistant (clicking it fills the box). Consent Mode is Google's feature.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "zs6as3j6": {
+    "message": "Tag Manager (data layer)",
+    "description": "Forms, After sending, Record a conversion: an option of “Where it’s recorded”. Tag Manager is Google's product; the data layer is its name for the list of events on the page.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "zs8mz7m8": {
@@ -8530,6 +8978,13 @@
     "description": "Form builder: one of a field's rules in the line under it on the canvas: the most characters the answer may have. Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "zxkbb7u9": {
+    "message": "Button",
+    "description": "Forms, After sending, Offer a download: the field for the words on the download button visitors press.",
+    "files": [
+      "src/features/forms/after/ActionBody.tsx"
     ]
   },
   "zy00zuo8": {

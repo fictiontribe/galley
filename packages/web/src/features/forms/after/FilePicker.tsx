@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { MediaItem } from "@galley/core/types";
 import "@/styles/media.css";
 import { MediaLibraryPane } from "@/features/media/MediaLibraryPane";
@@ -13,6 +14,7 @@ export interface FilePickerProps {
 
 /** Choose any file from media (a guide, a price list) for "Offer a download". */
 export function FilePicker({ siteId, open, onClose, onPick }: FilePickerProps) {
+  const intl = useIntl();
   const [selected, setSelected] = useState<MediaItem | null>(null);
   const use = (item: MediaItem | null) => {
     if (!item) return;
@@ -23,16 +25,17 @@ export function FilePicker({ siteId, open, onClose, onPick }: FilePickerProps) {
     <Dialog
       open={open}
       onClose={onClose}
-      title="Choose a file to offer"
+      // i18n: Forms, After sending, Offer a download: title of the dialog that picks the file from Media.
+      title={intl.formatMessage({ id: "r6r07gks", defaultMessage: "Choose a file to offer" })}
       size="xl"
       className="app-picker"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Keep editing
+            {/* i18n: Forms, Choose a file to offer dialog: closes it without choosing a file. */ intl.formatMessage({ id: "p7c2g3wp", defaultMessage: "Keep editing" })}
           </Button>
           <Button variant="primary" disabled={!selected} onClick={() => use(selected)}>
-            Use this file
+            {/* i18n: Forms, Choose a file to offer dialog: button that uses the selected file for the download. */ intl.formatMessage({ id: "fef9h8qq", defaultMessage: "Use this file" })}
           </Button>
         </>
       }
