@@ -524,7 +524,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       },
     };
 
-    job.update({ siteId: site.id, detail: speak(say({ id: "mv3k0rgx", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
+    job.update({ siteId: site.id, intent: start.kind === "production" ? "production" : "preview", detail: speak(say({ id: "mv3k0rgx", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
     lastJob.set(site.id, job.id);
     const done = execute(site, config, start, job).then(
       (record) => {
@@ -537,7 +537,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         return record;
       },
       (error: DeployError) => {
-        job.finish("error", { detail: speak(saidOf(error, DEPLOY_STOPPED)), ...(error.detail ? { output: error.detail } : {}) });
+        job.finish("error", { detail: speak(saidOf(error, DEPLOY_STOPPED)), ...(error.detail ? { output: error.detail } : {}), ...(error.reason ? { reason: error.reason } : {}) });
         throw error;
       }
     );
@@ -921,7 +921,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         } catch (error) {
           const clean = scrubError(error, [ctx?.token]);
 
-          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}) });
+          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}), ...(clean.reason ? { reason: clean.reason } : {}) });
         }
       })();
       return job.snapshot();
@@ -953,7 +953,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         } catch (error) {
           const clean = scrubError(error, [ctx?.token]);
 
-          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}) });
+          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}), ...(clean.reason ? { reason: clean.reason } : {}) });
         }
       })();
       return job.snapshot();

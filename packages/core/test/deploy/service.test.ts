@@ -234,7 +234,7 @@ describe("deploying a site", () => {
 
     expect(error).toMatchObject({ reason: "build", message: expect.stringContaining("The site's own build stopped") });
     expect((error as { detail: string }).detail).toContain("content/about.md can't be built");
-    expect(jobs().at(-1)).toMatchObject({ state: "error", output: expect.stringContaining("can't be built") });
+    expect(jobs().at(-1)).toMatchObject({ state: "error", reason: "build", intent: "preview", output: expect.stringContaining("can't be built") });
     expect(fakeCf!.deployments).toHaveLength(0);
     // Nothing was created on the host for a site that didn't build.
     expect(fakeCf!.scripts.has("lowfield-studio")).toBe(false);

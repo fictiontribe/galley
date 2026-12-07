@@ -18,9 +18,9 @@ export interface JobHandle {
    * `immediate`: a step the person must see even when the next one follows
    * within the interval — emitted now, never coalesced into a later update.
    */
-  update(patch: Partial<Pick<Job, "progress" | "detail" | "label" | "siteId">>, options?: { immediate?: boolean }): void;
+  update(patch: Partial<Pick<Job, "progress" | "detail" | "label" | "siteId" | "intent">>, options?: { immediate?: boolean }): void;
   /** Finish the job and emit straight away. Later calls are ignored. */
-  finish(state: "done" | "error", patch?: Partial<Pick<Job, "progress" | "detail" | "siteId" | "url" | "output">>): void;
+  finish(state: "done" | "error", patch?: Partial<Pick<Job, "progress" | "detail" | "siteId" | "url" | "output" | "reason">>): void;
   snapshot(): Job;
 }
 
