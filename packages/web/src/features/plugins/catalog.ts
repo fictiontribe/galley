@@ -16,6 +16,7 @@ import type { ScriptEntry, ScriptIntegrationInfo } from "@galley/core/kit";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import type { JsonValue } from "@galley/core/types";
 import { api } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
 
@@ -58,7 +59,12 @@ export function pluginName(plugin: string): string {
 
 /** "From a plugin that isn't active: fathom" — what an id no active plugin offers is shown as, instead of breaking. */
 export function inactiveKindLine(kind: string): string {
-  return `From a plugin that isn’t active: ${kind}`;
+  return currentIntl().formatMessage(
+    /* i18n: In place of a form destination or a script in the Forms and Scripts screens, when the plugin that adds it
+       is switched off or gone. {kind} is the thing's code name, like "fathom". */
+    { id: "imf8zw4l", defaultMessage: "From a plugin that isn’t active: {kind}" },
+    { kind },
+  );
 }
 
 export interface SiteCatalog {
@@ -131,5 +137,17 @@ export function pluginScriptEntry(entry: ScriptEntry, integration: CatalogScript
   if (resolved.src) settings.src = resolved.src;
   if (resolved.inline) settings.inline = resolved.inline;
   if (resolved.attributes && Object.keys(resolved.attributes).length) settings.attributes = resolved.attributes;
-  return { ...entry, kind: "custom", label: integration.name, settings, note: `Added from the plugin ${pluginLabel}.` };
+  return {
+    ...entry,
+    kind: "custom",
+    label: integration.name,
+    settings,
+    note: currentIntl().formatMessage(
+      /* i18n: The note saved with a script added from a plugin, shown under it in the Scripts list. It is written into
+         the site's scripts file (src/data/scripts.json), where colleagues read it too, in the language the app shows
+         then. {plugin} is the plugin's name, like "Example plugin". */
+      { id: "rrub5jbp", defaultMessage: "Added from the plugin {plugin}." },
+      { plugin: pluginLabel },
+    ),
+  };
 }

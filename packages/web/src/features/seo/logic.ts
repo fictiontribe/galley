@@ -6,16 +6,39 @@
  */
 import type { CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
 import type { Collection } from "@galley/core/types";
-import { nameOf, plural } from "@/lib/format";
+import { joinWords, nameOf } from "@/lib/format";
+import { currentIntl, message } from "@/lib/intl";
 
 /** A Badge tone (kept local so this file stays free of UI imports, for tests run without JSX). */
 type SeverityTone = "danger" | "warning" | "info";
 
-export const SEVERITY: Record<FindingSeverity, { label: string; tone: SeverityTone }> = {
-  must: { label: "Must fix", tone: "danger" },
-  should: { label: "Should fix", tone: "warning" },
-  idea: { label: "Idea", tone: "info" },
-};
+export const SEVERITY = {
+  must: { label: /* i18n: Badge on a Search & AI finding: it must be fixed (the most serious). Keep it short. */ message({ id: "uxvphm6e", defaultMessage: "Must fix" }), tone: "danger" },
+  should: { label: /* i18n: Badge on a Search & AI finding: it should be fixed. Keep it short. */ message({ id: "ytmv8awi", defaultMessage: "Should fix" }), tone: "warning" },
+  idea: { label: /* i18n: Badge on a Search & AI finding that is only a suggestion, not a problem. Keep it short. */ message({ id: "hshw9vop", defaultMessage: "Idea" }), tone: "info" },
+} as const satisfies Record<FindingSeverity, { label: unknown; tone: SeverityTone }>;
+
+/** How many findings of a severity there are, as Search & AI counts them: "2 must fix", "1 idea". */
+export const SEVERITY_COUNT = {
+  // i18n: Search & AI: how many findings must be fixed, on a group's badge and in the tally sentence. {count} is a number (English keeps "must fix" for any number).
+  must: message({ id: "gr8mz5il", defaultMessage: "{count, plural, other {# must fix}}" }),
+  // i18n: Search & AI: how many findings should be fixed, on a group's badge and in the tally sentence. {count} is a number (English keeps "should fix" for any number).
+  should: message({ id: "l0qhdnjn", defaultMessage: "{count, plural, other {# should fix}}" }),
+  // i18n: Search & AI: how many suggestions (findings that aren't problems) there are, on a group's badge and in the tally sentence. {count} is a number.
+  idea: message({ id: "kici1per", defaultMessage: "{count, plural, one {# idea} other {# ideas}}" }),
+} as const satisfies Record<FindingSeverity, unknown>;
+
+// i18n-ignore: a product name, the same in every language.
+export const CLOUD_PRODUCT = "Galley Cloud";
+// i18n-ignore: a company name, the same in every language.
+export const GOOGLE = "Google";
+// i18n-ignore: a product name, the same in every language.
+export const CHATGPT = "ChatGPT";
+
+/* i18n: Search & AI, where the assistant would write, when Galley Cloud has AI switched off for this site.
+   {cloud} is “Galley Cloud” (a product name), a link when there is one. A workspace manager is a Galley
+   Cloud workspace owner or admin. */
+export const AI_OFF_LINE = message({ id: "ec56b2xt", defaultMessage: "AI is switched off for this site. A workspace manager can turn it on in {cloud}." });
 
 /** Who says so, from the source's own label ("Google Search Central — title links" → "Google"). */
 export function sourceOwner(finding: Finding): string | null {
@@ -26,22 +49,53 @@ export function sourceOwner(finding: Finding): string | null {
 }
 
 export function kindLabel(finding: Finding): string {
+  const intl = currentIntl();
   const owner = sourceOwner(finding);
   const labels: Record<FindingKind, string> = {
-    measurable: "Measured",
-    documented: owner ? `Documented by ${owner}` : "Documented",
-    judgement: "A judgment, not proven",
+    // i18n: Search & AI, after a finding's explanation: the finding was measured on the site itself.
+    measurable: intl.formatMessage({ id: "g41qomk3", defaultMessage: "Measured" }),
+    documented: owner
+      ? /* i18n: Search & AI, after a finding's explanation, linking to the source: who documents the advice. {owner} is an organisation's name as it writes it, for example “Google” or “W3C”. */ intl.formatMessage({ id: "j4aa2e1f", defaultMessage: "Documented by {owner}" }, { owner })
+      : /* i18n: Search & AI, after a finding's explanation: the advice is documented (by the search engine or AI provider). */ intl.formatMessage({ id: "j810kgzh", defaultMessage: "Documented" }),
+    // i18n: Search & AI, after a finding's explanation: the finding is an opinion, not something measured or documented.
+    judgement: intl.formatMessage({ id: "ydj091ar", defaultMessage: "A judgment, not proven" }),
   };
 
   return labels[finding.kind];
 }
 
-export const WRITE_LABEL: Record<WriteKind, { one: string; many: (n: number) => string; noun: string }> = {
-  description: { one: "Write it for me", many: (n) => `Write the ${n} missing ${n === 1 ? "description" : "descriptions"}`, noun: "description" },
-  alt: { one: "Write it for me", many: (n) => `Write alt text for ${n} ${n === 1 ? "image" : "images"}`, noun: "alt text" },
-  title: { one: "Suggest a title", many: (n) => `Suggest ${n} clearer ${n === 1 ? "title" : "titles"}`, noun: "title" },
-  intro: { one: "Rewrite the opening", many: () => "Rewrite the opening", noun: "opening" },
-  faq: { one: "Draft questions and answers", many: (n) => `Draft questions and answers for ${n} ${n === 1 ? "page" : "pages"}`, noun: "questions and answers" },
+/** What a button that has the assistant write something says: for one finding (`one`), and for a batch of `n` pages (`many`). */
+export const WRITE_LABEL: Record<WriteKind, { one: () => string; many: (n: number) => string }> = {
+  description: {
+    // i18n: Button on a Search & AI finding about a missing description shown in results: the assistant writes it.
+    one: () => currentIntl().formatMessage({ id: "g0l7njwt", defaultMessage: "Write it for me" }),
+    // i18n: Search & AI button and dialog title: the assistant writes the descriptions shown in search results that are missing. {count} is how many pages.
+    many: (n) => currentIntl().formatMessage({ id: "s55nazsr", defaultMessage: "{count, plural, one {Write the # missing description} other {Write the # missing descriptions}}" }, { count: n }),
+  },
+  alt: {
+    // i18n: Button on a Search & AI finding about an image without alt text: the assistant writes it.
+    one: () => currentIntl().formatMessage({ id: "pfojka0b", defaultMessage: "Write it for me" }),
+    // i18n: Search & AI button and dialog title: the assistant writes alt text (the text describing an image for people who can't see it). {count} is how many images.
+    many: (n) => currentIntl().formatMessage({ id: "f7zzdh4x", defaultMessage: "{count, plural, one {Write alt text for # image} other {Write alt text for # images}}" }, { count: n }),
+  },
+  title: {
+    // i18n: Button on a Search & AI finding about a page title: the assistant suggests a better one.
+    one: () => currentIntl().formatMessage({ id: "stzhqcpu", defaultMessage: "Suggest a title" }),
+    // i18n: Search & AI button and dialog title: the assistant suggests clearer page titles. {count} is how many pages.
+    many: (n) => currentIntl().formatMessage({ id: "zh71ihnq", defaultMessage: "{count, plural, one {Suggest # clearer title} other {Suggest # clearer titles}}" }, { count: n }),
+  },
+  intro: {
+    // i18n: Button on a Search & AI finding about a page's opening paragraph: the assistant rewrites it.
+    one: () => currentIntl().formatMessage({ id: "uxjx36r1", defaultMessage: "Rewrite the opening" }),
+    // i18n: Search & AI button and dialog title for a batch: the assistant rewrites the opening paragraph of several pages.
+    many: () => currentIntl().formatMessage({ id: "j9lsgrb9", defaultMessage: "Rewrite the opening" }),
+  },
+  faq: {
+    // i18n: Button on a Search & AI finding: the assistant drafts questions and answers (an FAQ) for the page.
+    one: () => currentIntl().formatMessage({ id: "vpsdmakz", defaultMessage: "Draft questions and answers" }),
+    // i18n: Search & AI button and dialog title: the assistant drafts questions and answers (an FAQ) for several pages. {count} is how many pages.
+    many: (n) => currentIntl().formatMessage({ id: "ygutlhrv", defaultMessage: "{count, plural, one {Draft questions and answers for # page} other {Draft questions and answers for # pages}}" }, { count: n }),
+  },
 };
 
 /** What a group's batch button can do: the write kind with the most pages, and the deterministic fixes. */
@@ -61,10 +115,6 @@ export function batchesFor(findings: Finding[]): { writes: Array<{ kind: WriteKi
   };
 }
 
-export function count(n: number, one: string, many = plural(one)): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 /** The page a finding is about, as the rest of the app names it ("Home page", "Stockists"): never a file path. */
 export function pageName(finding: Finding, collections: readonly Pick<Collection, "kind" | "path" | "label">[] = []): string | null {
   if (finding.scope === "site" && !finding.url) return null;
@@ -78,25 +128,32 @@ export function editorLink(siteId: string, path: string): string {
 /** "1 of 14 pages was checked as sent." — the rendered sample, when it isn't every page; empty when it is. */
 export function sampleWords(rendering: { sampled: number; total: number }): string {
   if (rendering.sampled >= rendering.total) return "";
-  return `${rendering.sampled} of ${rendering.total} ${rendering.total === 1 ? "page" : "pages"} ${rendering.sampled === 1 ? "was" : "were"} checked as sent.`;
+  return currentIntl().formatMessage(
+    /* i18n: Search & AI, in the note on how the site was checked: how many of the site's pages were fetched
+       and checked as the server sends them. {sampled} is how many were checked (fewer than {total}, the
+       pages the site has). */
+    { id: "drnnczd9", defaultMessage: "{sampled, plural, one {# of {total, plural, one {# page} other {# pages}} was checked as sent.} other {# of {total, plural, one {# page} other {# pages}} were checked as sent.}}" },
+    { sampled: rendering.sampled, total: rendering.total },
+  );
 }
 
 /** The findings' tally as one sentence: "1 must fix, 1 should fix, and 2 ideas.", leaving out what there is none of. */
 export function tallyWords(counts: Readonly<Record<FindingSeverity, number>>): string {
-  const parts = [
-    counts.must ? `${counts.must} must fix` : null,
-    counts.should ? `${counts.should} should fix` : null,
-    counts.idea ? count(counts.idea, "idea") : null,
-  ].filter((part): part is string => part !== null);
+  const intl = currentIntl();
+  const parts = (["must", "should", "idea"] as const).filter((severity) => counts[severity]).map((severity) => intl.formatMessage(SEVERITY_COUNT[severity], { count: counts[severity] }));
 
-  return parts.length ? `${listed(parts)}.` : "Nothing to fix.";
+  return parts.length
+    ? /* i18n: Search & AI's tally of findings, in bold at the top of the site checks. {tally} is a list such as “1 must fix, 1 should fix, and 2 ideas”, already in this language. */ intl.formatMessage({ id: "kjyyrz69", defaultMessage: "{tally}." }, { tally: listed(parts) })
+    : /* i18n: Search & AI's tally of findings, in bold at the top of the site checks, when there are none. */ intl.formatMessage({ id: "tlk2mt3x", defaultMessage: "Nothing to fix." });
 }
 
 /** "A and B", "A, B, and C" (brand/voice.md keeps the Oxford comma), or the first three "and N more". */
 function listed(names: readonly string[]): string {
-  const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : [...names];
-  if (shown.length < 3) return shown.join(" and ");
-  return `${shown.slice(0, -1).join(", ")}, and ${shown[shown.length - 1]}`;
+  const more = names.length - 3;
+  if (more <= 0) return joinWords([...names]);
+  // i18n: The last item of a list of more than three names, after the first three (“A, B, C, and 2 more”). {count} is how many names were left out.
+  const rest = currentIntl().formatMessage({ id: "ybnc1vuj", defaultMessage: "{count, plural, other {# more}}" }, { count: more });
+  return joinWords([...names.slice(0, 3), rest]);
 }
 
 /**
@@ -106,11 +163,27 @@ function listed(names: readonly string[]): string {
  */
 export function crawlerChangeWords(changes: ReadonlyArray<{ label: string; to: "allow" | "block" }>): { title: string; detail: string; confirm: string } | null {
   if (changes.length === 0) return null;
-  const rules = count(changes.length, "rule");
-  const blocked = changes.filter((change) => change.to === "block").map((change) => change.label);
-  const allowed = changes.filter((change) => change.to === "allow").map((change) => change.label);
-  const parts = [blocked.length ? `Block ${listed(blocked)}` : null, allowed.length ? `${blocked.length ? "allow" : "Allow"} ${listed(allowed)}` : null].filter(Boolean);
-  return { title: `${rules} will change`, detail: `${parts.join("; ")}. Nothing changes until you confirm.`, confirm: `Change ${rules}` };
+  const intl = currentIntl();
+  const count = changes.length;
+  const blocked = listed(changes.filter((change) => change.to === "block").map((change) => change.label));
+  const allowed = listed(changes.filter((change) => change.to === "allow").map((change) => change.label));
+  const detail = blocked && allowed
+    ? intl.formatMessage(
+        /* i18n: Search & AI, the bar of crawler choices not yet saved: what will change. {blocked} and {allowed}
+           are lists of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”. */
+        { id: "hs5fhpud", defaultMessage: "Block {blocked}; allow {allowed}. Nothing changes until you confirm." },
+        { blocked, allowed },
+      )
+    : blocked
+      ? /* i18n: Search & AI, the bar of crawler choices not yet saved: what will change. {blocked} is a list of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”. */ intl.formatMessage({ id: "k6ag73io", defaultMessage: "Block {blocked}. Nothing changes until you confirm." }, { blocked })
+      : /* i18n: Search & AI, the bar of crawler choices not yet saved: what will change. {allowed} is a list of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”. */ intl.formatMessage({ id: "xy2ktg7x", defaultMessage: "Allow {allowed}. Nothing changes until you confirm." }, { allowed });
+  return {
+    // i18n: Search & AI, in bold on the bar of crawler choices not yet saved. {count} is how many crawler rules will change.
+    title: intl.formatMessage({ id: "lm54lgxs", defaultMessage: "{count, plural, one {# rule will change} other {# rules will change}}" }, { count }),
+    detail,
+    // i18n: Button on the bar of crawler choices not yet saved: saves them. {count} is how many crawler rules change. Keep it short.
+    confirm: intl.formatMessage({ id: "hlwywrcq", defaultMessage: "{count, plural, one {Change # rule} other {Change # rules}}" }, { count }),
+  };
 }
 
 /**
@@ -138,9 +211,20 @@ export function audienceChoice(
 
   if (blocked.length === 0) return { state: "allow", note: null };
   if (allowed.length === 0) return { state: "block", note: null };
-  const fewer = blocked.length <= allowed.length;
-  const names = fewer ? blocked : allowed;
-  return { state: "mixed", note: `${fewer ? "" : "Only "}${listed(names)} ${names.length === 1 ? "is" : "are"} ${fewer ? "blocked" : "allowed"}.` };
+  const intl = currentIntl();
+  return blocked.length <= allowed.length
+    ? {
+        state: "mixed",
+        /* i18n: Search & AI, under a crawler choice that is partly on: the crawlers it blocks. {names} is a
+           list of crawlers, such as “OpenAI's training crawler and Common Crawl's crawler”; {count} is how many. */
+        note: intl.formatMessage({ id: "f63i19br", defaultMessage: "{count, plural, =1 {{names} is blocked.} other {{names} are blocked.}}" }, { count: blocked.length, names: listed(blocked) }),
+      }
+    : {
+        state: "mixed",
+        /* i18n: Search & AI, under a crawler choice that is partly off: the only crawlers it allows. {names} is a
+           list of crawlers, such as “ChatGPT's search crawler”; {count} is how many. */
+        note: intl.formatMessage({ id: "izbypztw", defaultMessage: "{count, plural, =1 {Only {names} is allowed.} other {Only {names} are allowed.}}" }, { count: allowed.length, names: listed(allowed) }),
+      };
 }
 
 /**

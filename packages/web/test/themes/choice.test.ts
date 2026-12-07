@@ -3,6 +3,8 @@ import { DESK, PLATE, QUIET, checkTheme, darkFromLight } from "@galley/core/them
 import { listThemes } from "@/lib/themes/catalog";
 import { chosenLookId, lookFromServer, lookSavesToServer, shownLook } from "@/lib/themes/choice";
 import { freeId, freeName, readColour, themeFrom, withOwnDark, withSeed } from "@/features/themes/model";
+import { showLanguage } from "@/lib/intl";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@/lib/language";
 
 const applied = (theme: typeof QUIET) => checkTheme(theme).applied!;
 const themes = listThemes({ saved: [], plugins: [], mine: [], community: [] });
@@ -54,6 +56,18 @@ describe("the editor's model", () => {
     expect(made.switches).toEqual(PLATE.switches);
     expect(freeId("Plate", ["plate"])).toBe("plate-2");
     expect(freeName("x".repeat(40), [])).toHaveLength(40);
+    expect(freeName("x".repeat(40), ["x".repeat(35) + " copy", ...Array.from({ length: 8 }, (_, i) => `${"x".repeat(33)} copy ${i + 2}`)])).toBe(`${"x".repeat(32)} copy 10`);
+  });
+  it("keeps a copy's name within 40 characters in a language whose words are longer", async () => {
+    await showLanguage(PSEUDO_LANGUAGE);
+    try {
+      const name = freeName("x".repeat(40), []);
+      expect(name).not.toBe(`${"x".repeat(35)} copy`);
+      expect(name.length).toBeLessThanOrEqual(40);
+      expect(name).toContain("xxxx");
+    } finally {
+      await showLanguage(SOURCE_LANGUAGE);
+    }
   });
   it("moves a dark pencil that was the same as the light one, and leaves one set apart", () => {
     expect(withSeed(QUIET, "light", "pencil", "#0F766E").dark?.pencil).toBe("#0F766E");

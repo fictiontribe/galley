@@ -35,10 +35,11 @@ interface Messages {
   pseudoLocalize: (message: string) => string;
   sourceHash: (message: string) => string;
   compareCatalog: (english: English, catalog: unknown) => Comparison;
+  exactlyOneProblems: (english: English) => string[];
   run: (args: string[]) => { output: string; code: number };
 }
 const script = fileURLToPath(new URL("../../../../scripts/i18n/messages.mjs", import.meta.url));
-const { findDescriptors, insertIds, moveDescriptions, registryText, pseudoLocalize, sourceHash, compareCatalog, run } = (await import(script)) as Messages;
+const { findDescriptors, insertIds, moveDescriptions, registryText, pseudoLocalize, sourceHash, compareCatalog, exactlyOneProblems, run } = (await import(script)) as Messages;
 
 const ids = (...list: string[]) => {
   const queue = [...list];
@@ -407,6 +408,26 @@ describe("compareCatalog", () => {
   });
 });
 
+describe("exactlyOneProblems", () => {
+  it("fails a `one` branch that says no number, which means exactly one, and passes one with # and =1 (a # in a select inside is plain text)", () => {
+    const en = english({
+      read: "{count, plural, one {Read it} other {Read them}}",
+      label: "{count, plural, one {post} other {posts}}",
+      pages: "{count, plural, one {# page} other {# pages}}",
+      exact: "{count, plural, =1 {Read it} other {Read them}}",
+      inSelect: "{count, plural, one {{state, select, on {# is on} other {# is off}}} other {# are set}}",
+      inTag: "{count, plural, one {<b>#</b> page} other {<b>#</b> pages}}",
+      nested: "{count, plural, one {{days, plural, one {# day} other {# days}} left} other {# left}}",
+      inner: "Saved {count, plural, =1 {it} other {{n, plural, one {all} other {# of them}}}}",
+      ordinal: "{rank, selectordinal, one {first} two {second} other {later}}",
+    });
+    expect(exactlyOneProblems(en).map((line) => line.slice(0, line.indexOf(":")))).toEqual(["read", "label", "inSelect", "nested", "inner"]);
+    expect(exactlyOneProblems(english({ read: "{count, plural, one {Read it} other {Read them}}" }))).toEqual([
+      "read: the `one` branch of {count, plural} says no number, so it means exactly one. Write it `=1 {…}`: in Russian and Ukrainian `one` also covers 21, 31 and 101.",
+    ]);
+  });
+});
+
 describe("the messages CLI", () => {
   let web = "";
   const write = (path: string, text: string) => {
@@ -466,6 +487,20 @@ describe("the messages CLI", () => {
     const { output, code } = cli("check");
     expect(code).toBe(1);
     expect(output).toContain("error: the extraction is out of date (1 message keeps its description in a field, which ships to everyone). Run `pnpm i18n:extract && pnpm i18n:compile`");
+  });
+
+  it("fails the check on an English plural whose `one` branch says no number", () => {
+    setUp();
+    write("src/app/Read.ts", `export const READ = message({ defaultMessage: "{count, plural, one {Read it} other {Read them}}" });\n`);
+    cli("extract");
+    cli("compile");
+    const { output, code } = cli("check");
+    expect(code).toBe(1);
+    expect(output).toMatch(/^error: en: [a-z][a-z0-9]{7}: the `one` branch of \{count, plural\} says no number, so it means exactly one\./m);
+    write("src/app/Read.ts", read("src/app/Read.ts").replace("one {Read it}", "=1 {Read it}"));
+    cli("extract");
+    cli("compile");
+    expect(cli("check").code).toBe(0);
   });
 
   it("fails the check while a descriptor has no id, naming the commands to run", () => {
