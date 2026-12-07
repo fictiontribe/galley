@@ -97,6 +97,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "a8gw6ylb": {
+    "message": "Name in {provider}",
+    "description": "Forms, a destination's Field names: column heading over the name each field is sent under. {provider} is the destination, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
+    ]
+  },
   "a8x7aeyl": {
     "message": "Not used on any page yet",
     "description": "Forms list: in a form's Pages column when no page shows it.",
@@ -342,6 +349,20 @@
       "src/features/redirects/TryAddress.tsx"
     ]
   },
+  "b2agihmd": {
+    "message": "Pick the ones to add. Fields this form already sends are left out.",
+    "description": "Forms: under the title of the dialog listing a destination's fields.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
+  "b2casnka": {
+    "message": "{named, select, yes {Send from {product}, not from the visitor’s browser} other {Send from this app, not from the visitor’s browser}}",
+    "description": "Forms, a Webhook destination: a switch. {named} is yes when {product}, this app's name (it can be white-labelled), is known, and no while it loads.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "b2ycqdil": {
     "message": "Find a redirect",
     "description": "Redirects: screen reader label of the search box over the list.",
@@ -403,6 +424,13 @@
     "description": "Label of the choice of the consent a script needs from the visitor.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "b8wyxzv9": {
+    "message": "Reading…",
+    "description": "Forms: the Import fields button while it reads the destination's form.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "baf9zj3p": {
@@ -706,6 +734,13 @@
       "src/features/forms/list/FormRow.tsx"
     ]
   },
+  "c25ow6ww": {
+    "message": "Value for {name}",
+    "description": "Forms, a destination's Fixed values: screen reader label of a fixed value's value box. {name} is the name it is sent under, such as lead_source.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
   "c3ajll7e": {
     "message": "This editor’s address isn’t one visitors’ browsers can reach, so the live site can’t send its forms here. In the preview, forms still send here, so you can test them. For the live site, give the editor a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.",
     "description": "Forms: on a hosted editor whose address isn't public. “Where it goes” is the section of each form that says where its submissions are sent.",
@@ -795,6 +830,13 @@
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cftc5ljp": {
+    "message": "Submissions won’t go there any more.",
+    "description": "Forms: under the toast title after a destination is removed.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "cg6acumw": {
@@ -1140,6 +1182,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "dsfxgy1i": {
+    "message": "Undo",
+    "description": "Forms: the toast's button that puts the removed destination back. Short.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "dswuk11i": {
     "message": "Remove it",
     "description": "Redirects: confirms removing a host's redirect file. Short.",
@@ -1301,6 +1350,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "eba84xuj": {
+    "message": "For an address that carries a secret. It’s sent once the submission is stored in the inbox, and tried again if it fails. Put a secret kept in the inbox’s capture settings into the address as {syntax}.",
+    "description": "Forms, a Webhook destination: under the switch that sends from the server. The capture settings are the Inbox's Capture settings dialog. {syntax} is how a secret is put into the address ({{secret:name}}): keep it as it is.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "ec10j0sm": {
     "message": "Per visitor, each minute",
     "description": "Capture settings dialog, Spam protection: label of the most submissions one visitor may send in a minute.",
@@ -1460,6 +1516,13 @@
     "description": "Screen reader label of one page address pattern in a script's list. {position} is its number in the list.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "ergydwog": {
+    "message": "Already sent as {name}",
+    "description": "Forms, dialog listing a destination's fields: under one this form already sends. {name} is the name it is sent under, such as email.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "esye16xw": {
@@ -1763,6 +1826,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "fecrlxl8": {
+    "message": "Field names",
+    "description": "Forms: heading in a destination over the table of the name each field is sent under.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "fef9h8qq": {
     "message": "Use this file",
     "description": "Forms, Choose a file to offer dialog: button that uses the selected file for the download.",
@@ -1868,6 +1938,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "fkb55no4": {
+    "message": "They’re at the end of the form, already sent under their names there.",
+    "description": "Forms: under the toast title after fields were imported: they were added at the end, each mapped to the name it has in the destination's form.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "fl9bpq0z": {
     "message": "Couldn’t make the plan",
     "description": "Set the redirects on Cloudflare dialog: error title when working out the plan failed. The reason follows.",
@@ -1880,6 +1957,13 @@
     "description": "Set the redirects on Cloudflare dialog: under the domains field. example.com and www.example.com are sample domains.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "flsjedbu": {
+    "message": "Where to find these in {name}",
+    "description": "Forms: a link under a destination's settings to the provider's help on where to find them. {name} is the provider, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "flyc048v": {
@@ -1922,6 +2006,20 @@
     "description": "Set the redirects on Cloudflare dialog: progress before Cloudflare reports any.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "fn9f8pbi": {
+    "message": "Add fields to the form to choose what they’re sent as.",
+    "description": "Forms, a destination's Field names: in place of the table while the form has no fields.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
+    ]
+  },
+  "fnk0vv9s": {
+    "message": "Optional",
+    "description": "Forms and Scripts: beside a destination's or script's setting that may be left empty. Short.",
+    "files": [
+      "src/features/forms/destinations/ProviderSettings.tsx"
     ]
   },
   "foie0jr0": {
@@ -1971,6 +2069,13 @@
     "description": "Forms: in place of “Send them to this inbox”, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
     "files": [
       "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
+  "frf6ggzk": {
+    "message": "Move {name} down",
+    "description": "Forms: button that moves a destination down. {name} is its name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "frgbjhnl": {
@@ -2176,6 +2281,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "gcnizoa4": {
+    "message": "See submissions",
+    "description": "Forms, the Inbox destination: a link after the note, to this form's submissions in the Inbox.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "gd184o17": {
     "message": "It stays on the live site until {publisher, select, you {you publish} other {an editor or owner publishes}}, and you can bring it back until then. Pages that show it will show nothing in its place.",
     "description": "Forms: confirm-delete dialog, for a published form. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
@@ -2370,6 +2482,13 @@
     "description": "Set the redirects on Cloudflare dialog: under the progress. Redirects is a screen name.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "gw6qrzdj": {
+    "message": "The {provider} form has no fields.",
+    "description": "Forms: in the dialog listing a destination's fields, when its form has none. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "gxbxeex7": {
@@ -2603,6 +2722,13 @@
       "src/features/forms/after/ActionBody.tsx"
     ]
   },
+  "hma97vxw": {
+    "message": "Undo",
+    "description": "Forms: the toast's button that takes the imported fields out again. Short.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "hmmrmc7w": {
     "message": "Forms are files the site’s own pages show, so the site needs the site kit first.",
     "description": "Forms, on a site without the site kit: why it is needed, for a Contributor; a sentence saying an editor or owner can set it up follows.",
@@ -2755,6 +2881,13 @@
     "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "i1vr71zy": {
+    "message": "{name} removed",
+    "description": "Forms: toast title after a destination is removed. {name} is its name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "i1wlf4tq": {
@@ -3163,6 +3296,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "j6advptd": {
+    "message": "Each submission goes to every destination below, in order. The first is the main one.",
+    "description": "Forms, Where it goes: under the heading.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "j6osxoi4": {
     "message": "Open Site settings › Assistant",
     "description": "Forms and Scripts: link to Site settings, at its Assistant section (a screen and its section).",
@@ -3345,6 +3485,13 @@
       "src/features/forms/inspector/ConditionEditor.tsx"
     ]
   },
+  "jogg0qag": {
+    "message": "Fixed values",
+    "description": "Forms, a destination: label over the values sent with every submission whatever the visitor answers.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
   "jp0mdvvu": {
     "message": "Couldn’t open this form",
     "description": "Forms: when a form's file couldn't be loaded; a Try again button follows.",
@@ -3520,6 +3667,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "k77hwnvm": {
+    "message": "Import fields from the {provider} form",
+    "description": "Forms: button that reads the fields of the form kept at a destination, to add them here. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -3609,6 +3763,13 @@
     "description": "Form settings: placeholder of the form's description.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "kcf7hi3d": {
+    "message": "Another fixed value has this name",
+    "description": "Forms, a destination's Fixed values: tooltip on a name already taken by another fixed value.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
     ]
   },
   "kdwsbegb": {
@@ -3737,6 +3898,13 @@
       "src/features/redirects/data.ts"
     ]
   },
+  "km23szvo": {
+    "message": "Remove {name}",
+    "description": "Forms, a destination's Fixed values: button that removes a fixed value. {name} is the name it is sent under, such as lead_source.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
   "kmq5bqcr": {
     "message": "Check this and try again.",
     "description": "Field settings, Checks: placeholder of the message visitors see when the answer fails the checks, a sample of what to write there.",
@@ -3751,6 +3919,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "knbb9x46": {
+    "message": "Name",
+    "description": "Forms, a destination's Fixed values: screen reader label of a fixed value's name box (the name it is sent under).",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
   "kndqmjdn": {
     "message": "{count, plural, one {# submission} other {# submissions}}",
     "description": "Inbox: screen reader label of the number beside a form's name: how many submissions it has. {count} is a number.",
@@ -3763,6 +3938,13 @@
     "description": "Inbox: title of the Unread filter when every submission has been read.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kpwz1tsf": {
+    "message": "Add",
+    "description": "Forms: the same button before the fields are read. Short.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "kpxls9vt": {
@@ -3842,6 +4024,13 @@
       "src/features/forms/after/ThankYou.tsx"
     ]
   },
+  "kx8hvfic": {
+    "message": "Also",
+    "description": "Forms: badge on every destination after the first, which also receive each submission. Short.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "kxd2k064": {
     "message": "{max} or less",
     "description": "Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case.",
@@ -3917,6 +4106,13 @@
     "description": "Redirects: a choice in the Kind menu when editing a redirect. 302 is the status code. Short.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "l9w7ds1e": {
+    "message": "Add a fixed value",
+    "description": "Forms, a destination's Fixed values: button that adds one.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
     ]
   },
   "latsaurf": {
@@ -4087,6 +4283,13 @@
       "src/features/forms/editor/useFieldActions.ts"
     ]
   },
+  "lrpo76b3": {
+    "message": "From the plugin {plugin}. {description}",
+    "description": "Forms, Add a destination menu: under a destination a plugin adds. {plugin} is the plugin's name; {description} is the plugin's own line about the destination.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "ls7mc6ib": {
     "message": "It’s at the top of the list, marked Test.",
     "description": "Toast after a test submission arrived. Test is the chip on test submissions; keep its wording.",
@@ -4148,6 +4351,13 @@
     "description": "Label of the hosted install's default language in App settings, for owners.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "lwvqnm96": {
+    "message": "Submissions go to the capture address above, and appear in this app’s inbox for the site.",
+    "description": "Forms, the Inbox destination: a note when the form sends to its own capture address, set in the destination's settings above.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "lx5i3rgg": {
@@ -4290,6 +4500,13 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "m72z5c5n": {
+    "message": "Sent to {provider} with every submission, like a lead source or a campaign id.",
+    "description": "Forms, a destination: hint under Fixed values. {provider} is the destination's name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/ConstantsList.tsx"
+    ]
+  },
   "m81fa39s": {
     "message": "Values a server-side destination uses without them being in the site’s files: write <code>{syntax}</code> in its address or a header.",
     "description": "Capture settings dialog, Forwarding secrets. A destination is where a form sends its submissions. {syntax} is the code to write, {{secret:name}}, shown in code type.",
@@ -4344,6 +4561,13 @@
     "description": "Form builder: top bar button that opens the inbox filtered to this form's submissions.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "mey2dexp": {
+    "message": "Remove {name}",
+    "description": "Forms: button that removes a destination. {name} is its name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "mgacql0c": {
@@ -4414,6 +4638,13 @@
     "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "mp21nnxs": {
+    "message": "Not now",
+    "description": "Forms: closes the dialog listing a destination's fields without adding any.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "mpqtu2ul": {
@@ -4652,6 +4883,13 @@
     "description": "Capture settings dialog: button that makes a key, so programs on other servers can send.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "n7bohdxd": {
+    "message": "Move {name} up",
+    "description": "Forms: button that moves a destination up. {name} is its name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "n8mxcs6x": {
@@ -5165,6 +5403,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "oqhlhfyo": {
+    "message": "Name in {provider} for {field}",
+    "description": "Forms, a destination's Field names: screen reader label of the box for the name a field is sent under. {provider} is the destination, such as HubSpot; {field} is the field's label.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
+    ]
+  },
   "oqko42yr": {
     "message": "One rule that turns the list on, for your account.",
     "description": "Set the redirects on Cloudflare dialog, the plan: the Cloudflare rule it makes so the redirect list takes effect.",
@@ -5205,6 +5450,13 @@
     "description": "Title of the error shown when the inbox can't be loaded.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "oy6avynv": {
+    "message": "Sent as {name}",
+    "description": "Forms, dialog listing a destination's fields: under one to add. {name} is the name it will be sent under, such as email.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "oyy4o7hy": {
@@ -5543,6 +5795,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "ptgd4j07": {
+    "message": "Importing fields isn’t available yet. Add the fields by hand and map them below.",
+    "description": "Forms: when the server can't import fields from this destination. Mapping them is choosing their names in the Field names table below.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "ptiw580j": {
     "message": "First interaction",
     "description": "Scripts: a choice of when a script loads: at the visitor's first interaction with the page. Short.",
@@ -5641,11 +5900,25 @@
       "src/features/redirects/HealthCard.tsx"
     ]
   },
+  "q1twy0kr": {
+    "message": "Use {name}",
+    "description": "Forms, a destination's Field names: button that sends the field under the destination's usual name for it. {name} is that name, such as firstname.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
+    ]
+  },
   "q393ub17": {
     "message": "Move {label} down",
     "description": "Field settings, Options: icon button that moves an option down the list. {label} is the option's words.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "q3bjepxv": {
+    "message": "{count, plural, one {Use {provider}’s usual names for # field} other {Use {provider}’s usual names for # fields}}",
+    "description": "Forms, a destination's Field names: button that sends every field it can under the destination's usual names. {provider} is the destination, such as HubSpot; {count} is always more than 1.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
     ]
   },
   "q4hnculx": {
@@ -5688,6 +5961,13 @@
     "description": "Redirects: under “Where is this site hosted?”",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "q91kpzc6": {
+    "message": "{count, plural, one {Add # field} other {Add # fields}}",
+    "description": "Forms: button that adds the fields picked in the dialog listing a destination's fields.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "qa1begjk": {
@@ -5744,6 +6024,13 @@
     "description": "Title of the Add a script dialog.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "qev51xn1": {
+    "message": "{count, plural, one {# field added from {provider}} other {# fields added from {provider}}}",
+    "description": "Forms: toast title after fields were imported from a destination's form. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "qexmjdb1": {
@@ -5821,6 +6108,13 @@
     "description": "Form builder, “Show only when…”: the answer of a tick box (or consent box) when it is ticked, as a value to compare with. Short.",
     "files": [
       "src/features/forms/logic/conditions.ts"
+    ]
+  },
+  "qlu8aaro": {
+    "message": "Fill in the {provider} settings first",
+    "description": "Forms: tooltip on the Import fields button while the destination's settings are incomplete. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "qm9mrldq": {
@@ -5984,6 +6278,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "r1xf08x5": {
+    "message": "Fields on the {provider} form",
+    "description": "Forms: title of the dialog listing the fields of the form kept at a destination. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "r298h307": {
     "message": "Ask the assistant to finish it",
     "description": "Scripts: button in the notice of a set-up step left; opens the assistant with a request to finish it.",
@@ -6059,6 +6360,13 @@
     "description": "Redirects, Download menu: the list as a _redirects file (a file name: keep it as it is).",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "r75vcpvn": {
+    "message": "Needed by {provider}",
+    "description": "Forms, a destination's Field names: beside a name the destination requires. {provider} is the destination, such as HubSpot.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
     ]
   },
   "r8sjrh7x": {
@@ -6185,6 +6493,13 @@
     "description": "Inbox: text when the chosen form's submissions go to other destinations. A destination is where a form sends its submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rlsy9pyb": {
+    "message": "Where it goes",
+    "description": "Forms: heading of the form builder's tab for where submissions are sent (the destinations).",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "rmb1rmgr": {
@@ -6586,6 +6901,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "st0laejn": {
+    "message": "Destinations",
+    "description": "Forms: screen reader label of the menu of destinations to add.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -6633,6 +6955,13 @@
     "description": "New form dialog: under “Blank”, what that starting point holds.",
     "files": [
       "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "t1r6onjp": {
+    "message": "Only when…",
+    "description": "Forms: label over a destination's condition, which limits it to some submissions.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "t1uz3v89": {
@@ -6950,6 +7279,13 @@
       "src/features/forms/logic/starters.ts"
     ]
   },
+  "tojy8sln": {
+    "message": "Add the inbox to keep them in this app, or send them to your CRM.",
+    "description": "Forms, Where it goes: under “Submissions don’t go anywhere yet.”.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "towlz578": {
     "message": "Nothing happens after sending yet.",
     "description": "Forms, After sending: title when the form has no steps after sending.",
@@ -6976,6 +7312,13 @@
     "description": "Redirects, Health: under the old addresses the site still links to.",
     "files": [
       "src/features/redirects/HealthCard.tsx"
+    ]
+  },
+  "tqbvqznv": {
+    "message": "Use the inbox",
+    "description": "Forms, Where it goes: button that adds the Inbox as the form's destination.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "tqha027k": {
@@ -7116,6 +7459,13 @@
     "description": "Inbox: text when all of the chosen form's submissions are in Spam, the list of caught submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "u6wl5ihd": {
+    "message": "The main destination decides whether the visitor sees the thank-you or the error.",
+    "description": "Forms: under the first destination.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "u73jste6": {
@@ -7403,6 +7753,20 @@
     "description": "Forms, thank-you text toolbar: button that opens the menu of the form's fields, whose answer is put into the text.",
     "files": [
       "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
+  "uymf2tn2": {
+    "message": "{count, plural, =1 {{provider} needs a field sent as {names}, and none is. Rename one above, or add it as a fixed value below — otherwise {provider} turns the submission away.} other {{provider} needs fields sent as {names}, and none is. Rename one above, or add it as a fixed value below — otherwise {provider} turns the submission away.}}",
+    "description": "Forms, a destination's Field names: an error when the destination requires names no field is sent under. {provider} is the destination, such as HubSpot; {names} lists those names, each in quotes (“email” and “lastname”); {count} is how many (=1 is exactly one). A fixed value is one of the destination's Fixed values, further down.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
+    ]
+  },
+  "uyzrwbed": {
+    "message": "hidden",
+    "description": "Forms, a destination's Field names: after a hidden field's label (one visitors don't see, filled in by the page). Short.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
     ]
   },
   "uzchkgb4": {
@@ -7818,6 +8182,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "w8ldaw5g": {
+    "message": "Required",
+    "description": "Forms and Scripts: beside a destination's or script's setting that must be filled in. Short.",
+    "files": [
+      "src/features/forms/destinations/ProviderSettings.tsx"
+    ]
+  },
   "w9fxf2nl": {
     "message": "Which code",
     "description": "Field settings, Filled from a campaign code: label of which code (utm_source, utm_medium…).",
@@ -7844,6 +8215,13 @@
     "description": "Field settings, Options: screen reader label of the box with an option's words, as visitors see them. {position} is its number in the list.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "wa3q7rki": {
+    "message": "Submissions don’t go anywhere yet.",
+    "description": "Forms, Where it goes: title when the form has no destination.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "waai6y5o": {
@@ -7951,6 +8329,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "wkddj2ju": {
+    "message": "Send to {name} only when a field has a given answer.",
+    "description": "Forms: hint under a destination's condition. {name} is the destination's name, such as HubSpot or Inbox.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "wl8wn9ra": {
     "message": "The AI-readable version is on",
     "description": "Toast title once the site publishes a version AI assistants can read (plain copies of its pages and a contents file); the changes wait in Proof.",
@@ -8014,6 +8399,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "wrm2awv3": {
+    "message": "Submissions appear in this app’s inbox for the site.",
+    "description": "Forms, the Inbox destination: a note of where submissions are kept.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "wrz5qatf": {
     "message": "Couldn’t send it again",
     "description": "Toast title when the request to send a submission to a destination again failed.",
@@ -8040,6 +8432,13 @@
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a one-line answer. Short.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "wucjzlhb": {
+    "message": "Send only for some answers",
+    "description": "Forms: button that adds a condition to a destination.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "wvnoutpg": {
@@ -8110,6 +8509,13 @@
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "x203sk1l": {
+    "message": "{named, select, yes {This only sends when the form also sends to the inbox — that’s how the answers reach {product}. Add the Inbox as a destination, or switch this off.} other {This only sends when the form also sends to the inbox — that’s how the answers reach this app. Add the Inbox as a destination, or switch this off.}}",
+    "description": "Forms, a Webhook destination: a warning when it sends from the server but the form doesn't also send to the Inbox. {named} is yes when {product}, this app's name (it can be white-labelled), is known, and no while it loads.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "x26xq059": {
@@ -8245,6 +8651,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "xavr18y7": {
+    "message": "Add a destination",
+    "description": "Forms, Where it goes: button that opens the menu of destinations to add.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
   "xbqrrzfu": {
     "message": "No answers were sent.",
     "description": "Inbox: an opened submission that came with no answers.",
@@ -8292,6 +8705,13 @@
     "description": "Field settings, Checks: hint under “Message when it doesn’t”.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "xfxomrk1": {
+    "message": "Sent as {name} · {type}",
+    "description": "Forms, dialog listing a destination's fields: under one to add. {name} is the name it will be sent under, such as email; {type} is its type on the destination, such as string.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "xg8f0krb": {
@@ -8497,11 +8917,25 @@
       "src/features/forms/test/TestRun.tsx"
     ]
   },
+  "ya8mclhk": {
+    "message": "Couldn’t read the {provider} form. {error}",
+    "description": "Forms: when importing fields failed. {provider} is the destination, such as HubSpot; {error} is the server's explanation, one or more sentences.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
+    ]
+  },
   "yabzhc9c": {
     "message": "Long text",
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for several lines of text. Short.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "ybeakkx1": {
+    "message": "Destination removed",
+    "description": "Forms: toast title after a destination is removed, when its name isn't known.",
+    "files": [
+      "src/features/forms/destinations/Destinations.tsx"
     ]
   },
   "ydjws0m5": {
@@ -8551,6 +8985,13 @@
     "description": "Toast title after Discard all.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "ym5zdd2f": {
+    "message": "{label} (required there)",
+    "description": "Forms, dialog listing a destination's fields: a field that must be filled in on the destination's form. {label} is its label there.",
+    "files": [
+      "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
   "ymicq8yd": {
@@ -8635,6 +9076,13 @@
     "description": "Field settings, Options: icon button that removes an option. {label} is the option's words.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "yvd1x7fd": {
+    "message": "Your field",
+    "description": "Forms, a destination's Field names: column heading over the form's fields.",
+    "files": [
+      "src/features/forms/destinations/MappingTable.tsx"
     ]
   },
   "yvsbz2zo": {
@@ -8847,6 +9295,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "zhe3ambe": {
+    "message": "Drag to change the order",
+    "description": "Forms: tooltip of a destination's grip, dragged to change the order of the destinations.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
   "zj9qbv1y": {
     "message": "The name your analytics or ads count, e.g. generate_lead.",
     "description": "Forms, After sending, Record a conversion: hint under “Conversion name”. generate_lead is a sample event name: keep it as it is.",
@@ -8922,6 +9377,13 @@
     "description": "Scripts: a sample request for the assistant (clicking it fills the box). Consent Mode is Google's feature.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "zs2i2fm1": {
+    "message": "Main",
+    "description": "Forms: badge on the first destination, the one whose answer decides whether the visitor sees the thank-you or the error. Short.",
+    "files": [
+      "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
   "zs6as3j6": {
