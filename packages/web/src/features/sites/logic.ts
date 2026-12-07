@@ -84,53 +84,53 @@ function chipWords(waiting: Waiting, intl: IntlShape): Pick<AttentionChip, "labe
   switch (waiting.kind) {
     case "missing":
       return {
-        label: intl.formatMessage({ defaultMessage: "Folder missing", description: "Chip on a site in the Sites list and switcher: the site's folder isn't where it was." }),
-        title: intl.formatMessage({ defaultMessage: "The site’s folder was moved or renamed. Nothing was deleted.", description: "Tooltip of the Folder missing chip on a site." }),
+        label: intl.formatMessage({ id: "pjg6u3b8", defaultMessage: "Folder missing", description: "Chip on a site in the Sites list and switcher: the site's folder isn't where it was." }),
+        title: intl.formatMessage({ id: "np5zlo85", defaultMessage: "The site’s folder was moved or renamed. Nothing was deleted.", description: "Tooltip of the Folder missing chip on a site." }),
       };
     case "unsent":
       return {
         label: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# version not sent} other {# versions not sent}}", description: "Chip on a site: versions published in Galley but not yet sent to the site's host." },
+          { id: "i38gl5yw", defaultMessage: "{count, plural, one {# version not sent} other {# versions not sent}}", description: "Chip on a site: versions published in Galley but not yet sent to the site's host." },
           { count: waiting.count },
         ),
         title: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}", description: "Tooltip of the chip counting versions not sent to the site's host." },
+          { id: "rmb1rmgr", defaultMessage: "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}", description: "Tooltip of the chip counting versions not sent to the site's host." },
           { count: waiting.count },
         ),
       };
     case "notLive":
       return {
         label: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# version not live} other {# versions not live}}", description: "Chip on a site: published versions not yet put online." },
+          { id: "qxyngf5k", defaultMessage: "{count, plural, one {# version not live} other {# versions not live}}", description: "Chip on a site: published versions not yet put online." },
           { count: waiting.count },
         ),
         title: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}", description: "Tooltip of the chip counting published versions not yet online." },
+          { id: "uqmomm2u", defaultMessage: "{count, plural, one {# published version not put online yet.} other {# published versions not put online yet.}}", description: "Tooltip of the chip counting published versions not yet online." },
           { count: waiting.count },
         ),
       };
     case "unread":
       return {
-        label: intl.formatMessage({ defaultMessage: "{count, plural, other {# unread}}", description: "Chip on a site: form submissions not read yet, counted." }, { count: waiting.count }),
+        label: intl.formatMessage({ id: "c7g43m8g", defaultMessage: "{count, plural, other {# unread}}", description: "Chip on a site: form submissions not read yet, counted." }, { count: waiting.count }),
         title: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}", description: "Tooltip of the chip counting unread form submissions." },
+          { id: "sgswqv74", defaultMessage: "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}", description: "Tooltip of the chip counting unread form submissions." },
           { count: waiting.count },
         ),
       };
     case "changes":
       return {
-        label: intl.formatMessage({ defaultMessage: "{count, plural, one {# change} other {# changes}}", description: "Chip on a site: changes waiting to be published, counted." }, { count: waiting.count }),
+        label: intl.formatMessage({ id: "lsdyz28y", defaultMessage: "{count, plural, one {# change} other {# changes}}", description: "Chip on a site: changes waiting to be published, counted." }, { count: waiting.count }),
         title: intl.formatMessage(
-          { defaultMessage: "{count, plural, one {# change waiting to be published.} other {# changes waiting to be published.}}", description: "Tooltip of the chip counting changes waiting to be published (in Proof)." },
+          { id: "yegdwk70", defaultMessage: "{count, plural, one {# change waiting to be published.} other {# changes waiting to be published.}}", description: "Tooltip of the chip counting changes waiting to be published (in Proof)." },
           { count: waiting.count },
         ),
       };
     case "preview":
       return {
         label: waiting.running
-          ? intl.formatMessage({ defaultMessage: "Preview running", description: "Chip on a site: its preview (the site's own dev server) is running on this computer." })
-          : intl.formatMessage({ defaultMessage: "Preview starting", description: "Chip on a site: its preview (the site's own dev server) is starting on this computer." }),
-        title: intl.formatMessage({ defaultMessage: "This site’s preview is running on this computer.", description: "Tooltip of the Preview running or Preview starting chip on a site." }),
+          ? intl.formatMessage({ id: "byu1ukb9", defaultMessage: "Preview running", description: "Chip on a site: its preview (the site's own dev server) is running on this computer." })
+          : intl.formatMessage({ id: "z64x7nv8", defaultMessage: "Preview starting", description: "Chip on a site: its preview (the site's own dev server) is starting on this computer." }),
+        title: intl.formatMessage({ id: "kaesbvy1", defaultMessage: "This site’s preview is running on this computer.", description: "Tooltip of the Preview running or Preview starting chip on a site." }),
       };
     default: {
       const unknown: never = waiting;

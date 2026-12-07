@@ -34,7 +34,7 @@ function languageChoices(unchosen: string, chosen: AppLanguage | null): SelectOp
   return [{ value: UNCHOSEN, label: unchosen }, ...listed.map((language) => ({ value: language, label: LANGUAGE_NAMES[language], lang: language }))];
 }
 
-const HEADING = message({ defaultMessage: "Language", description: "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen." });
+const HEADING = message({ id: "umik493o", defaultMessage: "Language", description: "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen." });
 
 /** The person's own language: App settings in local mode, Your account on a hosted install. */
 export function LanguageField() {
@@ -45,25 +45,25 @@ export function LanguageField() {
   const [mark, saved] = useSavedMark();
   const unchosen = installDefault
     ? intl.formatMessage(
-        { defaultMessage: "This editor’s default ({language})", description: "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”)." },
+        { id: "dwi4ruyn", defaultMessage: "This editor’s default ({language})", description: "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”)." },
         { language: LANGUAGE_NAMES[installDefault] },
       )
     : intl.formatMessage(
-        { defaultMessage: "Same as my browser ({language})", description: "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”)." },
+        { id: "zugev5f3", defaultMessage: "Same as my browser ({language})", description: "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”)." },
         { language: LANGUAGE_NAMES[resolveLanguage({ own: null, installDefault: null }, navigator.languages)] },
       );
   return (
     <Field
       label={
         hosted
-          ? intl.formatMessage({ defaultMessage: "Show the editor in", description: "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list." })
-          : intl.formatMessage({ defaultMessage: "Show this app in", description: "Label of the Language setting in App settings; a language's name follows it in a list." })
+          ? intl.formatMessage({ id: "fhiwr5qk", defaultMessage: "Show the editor in", description: "Label of the Language setting in Your account on a hosted install; a language's name follows it in a list." })
+          : intl.formatMessage({ id: "l02b2clk", defaultMessage: "Show this app in", description: "Label of the Language setting in App settings; a language's name follows it in a list." })
       }
       aside={mark}
       hint={
         hosted
-          ? intl.formatMessage({ defaultMessage: "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.", description: "Hint under the Language setting in Your account on a hosted install." })
-          : intl.formatMessage({ defaultMessage: "For this app’s screens. A site’s content keeps its own languages.", description: "Hint under the Language setting in App settings." })
+          ? intl.formatMessage({ id: "o5e0qj9i", defaultMessage: "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.", description: "Hint under the Language setting in Your account on a hosted install." })
+          : intl.formatMessage({ id: "emdtz5sl", defaultMessage: "For this app’s screens. A site’s content keeps its own languages.", description: "Hint under the Language setting in App settings." })
       }
     >
       <Select
@@ -87,9 +87,10 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
   const current = settings.language ?? null;
   return (
     <Field
-      label={intl.formatMessage({ defaultMessage: "Default language for this editor", description: "Label of the hosted install's default language in App settings, for owners." })}
+      label={intl.formatMessage({ id: "lvmrdszi", defaultMessage: "Default language for this editor", description: "Label of the hosted install's default language in App settings, for owners." })}
       aside={mark}
       hint={intl.formatMessage({
+        id: "p97plfhh",
         defaultMessage: "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",
         description: "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
       })}
@@ -97,7 +98,7 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
       <Select
         value={current ?? UNCHOSEN}
         disabled={saving}
-        options={languageChoices(intl.formatMessage({ defaultMessage: "Same as each person’s browser", description: "First choice of the hosted install's default language: each person sees the language their browser asks for." }), current)}
+        options={languageChoices(intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser", description: "First choice of the hosted install's default language: each person sees the language their browser asks for." }), current)}
         onChange={(value) => {
           setSaving(true);
           chooseInstallLanguage(chosenFrom(value))
@@ -105,7 +106,7 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
             .catch((caught: unknown) =>
               notify({
                 tone: "danger",
-                title: intl.formatMessage({ defaultMessage: "Couldn’t change the default language", description: "Toast title when saving the hosted install's default language fails." }),
+                title: intl.formatMessage({ id: "geg3cmrv", defaultMessage: "Couldn’t change the default language", description: "Toast title when saving the hosted install's default language fails." }),
                 body: errorShape(caught).message,
               }),
             )

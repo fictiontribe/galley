@@ -66,15 +66,16 @@ function OverrideHint({ overridden, detected, onClear, hint }: { overridden: boo
       {detected
         ? intl.formatMessage(
             {
+              id: "y097jq4m",
               defaultMessage: "Detected: <code>{value}</code>",
               description: "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
             },
             { value: detected, code: (chunks) => <span className="g-mono">{chunks}</span> },
           )
-        : intl.formatMessage({ defaultMessage: "Nothing was detected", description: "Under a Site settings field whose value was changed, when Galley found no value of its own in the site." })}
+        : intl.formatMessage({ id: "fgrnt10u", defaultMessage: "Nothing was detected", description: "Under a Site settings field whose value was changed, when Galley found no value of its own in the site." })}
       {" · "}
       <button type="button" className="app-link-button" onClick={onClear}>
-        {intl.formatMessage({ defaultMessage: "Use detected", description: "Link-style button under a Site settings field: drop the change and use what was found in the site." })}
+        {intl.formatMessage({ id: "cddpzu1g", defaultMessage: "Use detected", description: "Link-style button under a Site settings field: drop the change and use what was found in the site." })}
       </button>
     </>
   );
@@ -86,19 +87,19 @@ function PublishModeChoice({ value, detected, onChange }: { value: PublishMode |
   const options: Array<{ mode: PublishMode; title: string; body: string }> = [
     {
       mode: "commit",
-      title: intl.formatMessage({ defaultMessage: "Publish directly", description: "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term." }),
-      body: intl.formatMessage({ defaultMessage: "Pressing Publish makes changes live straight away.", description: "Explains the Publish directly choice in Site settings." }),
+      title: intl.formatMessage({ id: "a5hi8cii", defaultMessage: "Publish directly", description: "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term." }),
+      body: intl.formatMessage({ id: "tqyzcpgp", defaultMessage: "Pressing Publish makes changes live straight away.", description: "Explains the Publish directly choice in Site settings." }),
     },
     {
       mode: "pull-request",
-      title: intl.formatMessage({ defaultMessage: "Send for review", description: "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request)." }),
-      body: intl.formatMessage({ defaultMessage: "Pressing Publish sends the changes to a developer, who approves them before they go live.", description: "Explains the Send for review choice in Site settings." }),
+      title: intl.formatMessage({ id: "f5uk3b8p", defaultMessage: "Send for review", description: "Publishing choice in Site settings: the Publish button sends changes to a developer to approve (a pull request)." }),
+      body: intl.formatMessage({ id: "sw88emg9", defaultMessage: "Pressing Publish sends the changes to a developer, who approves them before they go live.", description: "Explains the Send for review choice in Site settings." }),
     },
   ];
   return (
     <fieldset className="app-fieldset app-choice-list">
       <legend className="g-label">
-        {intl.formatMessage({ defaultMessage: "When someone presses Publish", description: "Heading of the publishing choice in Site settings. Publish is the button's name (glossary term)." })}
+        {intl.formatMessage({ id: "sk2cr0zj", defaultMessage: "When someone presses Publish", description: "Heading of the publishing choice in Site settings. Publish is the button's name (glossary term)." })}
       </legend>
       {options.map((option) => (
         <label key={option.mode} className={cx("app-model", current === option.mode && "app-model--checked")}>
@@ -109,7 +110,7 @@ function PublishModeChoice({ value, detected, onChange }: { value: PublishMode |
               {option.mode === detected && value === undefined ? (
                 <span className="g-faint">
                   {" · "}
-                  {intl.formatMessage({ defaultMessage: "detected", description: "Beside the publishing choice that Galley found the site uses, when nobody has chosen one." })}
+                  {intl.formatMessage({ id: "frgbjhnl", defaultMessage: "detected", description: "Beside the publishing choice that Galley found the site uses, when nobody has chosen one." })}
                 </span>
               ) : null}
             </span>
@@ -161,9 +162,10 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
       void useSite.getState().refresh();
       notify({
         tone: "success",
-        title: intl.formatMessage({ defaultMessage: "Settings saved", description: "Toast title after saving Site settings." }),
+        title: intl.formatMessage({ id: "k81p3xtm", defaultMessage: "Settings saved", description: "Toast title after saving Site settings." }),
         body: intl.formatMessage(
           {
+            id: "hb7olqwl",
             defaultMessage: "The site now has {count, plural, one {# collection} other {# collections}}. The settings file waits in Proof like any other change.",
             description: "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
           },
@@ -178,38 +180,39 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
   };
 
   const instructions = draft.ai?.instructions;
-  const savingLabel = intl.formatMessage({ defaultMessage: "Saving", description: "The Save settings button while Site settings are being saved." });
+  const savingLabel = intl.formatMessage({ id: "ogwvm4lf", defaultMessage: "Saving", description: "The Save settings button while Site settings are being saved." });
   return (
     <>
       <form id={SETTINGS_FORM} className="app-settings__sections" onSubmit={save}>
         <Group
-          title={intl.formatMessage({ defaultMessage: "Addresses", description: "Site settings section with the site's web addresses." })}
+          title={intl.formatMessage({ id: "sb3ipix7", defaultMessage: "Addresses", description: "Site settings section with the site's web addresses." })}
           description={intl.formatMessage({
+            id: "bs2t13am",
             defaultMessage: "Where the site is published. The staging address powers the side-by-side comparison in the editor and in Proof: your changes beside what’s on staging now.",
             description: "Under the Addresses heading in Site settings. Staging is a test copy of the site; Proof lists changes waiting to be published.",
           })}
         >
           <Field
-            label={intl.formatMessage({ defaultMessage: "Live site", description: "Site settings field: the address of the published site." })}
+            label={intl.formatMessage({ id: "crg11fie", defaultMessage: "Live site", description: "Site settings field: the address of the published site." })}
             hint={
               <OverrideHint
                 overridden={draft.urls?.production !== undefined}
                 detected={model.urls.production}
                 onClear={() => set(["urls", "production"], undefined)}
-                hint={intl.formatMessage({ defaultMessage: "The address visitors use", description: "Hint under the Live site field in Site settings." })}
+                hint={intl.formatMessage({ id: "ohywqxwq", defaultMessage: "The address visitors use", description: "Hint under the Live site field in Site settings." })}
               />
             }
           >
             <Input type="url" mono value={draft.urls?.production ?? ""} /* i18n-ignore */ placeholder={model.urls.production ?? "https://www.example.com"} onChange={(event) => set(["urls", "production"], event.target.value.trim())} />
           </Field>
           <Field
-            label={intl.formatMessage({ defaultMessage: "Staging site", description: "Site settings field: the address of the site's test copy." })}
+            label={intl.formatMessage({ id: "anz0hlwz", defaultMessage: "Staging site", description: "Site settings field: the address of the site's test copy." })}
             hint={
               <OverrideHint
                 overridden={draft.urls?.staging !== undefined}
                 detected={model.urls.staging}
                 onClear={() => set(["urls", "staging"], undefined)}
-                hint={intl.formatMessage({ defaultMessage: "Optional. Used for comparisons when present; otherwise the live site is used", description: "Hint under the Staging site field in Site settings." })}
+                hint={intl.formatMessage({ id: "jv91wem7", defaultMessage: "Optional. Used for comparisons when present; otherwise the live site is used", description: "Hint under the Staging site field in Site settings." })}
               />
             }
           >
@@ -217,16 +220,17 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Field>
         </Group>
 
-        <Group title={intl.formatMessage({ defaultMessage: "Publishing", description: "Site settings section: what pressing Publish does." })}>
+        <Group title={intl.formatMessage({ id: "sk7n50cd", defaultMessage: "Publishing", description: "Site settings section: what pressing Publish does." })}>
           <PublishModeChoice value={draft.publish?.mode} detected={model.publish.mode} onChange={(mode) => set(["publish", "mode"], mode)} />
         </Group>
 
-        <Group id="assistant" title={intl.formatMessage({ defaultMessage: "Assistant", description: "Site settings section about what the AI assistant may do on this site." })}>
+        <Group id="assistant" title={intl.formatMessage({ id: "u1u6ej2i", defaultMessage: "Assistant", description: "Site settings section about what the AI assistant may do on this site." })}>
           <Toggle
             checked={draft.ai?.allowBuild ?? model.ai.allowBuild}
             onChange={(checked) => set(["ai", "allowBuild"], checked === model.ai.allowBuild && draft.ai?.allowBuild === undefined ? undefined : checked)}
-            label={intl.formatMessage({ defaultMessage: "Allow build mode", description: "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code." })}
+            label={intl.formatMessage({ id: "a7zao9y2", defaultMessage: "Allow build mode", description: "Switch in Site settings. Build mode is a glossary term: the assistant may change the site's design and code." })}
             description={intl.formatMessage({
+              id: "evvoemfn",
               defaultMessage: "Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included.",
               description: "Explains the Allow build mode switch in Site settings. Owners is a role.",
             })}
@@ -234,27 +238,27 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
         </Group>
       </form>
 
-      {saveError ? <ErrorState compact title={intl.formatMessage({ defaultMessage: "Couldn’t save the settings", description: "Error title when saving Site settings fails." })} error={saveError} /> : null}
+      {saveError ? <ErrorState compact title={intl.formatMessage({ id: "n8mxcs6x", defaultMessage: "Couldn’t save the settings", description: "Error title when saving Site settings fails." })} error={saveError} /> : null}
 
       <details className="app-details app-settings__advanced" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
-        <summary>{intl.formatMessage({ defaultMessage: "Advanced", description: "Folded part of Site settings with the preview, media, instructions and settings file sections." })}</summary>
+        <summary>{intl.formatMessage({ id: "oheo5mzz", defaultMessage: "Advanced", description: "Folded part of Site settings with the preview, media, instructions and settings file sections." })}</summary>
         {/* A second form for the fields folded away: Enter in any of them saves, like the fields above. */}
         <form className="app-settings__sections" onSubmit={save}>
           <Group
             id="preview"
-            title={intl.formatMessage({ defaultMessage: "Preview", description: "Site settings section about how the site's preview (its own dev server) is started. A noun." })}
-            description={intl.formatMessage({ defaultMessage: "How the site’s own dev server is started for the preview.", description: "Under the Preview heading in Site settings." })}
+            title={intl.formatMessage({ id: "gy3x87er", defaultMessage: "Preview", description: "Site settings section about how the site's preview (its own dev server) is started. A noun." })}
+            description={intl.formatMessage({ id: "udxi6yrj", defaultMessage: "How the site’s own dev server is started for the preview.", description: "Under the Preview heading in Site settings." })}
           >
             <div className="app-form-row app-form-row--wide-first">
               <Field
-                label={intl.formatMessage({ defaultMessage: "Start command", description: "Site settings field: the command that starts the site's dev server, such as npm run dev." })}
+                label={intl.formatMessage({ id: "bgtvnc41", defaultMessage: "Start command", description: "Site settings field: the command that starts the site's dev server, such as npm run dev." })}
                 hint={<OverrideHint overridden={draft.dev?.command !== undefined} detected={model.dev?.command} onClear={() => set(["dev", "command"], undefined)} />}
               >
                     <Input mono value={draft.dev?.command ?? ""} /* i18n-ignore */ placeholder={model.dev?.command ?? "npm run dev"} onChange={(event) => set(["dev", "command"], event.target.value)} />
               </Field>
               <Field
-                label={intl.formatMessage({ defaultMessage: "Port", description: "Site settings field: the network port the site's dev server listens on." })}
-                error={portInvalid ? intl.formatMessage({ defaultMessage: "Ports are whole numbers from 1 to 65535.", description: "Error under the Port field in Site settings." }) : undefined}
+                label={intl.formatMessage({ id: "pfucl4o0", defaultMessage: "Port", description: "Site settings field: the network port the site's dev server listens on." })}
+                error={portInvalid ? intl.formatMessage({ id: "lhfjavr6", defaultMessage: "Ports are whole numbers from 1 to 65535.", description: "Error under the Port field in Site settings." }) : undefined}
                 hint={
                   <OverrideHint
                     overridden={draft.dev?.port !== undefined}
@@ -271,7 +275,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
                   mono
                   inputMode="numeric"
                   value={portText}
-                  placeholder={model.dev?.port?.toString() ?? intl.formatMessage({ defaultMessage: "auto", description: "Placeholder of the empty Port field in Site settings: a port is chosen automatically." })}
+                  placeholder={model.dev?.port?.toString() ?? intl.formatMessage({ id: "ehxr0q6r", defaultMessage: "auto", description: "Placeholder of the empty Port field in Site settings: a port is chosen automatically." })}
                   onChange={(event) => {
                     const raw = event.target.value.trim();
                     setPortText(event.target.value);
@@ -288,22 +292,22 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
             </div>
           </Group>
 
-          <Group title={intl.formatMessage({ defaultMessage: "Media", description: "Site settings section about where new images are kept." })}>
+          <Group title={intl.formatMessage({ id: "chgxspc0", defaultMessage: "Media", description: "Site settings section about where new images are kept." })}>
             <div className="app-form-row">
               <Field
-                label={intl.formatMessage({ defaultMessage: "Folder for new images", description: "Site settings field: the folder in the site where uploaded images go." })}
+                label={intl.formatMessage({ id: "lcqadodm", defaultMessage: "Folder for new images", description: "Site settings field: the folder in the site where uploaded images go." })}
                 hint={<OverrideHint overridden={draft.media?.dir !== undefined} detected={model.media.dir} onClear={() => set(["media", "dir"], undefined)} />}
               >
                 <Input mono value={draft.media?.dir ?? ""} placeholder={model.media.dir} onChange={(event) => set(["media", "dir"], event.target.value.trim())} />
               </Field>
               <Field
-                label={intl.formatMessage({ defaultMessage: "Served from", description: "Site settings field: the web address path the image folder has on the site." })}
+                label={intl.formatMessage({ id: "yzh9l0n3", defaultMessage: "Served from", description: "Site settings field: the web address path the image folder has on the site." })}
                 hint={
                   <OverrideHint
                     overridden={draft.media?.publicPath !== undefined}
                     detected={model.media.publicPath}
                     onClear={() => set(["media", "publicPath"], undefined)}
-                    hint={intl.formatMessage({ defaultMessage: "The address that folder has on the site", description: "Hint under the Served from field in Site settings." })}
+                    hint={intl.formatMessage({ id: "vdqkcqil", defaultMessage: "The address that folder has on the site", description: "Hint under the Served from field in Site settings." })}
                   />
                 }
               >
@@ -313,14 +317,15 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Group>
 
           <Group
-            title={intl.formatMessage({ defaultMessage: "Assistant instructions", description: "Site settings section: files the AI assistant reads first, such as a style guide." })}
+            title={intl.formatMessage({ id: "pr2wvbsm", defaultMessage: "Assistant instructions", description: "Site settings section: files the AI assistant reads first, such as a style guide." })}
             description={intl.formatMessage({
+              id: "c8w92s83",
               defaultMessage: "Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.",
               description: "Under the Assistant instructions heading in Site settings.",
             })}
           >
             <Field
-              label={intl.formatMessage({ defaultMessage: "Instructions files", description: "Site settings field: paths of the files the assistant reads first." })}
+              label={intl.formatMessage({ id: "yei1201y", defaultMessage: "Instructions files", description: "Site settings field: paths of the files the assistant reads first." })}
               hint={<OverrideHint overridden={instructions !== undefined} detected={model.ai.instructions.join(", ") || null} onClear={() => set(["ai", "instructions"], undefined)} />}
             >
               <Textarea
@@ -343,8 +348,9 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Group>
 
           <Group
-            title={intl.formatMessage({ defaultMessage: "Settings file", description: "Site settings section showing the site's settings file (galley.config.json) as it will be saved." })}
+            title={intl.formatMessage({ id: "b0eg15fc", defaultMessage: "Settings file", description: "Site settings section showing the site's settings file (galley.config.json) as it will be saved." })}
             description={intl.formatMessage({
+              id: "ktzax8c6",
               defaultMessage: "What’s saved: only what differs from what was detected. It lives at the root of the site and is published with it.",
               description: "Under the Settings file heading in Site settings.",
             })}
@@ -353,18 +359,19 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
               <div className="app-config-file__head">
                 <span className="g-mono">{PRODUCT.configFile}</span>
                 {dirty ? (
-                  <Badge tone="change">{intl.formatMessage({ defaultMessage: "Not saved", description: "Badge beside the settings file's name: the form has changes not saved yet." })}</Badge>
+                  <Badge tone="change">{intl.formatMessage({ id: "v822jvqp", defaultMessage: "Not saved", description: "Badge beside the settings file's name: the form has changes not saved yet." })}</Badge>
                 ) : inProof ? (
-                  <Badge tone="change">{intl.formatMessage({ defaultMessage: "In Proof", description: "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term." })}</Badge>
+                  <Badge tone="change">{intl.formatMessage({ id: "ham8t1lu", defaultMessage: "In Proof", description: "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term." })}</Badge>
                 ) : config ? null : (
-                  <Badge mark={null}>{intl.formatMessage({ defaultMessage: "Not created yet", description: "Badge beside the settings file's name: the site has no settings file yet." })}</Badge>
+                  <Badge mark={null}>{intl.formatMessage({ id: "nnrkyn4o", defaultMessage: "Not created yet", description: "Badge beside the settings file's name: the site has no settings file yet." })}</Badge>
                 )}
               </div>
-              <pre className="app-config-file__body" tabIndex={0} aria-label={intl.formatMessage({ defaultMessage: "Settings file contents", description: "Screen reader name of the box showing the settings file's JSON." })}>
+              <pre className="app-config-file__body" tabIndex={0} aria-label={intl.formatMessage({ id: "wagkwy2x", defaultMessage: "Settings file contents", description: "Screen reader name of the box showing the settings file's JSON." })}>
                 {Object.keys(draft).length > 0
                   ? JSON.stringify(draft, null, 2)
                   : intl.formatMessage(
                       {
+                        id: "brsrayr2",
                         defaultMessage: "{empty}  — everything comes from what was detected",
                         description: "Shown in place of the settings file's JSON when nothing differs from what was detected. {empty} is an empty JSON object, “{}”, shown as is.",
                       },
@@ -375,7 +382,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
           </Group>
 
           {model.notes.length > 0 ? (
-            <Group title={intl.formatMessage({ defaultMessage: "How this site was read", description: "Site settings section listing notes on how Galley worked out the site's settings." })}>
+            <Group title={intl.formatMessage({ id: "fbxwlqq5", defaultMessage: "How this site was read", description: "Site settings section listing notes on how Galley worked out the site's settings." })}>
               <div className="app-notes">
                 <ul>
                   {model.notes.map((note) => (
@@ -395,14 +402,14 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
       {/* The bar lives below the scrolling part, not over it (see .app-screen-frame): no heading ever rests under it. */}
       {foot
         ? createPortal(
-            <div className="app-savebar" role="region" aria-label={intl.formatMessage({ defaultMessage: "Save the site settings", description: "Screen reader name of the bar at the foot of Site settings with Reset and Save settings." })}>
+            <div className="app-savebar" role="region" aria-label={intl.formatMessage({ id: "jak4tsyh", defaultMessage: "Save the site settings", description: "Screen reader name of the bar at the foot of Site settings with Reset and Save settings." })}>
               <div className="app-savebar__inner">
                 <span className="g-hint">
                   {dirty
-                    ? intl.formatMessage({ defaultMessage: "You have unsaved settings.", description: "In the save bar of Site settings." })
+                    ? intl.formatMessage({ id: "qlp6dfok", defaultMessage: "You have unsaved settings.", description: "In the save bar of Site settings." })
                     : inProof
-                      ? intl.formatMessage({ defaultMessage: "Saved settings wait in Proof.", description: "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published." })
-                      : intl.formatMessage({ defaultMessage: "Everything is saved.", description: "In the save bar of Site settings." })}
+                      ? intl.formatMessage({ id: "v3ki7clf", defaultMessage: "Saved settings wait in Proof.", description: "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published." })
+                      : intl.formatMessage({ id: "augsieja", defaultMessage: "Everything is saved.", description: "In the save bar of Site settings." })}
                 </span>
                 <Button
                   variant="quiet"
@@ -413,10 +420,10 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
                     setPortInvalid(false);
                   }}
                 >
-                  {intl.formatMessage({ defaultMessage: "Reset", description: "Button in the save bar of Site settings: forget the unsaved changes." })}
+                  {intl.formatMessage({ id: "lcmrcsd1", defaultMessage: "Reset", description: "Button in the save bar of Site settings: forget the unsaved changes." })}
                 </Button>
                 <Button type="submit" form={SETTINGS_FORM} variant="secondary" disabled={!dirty || portInvalid} busy={saving} busyLabel={savingLabel}>
-                  {intl.formatMessage({ defaultMessage: "Save settings", description: "Button in the save bar of Site settings." })}
+                  {intl.formatMessage({ id: "qgjgg20c", defaultMessage: "Save settings", description: "Button in the save bar of Site settings." })}
                 </Button>
               </div>
             </div>,
@@ -431,7 +438,7 @@ function SettingsForm({ siteId, model, config, hash, foot, advanced }: { siteId:
 export function SiteSettingsScreen() {
   const intl = useIntl();
   const { siteId = "" } = useParams();
-  const title = intl.formatMessage({ defaultMessage: "Site settings", description: "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading." });
+  const title = intl.formatMessage({ id: "l2mvkxmg", defaultMessage: "Site settings", description: "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading." });
   useTopBar({ crumbs: [{ label: title }] });
   const detail = useSite((s) => s.detail);
   const config = useQuery(keys.config(siteId), () => api("GET /api/sites/:siteId/config", { params: { siteId } }));
@@ -447,9 +454,10 @@ export function SiteSettingsScreen() {
       invalidate(keys.site(siteId));
       notify({
         tone: "success",
-        title: intl.formatMessage({ defaultMessage: "Site read again", description: "Toast title after Detect again in Site settings: Galley looked through the site's files again." }),
+        title: intl.formatMessage({ id: "x2wnoaoh", defaultMessage: "Site read again", description: "Toast title after Detect again in Site settings: Galley looked through the site's files again." }),
         body: intl.formatMessage(
           {
+            id: "igza3m5g",
             defaultMessage: "Found {collections, plural, one {# collection} other {# collections}} with {pages, plural, one {# page} other {# pages}}.",
             description: "Toast after Detect again in Site settings. A collection is a kind of content (pages, posts, products).",
           },
@@ -459,7 +467,7 @@ export function SiteSettingsScreen() {
     } catch (caught) {
       notify({
         tone: "danger",
-        title: intl.formatMessage({ defaultMessage: "Couldn’t read the site again", description: "Toast title when Detect again in Site settings fails." }),
+        title: intl.formatMessage({ id: "kl69rcok", defaultMessage: "Couldn’t read the site again", description: "Toast title when Detect again in Site settings fails." }),
         body: errorShape(caught).message,
         detail: errorShape(caught).detail,
       });
@@ -475,6 +483,7 @@ export function SiteSettingsScreen() {
           <PageHeader
             title={title}
             description={intl.formatMessage({
+              id: "f4xyst78",
               defaultMessage: "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
               description: "Under the Site settings heading.",
             })}
@@ -483,10 +492,10 @@ export function SiteSettingsScreen() {
                 variant="secondary"
                 icon="refresh"
                 busy={detecting}
-                busyLabel={intl.formatMessage({ defaultMessage: "Reading the site", description: "The Detect again button in Site settings while Galley reads the site's files." })}
+                busyLabel={intl.formatMessage({ id: "xaicws1e", defaultMessage: "Reading the site", description: "The Detect again button in Site settings while Galley reads the site's files." })}
                 onClick={() => void detect()}
               >
-                {intl.formatMessage({ defaultMessage: "Detect again", description: "Button in Site settings: read the site's files again to work out its settings." })}
+                {intl.formatMessage({ id: "gk592xiu", defaultMessage: "Detect again", description: "Button in Site settings: read the site's files again to work out its settings." })}
               </Button>
             }
           />
@@ -498,7 +507,7 @@ export function SiteSettingsScreen() {
             </div>
           ) : config.status === "error" && !config.data ? (
             <ErrorState
-              title={intl.formatMessage({ defaultMessage: "Couldn’t read the site’s settings file", description: "Error in Site settings when the settings file can't be loaded." })}
+              title={intl.formatMessage({ id: "vki8sgam", defaultMessage: "Couldn’t read the site’s settings file", description: "Error in Site settings when the settings file can't be loaded." })}
               error={config.error}
               onRetry={() => void config.refetch()}
             />

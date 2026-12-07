@@ -127,7 +127,7 @@ export function chooseLanguage(next: AppLanguage | null): Promise<boolean> {
         }
         notify({
           tone: "danger",
-          title: currentIntl().formatMessage({ defaultMessage: "Couldn’t change the language", description: "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before." }),
+          title: currentIntl().formatMessage({ id: "ter4l0m2", defaultMessage: "Couldn’t change the language", description: "Toast title when saving the language chosen in the Language setting fails; the app goes back to the language it showed before." }),
           body: errorShape(caught).message,
         });
         return false;

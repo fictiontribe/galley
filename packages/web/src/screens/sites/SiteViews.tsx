@@ -289,12 +289,12 @@ export function GroupSection({
           <GroupDot group={group} />
           <h2 className="sites-section__title">{title}</h2>
           <span className="sites-section__count">
-            {intl.formatMessage({ defaultMessage: "{count, plural, one {# site} other {# sites}}", description: "How many sites a group on the Sites screen holds, beside its name." }, { count: section.sites.length })}
+            {intl.formatMessage({ id: "jqq0hm4j", defaultMessage: "{count, plural, one {# site} other {# sites}}", description: "How many sites a group on the Sites screen holds, beside its name." }, { count: section.sites.length })}
           </span>
           {section.attention > 0 ? (
             <span className="sites-section__attention">
               {intl.formatMessage(
-                { defaultMessage: "{count, plural, one {# needs attention} other {# need attention}}", description: "Beside a group's site count on the Sites screen: how many of its sites have something waiting." },
+                { id: "icnzqcaf", defaultMessage: "{count, plural, one {# needs attention} other {# need attention}}", description: "Beside a group's site count on the Sites screen: how many of its sites have something waiting." },
                 { count: section.attention },
               )}
             </span>

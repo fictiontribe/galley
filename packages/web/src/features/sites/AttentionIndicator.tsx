@@ -16,7 +16,7 @@ export function AttentionIndicator() {
   return (
     <Link to="/?attention=1" className="g-statusbar__item sites-indicator" title="Open the Sites screen showing only the sites with something waiting">
       <ProofMark kind="bang" />
-      {intl.formatMessage({ defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}", description: "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder)." }, { count })}
+      {intl.formatMessage({ id: "u954twao", defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}", description: "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder)." }, { count })}
     </Link>
   );
 }

@@ -6,8 +6,8 @@
  * settings has its default for people who haven't chosen. Choosing shows the
  * language at once, with no reload, and a refused save puts the last one back.
  */
-import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import english from "../../src/locales/en.json";
 import { byText, click, renderApp, startServer, until, type MockServer, type Rendered } from "./harness";
 
 type Intl = typeof import("../../src/lib/intl");
@@ -25,17 +25,10 @@ async function intlOfApp(): Promise<Intl> {
   return import(/* @vite-ignore */ "../../src/lib/intl");
 }
 
-const EN_CATALOG = new URL("../../src/locales/en.json", import.meta.url);
-
-/**
- * A stand-in catalog, by English: a message is known by its English until the
- * extract step gives it an id, and by the id src/locales/en.json lists for
- * that English once it has.
- */
+/** A stand-in catalog, by English: each message under the id src/locales/en.json lists for that English. */
 function catalogByEnglish(translations: Record<string, string>): Record<string, { message: string; source: string }> {
-  const english: Record<string, { message?: unknown }> = existsSync(EN_CATALOG) ? JSON.parse(readFileSync(EN_CATALOG, "utf8")) : {};
   // The same English can be several messages (a button and a breadcrumb), each with its own id.
-  const keysOf = (text: string) => [text, ...Object.entries(english).flatMap(([id, entry]) => (entry?.message === text ? [id] : []))];
+  const keysOf = (text: string) => Object.entries(english).flatMap(([id, entry]) => (entry.message === text ? [id] : []));
   return Object.fromEntries(Object.entries(translations).flatMap(([source, message]) => keysOf(source).map((key) => [key, { message, source }])));
 }
 

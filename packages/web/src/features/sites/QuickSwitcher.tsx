@@ -161,7 +161,7 @@ export function QuickSwitcher({ open, onClose, anchor, currentId }: { open: bool
         </Link>
         {attention > 0 ? (
           <Link to="/?attention=1" className="g-link sites-switcher__attention" onClick={() => (rememberHere(), onClose())}>
-            {intl.formatMessage({ defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}", description: "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder)." }, { count: attention })}
+            {intl.formatMessage({ id: "vlfmdcu3", defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}", description: "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder)." }, { count: attention })}
           </Link>
         ) : null}
         <span className="g-toolbar__spacer" />
