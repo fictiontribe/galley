@@ -15,6 +15,7 @@ import { NOT_FROM_THE_EDITOR } from "../../src/extensions/mount";
 import { NOT_A_VALUE } from "../../src/extensions/stream";
 import { call, EDITOR, EDITOR_HOST, sandbox, siteRepository, startHosted, until, waitForJob, type CallInit } from "../hosted-helpers";
 import { newProbe, statusExtension } from "./status";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("extensions-events");
 const PASSWORD = "correct horse battery staple";
@@ -451,7 +452,7 @@ describe("a stream that carries a value for an extension", () => {
     await until(() => probe.streamEnds.includes("tab-1") && probe.streamEnds.includes("script.1"));
     await until(() => ["stream opened", "stream ended", "rule"].every((where) => probe.later.some((line) => line.startsWith(`${where}: `))));
     expect(probe.streamEnds.filter((value) => value === "tab-1")).toHaveLength(1);
-    expect([...new Set(probe.later.filter((line) => /^(stream opened|stream ended|rule): /.test(line)))].sort()).toEqual(["rule", "stream ended", "stream opened"].map((where) => `${where}: publish refused: ${NO_CALLER_REFUSAL}`));
+    expect([...new Set(probe.later.filter((line) => /^(stream opened|stream ended|rule): /.test(line)))].sort()).toEqual(["rule", "stream ended", "stream opened"].map((where) => `${where}: publish refused: ${englishOf(NO_CALLER_REFUSAL)}`));
 
     // A stream ended by an owner's own request (they switch the person off) is told to the extension as nobody too:
     // what it handed back does not run as the owner, who could publish.
@@ -463,7 +464,7 @@ describe("a stream that carries a value for an extension", () => {
     expect((await call(port, "PATCH", `/api/people/${nel.id}`, { cookie: people.owner.cookie, body: { disabled: true } })).status).toBe(200);
     await until(() => probe.later.some((line) => line.startsWith("stream ended: ")));
     expect(probe.streamEnds).toContain("tab-nel");
-    expect(probe.later.filter((line) => line.startsWith("stream ended: "))).toEqual([`stream ended: publish refused: ${NO_CALLER_REFUSAL}`]);
+    expect(probe.later.filter((line) => line.startsWith("stream ended: "))).toEqual([`stream ended: publish refused: ${englishOf(NO_CALLER_REFUSAL)}`]);
   });
 
   it("can have its value refused, never the stream: the window is told, and everything else goes on", async () => {

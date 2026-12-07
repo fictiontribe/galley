@@ -16,6 +16,7 @@ import type { AssistantTurnNotice } from "@galley/core/ai";
 import { outsideAnyPerson } from "@galley/core/install";
 import { withoutSiteScope, type SiteActivityNotice, type SiteActor, type SiteFileWriteNotice } from "@galley/core/site";
 import { GalleyError, isGalleyError, say } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import type { ServerEvent, SiteService } from "@galley/core/types";
 import { checkExtensions, declaredEvents, declaredRoutes, EXTENSION_EVENT_BYTES, EXTENSION_EVENT_BYTES_A_SECOND, EXTENSION_EVENTS_A_SECOND, ExtensionError, type DeclaredRoute } from "./declare";
 import { isJson, jsonBytes } from "./json";
@@ -134,7 +135,8 @@ const clock = (): number => performance.now();
 /** How long a discard guard may take before the discard is refused without it. */
 export const DISCARD_GUARD_MS = 5_000;
 /** What a person is told when a discard guard failed or took too long: the discard is refused, never let through. */
-export const DISCARD_GUARD_FAILED = "A check this editor runs before a discard couldn't give its answer, so nothing was discarded. Try again in a moment.";
+// i18n: “A check” is one a plugin added; “this editor” is this app.
+export const DISCARD_GUARD_FAILED = say({ id: "qt4m15oh", defaultMessage: "A check this editor runs before a discard couldn't give its answer, so nothing was discarded. Try again in a moment." });
 
 /** The most of a refusal's words that is sent to a window. */
 const REFUSAL_CHARACTERS = 500;
@@ -316,7 +318,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
     const counted = { dropped: 0, skipped: 0 };
     let countsTimer: ReturnType<typeof setTimeout> | null = null;
     let countsSaidAt = -Infinity;
-    const say = (line: string) => {
+    const logLine = (line: string) => {
       if (live) options.log(`[${id}] ${scrub(oneLine(line))}`);
     };
     /** The same, at most once a minute for each kind of thing said. */
@@ -325,7 +327,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
 
       if (now - (saidAt.get(kind) ?? -Infinity) < SAID_EVERY_MS) return;
       saidAt.set(kind, now);
-      say(line);
+      logLine(line);
     };
     /** What was dropped and what was not sent since this was last said: a second after the first of them, and at most once a minute. */
     const sayCounts = () => {
@@ -336,8 +338,8 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       if (dropped === 0 && skipped === 0) return;
       countsSaidAt = clock();
       counted.dropped = counted.skipped = 0;
-      if (dropped) say(`it sent more than ${EXTENSION_EVENTS_A_SECOND} events, or more than ${EXTENSION_EVENT_BYTES_A_SECOND / 1024} KB of them, in a second: ${dropped} ${dropped === 1 ? "was" : "were"} dropped.`);
-      if (skipped) say(`${skipped} ${skipped === 1 ? "time an event of its" : "times an event of its"} was not sent to a window that had fallen behind in reading.`);
+      if (dropped) logLine(`it sent more than ${EXTENSION_EVENTS_A_SECOND} events, or more than ${EXTENSION_EVENT_BYTES_A_SECOND / 1024} KB of them, in a second: ${dropped} ${dropped === 1 ? "was" : "were"} dropped.`);
+      if (skipped) logLine(`${skipped} ${skipped === 1 ? "time an event of its" : "times an event of its"} was not sent to a window that had fallen behind in reading.`);
     };
     const countSoon = () => {
       if (countsTimer) return;
@@ -359,7 +361,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
           counts: (session: Parameters<ExtensionPeople["counts"]>[0]) => live && desk.counts(session),
           onChange(listener: () => void) {
             if (!live) return () => undefined;
-            const unlisten = desk.onChanged(() => void callNow(say, "a people listener", listener));
+            const unlisten = desk.onChanged(() => void callNow(logLine, "a people listener", listener));
 
             listening.push(unlisten);
             return unlisten;
@@ -370,7 +372,8 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       emit(name: string, siteId: string, payload: JsonValue) {
         if (!live) throw new GalleyError("forbidden", say({ id: "otrri3y0", defaultMessage: "This extension has been stopped, so it can no longer send events." }));
         if (rules === null) throw new GalleyError("invalid", say({ id: "w8wwe4ak", defaultMessage: "An event can be sent once setup has returned: that is when the server learns which events there are." }));
-        if (!rules.has(name)) throw new GalleyError("invalid", say({ id: "w6vftx6r", defaultMessage: "“{value1}” isn't an event this extension declared." }, { value1: oneLine(String(name)).slice(0, 80) }));
+        // i18n: {event} is an event's name as the extension's code gave it.
+        if (!rules.has(name)) throw new GalleyError("invalid", say({ id: "w6vftx6r", defaultMessage: "“{event}” isn't an event this extension declared." }, { event: oneLine(String(name)).slice(0, 80) }));
         if (typeof siteId !== "string" || !(handedSites.has(siteId) || options.siteId?.() === siteId)) throw new GalleyError("invalid", say({ id: "c4adn9sa", defaultMessage: "An event is about a site this extension has been handed. Ask for the site first." }));
         // A copy, and the copy is what is measured: what the extension does to its own object afterwards changes nothing that is on its way.
         const copy = plainJson(payload, EXTENSION_EVENT_BYTES);
@@ -403,7 +406,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
         const unlisten = hooksHub.onFileWrite((notice) => {
           // A secrets file or the version history's own: never told, as the site handed over never reads them.
           if (!live || unreadable(notice.path)) return;
-          void callNow(say, "a file-write listener", () => listener(structuredClone(notice)));
+          void callNow(logLine, "a file-write listener", () => listener(structuredClone(notice)));
         });
 
         listening.push(unlisten);
@@ -413,7 +416,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
         if (!live || !hooksHub || typeof listener !== "function") return () => undefined;
         const unlisten = hooksHub.onActivity((notice) => {
           if (!live) return;
-          void callNow(say, "a site-activity listener", () => listener(structuredClone(notice)));
+          void callNow(logLine, "a site-activity listener", () => listener(structuredClone(notice)));
         });
 
         listening.push(unlisten);
@@ -437,8 +440,9 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
             return typeof answer === "string" && answer.trim() !== "" ? scrub(oneLine(answer)).slice(0, REFUSAL_CHARACTERS) : null;
           } catch (error) {
             // Fails closed: a guard that throws or doesn't answer in time refuses the discard.
-            say(`a discard guard failed, so the discard was refused: ${error instanceof Error ? error.message : String(error)}`);
-            return DISCARD_GUARD_FAILED;
+            logLine(`a discard guard failed, so the discard was refused: ${error instanceof Error ? error.message : String(error)}`);
+            // Said now, in the language of whoever asked to discard: the hook answers in words, as a plugin's guard does.
+            return speak(DISCARD_GUARD_FAILED);
           } finally {
             if (timer) clearTimeout(timer);
           }
@@ -451,7 +455,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
         if (!live || !hooksHub || typeof listener !== "function") return () => undefined;
         const unlisten = hooksHub.onAssistantTurn((notice) => {
           if (!live) return;
-          void callNow(say, "an assistant-turn listener", () => listener(structuredClone(notice)));
+          void callNow(logLine, "an assistant-turn listener", () => listener(structuredClone(notice)));
         });
 
         listening.push(unlisten);
@@ -491,7 +495,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       hooks,
       outside,
       stateDir,
-      log: say,
+      log: logLine,
       mode: options.mode,
     });
     let parts: ExtensionParts;
@@ -541,7 +545,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       rules = declaredEvents(id, parts);
     } catch (error) {
       // Its setup ran: whatever that started is stopped like any other's, before what it was handed goes dead.
-      await stopOne({ id, say, parts, end });
+      await stopOne({ id, say: logLine, parts, end });
       throw error instanceof ExtensionError ? new ExtensionError(scrub(oneLine(error.message))) : error;
     }
     const declared = rules;
@@ -550,7 +554,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
       id,
       routes,
       scrub,
-      say,
+      say: logLine,
       alive,
       parts,
       end,
@@ -584,7 +588,7 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
         const ended = () => {
           // Stopped since: its stop was the end of everything it kept, and nothing of it is called after that.
           if (!live) return void ends.splice(0);
-          for (const end_ of ends.splice(0)) void callNow(say, "what a stream listener handed back", end_);
+          for (const end_ of ends.splice(0)) void callNow(logLine, "what a stream listener handed back", end_);
         };
 
         for (const listener of [...streamListeners]) {
@@ -600,9 +604,9 @@ export async function startExtensions(extensions: readonly ServerExtension[], op
             // It didn't take the value. The stream itself is not its to refuse: the window is told, and nothing else changes.
             ended();
             // Its words go to a browser: one line of them, so many characters, its secrets taken out.
-            if (isGalleyError(error)) return { refused: { code: error.code, message: scrub(oneLine(error.message)).slice(0, REFUSAL_CHARACTERS) }, ended: () => undefined };
+            if (isGalleyError(error)) return { refused: { code: error.code, message: scrub(oneLine(speak(error.said))).slice(0, REFUSAL_CHARACTERS) }, ended: () => undefined };
             sayNowAndThen("stream listener", `a stream listener failed: ${error instanceof Error ? error.message : String(error)}`);
-            return { refused: { code: "internal", message: "That couldn't be taken because of an unexpected problem." }, ended: () => undefined };
+            return { refused: { code: "internal", message: speak(say({ id: "d7n6w7b1", defaultMessage: "That couldn't be taken because of an unexpected problem." })) }, ended: () => undefined };
           }
         }
         return { refused: null, ended };

@@ -10,7 +10,7 @@ import { Readable } from "node:stream";
 import type { Context } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
 import type { ApiRouteKey, RouteResponse } from "@galley/core/api";
-import { GalleyError, say } from "@galley/core";
+import { GalleyError, mapStrings, say } from "@galley/core";
 import { aiMetaFromEnv, fetchManagedAiCredits } from "@galley/core/ai";
 import { searchDataMetaFromEnv } from "@galley/core/seo";
 import { validateConfig } from "@galley/core/content";
@@ -41,7 +41,7 @@ import { oidcRoutes } from "./oidc/routes";
 import { previewEntry } from "./preview-entry";
 import { hostingRoutes } from "./hosting-routes";
 import { checkLookPatch, defaultLook, publicLook, themeRoutes } from "./themes-routes";
-import { assertInside, listFolders, looksLikeSite, realDirectory } from "./fs-list";
+import { assertInside, listFolders, looksLikeSite, OUTSIDE_SITES_FOLDER, realDirectory } from "./fs-list";
 import { extensionOf, isImagePath, rawContentTypeFor, UPLOAD_TYPES } from "./mime";
 import type { AppOptions, Services, StreamRegistry } from "./types";
 import * as v from "./validate";
@@ -83,7 +83,7 @@ function secretStatus(status: SecretStatus): SecretStatus {
 function redacted(error: unknown, secret: string): unknown {
   const scrub = (text: string | undefined) => text?.split(secret).join("[redacted]");
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   const clean = new Error(scrub(error instanceof Error ? error.message : String(error)));
 
   clean.stack = scrub(error instanceof Error ? error.stack : undefined) ?? clean.stack;
@@ -149,7 +149,7 @@ async function confine(ctx: RouteContext, path: string | undefined): Promise<str
   const root = ctx.options.confineSitesTo;
 
   if (!root || path === undefined) return path;
-  return assertInside(root, isAbsolute(path) ? path : join(root, path), "Sites can only be kept in this server's sites folder.");
+  return assertInside(root, isAbsolute(path) ? path : join(root, path), OUTSIDE_SITES_FOLDER);
 }
 
 function setSessionCookie(c: Context, ctx: RouteContext, persistent: boolean): void {
@@ -306,7 +306,8 @@ export const routes: RouteTable = {
     const name = c.req.param("name") ?? "";
     const parsed = v.secretName.safeParse(name);
 
-    if (!parsed.success) throw invalid(say({ id: "he7w8d0h", defaultMessage: "“{value1}” isn't a key this app stores." }, { value1: name.slice(0, 40) }));
+    // i18n: {name} is the key's name as the request gave it, such as “openai”.
+    if (!parsed.success) throw invalid(say({ id: "he7w8d0h", defaultMessage: "“{name}” isn't a key this app stores." }, { name: name.slice(0, 40) }));
     const { value } = await v.body(c, v.secretBody);
 
     try {
@@ -420,7 +421,8 @@ export const routes: RouteTable = {
     if (!raw || typeof raw !== "object" || !("config" in raw)) throw invalid(say({ id: "gi5elipa", defaultMessage: "“config” is missing." }));
     const result = validateConfig((raw as { config: unknown }).config);
 
-    if (!result.ok) throw invalid(say({ id: "x3qyqa80", defaultMessage: "The site settings have {value1}: {value2}" }, { value1: result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`, value2: result.errors.join(" ") }));
+    // i18n: {problems} lists what the settings check found, in English, as it words them (like a field's checks).
+    if (!result.ok) throw invalid(say({ id: "x3qyqa80", defaultMessage: "The site settings have {count, plural, one {a problem} other {# problems}}: {problems}" }, { count: result.errors.length, problems: result.errors.join(" ") }));
     const baseHash = (raw as { baseHash?: unknown }).baseHash;
 
     if (baseHash !== undefined && baseHash !== null && typeof baseHash !== "string") throw invalid(say({ id: "s4zx7u3r", defaultMessage: "“baseHash” isn't text." }));

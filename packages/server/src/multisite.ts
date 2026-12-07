@@ -16,11 +16,12 @@ import { isAbsolute, join } from "node:path";
 import { Readable } from "node:stream";
 import type { Context } from "hono";
 import { z } from "zod";
-import { GalleyError, say } from "@galley/core";
+import { GalleyError, mapStrings, say } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import { SECRET_NAMES, type ApiRouteKey } from "@galley/core/api";
 import type { AddSitesResult, SecretName, SiteConnections, SiteGroupColor } from "@galley/core/types";
 import { invalid, notFound } from "./errors";
-import { assertInside, realDirectory } from "./fs-list";
+import { assertInside, OUTSIDE_SITES_FOLDER, realDirectory } from "./fs-list";
 import type { RouteContext, RouteTable } from "./routes";
 import * as v from "./validate";
 
@@ -94,9 +95,9 @@ export function publicConnections(value: SiteConnections): SiteConnections {
 
 /** An error about a key, with the key cut out of everything that could be shown or logged. */
 function redacted(error: unknown, secret: string): unknown {
-  const scrub = (text: string | undefined) => text?.split(secret).join("[redacted]");
+  const scrub = (text: string) => text.split(secret).join("[redacted]");
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, scrub), error.detail === undefined ? undefined : scrub(error.detail));
   return new Error(scrub(error instanceof Error ? error.message : String(error)));
 }
 
@@ -105,7 +106,7 @@ async function realFolder(ctx: RouteContext, path: string): Promise<string> {
   const real = await realDirectory(path, ctx.options.confineSitesTo ?? homedir());
 
   if (ctx.options.confineSitesTo) {
-    await assertInside(ctx.options.confineSitesTo, isAbsolute(real) ? real : join(ctx.options.confineSitesTo, real), "Sites can only be kept in this server's sites folder.");
+    await assertInside(ctx.options.confineSitesTo, isAbsolute(real) ? real : join(ctx.options.confineSitesTo, real), OUTSIDE_SITES_FOLDER);
   }
   return real;
 }
@@ -174,7 +175,7 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
       try {
         real.push(await realFolder(ctx, path));
       } catch (error) {
-        skipped.push({ path, reason: error instanceof GalleyError ? error.message : "That folder can't be added." });
+        skipped.push({ path, reason: speak(error instanceof GalleyError ? error.said : say({ id: "w53mcybq", defaultMessage: "That folder can't be added." })) });
       }
     }
     if (real.length === 0) return { added: [], skipped };
@@ -215,7 +216,8 @@ export const multiSiteRoutes: Pick<RouteTable, MultiSiteRouteKey> = {
     const id = await knownSite(c, ctx);
     const name = c.req.param("name") ?? "";
 
-    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(say({ id: "j5hu3aki", defaultMessage: "“{value1}” isn't a key this app stores." }, { value1: name.slice(0, 40) }));
+    // i18n: {name} is the key's name as the request gave it, such as “openai”.
+    if (!SECRET_NAMES.includes(name as SecretName)) throw invalid(say({ id: "j5hu3aki", defaultMessage: "“{name}” isn't a key this app stores." }, { name: name.slice(0, 40) }));
     if (!ctx.services.settings.setSiteSecret) unsupported();
     const { value } = await v.body(c, v.secretBody);
 

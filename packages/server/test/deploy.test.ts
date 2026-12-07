@@ -10,6 +10,7 @@ import { ROLE_REFUSAL } from "../src/app";
 import { signSession } from "../src/auth";
 import { secretName } from "../src/validate";
 import { fake, fakeSite, json, SITE_ID, testApp, TOKEN } from "./helpers";
+import { englishOf } from "@galley/core";
 
 const STATUS: DeployStatus = { config: null, production: null, preview: null, job: null, behind: null, liveAddressSet: false, suggestedProject: "site-1" };
 const JOB: Job = { id: "job-1", kind: "deploy", label: "Putting the site online", state: "running", siteId: SITE_ID, startedAt: 1 };
@@ -177,7 +178,7 @@ describe("deploy routes", () => {
       expect(editorRes.status).toBe(200);
       expect(await json(editorRes)).toEqual(promoted);
       expect(contributorRes.status).toBe(403);
-      expect((await json(contributorRes)).error.message).toBe(ROLE_REFUSAL);
+      expect((await json(contributorRes)).error.message).toBe(englishOf(ROLE_REFUSAL));
       expect(calls).toEqual(["dep-1", "dep-1"]);
     } finally {
       rmSync(home, { recursive: true, force: true });

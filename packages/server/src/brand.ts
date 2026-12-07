@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { english, GalleyError, say } from "@galley/core";
+import { english, GalleyError } from "@galley/core";
 import { DEFAULT_BRAND } from "@galley/core/brand";
 import { brandPencil } from "@galley/core/themes";
 import type { BrandConfig } from "@galley/core/types";
@@ -54,11 +54,12 @@ export function loadBrand(env: NodeJS.ProcessEnv, brandFile = env.GALLEY_BRAND_F
     } catch (error) {
       const reason = (error as NodeJS.ErrnoException).code === "ENOENT" ? "it doesn't exist" : "it isn't valid JSON";
 
-      throw new GalleyError("invalid", say({ id: "sf8r8ake", defaultMessage: "The brand file {brandFile} can't be used because {reason}." }, { brandFile, reason }));
+      // Start-up only (a broken brand file stops it): read by whoever runs the server.
+      throw new GalleyError("invalid", english(`The brand file ${brandFile} can't be used because ${reason}.`));
     }
     const parsed = brandFileSchema.safeParse(raw);
 
-    if (!parsed.success) throw new GalleyError("invalid", say({ id: "k5rxbobf", defaultMessage: "The brand file {brandFile} can't be used. {value1}" }, { brandFile, value1: describeIssues(parsed.error) }));
+    if (!parsed.success) throw new GalleyError("invalid", english(`The brand file ${brandFile} can't be used. ${describeIssues(parsed.error)}`));
     brand = { ...brand, ...parsed.data };
   }
   const name = env.GALLEY_BRAND_NAME?.trim();

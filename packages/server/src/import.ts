@@ -22,7 +22,8 @@ import { mkdir, readdir, readFile, rm, stat, writeFile, appendFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { GalleyError, say } from "@galley/core";
+import { GalleyError, isSaid, mapStrings, sameMessage, say, type Said } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import { costFor, DEFAULT_MODEL } from "@galley/core/ai";
 import { isPublicAddress, systemResolver } from "@galley/core/forms";
 import { isSiteId } from "@galley/core/site";
@@ -46,6 +47,7 @@ import type {
 import {
   createGuardedFetch,
   defaultsFromAnswers,
+  EXPORT_FILE_ROUTE,
   ImportError,
   inspectWordPress,
   planContext,
@@ -209,10 +211,11 @@ async function siteOf(c: Parameters<RouteTable["GET /api/sites/:siteId"]>[0], ct
 /** An error that might quote the password, with the password cut out. */
 function scrub(error: unknown, secret: string | undefined): unknown {
   if (!secret) return error;
-  const clean = (text: string | undefined) => text?.split(secret).join("[hidden]");
+  const clean = (text: string) => text.split(secret).join("[hidden]");
+  const cleanDetail = (text: string | undefined) => (text === undefined ? undefined : clean(text));
 
-  if (error instanceof ImportError) return new ImportError(error.reason, clean(error.message)!, clean(error.detail));
-  if (error instanceof GalleyError) return new GalleyError(error.code, clean(error.message)!, clean(error.detail));
+  if (error instanceof ImportError) return new ImportError(error.reason, mapStrings(error.said, clean), cleanDetail(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, clean), cleanDetail(error.detail));
   return new Error(clean(error instanceof Error ? error.message : String(error)));
 }
 
@@ -250,28 +253,59 @@ function fetchFor(mode: "local" | "hosted"): typeof fetch {
 
 const LOCAL_NOTE = "This address is on this computer or your local network. That's fine here because the app runs on this computer; a hosted app would refuse it.";
 
-function problemOf(error: unknown, source: ImportSource): ImportProblem | null {
+/** An import problem the person can act on, before its sentence is said (where it is kept, or answered). */
+type Problem = Omit<ImportProblem, "message"> & { said: Said };
+
+const spoken = ({ said, ...problem }: Problem): ImportProblem => ({ ...problem, message: speak(said) });
+
+/**
+ * A site that keeps its content to itself: the reader's sentence ends in its
+ * own advice to export a file (import-wordpress source/rest.ts), which is
+ * left out here for the two ways forward offered instead; the quick look's
+ * sentence (inspect.ts) has no advice of its own, so it is said whole.
+ */
+function blockedSentence(said: Said): Said {
+  const values = said.kind === "message" ? said.values : {};
+  const advice = values.exportFileRoute;
+
+  // Compared as messages, not as objects: a scrubbed error's sentences are copies.
+  if (!isSaid(advice) || !sameMessage(advice, EXPORT_FILE_ROUTE)) {
+    // i18n: {reason} is a sentence of its own: what the WordPress site doesn't allow.
+    return say({ id: "xf09r2da", defaultMessage: "{reason} Add an application password, or upload an export file instead." }, { reason: said });
+  }
+  // i18n: {siteUrl} is the WordPress site's web address. An application password is one WordPress makes under Users › Profile.
+  return say({ id: "a5cf8vsl", defaultMessage: "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web. Add an application password, or upload an export file instead." }, { siteUrl: typeof values.siteUrl === "string" ? values.siteUrl : "" });
+}
+
+function problemOf(error: unknown, source: ImportSource): Problem | null {
   if (!(error instanceof ImportError)) return null;
   const detail = error.detail ? { detail: error.detail } : {};
 
   switch (error.reason) {
     case "blocked":
+      return { reason: "blocked", said: blockedSentence(error.said), offer: source.kind === "address" ? ["password", "file"] : ["file"], ...detail };
+    case "auth":
       return {
-        reason: "blocked",
-        message: `${error.message.replace(/ \(its REST API.*$/, ".").replace(/ Export a file instead.*$/, "")} Add an application password, or upload an export file instead.`.replace(/\.\./g, "."),
-        offer: source.kind === "address" ? ["password", "file"] : ["file"],
+        reason: "auth",
+        // i18n: “Users › Profile › Application passwords” is where WordPress makes the password: use WordPress's own words for it.
+        said: say({ id: "ch4zfrhn", defaultMessage: "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords." }),
+        offer: ["password", "file"],
         ...detail,
       };
-    case "auth":
-      return { reason: "auth", message: "WordPress didn't accept that user name and application password. Check both — the password is the one made under Users › Profile › Application passwords.", offer: ["password", "file"], ...detail };
     case "not-wordpress":
-      return { reason: "not-wordpress", message: "That address doesn't answer the way a WordPress site does. Check it, or upload an export file if it is WordPress behind a login.", offer: ["address", "file"], ...detail };
+      return { reason: "not-wordpress", said: say({ id: "y25fplhl", defaultMessage: "That address doesn't answer the way a WordPress site does. Check it, or upload an export file if it is WordPress behind a login." }), offer: ["address", "file"], ...detail };
     case "refused":
-      return { reason: "refused", message: `${error.message} Use the site's public address, or upload an export file.`, offer: ["address", "file"], ...detail };
+      return {
+        reason: "refused",
+        // i18n: {reason} is a sentence of its own: why the address can't be used.
+        said: say({ id: "tq1ac88o", defaultMessage: "{reason} Use the site's public address, or upload an export file." }, { reason: error.said }),
+        offer: ["address", "file"],
+        ...detail,
+      };
     case "file":
-      return { reason: "file", message: error.message, offer: ["file"], ...detail };
+      return { reason: "file", said: error.said, offer: ["file"], ...detail };
     default:
-      return { reason: "unreachable", message: "The site didn't answer. Check the address and that the site is up, then try again.", offer: ["address", "file"], ...detail };
+      return { reason: "unreachable", said: say({ id: "j29koblp", defaultMessage: "The site didn't answer. Check the address and that the site is up, then try again." }), offer: ["address", "file"], ...detail };
   }
 }
 
@@ -674,10 +708,16 @@ function startRun(ctx: RouteContext, site: SiteService, source: ImportSource, gi
 
       for (const entry of steps) if (entry.state === "running" || entry.state === "waiting") entry.state = aborted ? "stopped" : entry.state === "running" ? "stopped" : "waiting";
       status.state = aborted ? "stopped" : "error";
-      status.message = aborted ? "Stopped before anything was written." : clean instanceof GalleyError ? clean.message : "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes.";
+      status.message = speak(
+        aborted
+          ? say({ id: "jnuvvn7f", defaultMessage: "Stopped before anything was written." })
+          : clean instanceof GalleyError
+            ? clean.said
+            : say({ id: "f1steai6", defaultMessage: "The import couldn't finish because of an unexpected problem. What arrived is kept as pending changes." })
+      );
       const problem = held ? problemOf(clean, held) : problemOf(clean, { kind: "file", uploadId: "" });
 
-      if (problem) status.problem = problem;
+      if (problem) status.problem = spoken(problem);
       emitter.finish(aborted ? "done" : "error", { detail: status.message });
     } finally {
       secret = undefined;
@@ -801,7 +841,10 @@ function startRebuildAll(ctx: RouteContext, site: SiteService, stored: Stored, p
         if (failure) page.reason = failure;
       } catch (error) {
         page.state = "failed";
-        page.reason = error instanceof GalleyError ? error.message : "It couldn't be started.";
+        // i18n: “It” is the rebuild of one imported page by the assistant.
+        const unstarted = say({ id: "ymmnxkqp", defaultMessage: "It couldn't be started." });
+
+        page.reason = speak(error instanceof GalleyError ? error.said : unstarted);
         if (error instanceof GalleyError && (error.code === "unconfigured" || error.code === "busy")) queue.stop = true;
       } finally {
         queue.current = null;
@@ -921,7 +964,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
       const problem = problemOf(clean, source);
 
       if (!problem) throw clean;
-      return { ok: false, kind: source.kind, title: "", siteUrl: "", counts: empty, signedIn: false, notes: [], problem } satisfies ImportInspection;
+      return { ok: false, kind: source.kind, title: "", siteUrl: "", counts: empty, signedIn: false, notes: [], problem: spoken(problem) } satisfies ImportInspection;
     }
   },
   "POST /api/sites/:siteId/import/plan": async (c, ctx) => {
@@ -939,7 +982,7 @@ export const importRoutes: Pick<RouteTable, ImportRouteKey> = {
       const problem = problemOf(clean, body.source);
 
       // Not a 401: that would tell the app its own session ended.
-      throw problem ? new GalleyError("invalid", problem.message, problem.detail) : clean;
+      throw problem ? new GalleyError("invalid", problem.said, problem.detail) : clean;
     }
   },
   "POST /api/sites/:siteId/import/run": async (c, ctx) => {

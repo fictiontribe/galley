@@ -102,7 +102,7 @@ async function engine<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (error) {
-    if (error instanceof GalleyError) throw new GalleyError(error.code, error.message);
+    if (error instanceof GalleyError) throw new GalleyError(error.code, error.said);
     throw error;
   }
 }

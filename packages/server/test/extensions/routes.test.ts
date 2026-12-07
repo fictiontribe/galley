@@ -16,6 +16,7 @@ import { NOT_FROM_THE_EDITOR } from "../../src/extensions/mount";
 import { NEEDS_A_PERSON } from "../../src/who";
 import { call, EDITOR, git, sandbox, siteRepository, startHosted, stopHosted, until, type CallInit } from "../hosted-helpers";
 import { newProbe, statusExtension } from "./status";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("extensions-routes");
 const PASSWORD = "correct horse battery staple";
@@ -147,7 +148,7 @@ describe("routes an embedding program adds", () => {
     expect(before.body).toEqual({ waiting: 1, note: null });
     const refused = await x("POST", site("/note"), { cookie: people.contributor.cookie, body: { text: "Hello" } });
 
-    expect([refused.status, refused.body.error.message]).toEqual([403, ROLE_REFUSAL]);
+    expect([refused.status, refused.body.error.message]).toEqual([403, englishOf(ROLE_REFUSAL)]);
     expect((await x("POST", site("/note"), { cookie: people.editor.cookie, body: { text: "  Ready for Monday  " } })).body).toEqual({ ok: true });
     expect((await x("GET", site(), { cookie: people.contributor.cookie })).body).toEqual({ waiting: 1, note: "Ready for Monday" });
     expect((await x("POST", site("/note"), { cookie: people.editor.cookie, body: { text: "" } })).body.error).toMatchObject({ code: "invalid", message: "A note is 1 to 200 characters." });
@@ -239,7 +240,7 @@ describe("routes an embedding program adds", () => {
         const answer = await call(port, method, `/api/x/status${site()}`, { cookie: people.owner.cookie, headers: from ? { "sec-fetch-site": from } : {} });
 
         expect(answer.status, `${method} ${from}`).toBe(403);
-        if (method === "GET") expect(answer.body.error.message).toBe(NOT_FROM_THE_EDITOR);
+        if (method === "GET") expect(answer.body.error.message).toBe(englishOf(NOT_FROM_THE_EDITOR));
       }
       const post = await call(port, "POST", `/api/x/status${site("/note")}`, { cookie: people.owner.cookie, body: { text: "From elsewhere" }, headers: from ? { "sec-fetch-site": from } : {} });
 
@@ -256,7 +257,7 @@ describe("routes an embedding program adds", () => {
   it("a route that needs a person refuses the operator's token", async () => {
     const token = await call(port, "POST", `/api/x/status${site("/sign-off")}`, { bearer: OPERATOR, body: {} });
 
-    expect([token.status, token.body.error.message]).toEqual([403, NEEDS_A_PERSON]);
+    expect([token.status, token.body.error.message]).toEqual([403, englishOf(NEEDS_A_PERSON)]);
     expect((await x("POST", site("/sign-off"), { cookie: people.editor.cookie, body: {} })).body).toEqual({ ok: true });
   });
 
@@ -328,14 +329,14 @@ describe("routes an embedding program adds", () => {
     for (const path of [".env", ".ENV", ".env.local", ".envrc", ".env-production", ".env_local", "sub/.Envrc", ".git/config", ".GIT/HEAD", "sub/.git/HEAD"]) {
       const answer = await x("GET", site(`/file?path=${encodeURIComponent(path)}`), { cookie: people.contributor.cookie });
 
-      expect([answer.status, answer.body.error.message], path).toEqual([403, UNREADABLE]);
+      expect([answer.status, answer.body.error.message], path).toEqual([403, englishOf(UNREADABLE)]);
     }
     expect((await x("GET", site(`/file?path=${encodeURIComponent("src/content/pages/waiting.md")}`), { cookie: people.contributor.cookie })).body.content).toContain("title: Waiting");
     // A link inside the site that leads to one of them is that file, whatever the link is called.
     symlinkSync("../../../.env", join(folder, "src/content/pages/notes.txt"));
     const linked = await x("GET", site(`/file?path=${encodeURIComponent("src/content/pages/notes.txt")}`), { cookie: people.contributor.cookie });
 
-    expect([linked.status, linked.body.error.message]).toEqual([403, UNREADABLE]);
+    expect([linked.status, linked.body.error.message]).toEqual([403, englishOf(UNREADABLE)]);
     // And through the editor's own routes: the file, its bytes and its changes, by the link's name.
     for (const route of ["file", "raw", "diff"]) {
       const own = await call(port, "GET", `/api/sites/${siteId}/${route}?path=${encodeURIComponent("src/content/pages/notes.txt")}`, { cookie: people.contributor.cookie, headers: OWN_PAGE });
@@ -346,8 +347,8 @@ describe("routes an embedding program adds", () => {
     // The same through the host, outside a request.
     const open = (await probe.host!.sites.get(siteId))!;
 
-    expect(() => open.readFile(".env")).toThrow(UNREADABLE);
-    expect(() => open.resolvePath(".git/config")).toThrow(UNREADABLE);
+    expect(() => open.readFile(".env")).toThrow(englishOf(UNREADABLE));
+    expect(() => open.resolvePath(".git/config")).toThrow(englishOf(UNREADABLE));
     expect("dispose" in open).toBe(false);
     expect(await probe.host!.sites.get("no-such-site")).toBeNull();
   });
@@ -361,28 +362,28 @@ describe("routes an embedding program adds", () => {
   });
 
   it("a GET is handed nothing that changes a site, however the site is reached", async () => {
-    expect((await x("GET", site("/write"), { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${GET_CHANGES_NOTHING}` });
+    expect((await x("GET", site("/write"), { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${englishOf(GET_CHANGES_NOTHING)}` });
     // Through the host instead of the request: the same.
-    expect((await x("GET", `/any-site?site=${siteId}`, { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${GET_CHANGES_NOTHING}` });
+    expect((await x("GET", `/any-site?site=${siteId}`, { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${englishOf(GET_CHANGES_NOTHING)}` });
     expect((await call(port, "HEAD", `/api/x/status${site("/write")}`, { cookie: people.owner.cookie, headers: OWN_PAGE })).status).toBe(200);
     // And a site asked for earlier, outside any GET, and kept: used inside a GET it refuses too.
     expect((await x("POST", site("/keep"), { cookie: people.owner.cookie, body: {} })).body).toEqual({ kept: true });
-    expect((await x("GET", "/kept-write", { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${GET_CHANGES_NOTHING}` });
+    expect((await x("GET", "/kept-write", { cookie: people.owner.cookie })).body).toEqual({ tried: `refused: ${englishOf(GET_CHANGES_NOTHING)}` });
     expect(git(folder, "status", "--porcelain", "--", "src/content/pages/about.md", "src/content/pages/by-a-get.md", "src/content/pages/by-a-kept-site.md")).toBe("");
     // And the preview's controller, taken by a POST and kept: inside a GET its status can be read, and it can't be started, stopped or restarted.
     expect((await x("POST", site("/keep-preview"), { cookie: people.owner.cookie, body: {} })).body).toEqual({ state: "idle" });
     expect((await x("GET", "/kept-preview", { cookie: people.owner.cookie })).body).toEqual({
       state: "idle",
-      started: `refused: ${GET_CHANGES_NOTHING}`,
-      stopped: `refused: ${GET_CHANGES_NOTHING}`,
-      restarted: `refused: ${GET_CHANGES_NOTHING}`,
+      started: `refused: ${englishOf(GET_CHANGES_NOTHING)}`,
+      stopped: `refused: ${englishOf(GET_CHANGES_NOTHING)}`,
+      restarted: `refused: ${englishOf(GET_CHANGES_NOTHING)}`,
     });
     // And a checkpoint, taken by a POST and kept: inside a GET it can be read, and it can't put back what it recorded.
     const page = "src/content/pages/by-a-checkpoint.md";
 
     expect((await x("POST", site("/keep-checkpoint"), { cookie: people.owner.cookie, body: {} })).body).toEqual({ paths: [page] });
     expect(existsSync(join(folder, page))).toBe(true);
-    expect((await x("GET", "/kept-checkpoint", { cookie: people.owner.cookie })).body).toEqual({ id: "string", paths: [page], restored: `refused: ${GET_CHANGES_NOTHING}`, left: [] });
+    expect((await x("GET", "/kept-checkpoint", { cookie: people.owner.cookie })).body).toEqual({ id: "string", paths: [page], restored: `refused: ${englishOf(GET_CHANGES_NOTHING)}`, left: [] });
     expect(existsSync(join(folder, page))).toBe(true);
     // Outside a GET it does what a checkpoint does.
     expect((await x("POST", "/kept-checkpoint/restore", { cookie: people.owner.cookie, body: {} })).body).toEqual({ restored: [page] });
@@ -402,7 +403,7 @@ describe("routes an embedding program adds", () => {
     // a layout file is not on it.
     const tried = (await x("POST", site("/save"), { cookie: people.contributor.cookie, body: { path: "src/layouts/Tidy.astro", mode: "content" } })).body.tried;
 
-    expect(tried).toBe(`refused: ${BUILD_MODE_REFUSAL}`);
+    expect(tried).toBe(`refused: ${englishOf(BUILD_MODE_REFUSAL)}`);
     // Every read answers with something that can be copied, and never the engine's own object.
     const guarded = (await probe.host!.sites.get(siteId))!;
 
@@ -415,7 +416,7 @@ describe("routes an embedding program adds", () => {
   it("changes a site only as far as the caller may, by the engine's own rules", async () => {
     const save = (who: keyof typeof people, path: string, mode: "content" | "build") => x("POST", site("/save"), { cookie: people[who].cookie, body: { path, mode } }).then((answer) => String(answer.body.tried));
 
-    expect(await save("contributor", "src/layouts/Base.astro", "build")).toBe(`refused: ${BUILD_MODE_REFUSAL}`);
+    expect(await save("contributor", "src/layouts/Base.astro", "build")).toBe(`refused: ${englishOf(BUILD_MODE_REFUSAL)}`);
     // Control: the same save by someone who may use build mode goes through.
     expect(await save("editor", "src/layouts/Base.astro", "build")).toBe("done");
     // What nobody may write, an editor in build mode included: each refused by the rule for that kind of file.
@@ -439,7 +440,7 @@ describe("routes an embedding program adds", () => {
       probe.later.length = 0;
       expect((await x("POST", site("/later"), { ...init, body: { wait: 30 } })).body).toEqual({ started: true });
       await until(() => probe.later.length === 4);
-      expect(probe.later[0], JSON.stringify(init)).toBe(`publish refused: ${OUTLIVED_REFUSAL}`);
+      expect(probe.later[0], JSON.stringify(init)).toBe(`publish refused: ${englishOf(OUTLIVED_REFUSAL)}`);
       expect(git(folder, "log", "-1", "--format=%s")).toBe("Inside");
       // It may still save content, as work for nobody may on a hosted install…
       expect(probe.later[1]).toBe("save done");
@@ -470,7 +471,7 @@ describe("routes an embedding program adds", () => {
     const head = git(folder, "rev-parse", "HEAD");
 
     // In words of its own: it isn't that the account may not, it is that the sign-in is over.
-    expect(await slowly(true)).toBe(`refused: ${SIGN_IN_ENDED_REFUSAL}`);
+    expect(await slowly(true)).toBe(`refused: ${englishOf(SIGN_IN_ENDED_REFUSAL)}`);
     expect(git(folder, "rev-parse", "HEAD")).toBe(head);
     delete probe.gate;
   });
@@ -544,7 +545,7 @@ describe("routes an embedding program adds", () => {
     expect(probe.calls.changed ?? 0).toBeGreaterThan(changedBefore);
     // The listener ran inside the owner's request, and was nobody all the same: it could not publish.
     await until(() => probe.later.some((line) => line.startsWith("listener publish")));
-    expect([...new Set(probe.later.filter((line) => line.startsWith("listener publish")))]).toEqual([`listener publish refused: ${NO_CALLER_REFUSAL}`]);
+    expect([...new Set(probe.later.filter((line) => line.startsWith("listener publish")))]).toEqual([`listener publish refused: ${englishOf(NO_CALLER_REFUSAL)}`]);
     // The listeners that failed did so under the extension's own name, on one line, without its secret.
     expect(logs).toContain("[status] a people listener failed: a listener broke with •••");
     expect(logs).toContain("[status] a people listener answered with a promise. It has to answer at once, so its answer was not used.");
@@ -607,7 +608,7 @@ describe("routes an embedding program adds", () => {
     await stopHosted(box, started);
     expect(probe.calls.stop).toBe(1);
     // Its stop ran as nobody, and its failure is one line under its own name without its secret.
-    expect(probe.later.filter((line) => line.startsWith("stop publish"))).toEqual([`stop publish refused: ${NO_CALLER_REFUSAL}`]);
+    expect(probe.later.filter((line) => line.startsWith("stop publish"))).toEqual([`stop publish refused: ${englishOf(NO_CALLER_REFUSAL)}`]);
     expect(logs).toContain("[status] its stop failed: couldn't tidy up with •••");
     // What it was handed does nothing now: the data folder may be another server's.
     const lines = logs.length;
@@ -620,21 +621,21 @@ describe("routes an embedding program adds", () => {
     expect(withoutHiddenVariables({ STATUS_API_KEY: SECRET })).toEqual({ STATUS_API_KEY: SECRET });
     // Nor does a site it already held: one it asked the host for, and one a request was handed. Reads, changes, even its name.
     for (const held of [kept, heldFromARequest]) {
-      expect(() => held.readFile("src/content/pages/index.md")).toThrow(STOPPED);
-      expect(() => held.changes()).toThrow(STOPPED);
-      expect(() => held.model()).toThrow(STOPPED);
-      expect(() => held.publish({ message: "After the stop" })).toThrow(STOPPED);
-      expect(() => held.writeFile("src/content/pages/after.md", "x", { origin: "user", mode: "content" })).toThrow(STOPPED);
-      expect(() => held.id).toThrow(STOPPED);
+      expect(() => held.readFile("src/content/pages/index.md")).toThrow(englishOf(STOPPED));
+      expect(() => held.changes()).toThrow(englishOf(STOPPED));
+      expect(() => held.model()).toThrow(englishOf(STOPPED));
+      expect(() => held.publish({ message: "After the stop" })).toThrow(englishOf(STOPPED));
+      expect(() => held.writeFile("src/content/pages/after.md", "x", { origin: "user", mode: "content" })).toThrow(englishOf(STOPPED));
+      expect(() => held.id).toThrow(englishOf(STOPPED));
     }
     // Nor does a controller it took from one: the site's own dev server is not started in a folder that may be someone else's now.
-    expect(() => keptPreview.status()).toThrow(STOPPED);
-    expect(() => keptPreview.start()).toThrow(STOPPED);
-    expect(() => keptPreview.restart()).toThrow(STOPPED);
-    expect(() => keptPreview.stop()).toThrow(STOPPED);
+    expect(() => keptPreview.status()).toThrow(englishOf(STOPPED));
+    expect(() => keptPreview.start()).toThrow(englishOf(STOPPED));
+    expect(() => keptPreview.restart()).toThrow(englishOf(STOPPED));
+    expect(() => keptPreview.stop()).toThrow(englishOf(STOPPED));
     // The work left running wakes now, with the server's guards already dropped: still refused, by the site it holds.
     await until(() => probe.later.some((line) => line.startsWith("save ")));
-    expect(probe.later.filter((line) => /^(publish|save) /.test(line))).toEqual([`publish refused: ${STOPPED}`, `save refused: ${STOPPED}`]);
+    expect(probe.later.filter((line) => /^(publish|save) /.test(line))).toEqual([`publish refused: ${englishOf(STOPPED)}`, `save refused: ${englishOf(STOPPED)}`]);
     expect(git(folder, "log", "-1", "--format=%s")).not.toBe("Later");
     // The same install without the extension answers a stranger the same on every one of its routes.
     const without = await startHosted(box, started.server.home, { GALLEY_PUBLIC_URL: EDITOR, GALLEY_PASSWORD: PASSWORD, GALLEY_OWNER_NAME: "Sam Owner", GALLEY_OWNER_EMAIL: "sam@example.com", GALLEY_TOKEN: OPERATOR });

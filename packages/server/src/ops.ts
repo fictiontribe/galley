@@ -18,7 +18,8 @@ import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { GalleyError, say } from "@galley/core";
+import { englishOf, GalleyError, say, type Said } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import { PRODUCT } from "@galley/core/brand";
 import {
   BackupError,
@@ -48,8 +49,8 @@ export type ServerPhase = "starting" | "running" | "restoring";
 
 /** Thrown for an upload over the cap: answered 413 with the sentence. */
 export class TooLargeError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(readonly said: Said) {
+    super(englishOf(said));
     this.name = "TooLargeError";
   }
 }
@@ -186,10 +187,11 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       await startAgain();
       job.finish("done", { progress: 1, detail: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with." });
     } catch (error) {
-      const message =
+      const message = speak(
         error instanceof BackupError || (error instanceof GalleyError && error.code !== "internal")
-          ? error.message
-          : "The backup couldn't be put back because of an unexpected problem, so the editor was left as it was. Try again.";
+          ? error.said
+          : say({ id: "vnmwgnq0", defaultMessage: "The backup couldn't be put back because of an unexpected problem, so the editor was left as it was. Try again." })
+      );
 
       if (!(error instanceof BackupError)) log.log(`A restore failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
       else log.event(`A restore was refused: ${error.problem}.`);
@@ -274,7 +276,8 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
 
     async upload(body, declaredBytes) {
       const max = options.restoreMaxBytes;
-      const tooLarge = `That backup is larger than this editor accepts (${Math.round(max / (1024 * 1024))} MB). Restore it with \`${PRODUCT.slug} backup restore\` on the server instead, or ask whoever runs it to raise GALLEY_RESTORE_MAX_MB.`;
+      // i18n: “This editor” is this app. {command} is a command typed on the server; GALLEY_RESTORE_MAX_MB is a setting's name.
+      const tooLarge = say({ id: "ra16f9qs", defaultMessage: "That backup is larger than this editor accepts ({megabytes} MB). Restore it with `{command}` on the server instead, or ask whoever runs it to raise GALLEY_RESTORE_MAX_MB." }, { megabytes: Math.round(max / (1024 * 1024)), command: `${PRODUCT.slug} backup restore` });
 
       if (declaredBytes !== null && declaredBytes > max) throw new TooLargeError(tooLarge);
       if (!body) throw new GalleyError("invalid", say({ id: "po13jint", defaultMessage: "Send the backup file as the request's body." }));

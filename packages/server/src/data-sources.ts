@@ -54,7 +54,8 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   const info = plugins.dataSources(site.root).find((source) => source.id === id);
   const found = info ? plugins.dataSource(id, site) : null;
 
-  if (!info || !found) throw notFound(say({ id: "fkwetto9", defaultMessage: "Nothing called “{value1}” offers values here. Check that its plugin is switched on." }, { value1: id.slice(0, 60) }));
+  // i18n: {source} is the name a field gives the plugin's list of values, such as “products”.
+  if (!info || !found) throw notFound(say({ id: "fkwetto9", defaultMessage: "Nothing called “{source}” offers values here. Check that its plugin is switched on." }, { source: id.slice(0, 60) }));
   const query = v.query(c, dataSourceQuery);
   const limit = query.limit ?? 12;
   const controller = new AbortController();
@@ -78,7 +79,12 @@ async function handle(c: Context, ctx: RouteContext): Promise<DataSourceResponse
   } catch (error) {
     if (error instanceof GalleyError) throw error;
     // The plugin's own words are kept only when it threw a plain sentence; the logger already scrubbed secrets from its log.
-    throw new GalleyError("ai", say({ id: "o4nwwj9e", defaultMessage: "{label} couldn't be searched just now. {value1}" }, { label: info.label, value1: error instanceof Error && error.message.length < 300 ? error.message : "Try again in a moment." }));
+    if (error instanceof Error && error.message.length < 300) {
+      // i18n: {label} is the name of a plugin's list of values; {reason} the plugin's own sentence, as it wrote it.
+      throw new GalleyError("ai", say({ id: "o4nwwj9e", defaultMessage: "{label} couldn't be searched just now. {reason}" }, { label: info.label, reason: error.message }));
+    }
+    // i18n: {label} is the name of a plugin's list of values.
+    throw new GalleyError("ai", say({ id: "ylhbi44j", defaultMessage: "{label} couldn't be searched just now. Try again in a moment." }, { label: info.label }));
   } finally {
     clearTimeout(timer);
   }

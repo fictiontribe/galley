@@ -8,7 +8,7 @@ import { readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { forbidden, notFound } from "./errors";
-import { say } from "@galley/core";
+import { say, type Said } from "@galley/core";
 
 /** What makes a folder look like a site: one of these exists in it. */
 export const SITE_MARKERS = [
@@ -57,7 +57,10 @@ export async function realDirectory(input: string, base: string): Promise<string
 }
 
 /** Throws forbidden unless `path` (after realpath) is inside `root`. Missing paths are checked by their nearest existing parent. */
-export async function assertInside(root: string, path: string, message: string): Promise<string> {
+// i18n: “This server's sites folder” is the one folder the server's operator set for keeping sites.
+export const OUTSIDE_SITES_FOLDER = say({ id: "oehdoapw", defaultMessage: "Sites can only be kept in this server's sites folder." });
+
+export async function assertInside(root: string, path: string, message: Said): Promise<string> {
   const realRoot = await realpath(root);
   let probe = resolve(path);
   const rest: string[] = [];

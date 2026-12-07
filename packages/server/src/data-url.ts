@@ -4,10 +4,6 @@ import { say } from "@galley/core";
 
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
-function megabytes(bytes: number): string {
-  return `${Math.round(bytes / (1024 * 1024))} MB`;
-}
-
 /**
  * Decodes a `data:` URL carrying an upload. Refuses anything that isn't an
  * image, an MP4 video or a PDF, and anything over the size limit — checked
@@ -25,7 +21,7 @@ export function decodeMediaDataUrl(value: string, limit = MAX_MEDIA_BYTES): { mi
   const payload = value.slice(match[0].length);
   const base64 = Boolean(match[3]);
   const estimated = base64 ? Math.floor((payload.length * 3) / 4) : payload.length;
-  const tooLarge = () => invalid(say({ id: "zy8rq3ki", defaultMessage: "That file is too large. Media files can be up to {value1}." }, { value1: megabytes(limit) }));
+  const tooLarge = () => invalid(say({ id: "zy8rq3ki", defaultMessage: "That file is too large. Media files can be up to {megabytes} MB." }, { megabytes: Math.round(limit / (1024 * 1024)) }));
 
   if (estimated > limit + 3) throw tooLarge();
   let data: Uint8Array;

@@ -9,7 +9,7 @@
  * access key and the assistant's key go in and stay in.
  */
 import { z } from "zod";
-import { GalleyError, say } from "@galley/core";
+import { GalleyError, mapStrings, say } from "@galley/core";
 import { SECRET_NAMES, type ApiRouteKey } from "@galley/core/api";
 import { MAX_INSTALL_PASSWORD_LENGTH, type Install } from "@galley/core/install";
 import type { SecretName } from "@galley/core/types";
@@ -97,7 +97,7 @@ function scrubbed(error: unknown, secrets: Array<string | undefined>): unknown {
   if (values.length === 0) return error;
   const scrub = (value: string | undefined) => values.reduce((out, secret) => out?.split(secret).join("[redacted]"), value);
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   const clean = new Error(scrub(error instanceof Error ? error.message : String(error)));
 
   clean.stack = scrub(error instanceof Error ? error.stack : undefined) ?? clean.stack;
@@ -226,7 +226,7 @@ export const installRoutes: Pick<RouteTable, InstallRouteKey> = {
     try {
       return await ops.upload(c.req.raw.body, Number.isFinite(declared) && declared >= 0 && c.req.header("content-length") ? declared : null);
     } catch (error) {
-      if (error instanceof TooLargeError) return c.json(errorBody("invalid", error.message), 413);
+      if (error instanceof TooLargeError) return c.json(errorBody("invalid", error.said), 413);
       throw error;
     }
   },

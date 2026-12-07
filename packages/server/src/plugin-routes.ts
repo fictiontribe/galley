@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import type { PluginCatalog } from "@galley/core/api";
-import { GalleyError, say } from "@galley/core";
+import { GalleyError, mapStrings, say } from "@galley/core";
 import { BUILTIN_PLUGIN_NAME, ensureSitePlugins, type PluginRegistry } from "@galley/core/plugins";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import type { SiteService } from "@galley/core/types";
@@ -94,7 +94,7 @@ function redacted(error: unknown, values: Record<string, string | null>): unknow
   const secrets = Object.values(values).filter((value): value is string => typeof value === "string" && value.length >= 4);
   const scrub = (text: string | undefined) => secrets.reduce((out, secret) => out?.split(secret).join("[redacted]"), text);
 
-  if (error instanceof GalleyError) return new GalleyError(error.code, scrub(error.message)!, scrub(error.detail));
+  if (error instanceof GalleyError) return new GalleyError(error.code, mapStrings(error.said, (text) => scrub(text)!), scrub(error.detail));
   return new Error(scrub(error instanceof Error ? error.message : String(error)));
 }
 
@@ -132,10 +132,12 @@ export const pluginRoutes: Pick<RouteTable, PluginRouteKey> = {
     const request = await v.body(c, pluginEnabledBody);
     const site = await scope(ctx, request.siteId);
 
-    if (!(await plugins.setEnabled(request.name, request.enabled))) throw notFound(say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{value1}” here." }, { value1: request.name.slice(0, 80) }));
+    // i18n: {name} is a plugin's name.
+    if (!(await plugins.setEnabled(request.name, request.enabled))) throw notFound(say({ id: "dswavkr4", defaultMessage: "There is no plugin called “{name}” here." }, { name: request.name.slice(0, 80) }));
     const info = await plugins.info(request.name, site?.root ?? null);
 
-    if (!info) throw notFound(say({ id: "o72vc3vr", defaultMessage: "There is no plugin called “{value1}” here." }, { value1: request.name.slice(0, 80) }));
+    // i18n: {name} is a plugin's name.
+    if (!info) throw notFound(say({ id: "o72vc3vr", defaultMessage: "There is no plugin called “{name}” here." }, { name: request.name.slice(0, 80) }));
     return info;
   },
   "PUT /api/plugins/settings": async (c, ctx) => {

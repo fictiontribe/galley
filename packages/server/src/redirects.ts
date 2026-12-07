@@ -100,7 +100,7 @@ async function host401<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } catch (error) {
-    if (error instanceof GalleyError && error.code === "unauthorized") throw new GalleyError("unconfigured", error.message, error.detail);
+    if (error instanceof GalleyError && error.code === "unauthorized") throw new GalleyError("unconfigured", error.said, error.detail);
     throw error;
   }
 }

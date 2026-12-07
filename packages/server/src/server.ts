@@ -41,6 +41,7 @@ import {
 } from "@galley/core/install";
 import type { BrandConfig, Job } from "@galley/core/types";
 import { createApp, installRevocations } from "./app";
+import { errorBody } from "./errors";
 import { isLoopbackHost, markArrivedOnSocket, mintToken } from "./auth";
 import { brandWarnings, loadBrand } from "./brand";
 import { createGatewayTickets, type GatewayTickets } from "./gateway-auth";
@@ -485,7 +486,11 @@ async function bind(server: Server, config: ResolvedConfig, notice: (line: strin
 }
 
 /** What a request is told once this server has stopped because another server took its data folder. */
-export const DISPLACED_MESSAGE = "This editor has stopped: another server is running on its data folder. Ask whoever runs this editor to start it again.";
+// i18n: “This editor” is this app; its data folder is where its server keeps everything.
+export const DISPLACED_MESSAGE = say({ id: "d70t4n17", defaultMessage: "This editor has stopped: another server is running on its data folder. Ask whoever runs this editor to start it again." });
+/** What a request is told while this server stops. */
+// i18n: “This editor” is this app.
+const STOPPING_MESSAGE = say({ id: "k13fqoak", defaultMessage: "This editor is stopping. Try again in a moment." });
 
 /** Takes the data folder for this server. Another server running on it, or a folder the hold can't be written to, stops the start in plain words. */
 async function takeDataFolder(config: ResolvedConfig, notice: (line: string) => void, beatMs: number | undefined, onLost: (by: string) => void): Promise<DataFolderHold> {
@@ -900,7 +905,7 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
       if (answerHealth(req, res, readiness)) return true;
       if (draining) {
         res.writeHead(503, { "content-type": "application/json", "cache-control": "no-store", connection: "close" });
-        res.end(JSON.stringify({ error: { code: "busy", message: displacedBy === null ? "This editor is stopping. Try again in a moment." : DISPLACED_MESSAGE } }));
+        res.end(JSON.stringify(errorBody("busy", displacedBy === null ? STOPPING_MESSAGE : DISPLACED_MESSAGE)));
         return true;
       }
       const started = performance.now();

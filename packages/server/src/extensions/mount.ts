@@ -27,7 +27,7 @@
 import type { Context, Hono, MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
-import { GalleyError, isGalleyError, say } from "@galley/core";
+import { GalleyError, isGalleyError, mapStrings, say } from "@galley/core";
 import { asOperator, OUTLIVED_REFUSAL, SIGN_IN_ENDED_REFUSAL, withCaller, type AccessLevel, type Account, type AccountRole } from "@galley/core/install";
 import { withSiteScope } from "@galley/core/site";
 import type { SiteService } from "@galley/core/types";
@@ -154,12 +154,12 @@ function handlerFor(runtime: StartedExtensions, id: string, mounted: DeclaredRou
       result = await asCaller();
     } catch (error) {
       // Only the editor's own check answers "not signed in": the app sends a person to sign in when it sees a 401, whoever sent it.
-      if (error instanceof AuthError) throw new GalleyError("forbidden", extension.scrub(error.message));
+      if (error instanceof AuthError) throw new GalleyError("forbidden", mapStrings(error.said, extension.scrub));
       if (error instanceof HTTPException && error.status === 401) throw new GalleyError("forbidden", say({ id: "ybdrtco5", defaultMessage: "That isn't allowed." }));
       if (isGalleyError(error)) {
         const notSignedIn = error.code === "unauthorized" || error.status === 401;
 
-        throw new GalleyError(notSignedIn && error.code === "unauthorized" ? "forbidden" : error.code, extension.scrub(error.message), error.detail ? extension.scrub(error.detail) : undefined, notSignedIn ? 403 : error.status);
+        throw new GalleyError(notSignedIn && error.code === "unauthorized" ? "forbidden" : error.code, mapStrings(error.said, extension.scrub), error.detail ? extension.scrub(error.detail) : undefined, notSignedIn ? 403 : error.status);
       }
       throw error;
     } finally {
