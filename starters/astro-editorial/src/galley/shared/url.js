@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // Safe URL validation for links, download targets, consent policy links,
 // form actions, and script `src` attributes.

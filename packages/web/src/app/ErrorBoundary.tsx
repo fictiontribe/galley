@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Button, ErrorState } from "@/ui";
 
 interface Props {
@@ -29,21 +30,29 @@ export class ErrorBoundary extends Component<Props, State> {
 
   override render(): ReactNode {
     if (!this.state.error) return this.props.children;
-    return (
-      <div className="app-screen app-screen--center">
-        <ErrorState
-          title="This screen couldn’t be shown"
-          error={this.state.error}
-          message="Your changes are safe — nothing was lost. Reload the screen, or go back and try again."
-          onRetry={() => this.setState({ error: null })}
-          retryLabel="Reload screen"
-          actions={
-            <Button size="sm" variant="quiet" onClick={() => window.history.back()}>
-              Go back
-            </Button>
-          }
-        />
-      </div>
-    );
+    return <ScreenCrashed error={this.state.error} onRetry={() => this.setState({ error: null })} />;
   }
+}
+
+function ScreenCrashed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const intl = useIntl();
+  return (
+    <div className="app-screen app-screen--center">
+      <ErrorState
+        // i18n: Error title when a screen crashed while showing; the rest of the app keeps working.
+        title={intl.formatMessage({ id: "svouhgq8", defaultMessage: "This screen couldn’t be shown" })}
+        error={error}
+        // i18n: Under “This screen couldn’t be shown”. Reload screen and Go back are the buttons below it.
+        message={intl.formatMessage({ id: "k1u1m5um", defaultMessage: "Your changes are safe — nothing was lost. Reload the screen, or go back and try again." })}
+        onRetry={onRetry}
+        // i18n: Button under “This screen couldn’t be shown”: shows the screen again. Keep it short.
+        retryLabel={intl.formatMessage({ id: "yewok7p9", defaultMessage: "Reload screen" })}
+        actions={
+          <Button size="sm" variant="quiet" onClick={() => window.history.back()}>
+            {/* i18n: Button under “This screen couldn’t be shown”: back to the previous screen. Keep it short. */ intl.formatMessage({ id: "t7kt58c7", defaultMessage: "Go back" })}
+          </Button>
+        }
+      />
+    </div>
+  );
 }

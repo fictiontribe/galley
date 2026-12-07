@@ -15,7 +15,7 @@
  * translation that can't be formatted shows the English too.
  */
 import { createIntl, createIntlCache, ReactIntlErrorCode, type IntlConfig, type IntlShape, type MessageDescriptor } from "react-intl";
-import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, type AppLanguage } from "./language";
+import { SOURCE_LANGUAGE, formatLocale, isAppLanguage, type AppLanguage } from "./language";
 
 /** A message as the code writes it: its English, and its id once the extract step has written one. */
 export interface Descriptor {
@@ -78,9 +78,12 @@ export function setCatalogForTests(language: Exclude<AppLanguage, typeof SOURCE_
   failed.delete(language);
 }
 
-/** Dates, numbers and plural rules come from the language itself; the pseudo-language is English underneath, so it formats as English. */
+/**
+ * Dates and numbers follow the browser's regional form of the language ("en-GB"), else the language
+ * itself (lib/language.ts `formatLocale`); the words are the language's catalog either way.
+ */
 function formattingLocale(language: AppLanguage): string {
-  return language === PSEUDO_LANGUAGE ? SOURCE_LANGUAGE : language;
+  return formatLocale(language, typeof navigator === "undefined" ? [] : (navigator.languages ?? []));
 }
 
 const cache = createIntlCache();

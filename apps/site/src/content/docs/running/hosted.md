@@ -14,13 +14,13 @@ This page is for whoever runs Galley on a server so a site can be edited from an
 
 You need a server with Docker and its compose plugin, ports 80 and 443 open, about 2 GB of memory for the editor, and a domain you can add three DNS names to.
 
-**Use the published image** (`ghcr.io/fictiontribe/galley:0.4.9`), or build the image yourself on the server in a clone of the repository. Building needs Docker's BuildKit — the default builder of Docker Engine with its buildx plugin; with Debian's and Ubuntu's own `docker.io` package, install `docker-buildx` beside it. The old builder stops at the Dockerfile's `--platform=$BUILDPLATFORM`.
+**Use the published image** (`ghcr.io/fictiontribe/galley:0.5.0`), or build the image yourself on the server in a clone of the repository. Building needs Docker's BuildKit — the default builder of Docker Engine with its buildx plugin; with Debian's and Ubuntu's own `docker.io` package, install `docker-buildx` beside it. The old builder stops at the Dockerfile's `--platform=$BUILDPLATFORM`.
 
 ```sh
 docker build -t galley .
 ```
 
-**Write the files for one install.** The repository's own [`docker-compose.yml`]({repository}/blob/main/docker-compose.yml), [`Caddyfile`]({repository}/blob/main/Caddyfile) and [`.env.example`]({repository}/blob/main/.env.example) are exactly these files for `cms.example.com`. Copy them — `.env.example` as `.env`, using `ghcr.io/fictiontribe/galley:0.4.9` or the image you built — and change the names, or write them for your own names with the command line:
+**Write the files for one install.** The repository's own [`docker-compose.yml`]({repository}/blob/main/docker-compose.yml), [`Caddyfile`]({repository}/blob/main/Caddyfile) and [`.env.example`]({repository}/blob/main/.env.example) are exactly these files for `cms.example.com`. Copy them — `.env.example` as `.env`, using `ghcr.io/fictiontribe/galley:0.5.0` or the image you built — and change the names, or write them for your own names with the command line:
 
 ```sh
 node packages/cli/bin/galley.js host recipe --name acme --address cms.example.com --repository git@github.com:example/acme-site.git --image galley --out acme
@@ -30,7 +30,7 @@ node packages/cli/bin/galley.js host recipe --name acme --address cms.example.co
 ✓ Wrote compose.yaml, Caddyfile, .env to …/acme
 ```
 
-`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.4.9`.
+`acme/` now holds `compose.yaml` (the editor and [Caddy](https://caddyserver.com), which gets the HTTPS certificates; project `galley-acme`), `Caddyfile` (the three names, one block) and `.env` (the editor's settings; nothing secret). `--out -` prints them instead. The editor runs as the user `node` with a read-only root filesystem, every capability dropped, a 2 GB memory limit, one volume and 30 seconds to stop, and publishes no port: only Caddy reaches it. `--image` chooses a different image; the default is `ghcr.io/fictiontribe/galley:0.5.0`.
 
 Copy the folder to the server. Then, in that folder there:
 
@@ -52,7 +52,7 @@ Copy the folder to the server. Then, in that folder there:
 `scripts/create-install.sh` makes one install per run — its own project, its own volume, its own folder — behind one Caddy all of them share, and prints the setup link once at the end. `--dry-run` says what it would do:
 
 ```sh
-sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.4.9 --dry-run
+sh scripts/create-install.sh acme git@github.com:example/acme-site.git cms.example.com --image ghcr.io/fictiontribe/galley:0.5.0 --dry-run
 ```
 
 ```output

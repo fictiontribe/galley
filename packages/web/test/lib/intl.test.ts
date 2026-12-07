@@ -12,8 +12,13 @@ let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "info").mockImplementation(() => undefined);
+  // A browser whose languages the app doesn't have: each language formats as itself.
+  vi.stubGlobal("navigator", { languages: ["de-DE"] });
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("formatting never throws", () => {
   it("shows a message without an id in English, with one warning in development", async () => {
@@ -57,6 +62,14 @@ describe("showing a language", () => {
     expect(currentLanguage()).toBe("ru");
     const format = (count: number) => currentIntl().formatMessage({ id: "changes", defaultMessage: "{count, plural, one {# change} other {# changes}}" }, { count });
     expect([1, 2, 5, 21, 1234].map(format)).toEqual(["1 правка", "2 правки", "5 правок", "21 правка", "1\u00a0234 правки"]);
+  });
+
+  it("writes numbers and dates in the browser's regional form of the language showing, with its words unchanged", async () => {
+    vi.stubGlobal("navigator", { languages: ["en-GB", "de-DE"] });
+    const { currentIntl } = await fresh();
+    expect(currentIntl().locale).toBe("en-GB");
+    expect(currentIntl().formatDate(new Date(2026, 10, 2), { day: "numeric", month: "short" })).toBe("2 Nov");
+    expect(currentIntl().formatMessage({ defaultMessage: "{count, plural, one {# change} other {# changes}}" }, { count: 1234 })).toBe("1,234 changes");
   });
 
   it("formats the pseudo-language by English rules", async () => {

@@ -20,9 +20,11 @@
  */
 import {
   APP_LANGUAGES,
+  FINISHED_LANGUAGES,
   PSEUDO_LANGUAGE,
   SOURCE_LANGUAGE,
   isAppLanguage,
+  isPreviewLanguage,
   matchBrowserLanguage,
   resolveLanguage,
   type AppLanguage,
@@ -31,7 +33,7 @@ import {
 import type { MetaInfo } from "@galley/core/types";
 
 // The rule itself lives in core, so the server decides a request's language the same way.
-export { APP_LANGUAGES, PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, matchBrowserLanguage, resolveLanguage, type AppLanguage, type SavedLanguage };
+export { APP_LANGUAGES, FINISHED_LANGUAGES, PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, isPreviewLanguage, matchBrowserLanguage, resolveLanguage, type AppLanguage, type SavedLanguage };
 
 /** Each language in its own words, as the Language setting lists it. Never translated. */
 export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
@@ -45,6 +47,36 @@ export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
   "zh-Hans": "简体中文",
   [PSEUDO_LANGUAGE]: "[Ƥšéûðö Éñĝļîšħ]",
 };
+
+/**
+ * The locale numbers and dates are written in, for an app shown in
+ * `language`: the first of the browser's languages (navigator.languages) that
+ * is that language, in its regional form ("en-GB", "en-AU", "es-MX"), so a
+ * reader keeps their region's way of writing them; else the language itself.
+ * Brazilian Portuguese takes only pt-BR, as Portugal's conventions differ, and
+ * Simplified Chinese only a Simplified tag ("zh-CN", not "zh-TW"). The
+ * pseudo-language writes as English. The words stay the language's own, and
+ * so do its plural rules: the base language is the same.
+ */
+export function formatLocale(language: AppLanguage, browser: readonly string[]): string {
+  if (language === PSEUDO_LANGUAGE) return SOURCE_LANGUAGE;
+  for (const tag of browser) {
+    let locale: Intl.Locale;
+    try {
+      locale = new Intl.Locale(tag);
+    } catch {
+      continue;
+    }
+    if (locale.baseName !== PSEUDO_LANGUAGE && writesAs(locale, language)) return locale.baseName;
+  }
+  return language;
+}
+
+function writesAs(locale: Intl.Locale, language: AppLanguage): boolean {
+  if (language === "pt-BR") return locale.language === "pt" && locale.region === "BR";
+  if (language === "zh-Hans") return locale.language === "zh" && locale.maximize().script === "Hans";
+  return locale.language === language;
+}
 
 /** Right-to-left languages, for a browser that can't say (Firefox has no `Intl.Locale.prototype.getTextInfo`). */
 const RIGHT_TO_LEFT: ReadonlySet<string> = new Set(["ar", "he", "fa", "ur"]);

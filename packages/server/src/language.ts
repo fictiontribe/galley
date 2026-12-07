@@ -3,7 +3,8 @@
  * reads it (core app-language.ts `resolveLanguage`, the rule the web follows
  * too): the person's own choice (hosted: their account; local: the app's
  * settings), else the install's default (hosted: the settings an owner sets),
- * else the browser's Accept-Language among the app's languages, else English.
+ * else the first of the browser's Accept-Language that the app has finished
+ * (a preview language is used only when chosen), else English.
  *
  * The rest of the request runs inside it (core messages/language.ts): the
  * guards' refusals, the route, `app.onError`, and the work the request starts
@@ -11,7 +12,7 @@
  * whatever else authorizes the request: they are who reads the answer.
  */
 import type { Context, MiddlewareHandler } from "hono";
-import { acceptedLanguages, resolveLanguage, type AppLanguage, type SavedLanguage } from "@galley/core/app-language";
+import { acceptedLanguages, FINISHED_LANGUAGES, resolveLanguage, type AppLanguage, type SavedLanguage } from "@galley/core/app-language";
 import { withLanguage, type LanguageScope } from "@galley/core/messages";
 import type { RouteContext } from "./routes";
 import { personFromCookie } from "./who";
@@ -28,12 +29,12 @@ async function savedLanguage(c: Context, ctx: RouteContext): Promise<SavedLangua
   return { own, installDefault: stored };
 }
 
-/** The request's language and the install's default; English when anything about it can't be read. */
-export async function requestLanguage(c: Context, ctx: RouteContext): Promise<LanguageScope> {
+/** The request's language and the install's default; English when anything about it can't be read. `finished`: the languages a browser's may pick. */
+export async function requestLanguage(c: Context, ctx: RouteContext, finished: ReadonlySet<AppLanguage> = FINISHED_LANGUAGES): Promise<LanguageScope> {
   try {
     const saved = await savedLanguage(c, ctx);
 
-    return { language: resolveLanguage(saved, acceptedLanguages(c.req.header("accept-language"))), installDefault: saved.installDefault };
+    return { language: resolveLanguage(saved, acceptedLanguages(c.req.header("accept-language")), finished), installDefault: saved.installDefault };
   } catch {
     return { language: "en", installDefault: null };
   }

@@ -1,4 +1,4 @@
-// Vendored from @galleycms/astro 0.4.9 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// Vendored from @galleycms/astro 0.5.0 by scripts/vendor.mjs. Don't edit: run the script again to update.
 // @ts-check
 // `@galleycms/astro/schema` — zod schemas for the two kinds of file the site kit
 // reads: a form (src/content/forms/<id>.json) and the scripts setup
@@ -11,6 +11,7 @@
 // site's content config uses and the package adds no dependency.
 import { z } from "astro/zod";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "./catalog-data.js";
+import { isSafeHref } from "./shared/url.js";
 
 /** @typedef {import("./kit").JsonValue} JsonValue */
 
@@ -185,11 +186,18 @@ function checkForm(form, ctx) {
       if (setting.pattern && !new RegExp(setting.pattern).test(String(value))) {
         issue(["destinations", index, "settings", setting.key], `“${String(value)}” doesn't look like a ${info?.name} ${setting.label.toLowerCase()}${setting.placeholder ? ` (for example ${setting.placeholder})` : ""}.`);
       }
+      if (destination.provider === "galley" && setting.key === "endpoint" && !isSafeHref(String(value), "http-or-path")) {
+        issue(["destinations", index, "settings", "endpoint"], "The capture address must start with https://, http://, or /.");
+      }
     }
   });
   form.afterSubmit.forEach((action, index) => {
     if (action.type === "redirect") {
+      if (!isSafeHref(action.url, "http-or-path")) issue(["afterSubmit", index, "url"], "A redirect address must start with https://, http://, or /.");
       for (const field of action.passFields ?? []) if (!ids.has(field)) issue(["afterSubmit", index, "passFields"], `The redirect passes “${field}”, which isn't a field of this form.`);
+    }
+    if (action.type === "download" && !isSafeHref(action.url, "http-or-path")) {
+      issue(["afterSubmit", index, "url"], "A download address must start with https://, http://, or /.");
     }
   });
 }
@@ -286,6 +294,9 @@ function checkScripts(config, ctx) {
       ctx.addIssue({ code: "custom", path: at("scriptId"), message: "Plausible needs its script ID (pa-…, from Site installation) or, for the older script, the site's domain." });
     }
   });
+  if (config.consent?.banner?.policyUrl && !isSafeHref(config.consent.banner.policyUrl, "href")) {
+    ctx.addIssue({ code: "custom", path: ["consent", "banner", "policyUrl"], message: "The privacy policy link must start with https://, http://, /, or #." });
+  }
 }
 
 /**
@@ -303,6 +314,9 @@ function checkCustom(entry, at, ctx) {
       path: at("src"),
       message: entry.kind === "custom" ? "A custom script needs a script address (settings.src) or code (settings.inline)." : `A “${entry.kind}” script is written from its own settings.src (the script's address) or settings.inline (its code); give it one of them.`,
     });
+  }
+  if (typeof entry.settings.src === "string" && entry.settings.src.trim() !== "" && !isSafeHref(entry.settings.src, "script-src")) {
+    ctx.addIssue({ code: "custom", path: at("src"), message: "settings.src must start with https://, http://, or /." });
   }
   if (entry.settings.attributes !== undefined) {
     const attributes = entry.settings.attributes;

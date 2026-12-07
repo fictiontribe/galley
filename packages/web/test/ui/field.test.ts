@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { RawIntlProvider } from "react-intl";
 import { describe, expect, it } from "vitest";
 import { Field } from "@/ui/Field";
 import { Input } from "@/ui/Input";
+import { currentIntl } from "@/lib/intl";
 
 const ids = (html: string) => [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
 const noop = () => {};
@@ -39,7 +41,11 @@ describe("Field label row with a control in it", () => {
 
   it("puts the control in the label row after the save state, as its own item, never laid over it", () => {
     const html = renderToStaticMarkup(
-      h(Field, { label: "Heading", edited: "edited", aside: h("span", { className: "app-save-note" }, "Saved"), tools: h("span", { className: "g-segmented" }, "Write Preview"), children: h(Input, { value: "", onChange: noop }) }),
+      h(
+        RawIntlProvider,
+        { value: currentIntl() },
+        h(Field, { label: "Heading", edited: "edited", aside: h("span", { className: "app-save-note" }, "Saved"), tools: h("span", { className: "g-segmented" }, "Write Preview"), children: h(Input, { value: "", onChange: noop }) }),
+      ),
     );
     const head = /<div class="g-field__head([^"]*)">([\s\S]*?)<\/div>/.exec(html);
 

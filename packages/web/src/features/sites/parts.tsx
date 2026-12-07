@@ -4,6 +4,7 @@
  * and a group's colour dot.
  */
 import { useState } from "react";
+import { useIntl } from "react-intl";
 import type { SiteGroup, SiteSummary } from "@galley/core/types";
 import { Badge, Icon, cx, type BadgeTone } from "@/ui";
 import { attentionChips, type AttentionChip, type ChipTone } from "./logic";
@@ -53,13 +54,18 @@ export function Chip({ chip }: { chip: AttentionChip }) {
 
 /** Quiet chips for what the site is waiting on; "Up to date" when nothing is. `limit` keeps a row short. */
 export function AttentionChips({ site, limit, showClean = true }: { site: SiteSummary; limit?: number; showClean?: boolean }) {
+  const intl = useIntl();
   const chips = attentionChips(site);
   const shown = limit ? chips.slice(0, limit) : chips;
   if (chips.length === 0) {
     if (!showClean) return null;
     return (
       <span className="sites-chips">
-        <span className="sites-clean">{site.facts ? "Up to date" : "Not checked yet"}</span>
+        <span className="sites-clean">
+          {site.facts
+            ? /* i18n: Quiet label on a site on the Sites screen and in its Details, where its chips would be: nothing is waiting (no versions to send, nothing unread). Keep it short. */ intl.formatMessage({ id: "lwcr644x", defaultMessage: "Up to date" })
+            : /* i18n: Quiet label on a site on the Sites screen and in its Details, where its chips would be: the app hasn't looked yet at what the site is waiting on. Keep it short. */ intl.formatMessage({ id: "iou8hiad", defaultMessage: "Not checked yet" })}
+        </span>
       </span>
     );
   }

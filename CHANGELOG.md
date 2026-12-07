@@ -5,22 +5,70 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
-## Unreleased
+## 0.5.0 — 2026-12-08
+
+**A redesigned, simpler admin: a shorter sidebar, a site home with three
+things on it, a quieter editor, and settings that fold away what is set once.
+Also new: scheduled publishing, search data in Search & AI, translating a
+site's content into other languages, the editor's own screens in other
+languages (as previews for now) with type that suits Cyrillic, Japanese
+and Chinese, and the site kit, adapter kit and plugin kit on npm.** This release
+also fixes security problems in the hosted editor, the desktop app, the
+preview and the site kit: everyone should update. Two things work
+differently: changing a site's Brand needs an editor or an owner, and the
+desktop app runs a site's own plugins and adapters only when allowed.
 
 ### Added
 
+- **Scheduled publishing.** **Schedule…** in the Publish dialog sets a time.
+  Scheduled changes wait under **Scheduled** in Proof and Version history,
+  where they can be published now, moved to another time or put back in
+  Proof, and other changes can still be published meanwhile. Galley
+  publishes them on time while it is running, and only if the person who
+  scheduled them can still publish; `galley schedule --run-due` does the same
+  from a terminal. The site kit leaves a page with a future `publishAt` out
+  of the sitemap and `llms.txt`.
+- **Sites in more than one language.** Name the languages under `i18n` in
+  `galley.config.json`, or let Galley read them from the Astro config.
+  **Languages** shows what is translated, missing or out of date, and keeps a
+  translation memory and a glossary with the site. **Translate site…** shows
+  the cost before anything is sent, reuses translations the memory already
+  has, and puts the translated pages, addresses and links in Proof. The site
+  kit's `<LocaleHead />` and `<LanguageSelector />` add the links between
+  languages and a language menu.
+- **Search & AI can show how the site does in search.** Once search data is
+  connected in App settings, it shows rankings, pages close to the first
+  page, topics competitors cover that the site doesn't, backlinks to pages
+  that are missing, and AI answers that cite the site. On a server the key is
+  `GALLEY_SEARCH_DATA_KEY`. A finding becomes a change in Proof with **Tune
+  in Proof**, **Draft page → Proof** or **Add 301 → Proof**.
+- **The kits are on npm**: the site kit as `@galleycms/astro`, the adapter kit
+  as `@galleycms/adapter-kit` and the plugin kit as `@galleycms/plugin-kit`,
+  so a site, an adapter or a plugin can depend on a version. Sites can still
+  carry the site kit vendored. **`npx galleycms`** runs the same `galley`
+  command as `npx galley-cms`.
+- **An assistant connected over MCP can do more**: find a page by its
+  address, duplicate an entry, see where a file is used and delete it, list
+  and change redirects, read the site's languages, glossary and forms, and
+  schedule or cancel a publish. Five Agent Skills for working with Galley
+  install with `npx skills add fictiontribe/galley`.
 - **The editor's own screens can be shown in another language.** A
   **Language** setting in App settings switches them at once, without a
   reload. On a hosted install each person chooses theirs in Your account, and
   an owner can set a default for everyone else in App settings. Only a few
   parts are translated so far: the Language setting itself, the top bar's own
-  buttons and its Discard all dialog, Proof's heading, counts and empty
-  states, the main form of Site settings, and the status chips and counts on
-  the Sites screen. They come in Spanish, French, Brazilian Portuguese,
+  buttons, Proof's Discard all dialog, heading, counts and empty states, Site
+  settings apart from its connections, assistant use and plugins, and the
+  status chips and counts on the Sites screen and in the site switcher. They come in Spanish, French, Brazilian Portuguese,
   Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
   reviewed. Everything else is still in English, including the rest of those
   screens: the publish dialog, Proof's list of changes and Site settings'
-  connections. It gets translated in the changes that follow. The HTTP API:
+  connections. It gets translated in the changes that follow. Until a
+  language is fully translated and reviewed, the Language setting marks it
+  **(preview)** and the editor never picks it from the browser: it is used
+  only when chosen, by the person or by an owner as a hosted install's
+  default, so nobody opens a half-translated editor because of their browser.
+  Today every language but English is a preview. The HTTP API:
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
@@ -46,6 +94,14 @@ entry says how.
 
 ### Changed
 
+- **Changing a site's Brand needs an editor or an owner.** A contributor can
+  still see it. In the HTTP API, the Brand routes that change something
+  refuse a contributor.
+- **Numbers and dates use your browser's regional format for the app's
+  language, else the app's language**, as each area moves to the catalog. An
+  English screen in a British browser writes "2 Nov, 14:05", in an American
+  one "Nov 2, 2:05 PM"; a Russian screen in a German browser writes "2 нояб.,
+  14:05". A 12-hour clock no longer writes a leading zero ("02:05 PM").
 - **Site home is three things**: a place to ask for a change, what's waiting
   to be published (with the way to Version history), and a short **Set up**
   list (put the site online; on a new site, bring a WordPress site) that is
@@ -79,7 +135,7 @@ entry says how.
   only an owner sees the Online row and the offer to put the site online; an
   editor gets Online once there is a host to put the site live on, and a
   contributor never does.
-- **On a hosted editor, the avatar menu holds the editor's own pages**: Your
+- **On a hosted editor with accounts, the avatar menu holds the editor's own pages**: Your
   account, App settings, People and server, Plugins and Sign out. The site's
   sidebar no longer has an Editor group below the fold. The Install page is
   now called **People and server**, with People first; the publishing name
@@ -116,7 +172,7 @@ entry says how.
   assistant use and plugins) is in one closed **Advanced** fold. Field keys
   are gone, and so is the Online section, which the Online page already has.
   The save bar says saved settings wait in Proof.
-- **Site settings › Connections** lists only the keys and author a site has
+- **Site settings › Advanced › Connections** lists only the keys and author a site has
   of its own, with one **Use a different key for this site…** picker. Keys
   that host the editor itself (Fly.io, Google Cloud) are no longer offered
   for one site.
@@ -248,6 +304,32 @@ entry says how.
   particular puts focus back on the screen. Version history's and the
   Inbox's headings are in order.
 - The preview ignores a scale too small to use.
+- **Pointing at or selecting something in the preview no longer changes the
+  page's own markup**, so a React site (Next.js, say) no longer reports a
+  hydration error.
+
+### Security
+
+- **A hosted editor no longer fetches addresses inside its own network** when
+  it imports from WordPress, runs Search & AI's checks or compares a page with
+  the live site. **If you run a hosted editor, update.**
+- **A web page open in your browser can no longer reach the preview Galley
+  runs on your computer**, and the preview is shown only inside the editor.
+  **If you run Galley on your computer, update.**
+- **The desktop app asks before a `galley:` link opens a folder, and no longer
+  runs a site's own plugins or adapters** unless it was started with
+  `GALLEY_ALLOW_SITE_PLUGINS=1`. **If you use the desktop app, update.**
+- **The site kit no longer lets a link's address run script** in forms, the
+  consent banner and scripts, and Galley refuses a contributor's or the
+  assistant's change that adds one. **If your site uses the site kit,
+  update, then run Update the site kit's files from Forms or Scripts in each
+  site.**
+- **Someone who can't use build mode can no longer discard changes that only
+  build mode may make.** **If you run a hosted editor, update.**
+- **An uploaded PDF, MP4 or SVG must be the kind of file its name says**, and
+  a backup is read the same way when it is checked as when it is restored.
+  **If you take uploads or backups from people you don't fully trust,
+  update.**
 
 ## 0.4.9 — 2026-11-26
 

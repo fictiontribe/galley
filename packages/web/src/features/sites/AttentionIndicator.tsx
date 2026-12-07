@@ -14,7 +14,11 @@ export function AttentionIndicator() {
   const count = useSites((s) => othersNeedingAttention(s.sites ?? [], siteId));
   if (count === 0) return null;
   return (
-    <Link to="/?attention=1" className="g-statusbar__item sites-indicator" title="Open the Sites screen showing only the sites with something waiting">
+    <Link
+      to="/?attention=1"
+      className="g-statusbar__item sites-indicator"
+      title={/* i18n: Tooltip of the status bar link “# sites need attention”. Sites is the screen listing every site (glossary term). */ intl.formatMessage({ id: "szkhq76a", defaultMessage: "Open the Sites screen showing only the sites with something waiting" })}
+    >
       <ProofMark kind="bang" />
       {/* i18n: Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder). */ intl.formatMessage({ id: "u954twao", defaultMessage: "{count, plural, one {# site needs attention} other {# sites need attention}}" }, { count })}
     </Link>

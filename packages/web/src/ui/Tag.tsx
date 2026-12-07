@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { numberText } from "@/lib/format";
 import { ProofMark, type MarkKind } from "./ProofMark";
 
 export interface TagProps {
@@ -71,7 +72,7 @@ export interface CountProps {
 export function Count({ value, quiet, label }: CountProps) {
   return (
     <span className={quiet ? "g-count g-count--quiet" : "g-count"}>
-      <span aria-hidden={label ? true : undefined}>{typeof value === "number" ? value.toLocaleString() : value}</span>
+      <span aria-hidden={label ? true : undefined}>{typeof value === "number" ? numberText(value) : value}</span>
       {label ? <span className="g-sr">{label}</span> : null}
     </span>
   );

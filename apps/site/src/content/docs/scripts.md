@@ -31,7 +31,7 @@ import { Scripts } from "../galley/components/index.js";
 </html>
 ```
 
-`Scripts` reads `src/data/scripts.json` when it exists and does nothing when it doesn't. The body-end placement also carries the email-link dialog. **Set it up for me** on the Scripts screen adds these lines when exactly one layout writes its own `<html>`. With the published integration (not on npm yet), its middleware places them with no template changes.
+`Scripts` reads `src/data/scripts.json` when it exists and does nothing when it doesn't. The body-end placement also carries the email-link dialog. **Set it up for me** on the Scripts screen adds these lines when exactly one layout writes its own `<html>`. With the published integration, its middleware places them with no template changes.
 
 ## The file
 

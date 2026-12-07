@@ -4,16 +4,18 @@
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { RawIntlProvider } from "react-intl";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import type { MediaMoveResult, MediaStorageStatus } from "@galley/core/media-storage/contract";
 import type { Job } from "@galley/core/types";
 import { MoveStatus } from "@/features/media/storage/MoveStatus";
+import { currentIntl } from "@/lib/intl";
 
 const base: MediaMoveResult = { at: Date.now() - 60_000, request: { kind: "move", from: "repository", to: "bucket" }, state: "done", summary: "", copied: 28, pages: 14, removed: 12, stayed: [], stayedFiles: 0, problems: [] };
 const status = (extra: Partial<MediaStorageStatus>): MediaStorageStatus => ({ bucket: {} as MediaStorageStatus["bucket"], images: {} as MediaStorageStatus["images"], cloudflare: { keyStored: false }, ...extra });
 const shown = (extra: Partial<MediaStorageStatus>) =>
-  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(MoveStatus, { siteId: "site-1", status: status(extra) })))
+  renderToStaticMarkup(createElement(RawIntlProvider, { value: currentIntl() }, createElement(MemoryRouter, null, createElement(MoveStatus, { siteId: "site-1", status: status(extra) }))))
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ")
