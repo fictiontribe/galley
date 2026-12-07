@@ -19,6 +19,14 @@ entry says how.
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
+- **Russian and Ukrainian are set in type made to sit beside the brand's, and
+  Japanese and Chinese in the computer's own.** Cyrillic letters use Golos
+  Text next to Figtree and Source Serif 4 next to Newsreader, sized to match,
+  while Latin words, numbers and punctuation keep the brand fonts. The new
+  fonts come with Galley, and an English screen loads them only where it
+  shows Cyrillic, as the Language menu does. Japanese and Simplified Chinese
+  use the system's Japanese or Chinese fonts, and in Chrome, Edge and the
+  Windows app Japanese lines wrap between phrases rather than inside words.
 
 ### Changed
 
