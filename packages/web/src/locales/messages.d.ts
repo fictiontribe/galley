@@ -52,6 +52,7 @@ declare global {
       "jak4tsyh": {};
       "jqq0hm4j": { count: number };
       "jv91wem7": {};
+      "jz2cq6jv": {};
       "k81p3xtm": {};
       "kaesbvy1": {};
       "kl69rcok": {};
@@ -75,6 +76,7 @@ declare global {
       "nnrkyn4o": {};
       "np5zlo85": {};
       "o5e0qj9i": {};
+      "oc5evov6": {};
       "ogwvm4lf": {};
       "oheo5mzz": {};
       "ohywqxwq": {};
@@ -111,7 +113,9 @@ declare global {
       "vdqkcqil": {};
       "vki8sgam": {};
       "vlfmdcu3": { count: number };
+      "vt25kbgl": { count: number };
       "vu8kwz9t": {};
+      "w5qjsnub": {};
       "wagkwy2x": {};
       "wfzo2dq1": {};
       "x2wnoaoh": {};
@@ -124,10 +128,12 @@ declare global {
       "yh8su7aw": {};
       "yjb9bm2f": {};
       "ypxh5m0x": { shortcut: MessageValue };
+      "ytb713n3": { active: number; own: number };
       "yzh9l0n3": {};
       "z64x7nv8": {};
       "z9aoswfb": { count: number };
       "zbw01jra": { count: number };
+      "zn70daq6": {};
       "zugev5f3": { language: MessageValue };
     }
   }

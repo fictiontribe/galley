@@ -335,6 +335,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jz2cq6jv": {
+    "message": "The plugin list can’t be read right now.",
+    "description": "Plugins section of Site settings, when the list of plugins couldn't be loaded.",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -494,6 +501,13 @@
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "oc5evov6": {
+    "message": "See plugins",
+    "description": "Link button in Site settings' Plugins section that opens the Plugins screen.",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
   "ogwvm4lf": {
@@ -748,11 +762,25 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "vt25kbgl": {
+    "message": "{count, plural, one {# plugin isn’t working.} other {# plugins aren’t working.}}",
+    "description": "Second sentence of the Plugins section of Site settings, when some plugins have problems. {count} is how many.",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
   "vu8kwz9t": {
     "message": "Proof",
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "w5qjsnub": {
+    "message": "What plugins add while this site is open, including any the site itself names.",
+    "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
   "wagkwy2x": {
@@ -839,6 +867,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ytb713n3": {
+    "message": "{active, plural, one {# plugin} other {# plugins}} active, {own, plural, =0 {none named by this site} other {# named by this site}}.",
+    "description": "Plugins section of Site settings. {active} is how many plugins are switched on for this site; {own} is how many of them the site's own files name.",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
   "yzh9l0n3": {
     "message": "Served from",
     "description": "Site settings field: the web address path the image folder has on the site.",
@@ -865,6 +900,13 @@
     "description": "Screen reader label of the count on the Proof button in the top bar: changes waiting to be checked in Proof.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "zn70daq6": {
+    "message": "Plugins",
+    "description": "Heading of the Plugins section in Site settings. Glossary term (the Plugins screen).",
+    "files": [
+      "src/features/plugins/SitePluginsSummary.tsx"
     ]
   },
   "zugev5f3": {
