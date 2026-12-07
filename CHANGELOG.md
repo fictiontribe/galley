@@ -12,10 +12,15 @@ entry says how.
 - **The editor's own screens can be shown in another language.** A
   **Language** setting in App settings switches them at once, without a
   reload. On a hosted install each person chooses theirs in Your account, and
-  an owner can set a default for everyone else in App settings. The top bar,
-  Proof and Site settings come in Spanish, French, Brazilian Portuguese,
+  an owner can set a default for everyone else in App settings. Only a few
+  parts are translated so far: the Language setting itself, the top bar's own
+  buttons and its Discard all dialog, Proof's heading, counts and empty
+  states, the main form of Site settings, and the status chips and counts on
+  the Sites screen. They come in Spanish, French, Brazilian Portuguese,
   Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
-  reviewed; the rest of the editor stays in English for now. The HTTP API:
+  reviewed. Everything else is still in English, including the rest of those
+  screens: the publish dialog, Proof's list of changes and Site settings'
+  connections. It gets translated in the changes that follow. The HTTP API:
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).
