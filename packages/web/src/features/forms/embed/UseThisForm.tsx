@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import { api, errorShape } from "@/lib/api";
 import { storeWrittenEntry } from "@/lib/entryWrites";
@@ -14,6 +15,7 @@ import { FORMS_COLLECTION, formsCollection } from "../logic/locate";
 const slotKey = (slot: FormSlot) => `${slot.collection}/${slot.listKey}/${slot.blockType}`;
 
 function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: readonly FormSlot[]; formId: string; onDone: () => void }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const model = useSite((s) => s.detail?.model);
   const name = useNameOf();
@@ -43,13 +45,16 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
       onDone();
       notify({
         tone: "neutral",
-        title: `Form added to ${name({ path: chosen, title: entry.title, url: entry.url })}`,
-        body: `It’s the last ${slot.blockLabel.toLowerCase()} section on the page. Move it in the editor.`,
-        action: { label: "Open the page", onClick: () => navigate(`/sites/${siteId}/edit?path=${encodeURIComponent(chosen)}`) },
+        // i18n: Forms, Use this form: toast title after adding the form to a page. {page} is the page's name.
+        title: intl.formatMessage({ id: "il00iuy0", defaultMessage: "Form added to {page}" }, { page: name({ path: chosen, title: entry.title, url: entry.url }) }),
+        /* i18n: Forms, Use this form: toast body after adding the form to a page. {section} is the section type's name in lower
+           case (contact, form); the editor is where the page is edited. */
+        body: intl.formatMessage({ id: "lhxlyloe", defaultMessage: "It’s the last {section} section on the page. Move it in the editor." }, { section: slot.blockLabel.toLowerCase() }),
+        action: { label: /* i18n: Forms, Use this form: toast button that opens the page in the editor. Short. */ intl.formatMessage({ id: "pz6l5mqk", defaultMessage: "Open the page" }), onClick: () => navigate(`/sites/${siteId}/edit?path=${encodeURIComponent(chosen)}`) },
         duration: 10000,
       });
     } catch (error) {
-      notify({ tone: "danger", title: "Couldn’t add the form to the page", body: errorShape(error).message });
+      notify({ tone: "danger", title: /* i18n: Forms, Use this form: toast title when adding the form to a page failed; the body is the server's reason. */ intl.formatMessage({ id: "z5wk3h49", defaultMessage: "Couldn’t add the form to the page" }), body: errorShape(error).message });
     } finally {
       setBusy(false);
     }
@@ -59,7 +64,7 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
       {usedOnWords(usedOn.map(name))}{" "}
       {usedOn.length === 1 ? (
         <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(usedOn[0]!.path)}`} onClick={onDone}>
-          Open the page
+          {/* i18n: Forms, Use this form: link to the one page that already shows the form, after the sentence naming it. Short. */ intl.formatMessage({ id: "kkmq2gkr", defaultMessage: "Open the page" })}
         </Link>
       ) : null}
     </p>
@@ -70,15 +75,45 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
     <div className="kit-embed__add">
       {where}
       {slots.length > 1 ? (
-        <Field label="Add it as a section">
+        <Field
+          // i18n: Forms, Use this form: label of the choice of kind of section to add the form as (shown when the site has several).
+          label={intl.formatMessage({ id: "k6kqm8yt", defaultMessage: "Add it as a section" })}
+        >
           <Select value={slotKey(slot)} options={slots.map((candidate) => ({ value: slotKey(candidate), label: `${candidate.blockLabel} (${candidate.collectionLabel})` }))} onChange={(value) => { setKind(value); setPath(""); }} />
         </Field>
       ) : null}
-      <Field label={slots.length > 1 ? "On the page" : usedOn.length ? `Add it to another page, as a “${slot.blockLabel}” section` : `Add it as a “${slot.blockLabel}” section to`}>
-        <Select value={chosen} options={offered.map((item) => ({ value: item.path, label: name(item) }))} placeholder={loading ? "Loading pages…" : undefined} onChange={setPath} />
+      <Field
+        label={
+          slots.length > 1
+            ? /* i18n: Forms, Use this form: label of the choice of page, under the choice of kind of section. Short. */ intl.formatMessage({ id: "zvheqigs", defaultMessage: "On the page" })
+            : usedOn.length
+              ? /* i18n: Forms, Use this form: label of the choice of page, when the form is on a page already. {section} is the section type's name (Contact, Form). */ intl.formatMessage(
+                  { id: "mxgzxte5", defaultMessage: "Add it to another page, as a “{section}” section" },
+                  { section: slot.blockLabel },
+                )
+              : /* i18n: Forms, Use this form: label of the choice of page, which follows it. {section} is the section type's name (Contact, Form). */ intl.formatMessage(
+                  { id: "xzs7qpe6", defaultMessage: "Add it as a “{section}” section to" },
+                  { section: slot.blockLabel },
+                )
+        }
+      >
+        <Select
+          value={chosen}
+          options={offered.map((item) => ({ value: item.path, label: name(item) }))}
+          placeholder={loading ? /* i18n: Forms, Use this form: the page menu while the site's pages load. */ intl.formatMessage({ id: "te5cdlp5", defaultMessage: "Loading pages…" }) : undefined}
+          onChange={setPath}
+        />
       </Field>
-      <Button size="sm" variant="secondary" busy={busy} busyLabel="Adding…" disabled={!chosen || loading} onClick={() => void add()}>
-        Add to page
+      <Button
+        size="sm"
+        variant="secondary"
+        busy={busy}
+        // i18n: Forms, Use this form: the “Add to page” button while it works.
+        busyLabel={intl.formatMessage({ id: "l1xucsve", defaultMessage: "Adding…" })}
+        disabled={!chosen || loading}
+        onClick={() => void add()}
+      >
+        {/* i18n: Forms, Use this form: button that adds the form to the chosen page as a section. Short. */ intl.formatMessage({ id: "o3sb0wkg", defaultMessage: "Add to page" })}
       </Button>
     </div>
   );
@@ -86,6 +121,7 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
 
 /** "Use this form": which sections on this site show a form, adding it to a page, and the snippet for developers. */
 export function UseThisForm({ siteId, formId }: { siteId: string; formId: string }) {
+  const intl = useIntl();
   const model = useSite((s) => s.detail?.model);
   const slots = useMemo(() => slotsFor(formSlots(model), formId), [model, formId]);
   const anchor = useRef<HTMLButtonElement>(null);
@@ -101,10 +137,18 @@ export function UseThisForm({ siteId, formId }: { siteId: string; formId: string
   return (
     <>
       <Button ref={anchor} size="sm" variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Use this form
+        {/* i18n: Form builder: button that opens a popover for putting the form on a page. Short. */ intl.formatMessage({ id: "f5y589wh", defaultMessage: "Use this form" })}
       </Button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} placement="bottom-end" aria-label="Use this form" className="kit-pop kit-embed">
-        <p className="kit-pop__title">Put this form on a page</p>
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchor={anchor}
+        placement="bottom-end"
+        // i18n: Form builder: screen reader label of the Use this form popover.
+        aria-label={intl.formatMessage({ id: "ti7nq47p", defaultMessage: "Use this form" })}
+        className="kit-pop kit-embed"
+      >
+        <p className="kit-pop__title">{/* i18n: Forms, Use this form: the popover's title. */ intl.formatMessage({ id: "homrpc62", defaultMessage: "Put this form on a page" })}</p>
         {slots.length > 0 ? (
           <>
             <p className="kit-pop__body">
@@ -113,15 +157,22 @@ export function UseThisForm({ siteId, formId }: { siteId: string; formId: string
             <AddToPage siteId={siteId} slots={slots} formId={formId} onDone={() => setOpen(false)} />
           </>
         ) : (
-          <p className="kit-pop__body">No section on this site shows a form yet. A developer adds one once, with the snippet below; then you can add forms to pages here.</p>
+          <p className="kit-pop__body">
+            {/* i18n: Forms, Use this form: when no kind of section on the site shows a form. The snippet is code a developer copies, below. */ intl.formatMessage({
+              id: "qfrwzwgy",
+              defaultMessage: "No section on this site shows a form yet. A developer adds one once, with the snippet below; then you can add forms to pages here.",
+            })}
+          </p>
         )}
         <details className="app-details kit-embed__dev">
-          <summary>For developers</summary>
+          <summary>{/* i18n: Forms, Use this form: a folded section with the code that shows the form on a page. */ intl.formatMessage({ id: "ao10zz0m", defaultMessage: "For developers" })}</summary>
           <pre className="kit-embed__code">
             <code>{snippet}</code>
           </pre>
           <Button size="sm" variant="quiet" icon="copy" onClick={copy}>
-            {copied ? "Copied" : "Copy"}
+            {copied
+              ? /* i18n: Forms, Use this form: the Copy button for a moment after it copied the code. Short. */ intl.formatMessage({ id: "c70hamu8", defaultMessage: "Copied" })
+              : /* i18n: Forms, Use this form: button that copies the code that shows the form on a page. Short. */ intl.formatMessage({ id: "zs8mz7m8", defaultMessage: "Copy" })}
           </Button>
         </details>
       </Popover>

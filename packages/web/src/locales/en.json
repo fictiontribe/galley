@@ -97,6 +97,20 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "a8x7aeyl": {
+    "message": "Not used on any page yet",
+    "description": "Forms list: in a form's Pages column when no page shows it.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "a91s5w3t": {
+    "message": "Ask the assistant to finish it",
+    "description": "Forms and Scripts: button that opens the assistant with a request to finish the site kit's set-up.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "aa66e2dl": {
     "message": "People take a few seconds; bots don’t. Leave empty to allow any speed.",
     "description": "Form settings, Spam protection: hint under the shortest time to send the form.",
@@ -195,6 +209,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ao10zz0m": {
+    "message": "For developers",
+    "description": "Forms, Use this form: a folded section with the code that shows the form on a page.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "apj82q3o": {
     "message": "Point at {address}",
     "description": "Redirects, Health: button that changes a redirect's new address to the page it most likely meant. {address} is that page's address.",
@@ -202,11 +223,25 @@
       "src/features/redirects/HealthCard.tsx"
     ]
   },
+  "asd07g7m": {
+    "message": "Create form",
+    "description": "New form dialog: the button that creates the form and opens it in the form builder.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
   "aslawhhb": {
     "message": "nginx configuration",
     "description": "Redirects, Download menu: the list as lines of nginx configuration. nginx is a product name.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "aso241qs": {
+    "message": "Setting…",
+    "description": "Forms: the “Send them to this inbox” button while it works.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
     ]
   },
   "atymf1h4": {
@@ -221,6 +256,13 @@
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "axc799mv": {
+    "message": "{count, plural, other {# unread}}",
+    "description": "Forms list: after “Inbox” in a form's Where submissions go column, how many of its submissions are unread. Short; English has no noun.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
     ]
   },
   "aybbfdoq": {
@@ -249,6 +291,13 @@
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b0od7rlr": {
+    "message": "(empty)",
+    "description": "Forms, Test run: the value of an answer left empty. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "b167im5c": {
@@ -291,6 +340,13 @@
     "description": "Form settings, Spam protection: under the Hidden trap field switch when it is on. Set aside: kept in the inbox, marked as spam.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "b4ep5zpm": {
+    "message": "Start from",
+    "description": "New form dialog: screen reader label of the choice of starting point (Blank, Contact…).",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "b4q2van7": {
@@ -342,6 +398,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "bc89dyc8": {
+    "message": "Turning it on…",
+    "description": "Forms: the “Turn it on” button for the AI-readable version while it works.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
+    ]
+  },
   "bcuqze1r": {
     "message": "Only these",
     "description": "An open script's Pages choice: load it only on the pages listed. Short (a segmented control).",
@@ -354,6 +417,13 @@
     "description": "Form builder palette: what the “Consent” tile adds, shown on hover and read by screen readers.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "be4ktxvh": {
+    "message": "Back to editing",
+    "description": "Forms, Test run: button that leaves the test for the form builder.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "beek2pmp": {
@@ -538,6 +608,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "byko9k0s": {
+    "message": "Couldn’t set up forms and scripts",
+    "description": "Toast title when the site kit's set-up (forms and scripts) failed.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "byu1ukb9": {
     "message": "Preview running",
     "description": "Chip on a site: its preview (the site's own dev server) is running on this computer.",
@@ -573,6 +650,20 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "c1vpul0k": {
+    "message": "{count, plural, one {# field} other {# fields}}",
+    "description": "Forms list: a form's Fields column.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "c3ajll7e": {
+    "message": "This editor’s address isn’t one visitors’ browsers can reach, so the live site can’t send its forms here. In the preview, forms still send here, so you can test them. For the live site, give the editor a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.",
+    "description": "Forms: on a hosted editor whose address isn't public. “Where it goes” is the section of each form that says where its submissions are sent.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "c42aezdv": {
     "message": "Replace it with the list",
     "description": "Redirects: button that rewrites the host's redirect file from the list.",
@@ -585,6 +676,20 @@
     "description": "Scripts: a consent category (the kind of agreement a script needs from the visitor). Short: a chip and a segmented control.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "c6osnb9a": {
+    "message": "Try again",
+    "description": "Forms, Test run: button that empties the answers and starts the test again.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
+  "c70hamu8": {
+    "message": "Copied",
+    "description": "Forms, Use this form: the Copy button for a moment after it copied the code. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "c7g43m8g": {
@@ -606,6 +711,13 @@
     "description": "Redirects: button that opens Add many, for pasting a list or dropping a file of redirects. Short.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "cacly746": {
+    "message": "Sent as",
+    "description": "Forms, Test run: column heading over the names a destination receives each answer as. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "cao9o25f": {
@@ -671,6 +783,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "cma884iy": {
+    "message": "This form hasn’t been published, so deleting it can’t be undone. Pages that show it will show nothing in its place.",
+    "description": "Forms: confirm-delete dialog, for a form not yet published.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "cntjnpmw": {
     "message": "Form",
     "description": "Form settings: small heading over the form's name, as the field settings show the field's type there. Short.",
@@ -706,11 +825,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "cvdenpia": {
+    "message": "Couldn’t set up forms and scripts",
+    "description": "Toast title when the site kit's set-up couldn't start; the body is the server's reason.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "cxlxxv6y": {
     "message": "Comparison",
     "description": "Form builder, a rule: screen reader label of the menu between the field and the answer (is, isn’t, has an answer).",
     "files": [
       "src/features/forms/inspector/ConditionEditor.tsx"
+    ]
+  },
+  "cxsi3nr1": {
+    "message": "For developers",
+    "description": "Forms and Scripts, site kit set-up: a folded section with the code a developer would add by hand.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "cxx0m0t9": {
@@ -811,6 +944,13 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
+  "dd80ri98": {
+    "message": "The live site’s forms will send to this app’s inbox at {address}.",
+    "description": "Forms, before the site kit's set-up: where the live site's forms will send. {address} is this app's inbox address.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "de5k76ps": {
     "message": "Contact",
     "description": "New form dialog: the name of a starting point for a new form. Short.",
@@ -823,6 +963,13 @@
     "description": "After a sentence saying the assistant isn't connected, for someone who may not connect it. Owner is a role.",
     "files": [
       "src/features/forms/file/AskBox.tsx"
+    ]
+  },
+  "df3r7gxp": {
+    "message": "The form couldn’t be created.",
+    "description": "New form dialog: under the form id when creating the form failed without a reason.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "dg0nt6mi": {
@@ -851,6 +998,13 @@
     "description": "Set the redirects on Cloudflare dialog: the Apply on Cloudflare button while it starts. Short.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "dlsyz6mh": {
+    "message": "Used on {pages} and {more, plural, one {# more} other {# more}}",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
     ]
   },
   "dn0ggme6": {
@@ -914,6 +1068,13 @@
     "description": "Redirects: confirms removing a host's redirect file. Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "dtwfdmbm": {
+    "message": "The live site sends its forms here once {publisher, select, you {you publish} other {an editor or owner publishes}}. It’s waiting in Proof.",
+    "description": "Forms: toast body after the inbox address was set. Proof is the screen of changes waiting to be published. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
     ]
   },
   "du0vmgpi": {
@@ -1007,6 +1168,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "e54wvn9s": {
+    "message": "This site uses the site kit as a package, so the address goes in its <code>astro.config</code>: set the kit’s <code>forms.endpoint</code> to <code>{address}</code>.",
+    "description": "Forms: where the live site should send submissions, on a site that uses the site kit as a package. astro.config (a file) and forms.endpoint (a setting) are code names, shown in code type: copy them exactly. {address} is this app's inbox address.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "e5jqewoc": {
     "message": "{label} settings",
     "description": "Form builder: screen reader label of the right-hand panel with a field's settings. {label} is the field's label.",
@@ -1070,11 +1238,25 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "ee5adfjl": {
+    "message": "Forms are files the site’s own pages show, so the site needs the site kit first. Set it up for me adds it, with a first “Contact” form, as changes you check in Proof.",
+    "description": "Forms, on a site without the site kit: under the heading. “Set it up for me” is the button below; “Contact” is the name of the first form it adds; Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "eeub2ofq": {
     "message": "{count, plural, one {Discard # change} other {Discard # changes}}",
     "description": "Confirm button of the Discard all dialog.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "eeuxo95y": {
+    "message": "Sent after the inbox stores it",
+    "description": "Forms, Test run: tag beside a destination the server sends to once the inbox has stored the submission. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "eg4rkgzg": {
@@ -1096,6 +1278,13 @@
     "description": "Form builder, Add tracking fields: the button that adds the tracking fields the form doesn't have yet.",
     "files": [
       "src/features/forms/editor/Palette.tsx"
+    ]
+  },
+  "ehvu04rp": {
+    "message": "Form",
+    "description": "Forms, Test run: screen reader label of the form being tested, when it has no name. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "ehxr0q6r": {
@@ -1168,6 +1357,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "epc2sm4d": {
+    "message": "Setting up forms and scripts…",
+    "description": "Forms and Scripts: the heading while the site kit's set-up runs (it sets up both).",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "eq9yuz9x": {
     "message": "Every line reads cleanly.",
     "description": "Add many: when the list has no problems.",
@@ -1231,6 +1427,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "euyizsli": {
+    "message": "Used on {pages}",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
   "evvoemfn": {
     "message": "Lets the assistant change the site’s design and code — layouts, components, styles — not just pages and images. Off, nobody can turn a script on or add custom code to a form, owners included.",
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
@@ -1257,6 +1460,13 @@
     "description": "Form settings: hint under the send button's words. The quoted samples are button words a site might use.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "eydzr6yc": {
+    "message": "What would be sent",
+    "description": "Forms, Test run: heading over the tables of what each destination would receive.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "ez8nw1ez": {
@@ -1336,6 +1546,20 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "f44kvyus": {
+    "message": "{name} deleted",
+    "description": "Forms: toast title after a form was deleted. {name} is the form's name.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "f4agbnb8": {
+    "message": "Open it",
+    "description": "Forms: toast button that opens the copy of a form in the form builder. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "f4s0kqip": {
     "message": "It’s on {first}, {second} and {third}.",
     "description": "Forms, Use this form: the three pages a form already shows on. {first}, {second} and {third} are page names (Contact, Home page).",
@@ -1364,6 +1588,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f5y589wh": {
+    "message": "Use this form",
+    "description": "Form builder: button that opens a popover for putting the form on a page. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "f9fgd57p": {
     "message": "Name that is sent",
     "description": "Field settings, Advanced: label of the name the field's answer is sent under (to the inbox, e-mail, a CRM).",
@@ -1390,6 +1621,13 @@
     "description": "Try an address: screen reader label of the address input.",
     "files": [
       "src/features/redirects/TryAddress.tsx"
+    ]
+  },
+  "fa5t0mo1": {
+    "message": "An editor or owner can finish it with the assistant.",
+    "description": "Forms and Scripts, site kit set-up: in place of “Ask the assistant to finish it”, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "fagv0j5d": {
@@ -1518,6 +1756,13 @@
       "src/features/forms/inspector/OptionsEditor.tsx"
     ]
   },
+  "fj3qzwjq": {
+    "message": "Couldn’t load the forms",
+    "description": "Forms: when the list of forms couldn't be loaded; a Try again button follows.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "fj6hhwtw": {
     "message": "Add to the list",
     "description": "Add many: keep the redirects already here and add the new ones. Short (a segmented control).",
@@ -1630,6 +1875,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "frb22y8p": {
+    "message": "An editor or owner can set it.",
+    "description": "Forms: in place of “Send them to this inbox”, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "frgbjhnl": {
     "message": "detected",
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
@@ -1679,6 +1931,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "fyq9k942": {
+    "message": "Where should the live site send submissions?",
+    "description": "Forms: the title of a step above the list of forms, while no address is set for the live site's forms.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "fytj6znn": {
     "message": "Answer",
     "description": "Form builder, a rule: screen reader label of the box for the answer the field must have.",
@@ -1693,6 +1952,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "g10xq2fn": {
+    "message": "Value",
+    "description": "Forms, Test run: column heading over each answer's value. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "g158j2sp": {
     "message": "Cloudflare list",
     "description": "Redirects: a download button: the list in the format Cloudflare imports. Short.",
@@ -1700,11 +1966,25 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "g267xdhq": {
+    "message": "Choose",
+    "description": "Forms and Scripts: screen reader label of a set of choices whose own label isn't plain text. Short.",
+    "files": [
+      "src/features/forms/file/Bound.tsx"
+    ]
+  },
   "g3ehnhnx": {
     "message": "Not now",
     "description": "Add a script dialog: closes it without adding anything.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "g3qlctpw": {
+    "message": "Forms",
+    "description": "Forms: the screen's heading.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "g4045c9v": {
@@ -1721,11 +2001,25 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "g537yoi7": {
+    "message": "Set-up did everything it could without guessing. {count, plural, one {One part of the site’s code is} other {# parts of the site’s code are}} left:",
+    "description": "Forms and Scripts: under “… are nearly set up.”, before the list of parts the set-up left. {count} is how many; the colon introduces the list.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "g5wpneut": {
     "message": "Go to a page",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
     "files": [
       "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "g7eewvn4": {
+    "message": "This form’s file can’t be read.",
+    "description": "Forms list: in place of where a form sends, when its file can't be read and the server gave no reason.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
     ]
   },
   "g7rsd4mh": {
@@ -1782,6 +2076,13 @@
     "description": "Inbox: screen reader text after an unread submission's row.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "gd184o17": {
+    "message": "It stays on the live site until {publisher, select, you {you publish} other {an editor or owner publishes}}, and you can bring it back until then. Pages that show it will show nothing in its place.",
+    "description": "Forms: confirm-delete dialog, for a published form. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "gdaatomy": {
@@ -1889,6 +2190,27 @@
       "src/features/forms/inspector/AutofillEditor.tsx"
     ]
   },
+  "gn847g7i": {
+    "message": "The inbox address is set",
+    "description": "Forms: toast title after “Send them to this inbox” set the address the live site's forms send to.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
+  "gnd0eyea": {
+    "message": "Send them to this inbox",
+    "description": "Forms: button that sets this app's inbox as where the live site's forms send.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
+  "gnxy1ggx": {
+    "message": "Assistant",
+    "description": "Forms and Scripts: screen reader label of the assistant's panel beside the screen. Short.",
+    "files": [
+      "src/features/forms/file/AssistantPanel.tsx"
+    ]
+  },
   "goixj4hz": {
     "message": "Set the redirects on Cloudflare",
     "description": "Title of the dialog that puts the site's redirects on Cloudflare itself (its Bulk Redirects), in front of the site.",
@@ -1903,6 +2225,13 @@
       "src/features/forms/logic/fieldTypes.ts"
     ]
   },
+  "gpn9bnuk": {
+    "message": "Starting…",
+    "description": "Forms and Scripts: the “Set it up for me” button while the set-up starts.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "gpva2stf": {
     "message": "Turn off",
     "description": "Capture settings dialog: button that removes the key, so programs on other servers can't send. Short.",
@@ -1915,6 +2244,27 @@
     "description": "Under the title of the Set the redirects on Cloudflare dialog. “The file” is the host's redirect file that travels with the site.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "gu96wmxs": {
+    "message": "Would offer {url} to download.",
+    "description": "Forms, Test run: what a download step would do (a link the visitor presses). {url} is the file's address.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
+  "gudy31ca": {
+    "message": "This editor’s address, <code>{address}</code>, isn’t one visitors’ browsers can reach, so the live site can’t send its forms here. In the preview, forms still send here, so you can test them. For the live site, give the editor a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.",
+    "description": "Forms: on a hosted editor whose address isn't public. {address} is the editor's address, such as https://cms.localhost, shown in code type. “Where it goes” is the section of each form that says where its submissions are sent.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
+  "gujs016v": {
+    "message": "Scripts are kept in one setup file the site reads when it builds, so the site needs the site kit first.",
+    "description": "Scripts, on a site without the site kit: why it is needed, for a Contributor; a sentence saying an editor or owner can set it up follows.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "gv9btaw1": {
@@ -1945,6 +2295,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "gy8pcor7": {
+    "message": "This app runs on this computer, so visitors’ browsers can’t reach its inbox. In the preview, forms still send here, so you can test them. For the live site, run this app on a server with a public address, or send each form somewhere else under “Where it goes” — a webhook, HubSpot or another service.",
+    "description": "Forms: when this app runs on a computer of one's own. “Where it goes” is the section of each form that says where its submissions are sent.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "gyaj3kd4": {
     "message": "Lead nowhere",
     "description": "Redirects: a filter in the Show menu, for redirects whose new address has nothing at it. A count in brackets follows.",
@@ -1952,11 +2309,25 @@
       "src/features/redirects/words.ts"
     ]
   },
+  "gytgnrgy": {
+    "message": "Test only — nothing was sent. This is what each destination would receive, and what the visitor would see.",
+    "description": "Forms, Test run: a note over the result of a test send.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "gzmim8nj": {
     "message": "Options, one per line",
     "description": "Paste the options dialog: screen reader label of the box the options are pasted into.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "gzwofpaa": {
+    "message": "Filled in on the page",
+    "description": "Forms, Test run: the value of a hidden field the page fills in as the visitor sends.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "h045x1ro": {
@@ -1985,6 +2356,13 @@
     "description": "Forms, Use this form: the page a form already shows on. {page} is the page's name (Contact, Home page).",
     "files": [
       "src/features/forms/logic/embed.ts"
+    ]
+  },
+  "h3jh899h": {
+    "message": "Couldn’t set the inbox address",
+    "description": "Forms: toast title when setting the inbox address failed; the body is the server's reason.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
     ]
   },
   "h3jzjkek": {
@@ -2113,6 +2491,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "hmmrmc7w": {
+    "message": "Forms are files the site’s own pages show, so the site needs the site kit first.",
+    "description": "Forms, on a site without the site kit: why it is needed, for a Contributor; a sentence saying an editor or owner can set it up follows.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "hn0wrhab": {
     "message": "Forms",
     "description": "Inbox: screen reader name of the column that lists the site's forms.",
@@ -2125,6 +2510,13 @@
     "description": "In an open custom script with code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "homrpc62": {
+    "message": "Put this form on a page",
+    "description": "Forms, Use this form: the popover's title.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "hoyrgtq3": {
@@ -2169,6 +2561,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "ht7kzqyz": {
+    "message": "Main",
+    "description": "Forms, Test run: tag beside the form's first destination, its main one. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "ht8yhjun": {
     "message": "Also load in preview and development",
     "description": "Switch on an open script: also load it in the editor's preview and on the developer's computer.",
@@ -2209,6 +2608,13 @@
     "description": "Inbox: button on an opened submission that marks it read. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hw8p3owk": {
+    "message": "Goes nowhere yet",
+    "description": "Forms list: in a form's Where submissions go column when it has no destination.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
     ]
   },
   "hy7d2pjq": {
@@ -2253,6 +2659,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "i3w3vcv3": {
+    "message": "Name",
+    "description": "New form dialog: label of the new form's name. Short.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
   "i41jmpua": {
     "message": "Test submission received",
     "description": "Toast title after a test submission arrived in the inbox.",
@@ -2286,6 +2699,13 @@
     "description": "Set the redirects on Cloudflare dialog, the plan: the redirect list already on Cloudflare. {name} is its name.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "i4myzmlg": {
+    "message": "Item {number, number}",
+    "description": "Forms and Scripts: the text a dragged card carries, seen only if it is dropped into a text box. {number} counts from 1.",
+    "files": [
+      "src/features/forms/file/useListDrag.ts"
     ]
   },
   "i4pwz5ez": {
@@ -2414,6 +2834,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ihi95hfn": {
+    "message": "This form has no destination, so the answers wouldn’t go anywhere. Add one under “Where it goes”.",
+    "description": "Forms, Test run: when the form has no destination. “Where it goes” is the section of the form where destinations are added.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "iika1pbw": {
     "message": "Test visitor",
     "description": "Inbox: the answer a test submission gives to a name field.",
@@ -2468,6 +2895,13 @@
     "description": "Screen reader label of the count beside Inbox in the sidebar. {count} is a number.",
     "files": [
       "src/features/inbox/InboxNavBadge.tsx"
+    ]
+  },
+  "il00iuy0": {
+    "message": "Form added to {page}",
+    "description": "Forms, Use this form: toast title after adding the form to a page. {page} is the page's name.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "ilh40347": {
@@ -2554,6 +2988,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "iy9t5o65": {
+    "message": "Form",
+    "description": "Forms: column heading over each form's name. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "izw276e6": {
     "message": "In a row",
     "description": "Form settings, Appearance, Layout: the fields and button side by side. Short (a segmented control).",
@@ -2589,6 +3030,20 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "j6osxoi4": {
+    "message": "Open Site settings › Assistant",
+    "description": "Forms and Scripts: link to Site settings, at its Assistant section (a screen and its section).",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "j73q9325": {
+    "message": "It leaves the site when {publisher, select, you {you publish} other {an editor or owner publishes}}. Until then, Undo brings it back.",
+    "description": "Forms: toast body after deleting a published form. Undo is the toast's button. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "j77lzx90": {
     "message": "Loads here — it loads on every page",
     "description": "Result of “Try an address”: the script loads on the address typed, as it loads on every page.",
@@ -2608,6 +3063,20 @@
     "description": "Add many: the add button while the redirects are being added. Short.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "j8j55u5b": {
+    "message": "Fields",
+    "description": "Forms: column heading over how many fields each form has. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "j93afch5": {
+    "message": "Step {step, number} of {total, number}: {title}",
+    "description": "Forms, Test run: which step of a multi-step form is showing. {title} is the step's title.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "j9j6oqgl": {
@@ -2715,6 +3184,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "jkux416k": {
+    "message": "Couldn’t turn it on",
+    "description": "Toast title when turning on the AI-readable version of the site failed.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
+    ]
+  },
   "jl8sq8tr": {
     "message": "Switched off",
     "description": "Scripts, What loads where: why a script doesn't load on the address, beside its name. Short.",
@@ -2734,6 +3210,13 @@
     "description": "Form builder, a rule: a choice in the menu between the field and the answer, read as “<field> isn’t <answer>”. Lower case. Short.",
     "files": [
       "src/features/forms/inspector/ConditionEditor.tsx"
+    ]
+  },
+  "jp0mdvvu": {
+    "message": "Couldn’t open this form",
+    "description": "Forms: when a form's file couldn't be loaded; a Try again button follows.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "jpulffpb": {
@@ -2790,6 +3273,13 @@
     "description": "Button in the toast after a script was removed; puts it back. Short.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "jua9sa4m": {
+    "message": "Another form already uses this id.",
+    "description": "New form dialog: under Form id when another form has it.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "juyy6as3": {
@@ -2890,6 +3380,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "k6kqm8yt": {
+    "message": "Add it as a section",
+    "description": "Forms, Use this form: label of the choice of kind of section to add the form as (shown when the site has several).",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -2925,6 +3422,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "kaaobhui": {
+    "message": "All forms",
+    "description": "Forms: link back to the list of forms. Short.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
+    ]
+  },
   "kaesbvy1": {
     "message": "This site’s preview is running on this computer.",
     "description": "Tooltip of the Preview running or Preview starting chip on a site.",
@@ -2951,6 +3455,13 @@
     "description": "Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address).",
     "files": [
       "src/features/inbox/ReachNote.tsx"
+    ]
+  },
+  "kbbw6ibk": {
+    "message": "Forms in the preview send to this editor’s inbox. This editor’s address, {address}, isn’t one visitors’ browsers can reach, so the Forms screen then asks where the live site should send submissions.",
+    "description": "Forms, before the site kit's set-up, on a hosted editor whose address isn't public. {address} is the editor's address, such as https://cms.localhost. The Forms screen is this screen once the kit is in.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "kbkhzpuj": {
@@ -2988,6 +3499,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "kfclhswu": {
+    "message": "New form",
+    "description": "Forms: button that opens the New form dialog. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "kff9fdjm": {
     "message": "It wasn’t saved. See the message above.",
     "description": "Redirects: under a redirect being edited, when saving failed; a toast above says why.",
@@ -3023,6 +3541,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "kj9ik3fp": {
+    "message": "Forms",
+    "description": "Forms: the screen's heading.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
+    ]
+  },
   "kk09ocm1": {
     "message": "Paste the options",
     "description": "Title of the dialog where the options of a Choice or Checkboxes field are pasted.",
@@ -3035,6 +3560,20 @@
     "description": "Form settings, Appearance, Size: smaller fields, closer together. Short (a segmented control).",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "kkmq2gkr": {
+    "message": "Open the page",
+    "description": "Forms, Use this form: link to the one page that already shows the form, after the sentence naming it. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
+  "kkw77p3w": {
+    "message": "The copy is “{id}”. It isn’t on any page yet.",
+    "description": "Forms: toast body after Duplicate. {id} is the copy's form id, such as contact-copy.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "kl69rcok": {
@@ -3098,6 +3637,13 @@
     "description": "Redirects: column heading: permanent or temporary. Short.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "ks36aqz3": {
+    "message": "How pages refer to it. Lowercase words and hyphens.",
+    "description": "New form dialog: under Form id.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "kso9ly2s": {
@@ -3170,6 +3716,20 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "l1xucsve": {
+    "message": "Adding…",
+    "description": "Forms, Use this form: the “Add to page” button while it works.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
+  "l2a5o74d": {
+    "message": "Pages",
+    "description": "Forms: column heading over the pages each form is used on. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "l2mvkxmg": {
     "message": "Site settings",
     "description": "Name of the screen with one site's settings, worked out from the site and saved to its settings file. Breadcrumb, window title and heading.",
@@ -3210,6 +3770,13 @@
     "description": "Scripts, Consent: the line under “Ask visitors first” when it is Built-in banner.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "lb0ffi7k": {
+    "message": "Forms and scripts are set up",
+    "description": "Toast title when the site kit's set-up has finished; its changes wait in Proof.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "lcmrcsd1": {
@@ -3268,6 +3835,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "lhxlyloe": {
+    "message": "It’s the last {section} section on the page. Move it in the editor.",
+    "description": "Forms, Use this form: toast body after adding the form to a page. {section} is the section type's name in lower case (contact, form); the editor is where the page is edited.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "lim6eo89": {
     "message": "Moved to Spam",
     "description": "Toast title after a submission was moved to Spam, the inbox's list of caught submissions.",
@@ -3280,6 +3854,13 @@
     "description": "Tag in the top bar beside Scripts: the scripts setup file is new, not yet published. Short.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "ljr8t3iy": {
+    "message": "Visitors’ browsers can reach this app’s inbox at <code>{address}</code>. Set it, and the live site sends its forms there once {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Forms: offering this app's inbox as the place the live site's forms send to. {address} is its address, shown in code type. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
     ]
   },
   "lkzgfhww": {
@@ -3324,6 +3905,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "lnu19gnm": {
+    "message": "Forms in the preview send to this app’s inbox. Visitors can’t reach it from this computer, so each form’s Where it goes says where else the live site can send.",
+    "description": "Forms, before the site kit's set-up, when this app runs on a computer of one's own. “Where it goes” is the section of each form that says where its submissions are sent.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "lp2lm1cf": {
     "message": "Couldn’t read what’s waiting",
     "description": "Error on Proof when the list of changes waiting to be published can't be loaded.",
@@ -3364,6 +3952,13 @@
     "description": "Short form of the note shown where the Publish button would be, for a Contributor. Editor and owner are roles.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "lt7xxoo1": {
+    "message": "This site doesn’t have forms yet.",
+    "description": "Forms, on a site without the site kit: the heading.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "lu5fdfas": {
@@ -3513,6 +4108,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "m4sg92hj": {
+    "message": "Nothing was changed.",
+    "description": "Toast body when a set-up step failed without saying why.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
+    ]
+  },
   "m65tabbh": {
     "message": "The access key needs {permissions}",
     "description": "Set the redirects on Cloudflare dialog: opens the steps to make the access key. {permissions} lists Cloudflare's permission names, as Cloudflare shows them.",
@@ -3534,6 +4136,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "m8aceolt": {
+    "message": "Form duplicated",
+    "description": "Forms: toast title after Duplicate made a copy of a form.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "m9ld3s9u": {
     "message": "Open the form builder",
     "description": "Inbox: link (a button) to the form builder, the editing view of Forms.",
@@ -3546,6 +4155,13 @@
     "description": "Scripts: a note for everyone when the site's settings keep build mode off. Owner is a role; “Allow build mode” is a switch on Site settings › Assistant (the screen and its section).",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "max3u2kc": {
+    "message": "Duplicate",
+    "description": "Forms list: a form's menu item that makes a copy of it. Short.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
     ]
   },
   "mbs6nor1": {
@@ -3674,11 +4290,25 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "mtnnr7nv": {
+    "message": "Start from scratch or from a common form. Every part can be changed afterwards.",
+    "description": "New form dialog: under the title, above the starting points (Blank, Contact…).",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
   "mtsat4j6": {
     "message": "Doesn’t load here — no pattern matches",
     "description": "Result of “Try an address”: the script doesn't load on the address typed, as none of its page address patterns matches.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "mu393a2l": {
+    "message": "Forms you build here can go on any page that has a form section, and send to your inbox or your CRM.",
+    "description": "Forms: under “No forms yet.”. A form section is a section of a page that shows a form; a CRM is a sales tool such as HubSpot.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "mujpbo3g": {
@@ -3688,11 +4318,25 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "muu6mkle": {
+    "message": "Turn it on",
+    "description": "Forms: button that turns on the AI-readable version of the site, as changes waiting in Proof. Short.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
+    ]
+  },
   "muzottdx": {
     "message": "Agreement text",
     "description": "Field settings of a consent box: label of the words beside the box visitors tick.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "mv0jvix0": {
+    "message": "Type a number.",
+    "description": "Forms and Scripts: under a number setting when what was typed isn't a number.",
+    "files": [
+      "src/features/forms/file/Bound.tsx"
     ]
   },
   "mvzeujsi": {
@@ -3735,6 +4379,13 @@
     "description": "Add many: screen reader label of the box for pasting a list of redirects.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "mxgzxte5": {
+    "message": "Add it to another page, as a “{section}” section",
+    "description": "Forms, Use this form: label of the choice of page, when the form is on a page already. {section} is the section type's name (Contact, Form).",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "mxhyecpq": {
@@ -3905,6 +4556,13 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "njfqcg4n": {
+    "message": "The site kit is for Astro sites today.",
+    "description": "Forms and Scripts, on a site that isn't built with Astro: the heading. The server's reason follows.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "njqcuogc": {
     "message": "Sending…",
     "description": "Inbox, Sent on: the Send again or Retry button while it sends.",
@@ -3917,6 +4575,13 @@
     "description": "Inbox: title when the chosen form's submissions go to other destinations, not the inbox.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "nm9btpr3": {
+    "message": "This site doesn’t manage its scripts here yet.",
+    "description": "Scripts, on a site without the site kit: the heading.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "nn1fladq": {
@@ -3975,11 +4640,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "nt1yy1y1": {
+    "message": "Reading the site",
+    "description": "Forms and Scripts: under the set-up's heading until it says which step it is on.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "ntkoxf9r": {
     "message": "Cancel",
     "description": "Redirects: button that stops editing a redirect without saving. Short.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "nuhi0bzj": {
+    "message": "Forms",
+    "description": "Forms: screen reader label of the list of the site's forms. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "nv9yyzy7": {
@@ -4015,6 +4694,13 @@
     "description": "Redirects, Health: heading over old addresses (ones a redirect sends on) that the site's own pages still link to. {count} is how many.",
     "files": [
       "src/features/redirects/HealthCard.tsx"
+    ]
+  },
+  "nztx0ac2": {
+    "message": "Scripts are nearly set up.",
+    "description": "Scripts: the heading when the site kit's set-up did all it could and some parts are left for a developer or the assistant.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "nzwufnjs": {
@@ -4066,6 +4752,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "o2sivfwr": {
+    "message": "From",
+    "description": "Forms, Test run: column heading over the field (or setting) each value comes from. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "o3gxcuvc": {
     "message": "A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**).",
     "description": "Hint under the list of page address patterns of a script. * and ** are typed as they are; /blog/* and /docs/** are samples.",
@@ -4078,6 +4771,13 @@
     "description": "Field settings, Filled from: the address of the page before (the referrer).",
     "files": [
       "src/features/forms/inspector/AutofillEditor.tsx"
+    ]
+  },
+  "o3sb0wkg": {
+    "message": "Add to page",
+    "description": "Forms, Use this form: button that adds the form to the chosen page as a section. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "o5e0qj9i": {
@@ -4122,6 +4822,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "oaxicsgl": {
+    "message": "Edited",
+    "description": "Forms list: tag beside a form with changes not yet published. Short.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
   "obeqh989": {
     "message": "Don’t load on",
     "description": "Label over the list of page address patterns a script doesn't load on (Pages: All except).",
@@ -4150,6 +4857,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "og2ddhmo": {
+    "message": "How the inbox reaches the live site",
+    "description": "Forms: link to the documentation on how the live site's forms reach this app's inbox.",
+    "files": [
+      "src/features/forms/file/InboxAddress.tsx"
+    ]
+  },
   "ogwvm4lf": {
     "message": "Saving",
     "description": "The Save settings button while Site settings are being saved.",
@@ -4176,6 +4890,13 @@
     "description": "Hint under the Live site field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "oi5hecx2": {
+    "message": "Until then, nothing here loads on the site’s pages.",
+    "description": "Scripts: after the sentence saying what is left of the site kit's set-up.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "ojuk5mhv": {
@@ -4283,11 +5004,25 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "ozqv04z5": {
+    "message": "More for {name}",
+    "description": "Forms list: screen reader label of the button that opens a form's menu. {name} is the form's name.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
   "p1lnu6cd": {
     "message": "Submissions to {name}",
     "description": "Inbox: screen reader heading of the list of submissions. {name} is the form's name.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "p3au8qzk": {
+    "message": "New form",
+    "description": "New form dialog: its title.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "p41o91fa": {
@@ -4416,6 +5151,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "pfv9qpzb": {
+    "message": "Undo",
+    "description": "Forms: toast button that brings back a deleted form. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "pgieuygf": {
+    "message": "Would start downloading (no file chosen).",
+    "description": "Forms, Test run: what a download step set to start by itself would do, with no file chosen yet.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "ph651bkc": {
     "message": "How it’s added",
     "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
@@ -4456,6 +5205,20 @@
     "description": "Result of “Try an address”: the script doesn't load on the address typed. {pattern} is the page address pattern that matched, such as /admin/**.",
     "files": [
       "src/features/scripts/PagesEditor.tsx"
+    ]
+  },
+  "pn9ohbbk": {
+    "message": "{name} options",
+    "description": "Forms list: screen reader label of a form's menu (Duplicate, Delete form…). {name} is the form's name.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
+  "pnlub8aq": {
+    "message": "Would go to (no page chosen){seconds, plural, =0 {} other { after # seconds}} — not followed in a test.",
+    "description": "Forms, Test run: what a “Go to a page” step would do when no page is chosen yet. {seconds} is the wait before going (0: none).",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "pob8pyc0": {
@@ -4519,6 +5282,13 @@
     "description": "Redirects: the button that saves a new redirect. Short.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "ps9zc22h": {
+    "message": "Also publish a version AI assistants can read: a plain copy of each page and a contents file for them.",
+    "description": "Forms: a quiet line under the list of forms, offering to publish copies of the site's pages for AI assistants (such as ChatGPT); a “Turn it on” button follows.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
     ]
   },
   "psdcq68v": {
@@ -4598,6 +5368,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "pz6l5mqk": {
+    "message": "Open the page",
+    "description": "Forms, Use this form: toast button that opens the page in the editor. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "pzsckk3w": {
     "message": "Couldn’t add the redirects",
     "description": "Add many: toast title when adding the list's redirects failed. The server's reason follows.",
@@ -4610,6 +5387,13 @@
     "description": "Form builder: tab with what happens after a visitor sends the form (a thank-you, a page to go to). A count follows. Short.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "q0ten7en": {
+    "message": "Close the assistant",
+    "description": "Forms and Scripts: the close button of the assistant's panel (an icon; its tooltip and screen reader label).",
+    "files": [
+      "src/features/forms/file/AssistantPanel.tsx"
     ]
   },
   "q1c2i9vo": {
@@ -4710,6 +5494,13 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
+  "qcrrojcn": {
+    "message": "Setting it up changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the site kit by hand.",
+    "description": "Forms and Scripts, on a site whose settings keep build mode off. “Allow build mode” is a switch in Site settings › Assistant (a screen and its section).",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "qeoxg2g4": {
     "message": "Add a script",
     "description": "Title of the Add a script dialog.",
@@ -4729,6 +5520,13 @@
     "description": "Add many: a tally over a number: redirects in the list already, exactly the same. Short.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "qfrwzwgy": {
+    "message": "No section on this site shows a form yet. A developer adds one once, with the snippet below; then you can add forms to pages here.",
+    "description": "Forms, Use this form: when no kind of section on the site shows a form. The snippet is code a developer copies, below.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "qgjgg20c": {
@@ -4785,6 +5583,13 @@
     "description": "Form builder, “Show only when…”: the answer of a tick box (or consent box) when it is ticked, as a value to compare with. Short.",
     "files": [
       "src/features/forms/logic/conditions.ts"
+    ]
+  },
+  "qm9mrldq": {
+    "message": "Forms are nearly set up.",
+    "description": "Forms: the heading when the site kit's set-up did all it could and some parts are left for a developer or the assistant.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "qnc5npc8": {
@@ -4885,6 +5690,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "qy7krxeq": {
+    "message": "Set it up for me",
+    "description": "Forms and Scripts: button that adds the site kit to the site, as changes waiting in Proof.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "qyghb05w": {
     "message": "Discard all",
     "description": "Button on Proof that throws away every unpublished change (after a confirmation).",
@@ -4927,6 +5739,20 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "r298h307": {
+    "message": "Ask the assistant to finish it",
+    "description": "Scripts: button in the notice of a set-up step left; opens the assistant with a request to finish it.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "r2nis3mu": {
+    "message": "New form",
+    "description": "Forms: button that opens the New form dialog. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "r2q3mjfm": {
     "message": "Search answers…",
     "description": "Inbox: placeholder of the box that searches the chosen form's submissions. Answers are what visitors filled in.",
@@ -4939,6 +5765,13 @@
     "description": "New form dialog: the name of a starting point for a new form. Short.",
     "files": [
       "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "r3z56ll3": {
+    "message": "Couldn’t duplicate the form",
+    "description": "Forms: toast title when Duplicate failed; the body is the server's reason.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "r5uw15pu": {
@@ -4990,6 +5823,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "raytp9r4": {
+    "message": "Forms in the preview send to this editor’s inbox. This editor’s address isn’t one visitors’ browsers can reach, so the Forms screen then asks where the live site should send submissions.",
+    "description": "Forms, before the site kit's set-up, on a hosted editor whose address isn't public. The Forms screen is this screen once the kit is in.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "rbjtu4ji": {
     "message": "Only once the site is on its own domain in this Cloudflare account, with its traffic going through Cloudflare (the orange cloud). Not on a workers.dev address.",
     "description": "Set the redirects on Cloudflare dialog: when it works. The orange cloud is Cloudflare's proxy switch; workers.dev is a Cloudflare address.",
@@ -5032,6 +5872,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "rfd4lmm3": {
+    "message": "New",
+    "description": "Forms list: tag beside a form whose file is new, not yet published. Short.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
   "rh9tdts6": {
     "message": "All except",
     "description": "An open script's Pages choice: load it on every page except those listed. Short (a segmented control).",
@@ -5044,6 +5891,13 @@
     "description": "Scripts: a note after the assistant changed the scripts setup.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "rihvxvtx": {
+    "message": "Forms",
+    "description": "Breadcrumb in the top bar: the Forms screen. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "rikhz832": {
@@ -5079,6 +5933,13 @@
     "description": "Redirects: button that closes the choice of host without changing it. {host} is the host's name (Netlify, Vercel, Cloudflare). Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "rnag40p6": {
+    "message": "Where submissions go",
+    "description": "Forms: column heading over where each form's submissions are sent (the inbox, HubSpot, a webhook). Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "rq4ltcjm": {
@@ -5170,6 +6031,13 @@
     "description": "Forms, Use this form: when {count} section types (two or more) on the site can show a form, and the first is offered. {section} is its name (Contact, Form). {fit} is this when it is made for this form, any when it shows any form, other when it is made for another form, named by {form} (its id, such as newsletter).",
     "files": [
       "src/features/forms/logic/embed.ts"
+    ]
+  },
+  "s13hfxtw": {
+    "message": "Couldn’t bring it back",
+    "description": "Forms: toast title when Undo couldn't bring a deleted form back; the body is the server's reason.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "s3150fgy": {
@@ -5296,6 +6164,13 @@
     "description": "Form builder: the right-hand panel while the Test switch is on. Test is the switch's label.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "sg80ilkv": {
+    "message": "Site",
+    "description": "Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "sgswqv74": {
@@ -5431,11 +6306,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sy7yyrtz": {
+    "message": "Forms",
+    "description": "Breadcrumb in the top bar: the Forms screen, before a form's id. Short.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
+    ]
+  },
   "sy9q33sb": {
     "message": "Posts a copy of the answers to another address",
     "description": "Forms, After sending: under “Notify another service” in the Add a step menu. The address is a web address (a webhook).",
     "files": [
       "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "sygjlain": {
+    "message": "Would record “{name}” {target, select, gtag {with the Google tag} dom {as a page event} other {in the Tag Manager data layer}} with {params}.",
+    "description": "Forms, Test run: what a step that records an event for analytics would do. {name} is the event's name; {target} picks where it goes (Google tag and Tag Manager are Google's names: use the ones Google shows in your language); {params} is its values, as “name: value” pairs.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "sysiv6kc": {
@@ -5480,6 +6369,13 @@
       "src/features/inbox/summary.ts"
     ]
   },
+  "t4w7gopo": {
+    "message": "The parts marked as left need a developer or the assistant afterwards; set-up won’t guess at them.",
+    "description": "Forms and Scripts: under the list of the set-up's steps, when some are marked as left.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "t4xlptzb": {
     "message": "utm_source, utm_medium, utm_campaign, utm_term or utm_content.",
     "description": "Field settings, Filled from a campaign code: hint listing the five codes. Keep the code names as they are.",
@@ -5508,11 +6404,25 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "t7cudz2d": {
+    "message": "Testing. Fill it in as a visitor would — nothing is sent anywhere.",
+    "description": "Forms, Test run: a note over the form while it is being tested.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "t8pd40ze": {
     "message": "Analytics",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "t9z9612w": {
+    "message": "{count, plural, one {# field} other {# fields}}",
+    "description": "New form dialog: how many fields a starting point has.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "tat4f312": {
@@ -5564,6 +6474,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "te5cdlp5": {
+    "message": "Loading pages…",
+    "description": "Forms, Use this form: the page menu while the site's pages load.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "te6nz9bc": {
     "message": "Loading the language",
     "description": "Screen reader name of the small working mark beside the Language setting while the chosen language's words load.",
@@ -5592,6 +6509,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "th5lufzu": {
+    "message": "Forms",
+    "description": "Breadcrumb in the top bar: the Forms screen. Short.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
+    ]
+  },
   "thawduwo": {
     "message": "Only on {patterns}",
     "description": "Scripts, What loads where: why a script doesn't load on the address. {patterns} is the list of page address patterns it loads on, such as /pricing/*.",
@@ -5604,6 +6528,13 @@
     "description": "Inbox: button that downloads the chosen form's submissions as a file. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ti7nq47p": {
+    "message": "Use this form",
+    "description": "Form builder: screen reader label of the Use this form popover.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "ti9vuq4a": {
@@ -5697,6 +6628,13 @@
       "src/features/forms/logic/starters.ts"
     ]
   },
+  "tpiylcfl": {
+    "message": "Would post a copy of the answers to {url}.",
+    "description": "Forms, Test run: what a webhook step would do. {url} is the webhook's address.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "tpl1pj19": {
     "message": "Submission",
     "description": "Inbox: screen reader name of the pane that shows one submission in full.",
@@ -5723,6 +6661,13 @@
     "description": "Capture settings dialog: screen reader label of the box for a new forwarding secret's name.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "tqv8w5py": {
+    "message": "Nothing was changed.",
+    "description": "Toast body when the site kit's set-up failed without saying why.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "tqyzcpgp": {
@@ -5823,11 +6768,25 @@
       "src/features/scripts/logic/duplicates.ts"
     ]
   },
+  "u6449t4u": {
+    "message": "Would record “{name}” {target, select, gtag {with the Google tag} dom {as a page event} other {in the Tag Manager data layer}}.",
+    "description": "Forms, Test run: what a step that records an event for analytics would do. {name} is the event's name; {target} picks where it goes (Google tag and Tag Manager are Google's names: use the ones Google shows in your language).",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "u6tu0bkg": {
     "message": "Everything for this form is in Spam.",
     "description": "Inbox: text when all of the chosen form's submissions are in Spam, the list of caught submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "u73jste6": {
+    "message": "An editor or owner can turn it on.",
+    "description": "Forms: in place of the “Turn it on” button for the AI-readable version of the site, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
     ]
   },
   "u954twao": {
@@ -5877,6 +6836,13 @@
     "description": "Redirects: button that opens the host's redirect file beside what the list would make it.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "udnzphrs": {
+    "message": "Open Proof",
+    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Short.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
     ]
   },
   "udxi6yrj": {
@@ -6040,6 +7006,13 @@
       "src/features/inbox/ReachNote.tsx"
     ]
   },
+  "uu85gd5t": {
+    "message": "Delete form…",
+    "description": "Forms list: a form's menu item that asks before deleting it. Short.",
+    "files": [
+      "src/features/forms/list/FormRow.tsx"
+    ]
+  },
   "uv1ykhrm": {
     "message": "Consent",
     "description": "Scripts: heading of the card about asking visitors for consent before scripts load.",
@@ -6059,6 +7032,13 @@
     "description": "Tag in the top bar beside an open form: its file is new, not yet published. Short.",
     "files": [
       "src/features/forms/editor/FormBuilder.tsx"
+    ]
+  },
+  "uxbukbdb": {
+    "message": "Form id",
+    "description": "New form dialog: label of the new form's id, the name of its file (lowercase words and hyphens). Short.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "uzchkgb4": {
@@ -6110,6 +7090,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v3orjuy0": {
+    "message": "Couldn’t turn it on",
+    "description": "Toast title when turning on the AI-readable version of the site couldn't start; the body is the server's reason.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
+    ]
+  },
   "v3t9py79": {
     "message": "Field removed",
     "description": "Toast title after a form field with no label was removed.",
@@ -6129,6 +7116,13 @@
     "description": "Redirects: under a host's redirect file someone edited by hand.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "v64mzr6g": {
+    "message": "The visitor would see these messages.",
+    "description": "Forms, Test run: after the visitor's error summary (“2 answers need checking.”), about the messages under the fields.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "v6kqduis": {
@@ -6206,6 +7200,13 @@
     "description": "Hint under the Served from field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "vgacvjyd": {
+    "message": "Each form is a file in the site, so every change shows in Proof and goes live when {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Forms: under the screen's heading. Proof is the screen of changes waiting to be published. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "vgass7g2": {
@@ -6320,6 +7321,27 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "vv7114eu": {
+    "message": "Delete this form?",
+    "description": "Forms: title of the dialog that confirms deleting a form, while it closes.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "vw30mowv": {
+    "message": "Setting it up changes the site’s code. An editor or owner can do it.",
+    "description": "Forms and Scripts, site kit set-up: in place of the “Set it up for me” button, for a Contributor (whose role doesn't include build mode); it follows a sentence saying why the site needs the site kit. Editor and owner are roles.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "vx2poibm": {
+    "message": "Would post a copy of the answers to (no address yet).",
+    "description": "Forms, Test run: what a webhook step would do when it has no address yet.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "vxq6gpxd": {
     "message": "has an answer",
     "description": "Form builder, a rule: a choice in the menu between the field and the answer, read as “<field> has an answer” (no answer box follows). Lower case. Short.",
@@ -6353,6 +7375,13 @@
     "description": "Settings of a hidden field: label of the value sent when nothing on the page fills it.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "w0atw1mc": {
+    "message": "Couldn’t check this site’s set-up",
+    "description": "Forms and Scripts: when the site kit's status couldn't be read; a Try again button follows.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "w1d4kph1": {
@@ -6397,6 +7426,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "w42tqfu4": {
+    "message": "Delete form",
+    "description": "Forms: the confirm-delete dialog's button. Short.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "w56i8d6h": {
     "message": "Term",
     "description": "Inbox, How they arrived: the paid search term (utm_term). Short.",
@@ -6416,6 +7452,13 @@
     "description": "Field settings, Filled from a campaign code: label of which code (utm_source, utm_medium…).",
     "files": [
       "src/features/forms/inspector/AutofillEditor.tsx"
+    ]
+  },
+  "w9gq6q9h": {
+    "message": "Creating…",
+    "description": "New form dialog: the “Create form” button while it works.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
     ]
   },
   "w9o2frva": {
@@ -6474,11 +7517,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "weq60aa3": {
+    "message": "Assistant",
+    "description": "Forms and Scripts: the title of the assistant's panel beside the screen. Short.",
+    "files": [
+      "src/features/forms/file/AssistantPanel.tsx"
+    ]
+  },
   "wfzo2dq1": {
     "message": "Check each one. Nothing goes live until an editor or owner publishes.",
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wh1ag8zp": {
+    "message": "Would go to {url}{seconds, plural, =0 {} other { after # seconds}} — not followed in a test.",
+    "description": "Forms, Test run: what a “Go to a page” step would do. {url} is the page's address; {seconds} is the wait before going (0: none).",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "whxco8d4": {
@@ -6514,6 +7571,13 @@
     "description": "Add many: full addresses in the list are on a domain this app doesn't know as the site's. {count} is how many; {host} the domain, in code type.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "wl8wn9ra": {
+    "message": "The AI-readable version is on",
+    "description": "Toast title once the site publishes a version AI assistants can read (plain copies of its pages and a contents file); the changes wait in Proof.",
+    "files": [
+      "src/features/forms/file/AiReadable.tsx"
     ]
   },
   "wltu132a": {
@@ -6558,6 +7622,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "wqqiue71": {
+    "message": "Scripts are kept in one setup file the site reads when it builds, so the site needs the site kit first. Set it up for me adds it as changes you check in Proof.",
+    "description": "Scripts, on a site without the site kit: under the heading. “Set it up for me” is the button below; Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "wrz5qatf": {
     "message": "Couldn’t send it again",
     "description": "Toast title when the request to send a submission to a destination again failed.",
@@ -6600,6 +7671,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "wwrhjydi": {
+    "message": "Setting up",
+    "description": "Forms and Scripts: screen reader label of the spinner while the site kit's set-up runs.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "wxvjbpng": {
     "message": "Add a company size dropdown with five ranges and make phone optional",
     "description": "Form builder: a sample request for the assistant (clicking it fills the box).",
@@ -6640,6 +7718,13 @@
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "x26xq059": {
+    "message": "How a developer does it",
+    "description": "Forms and Scripts: link to the documentation on adding the site kit by hand.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "x2bgqdqm": {
@@ -6782,6 +7867,13 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
+  "xdcccir6": {
+    "message": "Would run the custom code. It isn’t run in a test.",
+    "description": "Forms, Test run: what a custom code step would do.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "xeeg3niq": {
     "message": "Offer a download",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
@@ -6794,6 +7886,13 @@
     "description": "Field settings, Checks: hint under “Message when it doesn’t”.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "xg8f0krb": {
+    "message": "Would start downloading {url}.",
+    "description": "Forms, Test run: what a download step set to start by itself would do. {url} is the file's address.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "xgwhvqs6": {
@@ -6829,6 +7928,13 @@
     "description": "Field settings, From which visit: the visitor's first visit. Short (a segmented control).",
     "files": [
       "src/features/forms/inspector/AutofillEditor.tsx"
+    ]
+  },
+  "xos4po0g": {
+    "message": "Site",
+    "description": "Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "xpcf91v1": {
@@ -6887,6 +7993,20 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "xzdane87": {
+    "message": "Read the adapter guide",
+    "description": "Forms and Scripts: link to the documentation on adapting other kinds of site.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "xzs7qpe6": {
+    "message": "Add it as a “{section}” section to",
+    "description": "Forms, Use this form: label of the choice of page, which follows it. {section} is the section type's name (Contact, Form).",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "y097jq4m": {
     "message": "Detected: <code>{value}</code>",
     "description": "Under a Site settings field whose value was changed: what Galley found in the site itself. {value} is an address, command, port or path, shown in code type.",
@@ -6936,11 +8056,25 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "y7jgzfgl": {
+    "message": "Delete {name}?",
+    "description": "Forms: title of the dialog that confirms deleting a form. {name} is the form's name.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
+    ]
+  },
   "y9uy69yz": {
     "message": "Number",
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a number. Short.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "y9ycdozj": {
+    "message": "Not sent for these answers",
+    "description": "Forms, Test run: tag beside a destination whose conditions these answers don't meet. Short.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
     ]
   },
   "yabzhc9c": {
@@ -6976,6 +8110,13 @@
     "description": "Site settings field: paths of the files the assistant reads first.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "yfcw33dw": {
+    "message": "There’s no form with this id.",
+    "description": "Forms: the heading at a form's address when no form has that id.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "yh8su7aw": {
@@ -7048,6 +8189,13 @@
       "src/features/forms/logic/fieldTypes.ts"
     ]
   },
+  "yt5kcxoh": {
+    "message": "Not now",
+    "description": "New form dialog: closes it without creating a form.",
+    "files": [
+      "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
   "ythjh0sl": {
     "message": "{name} is installed {count, plural, one {# time} other {# times}} with {value}. Visits would be counted more than once — switch one off.",
     "description": "Scripts: a warning above the list. {name} is a script's name (Google Analytics, or the name someone gave it); {count} is how many times (two or more) it is switched on with the same {value}, an id such as G-ABC123.",
@@ -7081,6 +8229,13 @@
     "description": "Under the Capture settings dialog's title.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "yxv9xskq": {
+    "message": "No forms yet.",
+    "description": "Forms: the heading of the empty list of forms.",
+    "files": [
+      "src/features/forms/list/FormList.tsx"
     ]
   },
   "yxvfchg5": {
@@ -7153,6 +8308,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "z5wk3h49": {
+    "message": "Couldn’t add the form to the page",
+    "description": "Forms, Use this form: toast title when adding the form to a page failed; the body is the server's reason.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "z64x7nv8": {
     "message": "Preview starting",
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
@@ -7167,6 +8329,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "z6yhwdwe": {
+    "message": "Would offer (no file chosen) to download.",
+    "description": "Forms, Test run: what a download step would do (a link the visitor presses), with no file chosen yet.",
+    "files": [
+      "src/features/forms/test/TestRun.tsx"
+    ]
+  },
   "z7nml5xz": {
     "message": "Add GA4 with ID G-ABC123 and only load it after consent",
     "description": "Scripts: a sample request for the assistant (clicking it fills the box). GA4 is Google Analytics 4; G-ABC123 is a sample id.",
@@ -7179,6 +8348,13 @@
     "description": "Toast title after adding sites from a folder to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "zak2nqv9": {
+    "message": "No file for “{id}” is in the site’s forms. It may have been renamed or deleted.",
+    "description": "Forms: under “There’s no form with this id.”. {id} is the form id from the address.",
+    "files": [
+      "src/features/forms/FormsScreen.tsx"
     ]
   },
   "zav2zgfv": {
@@ -7214,6 +8390,13 @@
     "description": "Set the redirects on Cloudflare dialog: error title when applying the plan failed. The reason follows.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "zfkbs5gj": {
+    "message": "Open Proof",
+    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Short.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
     ]
   },
   "zg7nvvep": {
@@ -7300,6 +8483,20 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "zs8mz7m8": {
+    "message": "Copy",
+    "description": "Forms, Use this form: button that copies the code that shows the form on a page. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
+  "zsvm42v0": {
+    "message": "One part of the set-up is left: {step}",
+    "description": "Scripts: a notice when one step of the site kit's set-up is still left. {step} is that step's name in lower case, such as “scripts in the layout”.",
+    "files": [
+      "src/features/forms/file/SetupState.tsx"
+    ]
+  },
   "zti6p10r": {
     "message": "Looks like {sample}",
     "description": "Hint under a script's setting: a sample value. {sample} is the sample, such as G-XXXXXXX.",
@@ -7319,6 +8516,13 @@
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zvheqigs": {
+    "message": "On the page",
+    "description": "Forms, Use this form: label of the choice of page, under the choice of kind of section. Short.",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
   "zxhw1c7l": {
