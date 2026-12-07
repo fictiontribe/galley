@@ -199,6 +199,7 @@ describe("a person's own sidebar", () => {
       { ...sidebar, saved: [{ ...sidebar.saved[0], pinned: true }] },
       { ...sidebar, custom: { order: ["NOT A KEY"], hidden: [] } },
       { ...sidebar, extra: 1 },
+      { ...sidebar, saved: Array.from({ length: 10 }, (_, index) => ({ name: `View ${index}`, order: Array.from({ length: 100 }, (_, key) => `c:collection-${key}`), hidden: [] })) },
     ]) {
       expect((await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar: wrong } })).status, JSON.stringify(wrong)).toBe(400);
     }

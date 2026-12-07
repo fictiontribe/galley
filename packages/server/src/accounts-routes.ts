@@ -132,7 +132,8 @@ const sidebarBody = z
     custom: z.object(sidebarLayout).strict(),
     saved: z.array(z.object({ name: z.string().max(200), ...sidebarLayout }).strict()).max(SIDEBAR_LIMITS.views),
   })
-  .strict();
+  .strict()
+  .refine((value) => JSON.stringify(value).length <= SIDEBAR_LIMITS.size, `keep it under ${SIDEBAR_LIMITS.size} characters`);
 const loginBody = z.object({ password, email: z.string().max(320).optional() });
 const profileBody = z.object({ name: name.optional(), email: email.optional(), password: password.optional(), language: v.appLanguage.nullable().optional(), sidebar: sidebarBody.nullable().optional() }).strict();
 const passwordBody = z.object({ current: password, next: password }).strict();

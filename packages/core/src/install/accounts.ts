@@ -112,9 +112,10 @@ export function customRoleOf(holder: { role: AccountRole | null; customRoleId?: 
  * newer app wrote never fail a request or a start; a key the app doesn't know
  * is ignored where the sidebar is shown.
  */
-export const SIDEBAR_KEY = /^(?:[a-z][a-z0-9-]{0,31}|c:[^\u0000-\u001f\u007f]{1,200})$/;
+export const SIDEBAR_KEY = /^(?:[a-z][a-z0-9-]{0,31}|c:[A-Za-z0-9_./:-]{1,64})$/;
 
-export const SIDEBAR_LIMITS = { keys: 200, views: 10, viewName: 40 } as const;
+/** `size`: the most a whole preference takes, as JSON, so nobody's sidebar weighs on the state every request copies. */
+export const SIDEBAR_LIMITS = { keys: 100, views: 10, viewName: 40, size: 16_000 } as const;
 
 /** The sidebar's rows in a person's order, and the ones they hid. A row not in `order` keeps its own place. */
 export interface SidebarLayout {
