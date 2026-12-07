@@ -6,7 +6,7 @@ import type { Collection, Field, FieldChange, FileChange, JsonValue } from "@gal
 import { plainFieldLabel } from "@/features/preview/clickToEdit";
 import { PRODUCT } from "@galley/core/brand";
 import { scriptName } from "@/features/scripts/logic/entries";
-import { SITE_SETTINGS_LABEL, entryName, fileName, friendlyLabel } from "@/lib/format";
+import { entryName, fileName, friendlyLabel } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export type ChangeGroupId = "content" | "media" | "code";
@@ -52,7 +52,7 @@ export function groupChanges(files: FileChange[], collections: Collection[] = []
  * the site's settings file, an image's file name.
  */
 export function titleOf(change: FileChange, collections: Collection[] = []): string {
-  if (change.path === PRODUCT.configFile) return SITE_SETTINGS_LABEL;
+  if (change.path === PRODUCT.configFile) return friendlyLabel(PRODUCT.configFile);
   const data = collections.find((collection) => collection.id === change.collection && collection.kind === "data");
   if (data) return data.label;
   if (change.title) return entryName(change.path, change.title);
