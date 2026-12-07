@@ -180,7 +180,7 @@ export function RedirectsScreen() {
                       <Button variant="secondary" onClick={() => setAdding(true)} disabled={Boolean(overview.problem)}>
                         Add one
                       </Button>
-                      <Button variant="secondary" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
+                      <Button variant="quiet" onClick={() => setMany({ open: true, start: null })} disabled={Boolean(overview.problem)}>
                         Add many
                       </Button>
                     </>

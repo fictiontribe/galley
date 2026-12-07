@@ -250,7 +250,9 @@ import '../../brand/components.css';
 
 **Do**
 - Show every change with its mark *and* its colour.
-- Keep one primary button per view — usually Publish.
+- Keep one primary button per view — usually Publish. The exceptions: a dialog's
+  forward step, the next step of a screen that is itself a stepped flow (Import),
+  and a screen's one task (Online's Put this site online).
 - Put paths and keys in mono, under the human title.
 - Use crop marks and guides where they frame the page being proofed.
 - Keep the accent for action and place; let paper and ink do the rest.

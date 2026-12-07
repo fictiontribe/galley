@@ -52,7 +52,7 @@ export function OnlineCard({ siteId }: { siteId: string }) {
         <>
           <p className="deploy-card__text">Put the site at a real address with Cloudflare or Vercel. After that, publishing can put changes live by itself, and you can share a preview link before you publish.</p>
           <div className="deploy-card__actions">
-            <Button variant="secondary" size="sm" icon="globe" onClick={() => useDeployUi.getState().openSetup()}>
+            <Button variant="primary" size="sm" icon="globe" onClick={() => useDeployUi.getState().openSetup()}>
               Put this site online
             </Button>
           </div>

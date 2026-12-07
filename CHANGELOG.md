@@ -161,9 +161,10 @@ entry says how.
   storage button is **Storage settings**.
 - The image picker opens on the field's current image, and choosing that
   same image again changes nothing.
-- **One blue button per screen.** Publish, or the next step in a dialog, is
-  the only blue button; a screen's own actions (New form, Add a script, Put
-  this site online and the like) are outlined.
+- **One blue button per screen.** Publish is the blue button; a screen's own
+  actions (New form, Add a script and the like) are outlined. A dialog's next
+  step, the next step of Import, and **Put this site online** on Online stay
+  blue.
 - **Section titles look the same on every screen**, Settings, Brand, Import,
   Scripts and the form builder included, and titles inside cards and panels
   share one smaller style.
