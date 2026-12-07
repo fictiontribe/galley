@@ -4,13 +4,21 @@
  * dropped in. A problem comes with its way forward: an application password
  * for a site that hides its content, the export file for anything else.
  */
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import type { ImportInspection, ImportSource, ImportUpload } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
 import { bytes } from "@/lib/format";
+import { message } from "@/lib/intl";
 import { Button, Field, Icon, Input, ProofMark, Spinner, cx } from "@/ui";
 import { uploadExport } from "./data";
-import { addressReady, exportFileProblem, inspectionFacts, shortAddress } from "./logic";
+import { WP_ALL_CONTENT, WP_TOOLS_EXPORT, addressReady, exportFileProblem, inspectionFacts, shortAddress } from "./logic";
+
+// i18n: The button on WordPress's export screen that saves the export file, quoted in Bring your WordPress site. Use the label WordPress shows in your language.
+const WP_DOWNLOAD_EXPORT_FILE = message({ id: "k87ti7sd", defaultMessage: "Download Export File" });
+/* i18n: WordPress's menu path to where application passwords are made, quoted in Bring your WordPress site. Use the
+   labels WordPress shows in your language (Users, then Profile, then its Application passwords section); › joins them. */
+const WP_APPLICATION_PASSWORDS = message({ id: "ubb7tlmd", defaultMessage: "Users › Profile › Application passwords" });
 
 interface SourceStepProps {
   siteId: string;
@@ -22,8 +30,9 @@ interface SourceStepProps {
 type Check = { state: "idle" } | { state: "checking"; address: string } | { state: "done"; look: ImportInspection; source: ImportSource } | { state: "failed"; message: string };
 
 function Facts({ look }: { look: ImportInspection }) {
+  const intl = useIntl();
   return (
-    <ul className="imp-facts" aria-label="What the site has">
+    <ul className="imp-facts" aria-label={/* i18n: Screen reader name of the counts of what a WordPress site has (posts, pages, images), in Bring your WordPress site. */ intl.formatMessage({ id: "cdfd7k0l", defaultMessage: "What the site has" })}>
       {inspectionFacts(look).map((fact) => (
         <li key={fact.label} className={cx("imp-fact", fact.muted && "imp-fact--muted")}>
           <span className="imp-fact__value">{fact.value}</span>
@@ -35,6 +44,7 @@ function Facts({ look }: { look: ImportInspection }) {
 }
 
 function Found({ look }: { look: ImportInspection }) {
+  const intl = useIntl();
   return (
     <div className="imp-found" role="status">
       <div className="imp-found__head">
@@ -44,13 +54,26 @@ function Found({ look }: { look: ImportInspection }) {
         <div>
           <p className="imp-found__title">{look.title || shortAddress(look.siteUrl)}</p>
           <p className="imp-found__meta">
-            {look.kind === "file" ? "A WordPress export file" : `A WordPress site at ${shortAddress(look.siteUrl)}`}
-            {look.signedIn ? " · signed in, so drafts and private pages come too" : ""}
+            {intl.formatMessage(
+              /* i18n: Under the name of the WordPress site found, in Bring your WordPress site. {kind} is file for an export
+                 file, else a site at {address} (for example “www.example.com”). {signedIn} is yes when an application
+                 password was given, which brings drafts and private pages too. WordPress stays as it is. */
+              { id: "ah6ybe6p", defaultMessage: "{kind, select, file {A WordPress export file} other {A WordPress site at {address}}}{signedIn, select, yes { · signed in, so drafts and private pages come too} other {}}" },
+              { kind: look.kind === "file" ? "file" : "address", address: shortAddress(look.siteUrl), signedIn: look.signedIn ? "yes" : "no" },
+            )}
           </p>
         </div>
       </div>
       <Facts look={look} />
-      {look.builderPages ? <p className="imp-found__note">{`${look.builderPages} ${look.builderPages === 1 ? "page was" : "pages were"} made with a page builder — you’ll see what that means next.`}</p> : null}
+      {look.builderPages ? (
+        <p className="imp-found__note">
+          {intl.formatMessage(
+            // i18n: Under what a WordPress site has, in Bring your WordPress site. {count} is how many pages were made with a page builder (a WordPress layout plugin); the next step explains.
+            { id: "h94gaxg7", defaultMessage: "{count, plural, one {# page was made with a page builder — you’ll see what that means next.} other {# pages were made with a page builder — you’ll see what that means next.}}" },
+            { count: look.builderPages },
+          )}
+        </p>
+      ) : null}
       {look.notes.map((note) => (
         <p key={note} className="imp-found__note">
           <Icon name="warning" />
@@ -62,16 +85,32 @@ function Found({ look }: { look: ImportInspection }) {
 }
 
 function ExportHowTo() {
+  const intl = useIntl();
+  const strong = (chunks: ReactNode[]) => <strong>{chunks}</strong>;
   return (
     <ol className="imp-howto">
-      <li>In WordPress, open <strong>Tools › Export</strong>.</li>
-      <li>Choose <strong>All content</strong> and press <strong>Download Export File</strong>.</li>
-      <li>Drop the file it saves (it ends in .xml) here.</li>
+      <li>
+        {intl.formatMessage(
+          // i18n: Step 1 of how to export a WordPress site. {menu} is WordPress's “Tools › Export”, as WordPress shows it in your language; <strong> is bold.
+          { id: "tcbsaeuu", defaultMessage: "In WordPress, open <strong>{menu}</strong>." },
+          { menu: intl.formatMessage(WP_TOOLS_EXPORT), strong },
+        )}
+      </li>
+      <li>
+        {intl.formatMessage(
+          /* i18n: Step 2 of how to export a WordPress site. {option} is WordPress's “All content” and {button} its “Download
+             Export File”, each as WordPress shows them in your language; <strong> is bold. */
+          { id: "jy72mq31", defaultMessage: "Choose <strong>{option}</strong> and press <strong>{button}</strong>." },
+          { option: intl.formatMessage(WP_ALL_CONTENT), button: intl.formatMessage(WP_DOWNLOAD_EXPORT_FILE), strong },
+        )}
+      </li>
+      <li>{/* i18n: Step 3 of how to export a WordPress site. Keep “.xml”. */ intl.formatMessage({ id: "v9pyedcq", defaultMessage: "Drop the file it saves (it ends in .xml) here." })}</li>
     </ol>
   );
 }
 
 export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
+  const intl = useIntl();
   const [mode, setMode] = useState<"address" | "file">(initial?.source.kind === "file" ? "file" : "address");
   const [address, setAddress] = useState(initial?.source.kind === "address" ? initial.source.address : "");
   const [signIn, setSignIn] = useState(Boolean(initial?.source.kind === "address" && initial.source.user));
@@ -150,7 +189,7 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
     <div className="imp-source" onDragOver={(event) => (event.preventDefault(), setDragging(true))} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
       {mode === "address" ? (
         <>
-          <Field label="The site’s address" hideLabel>
+          <Field label={/* i18n: Hidden label of Bring your WordPress site's address box: the old WordPress site's address. */ intl.formatMessage({ id: "dsotpva9", defaultMessage: "The site’s address" })} hideLabel>
             <Input
               className="imp-address"
               value={address}
@@ -161,11 +200,12 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
                   void look(addressSource(), shortAddress(address));
                 }
               }}
-              placeholder="example.com"
+              placeholder={/* i18n-ignore: a sample address */ "example.com"}
               inputMode="url"
               autoComplete="url"
               spellCheck={false}
-              aria-label="The site’s address"
+              // i18n: Screen reader name of Bring your WordPress site's address box: the old WordPress site's address.
+              aria-label={intl.formatMessage({ id: "zp1fq9iv", defaultMessage: "The site’s address" })}
               data-autofocus
             />
           </Field>
@@ -173,18 +213,24 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
             <div className="imp-signin">
               <div className="imp-signin__head">
                 <p className="imp-signin__lede">
-                  Make an <strong>application password</strong> in WordPress under <strong>Users › Profile › Application passwords</strong>. It’s used for this import only and never saved.
+                  {intl.formatMessage(
+                    /* i18n: In Bring your WordPress site, to read a site that hides its content. “Application password” is a
+                       WordPress feature: use the name WordPress shows in your language. {path} is WordPress's “Users › Profile ›
+                       Application passwords”, as WordPress shows it in your language; <strong> is bold. */
+                    { id: "qk6d4l2z", defaultMessage: "Make an <strong>application password</strong> in WordPress under <strong>{path}</strong>. It’s used for this import only and never saved." },
+                    { path: intl.formatMessage(WP_APPLICATION_PASSWORDS), strong: (chunks) => <strong>{chunks}</strong> },
+                  )}
                 </p>
                 <Button size="sm" variant="quiet" onClick={() => (setSignIn(false), setUser(""), setPassword(""))}>
-                  Don’t sign in
+                  {/* i18n: Button in Bring your WordPress site that hides the user name and application password fields. */ intl.formatMessage({ id: "godlb55r", defaultMessage: "Don’t sign in" })}
                 </Button>
               </div>
               <div className="imp-signin__fields">
-                <Field label="WordPress user name">
+                <Field label={/* i18n: Label of the field for the user name on the old WordPress site. */ intl.formatMessage({ id: "glasdxuc", defaultMessage: "WordPress user name" })}>
                   <Input value={user} onChange={(event) => setUser(event.target.value)} autoComplete="username" spellCheck={false} />
                 </Field>
-                <Field label="Application password">
-                  <Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="off" spellCheck={false} placeholder="abcd efgh ijkl mnop qrst uvwx" />
+                <Field label={/* i18n: Label of the field for a WordPress application password. “Application password” is a WordPress feature: use the name WordPress shows in your language. */ intl.formatMessage({ id: "eqy1xew5", defaultMessage: "Application password" })}>
+                  <Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="off" spellCheck={false} placeholder={/* i18n-ignore: a sample application password */ "abcd efgh ijkl mnop qrst uvwx"} />
                 </Field>
               </div>
             </div>
@@ -195,8 +241,20 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
       <div className="imp-check" aria-live="polite">
         {check.state === "checking" ? (
           <p className="imp-check__busy">
-            <Spinner label="Checking" />
-            <span>{upload && upload.fraction < 1 ? `Uploading ${upload.name} — ${Math.round(upload.fraction * 100)}% of ${bytes(upload.size)}` : `Looking at ${check.address}…`}</span>
+            <Spinner label={/* i18n: Screen reader text of the spinner while Bring your WordPress site checks an address or a file. */ intl.formatMessage({ id: "bvk7t5oy", defaultMessage: "Checking" })} />
+            <span>
+              {upload && upload.fraction < 1
+                ? intl.formatMessage(
+                    // i18n: While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).
+                    { id: "e12rf2fq", defaultMessage: "Uploading {name} — {percent, number}% of {size}" },
+                    { name: upload.name, percent: Math.round(upload.fraction * 100), size: bytes(upload.size) },
+                  )
+                : intl.formatMessage(
+                    // i18n: While Bring your WordPress site reads an address or an uploaded file. {address} is the site's address (for example “www.example.com”) or the file's name.
+                    { id: "f3bfbz9r", defaultMessage: "Looking at {address}…" },
+                    { address: check.address },
+                  )}
+            </span>
           </p>
         ) : check.state === "failed" ? (
           <div className="imp-problem" role="alert">
@@ -213,39 +271,41 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
               <div className="imp-problem__actions">
                 {problem.offer.includes("password") && !signIn ? (
                   <Button size="sm" variant="secondary" icon="key" onClick={() => setSignIn(true)}>
-                    Add an application password
+                    {/* i18n: Button in Bring your WordPress site, when the site hides its content, that shows the sign-in fields. “Application password” is a WordPress feature: use the name WordPress shows in your language. */ intl.formatMessage({ id: "faklwbja", defaultMessage: "Add an application password" })}
                   </Button>
                 ) : null}
                 {problem.offer.includes("file") ? (
                   <Button size="sm" variant="quiet" icon="upload" onClick={() => setMode("file")}>
-                    Use an export file instead
+                    {/* i18n: Button in Bring your WordPress site, when the address can't be read, that switches to dropping an export file. */ intl.formatMessage({ id: "bmph9jpi", defaultMessage: "Use an export file instead" })}
                   </Button>
                 ) : null}
               </div>
               {problem.detail ? (
                 <details className="app-details">
-                  <summary>Technical details</summary>
+                  <summary>{/* i18n: Disclosure under an error with the raw message, for developers. Glossary term. */ intl.formatMessage({ id: "wxzfefnf", defaultMessage: "Technical details" })}</summary>
                   <pre className="app-error__detail">{problem.detail}</pre>
                 </details>
               ) : null}
             </div>
           </div>
         ) : mode === "address" ? (
-          <p className="imp-check__idle">Paste the address of the site’s home page. It’s checked as you type.</p>
+          <p className="imp-check__idle">{/* i18n: Under Bring your WordPress site's address box before an address is typed. */ intl.formatMessage({ id: "sun0gv79", defaultMessage: "Paste the address of the site’s home page. It’s checked as you type." })}</p>
         ) : null}
       </div>
 
       <div className={cx("imp-drop", dragging && "imp-drop--over", mode === "file" && "imp-drop--open")}>
         {mode === "file" ? (
           <>
-            <p className="imp-drop__title">{upload ? upload.name : "Drop your WordPress export file here"}</p>
+            <p className="imp-drop__title">{upload ? upload.name : /* i18n: Title of the drop area for a WordPress export file. */ intl.formatMessage({ id: "fbl8ciqw", defaultMessage: "Drop your WordPress export file here" })}</p>
             {upload ? <p className="imp-drop__meta">{bytes(upload.size)}</p> : <ExportHowTo />}
             <div className="imp-drop__actions">
               <Button size="sm" variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
-                {upload ? "Choose another file" : "Choose a file"}
+                {upload
+                  ? /* i18n: Button in the export file drop area, once a file was chosen: pick a different one. */ intl.formatMessage({ id: "fzrcrkld", defaultMessage: "Choose another file" })
+                  : /* i18n: Button in the export file drop area that opens the file picker. */ intl.formatMessage({ id: "m6vmqxd1", defaultMessage: "Choose a file" })}
               </Button>
               <Button size="sm" variant="quiet" onClick={() => (setMode("address"), setUpload(null), setCheck({ state: "idle" }), onReady(null))}>
-                Use the address instead
+                {/* i18n: Button in the export file drop area that switches back to typing the site's address. */ intl.formatMessage({ id: "grwe740f", defaultMessage: "Use the address instead" })}
               </Button>
             </div>
           </>
@@ -253,10 +313,17 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
           <p className="imp-drop__line">
             <Icon name="upload" />
             <span>
-              Or drop an export file here —{" "}
-              <button type="button" className="g-link imp-drop__link" onClick={() => setMode("file")}>
-                here’s how to get one
-              </button>
+              {intl.formatMessage(
+                // i18n: Under Bring your WordPress site's address box. <link> is a link-style button that shows how to export a WordPress site.
+                { id: "dicx3diu", defaultMessage: "Or drop an export file here — <link>here’s how to get one</link>" },
+                {
+                  link: (chunks) => (
+                    <button type="button" className="g-link imp-drop__link" onClick={() => setMode("file")}>
+                      {chunks}
+                    </button>
+                  ),
+                },
+              )}
             </span>
           </p>
         )}

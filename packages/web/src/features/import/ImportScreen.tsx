@@ -8,6 +8,7 @@
  * stored in the browser.
  */
 import { useEffect, useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { ImportInspection, ImportPlanView, ImportRunStatus, ImportSource } from "@galley/core/types";
 import { useTopBar } from "@/app/chrome";
@@ -27,16 +28,17 @@ import { ReportStep } from "./ReportStep";
 import { RunStep } from "./RunStep";
 import { SourceStep } from "./SourceStep";
 import "./import.css";
-import { useWhoPublishes } from "@/lib/may";
+import { useMay } from "@/lib/may";
 
 function Stepper({ step }: { step: FlowStep }) {
+  const intl = useIntl();
   const at = FLOW.indexOf(step);
   return (
-    <ol className="imp-stepper" aria-label="Steps">
+    <ol className="imp-stepper" aria-label={/* i18n: Screen reader name of the row of four steps at the top of Bring your WordPress site. */ intl.formatMessage({ id: "cbg9wned", defaultMessage: "Steps" })}>
       {FLOW.map((item, index) => (
         <li key={item} className={cx("imp-stepper__item", index === at && "imp-stepper__item--current", index < at && "imp-stepper__item--done")} aria-current={index === at ? "step" : undefined}>
           <span className="imp-stepper__number">{index + 1}</span>
-          <span className="imp-stepper__label">{FLOW_LABEL[item]}</span>
+          <span className="imp-stepper__label">{intl.formatMessage(FLOW_LABEL[item])}</span>
         </li>
       ))}
     </ol>
@@ -44,12 +46,15 @@ function Stepper({ step }: { step: FlowStep }) {
 }
 
 export function ImportScreen() {
+  const intl = useIntl();
   const { siteId = "" } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const detail = useSite((s) => s.detail);
-  const publishes = useWhoPublishes();
-  useTopBar({ crumbs: [{ label: "Bring your WordPress site" }] });
+  const mayPublish = useMay()("POST /api/sites/:siteId/publish");
+  // i18n: Name of the screen that imports a WordPress site's posts, pages and images (glossary term). Breadcrumb, window title and the small line above its heading. WordPress stays as it is.
+  const screenName = intl.formatMessage({ id: "haxa5igi", defaultMessage: "Bring your WordPress site" });
+  useTopBar({ crumbs: [{ label: screenName }] });
   const fresh = params.get("from") === "new";
   const stored = useQuery(importKeys.report(siteId), () => api("GET /api/sites/:siteId/import/report", { params: { siteId } }));
   const [step, setStep] = useState<FlowStep | null>(null);
@@ -148,25 +153,75 @@ export function ImportScreen() {
       navigate(`/sites/${siteId}/edit?path=${encodeURIComponent(path)}`);
     } catch (error) {
       const shape = errorShape(error);
-      notify({ tone: "warning", title: shape.code === "unconfigured" ? "Connect the assistant first" : "Couldn’t start the rebuild", body: shape.message });
+      notify({
+        tone: "warning",
+        title:
+          shape.code === "unconfigured"
+            ? /* i18n: Toast title when a page rebuild can't start because no AI is connected for the assistant. */ intl.formatMessage({ id: "qvo3zqjo", defaultMessage: "Connect the assistant first" })
+            : /* i18n: Toast title when rebuilding an imported page with the assistant can't start; the reason follows. */ intl.formatMessage({ id: "t0j8ir93", defaultMessage: "Couldn’t start the rebuild" }),
+        body: shape.message,
+      });
     } finally {
       setRebuilding(null);
     }
   };
 
   const report = step === "report" ? (run?.report ?? stored.data?.report ?? null) : null;
-  const sourceTitle = plan?.source.title || ready?.look.title || "the old site";
+  // The old site's and this site's names, when known: a sentence says “the old site” or “this site” otherwise.
+  const source = plan?.source.title || ready?.look.title || "";
+  const site = detail?.name ?? null;
+  const named = { sourceNamed: source ? "yes" : "no", source, siteNamed: site === null ? "no" : "yes", site: site ?? "" };
+  const runTitle =
+    run?.state === "done"
+      ? /* i18n: Heading of Bring your WordPress site's third step once the import finished. */ intl.formatMessage({ id: "ife51jkg", defaultMessage: "It’s all here" })
+      : run?.state === "stopped"
+        ? /* i18n: Heading of Bring your WordPress site's third step when the import was stopped. */ intl.formatMessage({ id: "ry63gtio", defaultMessage: "Stopped part-way" })
+        : run?.state === "error"
+          ? /* i18n: Heading of Bring your WordPress site's third step when the import failed. */ intl.formatMessage({ id: "smy3gb87", defaultMessage: "The import couldn’t finish" })
+          : /* i18n: Heading of Bring your WordPress site's third step while the import runs. */ intl.formatMessage({ id: "z3gdt0vc", defaultMessage: "Bringing it over…" });
   const head: Record<FlowStep, { title: string; lede: string }> = {
     source: {
-      title: "Where is your WordPress site?",
-      lede: fresh ? `${detail?.name ?? "Your new site"} is ready. Paste your WordPress site’s address, or drop an export file, to bring its content in.` : "Paste its address, or drop an export file. Nothing on the old site changes — this only reads what it shows visitors.",
+      // i18n: Heading of Bring your WordPress site's first step. WordPress stays as it is.
+      title: intl.formatMessage({ id: "cn8xfukt", defaultMessage: "Where is your WordPress site?" }),
+      lede: fresh
+        ? intl.formatMessage(
+            /* i18n: Under the first step's heading, right after a new site was made to import into. {siteNamed} is yes when
+               the new site has a name, {site}; else the sentence says “Your new site”. */
+            { id: "ycnjfo7s", defaultMessage: "{siteNamed, select, yes {{site} is ready.} other {Your new site is ready.}} Paste your WordPress site’s address, or drop an export file, to bring its content in." },
+            named,
+          )
+        : /* i18n: Under the first step's heading in Bring your WordPress site. */ intl.formatMessage({ id: "spui8gvo", defaultMessage: "Paste its address, or drop an export file. Nothing on the old site changes — this only reads what it shows visitors." }),
     },
-    plan: { title: `Here’s what comes across from ${sourceTitle}`, lede: `Into ${detail?.name ?? "this site"}, as pending changes you check in Proof. Nothing is written until you start.` },
+    plan: {
+      title: intl.formatMessage(
+        // i18n: Heading of Bring your WordPress site's second step. {sourceNamed} is yes when the WordPress site's title, {source}, is known; else the sentence says “the old site”.
+        { id: "r408tbn5", defaultMessage: "{sourceNamed, select, yes {Here’s what comes across from {source}} other {Here’s what comes across from the old site}}" },
+        named,
+      ),
+      lede: intl.formatMessage(
+        /* i18n: Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the
+           sentence says “this site”. Proof is the screen of changes waiting to be published (glossary term). */
+        { id: "y3er9n0e", defaultMessage: "{siteNamed, select, yes {Into {site}, as pending changes you check in Proof.} other {Into this site, as pending changes you check in Proof.}} Nothing is written until you start." },
+        named,
+      ),
+    },
     run: {
-      title: run?.state === "done" ? "It’s all here" : run?.state === "stopped" ? "Stopped part-way" : run?.state === "error" ? "The import couldn’t finish" : "Bringing it over…",
-      lede: run?.state === "running" ? `From ${sourceTitle} into ${detail?.name ?? "this site"}.` : "",
+      title: runTitle,
+      lede:
+        run?.state === "running"
+          ? intl.formatMessage(
+              /* i18n: Under the third step's heading while the import runs. {source} is the WordPress site's title and {site}
+                 this site's name, each when known ({sourceNamed}, {siteNamed} yes); else “the old site” and “this site”. */
+              {
+                id: "eu9ei7tl",
+                defaultMessage:
+                  "{sourceNamed, select, yes {{siteNamed, select, yes {From {source} into {site}.} other {From {source} into this site.}}} other {{siteNamed, select, yes {From the old site into {site}.} other {From the old site into this site.}}}}",
+              },
+              named,
+            )
+          : "",
     },
-    report: report ? reportHead(report, publishes) : { title: "Your WordPress site is here", lede: "" },
+    report: report ? reportHead(report, mayPublish) : { title: /* i18n: Heading of the WordPress import's report. */ intl.formatMessage({ id: "x454o7qx", defaultMessage: "Your WordPress site is here" }), lede: "" },
   };
 
   if (step === null) {
@@ -183,7 +238,7 @@ export function ImportScreen() {
   if (stored.status === "error" && !stored.data && step === "report") {
     return (
       <div className="app-screen imp">
-        <ErrorState title="Couldn’t load the import" error={stored.error} onRetry={() => void stored.refetch()} />
+        <ErrorState title={/* i18n: Error when the WordPress import's report can't be read. */ intl.formatMessage({ id: "cj2l7g2v", defaultMessage: "Couldn’t load the import" })} error={stored.error} onRetry={() => void stored.refetch()} />
       </div>
     );
   }
@@ -193,7 +248,7 @@ export function ImportScreen() {
     <div className="app-screen imp">
       <div className="imp-sheet">
         <header className="imp-head">
-          <p className="g-eyebrow">Bring your WordPress site</p>
+          <p className="g-eyebrow">{screenName}</p>
           <Stepper step={step} />
           <h1 ref={heading} tabIndex={-1} className="imp-title" key={`${step}-${title}`}>
             {title}
@@ -219,34 +274,49 @@ export function ImportScreen() {
           {step === "source" ? (
             <>
               <Link className={buttonClass("quiet", "md")} to={`/sites/${siteId}`}>
-                Not now
+                {/* i18n: Link on Bring your WordPress site's first step that leaves the import for Site home. */ intl.formatMessage({ id: "cvu9hf05", defaultMessage: "Not now" })}
               </Link>
               <span className="g-toolbar__spacer" />
-              <Button variant="primary" disabled={!ready} busy={planning} busyLabel="Reading the site…" onClick={() => ready && void loadPlan(ready.source, answers)}>
-                Continue
+              <Button
+                variant="primary"
+                disabled={!ready}
+                busy={planning}
+                // i18n: The Continue button of Bring your WordPress site's first step while it reads the old site.
+                busyLabel={intl.formatMessage({ id: "ck3rdm9w", defaultMessage: "Reading the site…" })}
+                onClick={() => ready && void loadPlan(ready.source, answers)}
+              >
+                {/* i18n: Button on Bring your WordPress site's first step that goes on to the second. */ intl.formatMessage({ id: "s9jdveef", defaultMessage: "Continue" })}
               </Button>
             </>
           ) : step === "plan" ? (
             <>
               <Button variant="quiet" onClick={() => setStep("source")}>
-                Back
+                {/* i18n: Button on Bring your WordPress site's second step that goes back to the first. */ intl.formatMessage({ id: "u7dnhu19", defaultMessage: "Back" })}
               </Button>
               <span className="g-toolbar__spacer" />
               <Button variant="primary" disabled={planning || !plan || plan.counts.posts + plan.counts.pages === 0} onClick={() => void start()}>
-                {plan ? `Bring over ${plan.counts.posts + plan.counts.pages} ${plan.counts.posts + plan.counts.pages === 1 ? "entry" : "entries"}` : "Bring it over"}
+                {plan
+                  ? intl.formatMessage(
+                      // i18n: Button on Bring your WordPress site's second step that starts the import. {count} is how many entries (posts and pages) it brings.
+                      { id: "f7l6aqb3", defaultMessage: "{count, plural, one {Bring over # entry} other {Bring over # entries}}" },
+                      { count: plan.counts.posts + plan.counts.pages },
+                    )
+                  : /* i18n: Button on Bring your WordPress site's second step that starts the import. */ intl.formatMessage({ id: "sr8dg5eb", defaultMessage: "Bring it over" })}
               </Button>
             </>
           ) : step === "run" && run && run.state !== "running" ? (
             <>
               {run.state === "error" ? (
                 <Button variant="quiet" onClick={() => setStep("plan")}>
-                  Back to the plan
+                  {/* i18n: Button after a failed WordPress import that goes back to its second step (what comes across). */ intl.formatMessage({ id: "jg7pt09o", defaultMessage: "Back to the plan" })}
                 </Button>
               ) : null}
               <span className="g-toolbar__spacer" />
               {run.report ? (
                 <Button variant="primary" onClick={() => setStep("report")}>
-                  {run.state === "stopped" ? "See what arrived" : "See the report"}
+                  {run.state === "stopped"
+                    ? /* i18n: Button after a stopped WordPress import that opens its report. */ intl.formatMessage({ id: "cbrk4cx5", defaultMessage: "See what arrived" })
+                    : /* i18n: Button after a WordPress import that opens its report. */ intl.formatMessage({ id: "tgogmjjt", defaultMessage: "See the report" })}
                 </Button>
               ) : null}
             </>
@@ -254,17 +324,17 @@ export function ImportScreen() {
             <>
               <span className="g-toolbar__spacer" />
               <Button variant="secondary" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
-                Start again
+                {/* i18n: Button on the WordPress import's report, once everything it brought was discarded: back to the first step. */ intl.formatMessage({ id: "qw3ifnhy", defaultMessage: "Start again" })}
               </Button>
             </>
           ) : step === "report" ? (
             <>
               <Button variant="quiet" onClick={() => (setRun(null), setPlan(null), setStep("source"))}>
-                Import again
+                {/* i18n: Button on the WordPress import's report: back to the first step to import again. */ intl.formatMessage({ id: "beqjtvsu", defaultMessage: "Import again" })}
               </Button>
               <span className="g-toolbar__spacer" />
               <Link className={buttonClass("secondary", "md")} to={`/sites/${siteId}/proof`}>
-                Open Proof
+                {/* i18n: Link button on the WordPress import's report that opens Proof (glossary term). */ intl.formatMessage({ id: "bgw2jiu1", defaultMessage: "Open Proof" })}
               </Link>
             </>
           ) : null}

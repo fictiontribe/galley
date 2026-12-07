@@ -1,4 +1,11 @@
 {
+  "a1kzgyx8": {
+    "message": "Rebuild every page-builder page",
+    "description": "Title of the dialog that rebuilds every imported page made with a page builder (a WordPress layout plugin).",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "a1rsir9h": {
     "message": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
     "description": "Title of the dialog confirming Proof's Discard all: throws away every unpublished change.",
@@ -104,11 +111,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ah6ybe6p": {
+    "message": "{kind, select, file {A WordPress export file} other {A WordPress site at {address}}}{signedIn, select, yes { · signed in, so drafts and private pages come too} other {}}",
+    "description": "Under the name of the WordPress site found, in Bring your WordPress site. {kind} is file for an export file, else a site at {address} (for example “www.example.com”). {signedIn} is yes when an application password was given, which brings drafts and private pages too. WordPress stays as it is.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "aj2nos4y": {
     "message": "Estimated cost: ~{credits, plural, one {# credit} other {# credits}}",
     "description": "Headline of the translate dialog's estimate, paid with Galley AI credits. {credits} is about how many credits it costs.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "aj6r92mp": {
+    "message": "Search rankings",
+    "description": "Heading on Bring your WordPress site's second step: what keeps the site's place in search results.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "an8y4p2n": {
+    "message": "{count, plural, one {# old address will redirect to the new ones — you review them after the import.} other {# old addresses will redirect to the new ones — you review them after the import.}}",
+    "description": "Under “Search rankings” before an import. {count} is how many old addresses will send visitors to the new pages.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "anz0hlwz": {
@@ -137,6 +165,20 @@
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "aup9ttev": {
+    "message": "{count, plural, one {comment — stays behind} other {comments — stay behind}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "avk18680": {
+    "message": "The report",
+    "description": "Step 4 of 4 in Bring your WordPress site, in the row of steps at the top: what the import did. Keep it short.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "awhoamr7": {
@@ -181,11 +223,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "b9f5nlu7": {
+    "message": "That export is over 200 MB, more than can be uploaded here. Export posts and pages separately ({menu} lets you choose), or use the command line.",
+    "description": "Error in Bring your WordPress site when the export file is too big to upload. {menu} is WordPress's “Tools › Export”, as WordPress shows it in your language.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "bc9k1ptz": {
     "message": "Open the proof",
     "description": "Link on the Brand screen that opens Proof, the screen of changes waiting to be published. Glossary term.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "beqjtvsu": {
+    "message": "Import again",
+    "description": "Button on the WordPress import's report: back to the first step to import again.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "bfwaq2rq": {
@@ -200,6 +256,13 @@
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bgw2jiu1": {
+    "message": "Open Proof",
+    "description": "Link button on the WordPress import's report that opens Proof (glossary term).",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "bji7nekp": {
@@ -221,6 +284,13 @@
     "description": "Brand screen, color role label: a quieter surface.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "bmph9jpi": {
+    "message": "Use an export file instead",
+    "description": "Button in Bring your WordPress site, when the address can't be read, that switches to dropping an export file.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "brsrayr2": {
@@ -265,6 +335,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "bvk7t5oy": {
+    "message": "Checking",
+    "description": "Screen reader text of the spinner while Bring your WordPress site checks an address or a file.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "bwgi2iwh": {
     "message": "Proof",
     "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
@@ -272,11 +349,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "bwhaeu0f": {
+    "message": "Suggested",
+    "description": "Badge beside the suggested answer to a question on Bring your WordPress site's second step. Keep it short.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
   "bwjyd04b": {
     "message": "Remove",
     "description": "Button on a language's card that removes the language from the site's settings.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "bwozq8tm": {
+    "message": "That isn’t an export file. WordPress’s export ends in .xml — in WordPress, open {menu} and choose “{option}”.",
+    "description": "Error in Bring your WordPress site when the dropped file isn't a WordPress export. {menu} is WordPress's “Tools › Export” and {option} its “All content”, each as WordPress shows them in your language. Keep “.xml”.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "byu1ukb9": {
@@ -300,6 +391,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "c7vd1x11": {
+    "message": "{count, plural, one {post} other {posts}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
   "c8w92s83": {
     "message": "Files the assistant reads before every request, such as a style guide or brand voice. One path per line, from the site’s folder.",
     "description": "Under the Assistant instructions heading in Site settings.",
@@ -312,6 +410,13 @@
     "description": "Brand screen, after a file's kind and size: where it is kept (in this app, not in the site). Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "c9jwr4yr": {
+    "message": "{count, plural, one {So # old address keep working, and search engines follow them.} other {So # old addresses keep working, and search engines follow them.}}",
+    "description": "Under the next step “Set the redirects”. {count} is how many old addresses get a redirect. English says “keep” for one too.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "caaeo07p": {
@@ -328,11 +433,39 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "cbg9wned": {
+    "message": "Steps",
+    "description": "Screen reader name of the row of four steps at the top of Bring your WordPress site.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cbrk4cx5": {
+    "message": "See what arrived",
+    "description": "Button after a stopped WordPress import that opens its report.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cd5mvec9": {
+    "message": "under {amount}",
+    "description": "A price too small to show, in the cost of rebuilding pages with the assistant. {amount} is the smallest price shown, in US dollars ($0.01).",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "cdfd7k0l": {
+    "message": "What the site has",
+    "description": "Screen reader name of the counts of what a WordPress site has (posts, pages, images), in Bring your WordPress site.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "cfmwv95l": {
@@ -349,11 +482,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cj2l7g2v": {
+    "message": "Couldn’t load the import",
+    "description": "Error when the WordPress import's report can't be read.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "cjgiz1pb": {
     "message": "Add a language",
     "description": "Title of the dialog that adds a content language to the site (Languages screen).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ck3rdm9w": {
+    "message": "Reading the site…",
+    "description": "The Continue button of Bring your WordPress site's first step while it reads the old site.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "ckyti1u5": {
@@ -377,11 +524,25 @@
       "src/features/brand/words.ts"
     ]
   },
+  "cn8xfukt": {
+    "message": "Where is your WordPress site?",
+    "description": "Heading of Bring your WordPress site's first step. WordPress stays as it is.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "co8hffow": {
     "message": "“{quote}”",
     "description": "A line quoted from the site's own words on the Brand screen, in quotation marks. {quote} is the line. Use your language's quotation marks.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "como4srh": {
+    "message": "{state, select, done {done} running {in progress} stopped {stopped} other {waiting}}",
+    "description": "Screen reader text after each step of a running WordPress import: its state, lower case.",
+    "files": [
+      "src/features/import/RunStep.tsx"
     ]
   },
   "crg11fie": {
@@ -391,6 +552,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "csbwgg85": {
+    "message": "Working",
+    "description": "Screen reader text of the spinner beside the page being rebuilt.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "cvn0zvm7": {
     "message": "The material doesn’t set sizes, so each font is shown at a typical size. Read the site once it has pages to measure the real ones.",
     "description": "Brand screen, under the fonts, when the brand was read from added files that don't give text sizes.",
@@ -398,11 +566,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "cvu9hf05": {
+    "message": "Not now",
+    "description": "Link on Bring your WordPress site's first step that leaves the import for Site home.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "cwz3qe49": {
     "message": "other",
     "description": "A color role in running text, lower case, as in \"Text on other\". Same role as the \"Other\" label.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "cx181a7l": {
+    "message": "In Proof",
+    "description": "State of a page in the rebuild-all queue: its rebuild is done and waits in Proof (glossary term). Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
     ]
   },
   "cx369e21": {
@@ -454,6 +636,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "d2leg0gx": {
+    "message": "Old links and search results keep working. The list is ready on the Redirects screen, under “The WordPress import’s redirects”; nothing takes effect until you add it there and publish.",
+    "description": "Under the redirects heading on the WordPress import's report. Redirects is a screen (glossary term); “The WordPress import’s redirects” is the name of the list there.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "d4e2d2y9": {
     "message": "Nothing new: the pages use only the brand’s colors and fonts.",
     "description": "Dialog comparing the site with its brand, when the pages use nothing outside the brand.",
@@ -475,6 +664,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "d9qa1d2f": {
+    "message": "Where it is",
+    "description": "Step 1 of 4 in Bring your WordPress site, in the row of steps at the top: where the old site is. Keep it short.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "dcquq21v": {
     "message": "Search saved segments…",
     "description": "Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.",
@@ -487,6 +683,13 @@
     "description": "Error in the apply dialog when the plan for writing the brand into the site can't be made.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "dicx3diu": {
+    "message": "Or drop an export file here — <link>here’s how to get one</link>",
+    "description": "Under Bring your WordPress site's address box. <link> is a link-style button that shows how to export a WordPress site.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "dj936gua": {
@@ -524,6 +727,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "dp3jeey0": {
+    "message": "Rebuilding…",
+    "description": "State of a page in the rebuild-all queue: being rebuilt now. Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "dpkh7m0v": {
     "message": "Opening the brand…",
     "description": "Under the Brand screen's heading while it loads.",
@@ -543,6 +753,13 @@
     "description": "Heading, breadcrumb and window title of Languages, the screen for the site's content languages (glossary term; not this app's Language setting).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dsotpva9": {
+    "message": "The site’s address",
+    "description": "Hidden label of Bring your WordPress site's address box: the old WordPress site's address.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "dtyh0p9l": {
@@ -573,6 +790,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "dxfov1me": {
+    "message": "{count, plural, one {Show all #} other {Show all #}}",
+    "description": "Link-style button that shows every redirect on the WordPress import's report. {count} is how many.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "dxugf38i": {
     "message": "Pictures: {item}",
     "description": "Brand screen, under \"Don’t\": something to avoid in the brand's pictures. {item} is the brand's own rule, such as \"stock photos of handshakes\".",
@@ -601,11 +825,25 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "e12rf2fq": {
+    "message": "Uploading {name} — {percent, number}% of {size}",
+    "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "e1x86t6a": {
     "message": "your material",
     "description": "Brand screen: where a value came from, the files someone added (guidelines, logos), when it isn't known which. Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "e2ixppem": {
+    "message": "An owner of this editor can connect the assistant.",
+    "description": "Shown in place of the Connect the assistant button to someone who may not change this app's settings. Owner is a role; this editor is this app.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
     ]
   },
   "e2mfwve3": {
@@ -620,6 +858,13 @@
     "description": "Beside the sites found in a folder: how many of them the Sites list already has.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "e4e68ysp": {
+    "message": "Put it online",
+    "description": "Link button beside a next step on the WordPress import's report that opens Online (glossary term), to put the site on a host.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "e4fpzphu": {
@@ -648,6 +893,13 @@
     "description": "Apply dialog when the site's style file already has every brand value.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "ebgmfwtw": {
+    "message": "{count, plural, one {already here} other {already here}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: entries already here and unchanged. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "eet8dz37": {
@@ -734,6 +986,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "eqy1xew5": {
+    "message": "Application password",
+    "description": "Label of the field for a WordPress application password. “Application password” is a WordPress feature: use the name WordPress shows in your language.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "erahbwfk": {
     "message": "{name}, set in its own type",
     "description": "Sample heading set in the brand's heading font, when the site has no short line of its own. {name} is the brand's name, such as \"Caddow\".",
@@ -762,6 +1021,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "eu9ei7tl": {
+    "message": "{sourceNamed, select, yes {{siteNamed, select, yes {From {source} into {site}.} other {From {source} into this site.}}} other {{siteNamed, select, yes {From the old site into {site}.} other {From the old site into this site.}}}}",
+    "description": "Under the third step's heading while the import runs. {source} is the WordPress site's title and {site} this site's name, each when known ({sourceNamed}, {siteNamed} yes); else “the old site” and “this site”.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "euoralsh": {
     "message": "Every change lands here before anything goes live. The last version was published {when} by {author}: “{summary}”.",
     "description": "Proof's empty state. {when} is how long ago, already in this language (for example “2 min ago”, “yesterday”, or a date); {author} is a person's name; {summary} is the first line of that version's description, as written.",
@@ -781,6 +1047,27 @@
     "description": "Explains the Allow build mode switch in Site settings. Owners is a role.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "exwo68vj": {
+    "message": "{count, plural, one {# SEO title kept.} other {# SEO titles kept.}}",
+    "description": "Under “Search rankings” before an import. {count} is how many page titles set for search engines come across.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "ez7y34xq": {
+    "message": "Start again",
+    "description": "Button beside a next step on the WordPress import's report: run the import again.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "f3bfbz9r": {
+    "message": "Looking at {address}…",
+    "description": "While Bring your WordPress site reads an address or an uploaded file. {address} is the site's address (for example “www.example.com”) or the file's name.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "f47i7grx": {
@@ -811,6 +1098,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "f7e9d9z5": {
+    "message": "No price known for this model",
+    "description": "In place of the rebuild-all dialog's cost when the AI model's price isn't known.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "f7l6aqb3": {
+    "message": "{count, plural, one {Bring over # entry} other {Bring over # entries}}",
+    "description": "Button on Bring your WordPress site's second step that starts the import. {count} is how many entries (posts and pages) it brings.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "f8p4y8ub": {
     "message": "Check against the site",
     "description": "Brand screen button that measures the site's pages and compares them with the brand.",
@@ -825,6 +1126,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "faklwbja": {
+    "message": "Add an application password",
+    "description": "Button in Bring your WordPress site, when the site hides its content, that shows the sign-in fields. “Application password” is a WordPress feature: use the name WordPress shows in your language.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
+  "fbl8ciqw": {
+    "message": "Drop your WordPress export file here",
+    "description": "Title of the drop area for a WordPress export file.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
@@ -837,6 +1152,13 @@
     "description": "Badge on a page in the translate dialog's progress list: AI translated it. Keep it short.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "ffbuoa4e": {
+    "message": "{count, plural, one {video or embed} other {videos and embeds}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: videos and other embedded content. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "ffxvxs47": {
@@ -888,6 +1210,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "fiy13mz3": {
+    "message": "Some of it is still a pending change: nothing more goes live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Under the heading of the WordPress import's report when some of what it brought was published or discarded. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "fj25zvs2": {
     "message": "Measuring {path} — {number} of {total}",
     "description": "Brand screen step while one page is measured. {path} is the page's address (e.g. /pricing/), {number} which page this is and {total} how many will be measured (at most 5).",
@@ -914,6 +1243,13 @@
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "fmhwcuci": {
+    "message": "Pages made with {builder}",
+    "description": "Screen reader name of the box about pages made with a page builder (a WordPress layout plugin). {builder} is its name (for example “Elementor”).",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "fnhtijkq": {
@@ -951,6 +1287,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ft0s9mqn": {
+    "message": "{builder} · {sections, plural, one {# section} other {# sections}}, {matched, number} with a matching section type{started, select, yes { · started} other {}}",
+    "description": "Under a page to rebuild on the WordPress import's report. {builder} is the page builder it was made with (for example “Elementor”); {sections} is how many sections its old layout has; {matched} how many of them match a section type of this site; {started} is yes once a rebuild was started.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "fto1tqah": {
     "message": "{first} and {count, plural, one {# more} other {# more}}",
     "description": "Brand screen: where a value came from, the first place (such as \"measured on the home page\") and how many others.",
@@ -972,6 +1315,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "fzrcrkld": {
+    "message": "Choose another file",
+    "description": "Button in the export file drop area, once a file was chosen: pick a different one.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "g2yzg1vc": {
     "message": "Status",
     "description": "Column heading of the Languages screen's Pages table: the translation's status.",
@@ -984,6 +1334,13 @@
     "description": "Error on the Languages screen's Translation memory tab (glossary term: saved translations).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "gcly2ax7": {
+    "message": "Bringing it over",
+    "description": "Step 3 of 4 in Bring your WordPress site, in the row of steps at the top: the import running. Keep it short.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "gd2fvfd5": {
@@ -1035,6 +1392,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "glasdxuc": {
+    "message": "WordPress user name",
+    "description": "Label of the field for the user name on the old WordPress site.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "glbs1vgx": {
     "message": "Glossary preferred language",
     "description": "Screen reader name of the Glossary tab's menu: the site's content language the preferred translation is for.",
@@ -1056,6 +1420,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "godlb55r": {
+    "message": "Don’t sign in",
+    "description": "Button in Bring your WordPress site that hides the user name and application password fields.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "gotcvbf4": {
     "message": "Positive",
     "description": "Brand screen, color role label: the color for success.",
@@ -1070,11 +1441,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "grfvtxr5": {
+    "message": "Nothing new arrived this time.",
+    "description": "Under the next step “Review it in Proof” when the import brought nothing new.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "grlw3dvv": {
     "message": "Remove",
     "description": "Button on a Glossary row that deletes the term.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "grwe740f": {
+    "message": "Use the address instead",
+    "description": "Button in the export file drop area that switches back to typing the site's address.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "gsoks2pm": {
@@ -1126,6 +1511,20 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "h7la253x": {
+    "message": "{kind, select, file {From an export of {address}} other {From {address}}}",
+    "description": "At the foot of the WordPress import's report: where it came from. {kind} is file for an export file, else the site itself; {address} is the old site's address (for example “www.example.com”).",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "h94gaxg7": {
+    "message": "{count, plural, one {# page was made with a page builder — you’ll see what that means next.} other {# pages were made with a page builder — you’ll see what that means next.}}",
+    "description": "Under what a WordPress site has, in Bring your WordPress site. {count} is how many pages were made with a page builder (a WordPress layout plugin); the next step explains.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "ham8t1lu": {
     "message": "In Proof",
     "description": "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term.",
@@ -1138,6 +1537,13 @@
     "description": "Badge on a page in the translate dialog's progress list: not translated yet. Keep it short.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "haxa5igi": {
+    "message": "Bring your WordPress site",
+    "description": "Name of the screen that imports a WordPress site's posts, pages and images (glossary term). Breadcrumb, window title and the small line above its heading. WordPress stays as it is.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "hb7olqwl": {
@@ -1159,6 +1565,13 @@
     "description": "Toast title after a file or website was removed from the brand's material. {name} is its name.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "hgij4h8c": {
+    "message": "Starting…",
+    "description": "The rebuild-all dialog's main button while the rebuild starts.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
     ]
   },
   "hgyjbwq6": {
@@ -1238,6 +1651,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "i099igr3": {
+    "message": "{title} · started before",
+    "description": "A page in the rebuild-all dialog whose rebuild was started before. {title} is the page's title. Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "i38gl5yw": {
     "message": "{count, plural, one {# version not sent} other {# versions not sent}}",
     "description": "Chip on a site: versions published in Galley but not yet sent to the site's host.",
@@ -1250,6 +1670,13 @@
     "description": "Link on Proof, when nothing is waiting, to the site's editor.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "i6im3wpt": {
+    "message": "Bring it over again",
+    "description": "A next step on the WordPress import's report once everything it brought was discarded.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "i6sm6ou3": {
@@ -1315,6 +1742,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "ife51jkg": {
+    "message": "It’s all here",
+    "description": "Heading of Bring your WordPress site's third step once the import finished.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "igcjse92": {
     "message": "You can change the site and see Proof. An editor or owner publishes.",
     "description": "Where the Publish button would be, for a Contributor (who may not publish): tooltip and screen reader text. Proof is the screen listing changes waiting to be published; Publish puts them live. Editor and owner are roles.",
@@ -1334,6 +1768,13 @@
     "description": "Label of the Translation memory tab's menu of the site's content languages.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "ijazahft": {
+    "message": "{count, plural, one {image} other {images}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "ilhp5wij": {
@@ -1357,11 +1798,32 @@
       "src/features/brand/words.ts"
     ]
   },
+  "itlduzbd": {
+    "message": "The upload was stopped.",
+    "description": "Error in Bring your WordPress site when the export file's upload was stopped part-way.",
+    "files": [
+      "src/features/import/data.ts"
+    ]
+  },
   "iugqp6iq": {
     "message": "Ask for a change… “make the accent warmer and check the contrast still passes”",
     "description": "Placeholder of the Brand screen's field for asking the assistant to change the brand, with a sample request in quotes (translate it too).",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "iuy9nj95": {
+    "message": "Bringing the site over",
+    "description": "Screen reader name of the WordPress import's progress bar.",
+    "files": [
+      "src/features/import/RunStep.tsx"
+    ]
+  },
+  "iwk958pm": {
+    "message": "{rebuilt, plural, one {# of {count, number} started with the assistant.} other {# of {count, number} started with the assistant.}}",
+    "description": "Under the next step “Rebuild the page-builder pages”. {rebuilt} is how many of the {count} pages have a rebuild started.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "j0qswfyy": {
@@ -1399,6 +1861,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "j6kf9zs4": {
+    "message": "SEO carried over",
+    "description": "Heading on the WordPress import's report: what came across for search engines. SEO stays as it is.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "j834n9kw": {
     "message": "Reading the brand",
     "description": "Brand screen heading while the brand (colors, fonts, voice) is read from the site or from added files.",
@@ -1427,11 +1896,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "jebquq4g": {
+    "message": "{count, plural, one {# description written from opening paragraphs — worth a read, search engines show them.} other {# descriptions written from opening paragraphs — worth a read, search engines show them.}}",
+    "description": "Under “SEO carried over”. {count} is how many page descriptions for search engines the import wrote from each page's first paragraph. English says “them” for one too.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "jg64g4v7": {
     "message": "Estimated cost: {cost}",
     "description": "Headline of the translate dialog's estimate, paid with the person's own AI key. {cost} is the price in US dollars (for example “~$0.42”, ~ meaning about).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jg7pt09o": {
+    "message": "Back to the plan",
+    "description": "Button after a failed WordPress import that goes back to its second step (what comes across).",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "jgn7e75b": {
@@ -1441,11 +1924,25 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "jjvzsnjr": {
+    "message": "Stopping…",
+    "description": "The Stop the import button while the import stops.",
+    "files": [
+      "src/features/import/RunStep.tsx"
+    ]
+  },
   "jm7g9ow9": {
     "message": "Confirm large batch (~{credits, plural, one {# credit} other {# credits}} exceeds 600 credits)",
     "description": "Checkbox in the translate dialog that must be ticked before a costly run. {credits} is about how many Galley AI credits it costs.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "jmmhlvcj": {
+    "message": "{count, plural, one {tag} other {tags}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post tags. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "jnhvjbiy": {
@@ -1504,6 +2001,34 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "jx632tvx": {
+    "message": "How the details match",
+    "description": "Disclosure on Bring your WordPress site's second step: which WordPress detail fills which field of this site.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "jx9njr3y": {
+    "message": "{count, plural, one {category} other {categories}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: WordPress post categories. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "jxfqzltk": {
+    "message": "Opening…",
+    "description": "A page's rebuild button while its chat with the assistant opens.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "jy72mq31": {
+    "message": "Choose <strong>{option}</strong> and press <strong>{button}</strong>.",
+    "description": "Step 2 of how to export a WordPress site. {option} is WordPress's “All content” and {button} its “Download Export File”, each as WordPress shows them in your language; <strong> is bold.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "jyeek5wm": {
     "message": "Missing",
     "description": "Status badge of a page on the Languages screen: it has no translation into the chosen language yet. Keep it short.",
@@ -1525,6 +2050,20 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "k0u606va": {
+    "message": "Everything is a pending change: nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Under the heading of the WordPress import's report while all it brought waits to be published. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "k1e2vtjm": {
+    "message": "Where it goes",
+    "description": "Heading on Bring your WordPress site's second step: where the posts and pages land on this site.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
   "k1wh0k7i": {
     "message": "accent, pressed",
     "description": "A color role in running text, lower case, as in \"Text on accent, pressed\". Same role as the \"Accent, pressed\" label.",
@@ -1539,6 +2078,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "k4h52q59": {
+    "message": "Review redirects",
+    "description": "Link button beside a next step on the WordPress import's report that opens Redirects (glossary term) with the import's list.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "k4lmmizd": {
     "message": "Skipped",
     "description": "Badge on a page in the translate dialog's progress list: left out (the reason shows beside it). Keep it short.",
@@ -1551,6 +2097,13 @@
     "description": "Under the Add a language dialog's code field. The codes are language codes: keep them.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "k4xyujg6": {
+    "message": "Working",
+    "description": "Screen reader text of the spinner on the import step that is running.",
+    "files": [
+      "src/features/import/RunStep.tsx"
     ]
   },
   "k6dm672t": {
@@ -1588,6 +2141,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k81y2s64": {
+    "message": "about {low}–{high}",
+    "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”); {low} may be “under $0.01”.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "k87ti7sd": {
+    "message": "Download Export File",
+    "description": "The button on WordPress's export screen that saves the export file, quoted in Bring your WordPress site. Use the label WordPress shows in your language.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "k982tct9": {
     "message": "Measured",
     "description": "Brand screen chip under a value: how sure it is. Measured means seen in use on the site's pages or in a file's pixels. Short.",
@@ -1607,6 +2174,20 @@
     "description": "Tooltip of the Preview running or Preview starting chip on a site.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "kat31lq5": {
+    "message": "Show fewer",
+    "description": "Link-style button that shortens the list of redirects on the WordPress import's report again.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "kgxgyc3h": {
+    "message": "Rebuild the page-builder pages",
+    "description": "A next step on the WordPress import's report: pages made with a page builder (a WordPress layout plugin) to rebuild from this site's sections.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "kjrdezmf": {
@@ -1658,6 +2239,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "krluxlvr": {
+    "message": "{count, plural, one {page} other {pages}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "krsffpai": {
     "message": "Adding {name}",
     "description": "Screen reader label of the progress bar while a file is added to the brand. {name} is the file's name.",
@@ -1684,6 +2272,13 @@
     "description": "Under the Settings file heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "kuukueie": {
+    "message": "What to do next",
+    "description": "Screen reader name of the numbered next steps on the WordPress import's report.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "kvvqfyus": {
@@ -1740,6 +2335,13 @@
     "description": "Label of the Language setting in App settings; a language's name follows it in a list.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "l09k3rdz": {
+    "message": "Not now",
+    "description": "Button that closes the rebuild-all dialog without starting.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
     ]
   },
   "l2mvkxmg": {
@@ -1805,6 +2407,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "lfmt71uy": {
+    "message": "What comes across",
+    "description": "Step 2 of 4 in Bring your WordPress site, in the row of steps at the top: what will come across from the old site. Keep it short.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "lhfjavr6": {
     "message": "Ports are whole numbers from 1 to 65535.",
     "description": "Error under the Port field in Site settings.",
@@ -1824,6 +2433,13 @@
     "description": "Under Proof's heading when the site has no host to put it online yet.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "lofmw17g": {
+    "message": "{count, plural, one {# page was built with {builder}} other {# pages were built with {builder}}}",
+    "description": "Title of the box about pages made with a page builder (a WordPress layout plugin). {count} is how many pages; {builder} is its name (for example “Elementor”).",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "lp2lm1cf": {
@@ -1903,6 +2519,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "lz6fsbgj": {
+    "message": "{arrived, select, both {{entries, plural, one {# entry} other {# entries}} and {images, plural, one {# image} other {# images}} are waiting there.} entries {{entries, plural, one {# entry is} other {# entries are}} waiting there.} other {{images, plural, one {# image is} other {# images are}} waiting there.}} Nothing is live until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
+    "description": "Under the next step “Review it in Proof” on the WordPress import's report. {arrived} is which of {entries} (posts and pages) and {images} (how many of each) arrived, and only those are named. {publisher} is you when the person may publish, other when an editor or owner (roles) has to.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
@@ -1924,11 +2547,39 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m6fay7le": {
+    "message": "Part of your WordPress site is here",
+    "description": "Heading of the WordPress import's report when the import was stopped part-way.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "m6vmqxd1": {
+    "message": "Choose a file",
+    "description": "Button in the export file drop area that opens the file picker.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "m756kfp3": {
     "message": "Everything in the brand is in use.",
     "description": "Dialog comparing the site with its brand, when the measured pages use every brand color and font.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "m9nwebsm": {
+    "message": "That file is empty. Export it from WordPress again.",
+    "description": "Error in Bring your WordPress site when the dropped export file is empty.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "mdfqmw9q": {
+    "message": "{count, plural, one {One thing to decide} other {# things to decide}}",
+    "description": "Heading of the questions on Bring your WordPress site's second step, each already answered with a suggestion. {count} is how many.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "me9q6311": {
@@ -1945,6 +2596,20 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "mjg3cqte": {
+    "message": "Review them",
+    "description": "Link button on the WordPress import's report that opens Redirects (glossary term) with the import's list.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "mns37nbn": {
+    "message": "Couldn’t finish",
+    "description": "State of a page in the rebuild-all queue whose rebuild failed with no reason given. Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "mp90tyzm": {
     "message": "Heading 1",
     "description": "Brand screen type scale label: the first-level heading's text style. Short.",
@@ -1959,6 +2624,20 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "mw4srzak": {
+    "message": "{kind, select, pages {{count, plural, one {# WordPress pages} other {# WordPress pages}}} other {{count, plural, one {# WordPress posts} other {# WordPress posts}}}}",
+    "description": "What comes from the WordPress site, before an arrow to where it lands on this site. {kind} is pages or posts; {count} is how many. English uses the plural for any number. WordPress stays as it is.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "mwo4fyyy": {
+    "message": "Needs a look",
+    "description": "Heading on the WordPress import's report over what someone should check.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
@@ -1966,11 +2645,25 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "mxo1oqg2": {
+    "message": "Stop the import",
+    "description": "Button that stops a running WordPress import; what already arrived is kept.",
+    "files": [
+      "src/features/import/RunStep.tsx"
+    ]
+  },
   "n18hfdp1": {
     "message": "Hide original ({code})",
     "description": "Button above a translated page's fields that hides the page's text in the default language, shown beside each field. {code} is that language's code in capitals (for example “EN”).",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "n2pt0e8w": {
+    "message": "What arrived",
+    "description": "Heading on the WordPress import's report: the counts of what the import brought.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "n411sjqx": {
@@ -2008,6 +2701,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "n8tftmz4": {
+    "message": "None of it is waiting in Proof any more: {total, plural, one {# entry} other {# entries}}, {published, number} published and {discarded, number} discarded.",
+    "description": "Under the heading of the WordPress import's report once nothing it brought waits in Proof (the screen of changes waiting to be published; glossary term). {total} is how many entries (posts and pages) it brought; {published} and {discarded} split them.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "n9ekfwpe": {
     "message": "{count, plural, one {Add # file} other {Add # files}}",
     "description": "Brand screen button that uploads the chosen files as brand material. {count} is how many.",
@@ -2020,6 +2720,13 @@
     "description": "Button that adds the ticked sites to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "nc6tu5vt": {
+    "message": "Their words and images come across; their layouts are rebuilt from this site’s own sections, one page at a time with the assistant, after the import.",
+    "description": "In the box about pages made with a page builder, on Bring your WordPress site's second step. Sections are the site's own building blocks for pages.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "nflc1pwp": {
@@ -2099,6 +2806,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "nz5mkka2": {
+    "message": "This site has nowhere to keep {details}.",
+    "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site (for example “excerpt and sticky”).",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
   "nzost6ie": {
     "message": "Body",
     "description": "Brand screen type scale label: the text style of running text. Short.",
@@ -2120,6 +2834,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "o1s9lh2u": {
+    "message": "{count, plural, one {updated} other {updated}}",
+    "description": "Under a number, in what arrived on the WordPress import's report: entries already here from an earlier import, changed by this one. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "o2npxcgn": {
     "message": "surface",
     "description": "A color role in running text, lower case, as in \"Text on surface\". Same role as the \"Surface\" label.",
@@ -2139,6 +2860,13 @@
     "description": "Hint under the Language setting in Your account on a hosted install.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "o6dmrumi": {
+    "message": "{count, plural, one {# old address will be redirected} other {# old addresses will be redirected}}",
+    "description": "Heading on the WordPress import's report over its redirects. {count} is how many old addresses send visitors to the new pages.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "o6zf4sq4": {
@@ -2197,6 +2925,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "oealheb8": {
+    "message": "Your WordPress site is here",
+    "description": "Heading of the WordPress import's report.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "ofelqb7t": {
     "message": "Translate site",
     "description": "Title of the translate dialog for every page of the site.",
@@ -2218,6 +2953,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ogzeotzh": {
+    "message": "Close",
+    "description": "Button that closes the rebuild-all dialog once it has finished.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "oheo5mzz": {
     "message": "Advanced",
     "description": "Folded part of Site settings with the preview, media, instructions and settings file sections.",
@@ -2237,6 +2979,13 @@
     "description": "Hint under the Live site field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "omdd2rft": {
+    "message": "Switch the domain",
+    "description": "A next step on the WordPress import's report: point the site's domain at the new site.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "omn8dbus": {
@@ -2274,6 +3023,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "orfhmmsr": {
+    "message": "{count, plural, one {Rebuild # page} other {Rebuild # pages}}",
+    "description": "The rebuild-all dialog's main button. {count} is how many pages it rebuilds.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "osxftytf": {
     "message": "Fonts: {fonts}",
     "description": "Brand screen, while reading: the fonts found so far. {fonts} is a list of font names, such as \"Inter, Newsreader\".",
@@ -2286,6 +3042,13 @@
     "description": "Brand screen badge on a color pair with enough contrast only for big headings. Short.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "ox6qeg6o": {
+    "message": "{count, plural, one {page} other {pages}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "oy6vh2al": {
@@ -2309,6 +3072,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "ozos645j": {
+    "message": "From its address or an export file, as before. Nothing from the discarded import is left to get in the way.",
+    "description": "Under the next step “Bring it over again” on the WordPress import's report.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "ozvnueri": {
     "message": "Remove",
     "description": "Brand screen button that removes a file or website from the brand's material. Short.",
@@ -2328,6 +3098,13 @@
     "description": "Title of the error in the Discard all dialog when discarding fails.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "p4epwi09": {
+    "message": "{count, plural, one {image} other {images}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "p7on7ieu": {
@@ -2358,11 +3135,39 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "pazs8m3r": {
+    "message": "Open Proof",
+    "description": "Link button in the rebuild-all dialog that opens Proof (glossary term).",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "pbm6oxg9": {
+    "message": "The import was stopped; what had arrived is kept. Start it again to bring the rest — nothing is duplicated.",
+    "description": "First sentences under the heading of the WordPress import's report when the import was stopped part-way; the report's own line follows.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "pcm27a94": {
+    "message": "Publish, then put it on a host — the app walks you through it.",
+    "description": "Under the next step “Put the site online”. The app is this editor.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "pdhdvu4k": {
     "message": "Saving…",
     "description": "A Translation memory or Glossary add button while it saves.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "pdl4cp6r": {
+    "message": "Set the redirects",
+    "description": "A next step on the WordPress import's report: add the redirects from the old site's addresses.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "pesa6wjm": {
@@ -2384,6 +3189,13 @@
     "description": "Site settings field: the network port the site's dev server listens on.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pgwkxulx": {
+    "message": "{count, plural, one {# SEO title kept.} other {# SEO titles kept.}}",
+    "description": "Under “SEO carried over”. {count} is how many page titles set for search engines came across.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "pivtcxb0": {
@@ -2540,6 +3352,20 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qjgzdzwo": {
+    "message": "{count, plural, one {# search description from the SEO plugin.} other {# search descriptions from the SEO plugin.}}",
+    "description": "Under “SEO carried over”. {count} is how many page descriptions for search engines came from the WordPress SEO plugin (for example Yoast).",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "qk6d4l2z": {
+    "message": "Make an <strong>application password</strong> in WordPress under <strong>{path}</strong>. It’s used for this import only and never saved.",
+    "description": "In Bring your WordPress site, to read a site that hides its content. “Application password” is a WordPress feature: use the name WordPress shows in your language. {path} is WordPress's “Users › Profile › Application passwords”, as WordPress shows it in your language; <strong> is bold.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "qldyqlj8": {
     "message": "This computer doesn't have it, so it's named here and shown in a stand-in.",
     "description": "Brand screen, under a font's name: the font isn't on this computer, so the samples use another font.",
@@ -2603,6 +3429,27 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "qu6z9ucd": {
+    "message": "Rebuild all…",
+    "description": "Button on the WordPress import's report that opens the dialog to rebuild every page-builder page with the assistant.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "qvo3zqjo": {
+    "message": "Connect the assistant first",
+    "description": "Toast title when a page rebuild can't start because no AI is connected for the assistant.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "qw3ifnhy": {
+    "message": "Start again",
+    "description": "Button on the WordPress import's report, once everything it brought was discarded: back to the first step.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "qwpnu5gb": {
     "message": "{count, plural, one {On # page} other {On # pages}}",
     "description": "Brand screen, under one of the site's section types: how many pages use it.",
@@ -2615,6 +3462,13 @@
     "description": "Brand screen, under a font's name: the samples are set in the font itself.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qx1ijrqz": {
+    "message": "When the new site looks right online, point your domain at it. Keep WordPress running until then.",
+    "description": "Under the next step “Switch the domain”. WordPress stays as it is.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "qxc46ltn": {
@@ -2673,11 +3527,25 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "r408tbn5": {
+    "message": "{sourceNamed, select, yes {Here’s what comes across from {source}} other {Here’s what comes across from the old site}}",
+    "description": "Heading of Bring your WordPress site's second step. {sourceNamed} is yes when the WordPress site's title, {source}, is known; else the sentence says “the old site”.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "r46e48rn": {
     "message": "Ask",
     "description": "Button that sends a request to the assistant to change the brand. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "r5gk23kf": {
+    "message": "What stays behind",
+    "description": "Heading on Bring your WordPress site's second step: what the import doesn't bring, and why.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "r7rhy3r2": {
@@ -2694,11 +3562,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "raxvx0rv": {
+    "message": "{count, plural, one {post} other {posts}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "rb8iva2c": {
     "message": "Couldn’t save glossary",
     "description": "Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "rewk0y1w": {
+    "message": "{step} — {done, number} of {total, number}",
+    "description": "One step of a running WordPress import. {step} is the step's name from the server (for example “Bringing over posts”); {done} of {total} is how far it got.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "rfoidqbn": {
@@ -2720,6 +3602,13 @@
     "description": "Brand screen, color role label: a color with no other role.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "rk0pqj3q": {
+    "message": "An editor or owner can rebuild them with the assistant.",
+    "description": "On the WordPress import's report, for someone whose role doesn't include build mode (which rebuilding pages needs), after the sentence about the pages to rebuild. Editor and owner are roles.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "rkmn9qgd": {
@@ -2764,6 +3653,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "rpj4yqg0": {
+    "message": "{count, plural, one {# page came across as plain text; the assistant rebuilds each from this site’s sections.} other {# pages came across as plain text; the assistant rebuilds each from this site’s sections.}}",
+    "description": "Under the next step “Rebuild the page-builder pages”. {count} is how many pages. Sections are the site's own building blocks for pages.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "rpzdkl29": {
     "message": "{language} (Default)",
     "description": "Tooltip of the button for the site's default content language, above a page's fields. {language} is the language's name as the site gives it (for example “English”).",
@@ -2783,6 +3679,20 @@
     "description": "After \"Nothing is saved yet…\" on the Brand screen: what reading the brand cost. {cost} is US dollars, such as $0.42.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "rxoybx8t": {
+    "message": "Every address stays the same, so nothing needs redirecting.",
+    "description": "Under “Search rankings” before an import, when no address changes.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "ry63gtio": {
+    "message": "Stopped part-way",
+    "description": "Heading of Bring your WordPress site's third step when the import was stopped.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "rzaiys1r": {
@@ -2806,6 +3716,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "s21te37t": {
+    "message": "Stop after this page",
+    "description": "Button in the rebuild-all dialog while it runs: stop once the page being rebuilt is done.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "s2xtvwts": {
     "message": "Create {language} draft",
     "description": "Tooltip of a language button above a page's fields, when the page has no version in that language yet: pressing it makes a draft. {language} is the language's name as the site gives it (for example “Español”).",
@@ -2825,6 +3742,20 @@
     "description": "Option of the Languages screen's status filter: pages whose translation was made from an older version of the original.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "s8psqxdf": {
+    "message": "They came across as plain text so nothing was lost. The assistant rebuilds one page at a time from the old layout’s outline, using its words exactly; each result waits in Proof beside the original.",
+    "description": "Under the heading over the pages to rebuild, on the WordPress import's report. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "s9jdveef": {
+    "message": "Continue",
+    "description": "Button on Bring your WordPress site's first step that goes on to the second.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "sb3ipix7": {
@@ -2853,6 +3784,13 @@
     "description": "Brand screen drop zone for adding brand material (files that say what the brand is).",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "sgm2lt4j": {
+    "message": "{count, plural, one {author} other {authors}}",
+    "description": "Under a number, in what Bring your WordPress site will bring over: the people who wrote the posts. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "sgswqv74": {
@@ -2890,6 +3828,34 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "smy3gb87": {
+    "message": "The import couldn’t finish",
+    "description": "Heading of Bring your WordPress site's third step when the import failed.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "spui8gvo": {
+    "message": "Paste its address, or drop an export file. Nothing on the old site changes — this only reads what it shows visitors.",
+    "description": "Under the first step's heading in Bring your WordPress site.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "sr8dg5eb": {
+    "message": "Bring it over",
+    "description": "Button on Bring your WordPress site's second step that starts the import.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "srxakguz": {
+    "message": "Everything lands as pending changes — nothing goes live. You can leave this screen; it keeps going.",
+    "description": "Under the steps of a running WordPress import.",
+    "files": [
+      "src/features/import/RunStep.tsx"
+    ]
+  },
   "ssmuw1rp": {
     "message": "Background",
     "description": "Brand screen, color role label: the color pages sit on.",
@@ -2916,6 +3882,13 @@
     "description": "Empty state of the Glossary tab (glossary term: the site's terms for translation).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "sun0gv79": {
+    "message": "Paste the address of the site’s home page. It’s checked as you type.",
+    "description": "Under Bring your WordPress site's address box before an address is typed.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "suy270y9": {
@@ -2953,6 +3926,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "sy92wtg0": {
+    "message": "{count, plural, one {# search description from the SEO plugin come across.} other {# search descriptions from the SEO plugin come across.}}",
+    "description": "Under “Search rankings” before an import. {count} is how many page descriptions for search engines the WordPress SEO plugin (for example Yoast) has. English says “come” for one too.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
   "syn5pu9d": {
     "message": "0 translates all matching pages.",
     "description": "Under the translate dialog's page cap field.",
@@ -2960,11 +3940,25 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "sz22dxz0": {
+    "message": "{pending, plural, one {# entry is} other {# entries are}} still waiting there; {outcome, select, both {{published, number} published and {discarded, number} discarded} published {{published, number} published} other {{discarded, number} discarded}}.",
+    "description": "Under the next step “Review it in Proof” when some of what the import brought was published or discarded. {pending} is how many entries still wait; {outcome} says which of {published} and {discarded} (how many entries) are above zero, and only those are named.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "szctv3n4": {
     "message": "Every page then appears here with its translation and its address in that language.",
     "description": "Empty state of the Languages screen while the site has only one content language.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "t0j8ir93": {
+    "message": "Couldn’t start the rebuild",
+    "description": "Toast title when rebuilding an imported page with the assistant can't start; the reason follows.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "t1gm6txf": {
@@ -3023,6 +4017,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "tcbsaeuu": {
+    "message": "In WordPress, open <strong>{menu}</strong>.",
+    "description": "Step 1 of how to export a WordPress site. {menu} is WordPress's “Tools › Export”, as WordPress shows it in your language; <strong> is bold.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "tcflir8n": {
     "message": "Missing pages only",
     "description": "Option in the translate dialog's “Pages to include” menu: only pages with no translation yet.",
@@ -3072,11 +4073,32 @@
       "src/features/brand/words.ts"
     ]
   },
+  "tfdktl9l": {
+    "message": "Finish bringing it over",
+    "description": "A next step on the WordPress import's report when the import was stopped part-way.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "tfzz7jrz": {
     "message": "That address couldn't be read.",
     "description": "Brand screen, under the website field when the address someone gave couldn't be read.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "tgogmjjt": {
+    "message": "See the report",
+    "description": "Button after a WordPress import that opens its report.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "tk4cbf2c": {
+    "message": "{count, plural, one {All # entry it brought is published.} other {All # entries it brought are published.}}",
+    "description": "Under the next step “Nothing is waiting in Proof” once everything the import brought was published. {count} is how many entries (posts and pages).",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "tkmkdzaq": {
@@ -3142,6 +4164,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "tt334aw3": {
+    "message": "The import was discarded",
+    "description": "Heading of the WordPress import's report once everything it brought was discarded in Proof.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "tt9zw1ox": {
+    "message": "Put the site online",
+    "description": "A next step on the WordPress import's report: get the site onto a host at a real address.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "tubjjuqo": {
     "message": "The preview couldn't start, so only the site's code was read.",
     "description": "Toast body on the Brand screen when reading the site: the preview (the site running with its changes) didn't start.",
@@ -3168,6 +4204,13 @@
     "description": "The translate dialog's main button when every translation already sits in Translation memory (glossary term), so nothing is spent. {count} is how many page translations it applies.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "u011qabo": {
+    "message": "Didn’t come across",
+    "description": "Heading on the WordPress import's report over what the import couldn't bring.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "u0rcv8ga": {
@@ -3219,11 +4262,25 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "u7dnhu19": {
+    "message": "Back",
+    "description": "Button on Bring your WordPress site's second step that goes back to the first.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "u7kbdgzg": {
     "message": "Text on accent",
     "description": "Brand screen, color role label: the text color used on the accent color.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "u841j91u": {
+    "message": "Tools › Export",
+    "description": "WordPress's menu path to its export screen, quoted in Bring your WordPress site. Use the labels WordPress shows in your language (Tools, then Export); › joins the menu to its item.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "u88h8i7c": {
@@ -3247,11 +4304,25 @@
       "src/features/sites/AttentionIndicator.tsx"
     ]
   },
+  "ua89h4un": {
+    "message": "Couldn’t work out the cost",
+    "description": "Error in the rebuild-all dialog when its cost estimate can't be loaded.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "uabpncmr": {
     "message": "Discarding…",
     "description": "The Discard all dialog's button while the changes are being thrown away.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "ubb7tlmd": {
+    "message": "Users › Profile › Application passwords",
+    "description": "WordPress's menu path to where application passwords are made, quoted in Bring your WordPress site. Use the labels WordPress shows in your language (Users, then Profile, then its Application passwords section); › joins them.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "uboe3lgx": {
@@ -3261,11 +4332,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ucxabawx": {
+    "message": "{count, plural, one {and # more} other {and # more}}",
+    "description": "At the end of a long list of items to check on the WordPress import's report. {count} is how many more are not shown.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "udujwtla": {
+    "message": "Left behind on purpose",
+    "description": "Disclosure on the WordPress import's report: what the import doesn't bring by design, and why.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "udxi6yrj": {
     "message": "How the site’s own dev server is started for the preview.",
     "description": "Under the Preview heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ug5l6x4b": {
+    "message": "The upload ended without the server confirming the file.",
+    "description": "Error in Bring your WordPress site when the export file's upload finished but the server never said it had the whole file.",
+    "files": [
+      "src/features/import/data.ts"
     ]
   },
   "ulvbgeti": {
@@ -3296,6 +4388,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "us1njb5x": {
+    "message": "{count, plural, one {Rebuild # page from this site’s sections} other {Rebuild # pages from this site’s sections}}",
+    "description": "Heading on the WordPress import's report over the pages made with a page builder (a WordPress layout plugin). {count} is how many. Sections are the site's own building blocks for pages.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "usra9jhn": {
     "message": "Galley AI credits",
     "description": "Badge on the translate dialog's estimate: paid with Galley AI credits. “Galley” stays as it is. Keep it short.",
@@ -3315,6 +4414,13 @@
     "description": "Badge in the translate dialog's estimate, before what saved translations save. Glossary term (Translation memory).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "uxe2qn8k": {
+    "message": "{count, plural, one {# canonical address kept.} other {# canonical addresses kept.}}",
+    "description": "Under “Search rankings” before an import. {count} is how many canonical addresses (the address search engines should treat as a page's own) come across.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "v2lk0wv4": {
@@ -3373,6 +4479,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "v9pyedcq": {
+    "message": "Drop the file it saves (it ends in .xml) here.",
+    "description": "Step 3 of how to export a WordPress site. Keep “.xml”.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "vaayd247": {
     "message": "Read it from this site",
     "description": "Heading of one of the two ways to set up a site's brand: read it from the site's own pages and code.",
@@ -3429,6 +4542,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vkj9372j": {
+    "message": "Everything it brought is published.",
+    "description": "Under the heading of the WordPress import's report once everything it brought was published.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "vlfmdcu3": {
     "message": "{count, plural, one {# site needs attention} other {# sites need attention}}",
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
@@ -3450,6 +4570,20 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vmy3v66c": {
+    "message": "{count, plural, one {# SEO title differed from the page title; this site has no field for them, so the page title is used.} other {# SEO titles differed from the page title; this site has no field for them, so the page title is used.}}",
+    "description": "Under “SEO carried over”. {count} is how many titles set for search engines differed from the page's title and were dropped. English says “them” for one too.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "vn26lo4i": {
+    "message": "{count, plural, one {post} other {posts}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "vn980ax7": {
     "message": "background",
     "description": "A color role in running text, lower case, as in \"Text on background\". Same role as the \"Background\" label.",
@@ -3462,6 +4596,13 @@
     "description": "Headline of the translate dialog's estimate when every translation already sits in Translation Memory (glossary term), so nothing is spent.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "voazy91s": {
+    "message": "Nothing is waiting in Proof",
+    "description": "A next step on the WordPress import's report once nothing it brought waits in Proof (glossary term).",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "vopc5pgf": {
@@ -3506,6 +4647,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "vvaawed3": {
+    "message": "Connect the assistant",
+    "description": "Link button in the rebuild-all dialog that opens App settings to connect an AI for the assistant.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "vw847a1i": {
     "message": "Source",
     "description": "Column heading of the Translation memory table: the original text.",
@@ -3534,6 +4682,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vz3u2f3g": {
+    "message": "Waiting",
+    "description": "State of a page in the rebuild-all queue: its turn hasn't come yet. Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "w5qjsnub": {
     "message": "What plugins add while this site is open, including any the site itself names.",
     "description": "Under the Plugins heading in Site settings. \"The site itself names\" means plugins listed in the site's own files.",
@@ -3560,6 +4715,13 @@
     "description": "A color role in running text, lower case, as in \"Name of the text on dark color\". Same role as the \"Text on dark\" label.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "wecrxp07": {
+    "message": "{count, plural, one {page} other {pages}}",
+    "description": "Under a number, in what arrived on the WordPress import's report. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "wfivgakq": {
@@ -3611,6 +4773,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wpv9ing8": {
+    "message": "{count, plural, one {# page came across as plain text. An editor or owner can rebuild it with the assistant.} other {# pages came across as plain text. An editor or owner can rebuild them with the assistant.}}",
+    "description": "Under the next step “Rebuild the page-builder pages”, for someone whose role doesn't include build mode (which rebuilding needs). {count} is how many pages. Editor and owner are roles.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "wpyjt0h7": {
     "message": "{count, plural, one {# saved segments} other {# saved segments}}",
     "description": "Tag on the Translation memory tab: how many pairs of original and translated text (segments) are saved. {count} is the number. English says “segments” for any number.",
@@ -3618,11 +4787,32 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wqd0f56q": {
+    "message": "about {amount}",
+    "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "wrfx7qk8": {
     "message": "Page languages",
     "description": "Screen reader name of the bar above a page's fields, on a site with its content in several languages: the page's versions in each language.",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "wrrninos": {
+    "message": "Rebuild all…",
+    "description": "Button on the WordPress import's report that opens the dialog to rebuild every page-builder page with the assistant.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "wtrfcita": {
+    "message": "from {field}",
+    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail's name (for example “excerpt”).",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "ww0teesb": {
@@ -3637,6 +4827,13 @@
     "description": "Link-style button on the Brand screen under the main contrast pairs. {count} is how many text and ground color pairs the site's pages use.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "wxzfefnf": {
+    "message": "Technical details",
+    "description": "Disclosure under an error with the raw message, for developers. Glossary term.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "wy0oalta": {
@@ -3709,6 +4906,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "x454o7qx": {
+    "message": "Your WordPress site is here",
+    "description": "Heading of the WordPress import's report.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "x4pi6hoe": {
     "message": "Export",
     "description": "Brand screen menu button: export the brand, or import one. Short.",
@@ -3728,6 +4932,13 @@
     "description": "Screen reader name of the column of buttons in a table on the Languages screen.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "x5qk38gl": {
+    "message": "Open Proof",
+    "description": "Link button beside a next step on the WordPress import's report that opens Proof (glossary term).",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "x7xcx40b": {
@@ -3779,6 +4990,27 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "xgt3sox0": {
+    "message": "All content",
+    "description": "The option on WordPress's export screen that exports everything, quoted in Bring your WordPress site. Use the label WordPress shows in your language.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "xihlg60b": {
+    "message": "Estimated for {count, plural, one {# page} other {# pages}} with {hasModel, select, yes {{model}} other {the assistant’s model}}, at list prices. What is really spent shows in App settings › Usage.",
+    "description": "Under the rebuild-all dialog's cost. {count} is how many pages; {hasModel} is yes when the AI model's name, {model}, is known (for example “claude-sonnet-4-5”), else the sentence says “the assistant’s model”. App settings › Usage is a screen and its section.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "xjxizz6a": {
+    "message": "{count, plural, one {# canonical address kept.} other {# canonical addresses kept.}}",
+    "description": "Under “SEO carried over”. {count} is how many canonical addresses (the address search engines should treat as a page's own) came across.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "xkeekxsv": {
     "message": "How text reads",
     "description": "Brand screen subheading over each text color on each ground color, with its contrast.",
@@ -3800,11 +5032,25 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "xtgx8k5k": {
+    "message": "{count, plural, one {image or file} other {images and files}}",
+    "description": "Under a number, in what Bring your WordPress site found on the old site: its media library. {count} picks the form; the number itself shows above.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "xvxx6xnf": {
     "message": "Billed from workspace AI credits · {count, plural, one {# AI request} other {# AI requests}} · {model}",
     "description": "Under the translate dialog's estimate, paid with Galley AI credits. {count} is how many AI requests it makes; {model} is the AI model's name (for example “claude-sonnet-4-5”).",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "xweserds": {
+    "message": "{count, plural, one {# item won’t be brought over, and why} other {# items won’t be brought over, and why}}",
+    "description": "Disclosure on Bring your WordPress site's second step: the items the import leaves out, grouped by reason. {count} is how many.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "xxnv7c9x": {
@@ -3833,6 +5079,13 @@
     "description": "Brand screen button that reads the one file someone added for the brand.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "y3er9n0e": {
+    "message": "{siteNamed, select, yes {Into {site}, as pending changes you check in Proof.} other {Into this site, as pending changes you check in Proof.}} Nothing is written until you start.",
+    "description": "Under the second step's heading. {siteNamed} is yes when this site's name, {site}, is known; else the sentence says “this site”. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
     ]
   },
   "y4b7s9sp": {
@@ -3912,6 +5165,20 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "ycnjfo7s": {
+    "message": "{siteNamed, select, yes {{site} is ready.} other {Your new site is ready.}} Paste your WordPress site’s address, or drop an export file, to bring its content in.",
+    "description": "Under the first step's heading, right after a new site was made to import into. {siteNamed} is yes when the new site has a name, {site}; else the sentence says “Your new site”.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "ye8v0ia1": {
+    "message": "Everything it brought was discarded in Proof, so none of it is waiting. Start again to bring your WordPress site over.",
+    "description": "Under the heading of the WordPress import's report once everything it brought was discarded. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "yegdwk70": {
     "message": "{count, plural, one {# change waiting to be published.} other {# changes waiting to be published.}}",
     "description": "Tooltip of the chip counting changes waiting to be published (in Proof).",
@@ -3924,6 +5191,13 @@
     "description": "Site settings field: paths of the files the assistant reads first.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "yfdfn7o9": {
+    "message": "Rebuild again",
+    "description": "Button beside a page whose rebuild was started: start it again with the assistant.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
     ]
   },
   "yh8su7aw": {
@@ -3947,6 +5221,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "yjdmhytv": {
+    "message": "Not started",
+    "description": "State of a page in the rebuild-all queue after it was stopped before this page. Keep it short.",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
   "ykm4x82h": {
     "message": "Files to add",
     "description": "Screen reader label of the list of files chosen on the Brand screen, before they are added.",
@@ -3961,6 +5242,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "yny4a6f1": {
+    "message": "The original",
+    "description": "Link beside a page to rebuild that opens the page on the old WordPress site.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
   "ypxh5m0x": {
     "message": "Search and jump ({shortcut})",
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
@@ -3973,6 +5261,13 @@
     "description": "Plugins section of Site settings. {active} is how many plugins are switched on for this site; {own} is how many of them the site's own files name.",
     "files": [
       "src/features/plugins/SitePluginsSummary.tsx"
+    ]
+  },
+  "yu9u7wep": {
+    "message": "Start the import again: what arrived stays as it is and the rest follows. Nothing is duplicated.",
+    "description": "Under the next step “Finish bringing it over” on the WordPress import's report.",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "yxk405no": {
@@ -4003,6 +5298,20 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "z38d1zvn": {
+    "message": "Review it in Proof",
+    "description": "A next step on the WordPress import's report. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
+  "z3gdt0vc": {
+    "message": "Bringing it over…",
+    "description": "Heading of Bring your WordPress site's third step while the import runs.",
+    "files": [
+      "src/features/import/ImportScreen.tsx"
+    ]
+  },
   "z64x7nv8": {
     "message": "Preview starting",
     "description": "Chip on a site: its preview (the site's own dev server) is starting on this computer.",
@@ -4015,6 +5324,13 @@
     "description": "Placeholder of the note field beside a file being added to the brand, with a sample note in quotes (translate it too).",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "z7msvndi": {
+    "message": "{more, plural, =0 {{titles}} one {{titles} and # more} other {{titles} and # more}}",
+    "description": "Items left out of an import, before the reason. {titles} is a list of up to four titles (for example “Shop, Cart and Checkout”); {more} is how many more there are (0 when none).",
+    "files": [
+      "src/features/import/PlanStep.tsx"
     ]
   },
   "z8bwf178": {
@@ -4129,6 +5445,20 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "zo21qsnq": {
+    "message": "Rebuild this page",
+    "description": "Button beside a page made with a page builder: rebuild it with the assistant.",
+    "files": [
+      "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "zp1fq9iv": {
+    "message": "The site’s address",
+    "description": "Screen reader name of Bring your WordPress site's address box: the old WordPress site's address.",
+    "files": [
+      "src/features/import/SourceStep.tsx"
+    ]
+  },
   "zp545m3q": {
     "message": "{count, plural, one {# in the content} other {# in the content}}",
     "description": "Brand screen, under one of the site's section types: how many times the site's content uses it.",
@@ -4136,11 +5466,32 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "zpat2kb5": {
+    "message": "Of what it brought, {published, number} published and {discarded, number} discarded.",
+    "description": "Under the next step “Nothing is waiting in Proof” once some of what the import brought was published and the rest discarded. {published} and {discarded} are how many entries.",
+    "files": [
+      "src/features/import/logic.ts"
+    ]
+  },
   "zr126969": {
     "message": "Page cap (optional)",
     "description": "Label of the translate dialog's number field: the most pages to translate in this run.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "zr1jwgmd": {
+    "message": "What will come across",
+    "description": "Screen reader name of the counts of what Bring your WordPress site will bring over.",
+    "files": [
+      "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "zrusemg3": {
+    "message": "Each page gets its own conversation with the assistant, one after another. Every result lands in Proof for you to check.",
+    "description": "Under the title of the dialog that rebuilds every page-builder page. Proof is the screen of changes waiting to be published (glossary term).",
+    "files": [
+      "src/features/import/RebuildAllDialog.tsx"
     ]
   },
   "zslv8lig": {
