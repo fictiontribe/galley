@@ -4,3 +4,4 @@
 # One path per line, relative to packages/web: a file (src/app/TopBar.tsx) or a folder
 # (src/features/proof). Add an area in the same change that moves its text out.
 src/features/language
+src/app/TopBar.tsx
