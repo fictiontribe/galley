@@ -15630,6 +15630,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "ostj9m8a": {
+    "message": "{access} · {shows}",
+    "description": "Under a custom role's name in People: its access (“Editor access”), then which screens it shows (“Shows Media and Forms”).",
+    "files": [
+      "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
   "osxftytf": {
     "message": "Fonts: {fonts}",
     "description": "Brand screen, while reading: the fonts found so far. {fonts} is a list of font names, such as \"Inter, Newsreader\".",

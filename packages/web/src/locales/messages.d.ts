@@ -2237,6 +2237,7 @@ declare global {
       "orx8ozev": {};
       "osfbirgf": { amount: MessageValue };
       "ost6p75h": {};
+      "ostj9m8a": { access: MessageValue; shows: MessageValue };
       "osxftytf": { fonts: MessageValue };
       "oszor502": {};
       "ot6lnlsj": {};

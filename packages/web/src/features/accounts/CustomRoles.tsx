@@ -206,7 +206,11 @@ function RoleRow({ role, onEdit, onDelete }: { role: CustomRole; onEdit: () => v
         <span className="accounts-person__name" id={nameId}>
           {role.name}
         </span>
-        <span className="accounts-person__email">{`${intl.formatMessage(ACCESS[role.base])} · ${shownLine(intl, role)}`}</span>
+        <span className="accounts-person__email">{intl.formatMessage(
+          // i18n: Under a custom role's name in People: its access (“Editor access”), then which screens it shows (“Shows Media and Forms”).
+          { id: "ostj9m8a", defaultMessage: "{access} · {shows}" },
+          { access: intl.formatMessage(ACCESS[role.base]), shows: shownLine(intl, role) },
+        )}</span>
       </span>
       <span className="accounts-custom-role__actions">
         <Button size="sm" variant="secondary" aria-describedby={nameId} onClick={onEdit}>
