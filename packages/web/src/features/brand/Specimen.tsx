@@ -187,7 +187,7 @@ function Contrast({ brand }: { brand: SiteBrandFile }) {
                   </span>
                 ) : null}
               </span>
-              <span className="brand-contrast__ratio">{pair.ratio.toFixed(1)}:1</span>
+              <span className="brand-contrast__ratio">{intl.formatNumber(pair.ratio, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}:1</span>
               <Badge tone={tone}>{contrastWords(pair.result)}</Badge>
             </li>
           );

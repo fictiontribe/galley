@@ -4,7 +4,7 @@
  * of an export file. No React here, so it is tested on its own.
  */
 import type { ImportInspection, ImportReportView, ImportRunStatus, ImportStep } from "@galley/core/types";
-import { money } from "@/lib/format";
+import { money, numberText } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export type FlowStep = "source" | "plan" | "run" | "report";
@@ -47,7 +47,7 @@ export function shortAddress(value: string): string {
 export function inspectionFacts(look: ImportInspection): Array<{ value: string; label: string; muted?: boolean }> {
   const intl = currentIntl();
   const { posts, pages, media, comments } = look.counts;
-  const fact = (n: number | null, label: (count: number) => string, muted?: boolean) => (n === null ? null : { value: n.toLocaleString(), label: label(n), ...(muted ? { muted } : {}) });
+  const fact = (n: number | null, label: (count: number) => string, muted?: boolean) => (n === null ? null : { value: numberText(n), label: label(n), ...(muted ? { muted } : {}) });
   return [
     fact(posts, (count) =>
       intl.formatMessage(

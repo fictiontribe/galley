@@ -17,6 +17,7 @@ import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, EmptyState, Icon, Input, Select, buttonClass } from "@/ui";
 import { CHATGPT, GOOGLE } from "./logic";
 import { visibilityKeys } from "./useVisibility";
+import { absoluteTime, money, numberText } from "@/lib/format";
 
 /** The regions search data can be fetched for, by the search data provider's location code. */
 const LOCATIONS = [
@@ -116,21 +117,19 @@ const INTENT_TONE: Record<SearchIntent, "accent" | "success" | "warning" | "neut
   navigational: "warning",
 };
 
+/** A whole number in the format locale, or "—" when there is none. */
 function fmtNum(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  return Math.round(n).toLocaleString();
+  return numberText(Math.round(n));
 }
 
 function fmtUsd(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  return `$${n.toFixed(2)}`;
+  return money(n);
 }
 
 function fmtDate(iso: string): string {
-  const date = new Date(iso);
-
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return Number.isNaN(new Date(iso).getTime()) ? iso : absoluteTime(iso);
 }
 
 function posDelta(item: RankedKeywordItem): { text: string; tone: "up" | "down" } | null {

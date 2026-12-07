@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { I18nLocaleSummary, TranslationJobItemState, TranslationJobStatus, TranslationMode, TranslationPlan } from "@galley/core/i18n/types";
 import { api } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
-import { money } from "@/lib/format";
+import { money, numberText } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { Badge, Button, buttonClass, Checkbox, Dialog, ErrorState, Field, Input, Select, Skeleton } from "@/ui";
 import "./i18n.css";
@@ -432,7 +432,7 @@ export function TranslateDialog({
                   </div>
                   <div>
                     <dt>{/* i18n: Label of a figure in the translate dialog's estimate: how many words the original pages have. */ intl.formatMessage({ id: "e4fpzphu", defaultMessage: "Source words" })}</dt>
-                    <dd>{plan.sourceWords.toLocaleString()}</dd>
+                    <dd>{numberText(plan.sourceWords)}</dd>
                   </div>
                   <div>
                     <dt>{/* i18n: Label of a figure in the translate dialog's estimate: how many pieces of text (segments) need AI, of all of them. */ intl.formatMessage({ id: "eoptcotv", defaultMessage: "Segments to translate" })}</dt>
@@ -446,7 +446,7 @@ export function TranslateDialog({
                   </div>
                   <div>
                     <dt>{/* i18n: Label of a figure in the translate dialog's estimate: how many requests go to the AI. */ intl.formatMessage({ id: "e0vjxgi8", defaultMessage: "AI requests" })}</dt>
-                    <dd>{plan.requests.toLocaleString()}</dd>
+                    <dd>{numberText(plan.requests)}</dd>
                   </div>
                 </dl>
 

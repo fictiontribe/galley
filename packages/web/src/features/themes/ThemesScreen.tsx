@@ -266,7 +266,7 @@ function Report({ check }: { check: ThemeCheck }) {
                 <tr key={`${measure.mode}:${measure.label}`}>
                   <th scope="row">{measure.label}</th>
                   <td>{intl.formatMessage(MODE_WORDS[measure.mode])}</td>
-                  <td className="g-mono">{measure.ratio.toFixed(2)}:1</td>
+                  <td className="g-mono">{intl.formatNumber(measure.ratio, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}:1</td>
                   <td className="g-mono">{measure.min}:1</td>
                 </tr>
               ))}

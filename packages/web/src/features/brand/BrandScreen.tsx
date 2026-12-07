@@ -23,6 +23,7 @@ import { Specimen } from "./Specimen";
 import { SourceDrop, SourceList, Start, WebsiteField } from "./Start";
 import { setBrandState, useBrandState, useMeasure, useProposalSaver } from "./useBrand";
 import { ROLE_LABEL, whereFrom } from "./words";
+import { money } from "@/lib/format";
 
 // i18n: Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.
 const OPEN_PROOF = message({ id: "zwtcogp8", defaultMessage: "Open the proof" });
@@ -646,7 +647,7 @@ export function BrandScreen() {
                         : intl.formatMessage(
                             // i18n: After "Nothing is saved yet…" on the Brand screen: what reading the brand cost. {cost} is US dollars, such as $0.42.
                             { id: "rtunldd6", defaultMessage: "Reading it cost about {cost}." },
-                            { cost: `$${proposal.cost.toFixed(2)}` },
+                            { cost: money(proposal.cost) },
                           )}
                     </span>
                   ) : null}

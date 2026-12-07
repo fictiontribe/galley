@@ -8,6 +8,7 @@ import { Badge, Button, buttonClass, Dialog, ErrorState, Field, Input, Skeleton 
 import { message } from "@/lib/intl";
 import { useNameOf } from "@/lib/names";
 import { AI_OFF_LINE, CLOUD_PRODUCT, WRITE_LABEL } from "./logic";
+import { numberText } from "@/lib/format";
 
 export interface BatchDialogProps {
   siteId: string;
@@ -119,7 +120,7 @@ export function BatchDialog({ siteId, open, onClose, kind, paths, onFinished }: 
             <dl className="seo-batch__facts">
               <div>
                 <dt>{/* i18n: In the assistant's writing dialog (Search & AI): label of how many pages will be written. */ intl.formatMessage({ id: "jpwtc7tg", defaultMessage: "Pages" })}</dt>
-                <dd>{plan.requests.toLocaleString()}</dd>
+                <dd>{numberText(plan.requests)}</dd>
               </div>
               <div>
                 <dt>{/* i18n: In the assistant's writing dialog (Search & AI): label of how many requests will be sent to the assistant. */ intl.formatMessage({ id: "fs4qedjk", defaultMessage: "Requests to the assistant" })}</dt>

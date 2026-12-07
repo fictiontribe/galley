@@ -13,6 +13,7 @@ import { Button, Icon, buttonClass, cx } from "@/ui";
 import { WORDPRESS_IMPORT } from "@/features/redirects/words";
 import { REBUILD_BY_OTHERS, nextSteps, reportStanding, shortAddress, type NextStep } from "./logic";
 import { useMay, useMayBuild } from "@/lib/may";
+import { numberText } from "@/lib/format";
 
 interface ReportStepProps {
   siteId: string;
@@ -113,7 +114,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
         <ul className="imp-tally imp-tally--report">
           {arrived.map((item) => (
             <li key={item.key} className="imp-tally__item">
-              <span className="imp-tally__value">{item.value.toLocaleString()}</span>
+              <span className="imp-tally__value">{numberText(item.value)}</span>
               <span className="imp-tally__label">{item.label}</span>
             </li>
           ))}
@@ -206,7 +207,7 @@ export function ReportStep({ siteId, report, onAgain, onRebuild, onRebuildAll, r
                 <details className="imp-group">
                   <summary className="imp-group__summary">
                     <span className="imp-group__title">{group.title}</span>
-                    <span className="imp-group__count">{group.items.length.toLocaleString()}</span>
+                    <span className="imp-group__count">{numberText(group.items.length)}</span>
                   </summary>
                   {group.advice ? <p className="imp-group__advice">{group.advice}</p> : null}
                   <ul className="imp-group__items">

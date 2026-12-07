@@ -6,7 +6,7 @@
  */
 import { useIntl } from "react-intl";
 import type { ImportPlanView } from "@galley/core/types";
-import { joinWords } from "@/lib/format";
+import { joinWords, numberText } from "@/lib/format";
 import { Badge, Icon, cx } from "@/ui";
 
 interface PlanStepProps {
@@ -61,7 +61,7 @@ function Tally({ plan }: { plan: ImportPlanView }) {
     <ul className="imp-tally" aria-label={/* i18n: Screen reader name of the counts of what Bring your WordPress site will bring over. */ intl.formatMessage({ id: "zr1jwgmd", defaultMessage: "What will come across" })}>
       {items.map((item) => (
         <li key={item.key} className="imp-tally__item">
-          <span className="imp-tally__value">{item.value.toLocaleString()}</span>
+          <span className="imp-tally__value">{numberText(item.value)}</span>
           <span className="imp-tally__label">{item.label}</span>
         </li>
       ))}
