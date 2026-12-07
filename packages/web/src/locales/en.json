@@ -2862,13 +2862,6 @@
       "src/features/seo/useVisibility.ts"
     ]
   },
-  "hv2atinb": {
-    "message": "Open the proof",
-    "description": "Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.",
-    "files": [
-      "src/features/brand/BrandScreen.tsx"
-    ]
-  },
   "hv6vrvvd": {
     "message": "Text direction",
     "description": "Label of the Add a language dialog's menu: which way the language's text runs.",
@@ -8292,13 +8285,6 @@
     "description": "Brand screen's Color section when reading found no colors.",
     "files": [
       "src/features/brand/Specimen.tsx"
-    ]
-  },
-  "wmpcq5jg": {
-    "message": "Brand",
-    "description": "Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term.",
-    "files": [
-      "src/features/brand/BrandScreen.tsx"
     ]
   },
   "wnibtef4": {

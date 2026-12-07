@@ -14,6 +14,7 @@ import { useTopBar } from "@/app/chrome";
 import { api, buildUrl, isApiFailure } from "@/lib/api";
 import { formatUsdAsCredits, useManagedAi } from "@/lib/credits";
 import { download } from "@/lib/download";
+import { message } from "@/lib/intl";
 import { notify } from "@/lib/stores/toasts";
 import { useSite } from "@/lib/stores/site";
 import { Badge, Button, Dialog, EmptyState, ErrorState, Icon, Input, Menu, Skeleton, Spinner, buttonClass } from "@/ui";
@@ -22,6 +23,9 @@ import { Specimen } from "./Specimen";
 import { SourceDrop, SourceList, Start, WebsiteField } from "./Start";
 import { setBrandState, useBrandState, useMeasure, useProposalSaver } from "./useBrand";
 import { ROLE_LABEL, whereFrom } from "./words";
+
+// i18n: Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.
+const OPEN_PROOF = message({ id: "zwtcogp8", defaultMessage: "Open the proof" });
 
 function Progress({ state, measuring, onCancel }: { state: SiteBrandState; measuring: { path: string; index: number; total: number } | null | "starting"; onCancel: () => void }) {
   const analysis = state.analysis;
@@ -291,8 +295,7 @@ function ApplyDialog({ siteId, open, onClose }: { siteId: string; open: boolean;
                     { count: result.plan.edits.length, file: result.plan.file },
                   ),
                   action: {
-                    // i18n: Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.
-                    label: intl.formatMessage({ id: "zwtcogp8", defaultMessage: "Open the proof" }),
+                    label: intl.formatMessage(OPEN_PROOF),
                     onClick: () => navigate(`/sites/${siteId}/proof`),
                   },
                 });
@@ -432,6 +435,8 @@ export function BrandScreen() {
   const saver = useProposalSaver(siteId, (next) => setBrandState(siteId, next));
   const state = query.data;
 
+  // i18n: Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term.
+  const title = intl.formatMessage({ id: "jopugyes", defaultMessage: "Brand" });
   // i18n: Body of an error toast on the Brand screen when no reason is known.
   const tryAgain = intl.formatMessage({ id: "afl42ma3", defaultMessage: "Try again." });
 
@@ -475,7 +480,7 @@ export function BrandScreen() {
         <div className="app-screen__inner">
           <header className="app-page-header">
             <div className="app-page-header__text">
-              <h1 className="app-page-header__title">{/* i18n: Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term. */ intl.formatMessage({ id: "jopugyes", defaultMessage: "Brand" })}</h1>
+              <h1 className="app-page-header__title">{title}</h1>
               <p className="app-page-header__description brand-loading" role="status">
                 <Spinner label={/* i18n: Screen reader label of the spinner while the Brand screen loads. */ intl.formatMessage({ id: "fnhtijkq", defaultMessage: "Loading" })} /> {/* i18n: Under the Brand screen's heading while it loads. */ intl.formatMessage({ id: "dpkh7m0v", defaultMessage: "Opening the brand…" })}
               </p>
@@ -504,7 +509,7 @@ export function BrandScreen() {
   const header = (
     <header className="app-page-header">
       <div className="app-page-header__text">
-        <h1 className="app-page-header__title">{/* i18n: Heading of the Brand screen: the site's measured colors, fonts and voice. Glossary term. */ intl.formatMessage({ id: "wmpcq5jg", defaultMessage: "Brand" })}</h1>
+        <h1 className="app-page-header__title">{title}</h1>
         <p className="app-page-header__description">
           {proposal
             ? intl.formatMessage(
@@ -679,8 +684,7 @@ export function BrandScreen() {
                           { count: result.paths.length },
                         ),
                         action: {
-                          // i18n: Toast button that opens Proof, the screen of changes waiting to be published. Glossary term.
-                          label: intl.formatMessage({ id: "hv2atinb", defaultMessage: "Open the proof" }),
+                          label: intl.formatMessage(OPEN_PROOF),
                           onClick: () => navigate(`/sites/${siteId}/proof`),
                         },
                       });
