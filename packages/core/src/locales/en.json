@@ -71,6 +71,13 @@
       "src/install/install.ts"
     ]
   },
+  "aeu99w1z": {
+    "message": "Open the link to choose your name and a password. It works once, until {expires}.",
+    "description": "In an invitation e-mail. {expires} is a date and time, like \"25 Nov 2026, 14:05 UTC\".",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "afc18vv5": {
     "message": "Cloudflare is asking for a pause. Wait a minute, then try again. Nothing on the live site changed.",
     "files": [
@@ -99,6 +106,13 @@
     "message": "Add an assistant key in Settings to ask for changes in words. You can still change everything by hand.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "am2vxezc": {
+    "message": "{madeBy} made you a link to choose a new password for {product} at {host}.",
+    "description": "E-mail from an owner who made someone a new-password link. {madeBy} is the owner's name, {product} the editor's name (Galley), {host} its hostname.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "am84rwr0": {
@@ -461,6 +475,12 @@
       "src/media-storage/move.ts"
     ]
   },
+  "cjr58b7w": {
+    "message": "If this wasn't you or an owner of the editor, tell an owner straight away.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "cjuuhxo5": {
     "message": "Media can only be saved inside the site's media folders.",
     "files": [
@@ -665,6 +685,12 @@
       "src/deploy/service.ts"
     ]
   },
+  "dns0k9vb": {
+    "message": "Open the link printed when the app started to continue.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
   "dok5xbo4": {
     "message": "This starter's download record can't be read, so it can't be used.",
     "files": [
@@ -796,6 +822,12 @@
     "message": "Your account can't do that. Ask an owner of this editor.",
     "files": [
       "src/install/route-access.ts"
+    ]
+  },
+  "ebr7f3dy": {
+    "message": "The setup link has been used already. Sign in instead.",
+    "files": [
+      "../server/src/app.ts"
     ]
   },
   "ee31h9x9": {
@@ -940,6 +972,13 @@
     "message": "Choose the folder your sites are in.",
     "files": [
       "src/site/registry.ts"
+    ]
+  },
+  "f7m1508i": {
+    "message": "{invitedBy} invited you to edit the site at {host} with {product}, as {role, select, owner {an Owner} editor {an Editor} other {a Contributor}}.",
+    "description": "The first line of an invitation e-mail. {invitedBy} is the inviting person's name, {host} the editor's hostname, {product} its name (Galley). Owner, Editor and Contributor are the roles.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "f816xfry": {
@@ -1132,6 +1171,19 @@
     "message": "This site has no brand yet, so there's nothing to check against.",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "g6rlzfe2": {
+    "message": "Someone asked for a link to choose a new password for {product} at {host}.",
+    "description": "E-mail after someone asked for a new-password link themselves. {product} is the editor's name (Galley), {host} its hostname.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
+  "g7df9wwb": {
+    "message": "That e-mail and password don't match an account here. Check them and try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
     ]
   },
   "gbykwljp": {
@@ -1969,6 +2021,12 @@
       "src/plugins/install.ts"
     ]
   },
+  "koujtfkg": {
+    "message": "If you didn't ask for this, you can ignore this e-mail: nothing changes unless the link is opened.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "kpnr01co": {
     "message": "An event's payload is JSON of at most 64 KB.",
     "files": [
@@ -2113,6 +2171,12 @@
       "src/hosting/service.ts"
     ]
   },
+  "lj1j0sys": {
+    "message": "If you didn't expect this e-mail, you can ignore it: nothing happens until the link is opened.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "ljf9bbjq": {
     "message": "Sign in to continue.",
     "files": [
@@ -2129,6 +2193,13 @@
     "message": "A backup can only be made from a signed-in browser.",
     "files": [
       "../server/src/install-routes.ts"
+    ]
+  },
+  "llz9ag9a": {
+    "message": "Choose a new password",
+    "description": "The link in a new-password e-mail.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "lo76e8s5": {
@@ -2323,6 +2394,13 @@
       "../server/src/routes.ts"
     ]
   },
+  "mh3iyd07": {
+    "message": "Your sign-in e-mail at {host} was changed",
+    "description": "E-mail subject. {host} is the editor's hostname.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "mh5m43st": {
     "message": "Redirects aren't available on this server.",
     "files": [
@@ -2393,6 +2471,13 @@
     "message": "The picture's preview couldn't be read. Add the file again.",
     "files": [
       "src/sitebrand/sources.ts"
+    ]
+  },
+  "mwl2edud": {
+    "message": "It works once, until {expires}. Your current password keeps working until the link is used.",
+    "description": "In a new-password e-mail. {expires} is a date and time, like \"25 Nov 2026, 14:05 UTC\".",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "mx3b5ud9": {
@@ -2587,6 +2672,13 @@
       "src/seo/intelligence.ts"
     ]
   },
+  "nvd1nb34": {
+    "message": "Choose a new password for {host}",
+    "description": "E-mail subject. {host} is the editor's hostname.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "nyewmdxz": {
     "message": "Describe the image you want in a few words.",
     "files": [
@@ -2603,6 +2695,12 @@
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "src/forms/capture.ts"
+    ]
+  },
+  "o29rycsv": {
+    "message": "Too many sign-in attempts for that e-mail. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
     ]
   },
   "o2lagbz0": {
@@ -2713,6 +2811,12 @@
       "src/site/service.ts"
     ]
   },
+  "ocn0n9yq": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
   "odo261pr": {
     "message": "This editor's own key works with the repository's SSH address, which starts with git@. Copy that address from the code host, or connect with an access key instead.",
     "files": [
@@ -2815,10 +2919,24 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "oxsomqut": {
+    "message": "Open the editor",
+    "description": "The link in an e-mail that opens the editor.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "oyk72ods": {
     "message": "Someone here is already called “{name}”. Add something that tells the two apart, such as a middle initial.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "p09p0kmb": {
+    "message": "{invitedBy} invited you to edit {host}",
+    "description": "E-mail subject. {invitedBy} is the inviting person's name, {host} the editor's hostname.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "p0m3ke6e": {
@@ -3011,6 +3129,13 @@
     "message": "This file changed since you opened it, so your edit wasn't saved. Reopen it to get the latest version, then make your change again.",
     "files": [
       "src/workspace/workspace.ts"
+    ]
+  },
+  "pwcrbrn1": {
+    "message": "Your account at {host} now signs in through {provider}",
+    "description": "E-mail subject. {host} is the editor's hostname, {provider} the identity provider's name.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "pwyxtn4l": {
@@ -3313,6 +3438,13 @@
       "src/sitebrand/model.ts"
     ]
   },
+  "rp1ip7cz": {
+    "message": "Your account on {product} at {host} now signs in through {provider}.",
+    "description": "E-mail to someone whose account was just connected to the identity provider. {product} is the editor's name (Galley), {host} its hostname, {provider} the identity provider's name.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "rqhp86lx": {
     "message": "That cron expression isn't valid (expected 5 fields like “0 * * * *”).",
     "files": [
@@ -3359,6 +3491,12 @@
     "message": "Galley already made “{bucket}” for this site. Use it, or remove it first (it must be empty).",
     "files": [
       "src/media-storage/service.ts"
+    ]
+  },
+  "rx7v0lni": {
+    "message": "Too many sign-in attempts. Wait a minute, then try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
     ]
   },
   "rxovuyed": {
@@ -3596,10 +3734,23 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "t612funa": {
+    "message": "{refusal} This conversation is in build mode: switch it to content mode to carry on.",
+    "description": "{refusal} is the sentence saying this account can't use build mode. Build mode and content mode are the assistant's two modes.",
+    "files": [
+      "src/ai/runtime.ts"
+    ]
+  },
   "t7q1c5yr": {
     "message": "That site isn't open here. Open it again from the Sites screen.",
     "files": [
       "../server/src/redirects.ts"
+    ]
+  },
+  "t86aeevc": {
+    "message": "Links to choose a new password now go to the new address.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "t8s265ec": {
@@ -3956,10 +4107,22 @@
       "src/sitebrand/sources.ts"
     ]
   },
+  "v31z4rrt": {
+    "message": "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up.",
+    "files": [
+      "../server/src/app.ts"
+    ]
+  },
   "v5bayos4": {
     "message": "Visitors' browsers can't reach this app's inbox at that address, so it isn't written into the site. Run the app on a server with a public address, or send the form to another destination.",
     "files": [
       "src/site-kit/setup.ts"
+    ]
+  },
+  "v7fknvdy": {
+    "message": "If this wasn't you, tell an owner of this editor straight away.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "v9sijh2g": {
@@ -4004,6 +4167,12 @@
       "src/media-storage/service.ts"
     ]
   },
+  "vissv9kv": {
+    "message": "That e-mail has more sign-in attempts waiting than can be checked right now. Wait a minute, then try again. A browser you have signed in on before isn't held up, and a one-time link always works.",
+    "files": [
+      "../server/src/accounts-routes.ts"
+    ]
+  },
   "vjyuk3tw": {
     "message": "The live address should be a full address, like https://www.example.com.",
     "files": [
@@ -4032,6 +4201,12 @@
     "message": "Hosting the editor online isn't available on this server.",
     "files": [
       "../server/src/hosting-routes.ts"
+    ]
+  },
+  "vrmq94ex": {
+    "message": "This editor is checking a lot of sign-ins right now. Wait a moment, then try again.",
+    "files": [
+      "../server/src/accounts-routes.ts"
     ]
   },
   "vrwsavc4": {
@@ -4101,7 +4276,7 @@
     ]
   },
   "w5uoic4b": {
-    "message": "Too many requests. Wait {value1} minutes, then try again.",
+    "message": "Too many requests. Wait {minutes, plural, one {# minute} other {# minutes}}, then try again.",
     "files": [
       "../server/src/accounts-routes.ts"
     ]
@@ -4160,6 +4335,13 @@
       "src/site/settings-records.ts"
     ]
   },
+  "wk1voqii": {
+    "message": "Accept the invitation",
+    "description": "The link in an invitation e-mail.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "wk32eb5d": {
     "message": "The theme’s id doesn’t match where it was saved.",
     "files": [
@@ -4176,6 +4358,12 @@
     "message": "This account doesn't sign in through the identity provider.",
     "files": [
       "src/install/people.ts"
+    ]
+  },
+  "woigmf2w": {
+    "message": "Sign in to continue.",
+    "files": [
+      "../server/src/app.ts"
     ]
   },
   "wp1wc8af": {
@@ -4428,6 +4616,13 @@
     "message": "This extension has been stopped, so it can no longer use the site.",
     "files": [
       "../server/src/extensions/site.ts"
+    ]
+  },
+  "xmkqry8p": {
+    "message": "The e-mail address your account on {product} at {host} signs in with was changed, so it is no longer this one.",
+    "description": "E-mail to the address an account had before its e-mail was changed. {product} is the editor's name (Galley), {host} its hostname.",
+    "files": [
+      "src/install/account-mail.ts"
     ]
   },
   "xo7fh9ta": {
@@ -4706,6 +4901,12 @@
       "src/site/service.ts"
     ]
   },
+  "zbe0gn4t": {
+    "message": "Its password stopped working, and every other browser signed in as you was signed out.",
+    "files": [
+      "src/install/account-mail.ts"
+    ]
+  },
   "zbs2mm9o": {
     "message": "That conversation doesn't exist any more.",
     "files": [
@@ -4764,6 +4965,13 @@
     "message": "The editor was created, but it hasn't answered at https://{editor} yet. Its address and certificate can take a few more minutes: choose Check in a while. Nothing needs creating again.",
     "files": [
       "src/hosting/service.ts"
+    ]
+  },
+  "zlgv9hpb": {
+    "message": "That password isn't right. Check it and try again.",
+    "description": "Sign-in refused for the owner who has no e-mail yet, who signs in with a password alone.",
+    "files": [
+      "../server/src/accounts-routes.ts"
     ]
   },
   "zlnh8qpv": {

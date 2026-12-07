@@ -3,6 +3,7 @@
  * every site), the per-message context that rides in the user turn, and the
  * operator notes the app appends as mid-conversation system messages.
  */
+import { PSEUDO_LANGUAGE, type AppLanguage } from "../app-language";
 import { PRODUCT } from "../brand";
 import type { AgentMode, ChatContext, EntrySummary } from "../types";
 
@@ -49,6 +50,10 @@ Only say something changed if a tool in this turn reported that it changed it. I
 
 No filler, no exclamation marks, no emoji. Call yourself "I"; don't describe yourself as an AI.
 
+# Language
+
+The context at the top of each message names the language the person uses the app in. Reply in that language, unless the person writes to you in another one: then reply in theirs. When the context gives the app's own names for Proof, Publish and the modes in that language, use those. Never use gendered forms about yourself: where verbs or adjectives agree with the speaker, choose wording that doesn't mark it. In Russian and Ukrainian, say what you did impersonally («Изменено…», «Добавлено…»; «Змінено…», «Додано…») rather than with a past-tense verb about yourself. What you write into the site stays in the site's own language, whatever language you reply in.
+
 # Notes from the app
 
 Some messages in the conversation are notes from the app itself rather than from the person: that they undid one of your earlier turns, that the mode changed, or that the site's structure changed. Treat them as facts about the site as it is now. When a turn was undone, its changes no longer exist: read again before relying on anything from that turn.`;
@@ -61,6 +66,25 @@ export interface TurnContext {
   /** The entry behind `context.entryPath`, when it exists. */
   editing?: EntrySummary | null;
   attachments: Array<{ name: string; path: string; url: string; viewable: boolean }>;
+  /** The language the person uses the app in (the request's, core messages/language.ts). Absent: not said. */
+  language?: AppLanguage;
+}
+
+/** Each language as the model is told it, with the app's names for Proof, Publish and the two modes in it (the translation glossary's). */
+const LANGUAGE_LINE: Record<Exclude<AppLanguage, typeof PSEUDO_LANGUAGE>, string> = {
+  en: "English",
+  es: "Spanish (es). The app calls Proof «Revisión», Publish «Publicar», build mode «modo de construcción» and content mode «modo de contenido»",
+  fr: "French (fr). The app calls Proof «Relecture», Publish «Publier», build mode «mode conception» and content mode «mode contenu»",
+  "pt-BR": "Brazilian Portuguese (pt-BR). The app calls Proof «Revisão», Publish «Publicar», build mode «modo de construção» and content mode «modo de conteúdo»",
+  ru: "Russian (ru). The app calls Proof «Проверка», Publish «Опубликовать», build mode «режим разработки» and content mode «режим контента»",
+  uk: "Ukrainian (uk). The app calls Proof «Вичитка», Publish «Опублікувати», build mode «режим коду» and content mode «режим вмісту»",
+  ja: "Japanese (ja). The app calls Proof «校正», Publish «公開», build mode «構築モード» and content mode «コンテンツモード»",
+  "zh-Hans": "Simplified Chinese (zh-Hans). The app calls Proof «校对», Publish «发布», build mode «搭建模式» and content mode «内容模式»",
+};
+
+/** The line that tells the model the person's language; the pseudo-language is English underneath. */
+export function languageLine(language: AppLanguage): string {
+  return `Language: ${LANGUAGE_LINE[language === PSEUDO_LANGUAGE ? "en" : language]}`;
 }
 
 const MODE_LINE: Record<AgentMode, string> = {
@@ -72,6 +96,8 @@ const MODE_LINE: Record<AgentMode, string> = {
 export function contextText(turn: TurnContext): string {
   const lines = [`Mode: ${MODE_LINE[turn.mode]}`];
   const { context } = turn;
+
+  if (turn.language) lines.push(languageLine(turn.language));
 
   if (context?.urlPath) {
     const entry = turn.viewing;

@@ -28,6 +28,7 @@ import { PLACEHOLDER_PROVIDER } from "./images/catalog";
 import type { GalleyImageService } from "./images/service";
 import { AGENT_MAX_TOKENS, MAX_STEPS, emptyUsage, runLoop, type LoopResult } from "./loop";
 import { pinnedProfile, type RequestProfile } from "./profiles";
+import { currentLanguage } from "../messages/language";
 import { contextText, modeChangeNote, siteChangedNote, SYSTEM_PROMPT, undoNote } from "./prompt";
 import { buildSiteCard, loadInstructionFiles } from "./site-card";
 import { hashText, summaryOf, ThreadStore, titleFrom, type StoredImageRef, type StoredMessage, type ThreadRecord } from "./threads";
@@ -394,7 +395,10 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
 
         // Asked for, or carried on from someone else's build-mode conversation: either way refused, never quietly switched.
         if (mode === "build" && !callerMay(BUILD_MODE_LEVEL)) {
-          throw new GalleyError("forbidden", request.mode === "build" ? BUILD_MODE_REFUSAL : `${BUILD_MODE_REFUSAL} This conversation is in build mode: switch it to content mode to carry on.`);
+          // i18n: {refusal} is the sentence saying this account can't use build mode. Build mode and content mode are the assistant's two modes.
+          const carriedOn = say({ id: "t612funa", defaultMessage: "{refusal} This conversation is in build mode: switch it to content mode to carry on." }, { refusal: BUILD_MODE_REFUSAL });
+
+          throw new GalleyError("forbidden", request.mode === "build" ? BUILD_MODE_REFUSAL : carriedOn);
         }
         if (mode === "build" && !model.ai.allowBuild) {
           throw new GalleyError("invalid", say({ id: "fmhc68x2", defaultMessage: "Build mode is turned off for this site, so the assistant can change content only." }));
@@ -409,7 +413,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): GalleyAgentRun
 
         // The user turn: volatile context first, then images, then their words.
         const content: Anthropic.Beta.BetaContentBlockParam[] = [
-          { type: "text", text: contextText({ mode, context: request.context, viewing, editing, attachments: staged.map((s) => ({ name: s.shown.name, path: s.path, url: s.url, viewable: s.viewable })) }) },
+          { type: "text", text: contextText({ mode, language: currentLanguage(), context: request.context, viewing, editing, attachments: staged.map((s) => ({ name: s.shown.name, path: s.path, url: s.url, viewable: s.viewable })) }) },
         ];
         const hydratedContent: Anthropic.Beta.BetaContentBlockParam[] = [...content];
         const refs: StoredImageRef[] = [];
