@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BlockType, Field } from "@galley/core/types";
-import { blocksFields, fieldSummary, groupBlocks, humanize, optionFields, optionValue, parseSectionKey, positionWords, searchBlocks, sectionEvidence, sectionKey, sectionLists, shownText } from "@/features/builder/model";
+import { PICK_A_SECTION, SECTION_ADDED, blocksFields, fieldSummary, groupBlocks, humanize, optionFields, optionValue, parseSectionKey, positionOf, searchBlocks, sectionEvidence, sectionKey, sectionLists, shownText } from "@/features/builder/model";
+import { currentIntl } from "@/lib/intl";
 
 const f = (key: string, type: Field["type"], extra: Partial<Field> = {}): Field => ({ key, label: humanize(key), type, required: false, source: "schema", ...extra });
 const block = (type: string, label: string, fields: Field[] = [], extra: Partial<BlockType> = {}): BlockType => ({ type, label, fields, count: 1, ...extra });
@@ -107,9 +108,21 @@ describe("the palette", () => {
   });
 
   it("says where a new section goes", () => {
-    expect(positionWords([], 0)).toBe("on this page");
-    expect(positionWords(["Hero", "FAQ"], 0)).toBe("at the top of the page");
-    expect(positionWords(["Hero", "FAQ"], 1)).toBe("after “Hero”");
-    expect(positionWords(["Hero", "FAQ"], 2)).toBe("at the end of the page");
+    expect(positionOf([], 0)).toEqual({ place: "empty", after: "" });
+    expect(positionOf(["Hero", "FAQ"], 0)).toEqual({ place: "top", after: "" });
+    expect(positionOf(["Hero", "FAQ"], 1)).toEqual({ place: "after", after: "Hero" });
+    expect(positionOf(["Hero", "FAQ"], 2)).toEqual({ place: "end", after: "" });
+  });
+
+  it("says the place in the sentences that use it", () => {
+    const added = (labels: string[], index: number) => currentIntl().formatMessage(SECTION_ADDED, { name: "Film", ...positionOf(labels, index) });
+    expect(added([], 0)).toBe("Film added on this page. It’s waiting in Proof.");
+    expect(added(["Hero", "FAQ"], 0)).toBe("Film added at the top of the page. It’s waiting in Proof.");
+    expect(added(["Hero", "FAQ"], 1)).toBe("Film added after “Hero”. It’s waiting in Proof.");
+    expect(added(["Hero", "FAQ"], 2)).toBe("Film added at the end of the page. It’s waiting in Proof.");
+    const pick = (labels: string[], index: number) =>
+      ([] as unknown[]).concat(currentIntl().formatMessage(PICK_A_SECTION, { ...positionOf(labels, index), strong: (chunks: unknown[]) => `<strong>${chunks.join("")}</strong>` })).join("");
+    expect(pick(["Hero", "FAQ"], 1)).toBe("Pick a section to add <strong>after “Hero”</strong>.");
+    expect(pick([], 0)).toBe("Pick a section to add <strong>on this page</strong>.");
   });
 });

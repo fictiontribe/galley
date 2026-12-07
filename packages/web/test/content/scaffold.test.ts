@@ -177,7 +177,13 @@ describe("what a new section starts with", () => {
         { path: ["poster"], label: "Poster", from: { kind: "page" } },
         { path: ["download"], label: "Download", from: { kind: "declared" } },
       ]),
-    ).toBe("The new Film section starts with the video and the poster from another Film section on this page and the download from the site’s own example. Change them in the form.");
+    ).toBe("The new Film section starts with the video and poster from another Film section on this page and the download from the site’s own example. Change them in the form.");
+    expect(
+      borrowedNote("Film", [
+        { path: ["video"], label: "Video", from: { kind: "declared" } },
+        { path: ["poster"], label: "Poster", from: { kind: "declared" } },
+      ]),
+    ).toBe("The new Film section starts with the video and poster from the site’s own example. Change them in the form.");
     expect(borrowedNote("Film", [])).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from "react";
+import { useIntl } from "react-intl";
 import { useShallow } from "zustand/react/shallow";
 import type { Field, FieldPath } from "@galley/core/types";
-import { count } from "@/lib/format";
 import { ProofMark } from "@/ui";
 import { useForm, useFormState } from "../form/context";
 import { getAt, isObject, pathKey } from "../form/paths";
@@ -29,17 +29,20 @@ function altFor(image: Field, fields: readonly Field[]): Field | undefined {
 }
 
 function OtherFields({ fields, basePath, showKeys }: { fields: Field[]; basePath: FieldPath; showKeys?: boolean }) {
+  const intl = useIntl();
   const [open, setOpen] = useState(false);
   return (
     <section className="app-other">
       <button type="button" className="app-other__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <ProofMark kind="chevron" className={open ? undefined : "app-card__chevron--closed"} />
-        Other fields
-        <span className="g-hint">{count(fields.length, "field")}</span>
+        {/* i18n: Folding heading in the form over the keys in an entry's file that the site's config doesn't describe. */ intl.formatMessage({ id: "ts6sg3lr", defaultMessage: "Other fields" })}
+        <span className="g-hint">{/* i18n: Beside “Other fields” in the form: how many there are. */ intl.formatMessage({ id: "zv37g5mp", defaultMessage: "{count, plural, one {# field} other {# fields}}" }, { count: fields.length })}</span>
       </button>
       {open ? (
         <div className="app-other__body">
-          <p className="g-hint app-other__note">These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them.</p>
+          <p className="g-hint app-other__note">
+            {/* i18n: Under “Other fields” in the form, once opened. */ intl.formatMessage({ id: "j8jlne4i", defaultMessage: "These are in the file, but the site doesn’t describe them, so they get plain controls. They’re kept exactly as they are unless you change them." })}
+          </p>
           {fields.map((field) => (
             <FieldControl key={field.key} field={field} path={[...basePath, field.key]} showKey={showKeys && keyAddsToLabel(field.key, field.label)} />
           ))}

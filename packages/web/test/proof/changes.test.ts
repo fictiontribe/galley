@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Collection, FileChange, PublishResult } from "@galley/core/types";
-import { bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
+import { GROUP_LABELS, bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
 import { publishOutcome, savesHereOnly, sendOutcome } from "../../src/features/proof/publishOutcome";
 
 const change = (patch: Partial<FileChange> & Pick<FileChange, "path" | "kind">): FileChange => ({ status: "modified", binary: false, additions: 1, deletions: 1, summary: "", ...patch });
@@ -16,7 +16,7 @@ describe("grouping changes", () => {
 
   it("groups content, media, then code & settings, titles A–Z", () => {
     const groups = groupChanges(files);
-    expect(groups.map((group) => group.label)).toEqual(["Content", "Media", "Code & settings"]);
+    expect(groups.map((group) => GROUP_LABELS[group.id].defaultMessage)).toEqual(["Content", "Media", "Code & settings"]);
     expect(groups[0]?.files.map((file) => titleOf(file))).toEqual(["About", "Home page"]);
     expect(orderedPaths(groups)).toEqual(["src/content/pages/about.md", "src/content/pages/index.md", "public/images/hero.webp", "galley.config.json", "src/styles/tokens.css"]);
   });
@@ -192,6 +192,17 @@ describe("publish outcomes", () => {
 
   it("a site with no host keeps versions here, and says so", () => {
     expect(publishOutcome({ ...base, pushed: false }, commit)).toMatchObject({ kind: "saved-local", tone: "success" });
+  });
+
+  it("drops “they stay here” once the site is online, and nothing else", () => {
+    const files = ["a.md", "b.md"];
+    expect(publishOutcome({ ...base, files, pushed: false }, commit)).toMatchObject({
+      kind: "saved-local",
+      title: "Published on this computer",
+      body: "2 changes are saved as a new version. This site isn’t set up to send versions to a host, so they stay here.",
+    });
+    expect(publishOutcome({ ...base, files, pushed: false }, { ...commit, online: true })).toMatchObject({ kind: "saved-local", title: "Published", body: "2 changes are saved as a new version." });
+    expect(publishOutcome({ ...base, files }, { ...commit, online: true })).toMatchObject({ kind: "published", title: "Published" });
   });
 
   it("review requested, with its link", () => {

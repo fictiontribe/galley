@@ -28,7 +28,6 @@ src/features/editor
 src/features/i18n
 src/features/import
 src/features/plugins
-src/features/proof/ProofScreen.tsx
 src/features/seo
 src/features/sites
 src/features/themes
@@ -72,3 +71,10 @@ src/lib/upload.ts
 # pendingSummary's English ("1 field edited") as its {summary} until proof/changes.ts moves.
 src/screens
 src/ui
+src/features/proof
+src/features/chat
+src/features/deploy
+src/features/preview
+src/features/builder
+src/features/content
+src/features/media

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import type { MediaItem } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/query";
@@ -8,7 +9,7 @@ import { MediaGrid } from "./MediaGrid";
 import { filterMedia, sortMedia, type MediaKind } from "./mediaPaths";
 import { UploadList, useFileDrop } from "./UploadList";
 import { useUploads } from "./useUploads";
-import { isStored, placeWords } from "./storage/useMediaStorage";
+import { isStored } from "./storage/useMediaStorage";
 import { notify } from "@/lib/stores/toasts";
 
 export interface MediaLibraryPaneProps {
@@ -30,6 +31,7 @@ export interface MediaLibraryPaneProps {
 
 /** Search, upload (button, drop, paste) and the grid — shared by the Media screen and the picker. */
 export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate, onGenerate, toolbar, unusedOnly, fileInput: screenInput, className }: MediaLibraryPaneProps) {
+  const intl = useIntl();
   const media = useQuery(keys.media(siteId), () => api("GET /api/sites/:siteId/media", { params: { siteId } }));
   const [query, setQuery] = useState("");
   const { tasks, upload, dismiss } = useUploads(siteId);
@@ -44,8 +46,21 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
     if (last) onSelect(last);
     // Say plainly where each file went once any went outside the site, or not where it would have.
     if (saved.some((item) => isStored(item) || item.placement)) {
-      const lines = saved.map((item) => item.placement ?? `${item.name} is in ${placeWords(item)}.`);
-      notify({ tone: "neutral", title: saved.length === 1 ? `${saved[0]!.name} uploaded` : `${saved.length} files uploaded`, body: lines.join(" ") });
+      const lines = saved.map(
+        (item) =>
+          item.placement ??
+          intl.formatMessage(
+            // i18n: Toast body after an upload, one per file. {name} is the file's name; {place} is where it is kept (Cloudflare Images is a product name; the bucket is the site's storage bucket; the site is its repository).
+            { id: "mwn9beez", defaultMessage: "{name} is in {place, select, images {Cloudflare Images} bucket {the bucket} other {the site}}." },
+            { name: item.name, place: item.location ?? "other" },
+          ),
+      );
+      notify({
+        tone: "neutral",
+        // i18n: Toast title after an upload. {count} is how many files; {name} is the file's name when there is one.
+        title: intl.formatMessage({ id: "npwjwnf5", defaultMessage: "{count, plural, =1 {{name} uploaded} other {# files uploaded}}" }, { count: saved.length, name: saved[0]?.name ?? "" }),
+        body: lines.join(" "),
+      });
     }
   };
   const { over, handlers } = useFileDrop((files) => void add(files));
@@ -61,21 +76,23 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       </div>
     );
   } else if (media.status === "error" && !media.data) {
-    body = <ErrorState title="Couldn’t load the media" error={media.error} onRetry={() => void media.refetch()} />;
+    body = <ErrorState title={/* i18n: Error in the media library when its list of files can't be loaded. */ intl.formatMessage({ id: "l8o8z2w7", defaultMessage: "Couldn’t load the media" })} error={media.error} onRetry={() => void media.refetch()} />;
   } else if (total === 0) {
     body = (
       <EmptyState
         compact
-        title="No images yet."
-        body="Drop images here, or describe one and the assistant will make it."
+        // i18n: Heading of the media library when the site has no files yet.
+        title={intl.formatMessage({ id: "w9864fjs", defaultMessage: "No images yet." })}
+        // i18n: Under “No images yet.” in the media library.
+        body={intl.formatMessage({ id: "k98qhyhx", defaultMessage: "Drop images here, or describe one and the assistant will make it." })}
         actions={
           <>
             <Button variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
-              Upload
+              {/* i18n: Button in the empty media library that opens the file chooser. Short. */ intl.formatMessage({ id: "apjm7pg7", defaultMessage: "Upload" })}
             </Button>
             {onGenerate ? (
               <Button variant="quiet" onClick={onGenerate}>
-                Generate
+                {/* i18n: Button in the empty media library that opens Generate an image. Short. */ intl.formatMessage({ id: "fdq2e1q3", defaultMessage: "Generate" })}
               </Button>
             ) : null}
           </>
@@ -83,11 +100,35 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       />
     );
   } else if (items.length === 0 && unusedOnly) {
-    body = <EmptyState compact title="Every file in the bucket is used on a page." body="Files no page uses show here, so they can be removed." />;
+    body = (
+      <EmptyState
+        compact
+        // i18n: Media library, when Not used on any page is ticked and every stored file is used.
+        title={intl.formatMessage({ id: "tbnbdvkf", defaultMessage: "Every file in the bucket is used on a page." })}
+        // i18n: Under “Every file in the bucket is used on a page.”
+        body={intl.formatMessage({ id: "zpameoym", defaultMessage: "Files no page uses show here, so they can be removed." })}
+      />
+    );
   } else if (items.length === 0) {
-    body = <EmptyState compact title={query ? `Nothing in media matches “${query}”.` : "Nothing of this kind in media."} body="Try a shorter word, or show everything." actions={<Button variant="secondary" onClick={() => setQuery("")}>Clear search</Button>} />;
+    body = (
+      <EmptyState
+        compact
+        title={
+          query
+            ? /* i18n: Media library when a search finds nothing. {query} is what was typed. */ intl.formatMessage({ id: "wps5iaef", defaultMessage: "Nothing in media matches “{query}”." }, { query })
+            : /* i18n: Media library when no file is of the kind chosen (images, videos, documents). */ intl.formatMessage({ id: "uyl7dc4z", defaultMessage: "Nothing of this kind in media." })
+        }
+        // i18n: Under the heading when the media library finds nothing.
+        body={intl.formatMessage({ id: "fy3d3emt", defaultMessage: "Try a shorter word, or show everything." })}
+        actions={
+          <Button variant="secondary" onClick={() => setQuery("")}>
+            {/* i18n: Button that empties the media library's search box. */ intl.formatMessage({ id: "tz31ike8", defaultMessage: "Clear search" })}
+          </Button>
+        }
+      />
+    );
   } else {
-    body = <MediaGrid siteId={siteId} items={items} selected={selected} onSelect={onSelect} onActivate={onActivate} label="Media" />;
+    body = <MediaGrid siteId={siteId} items={items} selected={selected} onSelect={onSelect} onActivate={onActivate} label={/* i18n: Screen reader name of the grid of files in the media library. */ intl.formatMessage({ id: "lwv5kgly", defaultMessage: "Media" })} />;
   }
 
   return (
@@ -95,7 +136,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       <div className="app-library__bar">
         <span className="app-library__search">
           <Icon name="search" />
-          <Input size="sm" type="search" value={query} placeholder="Search media…" aria-label="Search media" onChange={(event) => setQuery(event.target.value)} />
+          <Input size="sm" type="search" value={query} placeholder={/* i18n: Placeholder of the media library's search box. */ intl.formatMessage({ id: "c1sflt6r", defaultMessage: "Search media…" })} aria-label={/* i18n: Screen reader name of the media library's search box. */ intl.formatMessage({ id: "h4lo7zcd", defaultMessage: "Search media" })} onChange={(event) => setQuery(event.target.value)} />
         </span>
         {toolbar}
         <span className="g-toolbar__spacer" />
@@ -115,7 +156,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
         />
         {screenInput ? null : (
           <Button size="sm" variant="secondary" icon="upload" onClick={() => fileInput.current?.click()}>
-            Upload
+            {/* i18n: Button beside the media library's search box that opens the file chooser. Short. */ intl.formatMessage({ id: "z3u9qv1c", defaultMessage: "Upload" })}
           </Button>
         )}
       </div>
@@ -128,7 +169,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       <div className="app-library__body">{body}</div>
       {over ? (
         <div className="app-library__drop" aria-hidden="true">
-          <span>Drop to add to media</span>
+          <span>{/* i18n: Shown over the media library while files are dragged over it. */ intl.formatMessage({ id: "wkqmfat0", defaultMessage: "Drop to add to media" })}</span>
         </div>
       ) : null}
     </div>

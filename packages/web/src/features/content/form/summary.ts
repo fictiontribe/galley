@@ -3,6 +3,7 @@
  * heading (or the nearest thing to one), as plain text.
  */
 import type { BlockType, Field, JsonValue } from "@galley/core/types";
+import { currentIntl } from "@/lib/intl";
 import { isObject } from "./paths";
 
 const HEADING_LIKE = [/^(heading|headline|title)$/i, /^(name|label|question)$/i, /^(quote|eyebrow|subheading|subtitle)$/i];
@@ -54,5 +55,5 @@ export function blockLabel(item: JsonValue | undefined, field: Field): string {
   const block = blockTypeOf(item, field);
   if (block) return block.label;
   const type = isObject(item) ? item[field.discriminator ?? "type"] : undefined;
-  return typeof type === "string" && type ? type : "Section";
+  return typeof type === "string" && type ? type : /* i18n: The label of a section whose type has no name, on its card in the form, in Arrange and in toasts. Short. */ currentIntl().formatMessage({ id: "u6k53gp7", defaultMessage: "Section" });
 }

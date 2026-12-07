@@ -11,9 +11,11 @@ afterEach(async () => {
 describe("the editor's Source tab", () => {
   it("names the file it shows", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    const [{ createElement, act }, { createRoot }, { SourceView }, { FormContext }] = await Promise.all([
+    const [{ createElement, act }, { createRoot }, { RawIntlProvider }, { currentIntl }, { SourceView }, { FormContext }] = await Promise.all([
       import("react"),
       import("react-dom/client"),
+      import("react-intl"),
+      import("../../src/lib/intl"),
       import("../../src/features/content/body/SourceView"),
       import("../../src/features/content/form/context"),
     ]);
@@ -23,7 +25,9 @@ describe("the editor's Source tab", () => {
     const none = () => undefined;
     const value = { store: {}, siteId: "caddow", entryPath: "src/content/pages/index.md", media: null, select: none, pickImage: async () => null, preview: none };
     await act(async () =>
-      root.render(createElement(FormContext.Provider, { value: value as never }, createElement(SourceView, { raw: "---\ntitle: Home\n---\n", format: "markdown" }))),
+      root.render(
+        createElement(RawIntlProvider, { value: currentIntl() }, createElement(FormContext.Provider, { value: value as never }, createElement(SourceView, { raw: "---\ntitle: Home\n---\n", format: "markdown" }))),
+      ),
     );
     unmount = async () => act(async () => root.unmount());
 

@@ -9,6 +9,7 @@
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
+import { useIntl } from "react-intl";
 import type { DataSourceOption, DataSourceSummary, PluginCatalog } from "@galley/core/api";
 import type { Field, JsonValue } from "@galley/core/types";
 import { api, errorShape, rawFileUrl } from "@/lib/api";
@@ -22,7 +23,7 @@ import { Button, Icon, IconButton, Input, ProofMark, Skeleton, Spinner, cx } fro
 import { useForm } from "../form/context";
 import { asText, useBinding } from "./binding";
 import { placeholderFor, type FieldProps } from "./common";
-import { goneLine, moveActive, pickImageSrc, PICK_DELAY_MS, PICK_LIMIT } from "./dataSource";
+import { goneLine, goneSentence, moveActive, pickImageSrc, PICK_DELAY_MS, PICK_LIMIT } from "./dataSource";
 import { FieldShell } from "./FieldShell";
 
 /** The site's catalogue, shared with every other screen that reads it. */
@@ -116,6 +117,7 @@ export interface DataSourcePickerProps {
 
 /** The picker itself: the chosen item as a card, or a search box with results under it. */
 export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFocus, compact, autoFocus, ariaLabel }: DataSourcePickerProps) {
+  const intl = useIntl();
   const { siteId } = useForm();
   const [editing, setEditing] = useState(!value);
   const [open, setOpen] = useState(false);
@@ -199,14 +201,19 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
           )}
           {gone ? (
             // In a list row there's only room for the fact; the field on its own also says what follows from it.
-            <span className="app-pick__gone" title={compact ? "The page leaves it out until you choose another." : undefined}>
+            <span
+              className="app-pick__gone"
+              title={compact ? /* i18n: Tooltip of “No longer in …” on a list row whose picked value its data source no longer has. */ intl.formatMessage({ id: "eomi33lj", defaultMessage: "The page leaves it out until you choose another." }) : undefined}
+            >
               <ProofMark kind="bang" />
-              {compact ? goneLine(source.label) : `${goneLine(source.label)}. The page leaves it out until you choose another.`}
+              {compact ? goneLine(source.label) : goneSentence(source.label)}
             </span>
           ) : item?.detail ? (
             <span className="app-pick__detail">{item.detail}</span>
           ) : lookupError ? (
-            <span className="app-pick__detail">{`Couldn’t check it just now: ${errorShape(lookupError).message}`}</span>
+            <span className="app-pick__detail">
+              {/* i18n: Under a picked value when its data source couldn't be asked about it. {reason} is the server's reason. */ intl.formatMessage({ id: "nxqbv7r1", defaultMessage: "Couldn’t check it just now: {reason}" }, { reason: errorShape(lookupError).message })}
+            </span>
           ) : null}
           {item && item.title !== value && !compact ? <span className="app-pick__value">{value}</span> : null}
         </span>
@@ -215,7 +222,8 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
             ref={change}
             size="sm"
             variant="secondary"
-            aria-label={`Change ${lower}, now “${title}”`}
+            // i18n: Screen reader name of the Change button on a picked value. {noun} is the field's name from the site's config, in lower case, such as “product”; {title} is the value now chosen.
+            aria-label={intl.formatMessage({ id: "chxvh012", defaultMessage: "Change {noun}, now “{title}”" }, { noun: lower, title })}
             onClick={() => {
               setEditing(true);
               setOpen(true);
@@ -223,9 +231,16 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
               requestAnimationFrame(() => input.current?.focus());
             }}
           >
-            Change
+            {/* i18n: Button on a picked value from a data source: pick another. Short. */ intl.formatMessage({ id: "lb6jijmd", defaultMessage: "Change" })}
           </Button>
-          {compact ? null : <IconButton icon="close" label={`Clear ${lower}`} onClick={() => onChange(undefined)} />}
+          {compact ? null : (
+            <IconButton
+              icon="close"
+              // i18n: Button on a picked value (tooltip and screen reader name): empty the field. {noun} is the field's name from the site's config, in lower case, such as “product”.
+              label={intl.formatMessage({ id: "wcq01etp", defaultMessage: "Clear {noun}" }, { noun: lower })}
+              onClick={() => onChange(undefined)}
+            />
+          )}
         </span>
       </div>
     );
@@ -249,7 +264,8 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder={`Search ${source.label.toLowerCase()}…`}
+          // i18n: Placeholder of the search box of a field that picks from a data source. {source} is the source's name from the plugin, in lower case, such as “products in the shop”.
+          placeholder={intl.formatMessage({ id: "hrnwee8i", defaultMessage: "Search {source}…" }, { source: source.label.toLowerCase() })}
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
@@ -267,7 +283,7 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
         />
         {value ? (
           <Button size="sm" variant="quiet" onMouseDown={(event) => event.preventDefault()} onClick={stopEditing}>
-            Keep current
+            {/* i18n: Button beside the search box of a field that picks from a data source: keep the value already chosen. Short. */ intl.formatMessage({ id: "mdvac348", defaultMessage: "Keep current" })}
           </Button>
         ) : null}
       </span>
@@ -290,23 +306,27 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
                 <span className="app-pick__title">{option.title}</span>
                 {option.detail ? <span className="app-pick__detail">{option.detail}</span> : null}
               </span>
-              {option.value === value ? <Icon name="check" className="app-pick__mark" label="Chosen now" /> : null}
+              {option.value === value ? <Icon name="check" className="app-pick__mark" label={/* i18n: Screen reader text of the check mark on the search result that is the field's value now. */ intl.formatMessage({ id: "jqq8ptoc", defaultMessage: "Chosen now" })} /> : null}
             </li>
           ))}
         </ul>
         <p className="app-pick__status" role="status">
           {results.loading ? (
             <>
-              <Spinner label="Searching" /> Searching…
+              <Spinner label={/* i18n: Screen reader text of the spinner while a data source is searched. */ intl.formatMessage({ id: "i6pj44x6", defaultMessage: "Searching" })} /> {/* i18n: Under the search box of a field that picks from a data source, while it searches. */ intl.formatMessage({ id: "n60lrpir", defaultMessage: "Searching…" })}
             </>
           ) : results.error ? (
             results.error
           ) : results.items.length === 0 ? (
-            typed ? `Nothing in ${source.label.toLowerCase()} matches “${typed}”.` : `${source.label} has nothing to offer yet.`
+            typed ? (
+              /* i18n: When a search of a data source finds nothing. {source} is the source's name from the plugin, in lower case, such as “products in the shop”; {typed} is what the person typed. */ intl.formatMessage({ id: "lg0gq3r6", defaultMessage: "Nothing in {source} matches “{typed}”." }, { source: source.label.toLowerCase(), typed })
+            ) : (
+              /* i18n: When a data source has no items at all. {source} is the source's name from the plugin, such as “Products in the shop”. */ intl.formatMessage({ id: "pw0ct90y", defaultMessage: "{source} has nothing to offer yet." }, { source: source.label })
+            )
           ) : results.items.length >= PICK_LIMIT ? (
-            `Showing the first ${PICK_LIMIT}. Type more to narrow it down.`
+            /* i18n: Under a data source's search results when there may be more. {count} is how many are shown. */ intl.formatMessage({ id: "xu7loqhz", defaultMessage: "Showing the first {count}. Type more to narrow it down." }, { count: PICK_LIMIT })
           ) : (
-            <span className="g-sr">{`${results.items.length} ${results.items.length === 1 ? "result" : "results"}`}</span>
+            <span className="g-sr">{/* i18n: Read by screen readers: how many results a search of a data source found. */ intl.formatMessage({ id: "zded0izf", defaultMessage: "{count, plural, one {# result} other {# results}}" }, { count: results.items.length })}</span>
           )}
         </p>
       </div>
@@ -316,12 +336,15 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
 
 /** The note a field shows when the plugin behind its choices is off. */
 export function DataSourceOffNote({ sourceId }: { sourceId: string }) {
+  const intl = useIntl();
   const { siteId } = useForm();
   return (
     <>
       {/* The source's own id is the one name known while its plugin is off; it rides along for whoever sets plugins up. */}
-      <span title={`Data source: ${sourceId}`}>Its choices come from a plugin that’s switched off here, so type the value. </span>
-      <Link to={`/plugins?site=${encodeURIComponent(siteId)}`}>Open Plugins</Link>
+      <span title={/* i18n: Tooltip of the note under a field whose data source's plugin is off. {id} is the source's id, such as shop.products. */ intl.formatMessage({ id: "oohapke6", defaultMessage: "Data source: {id}" }, { id: sourceId })}>
+        {/* i18n: Under a field whose choices come from a plugin that is switched off; the field is a plain text box meanwhile. Open Plugins follows. */ intl.formatMessage({ id: "h0wvz5mu", defaultMessage: "Its choices come from a plugin that’s switched off here, so type the value." })}{" "}
+      </span>
+      <Link to={`/plugins?site=${encodeURIComponent(siteId)}`}>{/* i18n: Link under a field whose data source's plugin is off; it opens the Plugins screen. Short. */ intl.formatMessage({ id: "diegwlg9", defaultMessage: "Open Plugins" })}</Link>
     </>
   );
 }
