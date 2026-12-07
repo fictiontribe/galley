@@ -6,14 +6,34 @@
 //
 //   node scripts/i18n/check-web-bundle.mjs [<dist dir>] [--catalogs <dir>] [--web-catalogs <dir>]
 //
-// A piece is the longest run of a message without quotes, backslashes or ICU syntax, at least 12 characters long;
-// \uXXXX escapes in the bundle are read as the characters they stand for.
+// A piece is the longest run of a message's own text (ICU syntax aside) without quotes or backslashes, at least 12
+// characters long; \uXXXX escapes in the bundle are read as the characters they stand for.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { TYPE, parse } from "@formatjs/icu-messageformat-parser";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MIN = 12;
+
+/** A message's literal text, plural and select branches included, each run on a line of its own; nothing for one that doesn't parse. */
+function textOf(message) {
+  const runs = [];
+  const walk = (elements) => {
+    for (const element of elements) {
+      if (element.type === TYPE.literal) runs.push(element.value);
+      else if (element.type === TYPE.plural || element.type === TYPE.select) for (const option of Object.values(element.options)) walk(option.value);
+      else if (element.type === TYPE.tag) walk(element.children);
+      else runs.push("\n");
+    }
+  };
+  try {
+    walk(parse(message));
+  } catch {
+    return "";
+  }
+  return runs.join("").split("\n").reduce((longest, run) => (run.length > longest.length ? run : longest), "");
+}
 
 const englishOf = (folder) => (existsSync(join(folder, "en.json")) ? JSON.parse(readFileSync(join(folder, "en.json"), "utf8")) : {});
 
@@ -26,7 +46,9 @@ export function serverPieces(folder, webFolder) {
     for (const [id, entry] of Object.entries(JSON.parse(readFileSync(join(folder, name), "utf8")))) {
       const message = typeof entry === "string" ? entry : entry?.message;
       if (typeof message !== "string" || shared.has(english[id]?.message)) continue;
-      const piece = message.split(/['"\\{}#<>]/).reduce((longest, part) => (part.trim().length > longest.length ? part.trim() : longest), "");
+      const piece = textOf(message)
+        .split(/['"\\#<>]/)
+        .reduce((longest, part) => (part.trim().length > longest.length ? part.trim() : longest), "");
       if (piece.length >= MIN) pieces.set(piece, `${name.slice(0, -".json".length)} ${id}`);
     }
   }
