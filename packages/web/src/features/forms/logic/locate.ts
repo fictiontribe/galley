@@ -73,8 +73,11 @@ export function isKitFile(collection: Collection): boolean {
   return collection.kind === "data" && /(^|\/)scripts\.json$/.test(collection.path);
 }
 
-/** What a person calls a file of this collection: "form", "scripts setup", else "page". */
-export function fileNoun(model: SiteModel | null | undefined, collectionId: string): string {
+/**
+ * What a file of this collection is: "form", "scripts setup", else "page". A key, not words: ConflictNotice
+ * (features/content) says a whole sentence for each.
+ */
+export function fileNoun(model: SiteModel | null | undefined, collectionId: string): "form" | "scripts setup" | "page" {
   const collection = model?.collections.find((candidate) => candidate.id === collectionId);
   if (collection && (collection.kit === "forms" || collection === formsCollection(model))) return "form";
   if (collection && (collection.kit === "scripts" || collection === scriptsFile(model))) return "scripts setup";

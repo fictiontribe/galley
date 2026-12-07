@@ -1,4 +1,5 @@
 import { useMemo, useRef, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import type { FormAction } from "@galley/core/kit";
 import { useFormValue } from "@/features/content/form/context";
 import { insertOp } from "@/features/content/form/ops";
@@ -25,7 +26,8 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
   const allowBuild = useAllowBuild();
   const byOthers = useBuildByOthers();
   const card = useRef<HTMLElement>(null);
-  const kind = actionKind(action.type);
+  const intl = useIntl();
+  const name = intl.formatMessage(actionKind(action.type).label);
   const onKey = (event: KeyboardEvent) => {
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
     event.preventDefault();
@@ -40,12 +42,12 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
         </span>
         <span className="kit-action__number">{index + 1}</span>
         <span id={`action-${index}`} className="kit-action__name">
-          {kind.label}
+          {name}
         </span>
         <span className="kit-dest__tools">
-          <ToolButton icon="arrow-up" label={`Move “${kind.label}” up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
-          <ToolButton icon="arrow-down" label={`Move “${kind.label}” down`} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
-          <IconButton icon="trash" label={`Remove “${kind.label}”`} onClick={() => onRemove(index)} />
+          <ToolButton icon="arrow-up" label={`Move “${name}” up`} disabled={index === 0} onClick={() => onMove(index, index - 1)} />
+          <ToolButton icon="arrow-down" label={`Move “${name}” down`} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} />
+          <IconButton icon="trash" label={`Remove “${name}”`} onClick={() => onRemove(index)} />
         </span>
       </header>
       <div className="g-block__body kit-action__body">
@@ -57,6 +59,7 @@ function ActionCard({ siteId, index, total, action, drag, onMove, onRemove }: { 
 
 /** "After sending": the steps that run once a submission succeeds, in order, with a live preview of the thank-you. */
 export function AfterSending({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const form = useFormDoc();
   const edits = useEdits();
   const allowBuild = useAllowBuild();
@@ -74,7 +77,7 @@ export function AfterSending({ siteId }: { siteId: string }) {
   const remove = (index: number) => {
     const plan = planRemove(PATH, list, index);
     if (!plan) return;
-    const label = actions[index] ? actionKind(actions[index].type).label : "Step";
+    const label = actions[index] ? intl.formatMessage(actionKind(actions[index].type).label) : "Step";
     edits.apply(...plan.ops);
     notify({ tone: "neutral", title: `“${label}” removed`, action: { label: "Undo", onClick: () => edits.apply(...plan.undo) }, duration: 10000 });
   };
@@ -89,7 +92,7 @@ export function AfterSending({ siteId }: { siteId: string }) {
   };
   const items: MenuItem[] = ACTION_KINDS.map((kind) => {
     const available = canAdd(actions, kind.type, allowBuild, byOthers ? CODE_BY_OTHERS : undefined);
-    return { id: kind.type, label: kind.label, hint: available.ok ? kind.description : available.reason, disabled: !available.ok, onSelect: () => add(kind.type) };
+    return { id: kind.type, label: intl.formatMessage(kind.label), hint: available.ok ? intl.formatMessage(kind.description) : available.reason, disabled: !available.ok, onSelect: () => add(kind.type) };
   });
   const answers = useMemo(() => sampleAnswers(form.fields), [form.fields]);
   const notes = actionNotes(actions);

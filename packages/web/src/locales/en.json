@@ -13,6 +13,20 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "a4kt3o0t": {
+    "message": "Record a conversion",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. A conversion is a sent form counted by the site's analytics. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "a4oxt1bi": {
+    "message": "Text",
+    "description": "Form builder: a layout item (not a field), in the palette, the ＋ menu between fields and over its settings: a line of explanation inside the form, not a field. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "a5h9w7rd": {
     "message": "Inbox",
     "description": "Heading of the Inbox, where form submissions arrive.",
@@ -25,6 +39,13 @@
     "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "a6r6r6ke": {
+    "message": "{stop, select, no {Check the {setting} — it usually looks like {sample}} other {Check the {setting} — it usually looks like {sample}.}}",
+    "description": "Under a setting that doesn't look right, for a form destination (Forms) or a script (Scripts). {setting} is the setting's name, such as “Hub ID”; {sample} is a sample value, such as 12345678 or G-XXXXXXX. {stop} is yes when the sentence needs a full stop after the sample, no when the sample already ends in one (or in “…”).",
+    "files": [
+      "src/features/forms/logic/settings.ts"
     ]
   },
   "a7zao9y2": {
@@ -97,6 +118,20 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "b1ottokn": {
+    "message": "Filled from {source, select, query {the page address} utm {the campaign link} referrer {the page the visitor came from} page_url {the page address} page_title {the page title} cookie {a cookie} other {the page}}{detail, select, key { ({name})} touch { ({touch, select, first {first visit} other {latest visit}})} both { ({name}, {touch, select, first {first visit} other {latest visit}})} other {}}",
+    "description": "Form builder and Test run: how a hidden field gets its value on the page. {source} says where from: query (the page address's ?parameters), utm (the campaign link), referrer, page_url, page_title, cookie, or other. {detail} says what follows in brackets: key (the parameter or cookie's {name}, such as utm_source), touch (whether the campaign link of the visitor's first or latest visit counts), both, or none.",
+    "files": [
+      "src/features/forms/logic/tracking.ts"
+    ]
+  },
+  "b58lwwfr": {
+    "message": "{count, plural, one {an answer passed to a page} other {# answers passed to a page}}",
+    "description": "Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”. Where your language's “one” form also covers 21, 31…, write # there.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
   "b61n0tpm": {
     "message": "The site’s own addresses: <code>{addresses}</code>.",
     "description": "Capture settings dialog, Who can send: the site's own addresses, which may always send. {addresses} is a list of web addresses joined by commas, shown in code type.",
@@ -125,6 +160,20 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "bdpkngdj": {
+    "message": "An agreement with its own text",
+    "description": "Form builder palette: what the “Consent” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "beek2pmp": {
+    "message": "Check the {setting}.",
+    "description": "Under a setting that doesn't look right, for a form destination (Forms) or a script (Scripts). {setting} is the setting's name, such as “Hub ID”.",
+    "files": [
+      "src/features/forms/logic/settings.ts"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
@@ -137,6 +186,13 @@
     "description": "Inbox: a test submission went through.",
     "files": [
       "src/features/inbox/data.ts"
+    ]
+  },
+  "bp0tur4y": {
+    "message": "A day from a calendar",
+    "description": "Form builder palette: what the “Date” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "brsrayr2": {
@@ -158,6 +214,13 @@
     "description": "Inbox, Sent on: the destination that posts each submission to an address of the team's choosing.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "bshfovs9": {
+    "message": "Tells your analytics the form was sent",
+    "description": "Forms, After sending: under “Record a conversion” in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "btfl56r3": {
@@ -216,6 +279,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "bz1dzcg1": {
+    "message": "Sends the visitor to another page",
+    "description": "Forms, After sending: under “Go to a page” in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "bze6410c": {
     "message": "Delete",
     "description": "Inbox: button on an opened submission that deletes it (Undo is offered). Short.",
@@ -258,6 +328,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "ccadzdgx": {
+    "message": "Digits only",
+    "description": "Form builder, a field's settings: a choice in “Must look like”. Short.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "cddpzu1g": {
     "message": "Use detected",
     "description": "Link-style button under a Site settings field: drop the change and use what was found in the site.",
@@ -265,11 +342,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cg6acumw": {
+    "message": "Replaces the form with a short message",
+    "description": "Forms, After sending: under “Show a thank-you message” in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "chgxspc0": {
     "message": "Media",
     "description": "Site settings section about where new images are kept.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "co3l8rg2": {
+    "message": "Notify another service",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "cpg0yncm": {
@@ -291,6 +382,13 @@
     "description": "Inbox: heading of an opened submission that has no answers to name it by.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "cxx0m0t9": {
+    "message": "A number, with an optional range",
+    "description": "Form builder palette: what the “Number” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "cz0zajwa": {
@@ -328,6 +426,13 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "d5szg8wm": {
+    "message": "shows when {name} isn’t {value}",
+    "description": "Form builder: under a field on the canvas, its “Show only when…” rule. {name} is another field's label; {value} is an answer to it. Lower case.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
+    ]
+  },
   "d5ynzq8r": {
     "message": "No spam.",
     "description": "Inbox: title of Spam (the list of caught submissions) when it is empty.",
@@ -349,6 +454,20 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "dbf292e5": {
+    "message": "custom check",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas: the answer must match a custom pattern (a regular expression). Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "de5k76ps": {
+    "message": "Contact",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
   "devav8gm": {
     "message": "Ask an owner to connect it.",
     "description": "After a sentence saying the assistant isn't connected, for someone who may not connect it. Owner is a role.",
@@ -363,11 +482,32 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "dqzjpe5r": {
+    "message": "Date",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a date. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "dvrgchu4": {
+    "message": "Phone",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a phone number. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "dwi4ruyn": {
     "message": "This editor’s default ({language})",
     "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "dwjnssb1": {
+    "message": "Consent",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a box the visitor ticks to agree to something, such as a privacy policy. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "dwnn480x": {
@@ -475,6 +615,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "ethwm61l": {
+    "message": "{list} or {value}",
+    "description": "Form builder: answers in a “Show only when…” rule, as in “shows when Size is small or medium or large”. {list} is the answers so far, {value} the next.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
+    ]
+  },
   "etvta9x2": {
     "message": "Secret saved",
     "description": "Toast after a forwarding secret was added in the Capture settings dialog.",
@@ -538,6 +685,13 @@
       "src/features/scripts/WhatLoadsWhere.tsx"
     ]
   },
+  "f4s0kqip": {
+    "message": "It’s on {first}, {second} and {third}.",
+    "description": "Forms, Use this form: the three pages a form already shows on. {first}, {second} and {third} are page names (Contact, Home page).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
+    ]
+  },
   "f4xyst78": {
     "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
     "description": "Under the Site settings heading.",
@@ -585,6 +739,13 @@
     "description": "Capture settings dialog: heading of the section of secret values a form's destinations can use.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "fd0nrzyz": {
+    "message": "Fixed value",
+    "description": "Forms, Test run: where a value comes from, in the table of what a destination would receive: a value sent with every submission (a destination's Fixed values). Short.",
+    "files": [
+      "src/features/forms/logic/payload.ts"
     ]
   },
   "fehe5ck4": {
@@ -699,6 +860,20 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "g5wpneut": {
+    "message": "Go to a page",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "g7vr111x": {
+    "message": "Heading",
+    "description": "Form builder: a layout item (not a field), in the palette, the ＋ menu between fields and over its settings: a sub-heading inside the form. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "g983ivvm": {
     "message": "Not sent on",
     "description": "Inbox: chip on a submission one of the form's other destinations didn't get. Short.",
@@ -720,11 +895,25 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "gdiabgbt": {
+    "message": "A link to a website",
+    "description": "Form builder palette: what the “Web address” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "geg3cmrv": {
     "message": "Couldn’t change the default language",
     "description": "Toast title when saving the hosted install's default language fails.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "ggm3jozp": {
+    "message": "Code that runs with the answers",
+    "description": "Forms, After sending: under “Run custom code” in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "giu2bt0s": {
@@ -734,11 +923,32 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "gj7ymc0j": {
+    "message": "Choice",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field where the visitor picks one of several options. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "gk592xiu": {
     "message": "Detect again",
     "description": "Button in Site settings: read the site's files again to work out its settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "gkt8rech": {
+    "message": "Work email, company and size, with campaign tracking.",
+    "description": "New form dialog: under “Demo request”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "gouuxy57": {
+    "message": "Sent with the answers, never shown — campaign codes, the page address",
+    "description": "Form builder palette: what the “Hidden / tracking” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "gpva2stf": {
@@ -769,6 +979,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "h1snm9j3": {
+    "message": "It’s on {page}.",
+    "description": "Forms, Use this form: the page a form already shows on. {page} is the page's name (Contact, Home page).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
+    ]
+  },
   "h6o7v5lj": {
     "message": "Tell Google tags about consent (Consent Mode)",
     "description": "Scripts, Consent: a switch. Consent Mode is Google's feature of that name.",
@@ -797,11 +1014,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "het9l9gh": {
+    "message": "With no steps, the form shows a short “Sent.” in its place.",
+    "description": "Forms, After sending: a note when the form has no steps after sending. “Sent.” is what the site's form then says to visitors, in the site's own words.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "heyxpjo8": {
     "message": "Refuse button",
     "description": "Scripts, Consent: the field for the words on the consent banner's button that refuses everything.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "hfloieyq": {
+    "message": "Inbox",
+    "description": "Forms: the built-in destination that keeps submissions in the app's Inbox, named on its card, the form list and the Test run. Short.",
+    "files": [
+      "src/features/forms/logic/providers.ts"
     ]
   },
   "hi2likng": {
@@ -837,6 +1068,13 @@
     "description": "Inbox: the page title a test submission says it was sent from; shows under \"Sent from\" when the submission is opened.",
     "files": [
       "src/features/inbox/data.ts"
+    ]
+  },
+  "hrmo5y6u": {
+    "message": "It’s on {first} and {second}.",
+    "description": "Forms, Use this form: the two pages a form already shows on. {first} and {second} are page names (Contact, Home page).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
     ]
   },
   "hs1u0glg": {
@@ -879,6 +1117,13 @@
     "description": "Inbox: chip on an opened test submission (one sent with Send a test submission). Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "hv9kig1n": {
+    "message": "{min, number}–{max, plural, one {# character} other {# characters}}",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas: how long the answer may be. {min} and {max} are numbers of characters. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
     ]
   },
   "hvc0lj8g": {
@@ -951,6 +1196,13 @@
       "src/features/inbox/ReachNote.tsx"
     ]
   },
+  "i840a9t2": {
+    "message": "us zip code",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas (a United States postal code), among others such as “work email only”. Lower case, as English writes it here.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "iavxkf6w": {
     "message": "Changes",
     "description": "Screen reader name of the list of changes on Proof (a noun).",
@@ -958,11 +1210,25 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "ibul4s6y": {
+    "message": "{first}, {second} and {third}",
+    "description": "Toast after removing a form field: the three kinds of thing that went with it: rules, mappings and answers passed to a page.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
   "icnzqcaf": {
     "message": "{count, plural, one {# needs attention} other {# need attention}}",
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "idbmgkkf": {
+    "message": "Letters and spaces only",
+    "description": "Form builder, a field's settings: a choice in “Must look like”. Short.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
     ]
   },
   "ifj3gkwo": {
@@ -1014,6 +1280,13 @@
       "src/features/inbox/InboxNavBadge.tsx"
     ]
   },
+  "ilh40347": {
+    "message": "A download that starts on its own may be cut short when the page changes. Offer it on the next page instead, or don’t start it on its own.",
+    "description": "Forms, After sending: a note under the steps when a download starts on its own and the form also goes to a page.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "imdlicm7": {
     "message": "Couldn’t delete",
     "description": "Toast title when deleting submissions failed.",
@@ -1047,6 +1320,13 @@
     "description": "Capture settings dialog: hint under Other addresses allowed to send. https://landing.example.com is a sample address: keep it.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "itcw93j9": {
+    "message": "Several lines, for messages",
+    "description": "Form builder palette: what the “Long text” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "iu80x8nm": {
@@ -1110,6 +1390,20 @@
     "description": "Inbox: a submission's row when it has no answers to show.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "jfk0pzrh": {
+    "message": "no links",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas (the answer may not contain web links), among others such as “work email only”. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "jga5tvyh": {
+    "message": "Text (layout)",
+    "description": "Form builder: the type of a line of explanation (the palette's layout “Text”, not a field), over its settings and read by screen readers. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "jl8sq8tr": {
@@ -1182,6 +1476,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "k3k0zg4s": {
+    "message": "Newsletter sign-up",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
   "k47gp2it": {
     "message": "Waits for the visitor’s first scroll, tap or key press. Best for chat and pop-ups.",
     "description": "Scripts: the line under \"When it loads\" when \"First interaction\" is chosen.",
@@ -1210,6 +1511,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "k9d08toa": {
+    "message": "This pattern can’t be read, so it won’t be checked. Check its brackets and backslashes.",
+    "description": "Form builder, a field's settings: under a custom pattern (a regular expression) that isn't valid.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "k9qq3zz0": {
     "message": "Submissions the spam checks catch land here, so you can rescue a real one.",
     "description": "Inbox: text of Spam (the list of caught submissions) when it is empty.",
@@ -1229,6 +1537,13 @@
     "description": "Inbox: button that sends a sample submission through the form's capture address.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kdwsbegb": {
+    "message": "Filled on the page",
+    "description": "Forms, Test run: where a hidden field's value comes from, in the table of what a destination would receive. Short.",
+    "files": [
+      "src/features/forms/logic/payload.ts"
     ]
   },
   "kdz8ofdm": {
@@ -1287,11 +1602,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ku1cxbh9": {
+    "message": "The thank-you shows first, then the page changes after {delay, plural, one {# second} other {# seconds}}.",
+    "description": "Forms, After sending: a note under the steps when the form shows a thank-you and also goes to a page. {delay} is how many seconds the page change waits.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "kvxvhx9u": {
     "message": ", script {position} of {total}. Alt and arrow keys move it.",
     "description": "Screen reader text after a script's name on the button that opens it: its place in the list, and how to move it. Starts with a comma, as it continues the name. {position} and {total} are numbers.",
     "files": [
       "src/features/scripts/ScriptRow.tsx"
+    ]
+  },
+  "kxd2k064": {
+    "message": "{max} or less",
+    "description": "Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
     ]
   },
   "l02b2clk": {
@@ -1420,11 +1749,39 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "lukwokws": {
+    "message": "digits only",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas, among others such as “work email only” and “up to 80 characters”. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "lur123ho": {
+    "message": "One kind of section on this site shows a form: “{section}”, which {fit, select, this {is made for this form} any {shows any form} other {is made for the “{form}” form}}.",
+    "description": "Forms, Use this form: when one section type on the site can show a form. {section} is the section type's name (Contact, Form). {fit} is this when the section is made for this form, any when it shows any form, other when it is made for another form, named by {form} (its id, such as newsletter).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
+    ]
+  },
   "lvmrdszi": {
     "message": "Default language for this editor",
     "description": "Label of the hosted install's default language in App settings, for owners.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "lxblox42": {
+    "message": "US ZIP code",
+    "description": "Form builder, a field's settings: a choice in “Must look like”: a United States postal code. Short.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "lxl7s8b7": {
+    "message": "Web address",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a website's address (URL). Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "lxxckaos": {
@@ -1441,11 +1798,32 @@
       "src/features/inbox/data.ts"
     ]
   },
+  "lz5lfui2": {
+    "message": "Choice · list",
+    "description": "Form builder: the type of a Choice field shown as a list of options, over the field's settings and read by screen readers. “Choice” is the palette's name for it. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "lzcbdid6": {
+    "message": "{first} and {second}",
+    "description": "Toast after removing a form field: two kinds of thing that went with it, such as “2 rules” and “1 mapping”.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m1fefqcw": {
+    "message": "This form already shows a thank-you message. Edit that one instead.",
+    "description": "Forms, After sending: why Show a thank-you message is off in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "m1kf623s": {
@@ -1539,6 +1917,13 @@
       "src/features/scripts/logic/loads.ts"
     ]
   },
+  "mlk7dm0o": {
+    "message": "A file to download, like a guide or a price list",
+    "description": "Forms, After sending: under “Offer a download” in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "moruw9o3": {
     "message": "How it’s added",
     "description": "Add a script dialog, custom script: label of the choice between a script address and code written into the page.",
@@ -1623,6 +2008,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "nc248roz": {
+    "message": "A sub-heading inside the form",
+    "description": "Form builder palette: what the “Heading” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "nclf2v26": {
     "message": "Tag managers",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue (Google Tag Manager and the like). Also searched.",
@@ -1700,6 +2092,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "nrubp0w5": {
+    "message": "Any number of options",
+    "description": "Form builder palette: what the “Checkboxes” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "nsm0yexq": {
     "message": "Forms on the site send what visitors write here, with an e-mail alert if you like. Build one to start.",
     "description": "Inbox: text when the site has no forms.",
@@ -1707,11 +2106,32 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "nvdmpqbe": {
+    "message": "One box to tick",
+    "description": "Form builder palette: what the “Yes-no box” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "nyj9a6ns": {
+    "message": "This pattern could be slow enough to stall the site’s form; simplify it.",
+    "description": "Form builder, a field's settings: under a custom pattern (a regular expression) that could take so long to check that the site's form stops responding.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "o02e66z5": {
     "message": "Privacy policy page",
     "description": "Scripts, Consent: the field for the address of the site's privacy policy page, linked from the banner.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "o0rfs5l3": {
+    "message": "A one-line answer",
+    "description": "Form builder palette: what the “Text” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "o1dn5oxq": {
@@ -1784,6 +2204,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "okjhcrs2": {
+    "message": "Custom code is only offered on sites where build mode is allowed.",
+    "description": "Forms, After sending: why Run custom code is off in the Add a step menu, on a site whose settings keep build mode off.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "okpncv04": {
     "message": "Code written into the page",
     "description": "Under a custom script's name, when it has code rather than an address.",
@@ -1796,6 +2223,13 @@
     "description": "Scripts, What loads where: what a script waits for before it loads, when another consent tool (the site's own) asks visitors. {category} is the consent category the script needs.",
     "files": [
       "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "oqv90bcl": {
+    "message": "shows when {name} is filled in",
+    "description": "Form builder: under a field on the canvas, its “Show only when…” rule: the other field {name} (its label) has any answer. Lower case.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
     ]
   },
   "ov1yg14p": {
@@ -1868,6 +2302,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "pdza25an": {
+    "message": "A phone number",
+    "description": "Form builder palette: what the “Phone” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "pf15ni0x": {
     "message": "Analytics, tags and widgets the site loads. Adding or changing one is powerful, so every change waits in Proof like any other until {publisher, select, you {you publish} other {an editor or owner publishes}}.",
     "description": "Under the Scripts heading. Proof is the screen of changes waiting to be published. {publisher} is you for someone who may publish, other for a Contributor; editor and owner are roles.",
@@ -1924,6 +2365,13 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "popft1dr": {
+    "message": "A line of explanation",
+    "description": "Form builder palette: what the “Text” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "pqgkfmop": {
     "message": "Where in the page",
     "description": "Label of the menu of where in the page's HTML a script goes.",
@@ -1943,6 +2391,13 @@
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "pre0ccsl": {
+    "message": "Step {number}",
+    "description": "Form builder and Test run: the name of a step of a multi-step form that has no title of its own, in its tab and menus. {number} counts from 1. Short.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
     ]
   },
   "psrxxks8": {
@@ -1994,6 +2449,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "qcaq7x5a": {
+    "message": "work email only",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas: free mailboxes (gmail.com and the like) are refused. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "qeoxg2g4": {
     "message": "Add a script",
     "description": "Title of the Add a script dialog.",
@@ -2020,6 +2482,13 @@
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qlqjnxud": {
+    "message": "Ticked",
+    "description": "Form builder, “Show only when…”: the answer of a tick box (or consent box) when it is ticked, as a value to compare with. Short.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
     ]
   },
   "qnc5npc8": {
@@ -2085,6 +2554,13 @@
       "src/features/inbox/summary.ts"
     ]
   },
+  "qxhpxza2": {
+    "message": "It’s on {first}, {second} and {count, plural, one {# more page} other {# more pages}}.",
+    "description": "Forms, Use this form: the pages a form already shows on, when there are four or more. {first} and {second} are page names (Contact, Home page); {count} is how many other pages (two or more).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
+    ]
+  },
   "qxyngf5k": {
     "message": "{count, plural, one {# version not live} other {# versions not live}}",
     "description": "Chip on a site: published versions not yet put online.",
@@ -2127,6 +2603,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "r2xvil22": {
+    "message": "Demo request",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
   "r8sjrh7x": {
     "message": "Spam",
     "description": "Inbox: chip on an opened submission the spam checks caught or someone marked as spam. Short.",
@@ -2146,6 +2629,13 @@
     "description": "Scripts, Consent: the line under “Ask visitors first” when it is Off.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "rf47e1h3": {
+    "message": "Choice · dropdown",
+    "description": "Form builder: the type of a Choice field shown as a dropdown, over the field's settings and read by screen readers. “Choice” is the palette's name for it. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "rfa9gnpp": {
@@ -2211,6 +2701,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "rzyc2uem": {
+    "message": "{count, plural, other {# kinds of section on this site show a form. “{section}” {fit, select, this {is made for this form} any {shows any form} other {is made for the “{form}” form}}; you can choose another.}}",
+    "description": "Forms, Use this form: when {count} section types (two or more) on the site can show a form, and the first is offered. {section} is its name (Contact, Form). {fit} is this when it is made for this form, any when it shows any form, other when it is made for another form, named by {form} (its id, such as newsletter).",
+    "files": [
+      "src/features/forms/logic/embed.ts"
+    ]
+  },
   "s49fr2bp": {
     "message": "Nothing mentions “{query}”.",
     "description": "Inbox: title when a search found no submissions. {query} is what was searched for.",
@@ -2260,6 +2757,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "sj3qm633": {
+    "message": "No links",
+    "description": "Form builder, a field's settings: a choice in “Must look like”: the answer may not contain web links. Short.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "sk2cr0zj": {
     "message": "When someone presses Publish",
     "description": "Heading of the publishing choice in Site settings. Publish is the button's name (glossary term).",
@@ -2288,6 +2792,13 @@
       "src/features/scripts/ScriptDetail.tsx"
     ]
   },
+  "soesxvpd": {
+    "message": "This form already goes to a page. A visitor can only go to one.",
+    "description": "Forms, After sending: why Go to a page is off in the Add a step menu.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "st1z1i0b": {
     "message": "Nothing waiting.",
     "description": "Proof's empty state title: no change waits to be published.",
@@ -2302,11 +2813,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sy9q33sb": {
+    "message": "Posts a copy of the answers to another address",
+    "description": "Forms, After sending: under “Notify another service” in the Add a step menu. The address is a web address (a webhook).",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "sysiv6kc": {
+    "message": "An email field and a button. Build the rest.",
+    "description": "New form dialog: under “Blank”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
   "t1uz3v89": {
     "message": "{placement}.",
     "description": "Add a script dialog: where in the page a new script goes, as a sentence. {placement} is one of “In the page head”, “At the start of the page”, “At the end of the page”.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "t2dvzno9": {
+    "message": "Gated download",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "t4swuqdu": {
@@ -2358,11 +2890,25 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "ti9vuq4a": {
+    "message": "{count, plural, one {# mapping} other {# mappings}}",
+    "description": "Toast after removing a form field: how many destination mappings (the name an answer is sent under) went with it. Part of a list, such as “2 rules and 1 mapping”.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
   "tju4miu9": {
     "message": "Every page except {exclude}",
     "description": "Scripts: where a script loads, in its row. {exclude} is a list of page address patterns such as /admin/**.",
     "files": [
       "src/features/scripts/logic/match.ts"
+    ]
+  },
+  "tl8g2vev": {
+    "message": "The page changes straight away, so the thank-you won’t be seen. Give the page change a wait to show both.",
+    "description": "Forms, After sending: a note under the steps when the form shows a thank-you and goes to a page with no wait.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "tnltyko4": {
@@ -2384,6 +2930,13 @@
     "description": "Proof's heading. Zero happens when only uploads to the media store wait.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "to9yacxx": {
+    "message": "Blank",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "tpl1pj19": {
@@ -2505,6 +3058,20 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "uic0z43j": {
+    "message": "{count, plural, one {# rule} other {# rules}}",
+    "description": "Toast after removing a form field: how many “show only when…” rules named it and went with it. Part of a list, such as “2 rules and 1 mapping”.",
+    "files": [
+      "src/features/forms/logic/fieldOps.ts"
+    ]
+  },
+  "ulxkdwns": {
+    "message": "Name, email and a message.",
+    "description": "New form dialog: under “Contact”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
+    ]
+  },
   "umik493o": {
     "message": "Language",
     "description": "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen.",
@@ -2617,6 +3184,27 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "v9cw5gow": {
+    "message": "shows when {name} is {value}",
+    "description": "Form builder: under a field on the canvas, its “Show only when…” rule. {name} is another field's label (Company size); {value} is one of its answers (51–200, Ticked), or several joined with “or”. Lower case.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
+    ]
+  },
+  "va2a4u3h": {
+    "message": "at least {min, plural, one {# character} other {# characters}}",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas: the fewest characters the answer may have. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "vahkxrb5": {
+    "message": "Email",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for an email address. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "vaz7fw6t": {
     "message": "Pages",
     "description": "Label of the choice of the pages an open script loads on.",
@@ -2659,6 +3247,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vkqeib9l": {
+    "message": "letters and spaces only",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas, among others such as “work email only” and “up to 80 characters”. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "vlfmdcu3": {
     "message": "{count, plural, one {# site needs attention} other {# sites need attention}}",
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
@@ -2673,11 +3268,25 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "vp9w0ith": {
+    "message": "Show a thank-you message",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "vrygrdio": {
     "message": "Title",
     "description": "Scripts, Consent: the field for the consent banner's title.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "vs5d5jum": {
+    "message": "Event registration",
+    "description": "New form dialog: the name of a starting point for a new form. Short.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "vu4ey3te": {
@@ -2694,6 +3303,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "w1d4kph1": {
+    "message": "An email address, checked as it’s typed",
+    "description": "Form builder palette: what the “Email” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "w22yn43f": {
     "message": "Submissions",
     "description": "Inbox: screen reader heading of the list of submissions, when no form is chosen.",
@@ -2706,6 +3322,13 @@
     "description": "Inbox: button on an opened submission that marks it unread. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "w38ps62s": {
+    "message": "Yes-no box",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a single box the visitor ticks or leaves empty. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "w56i8d6h": {
@@ -2792,6 +3415,20 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "wu8p6223": {
+    "message": "Text",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a one-line answer. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "wvnoutpg": {
+    "message": "Add the {setting}.",
+    "description": "Under a required setting left empty, for a form destination (Forms) or a script (Scripts). {setting} is the setting's name as its catalogue gives it, such as “Hub ID” or “Measurement ID”.",
+    "files": [
+      "src/features/forms/logic/settings.ts"
+    ]
+  },
   "ww1u8ety": {
     "message": "When someone sends “{name}”, it arrives here first.",
     "description": "Inbox: text while the chosen form has no submissions yet. {name} is the form's name.",
@@ -2825,6 +3462,13 @@
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
     "files": [
       "src/features/scripts/logic/entries.ts"
+    ]
+  },
+  "x2na0ks9": {
+    "message": "Hidden / tracking",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field visitors never see, filled in on the page, such as a campaign code. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "x2vwxbr4": {
@@ -2869,6 +3513,20 @@
       "src/features/scripts/PagesEditor.tsx"
     ]
   },
+  "x7puoq8r": {
+    "message": "One of several options, as a dropdown or a list",
+    "description": "Form builder palette: what the “Choice” tile adds, shown on hover and read by screen readers.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "x8akytp1": {
+    "message": "{min} to {max}",
+    "description": "Form builder: one of a number field's rules in the line under it on the canvas: the smallest and largest number allowed. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
   "x9sz024b": {
     "message": "Support and chat",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue (live chat and help widgets). Also searched.",
@@ -2909,6 +3567,20 @@
     "description": "Top bar button (a verb) that opens the publish dialog, which puts the waiting changes live. Publish is a Galley feature name (glossary term).",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "xd8rznzq": {
+    "message": "{min} or more",
+    "description": "Form builder: one of a number field's rules in the line under it on the canvas: the smallest number allowed. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "xeeg3niq": {
+    "message": "Offer a download",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
     ]
   },
   "xl4ff6pj": {
@@ -2967,6 +3639,20 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "y9uy69yz": {
+    "message": "Number",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a number. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "yabzhc9c": {
+    "message": "Long text",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for several lines of text. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
   "yed77d1w": {
     "message": "This editor’s address, <code>{address}</code>, isn’t one visitors’ browsers can reach, so the live site’s forms can’t send to this inbox.",
     "description": "Inbox and Forms: a warning on a hosted editor whose address isn't public. {address} is the editor's address, such as https://cms.localhost, shown in code type.",
@@ -3021,6 +3707,13 @@
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "yrzhcvlq": {
+    "message": "Checkboxes",
+    "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field where the visitor ticks any number of options. Short.",
+    "files": [
+      "src/features/forms/logic/fieldTypes.ts"
     ]
   },
   "ythjh0sl": {
@@ -3114,11 +3807,25 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "zgpvezj0": {
+    "message": "Run custom code",
+    "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
+    "files": [
+      "src/features/forms/logic/actions.ts"
+    ]
+  },
   "zgzua17x": {
     "message": "Save settings",
     "description": "Capture settings dialog: button that saves it.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "zjl5xqyw": {
+    "message": "Name, email, which session, and dietary needs.",
+    "description": "New form dialog: under “Event registration”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "zkvox2nc": {
@@ -3128,11 +3835,25 @@
       "src/features/forms/file/AskBox.tsx"
     ]
   },
+  "zl1e7uyh": {
+    "message": "shows when a field that was removed has an answer",
+    "description": "Form builder: under a field on the canvas, when its “Show only when…” rule names a field the form no longer has. Lower case.",
+    "files": [
+      "src/features/forms/logic/conditions.ts"
+    ]
+  },
   "zmo9kkna": {
     "message": "The capture address answered {status}.",
     "description": "Inbox: a test submission failed with an unexpected answer. {status} is the HTTP status code, such as 500.",
     "files": [
       "src/features/inbox/data.ts"
+    ]
+  },
+  "zq9fymkm": {
+    "message": "A short form that unlocks a file.",
+    "description": "New form dialog: under “Gated download”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "zqckysfb": {
@@ -3154,6 +3875,20 @@
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zxhw1c7l": {
+    "message": "up to {max, plural, one {# character} other {# characters}}",
+    "description": "Form builder: one of a field's rules in the line under it on the canvas: the most characters the answer may have. Lower case.",
+    "files": [
+      "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "zy1xhd3o": {
+    "message": "One email field and a consent box.",
+    "description": "New form dialog: under “Newsletter sign-up”, what that starting point holds.",
+    "files": [
+      "src/features/forms/logic/starters.ts"
     ]
   },
   "zydl2qml": {

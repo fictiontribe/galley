@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useIntl } from "react-intl";
 import { useForm } from "@/features/content/form/context";
 import { Button, Popover, SegmentedControl } from "@/ui";
 import { PALETTE, type PaletteItem } from "../logic/fieldTypes";
@@ -9,24 +10,27 @@ import { useBuilder } from "./builderState";
 import { useFieldActions } from "./useFieldActions";
 
 function Tile({ item, onAdd }: { item: PaletteItem; onAdd: () => void }) {
+  const intl = useIntl();
+  const label = intl.formatMessage(item.label);
+  const description = intl.formatMessage(item.description);
   return (
     <button
       type="button"
       className="kit-tile"
       draggable
-      title={item.description}
+      title={description}
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = "copy";
         event.dataTransfer.setData(PALETTE_MIME, item.kind);
-        event.dataTransfer.setData("text/plain", item.label);
+        event.dataTransfer.setData("text/plain", label);
       }}
       onClick={onAdd}
     >
       <span className="kit-tile__glyph" aria-hidden="true">
         {item.glyph}
       </span>
-      <span className="kit-tile__label">{item.label}</span>
-      <span className="g-sr">. {item.description}. Adds it below the selected field.</span>
+      <span className="kit-tile__label">{label}</span>
+      <span className="g-sr">. {description}. Adds it below the selected field.</span>
     </button>
   );
 }

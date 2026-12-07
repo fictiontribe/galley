@@ -7,6 +7,7 @@
 import type { FieldPath } from "@galley/core/types";
 import type { FormDefinition, FormField } from "@galley/core/kit";
 import { insertOp, removeOp, type DataOp } from "@/features/content/form/ops";
+import { currentIntl } from "@/lib/intl";
 import { toJson } from "./json";
 
 export const FIELDS: FieldPath = ["fields"];
@@ -57,9 +58,30 @@ export function moveToStepOps(form: FormDefinition, index: number, step: number)
   return step === 0 ? [{ op: "unset", path: fieldPath(index, "step") }] : [{ op: "set", path: fieldPath(index, "step"), value: step }];
 }
 
-/** Titles for every step the form shows ("Step 2" where none is written). */
+/**
+ * Titles for every step the form shows ("Step 2" where none is written: the
+ * builder's name for it, since the site shows no title there).
+ */
 export function stepTitles(form: Pick<FormDefinition, "steps" | "fields">): string[] {
-  return Array.from({ length: stepCount(form) }, (_, index) => form.steps?.[index]?.title?.trim() || `Step ${index + 1}`);
+  const intl = currentIntl();
+  return Array.from(
+    { length: stepCount(form) },
+    (_, index) =>
+      form.steps?.[index]?.title?.trim() ||
+      /* i18n: Form builder and Test run: the name of a step of a multi-step form that has no title of its own, in its tab and menus. {number} counts from 1. Short. */ intl.formatMessage(
+        { id: "pre0ccsl", defaultMessage: "Step {number}" },
+        { number: index + 1 },
+      ),
+  );
+}
+
+/**
+ * A step's title as a new step is written into the form's file, which visitors
+ * see over the step: in the site's language, not the editor's.
+ */
+function writtenStepTitle(index: number): string {
+  // i18n-ignore: site content, written into the form's file.
+  return `Step ${index + 1}`;
 }
 
 /** Add a step at the end. A one-step form gains its first two titles. */
@@ -67,11 +89,11 @@ export function addStepOps(form: FormDefinition): DataOp[] {
   const count = stepCount(form);
   const declared = form.steps?.length ?? 0;
   if (declared === 0) {
-    const steps = Array.from({ length: count + 1 }, (_, index) => ({ title: `Step ${index + 1}` }));
+    const steps = Array.from({ length: count + 1 }, (_, index) => ({ title: writtenStepTitle(index) }));
     return [{ op: "set", path: STEPS, value: steps }];
   }
   const ops: DataOp[] = [];
-  for (let index = declared; index <= count; index++) ops.push(insertOp(STEPS, index, { title: `Step ${index + 1}` }));
+  for (let index = declared; index <= count; index++) ops.push(insertOp(STEPS, index, { title: writtenStepTitle(index) }));
   return ops;
 }
 
@@ -81,10 +103,10 @@ export function renameStepOps(form: FormDefinition, step: number, title: string)
   if (step < declared) return [{ op: "set", path: [...STEPS, step, "title"], value: title }];
   const ops: DataOp[] = [];
   if (declared === 0) {
-    const steps = Array.from({ length: Math.max(step + 1, stepCount(form)) }, (_, index) => ({ title: index === step ? title : `Step ${index + 1}` }));
+    const steps = Array.from({ length: Math.max(step + 1, stepCount(form)) }, (_, index) => ({ title: index === step ? title : writtenStepTitle(index) }));
     return [{ op: "set", path: STEPS, value: steps }];
   }
-  for (let index = declared; index <= step; index++) ops.push(insertOp(STEPS, index, { title: index === step ? title : `Step ${index + 1}` }));
+  for (let index = declared; index <= step; index++) ops.push(insertOp(STEPS, index, { title: index === step ? title : writtenStepTitle(index) }));
   return ops;
 }
 
@@ -195,11 +217,34 @@ export function fieldUsesOps(form: FormDefinition, index: number): FieldUses {
 
 /** "2 rules and 1 mapping" — what went with the field, for the toast. */
 export function describeUses(uses: Pick<FieldUses, "rules" | "mappings" | "answers">): string | null {
+  const intl = currentIntl();
   const parts = [
-    uses.rules ? `${uses.rules} ${uses.rules === 1 ? "rule" : "rules"}` : null,
-    uses.mappings ? `${uses.mappings} ${uses.mappings === 1 ? "mapping" : "mappings"}` : null,
-    uses.answers ? `${uses.answers === 1 ? "an answer" : `${uses.answers} answers`} passed to a page` : null,
+    uses.rules
+      ? /* i18n: Toast after removing a form field: how many “show only when…” rules named it and went with it. Part of a list, such as “2 rules and 1 mapping”. */ intl.formatMessage(
+          { id: "uic0z43j", defaultMessage: "{count, plural, one {# rule} other {# rules}}" },
+          { count: uses.rules },
+        )
+      : null,
+    uses.mappings
+      ? /* i18n: Toast after removing a form field: how many destination mappings (the name an answer is sent under) went with it. Part of a list, such as “2 rules and 1 mapping”. */ intl.formatMessage(
+          { id: "ti9vuq4a", defaultMessage: "{count, plural, one {# mapping} other {# mappings}}" },
+          { count: uses.mappings },
+        )
+      : null,
+    uses.answers
+      ? /* i18n: Toast after removing a form field: answers a “Go to a page” step passed on to the page, which went with it. Part of a list, such as “2 rules and 1 mapping”. Where your language's “one” form also covers 21, 31…, write # there. */ intl.formatMessage(
+          { id: "b58lwwfr", defaultMessage: "{count, plural, one {an answer passed to a page} other {# answers passed to a page}}" },
+          { count: uses.answers },
+        )
+      : null,
   ].filter((part): part is string => part !== null);
-  if (parts.length === 0) return null;
-  return parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  const [first, second, third] = parts;
+  if (first === undefined) return null;
+  if (second === undefined) return first;
+  if (third === undefined) {
+    // i18n: Toast after removing a form field: two kinds of thing that went with it, such as “2 rules” and “1 mapping”.
+    return intl.formatMessage({ id: "lzcbdid6", defaultMessage: "{first} and {second}" }, { first, second });
+  }
+  // i18n: Toast after removing a form field: the three kinds of thing that went with it: rules, mappings and answers passed to a page.
+  return intl.formatMessage({ id: "ibul4s6y", defaultMessage: "{first}, {second} and {third}" }, { first, second, third });
 }

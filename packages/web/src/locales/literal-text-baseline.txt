@@ -14,7 +14,7 @@ src/features/chat 64
 src/features/content 231
 src/features/deploy 208
 src/features/editor 23
-src/features/forms 699
+src/features/forms 567
 src/features/hosting 189
 src/features/i18n 240
 src/features/import 232

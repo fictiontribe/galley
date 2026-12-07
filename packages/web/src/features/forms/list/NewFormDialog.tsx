@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useIntl } from "react-intl";
 import type { Collection } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { invalidate } from "@/lib/query";
@@ -26,6 +27,7 @@ function freeId(base: string, taken: readonly string[]): string {
 
 /** "New form": start blank or from a starting point, name it, and it opens in the builder. */
 export function NewFormDialog({ siteId, collection, open, onClose, taken, onCreated }: NewFormDialogProps) {
+  const intl = useIntl();
   const [starter, setStarter] = useState<FormStarter>(FORM_STARTERS[0] as FormStarter);
   const [name, setName] = useState("");
   const [id, setId] = useState("");
@@ -88,8 +90,8 @@ export function NewFormDialog({ siteId, collection, open, onClose, taken, onCrea
       <div className="kit-starters" role="radiogroup" aria-label="Start from">
         {FORM_STARTERS.map((item) => (
           <button key={item.id} type="button" role="radio" aria-checked={item.id === starter.id} className={cx("kit-starter", item.id === starter.id && "kit-starter--checked")} onClick={() => pick(item)}>
-            <span className="kit-starter__name">{item.label}</span>
-            <span className="kit-starter__description">{item.description}</span>
+            <span className="kit-starter__name">{intl.formatMessage(item.label)}</span>
+            <span className="kit-starter__description">{intl.formatMessage(item.description)}</span>
             <span className="kit-starter__count">{item.form.fields.length} {item.form.fields.length === 1 ? "field" : "fields"}</span>
           </button>
         ))}

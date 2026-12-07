@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, type DragEvent } from "react";
+import { useIntl } from "react-intl";
 import type { FormField } from "@galley/core/kit";
 import { useForm, useFormState, useFormValue } from "@/features/content/form/context";
 import { EmptyState, Icon, cx } from "@/ui";
@@ -23,12 +24,14 @@ function useAppearance(): { labels: Labels; compact: boolean; inline: boolean } 
 
 /** The form as visitors see it, drawn from the file — and directly editable: select, drag, resize, insert. */
 export function Canvas() {
+  const intl = useIntl();
   const { store } = useForm();
   const structure = useFormState((state) => structureOf(state.data.fields));
   const steps = useFormValue(["steps"]);
   const submitLabel = useFormValue(["submitLabel"]);
   const slots = useMemo(() => slotsOf(structure), [structure]);
-  const titles = useMemo(() => stepTitles({ steps: Array.isArray(steps) ? (steps as unknown as Array<{ title?: string }>) : undefined, fields: slots.map((slot) => ({ step: slot.step })) as FormField[] }), [steps, slots]);
+  // intl: stepTitles names an untitled step in the language showing.
+  const titles = useMemo(() => stepTitles({ steps: Array.isArray(steps) ? (steps as unknown as Array<{ title?: string }>) : undefined, fields: slots.map((slot) => ({ step: slot.step })) as FormField[] }), [intl, steps, slots]);
   const stepNow = useBuilder((s) => s.step);
   const step = Math.min(stepNow, titles.length - 1);
   const selected = useBuilder((s) => s.selected);
@@ -52,7 +55,8 @@ export function Canvas() {
       if (!field.showWhen) return null;
       return describeRule(field.showWhen, readForm(store.getState().data).fields);
     },
-    [store],
+    // intl: describeRule says it in the language showing.
+    [intl, store],
   );
 
   const controls = useMemo<CanvasFieldControls>(

@@ -4,24 +4,65 @@
  * settings describe.
  */
 import type { FormField } from "@galley/core/kit";
-import { FREE_MAILBOXES, PATTERN_RISK_MESSAGE, patternRisk } from "@galley/core/forms/shared";
+import { FREE_MAILBOXES, patternRisk } from "@galley/core/forms/shared";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 import { isLayout } from "./fieldTypes";
 
 export type Validation = NonNullable<FormField["validation"]>;
 
 export interface PatternPreset {
   id: string;
-  label: string;
+  /** The preset's name in the field's settings. */
+  label: Descriptor;
+  /** How the canvas line under the field names it, in the middle of a list of its rules. */
+  rule: Descriptor;
   pattern: string;
+  /** What visitors are told when an answer doesn't match: written into the form's file, in the site's language. */
   message: string;
 }
 
 /** Patterns people ask for, by what they mean. */
 export const PATTERN_PRESETS: readonly PatternPreset[] = [
-  { id: "letters", label: "Letters and spaces only", pattern: "^[\\p{L} .'-]+$", message: "Use letters only." },
-  { id: "digits", label: "Digits only", pattern: "^[0-9]+$", message: "Use digits only." },
-  { id: "us-zip", label: "US ZIP code", pattern: "^[0-9]{5}(-[0-9]{4})?$", message: "Enter a 5-digit ZIP code." },
-  { id: "no-links", label: "No links", pattern: "^(?![\\s\\S]*(https?://|www\\.))[\\s\\S]*$", message: "Leave out links, please." },
+  {
+    id: "letters",
+    // i18n: Form builder, a field's settings: a choice in “Must look like”. Short.
+    label: message({ id: "idbmgkkf", defaultMessage: "Letters and spaces only" }),
+    // i18n: Form builder: one of a field's rules in the line under it on the canvas, among others such as “work email only” and “up to 80 characters”. Lower case.
+    rule: message({ id: "vkqeib9l", defaultMessage: "letters and spaces only" }),
+    pattern: "^[\\p{L} .'-]+$",
+    // i18n-ignore: site content, written into the form's file.
+    message: "Use letters only.",
+  },
+  {
+    id: "digits",
+    // i18n: Form builder, a field's settings: a choice in “Must look like”. Short.
+    label: message({ id: "ccadzdgx", defaultMessage: "Digits only" }),
+    // i18n: Form builder: one of a field's rules in the line under it on the canvas, among others such as “work email only” and “up to 80 characters”. Lower case.
+    rule: message({ id: "lukwokws", defaultMessage: "digits only" }),
+    pattern: "^[0-9]+$",
+    // i18n-ignore: site content, written into the form's file.
+    message: "Use digits only.",
+  },
+  {
+    id: "us-zip",
+    // i18n: Form builder, a field's settings: a choice in “Must look like”: a United States postal code. Short.
+    label: message({ id: "lxblox42", defaultMessage: "US ZIP code" }),
+    // i18n: Form builder: one of a field's rules in the line under it on the canvas (a United States postal code), among others such as “work email only”. Lower case, as English writes it here.
+    rule: message({ id: "i840a9t2", defaultMessage: "us zip code" }),
+    pattern: "^[0-9]{5}(-[0-9]{4})?$",
+    // i18n-ignore: site content, written into the form's file.
+    message: "Enter a 5-digit ZIP code.",
+  },
+  {
+    id: "no-links",
+    // i18n: Form builder, a field's settings: a choice in “Must look like”: the answer may not contain web links. Short.
+    label: message({ id: "sj3qm633", defaultMessage: "No links" }),
+    // i18n: Form builder: one of a field's rules in the line under it on the canvas (the answer may not contain web links), among others such as “work email only”. Lower case.
+    rule: message({ id: "jfk0pzrh", defaultMessage: "no links" }),
+    pattern: "^(?![\\s\\S]*(https?://|www\\.))[\\s\\S]*$",
+    // i18n-ignore: site content, written into the form's file.
+    message: "Leave out links, please.",
+  },
 ];
 
 export type PatternChoice = "none" | "custom" | (string & {});
@@ -40,13 +81,17 @@ export function presetById(id: string): PatternPreset | undefined {
 /** Whether a custom pattern can be used at all; the plain reason when it can't, or when it could stall the site's form. */
 export function patternProblem(pattern: string): string | null {
   if (!pattern) return null;
+  const intl = currentIntl();
   try {
     new RegExp(pattern, "u");
   } catch {
-    return "This pattern can’t be read, so it won’t be checked. Check its brackets and backslashes.";
+    // i18n: Form builder, a field's settings: under a custom pattern (a regular expression) that isn't valid.
+    return intl.formatMessage({ id: "k9d08toa", defaultMessage: "This pattern can’t be read, so it won’t be checked. Check its brackets and backslashes." });
   }
-  // The same rule the capture server applies, so the builder says it before Proof does.
-  return patternRisk(pattern) ? PATTERN_RISK_MESSAGE.replace("site's", "site’s") : null;
+  // The same rule the capture server applies (its words are core's PATTERN_RISK_MESSAGE), so the builder says it before Proof does.
+  if (!patternRisk(pattern)) return null;
+  // i18n: Form builder, a field's settings: under a custom pattern (a regular expression) that could take so long to check that the site's form stops responding.
+  return intl.formatMessage({ id: "nyj9a6ns", defaultMessage: "This pattern could be slow enough to stall the site’s form; simplify it." });
 }
 
 /**
@@ -56,21 +101,39 @@ export function patternProblem(pattern: string): string | null {
  */
 export { FREE_MAILBOXES };
 
-/** What visitors are told — the site runtime's own default words (a site may change them). */
+/**
+ * What visitors are told — the site runtime's own default words (a site may
+ * change them; packages/astro/src/forms/messages.js). The Test run shows them as
+ * visitors would read them, so they are not the editor's words to translate.
+ */
 export const RUNTIME_MESSAGES = {
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   required: "Fill in this answer.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   requiredChoice: "Choose an answer.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   requiredCheck: "Tick this box to continue.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   email: "Enter an email address, like name@example.com.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   businessEmail: "Use your work email address. {domain} is a personal mailbox.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   url: "Enter a full web address, starting with https://.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   tel: "Enter a phone number, using digits.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   number: "Enter a number.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   date: "Enter a date.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   min: "Enter {min} or more.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   max: "Enter {max} or less.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   minLength: "Use at least {min} characters.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   maxLength: "Use {max} characters or fewer.",
+  // i18n-ignore: the site runtime's words, shown as visitors will see them.
   pattern: "Check the format of this answer.",
 } as const;
 
@@ -147,16 +210,43 @@ export function checkAnswer(field: FormField, value: Answer | undefined): string
 export function describeValidation(field: FormField): string | null {
   const v = field.validation;
   if (!v) return null;
+  const intl = currentIntl();
   const parts: string[] = [];
-  if (v.businessEmailOnly) parts.push("work email only");
-  if (v.minLength !== undefined && v.maxLength !== undefined) parts.push(`${v.minLength}–${v.maxLength} characters`);
-  else if (v.minLength !== undefined) parts.push(`at least ${v.minLength} characters`);
-  else if (v.maxLength !== undefined) parts.push(`up to ${v.maxLength} characters`);
-  if (v.min !== undefined && v.max !== undefined) parts.push(`${v.min} to ${v.max}`);
-  else if (v.min !== undefined) parts.push(`${v.min} or more`);
-  else if (v.max !== undefined) parts.push(`${v.max} or less`);
+  if (v.businessEmailOnly) parts.push(/* i18n: Form builder: one of a field's rules in the line under it on the canvas: free mailboxes (gmail.com and the like) are refused. Lower case. */ intl.formatMessage({ id: "qcaq7x5a", defaultMessage: "work email only" }));
+  if (v.minLength !== undefined && v.maxLength !== undefined) {
+    parts.push(
+      /* i18n: Form builder: one of a field's rules in the line under it on the canvas: how long the answer may be. {min} and {max} are numbers of characters. Lower case. */ intl.formatMessage(
+        { id: "hv9kig1n", defaultMessage: "{min, number}–{max, plural, one {# character} other {# characters}}" },
+        { min: v.minLength, max: v.maxLength },
+      ),
+    );
+  } else if (v.minLength !== undefined) {
+    parts.push(
+      /* i18n: Form builder: one of a field's rules in the line under it on the canvas: the fewest characters the answer may have. Lower case. */ intl.formatMessage(
+        { id: "va2a4u3h", defaultMessage: "at least {min, plural, one {# character} other {# characters}}" },
+        { min: v.minLength },
+      ),
+    );
+  } else if (v.maxLength !== undefined) {
+    parts.push(
+      /* i18n: Form builder: one of a field's rules in the line under it on the canvas: the most characters the answer may have. Lower case. */ intl.formatMessage(
+        { id: "zxhw1c7l", defaultMessage: "up to {max, plural, one {# character} other {# characters}}" },
+        { max: v.maxLength },
+      ),
+    );
+  }
+  if (v.min !== undefined && v.max !== undefined) {
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest and largest number allowed. Lower case. */ intl.formatMessage({ id: "x8akytp1", defaultMessage: "{min} to {max}" }, { min: v.min, max: v.max }));
+  } else if (v.min !== undefined) {
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the smallest number allowed. Lower case. */ intl.formatMessage({ id: "xd8rznzq", defaultMessage: "{min} or more" }, { min: v.min }));
+  } else if (v.max !== undefined) {
+    parts.push(/* i18n: Form builder: one of a number field's rules in the line under it on the canvas: the largest number allowed. Lower case. */ intl.formatMessage({ id: "kxd2k064", defaultMessage: "{max} or less" }, { max: v.max }));
+  }
   const choice = patternChoice(v);
-  if (choice === "custom") parts.push("custom check");
-  else if (choice !== "none") parts.push(presetById(choice)?.label.toLowerCase() ?? "");
+  if (choice === "custom") parts.push(/* i18n: Form builder: one of a field's rules in the line under it on the canvas: the answer must match a custom pattern (a regular expression). Lower case. */ intl.formatMessage({ id: "dbf292e5", defaultMessage: "custom check" }));
+  else if (choice !== "none") {
+    const preset = presetById(choice);
+    parts.push(preset ? intl.formatMessage(preset.rule) : "");
+  }
   return parts.length ? parts.join(" · ") : null;
 }

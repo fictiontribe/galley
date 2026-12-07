@@ -1,3 +1,4 @@
+import { useIntl } from "react-intl";
 import type { FormField } from "@galley/core/kit";
 import { Field, Select } from "@/ui";
 import { fieldPath } from "../logic/fieldOps";
@@ -10,13 +11,14 @@ const PATTERN_TYPES = new Set<FormField["type"]>(["text", "textarea", "tel", "nu
 
 /** Checks on an answer: friendly presets first, a custom pattern last, and the message visitors see. */
 export function ValidationEditor({ index, field }: { index: number; field: FormField }) {
+  const intl = useIntl();
   const edits = useEdits();
   const path = (key: string) => fieldPath(index, "validation", key);
   const choice = patternChoice(field.validation);
   const pattern = field.validation?.pattern ?? "";
   const options = [
     { value: "none", label: "No pattern" },
-    ...PATTERN_PRESETS.map((preset) => ({ value: preset.id, label: preset.label })),
+    ...PATTERN_PRESETS.map((preset) => ({ value: preset.id, label: intl.formatMessage(preset.label) })),
     { value: "custom", label: "Custom pattern…" },
   ];
   const choose = (next: string) => {
