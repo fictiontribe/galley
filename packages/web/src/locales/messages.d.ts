@@ -1043,6 +1043,7 @@ declare global {
       "y8do5gj7": {};
       "y8xfvqzf": {};
       "ya189iho": {};
+      "yb8dlkcl": { name: MessageValue; base: MessageValue };
       "ydh9bt6w": {};
       "yegdwk70": { count: number };
       "yei1201y": {};

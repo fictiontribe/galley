@@ -24,7 +24,7 @@ import { passwordProblem } from "@/features/install/logic";
 import { Problem } from "@/features/install/parts";
 import { NotYours } from "./NotYours";
 import { ThemeField } from "@/features/themes/ThemeField";
-import { emailProblem, nameProblem, providerRefusal } from "./logic";
+import { emailProblem, nameProblem, providerRefusal, roleLabel } from "./logic";
 import { hostedInstall } from "@/lib/hosted";
 import { LanguageSection } from "@/features/language/LanguageField";
 import { Section } from "./parts";
@@ -114,7 +114,7 @@ function Role({ account }: { account: AccountSession }) {
   return (
     <Section id="role" title="Role" description="An owner of this editor chooses each person’s role.">
       <p className="accounts-role">
-        <Badge mark={null}>{roleName(account.role)}</Badge>
+        <Badge mark={null}>{roleLabel(account.role, account.customRole)}</Badge>
         <span>{ROLE_LINES[account.role]}</span>
       </p>
     </Section>

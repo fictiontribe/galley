@@ -7272,6 +7272,13 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "yb8dlkcl": {
+    "message": "{name} ({base})",
+    "description": "A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an owner gave it; {base} is the built-in role whose access it has: Editor or Contributor.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "ydh9bt6w": {
     "message": "Read",
     "description": "App settings › Usage: column heading: how many tokens the model read. Keep it short.",
