@@ -12,6 +12,7 @@
  * browser starts with until its person chooses.
  */
 import type { MetaInfo } from "@galley/core/types";
+import { currentIntl, message, type Descriptor } from "./intl";
 
 export type ThemeSetting = "system" | "light" | "dark";
 export type ShownTheme = "light" | "dark";
@@ -40,18 +41,31 @@ export function oneClickTheme(setting: ThemeSetting, systemDark: boolean): Shown
  * *appearance*; Quiet, Plate, Desk and the ones people make are *themes*
  * (lib/themes). The two words are never swapped.
  */
-export const THEME_ACTION: Record<ThemeSetting, string> = {
-  dark: "Switch to dark appearance",
-  light: "Switch to light appearance",
-  system: "Match my system’s appearance",
-};
+export const THEME_ACTION = {
+  // i18n: Name and tooltip of the appearance switch, and a command palette entry: one click turns the app dark. Appearance (light or dark) is not a theme.
+  dark: message({ defaultMessage: "Switch to dark appearance" }),
+  // i18n: Name and tooltip of the appearance switch, and a command palette entry: one click turns the app light. Appearance (light or dark) is not a theme.
+  light: message({ defaultMessage: "Switch to light appearance" }),
+  // i18n: Command palette entry: the app follows the computer's light or dark setting.
+  system: message({ defaultMessage: "Match my system’s appearance" }),
+} satisfies Record<ThemeSetting, Descriptor>;
 
-/** The three choices, in the order every control lists them. */
-export const THEME_OPTIONS: ReadonlyArray<{ value: ThemeSetting; label: string }> = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "Match my system" },
-];
+const THEME_LABEL = {
+  // i18n: One of the three appearance choices (a menu item and a segmented control). Keep it short.
+  light: message({ defaultMessage: "Light" }),
+  // i18n: One of the three appearance choices (a menu item and a segmented control). Keep it short.
+  dark: message({ defaultMessage: "Dark" }),
+  // i18n: One of the three appearance choices (a menu item and a segmented control): follow the computer's light or dark setting. Keep it short.
+  system: message({ defaultMessage: "Match my system" }),
+} satisfies Record<ThemeSetting, Descriptor>;
+
+/** The three choices, in the order every control lists them. A label reads in the language showing when it is read. */
+export const THEME_OPTIONS: ReadonlyArray<{ readonly value: ThemeSetting; readonly label: string }> = (["light", "dark", "system"] as const).map((value) => ({
+  value,
+  get label() {
+    return currentIntl().formatMessage(THEME_LABEL[value]);
+  },
+}));
 
 /** Whose choice the theme is. A hosted install (with or without accounts) is shared, so the browser keeps it. */
 export function themeKeeper(meta: Pick<MetaInfo, "mode"> | null | undefined): ThemeKeeper {
@@ -85,7 +99,7 @@ export interface ThemeCommand {
 /** The command palette's theme rows: every setting except the one in use, in the switch's order. */
 export function themeCommands(setting: ThemeSetting): ThemeCommand[] {
   const order: ThemeSetting[] = ["dark", "light", "system"];
-  return order.filter((theme) => theme !== setting).map((theme) => ({ id: `theme-${theme}`, label: THEME_ACTION[theme], theme }));
+  return order.filter((theme) => theme !== setting).map((theme) => ({ id: `theme-${theme}`, label: currentIntl().formatMessage(THEME_ACTION[theme]), theme }));
 }
 
 function isThemeSetting(value: unknown): value is ThemeSetting {

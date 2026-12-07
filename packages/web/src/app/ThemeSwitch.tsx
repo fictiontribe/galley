@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
+import { useIntl } from "react-intl";
 import { create } from "zustand";
 import { useUi } from "@/lib/stores/ui";
 import { THEME_ACTION, THEME_OPTIONS, oneClickTheme, type ThemeSetting } from "@/lib/theme";
@@ -34,10 +35,11 @@ export function ThemeSwitch(props: ThemeSwitchProps) {
  * moon to go dark, the sun to go light.
  */
 function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProps) {
+  const intl = useIntl();
   const theme = useUi((s) => s.theme);
   const systemDark = useSystemDark();
   const next = oneClickTheme(theme, systemDark);
-  const label = THEME_ACTION[next];
+  const label = intl.formatMessage(THEME_ACTION[next]);
   const descriptionId = useId();
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The press that opened the choices also ends in a click; that click must not switch as well.
@@ -51,16 +53,18 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
   };
   useEffect(() => stopHold, []);
 
+  // i18n: Heading of the appearance switch's menu (light, dark or the computer's), and the menu's name for screen readers. Appearance is not a theme.
+  const appearance = intl.formatMessage({ defaultMessage: "Appearance" });
   const items: MenuItem[] = [
-    { kind: "heading", id: "heading", label: "Appearance" },
+    { kind: "heading", id: "heading", label: appearance },
     ...THEME_OPTIONS.map((option) => ({ id: option.value, label: option.label, icon: THEME_ICON[option.value], current: theme === option.value, onSelect: () => chooseTheme(option.value) })),
   ];
-  const now = theme === "system" ? "Matching your system now. " : "";
+  const matching = theme === "system";
 
   return (
     <>
       <Menu
-        label="Appearance"
+        label={appearance}
         placement={placement}
         items={items}
         trigger={(props) => {
@@ -75,7 +79,11 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
               content={
                 <span className="app-theme-switch__tip">
                   <span>{label}</span>
-                  <span className="app-theme-switch__more">{now}Hold, right-click or press ↓ for more choices</span>
+                  <span className="app-theme-switch__more">
+                    {matching
+                      ? /* i18n: Second line of the appearance switch's tooltip while the app follows the computer's light or dark setting. ↓ is the down arrow key. */ intl.formatMessage({ defaultMessage: "Matching your system now. Hold, right-click or press ↓ for more choices" })
+                      : /* i18n: Second line of the appearance switch's tooltip. ↓ is the down arrow key. */ intl.formatMessage({ defaultMessage: "Hold, right-click or press ↓ for more choices" })}
+                  </span>
                 </span>
               }
             >
@@ -120,7 +128,9 @@ function AppearanceSwitch({ placement, tooltipSide, className }: ThemeSwitchProp
         }}
       />
       <span id={descriptionId} className="g-sr">
-        {now}Press the down arrow, hold, or right-click for Light, Dark and Match my system.
+        {matching
+          ? /* i18n: Screen reader description of the appearance switch while the app follows the computer's setting. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ defaultMessage: "Matching your system now. Press the down arrow, hold, or right-click for Light, Dark and Match my system." })
+          : /* i18n: Screen reader description of the appearance switch. Light, Dark and Match my system are the menu's choices. */ intl.formatMessage({ defaultMessage: "Press the down arrow, hold, or right-click for Light, Dark and Match my system." })}
       </span>
     </>
   );

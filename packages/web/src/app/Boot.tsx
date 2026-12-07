@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { api, getSetupCode, setForbiddenHandler, setSetupCode, setUnauthorizedHandler } from "@/lib/api";
 import { exchangeToken, takeTokenFromUrl } from "@/lib/auth";
+import { currentIntl } from "@/lib/intl";
 import { connectEvents, disconnectEvents } from "@/lib/events";
 import { invalidate, setQueryData } from "@/lib/query";
 import { SETUP_PATH, hostedInstall, isHostedInstall, resumesAfterSignIn } from "@/lib/hosted";
@@ -22,8 +24,10 @@ const FORBIDDEN_RELOAD_MS = 5_000;
 
 /** The frame's silhouette while the app finds its server (or, opening in another language, while its words load). */
 export function BootSkeleton() {
+  // Shown outside the words' provider too, while they load: English until they are in.
+  const intl = currentIntl();
   return (
-    <div className="g-app app-frame" aria-busy="true" aria-label="Loading">
+    <div className="g-app app-frame" aria-busy="true" aria-label={/* i18n: Screen reader label of the app's outline shown while it starts. */ intl.formatMessage({ defaultMessage: "Loading" })}>
       <div className="g-sidebar app-sidebar">
         <Skeleton width={140} height={20} style={{ margin: "6px 8px 16px" }} />
         {[96, 72, 110, 84].map((width, index) => (
@@ -66,6 +70,7 @@ export function beginBoot(): Promise<void> {
  * event stream once signed in.
  */
 export function Boot({ children }: { children: ReactNode }) {
+  const intl = useIntl();
   const navigate = useNavigate();
   const location = useLocation();
   const { meta, status, error, load } = useMeta();
@@ -127,7 +132,7 @@ export function Boot({ children }: { children: ReactNode }) {
   if (status === "error" || !meta) {
     return (
       <div className="app-boot-error">
-        <ErrorState title="Can’t reach the app’s server" error={error} onRetry={() => void load()} />
+        <ErrorState title={/* i18n: Error title when the app can’t reach its own server as it starts. */ intl.formatMessage({ defaultMessage: "Can’t reach the app’s server" })} error={error} onRetry={() => void load()} />
       </div>
     );
   }

@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo } from "react";
 import type { ThemesInfo } from "@galley/core/api";
 import { isAppliedTheme, type AppliedTheme, type ThemeFile } from "@galley/core/themes";
 import { api, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { invalidate, setQueryData, useQuery } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { useMyThemes, useThemeEdit } from "@/lib/stores/themes";
@@ -165,7 +166,12 @@ export function chooseLook(id: string, theme?: ThemeFile): void {
       await useMeta.getState().load();
     } catch (caught) {
       if (ticket === latest && useUi.getState().look === id) useUi.setState(before);
-      notify({ tone: "danger", title: "Couldn’t use that theme", body: errorShape(caught).message });
+      notify({
+        tone: "danger",
+        // i18n: Toast title when choosing a theme (Quiet, Plate, Desk or one someone made) couldn't be saved; the body is the reason.
+        title: currentIntl().formatMessage({ defaultMessage: "Couldn’t use that theme" }),
+        body: errorShape(caught).message,
+      });
     }
   })();
 }
