@@ -64,19 +64,19 @@ async function openAppSettings(options: Parameters<typeof startServer>[0] = { mo
 }
 
 describe("the Language setting", () => {
-  it("lists the browser's choice, then each language in its own name, and the pseudo-language in development", async () => {
+  it("lists the browser's choice, then each language in its own name (a preview until it is finished), and the pseudo-language in development", async () => {
     await openAppSettings();
     const options = [...languageSelect().options].map((option) => [option.value, option.textContent, option.lang]);
     expect(options).toEqual([
       ["", "Same as my browser (English)", ""],
       ["en", "English", "en"],
-      ["es", "Español", "es"],
-      ["fr", "Français", "fr"],
-      ["pt-BR", "Português (Brasil)", "pt-BR"],
-      ["ru", "Русский", "ru"],
-      ["uk", "Українська", "uk"],
-      ["ja", "日本語", "ja"],
-      ["zh-Hans", "简体中文", "zh-Hans"],
+      ["es", "Español (preview)", "es"],
+      ["fr", "Français (preview)", "fr"],
+      ["pt-BR", "Português (Brasil) (preview)", "pt-BR"],
+      ["ru", "Русский (preview)", "ru"],
+      ["uk", "Українська (preview)", "uk"],
+      ["ja", "日本語 (preview)", "ja"],
+      ["zh-Hans", "简体中文 (preview)", "zh-Hans"],
       ["en-XA", "[Ƥšéûðö Éñĝļîšħ]", "en-XA"],
     ]);
     expect(document.querySelector('.app-settings__nav a[href="#language"]')?.textContent).toBe("Language");
@@ -279,10 +279,14 @@ describe("a language whose words are on their way", () => {
 
 describe("opening in a language whose words are on their way", () => {
   it("asks for /api/meta meanwhile, not once they are in", async () => {
-    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru"]);
+    // Opened in a language chosen before, saved on the computer and known to this browser (the browser alone never picks a preview language).
     const server = await startServer({ mode: "local" });
+    expect((await server.handle({ method: "PATCH", url: "/api/settings", headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ language: "ru" })) })).status).toBe(200);
     let arrive: (file: unknown) => void = () => undefined;
-    page = await renderApp(server, "/settings", async () => (await intlOfApp()).setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve))));
+    page = await renderApp(server, "/settings", async () => {
+      (await import(/* @vite-ignore */ "../../src/lib/stores/ui")).useUi.setState({ language: "ru" });
+      (await intlOfApp()).setCatalogForTests("ru", () => new Promise((resolve) => (arrive = resolve)));
+    });
     await until(() => expect(server.log.some((entry) => entry.method === "GET" && entry.path === "/api/meta")).toBe(true));
     expect(document.querySelector('[aria-label="Loading"]')).not.toBeNull();
     expect(document.querySelector("#language")).toBeNull();

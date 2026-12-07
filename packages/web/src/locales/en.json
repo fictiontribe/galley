@@ -580,6 +580,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "r5ceky1c": {
+    "message": "{language} (preview)",
+    "description": "A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “preview” to one short word.",
+    "files": [
+      "src/features/language/LanguageField.tsx"
+    ]
+  },
   "rmb1rmgr": {
     "message": "{count, plural, one {# version published here but not sent to the site’s host yet.} other {# versions published here but not sent to the site’s host yet.}}",
     "description": "Tooltip of the chip counting versions not sent to the site's host.",

@@ -20,7 +20,11 @@ entry says how.
   Russian, Ukrainian, Japanese and Simplified Chinese, as drafts still to be
   reviewed. Everything else is still in English, including the rest of those
   screens: the publish dialog, Proof's list of changes and Site settings'
-  connections. It gets translated in the changes that follow. The HTTP API:
+  connections. It gets translated in the changes that follow. Until a
+  language is fully translated and reviewed, the Language setting marks it
+  **(preview)** and the editor never picks it from the browser: it shows only
+  to someone who chooses it, so nobody opens a half-translated editor without
+  asking for one. Today every language but English is a preview. The HTTP API:
   `GET`/`PATCH /api/settings` and `GET`/`PATCH /api/account` carry `language`
   (one of `en`, `es`, `fr`, `pt-BR`, `ru`, `uk`, `ja`, `zh-Hans`, the testing
   pseudo-locale `en-XA`, or null for none chosen).

@@ -87,6 +87,7 @@ declare global {
       "qlp6dfok": {};
       "qxyngf5k": { count: number };
       "qyghb05w": {};
+      "r5ceky1c": { language: MessageValue };
       "rmb1rmgr": { count: number };
       "sb3ipix7": {};
       "sgswqv74": { count: number };
