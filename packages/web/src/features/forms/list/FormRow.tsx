@@ -1,7 +1,7 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment } from "react";
+import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { FormListItem } from "@galley/core/api";
-import { count } from "@/lib/format";
 import { Badge, Icon, Menu, type MenuItem } from "@/ui";
 import { isLayout } from "../logic/fieldTypes";
 import { providerName } from "../logic/providers";
@@ -19,52 +19,59 @@ export interface FormRowProps {
 }
 
 function UsedOn({ siteId, pages }: { siteId: string; pages: FormListItem["pages"] }) {
+  const intl = useIntl();
   const name = useNameOf();
-  if (pages.length === 0) return <span className="g-faint">Not used on any page yet</span>;
+  if (pages.length === 0) return <span className="g-faint">{/* i18n: Forms list: in a form's Pages column when no page shows it. */ intl.formatMessage({ id: "a8x7aeyl", defaultMessage: "Not used on any page yet" })}</span>;
+  const links = pages.slice(0, 3).map((page, index) => (
+    <Fragment key={page.path}>
+      {index > 0 ? ", " : ""}
+      <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
+        {name(page)}
+      </Link>
+    </Fragment>
+  ));
   return (
     <span>
-      Used on{" "}
-      {pages.slice(0, 3).map((page, index) => (
-        <span key={page.path}>
-          {index > 0 ? ", " : ""}
-          <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
-            {name(page)}
-          </Link>
-        </span>
-      ))}
-      {pages.length > 3 ? ` and ${pages.length - 3} more` : ""}
+      {pages.length > 3
+        ? /* i18n: Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it. */ intl.formatMessage(
+            { id: "dlsyz6mh", defaultMessage: "Used on {pages} and {more, plural, one {# more} other {# more}}" },
+            { pages: links, more: pages.length - 3 },
+          )
+        : /* i18n: Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas. */ intl.formatMessage(
+            { id: "euyizsli", defaultMessage: "Used on {pages}" },
+            { pages: links },
+          )}
     </span>
   );
 }
 
-/** "Inbox and HubSpot", "Inbox, HubSpot, and a webhook", with each name a node (the inbox can be a link). */
-function joinNodes(items: ReactNode[]): ReactNode {
-  return items.map((item, index) => (
-    <Fragment key={index}>
-      {index === 0 ? "" : items.length === 2 ? " and " : index === items.length - 1 ? ", and " : ", "}
-      {item}
-    </Fragment>
-  ));
-}
-
 /** One form in the list: its name, where submissions go, its fields, its status, and where it's used. */
 export function FormRow({ siteId, item: summary, unread, onDuplicate, onDelete }: FormRowProps) {
+  const intl = useIntl();
   const form = summary.definition;
   const formId = summary.id;
   const to = `/sites/${siteId}/forms/${encodeURIComponent(formId)}`;
   const inbox =
     unread === undefined ? null : (
-      <Link className="g-link" to={`/sites/${siteId}/inbox?form=${encodeURIComponent(formId)}`}>
+      <Link key="inbox" className="g-link" to={`/sites/${siteId}/inbox?form=${encodeURIComponent(formId)}`}>
         {providerName("galley")}
-        {unread > 0 ? <strong>{` · ${unread.toLocaleString()} unread`}</strong> : null}
+        {unread > 0 ? (
+          <strong>
+            {" · "}
+            {/* i18n: Forms list: after “Inbox” in a form's Where submissions go column, how many of its submissions are unread. Short; English has no noun. */ intl.formatMessage(
+              { id: "axc799mv", defaultMessage: "{count, plural, other {# unread}}" },
+              { count: unread },
+            )}
+          </strong>
+        ) : null}
       </Link>
     );
   const providers = form ? form.destinations.map((destination) => (destination.provider === "galley" && inbox ? inbox : providerName(destination.provider))) : [];
   const fieldCount = form ? form.fields.filter((field) => !isLayout(field)).length : 0;
   const items: MenuItem[] = [
-    { id: "duplicate", label: "Duplicate", icon: "copy", onSelect: () => onDuplicate(summary) },
+    { id: "duplicate", label: /* i18n: Forms list: a form's menu item that makes a copy of it. Short. */ intl.formatMessage({ id: "max3u2kc", defaultMessage: "Duplicate" }), icon: "copy", onSelect: () => onDuplicate(summary) },
     { kind: "separator", id: "sep" },
-    { id: "delete", label: "Delete form…", icon: "trash", tone: "danger", onSelect: () => onDelete(summary) },
+    { id: "delete", label: /* i18n: Forms list: a form's menu item that asks before deleting it. Short. */ intl.formatMessage({ id: "uu85gd5t", defaultMessage: "Delete form…" }), icon: "trash", tone: "danger", onSelect: () => onDelete(summary) },
   ];
   return (
     <li className="kit-row">
@@ -74,9 +81,9 @@ export function FormRow({ siteId, item: summary, unread, onDuplicate, onDelete }
         </Link>
         <span className="g-field__key">{formId}</span>
         {summary.status === "added" ? (
-          <Badge tone="insert">New</Badge>
+          <Badge tone="insert">{/* i18n: Forms list: tag beside a form whose file is new, not yet published. Short. */ intl.formatMessage({ id: "rfd4lmm3", defaultMessage: "New" })}</Badge>
         ) : summary.status === "modified" ? (
-          <Badge tone="change">Edited</Badge>
+          <Badge tone="change">{/* i18n: Forms list: tag beside a form with changes not yet published. Short. */ intl.formatMessage({ id: "oaxicsgl", defaultMessage: "Edited" })}</Badge>
         ) : null}
       </div>
       <div className="kit-row__goes">
@@ -88,25 +95,34 @@ export function FormRow({ siteId, item: summary, unread, onDuplicate, onDelete }
                   <Mark key={index} text={providerMark(destination.provider)} size="sm" />
                 ))}
               </span>
-              <span>{joinNodes(providers)}</span>
+              <span>{intl.formatList(providers, { type: "conjunction" })}</span>
             </>
           ) : (
-            <span className="g-error-text">Goes nowhere yet</span>
+            <span className="g-error-text">{/* i18n: Forms list: in a form's Where submissions go column when it has no destination. */ intl.formatMessage({ id: "hw8p3owk", defaultMessage: "Goes nowhere yet" })}</span>
           )
         ) : (
-          <span className="g-error-text">{summary.problem ?? "This form’s file can’t be read."}</span>
+          <span className="g-error-text">{summary.problem ?? /* i18n: Forms list: in place of where a form sends, when its file can't be read and the server gave no reason. */ intl.formatMessage({ id: "g7eewvn4", defaultMessage: "This form’s file can’t be read." })}</span>
         )}
       </div>
-      <span className="kit-row__count">{form ? count(fieldCount, "field") : null}</span>
+      <span className="kit-row__count">
+        {form ? /* i18n: Forms list: a form's Fields column. */ intl.formatMessage({ id: "c1vpul0k", defaultMessage: "{count, plural, one {# field} other {# fields}}" }, { count: fieldCount }) : null}
+      </span>
       <span className="kit-row__used">
         <UsedOn siteId={siteId} pages={summary.pages} />
       </span>
       <Menu
-        label={`${form?.name || formId} options`}
+        // i18n: Forms list: screen reader label of a form's menu (Duplicate, Delete form…). {name} is the form's name.
+        label={intl.formatMessage({ id: "pn9ohbbk", defaultMessage: "{name} options" }, { name: form?.name || formId })}
         items={items}
         placement="bottom-end"
         trigger={(props) => (
-          <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={`More for ${form?.name || formId}`}>
+          <button
+            {...props}
+            type="button"
+            className="g-btn g-btn--quiet g-btn--sm g-btn--icon"
+            // i18n: Forms list: screen reader label of the button that opens a form's menu. {name} is the form's name.
+            aria-label={intl.formatMessage({ id: "ozqv04z5", defaultMessage: "More for {name}" }, { name: form?.name || formId })}
+          >
             <Icon name="more" />
           </button>
         )}

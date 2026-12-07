@@ -1,3 +1,4 @@
+import { useIntl } from "react-intl";
 import { Link, useParams } from "react-router-dom";
 import "./forms.css";
 import { useTopBar } from "@/app/chrome";
@@ -24,13 +25,17 @@ function Loading() {
 }
 
 function NoForms({ siteId }: { siteId: string }) {
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Forms" }] });
+  const intl = useIntl();
+  const siteName = useSite((s) => s.detail?.name) ?? /* i18n: Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short. */ intl.formatMessage({ id: "sg80ilkv", defaultMessage: "Site" });
+  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: /* i18n: Breadcrumb in the top bar: the Forms screen. Short. */ intl.formatMessage({ id: "rihvxvtx", defaultMessage: "Forms" }) }] });
   return (
     <div className="kit-screen">
       <div className="app-screen">
         <div className="app-screen__inner">
-          <PageHeader title="Forms" />
+          <PageHeader
+            // i18n: Forms: the screen's heading.
+            title={intl.formatMessage({ id: "g3qlctpw", defaultMessage: "Forms" })}
+          />
           <SetupState feature="forms" />
         </div>
       </div>
@@ -40,12 +45,20 @@ function NoForms({ siteId }: { siteId: string }) {
 }
 
 function FormCrumbs({ siteId, formId }: { siteId: string; formId: string }) {
-  const siteName = useSite((s) => s.detail?.name ?? "Site");
-  useTopBar({ crumbs: [{ label: siteName, to: `/sites/${siteId}` }, { label: "Forms", to: `/sites/${siteId}/forms` }, { label: formId }] });
+  const intl = useIntl();
+  const siteName = useSite((s) => s.detail?.name) ?? /* i18n: Breadcrumb in the top bar: in place of the site's name while it isn't known yet. Short. */ intl.formatMessage({ id: "sg80ilkv", defaultMessage: "Site" });
+  useTopBar({
+    crumbs: [
+      { label: siteName, to: `/sites/${siteId}` },
+      { label: /* i18n: Breadcrumb in the top bar: the Forms screen, before a form's id. Short. */ intl.formatMessage({ id: "sy7yyrtz", defaultMessage: "Forms" }), to: `/sites/${siteId}/forms` },
+      { label: formId },
+    ],
+  });
   return null;
 }
 
 function OneForm({ siteId, path, formId }: { siteId: string; path: string; formId: string }) {
+  const intl = useIntl();
   const entry = useKitEntry(siteId, path);
   const missing = entry.status === "error" && isApiFailure(entry.error) && entry.error.status === 404;
   if (entry.loading) {
@@ -61,12 +74,14 @@ function OneForm({ siteId, path, formId }: { siteId: string; path: string; formI
       <div className="app-screen app-screen--center">
         <FormCrumbs siteId={siteId} formId={formId} />
         <EmptyState
-          title="There’s no form with this id."
-          body={`No file for “${formId}” is in the site’s forms. It may have been renamed or deleted.`}
+          // i18n: Forms: the heading at a form's address when no form has that id.
+          title={intl.formatMessage({ id: "yfcw33dw", defaultMessage: "There’s no form with this id." })}
+          // i18n: Forms: under “There’s no form with this id.”. {id} is the form id from the address.
+          body={intl.formatMessage({ id: "zak2nqv9", defaultMessage: "No file for “{id}” is in the site’s forms. It may have been renamed or deleted." }, { id: formId })}
           mark="dele"
           actions={
             <Link className={buttonClass("secondary")} to={`/sites/${siteId}/forms`}>
-              All forms
+              {/* i18n: Forms: link back to the list of forms. Short. */ intl.formatMessage({ id: "kaaobhui", defaultMessage: "All forms" })}
             </Link>
           }
         />
@@ -77,7 +92,12 @@ function OneForm({ siteId, path, formId }: { siteId: string; path: string; formI
     return (
       <div className="app-screen app-screen--center">
         <FormCrumbs siteId={siteId} formId={formId} />
-        <ErrorState title="Couldn’t open this form" error={entry.error} onRetry={() => void entry.refetch()} />
+        <ErrorState
+          // i18n: Forms: when a form's file couldn't be loaded; a Try again button follows.
+          title={intl.formatMessage({ id: "jp0mdvvu", defaultMessage: "Couldn’t open this form" })}
+          error={entry.error}
+          onRetry={() => void entry.refetch()}
+        />
       </div>
     );
   }

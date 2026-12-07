@@ -5,6 +5,7 @@
  * sections.
  */
 import { useCallback, useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
+import { useIntl } from "react-intl";
 import { startEdgeAutoScroll } from "@/features/content/fields/items/autoScroll";
 import { dropTarget, isLowerHalf } from "@/features/content/fields/items/reorder";
 import type { PaletteKind } from "../logic/fieldTypes";
@@ -44,6 +45,7 @@ function isAfter(event: DragEvent<HTMLElement>, half: boolean): boolean {
 const fromPalette = (event: DragEvent) => event.dataTransfer.types.includes(PALETTE_MIME);
 
 export function useCanvasDrag(scroller: RefObject<HTMLElement | null>, handlers: DragHandlers): CanvasDrag {
+  const intl = useIntl();
   const [drop, setDropState] = useState<DropState | null>(null);
   const ref = useRef<DropState | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -78,9 +80,15 @@ export function useCanvasDrag(scroller: RefObject<HTMLElement | null>, handlers:
   const startField = useCallback((index: number, event: DragEvent) => {
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData(FIELD_MIME, String(index));
-    event.dataTransfer.setData("text/plain", `Field ${index + 1}`);
+    event.dataTransfer.setData(
+      "text/plain",
+      /* i18n: Form builder: the text a field carries while it is dragged, seen only if it is dropped outside the form (in a text editor). {number} is its place in the form. */ intl.formatMessage(
+        { id: "b753zp83", defaultMessage: "Field {number, number}" },
+        { number: index + 1 },
+      ),
+    );
     setDragging(index);
-  }, []);
+  }, [intl]);
 
   const overField = useCallback(
     (index: number, half: boolean, event: DragEvent<HTMLElement>) => {
