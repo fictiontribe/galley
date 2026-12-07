@@ -1981,8 +1981,8 @@
     ]
   },
   "q4hnculx": {
-    "message": " Previews on this computer can send too.",
-    "description": "Capture settings dialog, Who can send: added after the sentence before it, so it starts with a space. Previews are the site's preview pages.",
+    "message": "Previews on this computer can send too.",
+    "description": "Capture settings dialog, Who can send: a sentence after the one about the site's own addresses. Previews are the site's preview pages.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]

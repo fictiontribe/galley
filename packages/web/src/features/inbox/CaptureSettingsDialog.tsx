@@ -154,12 +154,17 @@ export function CaptureSettingsDialog({ siteId, open, onClose, settings, forms }
                   id: "zav2zgfv",
                   defaultMessage: "The site has no live or staging address in its settings yet, so only the addresses below can send.",
                 })}
-            {settings.origins.loopback
-              ? /* i18n: Capture settings dialog, Who can send: added after the sentence before it, so it starts with a space. Previews are the site's preview pages. */ intl.formatMessage({
+            {settings.origins.loopback ? (
+              <>
+                {" "}
+                {/* i18n: Capture settings dialog, Who can send: a sentence after the one about the site's own addresses. Previews are the site's preview pages. */ intl.formatMessage({
                   id: "q4hnculx",
-                  defaultMessage: " Previews on this computer can send too.",
-                })
-              : ""}
+                  defaultMessage: "Previews on this computer can send too.",
+                })}
+              </>
+            ) : (
+              ""
+            )}
           </p>
           <Field
             // i18n: Capture settings dialog: label of the box for more web addresses that may send submissions.
