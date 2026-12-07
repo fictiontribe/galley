@@ -23,7 +23,7 @@
 import { posix } from "node:path";
 import picomatch from "picomatch";
 import { builtFromMatcher } from "../content/detect/built-from";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import { callerMay } from "../install/caller";
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import type { AgentMode, MediaItem, SiteService } from "../types";
@@ -33,8 +33,9 @@ import type { MediaMovePlan, MediaMoveRequest, MediaStoreLocation } from "./cont
 import { addressProblem, normalizePrefix, publicUrlOf } from "./info";
 import { md5Hex } from "./s3";
 import { getFollowing } from "./net";
-import { ADDRESS_TAIL, escapePattern, refusal, StoreNameTaken, trimFound, type MediaStore } from "./store";
-import { say } from "../messages/said";
+import { ADDRESS_TAIL, escapePattern, refusal, StoreError, StoreNameTaken, trimFound, type MediaStore } from "./store";
+import { english, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface MoveContext {
   site: SiteService;
@@ -84,7 +85,8 @@ const decodeSafe = (url: string) => {
 function storeOf(context: MoveContext, location: MediaStoreLocation): MediaStore {
   const store = context.stores.find((candidate) => candidate.location === location);
 
-  if (!store) throw new GalleyError("unconfigured", location === "bucket" ? "The site isn't connected to a bucket." : "The site isn't connected to Cloudflare Images.");
+  if (!store && location === "bucket") throw new GalleyError("unconfigured", say({ id: "r2pqaly0", defaultMessage: "The site isn't connected to a bucket." }));
+  if (!store) throw new GalleyError("unconfigured", say({ id: "clktd68g", defaultMessage: "The site isn't connected to Cloudflare Images." }));
   return store;
 }
 
@@ -691,7 +693,7 @@ export async function planMove(context: MoveContext, request: MediaMoveRequest):
 
 async function planAddress(context: MoveContext, request: Extract<MediaMoveRequest, { kind: "address" }>): Promise<MediaMovePlan> {
   const store = storeOf(context, request.store);
-  const problem = addressProblem(request.publicUrl, "new public address", Boolean(context.hosted));
+  const problem = addressProblem(request.publicUrl, "new-public", Boolean(context.hosted));
 
   if (problem) throw new GalleyError("invalid", problem);
   if (!store.rebase) throw new GalleyError("invalid", say({ id: "ldbul4og", defaultMessage: "{name}'s addresses can't be changed here." }, { name: store.name }));
@@ -809,7 +811,9 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
       }
       copiedMoves.push(move);
     } catch (error) {
-      problems.push({ path: move.from, reason: error instanceof Error ? error.message : String(error) });
+      const said = error instanceof StoreError ? error.said : saidOf(error, english(error instanceof Error ? error.message : String(error)));
+
+      problems.push({ path: move.from, reason: speak(said) });
     }
   }
 
@@ -947,7 +951,8 @@ async function runAddress(context: MoveContext, request: Extract<MediaMoveReques
     } catch {
       ok = false;
     }
-    if (!ok) throw new GalleyError("invalid", say({ id: "kbhns9s3", defaultMessage: "{host} doesn't serve this {value1} files yet (tried {name}). Nothing was changed." }, { host: new URL(publicUrl).host, value1: store.location === "bucket" ? "bucket's" : "store's", name: sample.name }));
+    // i18n: {host} is a web address's host, such as media.example.com. {location} is where the files are kept: a bucket, or a store such as Cloudflare Images. {name} is a file's name.
+    if (!ok) throw new GalleyError("invalid", say({ id: "kbhns9s3", defaultMessage: "{location, select, bucket {{host} doesn't serve this bucket's files yet (tried {name}). Nothing was changed.} other {{host} doesn't serve this store's files yet (tried {name}). Nothing was changed.}}" }, { host: new URL(publicUrl).host, location: store.location, name: sample.name }));
   }
   const references = await storeReferences(context.site, store);
   const files = new Set([...references.values()].flat().map((reference) => reference.path));

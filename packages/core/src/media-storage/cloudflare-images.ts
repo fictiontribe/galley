@@ -27,6 +27,7 @@
 import type { MediaImagesConfig } from "../types";
 import type { MediaCheckStepId } from "./contract";
 import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, type MediaStore, type StoredItem } from "./store";
+import { say } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 export const IMAGEDELIVERY = "https://imagedelivery.net";
@@ -123,7 +124,7 @@ export function createImagesStore(options: ImagesStoreOptions): MediaStore {
     try {
       response = await doFetch(`${api}${path}`, { method, headers: { authorization: `Bearer ${options.token}` }, ...(body ? { body } : {}), signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (error) {
-      throw new StoreError("Couldn't reach Cloudflare. Check this computer's internet connection and try again.", { detail: error instanceof Error ? error.message : String(error), transient: true });
+      throw new StoreError(say({ id: "j5t3ykqp", defaultMessage: "Couldn't reach Cloudflare. Check this computer's internet connection and try again." }), { detail: error instanceof Error ? error.message : String(error), transient: true });
     }
     const type = response.headers.get("content-type") ?? "";
 
@@ -138,24 +139,24 @@ export function createImagesStore(options: ImagesStoreOptions): MediaStore {
     const detail = `${status}${code !== null ? ` ${code}` : ""}${said ? `: ${said}` : ""}`;
 
     if (code === 10000 || status === 401 || (status === 403 && /auth/i.test(said))) {
-      return new StoreError(
-        options.tokenSource === "deploy"
-          ? "The site's Cloudflare key (the one for putting it online) doesn't have Cloudflare Images: Edit. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Cloudflare Images › Edit, and check again — or paste a token of its own."
-          : "Cloudflare doesn't accept that API token for Cloudflare Images in this account. Check it has Account › Cloudflare Images › Edit for this account, and that it was copied whole.",
-        { step, field: "token", detail }
-      );
+      // i18n: “Cloudflare Images: Edit”, “My Profile › API Tokens” and “Account › Cloudflare Images › Edit” are Cloudflare's own labels.
+      const deployKey = say({ id: "j1ixcjqd", defaultMessage: "The site's Cloudflare key (the one for putting it online) doesn't have Cloudflare Images: Edit. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Cloudflare Images › Edit, and check again — or paste a token of its own." });
+      // i18n: “Account › Cloudflare Images › Edit” is Cloudflare's own label.
+      const ownToken = say({ id: "i6qm3tnx", defaultMessage: "Cloudflare doesn't accept that API token for Cloudflare Images in this account. Check it has Account › Cloudflare Images › Edit for this account, and that it was copied whole." });
+
+      return new StoreError(options.tokenSource === "deploy" ? deployKey : ownToken, { step, field: "token", detail });
     }
     if (code === 7003 || code === 7000 || (status === 404 && step === "reach")) {
-      return new StoreError("Cloudflare doesn't know that Account ID. Copy it again from the account's home page in the dashboard (32 letters and digits).", { step, field: "account", detail });
+      return new StoreError(say({ id: "q94vgk4o", defaultMessage: "Cloudflare doesn't know that Account ID. Copy it again from the account's home page in the dashboard (32 letters and digits)." }), { step, field: "account", detail });
     }
     // The docs say storage needs the Images Paid plan; they don't say how the API answers without it, so this reads its words.
     if (/paid|plan|subscri|entitle|not (enabled|available)|upgrade/i.test(said)) {
-      return new StoreError("Cloudflare Images storage isn't turned on for this account. Keeping pictures in Images needs the Images Paid plan: turn it on under Images in the Cloudflare dashboard, then check again.", { step, detail });
+      return new StoreError(say({ id: "obux5ton", defaultMessage: "Cloudflare Images storage isn't turned on for this account. Keeping pictures in Images needs the Images Paid plan: turn it on under Images in the Cloudflare dashboard, then check again." }), { step, detail });
     }
-    if (status === 413 || /too large|size/i.test(said)) return new StoreError("Cloudflare Images takes pictures up to 10 MB.", { step, detail });
-    if (status === 429) return new StoreError("Cloudflare is limiting requests just now. Try again in a minute.", { step, detail, transient: true });
-    if (status >= 500) return new StoreError("Cloudflare had a problem on its side. Try again in a minute.", { step, detail, transient: true });
-    return new StoreError(`Cloudflare Images refused (${detail}).`, { step, detail });
+    if (status === 413 || /too large|size/i.test(said)) return new StoreError(say({ id: "xizxnx2s", defaultMessage: "Cloudflare Images takes pictures up to 10 MB." }), { step, detail });
+    if (status === 429) return new StoreError(say({ id: "qwlw3elb", defaultMessage: "Cloudflare is limiting requests just now. Try again in a minute." }), { step, detail, transient: true });
+    if (status >= 500) return new StoreError(say({ id: "ch05i9tk", defaultMessage: "Cloudflare had a problem on its side. Try again in a minute." }), { step, detail, transient: true });
+    return new StoreError(say({ id: "mq7zjsr7", defaultMessage: "Cloudflare Images refused ({detail})." }, { detail }), { step, detail });
   }
 
   function itemOf(record: ImageRecord): StoredItem {
@@ -280,15 +281,19 @@ export function createImagesStore(options: ImagesStoreOptions): MediaStore {
     publicProblem(kind) {
       switch (kind) {
         case "unreachable":
-          return config.deliveryUrl ? `${new URL(config.deliveryUrl).host} doesn't answer. It has to be a domain proxied by Cloudflare in the same account as Images.` : "imagedelivery.net doesn't answer just now. Try again in a minute.";
+          // i18n: {host} is the delivery domain, such as media.example.com.
+          if (config.deliveryUrl) return say({ id: "klbigjxz", defaultMessage: "{host} doesn't answer. It has to be a domain proxied by Cloudflare in the same account as Images." }, { host: new URL(config.deliveryUrl).host });
+          return say({ id: "so2ss0hy", defaultMessage: "imagedelivery.net doesn't answer just now. Try again in a minute." });
         case "missing":
-          return config.deliveryUrl
-            ? `${new URL(config.deliveryUrl).host} doesn't deliver this account's pictures. It has to be a domain proxied by Cloudflare in the same account; check the account hash too.`
-            : "The picture isn't delivered at its address. Check the account hash (Hosted Images › Developer Resources) and that the variant exists.";
+          // i18n: {host} is the delivery domain, such as media.example.com.
+          if (config.deliveryUrl) return say({ id: "zknr4he4", defaultMessage: "{host} doesn't deliver this account's pictures. It has to be a domain proxied by Cloudflare in the same account; check the account hash too." }, { host: new URL(config.deliveryUrl).host });
+          // i18n: “Hosted Images › Developer Resources” is Cloudflare's own screen.
+          return say({ id: "ev60qhul", defaultMessage: "The picture isn't delivered at its address. Check the account hash (Hosted Images › Developer Resources) and that the variant exists." });
         case "refused":
-          return `The variant “${variant}” turns visitors away: it may require signed addresses. Choose a variant anyone can load (“public” is, unless it was changed).`;
+          // i18n: A variant is a size Cloudflare Images delivers a picture in; {variant} is its name. “public” is a variant's name; keep it as written.
+          return say({ id: "b56lvyjx", defaultMessage: "The variant “{variant}” turns visitors away: it may require signed addresses. Choose a variant anyone can load (“public” is, unless it was changed)." }, { variant });
         case "different":
-          return "The delivery address answered with something that isn't a picture. Check the account hash and the variant name.";
+          return say({ id: "y5575tad", defaultMessage: "The delivery address answered with something that isn't a picture. Check the account hash and the variant name." });
       }
     },
   };

@@ -11,7 +11,7 @@
  * replaces one that does. Nothing here returns, throws or logs a key.
  */
 import { randomBytes } from "node:crypto";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type { EventBus, GalleyConfig, Job, MediaImagesConfig, MediaItem, MediaStorageConfig, SettingsService, SiteService } from "../types";
 import { createImagesStore, deliveryBase } from "./cloudflare-images";
 import { createMediaFetch, MEDIA_ANSWER_LIMIT } from "./net";
@@ -25,16 +25,23 @@ import type { ApiRouteKey } from "../api";
 import { planMove, runMove, type MoveContext, type MoveOutcome } from "./move";
 import { checkUpload, mediaSubfolder } from "../workspace/media";
 import { createBucketStore } from "./bucket-store";
-import { runCheck, settingsFailure, testNameFor } from "./check";
+import { inARow, runCheck, settingsFailure, testNameFor } from "./check";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaImagesStatus, MediaMovePlan, MediaMoveRequest, MediaMoveResult, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaStoreLocation, MediaUsage } from "./contract";
 import { createMediaLibrary, type LibraryItem, type MediaLibrary } from "./library";
 import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageConfig, settingsProblems } from "./info";
-import { createMediaKeys, normalizeMediaKey, scrub, type MediaKeys } from "./keys";
+import { createMediaKeys, KEY_SHAPES, normalizeMediaKey, scrub, type MediaKeys } from "./keys";
 import { createReadLine } from "./read-line";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, StoreNameTaken, storePath, trimFound, type MediaStore, type StoredItem } from "./store";
 import { keyUnder } from "./bucket-store";
-import { say } from "../messages/said";
+import { english, mapStrings, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
+
+// i18n: “Account › Cloudflare Images › Edit” is Cloudflare's own permission label.
+const PASTE_IMAGES_TOKEN = say({ id: "imj16fm2", defaultMessage: "Paste an API token with Account › Cloudflare Images › Edit." });
+
+/** A sentence with every known secret cut out of its values. */
+const scrubbed = (said: Said): Said => mapStrings(said, (text) => scrub(text));
 
 /** A kind of bucket the site can connect: what the person is told, and how its store is made. */
 export interface BucketConnector {
@@ -251,7 +258,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
 
   async function checkWith(site: SiteService, config: MediaStorageConfig, request?: MediaConnectRequest): Promise<MediaCheckResult> {
     if (!connectorFor(config.connector)) {
-      return settingsFailure([{ field: undefined, message: `Galley doesn't know a storage service called “${config.connector}”.` }]);
+      return settingsFailure([{ field: undefined, message: say({ id: "clza2gcc", defaultMessage: "Galley doesn't know a storage service called “{connector}”." }, { connector: config.connector }) }]);
     }
     const problems = settingsProblems(config, { hosted: Boolean(options.hosted) });
 
@@ -261,9 +268,9 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
     try {
       resolved = await credentialsFor(site, request);
     } catch (error) {
-      const field = error instanceof GalleyError && /Secret/.test(error.message) ? "secretAccessKey" : "accessKeyId";
+      const field = error instanceof GalleyError && error.says(KEY_SHAPES.secretAccessKey.message) ? "secretAccessKey" : "accessKeyId";
 
-      return settingsFailure([{ field, message: error instanceof Error ? error.message : String(error) }]);
+      return settingsFailure([{ field, message: saidOf(error, english(error instanceof Error ? error.message : String(error))) }]);
     }
     if (!resolved.credentials) {
       const moved = request?.config && (await keys.get(site.id, resolved.missing!)).source === "site";
@@ -272,10 +279,10 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         {
           field: resolved.missing!,
           message: moved
-            ? "These settings name a different bucket or address from the saved ones, so the saved key isn't sent there. Paste the key for this bucket."
+            ? say({ id: "g9e61bng", defaultMessage: "These settings name a different bucket or address from the saved ones, so the saved key isn't sent there. Paste the key for this bucket." })
             : resolved.missing === "accessKeyId"
-              ? "Paste the key's Access Key ID."
-              : "Paste the key's Secret Access Key.",
+              ? say({ id: "wfw2yq0p", defaultMessage: "Paste the key's Access Key ID." })
+              : say({ id: "q6uet1b8", defaultMessage: "Paste the key's Secret Access Key." }),
         },
       ]);
     }
@@ -339,7 +346,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       guard("POST /api/sites/:siteId/media/storage/check");
       const config = request?.config ? normalizeStorageConfig(request.config) : await savedConfig(site);
 
-      if (!config) return settingsFailure([{ field: "bucket", message: "The site isn't connected to a bucket yet." }]);
+      if (!config) return settingsFailure([{ field: "bucket", message: say({ id: "fwfucg5q", defaultMessage: "The site isn't connected to a bucket yet." }) }]);
       return checkWith(site, config, request);
     },
 
@@ -389,7 +396,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       guard("POST /api/sites/:siteId/media/images/check");
       const config = request?.config ? normalizeImagesConfig(request.config) : ((await site.model()).media.images ?? null);
 
-      if (!config) return settingsFailure([{ field: "account", message: "The site isn't connected to Cloudflare Images yet." }]);
+      if (!config) return settingsFailure([{ field: "account", message: say({ id: "bbo4kuen", defaultMessage: "The site isn't connected to Cloudflare Images yet." }) }]);
       return checkImagesWith(site, config, request);
     },
 
@@ -421,13 +428,13 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       const name = request.name.trim();
       const probe = settingsProblems({ connector: "r2", account, bucket: name, publicUrl: "https://example.com" });
 
-      if (probe.length) throw new GalleyError("invalid", probe.map((problem) => problem.message).join(" "));
+      if (probe.length) throw new GalleyError("invalid", inARow(probe.map((problem) => problem.message)));
       let publicUrl: string;
 
       try {
         ({ publicUrl } = await makeR2Bucket({ account, token, ...r2Api() }, name));
       } catch (error) {
-        if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "invalid", scrub(error.message), error.detail ? scrub(error.detail) : undefined);
+        if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "invalid", scrubbed(error.said), error.detail ? scrub(error.detail) : undefined);
         throw error;
       }
       const created: MediaCreatedRecord = { provider: "cloudflare", account, bucket: name, publicUrl, createdAt: new Date(clock()).toISOString() };
@@ -448,7 +455,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       try {
         await removeR2Bucket({ account: created.account, token, ...r2Api() }, created.bucket);
       } catch (error) {
-        if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "conflict", scrub(error.message), error.detail ? scrub(error.detail) : undefined);
+        if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "conflict", scrubbed(error.said), error.detail ? scrub(error.detail) : undefined);
         throw error;
       }
       await keys.setRaw(site.id, "media:created", null);
@@ -495,7 +502,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
           stored = await store.put({ name: wanted, data: upload.data, type: checked.type, ...(checked.width && checked.height ? { width: checked.width, height: checked.height } : {}) });
         } catch (error) {
           if (error instanceof StoreNameTaken) continue;
-          if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", say({ id: "agsm46lq", defaultMessage: "The file wasn't saved: {value1}" }, { value1: scrub(error.message) }), error.detail ? scrub(error.detail) : undefined);
+          if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", say({ id: "agsm46lq", defaultMessage: "The file wasn't saved: {reason}" }, { reason: scrubbed(error.said) }), error.detail ? scrub(error.detail) : undefined);
           throw error;
         }
         const entry: LibraryItem = {
@@ -529,7 +536,10 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         try {
           await relist(site, store);
         } catch (error) {
-          problems[store.location] = `${store.name} couldn't be listed just now, so this shows what was there last time. ${error instanceof Error ? scrub(error.message) : ""}`.trim();
+          // i18n: {name} is the storage service, such as Amazon S3. {reason} is why, a sentence of its own.
+          const problem = say({ id: "juvy18xj", defaultMessage: "{name} couldn't be listed just now, so this shows what was there last time. {reason}" }, { name: store.name, reason: scrubbed(saidOf(error, english(error instanceof Error ? error.message : ""))) });
+
+          problems[store.location] = speak(problem).trim();
         }
       }
       listProblems.set(site.id, problems);
@@ -626,9 +636,17 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         starting.delete(site.id);
         throw error;
       }
-      const job = jobs.start("media", request.kind === "address" ? "Changing the files' address" : request.to === "repository" ? "Moving media to the repository" : request.to === "images" ? "Moving pictures to Cloudflare Images" : "Moving media to the bucket");
+      const label =
+        request.kind === "address"
+          ? say({ id: "cm1sddx2", defaultMessage: "Changing the files' address" })
+          : request.to === "repository"
+            ? say({ id: "n5e56i4k", defaultMessage: "Moving media to the repository" })
+            : request.to === "images"
+              ? say({ id: "etwbxev7", defaultMessage: "Moving pictures to Cloudflare Images" })
+              : say({ id: "g2afyrg3", defaultMessage: "Moving media to the bucket" });
+      const job = jobs.start("media", speak(label));
 
-      job.update({ siteId: site.id, detail: "Getting ready…", progress: 0 });
+      job.update({ siteId: site.id, detail: speak(say({ id: "emclx5iu", defaultMessage: "Getting ready…" })), progress: 0 });
       moving.set(site.id, job.id);
       starting.delete(site.id);
       // How it ended is kept before the job says so: whoever hears the job end can read the whole of it at once.
@@ -640,7 +658,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         },
         async (error: unknown) => {
           await rememberMove(site.id, request, error);
-          job.finish("error", { detail: error instanceof Error ? scrub(error.message) : String(error) });
+          job.finish("error", { detail: speak(scrubbed(saidOf(error, english(error instanceof Error ? error.message : String(error))))) });
         }
       );
       return job.snapshot();
@@ -669,7 +687,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         try {
           await store.delete(parsed.key);
         } catch (error) {
-          if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", say({ id: "q5b6qlwc", defaultMessage: "“{name}” wasn't deleted: {value1}" }, { name, value1: scrub(error.message) }));
+          if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", say({ id: "q5b6qlwc", defaultMessage: "“{name}” wasn't deleted: {reason}" }, { name, reason: scrubbed(error.said) }));
           throw error;
         }
         await library.update(site.id, (items) => items.filter((item) => !(item.location === parsed.location && item.key === parsed.key)));
@@ -700,7 +718,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
           stayedFiles: stayed.length,
           problems: outcome.problems.slice(0, MOVE_LIST_KEPT).map((problem) => ({ path: problem.path, reason: scrub(problem.reason) })),
         }
-      : { at: clock(), request, state: "error", summary: ended instanceof Error ? scrub(ended.message) : String(ended), copied: 0, pages: 0, removed: 0, stayed: [], stayedFiles: 0, problems: [] };
+      : { at: clock(), request, state: "error", summary: speak(scrubbed(saidOf(ended, english(ended instanceof Error ? ended.message : String(ended))))), copied: 0, pages: 0, removed: 0, stayed: [], stayedFiles: 0, problems: [] };
 
     await library.rememberMove(siteId, result).catch(() => undefined);
   }
@@ -730,7 +748,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       if (bytes && bytes.byteLength > RAW_LIMIT) throw new GalleyError("invalid", TOO_LARGE_TO_SHOW);
       return bytes;
     } catch (error) {
-      if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", scrub(error.message));
+      if (error instanceof StoreError) throw new GalleyError(error.transient ? "busy" : "unconfigured", scrubbed(error.said));
       throw error;
     }
   }
@@ -829,13 +847,13 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
     try {
       resolved = await imagesToken(site, request);
     } catch (error) {
-      return settingsFailure([{ field: "token", message: error instanceof Error ? error.message : String(error) }]);
+      return settingsFailure([{ field: "token", message: saidOf(error, english(error instanceof Error ? error.message : String(error))) }]);
     }
     if (!resolved.token) {
       return settingsFailure([
         {
           field: "token",
-          message: request?.useDeployKey ? "The site has no Cloudflare key for putting it online yet. Paste an API token for Images instead." : "Paste an API token with Account › Cloudflare Images › Edit.",
+          message: request?.useDeployKey ? say({ id: "fjxgyd2w", defaultMessage: "The site has no Cloudflare key for putting it online yet. Paste an API token for Images instead." }) : PASTE_IMAGES_TOKEN,
         },
       ]);
     }

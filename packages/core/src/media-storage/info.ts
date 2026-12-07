@@ -3,12 +3,13 @@
  * steps on the provider's side with the provider's own button and permission
  * names, the fields to fill in, what the key allows — plus the two policies
  * the S3 steps ask them to paste, and the settings checks. Data and pure
- * functions only, with type-only imports, so the web app's fixture backend
+ * functions only, with type-only imports besides messages/said (no catalogs), so the web app's fixture backend
  * can load this file on its own.
  *
  * Read from the providers' docs on 24 November 2026 (docs/media-storage.md
  * lists the pages).
  */
+import { say, type Said } from "../messages/said";
 import type { MediaStorageConfig } from "../types";
 import type { MediaStoreField, MediaStoreFieldId, MediaStoreInfo } from "./contract";
 
@@ -318,26 +319,35 @@ export function publicPolicy(config: Pick<MediaStorageConfig, "bucket" | "prefix
 
 // ─────────────────────────────────────────────────────────────── checks
 
+/** A setting that can't be used, and why: said where it is answered (the server speaks it; the web's mock reads its English). */
 export interface SettingsProblem {
   field: MediaStoreFieldId;
-  message: string;
+  message: Said;
 }
+
+/** Which address `addressProblem` is about, as its sentences name it. */
+export type AddressKind = "endpoint" | "public" | "new-public";
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 /** https:// only; http:// only for this computer (tests and the stand-ins). Null when fine. */
-export function addressProblem(value: string, what: string, hosted = false): string | null {
+export function addressProblem(value: string, what: AddressKind, hosted = false): Said | null {
   let url: URL;
 
   try {
     url = new URL(value);
   } catch {
-    return `The ${what} should be a full address starting with https://.`;
+    // i18n: {what} says which address: the store's S3 address, the public address, or the new public address.
+    return say({ id: "u3bv9n5k", defaultMessage: "{what, select, endpoint {The S3 address should be a full address starting with https://.} public {The public address should be a full address starting with https://.} other {The new public address should be a full address starting with https://.}}" }, { what });
   }
-  if (url.protocol === "http:" && (hosted || !LOOPBACK.has(url.hostname))) return `The ${what} has to start with https://, so visitors' browsers load it.`;
-  if (url.protocol !== "https:" && url.protocol !== "http:") return `The ${what} has to start with https://.`;
-  if (url.username || url.password) return `The ${what} can't carry a name or password.`;
-  if (url.search || url.hash) return `The ${what} can't have a ? or # part.`;
+  // i18n: {what} says which address: the store's S3 address, the public address, or the new public address.
+  if (url.protocol === "http:" && (hosted || !LOOPBACK.has(url.hostname))) return say({ id: "t5ohaogh", defaultMessage: "{what, select, endpoint {The S3 address has to start with https://, so visitors' browsers load it.} public {The public address has to start with https://, so visitors' browsers load it.} other {The new public address has to start with https://, so visitors' browsers load it.}}" }, { what });
+  // i18n: {what} says which address: the store's S3 address, the public address, or the new public address.
+  if (url.protocol !== "https:" && url.protocol !== "http:") return say({ id: "ctzme9um", defaultMessage: "{what, select, endpoint {The S3 address has to start with https://.} public {The public address has to start with https://.} other {The new public address has to start with https://.}}" }, { what });
+  // i18n: {what} says which address: the store's S3 address, the public address, or the new public address.
+  if (url.username || url.password) return say({ id: "p6ufek8m", defaultMessage: "{what, select, endpoint {The S3 address can't carry a name or password.} public {The public address can't carry a name or password.} other {The new public address can't carry a name or password.}}" }, { what });
+  // i18n: {what} says which address: the store's S3 address, the public address, or the new public address.
+  if (url.search || url.hash) return say({ id: "sy7ehs21", defaultMessage: "{what, select, endpoint {The S3 address can't have a ? or # part.} public {The public address can't have a ? or # part.} other {The new public address can't have a ? or # part.}}" }, { what });
   return null;
 }
 
@@ -357,33 +367,33 @@ export function settingsProblems(config: MediaStorageConfig, options: { hosted?:
   const bucket = config.bucket ?? "";
 
   if (config.connector === "r2") {
-    if (!ACCOUNT.test(config.account ?? "")) problems.push({ field: "account", message: "The Account ID is 32 letters and digits, on R2's Overview page under “Account Details”." });
-    if (!R2_BUCKET.test(bucket)) problems.push({ field: "bucket", message: "R2 bucket names are 3 to 63 lowercase letters, digits and dashes, not starting or ending with a dash." });
+    if (!ACCOUNT.test(config.account ?? "")) problems.push({ field: "account", message: say({ id: "hhemg4ak", defaultMessage: "The Account ID is 32 letters and digits, on R2's Overview page under “Account Details”." }) });
+    if (!R2_BUCKET.test(bucket)) problems.push({ field: "bucket", message: say({ id: "okkt5l12", defaultMessage: "R2 bucket names are 3 to 63 lowercase letters, digits and dashes, not starting or ending with a dash." }) });
   } else if (config.connector === "s3") {
-    if (!REGION.test(config.region ?? "")) problems.push({ field: "region", message: "Use the Region's code, like “eu-west-1”, as the S3 console shows it next to the bucket." });
+    if (!REGION.test(config.region ?? "")) problems.push({ field: "region", message: say({ id: "h47vg5zc", defaultMessage: "Use the Region's code, like “eu-west-1”, as the S3 console shows it next to the bucket." }) });
     if (!S3_BUCKET.test(bucket) || bucket.includes("..") || /^\d+\.\d+\.\d+\.\d+$/.test(bucket)) {
-      problems.push({ field: "bucket", message: "S3 bucket names are 3 to 63 lowercase letters, digits, dots and dashes, starting and ending with a letter or digit." });
+      problems.push({ field: "bucket", message: say({ id: "jdnz8q94", defaultMessage: "S3 bucket names are 3 to 63 lowercase letters, digits, dots and dashes, starting and ending with a letter or digit." }) });
     } else if (bucket.includes(".") && !config.endpoint) {
-      problems.push({ field: "bucket", message: "A bucket name with dots can't be reached over https at its own address. Make a bucket without dots." });
+      problems.push({ field: "bucket", message: say({ id: "mpfyftuh", defaultMessage: "A bucket name with dots can't be reached over https at its own address. Make a bucket without dots." }) });
     }
   } else {
-    if (!config.endpoint) problems.push({ field: "endpoint", message: "Give the store's S3 address." });
-    if (!config.region?.trim()) problems.push({ field: "region", message: "Give the store's region name (“us-east-1” if it gives none)." });
-    if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) problems.push({ field: "bucket", message: "Bucket names are 3 to 63 lowercase letters, digits, dots and dashes." });
+    if (!config.endpoint) problems.push({ field: "endpoint", message: say({ id: "x26p3cn8", defaultMessage: "Give the store's S3 address." }) });
+    if (!config.region?.trim()) problems.push({ field: "region", message: say({ id: "gl4h6y6t", defaultMessage: "Give the store's region name (“us-east-1” if it gives none)." }) });
+    if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) problems.push({ field: "bucket", message: say({ id: "cooajl0n", defaultMessage: "Bucket names are 3 to 63 lowercase letters, digits, dots and dashes." }) });
   }
   if (config.endpoint) {
-    const problem = addressProblem(config.endpoint, "S3 address", hosted);
+    const problem = addressProblem(config.endpoint, "endpoint", hosted);
 
     if (problem) problems.push({ field: "endpoint", message: problem });
   }
   const prefix = normalizePrefix(config.prefix);
 
   if (prefix && (!PREFIX.test(prefix) || prefix.split("/").some((part) => part === "." || part === ".."))) {
-    problems.push({ field: "prefix", message: "Use letters, digits and dashes for the folder (slashes between parts are fine)." });
+    problems.push({ field: "prefix", message: say({ id: "ak9rbp8q", defaultMessage: "Use letters, digits and dashes for the folder (slashes between parts are fine)." }) });
   }
-  if (!config.publicUrl) problems.push({ field: "publicUrl", message: "Give the public address visitors load the files from." });
+  if (!config.publicUrl) problems.push({ field: "publicUrl", message: say({ id: "ql8pd9cs", defaultMessage: "Give the public address visitors load the files from." }) });
   else {
-    const problem = addressProblem(config.publicUrl, "public address", hosted);
+    const problem = addressProblem(config.publicUrl, "public", hosted);
 
     if (problem) problems.push({ field: "publicUrl", message: problem });
   }
