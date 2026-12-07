@@ -80,4 +80,11 @@ describe("a toast that takes focus", () => {
     expect(document.activeElement).toBe(undo);
     expect(description(undo)).toBe("Published 1 change is live.");
   });
+
+  it("stays in a live list when it has no action to take the focus", async () => {
+    await act(async () => {
+      notify({ tone: "success", title: "Saved", focus: true });
+    });
+    expect(toast("Saved").parentElement?.getAttribute("aria-live")).toBe("polite");
+  });
 });
