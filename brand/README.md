@@ -146,10 +146,11 @@ in the brand faces.
   adds the two faces to the `Figtree Variable` and `Newsreader Variable`
   families for Cyrillic code points only (`unicode-range`), so no component
   names another font and a page without Cyrillic downloads none of it.
-  `size-adjust` matches x-heights: Golos Text 94.3%, Source Serif 4 91.5%
-  (measured at 16 to 26 px, where the app sets the serif; at 34 px it would
-  be 96.7%). Source Serif 4 takes Newsreader's ascent and descent, so a line
-  keeps its height. It is the optical-size build, like Newsreader: a 26 px
+  `size-adjust` matches x-heights: Golos Text 94.3%, Source Serif 4 93%.
+  The serif's ratio moves with optical size, from 90.6% at 16 px to 96.3% at
+  34 px; 93% is exact for 26 px titles and within half a pixel at the other
+  sizes the app uses. Source Serif 4's ascent and descent are set no larger
+  than Newsreader's, so a line keeps its height. It is the optical-size build, like Newsreader: a 26 px
   title gets a display cut and a 16 px head a text cut. The weight-only build
   is 36.5 KB but sets every size in the 14 pt text cut. The files are copied
   unchanged from Fontsource, `@fontsource-variable/golos-text` 5.3.1 (Google

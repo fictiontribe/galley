@@ -4,11 +4,12 @@
    for Cyrillic letters only: Golos Text beside Figtree, and Source Serif 4,
    with optical sizes like Newsreader, beside Newsreader. unicode-range keeps
    Latin, digits and punctuation in the brand faces, and a page without
-   Cyrillic downloads nothing from here. size-adjust matches each face's
-   x-height to the brand face's. Source Serif 4 takes Newsreader's ascent and
-   descent, so a line with Cyrillic in it is no taller; Golos Text already
-   fits inside Figtree's. IBM Plex Mono needs nothing here: its package has
-   Cyrillic. Where the files come from: brand/README.md, Type.
+   Cyrillic (or U+0301, the stress mark) downloads nothing from here.
+   size-adjust matches each face's x-height to the brand face's. Source
+   Serif 4's ascent and descent are set no larger than Newsreader's, so a
+   line with Cyrillic in it is no taller; Golos Text already fits inside
+   Figtree's. IBM Plex Mono needs nothing here: its package has Cyrillic.
+   Where the files come from: brand/README.md, Type.
 
    font-weight repeats the brand face's range on purpose: the browser only
    combines faces of one family by unicode-range when their style and weight
@@ -31,7 +32,7 @@
   font-weight: 200 800;
   src: url(./source-serif-4-cyrillic-opsz-normal.woff2) format("woff2-variations");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-  size-adjust: 91.5%;
+  size-adjust: 93%;
   ascent-override: 73.5%;
   descent-override: 26.5%;
   line-gap-override: 0%;
@@ -44,7 +45,7 @@
   font-weight: 200 800;
   src: url(./source-serif-4-cyrillic-opsz-italic.woff2) format("woff2-variations");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-  size-adjust: 91.5%;
+  size-adjust: 93%;
   ascent-override: 73.5%;
   descent-override: 26.5%;
   line-gap-override: 0%;
