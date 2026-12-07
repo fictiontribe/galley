@@ -27,7 +27,7 @@ import {
   SearchDataLine,
   TuneResultDialog,
 } from "./IntelligencePanels";
-import { AI_OFF_LINE, batchesFor, GALLEY_CLOUD, sampleWords, SEVERITY, SEVERITY_COUNT, tallyWords, WRITE_LABEL } from "./logic";
+import { AI_OFF_LINE, batchesFor, CLOUD_PRODUCT, sampleWords, SEVERITY, SEVERITY_COUNT, tallyWords, WRITE_LABEL } from "./logic";
 import { useFixes, useSearchIntelligence, useSiteAudit, visibilityKeys } from "./useVisibility";
 import { isVisibilitySettings } from "@/features/forms/logic/locate";
 
@@ -180,10 +180,10 @@ function Group({ siteId, group, findings, open, onToggle, connected, address, fi
                     ? intl.formatMessage(AI_OFF_LINE, {
                         cloud: manageUrl ? (
                           <a key="cloud" className="g-link" href={manageUrl} target="_blank" rel="noopener noreferrer">
-                            {GALLEY_CLOUD}
+                            {CLOUD_PRODUCT}
                           </a>
                         ) : (
-                          GALLEY_CLOUD
+                          CLOUD_PRODUCT
                         ),
                       })
                     : /* i18n: Under the buttons that have the assistant write for several pages (Search & AI), when no assistant is connected. App settings is a screen. */ intl.formatMessage({

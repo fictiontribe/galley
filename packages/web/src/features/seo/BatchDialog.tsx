@@ -7,7 +7,7 @@ import { useManagedAi } from "@/lib/credits";
 import { Badge, Button, buttonClass, Dialog, ErrorState, Field, Input, Skeleton } from "@/ui";
 import { message } from "@/lib/intl";
 import { useNameOf } from "@/lib/names";
-import { AI_OFF_LINE, GALLEY_CLOUD, WRITE_LABEL } from "./logic";
+import { AI_OFF_LINE, CLOUD_PRODUCT, WRITE_LABEL } from "./logic";
 
 export interface BatchDialogProps {
   siteId: string;
@@ -154,10 +154,10 @@ export function BatchDialog({ siteId, open, onClose, kind, paths, onFinished }: 
                   ? intl.formatMessage(AI_OFF_LINE, {
                       cloud: manageUrl ? (
                         <a key="cloud" className="g-link" href={manageUrl} target="_blank" rel="noopener noreferrer">
-                          {GALLEY_CLOUD}
+                          {CLOUD_PRODUCT}
                         </a>
                       ) : (
-                        GALLEY_CLOUD
+                        CLOUD_PRODUCT
                       ),
                     })
                   : /* i18n: In the assistant's writing dialog (Search & AI) when no assistant is connected. App settings is a screen. */ intl.formatMessage({ id: "bk8uclbg", defaultMessage: "Connect the assistant in App settings to write these. Nothing is sent until then." })}

@@ -29,7 +29,7 @@ export const SEVERITY_COUNT = {
 } as const satisfies Record<FindingSeverity, unknown>;
 
 // i18n-ignore: a product name, the same in every language.
-export const GALLEY_CLOUD = "Galley Cloud";
+export const CLOUD_PRODUCT = "Galley Cloud";
 // i18n-ignore: a company name, the same in every language.
 export const GOOGLE = "Google";
 // i18n-ignore: a product name, the same in every language.
