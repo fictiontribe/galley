@@ -15,7 +15,8 @@
 //   node scripts/i18n/messages.mjs compile --package <dir>
 //       write src/locales/en-XA.json, the pseudo-locale, from en.json
 //   node scripts/i18n/messages.mjs check --package <dir> [--strict]
-//       fail when the extraction is out of date, or a translation is malformed, doesn't parse, takes
+//       fail when the extraction is out of date, an English plural's `one` branch says no number
+//       (it means exactly one: write `=1`), or a translation is malformed, doesn't parse, takes
 //       other values than its English, or is stale without being a draft; with --strict also on
 //       missing, extra, stale or draft ones (a missing translation falls back to English at runtime)
 //   node scripts/i18n/messages.mjs restamp --package <dir> <tag> (<id>… | --all) [--reviewed]
@@ -333,6 +334,34 @@ const isEntry = (entry) =>
   (entry.draft === undefined || typeof entry.draft === "boolean") &&
   Object.keys(entry).every((key) => ENTRY_KEYS.has(key));
 
+/** Whether `elements` say their plural's number: a `#`, in a tag too. (In a select inside the plural, `#` is plain text.) */
+const saysNumber = (elements) => elements.some((element) => element.type === TYPE.pound || (element.type === TYPE.tag && saysNumber(element.children)));
+
+/** The cardinal plurals in `elements`, nested ones included. */
+function plurals(elements, found = []) {
+  for (const element of elements) {
+    if (element.type === TYPE.plural && element.pluralType !== "ordinal") found.push(element);
+    for (const option of Object.values(element.options ?? {})) plurals(option.value, found);
+    if (element.children) plurals(element.children, found);
+  }
+  return found;
+}
+
+/**
+ * English plurals whose `one` branch says no number ("{count, plural, one {Delete it?} other {Delete
+ * # files?}}"): the branch means exactly one, but `one` in Russian and Ukrainian also covers 21, 31
+ * and 101, so it has to be `=1 {…}`. A `one` branch with `#` names its number and is right as it is.
+ * A word that agrees with a number shown outside the message takes `=1` too, and its note asks for
+ * the language's own plural forms: nothing in a message tells that word from "Read it".
+ */
+export function exactlyOneProblems(english) {
+  return Object.entries(english).flatMap(([id, { message }]) =>
+    plurals(parse(message))
+      .filter((plural) => plural.options.one && !saysNumber(plural.options.one.value))
+      .map((plural) => `${id}: the \`one\` branch of {${plural.value}, plural} says no number, so it means exactly one. Write it \`=1 {…}\`: in Russian and Ukrainian \`one\` also covers 21, 31 and 101.`),
+  );
+}
+
 /** @returns {Comparison} A translation catalog against the English. Plural categories may differ by language, so only value names, kinds and tags are compared. */
 export function compareCatalog(english, catalog) {
   /** @type {Comparison} */
@@ -494,7 +523,7 @@ function check(dir, strict) {
   if (problems.length > 0) return failure(problems);
 
   const lines = [];
-  const failed = [];
+  const failed = [...exactlyOneProblems(english).map((problem) => `en: ${problem}`)];
   const withoutId = unnamed(scanned);
   const described = inFields(scanned);
   const expected = { [ENGLISH]: json(english), [REGISTRY]: registryText(english), [PSEUDO]: json(pseudoCatalog(english)) };
