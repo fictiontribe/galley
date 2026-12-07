@@ -5,12 +5,12 @@
  * install's default, for people who haven't chosen, is in its App settings.
  * Not a site's content languages: those are features/i18n.
  */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useIntl } from "react-intl";
 import type { Settings } from "@galley/core/types";
 import { chooseInstallLanguage, chooseLanguage, pseudoOfferedHere } from "@/app/language";
 import { errorShape } from "@/lib/api";
-import { message } from "@/lib/intl";
+import { currentLanguage, message, subscribeLanguage } from "@/lib/intl";
 import { LANGUAGE_NAMES, PSEUDO_LANGUAGE, isAppLanguage, languageOptions, resolveLanguage, type AppLanguage } from "@/lib/language";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
@@ -42,6 +42,7 @@ const HEADING = message({ id: "umik493o", defaultMessage: "Language" });
 export function LanguageField() {
   const intl = useIntl();
   const chosen = useUi((s) => s.language);
+  const showing = useSyncExternalStore(subscribeLanguage, currentLanguage);
   const installDefault = useUi((s) => s.installLanguage);
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const [mark, saved] = useSavedMark();
@@ -73,7 +74,8 @@ export function LanguageField() {
       }
     >
       <Select
-        value={chosen ?? UNCHOSEN}
+        // A chosen language is claimed once its words are in, so after a failed load, choosing it again tries again at once.
+        value={chosen === null ? UNCHOSEN : showing}
         options={languageChoices(unchosen, chosen)}
         onChange={(value) => {
           void chooseLanguage(chosenFrom(value)).then((ok) => {

@@ -198,6 +198,53 @@ describe("a hosted install's default language", () => {
   });
 });
 
+describe("a language whose words don't arrive", () => {
+  it.each([
+    { where: "local mode", server: { mode: "local" as const }, path: "/settings", saved: "/api/settings" },
+    { where: "a hosted install", server: { mode: "hosted" as const, role: "editor" as const }, path: "/account", saved: "/api/account" },
+  ])("in $where: says so in English, keeps the choice, tries again quietly when the window gets focus and out loud when chosen again", async ({ server: options, path, saved }) => {
+    const server = await startServer(options);
+    page = await renderApp(server, path);
+    await until(() => languageSelect());
+    // A theme of this browser's own: on a hosted install, coming back to the window then asks the server for nothing.
+    (await import(/* @vite-ignore */ "../../src/lib/stores/ui")).useUi.getState().setTheme("dark");
+    const told: string[] = [];
+    (await import(/* @vite-ignore */ "../../src/lib/stores/toasts")).useToasts.subscribe((state, before) => {
+      for (const toast of state.toasts) if (!before.toasts.includes(toast)) told.push(`${toast.title}. ${toast.body}`);
+    });
+    let arrives = false;
+    const loadRussian = vi.fn(() => (arrives ? Promise.resolve({}) : Promise.reject(new Error("offline"))));
+    (await intlOfApp()).setCatalogForTests("ru", loadRussian);
+    expect(languageSelect().value).toBe("");
+
+    await choose("ru");
+    await until(() => expect(told).toEqual(["Couldn’t load Русский. Showing English for now; it will try again."]));
+    expect(document.documentElement.lang).toBe("en");
+    expect(languageSelect().value).toBe("en");
+    await until(() => expect(sent(server, saved)).toEqual([{ language: "ru" }]));
+    expect(cachedChoice()).toBe("ru");
+
+    const { act } = await import("react");
+    const focus = () =>
+      act(async () => {
+        window.dispatchEvent(new Event("focus"));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    const tries = loadRussian.mock.calls.length;
+    await focus();
+    expect(loadRussian.mock.calls.length).toBeGreaterThan(tries);
+    expect(document.documentElement.lang).toBe("en");
+    expect(told).toHaveLength(1);
+    await choose("ru");
+    await until(() => expect(told).toHaveLength(2));
+    arrives = true;
+    await focus();
+    await until(() => expect(document.documentElement.lang).toBe("ru"));
+    expect(languageSelect().value).toBe("ru");
+    expect(told).toHaveLength(2);
+  });
+});
+
 describe("switching language", () => {
   it("re-renders the screen in the new words without a reload, keeping what is on it", async () => {
     await openAppSettings();

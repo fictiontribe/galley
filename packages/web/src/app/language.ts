@@ -9,7 +9,7 @@
 import type { Settings } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
 import { currentIntl, showLanguage, startIn } from "@/lib/intl";
-import { PSEUDO_FLAG, languageKeeper, pseudoOffered, resolveLanguage, type AppLanguage, type SavedLanguage } from "@/lib/language";
+import { LANGUAGE_NAMES, PSEUDO_FLAG, languageKeeper, pseudoOffered, resolveLanguage, type AppLanguage, type SavedLanguage } from "@/lib/language";
 import { setQueryData } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
@@ -31,8 +31,42 @@ export function initialLanguage(): AppLanguage {
   return resolveLanguage(savedHere(), browserLanguages());
 }
 
+/** Languages whose words didn't arrive and the person has been told: once each, until they do or the person chooses again. */
+const toldNotLoaded = new Set<AppLanguage>();
+let retryArmed = false;
+
+/**
+ * After `language` was shown, or should have been: if its words didn't
+ * arrive, a toast says so (once, until they do) and the next time the window
+ * gets focus tries again.
+ */
+function afterShowing(language: AppLanguage, loaded: boolean): void {
+  if (loaded) {
+    toldNotLoaded.delete(language);
+    return;
+  }
+  // A later choice took over; it says how it went.
+  if (language !== initialLanguage()) return;
+  if (!retryArmed) {
+    retryArmed = true;
+    window.addEventListener(
+      "focus",
+      () => {
+        retryArmed = false;
+        void showSaved();
+      },
+      { once: true },
+    );
+  }
+  if (toldNotLoaded.has(language)) return;
+  toldNotLoaded.add(language);
+  // i18n-ignore: English on purpose, as the language that didn't load is the one a translation would be in.
+  notify({ tone: "warning", title: `Couldn’t load ${LANGUAGE_NAMES[language]}`, body: "Showing English for now; it will try again." });
+}
+
 function showSaved(): Promise<void> {
-  return showLanguage(initialLanguage());
+  const language = initialLanguage();
+  return showLanguage(language).then((loaded) => afterShowing(language, loaded));
 }
 
 /** This tab was opened with `?pseudo`: the Language setting offers the pseudo-language for as long as the tab lives. */
@@ -72,7 +106,8 @@ export function startLanguage(): void {
   if (started) return;
   started = true;
   if (new URLSearchParams(window.location.search).has(PSEUDO_FLAG)) rememberForTab();
-  void startIn(initialLanguage());
+  const language = initialLanguage();
+  void startIn(language).then((loaded) => afterShowing(language, loaded));
 }
 
 // Saves go one after another, and a choice overtaken by a newer one is not
@@ -104,6 +139,8 @@ async function save(keeper: ReturnType<typeof languageKeeper>, language: AppLang
  * saved).
  */
 export function chooseLanguage(next: AppLanguage | null): Promise<boolean> {
+  // Choosing is trying again: if the words still don't arrive, the toast says so again.
+  toldNotLoaded.clear();
   const ui = useUi.getState();
   const before = ui.language;
   ui.setLanguage(next);

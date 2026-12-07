@@ -118,6 +118,21 @@ describe("showing a language", () => {
     expect(currentLanguage()).toBe("ja");
   });
 
+  it("shows English when a catalog doesn't arrive, keeps nothing, and loads it on the next try", async () => {
+    const { currentLanguage, setCatalogForTests, showLanguage, shownIntl, startIn } = await fresh();
+    let arrives = false;
+    const loadRussian = vi.fn(() => (arrives ? Promise.resolve({}) : Promise.reject(new Error("offline"))));
+    setCatalogForTests("ru", loadRussian);
+    await expect(startIn("ru")).resolves.toBe(false);
+    expect(shownIntl()?.locale).toBe("en");
+    await expect(showLanguage("ru")).resolves.toBe(false);
+    expect(currentLanguage()).toBe("en");
+    arrives = true;
+    await expect(showLanguage("ru")).resolves.toBe(true);
+    expect(currentLanguage()).toBe("ru");
+    expect(loadRussian).toHaveBeenCalledTimes(3);
+  });
+
   it("starts in English at once", async () => {
     const { shownIntl, startIn } = await fresh();
     void startIn("en");

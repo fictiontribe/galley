@@ -61,16 +61,18 @@ const CATALOG_FILES: ReadonlyMap<AppLanguage, () => Promise<unknown>> = new Map(
   }),
 );
 
-/** Tests only: catalogs that stand in for the files (null: as if the language had none). */
-const testCatalogs = new Map<AppLanguage, unknown>();
+/** Tests only: what loads in place of a language's file. */
+const testCatalogs = new Map<AppLanguage, () => Promise<unknown>>();
 
 /**
  * Tests only: what loading `language` finds instead of its file under
- * src/locales, in the file's own shape (null: as if it had none). Forgets
- * what was loaded for it before, so the next `showLanguage` reads this.
+ * src/locales, in the file's own shape (null: as if it had none), or a
+ * function that loads it (one that rejects: as if the chunk didn't arrive).
+ * Forgets what was loaded for it before, so the next `showLanguage` reads this.
  */
 export function setCatalogForTests(language: Exclude<AppLanguage, typeof SOURCE_LANGUAGE>, file: unknown): void {
-  testCatalogs.set(language, file);
+  // A catalog is JSON, so it is never a function.
+  testCatalogs.set(language, typeof file === "function" ? (file as () => Promise<unknown>) : () => Promise.resolve(file));
   ready.delete(language);
   loading.delete(language);
 }
@@ -121,7 +123,7 @@ const ENGLISH: Shown = { language: SOURCE_LANGUAGE, intl: makeIntl(SOURCE_LANGUA
 
 /** Languages whose catalog is in, or known to have none (those show as English). */
 const ready = new Map<AppLanguage, Shown>([[SOURCE_LANGUAGE, ENGLISH]]);
-const loading = new Map<AppLanguage, Promise<Shown>>();
+const loading = new Map<AppLanguage, Promise<Shown | null>>();
 const warnedMissing = new Set<AppLanguage>();
 
 /** Null only while the language the app starts in is loading: App shows its skeleton rather than English for that moment. */
@@ -130,10 +132,11 @@ let shown: Shown | null = ENGLISH;
 let latest = 0;
 const listeners = new Set<() => void>();
 
-function load(language: AppLanguage): Promise<Shown> {
+/** Null when the catalog didn't arrive (offline, or a newer build replaced its chunk): nothing is kept, so the next try loads it again. */
+function load(language: AppLanguage): Promise<Shown | null> {
   const pending = loading.get(language);
   if (pending) return pending;
-  const file = testCatalogs.has(language) ? () => Promise.resolve(testCatalogs.get(language)) : CATALOG_FILES.get(language);
+  const file = testCatalogs.get(language) ?? CATALOG_FILES.get(language);
   const next = (file ? file() : Promise.resolve(null)).then(
     (contents) => {
       if (contents === null || contents === undefined) {
@@ -148,8 +151,7 @@ function load(language: AppLanguage): Promise<Shown> {
       ready.set(language, shownLanguage);
       return shownLanguage;
     },
-    // A chunk that didn't arrive (offline, or a newer build replaced it): English for now, and the next choice tries again.
-    () => ENGLISH,
+    () => null,
   );
   loading.set(language, next);
   void next.finally(() => loading.delete(language));
@@ -167,26 +169,29 @@ function put(next: Shown): void {
  * its own chunk), then the words swap everywhere at once and subscribers
  * hear of it (App re-renders; BrandEffects sets `<html lang>` and `dir`). A
  * language already loaded swaps before this returns. A language with no
- * catalog yet shows English.
+ * catalog yet shows English. Resolves false when its catalog didn't arrive:
+ * English shows instead (unless a later call has overtaken this one), and the
+ * next call for it tries again.
  */
-export function showLanguage(language: AppLanguage): Promise<void> {
+export function showLanguage(language: AppLanguage): Promise<boolean> {
   const ticket = ++latest;
   const known = ready.get(language);
   if (known) {
     put(known);
-    return Promise.resolve();
+    return Promise.resolve(true);
   }
   return load(language).then((next) => {
-    if (ticket === latest) put(next);
+    if (ticket === latest) put(next ?? ENGLISH);
+    return next !== null;
   });
 }
 
 /**
  * The language the app opens in, before anything renders: one that has to
  * load first shows nothing (App's skeleton) until it is in, never English for
- * a moment.
+ * a moment. Resolves as `showLanguage` does.
  */
-export function startIn(language: AppLanguage): Promise<void> {
+export function startIn(language: AppLanguage): Promise<boolean> {
   if (!ready.has(language) && shown !== null) {
     shown = null;
     for (const listener of listeners) listener();
@@ -199,7 +204,7 @@ export function currentIntl(): IntlShape {
   return (shown ?? ENGLISH).intl;
 }
 
-/** The language showing: English while a chosen language has no catalog yet. */
+/** The language showing: English while a chosen language has no catalog yet, or its catalog didn't arrive. */
 export function currentLanguage(): AppLanguage {
   return (shown ?? ENGLISH).language;
 }
