@@ -66,3 +66,18 @@ describe("a toast's actions", () => {
     expect(description(button("Copied", "Open"))).toBe("Copied");
   });
 });
+
+describe("a toast that takes focus", () => {
+  it("sits outside the live lists, so focus reads it once, and its Undo is described by its words", async () => {
+    await act(async () => {
+      notify({ tone: "success", title: "Published", body: "1 change is live.", focus: true, action: { label: "Undo", onClick: () => {} } });
+    });
+    const published = toast("Published");
+    const undo = [...published.querySelectorAll("button")].find((element) => element.textContent === "Undo")!;
+
+    expect(published.closest(LIVE)).toBeNull();
+    expect(published.closest('[role="region"][aria-label="Notifications"]')).not.toBeNull();
+    expect(document.activeElement).toBe(undo);
+    expect(description(undo)).toBe("Published 1 change is live.");
+  });
+});

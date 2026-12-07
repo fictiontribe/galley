@@ -116,16 +116,19 @@ export function ToastViewport({ children }: ToastViewportProps) {
   useToastRoom(region);
   // The toasts go into live regions that are always there: a status node added together with its words is often not read out.
   // Errors interrupt from one beside the polite one, never inside it: a live region in another is read twice or not at all.
-  const list = (urgent: boolean) => toasts.filter((toast) => (toast.tone === "danger") === urgent).map((toast) => <ToastItem key={toast.id} toast={toast} />);
+  // A toast that takes focus is read by the focus, through its action's description, so it sits outside both.
+  const placeOf = (toast: Toast) => (toast.focus ? "focus" : toast.tone === "danger" ? "assertive" : "polite");
+  const list = (place: ReturnType<typeof placeOf>) => toasts.filter((toast) => placeOf(toast) === place).map((toast) => <ToastItem key={toast.id} toast={toast} />);
   return (
     <div ref={region} className="g-toast-region app-toast-region" role="region" aria-label="Notifications">
       {children}
       <div className="app-toast-list" aria-live="assertive">
-        {list(true)}
+        {list("assertive")}
       </div>
       <div className="app-toast-list" aria-live="polite">
-        {list(false)}
+        {list("polite")}
       </div>
+      <div className="app-toast-list">{list("focus")}</div>
     </div>
   );
 }

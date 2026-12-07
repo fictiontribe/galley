@@ -104,7 +104,7 @@ describe("the Publish dialog", () => {
     expect(server.log.some((entry) => entry.method === "POST" && entry.path === `/api/sites/${siteId}/publish`)).toBe(false);
   });
 
-  it("moves focus to the toast's Undo once the dialog has gone, and reads the toast out from the standing live region", async () => {
+  it("moves focus to the toast's Undo once the dialog has gone, outside the live regions so focus reads it once", async () => {
     await openWithOneChange();
     const dialog = await openPublish();
     await click(byText(dialog, "button", "Publish 1 change"));
@@ -113,7 +113,8 @@ describe("the Publish dialog", () => {
     expect(document.activeElement?.closest(".g-toast")).not.toBeNull();
     expect(openDialog()).toBeNull();
     expect(byText(document, ".g-toast button", "Version history")).not.toBeNull();
-    expect(document.activeElement?.closest('[aria-live="polite"]')?.parentElement?.classList.contains("g-toast-region")).toBe(true);
+    expect(document.activeElement?.closest("[aria-live]")).toBeNull();
+    expect(document.activeElement?.closest(".g-toast-region")).not.toBeNull();
     const describedBy = document.activeElement?.getAttribute("aria-describedby")?.split(" ") ?? [];
     expect(describedBy.map((id) => document.getElementById(id)?.textContent).join(" ")).toMatch(/^Published 1 change is live\. /);
     expect(document.querySelector('.g-toast[role="status"]')).toBeNull();
