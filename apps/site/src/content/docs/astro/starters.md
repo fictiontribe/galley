@@ -15,7 +15,7 @@ This page is for developers. A starter is a complete Astro site that `galley new
 | `sarking` | [Sarking](https://sarking.galleycms.com/) | A blog for long-form writing with charts, comparison tables, verdicts and timelines in plain Markdown | 18 | Ledger, Fieldbook, Almanac (each light and dark) | `starters/astro-blog` |
 | `storefront` | [Caddow (shop)](https://storefront.galleycms.com/) | A shop whose products, prices, stock, cart and checkout come from Shopify | 24 | Chalk, Paper, Night | `starters/astro-storefront` |
 
-*Status:* the first four are built. **The Shopify storefront is in progress**: `galley starters` lists it, and it works with a demo catalogue, but it isn't finished ([Shopify](/docs/plugins/shopify/)). Sarking is downloaded and verified against its SHA-256 the first time it is used (`"download": true` in `starter.json`), so the `galley-cms` package stays small.
+*Status:* the first four are built. **The Shopify storefront is in progress**: `galley starters` lists it, and it works with a demo catalogue, but it isn't finished ([Shopify](/docs/plugins/shopify/)). Sarking and the storefront are downloaded each time a site is made from them, and checked against their SHA-256 (`"download": true` in `starter.json`), so the `galley-cms` package stays small. Making a site from either needs an internet connection; Caddow, Ferrow and Lowfield work offline.
 
 `--starter` takes the short names — `caddow`, `ferrow`, `lowfield`, `sarking`, `storefront` — and `--look` one of the starter's looks (default: its first). Without `--starter` you get Lowfield.
 

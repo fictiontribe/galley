@@ -34,6 +34,11 @@ entry says how.
 
 ### Changed
 
+- **The storefront starter (`storefront`) is downloaded each time a site is
+  made from it**, as Sarking is, instead of travelling inside `galley-cms`.
+  Making a storefront site now needs an internet connection; offline, Galley
+  says it can't download the starter. Caddow, Ferrow and Lowfield still work
+  offline, and the `galley-cms` package is smaller.
 - Settings in `GIT_CONFIG_*` given to the server are no longer replaced in the
   calls with the code host; settings in `/etc/gitconfig` are no longer read in
   them. The key or token is handed to git by a credential helper written for

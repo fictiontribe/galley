@@ -50,14 +50,19 @@ compatible within a major version.
 
 ### How the starters travel
 
-Inside `galley-cms` (`dist/starters/`), copied from git's own list of the
-starters' files, so `npm create galley` works offline once npm has the
-package. Measured for 0.4.3: the tarball is 13.6 MB (24.5 MB unpacked), the
-four starters 13.5 MB of it unpacked — mostly photographs, already WebP.
-`verify-pack.mjs` fails the release above 15 MB.
+Caddow, Ferrow and Lowfield travel inside `galley-cms` (`dist/starters/`),
+copied from git's own list of the starters' files, so `npm create galley`
+makes them offline once npm has the package. `verify-pack.mjs` fails the
+release above 15 MB, and prints the tarball's size and each starter's on
+every run. Measured for 0.5.0 with the storefront still inside: 15.2 MB
+(26.9 MB unpacked), so the release stopped. The storefront was 5.7 MB of
+that unpacked, mostly photographs, already WebP.
 
 A starter whose `starter.json` says `"download": true` travels apart
-instead, downloaded each time a site is made from it (starters/README.md):
+instead, downloaded each time a site is made from it (starters/README.md).
+Sarking and the storefront travel this way. When the package nears its
+limit again, move another starter out the same way; don't raise the limit.
+What happens to such a starter:
 
 - `build.mjs` writes its archive, `packages/cli/starter-assets/starters-<id>.tgz`
   — a plain tar, gzipped, the same bytes for the same files on every
