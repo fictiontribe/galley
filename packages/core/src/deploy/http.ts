@@ -6,7 +6,66 @@
  */
 import { DeployError } from "./errors";
 import type { DeployContext } from "./types";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
+
+/**
+ * What a request to a host was doing, said inside its refusal: “Cloudflare couldn't …”, “Vercel didn't let the access
+ * key …”. Each is a message of its own, an action in the form that completes those sentences.
+ */
+export const DOING = {
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  workersDevAddress: say({ id: "v0ru111e", defaultMessage: "read the account's workers.dev address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  lookUpWorker: say({ id: "xtdzmi7v", defaultMessage: "look up the Worker" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  workerVersions: say({ id: "ilg4n9en", defaultMessage: "look up the Worker's versions" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  workerDomains: say({ id: "sxou9n02", defaultMessage: "list the account's Worker domains" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  checkAddress: say({ id: "q4q5hxml", defaultMessage: "check the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  listAccounts: say({ id: "m3xxkdfg", defaultMessage: "list your accounts" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  createWorker: say({ id: "ofvs4z19", defaultMessage: "create the Worker" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  attachAddress: say({ id: "qhybpbno", defaultMessage: "attach the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  stopAddress: say({ id: "omy21qw1", defaultMessage: "stop using the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  startUpload: say({ id: "rqq620y1", defaultMessage: "start the upload" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  takeFiles: say({ id: "o1ajhtf7", defaultMessage: "take the site's files" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  putLive: say({ id: "wy38hnci", defaultMessage: "put the site live" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  makePreview: say({ id: "g1p8hyyj", defaultMessage: "make the preview" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  listWorkerVersions: say({ id: "m4a711di", defaultMessage: "list the Worker's versions" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). A Worker is Cloudflare's name for the site's program there.
+  listWorkerDeployments: say({ id: "ui40a7em", defaultMessage: "list the Worker's deployments" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  makeVersionLive: say({ id: "s2yoa383", defaultMessage: "make that version live" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  readAccount: say({ id: "leqb6xpu", defaultMessage: "read your account" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  listTeams: say({ id: "wy0h8l9e", defaultMessage: "list your teams" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.
+  lookUpProject: say({ id: "v72bh5cz", defaultMessage: "look up the project" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.
+  createProject: say({ id: "trgn28o2", defaultMessage: "create the project" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  lookUpAddress: say({ id: "potplvzd", defaultMessage: "look up the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  readDns: say({ id: "tf9rbgh8", defaultMessage: "read the address's DNS" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  addAddress: say({ id: "gik6zh9x", defaultMessage: "add the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  verifyAddress: say({ id: "q8jvs6ad", defaultMessage: "verify the address" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).
+  uploadState: say({ id: "n03oo367", defaultMessage: "say how the upload is going" }),
+  // i18n: An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare). The project is the site's place on Vercel.
+  listDeployments: say({ id: "h0vhm1uk", defaultMessage: "list the project's deployments" }),
+} satisfies Record<string, Said>;
 
 /** What `fetch` accepts as a body. */
 export type RequestBody = NonNullable<RequestInit["body"]>;
@@ -84,8 +143,8 @@ export async function hostRequest<T = unknown>(ctx: DeployContext, hostName: str
       throw new DeployError(
         "offline",
         timedOut
-          ? `${hostName} took too long to answer. Check your internet connection and try again. Nothing on the live site changed.`
-          : `This computer can't reach ${hostName}. Check your internet connection and try again. Nothing on the live site changed.`,
+          ? say({ id: "me34j9eb", defaultMessage: "{hostName} took too long to answer. Check your internet connection and try again. Nothing on the live site changed." }, { hostName })
+          : say({ id: "cl31b160", defaultMessage: "This computer can't reach {hostName}. Check your internet connection and try again. Nothing on the live site changed." }, { hostName }),
         `${method} ${new URL(url).host}${new URL(url).pathname}: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`
       );
     }

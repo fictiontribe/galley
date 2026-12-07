@@ -7,8 +7,7 @@
 import { scrubSecrets } from "../ai/errors";
 import { GalleyError } from "../errors";
 import type { GalleyErrorShape } from "../types";
-import type { Said } from "../messages/said";
-import { say } from "../messages/said";
+import { mapStrings, say, type Said } from "../messages/said";
 
 export type DeployReason =
   /** The key was refused outright. */
@@ -64,7 +63,7 @@ const CODE: Record<DeployReason, GalleyErrorShape["code"]> = {
 export class DeployError extends GalleyError {
   override readonly reason: DeployReason;
 
-  constructor(reason: DeployReason, said: Said | string, detail?: string) {
+  constructor(reason: DeployReason, said: Said, detail?: string) {
     super(CODE[reason], said, detail);
     this.name = "DeployError";
     this.reason = reason;
@@ -77,7 +76,7 @@ export class DeployError extends GalleyError {
  * deploy errors as 400 by turning them into this code.
  */
 export function shapeForHttp(error: DeployError): GalleyError {
-  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.message, error.detail) : error;
+  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail) : error;
 }
 
 /** Cuts every known secret, plus `extra` values, out of a piece of text. */
@@ -91,17 +90,22 @@ export function scrub(text: string, extra: Array<string | null | undefined> = []
   return scrubSecrets(out);
 }
 
-/** The same error with every secret cut out of its message and detail. */
+/** Said when putting the site online ended in a way nothing here foresaw. */
+export const DEPLOY_STOPPED = say({ id: "o31d5pyx", defaultMessage: "Putting the site online stopped unexpectedly. Nothing on the live site changed. Try again." });
+
+/** The same error with every secret cut out of its sentence's values and its detail. */
 export function scrubError(error: unknown, extra: Array<string | null | undefined> = []): DeployError {
+  const clean = (said: Said) => mapStrings(said, (text) => scrub(text, extra));
+
   if (error instanceof DeployError) {
-    return new DeployError(error.reason, scrub(error.message, extra), error.detail === undefined ? undefined : scrub(error.detail, extra));
+    return new DeployError(error.reason, clean(error.said), error.detail === undefined ? undefined : scrub(error.detail, extra));
   }
   if (error instanceof GalleyError) {
     const reason: DeployReason = error.code === "busy" ? "busy" : error.code === "unconfigured" ? "not-set-up" : "host";
 
-    return new DeployError(reason, scrub(error.message, extra), error.detail === undefined ? undefined : scrub(error.detail, extra));
+    return new DeployError(reason, clean(error.said), error.detail === undefined ? undefined : scrub(error.detail, extra));
   }
   const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
-  return new DeployError("host", say({ id: "o31d5pyx", defaultMessage: "Putting the site online stopped unexpectedly. Nothing on the live site changed. Try again." }), scrub(detail, extra).slice(0, 4000));
+  return new DeployError("host", DEPLOY_STOPPED, scrub(detail, extra).slice(0, 4000));
 }

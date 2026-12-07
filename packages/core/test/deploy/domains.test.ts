@@ -7,7 +7,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { createDeployService, configuredDomains, hostnameProblem, normalizeHostname, type DeployService } from "../../src/deploy/index";
+import { englishOf } from "../../src/messages/said";
+import { createDeployService, configuredDomains, hostnameProblem as problemOf, normalizeHostname, type DeployService } from "../../src/deploy/index";
+
+const hostnameProblem = (hostname: string): string | null => {
+  const said = problemOf(hostname);
+
+  return said && englishOf(said);
+};
 import { validateConfig } from "../../src/content/index";
 import { createEventBus } from "../../src/site/index";
 import type { Job, ServerEvent, Settings } from "../../src/types";

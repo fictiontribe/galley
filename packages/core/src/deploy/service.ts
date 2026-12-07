@@ -16,7 +16,7 @@
  * needed and never leaves this module: every message, detail, job event and
  * record is scrubbed of it.
  */
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import { changeSettings, recordSettings } from "../site/settings-records";
 import type {
   DeployAccount,
@@ -38,7 +38,7 @@ import type {
   SiteService,
 } from "../types";
 import { createJobTracker, type JobHandle } from "../site/jobs";
-import { DeployError, scrubError } from "./errors";
+import { DEPLOY_STOPPED, DeployError, scrubError } from "./errors";
 import { collectFiles, formatBytes } from "./files";
 import { appendDeployment, readDeployments } from "./history";
 import { defaultProjectName, projectNameProblem } from "./names";
@@ -47,7 +47,8 @@ import { buildForDeploy, publishedCommit, versionsBetween } from "./source";
 import { requireHostname } from "./domains";
 import { currentAccountAuthor } from "../workspace/author";
 import type { DeployContext, DeployTarget, DomainInput } from "./types";
-import { say } from "../messages/said";
+import { english, say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface DeployServiceOptions {
   /** Galley home: deployment records live in `<home>/state/<siteId>/`. */
@@ -132,6 +133,12 @@ const SECRET_ENV_HINT: Record<string, string> = { cloudflare: "CLOUDFLARE_API_TO
 
 /** A progress update every person must see, however fast the next one follows (see JobHandle.update). */
 const STEP = { immediate: true } as const;
+const BUSY_LIVE = say({ id: "jso2spmq", defaultMessage: "The site is being put online right now. Wait for that to finish, then try again." });
+
+// i18n: A job's label while the site answers on its own address. {hostname} is a web address, such as www.example.com.
+const usingAddress = (hostname: string) => say({ id: "dpxq6ndj", defaultMessage: "Using {hostname}" }, { hostname });
+// i18n: {hostname} is a web address, such as www.example.com.
+const checkingAddress = (hostname: string) => say({ id: "tf8uq6yn", defaultMessage: "Checking {hostname}…" }, { hostname });
 
 /** The hosts' own addresses; anything else as a live address is one the person chose. */
 const HOST_ADDRESS = /^https?:\/\/[^/]+\.(workers\.dev|pages\.dev|vercel\.app)\/?$/i;
@@ -301,10 +308,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
     if (!token) {
       const variable = SECRET_ENV_HINT[target.id];
 
-      throw new DeployError(
-        "no-key",
-        say({ id: "mro7o2t0", defaultMessage: "Add a {name} access key first. Paste it in the setup{value1}." }, { name: target.name, value1: variable ? `, or start the app with ${variable} set` : "" })
-      );
+      // i18n: {name} is a host, such as Cloudflare. {variable} is a setting of the app's, such as CLOUDFLARE_API_TOKEN; it stays as written.
+      if (variable) throw new DeployError("no-key", say({ id: "mro7o2t0", defaultMessage: "Add a {name} access key first. Paste it in the setup, or start the app with {variable} set." }, { name: target.name, variable }));
+      // i18n: {name} is a host, such as Cloudflare.
+      throw new DeployError("no-key", say({ id: "frxxd3x8", defaultMessage: "Add a {name} access key first. Paste it in the setup." }, { name: target.name }));
     }
     return { token, fetch: doFetch, apiBase: apiBaseFor(target), ...(signal ? { signal } : {}) };
   }
@@ -373,10 +380,16 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
     try {
       ctx = await contextFor(target);
       // A read-only look first: a refused key, a missing permission or a name in use is reported in seconds, not after a long build.
-      job.update({ detail: `Connecting to ${target.name}…`, progress: 0.02 }, STEP);
+      // i18n: {name} is a host, such as Cloudflare.
+      const connecting = say({ id: "wep8irby", defaultMessage: "Connecting to {name}…" }, { name: target.name });
+
+      job.update({ detail: speak(connecting), progress: 0.02 }, STEP);
       const check = await target.checkProject(ctx, { account: config.account, name: config.project, ours: true });
 
-      if (!check.available) throw new DeployError("taken", check.message ?? `The name “${config.project}” can't be used. Choose a different one in the site's Online settings.`);
+      // The host's sentence is already said: in the language of whoever asked for a built-in host, in its own words for a plugin's.
+      if (!check.available && check.message) throw new DeployError("taken", english(check.message));
+      // i18n: {project} is the site's name on its host. Online is the screen of that name (glossary).
+      if (!check.available) throw new DeployError("taken", say({ id: "juepxlh0", defaultMessage: "The name “{project}” can't be used. Choose a different one in the site's Online settings." }, { project: config.project }));
       let project: { project: string; productionUrl: string };
       let outcome: Awaited<ReturnType<DeployTarget["deploy"]>>;
       let commit: string | null;
@@ -399,7 +412,12 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         const branch = model.publish.branch?.trim() || undefined;
 
         project = await target.ensureProject(ctx, { account: config.account, name: config.project, ours: true });
-        job.update({ detail: start.kind === "production" ? `Putting the published version live on ${target.name}…` : `Making a preview on ${target.name}…`, progress: 0.4 }, STEP);
+        // i18n: {name} is a host, such as Cloudflare.
+        const live = say({ id: "u17oyijj", defaultMessage: "Putting the published version live on {name}…" }, { name: target.name });
+        // i18n: {name} is a host, such as Cloudflare.
+        const preview = say({ id: "vw0dog05", defaultMessage: "Making a preview on {name}…" }, { name: target.name });
+
+        job.update({ detail: speak(start.kind === "production" ? live : preview), progress: 0.4 }, STEP);
         outcome = await target.deployFromSource(ctx, {
           account: config.account,
           project: project.project,
@@ -414,9 +432,9 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         fileCount = outcome.files ?? 0;
         byteCount = outcome.bytes ?? 0;
       } else {
-        job.update({ detail: start.kind === "production" ? "Building the published version…" : "Building the site with your changes…", progress: 0.05 }, STEP);
+        job.update({ detail: speak(start.kind === "production" ? say({ id: "q3t04pqq", defaultMessage: "Building the published version…" }) : say({ id: "x38nsah8", defaultMessage: "Building the site with your changes…" })), progress: 0.05 }, STEP);
         built = await buildForDeploy(site, start.kind, (detail) => job.update({ detail }, STEP));
-        job.update({ detail: "Checking the files…", progress: 0.35 }, STEP);
+        job.update({ detail: speak(say({ id: "fgupfx3n", defaultMessage: "Checking the files…" })), progress: 0.35 }, STEP);
         const files = await collectFiles(built.dir, target.info.limits, target.name, built.outDir);
 
         fileCount = files.length;
@@ -424,7 +442,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         commit = built.commit;
         // Only now that there is something to upload is anything created on the host.
         project = await target.ensureProject(ctx, { account: config.account, name: config.project, ours: true });
-        job.update({ detail: `Sending ${fileCount.toLocaleString("en-US")} ${fileCount === 1 ? "file" : "files"} (${formatBytes(byteCount)}) to ${target.name}…`, progress: 0.4 }, STEP);
+        // i18n: {size} is the files' size, such as 2.4 MB. {name} is a host, such as Cloudflare.
+        const sending = say({ id: "czn71td6", defaultMessage: "Sending {count, plural, one {# file} other {# files}} ({size}) to {name}…" }, { count: fileCount, size: formatBytes(byteCount), name: target.name });
+
+        job.update({ detail: speak(sending), progress: 0.4 }, STEP);
         outcome = await target.deploy(ctx, {
           project: project.project,
           account: config.account,
@@ -477,7 +498,13 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
   }
 
   function launch(site: SiteService, config: DeployConfig, start: StartOptions): { job: JobHandle; done: Promise<Deployment>; listeners: Set<(job: Job) => void> } {
-    const tracked = jobs.start("deploy", start.kind === "production" ? (start.auto ? "Putting the published version live" : "Putting the site online") : "Making a preview link");
+    const label =
+      start.kind !== "production"
+        ? say({ id: "o9p5pa98", defaultMessage: "Making a preview link" })
+        : start.auto
+          ? say({ id: "ubafwxg8", defaultMessage: "Putting the published version live" })
+          : say({ id: "g523qzxh", defaultMessage: "Putting the site online" });
+    const tracked = jobs.start("deploy", speak(label));
     // Job events are rate-limited for the UI; a waiting caller (the CLI) hears every step.
     const listeners = new Set<(job: Job) => void>();
     const job: JobHandle = {
@@ -497,15 +524,20 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       },
     };
 
-    job.update({ siteId: site.id, detail: "Getting ready…", progress: 0 }, STEP);
+    job.update({ siteId: site.id, detail: speak(say({ id: "mv3k0rgx", defaultMessage: "Getting ready…" })), progress: 0 }, STEP);
     lastJob.set(site.id, job.id);
     const done = execute(site, config, start, job).then(
       (record) => {
-        job.finish("done", { progress: 1, url: record.url, detail: record.kind === "production" ? "Live" : "Preview ready" });
+        // i18n: A finished job's status: the site is live.
+        const live = say({ id: "vii4dwm6", defaultMessage: "Live" });
+        // i18n: A finished job's status: the preview link is ready.
+        const preview = say({ id: "mefow2ja", defaultMessage: "Preview ready" });
+
+        job.finish("done", { progress: 1, url: record.url, detail: speak(record.kind === "production" ? live : preview) });
         return record;
       },
       (error: DeployError) => {
-        job.finish("error", { detail: error.message, ...(error.detail ? { output: error.detail } : {}) });
+        job.finish("error", { detail: speak(saidOf(error, DEPLOY_STOPPED)), ...(error.detail ? { output: error.detail } : {}) });
         throw error;
       }
     );
@@ -541,7 +573,8 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         return active;
       }
       if (active.kind === start.kind) return active;
-      throw new DeployError("busy", active.kind === "production" ? "The site is being put online right now. Wait for that to finish, then try again." : "A preview is being made right now. Wait for it to finish, then try again.");
+      if (active.kind === "production") throw new DeployError("busy", BUSY_LIVE);
+      throw new DeployError("busy", say({ id: "lfdlanuh", defaultMessage: "A preview is being made right now. Wait for it to finish, then try again." }));
     }
     return launch(site, config, start);
   }
@@ -569,12 +602,18 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       if (!status.ready && needs.length > 0) {
         setRecordsFor(site.id, hostname, needs);
         // Nothing to wait for until the person creates the record: say so and stop.
-        job.finish("done", { progress: 1, detail: `Create the DNS record for ${hostname}, then check again.` });
+        // i18n: {hostname} is a web address, such as www.example.com.
+        const createRecord = say({ id: "mxnc2piy", defaultMessage: "Create the DNS record for {hostname}, then check again." }, { hostname });
+
+        job.finish("done", { progress: 1, detail: speak(createRecord) });
         return;
       }
       if (status.ready && (await probe(hostname))) break;
       if (!said) {
-        job.update({ detail: `Waiting for ${hostname} to answer — ${target.name} is setting up its certificate…`, progress: 0.5 }, STEP);
+        // i18n: {hostname} is a web address. {name} is a host, such as Cloudflare.
+        const waiting = say({ id: "zl1lr7zj", defaultMessage: "Waiting for {hostname} to answer — {name} is setting up its certificate…" }, { hostname, name: target.name });
+
+        job.update({ detail: speak(waiting), progress: 0.5 }, STEP);
         said = true;
       }
       if (Date.now() - started >= waitMs) {
@@ -595,7 +634,10 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
 
       await writeDeployConfig(site, { ...updated, ...(keepPrimary ? {} : { productionUrl: `https://${hostname}` }) });
     }
-    job.finish("done", { progress: 1, url: `https://${hostname}`, detail: `${hostname} answers` });
+    // i18n: A finished job's status. {hostname} is a web address, such as www.example.com.
+    const answers = say({ id: "avjwmbur", defaultMessage: "{hostname} answers" }, { hostname });
+
+    job.finish("done", { progress: 1, url: `https://${hostname}`, detail: speak(answers) });
   }
 
   const service: DeployService = {
@@ -626,9 +668,9 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
           result = await target.connect({ token: key, fetch: doFetch, apiBase: apiBaseFor(target) });
         } catch (error) {
           const clean = scrubError(error, [key]);
-          const kept = previous ? " The key saved before is still the one in use." : "";
-
-          throw new DeployError(clean.reason, say({ id: "nteybjcs", defaultMessage: "{message}{kept}" }, { message: clean.message, kept }), clean.detail);
+          // i18n: {problem} is what the host said about the key, a sentence of its own.
+          if (previous) throw new DeployError(clean.reason, say({ id: "nteybjcs", defaultMessage: "{problem} The key saved before is still the one in use." }, { problem: clean.said }), clean.detail);
+          throw clean;
         }
         // Accepted by the host: now it may replace the stored one (setSecret checks its shape and refuses when the environment sets it).
         if (secret) await options.settings.setSecret(secret, key);
@@ -645,8 +687,11 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const target = targetFor(targetId);
       const problem = projectNameProblem(name);
 
-      if (problem) return { name, available: false, existing: false, message: problem };
-      if (!account?.trim()) return { name, available: false, existing: false, message: `Choose the ${target.info.accountNoun} first.` };
+      if (problem) return { name, available: false, existing: false, message: speak(problem) };
+      // i18n: {accountNoun} is what the host calls the place a site lives in: “account” (Cloudflare), “team” (Vercel), or a plugin's own word.
+      const chooseFirst = say({ id: "sruzzcd0", defaultMessage: "{accountNoun, select, account {Choose the account first.} team {Choose the team first.} other {Choose the {accountNoun} first.}}" }, { accountNoun: target.info.accountNoun });
+
+      if (!account?.trim()) return { name, available: false, existing: false, message: speak(chooseFirst) };
       const config = site ? await readDeployConfig(site).catch(() => null) : null;
       const ours = Boolean(config && config.target === target.id && config.account === account.trim() && config.project === name);
 
@@ -697,7 +742,17 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const next = { ...(current ?? {}), ...patch } as Partial<DeployConfig>;
       const target = targetFor(next.target);
 
-      if (!next.account?.trim()) throw new DeployError("not-set-up", say({ id: "mx3b5ud9", defaultMessage: "Choose the {accountNoun} the site should live in." }, { accountNoun: target.info.accountNoun }));
+      // i18n: {accountNoun} is what the host calls the place a site lives in: “account” (Cloudflare), “team” (Vercel), or a plugin's own word.
+      const chooseAccount = say(
+        {
+          id: "mx3b5ud9",
+          defaultMessage:
+            "{accountNoun, select, account {Choose the account the site should live in.} team {Choose the team the site should live in.} other {Choose the {accountNoun} the site should live in.}}",
+        },
+        { accountNoun: target.info.accountNoun }
+      );
+
+      if (!next.account?.trim()) throw new DeployError("not-set-up", chooseAccount);
       const problem = projectNameProblem(next.project ?? "");
 
       if (problem) throw new DeployError("taken", problem);
@@ -770,7 +825,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         throw new DeployError("not-set-up", say({ id: "w5yig2q0", defaultMessage: "{name} doesn't support making a previous version live from here." }, { name: target.name }));
       }
       if (running.get(site.id)) {
-        throw new DeployError("busy", say({ id: "jso2spmq", defaultMessage: "The site is being put online right now. Wait for that to finish, then try again." }));
+        throw new DeployError("busy", BUSY_LIVE);
       }
       const prior = (await readDeployments(options.home, site.id, 100)).find((entry) => entry.id === cleanId) ?? null;
       const outcome = await withHost(target, (ctx) => target.promote!(ctx, { account: config.account, project: config.project, id: cleanId }));
@@ -830,9 +885,9 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
       const runningJob = lastDomainJob.get(site.id) ? jobs.get(lastDomainJob.get(site.id)!) : null;
 
       if (runningJob?.state === "running") throw new DeployError("busy", say({ id: "l0zwbnaq", defaultMessage: "An address is being set up right now. Wait for it to finish." }));
-      const job = jobs.start("domain", `Using ${hostname}`);
+      const job = jobs.start("domain", speak(usingAddress(hostname)));
 
-      job.update({ siteId: site.id, detail: `Checking ${hostname}…`, progress: 0 }, STEP);
+      job.update({ siteId: site.id, detail: speak(checkingAddress(hostname)), progress: 0 }, STEP);
       lastDomainJob.set(site.id, job.id);
       void (async () => {
         let ctx: DeployContext | null = null;
@@ -842,11 +897,15 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
           const domainInput = { account: config.account, project: config.project, hostname };
           const plan = await target.planDomain!(ctx, domainInput);
 
-          if (!plan.canAttach && plan.status !== "already") throw new DeployError("domain", plan.summary, plan.status);
+          // The plan's summary is already said (see checkProject's message).
+          if (!plan.canAttach && plan.status !== "already") throw new DeployError("domain", english(plan.summary), plan.status);
           let records: DomainRecord[] = [];
 
           if (plan.status !== "already") {
-            job.update({ detail: `Asking ${target.name} to answer ${hostname}…`, progress: 0.2 }, STEP);
+            // i18n: {name} is a host, such as Cloudflare. {hostname} is a web address.
+            const asking = say({ id: "j3as0c85", defaultMessage: "Asking {name} to answer {hostname}…" }, { name: target.name, hostname });
+
+            job.update({ detail: speak(asking), progress: 0.2 }, STEP);
             records = (await target.attachDomain!(ctx, domainInput)).records ?? [];
           }
           // Recorded before waiting, so it can be stopped even if it never answers. `attached`: only what Galley attached is ever detached.
@@ -862,7 +921,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         } catch (error) {
           const clean = scrubError(error, [ctx?.token]);
 
-          job.finish("error", { detail: clean.message, ...(clean.detail ? { output: clean.detail } : {}) });
+          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}) });
         }
       })();
       return job.snapshot();
@@ -878,11 +937,12 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         ? domains.find((item) => item.hostname === requireHostname(inputHostname))
         : (domains.find((item) => item.pending) ?? domains[0]);
 
-      if (!entry) throw new DeployError("domain", say({ id: "fncwhr9z", defaultMessage: "{inputHostname} isn't configured on this site." }, { inputHostname }));
+      // i18n: {hostname} is a web address, such as www.example.com.
+      if (!entry) throw new DeployError("domain", say({ id: "fncwhr9z", defaultMessage: "{hostname} isn't configured on this site." }, { hostname: inputHostname ?? "" }));
       const hostname = entry.hostname;
-      const job = jobs.start("domain", `Using ${hostname}`);
+      const job = jobs.start("domain", speak(usingAddress(hostname)));
 
-      job.update({ siteId: site.id, detail: `Checking ${hostname}…`, progress: 0.2 }, STEP);
+      job.update({ siteId: site.id, detail: speak(checkingAddress(hostname)), progress: 0.2 }, STEP);
       lastDomainJob.set(site.id, job.id);
       void (async () => {
         let ctx: DeployContext | null = null;
@@ -893,7 +953,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         } catch (error) {
           const clean = scrubError(error, [ctx?.token]);
 
-          job.finish("error", { detail: clean.message, ...(clean.detail ? { output: clean.detail } : {}) });
+          job.finish("error", { detail: speak(clean.said), ...(clean.detail ? { output: clean.detail } : {}) });
         }
       })();
       return job.snapshot();

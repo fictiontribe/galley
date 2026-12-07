@@ -157,7 +157,8 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
   if (found.length > limits.maxFiles) {
     throw new DeployError(
       "too-large",
-      say({ id: "wqd5imya", defaultMessage: "The site has more than {value1} files, and {hostName} takes at most {value1} in one go. Nothing was uploaded." }, { value1: limits.maxFiles.toLocaleString("en-US"), hostName }),
+      // i18n: {hostName} is a host, such as Cloudflare.
+      say({ id: "wqd5imya", defaultMessage: "The site has more than {max, number} files, and {hostName} takes at most {max, number} in one go. Nothing was uploaded." }, { max: limits.maxFiles, hostName }),
       `${found.length}+ files in ${dir}`
     );
   }
@@ -170,7 +171,15 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
 
       throw new DeployError(
         "too-large",
-        say({ id: "jnvew4tj", defaultMessage: "“{name}” is {value1}, and {hostName} takes files up to {value2}.{value3} Make {value4} smaller or move {value4} elsewhere. Nothing was uploaded." }, { name, value1: formatBytes(first.size), hostName, value2: formatBytes(limits.maxFileBytes), value3: big.length > 1 ? ` ${big.length - 1} other ${big.length === 2 ? "file is" : "files are"} too big as well.` : "", value4: big.length > 1 ? "them" : "it" }),
+        // i18n: {name} is a file's path in the site; {size} and {max} are sizes, such as 30 MB. {hostName} is a host, such as Cloudflare. {others} counts the other files that are too big.
+        say(
+          {
+            id: "jnvew4tj",
+            defaultMessage:
+              "{others, plural, =0 {“{name}” is {size}, and {hostName} takes files up to {max}. Make it smaller or move it elsewhere. Nothing was uploaded.} one {“{name}” is {size}, and {hostName} takes files up to {max}. # other file is too big as well. Make them smaller or move them elsewhere. Nothing was uploaded.} other {“{name}” is {size}, and {hostName} takes files up to {max}. # other files are too big as well. Make them smaller or move them elsewhere. Nothing was uploaded.}}",
+          },
+          { name, size: formatBytes(first.size), hostName, max: formatBytes(limits.maxFileBytes), others: big.length - 1 }
+        ),
         big.map((file) => `${relative(dir, file.absolute)} ${file.size}`).join("\n")
       );
     }
@@ -180,7 +189,8 @@ export async function collectFiles(dir: string, limits: DeployLimits, hostName: 
   if (limits.maxTotalBytes !== null && total > limits.maxTotalBytes) {
     throw new DeployError(
       "too-large",
-      say({ id: "j35ckhyk", defaultMessage: "The site is {value1}, and {hostName} takes up to {value2} in one go. Nothing was uploaded." }, { value1: formatBytes(total), hostName, value2: formatBytes(limits.maxTotalBytes) }),
+      // i18n: {size} and {max} are sizes, such as 2.4 GB. {hostName} is a host, such as Cloudflare.
+      say({ id: "j35ckhyk", defaultMessage: "The site is {size}, and {hostName} takes up to {max} in one go. Nothing was uploaded." }, { size: formatBytes(total), hostName, max: formatBytes(limits.maxTotalBytes) }),
       `${total} bytes in ${dir}`
     );
   }
