@@ -4,6 +4,7 @@
  */
 import type { SitePatch, SiteSummary } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { useSites } from "@/lib/stores/sites";
 import { notify } from "@/lib/stores/toasts";
 import { placeFor, siteBase } from "./logic";
@@ -68,7 +69,12 @@ export async function revealInFinder(site: SiteSummary): Promise<void> {
   try {
     await reveal(site.root);
   } catch (error) {
-    notify({ tone: "danger", title: "Couldn’t show the folder", body: String((error as Error)?.message ?? error) });
+    notify({
+      tone: "danger",
+      // i18n: Toast title when the desktop app couldn't show a site's folder in Finder or the file manager; the body is the system's own message.
+      title: currentIntl().formatMessage({ id: "fad1w9ac", defaultMessage: "Couldn’t show the folder" }),
+      body: String((error as Error)?.message ?? error),
+    });
   }
 }
 
@@ -80,9 +86,31 @@ export async function fileSite(site: SiteSummary, patch: SitePatch): Promise<Sit
     useSites.setState({ sites: (useSites.getState().sites ?? sites ?? []).map((candidate) => (candidate.id === site.id ? { ...candidate, ...updated } : candidate)) });
     return updated;
   } catch (error) {
-    notify({ tone: "danger", title: "Couldn’t change that", body: errorShape(error).message, detail: errorShape(error).detail });
+    notify({
+      tone: "danger",
+      // i18n: Toast title when pinning a site, putting it in a group or changing its note didn't save; the body says why.
+      title: currentIntl().formatMessage({ id: "id33l3ao", defaultMessage: "Couldn’t change that" }),
+      body: errorShape(error).message,
+      detail: errorShape(error).detail,
+    });
     return null;
   }
+}
+
+/** The toast title after filing a site in a group, or in none (`group` undefined). */
+export function movedTitle(site: string, group: string | undefined): string {
+  const intl = currentIntl();
+  return group !== undefined
+    ? intl.formatMessage(
+        // i18n: Toast title after moving a site into a group (from its menu, or by dragging it on the Sites screen). {site} is the site's name, {group} the group's name.
+        { id: "fwchpklm", defaultMessage: "Moved {site} to {group}" },
+        { site, group },
+      )
+    : intl.formatMessage(
+        // i18n: Toast title after taking a site out of its group. {site} is the site's name.
+        { id: "bhlwt5oy", defaultMessage: "{site} is in no group now" },
+        { site },
+      );
 }
 
 export async function reloadSitesAndGroups(): Promise<void> {

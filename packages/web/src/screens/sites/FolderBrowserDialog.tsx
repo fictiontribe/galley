@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useIntl } from "react-intl";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
@@ -36,6 +37,7 @@ function segments(path: string): Array<{ label: string; path: string }> {
 
 /** The server's disk, folder by folder (the browser can't see it). Folders that look like sites are flagged. */
 export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }: FolderBrowserDialogProps) {
+  const intl = useIntl();
   const [path, setPath] = useState<string | undefined>(undefined);
   const [typed, setTyped] = useState("");
   const [active, setActive] = useState(0);
@@ -58,7 +60,22 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
     if (data) setTyped(data.path);
   }, [data]);
 
-  const rows: Row[] = data ? [...(data.parent ? [{ name: "Up one folder", path: data.parent, isSite: false, up: true }] : []), ...data.entries] : [];
+  const rows: Row[] = data
+    ? [
+        ...(data.parent
+          ? [
+              {
+                // i18n: First row of the folder list in the folder browser: goes to the folder that holds this one.
+                name: intl.formatMessage({ id: "t8prn7pg", defaultMessage: "Up one folder" }),
+                path: data.parent,
+                isSite: false,
+                up: true,
+              },
+            ]
+          : []),
+        ...data.entries,
+      ]
+    : [];
   const selected = rows[active];
   const target = purpose === "site" && selected && !selected.up && selected.isSite ? selected : null;
   const openPath = target?.path ?? data?.path;
@@ -106,24 +123,65 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
     <Dialog
       open={open}
       onClose={onClose}
-      title={purpose === "parent" ? "Add sites from a folder" : "Open a site"}
+      title={
+        purpose === "parent"
+          ? /* i18n: Title of the folder browser when choosing a folder that holds several sites, to add them all to the Sites list. */ intl.formatMessage({ id: "brku048n", defaultMessage: "Add sites from a folder" })
+          : /* i18n: Title of the folder browser when choosing one site's folder to open it in this app. */ intl.formatMessage({ id: "hmzutetn", defaultMessage: "Open a site" })
+      }
       description={
         purpose === "parent"
-          ? "Go to the folder that holds the sites you look after. The sites in it are listed before anything is added."
-          : "Choose the folder your site lives in. Nothing changes until you publish."
+          ? /* i18n: Under the title “Add sites from a folder” in the folder browser. */ intl.formatMessage({ id: "tmpz8wcw", defaultMessage: "Go to the folder that holds the sites you look after. The sites in it are listed before anything is added." })
+          : /* i18n: Under the title “Open a site” in the folder browser. Publish is a glossary term. */ intl.formatMessage({ id: "qttntfgz", defaultMessage: "Choose the folder your site lives in. Nothing changes until you publish." })
       }
       size="lg"
       dismissible={!opening}
       footer={
         <>
           <span className="app-dialog__hint">
-            <Kbd keys={["enter"]} /> opens a folder · <Kbd keys={["mod", "enter"]} /> {purpose === "parent" ? "looks in this one" : "opens the site"}
+            {purpose === "parent"
+              ? intl.formatMessage(
+                  /* i18n: Keyboard hint in the folder browser of Add sites from a folder. {enter} is the Enter key
+                     and {modEnter} is ⌘ Enter (Ctrl Enter on Windows and Linux), each shown as keys. “This one” is
+                     the folder being shown, where the app then looks for sites. */
+                  { id: "iduwi7uo", defaultMessage: "{enter} opens a folder · {modEnter} looks in this one" },
+                  { enter: <Kbd keys={["enter"]} />, modEnter: <Kbd keys={["mod", "enter"]} /> },
+                )
+              : intl.formatMessage(
+                  /* i18n: Keyboard hint in the folder browser of Open a site. {enter} is the Enter key and
+                     {modEnter} is ⌘ Enter (Ctrl Enter on Windows and Linux), each shown as keys. */
+                  { id: "e1qglzqd", defaultMessage: "{enter} opens a folder · {modEnter} opens the site" },
+                  { enter: <Kbd keys={["enter"]} />, modEnter: <Kbd keys={["mod", "enter"]} /> },
+                )}
           </span>
           <Button variant="secondary" onClick={onClose} disabled={opening}>
-            Cancel
+            {/* i18n: Button in the folder browser: closes it without opening anything. Keep it short. */ intl.formatMessage({ id: "ifdsm7ka", defaultMessage: "Cancel" })}
           </Button>
-          <Button variant="primary" disabled={!openPath} busy={opening} busyLabel={purpose === "parent" ? "Looking" : "Opening"} onClick={() => void submit(openPath)}>
-            {purpose === "parent" ? (openName ? `Look in “${openName}”` : "Look here") : openName ? `Open “${openName}”` : "Open"}
+          <Button
+            variant="primary"
+            disabled={!openPath}
+            busy={opening}
+            busyLabel={
+              purpose === "parent"
+                ? /* i18n: Shown on the folder browser's main button, in place of its label, while the app looks for sites in the chosen folder. Keep it short. */ intl.formatMessage({ id: "f7cf0rtt", defaultMessage: "Looking" })
+                : /* i18n: Shown on the folder browser's main button, in place of its label, while the chosen site opens. Keep it short. */ intl.formatMessage({ id: "i0lu2019", defaultMessage: "Opening" })
+            }
+            onClick={() => void submit(openPath)}
+          >
+            {purpose === "parent"
+              ? openName
+                ? intl.formatMessage(
+                    // i18n: Main button of the folder browser in Add sites from a folder: looks for sites in the folder. {folder} is the folder's name. Keep it short.
+                    { id: "l0ml0etc", defaultMessage: "Look in “{folder}”" },
+                    { folder: openName },
+                  )
+                : /* i18n: Main button of the folder browser in Add sites from a folder, before the folder has loaded: looks for sites in it. Keep it short. */ intl.formatMessage({ id: "ygrzllqw", defaultMessage: "Look here" })
+              : openName
+                ? intl.formatMessage(
+                    // i18n: Main button of the folder browser in Open a site: opens the chosen folder as a site. {folder} is the folder's name. Keep it short.
+                    { id: "xuqm2fzb", defaultMessage: "Open “{folder}”" },
+                    { folder: openName },
+                  )
+                : /* i18n: Main button of the folder browser in Open a site, before the folder has loaded: opens it as a site. Keep it short. */ intl.formatMessage({ id: "dwjszapq", defaultMessage: "Open" })}
           </Button>
         </>
       }
@@ -135,12 +193,27 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
           if (typed.trim()) go(typed.trim());
         }}
       >
-        <Input aria-label="Folder path" mono size="sm" value={typed} onChange={(event) => setTyped(event.target.value)} spellCheck={false} />
-        <IconButton icon="arrow-up" className="app-rotate-90" label="Go to this path" type="submit" variant="secondary" />
+        <Input
+          // i18n: Screen reader label of the text field at the top of the folder browser, where a folder's full path can be typed.
+          aria-label={intl.formatMessage({ id: "amkjlgdr", defaultMessage: "Folder path" })}
+          mono
+          size="sm"
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+          spellCheck={false}
+        />
+        <IconButton
+          icon="arrow-up"
+          className="app-rotate-90"
+          // i18n: Screen reader label and tooltip of the arrow button beside the Folder path field: goes to the typed path.
+          label={intl.formatMessage({ id: "a4qhcc0r", defaultMessage: "Go to this path" })}
+          type="submit"
+          variant="secondary"
+        />
       </form>
 
       {data ? (
-        <nav className="app-folder__crumbs" aria-label="Folder path">
+        <nav className="app-folder__crumbs" aria-label={/* i18n: Screen reader name of the row of folder names above the folder list, each a step of the path. */ intl.formatMessage({ id: "aujfqxs6", defaultMessage: "Folder path" })}>
           {segments(data.path).map((segment, index, all) => (
             <span key={segment.path} className="app-folder__crumb">
               {index > 0 ? <span className="g-crumbs__sep" aria-hidden="true">›</span> : null}
@@ -160,7 +233,8 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
         ref={list}
         className="app-folder__list"
         role="listbox"
-        aria-label="Folders"
+        // i18n: Screen reader name of the list of folders in the folder browser.
+        aria-label={intl.formatMessage({ id: "h9xf32u1", defaultMessage: "Folders" })}
         tabIndex={0}
         aria-activedescendant={selected ? `${listId}-${active}` : undefined}
         aria-busy={listing.loading}
@@ -174,9 +248,15 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
             </div>
           ))
         ) : listing.status === "error" && !data ? (
-          <ErrorState compact title="Couldn’t read this folder" error={listing.error} onRetry={() => void listing.refetch()} />
+          <ErrorState
+            compact
+            // i18n: Error title in the folder browser when the folder's contents couldn't be listed; the error below says why.
+            title={intl.formatMessage({ id: "dbwhxcdc", defaultMessage: "Couldn’t read this folder" })}
+            error={listing.error}
+            onRetry={() => void listing.refetch()}
+          />
         ) : rows.length === 0 ? (
-          <p className="app-folder__empty">No folders inside this one.</p>
+          <p className="app-folder__empty">{/* i18n: Folder browser, in place of the list, when the folder shown has no folders in it. */ intl.formatMessage({ id: "kf3lo4rw", defaultMessage: "No folders inside this one." })}</p>
         ) : (
           rows.map((row, index) => (
             <div
@@ -192,7 +272,7 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
               <span className="app-folder__name">{row.name}</span>
               {row.isSite ? (
                 <Badge tone="accent" mark="reg">
-                  Looks like a site
+                  {/* i18n: Badge on a folder in the folder browser that has a site's settings files in it. Keep it short. */ intl.formatMessage({ id: "art6n5ji", defaultMessage: "Looks like a site" })}
                 </Badge>
               ) : null}
               {!row.up ? <Icon name="chevron-right" className="app-folder__enter" /> : null}
@@ -200,7 +280,14 @@ export function FolderBrowserDialog({ open, onClose, onOpen, purpose = "site" }:
           ))
         )}
       </div>
-      {openError ? <ErrorState compact title="Couldn’t open this folder" error={openError} /> : null}
+      {openError ? (
+        <ErrorState
+          compact
+          // i18n: Error title in the folder browser when the chosen folder couldn't be opened (as a site, or to look in it); the error below says why.
+          title={intl.formatMessage({ id: "vrayu4mu", defaultMessage: "Couldn’t open this folder" })}
+          error={openError}
+        />
+      ) : null}
     </Dialog>
   );
 }

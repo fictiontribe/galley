@@ -32,7 +32,8 @@ describe("pointers to places in the app", () => {
   });
 
   it("name only sections the settings screens have", () => {
-    const app = sectionsOf("web/src/screens/settings/AppSettingsScreen.tsx", /\{ id: "[a-z]+", label: "([^"]+)" \}/g);
+    // App settings' section labels are messages too: `{ id: "you", label: message({ defaultMessage: "You" }) }`, with the note before `message` gone with the comments.
+    const app = sectionsOf("web/src/screens/settings/AppSettingsScreen.tsx", /\{ id: "[a-z]+", label:\s+message\(\{\s*(?:id: "[^"]*",\s*)?defaultMessage: "([^"]+)"\s*\}\) \}/g);
     // Site settings' section titles are messages: the English is the descriptor's defaultMessage (after an id, once the extract step has written one, and with the note for translators gone with the comments).
     const site = new Set([...sectionsOf("web/src/screens/site-settings/SiteSettingsScreen.tsx", /<Group\s+(?:id="[a-z-]+"\s+)?title=\{\s*intl\.formatMessage\(\{\s*(?:id: "[^"]*",\s*)?defaultMessage: "([^"]+)"/g), "Connections"]);
     const named = sources.flatMap(({ text }) => [...text.matchAll(/(App|Site) settings › ([A-Z][A-Za-z ]*?[a-z])(?=[^A-Za-z ]|$| [a-z(“])/g)].map((match) => [match[1]!, match[2]!] as const));

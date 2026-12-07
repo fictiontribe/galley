@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import type { Settings } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
+import { currentIntl } from "@/lib/intl";
 import { setQueryData } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
@@ -66,7 +67,12 @@ export function chooseTheme(next: ThemeSetting): void {
     } catch (caught) {
       // Only undo what is still showing: a later choice has its own save.
       if (ticket === latest && useUi.getState().theme === next) useUi.getState().followTheme(before);
-      notify({ tone: "danger", title: "Couldn’t save the appearance", body: errorShape(caught).message });
+      notify({
+        tone: "danger",
+        // i18n: Toast title when choosing light, dark or the computer's appearance couldn't be saved; the body is the reason.
+        title: currentIntl().formatMessage({ id: "l87f3p48", defaultMessage: "Couldn’t save the appearance" }),
+        body: errorShape(caught).message,
+      });
     }
   });
 }

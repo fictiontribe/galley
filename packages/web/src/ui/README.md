@@ -21,7 +21,7 @@ brand has no class for something, the style lives in `src/styles/app.css`
 | `Tag` | **`children`**, `variant` default·outline·mono, `title`. Neutral metadata. |
 | `Badge` | **`children`** (a word — never colour alone), `tone` neutral·insert·delete·change·success·warning·danger·info·accent, `mark` (override; `null` for none). |
 | `Count` | **`value`**, `quiet`, `label` (spoken text). The little number pill. |
-| `ChangeCount` | `additions`, `deletions`, `changes`, `unit` (singular, "line"). The proof tally ‸4 ꝺ2 with screen-reader words. |
+| `ChangeCount` | `additions`, `deletions`, `changes` (lines). The proof tally ‸4 ꝺ2 with screen-reader words. |
 | `EditMark` | `kind` edited·new·moved (default edited), `children` replaces the word ("3 edits"), `className`. The one "Edited" / "New" / "Moved" mark beside a field or card. |
 | `ProofMark` | **`kind`** caret·dele·transpose·stet·reg·pilcrow·bang·chevron·send, `tone` insert·delete·change, `label` (otherwise decorative). |
 | `Icon` | **`name`** (see `Icon.tsx`: navigation, actions and the six proof marks as SVG), `size`, `label`. 16-unit grid, currentColor. |

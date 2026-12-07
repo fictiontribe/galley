@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
+import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, formatLocale, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
 
 describe("which language the editor shows", () => {
   const own = (language: AppLanguage | null) => ({ own: language, installDefault: null });
@@ -42,6 +42,20 @@ describe("which language the editor shows", () => {
     expect(APP_LANGUAGES.filter((language) => isPreviewLanguage(language))).toEqual(APP_LANGUAGES.filter((language) => language !== "en"));
     expect(isPreviewLanguage(PSEUDO_LANGUAGE)).toBe(false);
     expect(isPreviewLanguage("ru", new Set<AppLanguage>(["en", "ru"]))).toBe(false);
+  });
+
+  it("writes numbers and dates in the browser's regional form of the app's language, else the language's own", () => {
+    expect(formatLocale("en", ["en-GB", "en"])).toBe("en-GB");
+    expect(formatLocale("en", ["de-DE"])).toBe("en");
+    expect(formatLocale("en", ["de-DE", "en-AU"])).toBe("en-AU");
+    expect(formatLocale("es", ["es-MX"])).toBe("es-MX");
+    expect(formatLocale("ru", ["uk"])).toBe("ru");
+    expect(formatLocale("zh-Hans", ["zh-TW"])).toBe("zh-Hans");
+    expect(formatLocale("zh-Hans", ["zh-CN"])).toBe("zh-CN");
+    expect(formatLocale("pt-BR", ["pt-PT"])).toBe("pt-BR");
+    expect(formatLocale("pt-BR", ["pt-BR"])).toBe("pt-BR");
+    expect(formatLocale(PSEUDO_LANGUAGE, ["en-GB"])).toBe("en");
+    expect(formatLocale("en", ["not a tag", "en-NZ"])).toBe("en-NZ");
   });
 
   it("tells Simplified Chinese from Traditional", () => {

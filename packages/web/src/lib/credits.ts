@@ -2,6 +2,8 @@
  * Managed AI credits helpers for the web UI: converting USD list prices and
  * usage figures into whole Galley AI credits when `meta.ai.managed` is enabled.
  */
+import { numberText } from "./format";
+import { currentIntl } from "./intl";
 import { useMeta } from "./stores/meta";
 
 export const DEFAULT_CREDIT_MILLICENTS = 250;
@@ -39,13 +41,17 @@ export function usdToCredits(usd: number, creditMillicents = DEFAULT_CREDIT_MILL
 export function formatCredits(credits: number): string {
   const value = Number.isFinite(credits) ? Math.max(0, Math.round(credits)) : 0;
 
-  return `${value.toLocaleString()} ${value === 1 ? "credit" : "credits"}`;
+  return currentIntl().formatMessage(
+    // i18n: An amount of Galley AI credits (what AI use costs on a managed plan), alone or inside a price line such as “12 credits per image”. {credits} is the number, already formatted; {count} picks the plural.
+    { id: "l7qf5lrf", defaultMessage: "{count, plural, one {{credits} credit} other {{credits} credits}}" },
+    { count: value, credits: numberText(value) },
+  );
 }
 
 /** Formats a USD total as Galley AI credits, or "—" when unknown. */
 export function formatUsdAsCredits(usd: number | null | undefined, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
   if (usd === null || usd === undefined || !Number.isFinite(usd)) return "—";
-  if (usd <= 0) return "0 credits";
+  if (usd <= 0) return formatCredits(0);
   return formatCredits(usdToCredits(usd, creditMillicents));
 }
 
@@ -66,7 +72,14 @@ export function formatPriceStringAsCredits(priceText: string, creditMillicents =
     const low = usdToCredits(Number(rangeMatch[1]), creditMillicents);
     const high = usdToCredits(Number(rangeMatch[3]), creditMillicents);
     const dash = rangeMatch[2] === "-" ? "–" : rangeMatch[2];
-    const replacement = low === high ? formatCredits(low) : `${low.toLocaleString()}${dash}${high.toLocaleString()} credits`;
+    const replacement =
+      low === high
+        ? formatCredits(low)
+        : currentIntl().formatMessage(
+            // i18n: A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} and {high} are the numbers, already formatted; {dash} is the dash between them; {count} (the higher number) picks the plural.
+            { id: "qrvopg0j", defaultMessage: "{count, plural, one {{low}{dash}{high} credit} other {{low}{dash}{high} credits}}" },
+            { count: high, low: numberText(low), high: numberText(high), dash },
+          );
 
     return priceText.replace(rangePattern, replacement);
   }
