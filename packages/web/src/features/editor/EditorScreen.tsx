@@ -13,6 +13,7 @@ import { WidthControl } from "@/features/preview/PreviewToolbar";
 import { visibleCollections } from "@/lib/collections";
 import { entryName, friendlyLabel } from "@/lib/format";
 import { message } from "@/lib/intl";
+import { SOURCE_LANGUAGE } from "@/lib/language";
 import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { EmptyState, ErrorState, IconButton, Skeleton, SplitPane, Toggle, buttonClass, usePaneControls, type PaneSpec } from "@/ui";
@@ -40,9 +41,11 @@ function CollapseButton({ paneId, side }: { paneId: string; side: "left" | "righ
     <IconButton
       icon={side === "left" ? "panel-left" : "panel-right"}
       label={intl.formatMessage(
-        // i18n: Button in the head of an editor pane that folds it to a slim rail. {pane} is the pane's name in lower case (form, preview or assistant).
-        { id: "elug2b5x", defaultMessage: "Hide {pane}" },
-        { pane: controls.label.toLocaleLowerCase(intl.locale) },
+        /* i18n: Button in the head of an editor pane that folds it to a slim rail. One whole phrase per
+           pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its
+           heading shows it, for any other pane. */
+        { id: "zlfsjsh8", defaultMessage: "{pane, select, form {Hide form} preview {Hide preview} chat {Hide assistant} other {Hide {name}}}" },
+        { pane: paneId, name: controls.label },
       )}
       onClick={controls.toggle}
       tooltipSide={side === "left" ? "right" : "left"}
@@ -115,9 +118,12 @@ function FormPane() {
   const browse = first ? (
     <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/c/${encodeURIComponent(first.id)}`}>
       {intl.formatMessage(
-        // i18n: Button in the editor's empty form pane that opens the site's first collection. {collection} is its name in lower case, such as pages or posts.
+        /* i18n: Button in the editor's empty form pane that opens the site's first collection.
+           {collection} is the collection's name as the site names it, such as Pages or Journal (in lower
+           case in English only). */
         { id: "v4d2aiya", defaultMessage: "Browse {collection}" },
-        { collection: first.label.toLocaleLowerCase(intl.locale) },
+        // The site's own name for it: English writes it in lower case mid-sentence ("Browse pages"); other languages keep it as the site wrote it.
+        { collection: intl.locale === SOURCE_LANGUAGE ? first.label.toLowerCase() : first.label },
       )}
     </Link>
   ) : null;
@@ -194,7 +200,19 @@ function PreviewPaneShell() {
   // Text (or an image) that is part of the design goes to the assistant, with the selection as its context.
   const ask = (text: string, kind: "text" | "image" = "text") => {
     if (text) setSelection({ text });
-    const draft = kind === "image" ? (text ? `Replace the image “${text}” with ` : "Replace the image I clicked with ") : `Change “${text}” to `;
+    /* i18n: The start of a message to the assistant, put in the chat box after someone clicks text on the
+       page in the preview; they type the rest. {text} is the text they clicked. Keep the end open (the
+       trailing space included): their words follow it. */
+    const change = message({ id: "h9m1atqv", defaultMessage: "Change “{text}” to " });
+    /* i18n: The start of a message to the assistant, put in the chat box after someone clicks an image in
+       the preview; they type the rest. {text} is the image's description. Keep the end open (the trailing
+       space included): their words follow it. */
+    const replace = message({ id: "fh73gh7h", defaultMessage: "Replace the image “{text}” with " });
+    /* i18n: The start of a message to the assistant, put in the chat box after someone clicks an image
+       without a description in the preview; they type the rest. Keep the end open (the trailing space
+       included): their words follow it. */
+    const replaceClicked = message({ id: "zdn9omk7", defaultMessage: "Replace the image I clicked with " });
+    const draft = intl.formatMessage(kind === "image" ? (text ? replace : replaceClicked) : change, { text });
     useChatUi.getState().offerDraft(siteId, draft);
     if (chat?.collapsed) chat.toggle();
   };

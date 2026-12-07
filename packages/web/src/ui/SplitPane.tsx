@@ -238,9 +238,11 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
               {collapsed ? (
                 <div className="app-rail">
                   <IconButton icon={index === 0 ? "chevron-right" : "chevron-left"} label={intl.formatMessage(
-                      // i18n: Button on a folded pane of the editor: opens it again. {pane} is the pane's name in lower case (form, preview or assistant).
-                      { id: "e0csrxan", defaultMessage: "Show {pane}" },
-                      { pane: pane.label.toLocaleLowerCase(intl.locale) },
+                      /* i18n: Button on a folded pane of the editor: opens it again. One whole phrase per
+                         pane: the form (the page's fields), the preview, the assistant. {name} is a pane's
+                         name as its heading shows it, for any other pane. */
+                      { id: "g4anebay", defaultMessage: "{pane, select, form {Show form} preview {Show preview} chat {Show assistant} other {Show {name}}}" },
+                      { pane: pane.id, name: pane.label },
                     )} onClick={() => toggle(pane)} tooltipSide={index === 0 ? "right" : "left"} />
                   <button type="button" className="app-rail__label" onClick={() => toggle(pane)} tabIndex={-1}>
                     {pane.label}
@@ -260,9 +262,12 @@ export function SplitPane({ id, panes, children, className }: SplitPaneProps) {
                 aria-label={
                   target
                     ? intl.formatMessage(
-                        // i18n: Screen reader name of the divider between two panes of the editor, dragged to resize one. {pane} is that pane's name in lower case (form, preview or assistant).
-                        { id: "rmjh5pcl", defaultMessage: "Resize {pane}" },
-                        { pane: target.pane.label.toLocaleLowerCase(intl.locale) },
+                        /* i18n: Screen reader name of the divider between two panes of the editor, dragged to
+                           resize one of them. One whole phrase per pane: the form (the page's fields), the
+                           preview, the assistant. {name} is a pane's name as its heading shows it, for any
+                           other pane. */
+                        { id: "hwn1serk", defaultMessage: "{pane, select, form {Resize form} preview {Resize preview} chat {Resize assistant} other {Resize {name}}}" },
+                        { pane: target.pane.id, name: target.pane.label },
                       )
                     : undefined
                 }
