@@ -3,6 +3,7 @@
  * display URLs, compare/pull-request URLs, and plain-language push errors.
  */
 import { runCommand } from "./exec";
+import { say, type Said } from "../messages/said";
 
 export type HostKind = "github" | "gitlab" | "bitbucket";
 
@@ -144,32 +145,33 @@ export async function createPullRequestWithGh(input: {
 }
 
 /** Plain words for why a push did not go through. */
-export function classifyPushError(stderr: string, timedOut: boolean): string {
+export function classifyPushError(stderr: string, timedOut: boolean): Said {
   if (timedOut) {
-    return "Couldn't reach the code host in time. Your change is saved on this computer — check your connection and publish again.";
+    return say({ id: "iyq69np8", defaultMessage: "Couldn't reach the code host in time. Your change is saved on this computer — check your connection and publish again." });
   }
   if (/\[rejected\]|non-fast-forward|fetch first|\(stale info\)|Updates were rejected/i.test(stderr)) {
-    return "Someone else published at the same moment, so this version didn't reach the site's host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent.";
+    return say({ id: "rjgbbk7l", defaultMessage: "Someone else published at the same moment, so this version didn't reach the site's host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent." });
   }
   if (/protected branch|GH006|pre-receive hook declined|not allowed to push|push declined/i.test(stderr)) {
-    return "The code host doesn't allow publishing straight to the live site here. Choose “Send for review” in the site's publishing settings instead.";
+    // i18n: “Send for review” is the publishing choice of that name in Site settings (glossary).
+    return say({ id: "fdhg7hya", defaultMessage: "The code host doesn't allow publishing straight to the live site here. Choose “Send for review” in the site's publishing settings instead." });
   }
   if (
     /Authentication failed|could not read Username|could not read Password|terminal prompts disabled|Permission denied|access denied|denied to|returned error: 40[13]|HTTP 40[13]|Invalid username or password|publickey/i.test(
       stderr
     )
   ) {
-    return "The code host didn't accept your sign-in. Make sure you're signed in to it on this computer, then publish again.";
+    return say({ id: "cvlxut5l", defaultMessage: "The code host didn't accept your sign-in. Make sure you're signed in to it on this computer, then publish again." });
   }
   if (
     /Could not resolve host|unable to access|Connection refused|Connection timed out|Operation timed out|Network is unreachable|Could not read from remote repository|Connection reset|SSL|TLS/i.test(
       stderr
     )
   ) {
-    return "Couldn't reach the code host. Your change is saved on this computer — check your connection and publish again.";
+    return say({ id: "srlhev36", defaultMessage: "Couldn't reach the code host. Your change is saved on this computer — check your connection and publish again." });
   }
   if (/does not appear to be a git repository|repository not found|not found/i.test(stderr)) {
-    return "The site's code host address doesn't point at a repository you can publish to. Check the site's connection settings.";
+    return say({ id: "j0gcb0gb", defaultMessage: "The site's code host address doesn't point at a repository you can publish to. Check the site's connection settings." });
   }
-  return "Your change is saved on this computer, but sending it to the code host didn't work. Try publishing again in a moment.";
+  return say({ id: "ek6rtj55", defaultMessage: "Your change is saved on this computer, but sending it to the code host didn't work. Try publishing again in a moment." });
 }

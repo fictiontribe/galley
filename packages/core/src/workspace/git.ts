@@ -74,7 +74,7 @@ export class GitCommandError extends GalleyError {
   readonly stderr: string;
   readonly timedOut: boolean;
 
-  constructor(said: Said | string, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
+  constructor(said: Said, result: Pick<GitResult, "code" | "stderr" | "timedOut">, args: string[]) {
     // The detail is shown behind "Technical details": an address in it never carries what signs in to it.
     super("git", said, redactRemoteUrl(`git ${args.join(" ")} → exit ${result.code}${result.timedOut ? " (timed out)" : ""}\n${result.stderr.trim()}`));
     this.name = "GitCommandError";
@@ -154,17 +154,19 @@ export function gitEnv(extra?: Record<string, string>, readOnly = false, cwd?: s
   };
 }
 
-function plainFailure(result: RunResult, args: string[]): string {
+function plainFailure(result: RunResult, args: string[]): Said {
   const stderr = result.stderr;
 
-  if (result.timedOut) return "Version history took too long to respond, so the action was stopped. Try again.";
+  // i18n: Version history is the app's name for the site's saved versions (glossary).
+  if (result.timedOut) return say({ id: "ofg0y1ia", defaultMessage: "Version history took too long to respond, so the action was stopped. Try again." });
   if (/dubious ownership/i.test(stderr)) {
-    return "This folder belongs to a different user on this computer, so its version history can't be used safely.";
+    return say({ id: "m4jbteg3", defaultMessage: "This folder belongs to a different user on this computer, so its version history can't be used safely." });
   }
   if (/index\.lock/.test(stderr)) {
-    return "Another program is using this site's version history right now. Wait a moment and try again.";
+    return say({ id: "l538ladd", defaultMessage: "Another program is using this site's version history right now. Wait a moment and try again." });
   }
-  return `The site's version history couldn't do that (${args[0] ?? "git"}). The technical details say why.`;
+  // i18n: {command} is the git command that failed, such as push or fetch; it stays as written.
+  return say({ id: "p2896aem", defaultMessage: "The site's version history couldn't do that ({command}). The technical details say why." }, { command: args[0] ?? "git" });
 }
 
 export async function runGit(cwd: string, args: string[], options: GitRunOptions = {}): Promise<GitResult> {

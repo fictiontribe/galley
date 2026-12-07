@@ -6,7 +6,7 @@
 import { lstat, readFile, stat, unlink } from "node:fs/promises";
 import { join, resolve as resolvePath } from "node:path";
 import picomatch from "picomatch";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type {
   AgentMode,
   CatchUpResult,
@@ -35,7 +35,8 @@ import { callerMay, isSiteSettingsPath, requireBuildMode, requireSiteSettings } 
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { watchTree, type TreeWatcher, type WatchBatch } from "./watch";
 import { realpathSync, statSync } from "node:fs";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface WorkspaceFileWrite {
   path: string;
@@ -99,7 +100,7 @@ export interface Workspace {
   grepText(pattern: string, options: { rev: "working" | "base" }): Promise<Array<{ path: string; match: string }>>;
   writeFile(path: string, content: string | Uint8Array, options: WorkspaceWriteOptions): Promise<void>;
   deleteFile(path: string, options: WriteOptions): Promise<void>;
-  canWrite(path: string, mode: AgentMode): { ok: true } | { ok: false; reason: string };
+  canWrite(path: string, mode: AgentMode): { ok: true } | { ok: false; reason: Said };
   statusOf(path: string): ChangeStatus;
   /** Every path with a pending change, from the status cache (no git call). */
   pendingPaths(): string[];
@@ -160,6 +161,7 @@ export const CHANGED_SINCE_OPENED =
 export const NEUTRAL_AUTHOR = { name: "Site editor", email: "site-editor@localhost" } as const;
 
 /** How long after our own write an identical-looking filesystem event is treated as ours. */
+const CANNOT_CHANGE = say({ id: "l4nu5ma9", defaultMessage: "That file can't be changed." });
 const SELF_WRITE_WINDOW_MS = 5_000;
 /** Git metadata events this soon after our own git command are ours. */
 const GIT_QUIET_MS = 750;
@@ -223,7 +225,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
   let gitBusy = 0;
   let gitQuietUntil = 0;
   /** When the code host last answered a look, and why the newest look failed (null: it didn't). Kept for this run of the app only. */
-  const looks: { at: string | null; problem: string | null } = { at: null, problem: null };
+  const looks: { at: string | null; problem: Said | null } = { at: null, problem: null };
   let watcher: TreeWatcher | null = null;
   let disposed = false;
 
@@ -266,7 +268,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
   /** The status with what is known about the last look: when it worked, and why the newest one didn't. Nothing to say without a remote. */
   const withLooks = (status: GitStatus): GitStatus =>
-    status.hasRemote ? { ...status, checkedAt: looks.at, ...(looks.problem ? { checkProblem: looks.problem } : {}) } : status;
+    status.hasRemote ? { ...status, checkedAt: looks.at, ...(looks.problem ? { checkProblem: speak(looks.problem) } : {}) } : status;
 
   /** Mutating git work: the watcher ignores git metadata churn while it runs. */
   async function quietGit<T>(task: () => Promise<T>): Promise<T> {
@@ -445,13 +447,13 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     return true;
   }
 
-  function refusal(path: string, mode: AgentMode): { resolved: ResolvedPath | null; reason: string | null } {
+  function refusal(path: string, mode: AgentMode): { resolved: ResolvedPath | null; reason: Said | null } {
     let resolved: ResolvedPath;
 
     try {
       resolved = resolve(path);
     } catch (error) {
-      return { resolved: null, reason: (error as Error).message };
+      return { resolved: null, reason: saidOf(error, CANNOT_CHANGE) };
     }
     const config = options.writable();
     const reason =
@@ -478,7 +480,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
 
     if (!resolved || reason) {
       if (!resolved) resolve(path); // rethrows the containment error with its detail
-      throw new GalleyError("forbidden", reason ?? "That file can't be changed.", path);
+      throw new GalleyError("forbidden", reason ?? CANNOT_CHANGE, path);
     }
     if (touchesSettings(resolved)) requireSiteSettings();
     return resolved;
@@ -766,7 +768,7 @@ export async function createWorkspace(rootInput: string, options: WorkspaceOptio
     canWrite(path, mode) {
       const { resolved, reason } = refusal(path, mode);
 
-      if (!resolved || reason) return { ok: false, reason: reason ?? "That file can't be changed." };
+      if (!resolved || reason) return { ok: false, reason: reason ?? CANNOT_CHANGE };
       return { ok: true };
     },
 

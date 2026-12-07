@@ -21,7 +21,8 @@ import { normalizeRepoPath } from "./paths";
 import { deniedReason, isSecretsFile } from "./policy";
 import { classifyPushError, compareUrl, createPullRequestWithGh, redactRemoteUrl } from "./remote";
 import type { AuthorSource } from "./author";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface Identity {
   name: string;
@@ -77,32 +78,43 @@ const NO_BACKGROUND_WORK = ["maintenance.auto=false", "gc.auto=0"];
 const NO_HOOKS = [...NO_BACKGROUND_WORK, "core.hooksPath=/dev/null"];
 const CHUNK = 200;
 
-export const NOT_A_REPO =
-  "This folder isn't set up for publishing yet, so there's nowhere to publish to. Nothing was changed, and you can still edit and preview. A developer can connect it to a code host.";
-const DETACHED =
-  "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.";
-const BEHIND =
-  "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.";
-const UNDO_BEHIND = "The repository has newer versions than this copy, so the undo is paused. Get the latest versions, then try again.";
-/** How Proof helps before a change is discarded: said the same wherever discarding is the way on. */
-const PROOF_SHOWS = { one: "Proof shows it, so what you wrote can be copied first", many: "Proof shows them, so what you wrote can be copied first" };
+export const NOT_A_REPO = say({
+  id: "f286i70l",
+  defaultMessage:
+    "This folder isn't set up for publishing yet, so there's nowhere to publish to. Nothing was changed, and you can still edit and preview. A developer can connect it to a code host.",
+});
+const DETACHED = say({
+  id: "n0ah974z",
+  defaultMessage:
+    "The site is showing an older version right now, so there's nowhere to publish. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
+});
+const DETACHED_BRING_IN = say({
+  id: "xa74219u",
+  defaultMessage:
+    "The site is showing an older version right now, so newer versions have nowhere to go. Your edits are safe. Ask a developer to switch it back to the latest version, then try again.",
+});
+const BEHIND = say({
+  id: "uohj2dvz",
+  defaultMessage:
+    "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
+});
+const UNDO_BEHIND = say({ id: "xv2nlpz8", defaultMessage: "The repository has newer versions than this copy, so the undo is paused. Get the latest versions, then try again." });
 
 /**
  * The newer versions change files with unpublished changes here: publishing is
  * paused, and getting the latest would be refused too. So the way on isn't
- * "get the latest", it is to discard those changes first.
+ * "get the latest", it is to discard those changes first. Each message that
+ * has discarding as the way on says how Proof helps first, in the same words.
  */
-function behindWithChangesInTheWay(paths: string[]): string {
-  const one = paths.length === 1;
-
-  return (
-    (one
-      ? `The repository has newer versions that change ${fileList(paths)}, which has unpublished changes here. `
-      : `The repository has newer versions that change ${paths.length} files with unpublished changes here (${fileList(paths)}). `) +
-    "Galley can't join the two, so nothing was published and nothing was overwritten. " +
-    (one
-      ? `Discard the change to that file (${PROOF_SHOWS.one}), get the latest versions, then make the change again.`
-      : `Discard the changes to those files (${PROOF_SHOWS.many}), get the latest versions, then make the changes again.`)
+function behindWithChangesInTheWay(paths: string[]): Said {
+  // i18n: {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).
+  return say(
+    {
+      id: "ts5hkd1j",
+      defaultMessage:
+        "{count, plural, =1 {The repository has newer versions that change {files}, which has unpublished changes here. Galley can't join the two, so nothing was published and nothing was overwritten. Discard the change to that file (Proof shows it, so what you wrote can be copied first), get the latest versions, then make the change again.} other {The repository has newer versions that change # files with unpublished changes here ({files}). Galley can't join the two, so nothing was published and nothing was overwritten. Discard the changes to those files (Proof shows them, so what you wrote can be copied first), get the latest versions, then make the changes again.}}",
+    },
+    { count: paths.length, files: fileList(paths) }
   );
 }
 
@@ -110,13 +122,18 @@ function behindWithChangesInTheWay(paths: string[]): string {
 function wrongLine(configured: string, current: string): PublishResult {
   return failure(
     [],
-    "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
+    say({
+      id: "fdnb1rqf",
+      defaultMessage:
+        "The site is set to publish from a different copy of its history than the one open now, so nothing was published. Your edits are safe. Ask a developer to switch it back, or change where publishing goes in the site settings.",
+    }),
     `publish.branch is “${configured}”; the checkout is on “${current}”.`
   );
 }
 
-function failure(files: string[], error: string, detail?: string): PublishResult {
-  return { ok: false, files, pushed: false, error, ...(detail ? { detail } : {}) };
+/** A publish that didn't happen, its sentence said in the language of whoever asked. */
+function failure(files: string[], error: Said, detail?: string): PublishResult {
+  return { ok: false, files, pushed: false, error: speak(error), ...(detail ? { detail } : {}) };
 }
 
 /** Paths never committed by the app, whatever the user selects: secrets and installed packages. */
@@ -269,7 +286,7 @@ async function push(repo: Git, remote: string, source: string, target: string): 
   if (result.code === 0) return { pushed: true };
   return {
     pushed: false,
-    pushError: classifyPushError(result.stderr, result.timedOut),
+    pushError: speak(classifyPushError(result.stderr, result.timedOut)),
     detail: redactRemoteUrl(result.stderr.trim()),
   };
 }
@@ -321,12 +338,12 @@ export async function publish(
     const wanted = [...new Set(request.paths.map((p) => normalizeRepoPath(p)))];
 
     files = wanted.filter((p) => statuses.has(p));
-    if (files.length === 0) return failure([], "None of those files have changes to publish.");
+    if (files.length === 0) return failure([], say({ id: "t2b1jswc", defaultMessage: "None of those files have changes to publish." }));
   } else {
     files = [...statuses.keys()];
   }
   files = files.filter((p) => !neverPublish(p)).sort();
-  if (files.length === 0) return failure([], "There's nothing to publish.");
+  if (files.length === 0) return failure([], say({ id: "z08yaufl", defaultMessage: "There's nothing to publish." }));
 
   const message = withTrailer(await composeMessage(request.message, describe, files));
   const identity = await host.identity();
@@ -365,14 +382,14 @@ export async function publish(
     const output = `${commit.text}\n${commit.stderr}`;
 
     if (/nothing to commit|no changes added to commit|nothing added to commit/i.test(output)) {
-      return failure(files, "There's nothing to publish — these files match the last published version.");
+      return failure(files, say({ id: "urwpt771", defaultMessage: "There's nothing to publish — these files match the last published version." }));
     }
     if (commit.timedOut) {
-      return failure(files, "The site's own checks took too long, so nothing was published. Try again.", hookFailureDetail(commit.text, commit.stderr));
+      return failure(files, say({ id: "ee5fkftm", defaultMessage: "The site's own checks took too long, so nothing was published. Try again." }), hookFailureDetail(commit.text, commit.stderr));
     }
     return failure(
       files,
-      "The site's own checks stopped the publish, so nothing was published. Fix what they report, then try again.",
+      say({ id: "cn898n68", defaultMessage: "The site's own checks stopped the publish, so nothing was published. Fix what they report, then try again." }),
       hookFailureDetail(commit.text, commit.stderr)
     );
   }
@@ -400,12 +417,14 @@ async function publishPullRequest(
   const head = await repo.head();
 
   if (!head) {
-    return failure(files, "The very first version of a site can't be sent for review. Publish it directly once; after that, sending for review works.");
+    // i18n: "Sent for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
+    return failure(files, say({ id: "guf1clkf", defaultMessage: "The very first version of a site can't be sent for review. Publish it directly once; after that, sending for review works." }));
   }
   const remote = await remoteFor(repo, config);
 
   if (!remote) {
-    return failure(files, "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it.");
+    // i18n: "Sending for review" and "publish directly" are the two publishing choices (glossary: Send for review, Publish directly).
+    return failure(files, say({ id: "cuf0ela1", defaultMessage: "Sending for review needs the site to be connected to a code host, and this one isn't. Publish directly instead, or ask a developer to connect it." }));
   }
   const base = config.branch || currentBranch;
   const indexFile = join(tmpdir(), `${PRODUCT.slug}-index-${randomBytes(6).toString("hex")}`);
@@ -462,8 +481,7 @@ async function publishPullRequest(
 
 // ─────────────────────────────────────────────────────────────── send
 
-const NO_REMOTE_TO_SEND =
-  "This site isn't connected to a code host, so there's nowhere to send its versions. They're saved on this computer.";
+const NO_REMOTE_TO_SEND = say({ id: "slx6fdyj", defaultMessage: "This site isn't connected to a code host, so there's nowhere to send its versions. They're saved on this computer." });
 
 /**
  * Sends versions that were published here but never reached the remote (a
@@ -577,7 +595,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   const parents = (await repo.run(["rev-list", "--parents", "-n", "1", full], { readOnly: true })).text.trim().split(" ");
 
   if (parents.length > 2) {
-    return failure([], "That version combined two lines of work, so it can't be undone automatically. Ask a developer to undo it.");
+    return failure([], say({ id: "t6k328r6", defaultMessage: "That version combined two lines of work, so it can't be undone automatically. Ask a developer to undo it." }));
   }
   const touched = splitNul(
     (await repo.run(["diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", "--no-renames", full], { readOnly: true })).text
@@ -596,21 +614,19 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
   const waiting = sendTo ? (await behindRemote(repo, sendTo, branch)) > 0 : false;
 
   if (overlapping.length > 0) {
-    const names = overlapping.slice(0, 3).map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ");
-    const have = `Some files this would undo have unpublished changes (${names}${overlapping.length > 3 ? ", …" : ""}).`;
-
+    const files = fileList(overlapping);
     // Publishing those changes is a way on only while nothing newer waits: when it does, publishing is paused.
-    return failure(
-      overlapping,
-      waiting
-        ? `${have} Discard those changes first (${PROOF_SHOWS.many}), get the latest versions, then try again.`
-        : `${have} Publish or discard those changes first, then try again.`
-    );
+    // i18n: {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).
+    const discardFirst = say({ id: "hh4s0s1c", defaultMessage: "Some files this would undo have unpublished changes ({files}). Discard those changes first (Proof shows them, so what you wrote can be copied first), get the latest versions, then try again." }, { files });
+    // i18n: {files} is up to three file names, comma-separated.
+    const publishOrDiscard = say({ id: "bd84018x", defaultMessage: "Some files this would undo have unpublished changes ({files}). Publish or discard those changes first, then try again." }, { files });
+
+    return failure(overlapping, waiting ? discardFirst : publishOrDiscard);
   }
   const staged = await repo.run(["diff", "--cached", "--quiet"], { allowFailure: true, readOnly: true });
 
   if (staged.code !== 0) {
-    return failure([], "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again.");
+    return failure([], say({ id: "dd0zars7", defaultMessage: "Some changes were prepared for publishing outside the app. Publish or discard them first, then try again." }));
   }
   if (waiting) return { ...failure(touched, UNDO_BEHIND), behind: true };
   const subject = (await repo.run(["log", "-1", "--format=%s", full], { readOnly: true })).text.trim();
@@ -620,7 +636,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
     await repo.run(["revert", "--abort"], { allowFailure: true });
     return failure(
       touched,
-      "That version can't be undone automatically, because later changes edited the same lines. Nothing was changed. Edit the content back by hand instead.",
+      say({ id: "d11b9dwr", defaultMessage: "That version can't be undone automatically, because later changes edited the same lines. Nothing was changed. Edit the content back by hand instead." }),
       applied.stderr.trim()
     );
   }
@@ -636,7 +652,7 @@ export async function revert(host: RepoHost, commit: string, config: PublishConf
     await repo.run(["revert", "--abort"], { allowFailure: true });
     return failure(
       touched,
-      "The site's own checks stopped the undo, so nothing was changed. Fix what they report, then try again.",
+      say({ id: "xs7aburu", defaultMessage: "The site's own checks stopped the undo, so nothing was changed. Fix what they report, then try again." }),
       hookFailureDetail(committed.text, committed.stderr)
     );
   }
@@ -704,8 +720,11 @@ async function compareRef(repo: Git, branch: string | null, upstream: { ref: str
   return known.code === 0 ? source.ref : null;
 }
 
-const SEPARATE_WAYS =
-  "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.";
+const SEPARATE_WAYS = say({
+  id: "gwuvozb7",
+  defaultMessage:
+    "This copy and the repository have gone separate ways: each has published versions the other doesn't, so newer versions can't come in by themselves. Your edits are safe. Someone who knows the repository needs to bring the two together.",
+});
 
 function fileList(paths: string[]): string {
   const names = paths.slice(0, 3).map((p) => p.slice(p.lastIndexOf("/") + 1));
@@ -717,10 +736,16 @@ function fileList(paths: string[]): string {
  * Plain words for unpublished changes to files the newer versions change too.
  * Publishing isn't offered as a way on: it is paused while newer versions wait.
  */
-function changesInTheWay(paths: string[]): string {
-  return paths.length === 1
-    ? `The newer versions change ${fileList(paths)}, which has unpublished changes here. Discard the change to that file (${PROOF_SHOWS.one}), then the newer versions can come in.`
-    : `The newer versions change ${paths.length} files that have unpublished changes here (${fileList(paths)}). Discard the changes to those files (${PROOF_SHOWS.many}), then the newer versions can come in.`;
+function changesInTheWay(paths: string[]): Said {
+  // i18n: {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).
+  return say(
+    {
+      id: "u6lrc0em",
+      defaultMessage:
+        "{count, plural, =1 {The newer versions change {files}, which has unpublished changes here. Discard the change to that file (Proof shows it, so what you wrote can be copied first), then the newer versions can come in.} other {The newer versions change # files that have unpublished changes here ({files}). Discard the changes to those files (Proof shows them, so what you wrote can be copied first), then the newer versions can come in.}}",
+    },
+    { count: paths.length, files: fileList(paths) }
+  );
 }
 
 /** Of the files with unpublished changes here, the ones the versions at `compare` change too (site-relative, sorted). */
@@ -739,10 +764,10 @@ async function changedThereToo(repo: Git, info: RepoInfo, compare: string, pendi
  * changes to files they change too (git would refuse to overwrite them).
  */
 async function inTheWayOf(repo: Git, info: RepoInfo, compare: string, ahead: number, pending: Map<string, PendingStatus>): Promise<GitStatus["inTheWay"]> {
-  if (ahead > 0) return { kind: "separate-ways", message: SEPARATE_WAYS, paths: [] };
+  if (ahead > 0) return { kind: "separate-ways", message: speak(SEPARATE_WAYS), paths: [] };
   const blocked = await changedThereToo(repo, info, compare, pending);
 
-  return blocked.length > 0 ? { kind: "changes", message: changesInTheWay(blocked), paths: blocked } : undefined;
+  return blocked.length > 0 ? { kind: "changes", message: speak(changesInTheWay(blocked)), paths: blocked } : undefined;
 }
 
 export async function gitStatus(host: RepoHost): Promise<GitStatus> {
@@ -810,50 +835,59 @@ const REFUSED_FOR_FILES = /would be overwritten|untracked working tree files wou
 const REFUSED_FOR_HISTORY = /Not possible to fast-forward|diverg|refusing to merge unrelated/i;
 
 /** Why the code host couldn't be asked, said about looking and bringing in: nothing here is being sent anywhere. */
-function classifyReachError(stderr: string, timedOut: boolean): string {
-  if (timedOut) return "Couldn't reach the code host in time. Check your connection and try again.";
+function classifyReachError(stderr: string, timedOut: boolean): Said {
+  if (timedOut) return say({ id: "cxtg0yx0", defaultMessage: "Couldn't reach the code host in time. Check your connection and try again." });
   if (
     /Authentication failed|could not read Username|could not read Password|terminal prompts disabled|Permission denied|access denied|denied to|returned error: 40[13]|HTTP 40[13]|Invalid username or password|publickey/i.test(
       stderr
     )
   ) {
-    return "The code host didn't accept this copy's sign-in, so it couldn't be asked for newer versions. Check the site's connection settings.";
+    return say({ id: "nv3ngd85", defaultMessage: "The code host didn't accept this copy's sign-in, so it couldn't be asked for newer versions. Check the site's connection settings." });
   }
   if (
     /Could not resolve host|unable to access|Connection refused|Connection timed out|Operation timed out|Network is unreachable|Could not read from remote repository|Connection reset|SSL|TLS/i.test(
       stderr
     )
   ) {
-    return "Couldn't reach the code host. Check your connection and try again.";
+    return say({ id: "m15x1m6f", defaultMessage: "Couldn't reach the code host. Check your connection and try again." });
   }
   if (/does not appear to be a git repository|repository not found|not found/i.test(stderr)) {
-    return "The site's code host address doesn't point at a repository this copy can read. Check the site's connection settings.";
+    return say({ id: "f1ccbs13", defaultMessage: "The site's code host address doesn't point at a repository this copy can read. Check the site's connection settings." });
   }
-  return "The code host couldn't be asked for newer versions. Try again in a moment.";
+  return say({ id: "ygy6m3su", defaultMessage: "The code host couldn't be asked for newer versions. Try again in a moment." });
 }
 
+const NOT_COMBINABLE = say({
+  id: "o0uorqyc",
+  defaultMessage:
+    "This copy has versions that aren't on the code host yet, and the code host has newer ones, so they can't be combined automatically. Ask a developer to combine them.",
+});
+
 /** Why fetched versions couldn't be brought into the files. That step is local: the code host has no part in it. Exported for its tests. */
-export function classifyPullError(stderr: string, timedOut: boolean): string {
+export function classifyPullError(stderr: string, timedOut: boolean): Said {
   if (timedOut) {
-    return "Bringing the newer versions in took too long and was stopped before it finished, so some files may be newer than others. Someone who knows the repository needs to look before anything is published.";
+    return say({
+      id: "dgqpbqgs",
+      defaultMessage:
+        "Bringing the newer versions in took too long and was stopped before it finished, so some files may be newer than others. Someone who knows the repository needs to look before anything is published.",
+    });
   }
   if (REFUSED_FOR_FILES.test(stderr)) {
-    return `Some files you've changed here were also changed in the latest version. Discard your changes to those files (${PROOF_SHOWS.many}), then try again.`;
+    // i18n: Proof is the screen of changes waiting to be published (glossary).
+    return say({ id: "wrf0b4xa", defaultMessage: "Some files you've changed here were also changed in the latest version. Discard your changes to those files (Proof shows them, so what you wrote can be copied first), then try again." });
   }
-  if (REFUSED_FOR_HISTORY.test(stderr)) {
-    return "This copy has versions that aren't on the code host yet, and the code host has newer ones, so they can't be combined automatically. Ask a developer to combine them.";
-  }
-  return "The newer versions couldn't be brought in. The technical details say why.";
+  if (REFUSED_FOR_HISTORY.test(stderr)) return NOT_COMBINABLE;
+  return say({ id: "ocp2nvrr", defaultMessage: "The newer versions couldn't be brought in. The technical details say why." });
 }
 
 /** Why a look at the code host didn't work. Exported for its tests. */
-export function classifyLookError(stderr: string, timedOut: boolean): string {
-  if (/couldn't find remote ref|no such ref/i.test(stderr)) return "The repository doesn't have the versions this copy follows yet, so there's nothing newer to look for.";
+export function classifyLookError(stderr: string, timedOut: boolean): Said {
+  if (/couldn't find remote ref|no such ref/i.test(stderr)) return say({ id: "gwmha7ya", defaultMessage: "The repository doesn't have the versions this copy follows yet, so there's nothing newer to look for." });
   return classifyReachError(stderr, timedOut);
 }
 
 /** One look at the code host: null when there is nothing to look at (no repository, no remote, no branch). */
-export type Look = { ok: true } | { ok: false; problem: string; detail: string };
+export type Look = { ok: true } | { ok: false; problem: Said; detail: string };
 
 /**
  * Asks the code host what is new: fetches the followed branch into the ref
@@ -949,7 +983,7 @@ export async function bringInSource(host: RepoHost): Promise<{ info: RepoInfo; b
   if (!info) throw new GalleyError("invalid", say({ id: "gvteebfe", defaultMessage: "This folder isn't set up to keep versions, so there are no newer ones to get." }));
   const branch = await repo.currentBranch();
 
-  if (!branch) throw new GalleyError("invalid", DETACHED.replace("so there's nowhere to publish", "so newer versions have nowhere to go"));
+  if (!branch) throw new GalleyError("invalid", DETACHED_BRING_IN);
   if (operationInProgress(info)) throw new GalleyError("busy", IN_PROGRESS);
   if ((await repo.remotes()).length === 0) throw new GalleyError("invalid", say({ id: "gg1j8frn", defaultMessage: "This site isn't connected to a code host, so there are no newer versions to get." }));
   return { info, branch };
@@ -984,8 +1018,8 @@ export async function pull(host: RepoHost, looked: Look | null, options: { aroun
 
   // Refused before anything (the preview included) is touched, when it's already clear git would refuse.
   // A refusal is the state of the files, not a failure of the app: it answers as a conflict.
-  if (ahead.inTheWay?.kind === "separate-ways") throw new GalleyError("conflict", classifyPullError("Not possible to fast-forward", false));
-  if (ahead.inTheWay) throw new GalleyError("conflict", ahead.inTheWay.message, ahead.inTheWay.paths.join("\n"));
+  if (ahead.inTheWay?.kind === "separate-ways") throw new GalleyError("conflict", NOT_COMBINABLE);
+  if (ahead.inTheWay) throw new GalleyError("conflict", changesInTheWay(ahead.inTheWay.paths), ahead.inTheWay.paths.join("\n"));
   const moved = await fastForward(host, info, target, options.around);
 
   if (!moved.ok) {
@@ -1022,6 +1056,6 @@ export async function catchUp(host: RepoHost, options: { around?: AroundBringIn 
   return {
     brought: 0,
     paths: [],
-    status: { ...after, inTheWay: after.inTheWay ?? { kind: separate ? "separate-ways" : "changes", message: separate ? SEPARATE_WAYS : classifyPullError(moved.stderr, moved.timedOut), paths: [] } },
+    status: { ...after, inTheWay: after.inTheWay ?? { kind: separate ? "separate-ways" : "changes", message: speak(separate ? SEPARATE_WAYS : classifyPullError(moved.stderr, moved.timedOut)), paths: [] } },
   };
 }

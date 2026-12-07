@@ -10,7 +10,7 @@ import { applyJsonOp } from "../content/edit/json";
 import { runCommand } from "./exec";
 import { gitEnv, runGit, git as createGit } from "./git";
 import { NEUTRAL_AUTHOR } from "./workspace";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
 
 /** Never copied out of a starter: installed packages, history, build output, OS litter. */
 const STARTER_SKIP = new Set(["node_modules", ".git", "dist", ".astro", ".DS_Store"]);
@@ -57,19 +57,19 @@ export function parseCloneProgress(line: string): { detail: string; progress: nu
   return null;
 }
 
-function classifyCloneError(stderr: string, timedOut: boolean): string {
-  if (timedOut) return "Downloading the site took too long and was stopped. Check your connection and try again.";
+function classifyCloneError(stderr: string, timedOut: boolean): Said {
+  if (timedOut) return say({ id: "xieu7kgo", defaultMessage: "Downloading the site took too long and was stopped. Check your connection and try again." });
   if (/repository .* not found|not found|does not exist|does not appear to be a git repository/i.test(stderr)) {
-    return "That repository wasn't found. Check the address — and that you have access to it.";
+    return say({ id: "q0whstcd", defaultMessage: "That repository wasn't found. Check the address — and that you have access to it." });
   }
   if (/Authentication failed|could not read Username|terminal prompts disabled|Permission denied|publickey|returned error: 40[13]/i.test(stderr)) {
-    return "The code host didn't accept your sign-in for that repository. Sign in to it on this computer, then try again.";
+    return say({ id: "upg3tbac", defaultMessage: "The code host didn't accept your sign-in for that repository. Sign in to it on this computer, then try again." });
   }
-  if (/Remote branch .* not found/i.test(stderr)) return "That branch doesn't exist in the repository.";
+  if (/Remote branch .* not found/i.test(stderr)) return say({ id: "py4e7qly", defaultMessage: "That branch doesn't exist in the repository." });
   if (/Could not resolve host|unable to access|Connection refused|timed out|Network is unreachable/i.test(stderr)) {
-    return "Couldn't reach the code host. Check your internet connection and try again.";
+    return say({ id: "utkc555e", defaultMessage: "Couldn't reach the code host. Check your internet connection and try again." });
   }
-  return "The site couldn't be downloaded.";
+  return say({ id: "lp4owhs8", defaultMessage: "The site couldn't be downloaded." });
 }
 
 export async function cloneRepository(

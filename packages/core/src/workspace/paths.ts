@@ -10,9 +10,10 @@
 import { lstatSync, realpathSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 import { mayBeShown } from "./policy";
 
-const OUTSIDE = "That file is outside the site folder, so it can't be opened or changed here.";
+const OUTSIDE = say({ id: "itmbcn6m", defaultMessage: "That file is outside the site folder, so it can't be opened or changed here." });
 
 /**
  * Turns user/agent input into a canonical repo-relative POSIX path, or throws
