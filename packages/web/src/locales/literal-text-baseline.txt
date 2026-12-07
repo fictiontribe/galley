@@ -11,7 +11,6 @@ src/features/accounts 232
 src/features/brand 209
 src/features/builder 57
 src/features/content 231
-src/features/deploy 208
 src/features/editor 23
 src/features/forms 705
 src/features/hosting 189

@@ -9,3 +9,4 @@ src/app/TopBar.tsx
 src/features/proof/ProofScreen.tsx
 src/screens/site-settings/SiteSettingsScreen.tsx
 src/features/chat
+src/features/deploy

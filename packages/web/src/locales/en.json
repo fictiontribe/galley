@@ -6,6 +6,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "a31rrdft": {
+    "message": "Making a preview link…",
+    "description": "Title of the setup dialog while the preview link is made.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "a5hi8cii": {
     "message": "Publish directly",
     "description": "Publishing choice in Site settings: the Publish button puts changes live at once. Publish is a glossary term.",
@@ -20,11 +27,81 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "a80tj078": {
+    "message": "Starting…",
+    "description": "The own-domain dialog's main button while attaching the domain starts. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "abm7f0kl": {
+    "message": "Each time the site goes live or a preview link is made, it’s listed here.",
+    "description": "Under “Nothing put online yet.” on the Online screen.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "acmhrdzr": {
+    "message": "{count, plural, one {# published version not live yet} other {# published versions not live yet}}",
+    "description": "Status bar line: how many published versions the live site is behind. {count} is that number.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "afbw57w5": {
+    "message": "Live version updated",
+    "description": "Toast title after Make live on an earlier upload.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "aj09qi1p": {
+    "message": "Starting…",
+    "description": "The Make preview link button while it starts. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "ak6how7w": {
+    "message": "The site is online",
+    "description": "Title of the setup dialog once the site is online.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "aklg2zm0": {
+    "message": "Stop using this address",
+    "description": "Button on an own domain on the Online screen: asks before the site stops using it.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "anz0hlwz": {
     "message": "Staging site",
     "description": "Site settings field: the address of the site's test copy.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "aoh0mvnd": {
+    "message": "The preview is ready",
+    "description": "Title of the setup dialog once a preview link works.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "apqsl5v2": {
+    "message": "Done",
+    "description": "Button that closes the setup dialog once the site is online or the preview link works. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "aqbanm7a": {
+    "message": "The published version is online at {host}.",
+    "description": "Under the toast title “Live”. {host} is the site's live address.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
   "augsieja": {
@@ -34,11 +111,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "aumlwgce": {
+    "message": "Done",
+    "description": "Button that closes the Share a preview link dialog once the link is ready. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "avs4z9ff": {
+    "message": "Put this site online",
+    "description": "Button on the Online screen that opens the guided setup for choosing a host.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "azdzir0k": {
+    "message": "Copy",
+    "description": "Screen reader name of the column of Copy buttons in a table of DNS records.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "b0eg15fc": {
     "message": "Settings file",
     "description": "Site settings section showing the site's settings file (galley.config.json) as it will be saved.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "b11t4x21": {
+    "message": "Put it online",
+    "description": "Main button of the setup dialog's last step: puts the site online. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "b1yta4x7": {
@@ -48,6 +153,27 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "b52m86x0": {
+    "message": "Online settings",
+    "description": "The note saved with the version that publishes a site's online settings; it shows in Version history. Online is the screen where the site's host and address are set.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "b8foug9c": {
+    "message": "The site is too big for this host",
+    "description": "Heading of a failed attempt to put the site online: the site has more or bigger files than the host takes. Above the host's explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "bda8if8u": {
+    "message": "Not live yet",
+    "description": "Status bar line when the site has a host but nothing has been put live there yet.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "bgtvnc41": {
     "message": "Start command",
     "description": "Site settings field: the command that starts the site's dev server, such as npm run dev.",
@@ -55,11 +181,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "bhv9lu5h": {
+    "message": "The site's live address",
+    "description": "Small heading above the person's own domain once it shows the site.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "bi54uaa4": {
+    "message": "Back",
+    "description": "Button that goes back a step in the setup dialog. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "bmrl0274": {
     "message": "Undoing",
     "description": "The Undo button under a chat reply while it works.",
     "files": [
       "src/features/chat/MessageView.tsx"
+    ]
+  },
+  "bnx9qxi2": {
+    "message": "Technical details",
+    "description": "Expander under a failed attempt to put the site online: shows the host's or build's own output.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
+  "bp1dw8mz": {
+    "message": "Close",
+    "description": "Button that closes the setup dialog after a failure. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "brsrayr2": {
@@ -74,6 +228,13 @@
     "description": "Under the Addresses heading in Site settings. Staging is a test copy of the site; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "bt72d4zu": {
+    "message": "Where the site lives",
+    "description": "Screen reader name of the list of hosts (Cloudflare, Vercel) to put the site on.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "buli0nmm": {
@@ -97,6 +258,20 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "bzyoz8gb": {
+    "message": "Make preview link",
+    "description": "Main button of the setup dialog's last step when making a preview link. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "c07psisb": {
+    "message": "Select the address and copy it yourself.",
+    "description": "Under “Couldn’t copy”.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
   "c4l8fywk": {
     "message": "Conversation",
     "description": "Screen reader name of the list of chat messages.",
@@ -118,6 +293,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ca9vtlow": {
+    "message": "History",
+    "description": "Section heading on the Online screen, above every upload made from here (live versions and preview links).",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "cbhqzz5b": {
     "message": "What the assistant may change",
     "description": "Screen reader name of the chat's Content / Build switch.",
@@ -132,11 +314,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cf29vmws": {
+    "message": "How to do that on the host",
+    "description": "Link under the plan for a domain to the host's (Cloudflare's, Vercel's) own help on the step described.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "chgxspc0": {
     "message": "Media",
     "description": "Site settings section about where new images are kept.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "citu7cyg": {
+    "message": "Value",
+    "description": "Column heading in a table of DNS records to create: what the record points to. Use the word DNS providers use in the language. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "ck9qtyv5": {
+    "message": "A published version",
+    "description": "On the Online screen's history, for an upload of a published version with no note.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "crg11fie": {
@@ -146,11 +349,67 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "cwgltsxm": {
+    "message": "Copy the {type} value",
+    "description": "Screen reader name and tooltip of the copy button on a DNS record. {type} is the record's type (CNAME, TXT).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "d3wl8ahs": {
+    "message": "Keep going in the background",
+    "description": "Button that closes the own-domain dialog while the host attaches the domain; it carries on.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "d41u2sf3": {
+    "message": "The preview shows the site exactly as it is here, unpublished changes included, at an address of its own.",
+    "description": "Note under the project name when making a preview link.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "d5qvd2it": {
+    "message": "This can take a few minutes while the certificate is set up. You can close this; it carries on.",
+    "description": "In the own-domain dialog while the host attaches the domain and sets up its HTTPS certificate.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "d8pub30p": {
+    "message": "Checking…",
+    "description": "The Check again button while it checks. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "d9le4hzx": {
     "message": "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
     "description": "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "dckbzufa": {
+    "message": "Copy",
+    "description": "Button on an upload in the Online screen's history: copies its address. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "dfngflbq": {
+    "message": "Compare against this address?",
+    "description": "Offer once the person's own domain shows the site: use it in Proof.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "dfsx0gbf": {
+    "message": "Couldn’t put the site online",
+    "description": "Status bar line after putting the site online failed.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "dloqcsam": {
@@ -160,11 +419,46 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "dqdrmjwq": {
+    "message": "Starting…",
+    "description": "The setup dialog's main button while putting the site online starts. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "dr2qzafk": {
+    "message": "Nothing put online yet.",
+    "description": "Empty history on the Online screen.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "dsncnpjj": {
+    "message": "Published here. The live site changes when you put it live.",
+    "description": "In the Publish dialog's result when publishing doesn't put changes live by itself, before the button Put live.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "dulrulk6": {
     "message": "The assistant will be told which page you’re looking at",
     "description": "Tooltip of the chip above the chat's text box naming the page on screen.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "duxhn5x2": {
+    "message": "Name it",
+    "description": "Title of the setup dialog's last step, naming the site's project on the host. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "dvpqdmny": {
+    "message": "Live at {host} · updated {when}",
+    "description": "Status bar line when the site is up to date. {host} is its live address (lowfield.pages.dev); {when} is the date and time it was last put live.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "dwi4ruyn": {
@@ -174,11 +468,32 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "dydiqyb3": {
+    "message": "Open",
+    "description": "Toast button that opens the preview link or live site in a new tab. Short.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "e196yyzn": {
+    "message": "Name",
+    "description": "Column heading in a table of DNS records to create: the record's name (www, @). Use the word DNS providers use in the language. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "e2wehzk0": {
     "message": "{count, plural, one {# site already in your list} other {# sites already in your list}}",
     "description": "Beside the sites found in a folder: how many of them the Sites list already has.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "e4yvgxuf": {
+    "message": "Live",
+    "description": "Last of three progress steps while putting the site online: the site is live. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "e5qntlq0": {
@@ -202,6 +517,13 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "eeodtugs": {
+    "message": "This link shows your unpublished changes. The live site stays as it is until you publish.",
+    "description": "Under a ready preview link. Followed by the host's own note on who can open it and for how long.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
   "eeub2ofq": {
     "message": "{count, plural, one {Discard # change} other {Discard # changes}}",
     "description": "Confirm button of the Discard all dialog.",
@@ -216,11 +538,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "eil2vm6l": {
+    "message": "Check the access key",
+    "description": "Error title when the host refused or can't see the access key pasted while putting the site online.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "eitrj3nf": {
     "message": "Delete “{title}”?",
     "description": "Title of the dialog that deletes a chat conversation. {title} is the conversation's title.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "elf6y9mi": {
+    "message": "Done",
+    "description": "Button that closes the own-domain dialog once the domain shows the site. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "elswkgp8": {
+    "message": "Starting…",
+    "description": "The Put live button in the Publish dialog's result while it starts. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "elvxgzhz": {
+    "message": "Access key",
+    "description": "Label of the field for the host's access key. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "embtvsqg": {
@@ -242,6 +592,20 @@
     "description": "Error in the chat panel when a conversation can't be loaded.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "epvm7nnr": {
+    "message": "Check the access key",
+    "description": "Button after a failure that goes back to the access key step. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ereftd52": {
+    "message": "Preview ready",
+    "description": "Toast title when a preview link is ready. Short.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
   "euoralsh": {
@@ -272,6 +636,20 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "f1zvz1h9": {
+    "message": "Keep going in the background",
+    "description": "Button that closes the dialog while the preview link is still being made; making it carries on.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "f2i5oipw": {
+    "message": "Put this site online",
+    "description": "Link-style button in the Publish dialog's result that opens the guided setup for choosing a host.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "f4xyst78": {
     "message": "Everything here was worked out from the site itself. Change only what needs correcting; empty fields keep the detected value shown in gray.",
     "description": "Under the Site settings heading.",
@@ -300,6 +678,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "fabspc00": {
+    "message": "Getting ready…",
+    "description": "Under the progress steps while putting the site online or making a preview link, before the host reports anything.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
@@ -319,6 +704,13 @@
     "description": "Title of the dialog shown the first time someone switches chat to Build mode.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "fgqrpcg6": {
+    "message": "Use your own domain…",
+    "description": "Button that opens the dialog for putting the site at the person's own domain (www.example.com).",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "fgrnt10u": {
@@ -342,6 +734,13 @@
       "src/features/chat/Composer.tsx"
     ]
   },
+  "fkkextit": {
+    "message": "{host}’s prices",
+    "description": "Link to a host's pricing page, under the host's description. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "flyc048v": {
     "message": "See version history",
     "description": "Link on Proof's empty state to Version history, the list of published versions.",
@@ -354,6 +753,34 @@
     "description": "Beside the publishing choice that Galley found the site uses, when nobody has chosen one.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fw08tppd": {
+    "message": "Use a different key",
+    "description": "Link-style button beside the saved key: shows the field to paste another one.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "fx42bydg": {
+    "message": "Couldn’t load the deployments",
+    "description": "Error on the Online screen when its history of uploads couldn't be loaded.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "g1qmhhul": {
+    "message": "Use your own domain…",
+    "description": "Button on the Online screen that opens the dialog for putting the site at the person's own domain (www.example.com).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "g30evdb7": {
+    "message": "{host} answers",
+    "description": "Toast title when the person's own domain started answering for the site. {host} is that domain (www.example.com).",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
   "g8xd6a68": {
@@ -377,6 +804,13 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "gf5i3x98": {
+    "message": "Couldn’t make the preview link",
+    "description": "Status bar line after making a preview link failed.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "gf6wstur": {
     "message": "The text you picked on the page",
     "description": "Tooltip of the chip above the chat's text box quoting the text selected on the page.",
@@ -398,6 +832,20 @@
       "src/features/chat/undone.ts"
     ]
   },
+  "ghyzv4ef": {
+    "message": "Address",
+    "description": "Label of the field for the person's own domain. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "gjttyzit": {
+    "message": "Change host or project…",
+    "description": "Button on the Online screen that opens the guided setup again, to choose another host or project.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "gk592xiu": {
     "message": "Detect again",
     "description": "Button in Site settings: read the site's files again to work out its settings.",
@@ -405,11 +853,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "glonlmcj": {
+    "message": "Want it at a real address?",
+    "description": "In the Publish dialog's result when the site has no host yet, before the button Put this site online.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "gpdufedz": {
+    "message": "Your address answers",
+    "description": "Title of the own-domain dialog once the domain shows the site over HTTPS.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "gqgwo3v0": {
     "message": "“{name}” is {size}, larger than {limit}. Make it smaller and attach it again.",
     "description": "Chat, a file someone tried to attach is refused. {name} is its file name; {size} and {limit} are sizes such as “12.4 MB”.",
     "files": [
       "src/features/chat/attachments.ts"
+    ]
+  },
+  "gtp38cf2": {
+    "message": "Proof compares your changes against this address.",
+    "description": "Note once Proof (the screen of changes waiting to be published) uses the live address.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "gx431h5l": {
@@ -433,6 +902,27 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "h1syuje3": {
+    "message": "Preview link",
+    "description": "Small heading above the address of a preview link that is ready.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "h33b5ptp": {
+    "message": "Couldn’t make that version live",
+    "description": "Toast title when Make live on an earlier upload failed; the reason follows.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "h54aaemx": {
+    "message": "Proof compares your changes against this address.",
+    "description": "Note once Proof (the screen of changes waiting to be published) uses the domain as the live address.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "ham8t1lu": {
     "message": "In Proof",
     "description": "Badge beside the settings file's name: its saved change waits in Proof to be published. Proof is a glossary term.",
@@ -445,6 +935,34 @@
     "description": "Toast after saving Site settings. A collection is a kind of content (pages, posts, products). The settings file is galley.config.json; Proof lists changes waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "hingef7n": {
+    "message": "The app isn’t answering. Check that it’s still running, then try again. Nothing was changed.",
+    "description": "Under “Can’t reach this app”, while putting the site online.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "hkbohu7i": {
+    "message": "Put this site online",
+    "description": "Status bar button when the site has no host yet: opens the guided setup. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "hoag0rp4": {
+    "message": "{what, select, Address {Address copied} Value {Value copied} Key {Key copied} Link {Link copied} Text {Text copied} Policy {Policy copied} other {{what} copied}}",
+    "description": "Toast title after a Copy button, one per thing copied: a site's address, a DNS record's value, a public SSH key, an invitation link, the text of a server setup step, a storage bucket's access policy. In the last branch {what} is the name of a file whose contents were copied (“Caddyfile”).",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
+  "hp8bsfvx": {
+    "message": "Preview ready",
+    "description": "Last of three progress steps while making a preview link: the link works.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "i38gl5yw": {
@@ -461,11 +979,39 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "i4komzmw": {
+    "message": "Live at <link>{host}</link>.",
+    "description": "In the Publish dialog's result once the published version is on the live site. {host} is the live address (lowfield.pages.dev), a link.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "i62lji5w": {
+    "message": "Use your own domain",
+    "description": "Title of the dialog for putting the site at the person's own domain (www.example.com).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "i66pe0pz": {
+    "message": "Address removed",
+    "description": "Toast title after the site stopped using one of the person's own domains.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "iavxkf6w": {
     "message": "Changes",
     "description": "Screen reader name of the list of changes on Proof (a noun).",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "iaxeedf3": {
+    "message": "Live · updated {when}",
+    "description": "On the Online screen under the live address, when the site is up to date. {when} is the date and time it was last put live.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "ibvkhenj": {
@@ -482,6 +1028,20 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "idnv9mjs": {
+    "message": "Connect",
+    "description": "Main button of the access key step: checks the key with the host. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "iek86mrj": {
+    "message": "Put live",
+    "description": "Button on the Online screen that puts the newest published version on the live site. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "igcjse92": {
     "message": "You can change the site and see Proof. An editor or owner publishes.",
     "description": "Where the Publish button would be, for a Contributor (who may not publish): tooltip and screen reader text. Proof is the screen listing changes waiting to be published; Publish puts them live. Editor and owner are roles.",
@@ -494,6 +1054,13 @@
     "description": "Toast after Detect again in Site settings. A collection is a kind of content (pages, posts, products).",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "ilbvrzje": {
+    "message": "{reason} They are still waiting in Proof.",
+    "description": "Shown when publishing the online settings failed. {reason} is the server's sentence on what went wrong. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "ixe39e3d": {
@@ -510,11 +1077,74 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "ixzb0mzq": {
+    "message": "{title}. {body}",
+    "description": "After publishing the online settings at the end of putting a site online: the Publish result's title (“Published”) and the sentence after it.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "iyhb4lye": {
+    "message": "Paste the {host} key",
+    "description": "Placeholder of the empty access key field. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "iyvjuavh": {
+    "message": "Starting…",
+    "description": "Status bar button while putting the site live is starting. Short.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "j17kdj3z": {
+    "message": "Building the site",
+    "description": "First of three progress steps while putting the site online or making a preview link.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "j5duo0n0": {
+    "message": "This key can reach {noun, select, team {{count, plural, one {# team} other {# teams}}} other {{count, plural, one {# account} other {# accounts}}}}. You can limit it to one on {host} — <link>here’s where</link>.",
+    "description": "Under the list of the host's accounts, when the access key reaches more than one. {count} is how many; {noun} is team on Vercel, account on Cloudflare; {host} is Cloudflare or Vercel. <link> opens the host's page where the key is limited. Followed by the host's own steps.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "j76f8syi": {
+    "message": "This link shows your unpublished changes — send it to whoever should check them.",
+    "description": "Under a ready preview link. Followed by the host's own note on who can open it and for how long.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "jak4tsyh": {
     "message": "Save the site settings",
     "description": "Screen reader name of the bar at the foot of Site settings with Reset and Save settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jf8xrz0o": {
+    "message": "Live at",
+    "description": "Small heading above the site's live address once it is online. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "jg02hyxk": {
+    "message": "Paste the {host} access key to continue.",
+    "description": "Under the access key field when Connect is pressed with it empty. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "jnr2dw6j": {
+    "message": "That name can’t be used.",
+    "description": "Under the project name field when the host refused the name without saying why.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "jqq0hm4j": {
@@ -524,11 +1154,25 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "jtdph8gn": {
+    "message": "Puts the site as it is here at an address of its own on {host}, so someone can check it before you publish. The live site doesn’t change.",
+    "description": "Opening line of the Share a preview link dialog, with no changes waiting. {host} is the host (Cloudflare, Vercel).",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
   "jv91wem7": {
     "message": "Optional. Used for comparisons when present; otherwise the live site is used",
     "description": "Hint under the Staging site field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "jvpu5f2c": {
+    "message": "Nothing on the live site changed. Try again.",
+    "description": "Under “Couldn’t put the site online” when the host gave no reason.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "k06dodnf": {
@@ -538,6 +1182,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "k4t301rd": {
+    "message": "Preview link",
+    "description": "Small heading above the address of a preview link that is ready.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "k81p3xtm": {
     "message": "Settings saved",
     "description": "Toast title after saving Site settings.",
@@ -545,11 +1196,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "k9q4yi40": {
+    "message": "A key is saved, ending in {hint}.",
+    "description": "In the access key step, when a key for the host is already saved. {hint} is the key's last four characters.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "kaesbvy1": {
     "message": "This site’s preview is running on this computer.",
     "description": "Tooltip of the Preview running or Preview starting chip on a site.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "kejhgtvc": {
+    "message": "Details",
+    "description": "Status bar button beside a failure: shows what went wrong. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "kgtnchiw": {
+    "message": "The access key is missing a permission",
+    "description": "Error title when the host's access key lacks a permission Galley needs to put the site online.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "kjtmcag9": {
+    "message": "On {host} · project <code>{project}</code>",
+    "description": "On the Online screen: where the site is hosted. {host} is Cloudflare or Vercel; {project} is the project's name on that host (lowfield-studio), shown in code type.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "kl69rcok": {
@@ -564,6 +1243,20 @@
     "description": "Chat panel heading when no AI key is set.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "ko06tfib": {
+    "message": "Use this address",
+    "description": "Button that makes the new live address the one Proof compares changes against.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ko5qi8ju": {
+    "message": "Checking whether the site is online…",
+    "description": "Status bar line while Galley asks whether the site has a host and a live address.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "kpe9dm3n": {
@@ -587,11 +1280,25 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "kvdwa3pf": {
+    "message": "Live",
+    "description": "Toast title when the published version is on the live site. Short.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
   "l02b2clk": {
     "message": "Show this app in",
     "description": "Label of the Language setting in App settings; a language's name follows it in a list.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "l1f5vg6v": {
+    "message": "Live",
+    "description": "Badge beside the newest version in Version history when it is on the live site. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "l2mvkxmg": {
@@ -608,6 +1315,34 @@
       "src/features/chat/attachments.ts"
     ]
   },
+  "l5du6rbn": {
+    "message": "Using the key this app was started with, ending in {hint}.",
+    "description": "In the access key step, when the host's key came from the app's environment at start. {hint} is the key's last four characters.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "l8zepsmz": {
+    "message": "{host} stops showing this site, and the live address goes back to {fallback}. The domain itself and its other records aren’t touched. You can use the address again later.",
+    "description": "Body of the dialog asking before the site stops using its only own domain. {host} is that domain; {fallback} is the host's own address the site goes back to (lowfield.pages.dev).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "labr9ra2": {
+    "message": "Share a preview link",
+    "description": "Button in Proof: puts the site, unpublished changes included, at an address of its own to send to someone.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "lc9mg49s": {
+    "message": "Stopping…",
+    "description": "The confirm button of that dialog while it works. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "lcmrcsd1": {
     "message": "Reset",
     "description": "Button in the save bar of Site settings: forget the unsaved changes.",
@@ -622,11 +1357,39 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "le13zwl6": {
+    "message": "Keep going in the background",
+    "description": "Button that closes the setup dialog while the site is still being put online; it carries on.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "lffmors5": {
+    "message": "Unpublished changes",
+    "description": "On the Online screen's history, for a preview link: what it shows.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "lfplawo0": {
+    "message": "Note",
+    "description": "Label of the optional note kept with a preview link. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
   "lhfjavr6": {
     "message": "Ports are whole numbers from 1 to 65535.",
     "description": "Error under the Port field in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "lhmfq2m6": {
+    "message": "Visitors reach the site at an address of yours, like www.example.com, instead of the host’s own. You’ll see exactly what changes before anything does.",
+    "description": "Opening line of the own-domain dialog. www.example.com is a sample domain: keep it.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "lnloa2ue": {
@@ -671,11 +1434,39 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "lzy2eysq": {
+    "message": "Put this site online",
+    "description": "Title of the setup dialog's first step, choosing a host.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "m00gmmry": {
     "message": "Same as each person’s browser",
     "description": "First choice of the hosted install's default language: each person sees the language their browser asks for.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "m00sk9g3": {
+    "message": "Making live…",
+    "description": "The Make live button while it works. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "m01fqozl": {
+    "message": "Starting…",
+    "description": "The Try again button while it starts. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "m0594iuy": {
+    "message": "{host} is no longer listed for this site.",
+    "description": "Under “Address removed”. {host} is the domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "m12ib3dd": {
@@ -692,11 +1483,25 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m1r59how": {
+    "message": "Copy the address",
+    "description": "Screen reader name of the Copy button on an upload in the Online screen's history.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "m5igx8gt": {
     "message": "Open Galley Cloud",
     "description": "Button in the chat panel that opens the Galley Cloud dashboard in a new tab. Galley Cloud is a product name.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "m7z7hiia": {
+    "message": "Stop using this address",
+    "description": "Confirm button of the dialog asking before the site stops using an own domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "m88n83j1": {
@@ -713,6 +1518,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "mefer7lh": {
+    "message": "Open",
+    "description": "Button under a site's address (live address or preview link): opens it in a new tab. Short.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
   "mf9j5w6m": {
     "message": "Ask for a change.",
     "description": "Heading of an empty chat.",
@@ -727,11 +1539,74 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "miq0hhai": {
+    "message": "Couldn’t change that",
+    "description": "Toast title when the switch “Put changes live every time I publish” couldn't be saved.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "motrfvbe": {
+    "message": "Not now",
+    "description": "Button that closes the own-domain dialog without changing anything. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "mpbnlfss": {
+    "message": "For Sam: the new pricing section",
+    "description": "Sample text in the empty Note field of the Share a preview link dialog. Sam is a sample colleague's name; use a common name in the language.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "mt4vx6f1": {
+    "message": "Where it is online is kept with the site, so anyone else who works on it uses the same host and address. Publish the settings to keep them; nothing else goes with them.",
+    "description": "Under “The site’s online settings are a change waiting in Proof”, beside the button Publish the settings.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "mu7u7ri5": {
+    "message": "Couldn’t stop using the address",
+    "description": "Error title in that dialog when the domain couldn't be taken off the site; the reason follows.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "mwtmpte1": {
     "message": "{count, plural, one {# more} other {# more}}",
     "description": "Last item of a list of page names that was cut short, as in “Home page, About page, and 2 more”.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "n0zeppj4": {
+    "message": "Put live",
+    "description": "Status bar button beside the line saying the published version isn't live yet: puts it on the live site. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "n2j6cd0h": {
+    "message": "Uploading the files",
+    "description": "Second of three progress steps while putting the site online or making a preview link.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "n2lcs31y": {
+    "message": "Preview",
+    "description": "Badge on the Online screen's history: this upload is a preview link. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "n42t1ndx": {
+    "message": "Couldn’t check that address",
+    "description": "Error in the own-domain dialog; the host's or server's reason follows.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "n68m9b36": {
@@ -748,11 +1623,25 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "n85csizw": {
+    "message": "not answering yet",
+    "description": "After one of the person's own domains on the Online screen (“www.example.com · not answering yet”): it doesn't show the site yet.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "n8mxcs6x": {
     "message": "Couldn’t save the settings",
     "description": "Error title when saving Site settings fails.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "n99kuad9": {
+    "message": "Compare against the live site?",
+    "description": "Offer once the site is online: use its live address in Proof.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "naex1vkq": {
@@ -769,11 +1658,25 @@
       "src/features/chat/resume.ts"
     ]
   },
+  "ni9umodz": {
+    "message": "Put live",
+    "description": "Button beside the newest version in Version history: puts it on the live site. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "nnrkyn4o": {
     "message": "Not created yet",
     "description": "Badge beside the settings file's name: the site has no settings file yet.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "noy20m5r": {
+    "message": "The preview is at {host}. It shows unpublished changes.",
+    "description": "Under “Preview ready”. {host} is the preview link's address.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
   "np5zlo85": {
@@ -788,6 +1691,27 @@
     "description": "Heading in the chat panel's conversations menu, above the latest conversations.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "nsxih8hw": {
+    "message": "Each publish puts the new version online by itself. Off: you choose when, with Put live.",
+    "description": "Under the switch “Put changes live every time I publish”. Put live is a button.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "nwmu0zvl": {
+    "message": "Lowercase letters, digits and dashes.",
+    "description": "Under the project name field, before the name is checked with the host: the characters a name may have.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "nxvaspje": {
+    "message": "Put changes live every time I publish",
+    "description": "Switch once the site is online: each publish also puts the new version on the live site.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "nzehygr1": {
@@ -818,6 +1742,20 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "oc0f3x3k": {
+    "message": "Couldn’t make the preview link",
+    "description": "Title of the setup dialog after making the preview link failed.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "oc5i0rwm": {
+    "message": "Which {noun, select, team {team} other {account}} should the site live in?",
+    "description": "Question above the list of the host's accounts the key can use. {noun} is team on Vercel, account on Cloudflare.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "ogwvm4lf": {
     "message": "Saving",
     "description": "The Save settings button while Site settings are being saved.",
@@ -839,11 +1777,74 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ok5m3y99": {
+    "message": "It’s free. {host} gives the address after the first upload.",
+    "description": "Under the project name field when the name is free. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "oojcbg9u": {
+    "message": "Couldn’t finish",
+    "description": "Title of the setup dialog when a step failed before anything was uploaded.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "op2d6llf": {
+    "message": "Live",
+    "description": "Badge on the Online screen's history: this upload is what the live site shows. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "otd0fjqc": {
+    "message": "The key can’t list your {noun, select, team {teams} other {accounts}}, so type the ID. {help}",
+    "description": "Under the account ID field. {noun} is team on Vercel, account on Cloudflare. {help} is the host's own sentence on where to find the ID.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "ovpx26y7": {
+    "message": "The account needs one more step",
+    "description": "Error title when the account (or team) on the host has to be set up further before the site can go online there.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "ovy9pw8u": {
+    "message": "Copy",
+    "description": "Button under a site's address (live address or preview link): copies it. Short.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
   "owxkhwb1": {
     "message": "Can also change the site’s design and code, and check the build.",
     "description": "Beside the chat mode switch when Build is chosen.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "oyocb8pi": {
+    "message": "Check",
+    "description": "Main button of the own-domain dialog: checks the typed domain with the host and shows the plan. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "ozcfat1w": {
+    "message": "primary address",
+    "description": "After the first of several own domains on the Online screen (“www.example.com · primary address”).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "p0hn6oav": {
+    "message": "Where the site lives on the internet. What’s live is what an editor or owner has published.",
+    "description": "Under the Online screen's heading, for a Contributor (who may not publish). Editor and owner are roles.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "p41o91fa": {
@@ -860,11 +1861,39 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "p5uip2mk": {
+    "message": "Proof can show your changes beside what visitors see at {host}.",
+    "description": "Under “Compare against this address?”. Proof is the screen of changes waiting to be published. {host} is the domain (www.example.com).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "p68kyo7r": {
+    "message": "The site’s online settings are a change waiting in Proof",
+    "description": "Heading at the end of putting a site online: its online settings (host, address) were saved as a change in Proof, the screen of changes waiting to be published.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "p97plfhh": {
     "message": "What someone sees until they choose their own in Your account. It never changes anyone’s own choice.",
     "description": "Hint under the default language in App settings on a hosted install. Your account is the screen where each person sets their own.",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "pbrbpva9": {
+    "message": "Recommended",
+    "description": "Badge beside the host Galley suggests for putting the site online. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "pfla5m1i": {
+    "message": "Couldn’t publish the settings",
+    "description": "Title when publishing the online settings at the end of putting a site online failed.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "pfucl4o0": {
@@ -888,6 +1917,20 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "plfsnsgl": {
+    "message": "Put live",
+    "description": "Link-style button in the Publish dialog's result: puts the published version on the live site. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "pqkzimqj": {
+    "message": "Kept {place, select, hosted {on the server, in this editor’s own data} other {on this computer only}}. Afterwards only its last four characters are shown.",
+    "description": "Under the access key field. {place} is hosted when this editor runs on a server (the key is kept there), other on a person's own computer.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "pr2wvbsm": {
     "message": "Assistant instructions",
     "description": "Site settings section: files the AI assistant reads first, such as a style guide.",
@@ -902,11 +1945,74 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "ptwl51cx": {
+    "message": "Not now",
+    "description": "Button that closes the setup dialog at its first step. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "pukqjxxi": {
+    "message": "Optional. Who it’s for, or what to check — kept with the preview.",
+    "description": "Under the Note field of the Share a preview link dialog.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "pz8pdx97": {
+    "message": "Stop using {host}?",
+    "description": "Title of the dialog asking before the site stops using one of the person's own domains. {host} is that domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "q3q9eisz": {
+    "message": "Proof can show your changes beside what visitors see now. Use this address for that.",
+    "description": "Under “Compare against the live site?”. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "q48ziwv1": {
+    "message": "Try again",
+    "description": "Button after a failure in the setup dialog: starts again. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "q790jxxs": {
     "message": "“{name}” isn’t an image. Attach PNG, JPG, WebP, GIF, AVIF or SVG files.",
     "description": "Chat, a file someone tried to attach is refused. {name} is its file name. PNG, JPG… are file formats.",
     "files": [
       "src/features/chat/attachments.ts"
+    ]
+  },
+  "q7mvz48d": {
+    "message": "Do it by hand",
+    "description": "Expander with the steps for making the host's access key without the pre-filled page.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "qa25gbjl": {
+    "message": "One DNS record to go",
+    "description": "Toast title when a domain needs one DNS record the person creates at their DNS provider before it works.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "qarourv8": {
+    "message": "Putting it live…",
+    "description": "In the Publish dialog's result while the published version is being put on the live site.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "qemg2h9w": {
+    "message": "your own address",
+    "description": "After the person's own domain on the Online screen (“www.example.com · your own address”).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "qfb1flhw": {
@@ -923,11 +2029,46 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "qgpoz73t": {
+    "message": "Use this address",
+    "description": "Main button of the own-domain dialog once the plan is shown: attaches the domain. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "qgzsavdz": {
+    "message": "Choose where it lives. Both serve it fast, worldwide, and you can move it later.",
+    "description": "Opening line of the setup dialog's first step, above the two hosts (Cloudflare, Vercel).",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "qj4gva28": {
+    "message": "Publish the settings",
+    "description": "Button at the end of putting a site online: publishes only the online settings change. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "qlp6dfok": {
     "message": "You have unsaved settings.",
     "description": "In the save bar of Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "qs7x1j58": {
+    "message": "It’s free. The address will be {address}.",
+    "description": "Under the project name field when the name is free. {address} is the site's address to be (lowfield.pages.dev).",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "qwun23ed": {
+    "message": "Not now",
+    "description": "Button that closes the Share a preview link dialog without making a link. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
     ]
   },
   "qxyngf5k": {
@@ -942,6 +2083,76 @@
     "description": "Button on Proof that throws away every unpublished change (after a confirmation).",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "r01qenhy": {
+    "message": "Couldn’t make the preview link",
+    "description": "Heading after making a preview link failed. Above the host's explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "r020nddx": {
+    "message": "Setting up your address…",
+    "description": "Title of the own-domain dialog while the host attaches the domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "r2f685i6": {
+    "message": "Couldn’t use that address",
+    "description": "Toast title when setting up the person's own domain for the site failed.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "r32lfa0l": {
+    "message": "Check again…",
+    "description": "Button on an own domain that doesn't answer yet, on the Online screen: opens the dialog to check it again.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "r4cy4und": {
+    "message": "Nothing to put live yet",
+    "description": "Heading when Put live finds no published version to put on the live site. Above the explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "rbgtb74u": {
+    "message": "Couldn’t put the site online",
+    "description": "Heading after putting the site online failed. Above the host's explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "rcsud3ua": {
+    "message": "Couldn’t put the site online",
+    "description": "Error title when putting the site online failed for another reason.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "rf13ywww": {
+    "message": "Make preview link",
+    "description": "Main button of the Share a preview link dialog. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "rfh5rhtn": {
+    "message": "Check again",
+    "description": "Button in the own-domain dialog: checks whether the DNS record is seen yet. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "rjq7t2am": {
+    "message": "Use it as the live address",
+    "description": "Main button of the own-domain dialog when the domain already shows the site: makes it the live address. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "rls6t0kh": {
@@ -965,6 +2176,34 @@
       "src/features/chat/MessageView.tsx"
     ]
   },
+  "rpbw3png": {
+    "message": "Already working on it",
+    "description": "Error title when putting the site online is already under way.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "rygy5uwr": {
+    "message": "{noun, select, team {Team ID} other {Account ID}}",
+    "description": "Label of the field for the id of the host's account. {noun} is team on Vercel, account on Cloudflare. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "rzfxtweb": {
+    "message": "Continue",
+    "description": "Main button of the setup dialog: goes to the next step. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "s4i46q0d": {
+    "message": "Published, but not live yet: {reason}",
+    "description": "In the Publish dialog's result when putting the published version live failed. {reason} is the host's or build's own sentence on why.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "s4nfwpke": {
     "message": "Make this page’s heading shorter",
     "description": "A suggested request under an empty chat; a click puts it in the text box. Addressed to the assistant.",
@@ -986,6 +2225,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "s60ddm1d": {
+    "message": "Create this record where {host}’s DNS is managed. Then check again — it can take a few minutes to be seen.",
+    "description": "Above the DNS record the person creates for their domain. {host} is the domain (www.example.com).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "s6i6ajpl": {
     "message": "{first} and {second}",
     "description": "Two page names in a sentence after an undo in chat (\"Undone, except Home and Pricing.\").",
@@ -998,6 +2244,13 @@
     "description": "Site settings section with the site's web addresses.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "sfzgpdo5": {
+    "message": "Couldn’t reach the host",
+    "description": "Heading of a failed attempt to put the site online: the host (Cloudflare, Vercel) couldn't be reached or took too long. Above the explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "sgswqv74": {
@@ -1021,6 +2274,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "sl86vu5b": {
+    "message": "Keep it",
+    "description": "Cancel button of the dialog asking before the site stops using an own domain. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "sriep97s": {
     "message": "That file",
     "description": "Stands for a file to attach to a chat message that has no name, in “{name}” of the messages below.",
@@ -1033,6 +2293,13 @@
     "description": "Proof's empty state title: no change waits to be published.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "stpzqtqb": {
+    "message": "Change the name",
+    "description": "Button after a failure that goes back to the project name step. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "sw88emg9": {
@@ -1061,6 +2328,48 @@
     "description": "Under the chat's text box when an attached image can't be read. {reason} is why, a sentence of its own.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "t7ahecc8": {
+    "message": "Checking…",
+    "description": "The Check button of the own-domain dialog while it checks. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "t8irh492": {
+    "message": "Now serving at {host}.",
+    "description": "Under “Live version updated”. {host} is the live address (lowfield.pages.dev).",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "t8u4d8lr": {
+    "message": "Online",
+    "description": "Breadcrumb and window title of the Online screen, where the site's host and live address are. Glossary term.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "t9i57jq5": {
+    "message": "Open {host}’s page",
+    "description": "Button under the steps for making an access key: opens the host's page for it. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "t9lox54a": {
+    "message": "Live at {host} · updated {when}",
+    "description": "Status bar line when the site is up to date. {host} is its live address (lowfield.pages.dev); {when} is how long ago it was last put live (“3 min ago”, “yesterday”).",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "t9oynxzu": {
+    "message": "“{version}”",
+    "description": "On the Online screen's history: the note of the published version that was put live, in quotation marks.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "tced1n4g": {
@@ -1105,6 +2414,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "tu8fglnz": {
+    "message": "Back",
+    "description": "Button that goes back a step in the setup dialog. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "u1u6ej2i": {
     "message": "Assistant",
     "description": "Site settings section about what the AI assistant may do on this site.",
@@ -1117,6 +2433,13 @@
     "description": "Confirm button of the Build mode dialog.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "u62bow63": {
+    "message": "It’s the site’s live address now.",
+    "description": "Under “{host} answers”: the domain is now the site's live address.",
+    "files": [
+      "src/features/deploy/DeployStatusItem.tsx"
     ]
   },
   "u7b2i93q": {
@@ -1161,6 +2484,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "ueaeb1cr": {
+    "message": "Choose the {noun, select, team {team} other {account}}",
+    "description": "Title of the setup dialog and its button for going back to the account step after a failure. {noun} is team on Vercel, account on Cloudflare.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "uj9bdz3i": {
     "message": "Assistant",
     "description": "Chat panel heading when no conversation is open: the AI assistant.",
@@ -1175,11 +2505,25 @@
       "src/features/language/LanguageField.tsx"
     ]
   },
+  "umv78ae7": {
+    "message": "The site couldn’t be built",
+    "description": "Heading of a failed attempt to put the site online: the site's own build stopped with an error. Above the host's explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
   "uoppriax": {
     "message": "Nothing waiting in your draft",
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "upvjxnbu": {
+    "message": "Connect {host}",
+    "description": "Title of the setup dialog's access key step. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "uqmomm2u": {
@@ -1189,11 +2533,46 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "utspqus6": {
+    "message": "{count, plural, one {# file} other {# files}}, {size}",
+    "description": "On the Online screen's history: how many files an upload had, and their size ({size} is like “2.4 MB”).",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "uywml4a4": {
+    "message": "Put the site at a real address with Cloudflare or Vercel. After that, publishing can put changes live by itself, and you can share a preview link before you publish.",
+    "description": "On the Online screen when the site has no host yet.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "v0snstfc": {
+    "message": "Create this record where the domain’s DNS is managed. Then check again — it can take a few minutes to be seen.",
+    "description": "Above the DNS record the person creates for their domain, when the domain's name isn't known here.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "v21jz6ds": {
+    "message": "Project name",
+    "description": "Label of the field naming the site's project on the host. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "v3ki7clf": {
     "message": "Saved settings wait in Proof.",
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "v7pkyycu": {
+    "message": "Put changes live every time I publish",
+    "description": "Switch on the Online screen: each publish also puts the new version on the live site.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "v822jvqp": {
@@ -1217,6 +2596,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "vh0l880x": {
+    "message": "Open",
+    "description": "Button on an upload in the Online screen's history: opens its address in a new tab. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "viqswhnl": {
     "message": "A workspace manager can connect it in Galley Cloud.",
     "description": "Under “The assistant isn't connected for this site yet.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
@@ -1229,6 +2615,13 @@
     "description": "Under “Continue your last conversation”: {title} is the conversation's title.",
     "files": [
       "src/features/chat/resume.ts"
+    ]
+  },
+  "vjcg0pvw": {
+    "message": "Working",
+    "description": "Screen reader name of the spinner while the host attaches a domain, when it gives no detail. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "vki8sgam": {
@@ -1245,6 +2638,27 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "vmurm15v": {
+    "message": "One DNS record to go",
+    "description": "Title of the own-domain dialog when the person still has to create one DNS record at their DNS provider.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "vndq8sfc": {
+    "message": "Couldn’t make the preview link",
+    "description": "Error title in the Share a preview link dialog; the reason follows.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "vpuxocfw": {
+    "message": "Type",
+    "description": "Column heading in a table of DNS records to create: the record's type (CNAME, TXT). Use the word DNS providers use in the language. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "vs30egtq": {
     "message": "A workspace manager can turn it on in Galley Cloud.",
     "description": "Under “AI is switched off for this site.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
@@ -1259,11 +2673,46 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "vvire6ik": {
+    "message": "Previous",
+    "description": "Badge on the Online screen's history: this upload was live before. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "vx3ugfi0": {
+    "message": "Where the site lives on the internet. What’s live is what you’ve published; a preview link shows unpublished changes too.",
+    "description": "Under the Online screen's heading, for someone who may publish.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "w0t84m95": {
     "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
     "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "w314eagt": {
+    "message": "Couldn’t make the preview link",
+    "description": "Title of the Share a preview link dialog after making the link failed.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "w65iv3lv": {
+    "message": "Copy the address",
+    "description": "Screen reader name of the Copy button beside the site's live address on the Online screen.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "w6r0nrls": {
+    "message": "Making a preview link…",
+    "description": "Title of the Share a preview link dialog while the link is being made.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
     ]
   },
   "wagkwy2x": {
@@ -1280,6 +2729,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "weiadn5c": {
+    "message": "Copy",
+    "description": "Button beside the site's live address on the Online screen: copies it. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "wf6aueyv": {
     "message": "AI is switched off for this site.",
     "description": "Chat panel heading on a Galley Cloud site whose AI a workspace manager switched off.",
@@ -1292,6 +2748,34 @@
     "description": "Under Proof's heading, for a Contributor, who may not publish. Editor and owner are roles.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "wlenqjoj": {
+    "message": "Can’t reach this app",
+    "description": "Error title when this Galley app (running on the person's computer or a server) stops answering while putting the site online.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "wtan5mrz": {
+    "message": "Later",
+    "description": "Button that closes the own-domain dialog, to create the DNS record and check later. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "ww2ef1ld": {
+    "message": "Not online yet",
+    "description": "Status bar line when the site has no host yet.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "ww640ih7": {
+    "message": "{host}’s API Tokens page",
+    "description": "Link to the host's page of access keys. {host} is Cloudflare; API Tokens is the page's name on Cloudflare, so use the name its dashboard shows in the language.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "x2wnoaoh": {
@@ -1308,11 +2792,46 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "x5wfbyds": {
+    "message": "Open",
+    "description": "Button on an own domain on the Online screen: opens it in a new tab. Short.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "x6295k8c": {
+    "message": "Share a preview link",
+    "description": "Title of the Share a preview link dialog, opened from Proof.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "x67g4hbe": {
+    "message": "Couldn’t load the hosts",
+    "description": "Error in the setup dialog when the list of hosts (Cloudflare, Vercel) couldn't be loaded.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "x83rz83j": {
+    "message": "Online",
+    "description": "Heading of the Online screen. Glossary term.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "xaicws1e": {
     "message": "Reading the site",
     "description": "The Detect again button in Site settings while Galley reads the site's files.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "xcbx1mzq": {
+    "message": "Try again",
+    "description": "Button in the Share a preview link dialog after making the link failed. Short.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
     ]
   },
   "xcf1mzdy": {
@@ -1329,6 +2848,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "xnlnyhvt": {
+    "message": "Off: published versions wait until you choose Put live.",
+    "description": "Under the switch “Put changes live every time I publish” on the Online screen. Put live is a button.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "xoqit3vz": {
     "message": "Delete “this chat”?",
     "description": "Title of the dialog that deletes a chat conversation, while it closes.",
@@ -1336,11 +2862,25 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "xpwp1pza": {
+    "message": "Couldn’t use that address",
+    "description": "Title of the own-domain dialog after attaching the domain failed.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "xwyav5x0": {
     "message": "Changes pages, posts and images.",
     "description": "Beside the chat mode switch when Content is chosen.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "xx55obuy": {
+    "message": "Putting it live…",
+    "description": "Badge beside the newest version in Version history while it is being put on the live site. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
     ]
   },
   "y097jq4m": {
@@ -1357,6 +2897,27 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "y0zlrj3y": {
+    "message": "Puts the site as it is here — with your {count, plural, one {# unpublished change} other {# unpublished changes}} — at an address of its own on {host}, so someone can check it before you publish. The live site doesn’t change.",
+    "description": "Opening line of the Share a preview link dialog, with changes waiting in Proof. {count} is how many unpublished changes there are; {host} is the host (Cloudflare, Vercel).",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "y2uw07ac": {
+    "message": "Add another domain…",
+    "description": "Button under the own domains on the Online screen: opens the dialog for one more.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "y2xn84jd": {
+    "message": "Checking…",
+    "description": "The setup dialog's main button while the host checks what was entered. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "y4qwqj2l": {
     "message": "Send",
     "description": "Screen reader name of the chat's send button (an arrow).",
@@ -1369,6 +2930,20 @@
     "description": "Button (an ×) that takes an attached image off the chat message being written. {name} is its file name.",
     "files": [
       "src/features/chat/Composer.tsx"
+    ]
+  },
+  "yakrzh81": {
+    "message": "Use this address",
+    "description": "Button that makes the person's own domain the address Proof compares changes against.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "ydr6rmka": {
+    "message": "That name can’t be used",
+    "description": "Error title when the project name typed while putting the site online is taken or not allowed by the host.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "yegdwk70": {
@@ -1385,11 +2960,32 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "yeife8j9": {
+    "message": "What’s live is what you’ve published. Changes waiting in Proof stay here until you publish them.",
+    "description": "Note under the project name when putting the site online. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "yfkez3it": {
+    "message": "Couldn’t copy",
+    "description": "Toast title when copying to the clipboard failed.",
+    "files": [
+      "src/features/deploy/parts.tsx"
+    ]
+  },
   "yh8su7aw": {
     "message": "Your scheduled releases below will publish automatically at their chosen time.",
     "description": "Under Proof's heading when no change waits but releases are scheduled.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "yi40yokx": {
+    "message": "Putting the site online…",
+    "description": "Title of the setup dialog while the site is put online.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
   "yjb9bm2f": {
@@ -1399,11 +2995,60 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ylpuvj1r": {
+    "message": "The access key needs attention",
+    "description": "Heading of a failed attempt to put the site online because of the host's access key. Above the host's explanation.",
+    "files": [
+      "src/features/deploy/logic.ts"
+    ]
+  },
+  "ym7g96k0": {
+    "message": "Couldn’t check whether the site is online",
+    "description": "Error on the Online screen when the site's host and live address couldn't be checked.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "ypxh5m0x": {
     "message": "Search and jump ({shortcut})",
     "description": "Top bar button that opens the command palette. {shortcut} is its keyboard shortcut, such as ⌘ K.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "yqjtg6uj": {
+    "message": "Publishing…",
+    "description": "The Publish the settings button while it publishes. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "yr2ob3hb": {
+    "message": "The preview link is ready",
+    "description": "Title of the Share a preview link dialog once the link works.",
+    "files": [
+      "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "ysyj96pp": {
+    "message": "Couldn’t put the site online",
+    "description": "Title of the setup dialog after putting the site online failed.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "yu3lj5dq": {
+    "message": "Make live",
+    "description": "Button on an earlier upload in the Online screen's history: serves it on the live site again. Short.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "yyws4kkg": {
+    "message": "{host} was set up outside this app, so it stays as it is on the host. The live address goes back to {fallback}.",
+    "description": "Body of the dialog asking before the site stops listing its only own domain, one set up on the host outside Galley. {host} is that domain; {fallback} is the host's own address the site goes back to (lowfield.pages.dev).",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "yzh9l0n3": {
@@ -1420,6 +3065,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "z68k6akk": {
+    "message": "The full address: www.example.com, or example.com itself.",
+    "description": "Under the own-domain field. www.example.com and example.com are sample domains: keep them.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
   "z8gzjh7d": {
     "message": "The assistant isn't connected for this site yet.",
     "description": "Chat panel heading on a Galley Cloud site with no assistant connected yet.",
@@ -1434,11 +3086,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "z8yprm8d": {
+    "message": "{host} needs an access key so this app can upload the site for you. Make one on {host}:",
+    "description": "Opening line of the access key step of putting a site online, before the host's numbered steps for making a key. {host} is Cloudflare or Vercel.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "z9aoswfb": {
     "message": "{count, plural, one {Added # site} other {Added # sites}}",
     "description": "Toast title after adding sites from a folder to the Sites list.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "z9d0okb3": {
+    "message": "{host} stops showing this site. The domain itself and its other records aren’t touched. You can use the address again later.",
+    "description": "Body of the dialog asking before the site stops using one of its own domains. {host} is that domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
     ]
   },
   "zbw01jra": {
@@ -1448,6 +3114,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "ze8e3xmn": {
+    "message": "The site",
+    "description": "Section heading on the Online screen, above the site's host and live address.",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
   "zgnyvku8": {
     "message": "Working… you can type the next request",
     "description": "Placeholder of the chat's text box while the assistant works.",
@@ -1455,11 +3128,39 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "zknr759l": {
+    "message": "Live · updated {when}",
+    "description": "On the Online screen under the live address, when the site is up to date. {when} is how long ago it was last put live (“3 min ago”, “yesterday”).",
+    "files": [
+      "src/features/deploy/Online.tsx"
+    ]
+  },
+  "zl29olp9": {
+    "message": "{host} was set up outside this app, so it stays as it is on the host.",
+    "description": "Body of the dialog asking before the site stops listing an own domain that was set up on the host outside Galley. {host} is that domain.",
+    "files": [
+      "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "zsyk6bpv": {
+    "message": "Step {number} of {total}",
+    "description": "Small line above each step of putting a site online. {number} is this step, {total} how many there are. Short.",
+    "files": [
+      "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
   "zugev5f3": {
     "message": "Same as my browser ({language})",
     "description": "First choice in the Language setting: follow the languages the browser asks for. {language} is the language that gives, in its own name (for example “Русский”).",
     "files": [
       "src/features/language/LanguageField.tsx"
+    ]
+  },
+  "zxclby52": {
+    "message": "Published",
+    "description": "Title of the Publish dialog's result on a site that is online: the changes were published. Short.",
+    "files": [
+      "src/features/deploy/logic.ts"
     ]
   },
   "zy5pjyne": {
