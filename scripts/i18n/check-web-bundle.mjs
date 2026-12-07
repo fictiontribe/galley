@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MIN = 12;
 
-/** A message's literal text, plural and select branches included, each run on a line of its own; nothing for one that doesn't parse. */
-function textOf(message) {
+/** A message's longest run of literal text, plural and select branches included (`all`: every run, a line each); nothing for one that doesn't parse. */
+function textOf(message, all = false) {
   const runs = [];
   const walk = (elements) => {
     for (const element of elements) {
@@ -32,15 +32,26 @@ function textOf(message) {
   } catch {
     return "";
   }
-  return runs.join("").split("\n").reduce((longest, run) => (run.length > longest.length ? run : longest), "");
+  const lines = runs.join("").split("\n");
+  return all ? lines.join("\n") : lines.reduce((longest, run) => (run.length > longest.length ? run : longest), "");
 }
 
 const englishOf = (folder) => (existsSync(join(folder, "en.json")) ? JSON.parse(readFileSync(join(folder, "en.json"), "utf8")) : {});
 
-/** The distinctive piece of each translated message in `folder`'s catalogs (not en.json, the English), but those whose English `webFolder`'s catalog has too. */
+/** Every message text in `folder`'s catalogs, the web's own: a piece found there is the web's words too, so no evidence. */
+function catalogText(folder) {
+  if (!folder || !existsSync(folder)) return "";
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .flatMap((file) => Object.values(JSON.parse(readFileSync(join(folder, file), "utf8"))).map((entry) => textOf(typeof entry === "string" ? entry : (entry?.message ?? ""), true)))
+    .join("\n");
+}
+
+/** The distinctive piece of each translated message in `folder`'s catalogs (not en.json, the English), but those whose English `webFolder`'s catalog has too, or whose piece the web's own catalogs say. */
 export function serverPieces(folder, webFolder) {
   const english = englishOf(folder);
   const shared = new Set(webFolder ? Object.values(englishOf(webFolder)).map((entry) => entry.message) : []);
+  const webWords = catalogText(webFolder);
   const pieces = new Map();
   for (const name of readdirSync(folder).filter((file) => file.endsWith(".json") && file !== "en.json")) {
     for (const [id, entry] of Object.entries(JSON.parse(readFileSync(join(folder, name), "utf8")))) {
@@ -49,7 +60,7 @@ export function serverPieces(folder, webFolder) {
       const piece = textOf(message)
         .split(/['"\\#<>]/)
         .reduce((longest, part) => (part.trim().length > longest.length ? part.trim() : longest), "");
-      if (piece.length >= MIN) pieces.set(piece, `${name.slice(0, -".json".length)} ${id}`);
+      if (piece.length >= MIN && !webWords.includes(piece)) pieces.set(piece, `${name.slice(0, -".json".length)} ${id}`);
     }
   }
   return pieces;
