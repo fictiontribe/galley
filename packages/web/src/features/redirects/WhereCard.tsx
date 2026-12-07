@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import type { CloudflareRecord, RedirectHostId, RedirectsOverview } from "@galley/core/redirects-info";
 import { HOST_INFO } from "@galley/core/redirects-info";
 import { api, errorShape, rawFileUrl } from "@/lib/api";
-import { relativeTime } from "@/lib/format";
+import { relativeTime, saidAsDate } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ConfirmDialog, Dialog, Icon, ProofMark, buttonClass, cx } from "@/ui";
@@ -26,12 +26,6 @@ export const HOST_BY_OTHERS = message({ id: "jdqtzuzp", defaultMessage: "An owne
 /* i18n: Redirects: in place of the Remove it button for a host's redirect file the site no longer needs, for a
    Contributor (whose role doesn't include the site's code). Editor and owner are roles. */
 export const LEFTOVER_BY_OTHERS = message({ id: "rq4ltcjm", defaultMessage: "An editor or owner can remove it." });
-
-// The rule lib/format's saidAsDate (#151) has; use that once it lands.
-function saidAsDate(value: string | number | Date): boolean {
-  const diff = Date.now() - new Date(value).getTime();
-  return diff < 0 || diff >= 7 * 86_400_000;
-}
 
 const HOSTS: Array<{ id: RedirectHostId; blurb: Descriptor }> = [
   { id: "cloudflare", blurb: /* i18n: Redirects, Where is this site hosted?: under Cloudflare. _redirects is a file name. */ message({ id: "g7rsd4mh", defaultMessage: "A _redirects file travels with the site." }) },

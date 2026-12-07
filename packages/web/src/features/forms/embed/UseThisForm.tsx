@@ -79,7 +79,13 @@ function AddToPage({ siteId, slots, formId, onDone }: { siteId: string; slots: r
           // i18n: Forms, Use this form: label of the choice of kind of section to add the form as (shown when the site has several).
           label={intl.formatMessage({ id: "k6kqm8yt", defaultMessage: "Add it as a section" })}
         >
-          <Select value={slotKey(slot)} options={slots.map((candidate) => ({ value: slotKey(candidate), label: `${candidate.blockLabel} (${candidate.collectionLabel})` }))} onChange={(value) => { setKind(value); setPath(""); }} />
+          <Select value={slotKey(slot)} options={slots.map((candidate) => ({
+              value: slotKey(candidate),
+              label: /* i18n: Forms, Use this form: one kind of section in the menu. {section} is the section type's name (Form, Contact); {collection} is the collection whose pages have it (Pages, Lookbooks). */ intl.formatMessage(
+                { id: "gpkor4i1", defaultMessage: "{section} ({collection})" },
+                { section: candidate.blockLabel, collection: candidate.collectionLabel },
+              ),
+            }))} onChange={(value) => { setKind(value); setPath(""); }} />
         </Field>
       ) : null}
       <Field

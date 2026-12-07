@@ -4017,6 +4017,13 @@
       "src/features/forms/logic/fieldTypes.ts"
     ]
   },
+  "gpkor4i1": {
+    "message": "{section} ({collection})",
+    "description": "Forms, Use this form: one kind of section in the menu. {section} is the section type's name (Form, Contact); {collection} is the collection whose pages have it (Pages, Lookbooks).",
+    "files": [
+      "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
   "gpn9bnuk": {
     "message": "Starting…",
     "description": "Forms and Scripts: the “Set it up for me” button while the set-up starts.",

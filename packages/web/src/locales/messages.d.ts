@@ -578,6 +578,7 @@ declare global {
       "goa0v89f": { count: number };
       "goixj4hz": {};
       "gouuxy57": {};
+      "gpkor4i1": { section: MessageValue; collection: MessageValue };
       "gpn9bnuk": {};
       "gpva2stf": {};
       "gq0qzag3": {};
