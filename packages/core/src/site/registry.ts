@@ -19,7 +19,7 @@ import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { mkdir, realpath, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type { SiteMediaRouter } from "../media-storage/router";
 import type {
   AddSitesResult,
@@ -49,7 +49,8 @@ import { createPreviewPolicy, DEFAULT_PREVIEW_POLICY, type PreviewPolicy, type P
 import { probeSite, scanForSites, type ScanLimits } from "./scan";
 import { createSiteStore, GROUP_COLORS, MAX_GROUP_NAME, MAX_NOTE, type SiteRecord } from "./store";
 import { folderName, siteIdFor } from "./util";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface SiteRegistryOptions {
   /** Galley home dir: registry file and per-site state live here. */
@@ -118,8 +119,8 @@ export interface GalleySiteRegistry extends SiteRegistry {
 const FACTS_CONCURRENCY = 2;
 const MAX_BULK_ADD = 500;
 
-const INSTALL_FAILED_NOTE =
-  "The site was created, but installing its dependencies didn't work. The preview will try again when it starts.";
+const INSTALL_FAILED_NOTE = say({ id: "dpxiuug8", defaultMessage: "The site was created, but installing its dependencies didn't work. The preview will try again when it starts." });
+const SITE_READY = say({ id: "c2axppzx", defaultMessage: "The site is ready." });
 
 /** realpath of the deepest existing ancestor, plus the rest — for paths that may not exist yet. */
 function realish(path: string): string {
@@ -145,8 +146,9 @@ function isWithin(parent: string, child: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && rel.split(sep)[0] !== "..");
 }
 
-function messageOf(error: unknown, fallback: string): string {
-  return error instanceof GalleyError ? error.message : fallback;
+/** What went wrong, for a job's detail or a skipped folder's reason: the error's own sentence, else `fallback`, said now. */
+function messageOf(error: unknown, fallback: Said): string {
+  return speak(saidOf(error, fallback));
 }
 
 /** "https://host/acme/marketing-site.git" → "marketing-site". */
@@ -561,7 +563,8 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
 
       refuseAppFolder(realish(target));
       const existed = existsSync(target);
-      const job = jobs.start("clone", `Downloading ${name}`);
+      // i18n: A job's label while a site is downloaded from its repository. {name} is the repository's name.
+      const job = jobs.start("clone", speak(say({ id: "iqg9m4fn", defaultMessage: "Downloading {name}" }, { name })));
 
       void (async () => {
         try {
@@ -569,15 +572,15 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           await cloneRepository({ url, directory: target, ...(request.branch ? { branch: request.branch } : {}) }, (detail, progress) =>
             job.update({ detail, ...(progress !== undefined ? { progress } : {}) })
           );
-          job.update({ detail: "Opening the site", progress: 1 });
+          job.update({ detail: speak(say({ id: "flvjh1xy", defaultMessage: "Opening the site" })), progress: 1 });
           const service = await openAt(siteIdFor(target), realpathSync(target));
 
-          job.finish("done", { siteId: service.id, progress: 1, detail: "The site is ready." });
+          job.finish("done", { siteId: service.id, progress: 1, detail: speak(SITE_READY) });
         } catch (error) {
           // cloneRepository cleans up after itself; this covers a failure after
           // the download (opening the site), so no unlisted copy is left behind.
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
-          job.finish("error", { detail: messageOf(error, "The site couldn't be downloaded.") });
+          job.finish("error", { detail: messageOf(error, say({ id: "qx8kw5wx", defaultMessage: "The site couldn't be downloaded." })) });
         }
       })();
       return job.snapshot();
@@ -598,12 +601,17 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
 
       refuseAppFolder(realish(target));
       const existed = existsSync(target);
-      const job = jobs.start("create", `Creating ${name}`);
+      // i18n: A job's label while a new site is made. {name} is the site's name.
+      const job = jobs.start("create", speak(say({ id: "g5f40pzc", defaultMessage: "Creating {name}" }, { name })));
 
       void (async () => {
         try {
-          job.update({ detail: "Copying the starter", progress: 0.1 });
-          let note: string | undefined;
+          job.update({
+            // i18n: A starter is a ready-made site to begin from.
+            detail: speak(say({ id: "eagov5sw", defaultMessage: "Copying the starter" })),
+            progress: 0.1,
+          });
+          let note: Said | undefined;
 
           await scaffoldSite({
             starterDir,
@@ -611,11 +619,16 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
             name,
             ...(request.look ? { look: request.look } : {}),
             author: await author(),
-            onDownload: (size) => job.update({ detail: `Downloading the starter (${size})`, progress: 0.05 }),
+            onDownload: (size) =>
+              job.update({
+                // i18n: A starter is a ready-made site to begin from. {size} is its download size, such as 2.4 MB.
+                detail: speak(say({ id: "p83vsce3", defaultMessage: "Downloading the starter ({size})" }, { size })),
+                progress: 0.05,
+              }),
             // Installed before the first version is recorded, so the lock file
             // it writes is in that version and the site starts with no changes.
             beforeFirstVersion: async (root) => {
-              job.update({ detail: "Installing the site's dependencies", progress: 0.3 });
+              job.update({ detail: speak(say({ id: "cl0h0v6b", defaultMessage: "Installing the site's dependencies" })), progress: 0.3 });
               try {
                 await install(root, (line) => {
                   const text = line.trim();
@@ -630,10 +643,10 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           });
           const service = await openAt(siteIdFor(target), realpathSync(target));
 
-          job.finish("done", { siteId: service.id, progress: 1, detail: note ?? "The site is ready." });
+          job.finish("done", { siteId: service.id, progress: 1, detail: speak(note ?? SITE_READY) });
         } catch (error) {
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
-          job.finish("error", { detail: messageOf(error, "The site couldn't be created.") });
+          job.finish("error", { detail: messageOf(error, say({ id: "vozcnnuh", defaultMessage: "The site couldn't be created." })) });
         }
       })();
       return job.snapshot();
@@ -784,7 +797,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           // Exactly the checks "Open a folder" makes.
           real = checkOpenable(path);
         } catch (error) {
-          result.skipped.push({ path, reason: messageOf(error, "That folder can't be added.") });
+          result.skipped.push({ path, reason: messageOf(error, say({ id: "ywz270db", defaultMessage: "That folder can't be added." })) });
           continue;
         }
         const id = siteIdFor(real);

@@ -39,7 +39,15 @@ export async function readConfig(root: string): Promise<GalleyConfig | null> {
   const result = validateConfig(value);
 
   if (!result.ok) {
-    throw new GalleyError("invalid", say({ id: "gpaa6rqa", defaultMessage: "{productConfigFile} has {value1}: {value2}" }, { productConfigFile: PRODUCT.configFile, value1: result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`, value2: result.errors.join(" ") }), result.errors.join("\n"));
+    // i18n: {productConfigFile} is the settings file's name, such as galley.config.json. {problems} lists each problem, naming the setting; it stays in English.
+    throw new GalleyError(
+      "invalid",
+      say(
+        { id: "gpaa6rqa", defaultMessage: "{productConfigFile} has {count, plural, =1 {a problem} other {# problems}}: {problems}" },
+        { productConfigFile: PRODUCT.configFile, count: result.errors.length, problems: result.errors.join(" ") }
+      ),
+      result.errors.join("\n")
+    );
   }
   return result.config;
 }

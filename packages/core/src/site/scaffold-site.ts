@@ -31,15 +31,12 @@ export function lookFor(manifest: StarterManifest, look: string | undefined): St
   if (look === undefined || look === "") return null;
   const found = manifest.looks.find((candidate) => candidate.id === look);
 
-  if (!found) {
-    throw new GalleyError(
-      "invalid",
-      manifest.looks.length
-        ? `That starter has no look called “${look}”. Choose one of: ${manifest.looks.map((candidate) => candidate.id).join(", ")}.`
-        : `That starter has only one look, so “${look}” can't be chosen.`,
-      look
-    );
+  if (!found && manifest.looks.length) {
+    // i18n: A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for, {looks} the ones it has, by id.
+    throw new GalleyError("invalid", say({ id: "uvjtfep5", defaultMessage: "That starter has no look called “{look}”. Choose one of: {looks}." }, { look, looks: manifest.looks.map((candidate) => candidate.id).join(", ") }), look);
   }
+  // i18n: A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for.
+  if (!found) throw new GalleyError("invalid", say({ id: "n3jjoq7m", defaultMessage: "That starter has only one look, so “{look}” can't be chosen." }, { look }), look);
   return found === manifest.looks[0] ? null : found;
 }
 

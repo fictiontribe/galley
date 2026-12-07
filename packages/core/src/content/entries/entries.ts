@@ -266,7 +266,8 @@ export async function listEntries(
 ): Promise<EntryList> {
   const collection = model.collections.find((candidate) => candidate.id === collectionId);
 
-  if (!collection) throw new GalleyError("not-found", say({ id: "hxyjbyce", defaultMessage: "There is no “{value1}” collection on this site." }, { value1: labelForKey(collectionId) }), collectionId);
+  // i18n: {collection} is a collection's name, made from its id (such as “Blog posts”).
+  if (!collection) throw new GalleyError("not-found", say({ id: "hxyjbyce", defaultMessage: "There is no “{collection}” collection on this site." }, { collection: labelForKey(collectionId) }), collectionId);
   const files = await listCollectionFiles(root, model, collection);
   const titles = lookup ?? (await referencedTitles(root, model, authorReferences(collection)));
   const summaries = (

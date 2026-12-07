@@ -120,7 +120,7 @@ export async function undoFixes(site: SiteService, undoId: string): Promise<Undo
   } catch (error) {
     // Let go with its site: nothing is left to keep. Refused before it began (the settings file, for someone below the
     // settings level): still offered, so someone who may can undo it.
-    if (error instanceof GalleyError && error.message === UNDO_LOST) release(held.checkpoint);
+    if (error instanceof GalleyError && error.says(UNDO_LOST)) release(held.checkpoint);
     else undo.set(undoId, held);
     throw error;
   }

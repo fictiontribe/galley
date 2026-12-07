@@ -36,7 +36,7 @@ import {
 } from "../content/index";
 import { listCollectionFiles } from "../content/entries/files";
 import type { ContentIndex, ValidationContext } from "../content/index";
-import { GalleyError } from "../errors";
+import { GalleyError, saidOf } from "../errors";
 import type {
   CatchUpResult,
   ChangeOrigin,
@@ -98,7 +98,8 @@ import { resolvePublishConfig, type PublishFacts } from "./publish-config";
 import { createKeyedLock, folderName, prettifyName } from "./util";
 import { isStoreAddress, type SiteMediaRouter } from "../media-storage/router";
 import { mayBeShown } from "../workspace/policy";
-import { say } from "../messages/said";
+import { english, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 type Author = { name: string; email: string } | null;
 
@@ -259,6 +260,11 @@ const MAX_INDEX_BYTES = 6 * 1024 * 1024;
 
 const NOT_CONTENT = say({ id: "k0t9c8cd", defaultMessage: "This file isn't part of any collection, so it can't be opened as content." });
 const BUILD_OFF = say({ id: "o5d4g8bg", defaultMessage: "Build mode is turned off for this site, so only its content can be changed. The site's settings (ai.allowBuild) control it." });
+/** Problems a settings validator found (each names the setting, in the validator's English), said as one sentence. */
+function settingsProblems(errors: string[]): Said {
+  // i18n: {problems} lists each problem, naming the setting; it stays in English.
+  return say({ id: "xbjgvb33", defaultMessage: "The site settings have {count, plural, =1 {a problem} other {# problems}}: {problems}" }, { count: errors.length, problems: errors.join(" ") });
+}
 const GONE = say({ id: "rnb4sbbk", defaultMessage: "This item no longer exists. It may have been moved or deleted." });
 
 function siteName(root: string, detected: SiteModel, config: GalleyConfig | null): string {
@@ -679,7 +685,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
     const parsed = parseDocument(raw, format);
 
-    if (parsed.errors.length > 0) throw new GalleyError("invalid", say({ id: "oarcdgvq", defaultMessage: "The template “{label}” can't be read: {value1}" }, { label: template.label, value1: parsed.errors[0] }), template.file);
+    // i18n: {label} is the template's name. {problem} is the file parser's own description of what is wrong, in English.
+    if (parsed.errors.length > 0) throw new GalleyError("invalid", say({ id: "oarcdgvq", defaultMessage: "The template “{label}” can't be read: {problem}" }, { label: template.label, problem: parsed.errors[0]! }), template.file);
     const ops: EditOp[] = Object.entries(input.data ?? {})
       .filter(([key, value]) => JSON.stringify(parsed.data[key]) !== JSON.stringify(value))
       .map(([key, value]) => ({ op: "set", path: [key], value }));
@@ -801,7 +808,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
    * refusal says more); a save from the page, or the assistant in a content
    * conversation, is refused here.
    */
-  function heldWriteRefusal(input: { path: string; collection: Collection | null; before: string | null; after: string | null; write: ContentWrite }): string | null {
+  function heldWriteRefusal(input: { path: string; collection: Collection | null; before: string | null; after: string | null; write: ContentWrite }): Said | null {
     const named = input.path;
     const real = realOf(named);
     const held = heldBelowBuild(input.write);
@@ -864,7 +871,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
     }
   }
 
-  const SETTINGS_CHANGED = "The site's settings changed since they were opened, so nothing was saved. Open them again, then make the change again.";
+  const SETTINGS_CHANGED = say({ id: "jhkjgnue", defaultMessage: "The site's settings changed since they were opened, so nothing was saved. Open them again, then make the change again." });
 
   /** The settings file as it is, or null when the site has none yet. */
   async function readSettingsFile(): Promise<Uint8Array | null> {
@@ -936,7 +943,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
    * wait for the install instead: a round is skipped, Get latest says so.
    */
   const previewInstalling = () => preview?.status().state === "installing";
-  const INSTALLING = "The preview is still installing the site's dependencies. Get the latest versions once it has finished.";
+  const INSTALLING = say({ id: "zzz70m80", defaultMessage: "The preview is still installing the site's dependencies. Get the latest versions once it has finished." });
 
   /** Set while newer versions are changing the files: a start asked for meanwhile waits for it (the preview's holdStart). */
   let bringingIn: { done: Promise<void>; finish: () => void } | null = null;
@@ -1109,7 +1116,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (!result.ok) {
         throw new GalleyError(
           "invalid",
-          say({ id: "xbjgvb33", defaultMessage: "The site settings have {value1}: {value2}" }, { value1: result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`, value2: result.errors.join(" ") }),
+          settingsProblems(result.errors),
           result.errors.join("\n")
         );
       }
@@ -1168,12 +1175,14 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
         const reason = heldWriteRefusal({ path: target.path, collection: target.collection, before: raw, after: result.content, write: { origin: options.origin ?? "user", ...(options.mode ? { mode: options.mode } : {}) } });
 
         if (reason) {
-          return { entry: await entryFromText(target.path, raw), applied: 0, refused: [...refused, ...kept.filter((item) => !refused.some((r) => r.index === item.index)).map((item) => ({ ...item, reason }))].sort((a, b) => a.index - b.index) };
+          const said = speak(reason);
+
+          return { entry: await entryFromText(target.path, raw), applied: 0, refused: [...refused, ...kept.filter((item) => !refused.some((r) => r.index === item.index)).map((item) => ({ ...item, reason: said }))].sort((a, b) => a.index - b.index) };
         }
         // A structural edit that leaves a readable file unreadable is a bug
         // somewhere below us; never let it reach the disk.
         if (parseDocument(raw, format).errors.length === 0 && parseDocument(result.content, format).errors.length > 0) {
-          const reason = "This change would have left the page unreadable, so nothing was changed.";
+          const reason = speak(say({ id: "m1uo6yc2", defaultMessage: "This change would have left the page unreadable, so nothing was changed." }));
 
           return {
             entry: await entryFromText(target.path, raw),
@@ -1384,7 +1393,11 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const storeUploads = deps.media
         ? await deps.media.pending(service).catch((error: unknown) => {
             // Said plainly in Proof rather than shown as nothing.
-            problem = `The uploads in the site's media storage couldn't be looked up just now: ${error instanceof Error ? error.message : String(error)}`;
+            const reason = saidOf(error, english(error instanceof Error ? error.message : String(error)));
+            // i18n: Shown in Proof. {reason} is the storage's own sentence for what went wrong.
+            const said = say({ id: "gk5y9wso", defaultMessage: "The uploads in the site's media storage couldn't be looked up just now: {reason}" }, { reason });
+
+            problem = speak(said);
             return [];
           })
         : [];
@@ -1411,7 +1424,8 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       if (deps.hooks?.beforeDiscard && targets.length > 0) {
         const refusal = await deps.hooks.beforeDiscard({ siteId: deps.id, paths: targets, actor });
 
-        if (typeof refusal === "string" && refusal.trim().length > 0) throw new GalleyError("forbidden", refusal);
+        // A plugin's own words: not ours to translate.
+        if (typeof refusal === "string" && refusal.trim().length > 0) throw new GalleyError("forbidden", english(refusal));
       }
       notifyActivity({ kind: "discard", phase: "start", actor, paths: targets });
       let failed = false;
@@ -1561,7 +1575,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
 
       try {
         const result = await workspace.catchUp(aroundBringIn()).catch((error: unknown) => {
-          if (error instanceof GalleyError && error.code === "busy" && error.message === INSTALLING) return null;
+          if (error instanceof GalleyError && error.code === "busy" && error.says(INSTALLING)) return null;
           throw error;
         });
 
@@ -1687,7 +1701,7 @@ export async function openSiteService(rootInput: string, deps: SiteDeps): Promis
       const current = previous === null ? {} : ((await readConfig(root)) ?? {});
       const result = validateConfig(applyRecord(current, entry, model));
 
-      if (!result.ok) throw new GalleyError("invalid", say({ id: "zbde6748", defaultMessage: "The site settings have {value1}: {value2}" }, { value1: result.errors.length === 1 ? "a problem" : `${result.errors.length} problems`, value2: result.errors.join(" ") }), result.errors.join("\n"));
+      if (!result.ok) throw new GalleyError("invalid", settingsProblems(result.errors), result.errors.join("\n"));
       await writeSettingsFile(previous, updateConfigText(previous ? Buffer.from(previous).toString("utf8") : null, result.config), "user");
     });
     await settled();
