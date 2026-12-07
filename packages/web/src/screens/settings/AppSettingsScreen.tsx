@@ -22,6 +22,7 @@ import { useSavedMark } from "./SavedMark";
 import { refreshThemes, useServerThemes, useThemeList } from "@/app/look";
 import { ThemeField } from "@/features/themes/ThemeField";
 import { VideoSettingsSection } from "@/features/media/video/VideoSettingsSection";
+import { LanguageSection } from "@/features/language/LanguageField";
 import { imageModelFacts, modelOptionLabel } from "@/features/media/video/cost";
 
 const SECTIONS = [
@@ -31,6 +32,7 @@ const SECTIONS = [
   { id: "search-data", label: "Search data" },
   { id: "you", label: "You" },
   { id: "appearance", label: "Theme and appearance" },
+  { id: "language", label: "Language" },
   { id: "previews", label: "Previews" },
   { id: "usage", label: "Usage" },
 ] as const;
@@ -840,7 +842,8 @@ export function AppSettingsScreen() {
   const install = useHostedInstall();
   const { managed } = useManagedAi();
   // Preview limits share a computer between many sites' previews; a hosted install runs one.
-  const baseSections = install ? SECTIONS.filter((section) => section.id !== "previews") : SECTIONS;
+  // On a hosted install each person chooses their language in Your account.
+  const baseSections = SECTIONS.filter((section) => !(install && section.id === "previews") && !(hosted && section.id === "language"));
   const sections = managed ? [{ id: "credits", label: "AI credits" } as const, ...baseSections] : baseSections;
   useScrollToHash(Boolean(settings.data));
   const navigate = useNavigate();
@@ -893,6 +896,7 @@ export function AppSettingsScreen() {
                 <SearchDataSettingsSection settings={settings.data} />
                 <YouSection settings={settings.data} />
                 <AppearanceSection settings={settings.data} />
+                {hosted ? null : <LanguageSection />}
                 {install ? null : <PreviewsSection settings={settings.data} />}
                 <UsageSection />
               </>
