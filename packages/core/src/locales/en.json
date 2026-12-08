@@ -5168,7 +5168,7 @@
     ]
   },
   "pjul9o3m": {
-    "message": "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{' \"crawlers\": '{''}' '}'), or turn on build mode.",
+    "message": "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{ \"crawlers\": {} }'), or turn on build mode.",
     "files": [
       "src/seo/policy.ts"
     ]

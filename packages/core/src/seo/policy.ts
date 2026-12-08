@@ -181,7 +181,7 @@ async function applyKitPolicy(site: SiteService, kit: KitInfo, choices: Record<s
       try {
         await site.writeFile(kit.file, text, { origin: "user", mode: "build" });
       } catch {
-        throw new GalleyError("forbidden", say({ id: "pjul9o3m", defaultMessage: "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{' \"crawlers\": '{''}' '}'), or turn on build mode." }, { file: kit.file }));
+        throw new GalleyError("forbidden", say({ id: "pjul9o3m", defaultMessage: "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{ \"crawlers\": {} }'), or turn on build mode." }, { file: kit.file }));
       }
     }
     return { path: kit.file, changed: true };
