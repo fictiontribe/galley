@@ -7,6 +7,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CustomRole, SidebarPreference } from "@galley/core/install/accounts";
+import { HOST_INFO } from "@galley/core/redirects-info";
 import { renderApp, settle, startServer, until, type MockServer, type Rendered } from "./harness";
 
 let page: Rendered | null = null;
@@ -21,15 +22,22 @@ const WRITERS: CustomRole = { id: "writers", name: "Writers", base: "editor", sc
 
 type Handler = (request: unknown) => unknown;
 
-async function openAs(account: { customRole?: CustomRole; sidebar?: SidebarPreference }, path = ""): Promise<{ server: MockServer; base: string }> {
+async function openAs(account: { customRole?: CustomRole; sidebar?: SidebarPreference }, path = "", more: Record<string, (answer: unknown) => unknown> = {}): Promise<{ server: MockServer; base: string }> {
   const server = await startServer({
     mode: "hosted",
     setup: "done",
     role: "editor",
     handlers: (handlers) => {
       const meta = handlers["GET /api/meta"] as Handler;
+      const patched = Object.fromEntries(
+        Object.entries(more).map(([key, patch]) => {
+          const handler = handlers[key as keyof typeof handlers] as Handler;
+          return [key, async (request: unknown) => patch(await handler(request))];
+        }),
+      );
       return {
         ...handlers,
+        ...patched,
         "GET /api/meta": async (request: unknown) => {
           const answer = (await meta(request)) as { account?: object };
           return answer.account ? { ...answer, account: { ...answer.account, ...account } } : answer;
@@ -104,6 +112,27 @@ describe("a custom role", () => {
     await until(() => expect(document.querySelector(`nav.app-sidebar a[href^="${hidden.base}/c/"]`)).not.toBeNull());
     await settle();
     expect(historyLink(hidden.base)).toBeNull();
+  });
+
+  it("offers no way from Redirects to Online when it doesn't show Online", async () => {
+    const fromOnline = {
+      "GET /api/sites/:siteId/redirects": (answer: unknown) => ({
+        ...(answer as object),
+        host: { id: "netlify", from: "deploy" },
+        hostInfo: { ...HOST_INFO.netlify, file: "public/_redirects" },
+        usage: { static: 0, dynamic: 0, total: 0, leftOut: [], over: false },
+        derived: { path: "public/_redirects", state: "in-step" },
+      }),
+    };
+    const onlineLink = (base: string) => document.querySelector(`main a[href="${base}/online"]`);
+    const shown = await openAs({ customRole: { ...WRITERS, screens: ["redirects", "online"] } }, "/redirects", fromOnline);
+    await until(() => expect(onlineLink(shown.base)).not.toBeNull());
+    await page?.unmount();
+    const hidden = await openAs({ customRole: { ...WRITERS, screens: ["redirects"] } }, "/redirects", fromOnline);
+    await until(() => expect(document.querySelector(`nav.app-sidebar a[href="${hidden.base}/redirects"]`)?.getAttribute("aria-current")).toBe("page"));
+    await settle();
+    expect(page?.text()).not.toContain(NOT_YOURS);
+    expect(onlineLink(hidden.base)).toBeNull();
   });
 
   it("shows the inbox with Forms", async () => {
