@@ -3,9 +3,9 @@
 //
 // The archive is a plain ustar tar, gzipped, written here rather than by a
 // tar program so that the same files always give the same bytes (no times,
-// owners or order of the machine that built it). The bundle records its
-// SHA-256, and a release run again from its tag must make the very archive
-// the published bundle names.
+// owners, order or system of the machine that built it). The bundle records
+// its SHA-256, and a release run again from its tag must make the very
+// archive the published bundle names.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -89,7 +89,11 @@ export function starterArchive(dir, runnable) {
     if (pad) parts.push(Buffer.alloc(pad));
   }
   parts.push(Buffer.alloc(1024));
-  return gzipSync(Buffer.concat(parts), { level: 9 });
+  const archive = gzipSync(Buffer.concat(parts), { level: 9 });
+
+  // zlib writes the building system into the gzip header (3 Unix, 19 macOS, 10 Windows); one value keeps the archive the same on every system.
+  archive[9] = 3;
+  return archive;
 }
 
 export function sha256(bytes) {

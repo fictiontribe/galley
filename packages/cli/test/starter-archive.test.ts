@@ -1,8 +1,8 @@
 /**
  * Starters that travel apart from galley-cms: the archive build.mjs writes
  * (read back by the system's tar, the same bytes every time), what the
- * bundle keeps of such a starter, and a site made from the built bundle with
- * the archive downloaded from a local server.
+ * bundle keeps of such a starter, and sites made from the built bundle with
+ * their archives downloaded from a local server.
  */
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -62,6 +62,7 @@ describe("a starter's archive", () => {
     const first = starterArchive(source);
 
     expect(starterArchive(source).equals(first)).toBe(true);
+    expect(first[9], "gzip's system byte says Unix whichever system built it, so the hash is the same on every system").toBe(3);
     const out = temp("starter-out-");
 
     writeFileSync(join(out, "a.tgz"), first);
@@ -86,63 +87,115 @@ describe("a starter's archive", () => {
   });
 });
 
-describe("a bundle with a starter that is downloaded when used", { timeout: 300_000 }, () => {
-  it("keeps it apart, records its archive, lists it, and makes a site from it downloaded from the release", async () => {
+describe("a bundle with starters that are downloaded when used", { timeout: 300_000 }, () => {
+  it("keeps each apart, records its own archive, lists it, and makes a site from it downloaded from the release", async () => {
     const starters = temp("cli-starters-");
     const plain = { "package.json": '{ "name": "plain", "version": "0.0.1" }\n', "starter.json": '{ "name": "Plain", "short": "plain" }\n', "galley.config.json": "{}\n", "src/pages/index.md": "# Plain\n" };
-    const blog = {
-      "package.json": '{ "name": "sarking", "version": "0.0.1" }\n',
-      "starter.json": JSON.stringify({ name: "Sarking", short: "sarking", description: "A blog.", preview: "galley/preview.webp", looks: [{ id: "paper", label: "Paper", preview: "galley/looks/paper.webp" }], download: true }),
-      "galley.config.json": "{}\n",
-      "galley/preview.webp": "picture",
-      "galley/looks/paper.webp": "look",
-      "galley/sections/chart.webp": "section",
-      "galley/sections/table.webp": "section",
-      "galley/templates/post.md": "---\n---\n",
-      "src/pages/index.md": "# Sarking\n",
-      ".gitignore": "node_modules\n",
-    };
+    const downloaded: Array<{ id: string; files: Record<string, string>; kept: string[]; sections: number; templates: number; inside: string }> = [
+      {
+        id: "sarking",
+        files: {
+          "package.json": '{ "name": "sarking", "version": "0.0.1" }\n',
+          "starter.json": JSON.stringify({ name: "Sarking", short: "sarking", description: "A blog.", preview: "galley/preview.webp", looks: [{ id: "paper", label: "Paper", preview: "galley/looks/paper.webp" }], download: true }),
+          "galley.config.json": "{}\n",
+          "galley/preview.webp": "picture",
+          "galley/looks/paper.webp": "look",
+          "galley/sections/chart.webp": "section",
+          "galley/sections/table.webp": "section",
+          "galley/templates/post.md": "---\n---\n",
+          "src/pages/index.md": "# Sarking\n",
+          ".gitignore": "node_modules\n",
+        },
+        kept: ["galley.config.json", "galley/looks/paper.webp", "galley/preview.webp", "package.json", "starter-download.json", "starter.json"],
+        sections: 2,
+        templates: 1,
+        inside: "2 sections · 1 page template · 1 look · downloaded when used (0.0 MB)",
+      },
+      {
+        id: "shop",
+        files: {
+          "package.json": '{ "name": "shop", "version": "0.0.1" }\n',
+          "starter.json": JSON.stringify({
+            name: "Shop",
+            short: "shop",
+            description: "A shop.",
+            preview: "galley/previews/front.webp",
+            looks: [
+              { id: "chalk", label: "Chalk", preview: "galley/previews/chalk.webp" },
+              { id: "night", label: "Night", preview: "galley/previews/night.webp" },
+            ],
+            download: true,
+          }),
+          "galley.config.json": "{}\n",
+          "galley/previews/front.webp": "front",
+          "galley/previews/chalk.webp": "chalk",
+          "galley/previews/night.webp": "night",
+          "galley/sections/product.webp": "section",
+          "galley/templates/product.md": "---\nlayout: product\n---\n",
+          "galley/templates/collection.md": "---\nlayout: collection\n---\n",
+          "src/pages/index.md": "# Shop\n",
+          ".gitignore": "node_modules\ndist\n",
+        },
+        kept: ["galley.config.json", "galley/previews/chalk.webp", "galley/previews/front.webp", "galley/previews/night.webp", "package.json", "starter-download.json", "starter.json"],
+        sections: 1,
+        templates: 2,
+        inside: "1 section · 2 page templates · 2 looks · downloaded when used (0.0 MB)",
+      },
+    ];
 
     write(join(starters, "plain"), plain);
-    write(join(starters, "sarking"), blog);
+    for (const { id, files } of downloaded) write(join(starters, id), files);
     const dist = join(temp("cli-dist-"), "dist");
 
     execFileSync(process.execPath, [join(CLI, "build.mjs")], { cwd: CLI, env: { ...process.env, GALLEY_CLI_DIST: dist, GALLEY_CLI_STARTERS: starters }, stdio: "pipe" });
-    // The bundled starter is whole; the downloaded one keeps what shows it, and its record.
+    // The bundled starter is whole; each downloaded one keeps what shows it, and its record.
     expect(list(join(dist, "starters", "plain"))).toEqual(Object.keys(plain).sort());
-    expect(list(join(dist, "starters", "sarking"))).toEqual(["galley.config.json", "galley/looks/paper.webp", "galley/preview.webp", "package.json", "starter-download.json", "starter.json"]);
-    const archive = readFileSync(join(`${dist}-starter-assets`, "starters-sarking.tgz"));
-    const record = JSON.parse(readFileSync(join(dist, "starters", "sarking", "starter-download.json"), "utf8"));
+    expect(readdirSync(`${dist}-starter-assets`).sort()).toEqual(["starters-sarking.tgz", "starters-shop.tgz"]);
+    const archives = new Map<string, Buffer>();
 
-    expect(record).toEqual({ asset: "starters-sarking.tgz", bytes: archive.length, sha256: createHash("sha256").update(archive).digest("hex"), sections: 2, templates: 1 });
-    expect(existsSync(`${dist}-starter-assets/starters-plain.tgz`)).toBe(false);
+    for (const { id, kept, sections, templates } of downloaded) {
+      const asset = `starters-${id}.tgz`;
+      const archive = readFileSync(join(`${dist}-starter-assets`, asset));
+      const record = JSON.parse(readFileSync(join(dist, "starters", id, "starter-download.json"), "utf8"));
+
+      expect(list(join(dist, "starters", id))).toEqual(kept);
+      expect(record).toEqual({ asset, bytes: archive.length, sha256: createHash("sha256").update(archive).digest("hex"), sections, templates });
+      archives.set(`/${asset}`, archive);
+    }
+    expect(archives.get("/starters-sarking.tgz")!.equals(archives.get("/starters-shop.tgz")!)).toBe(false);
 
     const home = temp("cli-home-");
     const galley = (args: string[], env: Record<string, string> = {}) =>
       execFileSync(process.execPath, [join(dist, "galley.mjs"), ...args], { encoding: "utf8", env: { PATH: process.env.PATH ?? "", HOME: home, GALLEY_HOME: join(home, ".galley"), ...env } });
     const listed = JSON.parse(galley(["starters", "--json"])) as Array<{ short: string; inside: string }>;
 
-    expect(listed.map((starter) => starter.short).sort()).toEqual(["plain", "sarking"]);
-    expect(listed.find((starter) => starter.short === "sarking")?.inside).toMatch(/^2 sections · 1 page template · 1 look · downloaded when used \(0\.0 MB\)$/);
+    expect(listed.map((starter) => starter.short).sort()).toEqual(["plain", "sarking", "shop"]);
+    for (const { id, inside } of downloaded) expect(listed.find((starter) => starter.short === id)?.inside).toBe(inside);
 
-    const server = createServer((req, res) => (req.url === "/starters-sarking.tgz" ? res.writeHead(200).end(archive) : res.writeHead(404).end()));
+    const server = createServer((req, res) => {
+      const archive = archives.get(req.url ?? "");
+
+      return archive ? res.writeHead(200).end(archive) : res.writeHead(404).end();
+    });
 
     servers.push(server);
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", () => done()));
     const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
     const sites = temp("cli-sites-");
-    // Not execFileSync: the server answering the download runs in this process.
-    const { stdout: out } = await promisify(execFile)(process.execPath, [join(dist, "galley.mjs"), "new", "my-blog", "--starter", "sarking", "--dir", sites, "--no-install", "--no-start"], {
-      encoding: "utf8",
-      env: { PATH: process.env.PATH ?? "", HOME: home, GALLEY_HOME: join(home, ".galley"), GALLEY_STARTER_DOWNLOADS: base },
-    });
+    // `galley new` names the site in package.json and galley.config.json and removes starter.json; every other file arrives as written.
+    const changed = ["package.json", "galley.config.json", "starter.json"];
 
-    expect(out).toContain("Downloading the starter (0.0 MB)");
-    const site = join(sites, "my-blog");
+    for (const { id, files } of downloaded) {
+      // Not execFileSync: the server answering the download runs in this process.
+      const { stdout: out } = await promisify(execFile)(process.execPath, [join(dist, "galley.mjs"), "new", `my-${id}`, "--starter", id, "--dir", sites, "--no-install", "--no-start"], {
+        encoding: "utf8",
+        env: { PATH: process.env.PATH ?? "", HOME: home, GALLEY_HOME: join(home, ".galley"), GALLEY_STARTER_DOWNLOADS: base },
+      });
+      const site = join(sites, `my-${id}`);
 
-    expect(readFileSync(join(site, "src/pages/index.md"), "utf8")).toBe("# Sarking\n");
-    expect(readFileSync(join(site, "galley/templates/post.md"), "utf8")).toBe("---\n---\n");
-    expect(existsSync(join(site, ".gitignore"))).toBe(true);
-    expect(existsSync(join(site, "starter-download.json"))).toBe(false);
+      expect(out).toContain("Downloading the starter (0.0 MB)");
+      for (const [path, text] of Object.entries(files)) if (!changed.includes(path)) expect(readFileSync(join(site, path), "utf8"), path).toBe(text);
+      expect(existsSync(join(site, "starter-download.json"))).toBe(false);
+    }
   });
 });

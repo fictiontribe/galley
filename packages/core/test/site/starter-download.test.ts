@@ -26,7 +26,7 @@ afterEach(async () => {
 
 const STARTER_FILES = {
   "package.json": '{\n  "name": "sarking",\n  "version": "0.0.1"\n}\n',
-  "starter.json": '{\n  "name": "Sarking",\n  "description": "A blog.",\n  "preview": "galley/preview.webp",\n  "download": true\n}\n',
+  "starter.json": '{\n  "name": "Sarking — blog",\n  "description": "A blog.",\n  "preview": "galley/preview.webp",\n  "download": true\n}\n',
   "galley.config.json": "{}\n",
   "galley/preview.webp": "a picture",
   "galley/sections/chart.webp": "a section",
@@ -80,7 +80,7 @@ describe("a starter downloaded each time a site is made from it", () => {
     const { startersDir } = packed();
     const [starter] = await listStarters(startersDir);
 
-    expect(starter).toMatchObject({ id: "sarking", name: "Sarking", previewUrl: "/api/starters/sarking/preview" });
+    expect(starter).toMatchObject({ id: "sarking", name: "Sarking — blog", previewUrl: "/api/starters/sarking/preview" });
   });
 
   it("is downloaded, checked and unpacked into a folder of its own, which is gone afterwards", async () => {
@@ -113,7 +113,7 @@ describe("a starter downloaded each time a site is made from it", () => {
       const base = await serve({ "starters-sarking.tgz": body });
 
       await expect(scaffoldSite({ starterDir: join(startersDir, "sarking"), targetDir: target, name: "My Blog", env: { GALLEY_STARTER_DOWNLOADS: base } })).rejects.toThrow(
-        "The Sarking starter that was downloaded isn't the one this version of Galley expects, so it wasn't used and nothing was made."
+        "The Sarking blog starter that was downloaded isn't the one this version of Galley expects, so it wasn't used and nothing was made."
       );
       expect(existsSync(target)).toBe(false);
     }
@@ -128,10 +128,10 @@ describe("a starter downloaded each time a site is made from it", () => {
 
     await new Promise<void>((done) => servers.pop()!.close(() => done()));
     await expect(scaffoldSite({ starterDir: join(startersDir, "sarking"), targetDir: target, name: "My Blog", env: { GALLEY_STARTER_DOWNLOADS: closed } })).rejects.toThrow(
-      "The Sarking starter is downloaded each time a site is made from it, and it couldn't be downloaded just now. Check that this computer is online, then try again, or choose another starter."
+      "The Sarking blog starter is downloaded each time a site is made from it, and it couldn't be downloaded just now. Check that this computer is online, then try again, or choose another starter."
     );
     await expect(scaffoldSite({ starterDir: join(startersDir, "sarking"), targetDir: target, name: "My Blog", env: { GALLEY_STARTER_DOWNLOADS: missing } })).rejects.toThrow(
-      "The Sarking starter isn't available to download yet. Try again later, or choose another starter."
+      "The Sarking blog starter isn't available to download yet. Try again later, or choose another starter."
     );
     expect(existsSync(target)).toBe(false);
   });

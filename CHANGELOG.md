@@ -34,6 +34,11 @@ entry says how.
 
 ### Changed
 
+- **The storefront starter (`storefront`) is downloaded each time a site is
+  made from it**, as Sarking is, instead of travelling inside `galley-cms`.
+  Making a storefront site now needs an internet connection; offline, Galley
+  says it can't download the starter. Caddow, Ferrow and Lowfield still work
+  offline, and the `galley-cms` package is smaller.
 - Settings in `GIT_CONFIG_*` given to the server are no longer replaced in the
   calls with the code host; settings in `/etc/gitconfig` are no longer read in
   them. The key or token is handed to git by a credential helper written for
@@ -44,6 +49,13 @@ entry says how.
   every message the app shows.
 - A program the editor runs can no longer hold it up by leaving a process
   behind that keeps its output open.
+
+### Fixed
+
+- A desktop app built on macOS or Windows no longer refuses the Sarking and
+  storefront starters it downloads. Their archives now come out the same on
+  every system; before, one byte of the gzip header named the system that
+  built them, so the hash the app recorded didn't match the published one.
 
 ## 0.5.0 — 2026-12-08
 
