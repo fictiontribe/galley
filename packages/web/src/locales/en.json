@@ -3898,6 +3898,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "cuvao75x": {
+    "message": "A name can’t hold control characters, or ones that change the direction of the text.",
+    "description": "Error under the name in Save this view when it holds invisible control characters, or ones that reverse the text's direction.",
+    "files": [
+      "src/app/SidebarViews.tsx"
+    ]
+  },
   "cvdenpia": {
     "message": "Couldn’t set up forms and scripts",
     "description": "Toast title when the site kit's set-up couldn't start; the body is the server's reason.",
@@ -24011,8 +24018,8 @@
     ]
   },
   "r2ow29jq": {
-    "message": "You can keep {max, plural, other {# views}}. Delete one to save another.",
-    "description": "Error in Save this view when the person already has the most saved views they may keep. {max} is that number. Delete is in the Sidebar view menu.",
+    "message": "There’s no room for another view. Delete one to save this one.",
+    "description": "Error in Save this view when the person's saved views leave no room for another (too many, or too long). Delete is in the Sidebar view menu.",
     "files": [
       "src/app/SidebarViews.tsx"
     ]

@@ -108,11 +108,30 @@ export function customRoleOf(holder: { role: AccountRole | null; customRoleId?: 
 
 /**
  * A row of the site's sidebar a person arranges: a screen's id, or one
- * collection, `c:<collection id>`. Checked by shape only, so keys an older or
+ * collection (`collectionRowKey`). Checked by shape only, so keys an older or
  * newer app wrote never fail a request or a start; a key the app doesn't know
  * is ignored where the sidebar is shown.
  */
-export const SIDEBAR_KEY = /^(?:[a-z][a-z0-9-]{0,31}|c:[A-Za-z0-9_./:-]{1,64})$/;
+export const SIDEBAR_KEY = /^(?:[a-z][a-z0-9-]{0,31}|c:[0-9a-f]{8})$/;
+
+/**
+ * A collection's row key: `c:` and eight hex digits of a hash of its id.
+ * A collection's id can be any text ("case studies", "café"), so the key
+ * keeps the same short shape for every one, and a preference stays small
+ * however the site names its collections.
+ */
+export function collectionRowKey(collectionId: string): string {
+  let hash = 0x811c9dc5;
+  for (let at = 0; at < collectionId.length; at += 1) hash = Math.imul(hash ^ collectionId.charCodeAt(at), 0x01000193) >>> 0;
+  return `c:${hash.toString(16).padStart(8, "0")}`;
+}
+
+/**
+ * What a name a person types may not hold: control characters (a tab or a
+ * line break is only a space), half a surrogate pair, and the controls that
+ * reorder text.
+ */
+export const UNSAFE_NAME = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\p{Cs}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 
 /** `size`: the most a whole preference takes, as JSON, so nobody's sidebar weighs on the state every request copies. */
 export const SIDEBAR_LIMITS = { keys: 100, views: 10, viewName: 40, size: 16_000 } as const;
@@ -148,8 +167,14 @@ export const DEFAULT_SIDEBAR: SidebarPreference = { showing: { kind: "built-in",
 
 /** A saved view's name as kept: spaces tidied; null when nothing readable is left or it is too long. */
 export function sidebarViewName(raw: string): string | null {
-  const name = raw.replace(/\s+/g, " ").trim();
+  if (UNSAFE_NAME.test(raw)) return null;
+  const name = raw.normalize("NFC").replace(/\s+/g, " ").trim();
   return name && [...name].length <= SIDEBAR_LIMITS.viewName ? name : null;
+}
+
+/** Whether two saved views' names are one name to a reader: compatibility forms and case aside. */
+export function sameViewName(a: string, b: string): boolean {
+  return a.normalize("NFKC").toLowerCase() === b.normalize("NFKC").toLowerCase();
 }
 
 function sidebarKeys(raw: unknown): string[] {
@@ -164,9 +189,10 @@ function sidebarLayout(raw: unknown): SidebarLayout {
 }
 
 /**
- * A kept preference (install.json, the browser's storage) read as far as it
- * holds: what doesn't read is dropped, the limits are applied, and a view
- * showing that isn't there any more reads as the default. Never throws.
+ * A kept preference (install.json, the browser's storage, or one about to be
+ * sent) read as far as it holds: what doesn't read is dropped, the limits are
+ * applied, and a view showing that isn't there any more reads as the default.
+ * What it returns always passes the server's checks. Never throws.
  */
 export function readSidebarPreference(raw: unknown): SidebarPreference {
   if (typeof raw !== "object" || raw === null) return DEFAULT_SIDEBAR;
@@ -174,7 +200,7 @@ export function readSidebarPreference(raw: unknown): SidebarPreference {
   const saved: SidebarView[] = [];
   for (const view of Array.isArray(value.saved) ? value.saved : []) {
     const name = typeof view === "object" && view !== null && typeof (view as Record<string, unknown>).name === "string" ? sidebarViewName((view as { name: string }).name) : null;
-    if (!name || saved.some((other) => other.name.toLowerCase() === name.toLowerCase()) || saved.length >= SIDEBAR_LIMITS.views) continue;
+    if (!name || saved.some((other) => sameViewName(other.name, name)) || saved.length >= SIDEBAR_LIMITS.views) continue;
     saved.push({ name, ...sidebarLayout(view) });
   }
   const showing = typeof value.showing === "object" && value.showing !== null ? (value.showing as Record<string, unknown>) : {};
@@ -186,7 +212,13 @@ export function readSidebarPreference(raw: unknown): SidebarPreference {
         : showing.kind === "saved" && typeof showing.name === "string" && saved.some((view) => view.name === showing.name)
           ? { kind: "saved", name: showing.name }
           : null;
-  return { showing: shown ?? DEFAULT_SIDEBAR.showing, custom: sidebarLayout(value.custom), saved };
+  const read: SidebarPreference = { showing: shown ?? DEFAULT_SIDEBAR.showing, custom: sidebarLayout(value.custom), saved };
+  // The last saved views go until the whole fits SIDEBAR_LIMITS.size; the person's own arrangement always fits by itself.
+  while (read.saved.length > 0 && JSON.stringify(read).length > SIDEBAR_LIMITS.size) {
+    const dropped = read.saved.pop()!;
+    if (read.showing.kind === "saved" && read.showing.name === dropped.name) read.showing = DEFAULT_SIDEBAR.showing;
+  }
+  return read;
 }
 
 /**

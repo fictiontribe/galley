@@ -5,11 +5,11 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useIntl } from "react-intl";
-import { SIDEBAR_LIMITS, sidebarViewName, type SidebarPreference, type SidebarShowing } from "@galley/core/install/accounts";
+import { SIDEBAR_LIMITS, UNSAFE_NAME, sidebarViewName, type SidebarPreference, type SidebarShowing } from "@galley/core/install/accounts";
 import { collectionIcon } from "@/lib/collections";
 import { message } from "@/lib/intl";
 import { Button, Dialog, Field, Icon, IconButton, Input, Menu, Tooltip, buttonClass, cx, type IconName, type MenuItem } from "@/ui";
-import { BUILT_IN_VIEWS, arrange, chooseView, deleteView, dropRow, hasCustom, hideRow, layoutOf, moveRow, saveView, savedNamed, showRow, showingNow, type SidebarRow } from "./views";
+import { BUILT_IN_VIEWS, arrange, chooseView, deleteView, dropRow, hasCustom, hideRow, layoutOf, moveRow, saveView, showRow, showingNow, type SidebarRow } from "./views";
 
 // i18n: Name of the menu in the sidebar's foot that chooses how the site's sidebar is arranged (its button's label and the menu's heading). Not the site's layouts.
 const SIDEBAR_VIEW = message({ id: "nwuqn9sx", defaultMessage: "Sidebar view" });
@@ -122,18 +122,21 @@ function SaveViewDialog({ open, onClose, preference, save }: { open: boolean; on
     const tidy = sidebarViewName(name);
     if (!tidy) {
       setError(
-        name.trim()
-          ? /* i18n: Error under the name in Save this view when it is too long. {max} is a number. */ intl.formatMessage({ id: "xxf9np18", defaultMessage: "Keep it to {max, plural, other {# characters}}." }, { max: SIDEBAR_LIMITS.viewName })
-          : /* i18n: Error under the name in Save this view when it is empty. */ intl.formatMessage({ id: "fla8qapy", defaultMessage: "Give the view a name." }),
+        UNSAFE_NAME.test(name)
+          ? /* i18n: Error under the name in Save this view when it holds invisible control characters, or ones that reverse the text's direction. */ intl.formatMessage({ id: "cuvao75x", defaultMessage: "A name can’t hold control characters, or ones that change the direction of the text." })
+          : name.trim()
+            ? /* i18n: Error under the name in Save this view when it is too long. {max} is a number. */ intl.formatMessage({ id: "xxf9np18", defaultMessage: "Keep it to {max, plural, other {# characters}}." }, { max: SIDEBAR_LIMITS.viewName })
+            : /* i18n: Error under the name in Save this view when it is empty. */ intl.formatMessage({ id: "fla8qapy", defaultMessage: "Give the view a name." }),
       );
       return;
     }
-    if (!savedNamed(preference, tidy) && preference.saved.length >= SIDEBAR_LIMITS.views) {
-      // i18n: Error in Save this view when the person already has the most saved views they may keep. {max} is that number. Delete is in the Sidebar view menu.
-      setError(intl.formatMessage({ id: "r2ow29jq", defaultMessage: "You can keep {max, plural, other {# views}}. Delete one to save another." }, { max: SIDEBAR_LIMITS.views }));
+    const next = saveView(preference, tidy);
+    if (next === preference) {
+      // i18n: Error in Save this view when the person's saved views leave no room for another (too many, or too long). Delete is in the Sidebar view menu.
+      setError(intl.formatMessage({ id: "r2ow29jq", defaultMessage: "There’s no room for another view. Delete one to save this one." }));
       return;
     }
-    save(saveView(preference, tidy));
+    save(next);
     onClose();
   };
 

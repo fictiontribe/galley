@@ -27,6 +27,7 @@ import {
   ROLE_ACCESS,
   ROLE_NAMES,
   SCREEN_ID,
+  UNSAFE_NAME,
   type Account,
   type AccountRole,
   type AccountSession,
@@ -38,7 +39,7 @@ import {
   type PeopleAccount,
   type SidebarPreference,
 } from "./accounts";
-import { nameKey, tidyName } from "./names";
+import { lookalikeKey, nameKey, tidyName } from "./names";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 import { hasOwner, otherIssuer, PROVIDER_LOGOUT_KEPT_MS, PROVIDER_LOGOUTS_KEPT, sha256Hex, signsInWithPassword, spendSetupCode, TOMBSTONES_KEPT, type InstallStateFile, type InstallStore, type StoredAccount, type StoredLink, type StoredTombstone } from "./state";
 
@@ -458,20 +459,21 @@ function cleanRoleName(raw: unknown): string {
   const tooLong = () => new GalleyError("invalid", `Keep the role's name to ${CUSTOM_ROLE_LIMITS.name} characters or fewer.`);
 
   if (typeof raw === "string" && raw.length > CUSTOM_ROLE_LIMITS.name * 16) throw tooLong();
-  const name = typeof raw === "string" ? tidyName(raw) : "";
+  if (typeof raw === "string" && UNSAFE_NAME.test(raw)) throw new GalleyError("invalid", "A role's name can't hold control characters, or ones that change the direction of the text.");
+  const name = typeof raw === "string" ? tidyName(raw.normalize("NFC")) : "";
 
   if (!name) throw new GalleyError("invalid", "Give the role a name.");
   if ([...name].length > CUSTOM_ROLE_LIMITS.name) throw tooLong();
   return name;
 }
 
-/** Refuses a name a reader would take for a built-in role's, or for another custom role's here (names.ts `nameKey`: any case, any width). */
+/** Refuses a name a reader would take for a built-in role's, or for another custom role's here (names.ts `lookalikeKey`: any case, width or accent, and look-alike letters). */
 function checkRoleNameFree(roles: readonly CustomRole[], name: string, exceptId: string | null): void {
-  const key = nameKey(name);
-  const builtIn = ACCOUNT_ROLES.find((role) => nameKey(ROLE_NAMES[role]) === key);
+  const key = lookalikeKey(name);
+  const builtIn = ACCOUNT_ROLES.find((role) => lookalikeKey(ROLE_NAMES[role]) === key);
 
   if (builtIn) throw new GalleyError("conflict", `${ROLE_NAMES[builtIn]} is a built-in role. Give the custom role another name.`);
-  const taken = roles.find((role) => role.id !== exceptId && nameKey(role.name) === key);
+  const taken = roles.find((role) => role.id !== exceptId && lookalikeKey(role.name) === key);
 
   if (taken) throw new GalleyError("conflict", `There's a role called “${taken.name}” here already. Give this one another name.`);
 }

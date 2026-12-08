@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Collection } from "@galley/core/types";
-import { DEFAULT_SIDEBAR, SIDEBAR_LIMITS, type SidebarPreference } from "@galley/core/install/accounts";
+import { DEFAULT_SIDEBAR, SIDEBAR_KEY, SIDEBAR_LIMITS, collectionRowKey, readSidebarPreference, type SidebarPreference } from "@galley/core/install/accounts";
 import { siteScreens } from "../../src/app/nav";
 import { BUILT_IN_VIEWS, arrange, chooseView, deleteView, dropRow, hideRow, layoutOf, moveRow, saveView, showRow, sidebarRows, type Row } from "../../src/app/views";
 
@@ -44,8 +44,22 @@ describe("arranging the sidebar", () => {
   it("lays a site's rows out as the sidebar does: collections of entries, then Media and Forms, then the other collections", () => {
     const collection = (id: string, kind: "entries" | "data") => ({ id, kind }) as Collection;
     const site = sidebarRows(siteScreens(() => true, false), [collection("posts", "entries"), collection("nav", "data"), collection("pages", "entries")]);
-    expect(site.filter((row) => row.group === "content").map((row) => row.key)).toEqual(["c:posts", "c:pages", "media", "forms", "c:nav"]);
+    expect(site.filter((row) => row.group === "content").map((row) => row.key)).toEqual([collectionRowKey("posts"), collectionRowKey("pages"), "media", "forms", collectionRowKey("nav")]);
     expect(site.some((row) => row.key === "inbox")).toBe(false);
+  });
+
+  it("gives a collection with any name a key the server takes, so moving and hiding it is kept as made", () => {
+    const collection = (id: string, kind: "entries" | "data") => ({ id, kind }) as Collection;
+    const site = sidebarRows(siteScreens(() => true, false), [collection("case studies", "entries"), collection("café", "entries"), collection("Ünïcode/ünd:mehr", "data"), collection("half\uD800", "data")]);
+    const content = site.filter((row) => row.group === "content").map((row) => row.key);
+    let preference: SidebarPreference = DEFAULT_SIDEBAR;
+    preference = moveRow(preference, site, content[0]!, 1);
+    preference = dropRow(preference, site, content.at(-1)!, content[0]!);
+    preference = hideRow(preference, content[1]!);
+
+    expect(new Set(content).size).toBe(content.length);
+    expect([...preference.custom.order, ...preference.custom.hidden].every((key) => SIDEBAR_KEY.test(key))).toBe(true);
+    expect(readSidebarPreference(preference)).toEqual(preference);
   });
 });
 
@@ -86,6 +100,20 @@ describe("the views", () => {
     for (let index = 0; index < SIDEBAR_LIMITS.views; index++) preference = saveView(preference, `View ${index}`);
     expect(saveView(preference, "One more")).toBe(preference);
     expect(saveView(preference, "view 3").saved).toHaveLength(SIDEBAR_LIMITS.views);
+  });
+
+  it("save nothing when the preference would be too large to send", () => {
+    const keys = Array.from({ length: SIDEBAR_LIMITS.keys }, (_, at) => collectionRowKey(`collection ${at}`));
+    let preference = custom(keys, keys);
+    for (let index = 0; index < SIDEBAR_LIMITS.views; index++) {
+      const next = saveView(chooseView(preference, { kind: "custom" }), `View ${index}`);
+      if (next.saved.length === preference.saved.length) break;
+      preference = next;
+    }
+    const full = chooseView(preference, { kind: "custom" });
+    expect(preference.saved.length).toBeLessThan(SIDEBAR_LIMITS.views);
+    expect(saveView(full, "One more")).toBe(full);
+    expect(JSON.stringify(preference).length).toBeLessThanOrEqual(SIDEBAR_LIMITS.size);
   });
 
   it("delete a saved view, and one showing leaves its layout as the person's own", () => {
@@ -141,6 +169,15 @@ describe("moving and hiding rows", () => {
     }
     expect(content(moveRow(start, siteB, "c:docs", 1), siteB)).toEqual(["media", "c:docs", "forms"]);
     expect(content(dropRow(start, siteB, "c:docs", null), siteB)).toEqual(["media", "forms", "c:docs"]);
+  });
+
+  it("keeps the order within its limit, letting other sites' keys go first", () => {
+    const others = Array.from({ length: SIDEBAR_LIMITS.keys }, (_, at) => collectionRowKey(`another site's ${at}`));
+    const moved = moveRow(custom(others), rows, "media", -1);
+
+    expect(moved.custom.order.length).toBeLessThanOrEqual(SIDEBAR_LIMITS.keys);
+    expect(content(moved)).toEqual(["media", "c:posts", "forms", "c:pages"]);
+    expect(moved.custom.order.slice(-3)).toEqual(others.slice(-3));
   });
 
   it("drops a row before another in its group, or at the group's end; a drop in another group changes nothing", () => {

@@ -6,7 +6,7 @@
  * and without signing in again; and a person's sidebar is theirs alone.
  */
 import { afterAll, describe, expect, it } from "vitest";
-import { CUSTOM_ROLE_GONE, type AccountSession, type CustomRole, type People } from "@galley/core/install";
+import { collectionRowKey, CUSTOM_ROLE_GONE, readSidebarPreference, type AccountSession, type CustomRole, type People, type SidebarPreference } from "@galley/core/install";
 import type { MetaInfo } from "@galley/core/types";
 import { ROLE_REFUSAL } from "../src/app";
 import { call, EDITOR, sandbox, startHosted, type Started } from "./hosted-helpers";
@@ -185,8 +185,10 @@ describe("a person's own sidebar", () => {
   it("is kept with PATCH /api/account, comes back in meta, is strict at every level, cleared by null, and never in People", async () => {
     const { port, owner, join } = await withOwner();
     const ed = await join("ed@example.com", { role: "editor" }, "Ed Editor");
-    const sidebar = { showing: { kind: "saved", name: "Mine" }, custom: { order: ["brand", "c:posts"], hidden: ["scripts"] }, saved: [{ name: "Mine", order: ["media"], hidden: [] }] };
+    const sidebar: SidebarPreference = { showing: { kind: "saved", name: "Mine" }, custom: { order: ["brand", collectionRowKey("case studies")], hidden: ["scripts"] }, saved: [{ name: "Mine", order: ["media"], hidden: [] }] };
     const saved = await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar } });
+    const keys = Array.from({ length: 100 }, (_, at) => collectionRowKey(`collection ${at}`));
+    const oversized: SidebarPreference = { ...sidebar, saved: Array.from({ length: 10 }, (_, at) => ({ name: `View ${at}`, order: keys, hidden: keys })) };
 
     expect(saved.status, saved.text).toBe(200);
     expect(saved.body.sidebar).toEqual(sidebar);
@@ -199,11 +201,17 @@ describe("a person's own sidebar", () => {
       { ...sidebar, saved: [{ ...sidebar.saved[0], pinned: true }] },
       { ...sidebar, custom: { order: ["NOT A KEY"], hidden: [] } },
       { ...sidebar, extra: 1 },
-      { ...sidebar, saved: Array.from({ length: 10 }, (_, index) => ({ name: `View ${index}`, order: Array.from({ length: 100 }, (_, key) => `c:collection-${key}`), hidden: [] })) },
+      { ...sidebar, saved: [{ name: "A\u202EB", order: [], hidden: [] }] },
+      { ...sidebar, saved: [{ name: "Nul\u0000", order: [], hidden: [] }] },
+      { ...sidebar, custom: { order: ["c:case studies"], hidden: [] } },
+      oversized,
     ]) {
       expect((await call(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar: wrong } })).status, JSON.stringify(wrong)).toBe(400);
     }
     expect((await meta(port, ed.cookie)).sidebar).toEqual(sidebar);
+    const fitted = readSidebarPreference(oversized);
+    expect((await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar: fitted } })).body.sidebar).toEqual(fitted);
+    expect((await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar } })).body.sidebar).toEqual(sidebar);
     expect((await call(port, "GET", "/api/people", { cookie: owner })).text).not.toContain("sidebar");
     expect((await call<AccountSession>(port, "PATCH", "/api/account", { cookie: ed.cookie, body: { sidebar: null } })).body.sidebar).toBeNull();
     expect((await meta(port, ed.cookie)).sidebar).toBeNull();

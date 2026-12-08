@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join as joinPath } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
-import { CUSTOM_ROLE_LIMITS, DEFAULT_SIDEBAR, type AccountRole, type SidebarPreference } from "../../src/install/accounts";
+import { CUSTOM_ROLE_LIMITS, DEFAULT_SIDEBAR, collectionRowKey, readSidebarPreference, type AccountRole, type SidebarPreference } from "../../src/install/accounts";
 import { ASK_ANOTHER_OWNER, createPeople, CUSTOM_ROLE_GONE, LAST_OWNER, PROVIDER_GIVES_ROLE, TOKEN_ONLY_SWITCHES_OFF, type PeopleOptions } from "../../src/install/people";
 import { openInstallState, STATE_FILE } from "../../src/install/state";
 import { tempDir } from "./helpers";
@@ -74,6 +74,22 @@ describe("making a custom role", () => {
     for (let at = people.roles().length; at < CUSTOM_ROLE_LIMITS.roles; at += 1) await people.createRole({ name: `Role ${at}`, base: "contributor", screens: [] });
     expect(await refusal(people.createRole({ name: "One too many", base: "contributor", screens: [] }))).toMatchObject({ code: "conflict" });
     expect(people.roles()).toHaveLength(CUSTOM_ROLE_LIMITS.roles);
+  });
+
+  it("refuses a name that passes for a built-in role's or another's (accents, Greek and Cyrillic look-alikes), and one holding controls, half a surrogate pair or a direction override; keeps it composed", async () => {
+    const { people } = await withOwner();
+
+    for (const name of ["\u039Fwner", "O\u0301wner", "\u0415ditor", "C\u043Entributor"]) {
+      expect(await refusal(people.createRole({ name, base: "editor", screens: [] })), name).toMatchObject({ code: "conflict" });
+    }
+    for (const name of ["Wri\uD800ter", "Wri\u202Eter", "Writer\u0000", "Wri\u2066ter"]) {
+      expect(await refusal(people.createRole({ name, base: "editor", screens: [] })), JSON.stringify(name)).toMatchObject({ code: "invalid", message: "A role's name can't hold control characters, or ones that change the direction of the text." });
+    }
+    expect((await people.createRole({ name: "Cafe\u0301s", base: "editor", screens: [] })).name).toBe("Caf\u00E9s");
+    for (const name of ["Cafes", "\u0421af\u00E9s", "CAF\u00C9S"]) {
+      expect(await refusal(people.createRole({ name, base: "editor", screens: [] })), name).toMatchObject({ code: "conflict" });
+    }
+    expect(people.roles().map((role) => role.name)).toEqual(["Caf\u00E9s"]);
   });
 });
 
@@ -273,16 +289,36 @@ describe("what a person is shown", () => {
   it("their own sidebar: kept as far as it reads, cleared by null, and never in the list or anyone else's session", async () => {
     const { home, people, owner, join } = await withOwner();
     const ed = await join("ed@example.com", { role: "editor" }, "Ed");
-    const mine: SidebarPreference = { showing: { kind: "saved", name: "Mine" }, custom: { order: ["brand", "c:posts"], hidden: ["scripts"] }, saved: [{ name: "Mine", order: ["media"], hidden: [] }] };
+    const mine: SidebarPreference = { showing: { kind: "saved", name: "Mine" }, custom: { order: ["brand", collectionRowKey("posts")], hidden: ["scripts"] }, saved: [{ name: "Mine", order: ["media"], hidden: [] }] };
 
     expect(people.session(ed.id)?.sidebar).toBeNull();
-    await people.updateProfile(ed.id, { sidebar: { ...mine, custom: { order: ["brand", "brand", "c:posts"], hidden: ["scripts"] } } });
+    await people.updateProfile(ed.id, { sidebar: { ...mine, custom: { order: ["brand", "brand", collectionRowKey("posts")], hidden: ["scripts"] } } });
     expect(people.session(ed.id)?.sidebar).toEqual(mine);
     expect(people.session(owner.id)?.sidebar).toBeNull();
     expect(JSON.stringify(people.list())).not.toContain("sidebar");
     expect(createPeople(await openInstallState(home)).session(ed.id)?.sidebar).toEqual(mine);
     await people.updateProfile(ed.id, { sidebar: null });
     expect(people.session(ed.id)?.sidebar).toBeNull();
+  });
+
+  it("keeps a saved view's name composed and readable: one holding controls or a direction override is dropped, and the same name in another form is one view", () => {
+    const view = (name: string) => ({ name, order: [], hidden: [] });
+    const read = readSidebarPreference({ ...DEFAULT_SIDEBAR, saved: [view("Cafe\u0301"), view("CAF\u00C9"), view("A\u202EB"), view("Nul\u0000"), view("Half\uD800"), view("Mine")] });
+
+    expect(read.saved.map((saved) => saved.name)).toEqual(["Caf\u00E9", "Mine"]);
+  });
+
+  it("is never larger than the server takes: the last saved views go first, and keys are short whatever a collection is called", () => {
+    const keys = Array.from({ length: 100 }, (_, at) => collectionRowKey(`a collection called ${"x".repeat(at)} café`));
+    const big: SidebarPreference = { showing: { kind: "saved", name: "View 9" }, custom: { order: keys, hidden: keys }, saved: Array.from({ length: 10 }, (_, at) => ({ name: `View ${at}`, order: keys, hidden: keys })) };
+    const read = readSidebarPreference(big);
+
+    expect(keys.every((key) => /^c:[0-9a-f]{8}$/.test(key))).toBe(true);
+    expect(JSON.stringify(read).length).toBeLessThanOrEqual(16_000);
+    expect(read.custom).toEqual(big.custom);
+    expect(read.saved.map((saved) => saved.name)).toEqual(big.saved.slice(0, read.saved.length).map((saved) => saved.name));
+    expect(read.showing).toEqual(DEFAULT_SIDEBAR.showing);
+    expect(readSidebarPreference(read)).toEqual(read);
   });
 });
 

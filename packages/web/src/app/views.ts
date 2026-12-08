@@ -11,7 +11,7 @@
  */
 import { useCallback } from "react";
 import type { Collection } from "@galley/core/types";
-import { DEFAULT_SIDEBAR, SIDEBAR_LIMITS, sidebarViewName, type SidebarLayout, type SidebarPreference, type SidebarShowing } from "@galley/core/install/accounts";
+import { DEFAULT_SIDEBAR, SIDEBAR_LIMITS, collectionRowKey, readSidebarPreference, sameViewName, sidebarViewName, type SidebarLayout, type SidebarPreference, type SidebarShowing } from "@galley/core/install/accounts";
 import { api, errorShape } from "@/lib/api";
 import { coalesce } from "@/lib/coalesce";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
@@ -27,7 +27,7 @@ const ROW_GROUPS: readonly RowGroup[] = ["top", "content", "site", "settings"];
 
 /** A row a person can move and hide. Search, Site home and Proof are fixed, never rows. */
 export interface Row {
-  /** A screen's id, or `c:<collection id>`. */
+  /** A screen's id, or a collection's `collectionRowKey`. */
   key: string;
   group: RowGroup;
 }
@@ -59,7 +59,7 @@ const SCREEN_ROWS: readonly string[] = SITE_SCREENS.filter((screen) => screen.pl
 export function sidebarRows(screens: readonly SiteScreen[], collections: readonly Collection[]): SidebarRow[] {
   const screenRows = (group: RowGroup): SidebarRow[] => screens.filter((screen) => screen.place === group).map((screen) => ({ key: screen.id, group, screen }));
   const collectionRows = (entries: boolean): SidebarRow[] =>
-    collections.filter((collection) => (collection.kind === "entries") === entries).map((collection) => ({ key: `c:${collection.id}`, group: "content", collection }));
+    collections.filter((collection) => (collection.kind === "entries") === entries).map((collection) => ({ key: collectionRowKey(collection.id), group: "content", collection }));
   return [...screenRows("top"), ...collectionRows(true), ...screenRows("content"), ...collectionRows(false), ...screenRows("site"), ...screenRows("settings")];
 }
 
@@ -126,8 +126,8 @@ function edit(preference: SidebarPreference, change: (layout: SidebarLayout) => 
  * so keys these rows don't include (another site's collections, a screen
  * this person doesn't have) keep their places among everything else.
  */
-function naming(order: readonly string[], group: readonly Row[]): string[] {
-  const next = [...order];
+function naming(order: readonly string[], group: readonly Row[], rows: readonly Row[]): string[] {
+  const next = withRoom(order, rows, group.length);
   group.forEach((row, index) => {
     if (next.includes(row.key)) return;
     const before = group
@@ -139,6 +139,21 @@ function naming(order: readonly string[], group: readonly Row[]): string[] {
   return next;
 }
 
+/**
+ * `order` with room for `wanted` more keys within SIDEBAR_LIMITS.keys: keys
+ * none of `rows` has (other sites' collections, in this browser) go first,
+ * the earliest first.
+ */
+function withRoom(order: readonly string[], rows: readonly Row[], wanted: number): string[] {
+  const mine = new Set(rows.map((row) => row.key));
+  let over = order.length + wanted - SIDEBAR_LIMITS.keys;
+  return order.filter((key) => {
+    if (over <= 0 || mine.has(key)) return true;
+    over -= 1;
+    return false;
+  });
+}
+
 /** Moves a row past the nearest shown row above (-1) or below (1) it in its group; at the group's end, nothing changes. Only the two rows change places. */
 export function moveRow(preference: SidebarPreference, rows: readonly Row[], key: string, by: -1 | 1): SidebarPreference {
   return edit(preference, (layout) => {
@@ -148,7 +163,7 @@ export function moveRow(preference: SidebarPreference, rows: readonly Row[], key
     const shown = group.filter((candidate) => !layout.hidden.includes(candidate.key));
     const past = shown[shown.indexOf(row) + by];
     if (!past) return null;
-    const order = naming(layout.order, group);
+    const order = naming(layout.order, group, rows);
     const [at, other] = [order.indexOf(row.key), order.indexOf(past.key)];
     order[at] = past.key;
     order[other] = row.key;
@@ -165,7 +180,7 @@ export function dropRow(preference: SidebarPreference, rows: readonly Row[], key
     const group = ordered(inGroup(rows, row.group), layout.order);
     const at = group.indexOf(row);
     if (target ? group[at + 1] === target : at === group.length - 1) return null;
-    const order = naming(layout.order, group).filter((candidate) => candidate !== key);
+    const order = naming(layout.order, group, rows).filter((candidate) => candidate !== key);
     const last = group.filter((candidate) => candidate !== row).at(-1);
     order.splice(target ? order.indexOf(target.key) : last ? order.indexOf(last.key) + 1 : order.length, 0, key);
     return { order, hidden: layout.hidden };
@@ -192,14 +207,14 @@ export function hasCustom(preference: SidebarPreference): boolean {
 
 /** The saved view with this name, whatever its case. */
 export function savedNamed(preference: SidebarPreference, name: string): SidebarPreference["saved"][number] | undefined {
-  const lower = name.toLowerCase();
-  return preference.saved.find((view) => view.name.toLowerCase() === lower);
+  return preference.saved.find((view) => sameViewName(view.name, name));
 }
 
 /**
  * Saves the layout showing under `name` (tidied) and shows it; a view of the
  * same name, whatever its case, is replaced. Nothing changes for a name that
- * doesn't read, or a new one past the limit.
+ * doesn't read, or when there's no room: past the limit of views, or of the
+ * preference's size.
  */
 export function saveView(preference: SidebarPreference, raw: string): SidebarPreference {
   const name = sidebarViewName(raw);
@@ -209,7 +224,8 @@ export function saveView(preference: SidebarPreference, raw: string): SidebarPre
   const { order, hidden } = layoutOf(preference);
   const view = { name, order, hidden };
   const saved = same ? preference.saved.map((candidate) => (candidate === same ? view : candidate)) : [...preference.saved, view];
-  return { ...preference, saved, showing: { kind: "saved", name } };
+  const next: SidebarPreference = { ...preference, saved, showing: { kind: "saved", name } };
+  return JSON.stringify(next).length <= SIDEBAR_LIMITS.size ? next : preference;
 }
 
 /** Deletes a saved view. When it is showing, its layout becomes the person's own, so nothing moves. */
@@ -249,7 +265,9 @@ export function useSidebarPreference(): readonly [SidebarPreference, (next: Side
     return account ? (account.sidebar ?? DEFAULT_SIDEBAR) : null;
   });
   const local = useUi((s) => s.sidebar);
-  const save = useCallback((next: SidebarPreference) => {
+  const save = useCallback((wanted: SidebarPreference) => {
+    // Held to the limits the server checks, so what is sent is never refused for its size or shape.
+    const next = readSidebarPreference(wanted);
     if (accountOf(useMeta.getState().meta)) {
       useMeta.setState((state) => (state.meta?.account ? { meta: { ...state.meta, account: { ...state.meta.account, sidebar: next } } } : state));
       void sendToAccount();

@@ -31,6 +31,7 @@ import {
   SCREEN_ID,
   SIDEBAR_KEY,
   SIDEBAR_LIMITS,
+  sidebarViewName,
   WRONG_CURRENT_PASSWORD,
   roleMay,
   signsInWithPassword,
@@ -122,15 +123,19 @@ const customRoleId = z.string().regex(ID, "it isn't a role's id");
 const screens = z.array(z.string().regex(SCREEN_ID, "it isn't a screen's id")).max(CUSTOM_ROLE_LIMITS.screens);
 const sidebarKeys = z.array(z.string().regex(SIDEBAR_KEY, "it isn't a row of the sidebar")).max(SIDEBAR_LIMITS.keys);
 const sidebarLayout = { order: sidebarKeys, hidden: sidebarKeys };
+const viewName = z
+  .string()
+  .max(200)
+  .refine((value) => sidebarViewName(value) !== null, "a view's name is 1 to 40 characters, with no control characters or ones that change the direction of the text");
 const sidebarBody = z
   .object({
     showing: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("built-in"), id: z.string().regex(SCREEN_ID, "it isn't a sidebar view's id") }).strict(),
-      z.object({ kind: z.literal("saved"), name: z.string().max(200) }).strict(),
+      z.object({ kind: z.literal("saved"), name: viewName }).strict(),
       z.object({ kind: z.literal("custom") }).strict(),
     ]),
     custom: z.object(sidebarLayout).strict(),
-    saved: z.array(z.object({ name: z.string().max(200), ...sidebarLayout }).strict()).max(SIDEBAR_LIMITS.views),
+    saved: z.array(z.object({ name: viewName, ...sidebarLayout }).strict()).max(SIDEBAR_LIMITS.views),
   })
   .strict()
   .refine((value) => JSON.stringify(value).length <= SIDEBAR_LIMITS.size, `keep it under ${SIDEBAR_LIMITS.size} characters`);

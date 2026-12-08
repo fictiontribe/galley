@@ -561,6 +561,7 @@ declare global {
       "cui6n27y": {};
       "cul7hwo6": {};
       "cun6ebjg": { count: number };
+      "cuvao75x": {};
       "cvdenpia": {};
       "cvn0zvm7": {};
       "cvu9hf05": {};
@@ -3434,7 +3435,7 @@ declare global {
       "r2kk271i": {};
       "r2ml4lhn": {};
       "r2n62l0l": {};
-      "r2ow29jq": { max: number };
+      "r2ow29jq": {};
       "r2q3mjfm": {};
       "r2xvil22": {};
       "r32lfa0l": {};
