@@ -155,7 +155,7 @@ describe.runIf(POSIX)("the settings (2 to 9)", () => {
     expect(() => readReach({ ...base, GALLEY_SITE_ACCESS: "deploy-key" }, data)).toThrow(/for access keys over HTTPS/);
     expect(() => readStartingValues({ ...base, GALLEY_SITE_ACCESS: "deploy-key" })).toThrow(/for access keys over HTTPS/);
     expect(() => readReach({ ...base, GALLEY_SITE_REPOSITORY: "git@git.test:example/site.git" }, data)).toThrow(/https:\/\/ address/);
-    expect(readStartingValues(base).values.site).toMatchObject({ access: "token", repository: base.GALLEY_SITE_REPOSITORY, fromCommand: true });
+    expect(readStartingValues(base).values.site).toEqual({ access: "token", repository: base.GALLEY_SITE_REPOSITORY });
     expect(readStartingValues(base).values.site?.token).toBeUndefined();
     // (A site already connected with the deploy key is refused at start: reach-pin.test.ts.)
   });

@@ -23,7 +23,7 @@ export { emailChangedEmail, identityLinkedEmail, invitationEmail, passwordLinkEm
 export { MIGRATIONS, migrate, type Migration, type MigrationContext } from "./migrate";
 export { hashPassword, verifyPassword, passwordProblem, SCRYPT_PARAMS, MAX_INSTALL_PASSWORD_LENGTH } from "./password";
 export { normalizeRepository, redactAddress, deployKeyPage, tokenUserName, type RepositoryAddress } from "./address";
-export { accessEnv, ensureDeployKey, readDeployKey, fingerprintOf, sshCommand, storeAccessToken, keysDir, KEYS_DIR } from "./access";
+export { ensureDeployKey, readDeployKey, fingerprintOf, sshCommand, storeAccessToken, keysDir, KEYS_DIR } from "./access";
 export { createSingleSiteRegistry, isSingleSiteRegistry, oneSiteOnly, ONE_SITE_MESSAGE, type SingleSiteRegistry } from "./single-site";
 export { readStartingValues, APP_SECRET_ENV_NAMES, MIN_SETUP_TOKEN_LENGTH, type StartingSite, type StartingValues, type StartingValuesResult } from "./starting";
 export { createInstall, createInstallRegistry, validFolder, type Install, type InstallOptions, type InstallReach, type StartOptions, type StartResult } from "./install";
