@@ -13,13 +13,14 @@
  * minutes before the expiry it states (an hour at most; five minutes when it
  * states none). One run at a time; a failure is remembered for 10 seconds.
  * Nothing it prints is logged, and every key it gave is cut out of what the
- * editor writes and shows (workspace/key-shapes.ts).
+ * editor writes and shows (workspace/key-shapes.ts). The values of the
+ * variables it is given are cut from its error output.
  */
 import { readSync, openSync, closeSync, constants } from "node:fs";
 import { basename, isAbsolute, resolve } from "node:path";
 import { GalleyError } from "../errors";
 import { runCommand } from "../workspace/exec";
-import { rememberRepositoryKey, setCutValues } from "../workspace/key-shapes";
+import { rememberRepositoryKey } from "../workspace/key-shapes";
 import { checkOwnedPath, insideDataFolder, isRunnableFile, NOT_ON_WINDOWS, realPathNearest } from "./owned-path";
 import { scrubLine } from "./secrets";
 
@@ -481,10 +482,13 @@ export function createTokenSource(options: TokenSourceOptions): TokenSource {
   let leftRunningSaid = false;
   let disposed = false;
 
-  setCutValues("token-command-env", settings.envNames.map((name) => options.handedEnv[name] ?? ""));
+  // The named variables reach this program and nothing else the editor starts, so its error output is the only
+  // place they can come back from. They are cut there whatever they look like, and nowhere else: a profile or
+  // a region cut everywhere would also go from every file name and reply that holds the same word.
+  const namedValues = settings.envNames.map((name) => options.handedEnv[name] ?? "");
 
   const fail = (what: string, stderr = "") => {
-    const tail = stderr ? stderrTail(stderr) : "";
+    const tail = stderr ? stderrTail(stderr, (text) => scrubLine(text, namedValues)) : "";
     const line = `Repository key: ${programName} ${what}${tail ? `; the last line of its error output: ${tail}` : ""}.`;
 
     if (line !== said) options.log(line);

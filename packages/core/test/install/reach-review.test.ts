@@ -12,10 +12,12 @@ import { createEditorCopy, CopyRefusal, sslVerifyOff } from "../../src/install/c
 import { createKeyFolder, inputFolderWithoutKeys, keyFolderBase } from "../../src/install/key-folder";
 import { checkOwnedPath, NOT_ON_WINDOWS } from "../../src/install/owned-path";
 import { readReach } from "../../src/install/reach";
-import { readTokenCommand } from "../../src/install/token-command";
+import { createTokenSource, KEY_UNAVAILABLE, readTokenCommand } from "../../src/install/token-command";
+import { createEventBus } from "../../src/site/events";
+import type { ServerEvent } from "../../src/types";
 import { withoutHiddenVariables } from "../../src/workspace/command";
 import { registerSiteRemote } from "../../src/workspace/git";
-import { forgetCutValues, rememberRepositoryKey } from "../../src/workspace/key-shapes";
+import { cutKeptKeys, forgetCutValues, rememberRepositoryKey } from "../../src/workspace/key-shapes";
 import { createWorkspace } from "../../src/workspace/workspace";
 import { addBareRemote, makeRepo, PUBLISH, WRITABLE } from "../workspace/helpers";
 import { connectSite, editPage, fakeHost, hostedSite, hostRepository, IS_LINUX, mirrorDir, program, reachInstall, safeDir, sh, tempDir, wait } from "./reach-helpers";
@@ -351,6 +353,35 @@ describe.runIf(POSIX)("also", () => {
     for (const file of ["copy.ts", "key-folder.ts", "owned-path.ts", "token-command.ts", "reach.ts", "prepush.ts"]) {
       expect(readFileSync(resolve(REPOSITORY, "packages/core/src/install", file), "utf8"), file).not.toMatch(/\b(rule|section)s? \d+/i);
     }
+  });
+});
+
+describe.runIf(POSIX)("the program's variables are cut from its own error output, not from everything", () => {
+  it("a profile and a region it is given stay in file names and replies; its error output still loses every value", async () => {
+    const vault = "s.vault-credential-value-0069";
+    const log: string[] = [];
+    const source = createTokenSource({
+      settings: { argv: [program(`echo "profile default in eu-west-1 refused ${vault}" >&2\nexit 1`)], envNames: ["AWS_PROFILE", "AWS_REGION", "VAULT_TOKEN"], home: "/nonexistent" },
+      handedEnv: { PATH: process.env.PATH, AWS_PROFILE: "default", AWS_REGION: "eu-west-1", VAULT_TOKEN: vault },
+      dataDir: tempDir("rv-data-"),
+      log: (line) => log.push(line),
+    });
+    const bus = createEventBus();
+    const seen: ServerEvent[] = [];
+    const sent: ServerEvent[] = [
+      { type: "changes.updated", siteId: "site", paths: ["src/layouts/default.astro"], origin: "agent" },
+      { type: "chat.delta", siteId: "site", threadId: "t", messageId: "m", text: "The bucket is in eu-west-1." },
+    ];
+
+    bus.subscribe((event) => seen.push(event));
+    for (const event of sent) bus.emit(event);
+    expect(seen).toEqual(sent);
+    expect(cutKeptKeys("src/layouts/default.astro")).toBe("src/layouts/default.astro");
+    await expect(source.get({ purpose: "fetch", description: { protocol: "https", host: "git.test", path: "o/s.git" } })).rejects.toThrow(KEY_UNAVAILABLE);
+    const said = log.join("\n");
+
+    expect(said).toMatch(/exited with 1; the last line of its error output: profile \[redacted\] in \[redacted\] refused \[redacted\]/);
+    await source.dispose();
   });
 });
 
