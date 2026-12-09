@@ -28,7 +28,7 @@ import { createBucketStore } from "./bucket-store";
 import { inARow, runCheck, settingsFailure, testNameFor } from "./check";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaImagesStatus, MediaMovePlan, MediaMoveRequest, MediaMoveResult, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaStoreLocation, MediaUsage } from "./contract";
 import { createMediaLibrary, type LibraryItem, type MediaLibrary } from "./library";
-import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageConfig, settingsProblems } from "./info";
+import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageConfig, settingsProblems, storeInfoIn } from "./info";
 import { createMediaKeys, KEY_SHAPES, normalizeMediaKey, scrub, type MediaKeys } from "./keys";
 import { createReadLine } from "./read-line";
 import type { Credentials } from "./sigv4";
@@ -58,14 +58,15 @@ const extra: BucketConnector[] = [];
  * A taken id is refused, so a built-in can't be quietly replaced.
  */
 export function registerBucketConnector(connector: BucketConnector): void {
-  if (builtInConnectors().some((known) => known.info.id === connector.info.id) || extra.some((known) => known.info.id === connector.info.id)) {
+  if (BUCKET_CONNECTORS.some((known) => known.id === connector.info.id) || extra.some((known) => known.info.id === connector.info.id)) {
     throw new Error(`A media storage connector called “${connector.info.id}” is already registered.`);
   }
   extra.push(connector);
 }
 
+/** Made again for each answer, so their words are said in the language of whoever asks. */
 function builtInConnectors(): BucketConnector[] {
-  return BUCKET_CONNECTORS.map((info) => ({ info, create: (input) => createBucketStore(input) }));
+  return BUCKET_CONNECTORS.map((info) => ({ info: storeInfoIn(info, speak), create: (input) => createBucketStore(input) }));
 }
 
 /** The most the app shows of a stored file through the server: the library's own upload limit. */
@@ -317,7 +318,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
 
   const service: MediaStorageService = {
     // The buckets, then Cloudflare Images (pictures only, alongside a bucket or the repository).
-    connectors: () => [...all().map((connector) => connector.info), IMAGES_INFO],
+    connectors: () => [...all().map((connector) => connector.info), storeInfoIn(IMAGES_INFO, speak)],
 
     async status(site) {
       const config = await savedConfig(site);
