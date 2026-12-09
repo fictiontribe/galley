@@ -31,9 +31,17 @@ entry says how.
   for it.
 - `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`: a starter's look
   and name from the environment.
+- **Spanish.** The editor's own screens are in Spanish: choose **Español** in
+  the Language setting. The translation was made with AI and reviewed against
+  the English, and corrections from Spanish speakers are welcome. The newest
+  parts (custom roles, the sidebar's views and the command palette) are still
+  in English, so Spanish stays in beta and the editor doesn't pick it from the
+  browser yet.
 
 ### Changed
 
+- The Language setting marks a language that isn't fully translated yet
+  **(beta)**, not **(preview)**, which read like the site's Preview.
 - **The storefront starter (`storefront`) is downloaded each time a site is
   made from it**, as Sarking is, instead of travelling inside `galley-cms`.
   Making a storefront site now needs an internet connection; offline, Galley
