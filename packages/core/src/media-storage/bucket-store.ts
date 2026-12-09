@@ -12,6 +12,7 @@ import { endpointFor, normalizePrefix, pathStyleFor, publicUrlOf, regionFor } fr
 import { createS3Client, S3Error, S3NetworkError, type S3Client } from "./s3";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, type MediaStore, type StoredItem } from "./store";
+import { PRODUCT } from "../brand";
 import { english, say, type Said } from "../messages/said";
 
 export const BUCKET_CONNECTOR_NAMES: Record<string, string> = {
@@ -76,7 +77,8 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
   const folder = prefix || "none";
   // i18n: “Object Read & Write” is Cloudflare's own permission name.
   const r2Fix = say({ id: "yao2bxwt", defaultMessage: "On Cloudflare, give the key “Object Read & Write” on this bucket." });
-  const s3Fix = say({ id: "bjiij1g9", defaultMessage: "Check the user's inline policy is the one Galley shows, with this bucket's name and folder." });
+  // i18n: {product} is the editor's name (Galley).
+  const s3Fix = say({ id: "bjiij1g9", defaultMessage: "Check the user's inline policy is the one {product} shows, with this bucket's name and folder." }, { product: PRODUCT.name });
   const permissionFix: Said =
     config.connector === "r2" ? r2Fix : config.connector === "s3" ? s3Fix : say({ id: "aro4nq7h", defaultMessage: "Give the key permission to list, add, read and delete files in the bucket." });
 
@@ -144,7 +146,8 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
           // i18n: {folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.
           write: say({ id: "dfp4on26", defaultMessage: "{folder, select, none {The key can look in the bucket but isn't allowed to add files.} other {The key can look in the bucket's “{folder}” folder but isn't allowed to add files.}}" }, { folder }),
           read: say({ id: "d494zowd", defaultMessage: "The key can add files but isn't allowed to read them back." }),
-          delete: say({ id: "h0t0cvmw", defaultMessage: "The key isn't allowed to delete files. Galley needs that to remove its test file, and files nobody uses when you ask it to." }),
+          // i18n: {product} is the editor's name (Galley).
+          delete: say({ id: "h0t0cvmw", defaultMessage: "The key isn't allowed to delete files. {product} needs that to remove its test file, and files nobody uses when you ask it to." }, { product: PRODUCT.name }),
         };
         const problem = what[step] ?? say({ id: "ztytcbfi", defaultMessage: "The key isn't allowed to do that." });
 
@@ -307,16 +310,18 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
           return say({ id: "fei7cftx", defaultMessage: "{host} doesn't answer. Check the public address." }, { host });
         case "missing":
           if (r2) return say({ id: "spwiswjm", defaultMessage: "{host} answers, but not with this bucket's files. Check it is the custom domain (or r2.dev address) shown in this bucket's Settings." }, { host });
-          if (prefix) return say({ id: "ekhn8fqw", defaultMessage: "{host} answers, but not with this bucket's files. Check the public address points at this bucket (without the folder: Galley adds it)." }, { host });
+          // i18n: {host} is the public address's hostname; {product} is the editor's name (Galley).
+          if (prefix) return say({ id: "ekhn8fqw", defaultMessage: "{host} answers, but not with this bucket's files. Check the public address points at this bucket (without the folder: {product} adds it)." }, { host, product: PRODUCT.name });
           return say({ id: "jyz5bfpu", defaultMessage: "{host} answers, but not with this bucket's files. Check the public address points at this bucket." }, { host });
         case "refused":
-          // i18n: “Block all public access” is the S3 console's own label.
-          if (config.connector === "s3") return say({ id: "emjo6xpw", defaultMessage: "The bucket turns visitors away. In the S3 console, turn off “Block all public access” for the bucket (and for the account if AWS says so), then add the bucket policy Galley shows." });
+          // i18n: “Block all public access” is the S3 console's own label. {product} is the editor's name (Galley).
+          if (config.connector === "s3") return say({ id: "emjo6xpw", defaultMessage: "The bucket turns visitors away. In the S3 console, turn off “Block all public access” for the bucket (and for the account if AWS says so), then add the bucket policy {product} shows." }, { product: PRODUCT.name });
           // i18n: “Active” and “Allowed” are R2's own words.
           if (r2) return say({ id: "pbpkhff4", defaultMessage: "The address turns visitors away. Check the custom domain is connected to this bucket and “Active”, or that the r2.dev address shows “Allowed”." });
           return say({ id: "lp8wpi08", defaultMessage: "The address turns visitors away. Make the bucket's files readable by anyone." });
         case "different":
-          return say({ id: "bm4a58hk", defaultMessage: "{host} serves something other than the file Galley just stored. Check the public address belongs to this bucket." }, { host });
+          // i18n: {host} is the public address's hostname; {product} is the editor's name (Galley).
+          return say({ id: "bm4a58hk", defaultMessage: "{host} serves something other than the file {product} just stored. Check the public address belongs to this bucket." }, { host, product: PRODUCT.name });
       }
     },
   };

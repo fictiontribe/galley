@@ -34,6 +34,7 @@ import { createReadLine } from "./read-line";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, StoreNameTaken, storePath, trimFound, type MediaStore, type StoredItem } from "./store";
 import { keyUnder } from "./bucket-store";
+import { PRODUCT } from "../brand";
 import { english, mapStrings, say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
 
@@ -252,13 +253,14 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
   function makeStore(config: MediaStorageConfig, credentials: Credentials): MediaStore {
     const connector = connectorFor(config.connector);
 
-    if (!connector) throw new GalleyError("invalid", say({ id: "clza2gcc", defaultMessage: "Galley doesn't know a storage service called “{connector}”." }, { connector: config.connector }));
+    // i18n: {product} is the editor's name (Galley); {connector} is the code name of a storage service the settings ask for, such as “r2”.
+    if (!connector) throw new GalleyError("invalid", say({ id: "clza2gcc", defaultMessage: "{product} doesn't know a storage service called “{connector}”." }, { connector: config.connector, product: PRODUCT.name }));
     return connector.create({ config, credentials, fetch: apiFetch, ...(options.now ? { now: options.now } : {}) });
   }
 
   async function checkWith(site: SiteService, config: MediaStorageConfig, request?: MediaConnectRequest): Promise<MediaCheckResult> {
     if (!connectorFor(config.connector)) {
-      return settingsFailure([{ field: undefined, message: say({ id: "clza2gcc", defaultMessage: "Galley doesn't know a storage service called “{connector}”." }, { connector: config.connector }) }]);
+      return settingsFailure([{ field: undefined, message: say({ id: "clza2gcc", defaultMessage: "{product} doesn't know a storage service called “{connector}”." }, { connector: config.connector, product: PRODUCT.name }) }]);
     }
     const problems = settingsProblems(config, { hosted: Boolean(options.hosted) });
 
@@ -423,7 +425,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       const earlier = await madeRecord(site.id);
 
       // One bucket made per site at a time, so none is ever forgotten while still public.
-      if (earlier) throw new GalleyError("conflict", say({ id: "rwzsw1hc", defaultMessage: "Galley already made “{bucket}” for this site. Use it, or remove it first (it must be empty)." }, { bucket: earlier.bucket }));
+      // i18n: {product} is the editor's name (Galley); {bucket} is the name of the storage bucket it made.
+      if (earlier) throw new GalleyError("conflict", say({ id: "rwzsw1hc", defaultMessage: "{product} already made “{bucket}” for this site. Use it, or remove it first (it must be empty)." }, { bucket: earlier.bucket, product: PRODUCT.name }));
       const account = request.account.trim().toLowerCase();
       const name = request.name.trim();
       const probe = settingsProblems({ connector: "r2", account, bucket: name, publicUrl: "https://example.com" });
@@ -447,7 +450,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       guard("DELETE /api/sites/:siteId/media/storage/made-bucket");
       const created = await madeRecord(site.id);
 
-      if (!created) throw new GalleyError("not-found", say({ id: "kpr4wixv", defaultMessage: "Galley hasn't made a bucket for this site." }));
+      // i18n: {product} is the editor's name (Galley).
+      if (!created) throw new GalleyError("not-found", say({ id: "kpr4wixv", defaultMessage: "{product} hasn't made a bucket for this site." }, { product: PRODUCT.name }));
       if ((await savedConfig(site))?.bucket === created.bucket) throw new GalleyError("conflict", say({ id: "lxp61sax", defaultMessage: "The site still keeps new files in “{bucket}”. Stop using the bucket first." }, { bucket: created.bucket }));
       const token = (await options.settings?.readSecret("cloudflare", { siteId: site.id }).catch(() => null)) ?? null;
 
@@ -1016,7 +1020,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
 
   /** Searching is what keeps a used file from being deleted: without it, nothing is deleted. */
   function requireSearch(site: SiteService): NonNullable<SiteService["grepText"]> {
-    if (!site.grepText) throw new GalleyError("internal", say({ id: "i8pb5ctq", defaultMessage: "This site's files can't be searched, so Galley can't tell which pages use a file. Nothing was deleted." }));
+    // i18n: {product} is the editor's name (Galley).
+    if (!site.grepText) throw new GalleyError("internal", say({ id: "i8pb5ctq", defaultMessage: "This site's files can't be searched, so {product} can't tell which pages use a file. Nothing was deleted." }, { product: PRODUCT.name }));
     return site.grepText.bind(site);
   }
 

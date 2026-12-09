@@ -6,6 +6,7 @@
  * 24 November 2026 (docs/media-storage.md lists the pages).
  */
 // Through the package name: the web's dev server loads this file with Node's own loader, which follows only the package's exports.
+import { PRODUCT } from "@galley/core/brand";
 import { say, type Said } from "@galley/core/messages/said";
 import type { MediaImagesConfig } from "../types";
 import type { MediaStoreInfo } from "./contract";
@@ -104,7 +105,7 @@ export function imagesSettingsProblems(config: MediaImagesConfig, options: { hos
     const problem = deliveryProblem(config.deliveryUrl, Boolean(options.hosted));
 
     if (problem) problems.push({ field: "deliveryUrl", message: problem });
-    else if (new URL(config.deliveryUrl).pathname.replace(/\/+$/, "") !== "") problems.push({ field: "deliveryUrl", message: say({ id: "in6quk3n", defaultMessage: "Give just the domain (https://www.example.com): Galley adds /cdn-cgi/imagedelivery/." }) });
+    else if (new URL(config.deliveryUrl).pathname.replace(/\/+$/, "") !== "") problems.push({ field: "deliveryUrl", message: /* i18n: {product} is the editor's name (Galley). */ say({ id: "in6quk3n", defaultMessage: "Give just the domain (https://www.example.com): {product} adds /cdn-cgi/imagedelivery/." }, { product: PRODUCT.name }) });
   }
   return problems;
 }
