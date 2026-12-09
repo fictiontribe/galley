@@ -14,9 +14,9 @@ import { tidyName } from "../install/names";
 import type { Effort, SecretName, SecretStatus, Settings, SettingsPatch, SettingsService, UsageSummary } from "../types";
 import { rememberSecret } from "./errors";
 import { builtinImageHandles } from "../plugins/defaults";
-import { keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
+import { keyCode, keyConfigured, providerInfo, type ImageProviderSource } from "./images/providers";
 import { DEFAULT_MODEL, MODELS, isKnownModel } from "./models";
-import { createFileSecretStore, envSecret, normalizeSecret, statusFor, type SecretStore } from "./secrets";
+import { createFileSecretStore, envSecret, normalizeSecret, SECRET_ENV, statusFor, type SecretStore } from "./secrets";
 import { appendUsage, readUsage, summarizeUsage, type UsageLine } from "./usage";
 import type { PreviewPolicySettings, SiteUsageTotals } from "../types";
 import { currentSiteId, isSiteId } from "../site/scope";
@@ -222,7 +222,10 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     }
     // Choosing a service before its key is there would show it as selected while generation is refused.
     if (handle?.key && !(await keyConfigured(handle, async (secret) => (await secretStatus(secret)).configured))) {
-      throw new GalleyError("invalid", say({ id: "uvzui3ni", defaultMessage: "Add {phrase} first, then choose {label}." }, { phrase: handle.key.phrase, label: handle.label }), provider!);
+      /* i18n: Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and
+         google are the app's own; other is a plugin's, and {phrase} is then its name as the plugin writes it, with
+         “a” or “an” before it. {label} is the image service's name, such as OpenAI. */
+      throw new GalleyError("invalid", say({ id: "uvzui3ni", defaultMessage: "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} other {Add {phrase} first, then choose {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase, label: handle.label }), provider!);
     }
     if (patch.images?.model !== undefined && patch.images.model !== null) {
       const models = handle ? await handle.models() : null;
@@ -332,7 +335,11 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
       if (envSecret(env, name)) {
         throw new GalleyError(
           "invalid",
-          say({ id: "ktmxyjlw", defaultMessage: "This key is set by the environment the app was started from ({value1}), so it can't be changed here. Change it there and restart the app." }, { value1: SECRET_ENV_HINT[name] })
+          /* i18n: Said when someone pastes a key in Settings that the app's environment already sets. {variable} and
+             {alternative} are names of environment variables (settings given when the app starts), such as
+             OPENAI_API_KEY: keep them as written. {names} is one when one variable sets this key, two when either
+             of two does. */
+          say({ id: "ktmxyjlw", defaultMessage: "{names, select, one {This key is set by the environment the app was started from ({variable}), so it can't be changed here. Change it there and restart the app.} other {This key is set by the environment the app was started from ({variable} or {alternative}), so it can't be changed here. Change it there and restart the app.}}" }, envVariables(name))
         );
       }
       if (value === null) {
@@ -445,16 +452,12 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
   };
 }
 
-const SECRET_ENV_HINT: Record<SecretName, string> = {
-  anthropic: "ANTHROPIC_API_KEY",
-  openai: "OPENAI_API_KEY",
-  google: "GEMINI_API_KEY or GOOGLE_API_KEY",
-  cloudflare: "CLOUDFLARE_API_TOKEN",
-  vercel: "VERCEL_TOKEN",
-  fly: "FLY_API_TOKEN",
-  gcp: "GOOGLE_APPLICATION_CREDENTIALS_JSON",
-  search_data: "GALLEY_SEARCH_DATA_KEY or SEARCH_DATA_API_KEY",
-};
+/** The environment variables that set `name`, for ktmxyjlw: one, or the first two (no key has more). */
+function envVariables(name: SecretName): { names: "one" | "two"; variable: string; alternative: string } {
+  const [variable = "", alternative] = SECRET_ENV[name];
+
+  return alternative ? { names: "two", variable, alternative } : { names: "one", variable, alternative: "" };
+}
 
 function definedOnly<T extends object>(value: T | undefined): Partial<T> {
   if (!value) return {};

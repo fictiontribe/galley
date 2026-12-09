@@ -32,9 +32,14 @@ export interface ImageProviderHandle {
 
 export type ImageProviderSource = () => readonly ImageProviderHandle[];
 
-/** "OpenAI API key" → "an OpenAI API key". */
+/** "OpenAI API key" → "an OpenAI API key": a plugin's key as its label names it, for the `other` branch of the messages below. */
 export function withArticle(label: string): string {
   return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
+}
+
+/** The app's own key a provider needs, as the "Add … key" messages select on it: openai, google, or other (a plugin's, said as its `phrase`). */
+export function keyCode(key: NonNullable<ProviderKey>): string {
+  return key.kind === "builtin" ? key.secret : "other";
 }
 
 /** Whether a provider's key is there, through whichever path holds it. */

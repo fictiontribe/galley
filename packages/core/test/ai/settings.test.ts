@@ -71,6 +71,7 @@ describe("settings", () => {
     await expect(settings.update({ author: { email: "not an email" } })).rejects.toMatchObject({ code: "invalid" });
     await expect(settings.update({ images: { provider: "nope" } })).rejects.toMatchObject({ code: "invalid" });
     await expect(settings.update({ images: { provider: "openai" } })).rejects.toMatchObject({ code: "invalid", message: expect.stringContaining("API key first") });
+    await expect(settings.update({ images: { provider: "google" } })).rejects.toMatchObject({ code: "invalid", message: "Add a Google AI API key first, then choose Google (Nano Banana)." });
     await settings.setSecret("openai", "sk-proj-0123456789abcdefghijklmnop");
     await settings.setSecret("google", "AIzaSyD-abcdefghijklmnopqrstuvwxyz01234");
     await settings.update({ images: { provider: "openai", model: "gpt-image-2" } });
@@ -107,7 +108,11 @@ describe("secrets", () => {
     expect(await settings.readSecret("anthropic")).toBe(ANTHROPIC);
     await expect(settings.setSecret("anthropic", "sk-ant-api03-another-key-0000000000000000")).rejects.toMatchObject({
       code: "invalid",
-      message: expect.stringContaining("environment"),
+      message: "This key is set by the environment the app was started from (ANTHROPIC_API_KEY), so it can't be changed here. Change it there and restart the app.",
+    });
+    await expect(settings.setSecret("google", "AIzaSyD-abcdefghijklmnopqrstuvwxyz99999")).rejects.toMatchObject({
+      code: "invalid",
+      message: "This key is set by the environment the app was started from (GEMINI_API_KEY or GOOGLE_API_KEY), so it can't be changed here. Change it there and restart the app.",
     });
   });
 
