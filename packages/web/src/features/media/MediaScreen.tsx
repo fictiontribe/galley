@@ -6,6 +6,7 @@ import type { MediaItem } from "@galley/core/types";
 import "@/styles/media.css";
 import { useTopBar } from "@/app/chrome";
 import { api, errorShape } from "@/lib/api";
+import { commaList } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
@@ -64,7 +65,7 @@ export function MediaScreen() {
         body: intl.formatMessage(
           // i18n: Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.
           { id: "d3cnqnm2", defaultMessage: "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first." },
-          { pages: intl.formatList(pages, { style: "narrow" }), count: pages.length },
+          { pages: commaList(pages), count: pages.length },
         ),
       });
       return;

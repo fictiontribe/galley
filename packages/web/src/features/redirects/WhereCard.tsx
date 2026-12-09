@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import type { CloudflareRecord, RedirectHostId, RedirectsOverview } from "@galley/core/redirects-info";
 import { HOST_INFO } from "@galley/core/redirects-info";
 import { api, errorShape, rawFileUrl } from "@/lib/api";
-import { relativeTime, saidAsDate } from "@/lib/format";
+import { commaList, relativeTime, saidAsDate } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ConfirmDialog, Dialog, Icon, ProofMark, buttonClass, cx } from "@/ui";
@@ -256,7 +256,7 @@ function DerivedState({ siteId, overview, onImport }: { siteId: string; overview
 function CloudflareLast({ last }: { last: CloudflareRecord }) {
   const intl = useIntl();
   const time = relativeTime(last.appliedAt);
-  const values = { count: last.items, hostnames: intl.formatList(last.hostnames, { style: "narrow" }) };
+  const values = { count: last.items, hostnames: commaList(last.hostnames) };
 
   if (saidAsDate(last.appliedAt)) {
     return last.who

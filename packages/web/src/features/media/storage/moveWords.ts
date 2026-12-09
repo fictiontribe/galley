@@ -6,7 +6,7 @@
  */
 import { PRODUCT } from "@galley/core/brand";
 import type { MediaMovePlan, MediaMoveResult } from "@galley/core/media-storage/contract";
-import { bytes, joinClauses, sentences } from "@/lib/format";
+import { bytes, commaList, joinClauses, sentences } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 /** The heading over how a move ended. */
@@ -40,11 +40,11 @@ export function stayedLabel(result: Pick<MediaMoveResult, "stayedFiles">): strin
 function someOf(paths: string[], most = 5): string {
   const intl = currentIntl();
 
-  if (paths.length <= most) return intl.formatList(paths, { style: "narrow" });
+  if (paths.length <= most) return commaList(paths);
   return intl.formatMessage(
     // i18n: A list of file paths cut short: {paths} is the first few, joined with commas; {count} is how many more there are.
     { id: "dora34j2", defaultMessage: "{paths} and {count, plural, one {# more} other {# more}}" },
-    { paths: intl.formatList(paths.slice(0, most), { style: "narrow" }), count: paths.length - most },
+    { paths: commaList(paths.slice(0, most)), count: paths.length - most },
   );
 }
 
@@ -71,7 +71,7 @@ export function stayedLine(item: MediaMoveResult["stayed"][number], readBy?: Med
   return intl.formatMessage(
     // i18n: One line in the list of files a move left in the repository. {path} is the file; {pages} is a comma list of the files that still use it.
     { id: "wl8rs0ld", defaultMessage: "{path}: still used by {pages}" },
-    { path: item.path, pages: intl.formatList(item.pages.map((path) => withReaders(path, readBy)), { style: "narrow" }) },
+    { path: item.path, pages: commaList(item.pages.map((path) => withReaders(path, readBy))) },
   );
 }
 

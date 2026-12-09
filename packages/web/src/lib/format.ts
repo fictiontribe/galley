@@ -225,6 +225,14 @@ export function sentences(parts: readonly string[]): string {
 }
 
 /**
+ * A list with no "and", as English always wrote it in code ("a, b, c"), and as another language writes such a list
+ * ("a、b、c"). English keeps its plain commas under every regional form (Intl's en-IN would add "and").
+ */
+export function commaList(items: string[]): string {
+  return inEnglish() ? items.join(", ") : currentIntl().formatList(items, { style: "narrow" });
+}
+
+/**
  * Items that may hold commas of their own, such as files with their reasons: English parts them with semicolons
  * ("a.png (too large, over 25 MB); b.png (not found)"), another language as it writes a list ("a.png（…）、b.png（…）").
  */

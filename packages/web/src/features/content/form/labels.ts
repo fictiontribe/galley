@@ -3,7 +3,7 @@
  * using the site's own labels and section types.
  */
 import type { Field, FieldPath, JsonValue } from "@galley/core/types";
-import { quoted } from "@/lib/format";
+import { commaList, quoted } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 import { applyOpsLocal, type DataOp } from "./ops";
 import { getAt, type JsonObject } from "./paths";
@@ -55,7 +55,7 @@ export function previewValue(value: JsonValue | undefined): string {
   if (typeof value === "number") return currentIntl().formatNumber(value, { useGrouping: false, maximumFractionDigits: 20 });
   if (Array.isArray(value))
     return value.every((item) => typeof item === "string")
-      ? currentIntl().formatList(value, { style: "narrow" })
+      ? commaList(value)
       : /* i18n: In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has. */ currentIntl().formatMessage({ id: "wacidki7", defaultMessage: "{count, plural, other {# items}}" }, { count: value.length });
   // i18n: In the list of edits that weren't saved, beside a group of fields the person changed.
   return currentIntl().formatMessage({ id: "y5nrej6b", defaultMessage: "a group of fields" });

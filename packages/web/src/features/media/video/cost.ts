@@ -6,7 +6,7 @@
  */
 import type { ImageProviderInfo, VideoProviderInfo } from "@galley/core/types";
 import { creditRange, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
-import { money } from "@/lib/format";
+import { commaList, money } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 export type VideoModel = VideoProviderInfo["models"][number];
@@ -147,7 +147,7 @@ export function choices<T>(list: readonly T[] | undefined): T[] {
 export function modelFacts(model: VideoModel): string {
   const intl = currentIntl();
   const parts: string[] = [];
-  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: intl.formatList(model.durations.map((seconds) => intl.formatNumber(seconds)), { style: "narrow" }) }));
+  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: commaList(model.durations.map((seconds) => intl.formatNumber(seconds))) }));
   if (model.resolutions?.length) parts.push(model.resolutions.join(" / "));
   if (model.supportsFirstFrame) parts.push(/* i18n: Part of the line under the video model menu: the model can begin the video on a chosen picture. Short. */ intl.formatMessage({ id: "k3zsxnop", defaultMessage: "can start from a picture" }));
   if (model.audio) parts.push(/* i18n: Part of the line under the video model menu: the model adds sound. Short. */ intl.formatMessage({ id: "pr0na85m", defaultMessage: "with sound" }));
