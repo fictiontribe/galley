@@ -35,6 +35,10 @@
     "message": "A partir de los estilos y las secciones del sitio",
     "source": "783ad8ad"
   },
+  "a296ez66": {
+    "message": "Guardando…",
+    "source": "23e39291"
+  },
   "a2f84jq5": {
     "message": "Clave de acceso de Cloudflare",
     "source": "59e8dba5"
@@ -275,6 +279,10 @@
     "message": "Quitar sitio",
     "source": "5815e2bc"
   },
+  "adu06ysr": {
+    "message": "Todos los sitios",
+    "source": "abeab43d"
+  },
   "ae0a9ftk": {
     "message": "Hoja de cálculo (CSV)",
     "source": "9bd3670f"
@@ -423,6 +431,10 @@
     "message": "Se envía si nada lo completa",
     "source": "1acbdacd"
   },
+  "alqq5ydi": {
+    "message": "Plugins",
+    "source": "9514b7ff"
+  },
   "am6c7xn8": {
     "message": "Nuevas",
     "source": "18fdd549"
@@ -458,6 +470,10 @@
   "anq9wf88": {
     "message": "Archivo de Apache",
     "source": "5ac6750e"
+  },
+  "ant73z44": {
+    "message": "Nombre, correo y contraseña",
+    "source": "e2feb1c5"
   },
   "antldbrr": {
     "message": "Cómo funciona",
@@ -595,6 +611,10 @@
     "message": "Agregar opción",
     "source": "ffbcabd1"
   },
+  "au77akqv": {
+    "message": "Inicio del sitio",
+    "source": "aa5d5e6f"
+  },
   "au7li4on": {
     "message": "Agrega un agradecimiento, una página a la que ir, una descarga o una conversión para registrar.",
     "source": "8d8c19ca"
@@ -715,6 +735,10 @@
     "message": "p. ej., Clínica Dental Bahía",
     "source": "73f3db8d"
   },
+  "ayzx9iok": {
+    "message": "Publicar los cambios",
+    "source": "defa65f6"
+  },
   "az0qy902": {
     "message": "Campo",
     "source": "f45fc1df"
@@ -751,6 +775,10 @@
     "message": "Ya lo estás usando.",
     "source": "97ed34b9"
   },
+  "b10s2gre": {
+    "message": "Personalizada",
+    "source": "494ca78f"
+  },
   "b11t4x21": {
     "message": "Poner el sitio en línea",
     "source": "de580ca6"
@@ -778,6 +806,10 @@
   "b1yta4x7": {
     "message": "Viendo {path}",
     "source": "8d91b513"
+  },
+  "b1ztycys": {
+    "message": "{keys} para moverte",
+    "source": "dbbf2f05"
   },
   "b24bnjeu": {
     "message": "Abriendo la vista previa",
@@ -931,6 +963,10 @@
     "message": "El sitio es demasiado grande para este hosting",
     "source": "a606aa19"
   },
+  "b8l8051h": {
+    "message": "Buscar e ir",
+    "source": "abac88f1"
+  },
   "b8wyxzv9": {
     "message": "Leyendo…",
     "source": "874bfa5b"
@@ -942,6 +978,10 @@
   "b9hyof6k": {
     "message": "No se pudo buscar en esa carpeta",
     "source": "f5a7c5e1"
+  },
+  "ba3kap51": {
+    "message": "Guardar rol",
+    "source": "c7523b15"
   },
   "baf9zj3p": {
     "message": "La dirección anterior debe empezar con “/”, como /old-page/.",
@@ -1119,6 +1159,10 @@
     "message": "No hay redirección y no hay nada en <code>{path}</code>: los visitantes ven la página de error 404.",
     "source": "a48390c4"
   },
+  "bitlsubk": {
+    "message": "No se pudo guardar tu barra lateral",
+    "source": "1cf45521"
+  },
   "bji2alrb": {
     "message": "Leyendo",
     "source": "463816d0"
@@ -1294,6 +1338,10 @@
   "bp1dw8mz": {
     "message": "Cerrar",
     "source": "7d9eb7ac"
+  },
+  "bpeg3zlu": {
+    "message": "Lo que ocultes sigue apareciendo en Buscar.",
+    "source": "fe778e9e"
   },
   "bpivnhwj": {
     "message": "Atajos",
@@ -1863,6 +1911,10 @@
     "message": "Créditos de IA de Galley",
     "source": "d6778e81"
   },
+  "cetc13yq": {
+    "message": "{site}: Inicio del sitio",
+    "source": "1919c61d"
+  },
   "cf29vmws": {
     "message": "Cómo hacerlo en el hosting",
     "source": "da128a9e"
@@ -2075,6 +2127,10 @@
     "message": "{count, plural, one {Y # cambio más en Revisión} other {Y # cambios más en Revisión}}",
     "source": "d9e86830"
   },
+  "cpeadxsi": {
+    "message": "Cambiar a {name}",
+    "source": "f6d893e2"
+  },
   "cpg0yncm": {
     "message": "Pasa por las mismas verificaciones que el de un visitante.",
     "source": "8f3c5108"
@@ -2110,6 +2166,10 @@
   "cqr5xkiz": {
     "message": "Este sitio usa las claves y el autor compartidos.",
     "source": "cb7705f9"
+  },
+  "cqusc2lz": {
+    "message": "{keys} para cerrar",
+    "source": "99d2a600"
   },
   "cr7i6wru": {
     "message": "Edita un solo sitio y esta dirección apunta a otro. Puede que sea un enlace antiguo.",
@@ -2166,6 +2226,10 @@
   "cun6ebjg": {
     "message": "{count, plural, one {# nuevo} other {# nuevos}}",
     "source": "733d4c95"
+  },
+  "cuvao75x": {
+    "message": "Un nombre no puede tener caracteres de control ni caracteres que cambien el sentido del texto.",
+    "source": "6383c417"
   },
   "cvdenpia": {
     "message": "No se pudieron configurar los formularios y scripts",
@@ -2286,6 +2350,14 @@
   "czz5a2bp": {
     "message": "Conectada · clave terminada en <mono>{hint}</mono> · guardada {place, select, server {en el servidor} other {en este equipo}}",
     "source": "e13144ea"
+  },
+  "czzb8sx5": {
+    "message": "Marketing",
+    "source": "f5904cf7"
+  },
+  "d0dufli3": {
+    "message": "Contenido",
+    "source": "47bd2907"
   },
   "d0e0hv3z": {
     "message": "No se pudo cargar la memoria de traducción",
@@ -2410,6 +2482,10 @@
   "d6f80mkk": {
     "message": "Mover el elemento {number} hacia arriba",
     "source": "794996e3"
+  },
+  "d6rqdrtj": {
+    "message": "Buscando…",
+    "source": "c31723ab"
   },
   "d7yxu5m2": {
     "message": "Falta: pega el valor de nuevo",
@@ -2718,6 +2794,10 @@
   "do2tbzv7": {
     "message": "Todos los formularios",
     "source": "7a96160f"
+  },
+  "doj7rmyj": {
+    "message": "Revisión",
+    "source": "7fbb3ccf"
   },
   "dora34j2": {
     "message": "{paths} y {count, plural, one {# más} other {# más}}",
@@ -3111,6 +3191,10 @@
     "message": "Datos de búsqueda",
     "source": "d59311c4"
   },
+  "e4mppcx5": {
+    "message": "Acceso definido en {provider}",
+    "source": "de58229e"
+  },
   "e4qa0m3z": {
     "message": "Eliminar",
     "source": "c3812fc4"
@@ -3142,6 +3226,10 @@
   "e5jqewoc": {
     "message": "Configuración de {label}",
     "source": "a41eb346"
+  },
+  "e5mxhcjy": {
+    "message": "Dirección, contraseña y copias de seguridad",
+    "source": "1bd60875"
   },
   "e5oq1l3q": {
     "message": "{steps, select, add {Agregar {add, number} en Cloudflare.} change {Cambiar {change, number} en Cloudflare.} remove {Quitar {remove, number} de Cloudflare.} add_change {Agregar {add, number} y cambiar {change, number} en Cloudflare.} add_remove {Agregar {add, number} y quitar {remove, number} en Cloudflare.} change_remove {Cambiar {change, number} y quitar {remove, number} en Cloudflare.} add_change_remove {Agregar {add, number}, cambiar {change, number} y quitar {remove, number} en Cloudflare.} other {No hay redirecciones que cambiar en Cloudflare.}}",
@@ -3619,6 +3707,10 @@
     "message": "Todas las líneas se leen sin problemas.",
     "source": "2e42696d"
   },
+  "eql0qvup": {
+    "message": "Pedir un cambio al asistente",
+    "source": "ae207dbb"
+  },
   "eqp7d5lf": {
     "message": "Se cambiaron las reglas de los rastreadores",
     "source": "09af2735"
@@ -3670,6 +3762,10 @@
   "es5zy1lf": {
     "message": "Compartir con la comunidad",
     "source": "5a7af7ad"
+  },
+  "esft6h7b": {
+    "message": "Contenido y marketing",
+    "source": "ac52916e"
   },
   "esye16xw": {
     "message": "Al final de la página",
@@ -3747,6 +3843,10 @@
     "message": "Traducir página…",
     "source": "f050b8df"
   },
+  "evoz97iv": {
+    "message": "Guardar esta vista",
+    "source": "cd736116"
+  },
   "evvoemfn": {
     "message": "Permite que el asistente cambie el diseño y el código del sitio —estructuras, componentes y estilos—, no solo páginas e imágenes. Si está desactivado, nadie puede activar un script ni agregar código personalizado a un formulario, ni siquiera los Propietarios.",
     "source": "3a9cb455"
@@ -3774,6 +3874,10 @@
   "ewmbobb9": {
     "message": "Generación de imágenes y video con varios modelos y una sola clave.",
     "source": "d42d0a19"
+  },
+  "ewpeusem": {
+    "message": "Abrir {name} en una ventana nueva",
+    "source": "a74303cd"
   },
   "ex3h7k6m": {
     "message": "Las imágenes nuevas vuelven a ir adonde van los demás archivos",
@@ -3947,6 +4051,10 @@
     "message": "Se eliminó {name}",
     "source": "5c4c48b5"
   },
+  "f45y26z3": {
+    "message": "Eliminando…",
+    "source": "43b5894c"
+  },
   "f47i7grx": {
     "message": "Aplicando…",
     "source": "3329a9bb"
@@ -3978,6 +4086,10 @@
   "f5c9n4ek": {
     "message": "Apariencia para personas nuevas",
     "source": "90da5820"
+  },
+  "f5fkxn6t": {
+    "message": "Detener la vista previa",
+    "source": "178940d0"
   },
   "f5fx8v5v": {
     "message": "Sincronizando…",
@@ -4162,6 +4274,10 @@
   "fdq2e1q3": {
     "message": "Generar",
     "source": "49e49bb4"
+  },
+  "fdqcbzqi": {
+    "message": "Nuevo rol",
+    "source": "500f2f9d"
   },
   "fdsp4m3s": {
     "message": "Lo que dice la casilla. Aquí funcionan los [enlaces](/privacy/).",
@@ -4362,6 +4478,10 @@
   "fl9bpq0z": {
     "message": "No se pudo preparar el plan",
     "source": "6f15f7a7"
+  },
+  "fla8qapy": {
+    "message": "Ponle un nombre a la vista.",
+    "source": "23578766"
   },
   "fld80faj": {
     "message": "Si son varios, sepáralos con comas: example.com, www.example.com.",
@@ -4595,6 +4715,10 @@
     "message": "Configuración de la app",
     "source": "d43fb8a9"
   },
+  "fvd042n6": {
+    "message": "Crear rol",
+    "source": "3c606a64"
+  },
   "fvhlw623": {
     "message": "Guardando",
     "source": "096b7362"
@@ -4747,6 +4871,10 @@
     "message": "Eliminar también la clave del bucket de esta app",
     "source": "26935ee0"
   },
+  "g2g6uvsy": {
+    "message": "Nombre",
+    "source": "dcd1d522"
+  },
   "g2hgvj3o": {
     "message": "Actualizar",
     "source": "660a302b"
@@ -4854,6 +4982,10 @@
   "g87xw1pr": {
     "message": "Mostrar el formulario",
     "source": "8525eff3"
+  },
+  "g8hdduc5": {
+    "message": "Traer tu sitio de WordPress",
+    "source": "5b7f8612"
   },
   "g8r2mv2r": {
     "message": "Bueno para la mayoría de las solicitudes",
@@ -5403,6 +5535,10 @@
     "message": "El formulario de {provider} no tiene campos.",
     "source": "67dd9812"
   },
+  "gwgzw4pt": {
+    "message": "Guardar vista",
+    "source": "21153875"
+  },
   "gwjejss4": {
     "message": "No se pueden organizar las secciones de esta página.",
     "source": "55775526"
@@ -5494,6 +5630,10 @@
   "h0cr0bjj": {
     "message": "Aún no hay nada aquí.",
     "source": "2de5247a"
+  },
+  "h0lpm5ma": {
+    "message": "Para editar este sitio desde cualquier navegador",
+    "source": "1d526816"
   },
   "h0mt4t1c": {
     "message": "{plugin} está activado",
@@ -5727,6 +5867,10 @@
     "message": "No encontrado",
     "source": "e3ebaa16"
   },
+  "havemucg": {
+    "message": "Se movió {name} hacia arriba, posición {position, number} de {count, number}",
+    "source": "a5c2cd14"
+  },
   "haxa5igi": {
     "message": "Traer tu sitio de WordPress",
     "source": "5b7f8612"
@@ -5794,6 +5938,10 @@
   "he454v2o": {
     "message": "¿Eliminar este tema?",
     "source": "847da5b6"
+  },
+  "hef227le": {
+    "message": "Buscar páginas o ir a…",
+    "source": "7917dbb9"
   },
   "het9l9gh": {
     "message": "Sin pasos, el formulario muestra un breve “Enviado.” en su lugar.",
@@ -5891,6 +6039,10 @@
     "message": "No se eliminó {name}",
     "source": "0362b967"
   },
+  "hi2cl8zv": {
+    "message": "Generadores, destinos y herramientas",
+    "source": "858670d6"
+  },
   "hi2likng": {
     "message": "Conectarlo",
     "source": "00ff2248"
@@ -5934,6 +6086,10 @@
   "hksuoeb8": {
     "message": "Aún no hay ningún servicio de video configurado.",
     "source": "4588d609"
+  },
+  "hkuod72c": {
+    "message": "Este editor",
+    "source": "936a161c"
   },
   "hles8zze": {
     "message": "Marcar como spam",
@@ -6527,6 +6683,10 @@
     "message": "Elegir…",
     "source": "7ca41615"
   },
+  "ibip5gio": {
+    "message": "Un rol cambia qué pantallas ven quienes lo tienen, no lo que pueden hacer. Lo que pueden hacer depende de su acceso, muestre lo que muestre.",
+    "source": "85c66ea5"
+  },
   "ibipvnuc": {
     "message": "Eliminar",
     "source": "c3812fc4"
@@ -6747,6 +6907,10 @@
     "message": "Guardando",
     "source": "096b7362"
   },
+  "ijul6upc": {
+    "message": "No se pudo eliminar el rol",
+    "source": "2d379f59"
+  },
   "ik2fm0yq": {
     "message": "{value, plural, one {# píxel de ancho} other {# píxeles de ancho}}, se señala por encima de {limit, number}.",
     "source": "aeab38f5"
@@ -6931,6 +7095,10 @@
     "message": "Varias líneas, para mensajes",
     "source": "63f80702"
   },
+  "itelctxv": {
+    "message": "Plugins",
+    "source": "9514b7ff"
+  },
   "itlduzbd": {
     "message": "La subida se detuvo.",
     "source": "f0643497"
@@ -6938,6 +7106,10 @@
   "itnas4ej": {
     "message": "Reemplazar la clave de este sitio…",
     "source": "06a88a10"
+  },
+  "iu74ruab": {
+    "message": "Acceso de Editor",
+    "source": "8170793d"
   },
   "iu80x8nm": {
     "message": "Pedir",
@@ -7187,6 +7359,10 @@
     "message": "Este enlace muestra tus cambios sin publicar: envíalo a quien deba verificarlos.",
     "source": "d02ea5d0"
   },
+  "j76uabn0": {
+    "message": "Mostrar {name}",
+    "source": "94cf7a93"
+  },
   "j77lzx90": {
     "message": "Se carga aquí, como en todas las páginas",
     "source": "abebf5a0"
@@ -7270,6 +7446,10 @@
   "jarz7ouv": {
     "message": "No se pudo eliminar el archivo",
     "source": "d57aeb9d"
+  },
+  "jau7jk1e": {
+    "message": "Reiniciar la vista previa",
+    "source": "f9777115"
   },
   "javr5yfl": {
     "message": "Agregar una página",
@@ -7474,6 +7654,10 @@
   "jlad24m1": {
     "message": "El sitio no describe este tipo de sección, así que sus campos tienen controles básicos.",
     "source": "7893abbc"
+  },
+  "jlge9kz6": {
+    "message": "{product}: el sitio",
+    "source": "89165431"
   },
   "jlojdl1l": {
     "message": "Buscar en las respuestas",
@@ -7786,6 +7970,10 @@
   "jxu4n6mo": {
     "message": "Código fuente",
     "source": "0e570ca6"
+  },
+  "jxysoa3q": {
+    "message": "Poner el editor en línea",
+    "source": "6858b985"
   },
   "jy72mq31": {
     "message": "Elige <strong>{option}</strong> y haz clic en <strong>{button}</strong>.",
@@ -8259,6 +8447,10 @@
     "message": "{description}. Se agrega debajo del campo seleccionado.",
     "source": "59a83788"
   },
+  "kj971o5x": {
+    "message": "Ocultos",
+    "source": "7e6fefff"
+  },
   "kjdadwje": {
     "message": "Vacío",
     "source": "c6c094bc"
@@ -8318,6 +8510,10 @@
   "kl69rcok": {
     "message": "No se pudo volver a leer el sitio",
     "source": "7b71dfec"
+  },
+  "klhenv67": {
+    "message": "Inicio del sitio, Revisión y las colecciones del sitio siempre se muestran.",
+    "source": "af1176b2"
   },
   "kllt6ths": {
     "message": "Tipos de campo",
@@ -8403,6 +8599,10 @@
     "message": "“{note}” ya está en línea.",
     "source": "38854cec"
   },
+  "kpvtyju3": {
+    "message": "Muestra {screens}",
+    "source": "6eef07f5"
+  },
   "kpwz1tsf": {
     "message": "Agregar",
     "source": "9fd728c6"
@@ -8478,6 +8678,10 @@
   "ksgjqg1p": {
     "message": "Guardando…",
     "source": "23e39291"
+  },
+  "kshyp8ho": {
+    "message": "Sitio nuevo",
+    "source": "a379f8be"
   },
   "kso9ly2s": {
     "message": "Nombre en la dirección",
@@ -9051,6 +9255,10 @@
     "message": "Nota",
     "source": "d8da2c49"
   },
+  "lfqweafd": {
+    "message": "Guardar esta vista…",
+    "source": "e25f7187"
+  },
   "lg00i4js": {
     "message": "Conectada · clave terminada en <mono>{hint}</mono> · definida al iniciar la app",
     "source": "e57b140a"
@@ -9327,6 +9535,10 @@
     "message": "Publica un Editor o un Propietario.",
     "source": "36884cd9"
   },
+  "lt5jt6t7": {
+    "message": "Sitio",
+    "source": "fa795581"
+  },
   "lt7xxoo1": {
     "message": "Este sitio aún no tiene formularios.",
     "source": "9e86803c"
@@ -9499,6 +9711,10 @@
     "message": "Selector de idioma y URL",
     "source": "00fdb403"
   },
+  "m0lxcye2": {
+    "message": "Se movió {name} hacia abajo, posición {position, number} de {count, number}",
+    "source": "f4bd45db"
+  },
   "m0o33cdq": {
     "message": "Valor que se envía para la opción {position}",
     "source": "39c85f30"
@@ -9666,6 +9882,10 @@
   "m8z7f8on": {
     "message": "Ahora: {name}, el autor compartido",
     "source": "1dbd5b60"
+  },
+  "m90eu2n8": {
+    "message": "El sitio",
+    "source": "0cbb8b17"
   },
   "m955wir4": {
     "message": "La primera instalación puede tardar unos minutos. Puedes salir de esta pantalla; el sitio aparece en <link>Sitios</link> cuando esté listo.",
@@ -9954,6 +10174,14 @@
   "mlkd8pol": {
     "message": "Agregando {name}",
     "source": "0360ab20"
+  },
+  "mlxaothv": {
+    "message": "Mover {name} hacia arriba",
+    "source": "d1332175"
+  },
+  "mm25k5t6": {
+    "message": "Se agrega al menú “Vista de la barra lateral”. Guardarla con un nombre que ya usas reemplaza esa vista.",
+    "source": "a27b4127"
   },
   "mmc4ft2d": {
     "message": "Agregar {one}",
@@ -10267,6 +10495,10 @@
     "message": "Procesando",
     "source": "a92f0449"
   },
+  "n0gyerln": {
+    "message": "Nada coincide con “{query}”. Prueba con una palabra más corta.",
+    "source": "aac02b4a"
+  },
   "n0hpz8pe": {
     "message": "Las imágenes nuevas van a Cloudflare Images, redimensionadas y enviadas como WebP o AVIF; los demás archivos se guardan junto con las páginas del sitio.",
     "source": "c977daa4"
@@ -10335,6 +10567,10 @@
     "message": "Palabras en minúsculas con guiones; .mp4 se agrega solo.",
     "source": "04a0a1e6"
   },
+  "n30ugiac": {
+    "message": "Tu cuenta",
+    "source": "dbb5f637"
+  },
   "n33014zv": {
     "message": "Reintentar",
     "source": "d8b8392e"
@@ -10378,6 +10614,10 @@
   "n5corrwb": {
     "message": "Se eliminó la clave",
     "source": "b99dfbf8"
+  },
+  "n5ybknmw": {
+    "message": "{base, select, editor {Quienes lo tienen conservan el rol de Editor y ven todas las pantallas que puede usar un Editor. Las invitaciones abiertas con este rol invitarán a un Editor.} other {Quienes lo tienen conservan el rol de Colaborador y ven todas las pantallas que puede usar un Colaborador. Las invitaciones abiertas con este rol invitarán a un Colaborador.}}",
+    "source": "e76a4a67"
   },
   "n60lrpir": {
     "message": "Buscando…",
@@ -10535,6 +10775,10 @@
     "message": "Van a dos lugares",
     "source": "fa82d47c"
   },
+  "ncwtb9oa": {
+    "message": "Se mostró {name}",
+    "source": "7177bb0e"
+  },
   "nd1dzh44": {
     "message": "Aún no hay campos.",
     "source": "e8c36b37"
@@ -10635,6 +10879,10 @@
     "message": "Este tipo de script no está en el catálogo; su configuración se queda como está en el archivo.",
     "source": "f47f34eb"
   },
+  "nj2al0ug": {
+    "message": "Dejar como está",
+    "source": "1f730ad1"
+  },
   "njfqcg4n": {
     "message": "Por ahora, el kit del sitio es para sitios de Astro.",
     "source": "28ad5e69"
@@ -10727,6 +10975,10 @@
     "message": "La carpeta del sitio se movió o cambió de nombre. No se eliminó nada.",
     "source": "3ec53dfc"
   },
+  "np7xbx6l": {
+    "message": "Un rol personalizado tiene el acceso de un Editor o de un Colaborador, y a quienes lo tienen solo les muestra las pantallas que elijas.",
+    "source": "69957b20"
+  },
   "npmd2ct1": {
     "message": "De qué visita",
     "source": "8034eec5"
@@ -10738,6 +10990,10 @@
   "nq1d30ff": {
     "message": "Rutas sin página",
     "source": "edcbac60"
+  },
+  "nqbok3rz": {
+    "message": "Personalizar la barra lateral",
+    "source": "445744cf"
   },
   "nqqr9dz3": {
     "message": "Chats recientes",
@@ -10774,6 +11030,10 @@
   "ns4622sv": {
     "message": "Cambiar el nombre de {name}",
     "source": "e84e258e"
+  },
+  "ns9892sx": {
+    "message": "Contenido",
+    "source": "47bd2907"
   },
   "nsm0yexq": {
     "message": "Los formularios del sitio envían aquí lo que escriben los visitantes, con un aviso por correo si quieres. Crea uno para empezar.",
@@ -10843,6 +11103,10 @@
     "message": "Traducción",
     "source": "6fbd766b"
   },
+  "nvzcztay": {
+    "message": "Resultados",
+    "source": "219c4a6c"
+  },
   "nw75874d": {
     "message": "Se quitó “{item}” de {list}",
     "source": "4c4e944f"
@@ -10858,6 +11122,10 @@
   "nws2lbsl": {
     "message": "Iniciar sesión con {provider}",
     "source": "b8794f11"
+  },
+  "nwuqn9sx": {
+    "message": "Vista de la barra lateral",
+    "source": "785a1195"
   },
   "nx1r9ji8": {
     "message": "De la colección {label}.",
@@ -11415,6 +11683,10 @@
     "message": "Duplicar campo",
     "source": "28d76754"
   },
+  "om6oc8oj": {
+    "message": "Se ocultó {name}",
+    "source": "9571647a"
+  },
   "om8bwgno": {
     "message": "Se cambió la dirección de los archivos",
     "source": "30f993a1"
@@ -11547,6 +11819,10 @@
     "message": "Puede que se le haya cambiado el nombre o se haya ocultado en la configuración del sitio.",
     "source": "5f3332a1"
   },
+  "ostj9m8a": {
+    "message": "{access} · {shows}",
+    "source": "7f4bb389"
+  },
   "osxftytf": {
     "message": "Fuentes: {fonts}",
     "source": "1140aacc"
@@ -11578,6 +11854,10 @@
   "ouf8l48k": {
     "message": "Se guarda como {slug} en {label}",
     "source": "691d00e5"
+  },
+  "ousak6z3": {
+    "message": "Acceso",
+    "source": "ec5ba0ab"
   },
   "ouuw4ugb": {
     "message": "Esta app no puede abrir ese enlace.",
@@ -11879,6 +12159,10 @@
     "message": "Logo",
     "source": "d707dc2f"
   },
+  "p8qyxjb7": {
+    "message": "Sitio",
+    "source": "fa795581"
+  },
   "p8xv5iav": {
     "message": "Empieza con / para una página de este sitio o con https:// para otro sitio.",
     "source": "f5db0bac"
@@ -11935,6 +12219,10 @@
     "message": "Código fuente del archivo",
     "source": "34e02ce2"
   },
+  "pal0adze": {
+    "message": "¿Eliminar “{name}”?",
+    "source": "8e13216a"
+  },
   "papg0mof": {
     "message": "Campos de seguimiento",
     "source": "4320d30b"
@@ -11978,6 +12266,10 @@
   "pc5aoai7": {
     "message": "{count, plural, one {# generación sin precio informado, no se cuenta} other {# generaciones sin precio informado, no se cuentan}}",
     "source": "37b153c3"
+  },
+  "pc8j5cl2": {
+    "message": "Solo muestra Inicio del sitio, Revisión y las colecciones",
+    "source": "5d73d0e4"
   },
   "pcm27a94": {
     "message": "Publica y luego ponlo en un hosting: la app te guía paso a paso.",
@@ -12126,6 +12418,10 @@
   "pivxje5q": {
     "message": "Texto atenuado",
     "source": "fbde6572"
+  },
+  "piw04trb": {
+    "message": "Nombre",
+    "source": "dcd1d522"
   },
   "pixmhh13": {
     "message": "Iniciar sesión",
@@ -12399,6 +12695,10 @@
     "message": "Pasa por las mismas verificaciones que el de un visitante y llega a Spam, porque una prueba no puede superar la verificación de Turnstile.",
     "source": "66c6c618"
   },
+  "pt6ei9af": {
+    "message": "Abrir Revisión",
+    "source": "ce26713d"
+  },
   "pt7ukzhw": {
     "message": "No se pudo desactivar {plugin}",
     "source": "28f88e10"
@@ -12418,6 +12718,10 @@
   "ptwl51cx": {
     "message": "Ahora no",
     "source": "a0e63d7c"
+  },
+  "ptxqk1en": {
+    "message": "Se guardó “{name}”",
+    "source": "722541bd"
   },
   "pu9g1g3k": {
     "message": "Correo",
@@ -12891,6 +13195,10 @@
     "message": "O con tu correo y tu contraseña:",
     "source": "df47aa37"
   },
+  "qgdjx6ah": {
+    "message": "Mover {name} hacia abajo",
+    "source": "1e946888"
+  },
   "qgg4ezl1": {
     "message": "Archivo web público",
     "source": "be0252a6"
@@ -13043,6 +13351,10 @@
     "message": "Sus archivos siguen en el disco.",
     "source": "62e2ff93"
   },
+  "qn12dpuw": {
+    "message": "Listo",
+    "source": "11a6767d"
+  },
   "qn2xy6gc": {
     "message": "Sus estilos y textos se leen como material.",
     "source": "27e1ca11"
@@ -13066,6 +13378,10 @@
   "qno9w89b": {
     "message": "Devolver las imágenes de Cloudflare Images…",
     "source": "c9cf82e7"
+  },
+  "qo5fzppi": {
+    "message": "Contraer la barra lateral",
+    "source": "aab31cde"
   },
   "qoacjjo2": {
     "message": "Color",
@@ -13206,6 +13522,10 @@
   "qvo3zqjo": {
     "message": "Conecta primero el asistente",
     "source": "21702fa2"
+  },
+  "qvtndday": {
+    "message": "{count, plural, one {# cambio} other {# cambios}}",
+    "source": "40e30fe1"
   },
   "qvwnqm75": {
     "message": "Papel",
@@ -13363,6 +13683,10 @@
     "message": "Cloudflare coincide con la lista.",
     "source": "68c8a271"
   },
+  "r1mtsz7s": {
+    "message": "Cancelar",
+    "source": "19766ed6"
+  },
   "r1v46ye2": {
     "message": "Detalles técnicos",
     "source": "890ab358"
@@ -13398,6 +13722,10 @@
   "r2n62l0l": {
     "message": "Agrega también tu nombre. Las versiones registran ambos.",
     "source": "cc4315b8"
+  },
+  "r2ow29jq": {
+    "message": "No hay espacio para otra vista. Elimina una para guardar esta.",
+    "source": "b138cd4b"
   },
   "r2q3mjfm": {
     "message": "Buscar en las respuestas…",
@@ -13454,6 +13782,10 @@
   "r4c5twiq": {
     "message": "Cerrar",
     "source": "7d9eb7ac"
+  },
+  "r4ccxcyo": {
+    "message": "Sitios",
+    "source": "9d769093"
   },
   "r4cy4und": {
     "message": "Aún no hay nada que poner en línea",
@@ -13527,6 +13859,10 @@
     "message": "Abrir Galley Cloud",
     "source": "1059a6c3"
   },
+  "r783fcbs": {
+    "message": "Ir a",
+    "source": "a8aa078b"
+  },
   "r7dxlm45": {
     "message": "Un responsable del espacio de trabajo puede activarla en Galley Cloud.",
     "source": "512cf463"
@@ -13571,6 +13907,10 @@
     "message": "Leyendo…",
     "source": "874bfa5b"
   },
+  "r9elgaj0": {
+    "message": "Este sitio",
+    "source": "e487482d"
+  },
   "r9n2tw1l": {
     "message": "Los códigos de la primera llegada del visitante, aunque haya sido semanas antes.",
     "source": "6db2901c"
@@ -13602,6 +13942,10 @@
   "rbgtb74u": {
     "message": "No se pudo poner el sitio en línea",
     "source": "81f92b6f"
+  },
+  "rbhxhh8p": {
+    "message": "Crear un sitio nuevo",
+    "source": "410b3933"
   },
   "rbjtu4ji": {
     "message": "Solo cuando el sitio está en su propio dominio en esta cuenta de Cloudflare, con su tráfico pasando por Cloudflare (la nube naranja). No en una dirección workers.dev.",
@@ -14119,6 +14463,10 @@
     "message": "Usar la apariencia del sistema",
     "source": "30fe946b"
   },
+  "s1jckadt": {
+    "message": "Eliminar rol",
+    "source": "ac18d11a"
+  },
   "s1qvhuku": {
     "message": "Idiomas de destino",
     "source": "4ed6a4f4"
@@ -14258,6 +14606,10 @@
   "s91v1ycw": {
     "message": "Desactivada",
     "source": "ca7981b4"
+  },
+  "s973g08l": {
+    "message": "Recientes",
+    "source": "690dbe9d"
   },
   "s9jdveef": {
     "message": "Continuar",
@@ -14518,6 +14870,10 @@
   "slvyk107": {
     "message": "Canadá",
     "source": "be55ef3f"
+  },
+  "slxfrpu9": {
+    "message": "Configuración del sitio",
+    "source": "c9049740"
   },
   "sm2j7khd": {
     "message": "Ocultan páginas en línea",
@@ -14863,6 +15219,14 @@
     "message": "No se pudo iniciar la reconstrucción",
     "source": "90deab60"
   },
+  "t0rb3jz1": {
+    "message": "Ocultar {name}",
+    "source": "9d8adcdc"
+  },
+  "t0uga9is": {
+    "message": "Ir a…",
+    "source": "bf48883b"
+  },
   "t0v3f739": {
     "message": "Asociadas con las colecciones y los tipos de sección ya definidos en el modelo de contenido de tu sitio.",
     "source": "63c01b2c"
@@ -14934,6 +15298,10 @@
   "t4q0qkpx": {
     "message": "Recuperar backlinks rotos",
     "source": "b18a72b4"
+  },
+  "t4rkc8a9": {
+    "message": "Artículos, páginas e imágenes, como cambios por revisar",
+    "source": "6615e30a"
   },
   "t4swuqdu": {
     "message": "Contenido",
@@ -15063,6 +15431,10 @@
     "message": "Inicia sesión con tu cuenta de {provider}.",
     "source": "b48e10f5"
   },
+  "t9i3zqi2": {
+    "message": "Acceso de Colaborador",
+    "source": "5fbad0a7"
+  },
   "t9i57jq5": {
     "message": "Abrir la página de {host}",
     "source": "eb1b2bf4"
@@ -15158,6 +15530,10 @@
   "tcndbwgq": {
     "message": "Con sonido",
     "source": "1d47213a"
+  },
+  "tcr2oaxc": {
+    "message": "Sitio",
+    "source": "fa795581"
   },
   "td02z3ci": {
     "message": "Verlo",
@@ -15591,6 +15967,10 @@
     "message": "Eliminar la redirección de {from}",
     "source": "6d177048"
   },
+  "tu0ylbpw": {
+    "message": "Sencilla",
+    "source": "3fee95da"
+  },
   "tu52or7h": {
     "message": "Sección seleccionada",
     "source": "0fc444ce"
@@ -15638,6 +16018,10 @@
   "tw4amr31": {
     "message": "{token} · línea {line}",
     "source": "502f3ce0"
+  },
+  "tw6tzamf": {
+    "message": "Tu cuenta",
+    "source": "dbb5f637"
   },
   "twcjmkmb": {
     "message": "Clave propia de este sitio, terminada en {hint}",
@@ -15983,6 +16367,10 @@
     "message": "Clave de sitio de Cloudflare Turnstile",
     "source": "b5c1c1e2"
   },
+  "ub5g1i15": {
+    "message": "App",
+    "source": "0d04bfeb"
+  },
   "ub7b92yc": {
     "message": "{kind, select, section {Mover la sección hacia abajo} other {Mover {one} hacia abajo}}",
     "source": "da4b8ed4"
@@ -16111,6 +16499,10 @@
     "message": "Ningún sitio coincide con “{query}”.",
     "source": "5ed26234"
   },
+  "uikspzmw": {
+    "message": "Contenido",
+    "source": "47bd2907"
+  },
   "uiza99fl": {
     "message": "Arrastra para cambiar el orden",
     "source": "8fc69e1c"
@@ -16139,6 +16531,10 @@
     "message": "Recarga",
     "source": "a500312c"
   },
+  "uk8lr0gk": {
+    "message": "{count, plural, one {# cambio sin publicar} other {# cambios sin publicar}}",
+    "source": "542b376c"
+  },
   "ukfq4gdc": {
     "message": "Avanzado",
     "source": "9f088dbe"
@@ -16154,6 +16550,10 @@
   "ulwk2w8l": {
     "message": "{count, plural, one {por mejorar} other {por mejorar}}",
     "source": "69d355da"
+  },
+  "ulwyn2wh": {
+    "message": "Publicación y revisión",
+    "source": "463d1de0"
   },
   "ulxkdwns": {
     "message": "Nombre, correo y un mensaje.",
@@ -16215,9 +16615,17 @@
     "message": "Nada pendiente en tu borrador",
     "source": "f3979269"
   },
+  "up0hen6q": {
+    "message": "Un rol conserva el acceso con el que se creó. Para cambiar lo que alguien puede hacer, asígnale otro rol.",
+    "source": "799f89cd"
+  },
   "up120rru": {
     "message": "vs.",
     "source": "f130559f"
+  },
+  "up2cljzf": {
+    "message": "Sitios",
+    "source": "9d769093"
   },
   "upvjxnbu": {
     "message": "Conectar {host}",
@@ -16303,6 +16711,10 @@
     "message": "{count, plural, one {# archivo} other {# archivos}}, {size}",
     "source": "967680aa"
   },
+  "utuswbg8": {
+    "message": "Pantallas visibles",
+    "source": "e714ae21"
+  },
   "utxswrg5": {
     "message": "Elige al menos un idioma de destino para calcular la estimación de la traducción.",
     "source": "99a6af66"
@@ -16358,6 +16770,10 @@
   "uwgyyw10": {
     "message": "Mostrar el panel Organizar",
     "source": "d953227a"
+  },
+  "uwnuiviz": {
+    "message": "Editar “{name}”",
+    "source": "eba68cbd"
   },
   "uwqmhl49": {
     "message": "Competidor",
@@ -16514,6 +16930,10 @@
   "v1krooa2": {
     "message": "No hay nada que editar en esta dirección.",
     "source": "9c54cfea"
+  },
+  "v1luhb6m": {
+    "message": "Ahora no",
+    "source": "a0e63d7c"
   },
   "v1sgs1oy": {
     "message": "{count, plural, one {Corregir #} other {Corregir todo (#)}}",
@@ -16682,6 +17102,10 @@
   "v89floug": {
     "message": "{count, plural, one {Hay # versión más reciente esperando en el repositorio.} other {Hay # versiones más recientes esperando en el repositorio.}}",
     "source": "1388afb5"
+  },
+  "v8t1ltn5": {
+    "message": "Busca páginas o escribe un comando",
+    "source": "204542c5"
   },
   "v8vhq83f": {
     "message": "Publicidad y remarketing. Se carga cuando el visitante acepta el marketing.",
@@ -17099,6 +17523,10 @@
     "message": "Desactivado para este sitio.",
     "source": "c8c78703"
   },
+  "vtawfpb3": {
+    "message": "Iniciar la vista previa",
+    "source": "5dcf2bad"
+  },
   "vtcgudez": {
     "message": "Sitios",
     "source": "9d769093"
@@ -17146,6 +17574,10 @@
   "vw847a1i": {
     "message": "Original",
     "source": "0e570ca6"
+  },
+  "vwa62hlt": {
+    "message": "Configuración de la app",
+    "source": "d43fb8a9"
   },
   "vwfcneis": {
     "message": "página {page} de tu material",
@@ -17535,6 +17967,10 @@
     "message": "Después",
     "source": "7b68fe55"
   },
+  "wdvgrkdg": {
+    "message": "Buscar",
+    "source": "49c266ba"
+  },
   "wdvyei5p": {
     "message": "Marcados como leídos",
     "source": "5fd9ae4f"
@@ -17582,6 +18018,10 @@
   "wfivgakq": {
     "message": "Traducir {count, plural, one {# página} other {# páginas}} (~{credits, plural, one {# crédito} other {# créditos}})",
     "source": "a0928500"
+  },
+  "wfs85kye": {
+    "message": "{keys} para abrir",
+    "source": "24dd9f03"
   },
   "wfur52r2": {
     "message": "¿A cuál te referías?",
@@ -17750,6 +18190,10 @@
   "wo8ccysi": {
     "message": "Nombre en esta app",
     "source": "34d5a7ad"
+  },
+  "wo910ab4": {
+    "message": "Completa",
+    "source": "75304cf7"
   },
   "wohka3ea": {
     "message": "Editar a mano",
@@ -18143,6 +18587,10 @@
     "message": "Exportar",
     "source": "36648955"
   },
+  "x4su2nd4": {
+    "message": "Eliminar…",
+    "source": "9ce78fe3"
+  },
   "x4uvgu1v": {
     "message": "Se recuperó {name}",
     "source": "6dcc0747"
@@ -18227,6 +18675,10 @@
     "message": "En línea",
     "source": "0d21bd52"
   },
+  "x8akmk5u": {
+    "message": "Nuevo rol",
+    "source": "500f2f9d"
+  },
   "x8akytp1": {
     "message": "de {min, number} a {max, number}",
     "source": "f070b795"
@@ -18310,6 +18762,10 @@
   "xcageqrl": {
     "message": "Aplicar la marca al sitio",
     "source": "e2800626"
+  },
+  "xcb1pfem": {
+    "message": "Expandir la barra lateral",
+    "source": "37a5d648"
   },
   "xcbx1mzq": {
     "message": "Reintentar",
@@ -18559,6 +19015,10 @@
     "message": "No se pudo usar esa dirección",
     "source": "63d91d7d"
   },
+  "xqq9ts3e": {
+    "message": "Agregar sitios desde una carpeta",
+    "source": "8c860681"
+  },
   "xqxknb4k": {
     "message": "{title}.",
     "source": "d2a5a506"
@@ -18578,6 +19038,10 @@
   "xr3zxi0n": {
     "message": "Abierto",
     "source": "b19fb8d1"
+  },
+  "xr5qiijb": {
+    "message": "Eliminar la vista “{name}”",
+    "source": "aa810641"
   },
   "xr99a1he": {
     "message": "No se pudo guardar la opción",
@@ -18723,6 +19187,10 @@
     "message": "Lo que costó el asistente a precios de lista, junto con lo que informaron los servicios de imágenes y de video por su trabajo, {place, select, server {en este editor} other {en este equipo}}.",
     "source": "10e58624"
   },
+  "xxf9np18": {
+    "message": "Usa {max, plural, one {# carácter} other {# caracteres}} como máximo.",
+    "source": "0b0a1fd1"
+  },
   "xxnv7c9x": {
     "message": "No se pudo abrir la traducción",
     "source": "9f702279"
@@ -18798,6 +19266,10 @@
   "y1j1ixle": {
     "message": "{kind, select, adapter {Tanto {others} como {used} agregan el tipo de sitio “{id}”.} imageProvider {Tanto {others} como {used} agregan el generador de imágenes “{id}”.} videoProvider {Tanto {others} como {used} agregan el generador de video “{id}”.} formProvider {Tanto {others} como {used} agregan el destino de formulario “{id}”.} scriptIntegration {Tanto {others} como {used} agregan el script “{id}”.} importer {Tanto {others} como {used} agregan el importador “{id}”.} deployTarget {Tanto {others} como {used} agregan el servicio de hosting “{id}”.} editorHost {Tanto {others} como {used} agregan el servicio para poner el editor en línea “{id}”.} tool {Tanto {others} como {used} agregan la herramienta del asistente “{id}”.} dataSource {Tanto {others} como {used} agregan la fuente de datos para campos “{id}”.} theme {Tanto {others} como {used} agregan el tema “{id}”.} other {Tanto {others} como {used} agregan “{id}”.}} Se usa lo que agrega {used}.",
     "source": "2abfa9d4"
+  },
+  "y1mjsgjy": {
+    "message": "Buscando",
+    "source": "03bd6fca"
   },
   "y23zh0t1": {
     "message": "Configurar con 1 archivo",
@@ -18983,6 +19455,10 @@
     "message": "Ahorro de {cost} (~{tokens, plural, one {# token} other {# tokens}}) gracias a {count, plural, one {# coincidencia de la memoria} other {# coincidencias de la memoria}}.",
     "source": "552d9a88"
   },
+  "yb8dlkcl": {
+    "message": "{name} ({base, select, editor {Editor} other {Colaborador}})",
+    "source": "dfdf5753"
+  },
   "ybc81uid": {
     "message": "Destinos 404 rotos",
     "source": "1be8b8dd"
@@ -19062,6 +19538,10 @@
   "yeife8j9": {
     "message": "Lo que está en línea es lo que publicaste. Los cambios que esperan en Revisión se quedan aquí hasta que los publiques.",
     "source": "13918e39"
+  },
+  "yejg4w2h": {
+    "message": "Editar…",
+    "source": "2b8a1a00"
   },
   "yejjbw8d": {
     "message": "Cambio",
@@ -19155,6 +19635,10 @@
     "message": "Redirecciones",
     "source": "4340f285"
   },
+  "yihf5tvt": {
+    "message": "Roles personalizados",
+    "source": "c703c7f9"
+  },
   "yin2jnuu": {
     "message": "Plataforma",
     "source": "c78ffe19"
@@ -19174,6 +19658,10 @@
   "yjdmhytv": {
     "message": "Sin iniciar",
     "source": "ba35f0c4"
+  },
+  "yjlf6hre": {
+    "message": "Personas, dirección y copias de seguridad",
+    "source": "67c72ff5"
   },
   "yjtxbtma": {
     "message": "Mover las imágenes del repositorio a Cloudflare Images…",
@@ -19222,6 +19710,10 @@
   "ylx68fza": {
     "message": "Elige la carpeta que contiene los sitios de tus clientes. Se muestran todos los sitios que haya en ella, listos para agregarlos de una vez.",
     "source": "2a8a585c"
+  },
+  "ym0yjyt2": {
+    "message": "Conservar",
+    "source": "fdce5da2"
   },
   "ym5zdd2f": {
     "message": "{label} (obligatorio allí)",
@@ -19278,6 +19770,10 @@
   "yo88s01b": {
     "message": "Dirección nueva",
     "source": "b71b5df4"
+  },
+  "yob398i1": {
+    "message": "{product}: Sitios",
+    "source": "5d085dac"
   },
   "yolg8poa": {
     "message": "Una lista de redirecciones nueva, “{name}”, creada por esta app.",
@@ -19394,6 +19890,10 @@
   "yu9u7wep": {
     "message": "Vuelve a empezar: lo que ya llegó se queda como está y llega el resto. Nada se duplica.",
     "source": "4452205f"
+  },
+  "yudqj30y": {
+    "message": "Inicio del sitio",
+    "source": "aa5d5e6f"
   },
   "yuk33x4o": {
     "message": "Lista pegada",
@@ -19827,6 +20327,10 @@
     "message": "Equilibrado",
     "source": "5386ea5d"
   },
+  "zffjwq0f": {
+    "message": "Buscar e ir",
+    "source": "abac88f1"
+  },
   "zfhlha2v": {
     "message": "Página de inicio",
     "source": "11d58b08"
@@ -19990,6 +20494,10 @@
   "zlopreqs": {
     "message": "Agregar {one}",
     "source": "79723575"
+  },
+  "zlrupp6y": {
+    "message": "Acciones",
+    "source": "ff8059dc"
   },
   "zm0drp6h": {
     "message": "Ver en Revisión",
@@ -20167,9 +20675,21 @@
     "message": "Por ejemplo, {sample}",
     "source": "882113ea"
   },
+  "ztw5odme": {
+    "message": "Se movió {name}, posición {position, number} de {count, number}",
+    "source": "2764d6ce"
+  },
   "ztyvraf4": {
     "message": "Verifica la línea que indica: a menudo falta una comilla, dos puntos o una sangría. El formulario conserva la última versión que se pudo leer.",
     "source": "93752ff0"
+  },
+  "zub1z7ob": {
+    "message": "Multimedia",
+    "source": "d357175c"
+  },
+  "zubm0thn": {
+    "message": "Configuración del sitio",
+    "source": "c9049740"
   },
   "zudme17t": {
     "message": "Configuradas en Cloudflare por {who} ({when}) · {count, plural, one {# redirección} other {# redirecciones}} para {hostnames}.",
@@ -20246,6 +20766,10 @@
   "zy5pjyne": {
     "message": "Corrige las erratas de esta página",
     "source": "e405bdea"
+  },
+  "zy8n53ml": {
+    "message": "Configuración de la app",
+    "source": "d43fb8a9"
   },
   "zydl2qml": {
     "message": "Al principio de la página",
