@@ -523,6 +523,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "azbiuzzu": {
+    "message": "Unpacking",
+    "description": "A progress line while a site is downloaded from its repository: what arrived is unpacked.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
   "b06xsful": {
     "message": "The site has no astro.config file to turn the kit’s build step on in.",
     "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written.",
@@ -2645,6 +2652,13 @@
       "src/hosting/cloudflare-api.ts"
     ]
   },
+  "ens77j8i": {
+    "message": "Done",
+    "description": "The last progress line once a site is downloaded from its repository.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
   "eoxblmtb": {
     "message": "API token",
     "description": "The label of a box in the media storage setup for Cloudflare Images: the Cloudflare API token for Images.",
@@ -4152,6 +4166,13 @@
     "description": "Why removing the hosted editor leaves something alone. {name} is its name on the host now.",
     "files": [
       "src/hosting/left-alone.ts"
+    ]
+  },
+  "hins5mau": {
+    "message": "Writing files",
+    "description": "A progress line while a site is downloaded from its repository: its files are written into the site's folder.",
+    "files": [
+      "src/workspace/scaffold.ts"
     ]
   },
   "hinwbj4a": {
@@ -6235,6 +6256,13 @@
       "src/site-kit/fields.ts"
     ]
   },
+  "ledd3tae": {
+    "message": "Connecting",
+    "description": "The first progress line while a site is downloaded from its repository (on first run, or when a site is added): reaching the code host.",
+    "files": [
+      "src/workspace/scaffold.ts"
+    ]
+  },
   "lem3j879": {
     "message": "Ready to start: {step}.",
     "description": "How putting the editor online ended when the person starts it on their own computer. {step} is the title of the first step still to do, in the person's language.",
@@ -6966,6 +6994,13 @@
     "description": "Forms › Where it goes, the destination Galley inbox: the label of one of its settings. Short.",
     "files": [
       "src/kit-words.ts"
+    ]
+  },
+  "mklfobs4": {
+    "message": "Looking at the repository",
+    "description": "A progress line while a site is downloaded from its repository (on first run, or when a site is added): the code host looks at what the repository holds.",
+    "files": [
+      "src/workspace/scaffold.ts"
     ]
   },
   "mkno1oa7": {
@@ -8062,6 +8097,13 @@
     "description": "Proof names where a problem is in a form file with the form builder's words, joined by ›: a hidden field only spam robots fill in. Short.",
     "files": [
       "src/site-kit/fields.ts"
+    ]
+  },
+  "ohmujdzw": {
+    "message": "Preparing the download",
+    "description": "A progress line while a site is downloaded from its repository: the code host gets the files ready to send.",
+    "files": [
+      "src/workspace/scaffold.ts"
     ]
   },
   "oi24j24b": {
@@ -9313,6 +9355,13 @@
     "message": "The data region looks like “eu1” or “na1”.",
     "files": [
       "src/forms/introspect.ts"
+    ]
+  },
+  "qsko33xk": {
+    "message": "Downloading",
+    "description": "A progress line while a site is downloaded from its repository: the files arrive.",
+    "files": [
+      "src/workspace/scaffold.ts"
     ]
   },
   "qt3ubhly": {
@@ -10884,7 +10933,7 @@
     ]
   },
   "tuvwu77t": {
-    "message": "{name} takes pictures up to {side} pixels on a side.",
+    "message": "{name} takes pictures up to {side, number} pixels on a side.",
     "description": "Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.",
     "files": [
       "src/media-storage/store.ts"
