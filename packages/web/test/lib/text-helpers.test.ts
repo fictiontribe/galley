@@ -110,6 +110,7 @@ describe("prices", () => {
     expect(cost.listPriceInDollars({ low: 0.04, high: 0.04, per: "image" }).replace(/\s/g, " ")).toBe("0,04 $ за изображение");
     expect(credits.listPriceInCredits({ low: 3, high: 3, per: "million-output-tokens" })).toMatch(/^1.200 credits за миллион выходных токенов$/);
     expect(format.listPrice(0.1).replace(/\s/g, " ")).toBe("0,10 $");
+    expect(format.unitPrice(0.00012).replace(/\s/g, " ")).toBe("0,00012 $");
     await inLanguage("ja", { "{low}–{high}": "{low}〜{high}", "{low, number}–{high, plural, one {# credits} other {# credits}}": "{low, number}〜{high, plural, other {# クレジット}}" });
     expect(cost.costLine(model(0.03, 0.08), 5, "OpenRouter")).toContain("$0.15〜$0.40");
     expect(credits.listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12〜32 クレジット per second");

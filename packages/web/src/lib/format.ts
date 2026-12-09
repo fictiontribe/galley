@@ -283,6 +283,16 @@ export function listPrice(value: number): string {
   return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
 }
 
+/**
+ * A model's price for one unit, with every digit it has: "$0.3", "$0.035", "$0.00012" (as the OpenRouter plugin's own
+ * lines wrote them); "0,30 $" in Russian.
+ */
+export function unitPrice(value: number): string {
+  const digits = value >= 0.1 ? 2 : value >= 0.001 ? 4 : 6;
+  if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: digits });
+  return `$${value.toFixed(digits).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "")}`;
+}
+
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */
 export function compactNumber(value: number): string {
   if (!inEnglish()) return currentIntl().formatNumber(value, value < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 });

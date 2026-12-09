@@ -8,7 +8,11 @@ describe("video prices", () => {
   it("says a model's list price in dollars, as the providers' lines read", () => {
     expect(listPriceInDollars(at(0.03, 0.08, "second"))).toBe("$0.03–$0.08 per second");
     expect(listPriceInDollars(at(0.084, 0.084, "second"))).toBe("$0.084 per second");
-    expect(listPriceInDollars(at(0.4, 0.4, "video"))).toBe("$0.40 per video");
+    expect(listPriceInDollars(at(0.4, 0.4, "video"))).toBe("$0.4 per video");
+    // As OpenRouter's own lines printed them: no added zero, and every digit a small price has.
+    expect(listPriceInDollars(at(0.3, 0.3, "second"))).toBe("$0.3 per second");
+    expect(listPriceInDollars(at(0.00012, 0.00012, "megapixel"))).toBe("$0.00012 per megapixel");
+    expect(listPriceInDollars(at(0.0135, 0.0135, "image"))).toBe("$0.0135 per image");
     expect(listPriceInDollars(at(40, 40, "million-output-tokens"))).toBe("$40 per million output tokens");
     expect(listPriceInDollars(at(0.04, 0.04, "request"))).toBe("$0.04 per request");
   });

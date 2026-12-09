@@ -7,7 +7,7 @@
  */
 import type { ImageProviderInfo, ModelListPrice, VideoProviderInfo } from "@galley/core/types";
 import { creditRange, formatPriceStringAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
-import { commaList, listPrice, money, pricePerUnit } from "@/lib/format";
+import { commaList, money, pricePerUnit, unitPrice } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 export type VideoModel = VideoProviderInfo["models"][number];
@@ -61,7 +61,7 @@ function range(low: number, high: number): string {
 
 /** A model's list price in dollars: "$0.04 per image", "$0.03–$0.08 per second". */
 export function listPriceInDollars(price: ModelListPrice): string {
-  return pricePerUnit(price.low === price.high ? listPrice(price.low) : span(listPrice(price.low), listPrice(price.high)), price.per);
+  return pricePerUnit(price.low === price.high ? unitPrice(price.low) : span(unitPrice(price.low), unitPrice(price.high)), price.per);
 }
 
 /**
