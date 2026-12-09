@@ -22665,7 +22665,8 @@
   },
   "ym9kqll8": {
     "message": "{unit, select, image {{amount} за изображение} megapixel {{amount} за мегапиксель} second {{amount} за секунду} video {{amount} за видео} clip {{amount} за ролик} tokens {{amount} за миллион токенов на выходе} other {{amount}}}",
-    "source": "809f4ff4"
+    "source": "809f4ff4",
+    "draft": true
   },
   "ymicq8yd": {
     "message": "В head страницы",

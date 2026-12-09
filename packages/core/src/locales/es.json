@@ -283,10 +283,6 @@
     "message": "No se pudieron instalar las dependencias del sitio. Los detalles de abajo explican por qué; para corregirlo, normalmente hace falta un desarrollador.",
     "source": "cf87bece"
   },
-  "b8aixrus": {
-    "message": "La frase de contraseña debe tener al menos {minInstallPasswordLength} caracteres. Guárdala en un lugar seguro: sin ella no se puede abrir la copia de seguridad.",
-    "source": "eef0ec5f"
-  },
   "b8t5l868": {
     "message": "{problem} Primero hay que corregir el archivo (puede hacerlo un desarrollador) y luego intentarlo de nuevo. No se cambió nada.",
     "source": "fc7c84c7"
@@ -348,16 +344,18 @@
     "source": "cc4ef5fd"
   },
   "bjiij1g9": {
-    "message": "Verifica que la política insertada del usuario sea la que muestra Galley, con el nombre y la carpeta de este bucket.",
-    "source": "498e890e"
+    "message": "Verifica que la política insertada del usuario sea la que muestra {product}, con el nombre y la carpeta de este bucket.",
+    "source": "498e890e",
+    "draft": true
   },
   "bm1t0wgi": {
     "message": "crear la app",
     "source": "cf69931b"
   },
   "bm4a58hk": {
-    "message": "{host} sirve algo distinto del archivo que Galley acaba de guardar. Verifica que la dirección pública sea de este bucket.",
-    "source": "e4c9cb15"
+    "message": "{host} sirve algo distinto del archivo que {product} acaba de guardar. Verifica que la dirección pública sea de este bucket.",
+    "source": "e4c9cb15",
+    "draft": true
   },
   "boaatvhy": {
     "message": "{count, plural, =1 {La clave de acceso de Cloudflare aún no puede cambiar Bulk Redirects. Agrega el permiso “{first}” a esa misma clave en Cloudflare (“My Profile › API Tokens › Edit”) e inténtalo de nuevo. No se cambió nada en Cloudflare.} one {La clave de acceso de Cloudflare aún no puede cambiar Bulk Redirects. Agrega el permiso “{first}” a esa misma clave en Cloudflare (“My Profile › API Tokens › Edit”) e inténtalo de nuevo. No se cambió nada en Cloudflare.} other {La clave de acceso de Cloudflare aún no puede cambiar Bulk Redirects. Agrega los permisos “{first}” y “{second}” a esa misma clave en Cloudflare (“My Profile › API Tokens › Edit”) e inténtalo de nuevo. No se cambió nada en Cloudflare.}}",
@@ -532,8 +530,9 @@
     "source": "a294e5a0"
   },
   "clza2gcc": {
-    "message": "Galley no conoce ningún servicio de almacenamiento llamado “{connector}”.",
-    "source": "3c56840d"
+    "message": "{product} no conoce ningún servicio de almacenamiento llamado “{connector}”.",
+    "source": "3c56840d",
+    "draft": true
   },
   "cm1sddx2": {
     "message": "Cambiando la dirección de los archivos",
@@ -582,10 +581,6 @@
   "cs6yn27x": {
     "message": "Esa no es una dirección web. Usa la dirección completa, que empieza por https://.",
     "source": "599dcf2b"
-  },
-  "cttaiv37": {
-    "message": "La dirección de “{what}” debe empezar por https:// (o http://), no por “{protocol}”.",
-    "source": "ca9081df"
   },
   "ctzme9um": {
     "message": "{what, select, endpoint {La dirección S3 tiene que empezar por https://.} public {La dirección pública tiene que empezar por https://.} other {La nueva dirección pública tiene que empezar por https://.}}",
@@ -988,8 +983,9 @@
     "source": "6bd4295b"
   },
   "ekhn8fqw": {
-    "message": "{host} responde, pero no con los archivos de este bucket. Verifica que la dirección pública apunte a este bucket (sin la carpeta: Galley la agrega).",
-    "source": "a6593c69"
+    "message": "{host} responde, pero no con los archivos de este bucket. Verifica que la dirección pública apunte a este bucket (sin la carpeta: {product} la agrega).",
+    "source": "a6593c69",
+    "draft": true
   },
   "elas5apv": {
     "message": "Esa plantilla no tiene esa imagen de vista previa.",
@@ -1008,8 +1004,9 @@
     "source": "03e04a36"
   },
   "emjo6xpw": {
-    "message": "El bucket rechaza a los visitantes. En la consola de S3, desactiva “Block all public access” para el bucket (y para la cuenta, si AWS lo indica) y luego agrega la política del bucket que muestra Galley.",
-    "source": "1ab84fd7"
+    "message": "El bucket rechaza a los visitantes. En la consola de S3, desactiva “Block all public access” para el bucket (y para la cuenta, si AWS lo indica) y luego agrega la política del bucket que muestra {product}.",
+    "source": "1ab84fd7",
+    "draft": true
   },
   "en6e7eb0": {
     "message": "Hay un error de sintaxis o de configuración en {file}. Corrige el error que aparece en los detalles técnicos de {file} y luego reinicia la vista previa.",
@@ -1536,8 +1533,9 @@
     "source": "0619fe4b"
   },
   "h0t0cvmw": {
-    "message": "La clave no tiene permiso para eliminar archivos. Galley lo necesita para eliminar su archivo de prueba y, cuando lo pidas, los archivos que nadie usa.",
-    "source": "c3583291"
+    "message": "La clave no tiene permiso para eliminar archivos. {product} lo necesita para eliminar su archivo de prueba y, cuando lo pidas, los archivos que nadie usa.",
+    "source": "c3583291",
+    "draft": true
   },
   "h0vhm1uk": {
     "message": "obtener la lista de despliegues del proyecto",
@@ -1748,8 +1746,9 @@
     "source": "e8fbfedb"
   },
   "i8pb5ctq": {
-    "message": "No se pueden buscar los archivos de este sitio, así que Galley no puede saber qué páginas usan un archivo. No se eliminó nada.",
-    "source": "346309af"
+    "message": "No se pueden buscar los archivos de este sitio, así que {product} no puede saber qué páginas usan un archivo. No se eliminó nada.",
+    "source": "346309af",
+    "draft": true
   },
   "i8pdia9n": {
     "message": "El sitio se está conectando en este momento. Espera a que termine y luego restaura la copia de seguridad.",
@@ -1766,10 +1765,6 @@
   "iat53070": {
     "message": "Este editor no tiene ese tema. Primero guárdalo para todas las personas de este editor.",
     "source": "acc3fdef"
-  },
-  "ibiilzb4": {
-    "message": "El nombre del rol debe tener {name} caracteres como máximo.",
-    "source": "4314dcb5"
   },
   "icnjx0og": {
     "message": "Inicia sesión para continuar.",
@@ -1856,8 +1851,9 @@
     "source": "2846e4d9"
   },
   "in6quk3n": {
-    "message": "Indica solo el dominio (https://www.example.com): Galley agrega /cdn-cgi/imagedelivery/.",
-    "source": "e528495b"
+    "message": "Indica solo el dominio (https://www.example.com): {product} agrega /cdn-cgi/imagedelivery/.",
+    "source": "e528495b",
+    "draft": true
   },
   "io9t16i6": {
     "message": "Es demasiado para enviarlo de una sola vez.",
@@ -2219,10 +2215,6 @@
     "message": "obtener la lista de máquinas virtuales del proyecto",
     "source": "dbdaf88b"
   },
-  "k7bkbcix": {
-    "message": "Un rol muestra como máximo {screens} pantallas.",
-    "source": "18862f65"
-  },
   "k7ojlkrj": {
     "message": "Este elemento ya no existe. Puede que se haya movido o eliminado.",
     "source": "5c92f3e7"
@@ -2320,16 +2312,13 @@
     "source": "9974feef"
   },
   "kpr4wixv": {
-    "message": "Galley no creó ningún bucket para este sitio.",
-    "source": "c8a98091"
+    "message": "{product} no creó ningún bucket para este sitio.",
+    "source": "c8a98091",
+    "draft": true
   },
   "kr8euwhb": {
     "message": "{siteBase} respondió con un error ({status}). Verifica la dirección: debe ser la página de inicio del sitio.",
     "source": "2a561fb6"
-  },
-  "ktmxyjlw": {
-    "message": "Esta clave está definida en el entorno desde el que se inició la app ({value1}), así que no se puede cambiar aquí. Cámbiala allí y reinicia la app.",
-    "source": "fbe5da48"
   },
   "ktulbkmf": {
     "message": "Este equipo no tiene el enlace de configuración inicial del editor.",
@@ -3519,10 +3508,6 @@
     "message": "vincular la dirección",
     "source": "da4c9e82"
   },
-  "qi2ex3yi": {
-    "message": "El nombre debe tener {nameLimit} caracteres como máximo.",
-    "source": "ad12b59f"
-  },
   "qjf64aee": {
     "message": "Elige una carpeta para abrir.",
     "source": "09159936"
@@ -3776,8 +3761,9 @@
     "source": "73b4c4ee"
   },
   "rwzsw1hc": {
-    "message": "Galley ya creó “{bucket}” para este sitio. Úsalo o primero elimínalo (tiene que estar vacío).",
-    "source": "c8f6804b"
+    "message": "{product} ya creó “{bucket}” para este sitio. Úsalo o primero elimínalo (tiene que estar vacío).",
+    "source": "c8f6804b",
+    "draft": true
   },
   "rxovuyed": {
     "message": "Esa imagen generada caducó. Vuelve a generarla.",
@@ -3790,10 +3776,6 @@
   "ry3qu5lj": {
     "message": "crear la subred del editor",
     "source": "22fc72f1"
-  },
-  "ry70shy8": {
-    "message": "{value1} es un rol predefinido. Ponle otro nombre al rol personalizado.",
-    "source": "04284b19"
   },
   "ryfbd5km": {
     "message": "Esa subida tiene que empezar desde el principio. Vuelve a agregar el archivo.",
@@ -4371,10 +4353,6 @@
     "message": "Esa plantilla no tiene ningún estilo llamado “{look}”. Elige uno de estos: {looks}.",
     "source": "99e4ac0b"
   },
-  "uvzui3ni": {
-    "message": "Antes de elegir {label}, agrega esta clave: {phrase}.",
-    "source": "d43da63e"
-  },
   "v0ru111e": {
     "message": "consultar la dirección workers.dev de la cuenta",
     "source": "b0f0d36b"
@@ -4695,10 +4673,6 @@
     "message": "El diseño (layout) de una página indica código que ejecuta el sitio, así que agregarlo o cambiarlo (o empezar una página con una plantilla de página que lo defina) requiere el modo de construcción. Mantén el diseño de la página o pídeselo a un Propietario o un Editor de este editor.",
     "source": "d0bf8fd5"
   },
-  "ww776owh": {
-    "message": "Para generar videos con {label}, agrega esta clave en Configuración: {phrase}.",
-    "source": "848ac94f"
-  },
   "wwtl6576": {
     "message": "Este editor ya tiene {roles} roles personalizados, el máximo que admite. Elimina uno primero.",
     "source": "a030a6eb"
@@ -4862,10 +4836,6 @@
   "xf09r2da": {
     "message": "{reason} Agrega una contraseña de aplicación o sube un archivo de exportación.",
     "source": "be7bc5bb"
-  },
-  "xg5jrk21": {
-    "message": "Para generar imágenes con {label}, agrega esta clave en Configuración: {phrase}.",
-    "source": "dd94a653"
   },
   "xg6rqt69": {
     "message": "Cuándo se puso el sitio en línea",
@@ -5202,10 +5172,6 @@
   "zi2wde10": {
     "message": "Esta cuenta de Cloudflare aún no tiene una dirección workers.dev. Abre una vez “Workers & Pages” en el panel de Cloudflare (te pide que elijas una) e inténtalo de nuevo.",
     "source": "2bf6e48a"
-  },
-  "zi6bwhwm": {
-    "message": "La dirección de “{what}” debe ser una dirección completa, como https://cms-preview.example.com, no “{value}”.",
-    "source": "646ae8b9"
   },
   "ziaj2kqz": {
     "message": "Esta app no es un editor en línea, así que aquí no hay cuentas.",

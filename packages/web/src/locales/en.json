@@ -1105,6 +1105,13 @@
       "src/features/plugins/CreatePluginDialog.tsx"
     ]
   },
+  "aq71jf0u": {
+    "message": "Webhook",
+    "description": "Forms › Where it goes, the destination Webhook: its name, in the list to pick from and on its card. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "aq8cp64h": {
     "message": "{action, select, inspect {Inspect} setUp {Set up} configure {Configure} other {Details}}",
     "description": "Button at the foot of a plugin's card that opens its details. inspect: it has a problem; setUp: a setting it needs is missing; configure: it has settings; other: it has none. Keep it short.",
@@ -1593,6 +1600,13 @@
     "description": "Heading of the click-to-edit popover when the clicked image fills several fields of the page; a list of them follows.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "b0me6za7": {
+    "message": "Marketo address",
+    "description": "Forms › Where it goes, the destination Marketo: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "b0od7rlr": {
@@ -3072,6 +3086,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "bw7idevd": {
+    "message": "Used when there is no script address. Runs as it is written.",
+    "description": "Scripts › Add a script, the script Custom script: the hint under its “Code” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "bwgi2iwh": {
     "message": "Proof",
     "description": "Top bar button that opens Proof, the screen listing every change waiting to be published. Proof is a Galley feature name (glossary term).",
@@ -3168,6 +3189,13 @@
     "description": "Toast title when the site kit's set-up (forms and scripts) failed.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "bykq7ky5": {
+    "message": "Sending",
+    "description": "Forms › Where it goes, the destination Salesforce: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "byu1ukb9": {
@@ -3539,6 +3567,13 @@
     "description": "Link after something an access key can't do (in the host's words), in the dialog “Host the editor online”: opens the host's page to fix it. Short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
+    ]
+  },
+  "c894jghu": {
+    "message": "Only for accounts outside North America, e.g. eu1.",
+    "description": "Scripts › Add a script, the script HubSpot tracking code: the hint under its “Data region” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "c8a90fvu": {
@@ -4290,6 +4325,13 @@
       "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
+  "cofe514p": {
+    "message": "HubSpot tracking code",
+    "description": "Scripts › Add a script, the script HubSpot tracking code: its name, in the list to pick from and on its card. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "cokvp7s9": {
     "message": "{input} to read · {output} to write",
     "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are prices in US dollars, such as “$4” and “$0.10”.",
@@ -4357,7 +4399,7 @@
     "message": "{place, select, hosted {Kept on the server, in this editor’s own data, never in the site's files, and never shown again.} other {Kept on this computer only, never in the site's files, and never shown again.}}",
     "description": "In the media storage form, under a key's box: where the pasted key is kept. {place} is hosted when this editor runs on a server, other on a person's own computer.",
     "files": [
-      "src/features/media/storage/ConnectBucketDialog.tsx"
+      "src/features/media/storage/keyHint.ts"
     ]
   },
   "cq1bmrg1": {
@@ -4596,6 +4638,13 @@
     "description": "Screen reader name and tooltip of the copy button on a DNS record. {type} is the record's type (CNAME, TXT).",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "cwnfb9e3": {
+    "message": "{field, select, preview {The preview's address should be just the name, without “{scheme}//” — like cms.example.com.} live {The live comparison's address should be just the name, without “{scheme}//” — like cms.example.com.} other {The editor's address should be just the name, without “{scheme}//” — like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it was typed with a scheme. {scheme} is what was typed before “//” (“https:”). The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "cwrcjnu1": {
@@ -4885,6 +4934,13 @@
       "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
+  "d37e3uxj": {
+    "message": "{field, select, preview {The preview's address can only use letters, digits, dashes and dots, like cms.example.com.} live {The live comparison's address can only use letters, digits, dashes and dots, like cms.example.com.} other {The editor's address can only use letters, digits, dashes and dots, like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it has characters a domain name can't have. The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "d3cnqnm2": {
     "message": "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first.",
     "description": "Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.",
@@ -5123,6 +5179,13 @@
       "src/features/proof/StoreUploads.tsx"
     ]
   },
+  "d9kt7pb3": {
+    "message": "Measurement ID",
+    "description": "Scripts › Add a script, the script Google Analytics 4: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "d9le4hzx": {
     "message": "This removes your unpublished edits to {pages}. What’s already published stays as it is.",
     "description": "Body of the dialog confirming Discard all. {pages} is a list of page names, such as “Home page, About page, and 2 more”.",
@@ -5219,6 +5282,13 @@
     "description": "Form builder: one of a field's rules in the line under it on the canvas: the answer must match a custom pattern (a regular expression). Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "dbjcvjew": {
+    "message": "Subject",
+    "description": "Forms › Where it goes, the destination E-mail program: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "dbkmldnn": {
@@ -5688,6 +5758,13 @@
     "description": "Sidebar item for Proof, the screen listing every change waiting to be published. Glossary term.",
     "files": [
       "src/app/Sidebar.tsx"
+    ]
+  },
+  "domzbf6i": {
+    "message": "frame (default): sent in the background and the visitor stays on the page. navigate: the visitor goes to Salesforce and then to the return address.",
+    "description": "Forms › Where it goes, the destination Salesforce: the hint under its “Sending” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "dora34j2": {
@@ -6180,6 +6257,13 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "dwrqvi15": {
+    "message": "{field, select, preview {The preview's address is too long for a domain name.} live {The live comparison's address is too long for a domain name.} other {The editor's address is too long for a domain name.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it is longer than a domain name may be. The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "dxfov1me": {
     "message": "{count, plural, one {Show all #} other {Show all #}}",
     "description": "Link-style button that shows every redirect on the WordPress import's report. {count} is how many.",
@@ -6614,6 +6698,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "e7agajfj": {
+    "message": "Use lowercase letters, digits and single dashes, starting with a letter and ending with a letter or digit — like “acme-editor”.",
+    "description": "Error under the field “Short name” in the dialog “Host the editor online” when it has characters it can't have. Keep “acme-editor” as it is.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "e7ef5ict": {
     "message": "Written in a format the date picker can’t show, so it’s kept as typed.",
     "description": "Under a date field whose stored value the date picker can't show; it is edited as text instead.",
@@ -6675,6 +6766,13 @@
     "description": "Name of a hidden frame that lets this browser into the site's preview on a hosted editor (Brand screen). Assistive technology is told to skip it.",
     "files": [
       "src/features/hosting/previewLinks.tsx"
+    ]
+  },
+  "eakycs32": {
+    "message": "frame (default) or navigate, as for Salesforce.",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the hint under its “Sending” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "eax2c70x": {
@@ -6745,6 +6843,13 @@
     "description": "Version history status line, after “# newer versions are waiting in the repository.”, for someone whose role can't bring them in. Editor and owner are roles.",
     "files": [
       "src/screens/history/sync.ts"
+    ]
+  },
+  "ebutso62": {
+    "message": "From Site installation in Plausible's settings (the pa-….js file name). Sites set up before October 2025 can give the domain instead.",
+    "description": "Scripts › Add a script, the script Plausible: the hint under its “Script ID” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "ebw3xnvc": {
@@ -6829,6 +6934,13 @@
     "description": "Screen reader name of the video generator's choice of resolution.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "ed94edv3": {
+    "message": "No-JavaScript frame",
+    "description": "Scripts › Add a script, the script Google Tag Manager: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "edixgx6g": {
@@ -7053,6 +7165,13 @@
     "description": "Button on the toast after Search & AI fixed findings: puts the pages back as they were.",
     "files": [
       "src/features/seo/useVisibility.ts"
+    ]
+  },
+  "eihm6ffy": {
+    "message": "{field, select, preview {The preview's address needs a domain, like cms.example.com.} live {The live comparison's address needs a domain, like cms.example.com.} other {The editor's address needs a domain, like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it is one word with no domain (“intranet”). The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "eihvtmbp": {
@@ -7837,6 +7956,13 @@
     "description": "Under the title of the dialog when a file can't be imported as a theme; the list of problems follows.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "ey9et6ij": {
+    "message": "Pixel ID",
+    "description": "Scripts › Add a script, the script Meta Pixel: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "eyashg93": {
@@ -8728,6 +8854,13 @@
       "src/features/accounts/LinkScreen.tsx"
     ]
   },
+  "fg4ddz7i": {
+    "message": "Custom script",
+    "description": "Scripts › Add a script, the script Custom script: its name, in the list to pick from and on its card. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "fg6wa6c8": {
     "message": "added credits",
     "description": "App settings › AI credits: under the top-up number: credits bought on top of the plan. Keep it short.",
@@ -9232,6 +9365,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "fqakvl85": {
+    "message": "Script address",
+    "description": "Scripts › Add a script, the script Plausible: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "fqd1ggxg": {
     "message": "{role, select, owner {Owner} editor {Editor} other {Contributor}}",
     "description": "A built-in role's name on its own: People's role menu and list, an invitation, Your account. Owner, Editor and Contributor are role names (glossary terms); Editor is the role, not the app.",
@@ -9608,6 +9748,13 @@
     "description": "Form builder, a rule: screen reader label of the box for the answer the field must have.",
     "files": [
       "src/features/forms/inspector/ConditionEditor.tsx"
+    ]
+  },
+  "fytmg1f5": {
+    "message": "Leave empty to use the address set once for the whole site.",
+    "description": "Forms › Where it goes, the destination Galley inbox: the hint under its “Capture address” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "fyvfesmw": {
@@ -10101,6 +10248,13 @@
       "src/features/sites/QuickSwitcher.tsx"
     ]
   },
+  "gc45gm85": {
+    "message": "Form handler address",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "gcbv35rf": {
     "message": "Publish time",
     "description": "Label of the time field when scheduling a release in the Publish dialog. Short.",
@@ -10225,6 +10379,13 @@
     "description": "Tooltip of the chip above the chat's text box quoting the text selected on the page.",
     "files": [
       "src/features/chat/ChatPanel.tsx"
+    ]
+  },
+  "gf9v4oh0": {
+    "message": "Only for accounts outside North America, e.g. eu1.",
+    "description": "Forms › Where it goes, the destination HubSpot: the hint under its “Data region” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "gfdl733r": {
@@ -11088,6 +11249,13 @@
       "src/features/builder/declined.ts"
     ]
   },
+  "gwlmewk6": {
+    "message": "Optional. The same address as the handler's Success Location. A page on this site lets the form tell success from failure.",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the hint under its “Success location” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "gx2re7hw": {
     "message": "Up to {max}. Remove any you don’t need.",
     "description": "Hint beside the list of pages in the new-site steps. {max} is the most pages a new site can start with (12).",
@@ -11557,6 +11725,13 @@
       "src/features/seo/useVisibility.ts"
     ]
   },
+  "h6e4wuc7": {
+    "message": "Only if you host Plausible yourself.",
+    "description": "Scripts › Add a script, the script Plausible: the hint under its “Script address” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "h6iwi6ig": {
     "message": "Adds an invisible check. The destination must verify it.",
     "description": "Form settings, Spam protection: hint under the Turnstile site key. The destination is where the form sends to.",
@@ -11788,6 +11963,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "hc0bmyup": {
+    "message": "Also add Google's older '<'noscript> frame after '<'body>. Only on pages where the container needs no consent.",
+    "description": "Scripts › Add a script, the script Google Tag Manager: the hint under its “No-JavaScript frame” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "hc34vuay": {
     "message": "The live comparison’s name",
     "description": "Field label in the fold “Change these names”: the address of the hosted editor's live comparison (to compare changes with the live site).",
@@ -11807,6 +11989,13 @@
     "description": "Result of Check in first run's Connect the site, when the repository answered and will take changes from this editor.",
     "files": [
       "src/features/install/logic.ts"
+    ]
+  },
+  "hcc4viqf": {
+    "message": "Posts the submission to any address — an automation tool, a function, your own service.",
+    "description": "Forms › Where it goes, the destination Webhook: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "hcgv9cw0": {
@@ -12150,6 +12339,13 @@
     "description": "Site settings › Assistant use: label over what was used in the last 7 days. Keep it short.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "hjkcbeox": {
+    "message": "Heatmaps and session recordings.",
+    "description": "Scripts › Add a script, the script Microsoft Clarity: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "hjmmd8bk": {
@@ -12929,6 +13125,13 @@
       "src/features/plugins/PluginDrawer.tsx"
     ]
   },
+  "i27vxy36": {
+    "message": "Visitor tracking for Marketo.",
+    "description": "Scripts › Add a script, the script Marketo Munchkin: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "i2g9odm5": {
     "message": "You can go on without it. What it would do is then listed as steps to do by hand.",
     "description": "Under an optional access key's field in the dialog “Host the editor online”, step Connect.",
@@ -13342,6 +13545,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "iaroy3tz": {
+    "message": "Privacy-friendly page analytics without cookies.",
+    "description": "Scripts › Add a script, the script Plausible: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "iaun31px": {
     "message": "Built in",
     "description": "On a plugin's card in the Plugins screen's Directory: it comes with the app, nothing to install. Keep it short.",
@@ -13459,6 +13669,13 @@
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "icqf15j4": {
+    "message": "Visitor tracking, chat and pop-ups from HubSpot.",
+    "description": "Scripts › Add a script, the script HubSpot tracking code: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "id33l3ao": {
@@ -14497,6 +14714,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "j2or2x0x": {
+    "message": "{field, select, preview {The preview's address is missing. Type a name like cms.example.com.} live {The live comparison's address is missing. Type a name like cms.example.com.} other {The editor's address is missing. Type a name like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it is empty. The live comparison is the hosted editor's third address, for comparing changes with the live site.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "j2s1jn52": {
     "message": "File them under",
     "description": "Label of the menu of groups in Add sites from a folder: the group the added sites go in. Group is a glossary term (a set of sites, often one client's).",
@@ -15134,6 +15358,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "jgdgq21d": {
+    "message": "{field, select, preview {The preview's address should be just the name, without a path — like cms.example.com.} live {The live comparison's address should be just the name, without a path — like cms.example.com.} other {The editor's address should be just the name, without a path — like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it was typed with a path after the name. The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "jgfmho6p": {
     "message": "Connect your own search data credentials for rankings, keyword research, competitor gaps, backlinks, and AI citations. Stored {place, select, server {on the server} other {on this computer}} only.",
     "description": "Under the Search data heading in App settings. {place} is “server” on a hosted editor (kept on the server the editor runs on) and “computer” otherwise (kept on this computer).",
@@ -15321,6 +15552,13 @@
     "description": "Inbox: screen reader label of the box that searches the chosen form's submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "jlv46emw": {
+    "message": "Write key",
+    "description": "Scripts › Add a script, the script Segment: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "jlyggznz": {
@@ -15734,6 +15972,13 @@
     "description": "Toast title when a file in the bucket can't be deleted because a page uses it. {name} is the file's name.",
     "files": [
       "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "jtnv4ab2": {
+    "message": "json (default) or form.",
+    "description": "Forms › Where it goes, the destination Webhook: the hint under its “Format” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "jtqfnjtt": {
@@ -16212,6 +16457,13 @@
       "src/features/import/RunStep.tsx"
     ]
   },
+  "k50hlaci": {
+    "message": "Data region",
+    "description": "Forms › Where it goes, the destination HubSpot: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "k55pdfzx": {
     "message": "Change in Online",
     "description": "Redirects: link to the Online screen, where the host is set when the site is put online there. Online is a screen name.",
@@ -16238,6 +16490,13 @@
     "description": "Heading in People over the invitations not yet accepted.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "k60rst8t": {
+    "message": "Container ID",
+    "description": "Scripts › Add a script, the script Google Tag Manager: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "k67io0ct": {
@@ -17766,6 +18025,13 @@
       "src/features/hosting/logic.ts"
     ]
   },
+  "l24hhi3z": {
+    "message": "Partner ID",
+    "description": "Scripts › Add a script, the script LinkedIn Insight Tag: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "l2657fi2": {
     "message": "Google Cloud key file",
     "description": "App settings: name of the Google Cloud key file, over its row. Google Cloud is a product name.",
@@ -18016,6 +18282,13 @@
     "description": "Site settings › Connections: hint under the field for this site's own Cloudflare key. Cloudflare is a company name and a host; putting a site online is publishing it there.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "l8i9m6cu": {
+    "message": "Script address",
+    "description": "Scripts › Add a script, the script Custom script: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "l8o8z2w7": {
@@ -18606,6 +18879,13 @@
       "src/features/forms/file/InboxAddress.tsx"
     ]
   },
+  "ljzl66w6": {
+    "message": "Give the editor a short name, like “acme-editor”.",
+    "description": "Error under the field “Short name” in the dialog “Host the editor online” when it is empty: the name everything created on the host carries. Keep “acme-editor” as it is.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "lkhts7vj": {
     "message": "Getting latest",
     "description": "The Get latest button's label while it brings in newer versions. Keep it short.",
@@ -18646,6 +18926,13 @@
     "description": "On the sign-in page after this person was signed out (by an owner, or everywhere at once). {time} is the clock time it happened, “16:40” or “04:40 PM”.",
     "files": [
       "src/features/accounts/logic.ts"
+    ]
+  },
+  "lljutw64": {
+    "message": "Sending",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "llt5991n": {
@@ -18877,6 +19164,13 @@
     "description": "Under the Add a language dialog's title. {file} is the site's settings file name, galley.config.json. Proof is the screen of changes waiting to be published (glossary term).",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lpzm6x8r": {
+    "message": "{field, select, preview {The preview's address should be just the name, without a port — like cms.example.com.} live {The live comparison's address should be just the name, without a port — like cms.example.com.} other {The editor's address should be just the name, without a port — like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it was typed with a port (“:8443”). The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "lq12av83": {
@@ -19516,6 +19810,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "m4h8r8bs": {
+    "message": "Website enquiry",
+    "description": "Forms › Where it goes, the destination E-mail program: an example in its empty “Subject” box: the subject of an e-mail a visitor sends.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "m4pu9exr": {
     "message": "Opening the page…",
     "description": "Shown while the app opens a page of the site that the site's own preview linked to.",
@@ -19663,6 +19964,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "m86d71s0": {
+    "message": "Hub ID",
+    "description": "Scripts › Add a script, the script HubSpot tracking code: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "m88n83j1": {
     "message": "Here are some images.",
     "description": "Sent as the person's own message to the assistant when they attach images without writing anything; it shows in the conversation as theirs.",
@@ -19745,6 +20053,13 @@
     "description": "Scripts: a note for everyone when the site's settings keep build mode off. Owner is a role; “Allow build mode” is a switch on Site settings › Assistant (the screen and its section).",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "maf5l71o": {
+    "message": "Capture address",
+    "description": "Forms › Where it goes, the destination Galley inbox: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "magc84wr": {
@@ -21658,6 +21973,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "ngtjzslf": {
+    "message": "Creates a lead with Web-to-Lead.",
+    "description": "Forms › Where it goes, the destination Salesforce: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "nh8xnf1o": {
     "message": "Untitled",
     "description": "Stands for a chat conversation with no title, in “{title}” below.",
@@ -21812,6 +22134,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "nl3ymvwf": {
+    "message": "One container that loads your other tags.",
+    "description": "Scripts › Add a script, the script Google Tag Manager: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "nla2mv31": {
     "message": "Set it up from your material",
     "description": "Heading of one of the two ways to set up a site's brand: from files someone adds (guidelines, logos, notes).",
@@ -21831,6 +22160,13 @@
     "description": "Screen reader label of the tabs on the Search & AI screen.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "nlmg1dt0": {
+    "message": "Send to",
+    "description": "Forms › Where it goes, the destination E-mail program: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "nm9btpr3": {
@@ -21908,6 +22244,13 @@
     "description": "New-site steps, Name step: shown when the site's name is over 100 characters long.",
     "files": [
       "src/features/wizard/brief.ts"
+    ]
+  },
+  "nntwwo7g": {
+    "message": "Site domain (older script)",
+    "description": "Scripts › Add a script, the script Plausible: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "nnxsz6dq": {
@@ -22547,6 +22890,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "o1j012kf": {
+    "message": "E-mail program",
+    "description": "Forms › Where it goes, the destination E-mail program: its name, in the list to pick from and on its card. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "o1le5hs4": {
     "message": "Cancel",
     "description": "Button that calls off connecting your account to the identity provider. Keep it short.",
@@ -23156,6 +23506,13 @@
       "src/features/seo/FindingRow.tsx"
     ]
   },
+  "oenqry7e": {
+    "message": "Where your Marketo forms are served from (a landing-page domain or app-xx.marketo.com).",
+    "description": "Forms › Where it goes, the destination Marketo: the hint under its “Marketo address” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "of6fa1t3": {
     "message": "Headings, length and the words on each page.",
     "description": "Search & AI, under the name of the group of checks about the pages' content.",
@@ -23315,6 +23672,20 @@
     "description": "The role of someone in People's list whose role the identity provider sets. {provider} is its name (“Acme ID”). Owner, Editor and Contributor are role names.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "oittsc6w": {
+    "message": "Format",
+    "description": "Forms › Where it goes, the destination Webhook: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
+  "oiurqr5r": {
+    "message": "Posts to an Account Engagement form handler.",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "oiv9km0d": {
@@ -23938,6 +24309,13 @@
     "description": "The same button while it works. Short.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "oyi475cl": {
+    "message": "Project ID",
+    "description": "Scripts › Add a script, the script Microsoft Clarity: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "oyocb8pi": {
@@ -24640,6 +25018,13 @@
       "src/features/hosting/HostEditorDialog.tsx"
     ]
   },
+  "pd7489xa": {
+    "message": "Page views and events in Google Analytics.",
+    "description": "Scripts › Add a script, the script Google Analytics 4: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "pdcvzbkm": {
     "message": "API key (login:password or base64) for rankings, keyword research, competitor gaps, backlinks, and AI citations.",
     "description": "Site settings › Connections: hint under the field for this site's own search data key. “login:password” and “base64” are the two forms the key can be written in.",
@@ -24808,11 +25193,25 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "ph3ca1de": {
+    "message": "App ID",
+    "description": "Scripts › Add a script, the script Intercom: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "ph3iwfye": {
     "message": "Couldn’t load the version history",
     "description": "Error title when the list of published versions couldn't be loaded.",
     "files": [
       "src/screens/history/HistoryScreen.tsx"
+    ]
+  },
+  "phnmgz0x": {
+    "message": "Form ID",
+    "description": "Forms › Where it goes, the destination Marketo: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "phrgx0g5": {
@@ -26061,6 +26460,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "q6hijbds": {
+    "message": "Where your Intercom workspace is hosted: us (default), eu or au.",
+    "description": "Scripts › Add a script, the script Intercom: the hint under its “Data region” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "q6jey63o": {
     "message": "If it can’t be sent",
     "description": "Form settings: label of the message visitors see when the form can't be sent.",
@@ -26337,6 +26743,20 @@
   "qe0l9a2n": {
     "message": "Deleted {count, plural, one {# thing} other {# things}} from {place}.",
     "description": "In the dialog “Remove the hosted editor” once it's removed: how many things were deleted, and where. {place} is a host (Fly.io, Cloudflare…).",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
+  "qe6kcft4": {
+    "message": "Submissions arrive in this app's inbox, with e-mail alerts and forwarding. The default.",
+    "description": "Forms › Where it goes, the destination Galley inbox: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
+  "qeb7nb1f": {
+    "message": "{field, select, preview {The preview's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.} live {The live comparison's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.} other {The editor's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it was typed as an IP address. The live comparison is the hosted editor's third address.",
     "files": [
       "src/features/hosting/logic.ts"
     ]
@@ -27405,6 +27825,13 @@
       "src/features/hosting/logic.ts"
     ]
   },
+  "r1s1u987": {
+    "message": "Success location",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "r1v46ye2": {
     "message": "Technical details",
     "description": "Disclosure in the Publish dialog that shows the technical reason a publish or send failed.",
@@ -27888,6 +28315,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "rceu76wa": {
+    "message": "Heatmaps and session recordings.",
+    "description": "Scripts › Add a script, the script Hotjar: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "rcs5gsiv": {
     "message": "Couldn’t delete the file",
     "description": "Toast title when a file couldn't be deleted from media.",
@@ -28202,6 +28636,13 @@
     "description": "Toast title when Undo couldn't bring deleted submissions back.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rjjt1igz": {
+    "message": "The Intercom messenger.",
+    "description": "Scripts › Add a script, the script Intercom: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "rjpl1ecz": {
@@ -29002,6 +29443,13 @@
       "src/features/accounts/CustomRoles.tsx"
     ]
   },
+  "s1qrmwgz": {
+    "message": "Return address",
+    "description": "Forms › Where it goes, the destination Salesforce: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "s1qvhuku": {
     "message": "Target languages",
     "description": "Screen reader name of the translate dialog's checkboxes, one per content language of the site to translate into.",
@@ -29408,6 +29856,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "sbfyx964": {
+    "message": "Conversion tracking for Facebook and Instagram ads.",
+    "description": "Scripts › Add a script, the script Meta Pixel: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "sbq4s8ii": {
     "message": "Plugins",
     "description": "Sidebar item and command palette entry: add-ons for this site. Glossary term.",
@@ -29462,6 +29917,13 @@
     "description": "Add a script dialog: the button that adds the chosen script. {name} is its name (Google Analytics, Intercom).",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "scwstj7s": {
+    "message": "Optional. Salesforce sends the visitor here after it accepts the lead.",
+    "description": "Forms › Where it goes, the destination Salesforce: the hint under its “Return address” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "scy0vfq7": {
@@ -29674,6 +30136,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "sgz7437a": {
+    "message": "Code",
+    "description": "Scripts › Add a script, the script Custom script: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "sh22dpmf": {
     "message": "Where it’s recorded",
     "description": "Forms, After sending, Record a conversion: label of the choice of where the conversion is sent on the page.",
@@ -29693,6 +30162,13 @@
     "description": "Button in the video generator that hides the grid of pictures to start from.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "shj4rl0c": {
+    "message": "Data region",
+    "description": "Scripts › Add a script, the script HubSpot tracking code: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "shjbh7hw": {
@@ -30703,6 +31179,13 @@
       "src/features/hosting/previewLinks.tsx"
     ]
   },
+  "t3jv8eil": {
+    "message": "Hub ID",
+    "description": "Forms › Where it goes, the destination HubSpot: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "t3l6kuez": {
     "message": "Loading plugins",
     "description": "Screen-reader label of the Plugins screen's placeholder cards while the list loads.",
@@ -31114,6 +31597,13 @@
     "description": "Screen reader name of the group of starters to choose from. Starter is a glossary term.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "tb443hiq": {
+    "message": "Opens the visitor's own mail program with the answers filled in. A last resort: nothing is stored.",
+    "description": "Forms › Where it goes, the destination E-mail program: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "tb84myuy": {
@@ -32278,6 +32768,13 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "ty3za7zv": {
+    "message": "In the organization “{organization}”",
+    "description": "The detail of Fly.io's app in the lists of what is created and removed. {organization} is the name of the Fly.io organization it is in.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "ty56iyo6": {
     "message": "Deleted",
     "description": "Sample stamp on the Themes screen: text taken out in a change. Short.",
@@ -32385,7 +32882,7 @@
   },
   "u0ivgf4x": {
     "message": "{low}–{high}",
-    "description": "Part of the cost line in the video generator: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).",
+    "description": "Part of the cost line in the video generator, and of a model's price in the model menus: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -32808,6 +33305,13 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "u95h1kxe": {
+    "message": "Form ID",
+    "description": "Forms › Where it goes, the destination HubSpot: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "u99aqba3": {
@@ -33537,6 +34041,13 @@
     "description": "On Proof, in place of a page's main text when only its spacing or line breaks differ.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "uq5ihc57": {
+    "message": "Script ID",
+    "description": "Scripts › Add a script, the script Plausible: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "uq7auycc": {
@@ -34330,6 +34841,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "v78ybv89": {
+    "message": "Optional. The same address as the handler's Error Location, on this site.",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the hint under its “Error location” setting. Values in it that are typed as they are (such as frame, navigate, json, form, us, eu, au, eu1) stay as written.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "v7eqman8": {
     "message": "Easy to read",
     "description": "Brand screen badge on a text and ground color pair with enough contrast. Short.",
@@ -34596,6 +35114,13 @@
       "src/features/forms/canvas/Canvas.tsx"
     ]
   },
+  "vclivyzd": {
+    "message": "Address",
+    "description": "Forms › Where it goes, the destination Webhook: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "vcrb51ne": {
     "message": "Every published version of this site, newest first. Undoing a publish adds a new version that reverses it; nothing here is ever erased.",
     "description": "Text under the Version history heading.",
@@ -34841,6 +35366,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "vkauvk3m": {
+    "message": "Error location",
+    "description": "Forms › Where it goes, the destination Pardot (Account Engagement): the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "vkc0o4e8": {
     "message": "Undo",
     "description": "Toast button that takes back the fields just added. Short.",
@@ -35016,6 +35548,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "vo4n7w1b": {
+    "message": "Data region",
+    "description": "Scripts › Add a script, the script Intercom: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "voazy91s": {
     "message": "Nothing is waiting in Proof",
     "description": "A next step on the WordPress import's report once nothing it brought waits in Proof (glossary term).",
@@ -35126,6 +35665,13 @@
     "description": "Heading over a page whose own code failed to render it, in the preview and the Arrange panel.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "vr4s3xc2": {
+    "message": "Sends to a HubSpot form, so its workflows, lists and notifications run as usual.",
+    "description": "Forms › Where it goes, the destination HubSpot: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "vrayu4mu": {
@@ -35280,6 +35826,13 @@
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "vu9bi9j3": {
+    "message": "Munchkin ID",
+    "description": "Forms › Where it goes, the destination Marketo: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "vuendadz": {
@@ -37067,6 +37620,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "wy7a9440": {
+    "message": "Conversion tracking and audiences for LinkedIn ads.",
+    "description": "Scripts › Add a script, the script LinkedIn Insight Tag: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "wyb9n6pc": {
     "message": "Remove",
     "description": "Link-style button that takes a chosen file off the list before it is added. Short.",
@@ -37296,6 +37856,13 @@
     "description": "Button on Version history that opens Proof, where the change in the newer versions' way shows. Proof is a glossary term. Keep it short.",
     "files": [
       "src/screens/history/HistoryScreen.tsx"
+    ]
+  },
+  "x3x9igde": {
+    "message": "Site ID",
+    "description": "Scripts › Add a script, the script Hotjar: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "x3z6j462": {
@@ -38159,6 +38726,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "xouykjz7": {
+    "message": "Organization ID",
+    "description": "Forms › Where it goes, the destination Salesforce: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "xoxy79uy": {
     "message": "Copy a site from GitHub or another code host, then edit it here.",
     "description": "Under the heading “Clone a site” on the Sites screen before any site is added. Code host is a glossary term (GitHub, GitLab, Bitbucket).",
@@ -38733,6 +39307,13 @@
       "src/features/themes/model.ts"
     ]
   },
+  "y2uuzwa6": {
+    "message": "{field, select, preview {The preview's address can't be a wildcard. Type one name, like cms.example.com.} live {The live comparison's address can't be a wildcard. Type one name, like cms.example.com.} other {The editor's address can't be a wildcard. Type one name, like cms.example.com.}}",
+    "description": "Error under an address field in the dialog “Host the editor online” when it was typed with “*”. The live comparison is the hosted editor's third address.",
+    "files": [
+      "src/features/hosting/logic.ts"
+    ]
+  },
   "y2uw07ac": {
     "message": "Add another domain…",
     "description": "Button under the own domains on the Online screen: opens the dialog for one more.",
@@ -38766,6 +39347,13 @@
     "description": "Toast button after Send now failed: sends again. Short.",
     "files": [
       "src/features/proof/sendNow.ts"
+    ]
+  },
+  "y3sjz0rh": {
+    "message": "Any other script: a file to load, or code to run.",
+    "description": "Scripts › Add a script, the script Custom script: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "y3tfj02r": {
@@ -39665,10 +40253,10 @@
     ]
   },
   "ym9kqll8": {
-    "message": "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}",
-    "description": "A model's price in Galley AI credits, in the video generator's cost line and its model menu. {amount} is a number of credits or a range (“16 credits”, “12–32 credits”); {unit} is what the price is for.",
+    "message": "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} request {{amount} per request} second {{amount} per second} video {{amount} per video} tokens {{amount} per million output tokens} other {{amount}}}",
+    "description": "A model's price, in the image and video model menus and the video generator's cost line. {amount} is a price in US dollars or in Galley AI credits, or a range (“$0.04”, “16 credits”, “12–32 credits”); {unit} is what the price is for.",
     "files": [
-      "src/lib/credits.ts"
+      "src/lib/format.ts"
     ]
   },
   "ymicq8yd": {
@@ -40224,6 +40812,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "z13t5y5y": {
+    "message": "Submits through a Marketo form, keeping its validation, known-visitor matching and campaigns.",
+    "description": "Forms › Where it goes, the destination Marketo: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
+    ]
+  },
   "z1lj2v4w": {
     "message": "Everything, including the people who can sign in, stored keys, backups and the server page.",
     "description": "What the Owner role may do, in one line under its name (People's role menu, an invitation, Your account). Owner is a role name. \"The server page\" is the hosted editor's People and server page.",
@@ -40467,6 +41062,13 @@
     "description": "Scripts: a sample request for the assistant (clicking it fills the box). GA4 is Google Analytics 4; G-ABC123 is a sample id.",
     "files": [
       "src/features/scripts/ScriptsScreen.tsx"
+    ]
+  },
+  "z7s4rimv": {
+    "message": "One stream of events sent on to your other tools.",
+    "description": "Scripts › Add a script, the script Segment: one line about it, under its name in the list to pick from and on its card.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "z7wju9cg": {
@@ -40845,6 +41447,13 @@
     "description": "Screen reader name of the search box over the palette of section types.",
     "files": [
       "src/features/builder/PaletteList.tsx"
+    ]
+  },
+  "zf16hv75": {
+    "message": "Munchkin ID",
+    "description": "Scripts › Add a script, the script Marketo Munchkin: the label of one of its settings. Short.",
+    "files": [
+      "src/features/plugins/kitWords.ts"
     ]
   },
   "zf1dhu50": {
@@ -41615,6 +42224,13 @@
     "description": "Toast after search data was fetched for Search & AI. {keywords} is how many search queries the site ranks for; {wins} is how many of them are quick wins (ranked 4 to 20, close to the top); {domain} is the site's domain, such as example.com.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "zuukxfip": {
+    "message": "Keep the name to {limit, plural, one {# character} other {# characters}} or fewer.",
+    "description": "Error under the field “Short name” in the dialog “Host the editor online” when it is too long. {limit} is a number of characters.",
+    "files": [
+      "src/features/hosting/logic.ts"
     ]
   },
   "zuwv0eoc": {

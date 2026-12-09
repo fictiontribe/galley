@@ -283,10 +283,6 @@
     "message": "安装站点的依赖项未成功。下方的详情说明了原因；修复通常需要开发者处理。",
     "source": "cf87bece"
   },
-  "b8aixrus": {
-    "message": "密码短语至少需要 {minInstallPasswordLength} 个字符。请将它存放在安全的地方：没有它，就无法打开备份。",
-    "source": "eef0ec5f"
-  },
   "b8t5l868": {
     "message": "{problem}需要先修复文件本身（开发者可以处理），然后重试。没有做任何更改。",
     "source": "fc7c84c7"
@@ -348,16 +344,18 @@
     "source": "cc4ef5fd"
   },
   "bjiij1g9": {
-    "message": "请确认该用户的内联策略与 Galley 显示的一致，并包含此存储桶的名称和文件夹。",
-    "source": "498e890e"
+    "message": "请确认该用户的内联策略与 {product} 显示的一致，并包含此存储桶的名称和文件夹。",
+    "source": "498e890e",
+    "draft": true
   },
   "bm1t0wgi": {
     "message": "创建应用",
     "source": "cf69931b"
   },
   "bm4a58hk": {
-    "message": "{host} 返回的内容与 Galley 刚存入的文件不同。请确认该公开地址属于此存储桶。",
-    "source": "e4c9cb15"
+    "message": "{host} 返回的内容与 {product} 刚存入的文件不同。请确认该公开地址属于此存储桶。",
+    "source": "e4c9cb15",
+    "draft": true
   },
   "boaatvhy": {
     "message": "{count, plural, =1 {Cloudflare 访问密钥还无法更改 Bulk Redirects。请在 Cloudflare 上（“My Profile › API Tokens › Edit”）为同一个密钥添加 {first}，然后重试。Cloudflare 上没有做任何更改。} other {Cloudflare 访问密钥还无法更改 Bulk Redirects。请在 Cloudflare 上（“My Profile › API Tokens › Edit”）为同一个密钥添加 {first} 和 {second}，然后重试。Cloudflare 上没有做任何更改。}}",
@@ -532,8 +530,9 @@
     "source": "a294e5a0"
   },
   "clza2gcc": {
-    "message": "Galley 不支持名为“{connector}”的存储服务。",
-    "source": "3c56840d"
+    "message": "{product} 不支持名为“{connector}”的存储服务。",
+    "source": "3c56840d",
+    "draft": true
   },
   "cm1sddx2": {
     "message": "正在更改文件地址",
@@ -582,10 +581,6 @@
   "cs6yn27x": {
     "message": "这不是网页地址。请使用以 https:// 开头的完整地址。",
     "source": "599dcf2b"
-  },
-  "cttaiv37": {
-    "message": "{what} 地址必须以 https://（或 http://）开头，而不是“{protocol}”。",
-    "source": "ca9081df"
   },
   "ctzme9um": {
     "message": "{what, select, endpoint {S3 地址必须以 https:// 开头。} public {公开地址必须以 https:// 开头。} other {新的公开地址必须以 https:// 开头。}}",
@@ -988,8 +983,9 @@
     "source": "6bd4295b"
   },
   "ekhn8fqw": {
-    "message": "{host} 有响应，但返回的不是此存储桶的文件。请确认该公开地址指向此存储桶（不含文件夹：Galley 会自动添加）。",
-    "source": "a6593c69"
+    "message": "{host} 有响应，但返回的不是此存储桶的文件。请确认该公开地址指向此存储桶（不含文件夹：{product} 会自动添加）。",
+    "source": "a6593c69",
+    "draft": true
   },
   "elas5apv": {
     "message": "该起始模板没有这张预览图。",
@@ -1008,8 +1004,9 @@
     "source": "03e04a36"
   },
   "emjo6xpw": {
-    "message": "存储桶会拒绝访客访问。请在 S3 控制台中为该存储桶关闭“Block all public access”（如果 AWS 提示，也为账号关闭），然后添加 Galley 显示的存储桶策略。",
-    "source": "1ab84fd7"
+    "message": "存储桶会拒绝访客访问。请在 S3 控制台中为该存储桶关闭“Block all public access”（如果 AWS 提示，也为账号关闭），然后添加 {product} 显示的存储桶策略。",
+    "source": "1ab84fd7",
+    "draft": true
   },
   "en6e7eb0": {
     "message": "{file} 中有语法或配置错误。请修复“技术详情”中显示的 {file} 错误，然后重启预览。",
@@ -1536,8 +1533,9 @@
     "source": "0619fe4b"
   },
   "h0t0cvmw": {
-    "message": "该密钥无权删除文件。Galley 需要此权限来删除它的测试文件，以及在你要求时删除没有使用的文件。",
-    "source": "c3583291"
+    "message": "该密钥无权删除文件。{product} 需要此权限来删除它的测试文件，以及在你要求时删除没有使用的文件。",
+    "source": "c3583291",
+    "draft": true
   },
   "h0vhm1uk": {
     "message": "列出该项目的部署",
@@ -1748,8 +1746,9 @@
     "source": "e8fbfedb"
   },
   "i8pb5ctq": {
-    "message": "无法搜索此站点的文件，因此 Galley 无法判断哪些页面在使用某个文件。没有删除任何内容。",
-    "source": "346309af"
+    "message": "无法搜索此站点的文件，因此 {product} 无法判断哪些页面在使用某个文件。没有删除任何内容。",
+    "source": "346309af",
+    "draft": true
   },
   "i8pdia9n": {
     "message": "站点正在连接中。请等待连接完成，然后恢复备份。",
@@ -1766,10 +1765,6 @@
   "iat53070": {
     "message": "此编辑器中没有该主题。请先为所有人保存该主题。",
     "source": "acc3fdef"
-  },
-  "ibiilzb4": {
-    "message": "请将角色名称控制在 {name} 个字符以内。",
-    "source": "4314dcb5"
   },
   "icnjx0og": {
     "message": "请登录以继续。",
@@ -1856,8 +1851,9 @@
     "source": "2846e4d9"
   },
   "in6quk3n": {
-    "message": "只需填写域名（https://www.example.com）：Galley 会自动添加 /cdn-cgi/imagedelivery/。",
-    "source": "e528495b"
+    "message": "只需填写域名（https://www.example.com）：{product} 会自动添加 /cdn-cgi/imagedelivery/。",
+    "source": "e528495b",
+    "draft": true
   },
   "io9t16i6": {
     "message": "一次发送的内容过多。",
@@ -2219,10 +2215,6 @@
     "message": "列出项目的虚拟机",
     "source": "dbdaf88b"
   },
-  "k7bkbcix": {
-    "message": "一个角色最多显示 {screens} 个界面。",
-    "source": "18862f65"
-  },
   "k7ojlkrj": {
     "message": "此项已不存在。它可能已被移动或删除。",
     "source": "5c92f3e7"
@@ -2320,16 +2312,13 @@
     "source": "9974feef"
   },
   "kpr4wixv": {
-    "message": "Galley 还没有为此站点创建存储桶。",
-    "source": "c8a98091"
+    "message": "{product} 还没有为此站点创建存储桶。",
+    "source": "c8a98091",
+    "draft": true
   },
   "kr8euwhb": {
     "message": "{siteBase} 返回了错误（{status}）。请检查地址，它应该是站点的首页。",
     "source": "2a561fb6"
-  },
-  "ktmxyjlw": {
-    "message": "此密钥由启动应用时的环境设置（{value1}），因此无法在这里更改。请在那里更改，然后重启应用。",
-    "source": "fbe5da48"
   },
   "ktulbkmf": {
     "message": "这台电脑上没有该编辑器的设置链接。",
@@ -3519,10 +3508,6 @@
     "message": "绑定该地址",
     "source": "da4c9e82"
   },
-  "qi2ex3yi": {
-    "message": "请将名称控制在 {nameLimit} 个字符以内。",
-    "source": "ad12b59f"
-  },
   "qjf64aee": {
     "message": "请选择要打开的文件夹。",
     "source": "09159936"
@@ -3776,8 +3761,9 @@
     "source": "73b4c4ee"
   },
   "rwzsw1hc": {
-    "message": "Galley 已为此站点创建了“{bucket}”。请使用它，或先删除它（它必须是空的）。",
-    "source": "c8f6804b"
+    "message": "{product} 已为此站点创建了“{bucket}”。请使用它，或先删除它（它必须是空的）。",
+    "source": "c8f6804b",
+    "draft": true
   },
   "rxovuyed": {
     "message": "生成的图片已过期。请重新生成。",
@@ -3790,10 +3776,6 @@
   "ry3qu5lj": {
     "message": "创建编辑器的子网",
     "source": "22fc72f1"
-  },
-  "ry70shy8": {
-    "message": "{value1} 是内置角色。请为自定义角色换一个名称。",
-    "source": "04284b19"
   },
   "ryfbd5km": {
     "message": "该上传需要从头开始。请重新添加文件。",
@@ -4371,10 +4353,6 @@
     "message": "该起始模板没有名为“{look}”的风格。请从以下风格中选择：{looks}。",
     "source": "99e4ac0b"
   },
-  "uvzui3ni": {
-    "message": "请先添加 {phrase}，然后再选择 {label}。",
-    "source": "d43da63e"
-  },
   "v0ru111e": {
     "message": "读取该账号的 workers.dev 地址",
     "source": "b0f0d36b"
@@ -4695,10 +4673,6 @@
     "message": "页面的布局指向站点运行的代码，因此添加或更改布局（或用设置了布局的页面模板新建页面）需要搭建模式。请保留页面的布局，或请此编辑器的所有者或编辑者处理。",
     "source": "d0bf8fd5"
   },
-  "ww776owh": {
-    "message": "在“设置”中添加 {phrase}，即可用 {label} 生成视频。",
-    "source": "848ac94f"
-  },
   "wwtl6576": {
     "message": "此编辑器已有 {roles} 个自定义角色，已达上限。请先删除一个。",
     "source": "a030a6eb"
@@ -4862,10 +4836,6 @@
   "xf09r2da": {
     "message": "{reason}请添加应用程序密码，或改为上传导出文件。",
     "source": "be7bc5bb"
-  },
-  "xg5jrk21": {
-    "message": "在“设置”中添加 {phrase}，即可用 {label} 生成图片。",
-    "source": "dd94a653"
   },
   "xg6rqt69": {
     "message": "站点的上线记录",
@@ -5202,10 +5172,6 @@
   "zi2wde10": {
     "message": "此 Cloudflare 账号还没有 workers.dev 地址。请在 Cloudflare 仪表板中打开一次“Workers & Pages”（它会让你选择一个地址），然后重试。",
     "source": "2bf6e48a"
-  },
-  "zi6bwhwm": {
-    "message": "{what} 地址必须是完整地址，例如 https://cms-preview.example.com，而不是“{value}”。",
-    "source": "646ae8b9"
   },
   "ziaj2kqz": {
     "message": "此应用不是在线编辑器，因此这里没有账号。",

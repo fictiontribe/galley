@@ -22665,7 +22665,8 @@
   },
   "ym9kqll8": {
     "message": "{unit, select, image {每张图片 {amount}} megapixel {每百万像素 {amount}} second {每秒 {amount}} video {每个视频 {amount}} clip {每个片段 {amount}} tokens {每百万输出词元 {amount}} other {{amount}}}",
-    "source": "809f4ff4"
+    "source": "809f4ff4",
+    "draft": true
   },
   "ymicq8yd": {
     "message": "页面头部",

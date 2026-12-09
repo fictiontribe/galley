@@ -22665,7 +22665,8 @@
   },
   "ym9kqll8": {
     "message": "{unit, select, image {{amount} за зображення} megapixel {{amount} за мегапіксель} second {{amount} за секунду} video {{amount} за відео} clip {{amount} за кліп} tokens {{amount} за мільйон вихідних токенів} other {{amount}}}",
-    "source": "809f4ff4"
+    "source": "809f4ff4",
+    "draft": true
   },
   "ymicq8yd": {
     "message": "У блоці head сторінки",
