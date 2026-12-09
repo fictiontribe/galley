@@ -16541,6 +16541,13 @@
       "src/deploy/http.ts"
     ]
   },
+  "u5yz2i00": {
+    "message": "“{text}”",
+    "description": "A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”), a block's name or a setting's key. Use your language's quotation marks.",
+    "files": [
+      "src/messages/quoted.ts"
+    ]
+  },
   "u66q9233": {
     "message": "There's no collection called “{name}” that can take new pages. Which collection should pages go into?",
     "description": "A question in the WordPress import's plan. {name} is the collection id someone asked for (a collection is a kind of content on this site).",

@@ -2458,6 +2458,7 @@ export interface MessageValues {
   "u4xsj025": { host: MessageValue };
   "u4zbkkd9": { count: number };
   "u5c4n9a2": {};
+  "u5yz2i00": { text: MessageValue };
   "u66q9233": { name: MessageValue };
   "u6k2074n": { file: MessageValue };
   "u6k448hd": { product: MessageValue };
