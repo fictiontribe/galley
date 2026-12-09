@@ -78,7 +78,7 @@ export function spokenDelivery(submission: FormSubmission): FormSubmission {
       if (!("said" in entry)) return entry;
       const { said, ...rest } = entry;
 
-      return isSaid(said) ? { ...rest, detail: speak(said) } : rest;
+      return isSaid(said) ? { ...rest, detail: speak(said).slice(0, 500) } : rest;
     }),
   };
 }
@@ -193,7 +193,7 @@ export const webhookForwarder: FormForwarder = {
       return { ok: false, said, retry };
     } catch (error) {
       if (error instanceof OutboundRefused) return { ok: false, said: error.said, retry: false };
-      const reason = error instanceof GalleyError ? error.said : (error instanceof Error ? error.message : String(error)).slice(0, 400);
+      const reason = error instanceof GalleyError ? error.said : error instanceof Error ? error.message : String(error);
 
       /* i18n: Inbox, Sent on: the webhook's address didn't answer. {reason} is why: the network's own words (often English,
          such as “connect ECONNREFUSED 203.0.113.5:443”), or a sentence of ours. */
