@@ -720,14 +720,21 @@ function validateList(list: Redirect[]): void {
   if (!Array.isArray(list)) throw new GalleyError("invalid", say({ id: "l15urpt4", defaultMessage: "The redirects should be a list." }));
   if (list.length > 200_000) throw new GalleyError("invalid", say({ id: "y2ieukz4", defaultMessage: "That's more redirects than one list can hold here (200,000)." }));
   list.forEach((redirect, index) => {
-    const where = `Redirect ${index + 1}`;
+    const number = index + 1;
 
-    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", say({ id: "wg3g9wn3", defaultMessage: "{where}: the old address must start with “/”." }, { where }));
-    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", say({ id: "prxrwko1", defaultMessage: "{where}: the old address has a space in it. Write spaces as %20." }, { where }));
-    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", say({ id: "m12wkrq1", defaultMessage: "{where}: a wildcard must end the address, as in “/blog/*”." }, { where }));
-    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", say({ id: "a0ol4t6a", defaultMessage: "{where} ({from}) needs a new address." }, { where, from: redirect.from }));
-    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", say({ id: "mzg35pww", defaultMessage: "{where} ({from}): the new address must start with “/” or “https://”." }, { where, from: redirect.from }));
-    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", say({ id: "t8s265ec", defaultMessage: "{where} ({from}): choose permanent or temporary." }, { where, from: redirect.from }));
-    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", say({ id: "ee72vog1", defaultMessage: "{where} ({from}): keep the note under 500 characters." }, { where, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", say({ id: "wg3g9wn3", defaultMessage: "Redirect {number}: the old address must start with “/”." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", say({ id: "prxrwko1", defaultMessage: "Redirect {number}: the old address has a space in it. Write spaces as %20." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first).
+    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", say({ id: "m12wkrq1", defaultMessage: "Redirect {number}: a wildcard must end the address, as in “/blog/*”." }, { number }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", say({ id: "a0ol4t6a", defaultMessage: "Redirect {number} ({from}) needs a new address." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", say({ id: "mzg35pww", defaultMessage: "Redirect {number} ({from}): the new address must start with “/” or “https://”." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path. Permanent and temporary are the two kinds of redirect.
+    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", say({ id: "t8s265ec", defaultMessage: "Redirect {number} ({from}): choose permanent or temporary." }, { number, from: redirect.from }));
+    // i18n: Refusing to save the redirects list. {number} is the redirect's place in the list (1 for the first); {from} its old address, a path.
+    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", say({ id: "ee72vog1", defaultMessage: "Redirect {number} ({from}): keep the note under 500 characters." }, { number, from: redirect.from }));
   });
 }
