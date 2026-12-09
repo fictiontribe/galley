@@ -111,7 +111,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
   const hostName = hosts.data?.hosts.find((entry) => entry.id === hostId)?.name ?? hostId;
   const running = job?.state === "running";
   const health = healthWords(data.health);
-  const failedCreate = job?.state === "error" && job.label === "Putting the editor online";
+  const failedCreate = job?.state === "error" && job.editorHost === "create";
 
   const act = async (what: "upgrade" | "backup" | "check") => {
     setBusy(what);
@@ -233,9 +233,9 @@ function EditorOnline({ siteId }: { siteId: string }) {
           <EditorJobFailure
             job={job}
             title={
-              job.label === "Upgrading the editor"
+              job.editorHost === "upgrade"
                 ? /* i18n: Heading of the failure on the Online screen's Editor online card when upgrading the hosted editor failed; the host's reason follows. */ intl.formatMessage({ id: "gfic7fbo", defaultMessage: "Couldn’t upgrade the editor" })
-                : job.label === "Removing the editor"
+                : job.editorHost === "remove"
                   ? /* i18n: Heading of the failure on the Online screen's Editor online card when removing the hosted editor stopped with some of it left; the host's reason follows. */ intl.formatMessage({ id: "zwx250ii", defaultMessage: "Couldn’t remove all of it" })
                   : /* i18n: Heading of the failure on the Online screen's Editor online card when a step on the hosted editor failed; the host's reason follows. */ intl.formatMessage({ id: "w00c1da2", defaultMessage: "Couldn’t finish" })
             }

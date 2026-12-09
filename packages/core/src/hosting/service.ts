@@ -354,8 +354,13 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     return { record, lines, steps, problems };
   }
 
-  function launch(site: SiteService, kind: "create" | "upgrade" | "remove", label: string, work: (job: JobHandle) => Promise<{ detail: string; url?: string; output?: string }>): Job {
-    const tracked = jobs.start("editor-host", label);
+  function launch(site: SiteService, kind: NonNullable<Job["editorHost"]>, work: (job: JobHandle) => Promise<{ detail: string; url?: string; output?: string }>): Job {
+    const label = say(
+      // i18n: The name of a job on the hosted editor, shown while it runs and after it ends (Online screen, Editor online card). The editor is the hosted copy of this app.
+      { id: "z3xvjx5q", defaultMessage: "{action, select, create {Putting the editor online} upgrade {Upgrading the editor} other {Removing the editor}}" },
+      { action: kind },
+    );
+    const tracked = jobs.start("editor-host", speak(label), { editorHost: kind });
     const heard = new Set<(job: Job) => void>();
     const job: JobHandle = {
       id: tracked.id,
@@ -371,7 +376,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     };
 
     listeners.set(job.id, heard);
-    job.update({ siteId: site.id, detail: "Getting ready…", progress: 0 });
+    job.update({ siteId: site.id, detail: speak(/* i18n: A job's first progress line, before any work on the hosted editor starts. */ say({ id: "ilvuwnv6", defaultMessage: "Getting ready…" })), progress: 0 });
     running.set(site.id, { kind, job });
     lastJob.set(site.id, job.id);
     const done = work(job).then(
@@ -634,7 +639,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       known.add(entry.code);
       await writeRecord(options.home, site.id, record);
       await writeSetupCode(options.home, site.id, entry.code);
-      return launch(site, "create", "Putting the editor online", async (job) => {
+      return launch(site, "create", async (job) => {
         const ctx = contextFor(host);
 
         job.update({ detail: `Connecting to ${host.info.name}…`, progress: 0.02 });
@@ -727,7 +732,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       }
       const upgrade = host.upgrade.bind(host);
 
-      return launch(site, "upgrade", "Upgrading the editor", async (job) => {
+      return launch(site, "upgrade", async (job) => {
         await upgrade(contextFor(host), record, { image, onProgress: ({ detail, progress }) => job.update({ detail, ...(progress !== undefined ? { progress: progress * 0.7 } : {}) }) });
         record.image = image;
         record.version = VERSION;
@@ -774,7 +779,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const host = hostFor(record.host);
 
       notBusy(site);
-      return launch(site, "remove", "Removing the editor", async (job) => {
+      return launch(site, "remove", async (job) => {
         const ctx = contextFor(host);
 
         job.update({ detail: "Checking what was created…", progress: 0.05 });

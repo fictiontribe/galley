@@ -469,7 +469,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
     const job = currentJob(siteId);
     const running = job?.state === "running";
     const exists = Boolean(record || config);
-    const health: HostedEditorHealth = !exists ? "unknown" : running && job.label !== "Removing the editor" ? "starting" : (state.health.get(siteId) ?? "unknown");
+    const health: HostedEditorHealth = !exists ? "unknown" : running && job.editorHost !== "remove" ? "starting" : (state.health.get(siteId) ?? "unknown");
     const runningVersion = exists && (health === "healthy" || health === "setup") ? (state.runningVersion.get(siteId) ?? record?.version ?? null) : null;
     return {
       config,
@@ -484,10 +484,11 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
     };
   }
 
-  function startJob(siteId: string, label: string, work: (job: Job, update: (detail: string, progress: number) => Promise<void>) => Promise<{ detail: string; url?: string }>): Job {
+  function startJob(siteId: string, action: NonNullable<Job["editorHost"]>, work: (job: Job, update: (detail: string, progress: number) => Promise<void>) => Promise<{ detail: string; url?: string; output?: string }>): Job {
     const running = currentJob(siteId);
     if (running?.state === "running") throw new MockError("busy", "Something is already being done to this site's editor. Wait for it to finish.");
-    const job: Job = { id: randomUUID(), kind: "editor-host", label, state: "running", progress: 0, detail: "Getting ready…", siteId, startedAt: Date.now() };
+    const label = action === "create" ? "Putting the editor online" : action === "upgrade" ? "Upgrading the editor" : "Removing the editor";
+    const job: Job = { id: randomUUID(), kind: "editor-host", label, editorHost: action, state: "running", progress: 0, detail: "Getting ready…", siteId, startedAt: Date.now() };
     mock.jobs.set(job.id, job);
     state.jobs.set(siteId, job.id);
     mock.emit({ type: "job", job: { ...job } });
@@ -692,7 +693,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       state.records.set(params.siteId, record);
       state.health.set(params.siteId, "unreachable");
       state.checks.delete(params.siteId);
-      return startJob(params.siteId, "Putting the editor online", async (_job, update) => {
+      return startJob(params.siteId, "create", async (_job, update) => {
         await update(`Connecting to ${host.name}…`, 0.02);
         const total = plan.resources.length;
         for (const [index, resource] of plan.resources.entries()) {
@@ -738,7 +739,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       local();
       const record = needRecord(params.siteId);
       if (record.version === VERSION) throw new MockError("invalid", `The editor already runs version ${VERSION}.`);
-      return startJob(params.siteId, "Upgrading the editor", async (_job, update) => {
+      return startJob(params.siteId, "upgrade", async (_job, update) => {
         await update(`Moving it to version ${VERSION}…`, 0.3);
         await update("Starting the new version on the same disk…", 0.6);
         await update(`Waiting for ${record.addresses.editor} to answer…`, 0.85);
@@ -782,7 +783,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       local();
       if ((body as { confirm?: unknown } | undefined)?.confirm !== true) throw new MockError("invalid", "Nothing was removed: removing the editor needs a yes first.");
       const record = needRecord(params.siteId);
-      return startJob(params.siteId, "Removing the editor", async (_job, update) => {
+      return startJob(params.siteId, "remove", async (_job, update) => {
         const skipped = leftAlone(record);
         const list = record.resources.filter((resource) => !skipped.some((entry) => entry.resource === resource)).reverse();
         for (const [index, resource] of list.entries()) {
@@ -792,8 +793,13 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
         state.pending.delete(params.siteId);
         state.health.delete(params.siteId);
         if (state.configs.has(params.siteId)) noteEditor(params.siteId, null);
-        // The real engine's words (core/src/hosting/service.ts): the screen says what went.
-        return { detail: skipped.length ? `Removed. ${skipped.length === 1 ? "One thing was" : `${skipped.length} things were`} left alone because ${skipped.length === 1 ? "it" : "they"} changed or had already gone.` : "Removed." };
+        // The real engine's words and output (core/src/hosting/service.ts): the screen says what went.
+        return skipped.length
+          ? {
+              detail: `Removed. ${skipped.length === 1 ? "One thing was" : `${skipped.length} things were`} left alone because ${skipped.length === 1 ? "it" : "they"} changed or had already gone.`,
+              output: skipped.map(({ resource, reason }) => `${resource.kind} “${resource.name}”: ${reason}`).join("\n"),
+            }
+          : { detail: "Removed." };
       });
     },
   };

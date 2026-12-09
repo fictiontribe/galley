@@ -215,7 +215,7 @@ describe("hosting the editor on Fly.io", () => {
     const plan = await hosting.plan(harness.site, request("fly"));
     const job = await finished(hosting, await hosting.create(harness.site, plan.id, true));
 
-    expect(job).toMatchObject({ kind: "editor-host", state: "done", url: "https://cms.example.com", siteId: "test-site" });
+    expect(job).toMatchObject({ kind: "editor-host", editorHost: "create", label: "Putting the editor online", state: "done", url: "https://cms.example.com", siteId: "test-site" });
     // The plan was for one use.
     await expect(hosting.create(harness.site, plan.id, true)).rejects.toThrow("Make the plan again.");
     const app = fly!.apps.get("acme-editor")!;
@@ -273,7 +273,7 @@ describe("hosting the editor on Fly.io", () => {
     const before = machine.instance_id;
     const upgraded = await finished(hosting, await hosting.upgrade(harness.site));
 
-    expect(upgraded).toMatchObject({ state: "done", url: "https://cms.example.com" });
+    expect(upgraded).toMatchObject({ editorHost: "upgrade", label: "Upgrading the editor", state: "done", url: "https://cms.example.com" });
     expect(app.machines.get(machine.id)!.config.image).toBe("ghcr.io/example/editor:9.9.9");
     expect(app.machines.get(machine.id)!.config.mounts).toEqual(machine.config.mounts);
     expect(app.machines.get(machine.id)!.instance_id).not.toBe(before);
@@ -300,7 +300,8 @@ describe("hosting the editor on Fly.io", () => {
     await expect(hosting.remove(harness.site, false)).rejects.toThrow("removing needs a yes first");
     const removed = await finished(hosting, await hosting.remove(harness.site, true));
 
-    expect(removed).toMatchObject({ state: "done", detail: "Removed." });
+    expect(removed).toMatchObject({ editorHost: "remove", label: "Removing the editor", state: "done", detail: "Removed." });
+    expect(removed.output).toBeUndefined();
     expect(fly!.apps.has("acme-editor")).toBe(false);
     expect([...cf!.records.values()].filter((entry) => entry.comment === recordComment("acme-editor"))).toEqual([]);
     // Deleted newest first: the DNS names, the certificates, the machine, the disk, the addresses, the app.

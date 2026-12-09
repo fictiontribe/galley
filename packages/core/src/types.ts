@@ -1469,7 +1469,7 @@ export interface Job {
   finishedAt?: number;
   /** Where the finished work can be seen — a deploy's address. */
   url?: string;
-  /** Technical detail behind an error, e.g. the last lines of a failed build. Never secrets. */
+  /** Technical detail behind an error, e.g. the last lines of a failed build; a finished editor-host removal lists here what it left alone, and has none when everything went. Never secrets. */
   output?: string;
   /** Why a failed job failed, for code to act on (its error's `reason`, as GalleyErrorShape has it). Never shown. */
   reason?: string;
@@ -1477,6 +1477,8 @@ export interface Job {
   intent?: "preview" | "production";
   /** Started by the app on its own (a publish put live by itself), not by a person's click. */
   automatic?: true;
+  /** An editor-host job's action: putting the hosted editor online, upgrading it or removing it. For code to act on; `label` says it. */
+  editorHost?: "create" | "upgrade" | "remove";
 }
 
 // ─────────────────────────────────────────────────────────────── sites

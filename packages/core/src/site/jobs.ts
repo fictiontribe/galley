@@ -48,7 +48,7 @@ export function createJobTracker(events: EventBus) {
   };
 
   return {
-    start(kind: Job["kind"], label: string, aim: Partial<Pick<Job, "intent" | "automatic">> = {}): JobHandle {
+    start(kind: Job["kind"], label: string, aim: Partial<Pick<Job, "intent" | "automatic" | "editorHost">> = {}): JobHandle {
       prune();
       const tracked: Tracked = { job: { id: randomUUID(), kind, label, ...aim, state: "running", startedAt: Date.now() }, lastEmit: 0, timer: null };
 

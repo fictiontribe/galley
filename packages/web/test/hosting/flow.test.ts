@@ -652,3 +652,63 @@ describe("when creating stops half-way", () => {
     expect(byText(document, "button", "Remove what was created")).not.toBeNull();
   }, 15_000);
 });
+
+describe("a failed job on the editor card", () => {
+  /** The mock's status, with a failed job said in French: only its code says what it was. */
+  async function failed(siteIndex: number, action: "create" | "upgrade" | "remove"): Promise<void> {
+    const server = await startServer({
+      mode: "local",
+      handlers: (handlers) => ({
+        ...handlers,
+        "GET /api/sites/:siteId/editor": async (request: { params: { siteId: string } }) => {
+          const status = await handlers["GET /api/sites/:siteId/editor"]!(request);
+          const at = Date.now();
+          const job = { id: `job-${action}`, kind: "editor-host", label: "Travail sur l’éditeur", editorHost: action, state: "error", detail: "Fly.io n’a pas répondu.", siteId: request.params.siteId, startedAt: at, finishedAt: at };
+          return { ...(status as object), job };
+        },
+      }),
+    });
+    page = await openOnline(server, sites(server)[siteIndex]!);
+    await until(() => expect(page?.text()).toContain("Fly.io n’a pas répondu."));
+  }
+
+  it("is named by its code, whatever language its label is in", async () => {
+    await failed(1, "upgrade");
+    expect(page!.text()).toContain("Couldn’t upgrade the editor");
+    await page!.unmount();
+
+    await failed(1, "remove");
+    expect(page!.text()).toContain("Couldn’t remove all of it");
+    await page!.unmount();
+
+    await failed(0, "create");
+    expect(page!.text()).toContain("Couldn’t put the editor online");
+  });
+});
+
+describe("a clean removal", () => {
+  it("is counted by place when the job left nothing alone, whatever language its detail is in", async () => {
+    process.env.GALLEY_MOCK_EDITOR = "clean";
+    const server = await startServer({
+      mode: "local",
+      handlers: (handlers) => ({
+        ...handlers,
+        // Finished at once, in the server's French for a clean finish: the dialog goes by the job's output (none), not its words.
+        "DELETE /api/sites/:siteId/editor": (request: { params: { siteId: string } }) => {
+          const at = Date.now();
+          return { id: "job-remove", kind: "editor-host", label: "Suppression de l’éditeur", editorHost: "remove", state: "done", progress: 1, detail: "Supprimé.", siteId: request.params.siteId, startedAt: at, finishedAt: at };
+        },
+      }),
+    });
+    const siteId = sites(server)[1]!;
+    page = await openOnline(server, siteId);
+    await until(() => expect(page?.text()).toContain("This site also has an editor online"));
+    await click(byText(document, "button", "Remove the hosted editor"));
+    await until(() => expect(dialogText()).toContain("Deleted from Fly.io"));
+    await type(field(dialog(), "Type handbook.example.com to confirm"), "handbook.example.com");
+    await click(dialogButton("Remove the hosted editor"));
+    await until(() => expect(dialogText()).toContain("The hosted editor is removed"), 8000);
+    expect(dialogText()).toContain("Deleted 8 things from Fly.io and 3 from Cloudflare.");
+    expect(dialogText()).not.toContain("Supprimé.");
+  });
+});
