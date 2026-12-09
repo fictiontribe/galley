@@ -35,6 +35,10 @@
     "message": "从站点的样式和版块中读取",
     "source": "783ad8ad"
   },
+  "a296ez66": {
+    "message": "正在保存…",
+    "source": "23e39291"
+  },
   "a2f84jq5": {
     "message": "Cloudflare 访问密钥",
     "source": "59e8dba5"
@@ -275,6 +279,10 @@
     "message": "移除站点",
     "source": "5815e2bc"
   },
+  "adu06ysr": {
+    "message": "所有站点",
+    "source": "abeab43d"
+  },
   "ae0a9ftk": {
     "message": "电子表格（CSV）",
     "source": "9bd3670f"
@@ -423,6 +431,10 @@
     "message": "未被填充时发送此值",
     "source": "1acbdacd"
   },
+  "alqq5ydi": {
+    "message": "插件",
+    "source": "9514b7ff"
+  },
   "am6c7xn8": {
     "message": "新增",
     "source": "18fdd549"
@@ -458,6 +470,10 @@
   "anq9wf88": {
     "message": "Apache 文件",
     "source": "5ac6750e"
+  },
+  "ant73z44": {
+    "message": "姓名、邮箱与密码",
+    "source": "e2feb1c5"
   },
   "antldbrr": {
     "message": "如何运作",
@@ -595,6 +611,10 @@
     "message": "添加选项",
     "source": "ffbcabd1"
   },
+  "au77akqv": {
+    "message": "站点工作台",
+    "source": "aa5d5e6f"
+  },
   "au7li4on": {
     "message": "可以添加感谢语、跳转页面、下载或要记录的转化。",
     "source": "8d8c19ca"
@@ -715,6 +735,10 @@
     "message": "例如：海湾口腔诊所",
     "source": "73f3db8d"
   },
+  "ayzx9iok": {
+    "message": "发布更改",
+    "source": "defa65f6"
+  },
   "az0qy902": {
     "message": "字段",
     "source": "f45fc1df"
@@ -751,6 +775,10 @@
     "message": "已切换到此主题。",
     "source": "97ed34b9"
   },
+  "b10s2gre": {
+    "message": "自定义",
+    "source": "494ca78f"
+  },
   "b11t4x21": {
     "message": "让站点上线",
     "source": "de580ca6"
@@ -778,6 +806,10 @@
   "b1yta4x7": {
     "message": "正在查看 {path}",
     "source": "8d91b513"
+  },
+  "b1ztycys": {
+    "message": "{keys} 选择",
+    "source": "dbbf2f05"
   },
   "b24bnjeu": {
     "message": "正在打开预览",
@@ -931,6 +963,10 @@
     "message": "站点超出了此托管平台的限制",
     "source": "a606aa19"
   },
+  "b8l8051h": {
+    "message": "搜索与跳转",
+    "source": "abac88f1"
+  },
   "b8wyxzv9": {
     "message": "正在读取…",
     "source": "874bfa5b"
@@ -942,6 +978,10 @@
   "b9hyof6k": {
     "message": "无法查看该文件夹",
     "source": "f5a7c5e1"
+  },
+  "ba3kap51": {
+    "message": "保存角色",
+    "source": "c7523b15"
   },
   "baf9zj3p": {
     "message": "旧地址需以“/”开头，例如 /old-page/。",
@@ -1119,6 +1159,10 @@
     "message": "没有重定向，<code>{path}</code> 上也没有页面：访客会看到页面不存在的提示。",
     "source": "a48390c4"
   },
+  "bitlsubk": {
+    "message": "无法保存侧边栏",
+    "source": "1cf45521"
+  },
   "bji2alrb": {
     "message": "正在读取",
     "source": "463816d0"
@@ -1294,6 +1338,10 @@
   "bp1dw8mz": {
     "message": "关闭",
     "source": "7d9eb7ac"
+  },
+  "bpeg3zlu": {
+    "message": "隐藏后仍可通过“搜索”找到。",
+    "source": "fe778e9e"
   },
   "bpivnhwj": {
     "message": "预设组合",
@@ -1863,6 +1911,10 @@
     "message": "Galley AI 积分",
     "source": "d6778e81"
   },
+  "cetc13yq": {
+    "message": "{site}，站点工作台",
+    "source": "1919c61d"
+  },
   "cf29vmws": {
     "message": "如何在托管平台上操作",
     "source": "da128a9e"
@@ -2075,6 +2127,10 @@
     "message": "{count, plural, other {“校对”中还有 # 项更改}}",
     "source": "d9e86830"
   },
+  "cpeadxsi": {
+    "message": "切换到 {name}",
+    "source": "f6d893e2"
+  },
   "cpg0yncm": {
     "message": "它会经过与访客提交相同的检查。",
     "source": "8f3c5108"
@@ -2110,6 +2166,10 @@
   "cqr5xkiz": {
     "message": "此站点使用共享的密钥和作者信息。",
     "source": "cb7705f9"
+  },
+  "cqusc2lz": {
+    "message": "{keys} 关闭",
+    "source": "99d2a600"
   },
   "cr7i6wru": {
     "message": "此编辑器只编辑一个站点，而这个地址指向另一个站点。可能是旧链接。",
@@ -2166,6 +2226,10 @@
   "cun6ebjg": {
     "message": "{count, plural, other {新增 # 个}}",
     "source": "733d4c95"
+  },
+  "cuvao75x": {
+    "message": "名称不能包含控制字符，或会改变文字方向的字符。",
+    "source": "6383c417"
   },
   "cvdenpia": {
     "message": "无法设置表单和脚本",
@@ -2286,6 +2350,14 @@
   "czz5a2bp": {
     "message": "已连接 · 密钥末尾为 <mono>{hint}</mono> · 保存在{place, select, server {服务器上} other {这台电脑上}}",
     "source": "e13144ea"
+  },
+  "czzb8sx5": {
+    "message": "营销",
+    "source": "f5904cf7"
+  },
+  "d0dufli3": {
+    "message": "内容",
+    "source": "47bd2907"
   },
   "d0e0hv3z": {
     "message": "无法加载翻译记忆库",
@@ -2410,6 +2482,10 @@
   "d6f80mkk": {
     "message": "上移第 {number} 项",
     "source": "794996e3"
+  },
+  "d6rqdrtj": {
+    "message": "正在搜索…",
+    "source": "c31723ab"
   },
   "d7yxu5m2": {
     "message": "缺失，请重新粘贴",
@@ -2718,6 +2794,10 @@
   "do2tbzv7": {
     "message": "所有表单",
     "source": "7a96160f"
+  },
+  "doj7rmyj": {
+    "message": "校对",
+    "source": "7fbb3ccf"
   },
   "dora34j2": {
     "message": "{paths} 及另外 {count, plural, other {# 个}}",
@@ -3111,6 +3191,10 @@
     "message": "搜索数据",
     "source": "d59311c4"
   },
+  "e4mppcx5": {
+    "message": "权限由 {provider} 设置",
+    "source": "de58229e"
+  },
   "e4qa0m3z": {
     "message": "删除",
     "source": "c3812fc4"
@@ -3142,6 +3226,10 @@
   "e5jqewoc": {
     "message": "{label} 设置",
     "source": "a41eb346"
+  },
+  "e5mxhcjy": {
+    "message": "地址、密码与备份",
+    "source": "1bd60875"
   },
   "e5oq1l3q": {
     "message": "{steps, select, add {在 Cloudflare 上添加 {add, number} 条重定向。} change {在 Cloudflare 上修改 {change, number} 条重定向。} remove {在 Cloudflare 上移除 {remove, number} 条重定向。} add_change {在 Cloudflare 上添加 {add, number} 条、修改 {change, number} 条重定向。} add_remove {在 Cloudflare 上添加 {add, number} 条、移除 {remove, number} 条重定向。} change_remove {在 Cloudflare 上修改 {change, number} 条、移除 {remove, number} 条重定向。} add_change_remove {在 Cloudflare 上添加 {add, number} 条、修改 {change, number} 条、移除 {remove, number} 条重定向。} other {Cloudflare 上没有需要更改的重定向。}}",
@@ -3619,6 +3707,10 @@
     "message": "每一行都能正确读取。",
     "source": "2e42696d"
   },
+  "eql0qvup": {
+    "message": "问助手",
+    "source": "ae207dbb"
+  },
   "eqp7d5lf": {
     "message": "爬虫规则已更改",
     "source": "09af2735"
@@ -3670,6 +3762,10 @@
   "es5zy1lf": {
     "message": "分享到社区",
     "source": "5a7af7ad"
+  },
+  "esft6h7b": {
+    "message": "内容与营销",
+    "source": "ac52916e"
   },
   "esye16xw": {
     "message": "页面末尾",
@@ -3747,6 +3843,10 @@
     "message": "翻译页面…",
     "source": "f050b8df"
   },
+  "evoz97iv": {
+    "message": "保存此视图",
+    "source": "cd736116"
+  },
   "evvoemfn": {
     "message": "允许助手修改站点的设计和代码（布局、组件、样式），而不仅仅是页面和图片。关闭时，任何人都无法开启脚本或向表单添加自定义代码，所有者也不例外。",
     "source": "3a9cb455"
@@ -3774,6 +3874,10 @@
   "ewmbobb9": {
     "message": "一个密钥即可调用多个模型生成图片和视频。",
     "source": "d42d0a19"
+  },
+  "ewpeusem": {
+    "message": "在新窗口中打开 {name}",
+    "source": "a74303cd"
   },
   "ex3h7k6m": {
     "message": "新图片将重新与其他文件存放在一起",
@@ -3947,6 +4051,10 @@
     "message": "已删除 {name}",
     "source": "5c4c48b5"
   },
+  "f45y26z3": {
+    "message": "正在删除…",
+    "source": "43b5894c"
+  },
   "f47i7grx": {
     "message": "正在应用…",
     "source": "3329a9bb"
@@ -3978,6 +4086,10 @@
   "f5c9n4ek": {
     "message": "新人的默认外观",
     "source": "90da5820"
+  },
+  "f5fkxn6t": {
+    "message": "停止预览",
+    "source": "178940d0"
   },
   "f5fx8v5v": {
     "message": "正在同步…",
@@ -4162,6 +4274,10 @@
   "fdq2e1q3": {
     "message": "生成",
     "source": "49e49bb4"
+  },
+  "fdqcbzqi": {
+    "message": "新建角色",
+    "source": "500f2f9d"
   },
   "fdsp4m3s": {
     "message": "勾选框旁显示的文字。此处可使用[链接](/privacy/)。",
@@ -4362,6 +4478,10 @@
   "fl9bpq0z": {
     "message": "无法制定计划",
     "source": "6f15f7a7"
+  },
+  "fla8qapy": {
+    "message": "请为视图命名。",
+    "source": "23578766"
   },
   "fld80faj": {
     "message": "多个域名用逗号分隔，例如 example.com, www.example.com。",
@@ -4595,6 +4715,10 @@
     "message": "应用设置",
     "source": "d43fb8a9"
   },
+  "fvd042n6": {
+    "message": "创建角色",
+    "source": "3c606a64"
+  },
   "fvhlw623": {
     "message": "正在保存…",
     "source": "096b7362"
@@ -4747,6 +4871,10 @@
     "message": "同时从此应用中删除存储桶的密钥",
     "source": "26935ee0"
   },
+  "g2g6uvsy": {
+    "message": "名称",
+    "source": "dcd1d522"
+  },
   "g2hgvj3o": {
     "message": "获取最新",
     "source": "660a302b"
@@ -4854,6 +4982,10 @@
   "g87xw1pr": {
     "message": "显示表单",
     "source": "8525eff3"
+  },
+  "g8hdduc5": {
+    "message": "把 WordPress 站点搬过来",
+    "source": "5b7f8612"
   },
   "g8r2mv2r": {
     "message": "适合大多数请求",
@@ -5403,6 +5535,10 @@
     "message": "{provider} 表单没有字段。",
     "source": "67dd9812"
   },
+  "gwgzw4pt": {
+    "message": "保存视图",
+    "source": "21153875"
+  },
   "gwjejss4": {
     "message": "无法在此页面上编排版块。",
     "source": "55775526"
@@ -5494,6 +5630,10 @@
   "h0cr0bjj": {
     "message": "这里还没有内容。",
     "source": "2de5247a"
+  },
+  "h0lpm5ma": {
+    "message": "在任意浏览器中编辑此站点",
+    "source": "1d526816"
   },
   "h0mt4t1c": {
     "message": "{plugin} 已开启",
@@ -5727,6 +5867,10 @@
     "message": "找不到页面",
     "source": "e3ebaa16"
   },
+  "havemucg": {
+    "message": "已上移 {name}，第 {position, number} 个，共 {count, number} 个",
+    "source": "a5c2cd14"
+  },
   "haxa5igi": {
     "message": "把 WordPress 站点搬过来",
     "source": "5b7f8612"
@@ -5794,6 +5938,10 @@
   "he454v2o": {
     "message": "要删除此主题吗？",
     "source": "847da5b6"
+  },
+  "hef227le": {
+    "message": "搜索页面，或跳转到…",
+    "source": "7917dbb9"
   },
   "het9l9gh": {
     "message": "没有步骤时，表单会在原位置显示一句简短的发送成功提示。",
@@ -5891,6 +6039,10 @@
     "message": "无法删除 {name}",
     "source": "0362b967"
   },
+  "hi2cl8zv": {
+    "message": "生成器、接收方、工具",
+    "source": "858670d6"
+  },
   "hi2likng": {
     "message": "连接",
     "source": "00ff2248"
@@ -5934,6 +6086,10 @@
   "hksuoeb8": {
     "message": "还没有设置视频服务。",
     "source": "4588d609"
+  },
+  "hkuod72c": {
+    "message": "编辑器",
+    "source": "936a161c"
   },
   "hles8zze": {
     "message": "标记为垃圾信息",
@@ -6527,6 +6683,10 @@
     "message": "选择…",
     "source": "7ca41615"
   },
+  "ibip5gio": {
+    "message": "角色只改变拥有它的人能看到哪些界面，不改变其能做的事。能做的事取决于角色的权限，与显示哪些界面无关。",
+    "source": "85c66ea5"
+  },
   "ibipvnuc": {
     "message": "删除",
     "source": "c3812fc4"
@@ -6747,6 +6907,10 @@
     "message": "正在保存",
     "source": "096b7362"
   },
+  "ijul6upc": {
+    "message": "无法删除角色",
+    "source": "2d379f59"
+  },
   "ik2fm0yq": {
     "message": "{value, plural, other {宽 # 像素}}，超过 {limit, number} 即标记。",
     "source": "aeab38f5"
@@ -6931,6 +7095,10 @@
     "message": "多行文本，适合留言",
     "source": "63f80702"
   },
+  "itelctxv": {
+    "message": "插件",
+    "source": "9514b7ff"
+  },
   "itlduzbd": {
     "message": "上传已停止。",
     "source": "f0643497"
@@ -6938,6 +7106,10 @@
   "itnas4ej": {
     "message": "替换此站点的密钥…",
     "source": "06a88a10"
+  },
+  "iu74ruab": {
+    "message": "编辑者权限",
+    "source": "8170793d"
   },
   "iu80x8nm": {
     "message": "提问",
@@ -7187,6 +7359,10 @@
     "message": "此链接会显示你未发布的更改，可以把它发给需要检查的人。",
     "source": "d02ea5d0"
   },
+  "j76uabn0": {
+    "message": "显示 {name}",
+    "source": "94cf7a93"
+  },
   "j77lzx90": {
     "message": "会在此加载：它在所有页面上都加载",
     "source": "abebf5a0"
@@ -7270,6 +7446,10 @@
   "jarz7ouv": {
     "message": "无法删除文件",
     "source": "d57aeb9d"
+  },
+  "jau7jk1e": {
+    "message": "重启预览",
+    "source": "f9777115"
   },
   "javr5yfl": {
     "message": "添加页面",
@@ -7474,6 +7654,10 @@
   "jlad24m1": {
     "message": "站点没有定义此版块类型，因此它的字段只提供基本控件。",
     "source": "7893abbc"
+  },
+  "jlge9kz6": {
+    "message": "{product}，站点",
+    "source": "89165431"
   },
   "jlojdl1l": {
     "message": "搜索填写内容",
@@ -7786,6 +7970,10 @@
   "jxu4n6mo": {
     "message": "源代码",
     "source": "0e570ca6"
+  },
+  "jxysoa3q": {
+    "message": "在线托管编辑器",
+    "source": "6858b985"
   },
   "jy72mq31": {
     "message": "选择<strong>{option}</strong>，然后点击<strong>{button}</strong>。",
@@ -8259,6 +8447,10 @@
     "message": "{description}。添加到所选字段下方。",
     "source": "59a83788"
   },
+  "kj971o5x": {
+    "message": "已隐藏",
+    "source": "7e6fefff"
+  },
   "kjdadwje": {
     "message": "空",
     "source": "c6c094bc"
@@ -8318,6 +8510,10 @@
   "kl69rcok": {
     "message": "无法重新读取站点",
     "source": "7b71dfec"
+  },
+  "klhenv67": {
+    "message": "“站点工作台”、“校对”和站点的集合始终显示。",
+    "source": "af1176b2"
   },
   "kllt6ths": {
     "message": "字段类型",
@@ -8403,6 +8599,10 @@
     "message": "“{note}”现已上线。",
     "source": "38854cec"
   },
+  "kpvtyju3": {
+    "message": "显示{screens}",
+    "source": "6eef07f5"
+  },
   "kpwz1tsf": {
     "message": "添加",
     "source": "9fd728c6"
@@ -8478,6 +8678,10 @@
   "ksgjqg1p": {
     "message": "正在保存…",
     "source": "23e39291"
+  },
+  "kshyp8ho": {
+    "message": "新建站点",
+    "source": "a379f8be"
   },
   "kso9ly2s": {
     "message": "地址中的名称",
@@ -9051,6 +9255,10 @@
     "message": "备注",
     "source": "d8da2c49"
   },
+  "lfqweafd": {
+    "message": "保存此视图…",
+    "source": "e25f7187"
+  },
   "lg00i4js": {
     "message": "已连接 · 密钥末尾为 <mono>{hint}</mono> · 在应用启动时设置",
     "source": "e57b140a"
@@ -9327,6 +9535,10 @@
     "message": "由编辑者或所有者发布。",
     "source": "36884cd9"
   },
+  "lt5jt6t7": {
+    "message": "站点",
+    "source": "fa795581"
+  },
   "lt7xxoo1": {
     "message": "此站点还没有表单。",
     "source": "9e86803c"
@@ -9499,6 +9711,10 @@
     "message": "语言切换器与地址",
     "source": "00fdb403"
   },
+  "m0lxcye2": {
+    "message": "已下移 {name}，第 {position, number} 个，共 {count, number} 个",
+    "source": "f4bd45db"
+  },
   "m0o33cdq": {
     "message": "选项 {position} 发送的值",
     "source": "39c85f30"
@@ -9666,6 +9882,10 @@
   "m8z7f8on": {
     "message": "当前：{name}（共享作者）",
     "source": "1dbd5b60"
+  },
+  "m90eu2n8": {
+    "message": "站点",
+    "source": "0cbb8b17"
   },
   "m955wir4": {
     "message": "首次安装可能需要几分钟。你可以离开此界面；站点准备就绪后会出现在<link>站点列表</link>中。",
@@ -9954,6 +10174,14 @@
   "mlkd8pol": {
     "message": "正在添加 {name}",
     "source": "0360ab20"
+  },
+  "mlxaothv": {
+    "message": "上移 {name}",
+    "source": "d1332175"
+  },
+  "mm25k5t6": {
+    "message": "此视图会出现在“侧边栏视图”菜单中。用已有的名称保存会替换同名视图。",
+    "source": "a27b4127"
   },
   "mmc4ft2d": {
     "message": "新建 {one}",
@@ -10267,6 +10495,10 @@
     "message": "正在处理",
     "source": "a92f0449"
   },
+  "n0gyerln": {
+    "message": "没有与“{query}”匹配的内容。试试更短的词。",
+    "source": "aac02b4a"
+  },
   "n0hpz8pe": {
     "message": "新图片会存入 Cloudflare Images，调整尺寸后以 WebP 或 AVIF 格式提供；其他文件会和站点的页面存放在一起。",
     "source": "c977daa4"
@@ -10335,6 +10567,10 @@
     "message": "使用小写单词和连字符；.mp4 会自动添加。",
     "source": "04a0a1e6"
   },
+  "n30ugiac": {
+    "message": "账号",
+    "source": "dbb5f637"
+  },
   "n33014zv": {
     "message": "重试",
     "source": "d8b8392e"
@@ -10378,6 +10614,10 @@
   "n5corrwb": {
     "message": "密钥已删除",
     "source": "b99dfbf8"
+  },
+  "n5ybknmw": {
+    "message": "{base, select, editor {拥有该角色的人都会保留编辑者身份，并能看到编辑者可用的所有界面。该角色的待接受邀请将改为邀请编辑者。} other {拥有该角色的人都会保留贡献者身份，并能看到贡献者可用的所有界面。该角色的待接受邀请将改为邀请贡献者。}}",
+    "source": "e76a4a67"
   },
   "n60lrpir": {
     "message": "正在搜索…",
@@ -10535,6 +10775,10 @@
     "message": "指向两个地址",
     "source": "fa82d47c"
   },
+  "ncwtb9oa": {
+    "message": "已显示 {name}",
+    "source": "7177bb0e"
+  },
   "nd1dzh44": {
     "message": "还没有字段。",
     "source": "e8c36b37"
@@ -10635,6 +10879,10 @@
     "message": "目录中没有这类脚本；它的设置保持文件中的原样。",
     "source": "f47f34eb"
   },
+  "nj2al0ug": {
+    "message": "保持不变",
+    "source": "1f730ad1"
+  },
   "njfqcg4n": {
     "message": "站点套件目前仅适用于 Astro 站点。",
     "source": "28ad5e69"
@@ -10727,6 +10975,10 @@
     "message": "站点文件夹已被移动或重命名。没有任何内容被删除。",
     "source": "3ec53dfc"
   },
+  "np7xbx6l": {
+    "message": "自定义角色拥有编辑者或贡献者的权限，并只向拥有它的人显示你选择的界面。",
+    "source": "69957b20"
+  },
   "npmd2ct1": {
     "message": "取自哪次访问",
     "source": "8034eec5"
@@ -10738,6 +10990,10 @@
   "nq1d30ff": {
     "message": "无对应页面",
     "source": "edcbac60"
+  },
+  "nqbok3rz": {
+    "message": "自定义侧边栏",
+    "source": "445744cf"
   },
   "nqqr9dz3": {
     "message": "最近对话",
@@ -10774,6 +11030,10 @@
   "ns4622sv": {
     "message": "重命名 {name}",
     "source": "e84e258e"
+  },
+  "ns9892sx": {
+    "message": "内容",
+    "source": "47bd2907"
   },
   "nsm0yexq": {
     "message": "站点上的表单会把访客填写的内容发送到这里，还可以按需发送邮件提醒。创建一个表单即可开始。",
@@ -10843,6 +11103,10 @@
     "message": "译文",
     "source": "6fbd766b"
   },
+  "nvzcztay": {
+    "message": "搜索结果",
+    "source": "219c4a6c"
+  },
   "nw75874d": {
     "message": "已从 {list} 中移除“{item}”",
     "source": "4c4e944f"
@@ -10858,6 +11122,10 @@
   "nws2lbsl": {
     "message": "使用 {provider} 登录",
     "source": "b8794f11"
+  },
+  "nwuqn9sx": {
+    "message": "侧边栏视图",
+    "source": "785a1195"
   },
   "nx1r9ji8": {
     "message": "来自 {label}。",
@@ -11415,6 +11683,10 @@
     "message": "创建字段副本",
     "source": "28d76754"
   },
+  "om6oc8oj": {
+    "message": "已隐藏 {name}",
+    "source": "9571647a"
+  },
   "om8bwgno": {
     "message": "文件地址已更改",
     "source": "30f993a1"
@@ -11547,6 +11819,10 @@
     "message": "它可能已在站点设置中被重命名或隐藏。",
     "source": "5f3332a1"
   },
+  "ostj9m8a": {
+    "message": "{access} · {shows}",
+    "source": "7f4bb389"
+  },
   "osxftytf": {
     "message": "字体：{fonts}",
     "source": "1140aacc"
@@ -11578,6 +11854,10 @@
   "ouf8l48k": {
     "message": "将以 {slug} 保存在 {label} 中",
     "source": "691d00e5"
+  },
+  "ousak6z3": {
+    "message": "权限",
+    "source": "ec5ba0ab"
   },
   "ouuw4ugb": {
     "message": "此应用无法打开这个链接。",
@@ -11879,6 +12159,10 @@
     "message": "标志",
     "source": "d707dc2f"
   },
+  "p8qyxjb7": {
+    "message": "站点",
+    "source": "fa795581"
+  },
   "p8xv5iav": {
     "message": "本站页面请以 / 开头，其他站点请以 https:// 开头。",
     "source": "f5db0bac"
@@ -11935,6 +12219,10 @@
     "message": "文件源代码",
     "source": "34e02ce2"
   },
+  "pal0adze": {
+    "message": "要删除“{name}”吗？",
+    "source": "8e13216a"
+  },
   "papg0mof": {
     "message": "跟踪字段",
     "source": "4320d30b"
@@ -11978,6 +12266,10 @@
   "pc5aoai7": {
     "message": "{count, plural, other {# 次生成未报告价格，未计入}}",
     "source": "37b153c3"
+  },
+  "pc8j5cl2": {
+    "message": "仅显示“站点工作台”、“校对”和集合",
+    "source": "5d73d0e4"
   },
   "pcm27a94": {
     "message": "先发布，再放到托管平台上，此应用会一步步引导你。",
@@ -12126,6 +12418,10 @@
   "pivxje5q": {
     "message": "次要文字",
     "source": "fbde6572"
+  },
+  "piw04trb": {
+    "message": "名称",
+    "source": "dcd1d522"
   },
   "pixmhh13": {
     "message": "登录",
@@ -12399,6 +12695,10 @@
     "message": "它会经过与访客提交相同的检查，并进入垃圾信息，因为测试无法通过 Turnstile 检查。",
     "source": "66c6c618"
   },
+  "pt6ei9af": {
+    "message": "打开“校对”",
+    "source": "ce26713d"
+  },
   "pt7ukzhw": {
     "message": "无法关闭 {plugin}",
     "source": "28f88e10"
@@ -12418,6 +12718,10 @@
   "ptwl51cx": {
     "message": "暂不",
     "source": "a0e63d7c"
+  },
+  "ptxqk1en": {
+    "message": "已保存“{name}”",
+    "source": "722541bd"
   },
   "pu9g1g3k": {
     "message": "邮箱",
@@ -12891,6 +13195,10 @@
     "message": "或使用邮箱和密码登录：",
     "source": "df47aa37"
   },
+  "qgdjx6ah": {
+    "message": "下移 {name}",
+    "source": "1e946888"
+  },
   "qgg4ezl1": {
     "message": "公开存档",
     "source": "be0252a6"
@@ -13043,6 +13351,10 @@
     "message": "它的文件仍在磁盘上。",
     "source": "62e2ff93"
   },
+  "qn12dpuw": {
+    "message": "完成",
+    "source": "11a6767d"
+  },
   "qn2xy6gc": {
     "message": "将其样式和文字作为素材读取。",
     "source": "27e1ca11"
@@ -13066,6 +13378,10 @@
   "qno9w89b": {
     "message": "将 Images 中的图片移回…",
     "source": "c9cf82e7"
+  },
+  "qo5fzppi": {
+    "message": "收起侧边栏",
+    "source": "aab31cde"
   },
   "qoacjjo2": {
     "message": "颜色",
@@ -13206,6 +13522,10 @@
   "qvo3zqjo": {
     "message": "请先连接助手",
     "source": "21702fa2"
+  },
+  "qvtndday": {
+    "message": "{count, plural, other {# 项更改}}",
+    "source": "40e30fe1"
   },
   "qvwnqm75": {
     "message": "纸张",
@@ -13363,6 +13683,10 @@
     "message": "Cloudflare 与列表一致。",
     "source": "68c8a271"
   },
+  "r1mtsz7s": {
+    "message": "取消",
+    "source": "19766ed6"
+  },
   "r1v46ye2": {
     "message": "技术详情",
     "source": "890ab358"
@@ -13398,6 +13722,10 @@
   "r2n62l0l": {
     "message": "也请填写姓名。版本会同时记录姓名和邮箱。",
     "source": "cc4315b8"
+  },
+  "r2ow29jq": {
+    "message": "已没有空间保存更多视图。删除一个视图后即可保存此视图。",
+    "source": "b138cd4b"
   },
   "r2q3mjfm": {
     "message": "搜索填写内容…",
@@ -13454,6 +13782,10 @@
   "r4c5twiq": {
     "message": "关闭",
     "source": "7d9eb7ac"
+  },
+  "r4ccxcyo": {
+    "message": "站点",
+    "source": "9d769093"
   },
   "r4cy4und": {
     "message": "还没有可上线的内容",
@@ -13527,6 +13859,10 @@
     "message": "打开 Galley Cloud",
     "source": "1059a6c3"
   },
+  "r783fcbs": {
+    "message": "跳转",
+    "source": "a8aa078b"
+  },
   "r7dxlm45": {
     "message": "工作区管理者可以在 Galley Cloud 中开启 AI。",
     "source": "512cf463"
@@ -13571,6 +13907,10 @@
     "message": "正在读取…",
     "source": "874bfa5b"
   },
+  "r9elgaj0": {
+    "message": "当前站点",
+    "source": "e487482d"
+  },
   "r9n2tw1l": {
     "message": "取自访客首次到访时的代码，即使是几周前。",
     "source": "6db2901c"
@@ -13602,6 +13942,10 @@
   "rbgtb74u": {
     "message": "无法让站点上线",
     "source": "81f92b6f"
+  },
+  "rbhxhh8p": {
+    "message": "创建新站点",
+    "source": "410b3933"
   },
   "rbjtu4ji": {
     "message": "仅当站点在此 Cloudflare 账号中使用自有域名，且流量经过 Cloudflare 代理（橙色云朵）时才有效。workers.dev 地址不适用。",
@@ -14119,6 +14463,10 @@
     "message": "跟随系统外观",
     "source": "30fe946b"
   },
+  "s1jckadt": {
+    "message": "删除角色",
+    "source": "ac18d11a"
+  },
   "s1qvhuku": {
     "message": "目标语言",
     "source": "4ed6a4f4"
@@ -14258,6 +14606,10 @@
   "s91v1ycw": {
     "message": "已关闭",
     "source": "ca7981b4"
+  },
+  "s973g08l": {
+    "message": "最近",
+    "source": "690dbe9d"
   },
   "s9jdveef": {
     "message": "继续",
@@ -14518,6 +14870,10 @@
   "slvyk107": {
     "message": "加拿大",
     "source": "be55ef3f"
+  },
+  "slxfrpu9": {
+    "message": "站点设置",
+    "source": "c9049740"
   },
   "sm2j7khd": {
     "message": "遮住现有页面",
@@ -14863,6 +15219,14 @@
     "message": "无法开始重建",
     "source": "90deab60"
   },
+  "t0rb3jz1": {
+    "message": "隐藏 {name}",
+    "source": "9d8adcdc"
+  },
+  "t0uga9is": {
+    "message": "跳转到…",
+    "source": "bf48883b"
+  },
   "t0v3f739": {
     "message": "已与你的站点内容结构中定义的集合和版块类型对应。",
     "source": "63c01b2c"
@@ -14934,6 +15298,10 @@
   "t4q0qkpx": {
     "message": "找回失效外链",
     "source": "b18a72b4"
+  },
+  "t4rkc8a9": {
+    "message": "文章、页面与图片会成为待校对的更改",
+    "source": "6615e30a"
   },
   "t4swuqdu": {
     "message": "内容",
@@ -15063,6 +15431,10 @@
     "message": "使用你在 {provider} 的账号登录。",
     "source": "b48e10f5"
   },
+  "t9i3zqi2": {
+    "message": "贡献者权限",
+    "source": "5fbad0a7"
+  },
   "t9i57jq5": {
     "message": "打开 {host} 的页面",
     "source": "eb1b2bf4"
@@ -15158,6 +15530,10 @@
   "tcndbwgq": {
     "message": "带声音",
     "source": "1d47213a"
+  },
+  "tcr2oaxc": {
+    "message": "站点",
+    "source": "fa795581"
   },
   "td02z3ci": {
     "message": "查看",
@@ -15591,6 +15967,10 @@
     "message": "删除来自 {from} 的重定向",
     "source": "6d177048"
   },
+  "tu0ylbpw": {
+    "message": "精简",
+    "source": "3fee95da"
+  },
   "tu52or7h": {
     "message": "版块，已选中",
     "source": "0fc444ce"
@@ -15638,6 +16018,10 @@
   "tw4amr31": {
     "message": "{token} · 第 {line} 行",
     "source": "502f3ce0"
+  },
+  "tw6tzamf": {
+    "message": "账号",
+    "source": "dbb5f637"
   },
   "twcjmkmb": {
     "message": "此站点自己的密钥，末尾为 {hint}",
@@ -15983,6 +16367,10 @@
     "message": "Cloudflare Turnstile 站点密钥",
     "source": "b5c1c1e2"
   },
+  "ub5g1i15": {
+    "message": "应用",
+    "source": "0d04bfeb"
+  },
   "ub7b92yc": {
     "message": "{kind, select, section {下移版块} other {下移 {one}}}",
     "source": "da4b8ed4"
@@ -16111,6 +16499,10 @@
     "message": "没有与“{query}”匹配的站点。",
     "source": "5ed26234"
   },
+  "uikspzmw": {
+    "message": "内容",
+    "source": "47bd2907"
+  },
   "uiza99fl": {
     "message": "拖动以调整顺序",
     "source": "8fc69e1c"
@@ -16139,6 +16531,10 @@
     "message": "充值",
     "source": "a500312c"
   },
+  "uk8lr0gk": {
+    "message": "{count, plural, other {# 项未发布的更改}}",
+    "source": "542b376c"
+  },
   "ukfq4gdc": {
     "message": "高级",
     "source": "9f088dbe"
@@ -16154,6 +16550,10 @@
   "ulwk2w8l": {
     "message": "{count, plural, other {项应修复}}",
     "source": "69d355da"
+  },
+  "ulwyn2wh": {
+    "message": "发布与审核",
+    "source": "463d1de0"
   },
   "ulxkdwns": {
     "message": "姓名、邮箱和留言。",
@@ -16215,9 +16615,17 @@
     "message": "你的草稿中没有待发布的内容",
     "source": "f3979269"
   },
+  "up0hen6q": {
+    "message": "角色的权限在创建后不能更改。要改变某人能做的事，请给对方换一个角色。",
+    "source": "799f89cd"
+  },
   "up120rru": {
     "message": "对比",
     "source": "f130559f"
+  },
+  "up2cljzf": {
+    "message": "站点",
+    "source": "9d769093"
   },
   "upvjxnbu": {
     "message": "连接 {host}",
@@ -16303,6 +16711,10 @@
     "message": "{count, plural, other {# 个文件}}，{size}",
     "source": "967680aa"
   },
+  "utuswbg8": {
+    "message": "显示的界面",
+    "source": "e714ae21"
+  },
   "utxswrg5": {
     "message": "至少选择一种目标语言，才能估算翻译费用。",
     "source": "99a6af66"
@@ -16358,6 +16770,10 @@
   "uwgyyw10": {
     "message": "显示编排面板",
     "source": "d953227a"
+  },
+  "uwnuiviz": {
+    "message": "编辑“{name}”",
+    "source": "eba68cbd"
   },
   "uwqmhl49": {
     "message": "竞争对手",
@@ -16514,6 +16930,10 @@
   "v1krooa2": {
     "message": "此地址没有可编辑的内容。",
     "source": "9c54cfea"
+  },
+  "v1luhb6m": {
+    "message": "暂不",
+    "source": "a0e63d7c"
   },
   "v1sgs1oy": {
     "message": "{count, plural, other {修复全部 # 项}}",
@@ -16682,6 +17102,10 @@
   "v89floug": {
     "message": "{count, plural, other {仓库中有 # 个较新版本待获取。}}",
     "source": "1388afb5"
+  },
+  "v8t1ltn5": {
+    "message": "搜索页面，或输入命令",
+    "source": "204542c5"
   },
   "v8vhq83f": {
     "message": "广告和再营销。访客同意“营销”类别后才会加载。",
@@ -17099,6 +17523,10 @@
     "message": "已对此站点关闭。",
     "source": "c8c78703"
   },
+  "vtawfpb3": {
+    "message": "启动预览",
+    "source": "5dcf2bad"
+  },
   "vtcgudez": {
     "message": "站点",
     "source": "9d769093"
@@ -17146,6 +17574,10 @@
   "vw847a1i": {
     "message": "原文",
     "source": "0e570ca6"
+  },
+  "vwa62hlt": {
+    "message": "应用设置",
+    "source": "d43fb8a9"
   },
   "vwfcneis": {
     "message": "你的素材第 {page} 页",
@@ -17535,6 +17967,10 @@
     "message": "修改后",
     "source": "7b68fe55"
   },
+  "wdvgrkdg": {
+    "message": "搜索",
+    "source": "49c266ba"
+  },
   "wdvyei5p": {
     "message": "已标为已读",
     "source": "5fd9ae4f"
@@ -17582,6 +18018,10 @@
   "wfivgakq": {
     "message": "翻译 {count, plural, other {# 个页面}}（约 {credits, plural, other {# 积分}}）",
     "source": "a0928500"
+  },
+  "wfs85kye": {
+    "message": "{keys} 打开",
+    "source": "24dd9f03"
   },
   "wfur52r2": {
     "message": "你指的是哪一处？",
@@ -17750,6 +18190,10 @@
   "wo8ccysi": {
     "message": "在此应用中的名称",
     "source": "34d5a7ad"
+  },
+  "wo910ab4": {
+    "message": "全部",
+    "source": "75304cf7"
   },
   "wohka3ea": {
     "message": "手动编辑",
@@ -18143,6 +18587,10 @@
     "message": "导出",
     "source": "36648955"
   },
+  "x4su2nd4": {
+    "message": "删除…",
+    "source": "9ce78fe3"
+  },
   "x4uvgu1v": {
     "message": "已找回 {name}",
     "source": "6dcc0747"
@@ -18227,6 +18675,10 @@
     "message": "上线",
     "source": "0d21bd52"
   },
+  "x8akmk5u": {
+    "message": "新建角色",
+    "source": "500f2f9d"
+  },
   "x8akytp1": {
     "message": "{min, number} 到 {max, number}",
     "source": "f070b795"
@@ -18310,6 +18762,10 @@
   "xcageqrl": {
     "message": "将品牌应用到站点",
     "source": "e2800626"
+  },
+  "xcb1pfem": {
+    "message": "展开侧边栏",
+    "source": "37a5d648"
   },
   "xcbx1mzq": {
     "message": "重试",
@@ -18559,6 +19015,10 @@
     "message": "无法使用该地址",
     "source": "63d91d7d"
   },
+  "xqq9ts3e": {
+    "message": "从文件夹添加站点",
+    "source": "8c860681"
+  },
   "xqxknb4k": {
     "message": "{title}。",
     "source": "d2a5a506"
@@ -18578,6 +19038,10 @@
   "xr3zxi0n": {
     "message": "上次打开",
     "source": "b19fb8d1"
+  },
+  "xr5qiijb": {
+    "message": "删除视图“{name}”",
+    "source": "aa810641"
   },
   "xr99a1he": {
     "message": "无法保存设置",
@@ -18723,6 +19187,10 @@
     "message": "{place, select, server {在此编辑器中} other {在这台电脑上}}，按标价计算的助手费用，以及图片和视频服务报告的费用。",
     "source": "10e58624"
   },
+  "xxf9np18": {
+    "message": "请控制在 {max, plural, other {# 个字符}}以内。",
+    "source": "0b0a1fd1"
+  },
   "xxnv7c9x": {
     "message": "无法打开译文",
     "source": "9f702279"
@@ -18798,6 +19266,10 @@
   "y1j1ixle": {
     "message": "{kind, select, adapter {{others} 和 {used} 都添加了站点类型“{id}”。} imageProvider {{others} 和 {used} 都添加了图片生成器“{id}”。} videoProvider {{others} 和 {used} 都添加了视频生成器“{id}”。} formProvider {{others} 和 {used} 都添加了表单接收方“{id}”。} scriptIntegration {{others} 和 {used} 都添加了脚本“{id}”。} importer {{others} 和 {used} 都添加了导入器“{id}”。} deployTarget {{others} 和 {used} 都添加了托管平台“{id}”。} editorHost {{others} 和 {used} 都添加了编辑器托管位置“{id}”。} tool {{others} 和 {used} 都添加了助手工具“{id}”。} dataSource {{others} 和 {used} 都添加了字段数据源“{id}”。} theme {{others} 和 {used} 都添加了主题“{id}”。} other {{others} 和 {used} 都添加了“{id}”。}}实际使用的是来自 {used} 的那一个。",
     "source": "2abfa9d4"
+  },
+  "y1mjsgjy": {
+    "message": "正在搜索",
+    "source": "03bd6fca"
   },
   "y23zh0t1": {
     "message": "根据 1 个文件设置",
@@ -18983,6 +19455,10 @@
     "message": "通过 {count, plural, other {# 个记忆库匹配}}节省了 {cost}（约 {tokens, plural, other {# 个词元}}）。",
     "source": "552d9a88"
   },
+  "yb8dlkcl": {
+    "message": "{name}（{base, select, editor {编辑者} other {贡献者}}）",
+    "source": "dfdf5753"
+  },
   "ybc81uid": {
     "message": "404 失效地址",
     "source": "1be8b8dd"
@@ -19062,6 +19538,10 @@
   "yeife8j9": {
     "message": "线上内容是你发布的内容。在“校对”中等待的更改会留在这里，直到你发布。",
     "source": "13918e39"
+  },
+  "yejg4w2h": {
+    "message": "编辑…",
+    "source": "2b8a1a00"
   },
   "yejjbw8d": {
     "message": "更改",
@@ -19155,6 +19635,10 @@
     "message": "重定向",
     "source": "4340f285"
   },
+  "yihf5tvt": {
+    "message": "自定义角色",
+    "source": "c703c7f9"
+  },
   "yin2jnuu": {
     "message": "平台",
     "source": "c78ffe19"
@@ -19174,6 +19658,10 @@
   "yjdmhytv": {
     "message": "未开始",
     "source": "ba35f0c4"
+  },
+  "yjlf6hre": {
+    "message": "人员、地址与备份",
+    "source": "67c72ff5"
   },
   "yjtxbtma": {
     "message": "将仓库中的图片移到 Cloudflare Images…",
@@ -19222,6 +19710,10 @@
   "ylx68fza": {
     "message": "选择存放客户站点的文件夹。其中的所有站点都会列出，可以一次全部添加。",
     "source": "2a8a585c"
+  },
+  "ym0yjyt2": {
+    "message": "保留",
+    "source": "fdce5da2"
   },
   "ym5zdd2f": {
     "message": "{label}（在接收方必填）",
@@ -19278,6 +19770,10 @@
   "yo88s01b": {
     "message": "新地址",
     "source": "b71b5df4"
+  },
+  "yob398i1": {
+    "message": "{product}，“站点”页面",
+    "source": "5d085dac"
   },
   "yolg8poa": {
     "message": "此应用创建的新重定向列表“{name}”。",
@@ -19394,6 +19890,10 @@
   "yu9u7wep": {
     "message": "重新开始搬入：已搬过来的内容保持不变，其余内容会接着搬过来。不会产生重复。",
     "source": "4452205f"
+  },
+  "yudqj30y": {
+    "message": "站点工作台",
+    "source": "aa5d5e6f"
   },
   "yuk33x4o": {
     "message": "粘贴的列表",
@@ -19827,6 +20327,10 @@
     "message": "均衡",
     "source": "5386ea5d"
   },
+  "zffjwq0f": {
+    "message": "搜索与跳转",
+    "source": "abac88f1"
+  },
   "zfhlha2v": {
     "message": "首页",
     "source": "11d58b08"
@@ -19990,6 +20494,10 @@
   "zlopreqs": {
     "message": "新建 {one}",
     "source": "79723575"
+  },
+  "zlrupp6y": {
+    "message": "操作",
+    "source": "ff8059dc"
   },
   "zm0drp6h": {
     "message": "在“校对”中查看",
@@ -20167,9 +20675,21 @@
     "message": "格式类似 {sample}",
     "source": "882113ea"
   },
+  "ztw5odme": {
+    "message": "已移动 {name}，第 {position, number} 个，共 {count, number} 个",
+    "source": "2764d6ce"
+  },
   "ztyvraf4": {
     "message": "检查下方原因中指出的那一行，通常是缺少引号、冒号或缩进。表单会保留最后一次可以读取的内容。",
     "source": "93752ff0"
+  },
+  "zub1z7ob": {
+    "message": "媒体库",
+    "source": "d357175c"
+  },
+  "zubm0thn": {
+    "message": "站点设置",
+    "source": "c9049740"
   },
   "zudme17t": {
     "message": "{when}由 {who} 在 Cloudflare 上设置 · 为 {hostnames} 设置了 {count, plural, other {# 条重定向}}。",
@@ -20246,6 +20766,10 @@
   "zy5pjyne": {
     "message": "修正此页面上的错别字",
     "source": "e405bdea"
+  },
+  "zy8n53ml": {
+    "message": "应用设置",
+    "source": "d43fb8a9"
   },
   "zydl2qml": {
     "message": "页面开头",
