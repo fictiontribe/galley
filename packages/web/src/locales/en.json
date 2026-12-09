@@ -951,6 +951,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "ancqppc8": {
+    "message": "Redirect options",
+    "description": "Redirects, under “What Netlify does with them”: a link to Netlify's documentation page of this name.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "ane75bb8": {
     "message": "{group} options",
     "description": "Screen reader name of a group's “more” button and menu on the Sites screen. {group} is the group's name.",
@@ -1338,7 +1345,7 @@
   },
   "avka468v": {
     "message": "{name}: {summary}",
-    "description": "Under the Publish dialog's title when one change waits. {name} is the page or file's name; {summary} is what changed, in the server's words, starting lower case (“changed the eyebrow.”).",
+    "description": "Under the Publish dialog's title when one change waits. {name} is the page or file's name; {summary} is what changed, said by the server in the form that follows a name and a colon (“changed the eyebrow.”).",
     "files": [
       "src/features/proof/PublishDialog.tsx"
     ]
@@ -1348,6 +1355,13 @@
     "description": "Button on the Online screen that opens the guided setup for choosing a host.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "aw0hsiua": {
+    "message": "Redirects (Pages)",
+    "description": "Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Pages is Cloudflare's product name.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "awehj3fh": {
@@ -1817,6 +1831,13 @@
     "description": "New form dialog: screen reader label of the choice of starting point (Blank, Contact…).",
     "files": [
       "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
+  "b4obncfc": {
+    "message": "Titles & descriptions",
+    "description": "Search & AI, Site checks: the name of the group of checks about page titles and the descriptions search results show.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "b4ouq28j": {
@@ -3849,6 +3870,13 @@
       "src/features/content/collection/slug.ts"
     ]
   },
+  "cdymbv7b": {
+    "message": "Redirects and rewrites",
+    "description": "Redirects, under “What Netlify does with them”: a link to Netlify's documentation page of this name.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "ce8rycpo": {
     "message": "Restore",
     "description": "Button that restores the uploaded backup, replacing everything this editor keeps. Short.",
@@ -4575,6 +4603,13 @@
     "description": "Link on Bring your WordPress site's first step that leaves the import for Site home.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cvv3vyte": {
+    "message": "Netlify reads a file called _redirects from the published site, top to bottom, and uses the first rule that matches.",
+    "description": "Redirects, Where they take effect: how redirects work on Netlify. _redirects is a file name: keep it as it is.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "cvxp14y1": {
@@ -6838,6 +6873,13 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
+  "ednb9wd7": {
+    "message": "Find the key you made for this site and select Edit (the three dots beside it).",
+    "description": "Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. Edit is Cloudflare's button: use the name Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "ee3koxtn": {
     "message": "What is stored where",
     "description": "Screen reader caption of the table in People and server's What is stored where section.",
@@ -7298,6 +7340,13 @@
     "description": "Error title in the Source view when the file couldn't be saved.",
     "files": [
       "src/features/content/body/SourceView.tsx"
+    ]
+  },
+  "enmq9858": {
+    "message": "Cloudflare treats /page and /page/ as different addresses, so each needs its own redirect.",
+    "description": "Redirects, under “What Cloudflare does with them”.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "enqn3e92": {
@@ -9617,6 +9666,13 @@
       "src/features/accounts/People.tsx"
     ]
   },
+  "fzjn1qk7": {
+    "message": "Cloudflare's docs don't say whether capitals matter; keep old addresses exactly as they were.",
+    "description": "Redirects, under “What Cloudflare does with them”. Capitals are capital letters.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "fzov0pnx": {
     "message": "Done",
     "description": "Button that closes the media storage dialog. Short.",
@@ -10430,6 +10486,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "gizde4hr": {
+    "message": "Open Cloudflare's API Tokens page (My Profile › API Tokens).",
+    "description": "Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. API Tokens and My Profile are pages on Cloudflare: use the names Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "gizo0sva": {
     "message": "App settings",
     "description": "Link in the Publish dialog's small print to App settings, where the publishing name is set. Screen name.",
@@ -10848,6 +10911,13 @@
     "description": "Under “Waiting for the key.” in first run. Check again is the button below.",
     "files": [
       "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
+  "gr394a8e": {
+    "message": "Check that “Account Resources” includes the account the site's domain is in.",
+    "description": "Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Account Resources” is Cloudflare's name: use the one Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "gr3ojowe": {
@@ -12131,6 +12201,13 @@
       "src/features/media/MediaPicker.tsx"
     ]
   },
+  "hiar0u62": {
+    "message": "Select “Add more” again and choose Account › Bulk URL Redirects › Edit.",
+    "description": "Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Add more” and Account › Bulk URL Redirects › Edit are Cloudflare's names: use the ones Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "hingef7n": {
     "message": "The app isn’t answering. Check that it’s still running, then try again. Nothing was changed.",
     "description": "Under “Can’t reach this app”, while putting the site online.",
@@ -13230,6 +13307,13 @@
       "src/features/content/fields/ListField.tsx"
     ]
   },
+  "i7rmzan9": {
+    "message": "Indexing",
+    "description": "Search & AI, Site checks: the name of the group of checks about indexing: whether search engines may list each page, and under which preferred address.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "i82buzmj": {
     "message": "Couldn’t check this page. {error}",
     "description": "Error in the editor's Search & AI panel. {error} is the error's own text (it may be empty, and may be in English).",
@@ -13459,6 +13543,13 @@
     "description": "Beside a group's site count on the Sites screen: how many of its sites have something waiting.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "iczfjm7q": {
+    "message": "{kind, select, wordpress {The WordPress import's redirects} other {The redirects already in {path}}}",
+    "description": "Redirects: the name of a list of redirects in the site that can be brought in: the WordPress import's (keep it the same as the name the import's report gives it), or the redirects already in a host's file ({path}, such as public/_redirects).",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "id33l3ao": {
@@ -14504,6 +14595,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "j387g3vm": {
+    "message": "This app can't write redirects for this host. Download them in the host's format and add them where its documentation says.",
+    "description": "Redirects, Where they take effect: for a host this app can't write redirects for.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "j39vja7v": {
     "message": "Check again",
     "description": "Button in the media storage dialog that checks the connection again.",
@@ -14614,6 +14712,13 @@
     "description": "In the Arrange panel when the selected section has no options. Edit content is the button above it.",
     "files": [
       "src/features/builder/SectionOptions.tsx"
+    ]
+  },
+  "j5dfvfnt": {
+    "message": "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}}.",
+    "description": "Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files); {sampled} is how many pages were fetched as visitors get them.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "j5duo0n0": {
@@ -15139,6 +15244,13 @@
     "description": "Under the Search data heading in App settings. {place} is “server” on a hosted editor (kept on the server the editor runs on) and “computer” otherwise (kept on this computer).",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "jglqjmis": {
+    "message": "Configuration redirects and limits",
+    "description": "Redirects, under “What Vercel does with them”: a link to Vercel's documentation page of this name.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "jgn7e75b": {
@@ -16105,6 +16217,13 @@
     "description": "Sample sidebar item on the Themes screen. Short.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "k2zeef4f": {
+    "message": "vercel.json redirects",
+    "description": "Redirects, under “What Vercel does with them”: a link to Vercel's documentation page of this name. vercel.json is a file name.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "k35rtd9a": {
@@ -17136,6 +17255,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "koolaxwd": {
+    "message": "Vercel matches old addresses with capitals exactly as written.",
+    "description": "Redirects, under “What Vercel does with them”. Capitals are capital letters.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "kp4j9h7y": {
     "message": "Tone",
     "description": "Label in the summary of the brief: the tone of voice chosen. Keep it short.",
@@ -17456,6 +17582,13 @@
     "description": "Toast title when the published version is on the live site. Short.",
     "files": [
       "src/features/deploy/DeployStatusItem.tsx"
+    ]
+  },
+  "kvdz47wl": {
+    "message": "Vercel treats /page and /page/ as different addresses unless the site's trailing-slash setting joins them.",
+    "description": "Redirects, under “What Vercel does with them”.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "kvre5xmp": {
@@ -21049,6 +21182,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "n1m10csq": {
+    "message": "Headings & content",
+    "description": "Search & AI, Site checks: the name of the group of checks about the pages' headings and text.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "n1o8c9yp": {
     "message": "Move “{name}” up",
     "description": "Forms, After sending: button that moves a step up. {name} is the step's kind, such as “Go to a page”.",
@@ -21145,6 +21285,13 @@
     "description": "Redirects: a filter in the Show menu, for redirects whose new address is their own old address. A count in brackets follows.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "n3zv3mfr": {
+    "message": "Images",
+    "description": "Search & AI, Site checks: the name of the group of checks about images.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "n411sjqx": {
@@ -21840,6 +21987,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "nmdm9t01": {
+    "message": "Structured data",
+    "description": "Search & AI, Site checks: the name of the group of checks about structured data (schema.org details in the page).",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
   "nmtyg55h": {
     "message": "Unused: no page viewed in it and no editor open on its site",
     "description": "Hint under the Stop an unused preview after field in App settings › Previews: what unused means. Editor here is the editing screen, not the Editor role.",
@@ -21971,6 +22125,13 @@
     "description": "Field settings, Filled from a campaign code: label of the choice between the visitor's latest and first visit.",
     "files": [
       "src/features/forms/inspector/AutofillEditor.tsx"
+    ]
+  },
+  "npubkkn0": {
+    "message": "Depends on the host.",
+    "description": "Redirects, Where they take effect, under “What {host} does with them”: for a host this app doesn't know, on query strings, trailing slashes and capitals alike.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "npwjwnf5": {
@@ -22125,6 +22286,13 @@
     "description": "Redirects: button that stops editing a redirect without saving. Short.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "ntma1moy": {
+    "message": "Bulk Redirects",
+    "description": "Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Bulk Redirects is Cloudflare's name for the feature: use the name Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "ntupgvdy": {
@@ -26110,6 +26278,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "q7z4sjbn": {
+    "message": "Netlify passes the visitor's query string on to the new address, and can match an old address by its query parameters.",
+    "description": "Redirects, under “What Netlify does with them”. The query string is the part after “?”.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "q8e64qht": {
     "message": "Redirects take effect through the host’s own file. Choose once; it’s saved with the site.",
     "description": "Redirects: under “Where is this site hosted?”",
@@ -26129,6 +26304,13 @@
     "description": "Link button on Proof that unfolds a long changed text shown in part. Short.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "q8nb4juy": {
+    "message": "Cloudflare reads a file called _redirects from the published site and applies it before serving any page. It travels with the site, so no access key is needed.",
+    "description": "Redirects, Where they take effect: how redirects work on Cloudflare. _redirects is a file name: keep it as it is.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "q8t19gbw": {
@@ -28584,7 +28766,7 @@
   },
   "rqi6fcb9": {
     "message": "{detail} {attempts, plural, one {# try} other {# tries}}.",
-    "description": "Inbox, Sent on: what a destination answered, then how many times sending was tried. {detail} is the destination's answer, a sentence (it can be empty); {attempts} is a number, always more than 1.",
+    "description": "Inbox, Sent on: what a destination answered, then how many times sending was tried. {detail} is the destination's answer, a sentence already in this language (a plugin's own words may be in English; it can be empty); {attempts} is a number, always more than 1.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
     ]
@@ -29128,6 +29310,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "s4ipnzxm": {
+    "message": "Select “Continue to summary”, then “Update token”. The key stays the same, so nothing needs pasting again.",
+    "description": "Set the redirects on Cloudflare dialog: the last step of giving the access key the permissions. “Continue to summary” and “Update token” are Cloudflare's buttons: use the names Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "s4mrh5ki": {
     "message": "Filter by category",
     "description": "Screen-reader label of the category filter in the Plugins screen's Directory.",
@@ -29315,6 +29504,13 @@
     "description": "Sidebar heading over the sites opened most recently. Keep it short.",
     "files": [
       "src/app/Sidebar.tsx"
+    ]
+  },
+  "s9b47bhv": {
+    "message": "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total}).",
+    "description": "Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files); {sampled} is how many of the site's {total} pages were fetched as visitors get them.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "s9jdveef": {
@@ -32635,6 +32831,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "u6tt8llg": {
+    "message": "Asked for in words",
+    "description": "Brand screen: where a color came from when the assistant changed it because someone asked for the change in words.",
+    "files": [
+      "src/features/brand/words.ts"
+    ]
+  },
   "u6tu0bkg": {
     "message": "Everything for this form is in Spam.",
     "description": "Inbox: text when all of the chosen form's submissions are in Spam, the list of caught submissions.",
@@ -32808,6 +33011,13 @@
     "description": "Link to the Sites screen showing only the sites with something waiting (versions not sent, unread form submissions, a missing folder).",
     "files": [
       "src/features/sites/AttentionIndicator.tsx"
+    ]
+  },
+  "u961ze92": {
+    "message": "Vercel reads the redirects list in vercel.json when the site is built and applies it everywhere it serves the site.",
+    "description": "Redirects, Where they take effect: how redirects work on Vercel. vercel.json is a file name: keep it as it is.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "u99aqba3": {
@@ -33628,6 +33838,13 @@
     "description": "Heading on the WordPress import's report over the pages made with a page builder (a WordPress layout plugin). {count} is how many. Sections are the site's own building blocks for pages.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "usn5ubed": {
+    "message": "Netlify matches paths with capitals exactly as written.",
+    "description": "Redirects, under “What Netlify does with them”. Capitals are capital letters.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "usra9jhn": {
@@ -34891,10 +35108,10 @@
     ]
   },
   "vlmffyx7": {
-    "message": "Bring in {source} ({count, number})",
-    "description": "Redirects, before the first redirect: a button that reads a list of redirects already in the site. {source} names it (such as “the WordPress import's redirects”); {count} is how many it has.",
+    "message": "Bring in {kind, select, wordpress {the WordPress import's redirects} other {the redirects already in {path}}} ({count, number})",
+    "description": "Redirects, before the first redirect: a button that reads a list of redirects already in the site: the WordPress import's (keep its name the same as the import's report gives it), or the redirects already in a host's file ({path}, such as public/_redirects). {count} is how many it has.",
     "files": [
-      "src/features/redirects/RedirectsScreen.tsx"
+      "src/features/redirects/words.ts"
     ]
   },
   "vlpwxxke": {
@@ -35084,6 +35301,13 @@
     "description": "Button on a Search & AI finding: the assistant drafts questions and answers (an FAQ) for the page.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "vpuljn3q": {
+    "message": "Redirects (Workers static assets)",
+    "description": "Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Workers is Cloudflare's product name.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "vpuxocfw": {
@@ -35574,6 +35798,13 @@
     "description": "The name of a new theme made from another one (a duplicate of it). {name} is that theme's name, such as “Plate copy”. The whole name may be up to 40 characters: the app shortens {name} to fit.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "w0tigz8b": {
+    "message": "Checked {pages, plural, one {# entry} other {# entries}} in the content.",
+    "description": "Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files).",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "w0yjzzoi": {
@@ -36570,6 +36801,13 @@
       "src/features/redirects/RedirectsScreen.tsx"
     ]
   },
+  "wntr082m": {
+    "message": "Vercel passes the visitor's query string on to the new address; an old address can be matched by a query parameter.",
+    "description": "Redirects, under “What Vercel does with them”. The query string is the part after “?”.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "wnwouj1r": {
     "message": "Conversion name",
     "description": "Forms, After sending, Record a conversion: the field for the event name the site sends to analytics.",
@@ -36589,6 +36827,13 @@
     "description": "Download a backup dialog: label of the field for the passphrase that seals the file. Not the sign-in password.",
     "files": [
       "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "wo1rryae": {
+    "message": "Netlify matches /page and /page/ alike, so one redirect covers both.",
+    "description": "Redirects, under “What Netlify does with them”.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "wo8ccysi": {
@@ -37016,6 +37261,13 @@
     "description": "Label over the top search results for a query in Search & AI's keyword explorer. {keyword} is the query.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "wxl4thvt": {
+    "message": "Links",
+    "description": "Search & AI, Site checks: the name of the group of checks about links.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "wxocbdmt": {
@@ -38017,6 +38269,13 @@
     "description": "Form builder, a field's menu: removes the field from the form.",
     "files": [
       "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
+  "xmdmb4z3": {
+    "message": "AI visibility",
+    "description": "Search & AI, Site checks: the name of the group of checks about AI crawlers and how plainly the site says who it is to AI assistants.",
+    "files": [
+      "src/features/seo/VisibilityScreen.tsx"
     ]
   },
   "xmpbv5l7": {
@@ -40644,6 +40903,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "z9uk1fz1": {
+    "message": "Under “Permissions”, select “Add more” and choose Account › Account Filter Lists › Edit.",
+    "description": "Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Permissions”, “Add more” and Account › Account Filter Lists › Edit are Cloudflare's names: use the ones Cloudflare shows in your language.",
+    "files": [
+      "src/features/redirects/words.ts"
+    ]
+  },
   "zadm6yuv": {
     "message": "Read-only",
     "description": "Badge on a plugin's setting that comes from the environment the app was started in, so it can't be changed in the app. Keep it short.",
@@ -40936,6 +41202,13 @@
     "description": "Themes screen heading of a choice: how this app's icons look. Short.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "zgke9651": {
+    "message": "Cloudflare can't match old addresses by their query string (the part after “?”); a new address may carry one.",
+    "description": "Redirects, under “What Cloudflare does with them”. The query string is the part after “?”.",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "zgnyvku8": {
@@ -41328,6 +41601,13 @@
     "description": "App settings section heading: the Galley AI credits that pay for AI on Galley Cloud.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zoc3r7kb": {
+    "message": "Another host",
+    "description": "Redirects: the choice of a host other than Cloudflare, Netlify and Vercel, and its name where a host's name goes (“Keep Another host”).",
+    "files": [
+      "src/features/redirects/words.ts"
     ]
   },
   "zoho2tmh": {

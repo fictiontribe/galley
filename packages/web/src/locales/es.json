@@ -19935,10 +19935,6 @@
     "message": "{count, plural, one {# sitio requiere atención} other {# sitios requieren atención}}",
     "source": "7c57336f"
   },
-  "vlmffyx7": {
-    "message": "Agregar {source} ({count, number})",
-    "source": "fb44dd38"
-  },
   "vlpwxxke": {
     "message": "No se pudo hacer ese cambio.",
     "source": "be498828"
