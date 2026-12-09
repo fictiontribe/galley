@@ -34848,6 +34848,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "yva59wop": {
+    "message": "“{text}”",
+    "description": "A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”) or what someone typed. Use your language's quotation marks.",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "yvd1x7fd": {
     "message": "Your field",
     "description": "Forms, a destination's Field names: column heading over the form's fields.",

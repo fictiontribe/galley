@@ -214,6 +214,12 @@ export function joinWords(items: string[], conjunction: "and" | "or" = "and"): s
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+/** A name or what someone typed, in quotation marks: “email” («email» in Russian, 「email」 in Japanese). */
+export function quoted(text: string): string {
+  // i18n: A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”) or what someone typed. Use your language's quotation marks.
+  return currentIntl().formatMessage({ id: "yva59wop", defaultMessage: "“{text}”" }, { text });
+}
+
 /** US dollars for usage: "$0.42", "$12.30", "<$0.01" ("12,30 $" in Russian). */
 export function money(value: number | null): string {
   if (value === null) return "—";

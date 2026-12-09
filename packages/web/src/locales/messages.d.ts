@@ -4982,6 +4982,7 @@ declare global {
       "yuxtk006": { label: MessageValue };
       "yv7uinkt": { kind: string; publisher: string };
       "yv9deyfs": {};
+      "yva59wop": { text: MessageValue };
       "yvd1x7fd": {};
       "yvd5qdv2": {};
       "yvkru071": {};
