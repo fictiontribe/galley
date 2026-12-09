@@ -78,6 +78,7 @@ export async function providerInfo(handle: ImageProviderHandle, configured: bool
       ...(model.supportsReferences !== undefined ? { supportsReferences: model.supportsReferences } : {}),
       ...(model.supportsTransparency !== undefined ? { supportsTransparency: model.supportsTransparency } : {}),
       ...(model.price ? { price: model.price } : {}),
+      ...(model.listPrice ? { listPrice: model.listPrice } : {}),
     })),
     defaultModel: handle.defaultModel,
     supportsReferences: handle.supportsReferences,

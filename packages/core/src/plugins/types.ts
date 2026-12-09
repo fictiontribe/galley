@@ -14,7 +14,7 @@ import type { GalleyAdapter, MaybePromise } from "../adapter/types";
 import type { DeployTarget } from "../deploy/types";
 import type { EditorHost } from "../hosting/types";
 import type { FormDestination, FormProviderInfo, FormSubmission, ScriptIntegrationInfo } from "../kit";
-import type { AgentMode, ChangeSet, ImageAspect, JsonValue, PublishResult, SiteService, VideoAspect } from "../types";
+import type { AgentMode, ChangeSet, ImageAspect, JsonValue, ModelListPrice, PublishResult, SiteService, VideoAspect } from "../types";
 
 export type { MaybePromise };
 
@@ -135,8 +135,10 @@ export interface ImageModelInfo {
   /** Overrides the provider's own `supportsReferences` for this model. */
   supportsReferences?: boolean;
   supportsTransparency?: boolean;
-  /** A plain price line when the service publishes one: "$0.04 per image". */
+  /** A plain price line when the service publishes one: "$0.04 per image". Shown as written. */
   price?: string;
+  /** The same price as numbers ({ low: 0.04, high: 0.04, per: "image" }): the app says it in the person's language, and in credits on a managed plan. */
+  listPrice?: ModelListPrice;
 }
 
 export interface ImageGenerationRequest {
@@ -177,7 +179,7 @@ export interface ImageProviderPlugin {
 }
 // #endregion image-provider-interface
 
-export type { VideoAspect };
+export type { ModelListPrice, VideoAspect };
 
 export interface VideoModelInfo {
   id: string;
@@ -190,7 +192,9 @@ export interface VideoModelInfo {
   supportsFirstFrame?: boolean;
   /** Whether it makes sound too. */
   audio?: boolean;
+  /** As for an image model: a plain line, and the same as numbers. */
   price?: string;
+  listPrice?: ModelListPrice;
 }
 
 export interface VideoGenerationRequest {

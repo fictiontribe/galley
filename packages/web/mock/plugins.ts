@@ -80,16 +80,16 @@ const none = (): PluginContributions => ({ adapters: [], imageProviders: [], vid
 
 /** OpenRouter's dated fallback list, as the plugin ships it (packages/plugins/openrouter/src). */
 const OPENROUTER_VIDEO_MODELS: VideoProviderInfo["models"] = [
-  { id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second" },
-  { id: "google/veo-3.1-fast", label: "Veo 3.1 Fast", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.08–$0.30 per second" },
-  { id: "kwaivgi/kling-v3.0-std", label: "Kling 3.0 Standard", durations: [5, 10], resolutions: ["720p"], aspects: ["16:9", "9:16", "1:1"], supportsFirstFrame: true, audio: true, price: "$0.084 per second" },
+  { id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second", listPrice: { low: 0.03, high: 0.08, per: "second" } },
+  { id: "google/veo-3.1-fast", label: "Veo 3.1 Fast", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.08–$0.30 per second", listPrice: { low: 0.08, high: 0.3, per: "second" } },
+  { id: "kwaivgi/kling-v3.0-std", label: "Kling 3.0 Standard", durations: [5, 10], resolutions: ["720p"], aspects: ["16:9", "9:16", "1:1"], supportsFirstFrame: true, audio: true, price: "$0.084 per second", listPrice: { low: 0.084, high: 0.084, per: "second" } },
   { id: "bytedance/seedance-2.0-fast", label: "Seedance 2.0 Fast", resolutions: ["480p", "720p"], supportsFirstFrame: false, audio: false },
 ];
 
 const OPENROUTER_IMAGE_MODELS: ImageProviderInfo["models"] = [
-  { id: "google/gemini-3.1-flash-image", label: "Nano Banana 2", supportsReferences: true, supportsTransparency: false, price: "$0.039 per image" },
-  { id: "black-forest-labs/flux.2-pro", label: "FLUX.2 Pro", supportsReferences: true, supportsTransparency: false, price: "$0.03 per megapixel" },
-  { id: "openai/gpt-image-1.5", label: "GPT Image 1.5", supportsReferences: true, supportsTransparency: true, price: "$0.04 per image" },
+  { id: "google/gemini-3.1-flash-image", label: "Nano Banana 2", supportsReferences: true, supportsTransparency: false, price: "$0.039 per image", listPrice: { low: 0.039, high: 0.039, per: "image" } },
+  { id: "black-forest-labs/flux.2-pro", label: "FLUX.2 Pro", supportsReferences: true, supportsTransparency: false, price: "$0.03 per megapixel", listPrice: { low: 0.03, high: 0.03, per: "megapixel" } },
+  { id: "openai/gpt-image-1.5", label: "GPT Image 1.5", supportsReferences: true, supportsTransparency: true, price: "$0.04 per image", listPrice: { low: 0.04, high: 0.04, per: "image" } },
   { id: "recraft/recraft-v4.1", label: "Recraft V4.1", supportsReferences: false, supportsTransparency: false },
 ];
 
