@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { defineAdapter, detectWithAdapters } from "../../src/adapter/index";
-import { loadSiteModel, readEntry, validateConfig } from "../../src/content/index";
+import { loadSiteModel, parseDocument, readEntry, validateConfig } from "../../src/content/index";
 import { setCatalogForTests, withLanguage, type Catalog } from "../../src/messages/language";
 import { PLAIN } from "./helpers";
 
@@ -102,5 +102,16 @@ describe("an entry's problems", () => {
     );
     expect(said).toHaveLength(english.length);
     for (const message of said) expect(message).toMatch(SAID);
+  });
+});
+
+describe("a file that can't be read", () => {
+  it("says so in that language, with the file reader's own words as a value", () => {
+    const top = "---\n- just\n- a list\n---\nBody\n";
+    const broken = "{ nope";
+
+    expect(parseDocument(top, "markdown").errors).toEqual(["The top of the file is a single value rather than a set of fields."]);
+    expect(parseDocument(broken, "json").errors).toEqual([expect.stringMatching(/^The file could not be read: /)]);
+    expect(inMarked(() => [...parseDocument(top, "markdown").errors, ...parseDocument(broken, "json").errors])).toEqual([expect.stringMatching(SAID), expect.stringMatching(SAID)]);
   });
 });
