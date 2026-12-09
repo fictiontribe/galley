@@ -7,7 +7,7 @@ import { speak } from "../messages/language";
 import { say } from "../messages/said";
 import type { MediaItem } from "../types";
 import { labelText, type ContentPage } from "./content";
-import { estimatedWidth, HOME_KEPT_OUT, leadImageFix, LIKELY_SHOWN, MENU_PAGE_KEPT_OUT, REMOVE_REPEATED_NAME, SET_FIELD, TITLE_WIDTH_REASONING, withoutBrand } from "./content-checks";
+import { estimatedWidth, FOR_IMAGE, HOME_KEPT_OUT, leadImageFix, LIKELY_SHOWN, MENU_PAGE_KEPT_OUT, REMOVE_REPEATED_NAME, SET_FIELD, TITLE_WIDTH_REASONING, withoutBrand } from "./content-checks";
 import { finding } from "./finding";
 import { pathKey } from "./files";
 import { jsonLdNodes, typesOf, type PageFacts } from "./html";
@@ -180,7 +180,7 @@ export async function imageRenderChecks(rendered: RenderedPage, media: Map<strin
     } else if (image.alt && !stored?.has(image.alt)) {
       const alt = image.alt.trim();
 
-      if (FILE_NAME_ALT.test(alt) || BARE_ALT.test(alt)) out.push(finding("image-alt-filename", { ...at, key: image.src, evidence: { value: alt, note: `For ${image.src}.` } }));
+      if (FILE_NAME_ALT.test(alt) || BARE_ALT.test(alt)) out.push(finding("image-alt-filename", { ...at, key: image.src, evidence: { value: alt, image: image.src, note: speak(say(FOR_IMAGE, { image: image.src })) } }));
     }
     if (!image.width || !image.height) {
       if (!image.ratioStyle) {

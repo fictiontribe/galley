@@ -6,6 +6,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { checkCatalogue, finding } from "../../src/seo/finding";
+import { parsePage } from "../../src/seo/html";
+import { imageRenderChecks } from "../../src/seo/rendered-checks";
 import { CRAWLERS, crawlerStatus, summarizeCrawlers } from "../../src/seo/robots";
 import { listOf } from "../../src/seo/words";
 
@@ -37,5 +39,14 @@ describe("Search & AI in the person's language", () => {
     expect(listOf(["posts", "news", "events"], "every")).toBe("posts and news and events");
     expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["posts", "news", "events"], "every"))).toBe("posts and news and events");
     expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["llms.txt", "llms-full.txt", "agent.md"]))).toBe("llms.txt, llms-full.txt et agent.md");
+  });
+
+  it("says which image a file-name alt is on as a sentence, and keeps the image as data for the assistant", async () => {
+    const facts = parsePage('<html><body><img src="/images/loaves.png" alt="loaves.png" width="640" height="480"></body></html>');
+    const check = () => imageRenderChecks({ urlPath: "/bread/", status: 200, facts, page: null }, new Map(), async () => null);
+
+    setCatalogForTests("ru", { t0fl3a45: "Для {image}." });
+    expect((await inRussian(check)).find((item) => item.code === "image-alt-filename")?.evidence).toEqual({ value: "loaves.png", image: "/images/loaves.png", note: "Для /images/loaves.png." });
+    expect((await check()).find((item) => item.code === "image-alt-filename")?.evidence.note).toBe("For /images/loaves.png.");
   });
 });

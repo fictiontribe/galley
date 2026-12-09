@@ -50,6 +50,8 @@ export const REMOVE_REPEATED_NAME = message({ id: "ifx5f12a", defaultMessage: "R
 export const SET_FIELD = message({ id: "b30pl3re", defaultMessage: "Set {field} to “{value}”" });
 // i18n: Search & AI, under the finding that a title is likely cut short in results. {shown} is the title as it would likely show, cut short with “…”.
 export const LIKELY_SHOWN = message({ id: "vtn3nvw7", defaultMessage: "Would likely show as “{shown}”." });
+// i18n: Search & AI, under the finding that an image's alt text is a file name, below that alt text. {image} is the image's address.
+export const FOR_IMAGE = message({ id: "t0fl3a45", defaultMessage: "For {image}." });
 // i18n: Search & AI, Site checks: the title of the finding that the home page asks search engines not to show it.
 export const HOME_KEPT_OUT = message({ id: "o0htpsou", defaultMessage: "The home page is kept out of search" });
 // i18n: Search & AI, Site checks: the title of the finding that a page the site's menu or footer links to asks search engines not to show it.
@@ -279,10 +281,7 @@ export function imageChecks(page: ContentPage): Finding[] {
     const file = image.src.split(/[?#]/)[0]!.split("/").pop() ?? "";
 
     if (FILE_NAME_ALT.test(alt) || alt.toLowerCase() === file.toLowerCase() || BARE_ALT.test(alt)) {
-      // i18n: Search & AI, under the finding that an image's alt text is a file name, below that alt text. {image} is the image's address.
-      const note = say({ id: "t0fl3a45", defaultMessage: "For {image}." }, { image: image.src });
-
-      out.push(finding("image-alt-filename", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt, note: speak(note) } }));
+      out.push(finding("image-alt-filename", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt, image: image.src, note: speak(say(FOR_IMAGE, { image: image.src })) } }));
     } else if (REDUNDANT_ALT.test(alt)) {
       out.push(finding("image-alt-redundant", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt } }));
     }

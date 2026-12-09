@@ -159,6 +159,23 @@ describe("writing alt text", () => {
     batches.dispose();
   });
 
+  it("knows the image when its findings were said in another language", async () => {
+    const root = makeFixture(siteFiles());
+    const { site } = await openSite(root);
+
+    setCatalogForTests("fr", { t0fl3a45: "Pour {image}." });
+    try {
+      const plan = await withLanguage({ language: "fr", installDefault: null }, async () => {
+        await auditSite(site);
+        return planWrite(site, "alt", deps(null));
+      });
+
+      expect(plan.items).toEqual([expect.objectContaining({ path: "src/content/blog/overnight-dough.md", image: "/images/loaves.png" })]);
+    } finally {
+      setCatalogForTests("fr", null);
+    }
+  });
+
   it("reports a refusal instead of applying anything", async () => {
     const root = makeFixture(siteFiles());
     const { site } = await openSite(root);

@@ -55,6 +55,8 @@ export interface Evidence {
   measure?: Measure;
   /** One more plain sentence of evidence. */
   note?: string;
+  /** The image the finding is about, where `value` is something else (its alt text): for code to act on. */
+  image?: string;
 }
 
 /** A change Galley can make by itself: ordinary edits through SiteService, one entry each. */

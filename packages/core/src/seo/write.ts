@@ -97,7 +97,7 @@ export async function planWrite(site: SiteService, kind: WriteKind, deps: Pick<W
     if (seen.has(key)) continue;
     seen.add(key);
     const current = kind === "alt" ? (item.code === "image-alt-missing" ? "" : (item.evidence.value ?? "")) : kind === "description" ? (item.code === "description-missing" ? "" : undefined) : undefined;
-    const image = kind === "alt" ? (item.code === "image-alt-missing" ? item.evidence.value : /^For (\S+)\.$/.exec(item.evidence.note ?? "")?.[1]) : undefined;
+    const image = kind === "alt" ? (item.code === "image-alt-missing" ? item.evidence.value : item.evidence.image) : undefined;
 
     items.push({ path: item.path, title: item.pageTitle ?? item.path, url: item.url ?? null, field, fieldLabel: item.fieldLabel ?? field.join(" › "), ...(image ? { image } : {}), ...(current !== undefined ? { current } : {}) });
   }
