@@ -20,11 +20,16 @@ describe("video prices", () => {
     expect(costLine({ id: "s", label: "Seedance", listPrice: at(0.05, 0.05, "second") }, undefined, "OpenRouter")).toBe("About $0.05 a second; this model chooses the length — charged by OpenRouter");
   });
 
-  it("shows a price only in the provider's own words as written, and never reads numbers out of it", () => {
+  it("reads a plugin's own price line as it always did when the plugin gives no list price", () => {
+    const lumen = { id: "lumen-2", label: "Lumen 2", price: "$0.12 per second" };
+
+    expect(costLine(lumen, 5, "Lumen")).toBe("About $0.60 for 5 seconds — charged by Lumen");
+    expect(costLine(lumen, 5, "Lumen", 250)).toBe("About 240 credits for 5 seconds — from your Galley AI credits");
+    expect(modelOptionLabel({ label: "Pictures 1", price: "$0.02 per image" }, 250)).toBe("Pictures 1 — 8 credits per image");
+    expect(costLine({ ...lumen, listPrice: at(0.08, 0.08, "second") }, 5, "Lumen")).toBe("About $0.40 for 5 seconds — charged by Lumen");
     expect(costLine({ id: "w", label: "Wan", price: "$0.50 (per sku 720p)" }, 5, "OpenRouter")).toBe("OpenRouter lists this model at $0.50 (per sku 720p) — charged by OpenRouter");
-    expect(costLine({ id: "w", label: "Wan", price: "$0.08 per second" }, 5, "OpenRouter")).toBe("OpenRouter lists this model at $0.08 per second — charged by OpenRouter");
     expect(modelOptionLabel({ label: "Wan", price: "$0.50 (generate)" })).toBe("Wan — $0.50 (generate)");
-    expect(modelOptionLabel({ label: "Wan", price: "$0.50 (generate)" }, 250)).toBe("Wan");
+    expect(modelOptionLabel({ label: "Wan", price: "$0.50 (generate)" }, 250)).toBe("Wan — 200 credits (generate)");
   });
 
   it("never invents a number", () => {

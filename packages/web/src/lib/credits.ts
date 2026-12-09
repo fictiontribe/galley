@@ -73,3 +73,34 @@ export function creditRange(lowUsd: number, highUsd: number, creditMillicents = 
 export function listPriceInCredits(price: ModelListPrice, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
   return pricePerUnit(creditRange(price.low, price.high, creditMillicents), price.per);
 }
+
+/** What a plugin's own price line is per, as its English says it. */
+const PER: ReadonlyMap<string, ModelListPrice["per"]> = new Map([["image", "image"], ["megapixel", "megapixel"], ["request", "request"], ["second", "second"], ["video", "video"], ["million output tokens", "million-output-tokens"]]);
+
+/**
+ * A model's price only in its plugin's own words (no `listPrice`: a plugin on an older kit), in credits, read as it
+ * always was:
+ *   "$3"                     → "1,200 credits"
+ *   "$0.03 per megapixel"    → "12 credits per megapixel"
+ *   "$0.03–$0.08 per second" → "12–32 credits per second"
+ * A line in another shape has its dollar figure replaced and the rest left in the plugin's words; one with no
+ * dollar figure is returned unchanged.
+ */
+export function formatPriceStringAsCredits(priceText: string, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
+  if (!priceText) return priceText;
+  const line = /^\$\s?(\d+(?:\.\d+)?)(?:\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?))?(?:\s+per\s+(.+?))?\s*$/.exec(priceText.trim());
+
+  if (line && line[3] === undefined) return creditRange(Number(line[1]), Number(line[2] ?? line[1]), creditMillicents);
+  const per = line?.[3] === undefined ? undefined : PER.get(line[3]);
+
+  if (line && per) return listPriceInCredits({ low: Number(line[1]), high: Number(line[2] ?? line[1]), per }, creditMillicents);
+  const rangePattern = /\$\s?(\d+(?:\.\d+)?)\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?)/;
+  const rangeMatch = rangePattern.exec(priceText);
+
+  if (rangeMatch) return priceText.replace(rangePattern, creditRange(Number(rangeMatch[1]), Number(rangeMatch[2]), creditMillicents));
+  const singlePattern = /\$\s?(\d+(?:\.\d+)?)/;
+  const singleMatch = singlePattern.exec(priceText);
+
+  if (singleMatch) return priceText.replace(singlePattern, formatCredits(usdToCredits(Number(singleMatch[1]), creditMillicents)));
+  return priceText;
+}

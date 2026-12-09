@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCredits, formatUsdAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
+import { formatCredits, formatPriceStringAsCredits, formatUsdAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
 import { costLine, modelOptionLabel } from "@/features/media/video/cost";
 
 describe("managed AI credits formatting", () => {
@@ -30,6 +30,18 @@ describe("managed AI credits formatting", () => {
     expect(listPriceInCredits({ low: 0.03, high: 0.03, per: "megapixel" })).toBe("12 credits per megapixel");
     expect(listPriceInCredits({ low: 0.04, high: 0.04, per: "image" })).toBe("16 credits per image");
     expect(listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12–32 credits per second");
+  });
+
+  it("converts a plugin's own price line cleanly and falls back gracefully", () => {
+    expect(formatPriceStringAsCredits("$3")).toBe("1,200 credits");
+    expect(formatPriceStringAsCredits("$15")).toBe("6,000 credits");
+    expect(formatPriceStringAsCredits("$0.03 per megapixel")).toBe("12 credits per megapixel");
+    expect(formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits per image");
+    expect(formatPriceStringAsCredits("$0.03–$0.08 per second")).toBe("12–32 credits per second");
+    expect(formatPriceStringAsCredits("$0.03-$0.08 per second")).toBe("12–32 credits per second");
+    expect(formatPriceStringAsCredits("$0.50 per clip")).toBe("200 credits per clip");
+    expect(formatPriceStringAsCredits("$0.5 (generate)")).toBe("200 credits (generate)");
+    expect(formatPriceStringAsCredits("Free")).toBe("Free");
   });
 
   it("formats video cost lines and model option labels in credits when creditMillicents is provided", () => {

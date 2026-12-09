@@ -1,12 +1,12 @@
 /**
  * What a video will cost, said before it is started. A provider gives a
- * model's list price as numbers (0.03 to 0.08 dollars per second); the line
- * here multiplies by the chosen length and names who charges. A price only in
- * the provider's own words is shown as written. Nothing is guessed: no
- * published price, no number.
+ * model's list price as numbers (0.03 to 0.08 dollars per second), or only as
+ * its own line ("$0.03–$0.08 per second"); the line here multiplies by the
+ * chosen length and names who charges. Nothing is guessed: no published
+ * price, no number.
  */
 import type { ImageProviderInfo, ModelListPrice, VideoProviderInfo } from "@galley/core/types";
-import { creditRange, listPriceInCredits, usdToCredits } from "@/lib/credits";
+import { creditRange, formatPriceStringAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
 import { commaList, listPrice, money, pricePerUnit } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
@@ -25,9 +25,19 @@ interface Priced {
   unit: "second" | "video" | null;
 }
 
-function priced(price: ModelListPrice | undefined): Priced | null {
+/**
+ * The model's list price; without one, its plugin's own line ("$0.03–$0.08 per second", from a plugin on an older kit),
+ * read as it always was. That line is the plugin's text, not the app's: a line it can't read is null.
+ */
+function priced(model: Pick<VideoModel, "price" | "listPrice"> | undefined): Priced | null {
+  const list = model?.listPrice;
+  if (list) return { low: list.low, high: list.high, unit: list.per === "second" || list.per === "video" ? list.per : null };
+  const price = model?.price;
   if (!price) return null;
-  return { low: price.low, high: price.high, unit: price.per === "second" || price.per === "video" ? price.per : null };
+  const amounts = [...price.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
+  if (amounts.length === 0 || amounts.some((value) => !Number.isFinite(value))) return null;
+  const unit = /per\s+(video\s+)?second|\/\s?s(ec)?\b/i.test(price) ? "second" : /per\s+(video|clip|generation)\b/i.test(price) ? "video" : null;
+  return { low: Math.min(...amounts), high: Math.max(...amounts), unit };
 }
 
 /** "$0.40"; "under $0.01" for an amount that rounds to nothing. */
@@ -60,7 +70,7 @@ export function listPriceInDollars(price: ModelListPrice): string {
  */
 export function costLine(model: VideoModel | undefined, seconds: number | undefined, provider: string, creditMillicents?: number): string {
   const intl = currentIntl();
-  const parsed = priced(model?.listPrice);
+  const parsed = priced(model);
 
   if (creditMillicents !== undefined) {
     if (!model || !parsed) return /* i18n: The cost line in the video generator on a Galley Cloud site, when the model has no published price. */ intl.formatMessage({ id: "m04kwuw9", defaultMessage: "Drawn from your Galley AI credits when the video is made." });
@@ -94,19 +104,19 @@ export function costLine(model: VideoModel | undefined, seconds: number | undefi
     return intl.formatMessage(
       // i18n: The cost line in the video generator on a Galley Cloud site. {amount} is the model's price in credits, such as “16 credits per image”.
       { id: "bxa9ozqi", defaultMessage: "About {amount} — from your Galley AI credits" },
-      { amount: listPriceInCredits(model.listPrice!, creditMillicents) },
+      { amount: model.listPrice ? listPriceInCredits(model.listPrice, creditMillicents) : formatPriceStringAsCredits(model.price ?? "", creditMillicents) },
     );
   }
-  if (!model || (!parsed && !model.price)) {
+  if (!model || !parsed) {
     return intl.formatMessage(
       // i18n: The cost line in the video generator when the model has no published price. {provider} is the service's name, such as OpenRouter.
       { id: "y8ppshew", defaultMessage: "{provider} doesn’t publish a price for this model. It’s charged to your {provider} account when the video is made." },
       { provider },
     );
   }
-  const ranged = parsed !== null && parsed.high - parsed.low >= 0.005;
+  const ranged = parsed.high - parsed.low >= 0.005;
   const depends = ranged && (model.resolutions?.length ?? 0) > 1 ? "resolution" : "other";
-  if (parsed?.unit === "second") {
+  if (parsed.unit === "second") {
     if (!seconds) {
       return intl.formatMessage(
         /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a
@@ -122,7 +132,7 @@ export function costLine(model: VideoModel | undefined, seconds: number | undefi
       { amount: range(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
     );
   }
-  if (parsed?.unit === "video") {
+  if (parsed.unit === "video") {
     return intl.formatMessage(
       /* i18n: The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”);
          {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
@@ -172,10 +182,10 @@ export function imageModelFacts(provider: Pick<ImageProviderInfo, "supportsRefer
 
 /**
  * "FLUX.2 Pro — $0.03 per megapixel" (or in credits when `creditMillicents` is provided). A price only in the
- * provider's own words is shown as written, and left out in credits, which it can't be turned into.
+ * plugin's own words is shown as written, its dollar figure in credits.
  */
 export function modelOptionLabel(model: { label: string; price?: string; listPrice?: ModelListPrice }, creditMillicents?: number): string {
   if (model.listPrice) return `${model.label} — ${creditMillicents !== undefined ? listPriceInCredits(model.listPrice, creditMillicents) : listPriceInDollars(model.listPrice)}`;
-  if (model.price && creditMillicents === undefined) return `${model.label} — ${model.price}`;
-  return model.label;
+  if (!model.price) return model.label;
+  return `${model.label} — ${creditMillicents !== undefined ? formatPriceStringAsCredits(model.price, creditMillicents) : model.price}`;
 }
