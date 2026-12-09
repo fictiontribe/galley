@@ -227,10 +227,10 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
 
       if (handle.key && !key) {
         /* i18n: Said when someone generates an image before the service's key is added. {key} picks the key: openai
-           and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it,
-           with “a” or “an” before it. {label} is the image service's name, such as OpenAI. Settings is the app's
+           and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's
+           settings write it, quoted. {label} is the image service's name, such as OpenAI. Settings is the app's
            settings screen. */
-        throw new GalleyError("unconfigured", say({ id: "xg5jrk21", defaultMessage: "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add {phrase} in Settings to generate images with {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase ?? "", label: handle.label }));
+        throw new GalleyError("unconfigured", say({ id: "xg5jrk21", defaultMessage: "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add the key “{field}” in Settings to generate images with {label}.}}" }, { key: keyCode(handle.key), field: handle.key.label ?? "", label: handle.label }));
       }
       // A model may say more than its provider does (one OpenRouter model takes references, another doesn't).
       const modelInfo = request.transparent || request.referencePaths?.length ? (await handle.models()).find((item) => item.id === model) : undefined;

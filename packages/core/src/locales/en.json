@@ -17186,8 +17186,8 @@
     ]
   },
   "uvzui3ni": {
-    "message": "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add {phrase} first, then choose {label}.}}",
-    "description": "Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the image service's name, such as OpenAI.",
+    "message": "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add the key “{field}” first, then choose {label}.}}",
+    "description": "Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the image service's name, such as OpenAI.",
     "files": [
       "src/ai/settings.ts"
     ]
@@ -18492,8 +18492,8 @@
     ]
   },
   "ww776owh": {
-    "message": "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} unnamed {Add an API key in Settings to make videos with {label}.} other {Add {phrase} in Settings to make videos with {label}.}}",
-    "description": "Said when someone makes a video before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the video service's name, such as OpenRouter. Settings is the app's settings screen.",
+    "message": "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} unnamed {Add an API key in Settings to make videos with {label}.} other {Add the key “{field}” in Settings to make videos with {label}.}}",
+    "description": "Said when someone makes a video before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the video service's name, such as OpenRouter. Settings is the app's settings screen.",
     "files": [
       "src/ai/videos/service.ts"
     ]
@@ -18972,8 +18972,8 @@
     ]
   },
   "xg5jrk21": {
-    "message": "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add {phrase} in Settings to generate images with {label}.}}",
-    "description": "Said when someone generates an image before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the image service's name, such as OpenAI. Settings is the app's settings screen.",
+    "message": "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add the key “{field}” in Settings to generate images with {label}.}}",
+    "description": "Said when someone generates an image before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the image service's name, such as OpenAI. Settings is the app's settings screen.",
     "files": [
       "src/ai/images/service.ts"
     ]

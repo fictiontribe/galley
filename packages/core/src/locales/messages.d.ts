@@ -2553,7 +2553,7 @@ export interface MessageValues {
   "uvc7xb68": {};
   "uvdbm7o4": { first: MessageValue; rest: MessageValue };
   "uvjtfep5": { look: MessageValue; looks: MessageValue };
-  "uvzui3ni": { key: string; label: MessageValue; phrase: MessageValue };
+  "uvzui3ni": { key: string; label: MessageValue; field: MessageValue };
   "uwqk6d81": {};
   "ux9rm0kw": {};
   "uxezr8g3": { form: string; verb: string; count: number; list: MessageValue };
@@ -2747,7 +2747,7 @@ export interface MessageValues {
   "wvl9viu0": {};
   "wvocfa2e": {};
   "wvp3zx68": { place: MessageValue };
-  "ww776owh": { key: string; label: MessageValue; phrase: MessageValue };
+  "ww776owh": { key: string; label: MessageValue; field: MessageValue };
   "ww9ssr6h": {};
   "wwi2zyad": {};
   "wwienis4": {};
@@ -2820,7 +2820,7 @@ export interface MessageValues {
   "xf09r2da": { reason: MessageValue };
   "xf8gz5xs": { host: MessageValue };
   "xfzprto3": { free: number; disk: number };
-  "xg5jrk21": { key: string; label: MessageValue; phrase: MessageValue };
+  "xg5jrk21": { key: string; label: MessageValue; field: MessageValue };
   "xg6rqt69": {};
   "xg8is8rv": {};
   "xh3qlj3f": {};
