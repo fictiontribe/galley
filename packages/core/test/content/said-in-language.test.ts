@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { defineAdapter, detectWithAdapters } from "../../src/adapter/index";
-import { loadSiteModel, validateConfig } from "../../src/content/index";
+import { loadSiteModel, readEntry, validateConfig } from "../../src/content/index";
 import { setCatalogForTests, withLanguage, type Catalog } from "../../src/messages/language";
 import { PLAIN } from "./helpers";
 
@@ -78,5 +78,29 @@ describe("reading a site", () => {
     expect(engine.length).toBeGreaterThanOrEqual(4);
     for (const note of engine) expect(note).toMatch(SAID);
     expect(run.problems).toEqual(["The Flaky adapter's collections step failed (config unreadable), so content folders were scanned instead."]);
+  });
+});
+
+describe("an entry's problems", () => {
+  it("are said in that language, and in English as before", async () => {
+    const root = site("entries", { collections: [{ id: "notes", fields: [{ key: "title", type: "string", required: true }, { key: "count", type: "number" }, { key: "hero", type: "image" }] }] });
+
+    writeFileSync(join(root, "notes", "odd.md"), "---\ncount: many\nhero: /images/missing.png\nextra: 1\n---\n\n[A link](/nowhere/) and ![a picture](/images/gone.png)\n");
+    const model = await loadSiteModel(root);
+    const nothing = { mediaExists: () => false, routeExists: () => false };
+    const english = (await readEntry(root, model, "notes/odd.md", undefined, nothing)).issues.map((issue) => issue.message);
+    const said = await inMarked(async () => (await readEntry(root, model, "notes/odd.md", undefined, nothing)).issues.map((issue) => issue.message));
+
+    expect(english).toEqual(
+      expect.arrayContaining([
+        "“Title” is required.",
+        "“Count” should be a number.",
+        "“Hero” uses /images/missing.png, which isn't in the site's media folders.",
+        "The link to /nowhere/ in the main text doesn't match any page on the site.",
+        "The main text uses /images/gone.png, which isn't in the site's media folders.",
+      ])
+    );
+    expect(said).toHaveLength(english.length);
+    for (const message of said) expect(message).toMatch(SAID);
   });
 });
