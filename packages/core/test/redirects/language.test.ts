@@ -10,7 +10,7 @@ import { toolByName } from "../../src/ai/tools/index";
 import type { ToolContext } from "../../src/ai/tools/types";
 import { GalleyError } from "../../src/errors";
 import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
-import { checkRedirects, createRedirectsService, parseRedirects, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
+import { checkRedirects, createRedirectsService, parseRedirects, reviewImport, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
 import { createEventBus } from "../../src/site/index";
 import type { Settings } from "../../src/types";
 import { disposeAll, makeSite, openSite, sh, tempDir, until, writeTree } from "../site/helpers";
@@ -105,6 +105,21 @@ describe("reading a pasted list", () => {
 
     expect(french.redirects[0]).toMatchObject({ adjusted: ["leading-slash"], notes: ["Barre oblique ajoutée au début."] });
     expect(french.rejected[0]?.reason).toBe("L’ancienne adresse est sur elsewhere.example, qui n’est pas l’adresse de ce site.");
+  });
+});
+
+describe("the import review", () => {
+  it("titles each group with a plural, and groups adjusted lines by their code, not their English", () => {
+    const text = JSON.stringify([{ from: "a/", to: "/about/", status: 301 }, { from: "b/", to: "/about/", status: 301 }, { from: "/c/", to: "/about/", status: 301 }, { from: "/c/", to: "/about/", status: 301 }]);
+    const titles = () => {
+      const parsed = parseRedirects(text, { siteHosts: [], trailingSlash: "always" });
+
+      return reviewImport([], parsed, { mode: "add", routes: routesFrom([{ url: "/about/", title: "About us" }]), host: null }).review.problems.map((problem) => problem.title);
+    };
+
+    expect(titles()).toEqual(["1 duplicate", "2 lines: added the leading slash"]);
+    setCatalogForTests("fr", { wtl1uxmo: "{count, plural, one {# doublon} other {# doublons}}", ua4zckd6: "{count, plural, one {# ligne} other {# lignes}} : barre oblique ajoutée au début", lkrloz4k: "Barre oblique ajoutée au début." });
+    expect(inFrench(titles)).toEqual(["1 doublon", "2 lignes : barre oblique ajoutée au début"]);
   });
 });
 
