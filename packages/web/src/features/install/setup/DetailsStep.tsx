@@ -153,7 +153,7 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
         why={intl.formatMessage({ id: "rdo9dt7v", defaultMessage: "Where visitors see the site. Proof shows your changes beside it, so you can compare before publishing." })}
       >
         {isFixed(fixed, "liveUrl") ? (
-          <SetOnServer value={<span className="g-mono">{status.liveUrl ?? /* i18n: First run's A few details, when whoever runs the server set no live address. Short. */ intl.formatMessage({ id: "qn5puk96", defaultMessage: "Not given" })}</span>} />
+          <SetOnServer value={<span className={status.liveUrl ? "g-mono" : undefined}>{status.liveUrl ?? /* i18n: First run's A few details, when whoever runs the server set no live address. Short. */ intl.formatMessage({ id: "qn5puk96", defaultMessage: "Not given" })}</span>} />
         ) : (
           <Field
             // i18n: Screen reader name of the live address field in first run (the heading above shows it).

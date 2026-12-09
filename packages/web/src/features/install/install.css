@@ -51,3 +51,4 @@
 .install-warning > .g-mark { flex: none; margin-block-start: 2px; }
 .install-note { margin: 0; color: var(--ink-secondary); font-size: var(--text-sm); line-height: var(--leading-body); max-inline-size: 62ch; }
 .install-table td.install-table__num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.install-table thead th { white-space: nowrap; }
