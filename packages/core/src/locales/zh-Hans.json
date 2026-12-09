@@ -1,1 +1,5302 @@
-{}
+{
+  "a0ol4t6a": {
+    "message": "{where}（{from}）缺少新地址。",
+    "source": "2df534df"
+  },
+  "a1h354qm": {
+    "message": "查找名称",
+    "source": "25ea514d"
+  },
+  "a1pv2aj7": {
+    "message": "列出地区",
+    "source": "bbe5c7df"
+  },
+  "a1x3ozmp": {
+    "message": "无法在这里保存品牌：此站点不允许应用修改它所在的文件夹。请在站点设置中开启搭建模式，或将品牌文件夹添加到内容模式可以修改的文件中。",
+    "source": "f6cae724"
+  },
+  "a25nt6sn": {
+    "message": "请从列出的视频比例中选择一个。",
+    "source": "81158d80"
+  },
+  "a2s0nyle": {
+    "message": "这已无法在此撤销：由于站点已关闭，或一小时内没有使用，撤销所需的记录已被释放。你仍可以在“校对”中放弃这些更改。",
+    "source": "901c56a9"
+  },
+  "a2tpblke": {
+    "message": "密码不正确。请检查后重试。",
+    "source": "e705fa40"
+  },
+  "a2vnymyq": {
+    "message": "该站点不在列表中。",
+    "source": "0edcf614"
+  },
+  "a38tpvs1": {
+    "message": "{host} 不在此 Cloudflare 密钥可访问的域名下。",
+    "source": "201489fc"
+  },
+  "a3vv57yy": {
+    "message": "Google Cloud 提示项目“{project}”已达到上限（配额），无法{doing}。请在“Quotas”页面（“IAM & Admin › Quotas”）申请提高配额，或选择其他地区。",
+    "source": "aa45eb7b"
+  },
+  "a4kfr82w": {
+    "message": "你打开此文件后，它已被删除。请重新打开以查看最新版本。",
+    "source": "e47c22a3"
+  },
+  "a5cf8vsl": {
+    "message": "{siteUrl} 是 WordPress 站点，但它不允许通过网络读取其内容。请添加应用程序密码，或改为上传导出文件。",
+    "source": "b87dffbb"
+  },
+  "a5pw7vm0": {
+    "message": "已移除的账号中没有这个 ID。`{command}` 可以列出这些账号。",
+    "source": "75bf6feb"
+  },
+  "a680gu8r": {
+    "message": "请先添加 Fly.io 访问密钥：在设置过程中粘贴，或在启动应用时设置 FLY_API_TOKEN。",
+    "source": "e233e026"
+  },
+  "a6mee5o9": {
+    "message": "这看起来不像 Access Key ID：它应是一串字母和数字，与 Secret Access Key 一起显示。",
+    "source": "d31fc55b"
+  },
+  "a8g84toj": {
+    "message": "此站点没有该集合。",
+    "source": "f9cf49bf"
+  },
+  "aajrgtlu": {
+    "message": "该文件夹存放着此应用自己的设置，因此无法作为站点打开。",
+    "source": "42416c76"
+  },
+  "aaxv99ov": {
+    "message": "{apex} 不是此 Cloudflare 账号中的域名，因此 Cloudflare 无法让 {hostname} 显示此站点，其他地方的 DNS 记录也做不到。请先将 {apex} 添加到此 Cloudflare 账号（这会把该域名的 DNS 迁移到 Cloudflare），或使用此账号中已有域名上的地址。",
+    "source": "d4ecfa33"
+  },
+  "aazactg0": {
+    "message": "{apex} 已有 {hostname} 的 DNS 记录。此应用从不替换 DNS 记录：请在 Cloudflare 上（“DNS › Records”）删除或重命名该记录，然后重新检查。没有做任何更改。",
+    "source": "454edeae"
+  },
+  "ad1bnv3i": {
+    "message": "存入测试图片",
+    "source": "00a8c315"
+  },
+  "ad3590fl": {
+    "message": "在 Google Cloud 控制台中，打开项目“{project}”的“IAM & Admin › IAM”，找到 {email}（如果未列出，请点击“Grant access”并输入它），点击“Edit”，然后点击“Add another role”并选择“{role}”。点击“Save”，等一分钟，然后重新检查。",
+    "source": "a46f50c3"
+  },
+  "aemcbfeb": {
+    "message": "此编辑器正在关闭。",
+    "source": "588bc20a"
+  },
+  "aeu99w1z": {
+    "message": "打开链接即可设置你的姓名和密码。该链接只能使用一次，有效期至{expires}。",
+    "source": "bd6281b1"
+  },
+  "afc18vv5": {
+    "message": "Cloudflare 暂时限制了请求频率。请等一分钟，然后重试。正式站点没有任何改变。",
+    "source": "c1f8bc95"
+  },
+  "agsm46lq": {
+    "message": "文件未保存：{reason}",
+    "source": "134d9b34"
+  },
+  "ah1a8dzm": {
+    "message": "该文件不存在。",
+    "source": "33ab4a92"
+  },
+  "ah1pub2n": {
+    "message": "预览找不到文件“{path}”。请确认该文件存在且导入路径拼写正确，然后重启预览。",
+    "source": "646801d8"
+  },
+  "ai4w81za": {
+    "message": "{label} 发送的视频类型（{mime}）无法保存到媒体库。只能添加 MP4 视频。",
+    "source": "8e5fa2c0"
+  },
+  "aiu0gibl": {
+    "message": "创建虚拟机",
+    "source": "7f5cc892"
+  },
+  "ak9rbp8q": {
+    "message": "文件夹名称请使用字母、数字和连字符（各部分之间可以用斜杠分隔）。",
+    "source": "f384bcfc"
+  },
+  "akj5molm": {
+    "message": "第 {number} 条重定向（{from}）：状态码必须是 301、302、307 或 308。",
+    "source": "742cf82b"
+  },
+  "alv8nld3": {
+    "message": "在“设置”中添加助手密钥，即可用文字提出修改请求。你仍然可以手动修改所有内容。",
+    "source": "ea072e0a"
+  },
+  "am0p10xp": {
+    "message": "密码至少需要 {min, plural, other {# 个字符}}，因为此编辑器可以从互联网访问。",
+    "source": "562649ef"
+  },
+  "am2vxezc": {
+    "message": "{madeBy} 为你生成了一个链接，用于为 {host} 上的 {product} 设置新密码。",
+    "source": "e79cdda4"
+  },
+  "am6sqxmg": {
+    "message": "不能使用通配符地址。请输入一个地址，例如“www.example.com”。",
+    "source": "9c83de00"
+  },
+  "am84rwr0": {
+    "message": "{token} 不在此设置涵盖的爬虫之列。",
+    "source": "74d6165f"
+  },
+  "amk11iie": {
+    "message": "此站点已有一次搬入正在进行。请等它完成，或先停止搬入。",
+    "source": "2f85fa0a"
+  },
+  "an6s1aym": {
+    "message": "Google Cloud 没有说明虚拟机使用的是哪块磁盘，因此没有复制任何内容。",
+    "source": "f76cd30e"
+  },
+  "aoe44b41": {
+    "message": "此编辑器只管理一个站点。每个站点都有自己的编辑器。",
+    "source": "9158be8e"
+  },
+  "aooqwi3x": {
+    "message": "此安装的状态文件（{file}）已损坏，因此无法启动。请从备份中恢复一份副本，然后重新启动。",
+    "source": "69a737d9"
+  },
+  "apjzqard": {
+    "message": "表单中的自定义代码会在每位访客的浏览器中运行，因此只能在搭建模式中添加。没有做任何更改。",
+    "source": "90d15032"
+  },
+  "apqu4b1k": {
+    "message": "制定计划后有内容发生了变化：可能是这里的列表，也可能是 Cloudflare 上的重定向。请查看新的计划，然后重新应用。没有做任何更改。",
+    "source": "f1ffe777"
+  },
+  "aprmmcat": {
+    "message": "站点正在连接中。请等待连接完成。",
+    "source": "0ddb367a"
+  },
+  "aqjkg6ei": {
+    "message": "请先输入 Marketo 表单 ID：即表单嵌入代码中的数字。",
+    "source": "4e5cb8b9"
+  },
+  "aro4nq7h": {
+    "message": "请为该密钥授予在存储桶中列出、添加、读取和删除文件的权限。",
+    "source": "d19a866a"
+  },
+  "ars1kman": {
+    "message": "这台电脑上已没有该编辑器的设置码，因此无法移交站点。请打开编辑器，在那里完成“首次设置”。",
+    "source": "d04e2aed"
+  },
+  "arxjwmpq": {
+    "message": "这类密钥以“sk-ant-”开头。",
+    "source": "4b0b7042"
+  },
+  "aslzxpno": {
+    "message": "在线托管编辑器只能在桌面应用中进行。",
+    "source": "3e721bbd"
+  },
+  "asujgwdp": {
+    "message": "无法应用风格“{label}”：起始模板没有说明哪个文件存放其颜色。",
+    "source": "29430d64"
+  },
+  "atgtqdtf": {
+    "message": "此人的角色在其登录所用的 {name} 中设置，并随每次登录同步。请在那里更改。",
+    "source": "4c138a5f"
+  },
+  "au9atq9x": {
+    "message": "删除隧道",
+    "source": "90621450"
+  },
+  "av3iwttl": {
+    "message": "请指定要添加的插件：包名、文件夹或 .tgz 文件。",
+    "source": "7f4fc65d"
+  },
+  "avjwmbur": {
+    "message": "{hostname} 已可访问",
+    "source": "4c0cf199"
+  },
+  "awc5xxyg": {
+    "message": "站点的 Cloudflare 密钥（用于上线的那个）无法创建存储桶。请在 Cloudflare 上编辑该令牌（“My Profile › API Tokens”），添加 Account › Workers R2 Storage › Edit，然后重试；或者手动创建存储桶。",
+    "source": "606d582d"
+  },
+  "ayw0jvda": {
+    "message": "Google Cloud 的登录服务没有正常响应。请稍后重试。",
+    "source": "a150563d"
+  },
+  "b0qjqw4k": {
+    "message": "此账号不使用密码登录，因此没有可更改的密码。",
+    "source": "2d9c3e57"
+  },
+  "b16wa1jf": {
+    "message": "该文件不在品牌素材中。它可能已被保存或删除。",
+    "source": "9265a5c0"
+  },
+  "b24ygpy0": {
+    "message": "找不到 {host}。请检查地址。",
+    "source": "7c76d3fe"
+  },
+  "b25n0ipe": {
+    "message": "读取 {name}",
+    "source": "183baaec"
+  },
+  "b2e1ea2m": {
+    "message": "找不到该起始模板。",
+    "source": "a792ac8a"
+  },
+  "b35747yk": {
+    "message": "Cloudflare 正在更新列表…",
+    "source": "162dccce"
+  },
+  "b3vsk6ey": {
+    "message": "Cloudflare 上缺少 {count, plural, other {# 条重定向}}。",
+    "source": "be1ae82c"
+  },
+  "b40drmrr": {
+    "message": "Cloudflare 上有 {count, plural, other {# 条重定向}}指向了其他地址。",
+    "source": "1a94b1ad"
+  },
+  "b4wbmlge": {
+    "message": "搬入已停止。已搬过来的内容会作为待发布的更改保留；重新运行即可完成搬入。",
+    "source": "d7111bf2"
+  },
+  "b56lvyjx": {
+    "message": "变体“{variant}”会拒绝访客访问：它可能要求使用签名地址。请选择任何人都能加载的变体（除非被修改过，否则“public”就是这样的变体）。",
+    "source": "8663bc75"
+  },
+  "b5rmf49y": {
+    "message": "该文件太大。每个素材文件最大为 {megabytes, number} MB。",
+    "source": "4b36307b"
+  },
+  "b5tohl60": {
+    "message": "只能在已登录的浏览器中恢复备份。",
+    "source": "56e41556"
+  },
+  "b6lld2d9": {
+    "message": "Cloudflare 无法{doing}。请稍后重试。",
+    "source": "713b4c6b"
+  },
+  "b7b1vgeq": {
+    "message": "风格“{label}”缺少颜色文件，因此无法应用。",
+    "source": "66e366bc"
+  },
+  "b7o5i771": {
+    "message": "Cloudflare 不允许该访问密钥{doing}。{permission}",
+    "source": "653454bb"
+  },
+  "b7ov5agq": {
+    "message": "安装站点的依赖项未成功。下方的详情说明了原因；修复通常需要开发者处理。",
+    "source": "cf87bece"
+  },
+  "b8aixrus": {
+    "message": "密码短语至少需要 {minInstallPasswordLength} 个字符。请将它存放在安全的地方：没有它，就无法打开备份。",
+    "source": "eef0ec5f"
+  },
+  "b8t5l868": {
+    "message": "{problem}需要先修复文件本身（开发者可以处理），然后重试。没有做任何更改。",
+    "source": "fc7c84c7"
+  },
+  "bbo4kuen": {
+    "message": "站点尚未连接 Cloudflare Images。",
+    "source": "3b2956d8"
+  },
+  "bbqszqfo": {
+    "message": "请先指定站点域名所在的 Cloudflare 账号。",
+    "source": "681967af"
+  },
+  "bcilo71m": {
+    "message": "在“应用设置”中连接实时搜索数据密钥，即可获取排名、竞争对手差距和外链。",
+    "source": "5d4415ae"
+  },
+  "bd07p0ex": {
+    "message": "插件数据流的值必须由 1 到 128 个字母、数字、点、短横线、下划线或波浪号组成。",
+    "source": "89d1eeaf"
+  },
+  "bd4k3d42": {
+    "message": "此服务器不支持保存主题。",
+    "source": "c2bb4a5a"
+  },
+  "bd84018x": {
+    "message": "要撤销的部分文件有未发布的更改（{files}）。请先发布或放弃这些更改，然后重试。",
+    "source": "fd893d94"
+  },
+  "bdgcc8lf": {
+    "message": "账号 ID 由 32 位字母和数字组成，位于仪表板地址中 dash.cloudflare.com/ 之后。",
+    "source": "154db96c"
+  },
+  "bdilv32u": {
+    "message": "{label} 格式不对。",
+    "source": "39d75985"
+  },
+  "be7o0p3l": {
+    "message": "端口 {port} 已被另一个程序占用，因此预览无法在该端口上启动。请停止该程序，或在站点设置中选择其他预览端口。",
+    "source": "4efc61df"
+  },
+  "bew2wirh": {
+    "message": "该文件不在品牌素材中。",
+    "source": "a485f254"
+  },
+  "bffhshbf": {
+    "message": "此站点已有在线编辑器。请先删除它，再在线托管新的编辑器。",
+    "source": "427e8a87"
+  },
+  "bfttiowd": {
+    "message": "此地址下没有任何内容。",
+    "source": "d6ff73f2"
+  },
+  "bgiv8x2t": {
+    "message": "无法将你的个人文件夹作为站点打开。请选择其中站点自己的文件夹。",
+    "source": "2564a73b"
+  },
+  "bgosd80q": {
+    "message": "此 API 密钥无法使用所选模型。请在“设置”中选择其他模型。",
+    "source": "cc4ef5fd"
+  },
+  "bjiij1g9": {
+    "message": "请确认该用户的内联策略与 Galley 显示的一致，并包含此存储桶的名称和文件夹。",
+    "source": "498e890e"
+  },
+  "bm1t0wgi": {
+    "message": "创建应用",
+    "source": "cf69931b"
+  },
+  "bm4a58hk": {
+    "message": "{host} 返回的内容与 Galley 刚存入的文件不同。请确认该公开地址属于此存储桶。",
+    "source": "e4c9cb15"
+  },
+  "boaatvhy": {
+    "message": "{count, plural, =1 {Cloudflare 访问密钥还无法更改 Bulk Redirects。请在 Cloudflare 上（“My Profile › API Tokens › Edit”）为同一个密钥添加 {first}，然后重试。Cloudflare 上没有做任何更改。} other {Cloudflare 访问密钥还无法更改 Bulk Redirects。请在 Cloudflare 上（“My Profile › API Tokens › Edit”）为同一个密钥添加 {first} 和 {second}，然后重试。Cloudflare 上没有做任何更改。}}",
+    "source": "8a6e122c"
+  },
+  "bp32kj3c": {
+    "message": "这已经是站点的默认语言。",
+    "source": "bf2cedd7"
+  },
+  "brup0a9v": {
+    "message": "已停止。",
+    "source": "f8ec77e7"
+  },
+  "bstehi9g": {
+    "message": "此站点还没有搬入报告。",
+    "source": "d5787a08"
+  },
+  "buq60b2q": {
+    "message": "助手的服务出现了问题。请过一分钟再试。",
+    "source": "3603539d"
+  },
+  "buuxe8xh": {
+    "message": "站点设置中的输出文件夹（“{outDir}”）无法上线：它必须是站点内部、由构建写入的文件夹，例如“dist”。如果构建写到了其他位置，请将它设置为写入站点内部。",
+    "source": "cb203d26"
+  },
+  "bv0k85vx": {
+    "message": "起始图片必须是 PNG、JPG 或 WebP 文件。",
+    "source": "9bc8ef8c"
+  },
+  "bva502be": {
+    "message": "此编辑器没有预览地址，因此无法显示预览。需由运行服务器的人为它设置：一个带主机名的地址（GALLEY_PUBLIC_URL），或预览专用的两个地址（GALLEY_PREVIEW_URL 和 GALLEY_LIVE_VIEW_URL）。",
+    "source": "996c367f"
+  },
+  "bwwhm6kv": {
+    "message": "该上传的部分内容到达顺序错乱。请重新添加文件。",
+    "source": "33677c44"
+  },
+  "by09dt21": {
+    "message": "此应用副本不包含站点套件的文件，因此无法将它们添加到站点。",
+    "source": "961395e2"
+  },
+  "byftkcwe": {
+    "message": "{what}{where}完成后请重试。",
+    "source": "0e0d1681"
+  },
+  "byyfm1de": {
+    "message": "无法使用文件夹“{shown}”。请从仓库根目录开始填写，并使用正斜杠，例如 apps/site。",
+    "source": "cbc28a98"
+  },
+  "c24dwfaq": {
+    "message": "Fly.io 在该地区暂时没有可用容量。请选择其他地区后重试。",
+    "source": "9f986e99"
+  },
+  "c257tq2e": {
+    "message": "请粘贴要下载的仓库地址。",
+    "source": "d405a40d"
+  },
+  "c2axppzx": {
+    "message": "站点已就绪。",
+    "source": "2a981023"
+  },
+  "c42m2grg": {
+    "message": "{problem}请先修复；没有添加任何内容。",
+    "source": "ae6c350d"
+  },
+  "c4adn9sa": {
+    "message": "事件只能针对已交给此插件的站点。请先请求该站点。",
+    "source": "1f0c2df0"
+  },
+  "c4jpoc2p": {
+    "message": "请先添加 Cloudflare 访问密钥：在设置过程中粘贴，或在启动应用时设置 CLOUDFLARE_API_TOKEN。",
+    "source": "60d02f34"
+  },
+  "c50u3m1y": {
+    "message": "没有可写入的集合可用于起草新页面。",
+    "source": "0fffd4cb"
+  },
+  "c5frq61s": {
+    "message": "该列表太大，无法一次读取。请拆分成多个小于 20 MB 的文件。",
+    "source": "984690fe"
+  },
+  "c5ymbl5i": {
+    "message": "该文件不属于任何内容集合。",
+    "source": "e6ad8bec"
+  },
+  "c7c0ogps": {
+    "message": "该地址重定向到了另一个站点（{host}），因此没有继续访问。",
+    "source": "82925313"
+  },
+  "c87aw3vy": {
+    "message": "预览无法加载软件包“{pkg}”，因为缺少它的入口文件。如果它是本地的 file: 依赖项，它的 dist/ 文件夹可能被 .gitignore 排除或尚未构建：请提交或构建这些文件，或重新安装依赖项。",
+    "source": "d055a535"
+  },
+  "c882k98m": {
+    "message": "最多只能根据 {count} 个文件设置品牌。请先删除一些。",
+    "source": "918eb5fb"
+  },
+  "c9n3jqb2": {
+    "message": "密码已设置。请用它登录。",
+    "source": "d66e851c"
+  },
+  "c9w16vnf": {
+    "message": "请先连接站点。",
+    "source": "2bddb15d"
+  },
+  "cakbaq12": {
+    "message": "读取编辑器所在的机器",
+    "source": "986027af"
+  },
+  "cc8ldvtk": {
+    "message": "该站点未在此处打开。请从“站点”页面重新打开。",
+    "source": "b1d95852"
+  },
+  "cey4uevl": {
+    "message": "无法将该文件读取为重定向列表。",
+    "source": "b2823f0c"
+  },
+  "cf1oiwnk": {
+    "message": "回答的格式不符合预期，因此没有采用其中的任何内容。请重试。",
+    "source": "43c5fee8"
+  },
+  "cfm52yg1": {
+    "message": "Cloudflare 没有说明它创建了哪个列表。没有做其他更改；请重新检查。",
+    "source": "054b0180"
+  },
+  "ch05i9tk": {
+    "message": "Cloudflare 自身出现了问题。请过一分钟再试。",
+    "source": "fb72fac9"
+  },
+  "ch4zfrhn": {
+    "message": "WordPress 不接受该用户名和应用程序密码。请检查这两项：密码应是在“用户 › 个人资料 › 应用程序密码”中创建的那个。",
+    "source": "9595aef1"
+  },
+  "cie0rwl5": {
+    "message": "{passwordsOff}不会通过链接邀请任何人：凡是可以在那里登录的人都能进入。",
+    "source": "ebcc0203"
+  },
+  "cjc1m881": {
+    "message": "无法搜索此站点的文件，因此没有移动任何内容。",
+    "source": "6a6b708a"
+  },
+  "cjr58b7w": {
+    "message": "如果这不是你本人或此编辑器的所有者所为，请立即告知所有者。",
+    "source": "fff7916f"
+  },
+  "cjuuhxo5": {
+    "message": "媒体库文件只能保存在站点的媒体文件夹中。",
+    "source": "24a5b587"
+  },
+  "ckg7nwp7": {
+    "message": "要发布的版本在站点的版本历史中已损坏，因此没有向代码托管平台推送任何内容。它仍保存在这里。需要开发者检查站点的版本历史。",
+    "source": "dc36e88f"
+  },
+  "ckpl5mt6": {
+    "message": "移交站点时，位于 https://{editor} 的编辑器停止了响应。点击“检查”即可重试。",
+    "source": "663d3694"
+  },
+  "cl0h0v6b": {
+    "message": "正在安装站点的依赖项",
+    "source": "8d88ff2b"
+  },
+  "cl31b160": {
+    "message": "这台电脑无法连接到 {hostName}。请检查网络连接，然后重试。正式站点没有任何改变。",
+    "source": "6dbf8fff"
+  },
+  "clbv60pi": {
+    "message": "请让其他所有者来更改你自己的账号。",
+    "source": "9d50299f"
+  },
+  "clktd68g": {
+    "message": "站点没有连接 Cloudflare Images。",
+    "source": "a294e5a0"
+  },
+  "clza2gcc": {
+    "message": "Galley 不支持名为“{connector}”的存储服务。",
+    "source": "3c56840d"
+  },
+  "cm1sddx2": {
+    "message": "正在更改文件地址",
+    "source": "6480cf3f"
+  },
+  "cmcjc1uv": {
+    "message": "此更改是由预览中的页面请求的，而不是在编辑器中做出的，因此它只能修改没有搭建模式权限的账号可以修改的内容。请在表单中进行此更改。",
+    "source": "dd2040a4"
+  },
+  "cn898n68": {
+    "message": "站点自身的检查阻止了此次发布，因此没有发布任何内容。请修复检查报告的问题，然后重试。",
+    "source": "c4d1cfc0"
+  },
+  "cooajl0n": {
+    "message": "存储桶名称由 3 到 63 个小写字母、数字、点和连字符组成。",
+    "source": "7526353f"
+  },
+  "cpfuam2b": {
+    "message": "只有所有者才能更改你的登录邮箱。请让此编辑器的所有者为你更改。",
+    "source": "a8f1849e"
+  },
+  "cpsgogh9": {
+    "message": "定时发布无法通过符号链接读写文件。",
+    "source": "69656375"
+  },
+  "cqcxcao5": {
+    "message": "没有等待确认的身份提供商连接，或者已等待超过十分钟。请在“账号”中重新开始。",
+    "source": "ea77109e"
+  },
+  "cqimslp9": {
+    "message": "GET 路由不能更改站点。更改内容请使用 POST、PUT、PATCH 或 DELETE。",
+    "source": "03d20d6e"
+  },
+  "cqoywwxz": {
+    "message": "正在使用已在端口 {port} 上运行的预览。",
+    "source": "b75d8352"
+  },
+  "crajr18f": {
+    "message": "该机密太长了。",
+    "source": "c6a7319c"
+  },
+  "crim21e6": {
+    "message": "该访问密钥格式不对：它应是一串不含空格的字符。",
+    "source": "25c7db04"
+  },
+  "cs6yn27x": {
+    "message": "这不是网页地址。请使用以 https:// 开头的完整地址。",
+    "source": "599dcf2b"
+  },
+  "cttaiv37": {
+    "message": "{what} 地址必须以 https://（或 http://）开头，而不是“{protocol}”。",
+    "source": "ca9081df"
+  },
+  "ctzme9um": {
+    "message": "{what, select, endpoint {S3 地址必须以 https:// 开头。} public {公开地址必须以 https:// 开头。} other {新的公开地址必须以 https:// 开头。}}",
+    "source": "bdf5a6e9"
+  },
+  "cuf0ela1": {
+    "message": "提交审核需要站点连接到代码托管平台，但此站点没有连接。请改为直接发布，或请开发者连接代码托管平台。",
+    "source": "debe1edc"
+  },
+  "cuk9ftm1": {
+    "message": "{count, plural, =1 {请先回答这个问题：它决定品牌保留哪个值。} other {请先回答这 # 个问题：它们决定品牌保留哪些值。}}",
+    "source": "8f76fc77"
+  },
+  "cveicvg9": {
+    "message": "Google Cloud 无法{doing}。请稍后重试。",
+    "source": "6722b23b"
+  },
+  "cvlxut5l": {
+    "message": "代码托管平台不接受你的登录凭据。请确认你已在这台电脑上登录代码托管平台，然后重新发布。",
+    "source": "eba645d5"
+  },
+  "cwdupmtq": {
+    "message": "此站点没有可显示的图片。",
+    "source": "3fd922de"
+  },
+  "cxtg0yx0": {
+    "message": "未能及时连接到代码托管平台。请检查网络连接，然后重试。",
+    "source": "354cf432"
+  },
+  "cy8lyvrc": {
+    "message": "备注请控制在 {maxNote} 个字符以内。",
+    "source": "cf1a1628"
+  },
+  "czn71td6": {
+    "message": "正在将 {count, plural, other {# 个文件}}（{size}）上传到 {name}…",
+    "source": "f58b4dce"
+  },
+  "d11b9dwr": {
+    "message": "无法自动撤销该版本，因为之后的更改修改了相同的行。没有做任何更改。请改为手动把内容改回去。",
+    "source": "cf4cb32e"
+  },
+  "d1gsc4px": {
+    "message": "该文件看起来不是有效的图片。",
+    "source": "0133af25"
+  },
+  "d1kvarsi": {
+    "message": "响应内容超出预期大小，因此没有读取。",
+    "source": "d7b233c4"
+  },
+  "d2gcusn0": {
+    "message": "应用正在关闭。",
+    "source": "8cbdd1b5"
+  },
+  "d494zowd": {
+    "message": "该密钥可以添加文件，但无权读取这些文件。",
+    "source": "3c143231"
+  },
+  "d4j56r1i": {
+    "message": "robots.txt 中有 AI 爬虫部分的开头，但没有结尾，因此无法安全地更改。请手动修复该文件。",
+    "source": "d47bee20"
+  },
+  "d4wtxlyw": {
+    "message": "虚拟机没有启动，而是停止了（{status}）。Google Cloud 控制台中的串行端口日志会说明原因；请在此处将其删除，然后重试。",
+    "source": "b0ce7739"
+  },
+  "d67kuz6q": {
+    "message": "地址中不能包含用户名或密码。",
+    "source": "5cbd7d6e"
+  },
+  "d70t4n17": {
+    "message": "此编辑器已停止：另一个服务器正在使用它的数据文件夹。请让运行此编辑器的人重新启动它。",
+    "source": "8a7e6434"
+  },
+  "d7cc2pm1": {
+    "message": "我还在处理上一条消息。请等它完成，或先停止它。",
+    "source": "7ada6003"
+  },
+  "d7n6w7b1": {
+    "message": "由于意外问题，无法处理该请求。",
+    "source": "c32b9803"
+  },
+  "d8q4vbdr": {
+    "message": "该视频已不可用。请重新生成。",
+    "source": "a560ce9b"
+  },
+  "d9e2tvm1": {
+    "message": "该图片的缩略图不是 PNG 格式。请重新添加文件。",
+    "source": "ebd6579a"
+  },
+  "d9hbwsrk": {
+    "message": "Google Cloud 在该地区暂时没有容量容纳此虚拟机。请删除已在此创建的内容，然后换一个地区重试。",
+    "source": "75a8ea2c"
+  },
+  "d9lmx183": {
+    "message": "启动虚拟机",
+    "source": "818c671d"
+  },
+  "dalu77k6": {
+    "message": "查找地区",
+    "source": "c07e0b7f"
+  },
+  "db1aiax6": {
+    "message": "读回的测试图片与存入的不一致。",
+    "source": "260e7482"
+  },
+  "dbffgztf": {
+    "message": "没有选中要定时发布的待发布更改。",
+    "source": "de27b779"
+  },
+  "dbs06eyy": {
+    "message": "该文件不是 {product} 生成的备份。{nothingChanged}",
+    "source": "6dc2f319"
+  },
+  "dcuavrhj": {
+    "message": "此编辑器已在管理一个站点。每个站点都有自己的编辑器。",
+    "source": "a7d39718"
+  },
+  "dcv6nk6a": {
+    "message": "请先在账号中填写你的姓名和邮箱：邀请中会写明发送者。",
+    "source": "3a993034"
+  },
+  "dd05yxg0": {
+    "message": "尝试次数过多。请等一分钟，然后重试。",
+    "source": "820c5dc3"
+  },
+  "dd0zars7": {
+    "message": "有些更改是在应用之外准备发布的。请先发布或放弃它们，然后重试。",
+    "source": "e3c77619"
+  },
+  "ddgg46fe": {
+    "message": "为 {host} 添加 DNS 记录",
+    "source": "82332c5d"
+  },
+  "de0fjxle": {
+    "message": "该分支名称不符合 git 的要求。",
+    "source": "f5a2bde6"
+  },
+  "denb0dy1": {
+    "message": "{label} 太长了。",
+    "source": "650bd4e9"
+  },
+  "deo0dixm": {
+    "message": "此对话中没有这条回复。",
+    "source": "e2546467"
+  },
+  "df8pt6zx": {
+    "message": "此账号中已有名为“{name}”的 Worker，并且上面已有站点。请换一个名称。",
+    "source": "eda75c62"
+  },
+  "dfnr1lqn": {
+    "message": "只有即将进行或失败的定时发布才能改期。",
+    "source": "bb63af06"
+  },
+  "dfp4on26": {
+    "message": "{folder, select, none {该密钥可以查看存储桶，但无权添加文件。} other {该密钥可以查看存储桶的“{folder}”文件夹，但无权添加文件。}}",
+    "source": "2cbf177a"
+  },
+  "dfs0uovj": {
+    "message": "此人已不在此编辑器中。请重新加载列表。",
+    "source": "96c23423"
+  },
+  "dgqpbqgs": {
+    "message": "获取较新版本用时过长，在完成前已被停止，因此部分文件可能比其他文件更新。在发布任何内容之前，需要由熟悉该仓库的人检查一下。",
+    "source": "13c4b484"
+  },
+  "dh470eih": {
+    "message": "测试图片已存入，但无法再次找到。该服务可能仍在同步：请过一分钟再检查。",
+    "source": "82b222bb"
+  },
+  "dh9h8zty": {
+    "message": "预览无法解析某个软件包的入口文件。本地 file: 依赖项的 dist/ 文件夹可能被 .gitignore 排除了，或者需要重新安装依赖项。",
+    "source": "780a86c1"
+  },
+  "dipl8f8w": {
+    "message": "名称请控制在 {max} 个字符以内。",
+    "source": "a03853e2"
+  },
+  "dje7xgt6": {
+    "message": "端口 {port} 总是在预览使用之前被其他程序占用。请停止占用 {around} 附近端口的程序，或在站点设置中为预览设置其他端口；如果开发命令在容器中运行服务器，或在这台电脑无法识别为开发服务器自身的其他位置运行，请在那里设置 dev.trustPort。然后重新启动预览。",
+    "source": "1621931d"
+  },
+  "dna963ss": {
+    "message": "Google Cloud 没有返回跟踪“{doing}”这一步所需的信息。请删除已在此创建的内容，然后重试。",
+    "source": "38ec6952"
+  },
+  "dnrqcy6e": {
+    "message": "还没有发布任何内容，因此没有可上线的内容。请先发布你的更改：上线的就是你已发布的内容。",
+    "source": "2687607e"
+  },
+  "dns0k9vb": {
+    "message": "请打开应用启动时输出的链接以继续。",
+    "source": "0b7d472f"
+  },
+  "dok5xbo4": {
+    "message": "无法读取此起始模板的下载记录，因此无法使用它。",
+    "source": "75c09191"
+  },
+  "dpb73cor": {
+    "message": "此账号已停用，因此无法登录。请先启用它。",
+    "source": "7eb6efbb"
+  },
+  "dpkh20rf": {
+    "message": "Cloudflare 无法{doing}：“{message}”。请稍后重试。",
+    "source": "93a69103"
+  },
+  "dpxiuug8": {
+    "message": "站点已创建，但安装依赖项未成功。预览启动时会再次尝试。",
+    "source": "976205c5"
+  },
+  "dpxq6ndj": {
+    "message": "正在启用 {hostname}",
+    "source": "290ad477"
+  },
+  "dpzh10vk": {
+    "message": "此处已有使用该邮箱的账号。",
+    "source": "04415966"
+  },
+  "dqcxnch3": {
+    "message": "此 Marketo 表单没有可复制的字段。",
+    "source": "142fc1bc"
+  },
+  "ds0sr9re": {
+    "message": "请改用导出文件：在 WordPress 中打开“工具 › 导出”，选择“所有内容”，下载生成的文件，然后用这个文件搬入。",
+    "source": "314ff9f9"
+  },
+  "dsszrz42": {
+    "message": "该文件大于 25 MB。请缩小文件，然后重试。",
+    "source": "3cac0a90"
+  },
+  "dswavkr4": {
+    "message": "此处没有名为“{name}”的插件。",
+    "source": "ed5a6d83"
+  },
+  "dsyf64cb": {
+    "message": "为编辑器开放网页端口",
+    "source": "9d1a0145"
+  },
+  "dtd34b0b": {
+    "message": "登录尝试次数过多。请等一分钟，然后重试。",
+    "source": "33d65364"
+  },
+  "dty6amfw": {
+    "message": "该地址不断重定向，因此没有继续访问。",
+    "source": "1bc13cf7"
+  },
+  "du7toj3z": {
+    "message": "名称太长了。请控制在 {maxTitle} 个字符以内。",
+    "source": "c190e209"
+  },
+  "dudszktr": {
+    "message": "请填写该应用程序密码所属的 WordPress 用户名。",
+    "source": "0699e65d"
+  },
+  "dwzou3rp": {
+    "message": "Marketo 中没有此 Munchkin ID 下已批准的表单 {formId}。请检查表单 ID，并确认该表单已获批准。",
+    "source": "d0d6ed09"
+  },
+  "dxmvv8eo": {
+    "message": "Fly.io 不接受该访问密钥。它可能已被删除或已过期。请创建新的访问密钥并粘贴到这里。",
+    "source": "2f2cfb3c"
+  },
+  "dxtzo1nc": {
+    "message": "“{name}”的 ID 与应用自带的某个主题相同。请换一个名称。",
+    "source": "eddc8775"
+  },
+  "dxwb1j5p": {
+    "message": "模板“{label}”的文件格式与此集合中的条目不同，因此无法使用。",
+    "source": "e93cb71e"
+  },
+  "dyyi62pe": {
+    "message": "{ready}{aside}",
+    "source": "be681fbd"
+  },
+  "dyzp8hu4": {
+    "message": "无法在这里更改已安装的软件包。",
+    "source": "e7854cba"
+  },
+  "dzszo3uf": {
+    "message": "{connector, select, r2 {无法连接到 {host}。请检查“Account ID”（32 位字母和数字，见 R2 的“Overview”页面）。} s3 {无法连接到 {host}。请检查区域代码。} other {无法连接到 {host}。请检查 S3 地址。}}",
+    "source": "db334b1b"
+  },
+  "e2bfoqz4": {
+    "message": "第 {number} 条重定向（{from}）没有新地址。",
+    "source": "142d612c"
+  },
+  "e2bgu3cg": {
+    "message": "助手拒绝读取此素材，因此没有采用其中的任何内容。",
+    "source": "526192b5"
+  },
+  "e2fpcmct": {
+    "message": "Cloudflare 拒绝了请求（{detail}）。",
+    "source": "a37028b4"
+  },
+  "e2ln6qao": {
+    "message": "此工作区未启用实时搜索洞察。",
+    "source": "c01a4aac"
+  },
+  "e2t0cbrb": {
+    "message": "{host} 是 Cloudflare 提供的地址，不是你的自有域名，因此 Bulk Redirects 无法在那里生效。请先添加站点自己的域名。",
+    "source": "c98e39c6"
+  },
+  "e2w3t7d2": {
+    "message": "替换列表中的重定向",
+    "source": "edc30e11"
+  },
+  "e2z17lz7": {
+    "message": "最多可以允许 {maxExtraOrigins} 个其他地址。",
+    "source": "e1aaf627"
+  },
+  "e38xdlje": {
+    "message": "编辑器无法接收站点：“{message}”。点击“检查”即可重试。",
+    "source": "37285849"
+  },
+  "e3k30nj1": {
+    "message": "Cloudflare 会让 {hostname} 显示此站点，并为它设置安全证书。{zone} 上的其他内容不会改变。",
+    "source": "25761971"
+  },
+  "e4o0telx": {
+    "message": "正在启动预览。",
+    "source": "ed05a92e"
+  },
+  "e5gvhzvl": {
+    "message": "这是文件，不是文件夹。请选择站点所在的文件夹。",
+    "source": "4d43ff2f"
+  },
+  "e6ynvzrs": {
+    "message": "{productConfigFile} 不是有效的 JSON。请检查是否缺少逗号或引号。",
+    "source": "ea708a9e"
+  },
+  "e9krjyc8": {
+    "message": "出了点问题。",
+    "source": "0c953ab3"
+  },
+  "eagov5sw": {
+    "message": "正在复制起始模板",
+    "source": "cd727e5d"
+  },
+  "eaq21cml": {
+    "message": "Cloudflare 无法{doing}：“{reply}”。正式站点没有任何改变。请稍后重试。",
+    "source": "5a05392d"
+  },
+  "eb6nclok": {
+    "message": "你的账号无法执行此操作。请联系此编辑器的所有者。",
+    "source": "0a192f46"
+  },
+  "ebarhecx": {
+    "message": "正在检查 Cloudflare…",
+    "source": "5689700c"
+  },
+  "ebr7f3dy": {
+    "message": "设置链接已被使用。请直接登录。",
+    "source": "e296cac6"
+  },
+  "ee31h9x9": {
+    "message": "Cloudflare 提示此访问密钥的状态为 {status}。请创建新的访问密钥并粘贴到这里。",
+    "source": "41faea60"
+  },
+  "ee5fkftm": {
+    "message": "站点自身的检查用时过长，因此没有发布任何内容。请重试。",
+    "source": "b6774fd7"
+  },
+  "ee72vog1": {
+    "message": "{where}（{from}）：备注请控制在 500 个字符以内。",
+    "source": "9445767d"
+  },
+  "ee9l1rhi": {
+    "message": "该 Cloudflare 密钥无法更改 {zone} 的 DNS：它需要 Zone › DNS › Edit 权限。",
+    "source": "6fbe8235"
+  },
+  "eet5equ2": {
+    "message": "请求正文不是有效的 JSON。",
+    "source": "522ecab7"
+  },
+  "eh6atcfn": {
+    "message": "申请 {host} 的证书",
+    "source": "5d3e19cf"
+  },
+  "ehofqktb": {
+    "message": "该访问令牌无效。",
+    "source": "142a6f97"
+  },
+  "eik0krxe": {
+    "message": "请为项目命名。",
+    "source": "4efc9a91"
+  },
+  "ej2793w5": {
+    "message": "定时发布只能访问站点文件夹内的文件。",
+    "source": "a24faaff"
+  },
+  "ejukygul": {
+    "message": "文件夹“{shown}”是版本历史，不是站点。",
+    "source": "40b00e7a"
+  },
+  "ejv5awnd": {
+    "message": "此处找不到该任务。它可能在应用重启前就已完成。",
+    "source": "d4c2736a"
+  },
+  "ek6rtj55": {
+    "message": "你的更改已保存在这台电脑上，但推送到代码托管平台未成功。请稍后重新发布。",
+    "source": "6bd4295b"
+  },
+  "ekhn8fqw": {
+    "message": "{host} 有响应，但返回的不是此存储桶的文件。请确认该公开地址指向此存储桶（不含文件夹：Galley 会自动添加）。",
+    "source": "a6593c69"
+  },
+  "elas5apv": {
+    "message": "该起始模板没有这张预览图。",
+    "source": "940553c5"
+  },
+  "elwv25pg": {
+    "message": "预览只能在已登录的浏览器中打开，不能使用访问令牌打开。请登录编辑器，然后在那里打开。",
+    "source": "c4d2b47a"
+  },
+  "em1kxxm6": {
+    "message": "其中一些重定向形成了循环。添加列表前，请先去掉（或修复）它们。没有添加任何内容。",
+    "source": "e8f9e173"
+  },
+  "emclx5iu": {
+    "message": "正在准备…",
+    "source": "03e04a36"
+  },
+  "emjo6xpw": {
+    "message": "存储桶会拒绝访客访问。请在 S3 控制台中为该存储桶关闭“Block all public access”（如果 AWS 提示，也为账号关闭），然后添加 Galley 显示的存储桶策略。",
+    "source": "1ab84fd7"
+  },
+  "en6e7eb0": {
+    "message": "{file} 中有语法或配置错误。请修复“技术详情”中显示的 {file} 错误，然后重启预览。",
+    "source": "e5318613"
+  },
+  "en7e1mel": {
+    "message": "该 Cloudflare 密钥无法在账号“{account}”中创建隧道：它需要 Account › Cloudflare Tunnel › Edit 权限。",
+    "source": "3f950ebd"
+  },
+  "epampntb": {
+    "message": "分发域名必须以 https:// 开头，访客的浏览器才会加载。",
+    "source": "54582c6b"
+  },
+  "eq6aqm7a": {
+    "message": "无法将起始模板推送到仓库。",
+    "source": "afaf2fd0"
+  },
+  "erjlaose": {
+    "message": "{label} 格式不对。格式应类似 {example}。",
+    "source": "ad165b0b"
+  },
+  "erunnxmh": {
+    "message": "助手在短时间内收到的请求过多。请等一分钟，然后重试。",
+    "source": "deeda30a"
+  },
+  "es3g2h3u": {
+    "message": "文件会存入存储桶的“{folder}”文件夹。",
+    "source": "0d9b86f3"
+  },
+  "esau9yfb": {
+    "message": "无法启动版本历史。",
+    "source": "de29b5f2"
+  },
+  "esh5vbep": {
+    "message": "该名称中没有可用来生成地址的字母或数字。请换几个简单的词试试。",
+    "source": "d20e7ad2"
+  },
+  "esylm99u": {
+    "message": "此服务器上未安装 Git。",
+    "source": "bf0a3f4e"
+  },
+  "et51zbi1": {
+    "message": "该定时发布不存在。",
+    "source": "2fac5da6"
+  },
+  "ethikbh5": {
+    "message": "正在检查 {count, plural, other {# 个文件}}中哪些已在 Cloudflare 上…",
+    "source": "32b09fa5"
+  },
+  "etit3ih9": {
+    "message": "该分组已不存在。",
+    "source": "8b432117"
+  },
+  "etwbxev7": {
+    "message": "正在将图片移到 Cloudflare Images",
+    "source": "f5f9fd62"
+  },
+  "euf5sqn6": {
+    "message": "读取编辑器的磁盘",
+    "source": "05bf213b"
+  },
+  "eus75ddh": {
+    "message": "无法使用此工作区的凭据连接实时搜索数据。请稍后重试。",
+    "source": "ad00f68e"
+  },
+  "ev60qhul": {
+    "message": "该图片无法通过其地址访问。请检查账号哈希（“Hosted Images › Developer Resources”），并确认该变体存在。",
+    "source": "638e7c26"
+  },
+  "evmshyps": {
+    "message": "没有做任何更改。",
+    "source": "54ca5460"
+  },
+  "ew6370vc": {
+    "message": "搬入需要你先回答一个问题：{question}",
+    "source": "bcbde7bf"
+  },
+  "ext873sj": {
+    "message": "{name} 拒绝了请求（{code}）。",
+    "source": "15ecd66e"
+  },
+  "eylfe0re": {
+    "message": "此起始模板的下载记录无效，因此无法使用它。",
+    "source": "329e3b24"
+  },
+  "f07yzy8i": {
+    "message": "该文件夹不存在。",
+    "source": "8a27cd1d"
+  },
+  "f13kn2xf": {
+    "message": "请先说明要修改什么。",
+    "source": "4a69497f"
+  },
+  "f1ccbs13": {
+    "message": "站点的代码托管平台地址没有指向此副本可以读取的仓库。请检查站点的连接设置。",
+    "source": "6a1a78f3"
+  },
+  "f1steai6": {
+    "message": "由于意外问题，搬入未能完成。已搬过来的内容会保留为待发布的更改。",
+    "source": "07a533d9"
+  },
+  "f286i70l": {
+    "message": "此文件夹还没有设置发布，因此没有可发布的目标。没有做任何更改，你仍可以编辑和预览。开发者可以将它连接到代码托管平台。",
+    "source": "ed54d555"
+  },
+  "f52opga8": {
+    "message": "无法将编辑器的文件放入虚拟机的启动脚本。",
+    "source": "1542456d"
+  },
+  "f66fbjax": {
+    "message": "请选择你的站点所在的文件夹。",
+    "source": "cba4571c"
+  },
+  "f69jbhgt": {
+    "message": "{label} 无法生成透明背景。请关闭该选项，或选择其他模型。",
+    "source": "3172a87c"
+  },
+  "f7m1508i": {
+    "message": "{invitedBy} 邀请你使用 {product} 编辑位于 {host} 的站点，角色为{role, select, owner {所有者} editor {编辑者} other {贡献者}}。",
+    "source": "cfaa2fe7"
+  },
+  "f816xfry": {
+    "message": "此站点在代码中（{path}）编写 robots 规则，因此无法在这里更改。请在搭建模式中更改，或请开发者处理。",
+    "source": "f6c5ecab"
+  },
+  "f86od5t2": {
+    "message": "此编辑器已有所有者。请直接登录。",
+    "source": "71f90b88"
+  },
+  "f8acc640": {
+    "message": "预览找不到软件包“{pkg}”。请安装它，或检查 package.json 并重新安装依赖项，然后重启预览。",
+    "source": "5d955d80"
+  },
+  "f9bhhzao": {
+    "message": "文件的实际大小超过了声明的大小。请重新开始上传。",
+    "source": "e4a23f61"
+  },
+  "f9g7hb6x": {
+    "message": "该邮箱地址格式不对。格式应类似 name@example.com。",
+    "source": "80a352b8"
+  },
+  "f9mcuba7": {
+    "message": "请先让站点上线，之后才能通过你的自有地址访问它。",
+    "source": "c29defcf"
+  },
+  "fcpyyys7": {
+    "message": "无法读取 {keyFileWords}中的私钥。请为服务账号下载新密钥，然后粘贴完整文件。",
+    "source": "9daaa758"
+  },
+  "fd7zg7tn": {
+    "message": "名称太长了。请控制在 100 个字符以内。",
+    "source": "93c630d9"
+  },
+  "fdhg7hya": {
+    "message": "此处的代码托管平台不允许直接发布到正式站点。请改为在站点的发布设置中选择“提交审核”。",
+    "source": "6db2695e"
+  },
+  "fdnb1rqf": {
+    "message": "站点被设置为从另一份历史副本发布，而不是当前打开的这份，因此没有发布任何内容。你的修改不会丢失。请开发者切换回来，或在站点设置中更改发布位置。",
+    "source": "b8e89205"
+  },
+  "fe3mnjib": {
+    "message": "代码托管平台响应超时。请检查地址，然后重试。",
+    "source": "80aa8f88"
+  },
+  "fe5twr1o": {
+    "message": "编辑器所在的机器不在这台电脑的记录中，因此无法从这里升级。",
+    "source": "0c65d41b"
+  },
+  "fei7cftx": {
+    "message": "{host} 没有响应。请检查公开地址。",
+    "source": "a3d65ca7"
+  },
+  "fexqt94l": {
+    "message": "“{name}”是此站点的 Worker。让站点上线会替换它当前提供的内容。",
+    "source": "bea28a68"
+  },
+  "ff296z2y": {
+    "message": "备份需要 tar 程序，但此服务器上未安装。请安装它（tar 软件包），然后重试。",
+    "source": "76ae396f"
+  },
+  "fgupfx3n": {
+    "message": "正在检查文件…",
+    "source": "25040218"
+  },
+  "fh4loon6": {
+    "message": "你的账号没有可用于确认此操作的密码。",
+    "source": "1508c013"
+  },
+  "fhb4c0k5": {
+    "message": "请选择 1 到 60 秒之间的时长。",
+    "source": "e54f4298"
+  },
+  "fi1kgbyj": {
+    "message": "此处已有使用该邮箱的账号。请直接登录。",
+    "source": "d35807b7"
+  },
+  "fibf3er3": {
+    "message": "列出账号的隧道",
+    "source": "8d51668a"
+  },
+  "fjjtbza9": {
+    "message": "这看起来不像邮箱地址。请检查后重试。",
+    "source": "ffaf7256"
+  },
+  "fjxgyd2w": {
+    "message": "站点还没有用于上线的 Cloudflare 密钥。请改为粘贴一个用于 Images 的 API 令牌。",
+    "source": "7664ca8c"
+  },
+  "fk1mhwx5": {
+    "message": "环境文件可能包含密码和密钥，因此无法在这里更改。",
+    "source": "d8a6e5af"
+  },
+  "fkwetto9": {
+    "message": "此处没有名为“{source}”的数据源。请检查其插件是否已开启。",
+    "source": "315cab0e"
+  },
+  "flvjh1xy": {
+    "message": "正在打开站点",
+    "source": "1a7d0e4c"
+  },
+  "fmhc68x2": {
+    "message": "此站点已关闭搭建模式，因此助手只能修改内容。",
+    "source": "c3bb5984"
+  },
+  "fncwhr9z": {
+    "message": "此站点没有配置 {hostname}。",
+    "source": "9d8a5999"
+  },
+  "fng6kehd": {
+    "message": "此 API 密钥无权使用所选模型。请在“设置”中选择其他模型，或检查该密钥的权限。",
+    "source": "fd188194"
+  },
+  "fq5sp9lj": {
+    "message": "这看起来不像{secret, select, anthropic { Anthropic API 密钥} openai { OpenAI API 密钥} google { Google AI API 密钥} cloudflare { Cloudflare 访问密钥（API 令牌）} vercel { Vercel 访问密钥（访问令牌）} fly { Fly.io 访问密钥（组织令牌）} gcp { Google Cloud 的密钥文件（服务账号的 JSON 密钥）} search_data {实时搜索数据 API 密钥} other {所需的密钥}}。{hint}",
+    "source": "826deeed"
+  },
+  "frxxd3x8": {
+    "message": "请先添加 {name} 访问密钥：在设置过程中粘贴即可。",
+    "source": "ba3fd94e"
+  },
+  "fsfiiqsd": {
+    "message": "站点的版本历史正在进行另一项在应用之外启动的操作。请在那里完成或取消该操作，然后重试。",
+    "source": "712b6540"
+  },
+  "fsheezu6": {
+    "message": "重定向列表（{file}）不在此站点允许应用修改的文件之中。请在站点设置中将它添加到可写入的文件。",
+    "source": "426385b1"
+  },
+  "ftr5dlu7": {
+    "message": "此站点的托管平台不会读取此应用写入的重定向文件。",
+    "source": "c71fa61f"
+  },
+  "ftt0h1ls": {
+    "message": "Cloudflare 不接受该访问密钥。它可能已被删除或已过期。请创建新的访问密钥并粘贴到这里。",
+    "source": "7e3bba52"
+  },
+  "fu8vhfah": {
+    "message": "该请求不是从编辑器本身发出的，因此未执行。",
+    "source": "bb4a892e"
+  },
+  "fwfucg5q": {
+    "message": "站点尚未连接存储桶。",
+    "source": "c1489853"
+  },
+  "fx6r9pm1": {
+    "message": "正在恢复备份。请等待恢复完成。",
+    "source": "938732a4"
+  },
+  "fytn6215": {
+    "message": "Fly.io 没有说明它创建了哪台机器。请在此处将其删除，然后重试。",
+    "source": "3f54782e"
+  },
+  "fzn9s6fr": {
+    "message": "此文件像页面设置一样以 --- 开头，而此站点的构建会把这类文件变成页面，因此只能在搭建模式中保存。请删除开头的 --- 行，或请此编辑器的所有者或编辑者处理。",
+    "source": "f6fde2eb"
+  },
+  "g0cz057q": {
+    "message": "分组名称请控制在 {maxGroupName} 个字符以内。",
+    "source": "463e810b"
+  },
+  "g16c21ke": {
+    "message": "上传的文件已不在这里。请重新上传备份。",
+    "source": "ab394464"
+  },
+  "g1p8hyyj": {
+    "message": "创建预览",
+    "source": "ddd1ca5f"
+  },
+  "g2afyrg3": {
+    "message": "正在将媒体库文件移到存储桶",
+    "source": "d431a284"
+  },
+  "g2bdip4g": {
+    "message": "在搭建模式之外，助手只能修改没有搭建模式权限的账号可以修改的内容。请在搭建模式中进行此更改，或自己在表单中修改。",
+    "source": "f27524a9"
+  },
+  "g2sy103m": {
+    "message": "编辑器所在的机器仍连接着隧道时，Cloudflare 不会删除该隧道。请先在那台机器上停止编辑器（docker compose down），然后再次删除。",
+    "source": "13366e0f"
+  },
+  "g2t7h50t": {
+    "message": "Vercel 会让 {hostname} 显示此站点，并为它设置安全证书。它的 DNS 已指向 Vercel；{apex} 上的其他内容不会改变。",
+    "source": "fc2f5d2b"
+  },
+  "g2w5ezw8": {
+    "message": "创建后，Cloudflare 会立即在页面上显示该密钥，请从那里复制：它是一长串字母和数字。",
+    "source": "57c98205"
+  },
+  "g44lkobz": {
+    "message": "Google Cloud 未能在半小时内{doing}。请在 Google Cloud 控制台中查看；删除已在此创建的内容，然后重试。",
+    "source": "98ad9464"
+  },
+  "g4x3om3y": {
+    "message": "找不到该版本。",
+    "source": "09c1344f"
+  },
+  "g523qzxh": {
+    "message": "正在让站点上线",
+    "source": "c829ce88"
+  },
+  "g5f40pzc": {
+    "message": "正在创建 {name}",
+    "source": "c3789f48"
+  },
+  "g6hutov8": {
+    "message": "此站点还没有品牌，因此没有可对照检查的内容。",
+    "source": "5c3b0bc7"
+  },
+  "g6rlzfe2": {
+    "message": "有人申请了一个链接，用于为 {host} 上的 {product} 设置新密码。",
+    "source": "a3d84640"
+  },
+  "g7df9wwb": {
+    "message": "该邮箱和密码与此处的任何账号都不匹配。请检查后重试。",
+    "source": "340fc2cb"
+  },
+  "g858mx2m": {
+    "message": "第 {number} 条不是重定向。",
+    "source": "e2348f82"
+  },
+  "g9455sen": {
+    "message": "{name} 繁忙或其自身出现了问题。请过一分钟再试。",
+    "source": "60bd3173"
+  },
+  "g9e61bng": {
+    "message": "这些设置中的存储桶或地址与已保存的不同，因此不会把已保存的密钥发送过去。请粘贴此存储桶的密钥。",
+    "source": "5c2214f0"
+  },
+  "g9fpghdj": {
+    "message": "删除编辑器所在的机器",
+    "source": "ab11cad8"
+  },
+  "gbykwljp": {
+    "message": "此文件夹没有使用版本管理，因此没有可回退的已保存版本。没有做任何更改。",
+    "source": "fc5709c5"
+  },
+  "gcct3a0w": {
+    "message": "为应用分配公网地址",
+    "source": "82a0a0f4"
+  },
+  "gczo6ku9": {
+    "message": "Vercel 未能完成文件上传。正式站点没有任何改变。请在 Vercel 上打开该部署查看原因。",
+    "source": "e17a7852"
+  },
+  "gd88kn00": {
+    "message": "已部署站点的地址无效，因此不显示并排对比。",
+    "source": "3637c88b"
+  },
+  "gd8h870e": {
+    "message": "此编辑器已关闭密码登录：所有人都通过其身份提供商登录。",
+    "source": "4c629fe3"
+  },
+  "gdqwvpl0": {
+    "message": "名为“{name}”的存储桶已存在。请换一个名称。",
+    "source": "373c5bad"
+  },
+  "geeg4zry": {
+    "message": "安装依赖项时无法在包注册表中找到某个软件包（404）。请检查 package.json 中的包名和版本，或确认私有软件包是否需要注册表身份验证。",
+    "source": "967f3e57"
+  },
+  "gel6heyk": {
+    "message": "读取编辑器的固定 IP 地址",
+    "source": "cef28348"
+  },
+  "geshrezm": {
+    "message": "Fly.io 无法{doing}。请稍后重试。",
+    "source": "7a279ad7"
+  },
+  "gg1j8frn": {
+    "message": "此站点没有连接代码托管平台，因此没有可获取的较新版本。",
+    "source": "4b682825"
+  },
+  "ghzxzzpl": {
+    "message": "无法保存爬虫选项：{reason}",
+    "source": "9287f222"
+  },
+  "gi5elipa": {
+    "message": "缺少“config”。",
+    "source": "2f9a5cc7"
+  },
+  "gik6zh9x": {
+    "message": "添加该地址",
+    "source": "6b89886c"
+  },
+  "gjqblusp": {
+    "message": "文件已经在那里了。",
+    "source": "1d66f55c"
+  },
+  "gk5y9wso": {
+    "message": "暂时无法查询站点媒体存储中上传的文件：{reason}",
+    "source": "fa30b8b1"
+  },
+  "gkh1mtf4": {
+    "message": "该 {kind} 名称不符合 git 的要求。",
+    "source": "80baa5bc"
+  },
+  "gkk5za42": {
+    "message": "该备份由更新版本的 {product} 生成（数据版本 {schema}；此编辑器最高只能读取 {installSchemaVersion}）。请先更新此编辑器，再恢复该备份。{nothingChanged}",
+    "source": "410b2fb2"
+  },
+  "gl4h6y6t": {
+    "message": "请填写存储服务的区域名称（如果服务没有提供，填“us-east-1”）。",
+    "source": "8f1bc8e6"
+  },
+  "gm95qpnm": {
+    "message": "这台电脑无法连接到 Google Cloud。请检查网络连接，然后重试。",
+    "source": "31668043"
+  },
+  "gmi6o2gz": {
+    "message": "分发域名中不能包含用户名、密码，或 ? 和 # 部分。",
+    "source": "86ff509e"
+  },
+  "gmkhy26h": {
+    "message": "编辑器的虚拟机不在这台电脑的记录中，因此无法从这里复制其磁盘。",
+    "source": "31da981c"
+  },
+  "gmwr60hi": {
+    "message": "{hostname} 已在显示此站点。",
+    "source": "b4d9b63f"
+  },
+  "gnw9cba6": {
+    "message": "请粘贴{secret, select, anthropic { Anthropic API 密钥} openai { OpenAI API 密钥} google { Google AI API 密钥} cloudflare { Cloudflare 访问密钥（API 令牌）} vercel { Vercel 访问密钥（访问令牌）} fly { Fly.io 访问密钥（组织令牌）} gcp { Google Cloud 的密钥文件（服务账号的 JSON 密钥）} search_data {实时搜索数据 API 密钥} other {该密钥}}以保存。",
+    "source": "fe936831"
+  },
+  "goc3p1ri": {
+    "message": "该访问密钥可以读取仓库，但无法更改仓库。请使用有权更改仓库内容的密钥。",
+    "source": "791bb8ee"
+  },
+  "gp7cjv72": {
+    "message": "只有此应用为站点不再使用的托管平台写入的重定向文件，才能在这里删除。",
+    "source": "d44fe2ff"
+  },
+  "gpaa6rqa": {
+    "message": "{productConfigFile} 有 {count, plural, =1 {1 个问题} other {# 个问题}}：{problems}",
+    "source": "ad0a1c11"
+  },
+  "gqjyxbj8": {
+    "message": "这看起来不像 Turnstile 密钥。请从 Cloudflare 仪表板重新复制。",
+    "source": "dc0b19a7"
+  },
+  "gqq2wnj9": {
+    "message": "这是文件夹，不是文件。",
+    "source": "a8c16266"
+  },
+  "gqsvzt6j": {
+    "message": "无法从代码托管平台重新创建编辑器的仓库副本。",
+    "source": "e2873444"
+  },
+  "grw50k47": {
+    "message": "收到的一个附件是空的。请重新附加。",
+    "source": "32585f46"
+  },
+  "gsnbn817": {
+    "message": "助手当前负载过高。请过一分钟再试。",
+    "source": "e8b93ac5"
+  },
+  "guf1clkf": {
+    "message": "站点的第一个版本无法提交审核。请先直接发布一次，之后就可以提交审核了。",
+    "source": "8dab1ac0"
+  },
+  "guh90w8o": {
+    "message": "无法读取预览中测量的结果，因此没有使用。请重试。",
+    "source": "ab069def"
+  },
+  "gvteebfe": {
+    "message": "此文件夹没有设置保存版本，因此没有可获取的较新版本。",
+    "source": "c42a8019"
+  },
+  "gwmha7ya": {
+    "message": "仓库中还没有此副本所跟踪的版本，因此没有可查找的较新版本。",
+    "source": "d7cf9a29"
+  },
+  "gwuvozb7": {
+    "message": "此副本和仓库已经各自发展：双方都有对方没有的已发布版本，因此无法自动获取较新版本。你的修改不会丢失。需要由熟悉该仓库的人将两者合并。",
+    "source": "4e215144"
+  },
+  "gx0x4xzj": {
+    "message": "站点设置中已不再说明站点在哪里上线，因此没有记录新地址。",
+    "source": "eda0a083"
+  },
+  "gxh5zqkw": {
+    "message": "站点文件夹本身不能被覆盖。",
+    "source": "7c86965b"
+  },
+  "gxm9azfe": {
+    "message": "{first}{rest}",
+    "source": "b29e38e4"
+  },
+  "gy7mm9yl": {
+    "message": "该 Cloudflare 密钥已无法添加这些地址的 DNS 记录。请手动添加（见步骤），或粘贴具有 Zone › DNS › Edit 权限的密钥，然后删除并重新创建。",
+    "source": "c02276c1"
+  },
+  "gz1ruxsp": {
+    "message": "Cloudflare 没有说明它创建了哪个隧道。请重试。",
+    "source": "20158975"
+  },
+  "gzqvf6d8": {
+    "message": "已完成",
+    "source": "11a6767d"
+  },
+  "h0mulyiu": {
+    "message": "此编辑器无法生成自己的密钥，因为服务器上未安装 ssh-keygen。请安装 OpenSSH（openssh-client 软件包），或改用访问密钥连接。",
+    "source": "0619fe4b"
+  },
+  "h0t0cvmw": {
+    "message": "该密钥无权删除文件。Galley 需要此权限来删除它的测试文件，以及在你要求时删除没有使用的文件。",
+    "source": "c3583291"
+  },
+  "h0vhm1uk": {
+    "message": "列出该项目的部署",
+    "source": "2aef379f"
+  },
+  "h14pdkuc": {
+    "message": "对方服务器响应超时。",
+    "source": "ea682e88"
+  },
+  "h261np17": {
+    "message": "携带密钥的 git 调用只能在编辑器自己的仓库副本中运行。",
+    "source": "6d70d80b"
+  },
+  "h2gycs2b": {
+    "message": "更新重定向规则",
+    "source": "09b53fdf"
+  },
+  "h47vg5zc": {
+    "message": "请使用区域代码，例如“eu-west-1”，即 S3 控制台中存储桶旁显示的代码。",
+    "source": "65cd7cb5"
+  },
+  "h47xvsuv": {
+    "message": "{label} 用时已超过 {minutes, plural, other {# 分钟}}，应用已停止等待。视频可能仍会在那里生成完成；请稍后再试。",
+    "source": "db138558"
+  },
+  "h5wfrwfw": {
+    "message": "搬入已停止。",
+    "source": "b836d92c"
+  },
+  "h6r50je4": {
+    "message": "请选择角色：所有者、编辑者或贡献者。",
+    "source": "64ebdc06"
+  },
+  "h7dpn6le": {
+    "message": "设置表单和脚本会修改站点代码，而此站点的设置关闭了这一功能。请在“站点设置 › 助手”中开启“允许使用搭建模式”，或请开发者添加站点套件。",
+    "source": "37815932"
+  },
+  "h7rtktgk": {
+    "message": "移除重定向规则",
+    "source": "4fa4b3e8"
+  },
+  "h8nt2p39": {
+    "message": "该文件夹看起来不是站点，因此无法在此打开。",
+    "source": "ae1b98ff"
+  },
+  "habbjxh6": {
+    "message": "正在根据你的素材设置品牌",
+    "source": "3b49f456"
+  },
+  "hchb6kqs": {
+    "message": "读取域名的 DNS 记录",
+    "source": "333350f5"
+  },
+  "hcpytoma": {
+    "message": "转发机密“{name}”尚未设置。请在收件箱的“收集设置”中添加。",
+    "source": "9e121bdf"
+  },
+  "he7w8d0h": {
+    "message": "“{name}”不是此应用保存的密钥。",
+    "source": "1e6c935f"
+  },
+  "hf37qp5n": {
+    "message": "该 Secret Access Key 与 Access Key ID 不匹配。请重新粘贴 Secret Access Key：它是两者中较长的那个。",
+    "source": "596d2103"
+  },
+  "hh4s0s1c": {
+    "message": "要撤销的部分文件有未发布的更改（{files}）。请先放弃这些更改（“校对”中会显示它们，你可以先复制自己写的内容），获取最新版本，然后重试。",
+    "source": "9ea6c5a9"
+  },
+  "hhemg4ak": {
+    "message": "“Account ID”由 32 位字母和数字组成，位于 R2 的“Overview”页面中的“Account Details”下。",
+    "source": "872a13e0"
+  },
+  "hhr1n6w0": {
+    "message": "读取虚拟机",
+    "source": "56118736"
+  },
+  "hinwbj4a": {
+    "message": "Google Cloud 没有说明它预留了哪个地址。请删除已在此创建的内容，然后重试。",
+    "source": "87aeb39b"
+  },
+  "hipuzbcj": {
+    "message": "无法读取站点的颜色文件（{file}）。",
+    "source": "a1b83dbb"
+  },
+  "hj3fexcn": {
+    "message": "这类密钥是一串字母和数字，通常以“AIza”开头。",
+    "source": "1bada1a1"
+  },
+  "hjbshwcm": {
+    "message": "该视频模型名称格式不对。",
+    "source": "d64cb0c1"
+  },
+  "hjwvtgt7": {
+    "message": "暂时无法获取实时搜索数据。请稍后重试。",
+    "source": "efa5427c"
+  },
+  "hk42o4te": {
+    "message": "无法使用此主题。",
+    "source": "c8ab04f8"
+  },
+  "hlqagmqj": {
+    "message": "此编辑器的密钥可以读取仓库，但无法更改仓库。请在代码托管平台上为该密钥授予写入权限，然后重试。",
+    "source": "e637b2c4"
+  },
+  "hmqkwnnm": {
+    "message": "Cloudflare 暂时限制了请求频率。请等一分钟，然后重试。",
+    "source": "0e3fefcf"
+  },
+  "hnhmyfzg": {
+    "message": "该文件不是品牌文件。请先从某个站点的“品牌”页面导出一个。",
+    "source": "9adedd6d"
+  },
+  "ho5ilgjf": {
+    "message": "预览运行期间，另一个程序占用了它的端口，因此预览已停止。请重新启动预览。",
+    "source": "1b531a44"
+  },
+  "hp2dhemo": {
+    "message": "此处找不到该翻译任务。已完成的页面正在“校对”中等待。",
+    "source": "d945a141"
+  },
+  "hpe5jggk": {
+    "message": "为编辑器的固定 IP 地址添加标签",
+    "source": "d31cb6aa"
+  },
+  "hpenu7lz": {
+    "message": "{hostname} 已绑定，但暂时还不能通过 HTTPS 访问：签发证书可能需要一些时间。请几分钟后重新检查；在此之前，站点的地址保持不变。",
+    "source": "a91c420b"
+  },
+  "hqi36769": {
+    "message": "此请求来自应用外部，因此已被阻止。",
+    "source": "1159cb55"
+  },
+  "hqsptcw1": {
+    "message": "此应用不是在线编辑器，因此这里没有需要设置的内容。",
+    "source": "d7055f94"
+  },
+  "htt783v7": {
+    "message": "这不是当前密码。",
+    "source": "68706c4c"
+  },
+  "htxsrdnz": {
+    "message": "此编辑器无法生成自己的密钥。请重试，或改用访问密钥连接。",
+    "source": "1aeaf6c6"
+  },
+  "hvbhihl7": {
+    "message": "此人已不在已移除人员列表中。请重新加载列表。",
+    "source": "3789c30f"
+  },
+  "hwwgbgkg": {
+    "message": "这里只能使用安全（https://）地址。",
+    "source": "398fac53"
+  },
+  "hxnab201": {
+    "message": "列出应用的磁盘",
+    "source": "d7e96c46"
+  },
+  "hxyjbyce": {
+    "message": "此站点没有“{collection}”集合。",
+    "source": "ed69717a"
+  },
+  "hydsgugc": {
+    "message": "这台电脑无法连接到 {host}。请检查网络连接，然后重试。",
+    "source": "1e7a108f"
+  },
+  "hyij30cn": {
+    "message": "该文件夹不在此应用可以打开的文件夹范围内。",
+    "source": "44bcc996"
+  },
+  "i1nc9ypr": {
+    "message": "该 Cloudflare 密钥无法列出你的域名：它需要 Zone › Zone › Read 权限。",
+    "source": "db68bdd1"
+  },
+  "i2hni5m8": {
+    "message": "站点、其版本历史和未发布的更改",
+    "source": "1b340b86"
+  },
+  "i2v6tz7g": {
+    "message": "插件钩子（{name}）可以读取站点，但不能修改它。",
+    "source": "f9987828"
+  },
+  "i50w8y02": {
+    "message": "请先添加{credential, select, fly { Fly.io 访问密钥} cloudflare { Cloudflare 访问密钥} gcp { Google Cloud 密钥文件} other {相应的密钥}}：在设置过程中粘贴，或在启动应用时设置 {variable}。",
+    "source": "6759f4bc"
+  },
+  "i58iak69": {
+    "message": "列出应用的地址",
+    "source": "7bfd1256"
+  },
+  "i68jb9u8": {
+    "message": "{name} 不是 {product} 插件：它的 package.json 需要包含关键词 \"{pluginKeyword}\"（或 \"galley\" 字段）。已将其重新移除。",
+    "source": "4363ed4e"
+  },
+  "i6qm3tnx": {
+    "message": "Cloudflare 不接受该 API 令牌用于此账号的 Cloudflare Images。请确认它拥有此账号的 Account › Cloudflare Images › Edit 权限，并且复制完整。",
+    "source": "24a53fb1"
+  },
+  "i7g7zcpi": {
+    "message": "无法在这里更改隐藏设置文件夹中的文件。",
+    "source": "640bba78"
+  },
+  "i7hmmeuq": {
+    "message": "站点页面上的脚本会在每位访客的浏览器中运行，因此只能在搭建模式中开启或更改：在“脚本”页面中，或由助手在搭建模式的对话中进行。没有做任何更改。",
+    "source": "d54ad5ba"
+  },
+  "i8p6h7ap": {
+    "message": "还没有可导出的品牌。",
+    "source": "e8fbfedb"
+  },
+  "i8pb5ctq": {
+    "message": "无法搜索此站点的文件，因此 Galley 无法判断哪些页面在使用某个文件。没有删除任何内容。",
+    "source": "346309af"
+  },
+  "i8pdia9n": {
+    "message": "站点正在连接中。请等待连接完成，然后恢复备份。",
+    "source": "37e8acd4"
+  },
+  "i9q6kpm3": {
+    "message": "这看起来不像仓库地址。",
+    "source": "f2886f38"
+  },
+  "iaeyy6dl": {
+    "message": "此服务器无法连接到代码托管平台。请检查地址和服务器的网络连接，然后重试。",
+    "source": "3fc4d18e"
+  },
+  "iat53070": {
+    "message": "此编辑器中没有该主题。请先为所有人保存该主题。",
+    "source": "acc3fdef"
+  },
+  "ibiilzb4": {
+    "message": "请将角色名称控制在 {name} 个字符以内。",
+    "source": "4314dcb5"
+  },
+  "icnjx0og": {
+    "message": "请登录以继续。",
+    "source": "73c27c81"
+  },
+  "ictmusli": {
+    "message": "{passwordsOff}请使用 {name} 登录。",
+    "source": "17bf9cc4"
+  },
+  "idd1zpw8": {
+    "message": "此浏览器当前登录的身份与开始连接时不同。请在“账号”中重新开始。",
+    "source": "56ef64cf"
+  },
+  "iejxr6vo": {
+    "message": "该文件不存在，因此没有可比较的内容。",
+    "source": "61391fb3"
+  },
+  "iexmj2x4": {
+    "message": "请为角色命名。",
+    "source": "1d2940fb"
+  },
+  "if20jxd9": {
+    "message": "请为此次定时发布选择日期和时间。",
+    "source": "601b7032"
+  },
+  "ifm59y9o": {
+    "message": "读回测试图片",
+    "source": "b2228a90"
+  },
+  "ifpwmdys": {
+    "message": "读取该账号的列表",
+    "source": "279f9c02"
+  },
+  "ifqsxdaz": {
+    "message": "使用该名称的文件已经太多。请换一个名称。",
+    "source": "60c532e1"
+  },
+  "ifxdzmg3": {
+    "message": "这是托管平台自己的地址。请使用你自己的域名上的地址。",
+    "source": "9ce4bdbe"
+  },
+  "igbnbfzo": {
+    "message": "{place, select, region {{region} 中没有名为“{bucket}”的存储桶。请检查名称：必须完全一致。} r2 {该 Cloudflare 账号中没有名为“{bucket}”的存储桶。请检查名称：必须完全一致。} address {该地址下没有名为“{bucket}”的存储桶。请检查名称：必须完全一致。} other {该区域中没有名为“{bucket}”的存储桶。请检查名称：必须完全一致。}}",
+    "source": "30512615"
+  },
+  "ih1npq9u": {
+    "message": "正在等待 Cloudflare 开始处理列表…",
+    "source": "32c80918"
+  },
+  "ihh51e9k": {
+    "message": "{hostname} 已经是此站点在 Vercel 上的地址之一。",
+    "source": "6b534073"
+  },
+  "ihoftlyy": {
+    "message": "此站点没有这个表单。",
+    "source": "80a0c9e7"
+  },
+  "ihsiydi8": {
+    "message": "无法使用 {name}：{reason}",
+    "source": "0c0227ea"
+  },
+  "ijhpfne8": {
+    "message": "复制编辑器的磁盘",
+    "source": "f1e23f7c"
+  },
+  "ilg4n9en": {
+    "message": "查询该 Worker 的版本",
+    "source": "948bf50b"
+  },
+  "ilrsugte": {
+    "message": "{reason}之前保存的密钥仍在使用中。",
+    "source": "550336a1"
+  },
+  "imj16fm2": {
+    "message": "请粘贴拥有 Account › Cloudflare Images › Edit 权限的 API 令牌。",
+    "source": "c80a7118"
+  },
+  "imoipmgd": {
+    "message": "该标识在此处已有自己的账号（{id}）。两个账号永远不会合并：请先删除那个账号，再将其标识从已移除账号列表中移除（`{command}`）。",
+    "source": "fc46b950"
+  },
+  "in3i5t71": {
+    "message": "Google Cloud 不接受该密钥。它可能已被删除或停用，或者服务账号已被删除。请为服务账号创建新密钥（“IAM & Admin › Service accounts › Keys › Add key”），然后在这里粘贴完整文件。",
+    "source": "2846e4d9"
+  },
+  "in6quk3n": {
+    "message": "只需填写域名（https://www.example.com）：Galley 会自动添加 /cdn-cgi/imagedelivery/。",
+    "source": "e528495b"
+  },
+  "io9t16i6": {
+    "message": "一次发送的内容过多。",
+    "source": "e8143422"
+  },
+  "iqg9m4fn": {
+    "message": "正在下载 {name}",
+    "source": "61f08eb6"
+  },
+  "iqzagokx": {
+    "message": "该分支名称无效。留空即可使用仓库自己的默认分支。",
+    "source": "854ff2a8"
+  },
+  "irh86570": {
+    "message": "{spec} 中没有 package.json，因此不是可安装的包。",
+    "source": "d8d65c9f"
+  },
+  "iscsbe4e": {
+    "message": "此链接已失效：它已被使用、已被撤回或已过期。请向此编辑器的所有者索取新链接。",
+    "source": "a8ec756c"
+  },
+  "isx3gaex": {
+    "message": "待查看",
+    "source": "ff2547b7"
+  },
+  "itlaxlhc": {
+    "message": "此站点已关闭，因此无法再从这里使用。请重新打开它以继续。",
+    "source": "cb7198c9"
+  },
+  "itmbcn6m": {
+    "message": "该文件位于站点文件夹之外，因此无法在这里打开或更改。",
+    "source": "1c64bda8"
+  },
+  "ito3rcie": {
+    "message": "此站点还没有设置上线。请先选择托管平台。",
+    "source": "78a6909e"
+  },
+  "itxes20a": {
+    "message": "{label} 由启动应用时的环境设置，因此无法在这里更改。请在那里更改，然后重启应用。",
+    "source": "63402818"
+  },
+  "iu4tjvrh": {
+    "message": "列出应用的机器",
+    "source": "3b0d6bd8"
+  },
+  "iuqdu8ra": {
+    "message": "正在恢复备份。请稍等片刻，然后重新登录。",
+    "source": "a6544bce"
+  },
+  "ivt5gvny": {
+    "message": "此站点无法安装站点套件。",
+    "source": "d0e607cd"
+  },
+  "iw9smt2q": {
+    "message": "Cloudflare 正在让站点上线…",
+    "source": "256d3d61"
+  },
+  "iwem0xj2": {
+    "message": "Cloudflare 上没有启用该列表的规则。",
+    "source": "b60a8981"
+  },
+  "ix6pzdgc": {
+    "message": "请使用文件夹的完整路径，从磁盘根目录开始。",
+    "source": "3eb1dea8"
+  },
+  "iyq69np8": {
+    "message": "未能及时连接到代码托管平台。你的更改已保存在这台电脑上，请检查网络连接，然后重新发布。",
+    "source": "80f75560"
+  },
+  "izg92oqw": {
+    "message": "没有等待确认的身份提供商连接。请在“账号”中重新开始。",
+    "source": "278de9db"
+  },
+  "j0gcb0gb": {
+    "message": "站点的代码托管平台地址没有指向你可以发布的仓库。请检查站点的连接设置。",
+    "source": "e15756a4"
+  },
+  "j1gtj35y": {
+    "message": "编辑器无法保存自身状态：磁盘报告了错误。没有做任何更改。请重试。如果问题持续出现，运行此编辑器的人应检查磁盘。",
+    "source": "9950edb6"
+  },
+  "j1ixcjqd": {
+    "message": "站点的 Cloudflare 密钥（用于上线的那个）没有 Cloudflare Images: Edit 权限。请在 Cloudflare 上编辑该令牌（“My Profile › API Tokens”），添加 Account › Cloudflare Images › Edit，然后重新检查；或者粘贴一个单独的令牌。",
+    "source": "63d58687"
+  },
+  "j1ts06f4": {
+    "message": "Cloudflare Images 需要单独连接，与存储桶并存：请使用“将图片存放在 Cloudflare Images 中”。",
+    "source": "bdebb14e"
+  },
+  "j29koblp": {
+    "message": "该站点没有响应。请检查地址并确认站点正常运行，然后重试。",
+    "source": "8c6b1f3b"
+  },
+  "j2ar5jk6": {
+    "message": "此处找不到该视频。它可能在应用重启前就已生成完毕。",
+    "source": "2c2c064c"
+  },
+  "j2uqt7i3": {
+    "message": "移除重定向列表",
+    "source": "3658724f"
+  },
+  "j2wcqvay": {
+    "message": "此处找不到该任务。",
+    "source": "5559f495"
+  },
+  "j35ckhyk": {
+    "message": "站点大小为 {size}，而 {hostName} 一次最多接收 {max}。没有上传任何内容。",
+    "source": "70b5ced3"
+  },
+  "j389tp3g": {
+    "message": "助手无法连接：{host} 拒绝了 API 密钥。该地址来自 GALLEY_ANTHROPIC_BASE_URL；请确认密钥是它接受的密钥，或移除该设置以使用公共 API。",
+    "source": "8dbc8d72"
+  },
+  "j3as0c85": {
+    "message": "正在请求 {name} 让 {hostname} 显示此站点…",
+    "source": "b706c619"
+  },
+  "j3li2vn4": {
+    "message": "账号哈希是“Hosted Images › Developer Resources”中的一串字符：即 imagedelivery.net/ 之后的部分。",
+    "source": "81440a3e"
+  },
+  "j5t3ykqp": {
+    "message": "无法连接到 Cloudflare。请检查这台电脑的网络连接，然后重试。",
+    "source": "c49941e0"
+  },
+  "j6b2bzeo": {
+    "message": "无法使用该品牌文件：{problem}。",
+    "source": "5cb766aa"
+  },
+  "j6jdao6d": {
+    "message": "预览意外停止。请重启预览再试一次。",
+    "source": "eee60d52"
+  },
+  "j6oerkqn": {
+    "message": "该文件为空。",
+    "source": "df8ae7fb"
+  },
+  "j8duh7w9": {
+    "message": "仓库拒绝了此编辑器的访问。请检查仓库地址以及此服务器访问它的方式，然后重试。",
+    "source": "309124a6"
+  },
+  "j8ebdpxf": {
+    "message": "该文件不能用作参考图片。",
+    "source": "c840456b"
+  },
+  "j99y7rxx": {
+    "message": "描述太长了。请控制在 4,000 个字符以内。",
+    "source": "1912fa2d"
+  },
+  "j9nd1cqy": {
+    "message": "Cloudflare 上有 {count, plural, other {# 条重定向}}已不在列表中。",
+    "source": "5567bb72"
+  },
+  "j9qj4n15": {
+    "message": "在站点的媒体库中找不到其中一张参考图片。",
+    "source": "67338657"
+  },
+  "jatdjgaw": {
+    "message": "这不是你当前的密码。",
+    "source": "e0a76982"
+  },
+  "jbc774vr": {
+    "message": "模板“{label}”缺少文件（{file}）。",
+    "source": "0ae6d9d5"
+  },
+  "jc41n9f0": {
+    "message": "起始模板 {name} 暂时无法下载。请稍后重试，或选择其他起始模板。",
+    "source": "508dfd2f"
+  },
+  "jcutcivz": {
+    "message": "请提供要查找的标识：?subject='<'提供商的标识>，最多 255 个字符。",
+    "source": "cb2b0788"
+  },
+  "jdnz8q94": {
+    "message": "S3 存储桶名称由 3 到 63 个小写字母、数字、点和连字符组成，并以字母或数字开头和结尾。",
+    "source": "2f5e744e"
+  },
+  "jf2wwtd1": {
+    "message": "{problem}{permissionFix}",
+    "source": "73054c32"
+  },
+  "jfi3vc3a": {
+    "message": "Fly.io 暂时限制了请求频率。请等一分钟，然后重试。",
+    "source": "db7538f6"
+  },
+  "jfla3olq": {
+    "message": "该图片的缩略图太大。请重新添加文件。",
+    "source": "e3cc0540"
+  },
+  "jfoxjlpg": {
+    "message": "{host} 不是 {zone} 的一级子域名，而 Cloudflare 的免费证书只覆盖一级子域名（例如 cms.{zone}）。",
+    "source": "8ba6ba05"
+  },
+  "jg9m1ekg": {
+    "message": "这看起来不像地址。请按“www.example.com”的格式输入，不要包含空格。",
+    "source": "7251e571"
+  },
+  "jgkhco1f": {
+    "message": "这条消息太大，无法发送。请减少图片数量或使用更小的图片。",
+    "source": "997efda8"
+  },
+  "jhkjgnue": {
+    "message": "打开站点设置后，设置已发生变化，因此没有保存任何内容。请重新打开设置，然后再次进行更改。",
+    "source": "11f0b93c"
+  },
+  "jiyd00xi": {
+    "message": "没有创建任何内容：需要先确认计划。",
+    "source": "75914e98"
+  },
+  "jji2qd92": {
+    "message": "编辑器无法保存自身状态：服务器上打开的文件过多。没有做任何更改。请稍后重试。",
+    "source": "90d5a605"
+  },
+  "jjl5b70q": {
+    "message": "此应用不使用该密钥。",
+    "source": "84fd1f14"
+  },
+  "jkf6i6ak": {
+    "message": "站点有 {count, number} 条精确重定向，而 Cloudflare 最多接收 {max, number} 条（另加 {dynamicMax, number} 条带通配符的重定向）。{fixRedirects}",
+    "source": "5115fd20"
+  },
+  "jm4kuyql": {
+    "message": "Google Cloud 没有列出 {region} 中的任何可用区。请选择其他地区。",
+    "source": "03faed15"
+  },
+  "jm6ogry3": {
+    "message": "将编辑器升级到新版本",
+    "source": "9e56bbd3"
+  },
+  "jnl8ezsf": {
+    "message": "此服务器不支持插件。",
+    "source": "dc43c527"
+  },
+  "jnuvvn7f": {
+    "message": "在写入任何内容之前已停止。",
+    "source": "34029ac2"
+  },
+  "jnvew4tj": {
+    "message": "{others, plural, =0 {“{name}”大小为 {size}，而 {hostName} 接收的单个文件最大为 {max}。请缩小该文件或将它移到别处。没有上传任何内容。} other {“{name}”大小为 {size}，而 {hostName} 接收的单个文件最大为 {max}。另有 # 个文件也太大。请缩小这些文件或将它们移到别处。没有上传任何内容。}}",
+    "source": "262fd5e6"
+  },
+  "joxq1s3j": {
+    "message": "请输入提供 Marketo 表单的地址，例如 https://go.example.com。",
+    "source": "07205c35"
+  },
+  "jso2spmq": {
+    "message": "站点正在上线。请等它完成，然后重试。",
+    "source": "93fbbcda"
+  },
+  "jsqwwth4": {
+    "message": "编辑器的磁盘不在这台电脑的记录中，因此无法从这里复制。",
+    "source": "e27578ea"
+  },
+  "jtw820bd": {
+    "message": "请用一两句话介绍这个组织，以便为它撰写站点内容。",
+    "source": "c6526396"
+  },
+  "juepxlh0": {
+    "message": "名称“{project}”无法使用。请在站点的上线设置中换一个名称。",
+    "source": "e5cec2ed"
+  },
+  "jufsry0e": {
+    "message": "{hostname} 已在显示此账号中的另一个 Worker（“未命名”）。请选择其他地址，或先在 Cloudflare 上释放该地址。没有做任何更改。",
+    "source": "e7bca1dc"
+  },
+  "jul5lzh1": {
+    "message": "此页面顶部的设置必须从第一行的 --- 开始，是有效的 YAML，并且不能使用合并键（<<），这样编辑器和站点才会以相同方式读取它们。请修复页面顶部，或请此编辑器的所有者或编辑者处理。",
+    "source": "62af4b91"
+  },
+  "juvy18xj": {
+    "message": "暂时无法列出 {name} 中的文件，因此这里显示的是上次的内容。{reason}",
+    "source": "b725c3e4"
+  },
+  "jv4s0s2j": {
+    "message": "此编辑器已保存了 {maxSavedThemes} 个主题。请先删除一个。",
+    "source": "a5f230fb"
+  },
+  "jvdx3242": {
+    "message": "Fly.io 没有说明它创建了哪块磁盘。请在此处将其删除，然后重试。",
+    "source": "e476ef14"
+  },
+  "jw57rg5s": {
+    "message": "vercel.json 有格式错误，因此无法安全地更新其中的重定向。请先修复该文件。",
+    "source": "f03bdbc2"
+  },
+  "jxocjzkv": {
+    "message": "正在启用重定向…",
+    "source": "42cc94e0"
+  },
+  "jy49b4tz": {
+    "message": "编辑器、预览和线上对比各自需要独立的域名。",
+    "source": "34866b88"
+  },
+  "jyhovpdu": {
+    "message": "在生成此链接的那次登录之后，身份提供商已让此人退出登录，因此没有连接任何内容。请重新开始。",
+    "source": "703fda4e"
+  },
+  "jyi2u1ri": {
+    "message": "构建已完成，但没有可上线的“{folderLabel}”文件夹。请检查站点设置中的输出文件夹。",
+    "source": "e3eb57dc"
+  },
+  "jyz5bfpu": {
+    "message": "{host} 有响应，但返回的不是此存储桶的文件。请确认该公开地址指向此存储桶。",
+    "source": "aaabb3e2"
+  },
+  "jzbkqsl6": {
+    "message": "此人通过身份提供商登录：如果设置密码，对方就多了一种身份提供商无法收回的登录方式。",
+    "source": "f2a95772"
+  },
+  "jzh0w7dn": {
+    "message": "在 Cloudflare 上设置重定向的过程意外中断。请检查 Cloudflare，然后重试。",
+    "source": "58710b47"
+  },
+  "k0ojmpir": {
+    "message": "生成的视频已过期。请重新生成。",
+    "source": "ad09d08c"
+  },
+  "k0t9c8cd": {
+    "message": "此文件不属于任何集合，因此无法作为内容打开。",
+    "source": "9ecb590c"
+  },
+  "k0xj1k8a": {
+    "message": "一次发送的内容过多。上限为 40 MB。",
+    "source": "37c3a053"
+  },
+  "k13fqoak": {
+    "message": "此编辑器正在停止。请稍后重试。",
+    "source": "e4777889"
+  },
+  "k2jgor00": {
+    "message": "无法读取该请求。请检查后重试。",
+    "source": "9f211248"
+  },
+  "k2rko5qt": {
+    "message": "读取品牌的过程意外中断。没有保存任何内容。",
+    "source": "4618b78e"
+  },
+  "k4o1gq7x": {
+    "message": "该文件不属于此站点。",
+    "source": "0dd77f3f"
+  },
+  "k4zolrry": {
+    "message": "站点的版本历史中没有该版本。",
+    "source": "98e75e71"
+  },
+  "k58ia6xp": {
+    "message": "编辑器无法保存自身状态：服务器无权写入其数据文件夹。没有做任何更改。运行此编辑器的人需要检查该文件夹的所有者。",
+    "source": "b1b4d0e0"
+  },
+  "k5o01s30": {
+    "message": "在 Google Cloud 控制台中，打开项目“{project}”的“IAM & Admin › IAM”，找到服务账号（如果未列出，请点击“Grant access”并输入它），点击“Edit”，然后点击“Add another role”并选择“{role}”。点击“Save”，等一分钟，然后重新检查。",
+    "source": "a3fd02a4"
+  },
+  "k6xz2vfl": {
+    "message": "正在上传 {sent, number}/{count, plural, other {#}} 个文件…",
+    "source": "5e1a7517"
+  },
+  "k7250ek8": {
+    "message": "列出项目的虚拟机",
+    "source": "dbdaf88b"
+  },
+  "k7bkbcix": {
+    "message": "一个角色最多显示 {screens} 个界面。",
+    "source": "18862f65"
+  },
+  "k7ojlkrj": {
+    "message": "此项已不存在。它可能已被移动或删除。",
+    "source": "5c92f3e7"
+  },
+  "k7w7edww": {
+    "message": "请简单描述你想要的视频。",
+    "source": "9c26c5ef"
+  },
+  "k8ey0iag": {
+    "message": "在 Cloudflare 上打开“My Profile › API Tokens”，编辑该密钥，在“Permissions”下添加 Zone › DNS › Edit，并在“Zone Resources”下包含 {zone}。",
+    "source": "4900c4c1"
+  },
+  "k9mdoe8i": {
+    "message": "Vercel 表示，该账号需要先更新付款信息，才能接收新的上传。正式站点没有任何改变。",
+    "source": "e5f0bd92"
+  },
+  "kanimkuy": {
+    "message": "其中一个值不是纯数据（文本、数字、列表或对象）。",
+    "source": "5a2ea62b"
+  },
+  "kb6mo5tp": {
+    "message": "只有通过 `serve --reset-password` 生成的登录链接，才能在此处为账号断开身份提供商。请联系运行服务器的人。",
+    "source": "27955c82"
+  },
+  "kb91s4ok": {
+    "message": "Cloudflare 无法{doing}：“{reply}”。请稍后重试。",
+    "source": "2bb06de5"
+  },
+  "kbhns9s3": {
+    "message": "{location, select, bucket {{host} 还没有提供此存储桶的文件（尝试了 {name}）。没有做任何更改。} other {{host} 还没有提供此存储服务的文件（尝试了 {name}）。没有做任何更改。}}",
+    "source": "f871019d"
+  },
+  "kbybp5wa": {
+    "message": "此处没有保存该主题。",
+    "source": "444a89d2"
+  },
+  "kcdw09dh": {
+    "message": "请先设置你的姓名：你的账号还没有姓名，而每个版本都会署上发布者的姓名。",
+    "source": "117394d4"
+  },
+  "kcshl19h": {
+    "message": "已存在使用该地址的 {singular}。请换一个名称。",
+    "source": "061b96bb"
+  },
+  "kdro3ijg": {
+    "message": "{label} 是一个开关：只能开启或关闭。",
+    "source": "a5ec084e"
+  },
+  "kf4zorcx": {
+    "message": "未找到。",
+    "source": "0802559d"
+  },
+  "kf9is7f7": {
+    "message": "“{address}”不是邮箱地址。",
+    "source": "2c59baa1"
+  },
+  "kfbuf205": {
+    "message": "重定向文件应包含“redirects”列表。",
+    "source": "f29085ac"
+  },
+  "kfcy0227": {
+    "message": "此服务器不支持让站点上线。",
+    "source": "abe07af8"
+  },
+  "kg9yrj4r": {
+    "message": "“{name}”中仍有文件，因此没有删除它。请先移走或删除这些文件。",
+    "source": "217553d7"
+  },
+  "kgmvu1xx": {
+    "message": "编辑器的“首次设置”已完成，因此其设置链接已失效。请打开编辑器并登录。",
+    "source": "44271000"
+  },
+  "kjvnozri": {
+    "message": "设置",
+    "source": "74a883a0"
+  },
+  "kkii97vg": {
+    "message": "npm 已完成，但 {trimmed} 没有出现在已安装的插件中。",
+    "source": "cc956f55"
+  },
+  "klbigjxz": {
+    "message": "{host} 没有响应。它必须是与 Images 位于同一账号、并由 Cloudflare 代理的域名。",
+    "source": "49bf3f83"
+  },
+  "knvjgszs": {
+    "message": "预览在就绪前停止了。下方的日志说明了原因。",
+    "source": "c92c9e18"
+  },
+  "koujtfkg": {
+    "message": "如果这不是你申请的，可以忽略这封邮件：只要不打开链接，就不会有任何更改。",
+    "source": "01f7fc26"
+  },
+  "kpnr01co": {
+    "message": "事件的负载必须是不超过 64 KB 的 JSON。",
+    "source": "9974feef"
+  },
+  "kpr4wixv": {
+    "message": "Galley 还没有为此站点创建存储桶。",
+    "source": "c8a98091"
+  },
+  "kr8euwhb": {
+    "message": "{siteBase} 返回了错误（{status}）。请检查地址，它应该是站点的首页。",
+    "source": "2a561fb6"
+  },
+  "ktmxyjlw": {
+    "message": "此密钥由启动应用时的环境设置（{value1}），因此无法在这里更改。请在那里更改，然后重启应用。",
+    "source": "fbe5da48"
+  },
+  "ktulbkmf": {
+    "message": "这台电脑上没有该编辑器的设置链接。",
+    "source": "cd784ea0"
+  },
+  "kvpn1uob": {
+    "message": "站点的 _headers 文件第 {line, number} 行长 {length, number} 个字符，而 Cloudflare 最多接收 {max, number} 个字符。没有上传任何内容。请在站点代码中缩短这一行。",
+    "source": "a4fe8983"
+  },
+  "kw0q90ms": {
+    "message": "此站点还没有在线编辑器。",
+    "source": "ddb8468a"
+  },
+  "kw9khv40": {
+    "message": "这类密钥以“sk-”开头。",
+    "source": "7a18f98c"
+  },
+  "kxl66pk0": {
+    "message": "这条消息太长了。请控制在 20,000 个字符以内，或拆分发送。",
+    "source": "0e19873c"
+  },
+  "ky1gdgeu": {
+    "message": "该存储桶位于 {region}，而不是 {expected}。请将区域改为 {region}。",
+    "source": "2789f274"
+  },
+  "kzer6n5o": {
+    "message": "此 Cloudflare 账号尚未开启 R2。请在仪表板中打开 R2 并完成 Cloudflare 的开通流程（每月有免费额度），然后重试。",
+    "source": "4790f6f2"
+  },
+  "l0zwbnaq": {
+    "message": "正在设置一个地址。请等它完成。",
+    "source": "f1aec052"
+  },
+  "l15urpt4": {
+    "message": "重定向应为一个列表。",
+    "source": "72f48af1"
+  },
+  "l180j5vu": {
+    "message": "工具“{name}”声明为只读，因此无法修改站点。",
+    "source": "9039669a"
+  },
+  "l2kuogrn": {
+    "message": "复制编辑器的磁盘",
+    "source": "f1e23f7c"
+  },
+  "l2r3w0ad": {
+    "message": "锁文件由包管理器管理，不能手动更改。",
+    "source": "d941019e"
+  },
+  "l3d9vtoj": {
+    "message": "请使用仓库在代码托管平台上的地址（以 git@ 或 https:// 开头）。不能使用此服务器上的文件夹。",
+    "source": "64703f9a"
+  },
+  "l4nu5ma9": {
+    "message": "无法更改该文件。",
+    "source": "3cb19379"
+  },
+  "l538ladd": {
+    "message": "另一个程序正在使用此站点的版本历史。请稍等片刻，然后重试。",
+    "source": "96199c82"
+  },
+  "l6y9fp76": {
+    "message": "这看起来不像 Secret Access Key：它应是一长串字符，只在创建密钥时显示一次。",
+    "source": "16171286"
+  },
+  "l7mbkyri": {
+    "message": "这是 Anthropic 密钥。请改为粘贴到助手的密钥处。",
+    "source": "9ceb90f1"
+  },
+  "l91yzgl5": {
+    "message": "名称不能包含 '<' 或 >。",
+    "source": "c13bf179"
+  },
+  "l9ysl159": {
+    "message": "你操作期间，重定向发生了变化（在另一个窗口中，或由助手修改）。请重新查看列表，然后再次进行你的更改。没有做任何更改。",
+    "source": "16fd18b2"
+  },
+  "la2mtlai": {
+    "message": "这看起来不像仓库地址。请从代码托管平台复制：它以 git@ 或 https:// 开头。",
+    "source": "dd6fc551"
+  },
+  "lb0ypb6v": {
+    "message": "Vercel 不接受该访问密钥。它可能已被删除或已过期。请创建新的访问密钥并粘贴到这里。",
+    "source": "680652f9"
+  },
+  "lcckr4ir": {
+    "message": "该地址不能用于 {singular}。请使用不含斜杠的普通词语。",
+    "source": "8f896397"
+  },
+  "lcqs5qf1": {
+    "message": "vercel.json 中没有一组有效的设置，因此无法安全地更新其中的重定向。",
+    "source": "4db95fcb"
+  },
+  "lcvjzlwh": {
+    "message": "请输入要探索的关键词或话题。",
+    "source": "417c402a"
+  },
+  "ldbul4og": {
+    "message": "无法在这里更改 {name} 的地址。",
+    "source": "f655f1e7"
+  },
+  "lde7s49e": {
+    "message": "Vercel 正在准备预览…",
+    "source": "67faf25a"
+  },
+  "leqb6xpu": {
+    "message": "读取你的账号",
+    "source": "5b4a76a3"
+  },
+  "lfdlanuh": {
+    "message": "正在创建预览。请等它完成，然后重试。",
+    "source": "dc050966"
+  },
+  "lg0ccjor": {
+    "message": "已不再请求该文件。",
+    "source": "cda9bcc3"
+  },
+  "lh6tsw2k": {
+    "message": "{name} 不使用该密钥。",
+    "source": "b1b88f7f"
+  },
+  "lhfqnrgr": {
+    "message": "Google Cloud 不允许该密钥{doing}（需要 {permission} 权限）。{steps}",
+    "source": "8be1fa49"
+  },
+  "litl5l0t": {
+    "message": "正在上传 {count, plural, other {# 个文件}}…",
+    "source": "bd38ae58"
+  },
+  "lj1j0sys": {
+    "message": "如果你没想到会收到这封邮件，可以忽略它：在打开链接之前，什么都不会发生。",
+    "source": "d67ed776"
+  },
+  "ljxt6t45": {
+    "message": "无法更改站点套件的设置：{reason}",
+    "source": "7bc37ef6"
+  },
+  "lk00lt7w": {
+    "message": "只能在已登录的浏览器中创建备份。",
+    "source": "c63d760f"
+  },
+  "llz9ag9a": {
+    "message": "设置新密码",
+    "source": "833b8512"
+  },
+  "lmbw2tq5": {
+    "message": "此团队中已有名为“{name}”的项目。将站点放到那里会替换它当前提供的内容。",
+    "source": "94c83967"
+  },
+  "lo76e8s5": {
+    "message": "没有删除任何内容：需要先确认删除。",
+    "source": "8987b498"
+  },
+  "lp4owhs8": {
+    "message": "无法下载站点。",
+    "source": "42864009"
+  },
+  "lp8wpi08": {
+    "message": "该地址会拒绝访客访问。请让存储桶中的文件对所有人可读。",
+    "source": "18cdc709"
+  },
+  "lqd9ns91": {
+    "message": "站点的文件夹不在应在的位置。",
+    "source": "3a133f1b"
+  },
+  "lqp52ejl": {
+    "message": "你整理分组期间，分组发生了变化。请重试。",
+    "source": "d158839e"
+  },
+  "lqvfyylk": {
+    "message": "检查访问密钥",
+    "source": "6348925e"
+  },
+  "lro7vekb": {
+    "message": "连接服务",
+    "source": "0bb857f9"
+  },
+  "ls2s2msl": {
+    "message": "该站点已不在列表中。",
+    "source": "050a1728"
+  },
+  "lskp70ee": {
+    "message": "该条目不属于可翻译的集合。",
+    "source": "972f2336"
+  },
+  "ltz8wkqg": {
+    "message": "角色名称不能包含控制字符或改变文字方向的字符。",
+    "source": "a543f4fa"
+  },
+  "luvwk3ea": {
+    "message": "此页面上的图片必须是图片文件（PNG、JPG、WebP、AVIF、GIF 或 SVG）、PDF 或 MP4 文件：站点构建时会加载图片所指定的任何文件。请从中选择一种，或请此编辑器的所有者或编辑者处理。",
+    "source": "4483b6f9"
+  },
+  "lxp61sax": {
+    "message": "站点仍将新文件存放在“{bucket}”中。请先停止使用该存储桶。",
+    "source": "22edc9a2"
+  },
+  "lxrgal11": {
+    "message": "此账号不使用密码登录，因此无法在编辑器中更改其邮箱。",
+    "source": "630f9341"
+  },
+  "lyk7c59x": {
+    "message": "此应用在这里不使用密码。请打开它启动时输出的链接。",
+    "source": "ec6a8cff"
+  },
+  "lzmawi81": {
+    "message": "此文件不是 WordPress 导出文件。请在 WordPress 中打开“工具 › 导出”，选择“所有内容”，然后下载生成的文件。",
+    "source": "dbc066a5"
+  },
+  "m0ebnarc": {
+    "message": "请选择此编辑器访问仓库的方式：使用它自己的密钥，或使用访问密钥。",
+    "source": "cd2c4535"
+  },
+  "m0es88ri": {
+    "message": "还没有设置接收此表单通知的人。请在“收集设置”中添加地址。",
+    "source": "85c544c2"
+  },
+  "m0u5dk2r": {
+    "message": "创建后，Vercel 会立即在页面上显示该密钥，请从那里复制：它是一长串字母和数字。",
+    "source": "27fa39b4"
+  },
+  "m0zxzcbe": {
+    "message": "同时显示的存储文件过多。请稍后重试。",
+    "source": "f2bf6d17"
+  },
+  "m12wkrq1": {
+    "message": "{where}：通配符必须位于地址末尾，例如“/blog/*”。",
+    "source": "c837ecec"
+  },
+  "m15x1m6f": {
+    "message": "无法连接到代码托管平台。请检查网络连接，然后重试。",
+    "source": "0202a09f"
+  },
+  "m1uo6yc2": {
+    "message": "此更改会导致页面无法读取，因此没有做任何更改。",
+    "source": "4489656b"
+  },
+  "m22vt1pk": {
+    "message": "该邀请已失效：它已被使用、已被撤回或已过期。",
+    "source": "9000d2ea"
+  },
+  "m2qrfvgb": {
+    "message": "这里还没有设置视频服务。请在“插件”页面中开启一个能生成视频的插件，然后添加它的密钥。",
+    "source": "311aea63"
+  },
+  "m3o78iko": {
+    "message": "npm 无法安装 {spec}：{reason}",
+    "source": "909ca818"
+  },
+  "m3x2zjux": {
+    "message": "该地址没有主机名。",
+    "source": "9405e875"
+  },
+  "m3xxkdfg": {
+    "message": "列出你的账号",
+    "source": "7295e1d5"
+  },
+  "m4a711di": {
+    "message": "列出该 Worker 的版本",
+    "source": "95360146"
+  },
+  "m4jbteg3": {
+    "message": "此文件夹属于这台电脑上的另一个用户，因此无法安全地使用它的版本历史。",
+    "source": "2a80427c"
+  },
+  "m4v3urc8": {
+    "message": "由于意外问题，无法连接站点。请重试。",
+    "source": "cff63ea7"
+  },
+  "m5h1gbm5": {
+    "message": "请说明你想为哪个话题或关键词起草页面。",
+    "source": "2b67ad12"
+  },
+  "m6as4qwk": {
+    "message": "模板“{label}”指定的文件不能用作模板。",
+    "source": "4d5cc188"
+  },
+  "m7fxy0z9": {
+    "message": "Cloudflare 无法接收该重定向列表：“{reply}”。规则没有更改。",
+    "source": "2387fb7d"
+  },
+  "m7j3qaez": {
+    "message": "Google Cloud 暂时限制了请求频率。请等一分钟，然后重试。",
+    "source": "95848f42"
+  },
+  "m86qj7v3": {
+    "message": "站点自身的构建因问题而停止，因此没有上传任何内容，正式站点保持原样。下方是它输出的最后几行；修复通常需要负责站点代码的人来处理。",
+    "source": "a3382f79"
+  },
+  "m8ad316f": {
+    "message": "预览已停止。",
+    "source": "c46fe769"
+  },
+  "m8ifsb9w": {
+    "message": "该命令中有未闭合的引号。请在站点设置中检查。",
+    "source": "b9d96664"
+  },
+  "m8py7hle": {
+    "message": "Fly.io 无法{doing}：“{message}”。请稍后重试。",
+    "source": "de24cfad"
+  },
+  "m9e3henx": {
+    "message": "此处找不到该重建任务。",
+    "source": "c9a0aa95"
+  },
+  "macj8nr7": {
+    "message": "这看起来不像部署 ID。",
+    "source": "83ca9af5"
+  },
+  "mbhwut7v": {
+    "message": "模板“{label}”适用于另一类条目，而不是 {singular}。",
+    "source": "fc8f3660"
+  },
+  "me34j9eb": {
+    "message": "{hostName} 响应超时。请检查网络连接，然后重试。正式站点没有任何改变。",
+    "source": "772836d9"
+  },
+  "mefow2ja": {
+    "message": "预览已就绪",
+    "source": "954fcf76"
+  },
+  "mev0ve0p": {
+    "message": "Cloudflare 请求了一个站点中没有的文件。正式站点没有任何改变。请重试。",
+    "source": "aa3cd4be"
+  },
+  "mf383pgz": {
+    "message": "安装依赖项时无法连接到包注册表（{code}）。请检查网络连接或注册表配置，然后重试。",
+    "source": "f4a24ae1"
+  },
+  "mfcl7l8k": {
+    "message": "{label} 响应超时。请稍后重试。",
+    "source": "c98fba93"
+  },
+  "mfde6vuz": {
+    "message": "此站点的文件已在移动中。请等它完成。",
+    "source": "a4a07709"
+  },
+  "mgk48f5r": {
+    "message": "该文件保存在仓库之外。请在媒体库的详情中删除它，那里会先检查是否有页面在使用它。",
+    "source": "bd83bb3b"
+  },
+  "mh3iyd07": {
+    "message": "你在 {host} 的登录邮箱已更改",
+    "source": "65d9880a"
+  },
+  "mh5m43st": {
+    "message": "此服务器不支持重定向。",
+    "source": "02b4e5f9"
+  },
+  "mhqkalht": {
+    "message": "你的账号无法更改站点设置。请联系此编辑器的所有者。",
+    "source": "f7ff36f5"
+  },
+  "mitjtph6": {
+    "message": "此文件不在应用可以修改的范围内。如果应该允许，请在站点设置中将它添加到可写入的文件。",
+    "source": "54962875"
+  },
+  "mj7240uo": {
+    "message": "编辑器无法保存自身状态：磁盘已满。没有做任何更改。运行此编辑器的人需要释放一些磁盘空间，然后重试。",
+    "source": "279e523f"
+  },
+  "mjn7g592": {
+    "message": "只有服务器的访问令牌才能按身份查找账号。",
+    "source": "0579b1c4"
+  },
+  "mkzhkyce": {
+    "message": "表单提交地址和下载地址必须使用 https://、http:// 或以 / 开头的站点路径。没有做任何更改。",
+    "source": "3993c17c"
+  },
+  "mlrubldx": {
+    "message": "请将该域名添加到 Cloudflare（或将它加入密钥的“Zone Resources”），或选择“Any server with Docker”。",
+    "source": "f867a2e9"
+  },
+  "moe69hd5": {
+    "message": "请在 Cloudflare 上编辑该密钥（“My Profile › API Tokens”）：在“Permissions”下添加 Account › Workers Scripts › Edit，并在“Account Resources”下包含此账号。然后重试。",
+    "source": "5bf0ccc8"
+  },
+  "mojttnmn": {
+    "message": "这条回复已无法在此撤销：只有对话中最近的 {undoDepth} 条回复可以撤销，且应用重启后就不能再撤销。你仍可以在“校对”中放弃它的更改。",
+    "source": "453b97a9"
+  },
+  "mp9egh9w": {
+    "message": "只能向媒体库添加图片、MP4 视频和 PDF。",
+    "source": "bf5da12c"
+  },
+  "mpaimbqy": {
+    "message": "该备份中有内容会被写入数据文件夹之外，因此已被拒绝。{nothingChanged}",
+    "source": "fef38ef6"
+  },
+  "mpbrvsjb": {
+    "message": "读取重定向列表",
+    "source": "8b7d8681"
+  },
+  "mpcwvkpm": {
+    "message": "预览必须正在运行，才能对照品牌检查站点。",
+    "source": "5e0cea92"
+  },
+  "mpfyftuh": {
+    "message": "名称中带点的存储桶无法通过其自身地址以 https 访问。请创建名称中不带点的存储桶。",
+    "source": "3f982957"
+  },
+  "mq7zjsr7": {
+    "message": "Cloudflare Images 拒绝了请求（{detail}）。",
+    "source": "5caa5139"
+  },
+  "mr01yypr": {
+    "message": "站点尚未上线，因此还没有可用的线上地址。",
+    "source": "66fdb84b"
+  },
+  "mr7ptpcg": {
+    "message": "此处无法为 {name} 使用自有地址。",
+    "source": "ecdc9e2e"
+  },
+  "mrbh9nt2": {
+    "message": "请复制 Fly.io 显示的完整密钥，包括开头的“FlyV1”。",
+    "source": "5016a3a2"
+  },
+  "mrew517h": {
+    "message": "站点有 {count, number} 条带通配符或占位符的重定向（包括第一条此类重定向之后的所有重定向），而 Cloudflare 最多接收 {max, number} 条。{fixRedirects}",
+    "source": "c6f48e0f"
+  },
+  "mro7o2t0": {
+    "message": "请先添加 {name} 访问密钥：在设置过程中粘贴，或在启动应用时设置 {variable}。",
+    "source": "539857ab"
+  },
+  "mtqu7prr": {
+    "message": "等待编辑器所在的机器启动",
+    "source": "06e153ca"
+  },
+  "mu2yfpz3": {
+    "message": "此编辑器运行在你自己的电脑上，因此需要在那里升级：在它的文件夹中，将 compose.yaml 中的镜像设为 {image}，然后运行“docker compose pull && docker compose up -d”。",
+    "source": "63835b77"
+  },
+  "mv4mz3i5": {
+    "message": "无法读取该图片的缩略图。请重新添加文件。",
+    "source": "022ba006"
+  },
+  "mw8jmyl8": {
+    "message": "批量撰写在搭建模式之外进行，因此不会改动没有搭建模式权限的账号无法修改的页面（MDX 或其他框架的模板代码）。请在表单中自行修改此页面，或在搭建模式中请助手修改。",
+    "source": "f0a70f68"
+  },
+  "mwl2edud": {
+    "message": "该链接只能使用一次，有效期至{expires}。在使用该链接之前，你当前的密码仍然有效。",
+    "source": "2a694dd0"
+  },
+  "mx3b5ud9": {
+    "message": "{accountNoun, select, account {请选择站点所在的账号。} team {请选择站点所在的团队。} other {请选择站点所在的 {accountNoun}。}}",
+    "source": "e313ce7e"
+  },
+  "mx4lxycm": {
+    "message": "备份没有完整上传。请重新上传。",
+    "source": "e3a50ac5"
+  },
+  "mxamakkc": {
+    "message": "{crawler} 不在此设置涵盖的爬虫之列。",
+    "source": "7c1201a8"
+  },
+  "mxf5gl3x": {
+    "message": "请使用小写字母、数字和连字符，并以字母或数字开头和结尾，例如“my-site”。",
+    "source": "728f9158"
+  },
+  "mxnc2piy": {
+    "message": "请为 {hostname} 创建 DNS 记录，然后重新检查。",
+    "source": "df502c54"
+  },
+  "mz2bfejf": {
+    "message": "预览已就绪。它的服务器在后台的端口 {port} 上运行，预览停止后仍会继续运行。",
+    "source": "a71227bd"
+  },
+  "mzg35pww": {
+    "message": "{where}（{from}）：新地址必须以“/”或“https://”开头。",
+    "source": "abdfd604"
+  },
+  "mzw2cnal": {
+    "message": "该邮箱已有一份待接受的邀请。请先撤回它，再发出新的邀请。",
+    "source": "91103dfa"
+  },
+  "n02lpzsy": {
+    "message": "起始模板总是推送到空仓库的根目录，因此请选择起始模板或文件夹，不能同时选择两者。",
+    "source": "53afd113"
+  },
+  "n03oo367": {
+    "message": "报告上传进度",
+    "source": "4e2392e7"
+  },
+  "n057a0j2": {
+    "message": "这不是引擎会记录在站点设置中的内容。",
+    "source": "86f0c577"
+  },
+  "n0ah974z": {
+    "message": "站点当前显示的是较旧的版本，因此没有可发布的位置。你的修改不会丢失。请开发者将它切换回最新版本，然后重试。",
+    "source": "3326d430"
+  },
+  "n15wqadv": {
+    "message": "助手响应超时，请求已停止。请稍后重试。",
+    "source": "bb93b3e8"
+  },
+  "n1nnvh9g": {
+    "message": "请输入当前密码以更改邮箱。",
+    "source": "25bc8afd"
+  },
+  "n2123jjy": {
+    "message": "该图片模型名称格式不对。",
+    "source": "6d1f22a6"
+  },
+  "n2d651dc": {
+    "message": "无法保留此更改：{problem}。",
+    "source": "4a3e4e78"
+  },
+  "n2zw7e52": {
+    "message": "密钥：此编辑器自己的密钥、仓库的访问密钥以及已保存的服务密钥",
+    "source": "2895297b"
+  },
+  "n37d6x0x": {
+    "message": "这台电脑上没有安装 Git。请从 git-scm.com 安装，然后重试。",
+    "source": "728028ad"
+  },
+  "n3jjoq7m": {
+    "message": "该起始模板只有一种风格，因此无法选择“{look}”。",
+    "source": "29e9b3ef"
+  },
+  "n5e56i4k": {
+    "message": "正在将媒体库文件移到仓库",
+    "source": "4c074196"
+  },
+  "n623usp1": {
+    "message": "请先添加{credential, select, fly { Fly.io 访问密钥} cloudflare { Cloudflare 访问密钥} gcp { Google Cloud 密钥文件} other {相应的密钥}}：在设置过程中粘贴即可。",
+    "source": "330af338"
+  },
+  "n66lkm3a": {
+    "message": "你的实时搜索数据账号余额不足，无法运行此查询。",
+    "source": "aad5e534"
+  },
+  "n7g7lvzi": {
+    "message": "实时搜索数据凭据被拒绝。请在“应用设置”中检查你的搜索数据密钥。",
+    "source": "f4e8d653"
+  },
+  "n7llz49y": {
+    "message": "访客的浏览器无法访问此应用的收件箱，因此正式站点无法将提交发送到这里。请在有公开地址的服务器上运行此应用，或将表单发送到其他接收方。",
+    "source": "35ec6372"
+  },
+  "n7wom6se": {
+    "message": "{siteUrl} 是 WordPress 站点，但它对访客隐藏了内容。",
+    "source": "cbbd7bc3"
+  },
+  "n8gt0zmm": {
+    "message": "无法读取上传的文件。请重新选择文件。",
+    "source": "079171a5"
+  },
+  "ncrmqaw6": {
+    "message": "此操作需要有人在浏览器中登录此编辑器；脚本的访问令牌无法完成。",
+    "source": "43046b95"
+  },
+  "ndf9hj2s": {
+    "message": "该地址下没有仓库。请检查后重试。",
+    "source": "108beb62"
+  },
+  "nefk8msy": {
+    "message": "该远程仓库或分支名称不符合 git 的要求。",
+    "source": "1bdf8cd6"
+  },
+  "ner2ledh": {
+    "message": "Cloudflare 没有确认已收到所有文件。正式站点没有任何改变。请重试。",
+    "source": "b5dc9725"
+  },
+  "ngxiii4f": {
+    "message": "无法从这类表单读取字段。请在这里手动添加。",
+    "source": "8aefc29d"
+  },
+  "ngzpuc3c": {
+    "message": "WordPress 不接受该用户名和应用程序密码。请检查这两项，然后重试。",
+    "source": "012b06c6"
+  },
+  "nh1n0psb": {
+    "message": "已停止，以便为另一个站点的预览腾出资源。你回来时它会重新启动。",
+    "source": "5fc21f93"
+  },
+  "nhrro387": {
+    "message": "你的账号已连接 {name}。",
+    "source": "2c3305ed"
+  },
+  "nijg85hy": {
+    "message": "{name} 自身出现了问题。请过一分钟再试。",
+    "source": "564e7796"
+  },
+  "nlnit19w": {
+    "message": "请先输入 HubSpot 表单 ID：即 HubSpot 中该表单地址里的那串长代码。",
+    "source": "9a7da1e2"
+  },
+  "nlru25pf": {
+    "message": "助手意外停止。其他内容都没有更改。请重试。",
+    "source": "3a562f10"
+  },
+  "nls7v4ld": {
+    "message": "请指定角色或自定义角色，不能同时指定两者。自定义角色会赋予其所基于的角色。",
+    "source": "6a8aa0b5"
+  },
+  "nltlqmt3": {
+    "message": "Fly.io 没有返回编辑器的设置，因此没有做任何更改。请重试。",
+    "source": "a3528329"
+  },
+  "nlvoj0pi": {
+    "message": "命令为空。请在站点设置中设置命令。",
+    "source": "37993154"
+  },
+  "nm52urae": {
+    "message": "请选择跟随系统、浅色或深色。",
+    "source": "ee2acf94"
+  },
+  "nm9gvde8": {
+    "message": "Google Cloud 的操作意外中止。请重试。",
+    "source": "e93a4c96"
+  },
+  "nmcp759o": {
+    "message": "没有用页面构建器制作的页面可以重建。",
+    "source": "fced74f9"
+  },
+  "nn8p364i": {
+    "message": "此工作区的实时搜索数据已暂停。",
+    "source": "28a2b671"
+  },
+  "nnp6mg9t": {
+    "message": "预览内存不足，已被停止。请关闭其他正在运行的预览，或提高此服务器的内存上限，然后重启预览。",
+    "source": "f8b684fe"
+  },
+  "npmugyax": {
+    "message": "在 Cloudflare 上打开“My Profile › API Tokens”，编辑该密钥，在“Permissions”下添加 Account › Cloudflare Tunnel › Edit，并在“Account Resources”下包含该账号。",
+    "source": "674676d2"
+  },
+  "nqbbtiw5": {
+    "message": "此站点的页面存放在 src/ 之外，而站点套件需要标准的 src/ 文件夹。",
+    "source": "14ae2079"
+  },
+  "nr9vamtf": {
+    "message": "该文件受保护，无法加入定时发布。",
+    "source": "a2361145"
+  },
+  "nrd0q1px": {
+    "message": "{label} 可以编辑，但不能删除。",
+    "source": "ebff5a37"
+  },
+  "nteybjcs": {
+    "message": "{problem}之前保存的密钥仍在使用中。",
+    "source": "b6cf5c55"
+  },
+  "nuduaisz": {
+    "message": "请说明你想针对哪个关键词优化此页面。",
+    "source": "838b2b4b"
+  },
+  "nv3ngd85": {
+    "message": "代码托管平台不接受此副本的登录凭据，因此无法查询较新版本。请检查站点的连接设置。",
+    "source": "78a7b387"
+  },
+  "nvd1nb34": {
+    "message": "为 {host} 设置新密码",
+    "source": "18f615d0"
+  },
+  "nw6p21gd": {
+    "message": "无法连接到仓库。请检查仓库地址，然后重试。",
+    "source": "d74046b8"
+  },
+  "nyewmdxz": {
+    "message": "请简单描述你想要的图片。",
+    "source": "f3cb98c2"
+  },
+  "nyf2glit": {
+    "message": "该站点没有响应。请检查地址和网络连接，然后重试。已获取的内容会保留。",
+    "source": "df65650a"
+  },
+  "nyvi74o8": {
+    "message": "请输入地址，例如“www.example.com”。",
+    "source": "f4b35de1"
+  },
+  "nzit02v5": {
+    "message": "该标识在此处已有自己的账号（{id}，{name}）。两个账号永远不会合并：请先删除那个账号，再将其标识从已移除账号列表中移除（`{command}`）。",
+    "source": "26465e42"
+  },
+  "o0uorqyc": {
+    "message": "此副本中有尚未推送到代码托管平台的版本，而代码托管平台上也有较新的版本，因此无法自动合并。请开发者将它们合并。",
+    "source": "3864fa8c"
+  },
+  "o1ajhtf7": {
+    "message": "接收站点的文件",
+    "source": "50c2b85b"
+  },
+  "o29rycsv": {
+    "message": "该邮箱的登录尝试次数过多。请等待 {minutes, plural, other {# 分钟}}，然后重试。",
+    "source": "d7460d6b"
+  },
+  "o2stfqm6": {
+    "message": "Cloudflare 不允许该访问密钥{doing}。请在 Cloudflare 上编辑该密钥（“My Profile › API Tokens”）：在“Permissions”下为此账号添加 {permission}。然后重试。Cloudflare 上没有做任何更改。",
+    "source": "58228cc2"
+  },
+  "o2uqagmt": {
+    "message": "只能附加图片（PNG、JPG、WebP、GIF、AVIF 或 SVG）。",
+    "source": "9dbe3c5c"
+  },
+  "o31d5pyx": {
+    "message": "让站点上线的过程意外中断。正式站点没有任何改变。请重试。",
+    "source": "5dc88642"
+  },
+  "o46qz58q": {
+    "message": "该文件看起来不是有效的 SVG 图片。",
+    "source": "efacb7dc"
+  },
+  "o4kyug5t": {
+    "message": "npm 无法卸载 {name}：{reason}",
+    "source": "8afeba72"
+  },
+  "o4nwwj9e": {
+    "message": "暂时无法搜索 {label}。{reason}",
+    "source": "c12c5240"
+  },
+  "o4q56haz": {
+    "message": "你的账号",
+    "source": "dbb5f637"
+  },
+  "o5d4g8bg": {
+    "message": "此站点已关闭搭建模式，因此只能修改其内容。这由站点设置（ai.allowBuild）控制。",
+    "source": "07abcd72"
+  },
+  "o5heceo3": {
+    "message": "该图片已不可用。请重新生成。",
+    "source": "dd07a2f5"
+  },
+  "o5l6olof": {
+    "message": "{spec} 处没有任何内容。请检查路径。",
+    "source": "5294fd33"
+  },
+  "o5q88hou": {
+    "message": "请填写邮箱地址。",
+    "source": "bddb7762"
+  },
+  "o615z2cx": {
+    "message": "读取隧道",
+    "source": "012976b5"
+  },
+  "o6y4zfdo": {
+    "message": "Cloudflare 没有说明预览在哪里。请重试。",
+    "source": "140e8696"
+  },
+  "o8i4wzhd": {
+    "message": "{kind, select, create {正在托管编辑器。} upgrade {正在升级编辑器。} other {正在删除在线编辑器。}}请等待完成后重试。",
+    "source": "d773e949"
+  },
+  "o8r3b4bc": {
+    "message": "{folder, select, none {该密钥无权列出存储桶中的文件。} other {该密钥无权列出存储桶“{folder}”文件夹中的文件。}}",
+    "source": "55403317"
+  },
+  "o8v4ui78": {
+    "message": "仓库拒绝了此编辑器的访问。请在代码托管平台上将此编辑器的密钥添加到仓库（并授予写入权限），然后重试。",
+    "source": "61484ae6"
+  },
+  "o9p5pa98": {
+    "message": "正在创建预览链接",
+    "source": "022912b2"
+  },
+  "o9xah044": {
+    "message": "每次最多添加 {maxBulkAdd} 个站点。",
+    "source": "6499c0a8"
+  },
+  "oa6dnxd6": {
+    "message": "无法在这里更改版本历史的文件。",
+    "source": "d71680e6"
+  },
+  "oaa5bbaq": {
+    "message": "下方的 DNS 记录生效后，Vercel 就会让 {hostname} 显示此站点。此应用现在会把该地址添加到项目中；请在管理 {apex} DNS 的地方创建该记录，然后重新检查。{apex} 上的其他内容不会改变。",
+    "source": "df33d11e"
+  },
+  "oarcdgvq": {
+    "message": "无法读取模板“{label}”：{problem}",
+    "source": "436bb1bf"
+  },
+  "ob863mte": {
+    "message": "Marketo 无法在 {hostname} 识别 Munchkin ID {munchkinId}。请检查这两项。",
+    "source": "92f84eef"
+  },
+  "obux5ton": {
+    "message": "此账号尚未开启 Cloudflare Images 存储。将图片存放在 Images 中需要 Images Paid 套餐：请在 Cloudflare 仪表板的“Images”下开启它，然后重新检查。",
+    "source": "173343ce"
+  },
+  "oc8uphby": {
+    "message": "创建该账号的重定向规则",
+    "source": "dc6b5bd0"
+  },
+  "ocp2nvrr": {
+    "message": "无法获取较新版本。“技术详情”中说明了原因。",
+    "source": "bb8aff44"
+  },
+  "odo261pr": {
+    "message": "此编辑器自己的密钥适用于仓库的 SSH 地址（以 git@ 开头）。请从代码托管平台复制该地址，或改用访问密钥连接。",
+    "source": "25310ff4"
+  },
+  "odppcrr9": {
+    "message": "断开隧道连接",
+    "source": "3884e19e"
+  },
+  "oedq55xh": {
+    "message": "请用 ID 指定每个界面，例如“media”或“forms”。",
+    "source": "5e83f74a"
+  },
+  "oeet7drc": {
+    "message": "无法在此处显示该文件。",
+    "source": "8bbb46ed"
+  },
+  "oehdoapw": {
+    "message": "站点只能保存在此服务器的站点文件夹中。",
+    "source": "ecefd1a3"
+  },
+  "ofg0y1ia": {
+    "message": "版本历史响应超时，操作已停止。请重试。",
+    "source": "a935dc8d"
+  },
+  "ofvs4z19": {
+    "message": "创建 Worker",
+    "source": "8feed4b0"
+  },
+  "oij75dcg": {
+    "message": "该页面已不在站点中。",
+    "source": "3bcb467c"
+  },
+  "oir65ziy": {
+    "message": "删除编辑器的磁盘",
+    "source": "6626fd70"
+  },
+  "ojb3j9fe": {
+    "message": "品牌色应为十六进制值，例如 #1F6FEB。",
+    "source": "9909113d"
+  },
+  "okkt5l12": {
+    "message": "R2 存储桶名称由 3 到 63 个小写字母、数字和连字符组成，不能以连字符开头或结尾。",
+    "source": "664cc322"
+  },
+  "omecpi6g": {
+    "message": "已达到实时搜索数据的请求频率上限。请稍等片刻，然后重试。",
+    "source": "50bc5938"
+  },
+  "omxy2xnr": {
+    "message": "请先连接助手：在“设置”中添加 Anthropic API 密钥。",
+    "source": "1cb85aa2"
+  },
+  "omy21qw1": {
+    "message": "停用该地址",
+    "source": "65b63a04"
+  },
+  "oo160c0s": {
+    "message": "请为分组命名。",
+    "source": "88d48c02"
+  },
+  "oszeoarm": {
+    "message": "在站点的媒体库中找不到起始图片。",
+    "source": "67595686"
+  },
+  "otrri3y0": {
+    "message": "此插件已停止，因此无法再发送事件。",
+    "source": "28331f7c"
+  },
+  "ou6py12v": {
+    "message": "虚拟机在 Google Cloud 中的标签已被更改，因此它现在可能另作他用。没有做任何更改。",
+    "source": "1f2f0066"
+  },
+  "owfspe36": {
+    "message": "站点名称至少需要包含一个文字或数字。",
+    "source": "3db85504"
+  },
+  "ox5hu4ao": {
+    "message": "这里无法读取这类文件。请添加 PDF、图片（PNG、JPG、WebP、GIF 或 SVG）或文字备注。",
+    "source": "a9783a81"
+  },
+  "oxsomqut": {
+    "message": "打开编辑器",
+    "source": "b1ded3ea"
+  },
+  "oyjjtsez": {
+    "message": "请粘贴 login:password 或 base64 格式的 API 凭据。",
+    "source": "4c033dca"
+  },
+  "oyk72ods": {
+    "message": "这里已有人名为“{name}”。请添加能区分两人的内容，例如中间名的首字母。",
+    "source": "e322acb1"
+  },
+  "p09p0kmb": {
+    "message": "{invitedBy} 邀请你编辑 {host}",
+    "source": "63b1dca7"
+  },
+  "p0m3ke6e": {
+    "message": "请输入站点的正式域名（例如 example.com）以获取搜索洞察。",
+    "source": "f0e06424"
+  },
+  "p2896aem": {
+    "message": "站点的版本历史无法执行此操作（{command}）。“技术详情”中说明了原因。",
+    "source": "c35ec42a"
+  },
+  "p45uhm2h": {
+    "message": "请填写姓名。此编辑器会显示这个姓名，你发布的版本也会署上它。",
+    "source": "3de773d7"
+  },
+  "p4cbd1yi": {
+    "message": "检查访问密钥",
+    "source": "6348925e"
+  },
+  "p6ufek8m": {
+    "message": "{what, select, endpoint {S3 地址中不能包含用户名或密码。} public {公开地址中不能包含用户名或密码。} other {新的公开地址中不能包含用户名或密码。}}",
+    "source": "44503a13"
+  },
+  "p7fzln0x": {
+    "message": "编辑器的这一部分暂时没有运行。请稍后重试；如果一直如此，需要运行此编辑器的人重新启动它。",
+    "source": "da4965ad"
+  },
+  "p83vsce3": {
+    "message": "正在下载起始模板（{size}）",
+    "source": "a74d88a0"
+  },
+  "p9eojuos": {
+    "message": "列出组织的应用",
+    "source": "928a0def"
+  },
+  "pa53pb7y": {
+    "message": "该字体不属于此站点。",
+    "source": "0f0440dc"
+  },
+  "pb8xgy2v": {
+    "message": "没有上传任何内容。请在“重定向”页面中精简列表，或在那里使用“同时在 Cloudflare 上设置”处理其余的重定向。",
+    "source": "efc3b903"
+  },
+  "pbha16j3": {
+    "message": "此服务器不支持生成视频。",
+    "source": "24d4a2d4"
+  },
+  "pbnk6dfi": {
+    "message": "该 {what} 不存在。",
+    "source": "e7ddd699"
+  },
+  "pbpkhff4": {
+    "message": "该地址会拒绝访客访问。请确认自定义域名已连接到此存储桶且状态为“Active”，或 r2.dev 地址显示为“Allowed”。",
+    "source": "02094928"
+  },
+  "pd7kaiu9": {
+    "message": "此处找不到这次搬入。它可能在应用重启前就已完成，其报告仍在搬入界面上。",
+    "source": "1c363499"
+  },
+  "peww3wd8": {
+    "message": "Fly.io 没有说明它为应用分配了哪个地址。请在此处将其删除，然后重试。",
+    "source": "6e2c24dc"
+  },
+  "pfhba2qp": {
+    "message": "此表单的文件已不存在，因此没有可发送的目标。",
+    "source": "8922af69"
+  },
+  "pfodx7pl": {
+    "message": "机密名称只能使用小写字母、数字、连字符和下划线。",
+    "source": "77eae70b"
+  },
+  "pgdp7i4i": {
+    "message": "在 Fly.io 控制面板中选择组织，打开“Tokens”，然后选择“Create Organization token”；粘贴它显示的完整密钥，包括“FlyV1”。",
+    "source": "53d6a893"
+  },
+  "pjul9o3m": {
+    "message": "爬虫选项会写入 {file}，但该文件还不存在，而创建它需要搭建模式，此站点已关闭搭建模式。请创建该文件（内容可以只有 '{ \"crawlers\": {} }'），或开启搭建模式。",
+    "source": "1295f746"
+  },
+  "pl019oeh": {
+    "message": "该对话不存在。它可能已被删除。",
+    "source": "41456faf"
+  },
+  "plhdjxp0": {
+    "message": "读取 DNS 记录",
+    "source": "a0b2b0a9"
+  },
+  "pm6itnon": {
+    "message": "正在读取品牌。请等它完成，或停止读取。",
+    "source": "61aa2d66"
+  },
+  "pmjc7jq3": {
+    "message": "编辑器无法保存自身状态：其数据文件正被其他程序占用。没有做任何更改。请稍后重试。",
+    "source": "11a38b72"
+  },
+  "pmupw7pi": {
+    "message": "将编辑器升级到新版本",
+    "source": "9e56bbd3"
+  },
+  "pnf4ptaz": {
+    "message": "{host} 没有响应。如果你刚把它连接为自定义域名，请等 R2 显示其状态为“Active”后再重新检查。",
+    "source": "a00ec28b"
+  },
+  "po13jint": {
+    "message": "请将备份文件作为请求正文发送。",
+    "source": "5ad46602"
+  },
+  "potplvzd": {
+    "message": "查询该地址",
+    "source": "c8297fc5"
+  },
+  "povafgtg": {
+    "message": "回答太长，无法完成。请减少每次的文件数量，然后重试。",
+    "source": "90ac5968"
+  },
+  "pp1atwv6": {
+    "message": "站点重定向的第 {line, number} 行长 {length, number} 个字符，而 Cloudflare 每条重定向最多接收 {max, number} 个字符。没有上传任何内容。请在“重定向”页面中缩短这一行。",
+    "source": "1d0a2398"
+  },
+  "ppg8t40j": {
+    "message": "该地址返回了错误（{status}），因此没有读取任何内容。",
+    "source": "9e806687"
+  },
+  "pqnoy6t9": {
+    "message": "已停止。没有保存任何内容。",
+    "source": "50e85f8e"
+  },
+  "pqre9kug": {
+    "message": "无法使用文件夹“{shown}”。请从仓库根目录开始填写，例如 apps/site，不要包含“..”。",
+    "source": "39f2472e"
+  },
+  "pqxyh1ju": {
+    "message": "“{trimmed}”不是包名、文件夹或 .tgz 文件。",
+    "source": "1d09fcc6"
+  },
+  "prgqyyom": {
+    "message": "“{address}”不是网页地址。请使用完整地址，例如 https://www.example.com。",
+    "source": "1e9c7315"
+  },
+  "prxrwko1": {
+    "message": "{where}：旧地址中有空格。请将空格写成 %20。",
+    "source": "2511f254"
+  },
+  "psllvztr": {
+    "message": "{label} 无法生成透明背景。请关闭该选项，或选择其他服务商。",
+    "source": "b817ff40"
+  },
+  "psszn7ol": {
+    "message": "此服务器不支持将媒体文件保存在仓库之外。",
+    "source": "be9d1495"
+  },
+  "ptmu3i6e": {
+    "message": "{host} 不是该服务商使用的地址。",
+    "source": "770ca2bc"
+  },
+  "pudfho0z": {
+    "message": "上传的文件已不在这里。请重新开始上传。",
+    "source": "7f68880c"
+  },
+  "pukn00tq": {
+    "message": "启动编辑器所在的机器",
+    "source": "03d5d094"
+  },
+  "puqdqert": {
+    "message": "你打开此文件后，它发生了变化，因此你的修改没有保存。请重新打开以获取最新版本，然后再次进行修改。",
+    "source": "d812b954"
+  },
+  "pwcrbrn1": {
+    "message": "你在 {host} 的账号现已改为通过 {provider} 登录",
+    "source": "afaee866"
+  },
+  "pwyxtn4l": {
+    "message": "{hostname} 已被另一个 Vercel 项目使用。请在那里移除它，或选择其他地址。没有做任何更改。",
+    "source": "fbf41cd3"
+  },
+  "py4e7qly": {
+    "message": "仓库中不存在该分支。",
+    "source": "1db4a851"
+  },
+  "pz2fwpb4": {
+    "message": "{host} 在一分钟内没有响应。请重试；如果问题持续出现，请检查这台电脑的网络连接。",
+    "source": "83fa5a1c"
+  },
+  "q03mpn07": {
+    "message": "“{folder}”是仓库中的文件，不是文件夹。",
+    "source": "9975af84"
+  },
+  "q0aoep6g": {
+    "message": "该文件不是 WordPress 导出文件。请在 WordPress 中打开“工具 › 导出”，选择“所有内容”，然后上传它下载的文件（以 .xml 结尾）。",
+    "source": "378c0ea5"
+  },
+  "q0whstcd": {
+    "message": "找不到该仓库。请检查地址，并确认你有访问权限。",
+    "source": "143a27c2"
+  },
+  "q1c80615": {
+    "message": "找不到站点套件的设置文件（src/galley/settings.json）。请先设置表单。",
+    "source": "9722b314"
+  },
+  "q2jor6js": {
+    "message": "标识由 1 到 255 个可打印字符组成，与提供商在 `sub` 中发送的值一致。",
+    "source": "7903b829"
+  },
+  "q34y10op": {
+    "message": "设定的日期和时间无效。",
+    "source": "4ba1ad2e"
+  },
+  "q3a28dkg": {
+    "message": "代码托管平台不接受此编辑器获得的访问密钥。",
+    "source": "9b7bd768"
+  },
+  "q3hsdv9s": {
+    "message": "{label} 只能是以下值之一：{choices}。",
+    "source": "cc6cab5c"
+  },
+  "q3t04pqq": {
+    "message": "正在构建已发布版本…",
+    "source": "9455ce14"
+  },
+  "q49w5a1d": {
+    "message": "此更改是由预览中的页面请求的，而不是在编辑器中做出的，因此它只能修改没有搭建模式权限的账号可以修改的内容。请在表单中进行此更改，或请此编辑器的所有者或编辑者处理。",
+    "source": "d7d007bf"
+  },
+  "q4q5hxml": {
+    "message": "检查该地址",
+    "source": "50438ca4"
+  },
+  "q544z9nv": {
+    "message": "站点需要环境变量 {name}，但它尚未设置。请将 {name} 添加到 .env 文件或托管环境中，然后重启预览。",
+    "source": "59fa8ccf"
+  },
+  "q5b6qlwc": {
+    "message": "“{name}”未删除：{reason}",
+    "source": "573f05c1"
+  },
+  "q6uet1b8": {
+    "message": "请粘贴该密钥的 Secret Access Key。",
+    "source": "bd8da718"
+  },
+  "q7ex0tk5": {
+    "message": "文件在传输过程中丢失了一部分。请重新开始上传。",
+    "source": "7d2c2841"
+  },
+  "q8jvs6ad": {
+    "message": "验证该地址",
+    "source": "3de97303"
+  },
+  "q94vgk4o": {
+    "message": "Cloudflare 无法识别该“Account ID”。请从仪表板的账号主页重新复制（32 位字母和数字）。",
+    "source": "8cd038c3"
+  },
+  "q96ytdiy": {
+    "message": "{name} 是应用自带的，无法关闭。",
+    "source": "ac06c392"
+  },
+  "q9kiqoop": {
+    "message": "分发域名应为以 https:// 开头的完整地址。",
+    "source": "997949a6"
+  },
+  "q9uedtu3": {
+    "message": "正在搜索其他文件夹。请等待搜索完成，然后重试。",
+    "source": "76e705ab"
+  },
+  "qa9r93l1": {
+    "message": "该文件大于 25 MB，因此应用不会显示它。请改为通过它的地址打开。",
+    "source": "4258086a"
+  },
+  "qaqcyjey": {
+    "message": "读取该账号的重定向规则",
+    "source": "598ad075"
+  },
+  "qbzd4ad6": {
+    "message": "公开地址无法提供测试图片（{kind}）。",
+    "source": "11579cc5"
+  },
+  "qcdgvlo8": {
+    "message": "此站点已关闭实时搜索洞察。",
+    "source": "a9d1a01f"
+  },
+  "qcdzv6p9": {
+    "message": "该文件夹不存在，因此没有可打开的站点。",
+    "source": "f7a3f52d"
+  },
+  "qcf6n76f": {
+    "message": "助手的 API 账号余额不足。请为该账号充值，然后重试。",
+    "source": "5a4fc648"
+  },
+  "qcmz8tl8": {
+    "message": "该站点文件夹不存在。",
+    "source": "0bea5f39"
+  },
+  "qfx68fyd": {
+    "message": "仓库中有比此副本更新的版本，因此没有发布任何内容，也没有覆盖任何内容。你的修改不会丢失。请先获取最新版本，然后重新发布。",
+    "source": "88d7e7b3"
+  },
+  "qg2exkk7": {
+    "message": "暂时无法连接到 {name}，或者此编辑器的相关设置有误。请稍后重试。",
+    "source": "d811472d"
+  },
+  "qgas30iv": {
+    "message": "还没有可应用的品牌。请先设置品牌。",
+    "source": "b5a86b9b"
+  },
+  "qhybpbno": {
+    "message": "绑定该地址",
+    "source": "da4c9e82"
+  },
+  "qi2ex3yi": {
+    "message": "请将名称控制在 {nameLimit} 个字符以内。",
+    "source": "ad12b59f"
+  },
+  "qjf64aee": {
+    "message": "请选择要打开的文件夹。",
+    "source": "09159936"
+  },
+  "qk8tcwnq": {
+    "message": "该备份文件已损坏或不完整，因此无法恢复。请重新下载，或使用其他备份。{nothingChanged}",
+    "source": "43fb2ff2"
+  },
+  "qkx9qefc": {
+    "message": "此人的角色来自其登录的身份提供商。请选择权限相同的自定义角色，或在那里更改其角色。",
+    "source": "d8f623aa"
+  },
+  "ql8pd9cs": {
+    "message": "请填写访客加载文件时使用的公开地址。",
+    "source": "9a3849ec"
+  },
+  "qmeek0o5": {
+    "message": "此服务器不保存分组或单个站点的设置。",
+    "source": "478d9198"
+  },
+  "qmlwqlmo": {
+    "message": "列出你的账号",
+    "source": "7295e1d5"
+  },
+  "qneikqqr": {
+    "message": "站点的 _headers 文件有 {count, number} 条规则，而 Cloudflare 最多接收 {max, number} 条。没有上传任何内容。请在站点代码中合并规则。",
+    "source": "0b5936d7"
+  },
+  "qnevkjxm": {
+    "message": "这不是网页地址。",
+    "source": "7532a0a9"
+  },
+  "qnoy7bf6": {
+    "message": "已部署站点的地址不是公开的网页地址，因此不显示并排对比。",
+    "source": "43b1e714"
+  },
+  "qonn1ptd": {
+    "message": "助手对话",
+    "source": "6534ac13"
+  },
+  "qouevbuy": {
+    "message": "站点的内容与其内容集合的结构定义不符（{path}）。请检查 front matter 或 src/content.config.ts 中的内容结构定义，并修复无效的字段。",
+    "source": "bbc6cc8d"
+  },
+  "qq8r8hne": {
+    "message": "这类文件无法添加到媒体库。请使用图片（PNG、JPG、WebP、AVIF、GIF 或 SVG）、PDF 或 MP4 视频。",
+    "source": "2460a2c0"
+  },
+  "qs9dzfap": {
+    "message": "数据区域的格式类似“eu1”或“na1”。",
+    "source": "83edfc5c"
+  },
+  "qt4m15oh": {
+    "message": "此编辑器在放弃更改前运行的一项检查未能给出结果，因此没有放弃任何内容。请稍后重试。",
+    "source": "ec8270cd"
+  },
+  "qvbdbaum": {
+    "message": "列出项目的防火墙规则",
+    "source": "2a5133d3"
+  },
+  "qvmxtrqd": {
+    "message": "该仓库中已有版本，因此无法向其推送起始模板。请使用空仓库，或按原样连接此仓库。",
+    "source": "4716bd89"
+  },
+  "qw8j9gmh": {
+    "message": "还没有可修改的品牌。请先设置品牌。",
+    "source": "6bb6b510"
+  },
+  "qwlw3elb": {
+    "message": "Cloudflare 暂时限制了请求频率。请过一分钟再试。",
+    "source": "2c2532f1"
+  },
+  "qwusbnb3": {
+    "message": "删除测试图片",
+    "source": "5be99a62"
+  },
+  "qwzbmfke": {
+    "message": "线上地址应以 https:// 开头。",
+    "source": "35f59783"
+  },
+  "qy9rsyot": {
+    "message": "此编辑器从其运行所在的服务器获取访问密钥。",
+    "source": "320a48fd"
+  },
+  "qz0ylmvq": {
+    "message": "重定向文件有格式错误，因此无法读取。请检查是否缺少逗号、引号或括号。",
+    "source": "9dc29d03"
+  },
+  "r0b42dz5": {
+    "message": "读取连接器的密钥",
+    "source": "c31a6935"
+  },
+  "r2pqaly0": {
+    "message": "站点没有连接存储桶。",
+    "source": "05dfc279"
+  },
+  "r2ps33lp": {
+    "message": "此站点没有一个集中存放颜色和字体的文件，因此无法应用品牌。品牌只描述站点；修改站点样式需要助手在搭建模式中完成。",
+    "source": "1d842e33"
+  },
+  "r2r6q49m": {
+    "message": "“{key}”不是此插件的设置。",
+    "source": "7b44761d"
+  },
+  "r334xzc1": {
+    "message": "此处没有具有该身份的账号。",
+    "source": "a6409859"
+  },
+  "r4uvhit8": {
+    "message": "该文件看起来不是有效的 PDF。",
+    "source": "9d02b4b4"
+  },
+  "r5mhfdpu": {
+    "message": "该模型不在“设置”的可选模型中。",
+    "source": "f63f322f"
+  },
+  "r5zj7msa": {
+    "message": "无法读取该部分上传内容。请重新添加文件。",
+    "source": "121b78b7"
+  },
+  "r77heeko": {
+    "message": "请粘贴 Google Cloud 为服务账号密钥下载的完整 JSON 文件：它以“'{'”开头，并包含 \"type\": \"service_account\"。",
+    "source": "6def18dc"
+  },
+  "ra16f9qs": {
+    "message": "该备份超出了此编辑器可接受的大小（{megabytes} MB）。请改为在服务器上用 `{command}` 恢复，或请运行服务器的人调高 GALLEY_RESTORE_MAX_MB。",
+    "source": "f28b994e"
+  },
+  "rbn6r315": {
+    "message": "需要先指定站点，才能读取参考图片。",
+    "source": "dce53c41"
+  },
+  "rct673cp": {
+    "message": "这台电脑无法连接到 Cloudflare。请检查网络连接，然后重试。Cloudflare 上没有做任何更改。",
+    "source": "be014d75"
+  },
+  "rczwd2rc": {
+    "message": "创建编辑器的网络",
+    "source": "27427351"
+  },
+  "rd2wzag7": {
+    "message": "这是最后一位可以登录的所有者，因此其所有者角色和启用状态都会保留。请先将其他人设为所有者。",
+    "source": "b64f9e1b"
+  },
+  "rd6i50rg": {
+    "message": "此应用不响应这个地址。",
+    "source": "63dd7427"
+  },
+  "re2sfryn": {
+    "message": "该仓库中已有版本。起始模板需要空仓库：请新建一个，或按原样连接此仓库。",
+    "source": "a72ee746"
+  },
+  "ref8kvvz": {
+    "message": "站点的 Cloudflare 密钥已不存在，因此无法在这里删除存储桶。请在 Cloudflare 的 R2 中删除它。",
+    "source": "4e33572a"
+  },
+  "rgkb7vei": {
+    "message": "删除 {name}",
+    "source": "f0290e23"
+  },
+  "rhahnd3i": {
+    "message": "请使用 {zone} 下一级的地址，例如 cms.{zone}；或者在 Cloudflare 上为这些地址订购 Advanced Certificate（每月 10 美元起）。",
+    "source": "3dc0bd51"
+  },
+  "rj4mbp5h": {
+    "message": "无法读取预览中测量的结果。请重试。",
+    "source": "c8232d8b"
+  },
+  "rjam27hu": {
+    "message": "搬入已停止。没有再获取更多内容。",
+    "source": "a780f1c5"
+  },
+  "rjgbbk7l": {
+    "message": "有其他人在同一时间发布，因此此版本没有推送到站点的托管平台。它已保存在这里，你的工作不会丢失。需要由开发者合并这两个版本后才能推送。",
+    "source": "ab4e81c9"
+  },
+  "rjqfzbru": {
+    "message": "该定时发布的内容已经发布。",
+    "source": "a8af7b55"
+  },
+  "rk47qt33": {
+    "message": "上传必须从文件开头开始。",
+    "source": "713d79ba"
+  },
+  "rkhr7pcb": {
+    "message": "已存在同名文件。",
+    "source": "54806661"
+  },
+  "rmh4w09l": {
+    "message": "查找应用",
+    "source": "444d6ed0"
+  },
+  "rneacuyv": {
+    "message": "托管编辑器的过程意外中止。请重试。",
+    "source": "1b31cb75"
+  },
+  "rng0ogia": {
+    "message": "此 HubSpot 表单是用 HubSpot 的新版表单工具创建的，它不会公开字段。请在这里手动添加字段，然后进行映射。",
+    "source": "39b334b6"
+  },
+  "ro0nqfm4": {
+    "message": "Vercel 完成所需的时间异常长。请在 Vercel 上查看该项目；上传可能仍会在那里完成。",
+    "source": "1d987e51"
+  },
+  "ro1rhgfn": {
+    "message": "无法读取回答，因此没有采用其中的任何内容。请重试。",
+    "source": "a958efb8"
+  },
+  "ro6qe9hd": {
+    "message": "该操作在发起它的请求结束后仍在运行，因此不再以请求者的身份执行。请在请求处理期间完成。",
+    "source": "e3c50a82"
+  },
+  "rp1ip7cz": {
+    "message": "你在 {host} 上的 {product} 账号现已改为通过 {provider} 登录。",
+    "source": "67e42917"
+  },
+  "rpdfnjek": {
+    "message": "只有登录此编辑器的人或运行它的人才能执行此操作。自动运行的任务（例如响应事件的插件）不能发布、更改站点设置，也不能更改内容以外的任何东西。",
+    "source": "a173d3e7"
+  },
+  "rqhp86lx": {
+    "message": "该 cron 表达式无效（应包含 5 个字段，例如“0 * * * *”）。",
+    "source": "b2e7edbf"
+  },
+  "rqq620y1": {
+    "message": "开始上传",
+    "source": "4561cab2"
+  },
+  "rrqnkb67": {
+    "message": "{folder, select, none {该密钥无权查看存储桶。} other {该密钥无权查看存储桶的“{folder}”文件夹。}}",
+    "source": "b0846813"
+  },
+  "rry0io5h": {
+    "message": "{label} 无法生成视频。请重试。",
+    "source": "24eb20af"
+  },
+  "rucow0ao": {
+    "message": "仓库中没有文件夹“{folder}”。请检查名称（区分大小写）；如果站点位于根目录，请留空。",
+    "source": "c34a7879"
+  },
+  "ruv3suay": {
+    "message": "该图片服务商不可用。",
+    "source": "69162c57"
+  },
+  "rva72sgm": {
+    "message": "请先输入 Marketo Munchkin ID，例如 123-ABC-456。",
+    "source": "a581c600"
+  },
+  "rvgimocd": {
+    "message": "正在安装站点的依赖项。首次安装可能需要几分钟。",
+    "source": "73b4c4ee"
+  },
+  "rwzsw1hc": {
+    "message": "Galley 已为此站点创建了“{bucket}”。请使用它，或先删除它（它必须是空的）。",
+    "source": "c8f6804b"
+  },
+  "rxovuyed": {
+    "message": "生成的图片已过期。请重新生成。",
+    "source": "6acdee72"
+  },
+  "rxyxfdxs": {
+    "message": "更改站点设置需要搭建模式。内容模式只能修改页面、文章、数据文件和图片。",
+    "source": "d313cc99"
+  },
+  "ry3qu5lj": {
+    "message": "创建编辑器的子网",
+    "source": "22fc72f1"
+  },
+  "ry70shy8": {
+    "message": "{value1} 是内置角色。请为自定义角色换一个名称。",
+    "source": "04284b19"
+  },
+  "ryfbd5km": {
+    "message": "该上传需要从头开始。请重新添加文件。",
+    "source": "9e32f0ef"
+  },
+  "rz4pqdo0": {
+    "message": "站点自身的检查阻止了推送此版本，因此没有任何内容到达代码托管平台。它仍保存在这里。请修复检查报告的问题，然后重新发布。",
+    "source": "453b5fdb"
+  },
+  "rzdhjphb": {
+    "message": "访问密钥适用于仓库的 https:// 地址。请从代码托管平台复制该地址，或改用此编辑器自己的密钥连接。",
+    "source": "5d9880bd"
+  },
+  "s18sj79v": {
+    "message": "请粘贴重定向列表，或选择文件。",
+    "source": "0ed2c390"
+  },
+  "s1l07mq6": {
+    "message": "该登录已结束，因此此操作不再以请求者的身份执行。请重新登录，然后再次发起请求。",
+    "source": "7339ebcd"
+  },
+  "s1w438ow": {
+    "message": "请等当前回复完成后再撤销。",
+    "source": "1078ab8a"
+  },
+  "s2lusxnf": {
+    "message": "预览已就绪。",
+    "source": "0a56d0e1"
+  },
+  "s2yoa383": {
+    "message": "让该版本上线",
+    "source": "2b8f5f03"
+  },
+  "s4pub6x4": {
+    "message": "正在发送 {count, plural, other {# 条重定向}}…",
+    "source": "235bccdc"
+  },
+  "s4zx7u3r": {
+    "message": "“baseHash”不是文本。",
+    "source": "4eb93b3f"
+  },
+  "s571s0ry": {
+    "message": "{passwordsOff}无法生成重置密码链接。",
+    "source": "39b2907c"
+  },
+  "s5cxqgf2": {
+    "message": "Vercel 无法{doing}。正式站点没有任何改变。请稍后重试。",
+    "source": "83797d99"
+  },
+  "s5z0jc04": {
+    "message": "预览遇到了网络查找错误（{code}）。请检查网络连接，然后尝试重启预览。",
+    "source": "305ac26a"
+  },
+  "s64fiao8": {
+    "message": "请为服务账号授予“{instance}”、“{network}”和“{security}”角色（“IAM & Admin › IAM”），然后重试。",
+    "source": "a4d69ff1"
+  },
+  "s65lwfc7": {
+    "message": "请先添加站点自己的域名（例如 www.example.com）。Bulk Redirects 只在你的 Cloudflare 账号中的域名上生效，不适用于 workers.dev 地址。",
+    "source": "1a0d7680"
+  },
+  "s747ntu6": {
+    "message": "该定时发布正在进行中。",
+    "source": "34c9991d"
+  },
+  "s9he0960": {
+    "message": "{provider} 返回的内容不是表单定义。",
+    "source": "c03c1336"
+  },
+  "s9rj7hry": {
+    "message": "Cloudflare 没有说明它为 {name} 创建了哪条 DNS 记录。请重试。",
+    "source": "8369db3a"
+  },
+  "sbeppsxy": {
+    "message": "编辑器的虚拟机不在这台电脑的记录中，因此无法从这里升级。",
+    "source": "adfbd535"
+  },
+  "scjnfinc": {
+    "message": "该导出文件已不在这里。请重新上传。",
+    "source": "2e71df4c"
+  },
+  "sdmei2ib": {
+    "message": "该构建命令包含不支持的控制字符。",
+    "source": "3866e1c1"
+  },
+  "sdu91aeh": {
+    "message": "robots.txt 中已有针对 {crawler} 的规则。请在那里更改，以免文件中出现两种不同的说法。",
+    "source": "39628396"
+  },
+  "sdvmozi1": {
+    "message": "下载的起始模板缺少 package.json，因此无法使用。",
+    "source": "4909c967"
+  },
+  "seop06gl": {
+    "message": "站点套件目前仅适用于 Astro 站点，而此站点是用 {framework} 构建的。适配器指南介绍了如何在其他框架中使用表单和脚本管理。",
+    "source": "870cd448"
+  },
+  "sfk8qip6": {
+    "message": "没有创建任何内容：{problem}",
+    "source": "37ab181c"
+  },
+  "sgr8tzr2": {
+    "message": "Vercel 接受了该访问密钥，但它看不到任何团队。请创建一个范围为站点所在团队（而不是单个项目）的密钥，然后粘贴到这里。",
+    "source": "7bb03187"
+  },
+  "sjs6xapc": {
+    "message": "由于意外问题，无法完成此操作。请重试。",
+    "source": "e0e7765d"
+  },
+  "sjxuvq1r": {
+    "message": "AI 工具会把这个名称的文件当作指令来读取，因此只能在搭建模式中更改。请给页面换个名称，或请此编辑器的所有者或编辑者处理。",
+    "source": "0ae912a5"
+  },
+  "sk1rlwye": {
+    "message": "此处找不到该批次。它可能在应用重启前就已完成；结果在“校对”中。",
+    "source": "c1b249f4"
+  },
+  "skbgewbm": {
+    "message": "请至少选择一个要添加的站点。",
+    "source": "6785e32c"
+  },
+  "slx6fdyj": {
+    "message": "此站点没有连接代码托管平台，因此无处推送其版本。这些版本已保存在这台电脑上。",
+    "source": "d4608d6e"
+  },
+  "smc2awsm": {
+    "message": "该备份由更新版本的 {product} 生成。请先更新此编辑器，再恢复该备份。{nothingChanged}",
+    "source": "8e2ae206"
+  },
+  "snhzh2rc": {
+    "message": "“{targetLocale}”不是此站点已配置的语言。",
+    "source": "68e04bb6"
+  },
+  "so2ss0hy": {
+    "message": "imagedelivery.net 暂时没有响应。请过一分钟再试。",
+    "source": "0518a20e"
+  },
+  "sozmy8uj": {
+    "message": "请粘贴仓库地址，例如 git@github.com:you/site.git。",
+    "source": "08a3b47d"
+  },
+  "sp1a0z2a": {
+    "message": "请使用同一域名下的地址，例如 cms.example.com、cms-preview.example.com 和 cms-live.example.com。",
+    "source": "6ec3520f"
+  },
+  "spp4plot": {
+    "message": "站点的内容与其内容集合的结构定义不符。请检查 front matter 或 src/content.config.ts 中的内容结构定义，并修复无效的字段。",
+    "source": "ac181076"
+  },
+  "spwiswjm": {
+    "message": "{host} 有响应，但返回的不是此存储桶的文件。请确认它是此存储桶“Settings”中显示的自定义域名（或 r2.dev 地址）。",
+    "source": "bddd6b4a"
+  },
+  "srlhev36": {
+    "message": "无法连接到代码托管平台。你的更改已保存在这台电脑上，请检查网络连接，然后重新发布。",
+    "source": "204de669"
+  },
+  "sruzzcd0": {
+    "message": "{accountNoun, select, account {请先选择账号。} team {请先选择团队。} other {请先选择 {accountNoun}。}}",
+    "source": "ee997c15"
+  },
+  "ssl5gs2f": {
+    "message": "请从列出的图片比例中选择一个。",
+    "source": "2e5dac9f"
+  },
+  "stsxax4e": {
+    "message": "此文件夹没有使用版本管理，因此没有可比较的较早版本。",
+    "source": "2b9ce625"
+  },
+  "sucl0dmm": {
+    "message": "每个表单最多可以通知 {maxNotifyAddresses} 个地址。",
+    "source": "a6526161"
+  },
+  "sul199xn": {
+    "message": "请先输入消息。",
+    "source": "1f164283"
+  },
+  "svclzjh6": {
+    "message": "请从列出的主题中选择一个。",
+    "source": "d933390c"
+  },
+  "sxg9ile4": {
+    "message": "设置码的 SHA-256 值由 64 个十六进制字符组成。",
+    "source": "6edb86df"
+  },
+  "sxou9n02": {
+    "message": "列出该账号的 Worker 域名",
+    "source": "37589bc0"
+  },
+  "sy7ehs21": {
+    "message": "{what, select, endpoint {S3 地址中不能有 ? 或 # 部分。} public {公开地址中不能有 ? 或 # 部分。} other {新的公开地址中不能有 ? 或 # 部分。}}",
+    "source": "2bc56086"
+  },
+  "syjd7o1k": {
+    "message": "这条回复已经在撤销中。",
+    "source": "77931da5"
+  },
+  "syoyvlmc": {
+    "message": "无法将整个磁盘作为站点打开。请选择站点自己的文件夹。",
+    "source": "8e2f2589"
+  },
+  "sz26o8ca": {
+    "message": "正在从站点读取品牌",
+    "source": "9699d087"
+  },
+  "t0ibzh7y": {
+    "message": "编辑器不接受这台电脑的设置码：它的“首次设置”可能已经完成。请打开编辑器并登录。",
+    "source": "bd7677d0"
+  },
+  "t0pcpwls": {
+    "message": "请将投入程度设为“快速”、“均衡”、“细致”或“最细致”。",
+    "source": "f7b2d1e4"
+  },
+  "t12c7f5y": {
+    "message": "请先添加一些素材：品牌规范、标志、截图或备注。",
+    "source": "3dddf817"
+  },
+  "t19i26vy": {
+    "message": "此服务器不支持设置品牌。",
+    "source": "4b4bd40b"
+  },
+  "t2b1jswc": {
+    "message": "这些文件都没有可发布的更改。",
+    "source": "bc751591"
+  },
+  "t2owx6a5": {
+    "message": "该对话已不存在。",
+    "source": "a934f94a"
+  },
+  "t49abh0s": {
+    "message": "此站点位于 {url} 的编辑器是在另一台电脑上托管的，因此需要在那台电脑上管理（或在编辑器自己的“人员与服务器”页面上管理）。",
+    "source": "c12da3b3"
+  },
+  "t4qim5bw": {
+    "message": "请先停用此人：通过 {name} 登录的人，停用即为移除，之后才能删除。",
+    "source": "cf175eb2"
+  },
+  "t5ohaogh": {
+    "message": "{what, select, endpoint {S3 地址必须以 https:// 开头，访客的浏览器才会加载。} public {公开地址必须以 https:// 开头，访客的浏览器才会加载。} other {新的公开地址必须以 https:// 开头，访客的浏览器才会加载。}}",
+    "source": "db858d77"
+  },
+  "t612funa": {
+    "message": "{refusal}此对话处于搭建模式：请切换到内容模式以继续。",
+    "source": "98cf9b22"
+  },
+  "t6k328r6": {
+    "message": "该版本合并了两条工作线，因此无法自动撤销。请开发者撤销它。",
+    "source": "f9007923"
+  },
+  "t7vxp9jr": {
+    "message": "删除 {host} 的 DNS 记录",
+    "source": "26fa9cff"
+  },
+  "t86aeevc": {
+    "message": "设置新密码的链接今后会发送到新的邮箱地址。",
+    "source": "ed56a829"
+  },
+  "t8s265ec": {
+    "message": "{where}（{from}）：请选择永久或临时。",
+    "source": "9bdc8ed3"
+  },
+  "tb1ymue7": {
+    "message": "创建磁盘",
+    "source": "7c13263d"
+  },
+  "tbretyqj": {
+    "message": "请先将文件移到仓库，再移到另一个存储位置。",
+    "source": "2309c712"
+  },
+  "tbx57jyv": {
+    "message": "项目“{project}”中已有名为“{name}”的{what, select, network {网络} subnet {子网} firewall {防火墙规则} address {固定 IP 地址} machine {虚拟机} snapshot {快照} other {资源}}。请换一个名称，或先在 Google Cloud 控制台中将其删除。",
+    "source": "87778126"
+  },
+  "tcocp1tk": {
+    "message": "预留编辑器的固定 IP 地址",
+    "source": "2f31b9b4"
+  },
+  "tcq6h17h": {
+    "message": "Cloudflare 正在准备预览…",
+    "source": "201c677d"
+  },
+  "tcv1ukkn": {
+    "message": "这不是 {keyFileWords}。请在 Google Cloud 控制台中打开“IAM & Admin › Service accounts”，选择该账号，然后依次选择“Keys › Add key › Create new key › JSON”，再粘贴完整文件。",
+    "source": "7d558c7b"
+  },
+  "tcz7fl34": {
+    "message": "“{hostname}”不是域名（例如 www.example.com）。",
+    "source": "a68995ef"
+  },
+  "tdybl9oy": {
+    "message": "Vercel 无法{doing}：“{reply}”。正式站点没有任何改变。请稍后重试。",
+    "source": "af26ea04"
+  },
+  "teikjktf": {
+    "message": "该文件还没有已发布版本。",
+    "source": "f400baa5"
+  },
+  "tf0ayudf": {
+    "message": "解压下载的起始模板需要 tar 程序，但这台电脑上没有安装。",
+    "source": "6ea14e1a"
+  },
+  "tf8uq6yn": {
+    "message": "正在检查 {hostname}…",
+    "source": "4ede3ca1"
+  },
+  "tf9rbgh8": {
+    "message": "读取该地址的 DNS",
+    "source": "11f2b67a"
+  },
+  "tgcgt5kf": {
+    "message": "站点还没有用于上线的 Cloudflare 密钥。请手动创建存储桶，或先在“上线”中完成设置。",
+    "source": "34faa6c1"
+  },
+  "tgdpl7i8": {
+    "message": "此人的邮箱来自其登录所用的 {name}，并随每次登录同步。请在那里更改。",
+    "source": "77b650bd"
+  },
+  "tgne28oo": {
+    "message": "{passwordsOff}关联账号需要在服务器上完成：`galley accounts link`。",
+    "source": "c3c26950"
+  },
+  "tjwhvedk": {
+    "message": "“{path}”处没有文件。请检查导出文件的路径，然后重试。",
+    "source": "08285de6"
+  },
+  "tk9hp5vf": {
+    "message": "无法保留此更改：它不是品牌。",
+    "source": "1b437356"
+  },
+  "tkolm0kn": {
+    "message": "预览的端口已被另一个程序占用。请停止该程序，或在站点设置中选择其他预览端口。",
+    "source": "14de5e3f"
+  },
+  "tlpkps2q": {
+    "message": "{passwordsOff}通过它登录是进入这里的唯一方式。",
+    "source": "a7aaa767"
+  },
+  "tn1x4435": {
+    "message": "请选择让站点上线还是创建预览。",
+    "source": "d734ff76"
+  },
+  "tn829ynf": {
+    "message": "HubSpot 账号 {portalId} 中没有该 ID 的表单。请检查 Hub ID、表单 ID 和数据区域。",
+    "source": "1bd810ba"
+  },
+  "tpqtv48w": {
+    "message": "Google Cloud 的密钥文件（服务账号的 JSON 密钥）",
+    "source": "19e14652"
+  },
+  "tq1ac88o": {
+    "message": "{reason}请使用站点的公开地址，或上传导出文件。",
+    "source": "5b7e7918"
+  },
+  "tr9ebsu3": {
+    "message": "这台电脑上没有安装“{name}”，因此无法运行命令“{command}”。请安装它，或在站点设置中更改命令。",
+    "source": "05cdf5dd"
+  },
+  "trdimkbj": {
+    "message": "请选择一种分组颜色。",
+    "source": "1023bf79"
+  },
+  "trgn28o2": {
+    "message": "创建项目",
+    "source": "3771c9ae"
+  },
+  "trxgbk27": {
+    "message": "虚拟机在十分钟内没有启动。请在 Google Cloud 控制台中查看；在此处将其删除后重试，或选择其他地区。",
+    "source": "d0721f43"
+  },
+  "ts5hkd1j": {
+    "message": "{count, plural, =1 {仓库中的较新版本修改了 {files}，而该文件在这里有未发布的更改。Galley 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对该文件的更改（“校对”中会显示它，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。} other {仓库中的较新版本修改了 # 个在这里有未发布更改的文件（{files}）。Galley 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对这些文件的更改（“校对”中会显示它们，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。}}",
+    "source": "3e1dba1c"
+  },
+  "tvtzpz43": {
+    "message": "助手无法接受该请求。请重试；如果问题持续出现，请开始新对话。",
+    "source": "2e00aef4"
+  },
+  "tvxd8vas": {
+    "message": "请先创建所有者账号。",
+    "source": "d710d3b0"
+  },
+  "tw2gkhjx": {
+    "message": "还没有可添加内容的品牌。请先设置品牌。",
+    "source": "41b64f7e"
+  },
+  "twa8lnq5": {
+    "message": "只能从媒体库中删除图片、视频和 PDF。",
+    "source": "9cf3c279"
+  },
+  "tx91zvy6": {
+    "message": "“{filename}”不是图片、MP4 视频或 PDF，因此无法添加到媒体库。",
+    "source": "f957ddd8"
+  },
+  "txdw7jhg": {
+    "message": "{name} 无法识别该 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。",
+    "source": "8e871cc0"
+  },
+  "tyshxlaz": {
+    "message": "{siteBase} 看起来不是 WordPress 站点：在 WordPress 站点通常会响应的位置，它没有响应。请检查地址。如果它是位于登录页或防火墙之后的 WordPress 站点，请改用导出文件：在 WordPress 中打开“工具 › 导出”，选择“所有内容”，下载生成的文件，然后用这个文件搬入。",
+    "source": "994849ea"
+  },
+  "u133kbv9": {
+    "message": "站点的 vercel.json 有格式错误，因此其中的重定向无法上线。请修复该文件（“重定向”页面会指出位置），然后重试。没有上传任何内容。",
+    "source": "1b85860a"
+  },
+  "u17oyijj": {
+    "message": "正在 {name} 上让已发布版本上线…",
+    "source": "1be92d54"
+  },
+  "u1bpura7": {
+    "message": "此应用无法让站点在该托管平台上线。",
+    "source": "332dbd24"
+  },
+  "u1dk675z": {
+    "message": "无法读取该表单：{reason}",
+    "source": "bf03e1da"
+  },
+  "u1j2ytb6": {
+    "message": "{host} 响应超时。请检查网络连接，然后重试。",
+    "source": "6a8347a7"
+  },
+  "u1seoui6": {
+    "message": "参考图片必须是 PNG、JPG、WebP 或 GIF 文件。",
+    "source": "4bce0094"
+  },
+  "u3bv9n5k": {
+    "message": "{what, select, endpoint {S3 地址应为以 https:// 开头的完整地址。} public {公开地址应为以 https:// 开头的完整地址。} other {新的公开地址应为以 https:// 开头的完整地址。}}",
+    "source": "2290e2d1"
+  },
+  "u41lpfov": {
+    "message": "该上传的实际大小超过了声明的大小。请重新添加文件。",
+    "source": "13aaa296"
+  },
+  "u5c4n9a2": {
+    "message": "已停止让站点上线。",
+    "source": "bb66d4b9"
+  },
+  "u6k2074n": {
+    "message": "此安装的状态文件（{file}）没有注明写入它的版本，因此无法启动。请从备份中恢复一份副本，然后重新启动。",
+    "source": "f9b8dfdb"
+  },
+  "u6lrc0em": {
+    "message": "{count, plural, =1 {较新版本修改了 {files}，而该文件在这里有未发布的更改。请放弃对该文件的更改（“校对”中会显示它，你可以先复制自己写的内容），然后才能获取较新版本。} other {较新版本修改了 # 个在这里有未发布更改的文件（{files}）。请放弃对这些文件的更改（“校对”中会显示它们，你可以先复制自己写的内容），然后才能获取较新版本。}}",
+    "source": "9af79952"
+  },
+  "u8qfrr62": {
+    "message": "该文件已不在站点的媒体存储中。",
+    "source": "20bca953"
+  },
+  "u9pdst5w": {
+    "message": "读取证书",
+    "source": "21e02f32"
+  },
+  "uaglmzsr": {
+    "message": "暂时无法生成链接：此编辑器不知道自己的公开地址。请设置编辑器的公开地址（GALLEY_PUBLIC_URL），重新启动编辑器，然后生成链接。",
+    "source": "504c2227"
+  },
+  "uar2u9qd": {
+    "message": "报告列表的更新进度",
+    "source": "4d8898a1"
+  },
+  "ubafwxg8": {
+    "message": "正在让已发布版本上线",
+    "source": "72acc52d"
+  },
+  "ubc5dg69": {
+    "message": "内容太长了。请控制在 2,000 个字符以内。",
+    "source": "0551552a"
+  },
+  "ubhhlh64": {
+    "message": "该文件为空。请选择备份文件，然后重试。",
+    "source": "6240b031"
+  },
+  "ucaeawcp": {
+    "message": "全部 {size} 个预览端口（{from}–{to}）都已占用，当前打开了 {open, plural, other {# 个预览}}。请停止一个不用的预览，或使用 GALLEY_PREVIEW_PORTS 为服务器分配更多端口。",
+    "source": "fece6a40"
+  },
+  "ue8y1qf1": {
+    "message": "请选择内容模式或搭建模式。",
+    "source": "4894d07d"
+  },
+  "uejl2xdf": {
+    "message": "Fly.io 不允许该访问密钥{doing}。需要使用组织密钥：{orgTokenSteps}",
+    "source": "d912527a"
+  },
+  "uf31x4n9": {
+    "message": "创建重定向列表",
+    "source": "7744c430"
+  },
+  "uft2ds2a": {
+    "message": "这看起来不像 Cloudflare API 令牌：它应是一长串字母和数字，只在创建时显示一次。",
+    "source": "ef586f6b"
+  },
+  "ug771cek": {
+    "message": "找不到可供预览使用的空闲端口。",
+    "source": "1f65a797"
+  },
+  "ui40a7em": {
+    "message": "列出该 Worker 的部署",
+    "source": "9f377156"
+  },
+  "ujotgn2t": {
+    "message": "编辑器无法接收站点。点击“检查”即可重试。",
+    "source": "19f15596"
+  },
+  "ujyszk9b": {
+    "message": "Cloudflare 没有开始上传。正式站点没有任何改变。请重试。",
+    "source": "d34c020d"
+  },
+  "ukb4nqzo": {
+    "message": "该文件不能用作起始图片。",
+    "source": "7626cd56"
+  },
+  "ukxzmfkc": {
+    "message": "操作在完成前被停止。",
+    "source": "cddb17a8"
+  },
+  "umdwtamf": {
+    "message": "该分支名称无效。",
+    "source": "755d7a2f"
+  },
+  "umoggkix": {
+    "message": "该站点未打开。",
+    "source": "844fe8e4"
+  },
+  "up08462n": {
+    "message": "锁文件与 package.json 不同步，因此无法安装依赖项。请在本地运行包管理器的安装命令，并提交更新后的锁文件。",
+    "source": "00adf39c"
+  },
+  "up4k9lro": {
+    "message": "重定向文件在第 {line} 行第 {column} 列附近有格式错误，因此无法读取。请检查那里是否缺少逗号、引号或括号。",
+    "source": "85bb3b47"
+  },
+  "upg3tbac": {
+    "message": "代码托管平台不接受你对该仓库的登录凭据。请在这台电脑上登录，然后重试。",
+    "source": "6d0355bd"
+  },
+  "uql0a933": {
+    "message": "文件夹“{folder}”指向仓库之外，因此无法使用。",
+    "source": "2dba71ea"
+  },
+  "uqlgdcp7": {
+    "message": "该文件夹不存在。请检查位置，然后重试。",
+    "source": "12c5029c"
+  },
+  "urnbrftc": {
+    "message": "自定义角色必须基于编辑者或贡献者。",
+    "source": "96e40e66"
+  },
+  "urwpt771": {
+    "message": "没有可发布的内容：这些文件与上次发布的版本一致。",
+    "source": "6bac03ae"
+  },
+  "us7djlsr": {
+    "message": "Cloudflare 上没有该重定向列表。",
+    "source": "a7820879"
+  },
+  "ut8g9bmw": {
+    "message": "已部署的站点需要密码，因此你可能需要登录才能并排查看。",
+    "source": "fc8af417"
+  },
+  "utkc555e": {
+    "message": "无法连接到代码托管平台。请检查网络连接，然后重试。",
+    "source": "de7bb8c5"
+  },
+  "uu8ufd87": {
+    "message": "请为对话命名。",
+    "source": "181471cb"
+  },
+  "uuvd4l05": {
+    "message": "该文件夹中已有文件。请选择空文件夹或使用新名称。",
+    "source": "f090c9c2"
+  },
+  "uvjtfep5": {
+    "message": "该起始模板没有名为“{look}”的风格。请从以下风格中选择：{looks}。",
+    "source": "99e4ac0b"
+  },
+  "uvzui3ni": {
+    "message": "请先添加 {phrase}，然后再选择 {label}。",
+    "source": "d43da63e"
+  },
+  "v0ru111e": {
+    "message": "读取该账号的 workers.dev 地址",
+    "source": "b0f0d36b"
+  },
+  "v1gn366x": {
+    "message": "一段时间未使用，为节省内存已停止。你回来时它会重新启动。",
+    "source": "bdcdea60"
+  },
+  "v31z4rrt": {
+    "message": "请打开设置链接以继续。它在此编辑器启动时已输出，或已交给设置此编辑器的人。",
+    "source": "ae86964b"
+  },
+  "v559orbc": {
+    "message": "设置合理",
+    "source": "d6b10b6b"
+  },
+  "v5bayos4": {
+    "message": "访客的浏览器无法通过该地址访问此应用的收件箱，因此不会将它写入站点。请在有公开地址的服务器上运行此应用，或将表单发送到其他接收方。",
+    "source": "315a2456"
+  },
+  "v70msgc6": {
+    "message": "查找名称 {name}",
+    "source": "c0d0aabc"
+  },
+  "v72bh5cz": {
+    "message": "查询该项目",
+    "source": "0b232d05"
+  },
+  "v7fknvdy": {
+    "message": "如果这不是你本人的操作，请立即告知此编辑器的所有者。",
+    "source": "6632f37d"
+  },
+  "v7gsb1to": {
+    "message": "删除 {host} 的证书",
+    "source": "fec31195"
+  },
+  "vb9it439": {
+    "message": "仓库不接受该访问密钥，或者该地址下没有仓库。请检查这两项，然后重试。",
+    "source": "4e8de836"
+  },
+  "vbeqbygh": {
+    "message": "站点页面上的脚本会在每位访客的浏览器中运行，而此站点的设置关闭了搭建模式，因此无法开启或更改脚本。所有者可以在“站点设置 › 助手”中开启“允许使用搭建模式”。没有做任何更改。",
+    "source": "00a0a636"
+  },
+  "vd8xdlmr": {
+    "message": "无法在这里保存插件设置。",
+    "source": "f67bc2f2"
+  },
+  "vdirtz32": {
+    "message": "你的账号可以修改站点的内容，但不能修改站点的代码和页面模板（搭建模式）。请让此编辑器的所有者或编辑者来修改。",
+    "source": "d7e8898f"
+  },
+  "vdiyubw5": {
+    "message": "创建隧道",
+    "source": "272f2c48"
+  },
+  "ve71ioeo": {
+    "message": "该分支名称不符合工作流文件的要求。",
+    "source": "8e86bd87"
+  },
+  "vh37ayof": {
+    "message": "请粘贴此编辑器访问仓库时应使用的访问密钥。",
+    "source": "e15cb0fc"
+  },
+  "vhn42rc9": {
+    "message": "释放地址",
+    "source": "3b6d0d40"
+  },
+  "vhvlfhyg": {
+    "message": "该文件不在站点的任何媒体存储位置中。",
+    "source": "af993ea5"
+  },
+  "vii4dwm6": {
+    "message": "已上线",
+    "source": "b64ac05f"
+  },
+  "vijjgl5x": {
+    "message": "请选择 {min} 到 {max} 分钟之间的时长。",
+    "source": "eb7b2007"
+  },
+  "vissv9kv": {
+    "message": "该邮箱待验证的登录尝试过多，暂时无法全部检查。请等一分钟，然后重试。你之前登录过的浏览器不受影响，一次性链接也始终可用。",
+    "source": "e1e183da"
+  },
+  "vjyuk3tw": {
+    "message": "线上地址应为完整地址，例如 https://www.example.com。",
+    "source": "a2fecaee"
+  },
+  "vleurc7l": {
+    "message": "此图片服务商不支持参考图片。请选择其他服务商，或不使用参考图片。",
+    "source": "d65eaa6a"
+  },
+  "vlw3co4g": {
+    "message": "无法连接到助手。请检查这台电脑的网络连接，然后重试。",
+    "source": "3e95da35"
+  },
+  "vnmwgnq0": {
+    "message": "由于意外问题，备份未能恢复，编辑器保持原样。请重试。",
+    "source": "4bd3de7e"
+  },
+  "vnojol7k": {
+    "message": "项目“{project}”中的 Compute Engine API 未启用。请在 {off} 启用它，等一分钟，然后重试。",
+    "source": "f225abcf"
+  },
+  "voewjt9j": {
+    "message": "每次用起始模板 {name} 创建站点时都需要下载它，但刚才无法下载。请确认这台电脑已联网，然后重试，或选择其他起始模板。",
+    "source": "3950cbb7"
+  },
+  "vouhisog": {
+    "message": "此服务器不支持在线托管编辑器。",
+    "source": "2e703927"
+  },
+  "vozcnnuh": {
+    "message": "无法创建站点。",
+    "source": "6f39e03c"
+  },
+  "vrmq94ex": {
+    "message": "此编辑器当前正在验证大量登录请求。请稍等片刻，然后重试。",
+    "source": "24a92485"
+  },
+  "vrwsavc4": {
+    "message": "“{folderLabel}”文件夹是空的，因此没有可上线的内容。请确认站点的构建会把页面写入该文件夹。",
+    "source": "f33e65aa"
+  },
+  "vs7l53m9": {
+    "message": "缓存和已安装的软件包（需要时会重新生成）",
+    "source": "b504b962"
+  },
+  "vsdffdh8": {
+    "message": "Cloudflare 无法接收该重定向列表。规则没有更改。",
+    "source": "c2230104"
+  },
+  "vsxal7vx": {
+    "message": "请选择 {min} 到 {max} 之间的预览数量。",
+    "source": "087929a8"
+  },
+  "vtim7h4m": {
+    "message": "无法连接到服务商。请检查设置和网络连接，然后重试。",
+    "source": "b01fa5a4"
+  },
+  "vtkhgovt": {
+    "message": "此编辑器最多只能记住 {max, plural, other {# 个已移除的账号}}，而列表已满，因此无法将此账号关联的标识记为已移除。请先恢复部分已移除人员的访问（在“人员”的“已移除”下，或在服务器上运行 `galley accounts unremove`），然后重试。",
+    "source": "ed24af00"
+  },
+  "vunyv8ay": {
+    "message": "该计划不是此应用为此站点制定的，或者已被使用，或者已制定超过十五分钟。请重新制定计划。",
+    "source": "4fa42e1a"
+  },
+  "vvh6qyac": {
+    "message": "此站点没有使用自有地址。",
+    "source": "6f77bb9c"
+  },
+  "vvjbg6ar": {
+    "message": "Marketo 没有提供此表单的字段。请确认该表单已获批准，或在这里手动添加字段。",
+    "source": "b15bbd1b"
+  },
+  "vvouzut9": {
+    "message": "这些修复已无法在此撤销。你仍可以在“校对”中放弃它们。",
+    "source": "132983e9"
+  },
+  "vw0dog05": {
+    "message": "正在 {name} 上创建预览…",
+    "source": "6192c387"
+  },
+  "vzrlgb3z": {
+    "message": "{hostname} 已在显示此账号中的另一个 Worker（“{worker}”）。请选择其他地址，或先在 Cloudflare 上释放该地址。没有做任何更改。",
+    "source": "3a9ce35d"
+  },
+  "w35jr937": {
+    "message": "这里已有名为“{name}”的角色。请为这个角色换一个名称。",
+    "source": "3b4d2407"
+  },
+  "w3lcca96": {
+    "message": "Vercel 表示名称“{name}”无法使用。请换一个名称。",
+    "source": "2b004e02"
+  },
+  "w4z5i93c": {
+    "message": "请先在“设置”中连接助手；重建页面需要用到它。",
+    "source": "d1e84f96"
+  },
+  "w53mcybq": {
+    "message": "无法添加该文件夹。",
+    "source": "92d64267"
+  },
+  "w58kdgqb": {
+    "message": "列出你的域名",
+    "source": "30854be9"
+  },
+  "w5uoic4b": {
+    "message": "请求过多。请等待 {minutes, plural, other {# 分钟}}，然后重试。",
+    "source": "bca626fa"
+  },
+  "w5yig2q0": {
+    "message": "{name} 不支持从这里让之前的版本上线。",
+    "source": "c7aa814c"
+  },
+  "w68ojbgq": {
+    "message": "无法连接到代码托管平台，因此无法创建编辑器的仓库副本。",
+    "source": "20950b82"
+  },
+  "w6phfcnu": {
+    "message": "启用该列表的规则已在 Cloudflare 上被更改或关闭。",
+    "source": "099df19f"
+  },
+  "w6su7ede": {
+    "message": "请将密码控制在 {max, plural, other {# 个字符}}以内。",
+    "source": "2210a156"
+  },
+  "w6vftx6r": {
+    "message": "“{event}”不是此插件声明的事件。",
+    "source": "08bc07ea"
+  },
+  "w83znqex": {
+    "message": "无法搜索站点的文件。",
+    "source": "d607275d"
+  },
+  "w8wwe4ak": {
+    "message": "插件的 setup 返回后才能发送事件：服务器要到那时才知道有哪些事件。",
+    "source": "f6c9f581"
+  },
+  "wavst1k2": {
+    "message": "该标识在此编辑器的已移除账号列表中，因此无法关联。请先在服务器上（服务器停止运行时）将其从列表中移除：`{command}`。",
+    "source": "83cccf2f"
+  },
+  "wcwzyogb": {
+    "message": "Google Cloud 无法{doing}：“{message}”。请稍后重试。",
+    "source": "7a4664e2"
+  },
+  "wep8irby": {
+    "message": "正在连接 {name}…",
+    "source": "7fb114ef"
+  },
+  "wfw2yq0p": {
+    "message": "请粘贴该密钥的 Access Key ID。",
+    "source": "5ec89475"
+  },
+  "wg3g9wn3": {
+    "message": "{where}：旧地址必须以“/”开头。",
+    "source": "4aabb501"
+  },
+  "wg8fn7or": {
+    "message": "{problem}测试图片“{name}”也未能删除；请在该服务上删除它。",
+    "source": "cb69c644"
+  },
+  "wgih1w82": {
+    "message": "该定时发布已在进行中。",
+    "source": "514fff7e"
+  },
+  "wiqq8jka": {
+    "message": "预览无法获得自己的端口：服务器上的另一个程序总是占用它。运行服务器的人应检查还有哪些程序在监听端口；如果开发命令在容器中运行服务器，请在站点设置中设置 dev.trustPort。",
+    "source": "e75921a2"
+  },
+  "wk1voqii": {
+    "message": "接受邀请",
+    "source": "032b1e3f"
+  },
+  "wk32eb5d": {
+    "message": "主题的 ID 与其保存位置不符。",
+    "source": "30530ff0"
+  },
+  "wl8n3eds": {
+    "message": "{problem}请先修复；没有做任何更改。",
+    "source": "32202810"
+  },
+  "wm5mrpg0": {
+    "message": "已部署的站点暂时没有响应，因此并排对比可能是空白的。",
+    "source": "2120da38"
+  },
+  "wm7wkqzx": {
+    "message": "包注册表拒绝了依赖项安装（身份验证或权限错误）。请确认已为此环境配置所有私有注册表令牌。",
+    "source": "9fe7ecf0"
+  },
+  "wohjjrtj": {
+    "message": "此账号不通过身份提供商登录。",
+    "source": "6c5ece2e"
+  },
+  "wp1wc8af": {
+    "message": "无法解压下载的起始模板。",
+    "source": "cd5efc73"
+  },
+  "wp7flw0s": {
+    "message": "使用服务器的访问令牌只能停用账号（'{' \"disabled\": true '}'）。启用账号、更改角色和邮箱都需由所有者在“人员”中操作。",
+    "source": "e371c174"
+  },
+  "wpl1g0dv": {
+    "message": "请指定这些重定向所属的域名（例如 www.example.com）：Cloudflare 列表的每一行都会写明域名。",
+    "source": "b0a8fd1b"
+  },
+  "wpm0n7cc": {
+    "message": "预览没有及时启动。下方的日志可能说明了原因。",
+    "source": "003964d8"
+  },
+  "wpoz2p8o": {
+    "message": "无法搜索整个磁盘。请选择你的站点所在的文件夹。",
+    "source": "64f75d02"
+  },
+  "wpr0u4cp": {
+    "message": "该角色已不在此编辑器中。请重新加载列表。",
+    "source": "c0ac16e6"
+  },
+  "wqasvs6n": {
+    "message": "名称“{name}”在 Fly.io 上已被占用，那里的应用名称由所有账号共用。请换一个名称。",
+    "source": "ea8d9e8d"
+  },
+  "wqd5imya": {
+    "message": "站点的文件超过 {max, number} 个，而 {hostName} 一次最多接收 {max, number} 个。没有上传任何内容。",
+    "source": "fe73c662"
+  },
+  "wrf0b4xa": {
+    "message": "你在这里修改的部分文件在最新版本中也被修改了。请放弃你对这些文件的更改（“校对”中会显示它们，你可以先复制自己写的内容），然后重试。",
+    "source": "ae15dba3"
+  },
+  "wrsy16vd": {
+    "message": "这部分文件为空或过大。请重新上传。",
+    "source": "ca2ea04e"
+  },
+  "wvocfa2e": {
+    "message": "页面的布局指向站点运行的代码，因此添加或更改布局（或用设置了布局的页面模板新建页面）需要搭建模式。请保留页面的布局，或请此编辑器的所有者或编辑者处理。",
+    "source": "d0bf8fd5"
+  },
+  "ww776owh": {
+    "message": "在“设置”中添加 {phrase}，即可用 {label} 生成视频。",
+    "source": "848ac94f"
+  },
+  "wwtl6576": {
+    "message": "此编辑器已有 {roles} 个自定义角色，已达上限。请先删除一个。",
+    "source": "a030a6eb"
+  },
+  "wx17108p": {
+    "message": "Google Cloud 不允许该密钥{doing}。{steps}",
+    "source": "84e29297"
+  },
+  "wxk4worf": {
+    "message": "在站点的历史记录中找不到该版本。",
+    "source": "bb9fcb96"
+  },
+  "wy0h8l9e": {
+    "message": "列出你的团队",
+    "source": "27ca6956"
+  },
+  "wy38hnci": {
+    "message": "让站点上线",
+    "source": "54400c25"
+  },
+  "wy8j0pd8": {
+    "message": "该站点已不再处于打开状态。",
+    "source": "7948b11d"
+  },
+  "wyf1bv7k": {
+    "message": "HubSpot 没有提供此表单的字段。请在这里手动添加，然后进行映射。",
+    "source": "9d695d28"
+  },
+  "wysuwa5f": {
+    "message": "变体名称由字母、数字、连字符和下划线组成，例如“public”。",
+    "source": "8c5e4eea"
+  },
+  "wz262kce": {
+    "message": "只有允许使用搭建模式的站点才能在表单中添加自定义代码。没有做任何更改。",
+    "source": "a0533d85"
+  },
+  "wz4bmvje": {
+    "message": "该文件在此处不可用。",
+    "source": "78c41d07"
+  },
+  "wz5n02s0": {
+    "message": "该文件已不在站点中。",
+    "source": "9e926075"
+  },
+  "wzcpt6yw": {
+    "message": "Vercel 正在让站点上线…",
+    "source": "75d0ff07"
+  },
+  "wzhi0c10": {
+    "message": "频率限制必须是 1 到 10,000 之间的整数。",
+    "source": "731070e5"
+  },
+  "x0hwkba4": {
+    "message": "该模板不是此站点的模板。",
+    "source": "6e9d9c93"
+  },
+  "x26p3cn8": {
+    "message": "请填写存储服务的 S3 地址。",
+    "source": "b9b34700"
+  },
+  "x29v752r": {
+    "message": "Google Cloud 不接受该密钥的登录。请重新粘贴密钥文件，或为服务账号创建新密钥。",
+    "source": "319dcd61"
+  },
+  "x2pb1wtm": {
+    "message": "此工作区尚未连接实时搜索数据。",
+    "source": "6f87df80"
+  },
+  "x38nsah8": {
+    "message": "正在构建包含你的更改的站点…",
+    "source": "f511e356"
+  },
+  "x3eefvpo": {
+    "message": "Cloudflare 无法识别该账号 ID。",
+    "source": "51726454"
+  },
+  "x3lj1h3a": {
+    "message": "在上次搬入中，该页面没有被标记为用页面构建器制作的页面。",
+    "source": "debf9bca"
+  },
+  "x3qyqa80": {
+    "message": "站点设置有 {count, plural, =1 {1 个问题} other {# 个问题}}：{problems}",
+    "source": "37c39f33"
+  },
+  "x3srr6ll": {
+    "message": "添加重定向规则",
+    "source": "22352878"
+  },
+  "x53fmyg3": {
+    "message": "Cloudflare 不接受该访问密钥。它可能已被删除或已过期。请创建新的访问密钥，并粘贴到站点的上线设置中。",
+    "source": "691e4ddf"
+  },
+  "x5n9txvl": {
+    "message": "正在创建重定向列表…",
+    "source": "1a874a85"
+  },
+  "x6bsi60m": {
+    "message": "Cloudflare 上的列表“{listName}”不是重定向列表，因此没有改动它。没有做任何更改。",
+    "source": "0e6c7da3"
+  },
+  "x6lr4maz": {
+    "message": "{label} 中不应包含空格。请重新粘贴。",
+    "source": "e4f505f5"
+  },
+  "x7clg9m9": {
+    "message": "请为作者填写不超过 200 个字符的名称。",
+    "source": "9bcdaeb0"
+  },
+  "x7ef502q": {
+    "message": "从公开地址加载",
+    "source": "d4e451ff"
+  },
+  "x817elf0": {
+    "message": "停止虚拟机",
+    "source": "96432c47"
+  },
+  "x8tq0b9k": {
+    "message": "该邮箱地址格式不对。格式应类似 name@example.com。",
+    "source": "40b6414e"
+  },
+  "x91r47ul": {
+    "message": "每次最多附加 {maxAttachments} 张图片。",
+    "source": "6b599082"
+  },
+  "xa65yd8d": {
+    "message": "tar 无法读取或写入该备份。",
+    "source": "fcd0824e"
+  },
+  "xa74219u": {
+    "message": "站点当前显示的是较旧的版本，因此较新版本无处可放。你的修改不会丢失。请开发者将它切换回最新版本，然后重试。",
+    "source": "75d3b2a2"
+  },
+  "xawukhbv": {
+    "message": "线上地址不能包含用户名或密码。",
+    "source": "4a48adc9"
+  },
+  "xbjgvb33": {
+    "message": "站点设置有 {count, plural, =1 {1 个问题} other {# 个问题}}：{problems}",
+    "source": "37c39f33"
+  },
+  "xbk2ixrk": {
+    "message": "Cloudflare 上已有一个名为“{listName}”的列表，它不是此应用创建的，因此没有改动它。请在 Cloudflare 上重命名或删除该列表，然后重试。没有做任何更改。",
+    "source": "405d2639"
+  },
+  "xbwblnmo": {
+    "message": "该上传已不再进行。请重新添加文件。",
+    "source": "88348bd6"
+  },
+  "xchtat8m": {
+    "message": "正在获取较新版本。获取完成后，预览会立即启动。",
+    "source": "7675107c"
+  },
+  "xcmo5817": {
+    "message": "无法为站点文件夹设置版本管理。",
+    "source": "4883ee90"
+  },
+  "xdi1d1bl": {
+    "message": "此文件不是文本（可能是图片或其他类型的文件），因此无法在这里打开。",
+    "source": "e66a444a"
+  },
+  "xf09r2da": {
+    "message": "{reason}请添加应用程序密码，或改为上传导出文件。",
+    "source": "be7bc5bb"
+  },
+  "xg5jrk21": {
+    "message": "在“设置”中添加 {phrase}，即可用 {label} 生成图片。",
+    "source": "dd94a653"
+  },
+  "xg6rqt69": {
+    "message": "站点的上线记录",
+    "source": "6a588a5c"
+  },
+  "xi14gq32": {
+    "message": "同意横幅的隐私政策链接必须使用 https://、http://、/ 或 #。没有做任何更改。",
+    "source": "a102c5ca"
+  },
+  "xi5ii84d": {
+    "message": "{host} 指向私有或本地网络地址，因此服务器不会向它发送请求。",
+    "source": "85f46b67"
+  },
+  "xieu7kgo": {
+    "message": "下载站点用时过长，已被停止。请检查网络连接，然后重试。",
+    "source": "93bfef09"
+  },
+  "xikksqvr": {
+    "message": "此 HubSpot 表单没有可复制的字段。",
+    "source": "33f5e932"
+  },
+  "xizxnx2s": {
+    "message": "Cloudflare Images 接收的图片最大为 10 MB。",
+    "source": "49351644"
+  },
+  "xkehazpc": {
+    "message": "请选择至少一分钟之后的时间。",
+    "source": "b321a3c8"
+  },
+  "xkjwjb7k": {
+    "message": "站点的 vercel.json 中没有一组有效的设置，因此其中的重定向无法上线。请修复该文件，然后重试。没有上传任何内容。",
+    "source": "a310990e"
+  },
+  "xknhxu6f": {
+    "message": "此插件已停止，因此无法再使用站点。",
+    "source": "9755aecf"
+  },
+  "xmkqry8p": {
+    "message": "你在 {host} 上的 {product} 账号的登录邮箱已更改，不再是此邮箱。",
+    "source": "23406ac6"
+  },
+  "xmrwk60a": {
+    "message": "{host} 不在 {zone} 下，与编辑器的地址不同：三个地址必须使用同一个域名。",
+    "source": "272cbf7b"
+  },
+  "xpdogv5b": {
+    "message": "该命令使用了 shell 功能（例如 &&、| 或 $VARIABLES），无法直接运行。请将它写成 package.json 中的脚本，然后改用该脚本，例如“npm run dev”。",
+    "source": "d8a34a29"
+  },
+  "xr58u7c2": {
+    "message": "地址中不能指定端口。",
+    "source": "41d35675"
+  },
+  "xrholxe2": {
+    "message": "请选择要上线的部署。",
+    "source": "4187955c"
+  },
+  "xs7aburu": {
+    "message": "站点自身的检查阻止了此次撤销，因此没有做任何更改。请修复检查报告的问题，然后重试。",
+    "source": "960dd02a"
+  },
+  "xtdzmi7v": {
+    "message": "查询该 Worker",
+    "source": "d8f17f7b"
+  },
+  "xv2nlpz8": {
+    "message": "仓库中有比此副本更新的版本，因此撤销已暂停。请先获取最新版本，然后重试。",
+    "source": "415159c7"
+  },
+  "xwoqdqxa": {
+    "message": "安装站点的依赖项用时过长，已被停止。请检查网络连接，然后重试。",
+    "source": "0f9f1f3f"
+  },
+  "xwsf1csw": {
+    "message": "请先输入 HubSpot Hub ID：即 HubSpot 账号菜单中的数字。",
+    "source": "bf2fc3ba"
+  },
+  "y030q31f": {
+    "message": "Cloudflare 不允许该访问密钥{doing}。请在 Cloudflare 上检查该密钥的权限（“My Profile › API Tokens”），然后重试。",
+    "source": "66980729"
+  },
+  "y25fplhl": {
+    "message": "该地址的响应不像 WordPress 站点。请检查地址；如果它是需要登录才能访问的 WordPress 站点，请上传导出文件。",
+    "source": "2389bd55"
+  },
+  "y2ieukz4": {
+    "message": "重定向数量超过了单个列表在这里的上限（200,000 条）。",
+    "source": "86ea1fc8"
+  },
+  "y2pwa4c8": {
+    "message": "{problem}（另有 {more, plural, other {# 个问题}}）",
+    "source": "d3ab726a"
+  },
+  "y2zffhfp": {
+    "message": "{name} 已安装，但不是可正常运行的插件，因此已将其重新移除。{problems}",
+    "source": "0c939236"
+  },
+  "y4j7kbz3": {
+    "message": "这不是文件夹。",
+    "source": "e85d3483"
+  },
+  "y5575tad": {
+    "message": "分发地址返回的内容不是图片。请检查账号哈希和变体名称。",
+    "source": "3b66e780"
+  },
+  "y5qvyb36": {
+    "message": "列出站点的文件",
+    "source": "26a17181"
+  },
+  "y6b0cf33": {
+    "message": "助手无法连接：“设置”中的 API 密钥被拒绝。请在“设置”中添加新的密钥。",
+    "source": "72d56a67"
+  },
+  "y7o465yb": {
+    "message": "分发域名必须以 https:// 开头。",
+    "source": "f38ca6c4"
+  },
+  "y9f5k5td": {
+    "message": "无法将该图片读取为 PNG 图片。",
+    "source": "8af663d8"
+  },
+  "yagjgxgo": {
+    "message": "Vercel 不允许该访问密钥{doing}。请创建一个范围为站点所在团队（而不是单个项目）的密钥，粘贴到这里，然后重试。",
+    "source": "7425c785"
+  },
+  "yao2bxwt": {
+    "message": "请在 Cloudflare 上为该密钥授予此存储桶的“Object Read & Write”权限。",
+    "source": "ade33c1a"
+  },
+  "yaqne9p0": {
+    "message": "此次编辑没有说明要修改什么。",
+    "source": "c0ff5937"
+  },
+  "ybdrtco5": {
+    "message": "不允许此操作。",
+    "source": "70b1fef5"
+  },
+  "ycup0cls": {
+    "message": "该视频服务不可用。请先开启它的插件。",
+    "source": "c07fa280"
+  },
+  "yd0l74uy": {
+    "message": "请先在站点的上线设置中添加 Cloudflare 访问密钥（或在启动应用时设置 CLOUDFLARE_API_TOKEN）。",
+    "source": "efd75b5d"
+  },
+  "yefuq8g4": {
+    "message": "插件：备份包含其设置；恢复后会重新添加插件包",
+    "source": "0a12416e"
+  },
+  "yf8wsb2e": {
+    "message": "该站点没有在这里打开。",
+    "source": "a852d6d5"
+  },
+  "yfybf2sm": {
+    "message": "该图片太大，无法读取。请使用低于 4000 万像素的图片。",
+    "source": "9c397e29"
+  },
+  "ygy6m3su": {
+    "message": "无法向代码托管平台查询较新版本。请稍后重试。",
+    "source": "67c7dbe8"
+  },
+  "yh9he9h5": {
+    "message": "该原文页面不存在。",
+    "source": "2fa19cf9"
+  },
+  "yhrd0462": {
+    "message": "{message}首个所有者需要在服务器上通过 GALLEY_OIDC_OWNER 指定。",
+    "source": "70a6093f"
+  },
+  "yj0ef9rv": {
+    "message": "Fly.io 已创建编辑器所在的机器，但它没有在五分钟内启动。Fly.io 控制面板中的日志会说明原因；请在此处将其删除后重试，或选择其他地区。",
+    "source": "1c44fa9b"
+  },
+  "yj9u3800": {
+    "message": "请设置密码。",
+    "source": "28fe8f56"
+  },
+  "ykrdqvic": {
+    "message": "该文件看起来不是有效的 MP4 视频。",
+    "source": "86096188"
+  },
+  "ylhbi44j": {
+    "message": "暂时无法搜索 {label}。请稍后重试。",
+    "source": "4bbd266e"
+  },
+  "ylo2y1ds": {
+    "message": "这看起来不像此编辑器可以使用的仓库地址。",
+    "source": "c123bf63"
+  },
+  "ymmnxkqp": {
+    "message": "重建未能开始。",
+    "source": "fd51a8ff"
+  },
+  "yo1xx987": {
+    "message": "Cloudflare 仍在处理该列表。请几分钟后重新检查。",
+    "source": "1a522025"
+  },
+  "ypkbf3fb": {
+    "message": "站点缺少一个必需的环境变量。请将缺少的变量添加到 .env 文件或托管环境中，然后重启预览。",
+    "source": "64335d0b"
+  },
+  "yrd4ainj": {
+    "message": "预览无法启动。",
+    "source": "c98da428"
+  },
+  "yrlv52h6": {
+    "message": "此站点没有构建命令，因此暂时没有可上线的内容。请在站点设置中添加一个（例如“npm run build”）。",
+    "source": "567e6f6b"
+  },
+  "ysn7du0w": {
+    "message": "这台电脑的时钟偏差过大，因此 {name} 拒绝了它的请求。请将时钟设为自动更新，然后重试。",
+    "source": "b0713179"
+  },
+  "yt3x37sa": {
+    "message": "站点页面上的脚本会在每位访客的浏览器中运行，因此只有拥有搭建模式权限的账号才能开启或更改脚本。你可以关闭、移除脚本，或更改它的加载位置。请联系此编辑器的所有者或编辑者。",
+    "source": "cad0cef2"
+  },
+  "ytn5e6bw": {
+    "message": "无法读取此安装的状态文件（{file}）。请检查其所有者和权限，然后重新启动。",
+    "source": "aaa78fa7"
+  },
+  "ytwwbqfs": {
+    "message": "此站点还没有构建命令。请在站点设置中添加一个（例如“npm run build”）。",
+    "source": "2f1a193d"
+  },
+  "yu1d5cyc": {
+    "message": "该接收方不是由此服务器发送的，因此无法在这里重试。",
+    "source": "6d6f4eeb"
+  },
+  "yuawpr3n": {
+    "message": "{siteUrl} 是 WordPress 站点，但它不允许通过网络读取内容（它的 REST API 已关闭或被阻止，通常是安全插件所致）。{exportFileRoute}",
+    "source": "5dccf66a"
+  },
+  "yukm4py4": {
+    "message": "检查密钥的权限",
+    "source": "0e8c04dd"
+  },
+  "yus28qv1": {
+    "message": "此服务器不支持收件箱。",
+    "source": "766ef456"
+  },
+  "yuvb0v7r": {
+    "message": "内容模式下只能修改内容和媒体库文件。请切换到搭建模式来修改站点代码。",
+    "source": "cd4ef972"
+  },
+  "yxibc4wh": {
+    "message": "页面已在重建中。请等待重建完成，或先停止重建。",
+    "source": "164e5087"
+  },
+  "z0679pa0": {
+    "message": "这条提交已不在这里。它可能已被删除。",
+    "source": "ebd9d475"
+  },
+  "z08yaufl": {
+    "message": "没有可发布的内容。",
+    "source": "acc0a25d"
+  },
+  "z0yka83n": {
+    "message": "该定时发布已取消。",
+    "source": "cd3f5201"
+  },
+  "z1xqvaj3": {
+    "message": "表单提交",
+    "source": "5d7f35c4"
+  },
+  "z3dk1dqk": {
+    "message": "Vercel 暂时限制了请求频率：每个账号每天的上传量有限。请稍等一段时间，然后重试。正式站点没有任何改变。",
+    "source": "8b93950d"
+  },
+  "z49i3tg9": {
+    "message": "删除应用",
+    "source": "021fc68e"
+  },
+  "z5ig59ga": {
+    "message": "此编辑器未设置身份提供商，因此没有账号拥有身份提供商的身份。",
+    "source": "07711ef2"
+  },
+  "z6lf8nti": {
+    "message": "此应用无法将编辑器托管到这个位置。",
+    "source": "8df41257"
+  },
+  "z7ovk79b": {
+    "message": "下载的起始模板 {name} 与此版本的 {product} 所需的不一致，因此没有使用它，也没有创建任何内容。请稍后重试，或选择其他起始模板。",
+    "source": "fb805645"
+  },
+  "z7q7rvsj": {
+    "message": "请先添加 {keyFileWords}：在设置过程中粘贴，或在启动应用时设置 GOOGLE_APPLICATION_CREDENTIALS_JSON。",
+    "source": "72546bc1"
+  },
+  "z7t5lo8o": {
+    "message": "使用服务器的访问令牌只能删除已停用的账号。请先停用它。",
+    "source": "cfe6b244"
+  },
+  "za7szvbg": {
+    "message": "此站点还没有预览命令。请在站点设置中添加一个（例如“npm run dev”）。",
+    "source": "d88683f7"
+  },
+  "zbe0gn4t": {
+    "message": "该账号的密码已失效，其他所有以你的身份登录的浏览器也都已退出登录。",
+    "source": "a1980c2e"
+  },
+  "zca813ol": {
+    "message": "{label} 无法生成图片。请重试。",
+    "source": "590c4a5d"
+  },
+  "zd04c1ys": {
+    "message": "无法读取该文件夹。",
+    "source": "60099309"
+  },
+  "zdrnxech": {
+    "message": "在“应用设置”中连接实时搜索数据密钥，即可探索关键词。",
+    "source": "c921d7f4"
+  },
+  "zdwq0ucf": {
+    "message": "还没有可保存的内容。",
+    "source": "268330df"
+  },
+  "zfykgae1": {
+    "message": "在 Cloudflare 上打开“My Profile › API Tokens”，编辑该密钥，然后在“Permissions”下添加 Zone › Zone › Read。",
+    "source": "5d2030a3"
+  },
+  "zhc1wbop": {
+    "message": "请填写发布名称，最多 200 个字符。",
+    "source": "b4b6a45d"
+  },
+  "zhhl5x9w": {
+    "message": "你的账号无法撤销这条回复：它修改了站点的代码和页面模板（搭建模式）。请让此编辑器的所有者或编辑者来撤销。",
+    "source": "64b2296d"
+  },
+  "zhl6xhv9": {
+    "message": "正在 Cloudflare 上设置重定向",
+    "source": "c01582e3"
+  },
+  "zi2wde10": {
+    "message": "此 Cloudflare 账号还没有 workers.dev 地址。请在 Cloudflare 仪表板中打开一次“Workers & Pages”（它会让你选择一个地址），然后重试。",
+    "source": "2bf6e48a"
+  },
+  "zi6bwhwm": {
+    "message": "{what} 地址必须是完整地址，例如 https://cms-preview.example.com，而不是“{value}”。",
+    "source": "646ae8b9"
+  },
+  "ziaj2kqz": {
+    "message": "此应用不是在线编辑器，因此这里没有账号。",
+    "source": "c989f156"
+  },
+  "zip2lijk": {
+    "message": "编辑器已创建，但 https://{editor} 暂时还没有响应。其地址和证书可能还需要几分钟才能生效：请稍后点击“检查”。无需重新创建。",
+    "source": "c40b66d5"
+  },
+  "zkeg55kf": {
+    "message": "正在唤醒预览…",
+    "source": "7b737854"
+  },
+  "zknr4he4": {
+    "message": "{host} 没有分发此账号的图片。它必须是同一账号中由 Cloudflare 代理的域名；也请检查账号哈希。",
+    "source": "4f26a83d"
+  },
+  "zl1lr7zj": {
+    "message": "正在等待 {hostname} 响应：{name} 正在为它设置安全证书…",
+    "source": "92362c23"
+  },
+  "zlgf2b0t": {
+    "message": "该密码短语无法打开此备份。请检查（区分大小写）后重试。{nothingChanged}",
+    "source": "9761e8d1"
+  },
+  "zlnh8qpv": {
+    "message": "待保存的素材超过了单次上限（{megabytes, number} MB）。请先保存品牌，或删除一些文件。",
+    "source": "c64756e0"
+  },
+  "znz231tf": {
+    "message": "此编辑器最多只能记住 {max, plural, other {# 个}}曾通过其身份提供商登录的已移除账号，而列表已满，因此现在无法删除此账号。请改为停用它。",
+    "source": "466c6f4e"
+  },
+  "zolpytit": {
+    "message": "该视频服务不可用。",
+    "source": "947697f5"
+  },
+  "zpy7m49v": {
+    "message": "无法在这里向 {label} 添加新项。",
+    "source": "d11864cb"
+  },
+  "zrjwq32g": {
+    "message": "{label} 发送的视频类型（未知）无法保存到媒体库。只能添加 MP4 视频。",
+    "source": "29488bf5"
+  },
+  "ztytcbfi": {
+    "message": "该密钥无权执行此操作。",
+    "source": "dd008f56"
+  },
+  "zu9zqof3": {
+    "message": "将编辑器升级到新版本",
+    "source": "9e56bbd3"
+  },
+  "zubyh996": {
+    "message": "站点的版本历史未能按预期接收代码托管平台上的版本，因此没有做任何更改。",
+    "source": "50028be3"
+  },
+  "zuvrv5nk": {
+    "message": "第 {number} 条重定向：旧地址必须是以“/”开头的路径。",
+    "source": "9bb2f07c"
+  },
+  "zvf4twhg": {
+    "message": "Cloudflare 无法{doing}。正式站点没有任何改变。请稍后重试。",
+    "source": "40609270"
+  },
+  "zvj3o0pj": {
+    "message": "配置隧道对这三个地址的转发",
+    "source": "e468d416"
+  },
+  "zvj8acv2": {
+    "message": "登录：密码哈希、会话以及用于签署 Cookie 的密钥",
+    "source": "56f6a73d"
+  },
+  "zw3dgxno": {
+    "message": "品牌素材",
+    "source": "d80dba3f"
+  },
+  "zy8rq3ki": {
+    "message": "该文件过大。媒体文件最大为 {megabytes} MB。",
+    "source": "0f3e7a49"
+  },
+  "zybbkv0s": {
+    "message": "WordPress 不接受该用户名和应用程序密码。请检查这两项（密码是在“用户 › 个人资料 › 应用程序密码”下创建的那个），然后重试。",
+    "source": "f3971282"
+  },
+  "zzz70m80": {
+    "message": "预览仍在安装站点的依赖项。请等它完成后再获取最新版本。",
+    "source": "20365201"
+  },
+  "zzzguh44": {
+    "message": "{problem}请先修复；没有向 Cloudflare 发送任何内容。",
+    "source": "629d9652"
+  }
+}
