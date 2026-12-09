@@ -47,7 +47,7 @@ function catalogText(folder) {
     .join("\n");
 }
 
-/** The distinctive piece of each translated message in `folder`'s catalogs (not en.json, the English), but those whose English `webFolder`'s catalog has too, or whose piece the web's own catalogs say. */
+/** The distinctive piece of each translated message in `folder`'s catalogs (not en.json, the English, nor a translation that is the English unchanged), but those whose English `webFolder`'s catalog has too, or whose piece the web's own catalogs say. */
 export function serverPieces(folder, webFolder) {
   const english = englishOf(folder);
   const shared = new Set(webFolder ? Object.values(englishOf(webFolder)).map((entry) => entry.message) : []);
@@ -56,7 +56,9 @@ export function serverPieces(folder, webFolder) {
   for (const name of readdirSync(folder).filter((file) => file.endsWith(".json") && file !== "en.json")) {
     for (const [id, entry] of Object.entries(JSON.parse(readFileSync(join(folder, name), "utf8")))) {
       const message = typeof entry === "string" ? entry : entry?.message;
-      if (typeof message !== "string" || shared.has(english[id]?.message)) continue;
+      // A translation that keeps the English as it is (a third party's own field name, such as “Access Key ID”) says
+      // nothing about which catalog reached the browser: the English is left out above, so this is too.
+      if (typeof message !== "string" || message === english[id]?.message || shared.has(english[id]?.message)) continue;
       const piece = textOf(message)
         .split(/['"\\#<>]/)
         .reduce((longest, part) => (part.trim().length > longest.length ? part.trim() : longest), "");

@@ -37,6 +37,13 @@ describe("check-web-bundle", () => {
     expect(findServerWords(dist, catalogs, web)).toEqual([]);
   });
 
+  it("leaves out a translation that keeps the English as it is", () => {
+    const { dist, catalogs } = bundle(`const label = "Secret Access Key";`);
+    writeFileSync(join(catalogs, "en.json"), JSON.stringify({ k1: { message: "Secret Access Key", files: [] } }));
+    writeFileSync(join(catalogs, "zh-Hans.json"), JSON.stringify({ k1: { message: "Secret Access Key", source: "00000000" } }));
+    expect(findServerWords(dist, catalogs)).toEqual([]);
+  });
+
   it("finds a translation, written out or escaped", () => {
     const plain = bundle(`const m = "Этот сайт здесь не открыт.";`);
     expect(findServerWords(plain.dist, plain.catalogs)).toEqual([expect.stringContaining("ru a1")]);
