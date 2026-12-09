@@ -214,6 +214,14 @@ export function joinWords(items: string[], conjunction: "and" | "or" = "and"): s
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+/**
+ * Items that may hold commas of their own, such as files with their reasons: English parts them with semicolons
+ * ("a.png (too large, over 25 MB); b.png (not found)"), another language as it writes a list ("a.png（…）、b.png（…）").
+ */
+export function joinClauses(items: string[]): string {
+  return inEnglish() ? items.join("; ") : currentIntl().formatList(items, { style: "narrow" });
+}
+
 /** A name or what someone typed, in quotation marks: “email” («email» in Russian, 「email」 in Japanese). */
 export function quoted(text: string): string {
   // i18n: A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”) or what someone typed. Use your language's quotation marks.

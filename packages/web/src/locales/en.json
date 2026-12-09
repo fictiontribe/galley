@@ -19208,6 +19208,13 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "np6c2ldx": {
+    "message": "{path} ({reason})",
+    "description": "One file a move of the site's files can't take, in a list of them. {path} is the file's path; {reason} is why, in the server's words.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
+    ]
+  },
   "np7xbx6l": {
     "message": "A custom role has an Editor’s or a Contributor’s access, and shows its people only the screens you choose.",
     "description": "Under the Custom roles heading in People. Editor and Contributor are role names.",
@@ -31476,7 +31483,7 @@
   },
   "wedm8qpx": {
     "message": "{count, plural, one {# can’t be moved: {problems}.} other {# can’t be moved: {problems}.}}",
-    "description": "In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason in brackets, separated by semicolons.",
+    "description": "In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason (English parts them with semicolons).",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]

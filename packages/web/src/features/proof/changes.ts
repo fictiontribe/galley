@@ -125,7 +125,7 @@ export function valueWords(value: JsonValue | undefined, typeLabels?: ReadonlyMa
   }
   if (Array.isArray(value)) {
     if (value.length === 0) return plain(/* i18n: On Proof, the value of an empty list field, before or after a change. */ intl.formatMessage({ id: "pucrkzbw", defaultMessage: "None" }));
-    if (value.every((item) => typeof item === "string" || typeof item === "number")) return plain(value.join(", "));
+    if (value.every((item) => typeof item === "string" || typeof item === "number")) return plain(intl.formatList(value.map(String), { style: "narrow" }));
     return { text: /* i18n: On Proof, a list's value before or after a change, said as how many items it holds (sections, cards, links). */ intl.formatMessage({ id: "zhe90nw7", defaultMessage: "{count, plural, one {# item} other {# items}}" }, { count: value.length }), summary: true };
   }
   const type = typeof value.type === "string" ? value.type : typeof value._type === "string" ? value._type : null;

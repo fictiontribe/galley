@@ -1076,7 +1076,7 @@ export function CompetitorGapsPanel({
                         <div className="seo-fit-meta">
                           <span className="g-mono">{gap.suggestedCollection}</span>
                           {gap.suggestedSections.length > 0 ? (
-                            <span className="g-faint"> · {gap.suggestedSections.slice(0, 3).join(", ")}</span>
+                            <span className="g-faint"> · {intl.formatList(gap.suggestedSections.slice(0, 3), { style: "narrow" })}</span>
                           ) : null}
                         </div>
                       ) : (

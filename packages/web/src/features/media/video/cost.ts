@@ -155,7 +155,7 @@ export function choices<T>(list: readonly T[] | undefined): T[] {
 export function modelFacts(model: VideoModel): string {
   const intl = currentIntl();
   const parts: string[] = [];
-  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: model.durations.join(", ") }));
+  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: intl.formatList(model.durations.map((seconds) => intl.formatNumber(seconds)), { style: "narrow" }) }));
   if (model.resolutions?.length) parts.push(model.resolutions.join(" / "));
   if (model.supportsFirstFrame) parts.push(/* i18n: Part of the line under the video model menu: the model can begin the video on a chosen picture. Short. */ intl.formatMessage({ id: "k3zsxnop", defaultMessage: "can start from a picture" }));
   if (model.audio) parts.push(/* i18n: Part of the line under the video model menu: the model adds sound. Short. */ intl.formatMessage({ id: "pr0na85m", defaultMessage: "with sound" }));

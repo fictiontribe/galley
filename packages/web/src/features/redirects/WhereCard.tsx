@@ -256,7 +256,7 @@ function DerivedState({ siteId, overview, onImport }: { siteId: string; overview
 function CloudflareLast({ last }: { last: CloudflareRecord }) {
   const intl = useIntl();
   const time = relativeTime(last.appliedAt);
-  const values = { count: last.items, hostnames: last.hostnames.join(", ") };
+  const values = { count: last.items, hostnames: intl.formatList(last.hostnames, { style: "narrow" }) };
 
   if (saidAsDate(last.appliedAt)) {
     return last.who

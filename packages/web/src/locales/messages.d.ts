@@ -2748,6 +2748,7 @@ declare global {
       "nondo7x7": {};
       "noy20m5r": { host: MessageValue };
       "np5zlo85": {};
+      "np6c2ldx": { path: MessageValue; reason: MessageValue };
       "np7xbx6l": {};
       "npmd2ct1": {};
       "npwjwnf5": { count: number; name: MessageValue };

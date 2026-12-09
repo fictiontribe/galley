@@ -55,7 +55,7 @@ export function previewValue(value: JsonValue | undefined): string {
   if (typeof value === "number") return String(value);
   if (Array.isArray(value))
     return value.every((item) => typeof item === "string")
-      ? value.join(", ")
+      ? currentIntl().formatList(value, { style: "narrow" })
       : /* i18n: In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has. */ currentIntl().formatMessage({ id: "wacidki7", defaultMessage: "{count, plural, other {# items}}" }, { count: value.length });
   // i18n: In the list of edits that weren't saved, beside a group of fields the person changed.
   return currentIntl().formatMessage({ id: "y5nrej6b", defaultMessage: "a group of fields" });
