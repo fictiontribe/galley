@@ -8,8 +8,8 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "[Ẇħȧȧȧŧ {host} ḓǿǿǿḗḗḗş ẇīīŧħ ŧħḗḗḿ]",
-    "source": "13821f85"
+    "message": "[{known,select,no{Ẇħȧȧȧŧ ŧħḗḗḗ ħǿǿǿşŧ ḓǿǿǿḗḗş ẇīīŧħ ŧħḗḗḿ} other{Ẇħȧȧȧŧ {host} ḓǿǿǿḗḗḗş ẇīīŧħ ŧħḗḗḿ}}]",
+    "source": "e558f5ea"
   },
   "a1esf4op": {
     "message": "[{name} ḿǿǿṽḗḗḓ]",
@@ -16608,8 +16608,8 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "[Ķḗḗḗḗƥ {host}]",
-    "source": "68717ba3"
+    "message": "[{known,select,no{Ķḗḗḗḗḗḗƥ ŧħḗḗ ħǿǿşŧ ȧȧş īīŧ īīş} other{Ķḗḗḗḗƥ {host}}}]",
+    "source": "8292c619"
   },
   "rnag40p6": {
     "message": "[Ẇħḗḗḗřḗḗ şŭŭƀḿīīşşīīǿǿƞş ɠǿǿ]",

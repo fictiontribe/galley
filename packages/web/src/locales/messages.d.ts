@@ -6,7 +6,7 @@ declare global {
     interface MessageArguments {
       "a08v5y9g": {};
       "a0qwuox5": {};
-      "a1adlxyu": { host: MessageValue };
+      "a1adlxyu": { known: string; host: MessageValue };
       "a1esf4op": { name: MessageValue };
       "a1jfynt4": {};
       "a1kzgyx8": {};
@@ -4156,7 +4156,7 @@ declare global {
       "rmumr62h": {};
       "rmuq83tm": {};
       "rmw73vr4": { language: MessageValue; state: string };
-      "rn8f576e": { host: MessageValue };
+      "rn8f576e": { known: string; host: MessageValue };
       "rnag40p6": {};
       "rnh4uiji": {};
       "rnmbpbo2": {};

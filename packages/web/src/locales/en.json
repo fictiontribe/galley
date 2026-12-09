@@ -14,10 +14,10 @@
     ]
   },
   "a1adlxyu": {
-    "message": "What {host} does with them",
-    "description": "Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {host} is the host's name (Netlify, Vercel, Cloudflare).",
+    "message": "{known, select, no {What the host does with them} other {What {host} does with them}}",
+    "description": "Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {known} is no for a host this app doesn't know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel, Cloudflare).",
     "files": [
-      "src/features/redirects/WhereCard.tsx"
+      "src/features/redirects/words.ts"
     ]
   },
   "a1esf4op": {
@@ -29066,10 +29066,10 @@
     ]
   },
   "rn8f576e": {
-    "message": "Keep {host}",
-    "description": "Redirects: button that closes the choice of host without changing it. {host} is the host's name (Netlify, Vercel, Cloudflare). Short.",
+    "message": "{known, select, no {Keep the host as it is} other {Keep {host}}}",
+    "description": "Redirects: button that closes the choice of host without changing it. {known} is no for a host this app doesn't know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel, Cloudflare). Short.",
     "files": [
-      "src/features/redirects/WhereCard.tsx"
+      "src/features/redirects/words.ts"
     ]
   },
   "rnag40p6": {
