@@ -2656,6 +2656,8 @@ export type ImportNoteCode =
   | "categories-not-choices"
   | "default-image"
   | "draft"
+  | "scheduled"
+  | "private"
   | "canonical-kept"
   | "noindex-lost"
   | "dynamic-blocks"

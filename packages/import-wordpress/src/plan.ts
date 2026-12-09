@@ -696,8 +696,11 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
         if (value) set("draft", value);
       }
       if (!published) {
+        // A code each, so the report groups scheduled, private and draft posts apart.
+        const code = item.status === "future" ? "scheduled" : item.status === "private" ? "private" : "draft";
+
         // i18n: A note on one imported item, in the WordPress import's report. {status} is what WordPress has it as.
-        notes.push(itemNote("draft", say({ id: "nchxkb76", defaultMessage: "{status, select, future {It's scheduled on WordPress, so it's marked as a draft here.} private {It's private on WordPress, so it's marked as a draft here.} other {It's a draft on WordPress, so it's marked as a draft here.}}" }, { status: item.status })));
+        notes.push(itemNote(code, say({ id: "nchxkb76", defaultMessage: "{status, select, future {It's scheduled on WordPress, so it's marked as a draft here.} private {It's private on WordPress, so it's marked as a draft here.} other {It's a draft on WordPress, so it's marked as a draft here.}}" }, { status: item.status })));
       }
     }
     if (item.seo.canonical && !samePath(oldPath(item.seo.canonical, wp.siteUrl) ?? "", oldPath(item.link, wp.siteUrl) ?? "") && set("canonical", item.seo.canonical)) {

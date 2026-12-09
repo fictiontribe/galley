@@ -236,6 +236,19 @@ describe("planning against a site with different field names", () => {
     expect(plan.items.find((item) => item.sourceId === 104)!.data.status).toBe("draft");
   });
 
+  it("tells a scheduled, a private and a draft post apart, so the report groups them as main did", () => {
+    const statuses: Record<number, WordPressSite["items"][number]["status"]> = { 101: "future", 102: "private" };
+    const site = { ...wp, items: wp.items.map((item) => (statuses[item.id] ? { ...item, status: statuses[item.id]! } : item)) };
+    const plan = planImport(site, model([people, articles, sitePages]), { context: { entries: { people: [{ slug: "sam-okoro", title: "Sam Okoro" }] } } });
+    const draftNote = (id: number) => plan.items.find((item) => item.sourceId === id)!.notes.find((note) => /marked as a draft/.test(note.text));
+
+    expect([101, 102, 104].map((id) => [draftNote(id)?.code, draftNote(id)?.text])).toEqual([
+      ["scheduled", "It's scheduled on WordPress, so it's marked as a draft here."],
+      ["private", "It's private on WordPress, so it's marked as a draft here."],
+      ["draft", "It's a draft on WordPress, so it's marked as a draft here."],
+    ]);
+  });
+
   it("puts page text into a prose section when pages are built from sections", () => {
     const plan = planImport(wp, model([people, articles, sitePages]));
 
