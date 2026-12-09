@@ -15,7 +15,8 @@ import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
 
 /** The app is showing English words (the pseudo-language included): the voice guide's wording applies. */
-function inEnglish(): boolean {
+/** Whether the app writes English now (the pseudo-language writes as English too): helpers keep their own English forms then, and use Intl in every other language. */
+export function inEnglish(): boolean {
   const language = currentLanguage();
   return language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE;
 }

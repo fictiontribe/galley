@@ -16,8 +16,8 @@ import type { EditorHostAccount, EditorHostInfo, HostedEditorPlan, HostedEditorS
 import type { Job, SecretName } from "@galley/core/types";
 import { useFollowJob } from "@/features/install/transport";
 import { api, errorShape } from "@/lib/api";
-import { currentIntl, currentLanguage } from "@/lib/intl";
-import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@/lib/language";
+import { inEnglish } from "@/lib/format";
+import { currentIntl } from "@/lib/intl";
 import { invalidate, useQuery } from "@/lib/query";
 import { useShowingJob } from "@/lib/stores/jobs";
 import { useSite } from "@/lib/stores/site";
@@ -89,8 +89,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * list them their own way.
  */
 function orList(names: string[]): string {
-  const language = currentLanguage();
-  if (language !== SOURCE_LANGUAGE && language !== PSEUDO_LANGUAGE) return currentIntl().formatList(names, { type: "disjunction" });
+  if (!inEnglish()) return currentIntl().formatList(names, { type: "disjunction" });
   return names.join(", ").replace(/, ([^,]*)$/, " or $1");
 }
 

@@ -19,7 +19,7 @@ import type {
 } from "@galley/core/hosting/types";
 import { addressProblem, deriveAddresses, editorNameProblem, normalizeAddress } from "@galley/core/hosting/addresses";
 import type { Job, SecretName, SecretStatus } from "@galley/core/types";
-import { dateText, joinWords } from "@/lib/format";
+import { dateText, inEnglish, joinWords } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 // ─────────────────────────────────────────────────────────────── steps
@@ -261,16 +261,25 @@ export function displayRepository(remote: string | undefined | null): string | n
 
 // ─────────────────────────────────────────────────────────────── words
 
-const symbolOf = (currency: CostEstimate["currency"]) => (currency === "EUR" ? "€" : "$");
+/**
+ * A price as the host's price page writes it: in English "$13", "€4.50" (cents
+ * dropped when `whole`); in another language through Intl ("4,50 $" in Russian).
+ */
+function price(value: number, currency: CostEstimate["currency"], whole: boolean): string {
+  const shown = whole ? Math.round(value) : value;
+  if (inEnglish()) return `${currency === "EUR" ? "€" : "$"}${whole ? String(shown) : shown.toFixed(2)}`;
+  const digits = whole ? 0 : 2;
+  return currentIntl().formatNumber(shown, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
 
 /** "$13", "$4.50": a month's figure as the host's price page writes it, whole from ten up. */
 function monthlyFigure(cost: Pick<CostEstimate, "monthly" | "currency">): string {
-  return `${symbolOf(cost.currency)}${cost.monthly >= 10 ? String(Math.round(cost.monthly)) : cost.monthly.toFixed(2)}`;
+  return price(cost.monthly, cost.currency, cost.monthly >= 10);
 }
 
 /** "$12.69", "€0.00": one line of a cost. */
 export function amount(value: number, currency: CostEstimate["currency"]): string {
-  return `${symbolOf(currency)}${value.toFixed(2)}`;
+  return price(value, currency, false);
 }
 
 /** "23 Nov 2026" from "2026-11-23", in `locale` or else the app's format locale; the day as written, whatever the time zone. */
@@ -299,7 +308,7 @@ export function costHeadline(cost: Pick<CostEstimate, "monthly" | "currency">, {
       /* i18n: The plan's cost in the dialog “Host the editor online”, for a computer that sleeps while nobody uses the
          editor. {low} and {top} are prices with their currency sign (“$2”, “$13”). */
       { id: "p14bdg8g", defaultMessage: "About {low} to {top} a month — it sleeps while nobody is using it" },
-      { low: `${symbolOf(cost.currency)}${Math.max(1, Math.round(low))}`, top },
+      { low: price(Math.max(1, low), cost.currency, true), top },
     );
   }
   return intl.formatMessage(
