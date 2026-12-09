@@ -1,7 +1,9 @@
 # Publishes the six npm packages — galley-cms (the `galley` command),
 # create-galley (`npm create galley@latest`), galleycms (`npx galleycms` alias),
 # and the three standalone kits (@galleycms/astro, @galleycms/adapter-kit,
-# @galleycms/plugin-kit) — with provenance.
+# @galleycms/plugin-kit) — with provenance. galleycms goes last, because npm
+# has refused its name as too similar to galley-cms; the step reports that
+# refusal as a warning (RELEASING.md, step 7).
 #
 #   On a version tag (vX.Y.Z, pushed by hand: RELEASING.md): install, check
 #   the tag against the versions, typecheck, test, pack all six packages, verify
@@ -262,7 +264,7 @@ jobs:
   #   - "latest" already names the new galley-cms, so `npx galley-cms` and `npm install galley-cms` fail too.
   # So galley-cms is published under a tag of its own ("incoming"), which nobody asks for; the step waits
   # until the registry lists the version and its tarball answers; only then does "latest" move to it, and
-  # only then are create-galley, galleycms and the @galleycms/* kits published.
+  # only then are create-galley, the @galleycms/* kits and galleycms published.
   # "incoming" is left where it is: the release's token may add or move a tag and may not remove one
   # (0.4.2: the removal was refused), and the next release moves it to its own version.
   publish:
@@ -315,6 +317,9 @@ jobs:
               echo "$out"
             elif echo "$out" | grep -qi "previously published\|cannot publish over"; then
               echo "$1@$version was already accepted by npm."
+            elif [ "$1" = galleycms ] && echo "$out" | grep -qi "too similar"; then
+              echo "$out"
+              echo "::warning::npm refused the name galleycms as too similar to galley-cms, so galleycms@$version is not on npm; npx galley-cms is not affected. The name needs npm's approval before it can be published. Once npm allows it, run this workflow again from the tag with Dry run off; it publishes only what is still missing."
             else
               echo "$out"
               exit 1
@@ -344,10 +349,10 @@ jobs:
             exit 1
           fi
           publish create-galley create-galley "$tag"
-          publish galleycms galleycms "$tag"
           publish @galleycms/astro galleycms-astro "$tag"
           publish @galleycms/adapter-kit galleycms-adapter-kit "$tag"
           publish @galleycms/plugin-kit galleycms-plugin-kit "$tag"
+          publish galleycms galleycms "$tag"
 
   # Builds and smoke-tests the hosted container image from Dockerfile.
   # On a dry run, "starters" is skipped and this job still builds linux/amd64

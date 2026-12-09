@@ -14,7 +14,7 @@ One version number for the whole project, `MAJOR.MINOR.PATCH`, tagged
 | --- | --- | --- |
 | `galley-cms` — the `galley` command, and what `npx galley-cms` runs | `packages/cli`: the single-file bundle `dist/galley.mjs`, with `web/`, `starters/` and the overlay beside it | npm, by `.github/workflows/release.yml` |
 | `create-galley` — what `npm create galley@latest` runs | `packages/create-galley`: a few lines that hand over to `galley new` from `galley-cms` | npm, by the same workflow |
-| `galleycms` — alias for `galley-cms` (`npx galleycms`) | `packages/galleycms`: forwards every command and option to `galley-cms` | npm, by the same workflow |
+| `galleycms` — alias for `galley-cms` (`npx galleycms`) | `packages/galleycms`: forwards every command and option to `galley-cms` | npm, by the same workflow, once npm allows the name (step 7) |
 | `@galleycms/astro` — the Astro site kit | `packages/astro/dist`, built by `packages/astro/build.mjs` | npm, by the same workflow |
 | `@galleycms/adapter-kit` — adapter types and conformance checks | `packages/adapter-kit/dist`, built by `packages/adapter-kit/build.mjs` | npm, by the same workflow |
 | `@galleycms/plugin-kit` — plugin types, helpers and checks | `packages/plugin-kit/dist`, built by `packages/plugin-kit/build.mjs` | npm, by the same workflow |
@@ -94,8 +94,10 @@ What happens to such a starter:
       `securityContact` and `conductContact` placeholders in that file
       replaced with real addresses (and mentioned in `SECURITY.md` and
       `CODE_OF_CONDUCT.md`).
-- [ ] The npm names `galley-cms`, `create-galley`, `galleycms`, and the
-      `@galleycms` organisation belong to the project's npm account.
+- [ ] The npm names `galley-cms` and `create-galley`, and the `@galleycms`
+      organisation, belong to the project's npm account. `galleycms` waits
+      for npm's approval, because npm refused it as too similar to
+      `galley-cms` (step 7).
 - [ ] **The npm token.** On npmjs.com, signed in as the account that will own
       the packages: *Access Tokens › Generate New Token › Granular Access
       Token*, with **Read and write** permission for `galley-cms`,
@@ -236,17 +238,18 @@ What happens to such a starter:
    ```
    Two workflows start: `desktop.yml` builds the installers, and
    `release.yml` builds, tests, packs, verifies, makes and opens a site from
-   the tarballs, publishes `galley-cms`, `create-galley`, `galleycms`,
-   `@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit` to
+   the tarballs, publishes `galley-cms`, `create-galley`, `@galleycms/astro`,
+   `@galleycms/adapter-kit`, `@galleycms/plugin-kit` and, last, `galleycms` to
    npm with provenance (the exact tarballs it checked, also attached to the
    run), and runs the `docker` job to smoke-test `/healthz` on `linux/amd64`
    and push the multi-arch container image (`linux/amd64`, `linux/arm64`) to
    `ghcr.io/fictiontribe/galley`.
 7. **Check npm**: `npm view galley-cms version`, `npm view create-galley
-   version`, `npm view galleycms version`, `npm view @galleycms/astro version`,
+   version`, `npm view @galleycms/astro version`,
    `npm view @galleycms/adapter-kit version`,
    `npm view @galleycms/plugin-kit version`, and from an empty folder
-   `npm create galley@latest`, `npx galley-cms --version` and
+   `npm create galley@latest` and `npx galley-cms --version`. Once npm
+   allows the alias, also `npm view galleycms version` and
    `npx galleycms --version`.
    The registry accepts `galley-cms` at once and then takes some minutes
    over its tarball before anyone can install it (eight to ten, on 0.4.0,
@@ -254,8 +257,8 @@ What happens to such a starter:
    its own, `incoming`, which nobody asks for; waits until the registry
    lists the version and its tarball answers; then moves `latest` to it
    (`next`, for a release candidate), and only then publishes
-   `create-galley`, `galleycms` and the `@galleycms/*` kits. Without that,
-   `npx galley-cms`, `npx galleycms` and `npm create galley@latest` all fail
+   `create-galley`, the `@galleycms/*` kits and `galleycms`. Without that,
+   `npx galley-cms` and `npm create galley@latest` both fail
    for everyone for as long as the registry takes. On 0.4.2, the first release
    done this way, `latest` stayed on 0.4.1 for the 495 seconds the registry
    took, and moved when the tarball answered.
@@ -280,6 +283,17 @@ What happens to such a starter:
      `galley-cms`'s dist-tag alone once `create-galley` at that version is on
      npm (so a run from an older release's tag can't bring `latest` back to
      it), and publishes only any packages not yet listed for that version.
+
+   **The `galleycms` alias.** On 0.5.1 npm refused the name: `403 Forbidden
+   … Package name too similar to existing package galley-cms`. That run
+   stopped there, before the kits. The workflow now publishes the kits
+   first and `galleycms` last, and reports that refusal as a warning, so
+   the run still passes. The name needs npm's approval before it can be
+   published. Once npm allows it, run the workflow again from the latest
+   tag with *Dry run* off; it publishes only what is still missing. Any
+   other refusal still fails the run. Until then the docs say the alias
+   isn't on npm and point to `npx galley-cms`. When the alias and the kits
+   are on npm, `git grep -n -i "not on npm yet"` finds those notes.
 
    To finish wholly by hand instead: `npm dist-tag add galley-cms@X.Y.Z
    latest`, then publish the remaining tarballs the run attached.
@@ -322,15 +336,14 @@ not edited.
   ```sh
   npm dist-tag add galley-cms@<last good> latest
   npm dist-tag add create-galley@<last good> latest
-  npm dist-tag add galleycms@<last good> latest
   npm deprecate galley-cms@<bad> "Broken: use <last good> or later"
   npm deprecate create-galley@<bad> "Broken: use <last good> or later"
-  npm deprecate galleycms@<bad> "Broken: use <last good> or later"
   ```
-  `npm create galley@latest`, `npx galley-cms` and `npx galleycms` then fetch
-  the good one again; anyone who asks for the bad version by number is warned.
-  Move and deprecate `@galleycms/astro`, `@galleycms/adapter-kit` and
-  `@galleycms/plugin-kit` the same way if a kit was affected.
+  `npm create galley@latest` and `npx galley-cms` then fetch the good one
+  again; anyone who asks for the bad version by number is warned. Once
+  `galleycms` is on npm, move and deprecate it the same way. Do the same for
+  `@galleycms/astro`, `@galleycms/adapter-kit` and `@galleycms/plugin-kit`
+  if a kit was affected.
 - **Then fix forward**: a patch release (`X.Y.Z+1`) with the fix, which moves
   `latest` on as usual.
 - **Unpublishing** (`npm unpublish galley-cms@<bad>`) is only allowed within
