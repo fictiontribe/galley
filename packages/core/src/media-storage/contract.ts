@@ -81,7 +81,8 @@ export interface MediaCreatedRecord {
 export interface MediaBucketStatus {
   connected: boolean;
   config: MediaStorageConfig | null;
-  store: { id: string; name: string } | null;
+  /** `name` as the store choice shows it; `product` the service's product name for sentences (“Cloudflare R2”), absent when the service isn't one. */
+  store: { id: string; name: string; product?: string } | null;
   keys: { accessKeyId: MediaKeyStatus; secretAccessKey: MediaKeyStatus };
   created: MediaCreatedRecord | null;
   /** The public address is an r2.dev one: rate-limited, for trying out only. */

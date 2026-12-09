@@ -89,7 +89,7 @@ export function createMockMediaStorage(mock: MockBackend) {
       bucket: {
         connected: Boolean(state.config && state.keys.accessKeyId && state.keys.secretAccessKey),
         config: state.config,
-        store: info ? { id: info.id, name: info.name } : null,
+        store: info ? { id: info.id, name: info.name, ...(typeof found?.name === "string" ? { product: found.name } : {}) } : null,
         keys: { accessKeyId: keyStatus(state.keys.accessKeyId), secretAccessKey: keyStatus(state.keys.secretAccessKey) },
         created: state.created,
         ...(state.config && isTrialAddress(state.config.publicUrl) ? { trialAddress: true } : {}),

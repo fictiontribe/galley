@@ -24,7 +24,7 @@ import { levelFor } from "../install/route-access";
 import type { ApiRouteKey } from "../api";
 import { planMove, runMove, type MoveContext, type MoveOutcome, type MoveRun } from "./move";
 import { checkUpload, mediaSubfolder } from "../workspace/media";
-import { createBucketStore } from "./bucket-store";
+import { bucketStoreName, createBucketStore } from "./bucket-store";
 import { inARow, runCheck, settingsFailure, testNameFor } from "./check";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaImagesStatus, MediaMovePlan, MediaMoveRequest, MediaMoveResult, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaStoreLocation, MediaUsage } from "./contract";
 import { createMediaLibrary, type LibraryItem, type MediaLibrary } from "./library";
@@ -329,12 +329,13 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         options.settings?.readSecret("cloudflare", { siteId: site.id }).catch(() => null) ?? Promise.resolve(null),
       ]);
       const connector = config ? connectorFor(config.connector) : null;
+      const service = config ? bucketStoreName(config.connector) : null;
 
       return {
         bucket: {
           connected: Boolean(usable && accessKeyId.configured && secretAccessKey.configured),
           config,
-          store: connector ? { id: connector.info.id, name: connector.info.name } : null,
+          store: connector ? { id: connector.info.id, name: connector.info.name, ...(service?.service === "named" ? { product: service.name } : {}) } : null,
           keys: { accessKeyId, secretAccessKey },
           created: await madeRecord(site.id),
           ...(config && isTrialAddress(config.publicUrl) ? { trialAddress: true } : {}),

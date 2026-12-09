@@ -146,7 +146,7 @@ export function MediaDetails({ siteId, item, onDelete }: MediaDetailsProps) {
 function StoredIn({ siteId, item }: { siteId: string; item: MediaItem }) {
   const intl = useIntl();
   const status = useMediaStorage(siteId);
-  const store = status.data?.bucket.store?.name;
+  const store = status.data?.bucket.store?.product;
   const place = item.location === "bucket" && store ? "named" : (item.location ?? "other");
   return (
     <>
