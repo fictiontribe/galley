@@ -53,7 +53,7 @@ function Progress({ jobId, draft, withBrief, onBack }: { jobId: string; draft: B
     const siteId = job.siteId;
     useJobs.getState().dismiss(job.id);
     sessionStorage.removeItem(SAVED);
-    if (job.detail && job.detail !== "The site is ready.") {
+    if (job.reason === "install-failed" && job.detail) {
       notify({
         tone: "warning",
         // i18n: Toast title when a new site was made but one thing went wrong; the body is the server's sentence about it.

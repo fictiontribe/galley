@@ -1499,7 +1499,12 @@ export interface Job {
   url?: string;
   /** Technical detail behind an error, e.g. the last lines of a failed build. Never secrets. */
   output?: string;
-  /** Why a failed job failed, for code to act on (its error's `reason`, as GalleyErrorShape has it). Never shown. */
+  /**
+   * Why a failed job failed, for code to act on (its error's `reason`, as
+   * GalleyErrorShape has it); on a job that finished anyway, what went wrong
+   * on the way ("install-failed": a site created whose dependencies didn't
+   * install). Never shown.
+   */
   reason?: string;
   /** A deploy job's aim: a preview link, or the live site. */
   intent?: "preview" | "production";

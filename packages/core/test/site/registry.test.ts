@@ -324,6 +324,8 @@ describe("starters and new sites", () => {
 
     expect(done.state).toBe("done");
     expect(done.detail).toMatch(/installing its dependencies didn't work/);
+    // The web decides the warning by this code, in any language.
+    expect(done.reason).toBe("install-failed");
     expect(await registry.get(done.siteId!)).not.toBeNull();
   });
 
