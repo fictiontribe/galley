@@ -19,8 +19,10 @@ import { datedFolder, extensionOf, fileNameFor, mediaFor, originalCandidates, SA
 import { netlifySnippet } from "./redirects";
 import { buildReport, type MediaTally, type Outcome } from "./report";
 import { createFetcher } from "./source/http";
+import { itemNote } from "./speech";
 import type { ImportPlan, ImportReport, PlannedItem, RunOptions, WordPressSite } from "./types";
-import { say } from "@galley/core";
+import { englishOf, GalleyError, say, type Said } from "@galley/core";
+import { speak } from "@galley/core/messages";
 
 const DEFAULT_MAX_FILE = 25 * 1024 * 1024;
 const DEFAULT_MAX_TOTAL = 1024 * 1024 * 1024;
@@ -52,11 +54,24 @@ function setPath(data: Record<string, JsonValue>, path: string, value: JsonValue
 }
 
 /** In Markdown: the new address for every saved file; a visible-in-Proof note where an image couldn't come across. */
-function rewriteBody(body: string, saved: Map<string, string>, failed: Map<string, string>): string {
+/** Why a file didn't come across, as a clause: in the language of whoever runs the import, and in English for the marker left in the site's text. */
+interface Missed {
+  said: string;
+  english: string;
+}
+
+// i18n: Why a file of the WordPress site didn't come across, as a clause in lower case (other notes put it in brackets), when nothing more is known.
+const NOT_DOWNLOADED = say({ id: "dtq7jca7", defaultMessage: "it couldn't be downloaded" });
+
+function missed(clause: Said): Missed {
+  return { said: speak(clause), english: englishOf(clause) };
+}
+
+function rewriteBody(body: string, saved: Map<string, string>, failed: Map<string, Missed>): string {
   let text = body;
 
   for (const [from, to] of [...saved.entries()].sort((a, b) => b[0].length - a[0].length)) text = text.split(from).join(to);
-  for (const [url, reason] of failed) {
+  for (const [url, { english: reason }] of failed) {
     const image = new RegExp(`!\\[([^\\]]*)\\]\\(<?${escapeRegExp(url)}>?(?:\\s+"[^"]*")?\\)`, "g");
 
     text = text.replace(image, (_match, alt: string) => `<!-- An image${alt ? ` (“${alt.replace(/--/g, "–")}”)` : ""} couldn't be brought across: ${reason.replace(/--/g, "–")} It was at ${url} -->`);
@@ -96,22 +111,38 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
     const collection = model.collections.find((candidate) => candidate.id === item.collection);
 
     if (!collection) {
-      decisions.push({ item, action: "skip", path: item.path, reason: `The site no longer has a “${item.collection}” collection.` });
+      // i18n: Why one WordPress item wasn't imported. {collection} is the id of a collection of this site (a kind of content, such as blog).
+      const reason = say({ id: "iu9nipvy", defaultMessage: "The site no longer has a “{collection}” collection." }, { collection: item.collection });
+
+      decisions.push({ item, action: "skip", path: item.path, reason: speak(reason) });
       continue;
     }
     if (record) {
       const existing = await site.readEntry(record.path).catch(() => null);
 
-      if (!existing) decisions.push({ item, action: "skip", path: record.path, reason: "It was imported before and has since been deleted here, so it wasn't imported again." });
-      else if (record.hash === item.hash) decisions.push({ item, action: "unchanged", path: record.path });
-      else if (existing.hash !== record.entryHash) decisions.push({ item, action: "skip", path: record.path, reason: "It changed on WordPress since the last import, but it has also been edited here, so it was left as it is." });
+      if (!existing) {
+        // i18n: Why one WordPress item wasn't imported again.
+        const reason = say({ id: "rr9f8tmj", defaultMessage: "It was imported before and has since been deleted here, so it wasn't imported again." });
+
+        decisions.push({ item, action: "skip", path: record.path, reason: speak(reason) });
+      } else if (record.hash === item.hash) decisions.push({ item, action: "unchanged", path: record.path });
+      else if (existing.hash !== record.entryHash) {
+        // i18n: Why one WordPress item wasn't updated by the import.
+        const reason = say({ id: "r7qig8en", defaultMessage: "It changed on WordPress since the last import, but it has also been edited here, so it was left as it is." });
+
+        decisions.push({ item, action: "skip", path: record.path, reason: speak(reason) });
+      }
       else decisions.push({ item, action: "update", path: record.path, baseHash: existing.hash });
       continue;
     }
     const existing = await site.readEntry(item.path).catch(() => null);
 
     if (existing) {
-      decisions.push({ item, action: "skip", path: item.path, reason: `A ${collection.singular} already lives at ${item.newUrl ?? item.path}. It was kept; rename or delete it and run the import again to bring this one in.` });
+      /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as post);
+         {where} is the address or file path already taken. */
+      const reason = say({ id: "n8wki5zm", defaultMessage: "A {singular} already lives at {where}. It was kept; rename or delete it and run the import again to bring this one in." }, { singular: collection.singular, where: item.newUrl ?? item.path });
+
+      decisions.push({ item, action: "skip", path: item.path, reason: speak(reason) });
       continue;
     }
     decisions.push({ item, action: "create", path: item.path });
@@ -130,7 +161,7 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
   }
   for (const ref of plan.library) if (!users.has(ref.url)) (users.set(ref.url, []), wanted.push({ url: ref.url, role: ref.role }));
   const saved = new Map<string, string>();
-  const failed = new Map<string, string>();
+  const failed = new Map<string, Missed>();
   const tally: MediaTally = { saved: 0, reused: 0, failed: [], skipped: [], planned: wanted.length };
   const existingMedia = new Set((await site.listMedia()).map((item) => item.path));
   const byHash = new Map(Object.values(manifest.media).map((entry) => [entry.sha256, entry]));
@@ -148,7 +179,8 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
   // saveMedia picks collision-free names; run saves one at a time so two downloads never race for a name.
   let saving: Promise<unknown> = Promise.resolve();
 
-  type Fetched = { kind: "saved"; entry: { path: string; url: string; sha256: string }; fresh: boolean } | { kind: "failed" | "skipped"; reason: string; shown: string };
+  /** `reason`: why it didn't come across, a clause; `shown`: the same as the report's sentence. */
+  type Fetched = { kind: "saved"; entry: { path: string; url: string; sha256: string }; fresh: boolean } | { kind: "failed" | "skipped"; reason: Missed; shown: string };
   /** Downloads are shared by original: a thumbnail and its full-size file are fetched and saved once. */
   const inflight = new Map<string, Promise<Fetched>>();
 
@@ -164,22 +196,46 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
       from = candidate;
       if (result && (result.bytes || result.tooLarge)) break;
     }
-    if (!result || (!result.bytes && !result.tooLarge)) {
-      const reason = result ? `the old site answered ${result.status}` : "the old site didn't answer";
+    if (!result) {
+      // i18n: Why a file of the WordPress site didn't come across, as a clause in lower case (other notes put it in brackets).
+      const reason = say({ id: "wbx0zgsq", defaultMessage: "the old site didn't answer" });
+      // i18n: In the WordPress import's report, beside the address of a file that didn't come across.
+      const shown = say({ id: "qghfomsz", defaultMessage: "Couldn't download it — the old site didn't answer." });
 
-      return { kind: "failed", reason, shown: `Couldn't download it — ${reason}.` };
+      return { kind: "failed", reason: missed(reason), shown: speak(shown) };
+    }
+    if (!result.bytes && !result.tooLarge) {
+      const status = String(result.status);
+      /* i18n: Why a file of the WordPress site didn't come across, as a clause in lower case (other notes put it in
+         brackets). {status} is the HTTP status code the old site answered with, such as 404. */
+      const reason = say({ id: "nyea4ers", defaultMessage: "the old site answered {status}" }, { status });
+      /* i18n: In the WordPress import's report, beside the address of a file that didn't come across. {status} is the HTTP
+         status code the old site answered with, such as 404. */
+      const shown = say({ id: "c5bqkdl5", defaultMessage: "Couldn't download it — the old site answered {status}." }, { status });
+
+      return { kind: "failed", reason: missed(reason), shown: speak(shown) };
     }
     if (result.tooLarge) {
-      const reason = `it's larger than ${Math.round(maxFile / 1024 / 1024)} MB, the most one file may be`;
+      const megabytes = Math.round(maxFile / 1024 / 1024);
+      // i18n: Why a file of the WordPress site wasn't downloaded, as a clause in lower case (it is put in brackets in other notes). {megabytes} is a number.
+      const reason = say({ id: "gb48mm5e", defaultMessage: "it's larger than {megabytes} MB, the most one file may be" }, { megabytes });
+      // i18n: In the WordPress import's report, beside the address of a file that wasn't downloaded. {megabytes} is a number.
+      const shown = say({ id: "v8unedam", defaultMessage: "Not downloaded: it's larger than {megabytes} MB, the most one file may be." }, { megabytes });
 
-      return { kind: "skipped", reason, shown: `Not downloaded: ${reason}.` };
+      return { kind: "skipped", reason: missed(reason), shown: speak(shown) };
     }
     const bytes = result.bytes!;
 
     if (total + bytes.length > maxTotal) {
-      const reason = `the import reached its media limit (${Math.round(maxTotal / 1024 / 1024)} MB); raise it with --max-total-mb to bring the rest`;
+      const megabytes = Math.round(maxTotal / 1024 / 1024);
+      /* i18n: Why a file of the WordPress site wasn't downloaded, as a clause in lower case (it is put in brackets in other
+         notes). {megabytes} is a number; --max-total-mb is a command-line option: keep it as written. */
+      const reason = say({ id: "sfl0o1rg", defaultMessage: "the import reached its media limit ({megabytes} MB); raise it with --max-total-mb to bring the rest" }, { megabytes });
+      /* i18n: In the WordPress import's report, beside the address of a file that wasn't downloaded. {megabytes} is a number;
+         --max-total-mb is a command-line option: keep it as written. */
+      const shown = say({ id: "h4m595gx", defaultMessage: "Not downloaded: the import reached its media limit ({megabytes} MB); raise it with --max-total-mb to bring the rest." }, { megabytes });
 
-      return { kind: "skipped", reason, shown: `Not downloaded: ${reason}.` };
+      return { kind: "skipped", reason: missed(reason), shown: speak(shown) };
     }
     total += bytes.length;
     const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -203,9 +259,12 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
     try {
       return await write;
     } catch (error) {
-      const reason = error instanceof Error ? error.message.replace(/\.$/, "") : String(error);
+      // The site's own refusal, said whole in the report and as a clause (its full stop dropped) inside the notes.
+      const sentence = error instanceof GalleyError ? speak(error.said) : error instanceof Error ? error.message : String(error);
+      const english = error instanceof Error ? error.message : String(error);
+      const reason = { said: sentence.replace(/[.。]$/, ""), english: english.replace(/\.$/, "") };
 
-      return { kind: "failed", reason, shown: `${reason}.` };
+      return { kind: "failed", reason, shown: /[.。]$/.test(sentence) ? sentence : `${sentence}.` };
     }
   };
 
@@ -222,7 +281,11 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
     const ext = extensionOf(candidates[0]!) || extensionOf(url);
 
     if (ext && !SAVABLE.has(ext)) {
-      tally.skipped.push({ url, reason: `.${ext} files can't be added to this site's media library (it takes images, PDFs and MP4 video), so the link still points at the old site. Move the file somewhere permanent before the old site goes away.` });
+      /* i18n: In the WordPress import's report, beside the address of a file left on the old site. {extension} is a file
+         extension such as pdf or zip; keep the dot before it. */
+      const reason = say({ id: "e1uh2d9p", defaultMessage: ".{extension} files can't be added to this site's media library (it takes images, PDFs and MP4 video), so the link still points at the old site. Move the file somewhere permanent before the old site goes away." }, { extension: ext });
+
+      tally.skipped.push({ url, reason: speak(reason) });
       return;
     }
     if (dryRun) return;
@@ -291,17 +354,34 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
 
       if (chosen) {
         setPath(data, field.field, saved.get(chosen)!);
-        if (chosen !== field.candidates[0]) notes.push("Its featured image couldn't be downloaded, so the first image in the text is used instead.");
+        if (chosen !== field.candidates[0]) {
+          // i18n: A note on one imported item, in the WordPress import's report, and the heading over every item it applies to.
+          notes.push(itemNote("featured-from-text", say({ id: "maz56tvj", defaultMessage: "Its featured image couldn't be downloaded, so the first image in the text is used instead." })));
+        }
       } else if (!dryRun) {
         if (field.required) {
           const collection = model.collections.find((c) => c.id === item.collection);
 
-          held = `Its featured image couldn't be brought across (${failed.get(field.candidates[0]!) ?? "it couldn't be downloaded"}), and every ${collection?.singular ?? "entry"} in ${collection?.label ?? "this collection"} needs one.`;
+          const reason = failed.get(field.candidates[0]!)?.said ?? speak(NOT_DOWNLOADED);
+
+          if (collection) {
+            /* i18n: Why one WordPress item wasn't imported. {reason} is why its image didn't come across, a clause; {singular}
+               is what one entry of the collection is called (such as post); {collection} is the collection's name. */
+            const said = say({ id: "nf5frm6c", defaultMessage: "Its featured image couldn't be brought across ({reason}), and every {singular} in {collection} needs one." }, { reason, singular: collection.singular, collection: collection.label });
+
+            held = speak(said);
+          } else {
+            // i18n: Why one WordPress item wasn't imported. {reason} is why its image didn't come across, a clause.
+            const said = say({ id: "w27il85k", defaultMessage: "Its featured image couldn't be brought across ({reason}), and every entry in this collection needs one." }, { reason });
+
+            held = speak(said);
+          }
         }
         else {
           setPath(data, field.field, undefined);
           if (field.altField) setPath(data, field.altField, undefined);
-          notes.push("Its featured image couldn't be downloaded, so it has none here.");
+          // i18n: A note on one imported item, in the WordPress import's report, and the heading over every item it applies to.
+          notes.push(itemNote("featured-none", say({ id: "kb5o3kak", defaultMessage: "Its featured image couldn't be downloaded, so it has none here." })));
         }
       }
     }
@@ -310,7 +390,9 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
       continue;
     }
     for (const [url, reason] of failed) {
-      if (item.media.some((ref) => ref.url === url && ref.role === "body")) notes.push(`An image couldn't be brought across (${reason}); its place is marked in the text.`);
+      if (!item.media.some((ref) => ref.url === url && ref.role === "body")) continue;
+      // i18n: A note on one imported item, in the WordPress import's report. {reason} is why the image didn't come across, a clause.
+      notes.push(itemNote("image-failed", say({ id: "kfnzrnw3", defaultMessage: "An image couldn't be brought across ({reason}); its place is marked in the text." }, { reason: reason.said })));
     }
     const body = rewriteBody(item.body, saved, failed);
 
@@ -333,14 +415,20 @@ export async function runImport(site: SiteService, wp: WordPressSite, plan: Impo
         if (item.body || body) ops.push({ op: "body", value: body });
         const result = await site.updateEntry(decision.path, ops, { origin: "user", ...(decision.baseHash ? { baseHash: decision.baseHash } : {}) });
 
-        for (const refusal of result.refused) notes.push(`One change wasn't made: ${refusal.reason}`);
+        for (const refusal of result.refused) {
+          // i18n: A note on one item the WordPress import updated. {reason} is why the site refused the change, a sentence.
+          notes.push(itemNote("change-refused", say({ id: "j4tbslsb", defaultMessage: "One change wasn't made: {reason}" }, { reason: refusal.reason })));
+        }
         manifest.items[key] = { path: result.entry.path, hash: item.hash, entryHash: result.entry.hash };
         outcomes.push({ item, action: "updated", path: result.entry.path, notes });
       }
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
+      const reason = error instanceof GalleyError ? error.said : error instanceof Error ? error.message : String(error);
 
-      outcomes.push({ item, action: "skipped", path: decision.path, reason: `It couldn't be saved: ${reason}`, notes });
+      // i18n: Why one WordPress item wasn't imported. {reason} is why it couldn't be saved, a sentence.
+      const said = say({ id: "fav4ijiq", defaultMessage: "It couldn't be saved: {reason}" }, { reason });
+
+      outcomes.push({ item, action: "skipped", path: decision.path, reason: speak(said), notes });
     }
     const kind = item.kind === "page" ? "pages" : "posts";
 

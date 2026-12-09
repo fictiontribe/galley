@@ -2614,11 +2614,43 @@ export interface ImportStep {
   total?: number;
 }
 
+/**
+ * What a note on one imported item is about, for code to group and decide by
+ * (never by its words): a note the importer made on the item, or the kind of
+ * row in a "needs a look" group (a feature's page, a shortcode, a file, a link).
+ */
+export type ImportNoteCode =
+  | "untitled"
+  | "description-written"
+  | "image-from-text"
+  | "author-credited"
+  | "author-left-empty"
+  | "categories-not-choices"
+  | "default-image"
+  | "draft"
+  | "canonical-kept"
+  | "noindex-lost"
+  | "dynamic-blocks"
+  | "reusable-block"
+  | "builder-modules"
+  | "comments"
+  | "builder-as-text"
+  | "featured-from-text"
+  | "featured-none"
+  | "image-failed"
+  | "change-refused"
+  | "feature"
+  | "shortcode"
+  | "media"
+  | "link";
+
 export interface ImportReportItem {
   title: string;
   /** The entry, when it is in the site. */
   path?: string;
   note: string;
+  /** What the note is about. Absent on reports kept from before it. */
+  code?: ImportNoteCode;
 }
 
 /** The import as it ended: what arrived, what needs a look, redirects, SEO and what to do next. */

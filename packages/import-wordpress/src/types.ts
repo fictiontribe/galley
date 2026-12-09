@@ -6,7 +6,7 @@
  * writing, reporting — works on that one shape, so neither source has code
  * paths of its own past `source/`.
  */
-import type { JsonValue } from "@galley/core/types";
+import type { ImportNoteCode, JsonValue } from "@galley/core/types";
 
 // ─────────────────────────────────────────────────────────────── source model
 
@@ -288,16 +288,16 @@ export interface PlannedItem {
   /** Field keys holding a media URL to swap, and where to fall back to when the download fails. */
   imageFields: Array<{ field: string; candidates: string[]; required: boolean; altField?: string }>;
   media: MediaRef[];
-  /** Fields filled from something other than their natural source, in words ("description from the opening paragraph"). */
-  derived: string[];
+  /** Fields filled from something other than their natural source ("Description was written from the opening paragraph"). */
+  derived: ItemNote[];
   /** Hash of everything planned for this item — the import record compares it on the next run. */
   hash: string;
   embeds: number;
   shortcodes: string[];
   builder?: BuilderName;
   outline?: PageOutline;
-  /** Things a person should look at, in plain words. */
-  notes: string[];
+  /** Things a person should look at. */
+  notes: ItemNote[];
   /** Links to the old site that point at something not imported. */
   externalLinks: string[];
   /** What happened to the SEO plugin's details. */
@@ -332,8 +332,27 @@ export interface ImportPlan {
   rebuilds: RebuildBrief[];
   /** Content types the source has that were not asked for. */
   offeredTypes: Array<{ slug: string; name: string; count?: number }>;
-  notImported: Array<{ what: string; why: string }>;
+  notImported: LeftBehind[];
   features: FeatureNote[];
+}
+
+/**
+ * A note on one item: what it is about, for the report to group by and the
+ * app to decide by, and its words, said when the note was made (in the
+ * language of whoever runs the import; English on the command line).
+ */
+export interface ItemNote {
+  code: ImportNoteCode;
+  text: string;
+  /** The words as a heading over every item it applies to, where that isn't `text` without its full stop. */
+  heading?: string;
+}
+
+/** Something deliberately not imported, and why. `feature`: the site-wide feature it is, when the plan also names it there. */
+export interface LeftBehind {
+  what: string;
+  why: string;
+  feature?: FeatureNote["feature"];
 }
 
 export interface Redirect {
@@ -416,7 +435,7 @@ export interface ReportItem {
   newUrl: string | null;
   path?: string;
   reason?: string;
-  notes: string[];
+  notes: ItemNote[];
 }
 
 export interface ImportReport {
@@ -438,10 +457,10 @@ export interface ImportReport {
     media: Array<{ url: string; reason: string; items: string[] }>;
     links: Array<{ url: string; items: string[] }>;
     features: FeatureNote[];
-    notes: Array<{ title: string; note: string }>;
+    notes: Array<{ title: string } & ItemNote>;
     questions: PlanQuestion[];
   };
-  notImported: Array<{ what: string; why: string }>;
+  notImported: LeftBehind[];
   offeredTypes: Array<{ slug: string; name: string; count?: number }>;
   seo: { titlesKept: number; titlesNotKept: number; descriptions: number; descriptionsWritten: number; canonicals: number };
   redirects: Redirect[];

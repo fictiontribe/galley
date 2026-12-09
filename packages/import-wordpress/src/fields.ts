@@ -9,6 +9,7 @@
  * most, and a role with no matching field simply isn't filled — the report
  * names what had nowhere to go.
  */
+import { say, type Said } from "@galley/core";
 import type { Collection, Field } from "@galley/core/types";
 
 export type Role =
@@ -150,24 +151,20 @@ export function mapRoles(collection: Collection): RoleMap {
   return map;
 }
 
-export const ROLE_WORDS: Record<Role, string> = {
-  title: "the title",
-  seoTitle: "the SEO title",
-  description: "the SEO description, else the excerpt, else the opening paragraph",
-  seoDescription: "the SEO description",
-  excerpt: "the excerpt",
-  date: "the publication date",
-  updated: "the date it was last changed",
-  author: "the author",
-  tags: "the tags",
-  categories: "the categories",
-  image: "the featured image",
-  imageAlt: "the featured image's alt text",
-  draft: "whether it was published",
-  canonical: "the canonical address set in the SEO plugin",
-  noindex: "the SEO plugin's “hide from search engines” setting",
-  slug: "the slug",
-};
+/** Where a field gets its value, in words: the phrase after “from” in the import's plan. */
+export function roleWords(role: Role): Said {
+  /* i18n: The WordPress import's plan, after “from”: the WordPress detail a field of this site gets its value from. A noun
+     phrase. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is
+     WordPress's short summary; “hide from search engines” is the SEO plugin's setting. */
+  return say(
+    {
+      id: "jh3hw4tu",
+      defaultMessage:
+        "{role, select, title {the title} seoTitle {the SEO title} description {the SEO description, else the excerpt, else the opening paragraph} seoDescription {the SEO description} excerpt {the excerpt} date {the publication date} updated {the date it was last changed} author {the author} tags {the tags} categories {the categories} image {the featured image} imageAlt {the featured image's alt text} draft {whether it was published} canonical {the canonical address set in the SEO plugin} noindex {the SEO plugin's “hide from search engines” setting} other {the slug}}",
+    },
+    { role }
+  );
+}
 
 /** Required top-level fields the roles don't cover. */
 export function uncoveredRequired(collection: Collection, roles: RoleMap, contentField: string | null): Field[] {
