@@ -157,13 +157,18 @@ describe("Cloudflare: use your own domain", { timeout: 90_000 }, () => {
 
     cf!.domains.push(
       { id: "dom-named", hostname: "shop.example.com", service: "storefront", zone_id: "z", zone_name: "example.com" },
-      { id: "dom-unnamed", hostname: "blog.example.com", zone_id: "z", zone_name: "example.com" }
+      { id: "dom-unnamed", hostname: "blog.example.com", zone_id: "z", zone_name: "example.com" },
+      { id: "dom-blank", hostname: "news.example.com", service: "", zone_id: "z", zone_name: "example.com" }
     );
     expect((await deploy.planDomain(site, "shop.example.com")).summary).toBe(
       "shop.example.com already shows another Worker in this account (“storefront”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
     );
     expect((await deploy.planDomain(site, "blog.example.com")).summary).toBe(
       "blog.example.com already shows another Worker in this account (“unnamed”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
+    // A name Cloudflare sends, even an empty one, is said as sent (main's `service ?? "unnamed"`).
+    expect((await deploy.planDomain(site, "news.example.com")).summary).toBe(
+      "news.example.com already shows another Worker in this account (“”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
     );
   });
 

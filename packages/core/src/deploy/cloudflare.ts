@@ -170,7 +170,7 @@ async function planFor(ctx: DeployContext, { account, project, hostname }: Domai
   if (existing.length > 0) {
     const other = existing[0]!.service;
     // i18n: {hostname} is a web address. A Worker is Cloudflare's name for a site's program there; {worker} is its name.
-    if (other) return domainPlan(hostname, "taken", say({ id: "vzrlgb3z", defaultMessage: "{hostname} already shows another Worker in this account (“{worker}”). Choose another address, or free that one on Cloudflare first. Nothing was changed." }, { hostname, worker: other }));
+    if (typeof other === "string") return domainPlan(hostname, "taken", say({ id: "vzrlgb3z", defaultMessage: "{hostname} already shows another Worker in this account (“{worker}”). Choose another address, or free that one on Cloudflare first. Nothing was changed." }, { hostname, worker: other }));
     // i18n: {hostname} is a web address. A Worker is Cloudflare's name for a site's program there; this one has no name.
     return domainPlan(hostname, "taken", say({ id: "jufsry0e", defaultMessage: "{hostname} already shows another Worker in this account (“unnamed”). Choose another address, or free that one on Cloudflare first. Nothing was changed." }, { hostname }));
   }
