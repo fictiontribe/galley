@@ -460,8 +460,8 @@
     ]
   },
   "ahhbhkgc": {
-    "message": "{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.",
-    "description": "Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megapixels} is a number of megapixels (millions of pixels).",
+    "message": "{service, select, compatible {S3-compatible storage takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} unknown {The storage service takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} other {{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.}}",
+    "description": "Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megapixels} is a number of megapixels (millions of pixels).",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -4302,7 +4302,8 @@
     ]
   },
   "ext873sj": {
-    "message": "{name} refused ({code}).",
+    "message": "{service, select, compatible {S3-compatible storage refused ({code}).} unknown {The storage service refused ({code}).} other {{name} refused ({code}).}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {code} is the service's own error code, such as AccessDenied.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -5400,7 +5401,8 @@
     ]
   },
   "g9455sen": {
-    "message": "{name} is busy or had a problem on its side. Try again in a minute.",
+    "message": "{service, select, compatible {S3-compatible storage is busy or had a problem on its side. Try again in a minute.} unknown {The storage service is busy or had a problem on its side. Try again in a minute.} other {{name} is busy or had a problem on its side. Try again in a minute.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -7115,8 +7117,8 @@
     ]
   },
   "ihsiydi8": {
-    "message": "{name} couldn't be used: {reason}",
-    "description": "{name} is the storage service, such as Amazon S3. {reason} is the technical reason, in English.",
+    "message": "{service, select, compatible {S3-compatible storage couldn't be used: {reason}} unknown {The storage service couldn't be used: {reason}} other {{name} couldn't be used: {reason}}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is the technical reason, in English.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -7876,8 +7878,8 @@
     ]
   },
   "jeobfmz6": {
-    "message": "The files are still in {store}; remove them there once the pages are published.",
-    "description": "In the summary of a move of media back to the repository. {store} is the store's name, such as Cloudflare R2.",
+    "message": "{service, select, compatible {The files are still in S3-compatible storage; remove them there once the pages are published.} unknown {The files are still in the storage service; remove them there once the pages are published.} other {The files are still in {name}; remove them there once the pages are published.}}",
+    "description": "In the summary of a move of media back to the repository. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -8200,8 +8202,8 @@
     ]
   },
   "juvy18xj": {
-    "message": "{name} couldn't be listed just now, so this shows what was there last time. {reason}",
-    "description": "{name} is the storage service, such as Amazon S3. {reason} is why, a sentence of its own.",
+    "message": "{service, select, compatible {S3-compatible storage couldn't be listed just now, so this shows what was there last time. {reason}} unknown {The storage service couldn't be listed just now, so this shows what was there last time. {reason}} other {{name} couldn't be listed just now, so this shows what was there last time. {reason}}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is why, a sentence of its own.",
     "files": [
       "src/media-storage/service.ts"
     ]
@@ -9242,8 +9244,8 @@
     ]
   },
   "l74xpex1": {
-    "message": "{name} takes files up to {megabytes} MB.",
-    "description": "Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megabytes} is the largest file it takes, in megabytes.",
+    "message": "{service, select, compatible {S3-compatible storage takes files up to {megabytes, number} MB.} unknown {The storage service takes files up to {megabytes, number} MB.} other {{name} takes files up to {megabytes, number} MB.}}",
+    "description": "Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megabytes} is the largest file it takes, in megabytes.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -9395,7 +9397,8 @@
     ]
   },
   "ldbul4og": {
-    "message": "{name}'s addresses can't be changed here.",
+    "message": "{service, select, compatible {Addresses in S3-compatible storage can't be changed here.} unknown {The storage service's addresses can't be changed here.} other {{name}'s addresses can't be changed here.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -9523,8 +9526,8 @@
     ]
   },
   "lhma8p5d": {
-    "message": "{count, plural, =1 {{files} still points at {store}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {store}: a move doesn't change the site's code, so change them by hand.}}",
-    "description": "In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them; {store} is the store's name.",
+    "message": "{service, select, compatible {{count, plural, =1 {{files} still points at S3-compatible storage: a move doesn't change the site's code, so change it by hand.} other {{files} still point at S3-compatible storage: a move doesn't change the site's code, so change them by hand.}}} unknown {{count, plural, =1 {{files} still points at the storage service: a move doesn't change the site's code, so change it by hand.} other {{files} still point at the storage service: a move doesn't change the site's code, so change them by hand.}}} other {{count, plural, =1 {{files} still points at {name}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {name}: a move doesn't change the site's code, so change them by hand.}}}}",
+    "description": "In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -11333,7 +11336,8 @@
     ]
   },
   "nijg85hy": {
-    "message": "{name} had a problem on its side. Try again in a minute.",
+    "message": "{service, select, compatible {S3-compatible storage had a problem on its side. Try again in a minute.} unknown {The storage service had a problem on its side. Try again in a minute.} other {{name} had a problem on its side. Try again in a minute.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -12582,8 +12586,8 @@
     ]
   },
   "p166v6ly": {
-    "message": "A different file is already in {store} as “{name}”, so this one stays in the repository.",
-    "description": "Why one file didn't move to a media store. {store} is the store's name, such as Cloudflare R2; {name} is the name already taken there.",
+    "message": "{service, select, compatible {A different file is already in S3-compatible storage as “{key}”, so this one stays in the repository.} unknown {A different file is already in the storage service as “{key}”, so this one stays in the repository.} other {A different file is already in {name} as “{key}”, so this one stays in the repository.}}",
+    "description": "Why one file didn't move to a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2. {key} is the file name already taken there.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -13289,8 +13293,8 @@
     ]
   },
   "pu7sh39r": {
-    "message": "{copied, plural, one {# file} other {# files}} copied to {where, select, repository {the repository} other {{store}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
-    "description": "The first sentence of the summary of a media move. {where} is repository (the site's own files) or store, and then {store} is the store's name, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are numbers of files, pages and page templates; a part whose number is 0 is left out.",
+    "message": "{copied, plural, one {# file} other {# files}} copied to {service, select, repository {the repository} compatible {S3-compatible storage} unknown {the storage service} other {{name}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
+    "description": "The first sentence of the summary of a media move. {service} says where the files went: repository (the site's own files), compatible (a store that speaks the S3 API), unknown (a service this version doesn't know), or else the store {name} names, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are numbers of files, pages and page templates; a part whose number is 0 is left out.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -16392,8 +16396,8 @@
     ]
   },
   "tuvwu77t": {
-    "message": "{name} takes pictures up to {side, number} pixels on a side.",
-    "description": "Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.",
+    "message": "{service, select, compatible {S3-compatible storage takes pictures up to {side, number} pixels on a side.} unknown {The storage service takes pictures up to {side, number} pixels on a side.} other {{name} takes pictures up to {side, number} pixels on a side.}}",
+    "description": "Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {side} is a number of pixels.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -16471,7 +16475,8 @@
     ]
   },
   "txdw7jhg": {
-    "message": "{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.",
+    "message": "{service, select, compatible {S3-compatible storage doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} unknown {The storage service doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} other {{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -16488,13 +16493,6 @@
     "description": "{siteBase} is the WordPress site's address. “Tools › Export” and “All content” are WordPress's own labels.",
     "files": [
       "../import-wordpress/src/source/rest.ts"
-    ]
-  },
-  "tz3cntfs": {
-    "message": "{service, select, compatible {S3-compatible storage} other {the storage service}}",
-    "description": "The name of the service a site's media bucket is on, inside sentences such as “{name} doesn't know that Access Key ID.”: compatible is any store that speaks the S3 API; other is a service this version doesn't know.",
-    "files": [
-      "src/media-storage/bucket-store.ts"
     ]
   },
   "tzb06w0u": {
@@ -19453,8 +19451,8 @@
     ]
   },
   "y2qybpw1": {
-    "message": "{name} takes only pictures ({types}).",
-    "description": "Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.",
+    "message": "{service, select, compatible {S3-compatible storage takes only pictures ({types}).} unknown {The storage service takes only pictures ({types}).} other {{name} takes only pictures ({types}).}}",
+    "description": "Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -19963,7 +19961,8 @@
     ]
   },
   "ysn7du0w": {
-    "message": "This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.",
+    "message": "{service, select, compatible {This computer's clock is too far off, so S3-compatible storage refuses its requests. Set the clock to update automatically and try again.} unknown {This computer's clock is too far off, so the storage service refuses its requests. Set the clock to update automatically and try again.} other {This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]

@@ -109,8 +109,7 @@ export interface MediaStore {
   readonly location: MediaStoreLocation;
   /** "r2", "s3", "s3-compatible" or "cloudflare-images". */
   readonly connector: string;
-  /** A product's name as it is written ("Cloudflare R2"), or words said in the reader's language ("S3-compatible storage"). */
-  readonly name: string | Said;
+  readonly name: StoreName;
   readonly abilities: MediaStoreAbilities;
   /** The service answers, and the key may at least look (the check's "reach" step). */
   reach(): Promise<void>;
@@ -156,6 +155,19 @@ export interface MediaStore {
   publicProblem?(kind: PublicProblem, url: string): Said;
 }
 
+/**
+ * The service a store is on, as sentences name it: a product by its name
+ * ("Cloudflare R2"), else in words each sentence writes itself: compatible
+ * is any store that speaks the S3 API, unknown a service this version
+ * doesn't know.
+ */
+export type StoreName = { service: "named"; name: string } | { service: "compatible" | "unknown" };
+
+/** A message's values for the service: it selects on {service} (a named product falls to `other`, which says {name}). */
+export function storeNameValues(store: StoreName): { service: StoreName["service"]; name: string } {
+  return store.service === "named" ? store : { service: store.service, name: "" };
+}
+
 /** missing: 404; refused: 401/403; different: other bytes (or not a picture); unreachable: no answer. */
 export type PublicProblem = "missing" | "refused" | "different" | "unreachable";
 
@@ -170,17 +182,17 @@ export interface FileFacts {
 /** Why a store won't take a file, in one sentence; null when it will. */
 export function refusal(store: Pick<MediaStore, "abilities" | "name">, file: FileFacts): Said | null {
   const { accepts } = store.abilities;
-  const name = store.name;
+  const named = storeNameValues(store.name);
 
-  // i18n: Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.
-  if (accepts.types !== "any" && !accepts.types.includes(file.type)) return say({ id: "y2qybpw1", defaultMessage: "{name} takes only pictures ({types})." }, { name, types: orList(accepts.types.map((type) => TYPE_NAMES[type] ?? type)) });
-  // i18n: Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megabytes} is the largest file it takes, in megabytes.
-  if (file.size > accepts.maxBytes) return say({ id: "l74xpex1", defaultMessage: "{name} takes files up to {megabytes} MB." }, { name, megabytes: Math.round((accepts.maxBytes / (1024 * 1024)) * 10) / 10 });
+  /* i18n: Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”. */
+  if (accepts.types !== "any" && !accepts.types.includes(file.type)) return say({ id: "y2qybpw1", defaultMessage: "{service, select, compatible {S3-compatible storage takes only pictures ({types}).} unknown {The storage service takes only pictures ({types}).} other {{name} takes only pictures ({types}).}}" }, { ...named, types: orList(accepts.types.map((type) => TYPE_NAMES[type] ?? type)) });
+  /* i18n: Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megabytes} is the largest file it takes, in megabytes. */
+  if (file.size > accepts.maxBytes) return say({ id: "l74xpex1", defaultMessage: "{service, select, compatible {S3-compatible storage takes files up to {megabytes, number} MB.} unknown {The storage service takes files up to {megabytes, number} MB.} other {{name} takes files up to {megabytes, number} MB.}}" }, { ...named, megabytes: Math.round((accepts.maxBytes / (1024 * 1024)) * 10) / 10 });
   if (file.width && file.height) {
-    // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.
-    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return say({ id: "tuvwu77t", defaultMessage: "{name} takes pictures up to {side, number} pixels on a side." }, { name, side: accepts.maxSide });
-    // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megapixels} is a number of megapixels (millions of pixels).
-    if (accepts.maxPixels && file.width * file.height > accepts.maxPixels) return say({ id: "ahhbhkgc", defaultMessage: "{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}." }, { name, megapixels: Math.round(accepts.maxPixels / 1_000_000) });
+    /* i18n: Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {side} is a number of pixels. */
+    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return say({ id: "tuvwu77t", defaultMessage: "{service, select, compatible {S3-compatible storage takes pictures up to {side, number} pixels on a side.} unknown {The storage service takes pictures up to {side, number} pixels on a side.} other {{name} takes pictures up to {side, number} pixels on a side.}}" }, { ...named, side: accepts.maxSide });
+    /* i18n: Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megapixels} is a number of megapixels (millions of pixels). */
+    if (accepts.maxPixels && file.width * file.height > accepts.maxPixels) return say({ id: "ahhbhkgc", defaultMessage: "{service, select, compatible {S3-compatible storage takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} unknown {The storage service takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} other {{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.}}" }, { ...named, megapixels: Math.round(accepts.maxPixels / 1_000_000) });
   }
   return null;
 }

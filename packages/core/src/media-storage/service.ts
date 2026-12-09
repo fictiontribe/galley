@@ -32,7 +32,7 @@ import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageCon
 import { createMediaKeys, KEY_SHAPES, normalizeMediaKey, scrub, type MediaKeys } from "./keys";
 import { createReadLine } from "./read-line";
 import type { Credentials } from "./sigv4";
-import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, StoreNameTaken, storePath, trimFound, type MediaStore, type StoredItem } from "./store";
+import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, StoreNameTaken, storeNameValues, storePath, trimFound, type MediaStore, type StoredItem } from "./store";
 import { keyUnder } from "./bucket-store";
 import { PRODUCT } from "../brand";
 import { english, mapStrings, say, type Said } from "../messages/said";
@@ -541,8 +541,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         try {
           await relist(site, store);
         } catch (error) {
-          // i18n: {name} is the storage service, such as Amazon S3. {reason} is why, a sentence of its own.
-          const problem = say({ id: "juvy18xj", defaultMessage: "{name} couldn't be listed just now, so this shows what was there last time. {reason}" }, { name: store.name, reason: scrubbed(saidOf(error, english(error instanceof Error ? error.message : ""))) });
+          // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is why, a sentence of its own.
+          const problem = say({ id: "juvy18xj", defaultMessage: "{service, select, compatible {S3-compatible storage couldn't be listed just now, so this shows what was there last time. {reason}} unknown {The storage service couldn't be listed just now, so this shows what was there last time. {reason}} other {{name} couldn't be listed just now, so this shows what was there last time. {reason}}}" }, { ...storeNameValues(store.name), reason: scrubbed(saidOf(error, english(error instanceof Error ? error.message : ""))) });
 
           problems[store.location] = speak(problem).trim();
         }
@@ -1083,7 +1083,7 @@ function keptIn(store: MediaStore | null, why: Said): Said {
   /* i18n: Shown after an upload, when a file went somewhere other than the first place media goes. {why} says why, in
      a sentence or two; {name} is a media store's name, such as Cloudflare Images. repository is the site's own files;
      bucket is the site's storage bucket. */
-  return say({ id: "ei01hs1v", defaultMessage: "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}" }, { place: store ? store.location : "repository", name: store?.name ?? "", why });
+  return say({ id: "ei01hs1v", defaultMessage: "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}" }, { place: store ? store.location : "repository", name: store ? storeNameValues(store.name).name : "", why });
 }
 
 /** A store's file as the library shows it. */

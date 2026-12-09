@@ -179,7 +179,7 @@ export function createImagesStore(options: ImagesStoreOptions): MediaStore {
   const store: MediaStore = {
     location: "images",
     connector: "cloudflare-images",
-    name: "Cloudflare Images",
+    name: { service: "named", name: "Cloudflare Images" },
     abilities: {
       accepts: { types: IMAGES_TYPES, maxBytes: IMAGES_MAX_BYTES, maxSide: IMAGES_MAX_SIDE, maxPixels: IMAGES_MAX_PIXELS },
       naming: "service",

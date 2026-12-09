@@ -203,7 +203,7 @@ describe("moving media", { timeout: 240_000 }, () => {
   it("tells whoever moves in their language, and keeps what everyone reads in the shared one", async () => {
     const { storage, site, done } = await setUp();
 
-    setCatalogForTests("fr", { p166v6ly: "Un autre fichier est déjà dans {store} sous le nom « {name} », donc celui-ci reste dans le dépôt.", h1e8roh4: "Publiez pour le mettre en ligne.", gxm9azfe: "{first} {rest}" });
+    setCatalogForTests("fr", { p166v6ly: "{service, select, compatible {Un autre fichier est déjà dans le stockage compatible S3 sous le nom « {key} », donc celui-ci reste dans le dépôt.} unknown {Un autre fichier est déjà dans le service de stockage sous le nom « {key} », donc celui-ci reste dans le dépôt.} other {Un autre fichier est déjà dans {name} sous le nom « {key} », donc celui-ci reste dans le dépôt.}}", h1e8roh4: "Publiez pour le mettre en ligne.", gxm9azfe: "{first} {rest}" });
     fake.buckets.get("moves")!.objects.set("lowfield/team/tomas-reyes.webp", { body: Buffer.from("<svg>someone else's</svg>"), contentType: "image/svg+xml", cacheControl: null, metadata: {}, etag: "z", lastModified: new Date() });
     const started = await withLanguage({ language: "fr", installDefault: null }, () => storage.startMove(site, { kind: "move", from: "repository", to: "bucket", keepCopies: true }));
 
