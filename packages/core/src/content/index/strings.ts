@@ -5,7 +5,7 @@
  */
 import type { Collection, FieldPath, JsonValue, SourceLocation } from "../../types";
 import { enumerateBodyBlocks } from "../document/body-blocks";
-import { labelForFieldPath } from "../diff/fields";
+import { labelOfPlace, placeForFieldPath } from "../diff/fields";
 import { DISCRIMINATORS, classifyString } from "../schema/infer";
 import { isObject } from "../util/json";
 import { collapseWhitespace, matchKey } from "../util/text";
@@ -46,7 +46,8 @@ export function fieldStrings(path: string, collection: Collection | null, data: 
 
       if (typeof key === "string" && NON_TEXT_KEYS.has(key)) return;
       if (!hasWords(value) || NON_TEXT_KINDS.has(classifyString(value))) return;
-      const location: SourceLocation = { kind: "field", field: at, label: labelForFieldPath(collection, data, at) };
+      const steps = placeForFieldPath(collection, data, at);
+      const location: SourceLocation = { kind: "field", field: at, label: labelOfPlace(steps), place: steps };
       const place = `${path}#${JSON.stringify(at)}`;
 
       out.push({ path, location, value, key: matchKey(value), order: order++, kind: "field", place });

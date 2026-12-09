@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildContentIndex, buildEntry, detectSite, diffFields, labelForKey, summarizeChange, validateEntry } from "../../src/content/index";
 import type { ValidationContext } from "../../src/content/index";
-import { ASTRO } from "./helpers";
+import { ASTRO, placeOf } from "./helpers";
 
 const model = await detectSite(ASTRO);
 const index = await buildContentIndex(ASTRO, model);
@@ -96,7 +96,7 @@ describe("diffFields", () => {
   it("reads an inserted section as one added section, not a cascade of changes", () => {
     const after = { ...before, sections: [before.sections[0]!, { type: "cta", label: "Go" }, before.sections[1]!] };
 
-    expect(diffFields(pages, before, after)).toEqual([{ field: ["sections", 1], label: "Sections › 2 (CTA)", kind: "added", after: { type: "cta", label: "Go" } }]);
+    expect(diffFields(pages, before, after)).toEqual([{ field: ["sections", 1], label: "Sections › 2 (CTA)", place: placeOf("Sections › 2 (CTA)"), kind: "added", after: { type: "cta", label: "Go" } }]);
   });
 
   it("reports added and removed keys, and whole-file additions", () => {
@@ -106,13 +106,13 @@ describe("diffFields", () => {
       ["Description", "added"],
       ["Tags", "removed"],
     ]);
-    expect(diffFields(null, null, { metaTitle: "x" })).toEqual([{ field: ["metaTitle"], label: "Meta title", kind: "added", after: "x" }]);
+    expect(diffFields(null, null, { metaTitle: "x" })).toEqual([{ field: ["metaTitle"], label: "Meta title", place: placeOf("Meta title"), kind: "added", after: "x" }]);
     expect(diffFields(pages, before, structuredClone(before))).toEqual([]);
   });
 });
 
 describe("summarizeChange", () => {
-  const change = (label: string, kind: "added" | "removed" | "changed" = "changed") => ({ field: [label], label, kind });
+  const change = (label: string, kind: "added" | "removed" | "changed" = "changed") => ({ field: [label], label, place: placeOf(label), kind });
 
   it("says what changed in one plain sentence", () => {
     expect(summarizeChange({ status: "modified", fieldChanges: [change("Hero › Heading"), change("Title"), change("Tags")], bodyChanged: false })).toBe("Changed the heading and 2 other fields.");
