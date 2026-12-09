@@ -11,7 +11,7 @@
 import { useCallback } from "react";
 import type { ApiRouteKey } from "@galley/core/api";
 import type { MetaInfo } from "@galley/core/types";
-import { ACCOUNT_ROLES, ROLE_NAMES, roleMay, type AccessLevel, type AccountRole, type AccountSession } from "@galley/core/install/accounts";
+import { ROLE_NAMES, roleMay, type AccessLevel, type AccountRole, type AccountSession } from "@galley/core/install/accounts";
 import { BUILD_MODE_LEVEL, SITE_SETTINGS_LEVEL, roleMayCall } from "@galley/core/install/route-access";
 import { useMeta } from "./stores/meta";
 
@@ -57,45 +57,6 @@ export function useMayBuild(): boolean {
 /** Whether this person may change the site's settings file, by any screen. */
 export function useMaySiteSettings(): boolean {
   return useMayLevel()(SITE_SETTINGS_LEVEL);
-}
-
-/**
- * The roles that have `level`, for a sentence: "an editor or owner", "an
- * owner". Worked out from the roles' levels, so a sentence stays true if
- * the levels change.
- */
-export function whoMay(level: AccessLevel): string {
-  const roles = [...ACCOUNT_ROLES].reverse().filter((role) => roleMay(role, level));
-  if (roles.length === ACCOUNT_ROLES.length) return "anyone signed in";
-  const names = roles.map((role) => ROLE_NAMES[role].toLowerCase());
-  const first = names[0] ?? "";
-  return `${/^[aeiou]/.test(first) ? "an" : "a"} ${names.join(" or ")}`;
-}
-
-/** `whoMay` at the start of a sentence: "An editor or owner". */
-export function whoMayFirst(level: AccessLevel): string {
-  const words = whoMay(level);
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** The one line shown where build-mode work would be offered to someone whose role doesn't include it. */
-export const BUILD_BY_OTHERS = `${whoMayFirst(BUILD_MODE_LEVEL)} can do this.`;
-/** The one line shown where a change to the site's settings would be offered to someone whose role doesn't include it. */
-export const SETTINGS_BY_OTHERS = `${whoMayFirst(SITE_SETTINGS_LEVEL)} of this editor can change this.`;
-
-/**
- * Who makes a change go live, in the words a sentence puts after "until",
- * "when" or "once": "you publish", or "an editor or owner publishes" for
- * someone whose role doesn't include publishing. Decided by what the role may
- * call (the same table the server enforces), never by the role's name.
- */
-export function whoPublishes(mayPublish: boolean): string {
-  return mayPublish ? "you publish" : "an editor or owner publishes";
-}
-
-/** `whoPublishes` for the person signed in now. Local mode and the desktop app: "you publish". */
-export function useWhoPublishes(): string {
-  return whoPublishes(useMay()("POST /api/sites/:siteId/publish"));
 }
 
 /**

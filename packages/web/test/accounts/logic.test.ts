@@ -4,7 +4,7 @@ import { ACCOUNT_ROLES, ROLE_ACCESS, type AccountRole, type AccountSession } fro
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
 import type { ApiRouteKey } from "@galley/core/api";
 import { BUILD_MODE_LEVEL, SITE_SETTINGS_LEVEL } from "@galley/core/install/route-access";
-import { BUILD_BY_OTHERS, SETTINGS_BY_OTHERS, accountOf, mayCall, mayLevel, ROLE_LINES, whoMay, whoMayFirst, whoPublishes } from "../../src/lib/may";
+import { accountOf, mayCall, mayLevel, ROLE_LINES } from "../../src/lib/may";
 import { codeFromHash, completeKind, emailProblem, initials, linkKindAt, loginBody, loginProblem, nameProblem, personLabel, providerRefusal, takeLinkCode, timeLeft } from "../../src/features/accounts/logic";
 
 function meta(role: AccountRole | null, mode: "local" | "hosted" = "hosted"): MetaInfo {
@@ -43,14 +43,6 @@ describe("may this person do that", () => {
     expect(mayCall(meta("contributor", "local"), "POST /api/sites/:siteId/publish")).toBe(true);
   });
 
-  it("says who puts a change live: you, or for a role that doesn't publish, an editor or owner", () => {
-    expect(whoPublishes(true)).toBe("you publish");
-    expect(whoPublishes(false)).toBe("an editor or owner publishes");
-    // Decided by the table, so a role's words follow what it may do.
-    for (const role of ACCOUNT_ROLES) expect(whoPublishes(mayCall(meta(role), "POST /api/sites/:siteId/publish"))).toBe(role === "contributor" ? "an editor or owner publishes" : "you publish");
-    expect(whoPublishes(mayCall(meta(null, "local"), "POST /api/sites/:siteId/publish"))).toBe("you publish");
-  });
-
   it("answers build mode and the site's settings by level, never by role name", () => {
     for (const role of ACCOUNT_ROLES) {
       expect(mayLevel(meta(role), BUILD_MODE_LEVEL)).toBe(ROLE_ACCESS[role].includes(BUILD_MODE_LEVEL));
@@ -63,15 +55,6 @@ describe("may this person do that", () => {
     expect(mayLevel(meta(null, "local"), SITE_SETTINGS_LEVEL)).toBe(true);
     expect(mayLevel(meta("contributor", "local"), BUILD_MODE_LEVEL)).toBe(true);
     expect(mayLevel(null, BUILD_MODE_LEVEL)).toBe(true);
-  });
-
-  it("says who may, from the roles that have the level", () => {
-    expect(whoMay("publish")).toBe("an editor or owner");
-    expect(whoMay("manage")).toBe("an owner");
-    expect(whoMay("edit")).toBe("anyone signed in");
-    expect(whoMayFirst(BUILD_MODE_LEVEL)).toBe("An editor or owner");
-    expect(BUILD_BY_OTHERS).toBe("An editor or owner can do this.");
-    expect(SETTINGS_BY_OTHERS).toBe("An owner of this editor can change this.");
   });
 
   it("has a line for every role, in plain words", () => {
