@@ -56,7 +56,7 @@ ok    Entries survive an edit and its undo, byte for byte
 All 16 checks passed.
 ```
 
-The kit is on npm from 0.5.1; no adapter is yet.
+The kit is not on npm yet, so run it from a clone of Galley, as above. No adapter is on npm yet either.
 
 ## Next
 
