@@ -541,9 +541,9 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
   const grouped = new Map<ImportNoteCode, { title: string; items: ImportReportView["needsLook"][number]["items"] }>();
 
   for (const note of attention.notes) {
-    const group = grouped.get(note.code) ?? { title: (note.heading ?? note.text).replace(/[.。]$/, ""), items: [] };
+    const group = grouped.get(note.code) ?? { title: (note.heading ?? note.note).replace(/[.。]$/, ""), items: [] };
 
-    group.items.push(at(note.title, note.text, note.code));
+    group.items.push(at(note.title, note.note, note.code));
     grouped.set(note.code, group);
   }
   for (const [code, { title, items }] of [...grouped.entries()].sort((a, b) => b[1].items.length - a[1].items.length)) needsLook.push({ id: `note:${code}`, title, items });

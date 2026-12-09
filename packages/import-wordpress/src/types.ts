@@ -436,7 +436,8 @@ export interface ReportItem {
   newUrl: string | null;
   path?: string;
   reason?: string;
-  notes: ItemNote[];
+  /** The notes' words, as `--json` has always printed them. */
+  notes: string[];
 }
 
 export interface ImportReport {
@@ -458,7 +459,8 @@ export interface ImportReport {
     media: Array<{ url: string; reason: string; items: string[] }>;
     links: Array<{ url: string; items: string[] }>;
     features: FeatureNote[];
-    notes: Array<{ title: string } & ItemNote>;
+    /** `note`: the words, the key `--json` has always printed; `code` beside them for scripts to decide by. */
+    notes: Array<{ title: string; note: string; code: ImportNoteCode; heading?: string }>;
     questions: PlanQuestion[];
   };
   notImported: LeftBehind[];
