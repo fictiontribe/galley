@@ -21,7 +21,8 @@
 import { HostingError } from "./errors";
 import { apiRequest, describe, type ApiResponse } from "./http";
 import type { EditorHostContext, EditorHostGap } from "./types";
-import { englishOf, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const NAME = "Cloudflare";
@@ -59,7 +60,16 @@ export const ZONE_LIST_LACK: Lack = {
   where: say({ id: "zfykgae1", defaultMessage: "On Cloudflare, open My Profile › API Tokens, edit the key and add Zone › Zone › Read under Permissions." }),
 };
 
-function dnsLack(zone: string): Lack {
+/** `zone`: the one domain the key can see, or null for all of them ("your domains"). */
+function dnsLack(zone: string | null): Lack {
+  if (zone === null) {
+    return {
+      // i18n: The Cloudflare key can see the person's domains but change the DNS of none. “Zone › DNS › Edit” is a permission's name on Cloudflare's screens: keep it as Cloudflare writes it.
+      what: say({ id: "fu9hn9fl", defaultMessage: "The Cloudflare key can't change the DNS of your domains: it needs Zone › DNS › Edit." }),
+      // i18n: Where to give the Cloudflare key the permission it lacks. “My Profile › API Tokens”, “Zone › DNS › Edit”, “Permissions” and “Zone Resources” are Cloudflare's own words on its screens.
+      where: say({ id: "bdctam7m", defaultMessage: "On Cloudflare, open My Profile › API Tokens, edit the key, add Zone › DNS › Edit under Permissions and include your domains under Zone Resources." }),
+    };
+  }
   return {
     // i18n: {zone} is a domain name, such as example.com.
     what: say({ id: "ee9l1rhi", defaultMessage: "The Cloudflare key can't change the DNS of {zone}: it needs Zone › DNS › Edit." }, { zone }),
@@ -76,12 +86,14 @@ function tunnelLack(account: string): Lack {
   };
 }
 
+/** A lack as a gap, said in the language of the request asking. */
 function gap(lack: Lack, blocking: boolean): EditorHostGap {
-  return { what: englishOf(lack.what), where: englishOf(lack.where), url: TOKENS_PAGE, blocking };
+  return { what: speak(lack.what), where: speak(lack.where), url: TOKENS_PAGE, blocking };
 }
 
 export const zoneListGap = (blocking: boolean): EditorHostGap => gap(ZONE_LIST_LACK, blocking);
-export const dnsGap = (zone: string, blocking: boolean): EditorHostGap => gap(dnsLack(zone), blocking);
+/** `zone`: the one domain the key can see, or null when it sees several. */
+export const dnsGap = (zone: string | null, blocking: boolean): EditorHostGap => gap(dnsLack(zone), blocking);
 export const tunnelGap = (account: string): EditorHostGap => gap(tunnelLack(account), true);
 
 /** A lack as the one sentence an error says. */

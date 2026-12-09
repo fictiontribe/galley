@@ -32,7 +32,7 @@ export { createFlyHost, FLY_API, FLY_DEFAULT_REGION, FLY_REGIONS, flyCost, volum
 export { createGcpHost, GCP_DEFAULT_REGION, GCP_DISK_GB, GCP_FOLDER, GCP_IMAGE, GCP_LABEL, GCP_SIZES, gcpCost, gcpNames, gcpRecipeFiles, gcpStartupScript, regionName } from "./gcp";
 export type { GcpSize } from "./gcp";
 export { GCP_APIS, GCP_PERMISSIONS, GCP_ROLES, normalizeServiceAccountKey, parseServiceAccountKey, serviceAccountKeyHint } from "./gcp-api";
-export { CLOUDFLARE_COST, createCloudflareEditorHost } from "./cloudflare";
+export { cloudflareCost, createCloudflareEditorHost } from "./cloudflare";
 export { CLOUDFLARE_API } from "./cloudflare-api";
 export { createOwnServerHost, ownServerCost } from "./own-server";
 export { recordComment, TAG_KEY } from "./tag";
