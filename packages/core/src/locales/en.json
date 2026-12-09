@@ -900,6 +900,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "b1um5kn0": {
+    "message": "Item",
+    "description": "The label of one item in a data file's list, in the form and in change summaries (“Added an item.”).",
+    "files": [
+      "src/adapters/words.ts"
+    ]
+  },
   "b23ncvn2": {
     "message": "No agent-readable version",
     "description": "Search & AI, Site checks: the title of a finding in the group about AI visibility (check agent-readable-missing). What is wrong, in a few words.",
@@ -6945,6 +6952,13 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "id77ap7i": {
+    "message": "Pages",
+    "description": "The name of a collection of a site's pages, in the sidebar and in Site settings (a Next.js or SvelteKit site's route files written in Markdown).",
+    "files": [
+      "src/adapters/words.ts"
+    ]
+  },
   "idd1zpw8": {
     "message": "This browser is signed in as someone else than when the link was started. Start it again from your account.",
     "files": [
@@ -11643,6 +11657,13 @@
     "description": "Search & AI, beside an AI crawler (GPTBot): what blocking it does, as OpenAI documents it.",
     "files": [
       "src/seo/robots.ts"
+    ]
+  },
+  "nw2hq630": {
+    "message": "Items",
+    "description": "The label of the one field of a data file that holds a list, above its items in the form.",
+    "files": [
+      "src/adapters/words.ts"
     ]
   },
   "nw6p21gd": {
@@ -19179,6 +19200,13 @@
     "message": "That command uses shell features (like &&, | or $VARIABLES), which can't be run directly. Put it in a package.json script and use that instead, for example “npm run dev”.",
     "files": [
       "src/workspace/command.ts"
+    ]
+  },
+  "xpibf5wr": {
+    "message": "page",
+    "description": "One of the site's pages, used inside sentences such as “Added the page “About”.” and “New page”. Lower case in English.",
+    "files": [
+      "src/adapters/words.ts"
     ]
   },
   "xq5l989x": {
