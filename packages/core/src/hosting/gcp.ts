@@ -134,12 +134,16 @@ export function gcpCost(size: GcpSize): CostEstimate {
   };
 }
 
-/** Google's regions with a plain name on its pricing pages (read 2026-11-24): a region's id, with "_" for "-" (an ICU select key can't hold a dash). Any other is shown by its id. */
-export function gcpRegionName(region: string): Said {
+/**
+ * Google's regions with a plain name on its pricing pages (read 2026-11-24): a region's id, with "_" for "-" (an ICU
+ * select key can't hold a dash). Any other is shown by its id. `code` is what the brackets show: the region's id, or a
+ * zone's in it ("Iowa (us-central1-a)").
+ */
+export function gcpRegionName(region: string, code = region): Said {
   return say(
-    // i18n: A Google Cloud region: the place its computers are, then its code in brackets, in the list of places the hosted editor can run and in sentences such as “A fixed address in {region}”. Use the places' usual names in your language; {region} is the region's code, shown as it is.
+    // i18n: A Google Cloud region: the place its computers are, then its code in brackets, in the list of places the hosted editor can run and in sentences such as “A fixed address in {region}”. Use the places' usual names in your language; {region} is the region's code (us-central1), or the code of a zone in it (us-central1-a) where the sentence is about the zone, shown as it is.
     { id: "dqn0cyry", defaultMessage: "{key, select, us_central1 {Iowa ({region})} us_east1 {South Carolina ({region})} us_east4 {Northern Virginia ({region})} us_east5 {Columbus ({region})} us_south1 {Dallas ({region})} us_west1 {Oregon ({region})} us_west2 {Los Angeles ({region})} us_west3 {Salt Lake City ({region})} us_west4 {Las Vegas ({region})} northamerica_northeast1 {Montréal ({region})} northamerica_northeast2 {Toronto ({region})} southamerica_east1 {São Paulo ({region})} europe_west1 {Belgium ({region})} europe_west2 {London ({region})} europe_west3 {Frankfurt ({region})} europe_west4 {Netherlands ({region})} europe_west6 {Zurich ({region})} europe_west8 {Milan ({region})} europe_west9 {Paris ({region})} europe_north1 {Finland ({region})} europe_central2 {Warsaw ({region})} europe_southwest1 {Madrid ({region})} asia_east1 {Taiwan ({region})} asia_east2 {Hong Kong ({region})} asia_northeast1 {Tokyo ({region})} asia_northeast3 {Seoul ({region})} asia_south1 {Mumbai ({region})} asia_southeast1 {Singapore ({region})} australia_southeast1 {Sydney ({region})} me_west1 {Tel Aviv ({region})} africa_south1 {Johannesburg ({region})} other {{region}}}" },
-    { key: region.replace(/-/g, "_"), region },
+    { key: region.replace(/-/g, "_"), region: code },
   );
 }
 
@@ -754,8 +758,8 @@ export function createGcpHost(): EditorHost {
           name: names.machine,
           what: "machine",
           onAccepted: async () => {
-            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} Google's code for where it runs (us-central1-a); {ip} its fixed internet address. Keep {ip}: the app reads the address from this line. */ say({ id: "dt33zmk6", defaultMessage: "{size} in {zone}, at {ip}" }, { size, zone, ip }) });
-            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} Google's code for where it is (us-central1-a). */ say({ id: "gi3drw87", defaultMessage: "{gigabytes} GB in {zone}" }, { gigabytes: GCP_DISK_GB, zone }) });
+            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} where it runs: its region's name with the zone's code, such as “Iowa (us-central1-a)”; {ip} its fixed internet address. Keep {ip}: the app reads the address from this line. */ say({ id: "dt33zmk6", defaultMessage: "{size} in {zone}, at {ip}" }, { size, zone: gcpRegionName(region, zone), ip }) });
+            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} where it is: its region's name with the zone's code, such as “Iowa (us-central1-a)”. */ say({ id: "gi3drw87", defaultMessage: "{gigabytes} GB in {zone}" }, { gigabytes: GCP_DISK_GB, zone: gcpRegionName(region, zone) }) });
           },
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "kjj9qrb6", defaultMessage: "Waiting for the virtual machine to start in {region}…" }, { region: place })), progress: 0.7 });

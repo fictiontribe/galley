@@ -781,6 +781,8 @@ describe("in the person's language", () => {
 
     expect(detailOf(removal, "volume")).toBe("3 GB in lhr");
     expect(removal.resources.find((resource) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor)).toMatchObject({ detail: `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`, namedInDetail: true });
+    // Words kept as written are flagged, so a screen puts the names it knows for their codes (“3 GB in London (UK)”), as main's did; a sentence said is not.
+    expect(removal.resources.filter((resource) => resource.detailAsWritten).map((resource) => resource.kind)).toEqual(["volume", "dns-record"]);
   });
 
   it("says a refusal in the language of the request refused, its English copy in English", async () => {

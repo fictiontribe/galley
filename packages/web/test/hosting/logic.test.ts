@@ -274,6 +274,23 @@ describe("what is created and removed, in plain words", () => {
     expect(resourceWords({ kind: "widget", id: "", name: "w1", detail: "w1", namedInDetail: true })).toEqual({ what: null, name: "w1", detail: null });
   });
 
+  it("puts the names it knows for the codes in a record's words kept as written, as main did, and a zone readably", () => {
+    const places = { accounts: [{ id: "acme", name: "Acme Studio" }], regions: [{ id: "lhr", name: "London (UK)" }, { id: "us-central1", name: "Iowa (us-central1)" }] };
+    const old = (kind: string, detail: string) => resourceWords({ kind, id: "x", name: "n", detail, detailAsWritten: true }, places).detail;
+
+    expect(old("volume", "3 GB in lhr")).toBe("3 GB in London (UK)");
+    expect(old("machine", "1 GB in lhr")).toBe("1 GB in London (UK)");
+    expect(old("app", "In the organization acme")).toBe("In the organization “Acme Studio”");
+    expect(old("subnet", "10.20.0.0/24 in us-central1")).toBe("10.20.0.0/24 in Iowa (us-central1)");
+    expect(old("address", "Reserved in us-central1")).toBe("Reserved in Iowa (us-central1)");
+    // Main read “e2-small in Iowa (us-central1)-a”: the zone is now its region's name holding the zone's code.
+    expect(old("machine", "e2-small in us-central1-a, at 34.120.0.7")).toBe("e2-small in Iowa (us-central1-a), at 34.120.0.7");
+    expect(old("disk", "10 GB in us-central1-a")).toBe("10 GB in Iowa (us-central1-a)");
+    // Without the names, the words as written; a sentence the server said is never rewritten.
+    expect(resourceWords({ kind: "volume", id: "x", name: "n", detail: "3 GB in lhr", detailAsWritten: true }).detail).toBe("3 GB in lhr");
+    expect(resourceWords({ kind: "volume", id: "x", name: "n", detail: "3 GB in lhr" }, places).detail).toBe("3 GB in lhr");
+  });
+
   it("puts Google Cloud's DNS names on Cloudflare too, and names its network, address and disk", () => {
     const made = [
       { kind: "network", id: "global/networks/site-editor-net", name: "site-editor-net", detail: "A network of its own" },

@@ -151,7 +151,12 @@ function namesItself(name: string, detail: string | Said): boolean {
 /** A resource as an answer shows it: its detail said in the request's language, and whether that detail already names it. */
 function answered({ detail, namedInDetail, ...resource }: RecordedResource): HostedResource {
   if (detail === undefined) return resource;
-  return { ...resource, detail: words(detail), ...(namedInDetail || (resource.name && namesItself(resource.name, detail)) ? { namedInDetail: true as const } : {}) };
+  return {
+    ...resource,
+    detail: words(detail),
+    ...(namedInDetail || (resource.name && namesItself(resource.name, detail)) ? { namedInDetail: true as const } : {}),
+    ...(typeof detail === "string" ? { detailAsWritten: true as const } : {}),
+  };
 }
 
 const answeredProblem = ({ message, fix }: PlanProblem): { message: string; fix?: string } => ({ message: words(message), ...(fix === undefined ? {} : { fix: words(fix) }) });

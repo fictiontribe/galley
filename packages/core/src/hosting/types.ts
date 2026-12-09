@@ -155,6 +155,11 @@ export interface HostedResource {
   detail?: string;
   /** The detail already says the name, so a screen needn't show the name beside it. */
   namedInDetail?: true;
+  /**
+   * The detail is words kept as written, not a sentence said: a record's from before details were sentences ("3 GB
+   * in lhr"), or a plugin host's. A screen may put the names it knows for the codes in them, as it always did.
+   */
+  detailAsWritten?: true;
   /** Fly.io's app: the organization it is in, by its short name, for a screen that knows the organization's name to say it. */
   organization?: string;
 }
@@ -167,7 +172,7 @@ export interface HostedResource {
  * words say the name ("An IPv6 address of its own") is marked `namedInDetail`
  * by the host where it is made.
  */
-export interface RecordedResource extends Omit<HostedResource, "detail"> {
+export interface RecordedResource extends Omit<HostedResource, "detail" | "detailAsWritten"> {
   detail?: string | Said;
 }
 

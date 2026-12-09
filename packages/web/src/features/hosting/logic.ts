@@ -502,19 +502,47 @@ export function resourceGroups(resources: HostedResource[], host: { id: string; 
   return groups;
 }
 
-/** Names the person knows for the ids a record keeps: the host's accounts (Fly.io's organizations). */
+/** Names the person knows for the ids a record keeps: the host's accounts (Fly.io's organizations) and its places. */
 export interface KnownNames {
   accounts?: Array<{ id: string; name: string }>;
+  regions?: Array<{ id: string; name: string }>;
+}
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A record's words kept as written, from before details were sentences ("3 GB in lhr", "In the organization acme"),
+ * with the names the person knows put for the codes in them, as the screens always did: a place by its name ("in
+ * London (UK)"), a zone by its region's name holding the zone's code ("in Iowa (us-central1-a)"; left as written when
+ * the name doesn't hold the region's code), and the app's organization by its name.
+ */
+function withKnownNames(detail: string, kind: string, known: KnownNames): string {
+  let words = detail;
+  for (const region of known.regions ?? []) {
+    if (!region.id || !region.name || region.id === region.name) continue;
+    words = words.replace(new RegExp(`\\bin ${escape(region.id)}(-[a-z]+)?(?![\\w-])`, "g"), (whole: string, zone: string | undefined) => {
+      if (!zone) return `in ${region.name}`;
+      return region.name.includes(region.id) ? `in ${region.name.replace(region.id, region.id + zone)}` : whole;
+    });
+  }
+  if (kind === "app") {
+    for (const account of known.accounts ?? []) {
+      if (account.id && account.name && account.id !== account.name) words = words.replace(new RegExp(`(^|\\s)${escape(account.id)}(?=$|[\\s,.;])`), `$1“${account.name}”`);
+    }
+  }
+  return words;
 }
 
 /**
  * One resource as a row: what it is in plain words, then its name (left out
  * when the server says its detail already names it), then the detail as the
  * server said it — or, for Fly.io's app, the organization it is in by its
- * name, when that is known.
+ * name, when that is known. A record's words kept as written get the names
+ * the person knows for the codes in them.
  */
 export function resourceWords(resource: HostedResource, known: KnownNames = {}): { what: string | null; name: string | null; detail: string | null } {
   let detail = resource.detail?.trim() || null;
+  if (detail && resource.detailAsWritten) detail = withKnownNames(detail, resource.kind, known);
   const organization = resource.organization ? known.accounts?.find((account) => account.id === resource.organization)?.name : undefined;
   if (detail && organization && organization !== resource.organization) {
     detail = currentIntl().formatMessage(

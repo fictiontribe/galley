@@ -274,6 +274,17 @@ describe("hosting the editor on Google Cloud", () => {
     expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
   });
 
+  it("names a zone by its region with the zone's code, where main's screens read “in Iowa (us-central1)-a”", async () => {
+    const { hosting, harness } = await rig();
+
+    await finished(hosting, await hosting.create(harness.site, (await hosting.plan(harness.site, request())).id, true));
+    const resources = (await hosting.removal(harness.site)).resources;
+    const ip = gcp!.addresses.get("us-central1/acme-editor-ip")!.address;
+
+    expect(resources.find((resource) => resource.kind === "machine")!.detail).toBe(`e2-small in Iowa (us-central1-a), at ${ip}`);
+    expect(resources.find((resource) => resource.kind === "disk")!.detail).toBe("20 GB in Iowa (us-central1-a)");
+  });
+
   it("the whole life: create, hand over, upgrade, back up, remove exactly what was made and nothing like it", async () => {
     const { hosting, harness, home, env, everything } = await rig();
     // Look-alikes that aren't this install's: a network, an address and a machine with similar names, and a DNS record.
