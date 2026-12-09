@@ -247,15 +247,18 @@ export function quoted(text: string): string {
   return currentIntl().formatMessage({ id: "yva59wop", defaultMessage: "“{text}”" }, { text });
 }
 
+/**
+ * An amount of money in the format locale: "$0.42", "€4.50" ("0,42 $" in Russian). English keeps its "$" and "€" under
+ * every regional form (en-GB alone would write "US$0.42").
+ */
+export function currencyText(value: number, currency: "USD" | "EUR", digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {}): string {
+  return currentIntl().formatNumber(value, { style: "currency", currency, ...(inEnglish() ? { currencyDisplay: "narrowSymbol" } : {}), ...digits });
+}
+
 /** US dollars for usage: "$0.42", "$12.30", "<$0.01" ("12,30 $" in Russian). */
 export function money(value: number | null): string {
   if (value === null) return "—";
-  if (!inEnglish()) {
-    const usd = (amount: number) => currentIntl().formatNumber(amount, { style: "currency", currency: "USD" });
-    return value > 0 && value < 0.01 ? `<${usd(0.01)}` : usd(value);
-  }
-  if (value > 0 && value < 0.01) return "<$0.01";
-  return `$${value.toFixed(2)}`;
+  return value > 0 && value < 0.01 ? `<${currencyText(0.01, "USD")}` : currencyText(value, "USD");
 }
 
 /** What a model's list price is for, as the message below selects on it. */
@@ -291,9 +294,7 @@ export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPr
 
 /** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */
 export function listPrice(value: number): string {
-  const digits = { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 };
-  if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", ...digits });
-  return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
+  return currencyText(value, "USD", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 });
 }
 
 /**
@@ -303,9 +304,7 @@ export function listPrice(value: number): string {
  */
 export function unitPrice(value: number): string {
   const price = Number(value.toPrecision(12));
-  const digits = { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 20 };
-  if (!inEnglish()) return currentIntl().formatNumber(price, { style: "currency", currency: "USD", ...digits });
-  return `$${new Intl.NumberFormat("en-US", digits).format(price)}`;
+  return currencyText(price, "USD", { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 20 });
 }
 
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */

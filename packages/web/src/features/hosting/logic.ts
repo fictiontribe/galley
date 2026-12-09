@@ -19,7 +19,7 @@ import type {
 } from "@galley/core/hosting/types";
 import { checkAddress, checkEditorName, deriveAddresses, MAX_EDITOR_NAME, normalizeAddress, type AddressField, type AddressProblem, type EditorNameProblem } from "@galley/core/hosting/addresses";
 import type { Job, SecretName, SecretStatus } from "@galley/core/types";
-import { dateText, inEnglish, joinWords } from "@/lib/format";
+import { currencyText, dateText, joinWords } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 // ─────────────────────────────────────────────────────────────── steps
@@ -335,15 +335,10 @@ export function displayRepository(remote: string | undefined | null): string | n
 
 // ─────────────────────────────────────────────────────────────── words
 
-/**
- * A price as the host's price page writes it: in English "$13", "€4.50" (cents
- * dropped when `whole`); in another language through Intl ("4,50 $" in Russian).
- */
+/** A price as the host's price page writes it: "$13", "€4.50" (cents dropped when `whole`); "4,50 $" in Russian. */
 function price(value: number, currency: CostEstimate["currency"], whole: boolean): string {
-  const shown = whole ? Math.round(value) : value;
-  if (inEnglish()) return `${currency === "EUR" ? "€" : "$"}${whole ? String(shown) : shown.toFixed(2)}`;
   const digits = whole ? 0 : 2;
-  return currentIntl().formatNumber(shown, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return currencyText(whole ? Math.round(value) : value, currency, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** "$13", "$4.50": a month's figure as the host's price page writes it, whole from ten up. */
