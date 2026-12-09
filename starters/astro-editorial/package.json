@@ -2,7 +2,7 @@
   "name": "galley-astro-editorial",
   "private": true,
   "version": "1.0.0",
-  "description": "A photography-led Astro starter for a fashion label: a campaign home page, lookbooks, a journal with tags, stockists and an atelier page, built from 20 image-first section types, with three looks, real photographs and the shoot brief they were made from, and forms that send to the Galley inbox. Every word is in plain files, ready to edit by hand or with Galley.",
+  "description": "A photography-led Astro starter for a fashion label: a campaign home page, lookbooks, a journal with tags, stockists and an atelier page, built from 20 image-first section types, with three looks, AI-generated photographs and the shoot brief they were made from, and forms that send to the Galley inbox. Every word is in plain files, ready to edit by hand or with Galley.",
   "keywords": [
     "astro",
     "astro-template",
