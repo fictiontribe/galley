@@ -9,13 +9,9 @@ import {
   runBuild,
   scaffoldFromStarter,
 } from "../../src/workspace/index";
-import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { addBareRemote, cleanupAll, makeRepo, sh, tempDir, writeTree } from "./helpers";
 
-afterEach(() => {
-  cleanupAll();
-  setCatalogForTests("fr", null);
-});
+afterEach(() => cleanupAll());
 
 describe("scaffoldFromStarter", () => {
   it("copies the starter without build output or installed packages, names it, and makes the first commit on main", async () => {
@@ -130,17 +126,6 @@ describe("cloneRepository", () => {
     expect(parseCloneProgress("Receiving objects:  50% (5/10)")).toEqual({ detail: "Downloading", progress: 0.45 });
     expect(parseCloneProgress("Resolving deltas: 100% (3/3), done.")).toEqual({ detail: "Unpacking", progress: 0.95 });
     expect(parseCloneProgress("Cloning into 'site'...")).toBeNull();
-  });
-
-  it("says its progress lines in the language of the work, as a first run's job shows them", async () => {
-    setCatalogForTests("fr", { ledd3tae: "Connexion", qsko33xk: "Téléchargement", ens77j8i: "Terminé" });
-    const bare = addBareRemote(makeRepo({ "src/content/a.md": "a\n" }));
-    const progress: string[] = [];
-
-    await withLanguage({ language: "fr", installDefault: null }, () => cloneRepository({ url: `file://${bare}`, directory: join(tempDir("ws-clone-"), "site") }, (detail) => progress.push(detail)));
-    expect([progress[0], progress.at(-1)]).toEqual(["Connexion", "Terminé"]);
-    // git's own lines, read as they come, are said in the same language.
-    expect(progress).toContain("Téléchargement");
   });
 });
 
