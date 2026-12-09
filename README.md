@@ -264,7 +264,7 @@ change between minor versions ([what the numbers mean](RELEASING.md#what-the-ver
   code host end to end.
 - **Kits (`@galleycms/*`)**: the site kit (`@galleycms/astro`, which sites
   can also carry vendored), `@galleycms/adapter-kit` and `@galleycms/plugin-kit`
-  are on npm from 0.5.0. The plugins remain built into
+  are on npm from 0.5.1. The plugins remain built into
   `galley-cms`.
 
 Every push runs the type checks, the tests, the app build and the site build
