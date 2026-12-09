@@ -3122,6 +3122,13 @@
       "src/media-storage/images-info.ts"
     ]
   },
+  "dlg8ey9o": {
+    "message": "Contact",
+    "description": "The name of the first form “Set it up for me” (Forms and Scripts) writes into the site, said in the language everyone on the install shares (its default): a form for people to get in touch. Short, like a page's name.",
+    "files": [
+      "src/site-kit/setup.ts"
+    ]
+  },
   "dm7w61sm": {
     "message": "The pattern allowed the address with or without a trailing slash; one form was kept.",
     "description": "Redirects, Add many: about a line of an Apache or nginx configuration whose pattern matched the address with or without a “/” at the end.",
@@ -6565,7 +6572,7 @@
   },
   "htle929f": {
     "message": "Add a forms folder and a first form, “{name}”",
-    "description": "A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site (Contact), kept as written.",
+    "description": "A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site, in the language everyone on the install shares (“Contact” in English), kept as written.",
     "files": [
       "src/site-kit/setup.ts"
     ]

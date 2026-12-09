@@ -228,6 +228,21 @@ describe("Set it up for me", () => {
     expect((await planSiteKit(site)).status.steps.find((step) => step.id === "collection")?.label).toBe("Connect forms to the site’s content");
   }, 180_000);
 
+  it("names the first form in the site's own language, and says that name in the step", async () => {
+    const { site } = await openSite(preKitSite());
+
+    setCatalogForTests("ja", { dlg8ey9o: "お問い合わせ" });
+    try {
+      const plan = await withLanguage({ language: "en", installDefault: "ja" }, () => planSiteKit(site));
+      const form = JSON.parse(plan.writes.get("src/content/forms/contact.json")!);
+
+      expect(form).toMatchObject({ name: "お問い合わせ", submitLabel: "Send message", fields: [{ label: "Name" }, { label: "Email" }, { label: "Message" }] });
+      expect(plan.status.steps.find((step) => step.id === "forms")?.label).toBe("Add a forms folder and a first form, “お問い合わせ”");
+    } finally {
+      setCatalogForTests("ja", null);
+    }
+  }, 180_000);
+
   it("ends a left step's reason with the language's own full stop, and says the reason whole after “because”", async () => {
     const root = preKitSite((dir) => {
       const config = readFileSync(join(dir, "src/content.config.ts"), "utf8");

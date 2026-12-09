@@ -31,7 +31,7 @@ import { loadKitBundle, type KitBundle } from "./source";
 import { FORMS_COLLECTION_LINE, FORMS_TAKEN, isBaseLayout, kitImport, wireAstroConfig, wireContentConfig, wireLayout, type WiringResult } from "./wiring";
 import { ASTRO_CONFIG_FILES } from "../adapters/astro/site-config";
 import { message, say, type Said } from "../messages/said";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 
 const CONTENT_CONFIGS = ["src/content.config.ts", "src/content.config.mts", "src/content.config.mjs", "src/content.config.js", "src/content/config.ts", "src/content/config.mts", "src/content/config.mjs", "src/content/config.js"];
 const LAYOUT_GLOB = "src/**/*.astro";
@@ -45,6 +45,8 @@ const ADD_FILES = say({ id: "f41yiimw", defaultMessage: "Add the site kit’s fi
 const UPDATE_FILES = say({ id: "d374bg6t", defaultMessage: "Update the site kit’s files" });
 // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for the site's forms with a first form in it.
 const ADD_FORMS = say({ id: "uuz22i47", defaultMessage: "Add a forms folder and a first form" });
+// i18n: The name of the first form “Set it up for me” (Forms and Scripts) writes into the site, said in the language everyone on the install shares (its default): a form for people to get in touch. Short, like a page's name.
+const CONTACT_NAME = message({ id: "dlg8ey9o", defaultMessage: "Contact" });
 // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding the scripts setup, the file that lists the scripts the site loads.
 const ADD_SCRIPTS = say({ id: "z0fcjegl", defaultMessage: "Add the scripts setup" });
 // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding the forms collection to the site's content config, so the site's build reads the forms.
@@ -321,13 +323,15 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
       detail: say({ id: "vskuv15n", defaultMessage: "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s" }, { path: otherForms.path }),
     });
   } else {
+    const form = { ...CONTACT_FORM, name: inSharedLanguage(() => speak(say(CONTACT_NAME))) };
+
     steps.push({
       id: "forms",
-      // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site (Contact), kept as written.
-      label: say({ id: "htle929f", defaultMessage: "Add a forms folder and a first form, “{name}”" }, { name: CONTACT_FORM.name }),
+      // i18n: A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site, in the language everyone on the install shares (“Contact” in English), kept as written.
+      label: say({ id: "htle929f", defaultMessage: "Add a forms folder and a first form, “{name}”" }, { name: form.name }),
       state: "ready",
     });
-    put("forms", CONTACT_PATH, json(CONTACT_FORM));
+    put("forms", CONTACT_PATH, json(form));
   }
 
   // 3. the scripts setup
