@@ -48,9 +48,9 @@ describe("what a move says it will do, before it does anything", () => {
     expect(planWords(plan)).toBe("31 files (2.4 MB) will be copied to the bucket. 40 places in 12 pages will point at their full addresses. Then the repository’s copies are removed; they leave the site when you publish.");
   });
 
-  it("counts the page templates it updates beside the pages", () => {
-    expect(planWords({ ...plan, templates: 4 })).toContain("40 places in 12 pages and 4 page templates will point at their full addresses.");
-    expect(planWords({ ...plan, references: 1, pages: 1, templates: 1 })).toContain("1 place in 1 page and 1 page template will point at their full addresses.");
+  it("counts the templates it updates beside the pages", () => {
+    expect(planWords({ ...plan, templates: 4 })).toContain("40 places in 12 pages and 4 templates will point at their full addresses.");
+    expect(planWords({ ...plan, references: 1, pages: 1, templates: 1 })).toContain("1 place in 1 page and 1 template will point at their full addresses.");
   });
 
   it("counts what is removed and what stays, names what keeps them, and says what to do about it", () => {

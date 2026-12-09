@@ -945,12 +945,13 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
       /* i18n: The first sentence of the summary of a media move. {service} says where the files went: repository (the
          site's own files), compatible (a store that speaks the S3 API), unknown (a service this version doesn't know), or
          else the store {name} names, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are
-         numbers of files, pages and page templates; a part whose number is 0 is left out. */
+         numbers of files, pages and templates (ready-made entries a new page or post starts from); a part whose number
+         is 0 is left out. */
       say(
         {
           id: "pu7sh39r",
           defaultMessage:
-            "{copied, plural, one {# file} other {# files}} copied to {service, select, repository {the repository} compatible {S3-compatible storage} unknown {the storage service} other {{name}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
+            "{copied, plural, one {# file} other {# files}} copied to {service, select, repository {the repository} compatible {S3-compatible storage} unknown {the storage service} other {{name}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # template} other { and # templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
         },
         { copied, ...(toStore ? storeNameValues(toStore.name) : { service: "repository", name: "" }), skipped, pages: pagesUpdated, templates: templates.size, removed },
       ),

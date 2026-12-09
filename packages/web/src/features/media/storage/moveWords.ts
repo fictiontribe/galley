@@ -175,11 +175,12 @@ export function planWords(plan: MediaMovePlan): string {
     ),
     intl.formatMessage(
       /* i18n: In the dialog before a move of the site's files. {references} is how many places in the site's text,
-         {pages} how many pages, {templates} how many of Galley's page templates; {to} says where the files go. */
+         {pages} how many pages, {templates} how many of the site's templates (ready-made entries a new page or post
+         starts from); {to} says where the files go. */
       {
         id: "mkphxhyx",
         defaultMessage:
-          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} will point at {to, select, repository {the site’s own addresses} other {their full addresses}}.",
+          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # template} other { and # templates}} will point at {to, select, repository {the site’s own addresses} other {their full addresses}}.",
       },
       { references: plan.references, pages: plan.pages, templates: plan.templates ?? 0, to: plan.to ?? "other" },
     ),
