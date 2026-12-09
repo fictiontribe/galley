@@ -4,7 +4,8 @@
  * each in its recipient's language — an invitation in the install's default,
  * else the inviting person's; a new-password link in the account's own,
  * else the install's default, else the asking browser's (a finished language
- * only: the others are previews, used only when chosen).
+ * only: the others are previews, used only when chosen). The rules run on
+ * stand-in catalogs; a second start checks the shipped ones word for word.
  */
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
@@ -79,5 +80,31 @@ describe("on a hosted install", () => {
     before = mail.sent.length;
     await forgot({ "accept-language": "es-MX, en;q=0.5" });
     expect((await nextMail(mail.sent, before)).subject).toBe(`Choose a new password for ${EDITOR_HOST}`);
+  }, 60_000);
+
+  it("says the shipped catalogs' sentences: an invitation in Russian, a role refusal in Russian and Japanese", async () => {
+    const mail = fakeMail();
+    const { port } = await startHosted(box, box.folder("home"), { GALLEY_PUBLIC_URL: EDITOR, GALLEY_PASSWORD: PASSWORD, GALLEY_OWNER_NAME: "Sam Owner", GALLEY_OWNER_EMAIL: "sam@example.com" }, { mailer: mail.transport });
+    const owner = (await call(port, "POST", "/api/auth/login", { body: { email: "sam@example.com", password: PASSWORD } })).cookies[0]!;
+
+    expect((await call(port, "PATCH", "/api/account", { cookie: owner, body: { language: "ru" } })).status).toBe(200);
+    const invited = await call(port, "POST", "/api/people/invitations", { cookie: owner, body: { email: "kim@example.com", role: "editor" } });
+    expect(invited.status, invited.text).toBe(200);
+    expect(mail.sent.at(-1)!.subject).toBe(`Sam Owner приглашает вас редактировать ${EDITOR_HOST}`);
+    expect(mail.sent.at(-1)!.text.split("\n")[0]).toBe(`Sam Owner приглашает вас в Galley редактировать сайт по адресу ${EDITOR_HOST} в роли редактора.`);
+
+    const accepted = await call(port, "POST", "/api/auth/link", { body: { code: String(invited.body.link.url).split("#")[1], password: PASSWORD, name: "Kim Editor" } });
+    expect(accepted.status, accepted.text).toBe(200);
+    const editor = accepted.cookies[0]!;
+    const refusedIn = async (language: string | null) => {
+      expect((await call(port, "PATCH", "/api/account", { cookie: editor, body: { language } })).status).toBe(200);
+      const answer = await call(port, "GET", "/api/people", { cookie: editor });
+
+      return [answer.status, answer.body.error.message];
+    };
+
+    expect(await refusedIn(null)).toEqual([403, "Your account can't do that. Ask an owner of this editor."]);
+    expect(await refusedIn("ru")).toEqual([403, "У вашего аккаунта нет прав на это. Обратитесь к владельцу этого редактора."]);
+    expect(await refusedIn("ja")).toEqual([403, "このアカウントではその操作はできません。このエディターのオーナーに依頼してください。"]);
   }, 60_000);
 });
