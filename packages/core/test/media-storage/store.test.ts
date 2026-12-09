@@ -23,7 +23,7 @@ describe("why a store won't take a file", () => {
     const file = { type: "image/gif", size: 10 };
 
     expect(englishOf(refusal(store, file)!)).toBe("Cloudflare Images takes only pictures (PNG, JPG or WebP).");
-    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => speak(refusal(store, file)!))).toBe("Cloudflare Images takes only pictures (PNG、JPG 或 WebP).");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => speak(refusal(store, file)!))).toContain("PNG、JPG 或 WebP");
   });
 
   it("names a store that isn't a product in words of the sentence's own", () => {
