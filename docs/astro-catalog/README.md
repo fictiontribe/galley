@@ -1,159 +1,168 @@
-# Galley + Astro on Astro's catalogs — submission kit
+# Galley + Astro on Astro's catalogs: submission kit
 
-Everything needed to list Galley where Astro developers look: the starter on
-[astro.build/themes](https://astro.build/themes/), the `@galleycms/astro` Dev
-Toolbar integration on [astro.build/integrations](https://astro.build/integrations/),
-and a Galley page among the [CMS guides](https://docs.astro.build/en/guides/cms/)
-in Astro's docs. Work through the six steps in order; each says what to do,
-what only you can do, and what has already been checked.
+Everything needed to list Galley where Astro developers look: the four
+starters on [astro.build/themes](https://astro.build/themes/), the
+`@galleycms/astro` Dev Toolbar integration on
+[astro.build/integrations](https://astro.build/integrations/), and a Galley
+page among the [CMS guides](https://docs.astro.build/en/guides/cms/) in
+Astro's docs. Each step says what to do, what only you can do, and what has
+already been checked.
 
 | File | What it is |
 | --- | --- |
-| `README.md` | This plan, the review checklist and what is blocked on you |
-| `theme-listing.md` | Title, summary, description, categories and links to paste into the portal (`astro-starter` / Lowfield) |
-| `theme-listing-ferrow.md` | Title, summary, description, categories and links to paste into the portal (`astro-saas` / Ferrow) |
+| `README.md` | This plan, the review checklist and what only you can do |
+| `theme-listing-lowfield.md`, `theme-listing-ferrow.md`, `theme-listing-caddow.md`, `theme-listing-sarking.md` | Every portal field for each starter, in order, ready to paste, and its images (written by `covers/write-listings.mjs` from `covers/copy.mjs`) |
+| `covers/` | Captures the demos and Galley's editor and makes each starter's cover and gallery images |
 | `integration-listing.md` | What the integrations catalog will show, and the avatar request |
 | `cms-guide-galley.mdx`, `cms-guide-pr.md`, `galley-logo.svg` | The docs page, its pull-request text and its logo |
-| `capture-screens.mjs` | Captures the listing images from the deployed demo |
-| `screenshots/local-build/` | A first set, from a **local** production build — for reference only |
 | `template/` | Files only a public template repository has (Pages workflow, issue templates, editor settings); `__REPOSITORY__` is filled in by the export |
 | `../../scripts/export-starter.mjs` | Writes any starter's template repository tree |
 
 Galley is independent of Astro. Everywhere in this kit it is "built for
-Astro" — never "official", "partner" or "endorsed" — and Houston appears
-nowhere.
+Astro", never "official", "partner" or "endorsed", and Houston appears
+nowhere. Galley Cloud is mentioned only as far as the public
+https://galleycms.com/cloud/ page goes; the listings don't mention it.
 
 ---
 
-## 1. Publish the starter repository
+## 1. The starters and their demos
+
+| Starter | Folder ("Get started") | Demo | In the catalog |
+| --- | --- | --- | --- |
+| Lowfield | [`starters/astro-starter`](https://github.com/fictiontribe/galley/tree/main/starters/astro-starter) | https://lowfield.galleycms.com/ | [Listed](https://astro.build/themes/details/lowfield-studio/) |
+| Ferrow | [`starters/astro-saas`](https://github.com/fictiontribe/galley/tree/main/starters/astro-saas) | https://ferrow.galleycms.com/ | [Listed](https://astro.build/themes/details/ferrow/) |
+| Caddow | [`starters/astro-editorial`](https://github.com/fictiontribe/galley/tree/main/starters/astro-editorial) | https://caddow.galleycms.com/ | Not yet |
+| Sarking | [`starters/astro-blog`](https://github.com/fictiontribe/galley/tree/main/starters/astro-blog) | https://sarking.galleycms.com/ | Not yet |
+
+The storefront is left out until it is finished.
+
+Every address above answered `200` on 2026-12-09
+(`node docs/astro-catalog/covers/check-copy.mjs --online` checks them again).
+"Get started" is the starter's folder in this repository, which is public.
+The GitHub Pages addresses an earlier version of this kit used
+(`fictiontribe.github.io/galley-astro-starter/` and the like) answer `404`,
+because the template repositories they belong to were never made. Don't use
+them.
+
+No workflow in this repository deploys the demos. When a starter changes,
+deploy its demo again before you make new images, so the images and the
+listing describe the same site.
+
+**Optional: a template repository per starter.** `scripts/export-starter.mjs`
+writes a starter as the tree of a public template repository
+(`fictiontribe/galley-astro-starter`, `galley-astro-saas`, …): the starter
+without anything installed or built, plus `template/` (a GitHub Pages
+workflow, issue templates, editor settings), and its `starter-notice.json`
+merged into `src/data/site.json`. It checks the vendored site kit against
+`packages/astro` first, refuses anything that only resolves inside this
+monorepo, and gives byte-identical trees on every run.
 
 ```sh
-node scripts/export-starter.mjs --list                        # the starters and their repositories
-node scripts/export-starter.mjs                               # astro-starter → /tmp/galley-astro-starter
-node scripts/export-starter.mjs astro-saas                    # → /tmp/galley-astro-saas
-node scripts/export-starter.mjs astro-starter ~/src/galley-astro-starter --repo fictiontribe/galley-astro-starter
+node scripts/export-starter.mjs --list
+node scripts/export-starter.mjs astro-saas
 ```
 
-The script exports **any** starter under `starters/` (the first argument;
-default `astro-starter`) as the exact tree of its public template
-repository: the starter without anything installed or built, plus
-`template/` (`.github/workflows/deploy.yml`, `.github/ISSUE_TEMPLATE/`,
-`.vscode/extensions.json`), plus the starter's own `starter-notice.json`
-merged into `src/data/site.json` as `starterNotice` (the file itself is
-left out). The vendored site kit (`src/galley/`) ships with it and is
-checked against `packages/astro` first: a stale copy stops the export and
-says to run `node packages/astro/scripts/vendor.mjs starters/<starter>`,
-so what is published is what was built and tested. It refuses anything that
-only resolves inside this monorepo (`workspace:` ranges, `packageManager`,
-`pnpm` fields, install scripts), requires a `LICENSE`, `README.md` and
-`.gitignore`, writes no lockfile, and prints every file, whether the README
-carries the hosts' deploy buttons (`docs/deploy.md`), and the next steps.
-Running it twice gives byte-identical trees (it prints a tree hash to
-compare). Pointed at a previous export or a clone of the repository, it
-replaces everything except `.git` and `node_modules`, so an update is a
-plain commit.
+To use one: create the empty public repository, push the export, tick
+*Template repository*, set Pages to *GitHub Actions* and run the workflow,
+then change the listing's "Get started" and demo links to it.
 
-A starter's repository is `fictiontribe/<package name>` —
-`galley-astro-starter`, `galley-astro-saas`, … — unless `--repo` or
-`STARTER_REPOSITORY` says otherwise. It is substituted in the README's
-`create astro` commands, demo address and deploy buttons (the Vercel one
-URL-encoded), the notice's README link and the workflow.
+## 2. Make the images
 
-**Only you:** create the empty public repository, push the export, tick
-*Template repository* in Settings › General, add the description and topics
-(`astro`, `astro-template`, `galley`, `cms`).
+Each starter gets five images, 1600 × 900 PNG, in the order the listing
+shows them (a theme page shows its cover and at most four more):
 
-**Verified (2026-11-27):** `astro-starter` exports 194 files (2.0 MB) and
-`astro-saas` 264 files (1.7 MB), each byte-identical on a second run.
-Copied outside the monorepo and built with plain npm in a clean environment
-(`env -i PATH HOME`): `npm install` added 203 and 204 packages with no
-warnings; `npm run build` built 18 and 31 pages with no warnings other than
-the site kit's one line per form saying no capture address is set yet
-(`src/galley/settings.json` → `forms.endpoint`). pnpm, Yarn and Bun: the
-trees have no lockfile, no `workspace:` or `catalog:` ranges, no
-`packageManager` field and no install scripts, and depend only on registry
-packages, so each resolves them from `package.json` alone (not run here).
+| File | What it shows | Captured from |
+| --- | --- | --- |
+| `01-cover.png` | The name, what it's for, and the home page on a laptop and a phone, over the starter's own paper and type, with the Galley band | The demo |
+| `02-made-for-galley.png` | The site open in Galley's editor with one heading changed, and that change as Proof shows it | Galley built from this repository, on a site made with `galley new` |
+| `03-pages.png` | Two inner pages on a desktop (Lowfield: pricing and a journal post; Ferrow: pricing and the changelog; Caddow: a lookbook and the journal; Sarking: a post and a chart in it) | The demo |
+| `04-phones.png` | Three pages on a phone | The demo |
+| `05-looks.png` | The home page in each of the three looks (Sarking: each light and dark) | The starter built once per look, because the demo shows only the first |
 
-## 2. Deploy the demo
+Every screen in them is a real capture; only the devices, the frame and the
+blue "Made for Galley" band are drawn, in CSS. The band runs along the foot
+of every image, so the four starters read as one series in the catalog.
 
-Recommended host: **GitHub Pages** — free, no extra account, and the
-template's own workflow builds it, which is exactly what the guidelines ask
-for (a deployment of the repository as a new user gets it).
-
-**Only you:** in the template repository, Settings › Pages › Build and
-deployment › Source: **GitHub Actions**. Then Actions › *Deploy to GitHub
-Pages* › Run workflow (the first push ran before Pages was on). The demo
-appears at https://fictiontribe.github.io/galley-astro-starter/.
-
-The workflow runs automatically only in `fictiontribe/galley-astro-starter`;
-in a copy made from the template it waits until its owner sets the
-repository variable `DEPLOY_TO_GITHUB_PAGES` to `true`, so nobody gets a
-failed run they didn't ask for. It takes `--site` and `--base` from
-`actions/configure-pages`, so the demo's canonical links and sitemap use the
-github.io address and every link carries the `/galley-astro-starter` prefix.
-
-**Verified:** a build with `--site https://fictiontribe.github.io --base
-/galley-astro-starter`, served under that sub-path, and a root build: 639
-internal links, images and sitemap entries checked in each, none broken.
-Every page and the journal flow clicked through in Chromium at 390 and 1440
-px — no console errors, no failed or third-party requests, no horizontal
-overflow. Not verified: the workflow on GitHub's runners (it needs the
-repository).
-
-## 3. Capture the screenshots
+Run from the repository root, with Node 22.23.4 or newer. The scripts load
+Playwright from `PLAYWRIGHT_CORE` (a `playwright-core` folder) or from
+beside them; to put it there:
 
 ```sh
-npm install --no-save playwright-core && npx playwright install chromium   # once, anywhere
-node docs/astro-catalog/capture-screens.mjs https://fictiontribe.github.io/galley-astro-starter/ docs/astro-catalog/screenshots/demo
+npm install --no-save --prefix docs/astro-catalog/covers playwright-core
+docs/astro-catalog/covers/node_modules/.bin/playwright-core install chromium
 ```
 
-Six images: the home page at 1920×1080 and 1280×720, the pricing section and
-a journal post at 1600×900, a phone capture (390×844 at 2×), and three
-phone captures composed on a 1600×900 canvas. Add `--with-notice` to keep
-the demo notice in the frame (by default the shots show the site as it looks
-after a visitor hides it), and `--format jpeg` if the portal rejects large
-PNGs.
+Then:
 
-What could be confirmed: listings on astro.build show gallery images at
-1600×900 (16:9) and cards at 600×338; animated images are refused; uploads
-fail with "Internal Error ID" when there are too many or they are too big.
-What could not: the portal's exact limits on count, dimensions and size
-(the form needs a GitHub sign-in). Listings seen use three to five images;
-upload four (see `theme-listing.md`).
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @galley/web build
+node docs/astro-catalog/covers/capture-demos.mjs
+node docs/astro-catalog/covers/capture-looks.mjs
+node docs/astro-catalog/covers/capture-editor.mjs lowfield
+node docs/astro-catalog/covers/capture-editor.mjs ferrow
+node docs/astro-catalog/covers/capture-editor.mjs caddow
+node docs/astro-catalog/covers/capture-editor.mjs sarking
+node docs/astro-catalog/covers/build-images.mjs
+node docs/astro-catalog/covers/check-copy.mjs --online
+node docs/astro-catalog/covers/write-listings.mjs
+```
 
-`screenshots/local-build/` holds the same set taken from a local production
-build (2.6 MB). They show what to expect; the guidelines require images
-from the deployed demo, so do not upload them.
+The images land in `docs/astro-catalog/covers/out/final/<theme>/` with that
+theme's `listing.md`; `out/` is ignored by git. `capture-editor.mjs` makes
+the site with `galley new` the first time, points its live address at the
+demo so Proof compares with it, and throws away the previous run's edit on
+every run. `build-images.mjs` also writes each image at 600 and 297 px wide
+to `out/check/`: 600 is what a catalog card loads, 297 the width a card is
+shown at on a 1440 px screen. Look at both; the name and the band must still
+read.
 
-## 4. Submit the theme
+What could be confirmed about the catalog: a theme page shows the cover plus
+at most four images, at 1600 × 900, cropped to 16:9 from the top; animated
+images are refused; an upload error means too many images or too large a
+total. Astro's reviewers ask that screenshots be "of the deployed demo
+theme". Images 01, 03 and 04 are; 02 shows the starter in Galley's editor
+and 05 shows looks the demo doesn't, both captured from the starter on
+`main`. One approved theme shows its CMS editor in its gallery, but it is a
+reviewer's call. No cover uses the Astro logo (Astro's press page asks for
+written consent); "Astro" appears as a word only.
 
-**Only you:** sign in at https://portal.astro.build/themes/submit with
-GitHub. Submissions were paused around the Astro 6 release — check the
-portal says they are open. Then paste from `theme-listing.md`: title,
-summary, description (plain text), categories *Landing Page* and *Blog*,
-technology *TypeScript*, price *Free*, the repository and demo links, and
-the four images.
+## 3. Submit or update the listings
+
+**Only you:** sign in at https://portal.astro.build/ with GitHub. For
+Lowfield and Ferrow, open the existing listing and replace every field and
+image; for Caddow and Sarking, submit a new theme at
+https://portal.astro.build/themes/submit. Each `theme-listing-<theme>.md`
+has the fields in order: title, summary, description (plain text),
+categories, technology, price, the repository and demo links, then the five
+images. The portal's form needs a sign-in, so its own order and limits
+couldn't be checked from here.
+
+The copy follows the catalog's rules and the kit's, and
+`covers/check-copy.mjs` checks them: plain text, English, no install steps,
+no link to our own site and no company named (the reviewers' guide says
+"You must not link to your own website, socials, or otherwise advertise
+your company"), "Galley" inside the first 95 characters of the summary
+(what a card shows), and categories and technology the catalog offers.
 
 ### Review checklist
 
 | Guideline | Status |
 | --- | --- |
-| Runs the current major version of Astro (`package.json`) | **Pass** — `astro ^7.4.13` |
-| Live public demo of the repository exactly as a new user gets it | **Owner action** — deploy (step 2); built by the repository's own workflow |
-| Demo is not a production site, a marketing site or an advertisement | **Pass** — fictional studio; a template notice links to the README; no sales copy |
-| No sign-up or friction; nothing broken | **Pass** locally — re-check on the deployed demo |
-| Reviewer flow: pages, article → list → tags, navigation | **Pass** — every tag links to its own page; flow tested at 390 and 1440 px |
-| Light/dark mode works | **Not applicable** — no toggle; a dark look (Evening) ships as an alternative tokens file |
-| Promoted UI works | **Pass** — demo notice hides and stays hidden; mobile menu; tags |
-| "Get started" points at the open-source repository | **Owner action** — repository must be public |
-| README is the project's own and helps set it up | **Pass** — rewritten for catalog visitors |
-| Description is short, plain text, English, no install steps | **Pass** — `theme-listing.md` |
-| Static screenshots from the deployed demo, sensible size and number | **Owner action** — run step 3 against the demo |
-| No Houston in repository, pages or images | **Pass** — `grep -ri houston` finds nothing |
-| Placeholder content: `example.com` URLs and e-mails, root-domain social links, nothing real | **Pass** — e-mails `@example.com`, site `https://www.example.com`, social links without usernames, a phone number from Ofcom's range for fiction (01632 960xxx), an invented town (Wrenhallow), people, clients and suppliers |
-| Not a duplicate listing | **Pass** — no Galley listing exists |
+| Runs the current major version of Astro (`package.json`) | **Pass**: `astro ^7.4.13` in all four |
+| Live public demo of the repository as a new user gets it | **Pass**: the four demos above; **owner check** that each was deployed from `main` |
+| Demo is not a production site, a marketing site or an advertisement | **Pass**: made-up studio, company, label and blog; Lowfield, Ferrow and Sarking show a template notice that links to the README |
+| No sign-up or friction; nothing broken | **Pass** on the pages the images were taken from; re-check each demo before submitting |
+| Light/dark mode works | Sarking: **pass**, its switch was used to capture the dark looks. The others have no switch; a dark look ships as a tokens file |
+| "Get started" points at the open-source repository | **Pass**: the starter's folder in this public repository |
+| README is the project's own and helps set it up | **Pass**: each starter has its own |
+| Description is short, plain text, English, no install steps | **Pass**: `covers/check-copy.mjs` |
+| Static screenshots from the deployed demo, sensible size and number | **Pass** for 01, 03 and 04; 02 and 05 come from the starter on `main` (see step 2) |
+| No Houston in repository, pages or images | **Pass**: `grep -ri houston` finds only the rule itself |
+| Placeholder content: `example.com` URLs and e-mails, root-domain social links, nothing real | **Pass**: the demos link out only to bare social domains and `example.com`; people, places and companies are invented |
+| Not a duplicate listing | **Pass**: Lowfield and Ferrow are updated in place, not submitted again |
 
-## 5. Publish `@galleycms/astro`
+## 4. Publish `@galleycms/astro`
 
 The integrations catalog has no form: it syncs from npm weekly. See
 `integration-listing.md` for what it will show and the optional avatar.
@@ -208,7 +217,7 @@ tab. Galley does not serve that yet. The integration is useful without it
 - The URL carries no token, deliberately: a session token must never appear
   in a link built by a page on another origin.
 
-## 6. Open the docs pull request
+## 5. Open the docs pull request
 
 `cms-guide-galley.mdx` follows the existing community stubs (Pages CMS,
 Vault CMS and Sitepins), and `cms-guide-pr.md` has the pull-request title,
@@ -219,22 +228,15 @@ command and the three linked pages work — reviewers click them.
 
 ---
 
-## Blocked on the owner
+## What only you can do
 
-1. **Create the public repositories** — `fictiontribe/galley-astro-starter`
-   (from the export, marked as a template) and `fictiontribe/galley` (the
-   integration's repository, the CMS guide's source link and the README's
-   "run it from its repository" steps point there).
-2. **Deploy the demo** — enable GitHub Pages (Source: GitHub Actions) on the
-   template repository and run the workflow once. Config included:
-   `template/.github/workflows/deploy.yml`.
-3. **Publish to npm** — own the `@galley` scope (none of its packages exist
-   today; whether the scope name is free could not be checked from here),
-   publish `galley-cms` (the README's and CMS guide's `npx galley-cms`) and
-   `@galleycms/astro`. Deploy galley.fictiontribe.com (the docs links).
-4. **Sign in to the theme portal** with GitHub and **confirm theme
-   submissions are open** — they were paused around the Astro 6 release.
-5. **Open the docs pull request** to `withastro/docs`, after 1–3.
-6. **Confirm the starter's licence** — MIT was chosen for the template
-   (people copy starters into client work, where Apache-2.0's NOTICE duties
-   are awkward); Galley and `@galleycms/astro` stay Apache-2.0.
+1. **Upload the images and paste the listings** (step 3), from
+   `covers/out/final/<theme>/`.
+2. **Confirm each demo was deployed from `main`**, so the images and the
+   copy describe the starter people get.
+3. **Publish `@galleycms/astro`** (step 4). `galley-cms` and
+   `create-galley` are already on npm.
+4. **Open the docs pull request** to `withastro/docs` (step 5).
+5. **Confirm the starters' licence**: MIT was chosen for the starters
+   (people copy them into client work, where Apache-2.0's NOTICE duties are
+   awkward); Galley and `@galleycms/astro` stay Apache-2.0.
