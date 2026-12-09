@@ -50,6 +50,7 @@ describe("Search & AI copy", () => {
     expect(checkedWords(12, { source: "none", sampled: 0, total: 9 })).toBe("Checked 12 entries in the content.");
     expect(checkedWords(1, { source: "preview", sampled: 1, total: 1 })).toBe("Checked 1 entry in the content and 1 rendered page.");
     expect(checkedWords(30, { source: "build", sampled: 20, total: 24 })).toBe("Checked 30 entries in the content and 20 rendered pages (a sample of 24).");
+    expect(checkedWords(1234, { source: "build", sampled: 60, total: 1234 })).toBe("Checked 1,234 entries in the content and 60 rendered pages (a sample of 1,234).");
   });
 
   it("names a finding's page as the rest of the app does: Home page, a data file's own name, never a path", () => {

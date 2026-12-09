@@ -156,7 +156,7 @@ export function checkedWords(pages: number, rendering: { source: "preview" | "bu
   if (rendering.sampled < rendering.total) {
     /* i18n: Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries
        (pages, posts, data files); {sampled} is how many of the site's {total} pages were fetched as visitors get them. */
-    return intl.formatMessage({ id: "s9b47bhv", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total})." }, { pages, sampled: rendering.sampled, total: rendering.total });
+    return intl.formatMessage({ id: "s9b47bhv", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total, number})." }, { pages, sampled: rendering.sampled, total: rendering.total });
   }
   // i18n: Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files); {sampled} is how many pages were fetched as visitors get them.
   return intl.formatMessage({ id: "j5dfvfnt", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}}." }, { pages, sampled: rendering.sampled });
