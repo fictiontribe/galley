@@ -570,11 +570,21 @@ function fromStore(store: MediaStore, match: string, newUrl: string): string {
   return `${newUrl}${rest}${tail}`;
 }
 
+/** A file a move couldn't handle, and why, said where it is read. */
+interface Problem {
+  path: string;
+  reason: Said;
+}
+
+function spoken(problems: readonly Problem[]): MediaMovePlan["problems"] {
+  return problems.map(({ path, reason }) => ({ path, reason: speak(reason) }));
+}
+
 /** The plan and the moves for a request, read-only. */
 async function prepare(context: MoveContext, request: Extract<MediaMoveRequest, { kind: "move" }>) {
   const { site } = context;
-  const problems: MediaMovePlan["problems"] = [];
-  const problem = (path: string, reason: Said) => problems.push({ path, reason: speak(reason) });
+  const problems: Problem[] = [];
+  const problem = (path: string, reason: Said) => problems.push({ path, reason });
   const moves: Move[] = [];
   let references: Map<string, Reference[]>;
   let done = 0;
@@ -704,7 +714,7 @@ export async function planMove(context: MoveContext, request: MediaMoveRequest):
     pages,
     ...(templates ? { templates } : {}),
     done,
-    problems,
+    problems: spoken(problems),
     ...(staying ? { staying: { files: staying.files, reason: speak(staying.reason) } } : {}),
     keepCopies: request.from === "repository" ? Boolean(request.keepCopies) : true,
   };
@@ -751,12 +761,18 @@ export interface MoveOutcome {
   readBy?: Record<string, string[]>;
 }
 
-export async function runMove(context: MoveContext, request: MediaMoveRequest): Promise<MoveOutcome> {
+/**
+ * A move that ran. Called, it says what happened in the language of the work in progress: the mover's for the job,
+ * the install's shared one where it is kept for everyone (the site's status).
+ */
+export type MoveRun = () => MoveOutcome;
+
+export async function runMove(context: MoveContext, request: MediaMoveRequest): Promise<MoveRun> {
   if (request.kind === "address") return runAddress(context, request);
   const plan = await planMove(context, request);
   const { moves, references, problems, staying } = await prepare(context, request);
   const progress = context.onProgress ?? (() => undefined);
-  const problem = (path: string, reason: Said) => problems.push({ path, reason: speak(reason) });
+  const problem = (path: string, reason: Said) => problems.push({ path, reason });
   const copiedMoves: Move[] = [];
   let copied = 0;
   let skipped = 0;
@@ -837,7 +853,7 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
     } catch (error) {
       const said = error instanceof StoreError ? error.said : saidOf(error, english(error instanceof Error ? error.message : String(error)));
 
-      problems.push({ path: move.from, reason: speak(said) });
+      problems.push({ path: move.from, reason: said });
     }
   }
 
@@ -913,72 +929,75 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
   const alone = [...leftAlone].sort();
   const also = request.from === "repository" && !request.keepCopies ? [...beside].sort() : [];
   const readBy = readersAmong(standings, stillMentioned);
-  /** A file that keeps a copy, with what reads it when that is why it counts. */
   // i18n: One file in a list in the summary of a media move, with the files that read it. {path} is a file's path; {readers} lists the files that read it.
   const readByLine = (path: string, readers: string) => say({ id: "e7yxvk98", defaultMessage: "{path} (read by {readers})" }, { path, readers });
-  const named = (path: string) => (readBy[path] ? speak(readByLine(path, someOf(readBy[path], 2))) : path);
   const pagesUpdated = rewritten.size - templates.size;
   /** Of the files that keep a copy, how many a move doesn't change. */
   const unchanging = mentioning.filter((path) => leftAlone.has(path)).length;
   const toStore = request.to === "repository" ? null : storeOf(context, request.to as MediaStoreLocation);
-  const sentences: Said[] = [
-    /* i18n: The first sentence of the summary of a media move. {where} is repository (the site's own files) or store, and
-       then {store} is the store's name, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed}
-       are numbers of files, pages and page templates; a part whose number is 0 is left out. */
-    say(
-      {
-        id: "pu7sh39r",
-        defaultMessage:
-          "{copied, plural, one {# file} other {# files}} copied to {where, select, repository {the repository} other {{store}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
-      },
-      { copied, where: toStore ? "store" : "repository", store: toStore?.name ?? "", skipped, pages: pagesUpdated, templates: templates.size, removed },
-    ),
-  ];
 
-  if (stillMentioned.length) {
-    // i18n: In the summary of a media move: files kept in the repository because something still uses them. {left} is how many; {users} lists the files that use them.
-    sentences.push(say({ id: "yanb53e6", defaultMessage: "{left, plural, one {# left in the repository: still used by {users}.} other {# left in the repository: still used by {users}.}}" }, { left: stillMentioned.length, users: someOf(mentioning.map(named)) }));
-  }
-  if (unchanging) {
-    // i18n: In the summary of a media move: why files the site is built from keep the files they use. {files} is how many such files.
-    sentences.push(say({ id: "t68jjzu0", defaultMessage: "{files, plural, =1 {The site is built from that file and a move doesn't change it, so what it uses stays where it is.} other {The site is built from those files and a move doesn't change them, so what they use stays where it is.}}" }, { files: unchanging }));
-  }
-  if (also.length) {
-    // i18n: In the summary of a media move: files beside the site that mention a moved file and weren't changed. {count} is how many; {files} lists them.
-    sentences.push(say({ id: "n5m2y75a", defaultMessage: "{count, plural, =1 {Also mentioned in {files}: nothing the site is built from reads it, so not changed.} other {Also mentioned in {files}: nothing the site is built from reads them, so not changed.}}" }, { count: also.length, files: someOf(also) }));
-  }
-  if (source && alone.length) {
-    // i18n: In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them; {store} is the store's name.
-    sentences.push(say({ id: "lhma8p5d", defaultMessage: "{count, plural, =1 {{files} still points at {store}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {store}: a move doesn't change the site's code, so change them by hand.}}" }, { count: alone.length, files: someOf(alone), store: source.name }));
-  }
-  if (source) {
-    // i18n: In the summary of a move of media back to the repository. {store} is the store's name, such as Cloudflare R2.
-    sentences.push(say({ id: "jeobfmz6", defaultMessage: "The files are still in {store}; remove them there once the pages are published." }, { store: source.name }));
-  }
-  if (staying) {
-    // i18n: In the summary of a media move: files the store doesn't take. {files} is how many; {reason} is a whole sentence or two saying why.
-    sentences.push(say({ id: "b5ikhwli", defaultMessage: "{files, plural, =1 {# stayed where it was: {reason}} other {# stayed where they were: {reason}}}" }, { files: staying.files, reason: staying.reason }));
-  }
-  if (problems.length) {
-    // i18n: In the summary of a media move, when some files had problems; the list follows. {count} is how many.
-    sentences.push(say({ id: "vsn9gaim", defaultMessage: "{count, plural, one {# problem — see the list.} other {# problems — see the list.}}" }, { count: problems.length }));
-  }
-  sentences.push(PUBLISH_TO_GO_LIVE);
-  const summary = sentences.map(speak).join(" ");
+  return () => {
+    /** A file that keeps a copy, with what reads it when that is why it counts. */
+    const named = (path: string) => (readBy[path] ? speak(readByLine(path, someOf(readBy[path], 2))) : path);
+    const sentences: Said[] = [
+      /* i18n: The first sentence of the summary of a media move. {where} is repository (the site's own files) or store, and
+         then {store} is the store's name, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed}
+         are numbers of files, pages and page templates; a part whose number is 0 is left out. */
+      say(
+        {
+          id: "pu7sh39r",
+          defaultMessage:
+            "{copied, plural, one {# file} other {# files}} copied to {where, select, repository {the repository} other {{store}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
+        },
+        { copied, where: toStore ? "store" : "repository", store: toStore?.name ?? "", skipped, pages: pagesUpdated, templates: templates.size, removed },
+      ),
+    ];
 
-  return {
-    plan,
-    copied,
-    skipped,
-    rewrittenPages: pagesUpdated,
-    ...(templates.size ? { rewrittenTemplates: templates.size } : {}),
-    removed,
-    problems,
-    summary,
-    ...(stillMentioned.length ? { stillMentioned } : {}),
-    ...(alone.length ? { leftAlone: alone } : {}),
-    ...(also.length ? { alsoMentioned: also } : {}),
-    ...(Object.keys(readBy).length ? { readBy } : {}),
+    if (stillMentioned.length) {
+      // i18n: In the summary of a media move: files kept in the repository because something still uses them. {left} is how many; {users} lists the files that use them.
+      sentences.push(say({ id: "yanb53e6", defaultMessage: "{left, plural, one {# left in the repository: still used by {users}.} other {# left in the repository: still used by {users}.}}" }, { left: stillMentioned.length, users: someOf(mentioning.map(named)) }));
+    }
+    if (unchanging) {
+      // i18n: In the summary of a media move: why files the site is built from keep the files they use. {files} is how many such files.
+      sentences.push(say({ id: "t68jjzu0", defaultMessage: "{files, plural, =1 {The site is built from that file and a move doesn't change it, so what it uses stays where it is.} other {The site is built from those files and a move doesn't change them, so what they use stays where it is.}}" }, { files: unchanging }));
+    }
+    if (also.length) {
+      // i18n: In the summary of a media move: files beside the site that mention a moved file and weren't changed. {count} is how many; {files} lists them.
+      sentences.push(say({ id: "n5m2y75a", defaultMessage: "{count, plural, =1 {Also mentioned in {files}: nothing the site is built from reads it, so not changed.} other {Also mentioned in {files}: nothing the site is built from reads them, so not changed.}}" }, { count: also.length, files: someOf(also) }));
+    }
+    if (source && alone.length) {
+      // i18n: In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them; {store} is the store's name.
+      sentences.push(say({ id: "lhma8p5d", defaultMessage: "{count, plural, =1 {{files} still points at {store}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {store}: a move doesn't change the site's code, so change them by hand.}}" }, { count: alone.length, files: someOf(alone), store: source.name }));
+    }
+    if (source) {
+      // i18n: In the summary of a move of media back to the repository. {store} is the store's name, such as Cloudflare R2.
+      sentences.push(say({ id: "jeobfmz6", defaultMessage: "The files are still in {store}; remove them there once the pages are published." }, { store: source.name }));
+    }
+    if (staying) {
+      // i18n: In the summary of a media move: files the store doesn't take. {files} is how many; {reason} is a whole sentence or two saying why.
+      sentences.push(say({ id: "b5ikhwli", defaultMessage: "{files, plural, =1 {# stayed where it was: {reason}} other {# stayed where they were: {reason}}}" }, { files: staying.files, reason: staying.reason }));
+    }
+    if (problems.length) {
+      // i18n: In the summary of a media move, when some files had problems; the list follows. {count} is how many.
+      sentences.push(say({ id: "vsn9gaim", defaultMessage: "{count, plural, one {# problem — see the list.} other {# problems — see the list.}}" }, { count: problems.length }));
+    }
+    sentences.push(PUBLISH_TO_GO_LIVE);
+    const summary = sentences.map(speak).join(" ");
+
+    return {
+      plan,
+      copied,
+      skipped,
+      rewrittenPages: pagesUpdated,
+      ...(templates.size ? { rewrittenTemplates: templates.size } : {}),
+      removed,
+      problems: spoken(problems),
+      summary,
+      ...(stillMentioned.length ? { stillMentioned } : {}),
+      ...(alone.length ? { leftAlone: alone } : {}),
+      ...(also.length ? { alsoMentioned: also } : {}),
+      ...(Object.keys(readBy).length ? { readBy } : {}),
+    };
   };
 }
 
@@ -988,7 +1007,7 @@ async function readRepoBytes(site: SiteService, path: string): Promise<Uint8Arra
   return new Uint8Array(await readFile(site.resolvePath(path)));
 }
 
-async function runAddress(context: MoveContext, request: Extract<MediaMoveRequest, { kind: "address" }>): Promise<MoveOutcome> {
+async function runAddress(context: MoveContext, request: Extract<MediaMoveRequest, { kind: "address" }>): Promise<MoveRun> {
   const plan = await planAddress(context, request);
   const store = storeOf(context, request.store);
   const publicUrl = plan.publicUrl!;
@@ -1027,7 +1046,7 @@ async function runAddress(context: MoveContext, request: Extract<MediaMoveReques
   const builtFrom = say({ id: "py4xta65", defaultMessage: "Couldn't update it: the site is built from it and a move doesn't change the site's code, so {product} leaves it as it is" }, { product: PRODUCT.name });
   // i18n: Why a page wasn't updated when a media store's address changed. {reason} is a whole sentence saying what went wrong.
   const couldNot = (reason: Said) => say({ id: "hoi0v94v", defaultMessage: "Couldn't update it: {reason}" }, { reason });
-  const problems = [...[...leftAlone].map((path) => ({ path, reason: speak(builtFrom) })), ...[...failed].map(([path, reason]) => ({ path, reason: speak(couldNot(reason)) }))];
+  const problems: Problem[] = [...[...leftAlone].map((path) => ({ path, reason: builtFrom })), ...[...failed].map(([path, reason]) => ({ path, reason: couldNot(reason) }))];
 
   if (!problems.length) await context.saveAddress(store.location, publicUrl);
   progress(speak(DONE), 1);
@@ -1041,13 +1060,13 @@ async function runAddress(context: MoveContext, request: Extract<MediaMoveReques
         { updated: rewritten.size, address: publicUrl },
       );
 
-  return {
+  return () => ({
     plan,
     copied: 0,
     skipped: 0,
     rewrittenPages: rewritten.size,
     removed: 0,
-    problems,
+    problems: spoken(problems),
     summary: speak(summary),
-  };
+  });
 }

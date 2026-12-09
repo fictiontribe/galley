@@ -22,7 +22,7 @@ import { changeSettings } from "../site/settings-records";
 import { requireLevel } from "../install/caller";
 import { levelFor } from "../install/route-access";
 import type { ApiRouteKey } from "../api";
-import { planMove, runMove, type MoveContext, type MoveOutcome } from "./move";
+import { planMove, runMove, type MoveContext, type MoveOutcome, type MoveRun } from "./move";
 import { checkUpload, mediaSubfolder } from "../workspace/media";
 import { createBucketStore } from "./bucket-store";
 import { inARow, runCheck, settingsFailure, testNameFor } from "./check";
@@ -620,11 +620,11 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       guard("POST /api/sites/:siteId/media/storage/move");
       claimMove(site.id);
       try {
-        const outcome = await runMove(await moveContext(site, onProgress), request);
+        const run = await runMove(await moveContext(site, onProgress), request);
 
         // A move that was refused or stopped here is told to whoever asked, at once; only one that ran is kept.
-        await rememberMove(site.id, request, outcome);
-        return outcome;
+        await rememberMove(site.id, request, run);
+        return run();
       } finally {
         starting.delete(site.id);
       }
@@ -657,10 +657,11 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       // How it ended is kept before the job says so: whoever hears the job end can read the whole of it at once.
       const context = await moveContext(site, (detail, progress) => job.update({ detail, progress }));
 
-      // What the move says is kept for the site's status, which everyone reads: said in the install's shared language.
-      void inSharedLanguage(() => runMove(context, request)).then(
-        async (outcome) => {
-          await rememberMove(site.id, request, outcome);
+      void runMove(context, request).then(
+        async (run) => {
+          await rememberMove(site.id, request, run);
+          const outcome = run();
+
           // Done unless something went wrong. A file that stays because code or a template uses it is the move working as meant.
           job.finish(outcome.problems.length ? "error" : "done", { progress: 1, detail: outcome.summary, ...(outcome.problems.length ? { output: outcome.problems.map((p) => `${p.path}: ${p.reason}`).join("\n") } : {}) });
         },
@@ -706,9 +707,12 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
   };
 
   /** Reads a stored file of the site's own, refusing anything over RAW_LIMIT. */
-  /** Keeps how a move ended (its outcome, or the error that stopped it) for the site's status. Failing to keep it never fails the move. */
+  /**
+   * Keeps how a move ended (the move that ran, or the error that stopped it) for the site's status, which everyone
+   * reads: said in the install's shared language. Failing to keep it never fails the move.
+   */
   async function rememberMove(siteId: string, request: MediaMoveRequest, ended: unknown): Promise<void> {
-    const outcome = ended && typeof ended === "object" && "summary" in ended && "problems" in ended ? (ended as MoveOutcome) : null;
+    const outcome = typeof ended === "function" ? inSharedLanguage(ended as MoveRun) : null;
     const stayed = outcome?.stillMentioned ?? [];
     const result: MediaMoveResult = outcome
       ? {
@@ -726,7 +730,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
           stayedFiles: stayed.length,
           problems: outcome.problems.slice(0, MOVE_LIST_KEPT).map((problem) => ({ path: problem.path, reason: scrub(problem.reason) })),
         }
-      : { at: clock(), request, state: "error", summary: speak(scrubbed(saidOf(ended, english(ended instanceof Error ? ended.message : String(ended))))), copied: 0, pages: 0, removed: 0, stayed: [], stayedFiles: 0, problems: [] };
+      : { at: clock(), request, state: "error", summary: inSharedLanguage(() => speak(scrubbed(saidOf(ended, english(ended instanceof Error ? ended.message : String(ended)))))), copied: 0, pages: 0, removed: 0, stayed: [], stayedFiles: 0, problems: [] };
 
     await library.rememberMove(siteId, result).catch(() => undefined);
   }
