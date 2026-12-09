@@ -15,6 +15,10 @@ entry says how.
   parts (custom roles, the sidebar's views and the command palette) are still
   in English, so Spanish stays in beta and the editor doesn't pick it from the
   browser yet.
+- **French, Brazilian Portuguese, Russian, Ukrainian, Japanese and Simplified
+  Chinese.** The editor's own screens come in these too, made and reviewed the
+  same way as Spanish, with the same parts still in English. Each stays in
+  beta until it is finished.
 
 ### Changed
 
