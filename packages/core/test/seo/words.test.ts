@@ -72,4 +72,21 @@ describe("checks on Japanese and Chinese pages", () => {
     expect(intro("晴空书店", "晴空书店位于城市中心，欢迎您来访。")).toEqual([]);
     expect(intro("東京ガス", JA)).toEqual(["ai-intro-unclear"]);
   });
+
+  it("looks for a Japanese or Chinese name whole, not for a piece of it another company shares", () => {
+    const intro = (siteName: string, text: string) => aiContentChecks(context(siteName, []), page("index.md", "/", text)).map((finding) => finding.code);
+
+    expect(intro("東京ガス株式会社", "大阪電機株式会社は、関西のお客様に電気設備をお届けしています。")).toEqual(["ai-intro-unclear"]);
+    expect(intro("東京ガス株式会社", "東京ガス株式会社は、毎日の暮らしにエネルギーを届けます。")).toEqual([]);
+    expect(intro("晴空书店有限公司", "星光文具有限公司成立于二〇一〇年。")).toEqual(["ai-intro-unclear"]);
+  });
+
+  it("finds an English name by its longer words, as before", () => {
+    const intro = (siteName: string, text: string) => aiContentChecks(context(siteName, []), page("index.md", "/", text)).map((finding) => finding.code);
+
+    expect(intro("Northwind Traders", "Northwind sells tea and coffee to cafés across the city.")).toEqual([]);
+    expect(intro("Northwind Traders", "We sell tea and coffee to cafés across the city.")).toEqual(["ai-intro-unclear"]);
+    expect(intro("Bo Li", "Bo Li paints portraits in oil.")).toEqual([]);
+    expect(intro("Bo Li", "She paints portraits in oil.")).toEqual(["ai-intro-unclear"]);
+  });
 });

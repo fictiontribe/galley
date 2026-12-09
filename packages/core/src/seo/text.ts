@@ -36,6 +36,11 @@ export function words(text: string): string[] {
   return runs.flatMap((run) => (UNSPACED.test(run) ? Array.from(segmenter.segment(run)).filter((part) => part.isWordLike).map((part) => part.segment) : [run]));
 }
 
+/** Whether `text` has letters of a script written without spaces between words (Japanese, Chinese, Thai…). */
+export function unspaced(text: string): boolean {
+  return UNSPACED.test(text);
+}
+
 export function wordCount(text: string): number {
   return words(text).length;
 }
