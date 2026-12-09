@@ -249,6 +249,13 @@ export function money(value: number | null): string {
   return `$${value.toFixed(2)}`;
 }
 
+/** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */
+export function listPrice(value: number): string {
+  const digits = { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 };
+  if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", ...digits });
+  return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
+}
+
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */
 export function compactNumber(value: number): string {
   if (!inEnglish()) return currentIntl().formatNumber(value, value < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 1 });

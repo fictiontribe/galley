@@ -2119,6 +2119,11 @@
     "message": "Aucune extension de génération vidéo n’est activée.",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "{input} en lecture · {output} en écriture",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {terminée} running {en cours} stopped {arrêtée} other {en attente}}",
     "source": "e1d374b9"
@@ -6410,10 +6415,6 @@
   "i0lu2019": {
     "message": "Ouverture",
     "source": "f4b13e93"
-  },
-  "i18dv4ga": {
-    "message": "${input} en lecture · ${output} en écriture",
-    "source": "f3a99046"
   },
   "i1alg95s": {
     "message": "Vous pouvez quand même publier",
@@ -13440,10 +13441,6 @@
   "qrlor94l": {
     "message": "{count, plural, one {# adresse cassée} other {# adresses cassées}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# crédit} other {# crédits}}",
-    "source": "31957a85"
   },
   "qs6tyz9g": {
     "message": "Voir la demande",

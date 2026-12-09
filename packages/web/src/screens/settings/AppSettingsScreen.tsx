@@ -11,7 +11,7 @@ import { useHostedInstall, useMeta } from "@/lib/stores/meta";
 import { useAccount } from "@/lib/may";
 import { api, errorShape } from "@/lib/api";
 import { formatUsdAsCredits, usdToCredits, useManagedAi } from "@/lib/credits";
-import { compactNumber, dateText, money, numberText } from "@/lib/format";
+import { compactNumber, dateText, listPrice, money, numberText } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { getQueryState, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
@@ -596,9 +596,9 @@ function AssistantSection({ settings }: { settings: Settings }) {
                     )
                   : intl.formatMessage(
                       /* i18n: App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for
-                         what it reads and what it writes. {input} and {output} are amounts in US dollars, after the “$”. */
-                      { id: "i18dv4ga", defaultMessage: "${input} to read · ${output} to write" },
-                      { input: String(model.inputPrice), output: String(model.outputPrice) },
+                         what it reads and what it writes. {input} and {output} are prices in US dollars, such as “$4” and “$0.10”. */
+                      { id: "cokvp7s9", defaultMessage: "{input} to read · {output} to write" },
+                      { input: listPrice(model.inputPrice), output: listPrice(model.outputPrice) },
                     )}
               </span>
             </label>

@@ -5,7 +5,7 @@
  * names who charges. Nothing is guessed: no published price, no number.
  */
 import type { ImageProviderInfo, VideoProviderInfo } from "@galley/core/types";
-import { formatCredits, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
+import { creditRange, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
 import { money } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
@@ -41,18 +41,10 @@ function dollars(value: number): string {
 
 function range(low: number, high: number): string {
   if (Math.abs(high - low) < 0.005) return dollars(low);
-  return `${dollars(low)}–${dollars(high)}`;
-}
-
-function creditRange(lowUsd: number, highUsd: number, creditMillicents: number): string {
-  const low = usdToCredits(lowUsd, creditMillicents);
-  const high = usdToCredits(highUsd, creditMillicents);
-
-  if (low === high) return formatCredits(low);
   return currentIntl().formatMessage(
-    // i18n: Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).
-    { id: "lzwmn6vl", defaultMessage: "{low, number}–{high, plural, one {# credits} other {# credits}}" },
-    { low, high },
+    // i18n: Part of the cost line in the video generator: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).
+    { id: "u0ivgf4x", defaultMessage: "{low}–{high}" },
+    { low: dollars(low), high: dollars(high) },
   );
 }
 

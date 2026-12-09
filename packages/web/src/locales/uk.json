@@ -2119,6 +2119,11 @@
     "message": "Жоден плагін для генерування відео не ввімкнено.",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "{input} за читання · {output} за написання",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {готово} running {триває} stopped {зупинено} other {чекає}}",
     "source": "e1d374b9"
@@ -6410,10 +6415,6 @@
   "i0lu2019": {
     "message": "Відкриття",
     "source": "f4b13e93"
-  },
-  "i18dv4ga": {
-    "message": "${input} за читання · ${output} за написання",
-    "source": "f3a99046"
   },
   "i1alg95s": {
     "message": "Опублікувати все одно можна",
@@ -13440,10 +13441,6 @@
   "qrlor94l": {
     "message": "{count, plural, one {# бита} few {# биті} many {# битих} other {# битої}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# кредит} few {# кредити} many {# кредитів} other {# кредиту}}",
-    "source": "31957a85"
   },
   "qs6tyz9g": {
     "message": "Переглянути запит",

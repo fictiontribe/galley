@@ -3709,6 +3709,13 @@
       "src/features/media/video/VideoSettingsSection.tsx"
     ]
   },
+  "cokvp7s9": {
+    "message": "{input} to read · {output} to write",
+    "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are prices in US dollars, such as “$4” and “$0.10”.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
   "como4srh": {
     "message": "{state, select, done {done} running {in progress} stopped {stopped} other {waiting}}",
     "description": "Screen reader text after each step of a running WordPress import: its state, lower case.",
@@ -11221,13 +11228,6 @@
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
   },
-  "i18dv4ga": {
-    "message": "${input} to read · ${output} to write",
-    "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are amounts in US dollars, after the “$”.",
-    "files": [
-      "src/screens/settings/AppSettingsScreen.tsx"
-    ]
-  },
   "i1alg95s": {
     "message": "You can still publish",
     "description": "Heading of the plugin warnings in the Publish dialog when none stops the publish.",
@@ -16921,9 +16921,9 @@
   },
   "lzwmn6vl": {
     "message": "{low, number}–{high, plural, one {# credits} other {# credits}}",
-    "description": "Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
+    "description": "A range of Galley AI credits, such as “2–5 credits”, in the video generator's cost line or beside a model's price. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
     "files": [
-      "src/features/media/video/cost.ts"
+      "src/lib/credits.ts"
     ]
   },
   "lzy2eysq": {
@@ -17841,6 +17841,13 @@
     "description": "Fold-out over a page that couldn't be drawn, holding the framework's own error line.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "mn2edw46": {
+    "message": "~{amount}",
+    "description": "An estimated price in the translate dialog: about this much. English writes a tilde before it; write your language's word or sign for about (“約”, “environ”). {amount} is a price in US dollars, such as “$0.42”.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "mn9478ek": {
@@ -23527,13 +23534,6 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# credit} other {# credits}}",
-    "description": "A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} is the lower number, already formatted; {dash} is the dash between them; {high} is the higher number, which the word agrees with.",
-    "files": [
-      "src/lib/credits.ts"
-    ]
-  },
   "qs6tyz9g": {
     "message": "View request",
     "description": "Link button in the Publish dialog that opens the review request (on the code host) in a new tab. Short.",
@@ -28195,6 +28195,13 @@
     "description": "Heading on the WordPress import's report over what the import couldn't bring.",
     "files": [
       "src/features/import/ReportStep.tsx"
+    ]
+  },
+  "u0ivgf4x": {
+    "message": "{low}–{high}",
+    "description": "Part of the cost line in the video generator: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).",
+    "files": [
+      "src/features/media/video/cost.ts"
     ]
   },
   "u0ml2tfb": {
@@ -34524,6 +34531,13 @@
     "description": "Error on the Online screen when the site's host and live address couldn't be checked.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "ym9kqll8": {
+    "message": "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}",
+    "description": "A model's price in Galley AI credits, in the video generator's cost line and its model menu. {amount} is a number of credits or a range (“16 credits”, “12–32 credits”); {unit} is what the price is for.",
+    "files": [
+      "src/lib/credits.ts"
     ]
   },
   "ymicq8yd": {

@@ -8,6 +8,8 @@ let planWords: typeof import("../../src/features/media/storage/moveWords").planW
 let valueWords: typeof import("../../src/features/proof/changes").valueWords;
 let previewValue: typeof import("../../src/features/content/form/labels").previewValue;
 let format: typeof import("../../src/lib/format");
+let credits: typeof import("../../src/lib/credits");
+let cost: typeof import("../../src/features/media/video/cost");
 let english: Record<string, { message: string }>;
 beforeAll(async () => {
   vi.resetModules();
@@ -16,6 +18,8 @@ beforeAll(async () => {
   ({ alsoMentionedWords, planWords } = await import("../../src/features/media/storage/moveWords"));
   ({ valueWords } = await import("../../src/features/proof/changes"));
   ({ previewValue } = await import("../../src/features/content/form/labels"));
+  credits = await import("../../src/lib/credits");
+  cost = await import("../../src/features/media/video/cost");
   english = (await import("../../src/locales/en.json")).default as Record<string, { message: string }>;
 });
 afterAll(() => void intl.showLanguage("en"));
@@ -85,5 +89,29 @@ describe("typed numbers", () => {
     expect([previewValue(3.5), previewValue(1234.125)]).toEqual(["3.5", "1234.125"]);
     await inLanguage("fr");
     expect(previewValue(3.5)).toBe("3,5");
+  });
+});
+
+describe("prices", () => {
+  const model = (price: string) => ({ id: "m", label: "Veo", durations: [4, 6, 8], resolutions: ["720p", "1080p"], price });
+
+  it("read in English as they did, with cents on a list price that has some", async () => {
+    await intl.showLanguage("en");
+    expect([4, 20, 0.1, 0.5, 0.035].map(format.listPrice)).toEqual(["$4", "$20", "$0.10", "$0.50", "$0.035"]);
+    expect(cost.costLine(model("$0.03–$0.08 per second"), 5, "OpenRouter")).toBe("About $0.15–$0.40 for 5 seconds, depending on the resolution — charged by OpenRouter");
+    expect(credits.formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits per image");
+    expect(credits.formatPriceStringAsCredits("$40 per million output tokens")).toBe("16,000 credits per million output tokens");
+    expect(credits.formatPriceStringAsCredits("$0.03—$0.08 per second")).toBe("12–32 credits per second");
+  });
+
+  it("word the unit and the range in the language's own message", async () => {
+    await inLanguage("ru", { "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}": "{unit, select, image {{amount} за изображение} megapixel {{amount} за мегапиксель} second {{amount} в секунду} video {{amount} за видео} clip {{amount} за ролик} tokens {{amount} за миллион выходных токенов} other {{amount}}}" });
+    expect(credits.formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits за изображение");
+    expect(credits.formatPriceStringAsCredits("$3")).toMatch(/^1.200 credits$/);
+    expect(credits.formatPriceStringAsCredits("$0.5 (generate)")).toBe("200 credits (generate)");
+    expect(format.listPrice(0.1).replace(/\s/g, " ")).toBe("0,10 $");
+    await inLanguage("ja", { "{low}–{high}": "{low}〜{high}", "{low, number}–{high, plural, one {# credits} other {# credits}}": "{low, number}〜{high, plural, other {# クレジット}}" });
+    expect(cost.costLine(model("$0.03–$0.08 per second"), 5, "OpenRouter")).toContain("$0.15〜$0.40");
+    expect(credits.formatPriceStringAsCredits("$0.03–$0.08 per second")).toBe("12〜32 クレジット per second");
   });
 });

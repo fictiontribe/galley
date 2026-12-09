@@ -2119,6 +2119,11 @@
     "message": "No hay ningún plugin activado que genere videos.",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "{input} de lectura · {output} de escritura",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {listo} running {en curso} stopped {detenido} other {pendiente}}",
     "source": "e1d374b9"
@@ -6410,10 +6415,6 @@
   "i0lu2019": {
     "message": "Abriendo",
     "source": "f4b13e93"
-  },
-  "i18dv4ga": {
-    "message": "${input} de lectura · ${output} de escritura",
-    "source": "f3a99046"
   },
   "i1alg95s": {
     "message": "Aún puedes publicar",
@@ -13440,10 +13441,6 @@
   "qrlor94l": {
     "message": "{count, plural, one {# roto} other {# rotos}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# crédito} other {# créditos}}",
-    "source": "31957a85"
   },
   "qs6tyz9g": {
     "message": "Ver solicitud",

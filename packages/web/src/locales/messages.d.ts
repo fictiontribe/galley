@@ -534,6 +534,7 @@ declare global {
       "co3l8rg2": {};
       "co8hffow": { quote: MessageValue };
       "coaoiyb6": {};
+      "cokvp7s9": { input: MessageValue; output: MessageValue };
       "como4srh": { state: string };
       "cpbo5p74": { count: number };
       "cpeadxsi": { name: MessageValue };
@@ -1607,7 +1608,6 @@ declare global {
       "i099igr3": { title: MessageValue };
       "i09ikflb": {};
       "i0lu2019": {};
-      "i18dv4ga": { input: MessageValue; output: MessageValue };
       "i1alg95s": {};
       "i1igoxbe": {};
       "i1peif8j": { count: number };
@@ -2553,6 +2553,7 @@ declare global {
       "mmiwtu1u": {};
       "mmsniq66": {};
       "mmw5jx0f": {};
+      "mn2edw46": { amount: MessageValue };
       "mn9478ek": {};
       "mnbu8gm8": {};
       "mnpitjac": {};
@@ -3365,7 +3366,6 @@ declare global {
       "qqxaxn2k": { note: MessageValue };
       "qr44r2zy": {};
       "qrlor94l": { count: number };
-      "qrvopg0j": { low: MessageValue; dash: MessageValue; high: number };
       "qs6tyz9g": {};
       "qs7x1j58": { address: MessageValue };
       "qshvakda": {};
@@ -4032,6 +4032,7 @@ declare global {
       "tzhygm1k": {};
       "tzsmw84a": {};
       "u011qabo": {};
+      "u0ivgf4x": { low: MessageValue; high: MessageValue };
       "u0ml2tfb": {};
       "u0rcv8ga": {};
       "u1bvat8f": { count: number };
@@ -4936,6 +4937,7 @@ declare global {
       "ym0yjyt2": {};
       "ym5zdd2f": { label: MessageValue };
       "ym7g96k0": {};
+      "ym9kqll8": { unit: string; amount: MessageValue };
       "ymicq8yd": {};
       "ymoxmaw6": {};
       "yn17ej3v": {};

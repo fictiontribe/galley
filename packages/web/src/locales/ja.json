@@ -2119,6 +2119,11 @@
     "message": "動画を生成するプラグインがオンになっていません。",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "入力 {input} · 出力 {output}",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {完了} running {実行中} stopped {停止} other {待機中}}",
     "source": "e1d374b9"
@@ -6410,10 +6415,6 @@
   "i0lu2019": {
     "message": "開いています",
     "source": "f4b13e93"
-  },
-  "i18dv4ga": {
-    "message": "入力 ${input} · 出力 ${output}",
-    "source": "f3a99046"
   },
   "i1alg95s": {
     "message": "公開はできます",
@@ -13440,10 +13441,6 @@
   "qrlor94l": {
     "message": "{count, plural, other {リンク切れ # 件}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, other {# クレジット}}",
-    "source": "31957a85"
   },
   "qs6tyz9g": {
     "message": "レビュー依頼を表示",

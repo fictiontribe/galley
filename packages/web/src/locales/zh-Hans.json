@@ -2119,6 +2119,11 @@
     "message": "没有开启可生成视频的插件。",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "输入 {input} · 输出 {output}",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {已完成} running {进行中} stopped {已停止} other {等待中}}",
     "source": "e1d374b9"
@@ -6410,10 +6415,6 @@
   "i0lu2019": {
     "message": "正在打开…",
     "source": "f4b13e93"
-  },
-  "i18dv4ga": {
-    "message": "输入 ${input} · 输出 ${output}",
-    "source": "f3a99046"
   },
   "i1alg95s": {
     "message": "你仍然可以发布",
@@ -13440,10 +13441,6 @@
   "qrlor94l": {
     "message": "{count, plural, other {# 个失效}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, other {# 积分}}",
-    "source": "31957a85"
   },
   "qs6tyz9g": {
     "message": "查看审核请求",
