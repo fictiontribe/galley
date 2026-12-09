@@ -10,11 +10,12 @@ framework, no tracking and no third-party requests.
 The sample content is a made-up coat and knitwear label, **Caddow** — every
 person, shop and town in it is invented. Replace it with your own.
 
-It ships with **thirty real photographs** — a campaign, two lookbooks, still
-lifes of the pieces, the workroom, a portrait, journal covers — made for this
-template from its own **shoot brief**: an art direction, a shot list with a
-complete prompt for each picture, and a script that drops new photographs
-into place. Re-shoot it for your own label with the same three files.
+It ships with **thirty AI-generated photographs** — a campaign, two
+lookbooks, still lifes of the pieces, the workroom, a portrait, journal
+covers — made for this template from its own **shoot brief**: an art
+direction, a shot list with a complete prompt for each picture, and a script
+that drops new photographs into place. Re-shoot it for your own label with
+the same three files.
 
 Every word lives in plain Markdown and JSON, so you can edit it in any text
 editor, or with [Galley](https://github.com/fictiontribe/galley), the
