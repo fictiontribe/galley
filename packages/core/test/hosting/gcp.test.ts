@@ -184,6 +184,16 @@ describe("hosting the editor on Google Cloud", () => {
     expect(gcp!.writes()).toEqual([]);
   });
 
+  it("lists three things a missing role stops as it always did in English: commas, then “or”", async () => {
+    const withheld = ["compute.addresses.create", "compute.addresses.delete", "compute.addresses.setLabels"];
+    const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !withheld.includes(permission)) } });
+    const account = await hosting.connect("gcp");
+
+    expect(account.gaps.map((gap) => gap.what)).toEqual([
+      "The key can't reserve the editor's fixed address, give back the editor's fixed address or label the editor's fixed address: its service account needs the role “Compute Network Admin”.",
+    ]);
+  });
+
   it("says exactly which role a missing permission needs, and where to add it", async () => {
     const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !permission.startsWith("compute.firewalls.")) } });
     const account = await hosting.connect("gcp");

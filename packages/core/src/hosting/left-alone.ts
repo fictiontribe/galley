@@ -3,6 +3,7 @@
  * and the list a sentence names things in. Each is said where the removal is
  * shown (`speak`); a host's own reasons sit in its file.
  */
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
 import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
@@ -27,7 +28,19 @@ export function renamed(name: string): Said {
   return say({ id: "hia92g1x", defaultMessage: "It's called “{name}” now, so it was changed after it was created." }, { name });
 }
 
-/** Things in a sentence, each said and the list joined as the language of the work in progress joins one: "a and b", "a, b, and c" (or "or"). */
+/**
+ * Things in a sentence, each said, the list joined as the language of the work
+ * in progress joins one. English (and the pseudo-language, which reads as
+ * English) keeps the joins these sentences always had: "a and b and c", or
+ * "a, b or c"; other languages join through Intl ("a, b et c").
+ */
 export function spokenList(things: Said[], joiner: "and" | "or" = "and"): string {
-  return new Intl.ListFormat(currentLanguage(), { type: joiner === "or" ? "disjunction" : "conjunction" }).format(things.map(speak));
+  const language = currentLanguage();
+  const items = things.map(speak);
+
+  if (language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE) {
+    if (joiner === "and" || items.length < 2) return items.join(" and ");
+    return `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
+  }
+  return new Intl.ListFormat(language, { type: joiner === "or" ? "disjunction" : "conjunction" }).format(items);
 }
