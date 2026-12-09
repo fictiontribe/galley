@@ -1572,7 +1572,7 @@
     "source": "89b6b49e"
   },
   "c1nmftzb": {
-    "message": "Clic para editar: haz clic en un texto o una imagen de la página para cambiarlo. En un enlace, Enter lo edita y {follow} lo abre.",
+    "message": "Editar: haz clic en un texto o una imagen de la página para cambiarlo. En un enlace, Enter lo edita y {follow} lo abre.",
     "source": "f6178eb7"
   },
   "c1sflt6r": {
@@ -2968,7 +2968,7 @@
     "source": "f2ca7142"
   },
   "dwqmqyqz": {
-    "message": "{hook, select, beforePublish {Un paso que verifica cada publicación antes de hacerla} afterPublish {Un paso que se ejecuta después de cada publicación} afterDeploy {Un paso que se ejecuta cada vez que el sitio se pone en línea} onSubmission {Un paso que se ejecuta con cada envío de formulario} other {Un paso que se ejecuta en “{hook}”}}",
+    "message": "{hook, select, beforePublish {Paso que verifica antes de publicar} afterPublish {Paso tras cada publicación} afterDeploy {Paso tras cada puesta en línea} onSubmission {Paso con cada envío de formulario} other {Paso en “{hook}”}}",
     "source": "8e8dd37f"
   },
   "dxfov1me": {
@@ -10512,7 +10512,7 @@
     "source": "8d6e2825"
   },
   "nbqaz6l4": {
-    "message": "Otra herramienta de consentimiento",
+    "message": "Otra herramienta",
     "source": "35b144b4"
   },
   "nbrh947j": {
@@ -11936,7 +11936,7 @@
     "source": "34e02ce2"
   },
   "papg0mof": {
-    "message": "Campos de seguimiento",
+    "message": "Seguimiento",
     "source": "4320d30b"
   },
   "passticf": {
@@ -14296,7 +14296,7 @@
     "source": "220cb081"
   },
   "sbaujp3i": {
-    "message": "Clic para editar",
+    "message": "Editar",
     "source": "0678e31f"
   },
   "sbq4s8ii": {
@@ -15024,7 +15024,7 @@
     "source": "0a30a815"
   },
   "t8a8020d": {
-    "message": "Activado para {site}",
+    "message": "Activo en {site}",
     "source": "f6cd23a8"
   },
   "t8f6i9xb": {
