@@ -12,7 +12,7 @@ import { createEditorCopy, CopyRefusal, sslVerifyOff } from "../../src/install/c
 import { createKeyFolder, inputFolderWithoutKeys, keyFolderBase } from "../../src/install/key-folder";
 import { checkOwnedPath, NOT_ON_WINDOWS } from "../../src/install/owned-path";
 import { readReach } from "../../src/install/reach";
-import { createTokenSource, KEY_UNAVAILABLE, readTokenCommand } from "../../src/install/token-command";
+import { createTokenSource, describeAddress, KEY_UNAVAILABLE, readTokenCommand } from "../../src/install/token-command";
 import { createEventBus } from "../../src/site/events";
 import type { ServerEvent } from "../../src/types";
 import { withoutHiddenVariables } from "../../src/workspace/command";
@@ -414,6 +414,23 @@ describe.runIf(POSIX)("a path the program names is refused in a whole sentence",
     expect(refusal([program("echo key"), inData])).toBe(`The path ${inData} in GALLEY_SITE_TOKEN_COMMAND's arguments ${inside}`);
     expect(refusal([script(`#!/bin/sh ${inData}`)])).toBe(`The path ${inData} on the #! line of GALLEY_SITE_TOKEN_COMMAND's program ${inside}`);
     expect(refusal([script(`#!${interpreter}`)])).toBe(`The interpreter ${interpreter} on the #! line of GALLEY_SITE_TOKEN_COMMAND's program ${inside}`);
+  });
+});
+
+describe.runIf(POSIX)("the address's path reaches the program as it is written", () => {
+  it("an escaped line break adds no line to the program's input, and a malformed escape doesn't throw", async () => {
+    const planted = "https://git.test/o/s%0Ahost=elsewhere.test.git";
+    const source = createTokenSource({
+      settings: { argv: [program(`[ "$(grep -c '^host=')" = 1 ] && echo key-from-one-host-line || exit 1`)], envNames: [], home: "/nonexistent" },
+      handedEnv: { PATH: process.env.PATH },
+      dataDir: tempDir("rv-data-"),
+      log: () => undefined,
+    });
+
+    expect(describeAddress(planted)).toEqual({ protocol: "https", host: "git.test", path: "o/s%0Ahost=elsewhere.test.git" });
+    expect(describeAddress("https://git.test/o/%zz.git").path).toBe("o/%zz.git");
+    expect((await source.get({ purpose: "fetch", description: describeAddress(planted) })).password).toBe("key-from-one-host-line");
+    await source.dispose();
   });
 });
 

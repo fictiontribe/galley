@@ -326,14 +326,14 @@ export interface RepositoryDescription {
   protocol: "https";
   /** The host, with its port when the address has one. */
   host: string;
-  /** The path, without the leading `/`. */
+  /** The path as the address writes it, %-escapes kept, without the leading `/`: never a line break, and nothing to fail on. */
   path: string;
 }
 
 export function describeAddress(address: string): RepositoryDescription {
   const url = new URL(address);
 
-  return { protocol: "https", host: url.port ? `${url.hostname}:${url.port}` : url.hostname, path: decodeURIComponent(url.pathname).replace(/^\/+/, "") };
+  return { protocol: "https", host: url.port ? `${url.hostname}:${url.port}` : url.hostname, path: url.pathname.replace(/^\/+/, "") };
 }
 
 /** A key the editor holds for the site's repository. */
