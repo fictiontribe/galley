@@ -6,7 +6,9 @@
  * Said in the language of the work in progress (the request that asked for
  * the changes). Field and section names are the site's own labels, passed as
  * values; "a" or "an" before a site's word is chosen here by its sound and
- * passed as a code, so other languages pick their own words.
+ * passed as a code, so other languages pick their own words. Nouns are the
+ * site's own (a list's name for one of its items) or the app's ("section"),
+ * never made from the site's words.
  */
 import { speak } from "../../messages/language";
 import { say, type Said } from "../../messages/said";
@@ -70,26 +72,17 @@ function isItemRow(change: FieldChange): boolean {
 
 const typedItem = (part: string) => /^\d+ \((.+)\)$/.exec(part)?.[1] ?? null;
 
-/** "Sections" → "section", "Testimonials" → "testimonial", "Case studies" → "case study". The site's own words, read as English. */
-function singular(list: string | null): string | null {
-  if (!list) return null;
-  const word = lowerFirst(list);
-
-  if (/ies$/.test(word)) return word.replace(/ies$/, "y");
-  if (/[^s]s$/.test(word)) return word.slice(0, -1);
-  return word;
-}
-
 /** "a" or "an" by sound, letters of an acronym read one by one (“an FAQ”). */
 function article(phrase: string): "a" | "an" {
   if (/^[A-Z]{2,}\b/.test(phrase)) return /^[AEFHILMNORSX]/.test(phrase) ? "an" : "a";
   return /^[aeio]/i.test(phrase) ? "an" : "a";
 }
 
-/** A new thing of the site's naming: "an FAQ section", "a section"; with no name at all, "an item". */
+/** A new thing of the site's naming: "a link", "a hero section"; with no name at all, "an item". */
 function aNew(thing: string | null): Said {
-  /* i18n: Part of a change summary on Proof ("Added an FAQ section."): something new, by the site's own name for its kind. {thing} is
-     that name, lower-cased; {article} is a code for English only (an or a, by the name's first sound). */
+  /* i18n: Part of a change summary on Proof ("Added a link."): something new, by the site's own name for its kind (one item of a list,
+     or a type of section whose name already says section). {thing} is that name, lower-cased; {article} is a code for English only (an
+     or a, by the name's first sound). */
   if (thing) return say({ id: "cbq8ehov", defaultMessage: "{article, select, an {an {thing}} other {a {thing}}}" }, { article: article(thing), thing });
   // i18n: Part of a change summary on Proof ("Added an item to the feature tabs."): a new list item the site gives no name.
   return say({ id: "ko6vx9li", defaultMessage: "an item" });
@@ -97,25 +90,29 @@ function aNew(thing: string | null): Said {
 
 /**
  * The item a row is about, the way an editor would say it: "the logo row",
- * "an FAQ section", "an item in the feature tabs". New items take "a/an" and
- * the list's own noun (an acronym or a plural type name doesn't read as a
- * thing on its own: "a metrics section"); items that existed take "the".
+ * "an FAQ section", "a link in the footer". A new item of a type is a
+ * section ("a metrics section": an acronym or a plural type name doesn't
+ * read as a thing on its own); a new list item takes the site's name for one
+ * item of its list, else "an item"; items that existed take "the".
  */
 function itemPhrase(change: FieldChange): Said {
   const parts = partsOf(change);
+  const step = change.place[change.place.length - 1];
   const type = typedItem(parts[parts.length - 1] ?? "");
-  const list = parts.length > 1 ? parts[parts.length - 2]! : null;
   const ownerPart = parts.length > 2 ? parts[parts.length - 3]! : null;
   const owner = ownerPart ? (typedItem(ownerPart) ?? ownerPart) : null;
-  const noun = singular(list);
 
   if (type) {
     const name = lowerFirst(type);
 
     if (change.kind !== "added") return THE(name);
-    return aNew(noun === null || name.endsWith(noun) ? name : `${name} ${noun}`);
+    // A type the site already calls a section ("Hero section") is said by its own name, not "a hero section section".
+    if (/(^| )section$/i.test(name)) return aNew(name);
+    /* i18n: Part of a change summary on Proof ("Added an FAQ section."): a new section of a page. {type} is the site's own name for the
+       section's type, lower-cased; {article} is a code for English only (an or a, by the type's first sound). */
+    return say({ id: "qn1e9xxg", defaultMessage: "{article, select, an {an {type} section} other {a {type} section}}" }, { article: article(name), type: name });
   }
-  const thing = aNew(noun);
+  const thing = aNew(step?.kind === "item" && step.item ? lowerFirst(step.item) : null);
 
   if (!owner) return thing;
   /* i18n: Part of a change summary on Proof ("Added an item to the feature tabs."): a list item and the section it is in. {thing} is the

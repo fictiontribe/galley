@@ -2057,6 +2057,7 @@ export interface MessageValues {
   "qmeek0o5": {};
   "qmlwqlmo": {};
   "qmnatiwi": {};
+  "qn1e9xxg": { article: string; type: MessageValue };
   "qneikqqr": { count: number; max: number };
   "qnevkjxm": {};
   "qnoy7bf6": {};

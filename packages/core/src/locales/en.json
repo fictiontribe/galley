@@ -1991,7 +1991,7 @@
   },
   "cbq8ehov": {
     "message": "{article, select, an {an {thing}} other {a {thing}}}",
-    "description": "Part of a change summary on Proof (\"Added an FAQ section.\"): something new, by the site's own name for its kind. {thing} is that name, lower-cased; {article} is a code for English only (an or a, by the name's first sound).",
+    "description": "Part of a change summary on Proof (\"Added a link.\"): something new, by the site's own name for its kind (one item of a list, or a type of section whose name already says section). {thing} is that name, lower-cased; {article} is a code for English only (an or a, by the name's first sound).",
     "files": [
       "src/content/diff/summary.ts"
     ]
@@ -13844,6 +13844,13 @@
     "description": "Search & AI, under an AI crawler's name (CCBot): what it does, as Common Crawl documents it.",
     "files": [
       "src/seo/robots.ts"
+    ]
+  },
+  "qn1e9xxg": {
+    "message": "{article, select, an {an {type} section} other {a {type} section}}",
+    "description": "Part of a change summary on Proof (\"Added an FAQ section.\"): a new section of a page. {type} is the site's own name for the section's type, lower-cased; {article} is a code for English only (an or a, by the type's first sound).",
+    "files": [
+      "src/content/diff/summary.ts"
     ]
   },
   "qneikqqr": {

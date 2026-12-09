@@ -726,10 +726,12 @@ export type ChangeKind = "content" | "media" | "code" | "config" | "other";
 /**
  * One step of where a field is in an entry, outermost first: a field, by the
  * label the form gives it, or a list item, by its position (from 0) and the
- * label of its type when it has one. The app says a place in its own words
- * from these; `label` joins them in one line for agents and logs.
+ * label of its type when it has one. An item with no type carries the site's
+ * name for one item of its list (`item`, the list's `of.label`) when the list
+ * has one. The app says a place in its own words from these; `label` joins
+ * them in one line for agents and logs.
  */
-export type FieldPlaceStep = { kind: "field"; label: string } | { kind: "item"; index: number; type?: string };
+export type FieldPlaceStep = { kind: "field"; label: string } | { kind: "item"; index: number; type?: string; item?: string };
 
 export interface FieldChange {
   field: FieldPath;

@@ -19,12 +19,14 @@ function fieldFor(fields: Field[] | undefined, key: string): Field | undefined {
   return fields?.find((field) => field.key === key);
 }
 
-/** A list item's step: its position, and the label of its type when it has one. */
+/** A list item's step: its position, and the label of its type when it has one, else the site's name for one item of its list. */
 function itemStep(item: JsonValue | undefined, field: Field | undefined, index: number): FieldPlaceStep {
-  if (!isObject(item)) return { kind: "item", index };
+  const untyped: FieldPlaceStep = field?.type === "list" && field.of?.label ? { kind: "item", index, item: field.of.label } : { kind: "item", index };
+
+  if (!isObject(item)) return untyped;
   const discriminator = field?.discriminator ?? DISCRIMINATORS.find((key) => typeof item[key] === "string");
 
-  if (!discriminator || typeof item[discriminator] !== "string") return { kind: "item", index };
+  if (!discriminator || typeof item[discriminator] !== "string") return untyped;
   const type = item[discriminator] as string;
   const block = field?.blocks?.find((candidate) => candidate.type === type);
 

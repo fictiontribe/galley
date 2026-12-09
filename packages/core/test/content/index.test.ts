@@ -60,7 +60,7 @@ describe("search", () => {
       kind: "field",
       field: ["sections", 1, "items", 1, "label"],
       label: "Sections › 2 (Feature grid) › Items › 2 › Label",
-      place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 1, type: "Feature grid" }, { kind: "field", label: "Items" }, { kind: "item", index: 1 }, { kind: "field", label: "Label" }],
+      place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 1, type: "Feature grid" }, { kind: "field", label: "Items" }, { kind: "item", index: 1, item: "Item" }, { kind: "field", label: "Label" }],
     });
   });
 });
