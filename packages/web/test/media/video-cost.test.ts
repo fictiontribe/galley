@@ -5,16 +5,31 @@ import { costLine, defaultDuration, imageModelFacts, listPriceInDollars, modelFa
 const at = (low: number, high: number, per: ModelListPrice["per"]): ModelListPrice => ({ low, high, per });
 
 describe("video prices", () => {
-  it("says a model's list price in dollars, as the providers' lines read", () => {
-    expect(listPriceInDollars(at(0.03, 0.08, "second"))).toBe("$0.03–$0.08 per second");
-    expect(listPriceInDollars(at(0.084, 0.084, "second"))).toBe("$0.084 per second");
-    expect(listPriceInDollars(at(0.4, 0.4, "video"))).toBe("$0.4 per video");
-    // As OpenRouter's own lines printed them: no added zero, and every digit a small price has.
-    expect(listPriceInDollars(at(0.3, 0.3, "second"))).toBe("$0.3 per second");
+  it("says the OpenRouter models' built-in prices as main's plugin wrote them", () => {
+    const fallbacks: Array<[ModelListPrice, string]> = [
+      [at(0.03, 0.08, "second"), "$0.03–$0.08 per second"],
+      [at(0.08, 0.3, "second"), "$0.08–$0.30 per second"],
+      [at(0.2, 0.6, "second"), "$0.20–$0.60 per second"],
+      [at(0.084, 0.084, "second"), "$0.084 per second"],
+      [at(0.035, 0.035, "image"), "$0.035 per image"],
+      [at(0.014, 0.014, "megapixel"), "$0.014 per megapixel"],
+      [at(0.03, 0.03, "megapixel"), "$0.03 per megapixel"],
+      [at(0.03, 0.03, "image"), "$0.03 per image"],
+    ];
+
+    expect(fallbacks.map(([price]) => listPriceInDollars(price))).toEqual(fallbacks.map(([, line]) => line));
+    expect(modelOptionLabel({ label: "Veo 3.1 Fast", listPrice: at(0.08, 0.3, "second") })).toBe("Veo 3.1 Fast — $0.08–$0.30 per second");
+  });
+
+  it("says a live price with cents when it has some, and every digit it has", () => {
+    expect(listPriceInDollars(at(0.3, 0.3, "second"))).toBe("$0.30 per second");
     expect(listPriceInDollars(at(0.00012, 0.00012, "megapixel"))).toBe("$0.00012 per megapixel");
     expect(listPriceInDollars(at(0.0135, 0.0135, "image"))).toBe("$0.0135 per image");
-    expect(listPriceInDollars(at(40, 40, "million-output-tokens"))).toBe("$40 per million output tokens");
     expect(listPriceInDollars(at(0.04, 0.04, "request"))).toBe("$0.04 per request");
+    expect(listPriceInDollars(at(40, 40, "million-output-tokens"))).toBe("$40 per million output tokens");
+    // A per-token price scaled to a million tokens: 0.000123 × 1,000,000 is 123.00000000000001.
+    expect(listPriceInDollars(at(0.000123 * 1_000_000, 0.000123 * 1_000_000, "million-output-tokens"))).toBe("$123 per million output tokens");
+    expect(listPriceInDollars(at(0.0000015 * 1_000_000, 0.0000015 * 1_000_000, "million-output-tokens"))).toBe("$1.50 per million output tokens");
   });
 
   it("says the cost before starting, and who charges it", () => {
