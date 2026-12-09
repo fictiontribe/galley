@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { englishOf } from "../../src/messages/said";
 import { auditEntry, auditSite, forgetAudit } from "../../src/seo/audit";
 import { applyFixes, undoFixes } from "../../src/seo/fixes";
@@ -123,6 +124,37 @@ describe("re-auditing", () => {
 
     expect(third.pages).toEqual({ checked: 7, reused: 6 });
     expect(codes(third.findings)).toEqual(["description-missing /about/"]);
+  });
+
+  it("says the engine's broken link and image warnings in the shared language, and keys them by address", async () => {
+    const files = cleanFiles();
+
+    files["src/content/pages/about.md"] = String(files["src/content/pages/about.md"]).replace("Read [the journal](/blog/)", "Read [the journal](/gone/)");
+    files["src/content/pages/contact.md"] = String(files["src/content/pages/contact.md"]).replace("The [story of the bakery]", "![Quay](/images/gone.png) The [story of the bakery]");
+    const root = makeFixture(files, distFiles(cleanRendered()));
+    const { site } = await openSite(root);
+    const broken = async (language: "en" | "fr", installDefault: "fr" | null) => {
+      const audit = await withLanguage({ language, installDefault }, () => auditSite(site, { now: NOW }));
+
+      return audit.findings.filter((f) => f.code === "link-broken" || f.code === "image-broken").map((f) => [f.id, f.evidence.note]);
+    };
+
+    setCatalogForTests("fr", { qav1feti: "Le lien vers {target} ne mène à aucune page.", q05idcdf: "Le texte utilise {target}, absent des médias.", y863x0wj: "{where, select, other {Pas de page là non plus.}}" });
+    try {
+      forgetAudit(root);
+      await broken("fr", null);
+      expect(await broken("en", null)).toEqual([
+        ["image-broken:src/content/pages/contact.md:/images/gone.png", "The main text uses /images/gone.png, which isn't in the site's media folders."],
+        ["link-broken:src/content/pages/about.md:body:/gone/", "The link to /gone/ in the main text doesn't match any page on the site. The build has no page there either."],
+      ]);
+      forgetAudit(root);
+      expect(await broken("en", "fr")).toEqual([
+        ["image-broken:src/content/pages/contact.md:/images/gone.png", "Le texte utilise /images/gone.png, absent des médias."],
+        ["link-broken:src/content/pages/about.md:body:/gone/", "Le lien vers /gone/ ne mène à aucune page. The build has no page there either."],
+      ]);
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("re-checks links on unchanged pages when the page they point at goes away", async () => {

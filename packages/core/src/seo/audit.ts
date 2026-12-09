@@ -11,7 +11,7 @@ import { entryUrl, slugForPath } from "../content/entries/paths";
 import { parseDocument } from "../content/document/parse";
 import { readList } from "../redirects/file";
 import { isRedirectsFile, listFileOf } from "../redirects/locate";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 import { message, say, type Said } from "../messages/said";
 import type { Collection, EditOp, Entry, JsonValue, MediaItem, SiteModel, SiteService } from "../types";
 import { GROUP_ORDER, spec, type CheckCode } from "./catalog";
@@ -160,7 +160,8 @@ async function collect(site: SiteService, model: SiteModel, state: SiteState, on
   let reused = 0;
   const reread = async (path: string, collection: Collection): Promise<ContentPage | null> => {
     try {
-      const entry = await site.readEntry(path);
+      // Kept for everyone's audits: the engine's warnings in it (a broken link, a missing image) are said in the shared language.
+      const entry = await inSharedLanguage(() => site.readEntry(path));
 
       return readContentPage(entry, collection);
     } catch {

@@ -46,7 +46,7 @@ import type {
   TuneEntryResult,
 } from "./types";
 import { inventedFacts, type WriterDeps } from "./write";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 import { say } from "../messages/said";
 
 const DEFAULT_SEARCH_DATA_BASE_URL = "https://api.dataforseo.com/v3";
@@ -961,7 +961,8 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
       const cannibalization = computeCannibalization(rankings);
 
       // 2. Parallel secondary calls: competitor gaps, backlinks, and optional AI citations.
-      const [gapResults, backlinkSummary, refDomains, pageSummary, llmMentions] = await Promise.all([
+      // Their notices are stored in the snapshot every member reads, so they are said in the shared language.
+      const [gapResults, backlinkSummary, refDomains, pageSummary, llmMentions] = await inSharedLanguage(() => Promise.all([
         Promise.all(
           config.competitors.map(async (competitor) => {
             try {
@@ -1014,7 +1015,7 @@ export function createSearchIntelligence(deps: SearchIntelligenceDeps): SearchIn
             warnings.push(missing);
             return { available: false as const, note: missing, items: [] as AiCitationItem[] };
           }),
-      ]);
+      ]));
 
       // Deduplicate competitor gaps by keyword, keeping highest-opportunity entries.
       const gapByKeyword = new Map<string, CompetitorGapItem>();

@@ -261,7 +261,7 @@ export function imageChecks(page: ContentPage): Finding[] {
   if (page.draft) return out;
   for (const issue of page.issues) {
     if (issue.code !== "broken-image") continue;
-    out.push(finding("image-broken", { ...base(page), key: issue.field?.join(".") ?? issue.message, field: issue.field ?? null, evidence: { note: issue.message } }));
+    out.push(finding("image-broken", { ...base(page), key: issue.field?.join(".") ?? issue.target, field: issue.field ?? null, evidence: { note: issue.message } }));
   }
   page.images.forEach((image) => {
     const key = `${image.field?.join(".") ?? "body"}:${image.src}`;
