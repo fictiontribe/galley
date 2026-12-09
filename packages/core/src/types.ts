@@ -639,9 +639,12 @@ export interface ValidationIssue {
   severity: "error" | "warning";
   /** Stable machine code, e.g. "required", "type", "enum", "broken-image", "broken-link". */
   code: string;
+  /** In the words of whoever asked. */
   message: string;
   path?: string;
   field?: FieldPath;
+  /** For "broken-link" and "broken-image": the address that leads nowhere, for code to act on. */
+  target?: string;
 }
 
 export interface SearchHit {
@@ -656,7 +659,7 @@ export interface SearchHit {
 }
 
 export type SourceLocation =
-  | { kind: "field"; field: FieldPath; label: string }
+  | { kind: "field"; field: FieldPath; label: string; place: FieldPlaceStep[] }
   | { kind: "body"; start: number; end: number; block: string }
   | { kind: "source"; line: number; column: number };
 
@@ -700,17 +703,40 @@ export interface SourceMatch {
 export interface ResolveResult {
   status: "unique" | "ambiguous" | "none";
   matches: SourceMatch[];
+  /** Why it isn't unique, in the words of whoever asked. */
   reason?: string;
+  /** The same reason, for code to act on; set whenever `reason` is. */
+  reasonCode?: ResolveReasonCode;
 }
+
+/**
+ * Why a resolution isn't unique. "too-short" and "no-words": the selected
+ * text can't be looked up; "not-content": no content file holds it;
+ * "too-common": more places hold it than can be told apart. Ambiguous:
+ * "on-page", several places on the page; "page-count", the page shows it a
+ * different number of times than its content holds it; "elsewhere", several
+ * places across the site.
+ */
+export type ResolveReasonCode = "too-short" | "no-words" | "not-content" | "too-common" | "on-page" | "page-count" | "elsewhere";
 
 // ─────────────────────────────────────────────────────────────── changes
 
 export type ChangeKind = "content" | "media" | "code" | "config" | "other";
 
+/**
+ * One step of where a field is in an entry, outermost first: a field, by the
+ * label the form gives it, or a list item, by its position (from 0) and the
+ * label of its type when it has one. The app says a place in its own words
+ * from these; `label` joins them in one line for agents and logs.
+ */
+export type FieldPlaceStep = { kind: "field"; label: string } | { kind: "item"; index: number; type?: string };
+
 export interface FieldChange {
   field: FieldPath;
-  /** "Hero › Heading" */
+  /** "Sections › 2 (Feature grid) › Title": the place in one line. */
   label: string;
+  /** The same place, step by step. */
+  place: FieldPlaceStep[];
   /** "moved": a list item that is the same but sits elsewhere; `field` is where it is now. */
   kind: "added" | "removed" | "changed" | "moved";
   before?: JsonValue;
@@ -737,8 +763,10 @@ export interface FileChange {
   bodyChanged?: boolean;
   /** For images: what the file is now (absent when it was deleted). */
   media?: { type: string; size: number; width?: number; height?: number };
-  /** One plain-language line: "Changed the heading and 2 other fields". */
+  /** One plain-language line: "Changed the heading and 2 other fields.", in the words of whoever asked. */
   summary: string;
+  /** The same line as it reads after a name and a colon ("About: changed the heading."). Absent from records made before it was sent. */
+  summaryInline?: string;
 }
 
 /** Everything that differs between the working tree and the last commit. */

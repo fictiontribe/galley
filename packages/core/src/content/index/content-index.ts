@@ -12,7 +12,9 @@ import { readFile } from "node:fs/promises";
 import picomatch from "picomatch";
 import { glob } from "tinyglobby";
 
-import type { AgentMode, Collection, EntrySummary, ResolveRequest, ResolveResult, SearchHit, SiteModel, SourceMatch } from "../../types";
+import { speak } from "../../messages/language";
+import { say, type Said } from "../../messages/said";
+import type { AgentMode, Collection, EntrySummary, ResolveReasonCode, ResolveRequest, ResolveResult, SearchHit, SiteModel, SourceMatch } from "../../types";
 import type { ContentIndex, ResolveOptions, SearchOptions } from "../model";
 import { scanRoutes, type RouteFile } from "../detect/routes";
 import { parseDocument } from "../document/parse";
@@ -254,8 +256,10 @@ class Index implements ContentIndex {
     const text = collapseWhitespace(request.text ?? "");
     const key = matchKey(text);
 
-    if (key.length < 2) return { status: "none", matches: [], reason: "The selected text is too short to find reliably." };
-    if (!/[\p{L}\p{N}]/u.test(key)) return { status: "none", matches: [], reason: "The selected text has no words to look for." };
+    // i18n: Click to edit: why text clicked on the previewed page can't be looked up (one or two characters).
+    if (key.length < 2) return none("too-short", say({ id: "qpwfiomg", defaultMessage: "The selected text is too short to find reliably." }));
+    // i18n: Click to edit: why text clicked on the previewed page can't be looked up (only spaces or punctuation).
+    if (!/[\p{L}\p{N}]/u.test(key)) return none("no-words", say({ id: "of4icirh", defaultMessage: "The selected text has no words to look for." }));
     // An empty path means "no page given", not the home page (which is "/").
     const page = typeof request.urlPath === "string" && request.urlPath.trim() !== "" ? this.entryForUrl(request.urlPath) : null;
 
@@ -278,23 +282,37 @@ class Index implements ContentIndex {
         }
         const listed = [...onPage, ...(onPage.length === 1 ? elsewhere : [])].slice(0, MAX_LISTED);
 
-        return {
-          status: "ambiguous",
-          matches: listed.map(toMatch),
-          reason:
-            total !== undefined && total !== onPage.length
-              ? `The page shows this text ${total} times, but its content holds it ${onPage.length === 1 ? "once" : `${onPage.length} times`}. Choose the one you meant.`
-              : `This text appears ${onPage.length} times on this page. Choose the one you meant.`,
-        };
+        if (total !== undefined && total !== onPage.length) {
+          /* i18n: Click to edit, above the list of places to choose from: the previewed page shows the clicked text {total} times, but the
+             page's content file holds it {count} times (some come from elsewhere, such as the site's code). */
+          const reason = say({ id: "j2w96s7f", defaultMessage: "The page shows this text {total, plural, one {# time} other {# times}}, but its content holds it {count, plural, =1 {once} other {# times}}. Choose the one you meant." }, { total, count: onPage.length });
+
+          return ambiguous(listed.map(toMatch), "page-count", reason);
+        }
+        // i18n: Click to edit, above the list of places to choose from: the page's content holds the clicked text {count} times (2 or more).
+        return ambiguous(listed.map(toMatch), "on-page", say({ id: "xsx6xcse", defaultMessage: "This text appears {count, plural, one {# time} other {# times}} on this page. Choose the one you meant." }, { count: onPage.length }));
       }
       if (elsewhere.length === 1) return { status: "unique", matches: [toMatch(elsewhere[0]!)] };
       if (elsewhere.length > TOO_COMMON) {
-        return { status: "none", matches: [], reason: `This text appears in ${elsewhere.length} places, which is too many to tell which one this is.` };
+        // i18n: Click to edit: why clicked text can't be edited there: the site's content holds it in {count} places, too many to list.
+        return none("too-common", say({ id: "e25to9sw", defaultMessage: "This text appears in {count, plural, one {# place} other {# places}}, which is too many to tell which one this is." }, { count: elsewhere.length }));
       }
-      return { status: "ambiguous", matches: elsewhere.slice(0, MAX_LISTED).map(toMatch), reason: `This text appears in ${elsewhere.length} places. Choose the one you meant.` };
+      // i18n: Click to edit, above the list of places to choose from: the site's content holds the clicked text in {count} places (2 or more).
+      return ambiguous(elsewhere.slice(0, MAX_LISTED).map(toMatch), "elsewhere", say({ id: "xv8x8fn1", defaultMessage: "This text appears in {count, plural, one {# place} other {# places}}. Choose the one you meant." }, { count: elsewhere.length }));
     }
-    return { status: "none", matches: [], reason: "This text isn't in any content file. It may be written into the site's code or produced by it." };
+    // i18n: Click to edit: why clicked text can't be edited there: no content file holds it.
+    return none("not-content", say({ id: "pfzaauys", defaultMessage: "This text isn't in any content file. It may be written into the site's code or produced by it." }));
   }
+}
+
+/** No place to edit, and why: the reason said in the asking person's language, its code beside it for the app. */
+function none(reasonCode: ResolveReasonCode, reason: Said): ResolveResult {
+  return { status: "none", matches: [], reason: speak(reason), reasonCode };
+}
+
+/** Several places to choose from, and why. */
+function ambiguous(matches: SourceMatch[], reasonCode: ResolveReasonCode, reason: Said): ResolveResult {
+  return { status: "ambiguous", matches, reason: speak(reason), reasonCode };
 }
 
 async function readAll(root: string, paths: string[], handle: (path: string, raw: string, mtimeMs: number) => void): Promise<void> {

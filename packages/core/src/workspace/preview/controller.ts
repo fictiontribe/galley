@@ -26,7 +26,7 @@ import net from "node:net";
 import { join } from "node:path";
 import { GalleyError, saidOf } from "../../errors";
 import { speak } from "../../messages/language";
-import { say, type Said } from "../../messages/said";
+import { message, say, type Said } from "../../messages/said";
 import { checkTarget, OutboundRefused, systemResolver, type ResolvedAddress, type Resolver } from "../../forms/net";
 import { SITE_CLOSED } from "../closed";
 import type { PackageManager, PreviewController, PreviewPause, PreviewState, PreviewStatus } from "../../types";
@@ -36,7 +36,7 @@ import { IS_WINDOWS, killTree, stripAnsi } from "../exec";
 import { diagnosePreviewFailure } from "./diagnose";
 import { listenerStartedHere, portOwnership, type Ownership, type PortStanding } from "./owner";
 import { freePort, portIsFree, type PortPool } from "./ports";
-import { probe, startBaselineProxy, startPreviewProxy, type PreviewGateway, type ProxyHandle, type ProxyPorts } from "./proxy";
+import { probe, startBaselineProxy, startPreviewProxy, TAKEOVER_DETAIL, type PreviewGateway, type ProxyHandle, type ProxyPorts } from "./proxy";
 
 export interface PreviewSettings {
   dev: { command: string; port: number | null; portArgs?: string[]; trustPort?: boolean } | null;
@@ -140,16 +140,65 @@ const PORT_HELD_MS = 20_000;
 const RECHECK_MS = 15_000;
 /** How many re-checks in a row may fail to tell before a confirmed preview is torn down anyway. */
 const RECHECK_UNKNOWN_LIMIT = 3;
-/** Shown when a program takes a ready preview's port and it is stopped. */
-const TAKEOVER_DETAIL = say({ id: "ho5ilgjf", defaultMessage: "Another program took the preview's port while it was running, so the preview was stopped. Start it again." });
+// i18n: The preview's status, and a line of its log, when it uses a preview of this site that was already running. {port} is a port number.
+const USING_RUNNING = message({ id: "cqoywwxz", defaultMessage: "Using the preview that's already running on port {port}." });
 
 /** What a ready preview's status says first: whose server it uses, and on which port. */
 function readySentence(adopted: boolean, externallyOwned: boolean, port: string): Said {
-  // i18n: {port} is a port number.
-  if (adopted) return say({ id: "cqoywwxz", defaultMessage: "Using the preview that's already running on port {port}." }, { port });
+  if (adopted) return say(USING_RUNNING, { port });
   // i18n: {port} is a port number.
   if (externallyOwned) return say({ id: "mz2bfejf", defaultMessage: "The preview is ready. Its server runs in the background on port {port} and keeps running after the preview stops." }, { port });
   return say({ id: "s2lusxnf", defaultMessage: "The preview is ready." });
+}
+
+/** The log line for a preview command that ended: by a signal, else with its exit code, when there is one. */
+function exitedLine(code: number | null, signal: NodeJS.Signals | null): Said {
+  // i18n: A line of the preview's log. {signal} is the name of the signal that stopped the site's preview command, such as SIGTERM.
+  if (signal !== null) return say({ id: "boh3qsks", defaultMessage: "The preview command exited ({signal})." }, { signal });
+  // i18n: A line of the preview's log. {code} is the exit code of the site's preview command, a number.
+  if (code !== null) return say({ id: "qhy6h8tn", defaultMessage: "The preview command exited (code {code})." }, { code: String(code) });
+  // i18n: A line of the preview's log, when the exit code of the site's preview command isn't known.
+  return say({ id: "pqk6nhcw", defaultMessage: "The preview command exited (code ?)." });
+}
+
+/** The log line for a preview's own port that something else answers on: another program (`foreign`), or one nobody can tell. */
+function portInUseLine(foreign: boolean, port: number): Said {
+  // i18n: A line of the preview's log. {port} is a port number.
+  if (foreign) return say({ id: "bbgj6yg9", defaultMessage: "Port {port} is already used by another program (not this site's preview), so this site gets a preview of its own." }, { port: String(port) });
+  // i18n: A line of the preview's log. {port} is a port number.
+  return say({ id: "h3tixijh", defaultMessage: "Something is already answering on port {port}, and it couldn't be confirmed to be this site's preview, so this site gets a preview of its own." }, { port: String(port) });
+}
+
+/** The log line for a preview server that moved to the background inside the preview's own process group (`pid`: the process it named). */
+function backgroundLine(pid: number | null): Said {
+  // i18n: A line of the preview's log: the site's preview server keeps running as a background process.
+  if (pid === null) return say({ id: "dvfj16mq", defaultMessage: "The preview server moved to the background; stopping the preview will stop it." });
+  // i18n: A line of the preview's log: the site's preview server keeps running as a background process. {pid} is the number of that process.
+  return say({ id: "pe27ida1", defaultMessage: "The preview server moved to the background (process {pid}); stopping the preview will stop it." }, { pid: String(pid) });
+}
+
+/** The log line for a preview server that moved to the background outside the preview's process group (`pid`: the process it named). */
+function leftRunningLine(pid: number | null): Said {
+  // i18n: A line of the preview's log: the site's preview server keeps running as a background process the preview can't stop.
+  if (pid === null) return say({ id: "k8am5s2j", defaultMessage: "The preview server moved to the background without saying which process it is, so it will be left running when the preview stops." });
+  // i18n: A line of the preview's log: the site's preview server keeps running as a background process the preview can't stop. {pid} is the number of that process.
+  return say({ id: "morwoc3h", defaultMessage: "The preview server moved to the background as a process of its own (process {pid}), outside the one the preview started, so it will be left running when the preview stops. Stop it the way its dev tool says." }, { pid: String(pid) });
+}
+
+/** The log line for a port that answers but whose program can't be checked: on a hosted install, on the server. */
+function uncheckedPortLine(hosted: boolean, port: number): Said {
+  // i18n: A line of the preview's log, on an editor hosted online. {port} is a port number.
+  if (hosted) return say({ id: "g9vby37i", defaultMessage: "Port {port} is answering, and the server can't check which program has it, so it is taken to be the preview's own." }, { port: String(port) });
+  // i18n: A line of the preview's log. {port} is a port number. It ends “so it is taken to be”: so it is taken to be this site's own preview.
+  return say({ id: "pnk7t18o", defaultMessage: "Port {port} is answering, and it couldn't be checked here that it is this site's own preview answering (this system can't say which program has a port), so it is taken to be." }, { port: String(port) });
+}
+
+/** The log line for a port taken before the preview could use it, so it starts again: on a hosted install, the port isn't named. */
+function portTakenLine(hosted: boolean, port: number): Said {
+  // i18n: A line of the preview's log, on an editor hosted online.
+  if (hosted) return say({ id: "efek83n4", defaultMessage: "The preview's port was taken by another program on the server before the preview could use it, so the preview is starting again on another port." });
+  // i18n: A line of the preview's log. {port} is a port number.
+  return say({ id: "t9nn6fhi", defaultMessage: "Port {port} was taken by another program before the preview could use it, so the preview is starting again on another port." }, { port: String(port) });
 }
 
 /** A ready preview's status: `ready`, then what to know about the side-by-side view of the deployed site, if anything. */
@@ -478,12 +527,13 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
         liveChildren.delete(spawned);
         childExitCode = code;
         childExitSignal = signal;
-        pushLog(`The preview command exited (${signal ?? `code ${code ?? "?"}`}).`);
+        pushLog(speak(exitedLine(code, signal)));
         resolve();
       });
       spawned.once("error", (error) => {
         liveChildren.delete(spawned);
-        pushLog(`The preview command couldn't start: ${error.message}`);
+        // i18n: A line of the preview's log. {reason} is the system's own description of why the site's preview command couldn't start, in English.
+        pushLog(speak(say({ id: "apzbzyae", defaultMessage: "The preview command couldn't start: {reason}" }, { reason: error.message })));
         resolve();
       });
     });
@@ -624,14 +674,10 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
           if (owner === "own") {
             adopted = true;
             upstream = { host: answering, port: configuredPort };
-            pushLog(`Using the preview that's already running on port ${configuredPort}.`);
+            pushLog(speak(say(USING_RUNNING, { port: String(configuredPort) })));
           } else {
             configuredTaken = true;
-            pushLog(
-              owner === "foreign"
-                ? `Port ${configuredPort} is already used by another program (not this site's preview), so this site gets a preview of its own.`
-                : `Something is already answering on port ${configuredPort}, and it couldn't be confirmed to be this site's preview, so this site gets a preview of its own.`
-            );
+            pushLog(speak(portInUseLine(owner === "foreign", configuredPort)));
           }
         }
       }
@@ -723,18 +769,10 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
                 detachedGroup = spawned.pid;
                 liveGroups.add(spawned.pid);
                 installExitHook();
-                pushLog(
-                  announcedPid === null
-                    ? "The preview server moved to the background; stopping the preview will stop it."
-                    : `The preview server moved to the background (process ${announcedPid}); stopping the preview will stop it.`
-                );
+                pushLog(speak(backgroundLine(announcedPid)));
               } else {
                 externallyOwned = true;
-                pushLog(
-                  announcedPid === null
-                    ? "The preview server moved to the background without saying which process it is, so it will be left running when the preview stops."
-                    : `The preview server moved to the background as a process of its own (process ${announcedPid}), outside the one the preview started, so it will be left running when the preview stops. Stop it the way its dev tool says.`
-                );
+                pushLog(speak(leftRunningLine(announcedPid)));
               }
               return;
             }
@@ -782,7 +820,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
               else if (!uncheckable.has(port)) {
                 // "unknown": nothing here can say whose the listeners are. Said once, as the foreground check does.
                 uncheckable.add(port);
-                pushLog(hosted ? `Port ${port} is answering, and the server can't check which program has it, so it is taken to be the preview's own.` : `Port ${port} is answering, and it couldn't be checked here that it is this site's own preview answering (this system can't say which program has a port), so it is taken to be.`);
+                pushLog(speak(uncheckedPortLine(hosted, port)));
               }
               return true;
             }
@@ -803,7 +841,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
             else if (!uncheckable.has(port)) {
               // "unknown": nothing here can say whose the listeners are. Not remembered, so it is said once and no more.
               uncheckable.add(port);
-              pushLog(hosted ? `Port ${port} is answering, and the server can't check which program has it, so it is taken to be the preview's own.` : `Port ${port} is answering, and it couldn't be checked here that it is this site's own preview answering (this system can't say which program has a port), so it is taken to be.`);
+              pushLog(speak(uncheckedPortLine(hosted, port)));
             }
             return true;
           };
@@ -832,7 +870,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
               }
               throw error;
             }
-            pushLog(hosted ? "The preview's port was taken by another program on the server before the preview could use it, so the preview is starting again on another port." : `Port ${taken} was taken by another program before the preview could use it, so the preview is starting again on another port.`);
+            pushLog(speak(portTakenLine(hosted, taken)));
             await stopChild();
             if (taken === configuredPort) configuredTaken = true;
             else lost.push(taken);

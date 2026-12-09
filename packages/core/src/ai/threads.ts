@@ -76,8 +76,9 @@ export interface ThreadRecord {
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
-function check(id: string, what: string): string {
-  if (!SAFE_ID.test(id)) throw new GalleyError("not-found", say({ id: "pbnk6dfi", defaultMessage: "That {what} doesn't exist." }, { what }), id);
+function check(id: string, what: "site" | "conversation"): string {
+  // i18n: An address names a site or an assistant conversation that can't exist. {what} is a code: site or conversation.
+  if (!SAFE_ID.test(id)) throw new GalleyError("not-found", say({ id: "pbnk6dfi", defaultMessage: "{what, select, site {That site doesn't exist.} conversation {That conversation doesn't exist.} other {That item doesn't exist.}}" }, { what }), id);
   return id;
 }
 

@@ -47,11 +47,31 @@ export type RedirectInputFormat =
   | "vercel-json" // vercel.json `redirects`
   | "wordpress"; // the WordPress importer's list (report JSON or redirects.mjs)
 
+/** Something adjusted while understanding a line: the review groups the lines by it. */
+export type ReadNote =
+  | "leading-slash"
+  | "doubled-slashes"
+  | "decoded"
+  | "own-host-removed" // the old address was a full address of this site
+  | "fragment-dropped"
+  | "own-host-shortened" // the new address was a full address of this site
+  | "slash-added"
+  | "slash-removed"
+  | "subpath" // Cloudflare's subpath matching, read as a wildcard
+  | "query-dropped" // Cloudflare was set not to keep the query string
+  | "force-dropped" // a _redirects status ending in "!"
+  | "apache-exact" // Apache's Redirect also covers what is below the old address
+  | "apache-temporary" // an Apache Redirect without a status
+  | "optional-slash" // a pattern with "/?"
+  | "rewrite-temporary"; // a RewriteRule with R and no number
+
 /** A line that became a redirect. */
 export interface ParsedRedirect extends Redirect {
   /** 1-based line in the input. */
   line: number;
-  /** What was adjusted while understanding the line, in plain words. */
+  /** What was adjusted while understanding the line. */
+  adjusted: ReadNote[];
+  /** The same, in plain words. */
   notes: string[];
   /** The line gave no kind (permanent/temporary); `status` is the review's choice. */
   statusMissing?: boolean;

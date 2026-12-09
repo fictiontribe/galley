@@ -314,7 +314,7 @@ export function linkChecks(ctx: ContentContext, page: ContentPage): Finding[] {
   if (page.draft) return out;
   for (const issue of page.issues) {
     if (issue.code !== "broken-link") continue;
-    const target = /link to (\S+) in/.exec(issue.message)?.[1] ?? "";
+    const target = issue.target ?? "";
     const links = page.links.filter((link) => isLocal(link.href) && pathKey(link.href) === pathKey(target) && (!issue.field || (link.field ?? []).join(".") === issue.field.join(".")));
     const moved = ctx.moves.get(pathKey(target)) ?? ctx.redirects.find((redirect) => pathKey(redirect.from) === pathKey(target) && redirect.status >= 300 && redirect.status < 400)?.to;
     const edits: FixEdit[] = [];

@@ -22,7 +22,14 @@ import { isAbsoluteUrl, isWildcard, lookupKey } from "./path";
 import { siteRoutes } from "./routes";
 import { traceAddress } from "./trace";
 import type { Redirect, RedirectStatus } from "./types";
+import { SOURCE_LANGUAGE } from "../app-language";
+import { withLanguage } from "../messages/language";
 import { english, englishOf, say } from "../messages/said";
+
+/** The assistant and MCP clients read English: the checks' sentences are said in it here, whatever the person's language. */
+function inEnglish<T>(run: () => T): T {
+  return withLanguage({ language: SOURCE_LANGUAGE, installDefault: null }, run);
+}
 
 async function loadRedirectsFile(site: SiteService, model: SiteModel) {
   const file = listFileOf(model);
@@ -199,7 +206,7 @@ const addRedirectTool = defineTool({
 
     const routes = await siteRoutes(ctx.site, model);
     const host = hostOf(model).id;
-    const issues = checkRedirects(nextList, { routes, host });
+    const issues = inEnglish(() => checkRedirects(nextList, { routes, host }));
     const targetIndex = existingIndex >= 0 ? existingIndex : nextList.length - 1;
     const newLoop = issues.find((issue) => issue.code === "loop" && issue.indices.includes(targetIndex));
 
@@ -306,7 +313,7 @@ const checkRedirectsTool = defineTool({
     const { file, text, read } = await loadRedirectsFile(ctx.site, model);
     const host = hostOf(model).id;
     const routes = await siteRoutes(ctx.site, model);
-    const issues = checkRedirects(read.redirects, { routes, host });
+    const issues = inEnglish(() => checkRedirects(read.redirects, { routes, host }));
     const traces = (input.addresses ?? []).map((address) =>
       traceAddress(read.redirects, address, {
         siteHosts: [model.urls.production, model.urls.staging].filter((url): url is string => Boolean(url)).map((url) => new URL(url).hostname),
@@ -323,7 +330,7 @@ const checkRedirectsTool = defineTool({
         ...(read.ok ? {} : { problem: englishOf(read.problem) }),
         count: read.redirects.length,
         host: host ? { id: host, name: HOST_INFO[host].name, file: isGeneratedHost(host) ? derivedPath(host, model) : null } : null,
-        usage: host ? hostUsage(read.redirects, host) : null,
+        usage: host ? inEnglish(() => hostUsage(read.redirects, host)) : null,
         issues: issues.slice(0, 50).map((issue) => ({
           code: issue.code,
           severity: issue.severity,

@@ -10,6 +10,7 @@ import { countLines, isBinary, readIfExists } from "./files";
 import { runGit, splitNul, type Git, type RepoInfo } from "./git";
 import { shownWhereTheyAre } from "./paths";
 import { imageFacts } from "./media";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 export type PendingStatus = Exclude<ChangeStatus, "clean">;
@@ -162,10 +163,13 @@ export function classifyKind(path: string): ChangeKind {
   return "other";
 }
 
-export function defaultSummary(status: PendingStatus, path: string): string {
+/** A file's change in a few words, before anything knows more about it: "Changed styles.css". `form` as in content/diff/summary.ts. */
+export function defaultSummary(status: PendingStatus, path: string, form: "start" | "inline" = "start"): string {
   const name = path.slice(path.lastIndexOf("/") + 1) || path;
 
-  return `${status === "added" ? "Added" : status === "deleted" ? "Removed" : "Changed"} ${name}`;
+  /* i18n: A change summary on Proof for a file the editor knows nothing more about. {name} is the file's name; {status} is a code. {form}
+     is a code: start, a line of its own; other, after a name and a colon in the Publish dialog, lower case in English. */
+  return speak(say({ id: "dwyxm42u", defaultMessage: "{form, select, start {{status, select, added {Added {name}} deleted {Removed {name}} other {Changed {name}}}} other {{status, select, added {added {name}} deleted {removed {name}} other {changed {name}}}}}" }, { form, status, name }));
 }
 
 // ─────────────────────────────────────────────────────────────── base versions
@@ -310,6 +314,7 @@ export async function buildChangeSet(
       additions,
       deletions,
       summary: defaultSummary(status, path),
+      summaryInline: defaultSummary(status, path, "inline"),
     };
     // What an image is now (a deleted one has nothing to describe).
     const media = after ? imageFacts(path, after) : null;

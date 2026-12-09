@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { Collection, FileChange, PublishResult } from "@galley/core/types";
+import type { Collection, FieldPlaceStep, FileChange, PublishResult } from "@galley/core/types";
 import { GROUP_LABELS, bodyOf, changeBadge, showsLineTally, changeHeading, describeValue, valueWords, sectionLabels, discardCopy, firstChangedText, groupChanges, labelParts, movedText, orderedPaths, pendingSummary, splitBody, titleOf, visibleOf, withPublishedBody } from "../../src/features/proof/changes";
 import { publishOutcome, savesHereOnly, sendOutcome } from "../../src/features/proof/publishOutcome";
 
 const change = (patch: Partial<FileChange> & Pick<FileChange, "path" | "kind">): FileChange => ({ status: "modified", binary: false, additions: 1, deletions: 1, summary: "", ...patch });
+
+
+/** The steps of a place written as its one-line label ("Sections › 3 (Logo row) › Tone"), for rows made by hand. */
+const placeOf = (label: string): FieldPlaceStep[] =>
+  label.split(" › ").map((part) => {
+    const item = /^(\d+)(?: \((.+)\))?$/.exec(part);
+    return item ? { kind: "item" as const, index: Number(item[1]) - 1, ...(item[2] ? { type: item[2] } : {}) } : { kind: "field" as const, label: part };
+  });
 
 describe("grouping changes", () => {
   const files = [
@@ -74,13 +82,13 @@ describe("values in words", () => {
   it("names an added script by its name and never shows a bare position or a count as inserted text", () => {
     // What the Scripts screen's "Add a script" writes for Google Analytics 4.
     const script = { id: "ga4", kind: "ga4", enabled: true, settings: { measurementId: "G-ABC123XYZ" }, placement: "head", load: "eager", consent: "analytics" };
-    const added = { field: ["scripts", 1], label: "Scripts › 2", kind: "added" as const, after: script };
+    const added = { field: ["scripts", 1], label: "Scripts › 2", place: placeOf("Scripts › 2"), kind: "added" as const, after: script };
 
     expect(describeValue(script)).toBe("Google Analytics 4");
     expect(changeHeading(added)).toEqual({ lead: "Scripts", rest: "Google Analytics 4", badge: "Added" });
-    expect(changeHeading({ field: ["scripts", 0], label: "Scripts › 1", kind: "removed", before: { ...script, label: "Shop analytics" } })).toEqual({ lead: "Scripts", rest: "Shop analytics", badge: "Removed" });
+    expect(changeHeading({ field: ["scripts", 0], label: "Scripts › 1", place: placeOf("Scripts › 1"), kind: "removed", before: { ...script, label: "Shop analytics" } })).toEqual({ lead: "Scripts", rest: "Shop analytics", badge: "Removed" });
     // A section keeps its type and place.
-    expect(changeHeading({ field: ["sections", 4], label: "Sections › 5 (FAQ)", kind: "added", after: { type: "faq" } })).toMatchObject({ badge: "Added at 5" });
+    expect(changeHeading({ field: ["sections", 4], label: "Sections › 5 (FAQ)", place: placeOf("Sections › 5 (FAQ)"), kind: "added", after: { type: "faq" } })).toMatchObject({ badge: "Added at 5" });
     expect(valueWords({ a: 1, b: 2 })).toEqual({ text: "2 details", summary: true });
     expect(valueWords([{ a: 1 }])).toEqual({ text: "1 item", summary: true });
     expect(valueWords(script).summary).toBe(false);
@@ -102,27 +110,27 @@ describe("values in words", () => {
   });
 
   it("splits a label so its section part can be emphasised", () => {
-    expect(labelParts("Hero › Heading")).toEqual({ lead: "Hero", rest: "Heading" });
-    expect(labelParts("Title")).toEqual({ lead: "", rest: "Title" });
+    expect(labelParts(placeOf("Hero › Heading"))).toEqual({ lead: "Hero", rest: "Heading" });
+    expect(labelParts(placeOf("Title"))).toEqual({ lead: "", rest: "Title" });
   });
 
   it("names a whole section by its name, and says where it went", () => {
-    const moved = { field: ["sections", 2], label: "Sections › 3 (Logo row)", kind: "moved" as const, from: 1, to: 2 };
-    expect(labelParts(moved.label)).toEqual({ lead: "", rest: "Logo row" });
+    const moved = { field: ["sections", 2], label: "Sections › 3 (Logo row)", place: placeOf("Sections › 3 (Logo row)"), kind: "moved" as const, from: 1, to: 2 };
+    expect(labelParts(moved.place)).toEqual({ lead: "", rest: "Logo row" });
     expect(changeBadge(moved)).toBe("Moved");
     expect(movedText(moved)).toBe("Moved from 2 to 3");
     expect(movedText({ ...moved, from: 2 })).toBe("Changed order, still at 3");
-    expect(labelParts("Sections › 4 (Metrics) › Tone")).toEqual({ lead: "Metrics", rest: "Tone" });
-    expect(changeBadge({ field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", kind: "changed" })).toBeNull();
-    expect(changeBadge({ field: ["sections", 4], label: "Sections › 5 (FAQ)", kind: "added" })).toBe("Added at 5");
-    expect(changeBadge({ field: ["sections", 5], label: "Sections › 6 (Call to action)", kind: "removed" })).toBe("Removed from 6");
-    expect(changeBadge({ field: ["sections", 0, "eyebrow"], label: "Sections › 1 (Hero) › Eyebrow", kind: "added" })).toBe("Added");
+    expect(labelParts(placeOf("Sections › 4 (Metrics) › Tone"))).toEqual({ lead: "Metrics", rest: "Tone" });
+    expect(changeBadge({ field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", place: placeOf("Sections › 4 (Metrics) › Tone"), kind: "changed" })).toBeNull();
+    expect(changeBadge({ field: ["sections", 4], label: "Sections › 5 (FAQ)", place: placeOf("Sections › 5 (FAQ)"), kind: "added" })).toBe("Added at 5");
+    expect(changeBadge({ field: ["sections", 5], label: "Sections › 6 (Call to action)", place: placeOf("Sections › 6 (Call to action)"), kind: "removed" })).toBe("Removed from 6");
+    expect(changeBadge({ field: ["sections", 0, "eyebrow"], label: "Sections › 1 (Hero) › Eyebrow", place: placeOf("Sections › 1 (Hero) › Eyebrow"), kind: "added" })).toBe("Added");
   });
 
   it("finds the changed text as the page shows it", () => {
     expect(visibleOf("Make more of the *house you already love*.")).toBe("Make more of the house you already love.");
     expect(visibleOf("Read [the guide](/guide/) **first**")).toBe("Read the guide first");
-    const fileChange = change({ path: "a.md", kind: "content", fieldChanges: [{ field: ["x"], label: "X", kind: "removed", before: "Gone" }, { field: ["h"], label: "Hero › Heading", kind: "changed", before: "Old", after: "New *one*" }] });
+    const fileChange = change({ path: "a.md", kind: "content", fieldChanges: [{ field: ["x"], label: "X", place: placeOf("X"), kind: "removed", before: "Gone" }, { field: ["h"], label: "Hero › Heading", place: placeOf("Hero › Heading"), kind: "changed", before: "Old", after: "New *one*" }] });
     expect(firstChangedText(fileChange)).toBe("New one");
     expect(firstChangedText(change({ path: "a.md", kind: "content" }))).toBeNull();
   });
@@ -293,7 +301,7 @@ describe("sending versions that didn't reach the host", () => {
 describe("what is waiting, in content terms", () => {
   it("counts fields, page text, new and removed files instead of lines", () => {
     const files = [
-      change({ path: "a.md", kind: "content", fieldChanges: [{ field: ["title"], label: "Title", kind: "changed" }, { field: ["description"], label: "Description", kind: "changed" }], bodyChanged: true }),
+      change({ path: "a.md", kind: "content", fieldChanges: [{ field: ["title"], label: "Title", place: placeOf("Title"), kind: "changed" }, { field: ["description"], label: "Description", place: placeOf("Description"), kind: "changed" }], bodyChanged: true }),
       change({ path: "b.md", kind: "content", status: "added" }),
       change({ path: "c.webp", kind: "media", status: "deleted", binary: true }),
     ];
@@ -306,8 +314,8 @@ describe("what is waiting, in content terms", () => {
       path: "index.md",
       kind: "content",
       fieldChanges: [
-        { field: ["sections", 2], label: "Sections › 3 (Logo row)", kind: "moved", from: 1, to: 2 },
-        { field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", kind: "changed" },
+        { field: ["sections", 2], label: "Sections › 3 (Logo row)", place: placeOf("Sections › 3 (Logo row)"), kind: "moved", from: 1, to: 2 },
+        { field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", place: placeOf("Sections › 4 (Metrics) › Tone"), kind: "changed" },
       ],
     });
     expect(pendingSummary([home])).toBe("1 field edited, 1 item moved");

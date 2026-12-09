@@ -108,14 +108,14 @@ const UNDO_BEHIND = say({ id: "xv2nlpz8", defaultMessage: "The repository has ne
  * has discarding as the way on says how Proof helps first, in the same words.
  */
 function behindWithChangesInTheWay(paths: string[]): Said {
-  // i18n: {files} is up to three file names, comma-separated. Proof is the screen of changes waiting to be published (glossary).
+  // i18n: {files} is up to three file names, comma-separated; {product} is the editor's name. Proof is the screen of changes waiting to be published (glossary).
   return say(
     {
       id: "ts5hkd1j",
       defaultMessage:
-        "{count, plural, =1 {The repository has newer versions that change {files}, which has unpublished changes here. Galley can't join the two, so nothing was published and nothing was overwritten. Discard the change to that file (Proof shows it, so what you wrote can be copied first), get the latest versions, then make the change again.} other {The repository has newer versions that change # files with unpublished changes here ({files}). Galley can't join the two, so nothing was published and nothing was overwritten. Discard the changes to those files (Proof shows them, so what you wrote can be copied first), get the latest versions, then make the changes again.}}",
+        "{count, plural, =1 {The repository has newer versions that change {files}, which has unpublished changes here. {product} can't join the two, so nothing was published and nothing was overwritten. Discard the change to that file (Proof shows it, so what you wrote can be copied first), get the latest versions, then make the change again.} other {The repository has newer versions that change # files with unpublished changes here ({files}). {product} can't join the two, so nothing was published and nothing was overwritten. Discard the changes to those files (Proof shows them, so what you wrote can be copied first), get the latest versions, then make the changes again.}}",
     },
-    { count: paths.length, files: fileList(paths) }
+    { count: paths.length, files: fileList(paths), product: PRODUCT.name }
   );
 }
 
@@ -264,7 +264,8 @@ function isSafeGitRef(value: string): boolean {
 
 function assertSafeGitRef(kind: "remote" | "branch", value: string): void {
   if (!isSafeGitRef(value)) {
-    throw new GalleyError("invalid", say({ id: "gkh1mtf4", defaultMessage: "That {kind} name isn't valid for git." }, { kind }), value);
+    // i18n: When publishing, the repository's settings name a remote (where versions are sent) or a branch that git can't take. {kind} is a code: remote or branch.
+    throw new GalleyError("invalid", say({ id: "gkh1mtf4", defaultMessage: "{kind, select, remote {That remote name isn't valid for git.} branch {That branch name isn't valid for git.} other {That name isn't valid for git.}}" }, { kind }), value);
   }
 }
 

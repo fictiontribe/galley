@@ -5,7 +5,7 @@
  * inserting a section reads as one added section, dragging one reads as one
  * move, and two different sections are never compared field by field.
  */
-import type { Collection, Field, FieldChange, FieldPath, JsonValue } from "../../types";
+import type { Collection, Field, FieldChange, FieldPath, FieldPlaceStep, JsonValue } from "../../types";
 import { DISCRIMINATORS } from "../schema/infer";
 import { deepEqual, isObject } from "../util/json";
 import { labelForBlockType, labelForKey } from "../util/text";
@@ -19,17 +19,27 @@ function fieldFor(fields: Field[] | undefined, key: string): Field | undefined {
   return fields?.find((field) => field.key === key);
 }
 
-function itemLabel(item: JsonValue | undefined, field: Field | undefined, index: number): string {
-  const position = String(index + 1);
-
-  if (!isObject(item)) return position;
+/** A list item's step: its position, and the label of its type when it has one. */
+function itemStep(item: JsonValue | undefined, field: Field | undefined, index: number): FieldPlaceStep {
+  if (!isObject(item)) return { kind: "item", index };
   const discriminator = field?.discriminator ?? DISCRIMINATORS.find((key) => typeof item[key] === "string");
 
-  if (!discriminator || typeof item[discriminator] !== "string") return position;
+  if (!discriminator || typeof item[discriminator] !== "string") return { kind: "item", index };
   const type = item[discriminator] as string;
   const block = field?.blocks?.find((candidate) => candidate.type === type);
 
-  return `${position} (${block?.label ?? labelForBlockType(type)})`;
+  return { kind: "item", index, type: block?.label ?? labelForBlockType(type) };
+}
+
+function fieldStep(field: Field | undefined, key: string): FieldPlaceStep {
+  return { kind: "field", label: field?.label ?? labelForKey(key) };
+}
+
+/** A place as one line, for agents and logs: "Sections › 2 (Feature grid) › Title". The app says it in its own words from the steps. */
+export function labelOfPlace(place: readonly FieldPlaceStep[]): string {
+  return place
+    .map((step) => (step.kind === "field" ? step.label : step.type === undefined ? String(step.index + 1) : `${step.index + 1} (${step.type})`))
+    .join(" › ");
 }
 
 function fieldsOfItem(item: JsonValue | undefined, field: Field | undefined): Field[] | undefined {
@@ -43,32 +53,28 @@ function fieldsOfItem(item: JsonValue | undefined, field: Field | undefined): Fi
   return field.of?.fields;
 }
 
-function push(ctx: Context, field: FieldPath, label: string, kind: FieldChange["kind"], before: JsonValue | undefined, after: JsonValue | undefined): void {
-  const change: FieldChange = { field, label, kind };
+function push(ctx: Context, field: FieldPath, place: FieldPlaceStep[], kind: FieldChange["kind"], before: JsonValue | undefined, after: JsonValue | undefined): void {
+  const change: FieldChange = { field, label: labelOfPlace(place), place, kind };
 
   if (before !== undefined) change.before = before;
   if (after !== undefined) change.after = after;
   ctx.out.push(change);
 }
 
-function join(trail: string, label: string): string {
-  return trail ? `${trail} › ${label}` : label;
-}
-
-function diffValue(ctx: Context, field: Field | undefined, fields: Field[] | undefined, path: FieldPath, label: string, before: JsonValue | undefined, after: JsonValue | undefined): void {
+function diffValue(ctx: Context, field: Field | undefined, fields: Field[] | undefined, path: FieldPath, place: FieldPlaceStep[], before: JsonValue | undefined, after: JsonValue | undefined): void {
   if (deepEqual(before, after)) return;
-  if (before === undefined) return push(ctx, path, label, "added", undefined, after);
-  if (after === undefined) return push(ctx, path, label, "removed", before, undefined);
+  if (before === undefined) return push(ctx, path, place, "added", undefined, after);
+  if (after === undefined) return push(ctx, path, place, "removed", before, undefined);
   if (isObject(before) && isObject(after)) {
-    diffObject(ctx, field?.fields ?? fields, path, label, before, after);
+    diffObject(ctx, field?.fields ?? fields, path, place, before, after);
     return;
   }
   if (Array.isArray(before) && Array.isArray(after) && [...before, ...after].some((item) => isObject(item))) {
-    diffList(ctx, field, path, label, before, after);
+    diffList(ctx, field, path, place, before, after);
     return;
   }
   // Scalars and lists of scalars (tags) change as one value.
-  push(ctx, path, label, "changed", before, after);
+  push(ctx, path, place, "changed", before, after);
 }
 
 /**
@@ -77,7 +83,7 @@ function diffValue(ctx: Context, field: Field | undefined, fields: Field[] | und
  * position; a removed item uses the position it had, and its row sits just
  * after the unmoved item it used to follow.
  */
-function diffList(ctx: Context, field: Field | undefined, path: FieldPath, label: string, before: JsonValue[], after: JsonValue[]): void {
+function diffList(ctx: Context, field: Field | undefined, path: FieldPath, place: FieldPlaceStep[], before: JsonValue[], after: JsonValue[]): void {
   const plan = planList(before, after, field);
   const groups: Array<{ at: number; order: number; rows: FieldChange[] }> = [];
   const stableTo = new Int32Array(before.length).fill(-1);
@@ -87,10 +93,10 @@ function diffList(ctx: Context, field: Field | undefined, path: FieldPath, label
     if (pair.exact && !pair.moved) continue;
     const item = after[pair.to];
     const itemPath = [...path, pair.to];
-    const trail = join(label, itemLabel(item, field, pair.to));
+    const trail = [...place, itemStep(item, field, pair.to)];
     const sub: Context = { out: [] };
 
-    if (pair.moved) sub.out.push({ field: itemPath, label: trail, kind: "moved", from: pair.from, to: pair.to });
+    if (pair.moved) sub.out.push({ field: itemPath, label: labelOfPlace(trail), place: trail, kind: "moved", from: pair.from, to: pair.to });
     // Edited pairs are always two objects of the same type (lists.ts pairs nothing else).
     if (!pair.exact) diffObject(sub, fieldsOfItem(item, field), itemPath, trail, before[pair.from] as never, after[pair.to] as never);
     groups.push({ at: pair.to, order: 0, rows: sub.out });
@@ -98,7 +104,7 @@ function diffList(ctx: Context, field: Field | undefined, path: FieldPath, label
   for (const to of plan.added) {
     const sub: Context = { out: [] };
 
-    push(sub, [...path, to], join(label, itemLabel(after[to], field, to)), "added", undefined, after[to]);
+    push(sub, [...path, to], [...place, itemStep(after[to], field, to)], "added", undefined, after[to]);
     groups.push({ at: to, order: 0, rows: sub.out });
   }
   let previous = -1;
@@ -109,37 +115,37 @@ function diffList(ctx: Context, field: Field | undefined, path: FieldPath, label
     if (!removed.has(from)) continue;
     const sub: Context = { out: [] };
 
-    push(sub, [...path, from], join(label, itemLabel(before[from], field, from)), "removed", before[from], undefined);
+    push(sub, [...path, from], [...place, itemStep(before[from], field, from)], "removed", before[from], undefined);
     groups.push({ at: previous + 0.5, order: from, rows: sub.out });
   }
   groups.sort((x, y) => x.at - y.at || x.order - y.order);
   for (const group of groups) ctx.out.push(...group.rows);
 }
 
-function diffObject(ctx: Context, fields: Field[] | undefined, path: FieldPath, trail: string, before: { [key: string]: JsonValue }, after: { [key: string]: JsonValue }): void {
+function diffObject(ctx: Context, fields: Field[] | undefined, path: FieldPath, trail: FieldPlaceStep[], before: { [key: string]: JsonValue }, after: { [key: string]: JsonValue }): void {
   const keys = [...new Set([...(fields ?? []).map((field) => field.key), ...Object.keys(before), ...Object.keys(after)])];
 
   for (const key of keys) {
     if (!Object.hasOwn(before, key) && !Object.hasOwn(after, key)) continue;
     const field = fieldFor(fields, key);
 
-    diffValue(ctx, field, undefined, [...path, key], join(trail, field?.label ?? labelForKey(key)), before[key], after[key]);
+    diffValue(ctx, field, undefined, [...path, key], [...trail, fieldStep(field, key)], before[key], after[key]);
   }
 }
 
 export function diffFields(collection: Collection | null, before: { [key: string]: JsonValue } | null, after: { [key: string]: JsonValue } | null): FieldChange[] {
   const ctx: Context = { out: [] };
 
-  diffObject(ctx, collection?.fields, [], "", before ?? {}, after ?? {});
+  diffObject(ctx, collection?.fields, [], [], before ?? {}, after ?? {});
   return ctx.out;
 }
 
 /**
- * The form's label for a path into an entry's data, e.g.
- * ["sections", 1, "title"] → "Sections › 2 (Feature grid) › Title".
+ * Where a path into an entry's data is, in the form's steps, e.g.
+ * ["sections", 1, "title"] → Sections, item 2 (Feature grid), Title.
  */
-export function labelForFieldPath(collection: Collection | null, data: { [key: string]: JsonValue }, path: FieldPath): string {
-  const parts: string[] = [];
+export function placeForFieldPath(collection: Collection | null, data: { [key: string]: JsonValue }, path: FieldPath): FieldPlaceStep[] {
+  const place: FieldPlaceStep[] = [];
   let fields: Field[] | undefined = collection?.fields;
   let field: Field | undefined;
   let value: JsonValue | undefined = data;
@@ -148,16 +154,24 @@ export function labelForFieldPath(collection: Collection | null, data: { [key: s
     if (typeof segment === "number" && Array.isArray(value)) {
       const item: JsonValue | undefined = value[segment];
 
-      parts.push(itemLabel(item, field, segment));
+      place.push(itemStep(item, field, segment));
       fields = fieldsOfItem(item, field);
       field = field?.type === "list" ? field.of : undefined;
       value = item;
       continue;
     }
     field = fieldFor(fields, String(segment));
-    parts.push(field?.label ?? labelForKey(String(segment)));
+    place.push(fieldStep(field, String(segment)));
     fields = field?.fields;
     value = isObject(value) ? value[String(segment)] : undefined;
   }
-  return parts.join(" › ");
+  return place;
+}
+
+/**
+ * The form's label for a path into an entry's data, e.g.
+ * ["sections", 1, "title"] → "Sections › 2 (Feature grid) › Title".
+ */
+export function labelForFieldPath(collection: Collection | null, data: { [key: string]: JsonValue }, path: FieldPath): string {
+  return labelOfPlace(placeForFieldPath(collection, data, path));
 }

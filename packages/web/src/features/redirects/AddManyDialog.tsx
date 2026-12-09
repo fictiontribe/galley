@@ -13,7 +13,7 @@ import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, ErrorState, Icon, ProofMark, SegmentedControl, Spinner, Textarea, cx } from "@/ui";
 import { chooseHost, setOverview } from "./data";
 import { NewAddressText, OldAddressText } from "./RedirectTable";
-import { kindWord } from "./words";
+import { importName, kindWord } from "./words";
 
 // i18n-ignore: sample lines of redirects (page addresses), the same in every language.
 const EXAMPLE = "/old-page/, /new-page/\n/2019/05/notes/  /blog/notes/  301\nhttps://www.example.com/team/  /about/";
@@ -165,7 +165,7 @@ export function AddManyDialog({ siteId, open, onClose, overview, start, detected
 
   useEffect(() => {
     if (!open) return;
-    setInput(start ? { path: start.path, label: start.label } : { text: "" });
+    setInput(start ? { path: start.path, label: importName(start) } : { text: "" });
     setMode("add");
     setResolutions({});
     setSiteHosts([]);
@@ -326,10 +326,10 @@ export function AddManyDialog({ siteId, open, onClose, overview, start, detected
           {overview.imports.length && !input.path ? (
             <div className="redir-many__offers">
               {overview.imports.map((source) => (
-                <Button key={source.path} size="sm" variant="quiet" icon="download" onClick={() => setInput({ path: source.path, label: source.label })}>
+                <Button key={source.path} size="sm" variant="quiet" icon="download" onClick={() => setInput({ path: source.path, label: importName(source) })}>
                   {/* i18n: Add many: a button that reads a list of redirects already in the site. {source} names it (such as “The WordPress import's redirects”); {count} is how many it has. */ intl.formatMessage(
                     { id: "ibkk5xk3", defaultMessage: "{source} ({count, number})" },
-                    { source: source.label, count: source.count },
+                    { source: importName(source), count: source.count },
                   )}
                 </Button>
               ))}

@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { buildContentIndex, buildEntry, detectSite, diffFields, labelForKey, summarizeChange, validateEntry } from "../../src/content/index";
+import { summarizeChangeSaid } from "../../src/content/diff/summary";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { isSaid, type Said } from "../../src/messages/said";
 import type { ValidationContext } from "../../src/content/index";
-import { ASTRO } from "./helpers";
+import { ASTRO, placeOf } from "./helpers";
 
 const model = await detectSite(ASTRO);
 const index = await buildContentIndex(ASTRO, model);
@@ -96,7 +99,7 @@ describe("diffFields", () => {
   it("reads an inserted section as one added section, not a cascade of changes", () => {
     const after = { ...before, sections: [before.sections[0]!, { type: "cta", label: "Go" }, before.sections[1]!] };
 
-    expect(diffFields(pages, before, after)).toEqual([{ field: ["sections", 1], label: "Sections › 2 (CTA)", kind: "added", after: { type: "cta", label: "Go" } }]);
+    expect(diffFields(pages, before, after)).toEqual([{ field: ["sections", 1], label: "Sections › 2 (CTA)", place: placeOf("Sections › 2 (CTA)"), kind: "added", after: { type: "cta", label: "Go" } }]);
   });
 
   it("reports added and removed keys, and whole-file additions", () => {
@@ -106,13 +109,15 @@ describe("diffFields", () => {
       ["Description", "added"],
       ["Tags", "removed"],
     ]);
-    expect(diffFields(null, null, { metaTitle: "x" })).toEqual([{ field: ["metaTitle"], label: "Meta title", kind: "added", after: "x" }]);
+    expect(diffFields(null, null, { metaTitle: "x" })).toEqual([{ field: ["metaTitle"], label: "Meta title", place: placeOf("Meta title"), kind: "added", after: "x" }]);
     expect(diffFields(pages, before, structuredClone(before))).toEqual([]);
   });
 });
 
 describe("summarizeChange", () => {
-  const change = (label: string, kind: "added" | "removed" | "changed" = "changed") => ({ field: [label], label, kind });
+  afterEach(() => setCatalogForTests("fr", null));
+
+  const change = (label: string, kind: "added" | "removed" | "changed" = "changed") => ({ field: [label], label, place: placeOf(label), kind });
 
   it("says what changed in one plain sentence", () => {
     expect(summarizeChange({ status: "modified", fieldChanges: [change("Hero › Heading"), change("Title"), change("Tags")], bodyChanged: false })).toBe("Changed the heading and 2 other fields.");
@@ -122,6 +127,26 @@ describe("summarizeChange", () => {
     expect(summarizeChange({ status: "added", title: "Night watch", singular: "blog post", fieldChanges: [], bodyChanged: false })).toBe("Added the blog post “Night watch”.");
     expect(summarizeChange({ status: "deleted", title: "Old page", singular: "page", fieldChanges: [], bodyChanged: false })).toBe("Deleted the page “Old page”.");
     expect(summarizeChange({ status: "modified", fieldChanges: [], bodyChanged: false })).toBe("Made formatting changes only.");
+  });
+
+  it("says the same words after a name and a colon, and in the asking person's language, with no English case surgery", () => {
+    const input = { status: "modified" as const, fieldChanges: [change("Hero › Heading"), change("Title"), change("Tags")], bodyChanged: true };
+
+    expect(summarizeChange(input, "inline")).toBe("changed the heading and 2 other fields, and edited the main text.");
+    expect(summarizeChange({ status: "added", title: "Night watch", singular: "blog post", fieldChanges: [], bodyChanged: false }, "inline")).toBe("added the blog post “Night watch”.");
+    const clause = summarizeChangeSaid(input);
+    const ids = (said: Said): string[] => (said.kind === "message" ? [said.id ?? "", ...Object.values(said.values).flatMap((value) => (isSaid(value) ? ids(value) : []))] : []);
+    const [whole, first, name] = ids(clause);
+
+    setCatalogForTests("fr", {
+      [whole!]: "{clause} et {count, plural, one {# autre champ} other {# autres champs}}, et le texte principal a changé.",
+      [first!]: "{form, select, start {{verb, select, added {Ajout de {name}} removed {Retrait de {name}} moved {Déplacement de {name}} other {Modification de {name}}}} other {{verb, select, added {ajout de {name}} removed {retrait de {name}} moved {déplacement de {name}} other {modification de {name}}}}}",
+      [name!]: "« {type} »",
+    });
+    const inFrench = (form: "start" | "inline") => withLanguage({ language: "fr", installDefault: null }, () => summarizeChange(input, form));
+
+    expect(inFrench("start")).toBe("Modification de « heading » et 2 autres champs, et le texte principal a changé.");
+    expect(inFrench("inline")).toBe("modification de « heading » et 2 autres champs, et le texte principal a changé.");
   });
 });
 

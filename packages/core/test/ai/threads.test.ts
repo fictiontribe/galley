@@ -2,11 +2,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { migrateLegacyThreads, ThreadStore } from "../../src/ai/threads";
+import { GalleyError } from "../../src/errors";
+import { format, setCatalogForTests } from "../../src/messages/language";
 import { createEventBus, createSiteRegistry } from "../../src/site/index";
 import type { Settings } from "../../src/types";
 import { cleanupAll, tempDir } from "../workspace/helpers";
 
-afterEach(() => cleanupAll());
+afterEach(() => {
+  cleanupAll();
+  setCatalogForTests("fr", null);
+});
 
 const SITE = "0123456789ab";
 
@@ -107,5 +112,25 @@ describe("renaming a conversation", () => {
     await expect(h.runtime.renameThread(site.id, thread.id, "x".repeat(121))).rejects.toMatchObject({ code: "invalid" });
     expect((await h.runtime.renameThread(site.id, thread.id, "x".repeat(120))).title).toHaveLength(120);
     await expect(h.runtime.renameThread(site.id, "no-such-thread", "Name")).rejects.toMatchObject({ code: "not-found" });
+  });
+});
+
+describe("an address that names no conversation", () => {
+  it("says which kind of thing doesn't exist by its code, so a translation can choose its own words", async () => {
+    const store = new ThreadStore(tempDir("threads-home-"));
+    const refused = (run: () => Promise<unknown>) => run().then(() => null, (error: unknown) => error);
+    const badThread = await refused(() => store.update(SITE, "no such thread!", () => null));
+    const badSite = await refused(() => store.create("../elsewhere", {}, 1));
+
+    expect(badThread).toBeInstanceOf(GalleyError);
+    expect(badSite).toBeInstanceOf(GalleyError);
+    expect((badThread as GalleyError).message).toBe("That conversation doesn't exist.");
+    expect((badSite as GalleyError).message).toBe("That site doesn't exist.");
+    // The French translation held back until the English chose on a code: it selects on the same codes.
+    setCatalogForTests("fr", {
+      pbnk6dfi: "{what, select, site {Ce site n’existe pas.} conversation {Cette discussion n’existe pas.} other {Cet élément n’existe pas.}}",
+    });
+    expect(format((badThread as GalleyError).said, "fr")).toBe("Cette discussion n’existe pas.");
+    expect(format((badSite as GalleyError).said, "fr")).toBe("Ce site n’existe pas.");
   });
 });

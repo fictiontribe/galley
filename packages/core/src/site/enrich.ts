@@ -3,7 +3,9 @@
  * fields, in the form's own words — and the default publish message built
  * from the same facts.
  */
-import { buildEntry, collectionForPath, diffFields, formatForPath, parseDocument, summarizeChange } from "../content/index";
+import { buildEntry, collectionForPath, diffFields, formatForPath, parseDocument, summarizeChange, type SummaryForm } from "../content/index";
+import { speak } from "../messages/language";
+import { say } from "../messages/said";
 import type { ChangeEnricher } from "../workspace/index";
 import { isMediaFile } from "../workspace/index";
 import type { ChangeKind, ChangeSet, Collection, FileChange, SiteModel } from "../types";
@@ -12,11 +14,17 @@ import { joinWords, plural } from "./util";
 const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?|heic)$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
-function mediaNoun(path: string): string {
+/** What kind of media file a path is, as a code. */
+function mediaKind(path: string): "image" | "video" | "pdf" | "file" {
   if (IMAGE.test(path)) return "image";
   if (VIDEO.test(path)) return "video";
-  if (/\.pdf$/i.test(path)) return "PDF";
+  if (/\.pdf$/i.test(path)) return "pdf";
   return "file";
+}
+
+/** Its English noun, for the default publish message written into the repository's history. */
+function mediaNoun(path: string): string {
+  return { image: "image", video: "video", pdf: "PDF", file: "file" }[mediaKind(path)];
 }
 
 function leaf(path: string): string {
@@ -33,10 +41,16 @@ export function mediaRootOf(model: SiteModel, path: string): { dir: string; publ
   return null;
 }
 
-function mediaSummary(status: FileChange["status"], path: string): string {
-  const verb = status === "added" ? "Added" : status === "deleted" ? "Removed" : "Replaced";
+/** "Added the image hero.png", in the words of whoever asked; `form` as in content/diff/summary.ts. */
+function mediaSummary(status: FileChange["status"], path: string, form: SummaryForm): string {
+  /* i18n: A media file in a change summary on Proof ("Added the image hero.png"). {name} is the file's name; {kind} is a code: image,
+     video, pdf, or other (any other file). */
+  const thing = say({ id: "ddakolzy", defaultMessage: "{kind, select, image {the image {name}} video {the video {name}} pdf {the PDF {name}} other {the file {name}}}" }, { kind: mediaKind(path), name: leaf(path) });
 
-  return `${verb} the ${mediaNoun(path)} ${leaf(path)}`;
+  /* i18n: A change summary on Proof for a media file: added, removed or replaced. {thing} is the file ("the image hero.png"); {status} is
+     a code (modified: replaced). {form} is a code: start, a line of its own; other, after a name and a colon in the Publish dialog, lower
+     case in English. */
+  return speak(say({ id: "m1syxy8r", defaultMessage: "{form, select, start {{status, select, added {Added {thing}} deleted {Removed {thing}} other {Replaced {thing}}}} other {{status, select, added {added {thing}} deleted {removed {thing}} other {replaced {thing}}}}}" }, { form, status, thing }));
 }
 
 function contentChange(model: SiteModel, collection: Collection, file: FileChange, before: string | null, after: string | null): Partial<FileChange> {
@@ -49,19 +63,15 @@ function contentChange(model: SiteModel, collection: Collection, file: FileChang
   const fieldChanges = diffFields(collection, beforeDoc?.data ?? null, afterDoc?.data ?? null);
   const bodyChanged =
     file.status === "modified" ? (beforeDoc?.body ?? null) !== (afterDoc?.body ?? null) : Boolean((afterDoc ?? beforeDoc)?.body?.trim());
+  const summaryInput = { status: file.status, ...(entry ? { title: entry.title } : {}), singular: collection.singular, fieldChanges, bodyChanged };
   const out: Partial<FileChange> = {
     kind: "content",
     collection: collection.id,
     fieldChanges,
     bodyChanged,
     url: entry?.url ?? null,
-    summary: summarizeChange({
-      status: file.status,
-      ...(entry ? { title: entry.title } : {}),
-      singular: collection.singular,
-      fieldChanges,
-      bodyChanged,
-    }),
+    summary: summarizeChange(summaryInput),
+    summaryInline: summarizeChange(summaryInput, "inline"),
   };
 
   if (entry) out.title = entry.title;
@@ -74,7 +84,7 @@ export function createEnricher(model: () => SiteModel): ChangeEnricher {
     const collection = collectionForPath(current, file.path);
 
     if (collection && formatForPath(file.path) !== null) return contentChange(current, collection, file, before, after);
-    if (mediaRootOf(current, file.path) && isMediaFile(file.path)) return { kind: "media", summary: mediaSummary(file.status, file.path) };
+    if (mediaRootOf(current, file.path) && isMediaFile(file.path)) return { kind: "media", summary: mediaSummary(file.status, file.path, "start"), summaryInline: mediaSummary(file.status, file.path, "inline") };
     return {};
   };
 }

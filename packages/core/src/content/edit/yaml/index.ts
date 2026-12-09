@@ -14,15 +14,20 @@ import type { FieldPath, JsonValue } from "../../../types";
 import { ROOT_LIST_KEY } from "../../document/parse";
 import { lineBreakOf } from "../../document/front-matter";
 import { deepEqual, isObject, isScalarValue, toJsonValue } from "../../util/json";
-import { expectedAfter, type DataOp } from "../expected";
+import { say, type Said } from "../../../messages/said";
+import { expectedAfter, FILE_IS_A_LIST, NOT_A_SET_OF_FIELDS, SAY_WHICH_FIELD, type DataOp } from "../expected";
 import { detectLayout, endOf, hasAnchor, inFlow, lineStart, nextLineStart, parseYaml, startOf, walk, type Step } from "./locate";
 import { addKey, insertItem, moveItem, removeItem, removeKey, replaceNode, scalarCandidates, spliceScalar } from "./splice";
 
-export type OpOutcome = { ok: true; text: string; changed: boolean } | { ok: false; reason: string };
+export type OpOutcome = { ok: true; text: string; changed: boolean } | { ok: false; reason: Said };
 
-const SYNTAX_REASON = "The fields in this file have a formatting mistake, so it can't be changed safely. Fix it in the source view first.";
-const LOCALITY_REASON =
-  "This change can't be made without reformatting other parts of the file, so it was not applied. Try editing the file's source instead.";
+// i18n: A field edit was refused because the fields at the top of the file can't be read. The source view shows the file's text as written.
+const SYNTAX_REASON = say({ id: "t6b3vdtm", defaultMessage: "The fields in this file have a formatting mistake, so it can't be changed safely. Fix it in the source view first." });
+// i18n: A field edit was refused because making it would rewrite other parts of the file too.
+const LOCALITY_REASON = say({
+  id: "gg13yumi",
+  defaultMessage: "This change can't be made without reformatting other parts of the file, so it was not applied. Try editing the file's source instead.",
+});
 
 function rootValue(doc: Document): JsonValue {
   return toJsonValue(doc.toJS({ maxAliasCount: 1000 }));
@@ -173,10 +178,10 @@ export function applyYamlOp(text: string, op: DataOp, rootList: boolean): OpOutc
   let path = op.path;
 
   if (rootList && isSeq(doc.contents)) {
-    if (path[0] !== ROOT_LIST_KEY) return { ok: false, reason: `This file is a list; edit paths start with “${ROOT_LIST_KEY}”.` };
+    if (path[0] !== ROOT_LIST_KEY) return { ok: false, reason: FILE_IS_A_LIST(ROOT_LIST_KEY) };
     path = path.slice(1);
   } else if (doc.contents !== null && !isMap(doc.contents)) {
-    return { ok: false, reason: "This file does not hold a set of fields, so its fields can't be edited one by one." };
+    return { ok: false, reason: NOT_A_SET_OF_FIELDS };
   }
   const localOp = { ...op, path } as DataOp;
   const before = rootValue(doc);
@@ -184,7 +189,7 @@ export function applyYamlOp(text: string, op: DataOp, rootList: boolean): OpOutc
 
   if (!expected.ok) return expected;
   if (!expected.changed) return { ok: true, text, changed: false };
-  if (localOp.op === "set" && localOp.path.length === 0) return { ok: false, reason: "Say which field to change." };
+  if (localOp.op === "set" && localOp.path.length === 0) return { ok: false, reason: SAY_WHICH_FIELD };
 
   const walked = walk(doc, localOp.path);
 

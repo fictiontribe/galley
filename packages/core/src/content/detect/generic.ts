@@ -6,6 +6,8 @@
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 
 import type { Collection, EntryFormat } from "../../types";
+import { speak } from "../../messages/language";
+import { say } from "../../messages/said";
 import { formatForPath } from "../document/parse";
 import { absolute } from "../entries/files";
 import { normalizePath } from "../entries/paths";
@@ -166,7 +168,8 @@ export function discoverDataCollections(root: string, dirs: string[], taken: Set
         continue;
       }
       if (size > MAX_DATA_FILE_BYTES) {
-        notes.push(`${path} is too large to edit as a form, so it was left out.`);
+        // i18n: A note in Site settings, under how the site was read. {path} is a data file's path in the site.
+        notes.push(speak(say({ id: "hkxq3mf6", defaultMessage: "{path} is too large to edit as a form, so it was left out." }, { path })));
         continue;
       }
       let id = entry.name.replace(/\.[^.]+$/, "");
