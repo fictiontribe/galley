@@ -354,5 +354,5 @@ export function pendingSummary(files: readonly FileChange[]): string {
   if (added > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: pages or files added. Lower case. */ intl.formatMessage({ id: "cun6ebjg", defaultMessage: "{count, plural, one {# new} other {# new}}" }, { count: added }));
   if (removed > 0) parts.push(/* i18n: On Site home, one part of the list of what is waiting to be published: pages or files deleted. Lower case. */ intl.formatMessage({ id: "h49gh6us", defaultMessage: "{count, plural, one {# removed} other {# removed}}" }, { count: removed }));
   // A list of amounts ("2 fields edited, 1 new"), with no "and", as it always was in English.
-  return intl.formatList(parts, { type: "unit" });
+  return intl.formatList(parts, { style: "narrow" });
 }

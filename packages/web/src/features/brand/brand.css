@@ -27,7 +27,7 @@
 .brand-drop { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-4); border: var(--border-thick) dashed var(--border-strong); border-radius: var(--radius-md); background: var(--surface-sunken); text-align: center; color: var(--ink-secondary); transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .brand-drop--compact { padding: var(--space-4); grid-auto-flow: column; justify-content: start; }
 .brand-drop--over { border-color: var(--accent-text); background: var(--accent-subtle); color: var(--ink-primary); }
-.brand-drop__text { margin: 0; font-size: var(--text-sm); max-inline-size: 40ch; }
+.brand-drop__text { margin: 0; font-size: var(--text-sm); max-inline-size: 40ch; text-wrap: pretty; }
 .brand-pending { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .brand-pending__item { display: grid; gap: var(--space-1-5); padding: var(--space-3); border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-paper); }
 .brand-pending__head { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }

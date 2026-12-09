@@ -144,7 +144,7 @@ function named(names: readonly string[], limit = 3): string {
     /* i18n: The names of what a plugin adds, when there are too many to list: the first three, then how many more.
        {names} is a comma list, like "GTM, GA4, Meta Pixel"; {count} is how many are left out. */
     { id: "h0vxpp6h", defaultMessage: "{names} and {count, plural, other {# more}}" },
-    { names: intl.formatList(names.slice(0, limit), { type: "unit" }), count: names.length - limit },
+    { names: intl.formatList(names.slice(0, limit), { style: "narrow" }), count: names.length - limit },
   );
 }
 

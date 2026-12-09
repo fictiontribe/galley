@@ -112,8 +112,8 @@
 /* Fields tab: palette · canvas · inspector */
 .kit-fields { flex: 1; min-block-size: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr) 340px; }
 .kit-palette { overflow-y: auto; padding: var(--space-3); border-inline-end: var(--border-hair) solid var(--border-subtle); background: var(--surface-raised); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); }
-/* The column is narrow: a label longer than it (a longer language) wraps rather than being cut. */
-.kit-palette .g-btn { white-space: normal; block-size: auto; min-block-size: var(--_h); padding-block: var(--space-1); line-height: 1.2; text-align: center; }
+/* The column is narrow: a label longer than it (a longer language) wraps rather than being cut, inside a word when the word alone is too long (a Japanese compound). */
+.kit-palette .g-btn { white-space: normal; overflow-wrap: anywhere; block-size: auto; min-block-size: var(--_h); padding-block: var(--space-1); line-height: 1.2; text-align: center; }
 .kit-palette__label { margin: var(--space-2) 0 0; }
 .kit-palette__label:first-child { margin-block-start: 0; }
 .kit-palette__tiles { display: grid; grid-template-columns: 1fr; gap: 2px; }

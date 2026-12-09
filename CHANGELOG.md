@@ -13,6 +13,9 @@ entry says how.
   the Language setting. The translation was made with AI and reviewed against
   the English, and corrections from Spanish speakers are welcome. It stays in
   beta for now, so the editor doesn't pick it from the browser yet.
+- **French, Brazilian Portuguese, Russian, Ukrainian, Japanese and Simplified
+  Chinese.** The editor's own screens come in these too, made and reviewed the
+  same way as Spanish. Each stays in beta for now.
 
 ### Changed
 

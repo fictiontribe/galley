@@ -299,7 +299,7 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
                    what it publishes, such as “llms.txt, agent.md (a short guide for agents)”; {file} is the site's
                    settings file, shown in code type. */
                 { id: "c9eurkpo", defaultMessage: "This site publishes {files}, set in <code>{file}</code>." },
-                { files: intl.formatList(published, { type: "unit" }), file: report.kit.file, code: (chunks) => <span className="g-mono">{chunks}</span> },
+                { files: intl.formatList(published, { style: "narrow" }), file: report.kit.file, code: (chunks) => <span className="g-mono">{chunks}</span> },
               )
             : intl.formatMessage(
                 // i18n: Search & AI, when the site kit is set to publish nothing for AI agents. {file} is the site's settings file, shown in code type.
