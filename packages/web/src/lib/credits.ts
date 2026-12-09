@@ -71,7 +71,7 @@ export function creditRange(lowUsd: number, highUsd: number, creditMillicents = 
 
 /** A model's list price in Galley AI credits: "16 credits per image", "12–32 credits per second". */
 export function listPriceInCredits(price: ModelListPrice, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
-  return pricePerUnit(creditRange(price.low, price.high, creditMillicents), price.per);
+  return pricePerUnit(creditRange(price.low, price.high, creditMillicents), price);
 }
 
 /** What a plugin's own price line is per, as its English says it. */

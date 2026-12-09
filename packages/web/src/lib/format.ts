@@ -261,8 +261,21 @@ export function money(value: number | null): string {
 /** What a model's list price is for, as the message below selects on it. */
 const PER: Record<ModelListPrice["per"], string> = { image: "image", megapixel: "megapixel", request: "request", second: "second", video: "video", "million-output-tokens": "tokens" };
 
-/** `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per image", "12–32 credits per second". */
-export function pricePerUnit(amount: string, per: ModelListPrice["per"]): string {
+/**
+ * `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per
+ * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 (per clip 720p)".
+ */
+export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPrice, "per" | "perLabel">): string {
+  if (perLabel) {
+    return currentIntl().formatMessage(
+      /* i18n: A model's price, in the video model menu and the video generator's cost line, when the service names what one
+         price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”);
+         {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per
+         generation”). */
+      { id: "p98hjtcm", defaultMessage: "{amount} ({unit})" },
+      { amount, unit: perLabel },
+    );
+  }
   return currentIntl().formatMessage(
     /* i18n: A model's price, in the image and video model menus and the video generator's cost line. {amount} is a price
        in US dollars or in Galley AI credits, or a range (“$0.04”, “16 credits”, “12–32 credits”); {unit} is what the

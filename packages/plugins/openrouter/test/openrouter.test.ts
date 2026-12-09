@@ -232,10 +232,13 @@ describe("images", () => {
     // A price per something the app has no words for stays the service's line, with no numbers.
     expect(videoPrice({ generate: "0.5" })).toBe("$0.5 (generate)");
     expect(videoListPrice({ generate: "0.5" })).toBeUndefined();
-    // A price per video, as the app read the line "$0.4 (per video)".
+    // A price per video keeps the service's own name for it, as main's line showed it: "$0.25 (per clip 720p)".
     expect(videoPrice({ "per-video": "0.40" })).toBe("$0.4 (per video)");
-    expect(videoListPrice({ "per-video": "0.40" })).toEqual({ low: 0.4, high: 0.4, per: "video" });
-    expect(videoListPrice({ "per_clip_720p": "0.25" })).toEqual({ low: 0.25, high: 0.25, per: "video" });
+    expect(videoListPrice({ "per-video": "0.40" })).toEqual({ low: 0.4, high: 0.4, per: "video", perLabel: "per video" });
+    expect(videoPrice({ per_clip_720p: "0.25" })).toBe("$0.25 (per clip 720p)");
+    expect(videoListPrice({ per_clip_720p: "0.25" })).toEqual({ low: 0.25, high: 0.25, per: "video", perLabel: "per clip 720p" });
+    expect(videoPrice({ "per-generation": "0.5" })).toBe("$0.5 (per generation)");
+    expect(videoListPrice({ "per-generation": "0.5" })).toEqual({ low: 0.5, high: 0.5, per: "video", perLabel: "per generation" });
   });
 });
 

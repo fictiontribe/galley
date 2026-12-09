@@ -54,7 +54,8 @@ function skuPrices(skus: Record<string, string> | null | undefined): Array<reado
 
 /**
  * pricing_skus → numbers the app says itself, when the SKU names say what they are per: per second ("per-video-second",
- * "per-video-second-1080p"), else per video when the first SKU, the one the price line shows, says so ("per-video").
+ * "per-video-second-1080p"), else per video when the first SKU, the one the price line shows, says so ("per-video",
+ * "per_clip_720p", "per-generation"). A price per video keeps that SKU's name as its `perLabel` ("per clip 720p").
  */
 export function videoListPrice(skus: Record<string, string> | null | undefined): ModelListPrice | undefined {
   const prices = skuPrices(skus);
@@ -63,7 +64,11 @@ export function videoListPrice(skus: Record<string, string> | null | undefined):
   if (values.length) return { low: Math.min(...values), high: Math.max(...values), per: "second" };
   const [first] = prices;
 
-  return first && /per\s+(video|clip|generation)\b/i.test(first[0].replace(/[-_]/g, " ")) ? { low: first[1], high: first[1], per: "video" } : undefined;
+  if (!first) return undefined;
+  const [sku, value] = first;
+  const named = sku.replace(/[-_]/g, " ");
+
+  return /per\s+(video|clip|generation)\b/i.test(named) ? { low: value, high: value, per: "video", perLabel: named } : undefined;
 }
 
 /** pricing_skus → words. Per second when the SKU names say so; others are shown as named. */

@@ -61,7 +61,7 @@ function range(low: number, high: number): string {
 
 /** A model's list price in dollars: "$0.04 per image", "$0.03–$0.08 per second". */
 export function listPriceInDollars(price: ModelListPrice): string {
-  return pricePerUnit(price.low === price.high ? unitPrice(price.low) : span(unitPrice(price.low), unitPrice(price.high)), price.per);
+  return pricePerUnit(price.low === price.high ? unitPrice(price.low) : span(unitPrice(price.low), unitPrice(price.high)), price);
 }
 
 /**

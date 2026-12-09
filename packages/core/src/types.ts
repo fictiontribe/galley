@@ -1226,6 +1226,11 @@ export interface ModelListPrice {
   low: number;
   high: number;
   per: "image" | "megapixel" | "request" | "million-output-tokens" | "second" | "video";
+  /**
+   * The service's own name for what one price buys, when it names it more closely than `per` (an OpenRouter SKU:
+   * "per clip 720p", "per generation"). Its words, not the app's: shown as written, in brackets after the price.
+   */
+  perLabel?: string;
 }
 
 export interface ImageProviderInfo {

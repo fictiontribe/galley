@@ -32,6 +32,17 @@ describe("video prices", () => {
     expect(listPriceInDollars(at(0.0000015 * 1_000_000, 0.0000015 * 1_000_000, "million-output-tokens"))).toBe("$1.50 per million output tokens");
   });
 
+  it("keeps the service's own name for a price per video, as main's lines showed it", () => {
+    const clip: ModelListPrice = { low: 0.25, high: 0.25, per: "video", perLabel: "per clip 720p" };
+    const generation: ModelListPrice = { low: 0.5, high: 0.5, per: "video", perLabel: "per generation" };
+
+    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip })).toBe("Wan 3.0 — $0.25 (per clip 720p)");
+    expect(listPriceInDollars(generation)).toBe("$0.50 (per generation)");
+    expect(listPriceInDollars({ low: 0.4, high: 0.4, per: "video", perLabel: "per video" })).toBe("$0.40 (per video)");
+    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip }, 250)).toBe("Wan 3.0 — 100 credits (per clip 720p)");
+    expect(costLine({ id: "w", label: "Wan 3.0", listPrice: clip }, 5, "OpenRouter")).toBe("About $0.25 for this video — charged by OpenRouter");
+  });
+
   it("says the cost before starting, and who charges it", () => {
     expect(costLine({ id: "k", label: "Kling", listPrice: at(0.08, 0.08, "second") }, 5, "OpenRouter")).toBe("About $0.40 for 5 seconds — charged by OpenRouter");
     expect(costLine({ id: "v", label: "Veo", listPrice: at(0.03, 0.08, "second"), resolutions: ["720p", "1080p"] }, 6, "OpenRouter")).toBe("About $0.18–$0.48 for 6 seconds, depending on the resolution — charged by OpenRouter");
