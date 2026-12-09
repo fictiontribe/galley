@@ -1203,7 +1203,7 @@ declare global {
       "f5fkxn6t": {};
       "f5fx8v5v": {};
       "f5k3uzoh": {};
-      "f5qv0jph": { provider: MessageValue; domains: MessageValue };
+      "f5qv0jph": { count: number; provider: MessageValue; domains: MessageValue };
       "f5szp4q1": { width: MessageValue; height: MessageValue };
       "f5uk3b8p": {};
       "f5y589wh": {};

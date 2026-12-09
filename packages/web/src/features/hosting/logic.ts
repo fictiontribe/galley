@@ -422,10 +422,11 @@ export function reachLines(host: Pick<EditorHostInfo, "name">, account: Pick<Edi
       intl.formatMessage(
         /* i18n: In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the
            editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and”
-           (example.com and example.org). */
-        { id: "f5qv0jph", defaultMessage: "On {provider} it can add the editor’s names to {domains}." },
+           (example.com and example.org); {count} is how many there are, not shown: give each plural form your language
+           needs so the words agree with one domain or several. */
+        { id: "f5qv0jph", defaultMessage: "{count, plural, =1 {On {provider} it can add the editor’s names to {domains}.} other {On {provider} it can add the editor’s names to {domains}.}}" },
         // i18n-ignore: a company name.
-        { provider: "Cloudflare", domains: joinWords(domains) },
+        { provider: "Cloudflare", domains: joinWords(domains), count: domains.length },
       ),
     );
   }

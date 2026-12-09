@@ -4796,8 +4796,8 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "[ǾǾƞ {provider} īīīŧ ƈȧȧȧƞ ȧȧȧḓḓ ŧħḗḗḗ ḗḗḓīīŧǿǿř’ş ƞȧȧḿḗḗş ŧǿǿ {domains}.]",
-    "source": "5e3173f4"
+    "message": "[{count,plural,other{ǾǾƞ {provider} īīīŧ ƈȧȧȧƞ ȧȧȧḓḓ ŧħḗḗḗ ḗḗḓīīŧǿǿř’ş ƞȧȧḿḗḗş ŧǿǿ {domains}.} =1{ǾǾƞ {provider} īīīŧ ƈȧȧȧƞ ȧȧȧḓḓ ŧħḗḗḗ ḗḗḓīīŧǿǿř’ş ƞȧȧḿḗḗş ŧǿǿ {domains}.}}]",
+    "source": "f7034de4"
   },
   "f5szp4q1": {
     "message": "[{width} × {height} ƥẋ]",
