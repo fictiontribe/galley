@@ -35487,7 +35487,7 @@
   },
   "zcib6s9g": {
     "message": "{one} created",
-    "description": "Toast title after creating an entry. {one} is what one entry is called, from the site's config, with a capital first letter, such as “Post”.",
+    "description": "Toast title after creating an entry. {one} is what one entry is called, from the site's config, as it writes it (usually in lower case, such as “post”). The title's first letter is made a capital.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]
