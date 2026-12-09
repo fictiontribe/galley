@@ -2,6 +2,7 @@
  * Finding nodes and byte positions in a parsed YAML document. Everything here
  * reads; nothing writes.
  */
+import { say, type Said } from "../../../messages/said";
 import { isAlias, isMap, isPair, isScalar, isSeq, parseDocument, type Document, type Node, type Pair, type YAMLMap, type YAMLSeq } from "yaml";
 
 import type { FieldPath } from "../../../types";
@@ -92,10 +93,13 @@ export interface Step {
 
 export type Walk =
   | { ok: true; steps: Step[]; missingFrom: number | null }
-  | { ok: false; reason: string };
+  | { ok: false; reason: Said };
 
-const ALIAS_REASON =
-  "This value is shared with another part of the file (it is written once and reused), so changing it here would change it there too. Edit the file's source instead.";
+// i18n: A field edit was refused because the value is a YAML alias: written once in the file and reused elsewhere.
+const ALIAS_REASON = say({
+  id: "svycvq2i",
+  defaultMessage: "This value is shared with another part of the file (it is written once and reused), so changing it here would change it there too. Edit the file's source instead.",
+});
 
 /**
  * Follows a path through the document. `missingFrom` is the index of the
