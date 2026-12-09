@@ -5,6 +5,7 @@
  * while it was read, said on the line and as the review's group title.
  */
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { formatList } from "../lists";
 import { currentLanguage } from "../messages/language";
 import { say, type Said } from "../messages/said";
 import type { ReadNote } from "./types";
@@ -17,7 +18,7 @@ import type { ReadNote } from "./types";
 export function listed(items: readonly string[], kind: "and" | "comma"): string {
   const language = currentLanguage();
   if (language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE) return items.join(kind === "and" ? " and " : ", ");
-  return new Intl.ListFormat(language, kind === "and" ? { type: "conjunction" } : { type: "conjunction", style: "narrow" }).format(items);
+  return formatList(language, items, kind === "and" ? {} : { style: "narrow" });
 }
 
 /** Each adjustment: the sentence said on its lines, and the title of their group in Add many's review ({count} lines). */

@@ -39,6 +39,7 @@ describe("Search & AI in the person's language", () => {
     expect(listOf(["posts", "news", "events"], "every")).toBe("posts and news and events");
     expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["posts", "news", "events"], "every"))).toBe("posts and news and events");
     expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["llms.txt", "llms-full.txt", "agent.md"]))).toBe("llms.txt, llms-full.txt et agent.md");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => listOf(["llms.txt", "agent.md"]))).toBe("llms.txt 和 agent.md");
   });
 
   it("says which image a file-name alt is on as a sentence, and keeps the image as data for the assistant", async () => {

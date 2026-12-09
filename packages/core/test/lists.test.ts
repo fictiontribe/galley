@@ -4,7 +4,7 @@
  * または between clauses.
  */
 import { describe, expect, it } from "vitest";
-import { formatList } from "../src/lists";
+import { formatList, formatListToParts } from "../src/lists";
 
 describe("formatList", () => {
   it("joins as Intl does where no rule applies", () => {
@@ -22,6 +22,15 @@ describe("formatList", () => {
     expect(formatList("zh-Hans", ["a", "b", "c"])).toBe("a、b 和 c");
     expect(formatList("ja", ["news", "events"], { type: "disjunction" })).toBe("news または events");
     expect(formatList("zh-Hans", ["/about/", "/2026/"])).toBe("/about/ 和 /2026/");
+  });
+
+  it("parts a list into its items and the joins between them, spaced the same way", () => {
+    expect(formatListToParts("zh-Hans", ["收件箱", "Webhook"])).toEqual([
+      { type: "element", value: "收件箱" },
+      { type: "literal", value: "和 " },
+      { type: "element", value: "Webhook" },
+    ]);
+    expect(formatListToParts("en-GB", ["a", "b", "c"]).map((part) => part.value).join("")).toBe("a, b and c");
   });
 
   it("leaves a narrow list's separators alone", () => {

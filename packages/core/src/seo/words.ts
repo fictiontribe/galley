@@ -3,6 +3,7 @@
  * punctuation between them is the language's, not English's.
  */
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { formatList } from "../lists";
 import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
@@ -46,5 +47,5 @@ export function listOf(items: readonly Item[], english: "every" | "last" = "last
     if (english === "every" || words.length < 2) return words.join(" and ");
     return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
   }
-  return new Intl.ListFormat(language, { type: "conjunction" }).format(words);
+  return formatList(language, words);
 }

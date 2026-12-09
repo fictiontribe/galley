@@ -22,6 +22,7 @@
 import type { MediaLocation } from "../types";
 import type { MediaCheckStepId, MediaStoreFieldId, MediaStoreLocation } from "./contract";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { formatList } from "../lists";
 import { currentLanguage } from "../messages/language";
 import { englishOf, say, type Said } from "../messages/said";
 
@@ -201,7 +202,7 @@ export function refusal(store: Pick<MediaStore, "abilities" | "name">, file: Fil
 function listIn(items: readonly string[], type: "conjunction" | "disjunction", english: () => string): string {
   const language = currentLanguage();
 
-  return language === SOURCE_LANGUAGE ? english() : new Intl.ListFormat(language === PSEUDO_LANGUAGE ? SOURCE_LANGUAGE : language, { type, style: "narrow" }).format(items);
+  return language === SOURCE_LANGUAGE ? english() : formatList(language === PSEUDO_LANGUAGE ? SOURCE_LANGUAGE : language, items, { type, style: "narrow" });
 }
 
 /** "PNG, JPG or WebP". */

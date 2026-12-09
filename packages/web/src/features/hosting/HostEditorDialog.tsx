@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import type { EditorHostAccount, EditorHostInfo, HostedEditorPlan, HostedEditorStatus } from "@galley/core/hosting/types";
+import { formatList } from "@galley/core/lists";
 import type { Job, SecretName } from "@galley/core/types";
 import { useFollowJob } from "@/features/install/transport";
 import { api, errorShape } from "@/lib/api";
@@ -89,7 +90,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * list them their own way.
  */
 function orList(names: string[]): string {
-  if (!inEnglish()) return currentIntl().formatList(names, { type: "disjunction" });
+  if (!inEnglish()) return formatList(currentIntl().locale, names, { type: "disjunction" });
   return names.join(", ").replace(/, ([^,]*)$/, " or $1");
 }
 

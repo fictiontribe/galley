@@ -10,6 +10,7 @@
  * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
+import { formatList } from "@galley/core/lists";
 import type { Collection, ModelListPrice } from "@galley/core/types";
 import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
@@ -209,7 +210,7 @@ export function collectionNouns(collection: { label: string; singular: string })
 
 /** "Home page, About page and one image" — a list joined the way people say it, in the app's language ("A, B и C"). */
 export function joinWords(items: string[], conjunction: "and" | "or" = "and"): string {
-  if (!inEnglish()) return currentIntl().formatList(items, { type: conjunction === "or" ? "disjunction" : "conjunction" });
+  if (!inEnglish()) return formatList(currentIntl().locale, items, { type: conjunction === "or" ? "disjunction" : "conjunction" });
   if (items.length <= 1) return items[0] ?? "";
   if (items.length === 2) return `${items[0]} ${conjunction} ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;

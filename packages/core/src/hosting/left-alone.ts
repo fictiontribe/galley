@@ -4,6 +4,7 @@
  * shown (`speak`); a host's own reasons sit in its file.
  */
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { formatList } from "../lists";
 import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
@@ -42,5 +43,5 @@ export function spokenList(things: Said[], joiner: "and" | "or" = "and"): string
     if (joiner === "and" || items.length < 2) return items.join(" and ");
     return `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
   }
-  return new Intl.ListFormat(language, { type: joiner === "or" ? "disjunction" : "conjunction" }).format(items);
+  return formatList(language, items, { type: joiner === "or" ? "disjunction" : "conjunction" });
 }

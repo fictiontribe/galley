@@ -297,6 +297,7 @@ describe("lists in the import's words", () => {
     expect(listOf(["Ana", "Sam", "Tomás"], "and", "last")).toBe("Ana, Sam and Tomás");
     expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog or News or Journal");
     expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog, News ou Journal");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => listOf(["Blog", "News"], "or", "every"))).toBe("Blog 或 News");
   });
 });
 

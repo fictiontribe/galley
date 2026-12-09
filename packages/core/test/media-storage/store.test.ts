@@ -18,6 +18,14 @@ describe("why a store won't take a file", () => {
     expect(englishOf(said!)).toBe("Cloudflare Images takes pictures up to 12,000 pixels on a side.");
   });
 
+  it("names the kinds of picture it takes as the language lists them", () => {
+    const store = images({ types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 10_000_000 });
+    const file = { type: "image/gif", size: 10 };
+
+    expect(englishOf(refusal(store, file)!)).toBe("Cloudflare Images takes only pictures (PNG, JPG or WebP).");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => speak(refusal(store, file)!))).toBe("Cloudflare Images takes only pictures (PNG、JPG 或 WebP).");
+  });
+
   it("names a store that isn't a product in words of the sentence's own", () => {
     const accepts = { types: ["image/png"], maxBytes: 10 * 1024 * 1024 };
     const pdf = { type: "application/pdf", size: 10 };

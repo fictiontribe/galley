@@ -70,6 +70,11 @@ describe("a list of domains", () => {
     expect(inLanguage("ja")).toBe("a.example、b.example、c.example");
     expect(inLanguage("ru")).toBe("a.example, b.example, c.example");
   });
+
+  it("puts a space between a Chinese or Japanese “and” and an address", () => {
+    expect(listed(["/a/", "/b/"], "and")).toBe("/a/ and /b/");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => listed(["/a/", "/b/"], "and"))).toBe("/a/ 和 /b/");
+  });
 });
 
 describe("the checks", () => {

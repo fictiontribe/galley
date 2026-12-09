@@ -59,10 +59,15 @@ describe("helpers in the app's language", () => {
     expect(sample()).toEqual({
       relative: ["今", "2 分前", "3 時間前", "昨日", "4 日前"],
       absolute: ["3月12日 14:05", "2025年3月12日 14:05"],
-      lists: ["Home page、About page、one image", "CloudflareまたはVercel", "Home page"],
+      lists: ["Home page、About page、one image", "Cloudflare または Vercel", "Home page"],
       sizes: ["512 byte", "214 KB", "1.6 MB", "1600 × 900 · 214 KB"],
       numbers: ["9,999", "4.6万", "280万", "—", "<$0.01", "$12.30", "1,234 changes"],
     });
+  });
+
+  it("space a Chinese “and” and “or” from a Latin-script item", async () => {
+    await inLanguage("zh-Hans");
+    expect(sample().lists).toEqual(["Home page、About page 和 one image", "Cloudflare 或 Vercel", "Home page"]);
   });
 
   it("keep the voice guide's own words in English and the pseudo-language", async () => {

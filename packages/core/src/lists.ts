@@ -27,24 +27,29 @@ const CLAUSE_JOIN = /^(または|および)/;
 const first = (text: string): string => [...text][0] ?? "";
 const last = (text: string): string => [...text].at(-1) ?? "";
 
-export function formatList(locale: string, items: readonly string[], options: ListOptions = {}): string {
-  const format = new Intl.ListFormat(locale, { type: options.type ?? "conjunction", style: options.style ?? "long" });
+export interface ListPart {
+  type: "element" | "literal";
+  value: string;
+}
 
-  if (!SPACED.test(locale)) return format.format(items);
-  const parts = format.formatToParts(items);
-  let out = "";
+/** formatList's pieces, in order: each item (an element) and the joins between them, spaced as formatList spaces them. */
+export function formatListToParts(locale: string, items: readonly string[], options: ListOptions = {}): ListPart[] {
+  const parts = new Intl.ListFormat(locale, { type: options.type ?? "conjunction", style: options.style ?? "long" }).formatToParts(items);
 
-  for (const [index, part] of parts.entries()) {
-    if (part.type === "element") {
-      out += part.value;
-      continue;
-    }
+  if (!SPACED.test(locale)) return parts;
+  return parts.map((part, index) => {
+    if (part.type === "element") return part;
+    const before = parts[index - 1]?.value ?? "";
+    const after = parts[index + 1]?.value ?? "";
     let literal = part.value;
 
-    if (options.clauses && /^ja/i.test(locale) && CLAUSE_JOIN.test(literal) && !out.endsWith("、")) literal = `、${literal}`;
-    if (OWN_SCRIPT.test(first(literal)) && LATIN.test(last(parts[index - 1]?.value ?? ""))) literal = ` ${literal}`;
-    if (OWN_SCRIPT.test(last(literal)) && LATIN.test(first(parts[index + 1]?.value ?? ""))) literal = `${literal} `;
-    out += literal;
-  }
-  return out;
+    if (options.clauses && /^ja/i.test(locale) && CLAUSE_JOIN.test(literal) && !before.endsWith("、")) literal = `、${literal}`;
+    if (OWN_SCRIPT.test(first(literal)) && LATIN.test(last(before))) literal = ` ${literal}`;
+    if (OWN_SCRIPT.test(last(literal)) && LATIN.test(first(after))) literal = `${literal} `;
+    return { type: "literal", value: literal };
+  });
+}
+
+export function formatList(locale: string, items: readonly string[], options: ListOptions = {}): string {
+  return formatListToParts(locale, items, options).map((part) => part.value).join("");
 }
