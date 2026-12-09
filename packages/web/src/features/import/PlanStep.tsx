@@ -105,7 +105,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
                       <dt>{field.label}</dt>
                       <dd>
                         {intl.formatMessage(
-                          // i18n: Beside a field of this site: the WordPress detail that fills it. {field} is that detail's name (for example “excerpt”).
+                          // i18n: Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).
                           { id: "wtrfcita", defaultMessage: "from {field}" },
                           { field: field.from },
                         )}
@@ -116,7 +116,7 @@ export function PlanStep({ plan, answers, onAnswer, busy }: PlanStepProps) {
                 {destination.unmapped.length ? (
                   <p className="g-hint">
                     {intl.formatMessage(
-                      // i18n: Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site (for example “excerpt and sticky”).
+                      // i18n: Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site, in the server's words (for example “featured images and authors”).
                       { id: "nz5mkka2", defaultMessage: "This site has nowhere to keep {details}." },
                       { details: joinWords(destination.unmapped) },
                     )}

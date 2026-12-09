@@ -3,6 +3,7 @@ import { useIntl } from "react-intl";
 import { Link, useNavigate } from "react-router-dom";
 import type { FileChange, GitStatus, PublishCheck, PublishConfig, PublishMode } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
+import { spaceAfter } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 import { invalidate } from "@/lib/query";
 import { useChanges } from "@/lib/stores/changes";
@@ -91,7 +92,8 @@ function AuthorSmallPrint({ siteId, author, onNavigate }: { siteId: string; auth
   ) : null;
   return (
     <p className="g-hint publish-author">
-      {line.text}{" "}
+      {line.text}
+      {spaceAfter(line.text)}
       {link ? intl.formatMessage(line.note ?? CHANGE_IT_IN, { link }) : null}
     </p>
   );

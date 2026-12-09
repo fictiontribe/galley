@@ -173,12 +173,12 @@ export const ItemCard = memo(function ItemCard({ id, index, total, listPath, ope
             onClick={() => controller.move(index, index + 1, id)}
           />
           <Menu
-            // i18n: Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.
-            label={intl.formatMessage({ id: "mfixeoyk", defaultMessage: "{label} options" }, { label })}
+            // i18n: Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.
+            label={intl.formatMessage({ id: "y7w00obe", defaultMessage: "{kind, select, section {{label} options} other {{label} options}}" }, { label, kind: noun.kind })}
             placement="bottom-end"
             items={menu}
             trigger={(props) => (
-              <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={/* i18n: Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. */ intl.formatMessage({ id: "busvbvhd", defaultMessage: "More for {label}" }, { label })}>
+              <button {...props} type="button" className="g-btn g-btn--quiet g-btn--sm g-btn--icon" aria-label={/* i18n: Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list. */ intl.formatMessage({ id: "nhw11ywz", defaultMessage: "{kind, select, section {More for {label}} other {More for {label}}}" }, { label, kind: noun.kind })}>
                 <Icon name="more" />
               </button>
             )}

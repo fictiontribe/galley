@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useIntl } from "react-intl";
 import type { MediaCheckResult, MediaStoreField, MediaStoreFieldId, MediaStoreInfo, MediaStorageStatus } from "@galley/core/media-storage/contract";
 import { keyPolicy, publicPolicy } from "@galley/core/media-storage/info";
+import { PRODUCT } from "@galley/core/brand";
 import type { MediaImagesConfig, MediaStorageConfig } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
 import { invalidate } from "@/lib/query";
@@ -262,7 +263,7 @@ function Summary({ siteId, status, onEdit, onStop, onChecked }: { siteId: string
           {status.images.needsReconnect ? (
             <p className="media-storage__note">
               <ProofMark kind="bang" />{" "}
-              {/* i18n: In the media storage dialog for a Cloudflare Images connection made by an older Galley. Change settings and Check and connect are the dialog's buttons. */ intl.formatMessage({ id: "n2v3udsv", defaultMessage: "Connected before Galley marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them." })}
+              {/* i18n: In the media storage dialog for a Cloudflare Images connection made by an older version of the app. {product} is the app's name, Galley. Change settings and Check and connect are the dialog's buttons. */ intl.formatMessage({ id: "n2v3udsv", defaultMessage: "Connected before {product} marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them." }, { product: PRODUCT.name })}
             </p>
           ) : null}
           <dl className="app-media-details__facts">
@@ -320,7 +321,7 @@ function MakeBucket({ siteId, onMade }: { siteId: string; onMade: (config: Media
     <div className="media-storage__make app-card app-card--pad">
       <h3 className="media-storage__step-title">{/* i18n: Heading of the box in the bucket form where Galley makes a Cloudflare R2 bucket itself. */ intl.formatMessage({ id: "mebsakk8", defaultMessage: "Make the bucket for me" })}</h3>
       <p className="g-hint">
-        {/* i18n: Under “Make the bucket for me”. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address. */ intl.formatMessage({ id: "imx2sems", defaultMessage: "With the site’s Cloudflare key for putting it online, Galley makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3)." })}
+        {/* i18n: Under “Make the bucket for me”. {product} is the app's name, Galley. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address. */ intl.formatMessage({ id: "imx2sems", defaultMessage: "With the site’s Cloudflare key for putting it online, {product} makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3)." }, { product: PRODUCT.name })}
       </p>
       {made ? (
         <p className="deploy-key__stored" role="status">

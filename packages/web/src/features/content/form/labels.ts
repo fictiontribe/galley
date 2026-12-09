@@ -3,6 +3,7 @@
  * using the site's own labels and section types.
  */
 import type { Field, FieldPath, JsonValue } from "@galley/core/types";
+import { commaList, quoted } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 import { applyOpsLocal, type DataOp } from "./ops";
 import { getAt, type JsonObject } from "./paths";
@@ -46,15 +47,15 @@ export function labelForPath(fields: readonly Field[], data: JsonValue, path: Fi
 /** A short, readable version of a value for "what you typed" lists. */
 export function previewValue(value: JsonValue | undefined): string {
   if (value === undefined) return /* i18n: In the list of edits that weren't saved, beside a field the person emptied. */ currentIntl().formatMessage({ id: "f98qwxf6", defaultMessage: "cleared" });
-  if (typeof value === "string") return value.length > 80 ? `“${value.slice(0, 78)}…”` : `“${value}”`;
+  if (typeof value === "string") return quoted(value.length > 80 ? `${value.slice(0, 78)}…` : value);
   if (typeof value === "boolean")
     return value
       ? /* i18n: In the list of edits that weren't saved, beside a switch the person turned on. */ currentIntl().formatMessage({ id: "c8vrx5cj", defaultMessage: "on" })
       : /* i18n: In the list of edits that weren't saved, beside a switch the person turned off. */ currentIntl().formatMessage({ id: "cns4dapf", defaultMessage: "off" });
-  if (typeof value === "number") return String(value);
+  if (typeof value === "number") return currentIntl().formatNumber(value, { useGrouping: false, maximumFractionDigits: 20 });
   if (Array.isArray(value))
     return value.every((item) => typeof item === "string")
-      ? value.join(", ")
+      ? commaList(value)
       : /* i18n: In the list of edits that weren't saved, beside a list the person changed: how many items it has. English says “items” even for one, as it always has. */ currentIntl().formatMessage({ id: "wacidki7", defaultMessage: "{count, plural, other {# items}}" }, { count: value.length });
   // i18n: In the list of edits that weren't saved, beside a group of fields the person changed.
   return currentIntl().formatMessage({ id: "y5nrej6b", defaultMessage: "a group of fields" });

@@ -26,7 +26,7 @@ const undoToast = new WeakMap<FormStore, number>();
  * drawing on it: adding an item (`added`: the added section's kind, "Film",
  * when known), or moving, duplicating or removing the item `name` ("Hero").
  */
-export type ListActionDone = { kind: "add"; noun: ItemNoun; added: string | null } | { kind: "move" | "duplicate" | "remove"; name: string };
+export type ListActionDone = { kind: "add"; noun: ItemNoun; added: string | null } | { kind: "move" | "duplicate" | "remove"; noun: ItemNoun; name: string };
 
 /**
  * The last list action made in an entry, while its Undo is still on offer:
@@ -194,43 +194,44 @@ export function listActions(options: ListActionOptions) {
     const value = getAt(store.getState().data, path);
     return Array.isArray(value) ? value : [];
   };
-  // i18n: Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”.
-  const refused = (name: string) => currentIntl().formatMessage({ id: "ioymviqr", defaultMessage: "Couldn’t change “{name}”" }, { name });
+  const { kind } = nounValues(noun);
+  // i18n: Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.
+  const refused = (name: string) => currentIntl().formatMessage({ id: "d4nqzrfb", defaultMessage: "{kind, select, section {Couldn’t change “{name}”} other {Couldn’t change “{name}”}}" }, { name, kind });
   return {
     /** Drag and drop: `to` is the item's final position. */
     move(from: number, to: number): ListActionResult | null {
       const list = items();
       const name = label(list[from], from);
       const say = {
-        // i18n: Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”.
-        title: currentIntl().formatMessage({ id: "i9amaczf", defaultMessage: "{name} moved" }, { name }),
+        // i18n: Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.
+        title: currentIntl().formatMessage({ id: "yfym0glm", defaultMessage: "{kind, select, section {{name} moved} other {{name} moved}}" }, { name, kind }),
         // i18n: Toast body after dragging a section or list item. {position} is its new place in the list, counted from 1; {total} is how many there are. Undo is the toast's button.
         body: currentIntl().formatMessage({ id: "v5dljiki", defaultMessage: "It’s now {position} of {total}. Undo puts it back where it was." }, { position: to + 1, total: list.length }),
       };
-      return run(options, planMove(path, list.length, from, to), say, refused(name), { kind: "move", name });
+      return run(options, planMove(path, list.length, from, to), say, refused(name), { kind: "move", noun, name });
     },
     /** One place up or down (keyboard, the move buttons): no toast, ⌘Z still undoes it. */
     step(index: number, delta: -1 | 1): ListActionResult | null {
       const name = label(items()[index], index);
-      return run(options, planStep(path, items().length, index, delta), null, refused(name), { kind: "move", name });
+      return run(options, planStep(path, items().length, index, delta), null, refused(name), { kind: "move", noun, name });
     },
     duplicate(index: number): ListActionResult | null {
       const list = items();
       const name = label(list[index], index);
       const say = {
-        // i18n: Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”.
-        title: currentIntl().formatMessage({ id: "kkpksaes", defaultMessage: "{name} duplicated" }, { name }),
+        // i18n: Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.
+        title: currentIntl().formatMessage({ id: "ifiqr8h3", defaultMessage: "{kind, select, section {{name} duplicated} other {{name} duplicated}}" }, { name, kind }),
         // i18n: Toast body after duplicating a section or list item. Undo is the toast's button.
         body: currentIntl().formatMessage({ id: "beoxrdx9", defaultMessage: "The copy is right below the original. Undo takes it away." }),
       };
-      return run(options, planDuplicate(path, list, index), say, refused(name), { kind: "duplicate", name });
+      return run(options, planDuplicate(path, list, index), say, refused(name), { kind: "duplicate", noun, name });
     },
     remove(index: number): ListActionResult | null {
       const list = items();
       const name = label(list[index], index);
       const say = {
-        // i18n: Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”.
-        title: currentIntl().formatMessage({ id: "ql10u22r", defaultMessage: "{name} removed" }, { name }),
+        // i18n: Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.
+        title: currentIntl().formatMessage({ id: "mxiul93e", defaultMessage: "{kind, select, section {{name} removed} other {{name} removed}}" }, { name, kind }),
         body: currentIntl().formatMessage(
           /* i18n: Toast body after removing a section or list item. {kind} is section for a section of the page, other for an item
              of a list, whose name {one} comes from the site's config, in lower case, such as “question”. Undo is the toast's button. */
@@ -238,7 +239,7 @@ export function listActions(options: ListActionOptions) {
           nounValues(noun),
         ),
       };
-      return run(options, planRemove(path, list, index), say, refused(name), { kind: "remove", name });
+      return run(options, planRemove(path, list, index), say, refused(name), { kind: "remove", noun, name });
     },
     /**
      * `kind` names what was added ("Film") for the record a page that stops

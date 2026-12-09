@@ -6,7 +6,7 @@ import type { Collection, Field, FieldChange, FileChange, JsonValue } from "@gal
 import { plainFieldLabel } from "@/features/preview/clickToEdit";
 import { PRODUCT } from "@galley/core/brand";
 import { scriptName } from "@/features/scripts/logic/entries";
-import { entryName, fileName, friendlyLabel, numberText } from "@/lib/format";
+import { commaList, entryName, fileName, friendlyLabel, numberText } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export type ChangeGroupId = "content" | "media" | "code";
@@ -125,7 +125,7 @@ export function valueWords(value: JsonValue | undefined, typeLabels?: ReadonlyMa
   }
   if (Array.isArray(value)) {
     if (value.length === 0) return plain(/* i18n: On Proof, the value of an empty list field, before or after a change. */ intl.formatMessage({ id: "pucrkzbw", defaultMessage: "None" }));
-    if (value.every((item) => typeof item === "string" || typeof item === "number")) return plain(value.join(", "));
+    if (value.every((item) => typeof item === "string" || typeof item === "number")) return plain(commaList(value.map(String)));
     return { text: /* i18n: On Proof, a list's value before or after a change, said as how many items it holds (sections, cards, links). */ intl.formatMessage({ id: "zhe90nw7", defaultMessage: "{count, plural, one {# item} other {# items}}" }, { count: value.length }), summary: true };
   }
   const type = typeof value.type === "string" ? value.type : typeof value._type === "string" ? value._type : null;

@@ -4,8 +4,9 @@
  * built from still uses it is the move working as meant, so only `problems`
  * make it an error.
  */
+import { PRODUCT } from "@galley/core/brand";
 import type { MediaMovePlan, MediaMoveResult } from "@galley/core/media-storage/contract";
-import { bytes } from "@/lib/format";
+import { bytes, commaList, joinClauses, sentences } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 /** The heading over how a move ended. */
@@ -35,13 +36,15 @@ export function stayedLabel(result: Pick<MediaMoveResult, "stayedFiles">): strin
   );
 }
 
-/** "a, b, c and 2 more", as the result of a move lists them. */
+/** "a, b, c and 2 more", as the result of a move lists them ("a、b、c ほか 2 件"). */
 function someOf(paths: string[], most = 5): string {
-  if (paths.length <= most) return paths.join(", ");
-  return currentIntl().formatMessage(
+  const intl = currentIntl();
+
+  if (paths.length <= most) return commaList(paths);
+  return intl.formatMessage(
     // i18n: A list of file paths cut short: {paths} is the first few, joined with commas; {count} is how many more there are.
     { id: "dora34j2", defaultMessage: "{paths} and {count, plural, one {# more} other {# more}}" },
-    { paths: paths.slice(0, most).join(", "), count: paths.length - most },
+    { paths: commaList(paths.slice(0, most)), count: paths.length - most },
   );
 }
 
@@ -63,10 +66,12 @@ function withReaders(path: string, readBy: MediaMovePlan["readBy"]): string {
 
 /** One file that stayed, and what still uses it. */
 export function stayedLine(item: MediaMoveResult["stayed"][number], readBy?: MediaMoveResult["readBy"]): string {
-  return currentIntl().formatMessage(
+  const intl = currentIntl();
+
+  return intl.formatMessage(
     // i18n: One line in the list of files a move left in the repository. {path} is the file; {pages} is a comma list of the files that still use it.
     { id: "wl8rs0ld", defaultMessage: "{path}: still used by {pages}" },
-    { path: item.path, pages: item.pages.map((path) => withReaders(path, readBy)).join(", ") },
+    { path: item.path, pages: commaList(item.pages.map((path) => withReaders(path, readBy))) },
   );
 }
 
@@ -83,13 +88,13 @@ export function alsoMentionedWords(plan: Pick<MediaMovePlan, "alsoMentioned">): 
   if (!paths.length) return null;
   return currentIntl().formatMessage(
     /* i18n: In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README,
-       a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is. */
+       a script) that name the files being moved; {count} is how many; {product} is the app's name, Galley. build.sources is a setting's name: keep it as it is. */
     {
       id: "i5czov44",
       defaultMessage:
-        "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+        "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as {product} can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as {product} can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
     },
-    { paths: someOf(paths), count: paths.length },
+    { paths: someOf(paths), count: paths.length, product: PRODUCT.name },
   );
 }
 
@@ -138,7 +143,7 @@ function copiesWords(plan: MediaMovePlan): string {
           { removes: plan.removes, stays: stay.length, users },
         );
 
-  return why ? `${kept} ${why}` : kept;
+  return why ? sentences([kept, why]) : kept;
 }
 
 /** What a move will do, before it does anything: the sentences of the dialog that asks. */
@@ -148,13 +153,13 @@ export function planWords(plan: MediaMovePlan): string {
   if (plan.kind === "address") {
     return intl.formatMessage(
       /* i18n: In the dialog before changing the address the bucket's files are loaded from. {references} is how many
-         places, {pages} how many pages; {url} is the new address. */
+         places, {pages} how many pages; {url} is the new address; {product} is the app's name, Galley. */
       {
         id: "mk28988d",
         defaultMessage:
-          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. Galley first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
+          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. {product} first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
       },
-      { references: plan.references, pages: plan.pages, url: plan.publicUrl },
+      { references: plan.references, pages: plan.pages, url: plan.publicUrl, product: PRODUCT.name },
     );
   }
   const parts = [
@@ -215,11 +220,17 @@ export function planWords(plan: MediaMovePlan): string {
   if (plan.problems.length) {
     parts.push(
       intl.formatMessage(
-        // i18n: In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason in brackets, separated by semicolons.
+        // i18n: In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason (English parts them with semicolons).
         { id: "wedm8qpx", defaultMessage: "{count, plural, one {# can’t be moved: {problems}.} other {# can’t be moved: {problems}.}}" },
-        { count: plan.problems.length, problems: plan.problems.map((problem) => `${problem.path} (${problem.reason})`).join("; ") },
+        {
+          count: plan.problems.length,
+          problems: joinClauses(
+            // i18n: One file a move of the site's files can't take, in a list of them. {path} is the file's path; {reason} is why, in the server's words.
+            plan.problems.map((problem) => intl.formatMessage({ id: "np6c2ldx", defaultMessage: "{path} ({reason})" }, { path: problem.path, reason: problem.reason })),
+          ),
+        },
       ),
     );
   }
-  return parts.join(" ");
+  return sentences(parts);
 }

@@ -349,15 +349,12 @@ export function GenerateVideoPanel({ siteId, onStarted, onCancel }: GenerateVide
       {model?.supportsFirstFrame ? <FirstFrame siteId={siteId} value={frame} onChange={setFrame} /> : null}
 
       <div className="vid-cost" aria-live="polite">
-        <ProofMark kind="reg" />
-        <span>
-          {costLine(
-            model,
-            seconds,
-            provider?.label ?? /* i18n: Stands for the video service's name in the cost line while none is chosen yet (“the service doesn’t publish a price for this model…”). */ intl.formatMessage({ id: "a48r3b4h", defaultMessage: "the service" }),
-            managed ? creditMillicents : undefined,
-          )}
-        </span>
+        {provider ? (
+          <>
+            <ProofMark kind="reg" />
+            <span>{costLine(model, seconds, provider.label, managed ? creditMillicents : undefined)}</span>
+          </>
+        ) : null}
       </div>
       <p className="g-hint vid-generate__limits">
         {intl.formatMessage(

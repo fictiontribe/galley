@@ -293,10 +293,11 @@ function CollectionList({ siteId, collection }: { siteId: string; collection: Co
         onCreated={(entry) => {
           setCreating(false);
           invalidate(keys.entries(siteId, collection.id));
+          // i18n: Toast title after creating an entry. {one} is what one entry is called, from the site's config, as it writes it (usually in lower case, such as “post”). The title's first letter is made a capital.
+          const created = intl.formatMessage({ id: "zcib6s9g", defaultMessage: "{one} created" }, { one: collection.singular });
           notify({
             tone: "success",
-            // i18n: Toast title after creating an entry. {one} is what one entry is called, from the site's config, with a capital first letter, such as “Post”.
-            title: intl.formatMessage({ id: "zcib6s9g", defaultMessage: "{one} created" }, { one: `${collection.singular.charAt(0).toUpperCase()}${collection.singular.slice(1)}` }),
+            title: `${created.charAt(0).toLocaleUpperCase(intl.locale)}${created.slice(1)}`,
             body: intl.formatMessage(
               /* i18n: Toast body after creating an entry. Proof is the screen of changes waiting to be published. {publisher} is you
                  when the person may publish, other when an editor or owner (roles) has to. */

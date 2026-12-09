@@ -96,6 +96,13 @@ describe("media library", () => {
     const nested = await saveMedia(ws, MEDIA, { filename: "Café Menü.svg", directory: "src/assets/menus", data: Buffer.from(SVG) });
 
     expect(nested).toMatchObject({ path: "src/assets/menus/cafe-menu.svg", url: "/_assets/menus/cafe-menu.svg", width: 120 });
+
+    const russian = await saveMedia(ws, MEDIA, { filename: "Красное пальто.png", data: pngHeader(300, 200) });
+    const again = await saveMedia(ws, MEDIA, { filename: "красное пальто.PNG", data: pngHeader(300, 200) });
+
+    expect(russian).toMatchObject({ path: "public/images/красное-пальто.png", url: `/images/${encodeURIComponent("красное-пальто")}.png`, name: "красное-пальто.png", width: 300 });
+    expect(again.path).toBe("public/images/красное-пальто-2.png");
+    expect((await listMedia(ws, MEDIA)).map((item) => item.path)).toContain("public/images/красное-пальто.png");
   });
 
   it("refuses non-media types, oversized or fake images, and folders outside the media roots", async () => {
@@ -135,5 +142,23 @@ describe("media library", () => {
     expect(sanitizeMediaName("../../etc/passwd.png")).toEqual({ base: "passwd", ext: "png" });
     expect(sanitizeMediaName("....png")).toEqual({ base: "image", ext: "png" });
     expect(sanitizeMediaName("Ünïcode Ñame.webp")).toEqual({ base: "unicode-name", ext: "webp" });
+  });
+
+  it("keeps the letters of every script, and is never a path, only dots or control characters", () => {
+    expect(sanitizeMediaName("Привет, мир.MP4")).toEqual({ base: "привет-мир", ext: "mp4" });
+    expect(sanitizeMediaName("Йога й ёлка.png")).toEqual({ base: "йога-й-ёлка", ext: "png" });
+    expect(sanitizeMediaName("春の庭（ガーデン）.jpg")).toEqual({ base: "春の庭-ガーデン", ext: "jpg" });
+    expect(sanitizeMediaName("हिन्दी चित्र.png")).toEqual({ base: "हिन्दी-चित्र", ext: "png" });
+    expect(sanitizeMediaName("..\\..\\фото.png")).toEqual({ base: "фото", ext: "png" });
+    expect(sanitizeMediaName("a/../..\u0000.png")).toEqual({ base: "image", ext: "png" });
+    expect(sanitizeMediaName("\u202Egnp.exe\u0007.png")).toEqual({ base: "gnp-exe", ext: "png" });
+    expect(sanitizeMediaName("\u0301\u0301.png")).toEqual({ base: "image", ext: "png" });
+    expect(sanitizeMediaName("\u3164.png")).toEqual({ base: "image", ext: "png" });
+    expect(sanitizeMediaName("ж\uFE0F.png")).toEqual({ base: "ж", ext: "png" });
+    expect(sanitizeMediaName("a\u034Fb\u180Bc\u17B4d.png")).toEqual({ base: "a-b-c-d", ext: "png" });
+    expect(sanitizeMediaName("می\u200Cخواهم.png")).toEqual({ base: "می-خواهم", ext: "png" });
+    const long = sanitizeMediaName(`${"𠀀".repeat(70)}.png`).base;
+    expect(new TextEncoder().encode(long).length).toBeLessThanOrEqual(200);
+    expect(long).toBe("𠀀".repeat(50));
   });
 });

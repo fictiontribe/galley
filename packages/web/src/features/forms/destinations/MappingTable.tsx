@@ -2,7 +2,7 @@ import { useId } from "react";
 import { useIntl } from "react-intl";
 import type { FormDestination, FormField } from "@galley/core/kit";
 import { Button, ProofMark } from "@/ui";
-import { joinWords } from "@/lib/format";
+import { joinWords, quoted } from "@/lib/format";
 import { hasUsualNames, mappedName, requiredNames, sendableFields, unmappedRequired, usualMappingChanges, usualName, usualNames } from "../logic/mapping";
 import { sentName } from "../logic/names";
 import { useEdits } from "../file/hooks";
@@ -112,7 +112,7 @@ export function MappingTable({ index, destination, fields, providerName }: Mappi
                 defaultMessage:
                   "{count, plural, =1 {{provider} needs a field sent as {names}, and none is. Rename one above, or add it as a fixed value below — otherwise {provider} turns the submission away.} other {{provider} needs fields sent as {names}, and none is. Rename one above, or add it as a fixed value below — otherwise {provider} turns the submission away.}}",
               },
-              { count: missing.length, provider: providerName, names: joinWords(missing.map((name) => `“${name}”`)) },
+              { count: missing.length, provider: providerName, names: joinWords(missing.map(quoted)) },
             )}
           </span>
         </p>

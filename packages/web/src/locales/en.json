@@ -139,13 +139,6 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
-  "a48r3b4h": {
-    "message": "the service",
-    "description": "Stands for the video service's name in the cost line while none is chosen yet (“the service doesn’t publish a price for this model…”).",
-    "files": [
-      "src/features/media/video/GenerateVideoPanel.tsx"
-    ]
-  },
   "a4kcpels": {
     "message": "Spent: {cost} ({tokens, plural, other {# tokens}})",
     "description": "In the translate dialog while it translates: what it has cost so far. {cost} is US dollars (for example “~$0.42”, ~ meaning about); {tokens} is how many tokens.",
@@ -2092,6 +2085,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "bbsh4yye": {
     "message": "{path} was drafted for “{keyword}”. Review and publish from Proof.",
     "description": "Toast after the assistant drafted a new page for a search query (Search & AI). {path} is the new page's file; {keyword} is the search query. Proof is a screen (glossary term).",
@@ -3009,13 +3009,6 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
-  "busvbvhd": {
-    "message": "More for {label}",
-    "description": "Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/ItemCard.tsx"
-    ]
-  },
   "buwlblbt": {
     "message": "Cancel",
     "description": "Button that closes the Add a language dialog without adding.",
@@ -3203,13 +3196,6 @@
     "description": "Forms, After sending, Run custom code: a warning over the code. Proof is the screen where changes wait before they are published.",
     "files": [
       "src/features/forms/after/ActionBody.tsx"
-    ]
-  },
-  "bzavg0s1": {
-    "message": "It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
     ]
   },
   "bze6410c": {
@@ -3816,7 +3802,7 @@
   },
   "cd5mvec9": {
     "message": "under {amount}",
-    "description": "A price too small to show, in the cost of rebuilding pages with the assistant. {amount} is the smallest price shown, in US dollars ($0.01).",
+    "description": "The cost of rebuilding pages with the assistant when it is too small to show. {amount} is the smallest price shown, in US dollars ($0.01).",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -4302,6 +4288,13 @@
     "description": "In App settings › Videos when no plugin that makes videos is turned on.",
     "files": [
       "src/features/media/video/VideoSettingsSection.tsx"
+    ]
+  },
+  "cokvp7s9": {
+    "message": "{input} to read · {output} to write",
+    "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are prices in US dollars, such as “$4” and “$0.10”.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
   "como4srh": {
@@ -4967,6 +4960,13 @@
     "description": "Toast title on a hosted editor that took in versions of the site published elsewhere (its repository). Version is a glossary term.",
     "files": [
       "src/lib/sync.ts"
+    ]
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {Couldn’t change “{name}”} other {Couldn’t change “{name}”}}",
+    "description": "Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "d4qe7uic": {
@@ -6353,13 +6353,6 @@
     "description": "First run, Start from a starter: label of the menu of the starter's looks (visual designs). Glossary term. Short.",
     "files": [
       "src/features/install/setup/SiteStep.tsx"
-    ]
-  },
-  "e12rf2fq": {
-    "message": "Uploading {name} — {percent, number}% of {size}",
-    "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).",
-    "files": [
-      "src/features/import/SourceStep.tsx"
     ]
   },
   "e196yyzn": {
@@ -12880,13 +12873,6 @@
       "src/features/accounts/People.tsx"
     ]
   },
-  "i18dv4ga": {
-    "message": "${input} to read · ${output} to write",
-    "description": "App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for what it reads and what it writes. {input} and {output} are amounts in US dollars, after the “$”.",
-    "files": [
-      "src/screens/settings/AppSettingsScreen.tsx"
-    ]
-  },
   "i1alg95s": {
     "message": "You can still publish",
     "description": "Heading of the plugin warnings in the Publish dialog when none stops the publish.",
@@ -13112,8 +13098,8 @@
     ]
   },
   "i5czov44": {
-    "message": "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
-    "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is.",
+    "message": "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as {product} can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as {product} can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+    "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many; {product} is the app's name, Galley. build.sources is a setting's name: keep it as it is.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -13312,13 +13298,6 @@
     "description": "Button in the Arrange panel: adds the picked section type at the end of the page. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
-    ]
-  },
-  "i9amaczf": {
-    "message": "{name} moved",
-    "description": "Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "i9d2auq5": {
@@ -13648,6 +13627,13 @@
     "description": "Field settings of an Email field, Checks: a switch that refuses personal mailboxes.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {{name} duplicated} other {{name} duplicated}}",
+    "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "ifj3gkwo": {
@@ -13987,8 +13973,8 @@
     ]
   },
   "imx2sems": {
-    "message": "With the site’s Cloudflare key for putting it online, Galley makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3).",
-    "description": "Under “Make the bucket for me”. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address.",
+    "message": "With the site’s Cloudflare key for putting it online, {product} makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3).",
+    "description": "Under “Make the bucket for me”. {product} is the app's name, Galley. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
@@ -14054,13 +14040,6 @@
     "description": "Inbox: button under the list that loads more submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
-    ]
-  },
-  "ioymviqr": {
-    "message": "Couldn’t change “{name}”",
-    "description": "Toast title when a change to a section or list item (a move, a copy, a removal) can't be saved; the reason follows. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "ip02e4n2": {
@@ -16361,7 +16340,7 @@
   },
   "k81y2s64": {
     "message": "about {low}–{high}",
-    "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”); {low} may be “under $0.01”.",
+    "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”).",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -17001,13 +16980,6 @@
     "description": "Forms, Use this form: link to the one page that already shows the form, after the sentence naming it. Short.",
     "files": [
       "src/features/forms/embed/UseThisForm.tsx"
-    ]
-  },
-  "kkpksaes": {
-    "message": "{name} duplicated",
-    "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "kkq3fstq": {
@@ -19308,9 +19280,9 @@
   },
   "lzwmn6vl": {
     "message": "{low, number}–{high, plural, one {# credits} other {# credits}}",
-    "description": "Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
+    "description": "A range of Galley AI credits, such as “2–5 credits”, in the video generator's cost line or beside a model's price. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).",
     "files": [
-      "src/features/media/video/cost.ts"
+      "src/lib/credits.ts"
     ]
   },
   "lzy2eysq": {
@@ -19661,13 +19633,6 @@
     "description": "Error title when a page a site's preview linked to couldn't be opened.",
     "files": [
       "src/screens/open/OpenScreen.tsx"
-    ]
-  },
-  "m7jbyqzy": {
-    "message": "It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
     ]
   },
   "m7xa93ci": {
@@ -20055,13 +20020,6 @@
       "src/features/content/collection/EntryRow.tsx"
     ]
   },
-  "mfixeoyk": {
-    "message": "{label} options",
-    "description": "Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/ItemCard.tsx"
-    ]
-  },
   "mfjvn59q": {
     "message": "The publishing name and e-mail",
     "description": "Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author). Keep it short.",
@@ -20252,8 +20210,8 @@
     ]
   },
   "mk28988d": {
-    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. Galley first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
-    "description": "In the dialog before changing the address the bucket's files are loaded from. {references} is how many places, {pages} how many pages; {url} is the new address.",
+    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. {product} first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
+    "description": "In the dialog before changing the address the bucket's files are loaded from. {references} is how many places, {pages} how many pages; {url} is the new address; {product} is the app's name, Galley.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -20375,6 +20333,13 @@
     "description": "Fold-out over a page that couldn't be drawn, holding the framework's own error line.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "mn2edw46": {
+    "message": "~{amount}",
+    "description": "An estimated price in the translate dialog: about this much. English writes a tilde before it; write your language's word or sign for about (“約”, “environ”). {amount} is a price in US dollars, such as “$0.42”.",
+    "files": [
+      "src/features/i18n/TranslateDialog.tsx"
     ]
   },
   "mn904ytk": {
@@ -20909,6 +20874,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {{name} removed} other {{name} removed}}",
+    "description": "Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
   "mxki2pvq": {
     "message": "Placeholder",
     "description": "Field settings: label of the field's placeholder, the faint words inside it before visitors type.",
@@ -21120,8 +21092,8 @@
     ]
   },
   "n2v3udsv": {
-    "message": "Connected before Galley marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them.",
-    "description": "In the media storage dialog for a Cloudflare Images connection made by an older Galley. Change settings and Check and connect are the dialog's buttons.",
+    "message": "Connected before {product} marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them.",
+    "description": "In the media storage dialog for a Cloudflare Images connection made by an older version of the app. {product} is the app's name, Galley. Change settings and Check and connect are the dialog's buttons.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
@@ -21658,6 +21630,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "nfn5ygyf": {
+    "message": "{area} of the page",
+    "description": "After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, with its % sign, such as “12.5%”.",
+    "files": [
+      "src/features/brand/BrandScreen.tsx"
+    ]
+  },
   "nfzylog3": {
     "message": "Inbox",
     "description": "Breadcrumb and window title of the Inbox, where form submissions arrive.",
@@ -21719,6 +21698,13 @@
     "description": "While the chosen backup file uploads.",
     "files": [
       "src/features/install/parts.tsx"
+    ]
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {More for {label}} other {More for {label}}}",
+    "description": "Screen reader name of the button that opens a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
   "ni2oxhmj": {
@@ -21882,13 +21868,6 @@
       "src/features/inbox/data.ts"
     ]
   },
-  "nn7hc2a8": {
-    "message": "{area}% of the page",
-    "description": "After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, such as 12.5.",
-    "files": [
-      "src/features/brand/BrandScreen.tsx"
-    ]
-  },
   "nn9k2fob": {
     "message": "Forms",
     "description": "Inbox: small heading over the list of the site's forms. Short.",
@@ -21964,6 +21943,13 @@
     "description": "Tooltip of the Folder missing chip on a site.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "np6c2ldx": {
+    "message": "{path} ({reason})",
+    "description": "One file a move of the site's files can't take, in a list of them. {path} is the file's path; {reason} is why, in the server's words.",
+    "files": [
+      "src/features/media/storage/moveWords.ts"
     ]
   },
   "np7xbx6l": {
@@ -22395,7 +22381,7 @@
   },
   "nz5mkka2": {
     "message": "This site has nowhere to keep {details}.",
-    "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site (for example “excerpt and sticky”).",
+    "description": "Under which WordPress detail fills which field. {details} is a list of WordPress details with no field on this site, in the server's words (for example “featured images and authors”).",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -22797,6 +22783,13 @@
     "description": "The name of a plugin's optional secret setting, then a faint \"optional\". {label} is the setting's name from the plugin, like \"API key\".",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
     ]
   },
   "o7zu7ic1": {
@@ -24060,8 +24053,8 @@
     ]
   },
   "p0b7euic": {
-    "message": "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. Galley checks first that no page uses it, published or not.",
-    "description": "In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published.",
+    "message": "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. {product} checks first that no page uses it, published or not.",
+    "description": "In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published. {product} is the app's name, Galley.",
     "files": [
       "src/features/media/MediaScreen.tsx"
     ]
@@ -26572,6 +26565,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "qick2mcx": {
+    "message": "Adding {size}… {percent}",
+    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, with its % sign (“42%”).",
+    "files": [
+      "src/features/media/UploadList.tsx"
+    ]
+  },
   "qiodoqa0": {
     "message": "Open site settings",
     "description": "Button under “The preview stopped” that opens Site settings at its Preview section.",
@@ -26696,13 +26696,6 @@
     "description": "Toast title on Search & AI's Backlinks tab when a redirect's destination isn't an address on the site (it must start with “/”).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "ql10u22r": {
-    "message": "{name} removed",
-    "description": "Toast title after removing a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
-    "files": [
-      "src/features/content/fields/items/listActions.ts"
     ]
   },
   "qlaj9zj4": {
@@ -26941,13 +26934,6 @@
     "description": "Badge on Search & AI's Overview tab: how many missing addresses on the site other sites still link to. {count} is how many. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
-    ]
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# credit} other {# credits}}",
-    "description": "A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} is the lower number, already formatted; {dash} is the dash between them; {high} is the higher number, which the word agrees with.",
-    "files": [
-      "src/lib/credits.ts"
     ]
   },
   "qs3vgfhh": {
@@ -28643,6 +28629,13 @@
     "description": "Tooltip and screen reader label of the view switch's second button on the Sites screen: sites as a list of rows. Keep it to a word.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "rrjhl60x": {
+    "message": "Uploading {name} — {percent} of {size}",
+    "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent, with its % sign (“42%”); {size} its size (for example “12 MB”).",
+    "files": [
+      "src/features/import/SourceStep.tsx"
     ]
   },
   "rrlbne1r": {
@@ -31396,6 +31389,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.}}",
+    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/builder/declined.ts"
+    ]
+  },
   "tfujmely": {
     "message": "Send now",
     "description": "Toast button that sends versions not yet at the site's host. Short.",
@@ -32103,6 +32103,13 @@
       "src/features/brand/useBrand.ts"
     ]
   },
+  "tuc9p5lg": {
+    "message": "Not set here yet, and {place, select, server {the server’s} other {this computer’s}} git settings don’t have both a name and an e-mail address, so versions get a placeholder name.",
+    "description": "App settings › You, before a name is saved here, when the git settings of the server (on a hosted editor) or of this computer lack a name, an e-mail address or both. {place} is “server” or “computer”.",
+    "files": [
+      "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
   "tumr4z2z": {
     "message": "Couldn’t fetch search data",
     "description": "Toast title when search data couldn't be fetched for Search & AI. The toast's text is the error, from the server.",
@@ -32376,6 +32383,13 @@
       "src/features/install/logic.ts"
     ]
   },
+  "u0ivgf4x": {
+    "message": "{low}–{high}",
+    "description": "Part of the cost line in the video generator: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).",
+    "files": [
+      "src/features/media/video/cost.ts"
+    ]
+  },
   "u0ml2tfb": {
     "message": "It leaves this list. Its folder and files stay exactly where they are, and you can add it again any time. Any key or author kept for this site alone is forgotten.",
     "description": "Body of the confirmation that takes a site off this app's list. A key is a service's key (for AI or media storage, say) and an author is the name versions are published under, when kept for this site only.",
@@ -32528,6 +32542,13 @@
     "description": "Text under “Nothing to publish.” on Site home, for a Contributor (who may not publish). Editor and owner are roles.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "u4kbb32r": {
+    "message": "up to about {amount}",
+    "description": "The estimated cost of rebuilding pages with the assistant, when the least it may cost is too small to show. {amount} is the most, a price in US dollars (for example “$1.20”).",
+    "files": [
+      "src/features/import/logic.ts"
     ]
   },
   "u4qo3jnr": {
@@ -33887,13 +33908,6 @@
     "description": "Screen reader text of the tally beside a changed file: lines changed or moved in its code.",
     "files": [
       "src/ui/ChangeCount.tsx"
-    ]
-  },
-  "uyecxl0y": {
-    "message": "Adding {size}… {percent}%",
-    "description": "Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, a whole number.",
-    "files": [
-      "src/features/media/UploadList.tsx"
     ]
   },
   "uygesft6": {
@@ -35695,13 +35709,6 @@
       "src/features/wizard/NewSiteScreen.tsx"
     ]
   },
-  "w3vyce88": {
-    "message": "It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.",
-    "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”).",
-    "files": [
-      "src/features/builder/declined.ts"
-    ]
-  },
   "w3vztuto": {
     "message": "Yours is {name}. Change it in <link>Your account</link>.",
     "description": "App settings › You: the name the person signed in publishes under. {name} is their name. <link> is a link to the Your account screen (glossary term).",
@@ -36180,7 +36187,7 @@
   },
   "wedm8qpx": {
     "message": "{count, plural, one {# can’t be moved: {problems}.} other {# can’t be moved: {problems}.}}",
-    "description": "In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason in brackets, separated by semicolons.",
+    "description": "In the dialog before a move of the site's files. {count} is how many files can't be moved; {problems} lists each file with the server's reason (English parts them with semicolons).",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -36698,7 +36705,7 @@
   },
   "wqd0f56q": {
     "message": "about {amount}",
-    "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.",
+    "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”).",
     "files": [
       "src/features/import/logic.ts"
     ]
@@ -36866,7 +36873,7 @@
   },
   "wtrfcita": {
     "message": "from {field}",
-    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail's name (for example “excerpt”).",
+    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).",
     "files": [
       "src/features/import/PlanStep.tsx"
     ]
@@ -38929,6 +38936,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {{label} options} other {{label} options}}",
+    "description": "Screen reader name of a section or list item's menu. {label} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/ItemCard.tsx"
+    ]
+  },
   "y7xqg22w": {
     "message": "Message",
     "description": "Forms, After sending, Show a thank-you message: the field for the thank-you's text.",
@@ -39363,6 +39377,13 @@
       "src/features/preview/EditAssist.tsx"
     ]
   },
+  "yfym0glm": {
+    "message": "{kind, select, section {{name} moved} other {{name} moved}}",
+    "description": "Toast title after dragging a section or list item to another place. {name} is its label, such as “Hero” or “Question 2”. {kind} is section for a section of the page, other for an item of a list.",
+    "files": [
+      "src/features/content/fields/items/listActions.ts"
+    ]
+  },
   "yg1r7ydl": {
     "message": "That email address is missing something. It should look like name@example.com.",
     "description": "App settings › You: error under the Email field when what was typed isn't an e-mail address. name@example.com is a sample address: keep it as is.",
@@ -39641,6 +39662,13 @@
     "description": "The safe button in the confirmation before signing everyone out. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "ym9kqll8": {
+    "message": "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}",
+    "description": "A model's price in Galley AI credits, in the video generator's cost line and its model menu. {amount} is a number of credits or a range (“16 credits”, “12–32 credits”); {unit} is what the price is for.",
+    "files": [
+      "src/lib/credits.ts"
     ]
   },
   "ymicq8yd": {
@@ -39991,6 +40019,13 @@
     "description": "Preview width choice: the page as on a phone. Short.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "yva59wop": {
+    "message": "“{text}”",
+    "description": "A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”) or what someone typed. Use your language's quotation marks.",
+    "files": [
+      "src/lib/format.ts"
     ]
   },
   "yvd1x7fd": {
@@ -40695,7 +40730,7 @@
   },
   "zcib6s9g": {
     "message": "{one} created",
-    "description": "Toast title after creating an entry. {one} is what one entry is called, from the site's config, with a capital first letter, such as “Post”.",
+    "description": "Toast title after creating an entry. {one} is what one entry is called, from the site's config, as it writes it (usually in lower case, such as “post”). The title's first letter is made a capital.",
     "files": [
       "src/features/content/CollectionScreen.tsx"
     ]

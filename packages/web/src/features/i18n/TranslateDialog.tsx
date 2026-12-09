@@ -5,7 +5,7 @@ import type { I18nLocaleSummary, TranslationJobItemState, TranslationJobStatus, 
 import { api } from "@/lib/api";
 import { useManagedAi } from "@/lib/credits";
 import { money, numberText } from "@/lib/format";
-import { message, type Descriptor } from "@/lib/intl";
+import { currentIntl, message, type Descriptor } from "@/lib/intl";
 import { Badge, Button, buttonClass, Checkbox, Dialog, ErrorState, Field, Input, Select, Skeleton } from "@/ui";
 import "./i18n.css";
 
@@ -42,11 +42,12 @@ const ITEM_STATE: Record<TranslationJobItemState, { label: Descriptor; tone: "ne
   failed: { label: /* i18n: Badge on a page in the translate dialog's progress list: its translation failed. Keep it short. */ message({ id: "vk44z2t0", defaultMessage: "Failed" }), tone: "danger" },
 };
 
-/** A US-dollar estimate: "$0.00" for nothing, "<$0.01", else "~$0.42" (about). */
+/** A US-dollar estimate: "$0.00" for nothing, "<$0.01", else "~$0.42" (about; "約 $0.42" in Japanese). */
 function formatUsd(usd: number): string {
   if (!Number.isFinite(usd) || usd <= 0) return money(0);
   if (usd < 0.01) return money(usd);
-  return `~${money(usd)}`;
+  // i18n: An estimated price in the translate dialog: about this much. English writes a tilde before it; write your language's word or sign for about (“約”, “environ”). {amount} is a price in US dollars, such as “$0.42”.
+  return currentIntl().formatMessage({ id: "mn2edw46", defaultMessage: "~{amount}" }, { amount: money(usd) });
 }
 
 /** Whole credits, as an amount of credits is shown. */

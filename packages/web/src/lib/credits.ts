@@ -2,7 +2,6 @@
  * Managed AI credits helpers for the web UI: converting USD list prices and
  * usage figures into whole Galley AI credits when `meta.ai.managed` is enabled.
  */
-import { numberText } from "./format";
 import { currentIntl } from "./intl";
 import { useMeta } from "./stores/meta";
 
@@ -55,41 +54,58 @@ export function formatUsdAsCredits(usd: number | null | undefined, creditMillice
   return formatCredits(usdToCredits(usd, creditMillicents));
 }
 
+/** "2–5 credits", or "3 credits" when both ends come to the same; ranges are written as each language writes them (Japanese "2〜5"). */
+export function creditRange(lowUsd: number, highUsd: number, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
+  const low = usdToCredits(lowUsd, creditMillicents);
+  const high = usdToCredits(highUsd, creditMillicents);
+
+  if (low === high) return formatCredits(low);
+  return currentIntl().formatMessage(
+    // i18n: A range of Galley AI credits, such as “2–5 credits”, in the video generator's cost line or beside a model's price. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).
+    { id: "lzwmn6vl", defaultMessage: "{low, number}–{high, plural, one {# credits} other {# credits}}" },
+    { low, high },
+  );
+}
+
+/** What a provider's price line is per, as its English says it, and the choice the message makes for each. */
+const PER: ReadonlyMap<string, string> = new Map([["image", "image"], ["megapixel", "megapixel"], ["second", "second"], ["video", "video"], ["clip", "clip"], ["million output tokens", "tokens"]]);
+
 /**
  * Converts a dollar price string into credit equivalents:
  *   "$3"                     → "1,200 credits"
  *   "$0.03 per megapixel"    → "12 credits per megapixel"
  *   "$0.03–$0.08 per second" → "12–32 credits per second"
- *   "$0.04 per image"        → "16 credits per image"
- * Falls back to `priceText` unchanged when no dollar figure can be parsed.
+ *   "$0.04 per image"        → "16 credits per image" ("16 кредитов за изображение")
+ * A line in another shape has its dollar figure replaced and the rest left in the provider's words; one with no
+ * dollar figure is returned unchanged.
  */
+// i18n-server-text: reads the provider's English price line ("$0.03–$0.08 per second"): dollars, a dash and "per <unit>".
 export function formatPriceStringAsCredits(priceText: string, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
   if (!priceText) return priceText;
-  const rangePattern = /\$\s?(\d+(?:\.\d+)?)\s*([–—-])\s*\$\s?(\d+(?:\.\d+)?)/;
+  const line = /^\$\s?(\d+(?:\.\d+)?)(?:\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?))?(?:\s+per\s+(.+?))?\s*$/.exec(priceText.trim());
+  const unit = line ? (line[3] === undefined ? "none" : PER.get(line[3])) : undefined;
+
+  if (line && unit) {
+    const amount = creditRange(Number(line[1]), Number(line[2] ?? line[1]), creditMillicents);
+
+    return currentIntl().formatMessage(
+      /* i18n: A model's price in Galley AI credits, in the video generator's cost line and its model menu. {amount} is a number of
+         credits or a range (“16 credits”, “12–32 credits”); {unit} is what the price is for. */
+      {
+        id: "ym9kqll8",
+        defaultMessage:
+          "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}",
+      },
+      { amount, unit },
+    );
+  }
+  const rangePattern = /\$\s?(\d+(?:\.\d+)?)\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?)/;
   const rangeMatch = rangePattern.exec(priceText);
 
-  if (rangeMatch) {
-    const low = usdToCredits(Number(rangeMatch[1]), creditMillicents);
-    const high = usdToCredits(Number(rangeMatch[3]), creditMillicents);
-    const dash = rangeMatch[2] === "-" ? "–" : rangeMatch[2];
-    const replacement =
-      low === high
-        ? formatCredits(low)
-        : currentIntl().formatMessage(
-            // i18n: A range of Galley AI credits inside a price line, such as “12–32 credits per second”. {low} is the lower number, already formatted; {dash} is the dash between them; {high} is the higher number, which the word agrees with.
-            { id: "qrvopg0j", defaultMessage: "{low}{dash}{high, plural, one {# credit} other {# credits}}" },
-            { low: numberText(low), high, dash },
-          );
-
-    return priceText.replace(rangePattern, replacement);
-  }
+  if (rangeMatch) return priceText.replace(rangePattern, creditRange(Number(rangeMatch[1]), Number(rangeMatch[2]), creditMillicents));
   const singlePattern = /\$\s?(\d+(?:\.\d+)?)/;
   const singleMatch = singlePattern.exec(priceText);
 
-  if (singleMatch) {
-    const credits = usdToCredits(Number(singleMatch[1]), creditMillicents);
-
-    return priceText.replace(singlePattern, formatCredits(credits));
-  }
+  if (singleMatch) return priceText.replace(singlePattern, formatCredits(usdToCredits(Number(singleMatch[1]), creditMillicents)));
   return priceText;
 }

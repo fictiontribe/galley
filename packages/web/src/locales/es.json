@@ -79,10 +79,6 @@
     "message": "Pedir cambios en este formulario",
     "source": "ae030656"
   },
-  "a48r3b4h": {
-    "message": "el servicio",
-    "source": "310fdb89"
-  },
   "a4kcpels": {
     "message": "Gastado: {cost} ({tokens, plural, one {# token} other {# tokens}})",
     "source": "bec89726"
@@ -1195,6 +1191,11 @@
     "message": "Para",
     "source": "ca15ebc0"
   },
+  "bbr57oob": {
+    "message": "{kind, select, section {Dejó de mostrarse al mover “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.} other {Dejó de mostrarse al mover “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.}}",
+    "source": "1131eebc",
+    "draft": true
+  },
   "bbsh4yye": {
     "message": "Se creó el borrador {path} para “{keyword}”. Repasa y publica desde Revisión.",
     "source": "b5cc8e35"
@@ -1719,10 +1720,6 @@
     "message": "Vistas de Plugins",
     "source": "5bcb0d94"
   },
-  "busvbvhd": {
-    "message": "Más opciones de {label}",
-    "source": "1a928536"
-  },
   "buwlblbt": {
     "message": "Cancelar",
     "source": "19766ed6"
@@ -1830,10 +1827,6 @@
   "bz94ktjm": {
     "message": "Este código se ejecuta en el sitio en línea con las respuestas del visitante, y solo si el desarrollador del sitio permitió el código en formularios. Agrega solo código de alguien de confianza; espera en Revisión como cualquier otro cambio.",
     "source": "ee333532"
-  },
-  "bzavg0s1": {
-    "message": "Dejó de mostrarse al mover “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.",
-    "source": "44ed5f71"
   },
   "bze6410c": {
     "message": "Eliminar",
@@ -2459,6 +2452,11 @@
     "message": "No hay ningún plugin activado que genere videos.",
     "source": "332b4eab"
   },
+  "cokvp7s9": {
+    "message": "{input} de lectura · {output} de escritura",
+    "source": "7cdf9711",
+    "draft": true
+  },
   "como4srh": {
     "message": "{state, select, done {listo} running {en curso} stopped {detenido} other {pendiente}}",
     "source": "e1d374b9"
@@ -2838,6 +2836,11 @@
   "d4l355u3": {
     "message": "Llegaron versiones más recientes",
     "source": "959629a9"
+  },
+  "d4nqzrfb": {
+    "message": "{kind, select, section {No se pudo cambiar “{name}”} other {No se pudo cambiar “{name}”}}",
+    "source": "aa04087e",
+    "draft": true
   },
   "d4qe7uic": {
     "message": "Un evento de la página, para tu propio código",
@@ -3630,10 +3633,6 @@
   "e101occz": {
     "message": "Estilo",
     "source": "a0de5719"
-  },
-  "e12rf2fq": {
-    "message": "Subiendo {name}: {percent, number} % de {size}",
-    "source": "8291515f"
   },
   "e196yyzn": {
     "message": "Nombre",
@@ -7359,10 +7358,6 @@
     "message": "No se pudieron cerrar todas las sesiones",
     "source": "c163cbdd"
   },
-  "i18dv4ga": {
-    "message": "${input} de lectura · ${output} de escritura",
-    "source": "f3a99046"
-  },
   "i1alg95s": {
     "message": "Aún puedes publicar",
     "source": "779ba3a0"
@@ -7492,8 +7487,9 @@
     "source": "eb371865"
   },
   "i5czov44": {
-    "message": "También se mencionan en {paths}. {count, plural, =1 {Nada de lo que se usa para compilar el sitio lo lee, hasta donde Galley puede seguirlo, así que no se modifica ni se conserva una copia para él. Si la compilación sí lo lee, agrégalo primero en build.sources.} one {Nada de lo que se usa para compilar el sitio lo lee, hasta donde Galley puede seguirlo, así que no se modifica ni se conserva una copia para él. Si la compilación sí lo lee, agrégalo primero en build.sources.} other {Nada de lo que se usa para compilar el sitio los lee, hasta donde Galley puede seguirlo, así que no se modifican ni se conserva una copia para ellos. Si la compilación sí lee alguno, agrégalo primero en build.sources.}}",
-    "source": "9eba4048"
+    "message": "También se mencionan en {paths}. {count, plural, =1 {Nada de lo que se usa para compilar el sitio lo lee, hasta donde {product} puede seguirlo, así que no se modifica ni se conserva una copia para él. Si la compilación sí lo lee, agrégalo primero en build.sources.} one {Nada de lo que se usa para compilar el sitio lo lee, hasta donde {product} puede seguirlo, así que no se modifica ni se conserva una copia para él. Si la compilación sí lo lee, agrégalo primero en build.sources.} other {Nada de lo que se usa para compilar el sitio los lee, hasta donde {product} puede seguirlo, así que no se modifican ni se conserva una copia para ellos. Si la compilación sí lee alguno, agrégalo primero en build.sources.}}",
+    "source": "9eba4048",
+    "draft": true
   },
   "i5e1a0wu": {
     "message": "Ninguna posición coincide con este filtro.",
@@ -7606,10 +7602,6 @@
   "i968izxj": {
     "message": "Agregar al final",
     "source": "1b2d62f0"
-  },
-  "i9amaczf": {
-    "message": "Se movió {name}",
-    "source": "e03fcae4"
   },
   "i9d2auq5": {
     "message": "Puntuación",
@@ -7798,6 +7790,11 @@
   "ifhr7aps": {
     "message": "Solo correo de trabajo",
     "source": "5937ac05"
+  },
+  "ifiqr8h3": {
+    "message": "{kind, select, section {Se duplicó {name}} other {Se duplicó {name}}}",
+    "source": "8bcce264",
+    "draft": true
   },
   "ifj3gkwo": {
     "message": "Dale al editor una dirección pública o envía el formulario a un webhook o a tu CRM.",
@@ -7992,8 +7989,9 @@
     "source": "dc380888"
   },
   "imx2sems": {
-    "message": "Con la clave de Cloudflare que el sitio usa para ponerse en línea, Galley crea el bucket y activa su dirección r2.dev para hacer pruebas. La clave necesita el permiso “Account › Workers R2 Storage › Edit”. La clave para sus archivos la creas tú igualmente (paso 3).",
-    "source": "ffb9a66b"
+    "message": "Con la clave de Cloudflare que el sitio usa para ponerse en línea, {product} crea el bucket y activa su dirección r2.dev para hacer pruebas. La clave necesita el permiso “Account › Workers R2 Storage › Edit”. La clave para sus archivos la creas tú igualmente (paso 3).",
+    "source": "ffb9a66b",
+    "draft": true
   },
   "imy77zhz": {
     "message": "{reason} Tus cambios están a salvo aquí.",
@@ -8030,10 +8028,6 @@
   "ioxu53xy": {
     "message": "Mostrar más",
     "source": "f5c9bd13"
-  },
-  "ioymviqr": {
-    "message": "No se pudo cambiar “{name}”",
-    "source": "f89e1240"
   },
   "ip02e4n2": {
     "message": "Logo, variante {variant}",
@@ -9715,10 +9709,6 @@
     "message": "Abrir la página",
     "source": "911fa06e"
   },
-  "kkpksaes": {
-    "message": "Se duplicó {name}",
-    "source": "bd66dd1f"
-  },
   "kkq3fstq": {
     "message": "{who} le quitó el acceso ({when})",
     "source": "0cc6c1a5"
@@ -11235,10 +11225,6 @@
     "message": "No se pudo abrir esa página",
     "source": "f4b01753"
   },
-  "m7jbyqzy": {
-    "message": "Dejó de mostrarse al quitar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.",
-    "source": "c5dc35a2"
-  },
   "m7xa93ci": {
     "message": "No se pudo abrir esa carpeta",
     "source": "03b1e029"
@@ -11459,10 +11445,6 @@
     "message": "Abrir en el sitio",
     "source": "99a427d0"
   },
-  "mfixeoyk": {
-    "message": "Opciones de {label}",
-    "source": "1cc79d0b"
-  },
   "mfjvn59q": {
     "message": "El nombre y el correo de publicación",
     "source": "df6dee06"
@@ -11572,8 +11554,9 @@
     "source": "41536473"
   },
   "mk28988d": {
-    "message": "En {pages, plural, one {# página} other {# páginas}}, {references, plural, one {# lugar usará} other {# lugares usarán}} {url} en su lugar. Galley verifica primero que la nueva dirección sirva los archivos del bucket; si no, no cambia nada.",
-    "source": "eef8962c"
+    "message": "En {pages, plural, one {# página} other {# páginas}}, {references, plural, one {# lugar usará} other {# lugares usarán}} {url} en su lugar. {product} verifica primero que la nueva dirección sirva los archivos del bucket; si no, no cambia nada.",
+    "source": "eef8962c",
+    "draft": true
   },
   "mk5fn024": {
     "message": "No se pudo cambiar el tema predeterminado",
@@ -11947,6 +11930,11 @@
     "message": "Los códigos de la visita en la que se envió el formulario.",
     "source": "bb19580e"
   },
+  "mxiul93e": {
+    "message": "{kind, select, section {Se quitó {name}} other {Se quitó {name}}}",
+    "source": "2a53bb81",
+    "draft": true
+  },
   "mxki2pvq": {
     "message": "Texto de ejemplo",
     "source": "f4b24fed"
@@ -12068,8 +12056,9 @@
     "source": "b326957d"
   },
   "n2v3udsv": {
-    "message": "Se conectó antes de que Galley marcara las imágenes como de este sitio, así que solo se muestran las que ya conoce. Vuelve a conectarlo (“Cambiar configuración” y luego “Verificar y conectar”) para marcar las nuevas y que aparezcan en la lista.",
-    "source": "8699049d"
+    "message": "Se conectó antes de que {product} marcara las imágenes como de este sitio, así que solo se muestran las que ya conoce. Vuelve a conectarlo (“Cambiar configuración” y luego “Verificar y conectar”) para marcar las nuevas y que aparezcan en la lista.",
+    "source": "8699049d",
+    "draft": true
   },
   "n2xlyx4i": {
     "message": "Pasos",
@@ -12375,6 +12364,11 @@
     "message": "Deshaciendo…",
     "source": "62daa93a"
   },
+  "nfn5ygyf": {
+    "message": "{area} de la página",
+    "source": "92b36523",
+    "draft": true
+  },
   "nfzylog3": {
     "message": "Bandeja de entrada",
     "source": "94835ea2"
@@ -12410,6 +12404,11 @@
   "nhp5bbsk": {
     "message": "Subiendo la copia de seguridad…",
     "source": "837f173e"
+  },
+  "nhw11ywz": {
+    "message": "{kind, select, section {Más opciones de {label}} other {Más opciones de {label}}}",
+    "source": "5b6c7ef9",
+    "draft": true
   },
   "ni2oxhmj": {
     "message": "Agregar una página",
@@ -12502,10 +12501,6 @@
   "nn1fladq": {
     "message": "No se pudo llegar a la dirección de captura desde este navegador.",
     "source": "d254599f"
-  },
-  "nn7hc2a8": {
-    "message": "{area}% de la página",
-    "source": "99b36767"
   },
   "nn9k2fob": {
     "message": "Formularios",
@@ -13026,6 +13021,11 @@
   "o7ddd7lv": {
     "message": "{label}<faint> · opcional</faint>",
     "source": "d32a6d3d"
+  },
+  "o7lq7r3w": {
+    "message": "{kind, select, section {Dejó de mostrarse al duplicar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.} other {Dejó de mostrarse al duplicar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.}}",
+    "source": "7315a035",
+    "draft": true
   },
   "o7zu7ic1": {
     "message": "Iniciando…",
@@ -13748,8 +13748,9 @@
     "source": "af10cddd"
   },
   "p0b7euic": {
-    "message": "Se elimina del bucket definitivamente: nada puede recuperarlo y Revisión no puede descartarlo. Galley verifica primero que ninguna página lo use, publicada o no.",
-    "source": "48ac9f98"
+    "message": "Se elimina del bucket definitivamente: nada puede recuperarlo y Revisión no puede descartarlo. {product} verifica primero que ninguna página lo use, publicada o no.",
+    "source": "48ac9f98",
+    "draft": true
   },
   "p0h20ffh": {
     "message": "Verificar qué cambia…",
@@ -15183,6 +15184,11 @@
     "message": "Actualizado ({when})",
     "source": "f0a6d28a"
   },
+  "qick2mcx": {
+    "message": "Agregando {size}… {percent}",
+    "source": "f34a9f1d",
+    "draft": true
+  },
   "qiodoqa0": {
     "message": "Abrir Configuración del sitio",
     "source": "52a9f8b8"
@@ -15254,10 +15260,6 @@
   "qkzqukfj": {
     "message": "El destino debe empezar con /",
     "source": "7613ca64"
-  },
-  "ql10u22r": {
-    "message": "Se quitó {name}",
-    "source": "bd422d50"
   },
   "qlaj9zj4": {
     "message": "Ahora sigue al sistema. Mantén presionado, haz clic derecho o presiona ↓ para ver más opciones",
@@ -15394,10 +15396,6 @@
   "qrlor94l": {
     "message": "{count, plural, one {# roto} other {# rotos}}",
     "source": "953eba87"
-  },
-  "qrvopg0j": {
-    "message": "{low}{dash}{high, plural, one {# crédito} other {# créditos}}",
-    "source": "31957a85"
   },
   "qs3vgfhh": {
     "message": "Correo",
@@ -16366,6 +16364,11 @@
   "rrgzyk3f": {
     "message": "Lista",
     "source": "6f202f54"
+  },
+  "rrjhl60x": {
+    "message": "Subiendo {name}: {percent} de {size}",
+    "source": "4d0d204f",
+    "draft": true
   },
   "rrlbne1r": {
     "message": "Cada persona elige su propio tema y su apariencia, que se guardan en su navegador. Los dos interruptores al pie de la barra lateral también los cambian.",
@@ -17939,6 +17942,11 @@
     "message": "Exhaustivo",
     "source": "1a048cef"
   },
+  "tfu0sbaf": {
+    "message": "{kind, select, section {Dejó de mostrarse al quitar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.} other {Dejó de mostrarse al quitar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.}}",
+    "source": "4ad28d9d",
+    "draft": true
+  },
   "tfujmely": {
     "message": "Enviar ahora",
     "source": "58803287"
@@ -19363,10 +19371,6 @@
     "message": "{count, plural, one {# línea cambiada} other {# líneas cambiadas}}",
     "source": "cd0d1848"
   },
-  "uyecxl0y": {
-    "message": "Agregando {size}… {percent}%",
-    "source": "600d07ae"
-  },
   "uygesft6": {
     "message": "Insertar una respuesta",
     "source": "8a2a104d"
@@ -20394,10 +20398,6 @@
   "w3qleezw": {
     "message": "Sitio nuevo",
     "source": "a379f8be"
-  },
-  "w3vyce88": {
-    "message": "Dejó de mostrarse al duplicar “{name}”. Deshacer deja la página como estaba. Tus otros cambios están a salvo.",
-    "source": "bb82d76b"
   },
   "w3vztuto": {
     "message": "Tu nombre es {name}. Cámbialo en <link>Tu cuenta</link>.",
@@ -22243,6 +22243,11 @@
     "message": "~{input, plural, one {# leído} other {# leídos}} / ~{output, plural, one {# token escrito} other {# tokens escritos}} · equivale a ~{credits, plural, one {# crédito} other {# créditos}} · {model}",
     "source": "34257c32"
   },
+  "y7w00obe": {
+    "message": "{kind, select, section {Opciones de {label}} other {Opciones de {label}}}",
+    "source": "b8027776",
+    "draft": true
+  },
   "y7xqg22w": {
     "message": "Mensaje",
     "source": "2f77668a"
@@ -22490,6 +22495,11 @@
   "yftvb02x": {
     "message": "Dejar como está",
     "source": "7a9b13ca"
+  },
+  "yfym0glm": {
+    "message": "{kind, select, section {Se movió {name}} other {Se movió {name}}}",
+    "source": "a0622cc0",
+    "draft": true
   },
   "yg1r7ydl": {
     "message": "A esa dirección de correo le falta algo. Debe tener la forma name@example.com.",
