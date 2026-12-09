@@ -64,6 +64,21 @@ describe("tool set", () => {
     expect(entryName("src/content/pages/about.md", model, new Map())).toBe("the About page");
     expect(entryName("src/content/blog/rye.md", model, new Map([["src/content/blog/rye.md", "Why rye"]]))).toBe("the post “Why rye”");
     expect(fileName("src/components/Header.astro")).toBe("the “Header” component");
+  });
+
+  it("knows the site's pages by their collection, whatever language names one page", async () => {
+    const model = await createFakeSite().model();
+    const pages = model.collections.find((collection) => collection.id === "pages")!;
+
+    for (const id of ["route-pages", "app-pages"]) {
+      const named = { ...model, collections: [{ ...pages, id, label: "Страницы", singular: "страница", url: `/${id}/{slug}/` }, ...model.collections.filter((collection) => collection !== pages)] };
+
+      expect(entryName("src/content/pages/index.md", named, new Map())).toBe("the home page");
+      expect(entryName("src/content/pages/about.md", named, new Map())).toBe("the About page");
+    }
+    const served = { ...model, collections: [{ ...pages, id: "site", singular: "página", url: "/{slug}/" }, ...model.collections.filter((collection) => collection !== pages)] };
+
+    expect(entryName("src/content/pages/index.md", served, new Map())).toBe("the home page");
     expect(fileName("src/layouts/Base.astro")).toBe("the “Base” layout");
     expect(fileName("src/styles/tokens.css")).toBe("the “tokens” stylesheet");
     expect(fileName("galley.config.json")).toBe("the site configuration");

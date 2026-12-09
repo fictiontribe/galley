@@ -10,6 +10,12 @@ function lower(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
+/**
+ * The site's own pages: the collections the built-in adapters make for them, or any served at the top of the site. Never
+ * its words for one entry, which are the shared language's ("страница").
+ */
+const PAGE_COLLECTIONS = new Set(["pages", "route-pages", "app-pages"]);
+
 /** "the About page", "the post “Measured survey”", "the site settings". */
 export function entryName(path: string, model: SiteModel, titles: Map<string, string>): string {
   const collection = collectionForPath(model, path);
@@ -18,7 +24,7 @@ export function entryName(path: string, model: SiteModel, titles: Map<string, st
   if (!collection) return known ? `“${known}”` : "a content file";
   if (collection.kind === "data") return `the ${lower(collection.label)}`;
   const slug = slugForPath(collection, path);
-  const isPages = collection.id === "pages" || collection.singular.toLowerCase() === "page";
+  const isPages = PAGE_COLLECTIONS.has(collection.id) || collection.url === "/{slug}/";
 
   if (isPages && (slug === "index" || slug === "")) return "the home page";
   const title = known ?? titleFromFilename(slug.split("/").pop() ?? slug);
