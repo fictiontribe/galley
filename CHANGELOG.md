@@ -5,6 +5,20 @@ All notable changes to Galley, newest first. Versions follow
 may change the configuration file, the HTTP API or the adapter API, and the
 entry says how.
 
+## Unreleased
+
+### Added
+
+- **Spanish.** The editor's own screens are in Spanish: choose **Español** in
+  the Language setting. The translation was made with AI and reviewed against
+  the English, and corrections from Spanish speakers are welcome. It stays in
+  beta for now, so the editor doesn't pick it from the browser yet.
+
+### Changed
+
+- The Language setting marks a language that isn't fully translated yet
+  **(beta)**, not **(preview)**, which read like the site's Preview.
+
 ## 0.5.1 — 2026-12-09
 
 **The first published release of 0.5. It has everything in 0.5.0, which was

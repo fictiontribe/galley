@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, formatLocale, isPreviewLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
+import { APP_LANGUAGES, LANGUAGE_NAMES, PSEUDO_LANGUAGE, formatLocale, isBetaLanguage, languageKeeper, languageOptions, matchBrowserLanguage, pseudoOffered, resolveLanguage, textDirection, type AppLanguage } from "../../src/lib/language";
 
 describe("which language the editor shows", () => {
   const own = (language: AppLanguage | null) => ({ own: language, installDefault: null });
@@ -29,7 +29,7 @@ describe("which language the editor shows", () => {
     expect(matchBrowserLanguage(["en-GB"], all)).toBe("en");
   });
 
-  it("takes only a finished language from the browser: a preview one is used only when chosen", () => {
+  it("takes only a finished language from the browser: one in beta is used only when chosen", () => {
     expect(matchBrowserLanguage(["ru-RU"])).toBeNull();
     expect(matchBrowserLanguage(["ru-RU", "en-GB"])).toBe("en");
     expect(resolveLanguage(own(null), ["ja-JP", "fr"])).toBe("en");
@@ -38,10 +38,10 @@ describe("which language the editor shows", () => {
     expect(matchBrowserLanguage(["ja-JP", "fr"], new Set<AppLanguage>(["en", "fr"]))).toBe("fr");
   });
 
-  it("marks every language but English and the pseudo-language as a preview until it is finished", () => {
-    expect(APP_LANGUAGES.filter((language) => isPreviewLanguage(language))).toEqual(APP_LANGUAGES.filter((language) => language !== "en"));
-    expect(isPreviewLanguage(PSEUDO_LANGUAGE)).toBe(false);
-    expect(isPreviewLanguage("ru", new Set<AppLanguage>(["en", "ru"]))).toBe(false);
+  it("marks every language but English and the pseudo-language as beta until it is finished", () => {
+    expect(APP_LANGUAGES.filter((language) => isBetaLanguage(language))).toEqual(APP_LANGUAGES.filter((language) => language !== "en"));
+    expect(isBetaLanguage(PSEUDO_LANGUAGE)).toBe(false);
+    expect(isBetaLanguage("ru", new Set<AppLanguage>(["en", "ru"]))).toBe(false);
   });
 
   it("writes numbers and dates in the browser's regional form of the app's language, else the language's own", () => {

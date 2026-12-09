@@ -64,19 +64,19 @@ async function openAppSettings(options: Parameters<typeof startServer>[0] = { mo
 }
 
 describe("the Language setting", () => {
-  it("lists the browser's choice, then each language in its own name (a preview until it is finished), and the pseudo-language in development", async () => {
+  it("lists the browser's choice, then each language in its own name (beta until it is finished), and the pseudo-language in development", async () => {
     await openAppSettings();
     const options = [...languageSelect().options].map((option) => [option.value, option.textContent, option.lang]);
     expect(options).toEqual([
       ["", "Same as my browser (English)", ""],
       ["en", "English", "en"],
-      ["es", "Español (preview)", "es"],
-      ["fr", "Français (preview)", "fr"],
-      ["pt-BR", "Português (Brasil) (preview)", "pt-BR"],
-      ["ru", "Русский (preview)", "ru"],
-      ["uk", "Українська (preview)", "uk"],
-      ["ja", "日本語 (preview)", "ja"],
-      ["zh-Hans", "简体中文 (preview)", "zh-Hans"],
+      ["es", "Español (beta)", "es"],
+      ["fr", "Français (beta)", "fr"],
+      ["pt-BR", "Português (Brasil) (beta)", "pt-BR"],
+      ["ru", "Русский (beta)", "ru"],
+      ["uk", "Українська (beta)", "uk"],
+      ["ja", "日本語 (beta)", "ja"],
+      ["zh-Hans", "简体中文 (beta)", "zh-Hans"],
       ["en-XA", "[Ƥšéûðö Éñĝļîšħ]", "en-XA"],
     ]);
     expect(document.querySelector('.app-settings__nav a[href="#language"]')?.textContent).toBe("Language");
@@ -174,9 +174,9 @@ describe("a hosted install's default language", () => {
 
     server = await startServer(withDefault("es"));
     page = await renderApp(server, "/account");
-    // With no choice of their own, the default is what shows, so the words may be Spanish by now.
+    // With no choice of their own, the default is what shows, so the words are Spanish by now.
     await until(() => expect(document.documentElement.lang).toBe("es"));
-    expect(languageSelect().options[0]?.textContent).toBe("This editor’s default (Español, preview)");
+    expect(languageSelect().options[0]?.textContent).toBe("Predeterminado de este editor (Español, beta)");
     expect(languageSelect().value).toBe("");
   });
 
@@ -278,7 +278,7 @@ describe("a language whose words are on their way", () => {
 });
 
 describe("opening in a language whose words are on their way", () => {
-  it("opens in English when the browser asks for a language that is still a preview", async () => {
+  it("opens in English when the browser asks for a language that is still in beta", async () => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU", "ru"]);
     const server = await startServer({ mode: "local" });
     page = await renderApp(server, "/settings");
@@ -288,7 +288,7 @@ describe("opening in a language whose words are on their way", () => {
   });
 
   it("asks for /api/meta meanwhile, not once they are in", async () => {
-    // Opened in a language chosen before, saved on the computer and known to this browser (the browser alone never picks a preview language).
+    // Opened in a language chosen before, saved on the computer and known to this browser (the browser alone never picks a language in beta).
     const server = await startServer({ mode: "local" });
     expect((await server.handle({ method: "PATCH", url: "/api/settings", headers: { "content-type": "application/json" }, body: Buffer.from(JSON.stringify({ language: "ru" })) })).status).toBe(200);
     let arrive: (file: unknown) => void = () => undefined;
