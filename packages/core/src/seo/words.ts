@@ -2,7 +2,8 @@
  * How the reports join whole sentences and phrases, as messages: the
  * punctuation between them is the language's, not English's.
  */
-import { speak } from "../messages/language";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "../app-language";
+import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
 /** Words already said (text in the person's language), or a Said still to be. */
@@ -31,20 +32,19 @@ export function clauses(parts: readonly Said[]): Said {
   );
 }
 
-function both(first: Item, last: Item): Said {
-  // i18n: Search & AI: the last two items of a list in a sentence, such as “llms.txt and agent.md”. {first} and {last} are items: names, or short phrases.
-  return say({ id: "hnv1qj0e", defaultMessage: "{first} and {last}" }, { first, last });
-}
+/**
+ * Names and phrases as one list in the language of the work in progress.
+ * English (and the pseudo-language) keeps each sentence's own join from
+ * before: `last` joins only the last two ("a, b and c"), `every` every pair
+ * ("posts and news and events"). Other languages join through Intl.
+ */
+export function listOf(items: readonly Item[], english: "every" | "last" = "last"): string {
+  const words = items.map(spoken);
+  const language = currentLanguage();
 
-/** Names joined by "and" alone: "posts and news and events". `items` has at least one. */
-export function everyOf(items: readonly Item[]): Item {
-  return items.slice(0, -1).reduceRight<Item>((rest, first) => both(first, rest), items[items.length - 1]!);
-}
-
-/** A list in running text: "a", "a and b", "a, b and c". `items` (names as text, phrases as Saids) has at least one. */
-export function listOf(items: readonly Item[]): Item {
-  if (items.length === 1) return items[0]!;
-  if (items.length === 2) return both(items[0]!, items[1]!);
-  // i18n: Search & AI: an item of a list in a sentence, before the rest of the list, such as “llms.txt, llms-full.txt and agent.md”. {first} is an item, {rest} the others (“llms-full.txt and agent.md”).
-  return say({ id: "e1357kkl", defaultMessage: "{first}, {rest}" }, { first: items[0]!, rest: listOf(items.slice(1)) });
+  if (language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE) {
+    if (english === "every" || words.length < 2) return words.join(" and ");
+    return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+  }
+  return new Intl.ListFormat(language, { type: "conjunction" }).format(words);
 }

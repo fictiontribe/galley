@@ -61,7 +61,7 @@ import {
 import { isAllowed } from "./robots";
 import { shingles, jaccard, plainText, DISPLAY, fitWidth, textWidth, collapse, wordCount } from "./text";
 import type { AgentReadableReport, AuditOptions, CrawlerReport, EntryAudit, Finding, FindingGroup, FixProposal, RenderInfo, ResultPreview, SeverityCounts, SiteAudit } from "./types";
-import { clauses, everyOf, listOf, sentences, spoken } from "./words";
+import { clauses, listOf, sentences, spoken } from "./words";
 
 const DEFAULT_RENDER_CAP = 60;
 const READ_CONCURRENCY = 24;
@@ -841,7 +841,7 @@ function articleFix(kit: KitInfo | null, collections: string[]): FixProposal | n
 
   return {
     // i18n: Search & AI, a button that adds collections to the site kit's list of article collections. {collections} names them (their ids, joined by “and”). Keep it short.
-    label: speak(say({ id: "a2cluk7m", defaultMessage: "Describe {collections} as articles" }, { collections: everyOf(missing) })),
+    label: speak(say({ id: "a2cluk7m", defaultMessage: "Describe {collections} as articles" }, { collections: listOf(missing, "every") })),
     after: JSON.stringify([...named, ...missing]),
     edits: [{ path: kit.file, ops, summary: speak(summary) }],
   };

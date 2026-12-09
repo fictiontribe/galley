@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { checkCatalogue, finding } from "../../src/seo/finding";
 import { CRAWLERS, crawlerStatus, summarizeCrawlers } from "../../src/seo/robots";
+import { listOf } from "../../src/seo/words";
 
 afterEach(() => setCatalogForTests("ru", null));
 
@@ -29,5 +30,12 @@ describe("Search & AI in the person's language", () => {
     expect(statuses.find((status) => status.token === "OAI-SearchBot")?.label).toBe("Поисковый робот ChatGPT");
     expect(inRussian(() => summarizeCrawlers(statuses))[0]).toMatch(/^OpenAI: Поисковый робот ChatGPT /);
     expect(CRAWLERS.find((crawler) => crawler.token === "OAI-SearchBot")?.label).toBe("ChatGPT's search crawler");
+  });
+
+  it("joins a list as main's English did at each sentence, and through the language's own lists otherwise", () => {
+    expect(listOf(["llms.txt", "llms-full.txt", "agent.md"])).toBe("llms.txt, llms-full.txt and agent.md");
+    expect(listOf(["posts", "news", "events"], "every")).toBe("posts and news and events");
+    expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["posts", "news", "events"], "every"))).toBe("posts and news and events");
+    expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["llms.txt", "llms-full.txt", "agent.md"]))).toBe("llms.txt, llms-full.txt et agent.md");
   });
 });
