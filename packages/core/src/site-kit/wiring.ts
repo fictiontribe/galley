@@ -5,15 +5,24 @@
  *
  * Each edit happens only when the file has the plain, standard shape and
  * the result is unambiguous; otherwise it returns `left` with the reason in
- * plain words and changes nothing (Principle 4). An edit inserts whole lines
- * and touches no other byte (Principle 3).
+ * plain words (said where set-up's answer is made) and changes nothing
+ * (Principle 4). An edit inserts whole lines and touches no other byte
+ * (Principle 3).
  */
 import { posix } from "node:path";
 import { parseModule } from "../adapter/context";
 import { analyzeContentConfig } from "../adapters/astro/content-config";
+import { message, say, type Said } from "../messages/said";
 import { KIT_DIR } from "./detect";
 
-export type WiringResult = { state: "done" } | { state: "edited"; text: string } | { state: "left"; reason: string };
+export type WiringResult = { state: "done" } | { state: "edited"; text: string } | { state: "left"; reason: Said };
+
+const left = (reason: Said): WiringResult => ({ state: "left", reason });
+
+// i18n: Why “Set it up for me” (Forms and Scripts) left a step: the site's content config already has a collection named forms that isn't the site kit's. {file} is the config's path.
+export const FORMS_TAKEN = message({ id: "xjvo6r6x", defaultMessage: "{file} already has a collection called “forms” that isn’t the site kit’s." });
+// i18n: Why “Set it up for me” (Forms and Scripts) left a step: a name it would add to a file of the site's code is already used there. {file} is the file's path; {name} the name, as written in code (forms, formSchema, Scripts, galley).
+const NAME_TAKEN = message({ id: "ydhob1ta", defaultMessage: "{file} already uses the name “{name}” for something else." });
 
 /** The collection the kit's runtime reads forms from (its vendored runtime looks in this folder). */
 export const FORMS_COLLECTION_LINE = 'defineCollection({ loader: glob({ pattern: "*.json", base: "./src/content/forms" }), schema: formSchema })';
@@ -108,11 +117,20 @@ export function wireContentConfig(text: string, file: string): WiringResult {
   const collections = module.exported("collections");
   const nl = eol(text);
 
-  if (!collections) return { state: "left", reason: `${file} doesn’t export its collections as \`export const collections = { … }\`.` };
-  if (collections.kind !== "object") return { state: "left", reason: `${file} builds its collections with code, so where the forms collection goes isn’t clear.` };
+  if (!collections) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config isn't written the usual way. {file} is the config's path; the code in backticks stays as written.
+    return left(say({ id: "u8ai09jf", defaultMessage: "{file} doesn’t export its collections as `export const collections = '{ … }'`." }, { file }));
+  }
+  if (collections.kind !== "object") {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path.
+    return left(say({ id: "g23na428", defaultMessage: "{file} builds its collections with code, so where the forms collection goes isn’t clear." }, { file }));
+  }
   // Wired already when some collection uses the kit's form schema, whatever it is called.
   if (analyzeContentConfig(module, { fieldsFromZod: () => null }).collections.some((collection) => collection.kit === "forms")) return { state: "done" };
-  if (collections.props.some((prop) => !("key" in prop))) return { state: "left", reason: `${file} spreads collections in from elsewhere, so where the forms collection goes isn’t clear.` };
+  if (collections.props.some((prop) => !("key" in prop))) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config takes collections from other files. {file} is the config's path.
+    return left(say({ id: "n0jsmmxx", defaultMessage: "{file} spreads collections in from elsewhere, so where the forms collection goes isn’t clear." }, { file }));
+  }
   const existing = collections.props.find((prop) => "key" in prop && prop.key === "forms");
 
   if (existing) {
@@ -120,35 +138,42 @@ export function wireContentConfig(text: string, file: string): WiringResult {
 
     return binding?.imported === "formSchema" && /galley\/schema|@galleycms\/astro\/schema/.test(binding.from)
       ? { state: "done" }
-      : { state: "left", reason: `${file} already has a collection called “forms” that isn’t the site kit’s.` };
+      : left(say(FORMS_TAKEN, { file }));
   }
   const declarations = [...text.matchAll(/export\s+const\s+collections\s*(?::[^=]+)?=\s*\{/g)];
 
-  if (declarations.length !== 1) return { state: "left", reason: `${file} doesn’t have exactly one \`export const collections = {\`.` };
+  if (declarations.length !== 1) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config declares its collections more than once, or in a way it can't find. {file} is the config's path; the code in backticks stays as written.
+    return left(say({ id: "lugr9qkg", defaultMessage: "{file} doesn’t have exactly one `export const collections = '{'`." }, { file }));
+  }
   for (const name of ["forms", "formSchema"]) {
     if (module.scope.has(name) || (module.imports.has(name) && !(name === "formSchema" && /galley\/schema/.test(module.imports.get(name)!.from)))) {
-      return { state: "left", reason: `${file} already uses the name “${name}” for something else.` };
+      return left(say(NAME_TAKEN, { file, name }));
     }
   }
   const imports: string[] = [];
-  const need = (name: string, from: string) => {
+  const need = (name: string, from: string): Said | null => {
     const binding = module.imports.get(name);
 
     if (binding && binding.from === from && binding.imported === name) return null;
-    if (binding || module.scope.has(name)) return `${file} uses the name “${name}” for something other than Astro’s ${name}.`;
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code.
+    if (binding || module.scope.has(name)) return say({ id: "lk8jylun", defaultMessage: "{file} uses the name “{name}” for something other than Astro’s {name}." }, { file, name });
     imports.push(`import { ${name} } from "${from}";`);
     return null;
   };
   const clash = need("defineCollection", "astro:content") ?? need("glob", "astro/loaders");
 
-  if (clash) return { state: "left", reason: clash };
+  if (clash) return left(clash);
   if (!module.imports.has("formSchema")) imports.push(`import { formSchema } from "${kitImport(file, "schema.js")}";`);
 
   const declaration = declarations[0]!;
   const open = declaration.index + declaration[0].length - 1;
   const close = closingBrace(text, open);
 
-  if (close === -1) return { state: "left", reason: `${file}'s collections couldn’t be read to the end.` };
+  if (close === -1) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config's list of collections doesn't end where it should. {file} is the config's path.
+    return left(say({ id: "fpxqotma", defaultMessage: "{file}'s collections couldn’t be read to the end." }, { file }));
+  }
   const inner = text.slice(open + 1, close);
   let out: string;
 
@@ -212,18 +237,27 @@ export function wireLayout(text: string, file: string): WiringResult {
   const hasFrontmatter = /^---\r?\n/.test(text);
   const fmEnd = hasFrontmatter ? text.search(/\r?\n---[ \t]*(\r?\n|$)/) : -1;
 
-  if (hasFrontmatter && fmEnd === -1) return { state: "left", reason: `${file}'s frontmatter has no closing ---.` };
+  if (hasFrontmatter && fmEnd === -1) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout's frontmatter (the code block between --- lines at its top) isn't closed. {file} is the layout's path; --- stays as written.
+    return left(say({ id: "zl3llo84", defaultMessage: "{file}'s frontmatter has no closing ---." }, { file }));
+  }
   const bodyStart = hasFrontmatter ? text.indexOf("\n", text.indexOf("\n---", fmEnd) + 1) + 1 || text.length : 0;
   const template = text.slice(bodyStart);
 
-  if (count(template, /<head[\s>]/gi) !== 1 || count(template, /<\/head>/gi) !== 1) return { state: "left", reason: `${file} doesn’t have exactly one <head> written in it.` };
-  if (count(template, /<body[\s>]/gi) !== 1 || count(template, /<\/body>/gi) !== 1) return { state: "left", reason: `${file} doesn’t have exactly one <body> written in it.` };
+  if (count(template, /<head[\s>]/gi) !== 1 || count(template, /<\/head>/gi) !== 1) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <head> of its own, or more than one. {file} is the layout's path; <head> is HTML, kept as written.
+    return left(say({ id: "djd9xxej", defaultMessage: "{file} doesn’t have exactly one '<'head> written in it." }, { file }));
+  }
+  if (count(template, /<body[\s>]/gi) !== 1 || count(template, /<\/body>/gi) !== 1) {
+    // i18n: Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <body> of its own, or more than one. {file} is the layout's path; <body> is HTML, kept as written.
+    return left(say({ id: "euxquzgj", defaultMessage: "{file} doesn’t have exactly one '<'body> written in it." }, { file }));
+  }
   const present = new Set(PLACEMENTS.filter((placement) => new RegExp(`<Scripts\\s+placement=["']${placement}["']`).test(template)));
   const frontmatter = hasFrontmatter ? text.slice(0, bodyStart) : "";
   const imported = /import\s*\{[^}]*\bScripts\b[^}]*\}\s*from\s*["'][^"']*galley\/components(\/index\.js)?["']/.test(frontmatter);
 
   if (present.size === PLACEMENTS.length && imported) return { state: "done" };
-  if (!imported && /\bScripts\b/.test(frontmatter)) return { state: "left", reason: `${file} already uses the name “Scripts” for something else.` };
+  if (!imported && /\bScripts\b/.test(frontmatter)) return left(say(NAME_TAKEN, { file, name: "Scripts" }));
 
   let out = template;
   const lowerOut = () => out.toLowerCase();
@@ -317,32 +351,54 @@ export function wireAstroConfig(text: string, file: string): WiringResult {
   const config = module.configObject();
   const nl = eol(text);
 
-  if (!config || config.kind !== "object") return { state: "left", reason: `${file} doesn’t export its settings as \`export default defineConfig({ … })\`, so where the kit’s build step goes isn’t clear.` };
-  if (config.props.some((prop) => !("key" in prop))) return { state: "left", reason: `${file} spreads its settings in from elsewhere, so where the kit’s build step goes isn’t clear.` };
+  if (!config || config.kind !== "object") {
+    /* i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step):
+       astro.config isn't written the usual way. {file} is its path; the code in backticks stays as written. */
+    return left(say({ id: "iyezerhd", defaultMessage: "{file} doesn’t export its settings as `export default defineConfig('{ … }')`, so where the kit’s build step goes isn’t clear." }, { file }));
+  }
+  if (config.props.some((prop) => !("key" in prop))) {
+    // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config takes its settings from elsewhere. {file} is its path.
+    return left(say({ id: "crcaqsxp", defaultMessage: "{file} spreads its settings in from elsewhere, so where the kit’s build step goes isn’t clear." }, { file }));
+  }
   const integrations = config.props.find((prop) => "key" in prop && prop.key === "integrations");
   const value = integrations && "key" in integrations ? integrations.value : undefined;
 
-  if (value && value.kind !== "array") return { state: "left", reason: `${file} builds its integrations with code, so where the kit’s build step goes isn’t clear.` };
+  if (value && value.kind !== "array") {
+    // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config makes its list of integrations with code. {file} is its path.
+    return left(say({ id: "yq6sbafo", defaultMessage: "{file} builds its integrations with code, so where the kit’s build step goes isn’t clear." }, { file }));
+  }
   const calls = (value?.kind === "array" ? value.items : []).flatMap((item) => (item.kind === "call" && item.callee.kind === "ident" ? [item.callee.name] : []));
 
   if (calls.some((name) => kitIntegrationImport(module, name))) return { state: "done" };
-  if (module.scope.has("galley") || module.imports.has("galley")) return { state: "left", reason: `${file} already uses the name “galley” for something else.` };
+  if (module.scope.has("galley") || module.imports.has("galley")) return left(say(NAME_TAKEN, { file, name: "galley" }));
   const declarations = [...text.matchAll(/export\s+default\s+(?:defineConfig\s*\(\s*)?\{/g)];
 
-  if (declarations.length !== 1) return { state: "left", reason: `${file} doesn’t have exactly one \`export default defineConfig({\`.` };
+  if (declarations.length !== 1) {
+    // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config exports its settings more than once, or in a way it can't find. {file} is its path; the code in backticks stays as written.
+    return left(say({ id: "c9u41phb", defaultMessage: "{file} doesn’t have exactly one `export default defineConfig('{'`." }, { file }));
+  }
   const open = declarations[0]!.index + declarations[0]![0].length - 1;
   const close = closingBrace(text, open);
 
-  if (close === -1) return { state: "left", reason: `${file}'s settings couldn’t be read to the end.` };
+  if (close === -1) {
+    // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's settings don't end where they should. {file} is its path.
+    return left(say({ id: "yvf4eku6", defaultMessage: "{file}'s settings couldn’t be read to the end." }, { file }));
+  }
   let out: string;
 
   if (value) {
     const start = keyValueAt(text, open, close, "integrations");
 
-    if (start === -1 || text[start] !== "[") return { state: "left", reason: `${file}'s integrations couldn’t be found as written.` };
+    if (start === -1 || text[start] !== "[") {
+      // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations isn't where it seemed. {file} is its path.
+      return left(say({ id: "y93tmstu", defaultMessage: "{file}'s integrations couldn’t be found as written." }, { file }));
+    }
     const end = closingBracket(text, start);
 
-    if (end === -1) return { state: "left", reason: `${file}'s integrations couldn’t be read to the end.` };
+    if (end === -1) {
+      // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations doesn't end where it should. {file} is its path.
+      return left(say({ id: "mecb52ta", defaultMessage: "{file}'s integrations couldn’t be read to the end." }, { file }));
+    }
     const inner = text.slice(start + 1, end);
 
     if (inner.trim() === "") out = `${text.slice(0, start + 1)}galley()${text.slice(end)}`;
@@ -360,7 +416,10 @@ export function wireAstroConfig(text: string, file: string): WiringResult {
   } else {
     const inner = text.slice(open + 1, close);
 
-    if (!inner.includes("\n")) return { state: "left", reason: `${file} keeps its settings on one line, so where the kit’s build step goes isn’t clear.` };
+    if (!inner.includes("\n")) {
+      // i18n: Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config writes all its settings on one line. {file} is its path.
+      return left(say({ id: "m205gijs", defaultMessage: "{file} keeps its settings on one line, so where the kit’s build step goes isn’t clear." }, { file }));
+    }
     const indent = /\n([ \t]+)\S/.exec(inner)?.[1] ?? "  ";
     const trimmed = inner.replace(/\s+$/, "");
 
