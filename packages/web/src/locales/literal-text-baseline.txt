@@ -6,4 +6,3 @@
 src/additions 1
 src/features 1
 src/features/hosting 189
-src/features/install 225

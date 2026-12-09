@@ -5,6 +5,7 @@
  * Follows the connect job through a reload: the server keeps its state.
  */
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useIntl } from "react-intl";
 import type { DeployKeyInfo, SetupStatus, SiteAccessCheck } from "@galley/core/install/types";
 import type { Job } from "@galley/core/types";
 import { api, errorShape } from "@/lib/api";
@@ -85,14 +86,16 @@ function CheckLine({ check, draft }: { check: SiteAccessCheck; draft: SiteDraft 
 
 /** The connect job, live. When it ends, the server's own status says what's next. */
 function Connecting({ job, onEnded }: { job: Job | null; onEnded: () => void }) {
+  const intl = useIntl();
   const live = useFollowJob(job, onEnded);
   useEffect(() => {
     if (live && live.state !== "running") onEnded();
   }, [live?.state]);
-  return <JobProgress job={live} title={live?.label ?? "Connecting the site…"} />;
+  return <JobProgress job={live} title={live?.label ?? /* i18n: Title over the progress bar while first run connects the site, before the server names the job. */ intl.formatMessage({ id: "s1rtfu1m", defaultMessage: "Connecting the site…" })} />;
 }
 
 export function SiteStep({ status, onStatus, heading }: StepProps) {
+  const intl = useIntl();
   const [draft, setDraft] = useState<SiteDraft>(() => loadDraft(status));
   // Kept apart from the draft: an access token is never written to storage.
   const [token, setToken] = useState("");
@@ -200,7 +203,22 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
   if (status.site.state === "connecting") {
     return (
       <div className="wizard-form">
-        <StepHead heading={heading} title="Connecting the site…" lede={draft.source === "starter" ? "The starter is copied, recorded as the site’s first version and sent to the repository. This can take a minute." : "The site is copied from the repository to this editor. A large site can take a few minutes."} />
+        <StepHead
+          heading={heading}
+          // i18n: Heading of first run while the site is connected.
+          title={intl.formatMessage({ id: "y0uztl6t", defaultMessage: "Connecting the site…" })}
+          lede={
+            draft.source === "starter"
+              ? /* i18n: Under “Connecting the site…” when the site starts from a starter (a ready-made site) sent to an empty repository. */ intl.formatMessage({
+                  id: "ur38jlhh",
+                  defaultMessage: "The starter is copied, recorded as the site’s first version and sent to the repository. This can take a minute.",
+                })
+              : /* i18n: Under “Connecting the site…” when the site is copied from a repository that already holds it. */ intl.formatMessage({
+                  id: "sn14or4k",
+                  defaultMessage: "The site is copied from the repository to this editor. A large site can take a few minutes.",
+                })
+          }
+        />
         <Connecting job={status.site.job} onEnded={() => void refresh()} />
       </div>
     );
@@ -209,28 +227,55 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
   if (status.site.state === "waiting" && !editing) {
     return (
       <div className="wizard-form">
-        <StepHead heading={heading} title="Waiting for the key." lede="The repository hasn’t accepted this editor’s key yet. Add it with write access, then check again — nothing else needs doing here." />
+        <StepHead
+          heading={heading}
+          // i18n: Heading of first run while the repository hasn't yet accepted this editor's key (an SSH key the editor made).
+          title={intl.formatMessage({ id: "y7ncg4mm", defaultMessage: "Waiting for the key." })}
+          // i18n: Under “Waiting for the key.” in first run. Check again is the button below.
+          lede={intl.formatMessage({ id: "gr0wd5ag", defaultMessage: "The repository hasn’t accepted this editor’s key yet. Add it with write access, then check again — nothing else needs doing here." })}
+        />
         <p className="install-note">
-          Repository: <span className="g-mono">{status.site.repository}</span>
-          {status.site.folder ? (
-            <>
-              {" "}
-              · the site is its folder <span className="g-mono">{status.site.folder}</span>
-            </>
-          ) : null}
+          {status.site.folder
+            ? intl.formatMessage(
+                /* i18n: First run, Waiting for the key: the repository being connected, and the folder in it that holds the
+                   site. {repository} is its address and {folder} the folder's path, each shown in code type between
+                   <mono> and </mono>. */
+                { id: "n7zj1nyq", defaultMessage: "Repository: <mono>{repository}</mono> · the site is its folder <mono>{folder}</mono>" },
+                { repository: status.site.repository ?? "", folder: status.site.folder, mono: (chunks) => <span className="g-mono">{chunks}</span> },
+              )
+            : intl.formatMessage(
+                // i18n: First run, Waiting for the key: the repository being connected. {repository} is its address, shown in code type between <mono> and </mono>.
+                { id: "sb6li69o", defaultMessage: "Repository: <mono>{repository}</mono>" },
+                { repository: status.site.repository ?? "", mono: (chunks) => <span className="g-mono">{chunks}</span> },
+              )}
         </p>
-        {deployKey.key ? <KeySteps info={deployKey.key} repository={status.site.repository ?? draft.repository} /> : deployKey.error ? <ErrorState compact title="Couldn’t show the key" error={deployKey.error} onRetry={deployKey.retry} /> : <Skeleton height={96} />}
+        {deployKey.key ? (
+          <KeySteps info={deployKey.key} repository={status.site.repository ?? draft.repository} />
+        ) : deployKey.error ? (
+          <ErrorState compact title={/* i18n: Error title in first run when this editor's key couldn't be shown. */ intl.formatMessage({ id: "jne23hem", defaultMessage: "Couldn’t show the key" })} error={deployKey.error} onRetry={deployKey.retry} />
+        ) : (
+          <Skeleton height={96} />
+        )}
         {check ? <CheckLine check={check} draft={draft} /> : null}
         {problem ? <Problem>{problem}</Problem> : null}
         <div className="wizard-actions">
           {fixed ? null : (
             <Button type="button" variant="quiet" onClick={() => setEditing(true)}>
-              Change the repository
+              {/* i18n: Button in first run's Waiting for the key: back to the form, to connect another repository. */ intl.formatMessage({ id: "snfxai76", defaultMessage: "Change the repository" })}
             </Button>
           )}
           <span className="g-toolbar__spacer" />
-          <Button variant="primary" busy={busy !== null} busyLabel={busy === "connect" ? "Connecting…" : "Checking…"} onClick={() => void checkAgain()}>
-            Check again
+          <Button
+            variant="primary"
+            busy={busy !== null}
+            busyLabel={
+              busy === "connect"
+                ? /* i18n: The Check again button's label while the site connects. Short. */ intl.formatMessage({ id: "nwp6ca5k", defaultMessage: "Connecting…" })
+                : /* i18n: The Check again button's label while the repository is checked. Short. */ intl.formatMessage({ id: "cvkgegb8", defaultMessage: "Checking…" })
+            }
+            onClick={() => void checkAgain()}
+          >
+            {/* i18n: Button in first run's Waiting for the key: checks the repository again, and connects it if the key now works. Short. */ intl.formatMessage({ id: "jy5llwtf", defaultMessage: "Check again" })}
           </Button>
         </div>
       </div>
@@ -240,18 +285,23 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
   if (status.site.state === "failed" && !editing) {
     return (
       <div className="wizard-form">
-        <StepHead heading={heading} title="Couldn’t connect the site." lede={status.site.problem ?? "The repository couldn’t be copied to this editor."} />
+        <StepHead
+          heading={heading}
+          // i18n: Heading of first run when connecting the site failed.
+          title={intl.formatMessage({ id: "mfg0k057", defaultMessage: "Couldn’t connect the site." })}
+          lede={status.site.problem ?? /* i18n: Under “Couldn’t connect the site.” when the server didn't say why. */ intl.formatMessage({ id: "l5ceafuc", defaultMessage: "The repository couldn’t be copied to this editor." })}
+        />
         {status.site.job?.output ? (
           <details className="app-details">
-            <summary>Technical details</summary>
+            <summary>{/* i18n: Disclosure under an error with the raw output, for developers. Glossary term. */ intl.formatMessage({ id: "o9ybnxyl", defaultMessage: "Technical details" })}</summary>
             <pre className="app-error__detail">{status.site.job.output}</pre>
           </details>
         ) : null}
-        <p className="install-note">Check the address and how the editor reaches the repository, then try again.</p>
+        <p className="install-note">{/* i18n: First run, under Couldn't connect the site. */ intl.formatMessage({ id: "k7enj49n", defaultMessage: "Check the address and how the editor reaches the repository, then try again." })}</p>
         <div className="wizard-actions">
           <span className="g-toolbar__spacer" />
           <Button variant="primary" onClick={() => setEditing(true)} data-autofocus>
-            Try again
+            {/* i18n: Button in first run after connecting the site failed: back to the form. Short. */ intl.formatMessage({ id: "bsa18lfv", defaultMessage: "Try again" })}
           </Button>
         </div>
       </div>
@@ -261,14 +311,30 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
   if (fixed) {
     return (
       <div className="wizard-form">
-        <StepHead heading={heading} title="Connect the site." lede="Whoever runs the server set which repository this editor works on, so it’s connected from there." />
+        <StepHead
+          heading={heading}
+          // i18n: Heading of first run's second step: connecting the site's repository.
+          title={intl.formatMessage({ id: "lwx6omlo", defaultMessage: "Connect the site." })}
+          // i18n: Under “Connect the site.” when whoever runs the server set the repository when starting it.
+          lede={intl.formatMessage({ id: "zzyzj72f", defaultMessage: "Whoever runs the server set which repository this editor works on, so it’s connected from there." })}
+        />
         <p className="install-note">
-          Repository: <span className="g-mono">{status.site.repository ?? "not set yet"}</span>
+          {status.site.repository
+            ? intl.formatMessage(
+                // i18n: First run, when the server set the repository: its address. {repository} is the address, shown in code type between <mono> and </mono>.
+                { id: "goc0ethh", defaultMessage: "Repository: <mono>{repository}</mono>" },
+                { repository: status.site.repository, mono: (chunks) => <span className="g-mono">{chunks}</span> },
+              )
+            : intl.formatMessage(
+                // i18n: First run, when the server is to set the repository but hasn't yet. The words between <mono> and </mono> show in code type, where an address would be.
+                { id: "dz86jiqu", defaultMessage: "Repository: <mono>not set yet</mono>" },
+                { mono: (chunks) => <span className="g-mono">{chunks}</span> },
+              )}
         </p>
         <div className="wizard-actions">
           <span className="g-toolbar__spacer" />
           <Button variant="primary" onClick={() => void refresh()}>
-            Check again
+            {/* i18n: Button in first run that asks the server again whether the repository it set is connected. Short. */ intl.formatMessage({ id: "etbw21g6", defaultMessage: "Check again" })}
           </Button>
         </div>
       </div>
@@ -277,22 +343,46 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
 
   return (
     <form className="wizard-form" onSubmit={(event) => void connect(event)} noValidate>
-      <StepHead heading={heading} title="Connect the site." lede="This editor works on one site, kept in a repository on your code host. Each publish sends a new version there." />
+      <StepHead
+        heading={heading}
+        // i18n: Heading of first run's second step: connecting the site's repository.
+        title={intl.formatMessage({ id: "rw5ekjxo", defaultMessage: "Connect the site." })}
+        // i18n: Under “Connect the site.” in first run. The code host is GitHub, GitLab or the like.
+        lede={intl.formatMessage({ id: "big83iq5", defaultMessage: "This editor works on one site, kept in a repository on your code host. Each publish sends a new version there." })}
+      />
       <fieldset className="deploy-choices">
-        <legend className="g-sr">Where the site comes from</legend>
-        <Choice name="setup-source" value="existing" current={draft.source} title="A repository that already holds the site" text="The editor copies the site from it and opens it." onChange={(source) => update({ source })} />
-        <Choice name="setup-source" value="starter" current={draft.source} title="Start from a starter" text="A complete sample site, sent to an empty repository as its first version." onChange={(source) => update({ source })} />
+        <legend className="g-sr">{/* i18n: Screen reader name of the first choice in Connect the site: an existing site, or a starter. */ intl.formatMessage({ id: "irc3z4i3", defaultMessage: "Where the site comes from" })}</legend>
+        <Choice
+          name="setup-source"
+          value="existing"
+          current={draft.source}
+          // i18n: Choice in first run's Connect the site: connect a repository that has the site in it.
+          title={intl.formatMessage({ id: "pqpdq36i", defaultMessage: "A repository that already holds the site" })}
+          // i18n: Under the choice “A repository that already holds the site”.
+          text={intl.formatMessage({ id: "amytg402", defaultMessage: "The editor copies the site from it and opens it." })}
+          onChange={(source) => update({ source })}
+        />
+        <Choice
+          name="setup-source"
+          value="starter"
+          current={draft.source}
+          // i18n: Choice in first run's Connect the site: begin with a starter (a ready-made site). Also quoted in an error, so keep the two the same.
+          title={intl.formatMessage({ id: "sm1ow57u", defaultMessage: "Start from a starter" })}
+          // i18n: Under the choice “Start from a starter”.
+          text={intl.formatMessage({ id: "k1mvtnks", defaultMessage: "A complete sample site, sent to an empty repository as its first version." })}
+          onChange={(source) => update({ source })}
+        />
       </fieldset>
 
       {draft.source === "starter" ? (
         starters.loading ? (
           <Skeleton height={72} />
         ) : !starters.data ? (
-          <ErrorState compact title="Couldn’t list the starters" error={starters.error} onRetry={() => void starters.refetch()} />
+          <ErrorState compact title={/* i18n: Error title in first run when the starters (ready-made sites) couldn't be listed. */ intl.formatMessage({ id: "u86mpnsx", defaultMessage: "Couldn’t list the starters" })} error={starters.error} onRetry={() => void starters.refetch()} />
         ) : (
           <>
             <fieldset className="app-fieldset wizard-starters">
-              <legend className="g-label">Starter</legend>
+              <legend className="g-label">{/* i18n: Label over the list of starters (ready-made sites) in first run. Short. */ intl.formatMessage({ id: "swq5qnby", defaultMessage: "Starter" })}</legend>
               {starters.data.map((candidate) => (
                 <label key={candidate.id} className={cx("app-model wizard-starter", draft.starter === candidate.id && "app-model--checked")}>
                   <input type="radio" name="setup-starter" className="app-model__radio" checked={draft.starter === candidate.id} onChange={() => update({ starter: candidate.id, look: null })} />
@@ -305,11 +395,16 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
               ))}
             </fieldset>
             <div className="app-form-row">
-              <Field label="Site name" hint="Optional. Shown in the editor; you can change it later">
+              <Field
+                // i18n: First run, Start from a starter: label of the field for the new site's name.
+                label={intl.formatMessage({ id: "lpftt4bl", defaultMessage: "Site name" })}
+                // i18n: Hint under Site name in first run.
+                hint={intl.formatMessage({ id: "zkltphe5", defaultMessage: "Optional. Shown in the editor; you can change it later" })}
+              >
                 <Input value={draft.name} onChange={(event) => update({ name: event.target.value })} maxLength={100} autoComplete="organization" />
               </Field>
               {starter?.looks && starter.looks.length > 1 ? (
-                <Field label="Look">
+                <Field label={/* i18n: First run, Start from a starter: label of the menu of the starter's looks (visual designs). Glossary term. Short. */ intl.formatMessage({ id: "e101occz", defaultMessage: "Look" })}>
                   <Select value={draft.look ?? starter.looks[0]?.id ?? ""} onChange={(look) => update({ look })} options={starter.looks.map((look) => ({ value: look.id, label: look.label }))} />
                 </Field>
               ) : null}
@@ -319,42 +414,88 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
       ) : null}
 
       <Field
-        label="Repository address"
-        hint={draft.source === "starter" ? "An empty repository — make one on your code host first, with nothing in it" : "Copy it from the repository’s page on your code host"}
+        // i18n: First run, Connect the site: label of the field for the repository's address.
+        label={intl.formatMessage({ id: "rbc207df", defaultMessage: "Repository address" })}
+        hint={
+          draft.source === "starter"
+            ? /* i18n: Hint under Repository address when starting from a starter, which needs an empty repository. */ intl.formatMessage({ id: "m30p95ig", defaultMessage: "An empty repository — make one on your code host first, with nothing in it" })
+            : /* i18n: Hint under Repository address when connecting a repository that holds the site. */ intl.formatMessage({ id: "aovtmoxr", defaultMessage: "Copy it from the repository’s page on your code host" })
+        }
       >
-        <Input mono spellCheck={false} autoComplete="off" value={draft.repository} placeholder="git@github.com:you/site.git" onChange={(event) => update({ repository: event.target.value })} data-autofocus />
+        <Input
+          mono
+          spellCheck={false}
+          autoComplete="off"
+          value={draft.repository}
+          placeholder={/* i18n-ignore: a sample repository address */ "git@github.com:you/site.git"}
+          onChange={(event) => update({ repository: event.target.value })}
+          data-autofocus
+        />
       </Field>
 
       {draft.source === "existing" ? (
-        <Field label="Folder inside the repository" hint="Optional. Only when the site isn’t at the top of the repository — for example apps/site">
-          <Input mono spellCheck={false} autoComplete="off" value={draft.folder} placeholder="the top of the repository" onChange={(event) => update({ folder: event.target.value })} />
+        <Field
+          // i18n: First run, Connect the site: label of the field for the folder in the repository that holds the site.
+          label={intl.formatMessage({ id: "mn904ytk", defaultMessage: "Folder inside the repository" })}
+          // i18n: Hint under Folder inside the repository. apps/site is a sample folder path: keep it as it is.
+          hint={intl.formatMessage({ id: "sl1pljth", defaultMessage: "Optional. Only when the site isn’t at the top of the repository — for example apps/site" })}
+        >
+          <Input
+            mono
+            spellCheck={false}
+            autoComplete="off"
+            value={draft.folder}
+            // i18n: Placeholder of Folder inside the repository: left empty, the site is at the repository's top level.
+            placeholder={intl.formatMessage({ id: "o53t2gad", defaultMessage: "the top of the repository" })}
+            onChange={(event) => update({ folder: event.target.value })}
+          />
         </Field>
       ) : null}
 
       <fieldset className="deploy-choices">
-        <legend className="g-label">How the editor reaches it</legend>
+        <legend className="g-label">{/* i18n: Label over the two ways the editor can reach the repository, in first run. */ intl.formatMessage({ id: "o6atpk8z", defaultMessage: "How the editor reaches it" })}</legend>
         <Choice
           name="setup-access"
           value="deploy-key"
           current={draft.access}
-          title="This editor’s own key"
-          badge="Recommended"
-          text="Add a key this editor made to the repository. It opens that one repository and nothing else."
+          // i18n: Choice in first run: the editor reaches the repository with an SSH key it made itself.
+          title={intl.formatMessage({ id: "kai09v13", defaultMessage: "This editor’s own key" })}
+          // i18n: Badge beside the choice “This editor’s own key”. Short.
+          badge={intl.formatMessage({ id: "p0l059w7", defaultMessage: "Recommended" })}
+          // i18n: Under the choice “This editor’s own key”.
+          text={intl.formatMessage({ id: "jounrqre", defaultMessage: "Add a key this editor made to the repository. It opens that one repository and nothing else." })}
           onChange={(access) => update({ access })}
         />
-        <Choice name="setup-access" value="token" current={draft.access} title="An access token from your code host" text="Paste one you made there. It reaches whatever your code host lets it reach." onChange={(access) => update({ access })} />
+        <Choice
+          name="setup-access"
+          value="token"
+          current={draft.access}
+          // i18n: Choice in first run: the editor reaches the repository with an access token (a key) made on the code host.
+          title={intl.formatMessage({ id: "h69p6bu4", defaultMessage: "An access token from your code host" })}
+          // i18n: Under the choice “An access token from your code host”.
+          text={intl.formatMessage({ id: "a1w3aqj8", defaultMessage: "Paste one you made there. It reaches whatever your code host lets it reach." })}
+          onChange={(access) => update({ access })}
+        />
       </fieldset>
 
       {draft.access === "deploy-key" ? (
         deployKey.key ? (
           <KeySteps info={deployKey.key} repository={draft.repository} />
         ) : deployKey.error ? (
-          <ErrorState compact title="Couldn’t make the editor’s key" error={deployKey.error} onRetry={deployKey.retry} />
+          <ErrorState compact title={/* i18n: Error title in first run when this editor's key couldn't be made. */ intl.formatMessage({ id: "tcwphz80", defaultMessage: "Couldn’t make the editor’s key" })} error={deployKey.error} onRetry={deployKey.retry} />
         ) : (
           <Skeleton height={96} />
         )
       ) : (
-        <Field label="Access token" hint="Made on your code host, with read and write access to this repository. Stored in this editor’s key store on the server — never in the site or its repository — and never shown again.">
+        <Field
+          // i18n: First run, Connect the site: label of the field for the access token (a key made on the code host).
+          label={intl.formatMessage({ id: "b5usdycw", defaultMessage: "Access token" })}
+          // i18n: Hint under Access token in first run.
+          hint={intl.formatMessage({
+            id: "aunuedxe",
+            defaultMessage: "Made on your code host, with read and write access to this repository. Stored in this editor’s key store on the server — never in the site or its repository — and never shown again.",
+          })}
+        >
           <Input type="password" mono autoComplete="off" spellCheck={false} value={token} onChange={(event) => (setToken(event.target.value), setCheck(null), setProblem(null))} />
         </Field>
       )}
@@ -362,12 +503,27 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
       {check ? <CheckLine check={check} draft={draft} /> : null}
       {problem ? <Problem>{problem}</Problem> : null}
       <div className="wizard-actions">
-        <Button type="button" variant="secondary" busy={busy === "check"} busyLabel="Checking…" disabled={busy === "connect"} onClick={() => void doCheck()}>
-          Check
+        <Button
+          type="button"
+          variant="secondary"
+          busy={busy === "check"}
+          // i18n: The Check button's label while the repository is checked. Short.
+          busyLabel={intl.formatMessage({ id: "iqk2c80q", defaultMessage: "Checking…" })}
+          disabled={busy === "connect"}
+          onClick={() => void doCheck()}
+        >
+          {/* i18n: Button in first run's Connect the site: checks the editor can reach the repository, without connecting it. Short. */ intl.formatMessage({ id: "o891kk81", defaultMessage: "Check" })}
         </Button>
         <span className="g-toolbar__spacer" />
-        <Button type="submit" variant="primary" busy={busy === "connect"} busyLabel="Connecting…" disabled={busy === "check" || (check !== null && !describeCheck(check, draft.source, draft.access).canConnect)}>
-          Connect
+        <Button
+          type="submit"
+          variant="primary"
+          busy={busy === "connect"}
+          // i18n: The Connect button's label while the site connects. Short.
+          busyLabel={intl.formatMessage({ id: "vh0axw4q", defaultMessage: "Connecting…" })}
+          disabled={busy === "check" || (check !== null && !describeCheck(check, draft.source, draft.access).canConnect)}
+        >
+          {/* i18n: Button in first run's Connect the site: connects the repository and copies the site. Short. */ intl.formatMessage({ id: "gdpk9y01", defaultMessage: "Connect" })}
         </Button>
       </div>
     </form>

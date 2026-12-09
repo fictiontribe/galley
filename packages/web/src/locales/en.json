@@ -48,6 +48,13 @@
       "src/app/TopBar.tsx"
     ]
   },
+  "a1w3aqj8": {
+    "message": "Paste one you made there. It reaches whatever your code host lets it reach.",
+    "description": "Under the choice “An access token from your code host”.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "a1xtiz81": {
     "message": "The preview stopped",
     "description": "Toast title from the status bar's Details button: the site's preview stopped on a problem; the body is what the site's build reported.",
@@ -188,6 +195,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "a51jue6q": {
+    "message": "Use at least {count, plural, one {# character} other {# characters}}.",
+    "description": "Error under a new password (first run, Your account, an invitation, People and server) when it is too short. {count} is the fewest characters allowed (12).",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "a52r54ol": {
     "message": "One sentence about it (optional)",
     "description": "Label of a theme's description field on the Themes screen.",
@@ -265,11 +279,25 @@
       "src/screens/history/HistoryScreen.tsx"
     ]
   },
+  "a6voswwh": {
+    "message": "Sign in",
+    "description": "Button under “This setup link can’t be used.” that goes to the sign-in screen. Short.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "a70rb79m": {
     "message": "Copy agent prompt",
     "description": "Button in the Create a plugin with AI dialog: copies a prompt to paste into an AI coding agent. Keep it short.",
     "files": [
       "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "a73sq6m7": {
+    "message": "Size",
+    "description": "Column heading in What is stored where: how much space it takes. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "a7da4y4r": {
@@ -573,6 +601,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "afx7s2af": {
+    "message": "Start the address with https://, like https://www.example.com.",
+    "description": "Error under Live address in first run's A few details. https:// and https://www.example.com are the start of a web address and a sample address: keep them as they are.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "agbd37bu": {
     "message": "{count, plural, one {# {one}} other {# {many}}}",
     "description": "Under a collection's heading: how many entries it has. {one} and {many} are what one and many entries are called, from the site's config, such as “post” and “posts”.",
@@ -601,6 +636,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "agq6fet2": {
+    "message": "Set up",
+    "description": "Window title of first run, the hosted editor's one-time setup. The product name follows it.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "agte1fji": {
     "message": "Add GA4 with ID G-… and only load it after consent",
     "description": "Placeholder of the box that asks the assistant to change the scripts. GA4 is Google Analytics 4; G-… is the start of its id.",
@@ -627,6 +669,13 @@
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (a step that runs when the site is published). Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "ahezt9if": {
+    "message": "Preparing…",
+    "description": "The Download backup button's label while the file is made. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "ahfz5pkx": {
@@ -853,6 +902,13 @@
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
   },
+  "amytg402": {
+    "message": "The editor copies the site from it and opens it.",
+    "description": "Under the choice “A repository that already holds the site”.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "an15jheb": {
     "message": "The two switches at the foot of the sidebar change them too.",
     "description": "Under the Theme and appearance heading in App settings. The two switches are the theme and light/dark buttons at the bottom of the sidebar.",
@@ -942,6 +998,13 @@
     "description": "Checkbox on the Glossary tab: the term stays as it is in every translation.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "aovtmoxr": {
+    "message": "Copy it from the repository’s page on your code host",
+    "description": "Hint under Repository address when connecting a repository that holds the site.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "ap44urmh": {
@@ -1196,6 +1259,13 @@
       "src/features/deploy/SharePreview.tsx"
     ]
   },
+  "aunuedxe": {
+    "message": "Made on your code host, with read and write access to this repository. Stored in this editor’s key store on the server — never in the site or its repository — and never shown again.",
+    "description": "Hint under Access token in first run.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "aup9ttev": {
     "message": "{count, plural, =1 {comment — stays behind} other {comments — stay behind}}",
     "description": "Under a number, in what Bring your WordPress site found on the old site: its comments, which aren't imported. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
@@ -1299,6 +1369,13 @@
     "description": "Title of the dialog that lists the site's section types to add to a page.",
     "files": [
       "src/features/content/fields/SectionPalette.tsx"
+    ]
+  },
+  "axhmf3vn": {
+    "message": "New password again",
+    "description": "Server page: label of the field where the new password is typed a second time.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "axn0i7f4": {
@@ -1630,6 +1707,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "b3vs4kbz": {
+    "message": "Not set",
+    "description": "People and server, beside Live site, when no address was given. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "b3wuagbf": {
     "message": "This video isn’t known any more — the app was restarted or it expired. No further credits will be used for it.",
     "description": "At the top of Media, for a video the server no longer knows, on Galley Cloud.",
@@ -1733,6 +1817,13 @@
     "description": "Brand screen section heading over the files someone added (guidelines, logos, screenshots, notes) and websites.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "b5usdycw": {
+    "message": "Access token",
+    "description": "First run, Connect the site: label of the field for the access token (a key made on the code host).",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "b61easjz": {
@@ -2134,6 +2225,13 @@
       "src/features/proof/authorLine.ts"
     ]
   },
+  "bh720bvi": {
+    "message": "Set up",
+    "description": "People and server, Where it is: the date and time the editor was set up (its first run). Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "bhlwt5oy": {
     "message": "{site} is in no group now",
     "description": "Toast title after taking a site out of its group. {site} is the site's name.",
@@ -2167,6 +2265,13 @@
     "description": "On the Send the link button while the new-password link is asked for. Keep it short.",
     "files": [
       "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
+  "big83iq5": {
+    "message": "This editor works on one site, kept in a repository on your code host. Each publish sends a new version there.",
+    "description": "Under “Connect the site.” in first run. The code host is GitHub, GitLab or the like.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "bil3imx7": {
@@ -2617,6 +2722,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "bsa18lfv": {
+    "message": "Try again",
+    "description": "Button in first run after connecting the site failed: back to the form. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "bshfovs9": {
     "message": "Tells your analytics the form was sent",
     "description": "Forms, After sending: under “Record a conversion” in the Add a step menu.",
@@ -2869,6 +2981,13 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
+  "bxq04dsq": {
+    "message": "Your name",
+    "description": "First run, Create your account: label of the owner's name field.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "bxqcsbph": {
     "message": "Set your name in {link}.",
     "description": "Publish dialog small print when no publishing name is set yet. {link} is a link to App settings (“App settings”).",
@@ -3044,6 +3163,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "c2fdprti": {
+    "message": "Try another file",
+    "description": "Button under “Couldn’t restore the backup”: back to choosing a backup file. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "c2hybxz9": {
     "message": "Everyone who can sign in to this editor. Each person signs in through {provider}, or with their own e-mail and password, and what they publish carries their name.",
     "description": "Under the People heading, when people sign in through the identity provider or with a password. {provider} is its name (“Acme ID”). \"This editor\" is the hosted app, not the Editor role.",
@@ -3168,6 +3294,13 @@
     "description": "Title of the dialog before the repository's files move to the bucket.",
     "files": [
       "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "c53p14sz": {
+    "message": "Getting ready…",
+    "description": "Under a job's progress bar before the server has said what it is doing.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "c5bjtmwv": {
@@ -3553,6 +3686,13 @@
     "description": "Error under the Address of a new entry when it has other characters. Only the letters a to z are allowed.",
     "files": [
       "src/features/content/collection/slug.ts"
+    ]
+  },
+  "ce8rycpo": {
+    "message": "Restore",
+    "description": "Button that restores the uploaded backup, replacing everything this editor keeps. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "ceexh0xv": {
@@ -3975,6 +4115,13 @@
       "src/features/import/RunStep.tsx"
     ]
   },
+  "con0dfg6": {
+    "message": "People and server",
+    "description": "Name of a hosted editor's page for who can sign in, backups and the server's details: in the sidebar, the account menu, the palette and its heading. Glossary term.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "cpbo5p74": {
     "message": "{count, plural, one {And # more change in Proof} other {And # more changes in Proof}}",
     "description": "Site home: link to Proof under the first five waiting changes, counting the rest. Proof is a glossary term.",
@@ -4038,6 +4185,13 @@
       "src/screens/history/HistoryScreen.tsx"
     ]
   },
+  "cqi98vp2": {
+    "message": "An access token from the code host",
+    "description": "People and server, beside “Reached with”: the repository is reached with an access token made on the code host (GitHub, GitLab…).",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "cqnjcac3": {
     "message": "Install a plugin…",
     "description": "Item in the Plugins screen's Add plugin menu: opens the Install a plugin dialog. Glossary: Install.",
@@ -4071,6 +4225,13 @@
     "description": "Under “This editor doesn’t have that site.” A hosted editor edits exactly one site.",
     "files": [
       "src/app/Frames.tsx"
+    ]
+  },
+  "cr940eu0": {
+    "message": "Sign in",
+    "description": "Button after a backup has been restored: goes to the sign-in screen. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "crfy8n6w": {
@@ -4197,6 +4358,13 @@
     "description": "Toast title when the site kit's set-up couldn't start; the body is the server's reason.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "cvkgegb8": {
+    "message": "Checking…",
+    "description": "The Check again button's label while the repository is checked. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "cvn0zvm7": {
@@ -4365,6 +4533,13 @@
     "description": "Paste the options dialog: replaces the field's options with the lines pasted. {count} is how many.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "cyy8pg8q": {
+    "message": "Couldn’t load first run",
+    "description": "Error title when first run's state couldn't be loaded. First run is a glossary term.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "cyyb65xj": {
@@ -4612,6 +4787,13 @@
       "src/app/ActivityTray.tsx"
     ]
   },
+  "d4x2xlz4": {
+    "message": "The same passphrase again",
+    "description": "Download a backup dialog: label of the field where the passphrase is typed a second time.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "d59hbhil": {
     "message": "Couldn’t find where this text lives. {reason}",
     "description": "Status line under the preview when Galley couldn't look up the file and field clicked text is stored in. {reason} is why, a sentence of its own.",
@@ -4659,6 +4841,13 @@
     "description": "Button beside a row of a list field whose items the site's config doesn't name (tooltip and screen reader name). {number} is the row's place, counted from 1.",
     "files": [
       "src/features/content/fields/ListField.tsx"
+    ]
+  },
+  "d6qtzkyx": {
+    "message": "The repository can be read, but it won’t accept changes from this editor. Allow write access for the key, then check again.",
+    "description": "Result of Check in first run's Connect the site, when this editor's own key can read the repository but not send changes to it.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "d6rqdrtj": {
@@ -4869,6 +5058,20 @@
     "description": "Placeholder of the Translation memory tab's search box. Segments are saved pairs of original and translated text.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dcqx0yra": {
+    "message": "Recorded with each version published from this editor.",
+    "description": "Server page (without accounts): under “Publishing name”.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "dd19w4zu": {
+    "message": "Preview",
+    "description": "People and server, Where it is: the address the site's preview (with unpublished changes) is shown at. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "dd80ri98": {
@@ -5424,6 +5627,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "drqbzfu7": {
+    "message": "Optional. You can add it later in App settings",
+    "description": "Hint under the Anthropic API key field in first run. App settings is a screen.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "drqjlewj": {
     "message": "Ruled",
     "description": "Themes screen, an Assistant choice: its fields have a pencil-colored edge. Short.",
@@ -5718,6 +5928,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "dxje0w9t": {
+    "message": "Assistant",
+    "description": "First run's A few details: heading of the part for the assistant's key. The assistant is the AI you chat with in the editor.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "dxlrzlze": {
     "message": "Image generator",
     "description": "Chip on a plugin's card in the Plugins screen's Directory: what it adds (makes images from a description). Keep it short.",
@@ -5779,6 +5996,13 @@
     "description": "Add many: screen reader words for the arrow between an old address and its new one.",
     "files": [
       "src/features/redirects/AddManyDialog.tsx"
+    ]
+  },
+  "dz86jiqu": {
+    "message": "Repository: <mono>not set yet</mono>",
+    "description": "First run, when the server is to set the repository but hasn't yet. The words between <mono> and </mono> show in code type, where an address would be.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "dzbpahr5": {
@@ -5851,6 +6075,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "e101occz": {
+    "message": "Look",
+    "description": "First run, Start from a starter: label of the menu of the starter's looks (visual designs). Glossary term. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "e12rf2fq": {
     "message": "Uploading {name} — {percent, number}% of {size}",
     "description": "While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).",
@@ -5884,6 +6115,13 @@
     "description": "Brand screen: where a value came from, the files someone added (guidelines, logos), when it isn't known which. Lower case.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "e1x8qafj": {
+    "message": "Not connected yet",
+    "description": "People and server, beside “Reached with”: no repository is connected yet.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "e2161wb2": {
@@ -6052,6 +6290,13 @@
     "description": "Tooltip of the disabled Publish button in the top bar when no change is waiting.",
     "files": [
       "src/app/TopBar.tsx"
+    ]
+  },
+  "e674cepd": {
+    "message": "Open the key settings",
+    "description": "Button that opens the code host's page for adding a key to the repository, when the code host's name isn't known. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "e6f5spg1": {
@@ -6318,6 +6563,13 @@
     "description": "Screen reader name of one image the generator made. {number} is its place in the row; {width} and {height} are its size in pixels.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "ee3koxtn": {
+    "message": "What is stored where",
+    "description": "Screen reader caption of the table in People and server's What is stored where section.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "ee5adfjl": {
@@ -7062,11 +7314,25 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "et0q8z8v": {
+    "message": "Changed {when}.",
+    "description": "Server page, under Password: when the shared password was last changed. {when} is how long ago (“3 min ago”, “yesterday”).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "etbgkva1": {
     "message": "OK",
     "description": "Button that closes the dialog about a file that can't be imported. Short.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "etbw21g6": {
+    "message": "Check again",
+    "description": "Button in first run that asks the server again whether the repository it set is connected. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "ethwm61l": {
@@ -7165,6 +7431,13 @@
     "description": "Button above a page's fields that opens the dialog to translate this page into the site's other content languages with AI.",
     "files": [
       "src/features/i18n/EditorLocaleBar.tsx"
+    ]
+  },
+  "evonplb3": {
+    "message": "Changed {when}.",
+    "description": "Server page, under Password: when the shared password was last changed. {when} is a date and time (“12 Mar, 14:05”).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "evoz97iv": {
@@ -7524,6 +7797,13 @@
       "src/features/seo/BatchDialog.tsx"
     ]
   },
+  "f3ltjczm": {
+    "message": "Download a backup…",
+    "description": "Button in People and server that opens the Download a backup dialog.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "f3y0o8o3": {
     "message": "{kind, select, section {Move section up} other {Move {one} up}}",
     "description": "Button on a section or list item's card (tooltip and screen reader name). {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case. Short.",
@@ -7592,6 +7872,13 @@
     "description": "Form settings, Spam protection: placeholder of the Turnstile secret key box once one is saved.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "f58z4f74": {
+    "message": "Finishing…",
+    "description": "The Finish button's label while first run finishes. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "f5c9n4ek": {
@@ -7732,6 +8019,13 @@
     "description": "Confirm button that signs you out of every browser. Keep it short.",
     "files": [
       "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "f9baqapo": {
+    "message": "The repository didn’t accept the access token. Check the address, and that the token can read and write this repository.",
+    "description": "Result of Check in first run's Connect the site, when the repository refused the access token (a key made on the code host).",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "f9bv58ny": {
@@ -7886,6 +8180,13 @@
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "fc4m1i6a": {
+    "message": "{site} is connected. From now on, sign in with your e-mail and password. Invite the people who work on the site from People and server, in the menu under your name.",
+    "description": "Under “The editor is ready.” at the end of first run. {site} is the site's name. People and server is the name of a page (glossary term).",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "fcbp8r20": {
@@ -8075,6 +8376,13 @@
     "description": "Button beside \"# new files to read\" on the Brand screen: read them for the brand. {count} is how many. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fg0rgrwk": {
+    "message": "On your code host, open the repository’s settings and find its keys.",
+    "description": "Step 1 of adding this editor's key to the repository, when its key page isn't known.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "fg3oxxcg": {
@@ -8847,6 +9155,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "fxc11lm8": {
+    "message": "Making…",
+    "description": "The Make a new key button's label while the key is made. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "fxesepai": {
     "message": "{key} opens the editor with your request · nothing changes until an editor or owner publishes",
     "description": "Small print under the ask box on Site home, for a Contributor (who may not publish). {key} is the Enter key, shown as a key cap. Editor and owner are roles.",
@@ -9184,6 +9499,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "g5mt3wkr": {
+    "message": "Open the site",
+    "description": "Button at the end of first run that opens the connected site in the editor.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "g5wpneut": {
     "message": "Go to a page",
     "description": "Forms, After sending: a kind of step that runs once a form is sent, in the Add a step menu and as the step's name. Short.",
@@ -9247,6 +9569,13 @@
       "src/features/forms/inspector/ConditionEditor.tsx"
     ]
   },
+  "g87clpp7": {
+    "message": "Opening…",
+    "description": "The Open the site button's label while the site opens. Short.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "g87xw1pr": {
     "message": "Show the form",
     "description": "Button in the Arrange panel when the page can't be arranged: shows the page's form beside the preview. Short.",
@@ -9259,6 +9588,13 @@
     "description": "Column heading in People's table: when each person last signed in. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "g8gskkiw": {
+    "message": "Create an account instead",
+    "description": "Button in first run's Restore from a backup: back to making the owner's account.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "g8hdduc5": {
@@ -9464,6 +9800,20 @@
       "src/features/themes/model.ts"
     ]
   },
+  "gdpk9y01": {
+    "message": "Connect",
+    "description": "Button in first run's Connect the site: connects the repository and copies the site. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
+  "ge79jxgi": {
+    "message": "Password changed",
+    "description": "Toast title after the editor's shared password was changed (Server page, without accounts).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "geb0pjwh": {
     "message": "Making images",
     "description": "The image generator's Make images button while the images are made. Short.",
@@ -9518,6 +9868,13 @@
     "description": "Button that opens a box to paste the value of a plugin's secret setting that has none. Keep it short.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "ggawcmvd": {
+    "message": "The editor is ready.",
+    "description": "Heading of first run's last screen, once everything is set up.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "ggddxykw": {
@@ -9961,6 +10318,13 @@
       "src/ui/diff/ProofText.tsx"
     ]
   },
+  "goc0ethh": {
+    "message": "Repository: <mono>{repository}</mono>",
+    "description": "First run, when the server set the repository: its address. {repository} is the address, shown in code type between <mono> and </mono>.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "godlb55r": {
     "message": "Don’t sign in",
     "description": "Button in Bring your WordPress site that hides the user name and application password fields.",
@@ -10066,6 +10430,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "gr0wd5ag": {
+    "message": "The repository hasn’t accepted this editor’s key yet. Add it with write access, then check again — nothing else needs doing here.",
+    "description": "Under “Waiting for the key.” in first run. Check again is the button below.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "gr3ojowe": {
     "message": "Putting back",
     "description": "The Put back button on one change on Proof while it works. Short.",
@@ -10092,6 +10463,13 @@
     "description": "Theme menu item on a hosted editor: make this theme the one people see until they choose their own.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "gregp763": {
+    "message": "Not carried",
+    "description": "Badge in the In a backup column: a backup leaves this out. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "grfvtxr5": {
@@ -10255,6 +10633,13 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
+  "gvity4vt": {
+    "message": "Last backup downloaded {when}.",
+    "description": "People and server, Backup: when a backup was last downloaded. {when} is how long ago (“3 min ago”, “yesterday”).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "gw4cgpuq": {
     "message": "Drop <code>{localeHead}</code> into your layout <code>{head}</code> for automatic <code>{hreflang}</code> links (including <code>{xDefault}</code>) and <code>{languageSelector}</code> into your header or footer. Both read <code>{manifest}</code> so translated slugs link directly to their counterparts.",
     "description": "Under the “Language selector & hreflang tags” heading. Each <code> shows code, kept as it is: {localeHead} and {languageSelector} are components to add to the site, {head} is the page's head element, {hreflang} and {xDefault} are link attributes, {manifest} is a file name.",
@@ -10358,6 +10743,13 @@
     "description": "Button in the video generator that shows the pictures to start from.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "gyp1qbj8": {
+    "message": "Site",
+    "description": "First run's step list, step 2: connecting the site's repository. Short.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "gytgnrgy": {
@@ -10505,6 +10897,13 @@
     "description": "Inbox: a choice of which submissions show: every one not in Spam. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "h1dc2acv": {
+    "message": "Email",
+    "description": "First run's A few details: label of the publishing name's e-mail field.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "h1rikrhf": {
@@ -10701,6 +11100,13 @@
     "description": "App settings › You: field for the name versions are published under.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "h69p6bu4": {
+    "message": "An access token from your code host",
+    "description": "Choice in first run: the editor reaches the repository with an access token (a key) made on the code host.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "h6d346cs": {
@@ -10948,6 +11354,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "hcbigtcu": {
+    "message": "The repository answered. It will accept changes from this editor.",
+    "description": "Result of Check in first run's Connect the site, when the repository answered and will take changes from this editor.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "hcgv9cw0": {
     "message": "{reason} Your changes are still here, waiting.",
     "description": "In the Publish dialog under “Couldn’t send for review.”. {reason} is why, in the server's own words.",
@@ -10969,11 +11382,25 @@
       "src/features/forms/after/MessageEditor.tsx"
     ]
   },
+  "hcq8tqrp": {
+    "message": "The two passphrases don’t match. Type the same one twice.",
+    "description": "Error in the Download a backup dialog when the passphrase (which seals the backup file; not the sign-in password) was typed differently the second time.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "hcw5p1a5": {
     "message": "Show the folder",
     "description": "Item in a site's menu on the Sites screen, on Linux: shows the site's folder in the file manager.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "hd00l2rq": {
+    "message": "Create account",
+    "description": "Button that makes the first owner's account in first run. Short.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "hd15bic1": {
@@ -11396,6 +11823,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "hn3gr0jp": {
+    "message": "Enter the email to publish under.",
+    "description": "Error under Email in first run's A few details, when it is empty: the e-mail versions are published under.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "hn6xft2k": {
     "message": "This script runs code written into the site. An editor or owner can change it.",
     "description": "In an open custom script with code, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
@@ -11627,6 +12061,13 @@
       "src/features/seo/useVisibility.ts"
     ]
   },
+  "htaob64f": {
+    "message": "Backup downloaded",
+    "description": "Toast title after the backup file was downloaded.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "htk8r8bx": {
     "message": "Keep pictures in Cloudflare Images",
     "description": "Title of the media storage dialog's form for Cloudflare Images (a product name).",
@@ -11856,6 +12297,13 @@
     "description": "Brand screen heading over questions reading the brand left open; all must be answered before saving it. {count} is how many are open.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "hzquondr": {
+    "message": "Password",
+    "description": "Server page (without accounts): heading of the section for the editor's one shared password.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "hzr892tc": {
@@ -12110,6 +12558,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "i52wkhsi": {
+    "message": "The two passwords don’t match. Type the same one twice.",
+    "description": "Error under a new password typed twice, when the two differ.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "i56uetu1": {
     "message": "Publishing author",
     "description": "Site settings › Connections: the name and e-mail this site's versions are published under, as a list row. Keep it short.",
@@ -12243,6 +12698,13 @@
       "src/features/inbox/ReachNote.tsx"
     ]
   },
+  "i7p92462": {
+    "message": "The repository didn’t answer this editor’s key. Add the key to the repository with write access, then check again.",
+    "description": "Result of Check in first run's Connect the site, when the repository refused this editor's own key (an SSH key the editor made).",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "i7ri1pto": {
     "message": "Add {item}",
     "description": "Button under a list field that adds an item. {item} is what the site calls one item, in lower case, such as “question”. Short.",
@@ -12283,6 +12745,13 @@
     "description": "Heading in a plugin's details, over the list of what it adds. Galley is the app's name.",
     "files": [
       "src/features/plugins/PluginDrawer.tsx"
+    ]
+  },
+  "i8p0iweh": {
+    "message": "Sign out everywhere",
+    "description": "Server page (without accounts): heading of the section that signs every browser out.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "i92banjw": {
@@ -12591,6 +13060,13 @@
     "description": "Button on the Online screen that puts the newest published version on the live site. Short.",
     "files": [
       "src/features/deploy/Online.tsx"
+    ]
+  },
+  "if2zl3y3": {
+    "message": "Where it is",
+    "description": "People and server: heading of the section with the editor's addresses, version and when it was set up.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "if8fept6": {
@@ -13104,11 +13580,25 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "iqk2c80q": {
+    "message": "Checking…",
+    "description": "The Check button's label while the repository is checked. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "ir2xxvk7": {
     "message": "{place, select, server {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this server — its files and its keys. Add only plugins you trust, as you would any program.} other {<strong>A plugin is code that runs inside this app</strong> with the same access the app has on this computer — its files and its keys. Add only plugins you trust, as you would any program.}}",
     "description": "About plugins, on the Plugins screen and in the Install a plugin dialog. <strong> is in bold. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
     "files": [
       "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "irc3z4i3": {
+    "message": "Where the site comes from",
+    "description": "Screen reader name of the first choice in Connect the site: an existing site, or a starter.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "irfkudwl": {
@@ -13151,6 +13641,13 @@
     "description": "Form builder palette: what the “Long text” tile adds, shown on hover and read by screen readers.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "ite4a239": {
+    "message": "Publishing name",
+    "description": "First run's A few details: heading of the part for the name and e-mail versions are published under.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "itelctxv": {
@@ -13860,6 +14357,13 @@
       "src/features/content/fields/ListField.tsx"
     ]
   },
+  "jd1nv33n": {
+    "message": "Make a new key?",
+    "description": "Title of the dialog that confirms making a new key for the repository.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "jd8r8qj0": {
     "message": "Tracking fields",
     "description": "Form builder: screen reader label of the popover that adds tracking fields.",
@@ -13872,6 +14376,20 @@
     "description": "Column heading of the Glossary table: how the term is translated.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "jdkp9o8r": {
+    "message": "Sign out everywhere?",
+    "description": "Title of the dialog that confirms signing every browser out.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "jdpoy5nl": {
+    "message": "Sign out everywhere…",
+    "description": "Button on the Server page that asks to sign every browser out.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "jdqtzuzp": {
@@ -14007,6 +14525,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "jfstandz": {
+    "message": "That doesn’t look like a repository address. It should look like git@github.com:you/site.git or https://github.com/you/site.",
+    "description": "Error in first run's Connect the site form when the Repository address can't be one. git@github.com:you/site.git and https://github.com/you/site are sample addresses: keep them as they are.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "jg02hyxk": {
     "message": "Paste the {host} access key to continue.",
     "description": "Under the access key field when Connect is pressed with it empty. {host} is Cloudflare or Vercel.",
@@ -14117,6 +14642,13 @@
     "description": "Toast body after adding a section that borrowed values so it can draw, from several places. {label} is the section type's name from the site's config, such as “Film”; {parts} lists what each place gave (“the video from the “Home” page and the poster from the site’s own example”).",
     "files": [
       "src/features/content/form/scaffold.ts"
+    ]
+  },
+  "jj58ic52": {
+    "message": "{name} · {size} uploaded",
+    "description": "After a backup file has been uploaded for restoring. {name} is the file's name; {size} its size (“2.4 MB”).",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "jjr0d59y": {
@@ -14273,6 +14805,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "jne23hem": {
+    "message": "Couldn’t show the key",
+    "description": "Error title in first run when this editor's key couldn't be shown.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "jnhvjbiy": {
     "message": "Translated",
     "description": "Option of the Languages screen's status filter: pages whose translation is up to date.",
@@ -14285,6 +14824,13 @@
     "description": "Heading in People over the button that signs everyone out.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "jnkb8j4w": {
+    "message": "Create your account.",
+    "description": "Heading of first run's first step, where the first owner makes their account.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "jnn72bb6": {
@@ -14334,6 +14880,13 @@
     "description": "App settings › Usage: under the table of use per model. Read and Written are its column headings; a token is the unit AI services count text in.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "jounrqre": {
+    "message": "Add a key this editor made to the repository. It opens that one repository and nothing else.",
+    "description": "Under the choice “This editor’s own key”.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "joxbp098": {
@@ -14425,6 +14978,13 @@
     "description": "Item in a site's menu on the Sites screen: keeps the site at the top of the list. Pin is a glossary term.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "jqkojehc": {
+    "message": "The repository answered. Whether it accepts changes shows the first time you publish.",
+    "description": "Result of Check in first run's Connect the site, when the repository answered but whether it takes changes can't be known until the first publish.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "jqm2cjcg": {
@@ -14763,6 +15323,13 @@
       "src/app/CommandPalette.tsx"
     ]
   },
+  "jy5llwtf": {
+    "message": "Check again",
+    "description": "Button in first run's Waiting for the key: checks the repository again, and connects it if the key now works. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "jy72mq31": {
     "message": "Choose <strong>{option}</strong> and press <strong>{button}</strong>.",
     "description": "Step 2 of how to export a WordPress site. {option} is WordPress's “All content” and {button} its “Download Export File”, each as WordPress shows them in your language; <strong> is bold.",
@@ -14894,6 +15461,13 @@
     "description": "Search & AI's rankings table before search data was fetched.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "k1mvtnks": {
+    "message": "A complete sample site, sent to an empty repository as its first version.",
+    "description": "Under the choice “Start from a starter”.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "k1u1m5um": {
@@ -15120,6 +15694,13 @@
       "src/features/forms/destinations/ImportFields.tsx"
     ]
   },
+  "k7enj49n": {
+    "message": "Check the address and how the editor reaches the repository, then try again.",
+    "description": "First run, under Couldn't connect the site.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "k7tfp926": {
     "message": "Paper",
     "description": "Name of a theme color on the Themes screen: the ground this app's screens sit on. Theme color names are labels (Glossary: Themes). Short.",
@@ -15146,6 +15727,13 @@
     "description": "The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”); {low} may be “under $0.01”.",
     "files": [
       "src/features/import/logic.ts"
+    ]
+  },
+  "k8201m5m": {
+    "message": "You’re this editor’s first owner. You sign in with this e-mail and password, and what you publish carries this name. Make the password long: at least {count, plural, one {# character} other {# characters}}. A password manager can make one for you.",
+    "description": "Under “Create your account.” in first run. Owner is a role. {count} is the fewest characters a password may have (12).",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "k82ws5om": {
@@ -15246,6 +15834,13 @@
       "src/features/brand/Start.tsx"
     ]
   },
+  "k9msy42s": {
+    "message": "The key the repository has now stops working at once: until you add the new one, with write access, publishing can’t reach the repository. Your changes stay safe here meanwhile.",
+    "description": "Text of the dialog that confirms making a new key for the repository.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "k9q4yi40": {
     "message": "A key is saved, ending in {hint}.",
     "description": "In the access key step, when a key for the host is already saved. {hint} is the key's last four characters.",
@@ -15302,6 +15897,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "kai09v13": {
+    "message": "This editor’s own key",
+    "description": "Choice in first run: the editor reaches the repository with an SSH key it made itself.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "kamema4e": {
     "message": "Competitors",
     "description": "Tab on Search & AI comparing the site with competitors' sites. Keep it short.",
@@ -15335,6 +15937,13 @@
     "description": "Site home, in Set up, on a new site: title of the step that brings over an old WordPress site's content.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "kb4qltph": {
+    "message": "Password",
+    "description": "First run, Create your account: label of the password field.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "kb9v8l8j": {
@@ -15561,6 +16170,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "kgamsu89": {
+    "message": "Passphrase",
+    "description": "Label of the field for the passphrase a backup was sealed with, when restoring it. Not the sign-in password.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "kgayvre6": {
     "message": "{source}: {count, plural, one {# isn’t} other {# aren’t}} in the list yet.",
     "description": "Redirects: above the list, when the WordPress import brought redirects not added yet. {source} names that list (“The WordPress import's redirects”); {count} is how many aren't in the list.",
@@ -15608,6 +16224,13 @@
     "description": "Inbox: button that moves the selected submissions to Spam. Short.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "kio8lf7x": {
+    "message": "Backup",
+    "description": "People and server: heading of the section for downloading and restoring backups.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "kj7hhvb0": {
@@ -15981,6 +16604,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "kqxzse42": {
+    "message": "Last backup downloaded {when}.",
+    "description": "People and server, Backup: when a backup was last downloaded. {when} is a date and time (“12 Mar, 14:05”).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "kqzgae4t": {
     "message": "Saving…",
     "description": "The Save URL settings button while it saves.",
@@ -16028,6 +16658,13 @@
     "description": "New form dialog: under Form id.",
     "files": [
       "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
+  "ks5zl2s1": {
+    "message": "Sign in",
+    "description": "Button under “Open the setup link to begin.” that goes to the sign-in screen. Short.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "ks9mjdnn": {
@@ -16252,6 +16889,13 @@
     "description": "Button in Add sites from a folder: closes it without adding anything. Keep it short.",
     "files": [
       "src/features/sites/AddFromFolderDialog.tsx"
+    ]
+  },
+  "kx0hjuvg": {
+    "message": "Use at least {count, plural, one {# character} other {# characters}}.",
+    "description": "Error in the Download a backup dialog when the passphrase (which seals the backup file; not the sign-in password) is too short. {count} is the fewest characters allowed (12).",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "kx4ykffi": {
@@ -16597,6 +17241,13 @@
       "src/features/accounts/AccountScreen.tsx"
     ]
   },
+  "l5ceafuc": {
+    "message": "The repository couldn’t be copied to this editor.",
+    "description": "Under “Couldn’t connect the site.” when the server didn't say why.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "l5dp2sn2": {
     "message": "{count, plural, other {must fix}}",
     "description": "Screen reader text after a number on a badge in the editor's Search & AI panel: how many findings must be fixed (“2 must fix”).",
@@ -16653,11 +17304,25 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "l67ympiu": {
+    "message": "Couldn’t load the install’s details",
+    "description": "Error title on People and server when its details couldn't be loaded.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "l6spjk1e": {
     "message": "The preview isn’t answering.",
     "description": "Heading in the Arrange panel while the site's preview doesn't answer.",
     "files": [
       "src/features/builder/declined.ts"
+    ]
+  },
+  "l6uet44x": {
+    "message": "Copy key",
+    "description": "Button under this editor's public key: copies it. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "l6zuyipw": {
@@ -16784,6 +17449,13 @@
     "description": "Confirm button of the dialog before a move of the site's files. Short.",
     "files": [
       "src/features/media/storage/MoveFiles.tsx"
+    ]
+  },
+  "laeec0ik": {
+    "message": "Sign in with your e-mail and password on the editor the backup came from.",
+    "description": "Under “The backup is back in place.” on an editor with accounts: everyone was signed out, and the accounts are the backup's.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "lapqgsbl": {
@@ -16926,6 +17598,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "ld2ugceo": {
+    "message": "Backup file",
+    "description": "Label of the file field for the backup to restore.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "ld418k8h": {
     "message": "{origin, select, builtin {Comes with the app} computer {Added on this computer} server {Added on this server} other {Named by this site}}",
     "description": "Where a plugin came from: a group heading on the Plugins screen, and the line under a plugin's name in its details. builtin: part of the app; computer and server: added with a command where the app runs; other: listed in the site's own settings file.",
@@ -17001,6 +17680,13 @@
     "description": "Field settings of an Email field, Checks: under the Work email only switch. gmail.com and outlook.com are mailbox domains; keep them as they are.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "ledzefs4": {
+    "message": "Version",
+    "description": "People and server, Where it is: the version of this app the server runs. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "lehzd9zj": {
@@ -17190,6 +17876,13 @@
     "description": "Button in the Publish dialog that leaves scheduling and goes back to publishing now. Short.",
     "files": [
       "src/features/proof/PublishDialog.tsx"
+    ]
+  },
+  "lixf2uhm": {
+    "message": "Open {host}’s key settings",
+    "description": "Button that opens the code host's page for adding a key to the repository. {host} is GitHub, GitLab or Bitbucket. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "lj15pi4m": {
@@ -17458,6 +18151,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "lpftt4bl": {
+    "message": "Site name",
+    "description": "First run, Start from a starter: label of the field for the new site's name.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "lpi20wei": {
     "message": "{value, plural, other {# bytes}}, flagged past {limit, number}.",
     "description": "Search & AI, in a finding's evidence: a file size in bytes. {value} is the measured size; {limit} is the size past which it is flagged.",
@@ -17526,6 +18226,13 @@
     "description": "Screen reader name of the Add a language dialog's menu: which way the language's text runs.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "lr6g1y7p": {
+    "message": "Details",
+    "description": "First run's step list, step 3: the publishing name, live address and the assistant's key. Short.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "lrdw7vsk": {
@@ -17752,6 +18459,20 @@
       "src/features/forms/destinations/DestinationCard.tsx"
     ]
   },
+  "lwx6omlo": {
+    "message": "Connect the site.",
+    "description": "Heading of first run's second step: connecting the site's repository.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
+  "lx0xypbn": {
+    "message": "Signing out…",
+    "description": "The Sign out everywhere button's label while it signs out. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "lx5i3rgg": {
     "message": "Bring it up to date",
     "description": "Redirects: button that rewrites the host's redirect file from the list.",
@@ -17780,6 +18501,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "lxha6rqr": {
+    "message": "A key is set",
+    "description": "First run's A few details, when whoever runs the server set the assistant's key. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "lxl7s8b7": {
     "message": "Web address",
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a field for a website's address (URL). Short.",
@@ -17799,6 +18527,13 @@
     "description": "Add a script dialog, custom script: write the script's code into the page. Short (a segmented control).",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "lyau3ugu": {
+    "message": "Set by whoever runs the server, so it can’t be changed here.",
+    "description": "First run's A few details: under a value set on the server.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "lyocp8mb": {
@@ -17983,6 +18718,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "m1p9tbi8": {
+    "message": "The site is connected. From now on, sign in with your e-mail and password. Invite the people who work on the site from People and server, in the menu under your name.",
+    "description": "Under “The editor is ready.” at the end of first run, when the site has no name. People and server is the name of a page (glossary term).",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "m1r59how": {
     "message": "Copy the address",
     "description": "Screen reader name of the Copy button on an upload in the Online screen's history.",
@@ -18037,6 +18779,13 @@
     "description": "Heading over a run of changed lines of a file's code: the first and last line numbers.",
     "files": [
       "src/ui/diff/SourceDiff.tsx"
+    ]
+  },
+  "m30p95ig": {
+    "message": "An empty repository — make one on your code host first, with nothing in it",
+    "description": "Hint under Repository address when starting from a starter, which needs an empty repository.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "m32wb00o": {
@@ -18312,6 +19061,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "maogs7n8": {
+    "message": "Changing…",
+    "description": "The Change password button's label while it saves. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "mapeibpw": {
     "message": "The undo is recorded {place, select, hosted {in this editor} other {on this computer}} but didn’t reach the shared copy. {reason}",
     "description": "Toast body under “Undone here, not live yet”. {place} is hosted when this editor runs on a server, other on a person's own computer. The shared copy is the site's code host. {reason} is why it didn't get there, in the server's own words.",
@@ -18550,6 +19306,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "mfg0k057": {
+    "message": "Couldn’t connect the site.",
+    "description": "Heading of first run when connecting the site failed.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "mfi9r76a": {
     "message": "Open on the site",
     "description": "Item in an entry's menu in a collection's list: open its page on the site in a new tab. Short.",
@@ -18597,6 +19360,13 @@
     "description": "Tooltip of the + button in the chat panel's head that starts a new conversation.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "mg6cu4kw": {
+    "message": "Name",
+    "description": "First run's A few details: label of the publishing name's name field.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "mgacql0c": {
@@ -18781,6 +19551,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "mlevlxzg": {
+    "message": "Restore from a backup.",
+    "description": "Heading of first run's screen for starting the editor from a backup file.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "mlk7dm0o": {
     "message": "A file to download, like a guide or a price list",
     "description": "Forms, After sending: under “Offer a download” in the Add a step menu.",
@@ -18842,6 +19619,13 @@
     "description": "Fold-out over a page that couldn't be drawn, holding the framework's own error line.",
     "files": [
       "src/features/preview/PreviewStates.tsx"
+    ]
+  },
+  "mn904ytk": {
+    "message": "Folder inside the repository",
+    "description": "First run, Connect the site: label of the field for the folder in the repository that holds the site.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "mn9478ek": {
@@ -19073,6 +19857,13 @@
     "description": "App settings › Images: menu of the chosen service's image models. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "msihzdr9": {
+    "message": "Not given",
+    "description": "First run's A few details, when whoever runs the server set no publishing name. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "msjawq8v": {
@@ -19355,6 +20146,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "mxl0mhai": {
+    "message": "Stay signed in",
+    "description": "Button in the Sign out everywhere? dialog that closes it. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "mxo1oqg2": {
     "message": "Stop the import",
     "description": "Button that stops a running WordPress import; what already arrived is kept.",
@@ -19383,6 +20181,20 @@
       "src/features/accounts/ForgotPassword.tsx"
     ]
   },
+  "mytqbzm1": {
+    "message": "Not now",
+    "description": "Button that closes the Restore from a backup dialog. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "mz5f5sov": {
+    "message": "The key’s fingerprint, as code hosts list it",
+    "description": "Tooltip on the key's fingerprint, the short code under the public key that names it.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "mz5qxkz2": {
     "message": "Search data",
     "description": "App settings › Search data: name of the search data key, over its row. Search data is a glossary term.",
@@ -19395,6 +20207,13 @@
     "description": "Small heading over the chips in the Create a plugin with AI dialog that fill in an idea.",
     "files": [
       "src/features/plugins/CreatePluginDialog.tsx"
+    ]
+  },
+  "mzhdjaoa": {
+    "message": "Tick <strong>Allow write access</strong>, then save. Without it the editor can read the site but can’t publish.",
+    "description": "Step 3 of adding this editor's key to the repository. The text between <strong> and </strong> is the name of a checkbox on the code host's page: write it as the code host shows it (GitHub's pages are English).",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "mziax8ew": {
@@ -19537,6 +20356,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "n2xlyx4i": {
+    "message": "Steps",
+    "description": "Screen reader name of first run's numbered list of steps.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "n2yiuf64": {
     "message": "Send again",
     "description": "Inbox, Sent on: button that sends the submission to a destination that already got it, once more. Short.",
@@ -19549,6 +20375,13 @@
     "description": "Under “Name it” for a made video. .mp4 is the file type: keep it as it is.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "n30kepkq": {
+    "message": "Choose another file",
+    "description": "Button beside Restore, when a backup file has been uploaded: back to choosing the file.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "n30ugiac": {
@@ -19740,6 +20573,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "n7zj1nyq": {
+    "message": "Repository: <mono>{repository}</mono> · the site is its folder <mono>{folder}</mono>",
+    "description": "First run, Waiting for the key: the repository being connected, and the folder in it that holds the site. {repository} is its address and {folder} the folder's path, each shown in code type between <mono> and </mono>.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "n85csizw": {
     "message": "not answering yet",
     "description": "After one of the person's own domains on the Online screen (“www.example.com · not answering yet”): it doesn't show the site yet.",
@@ -19908,6 +20748,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "nc8od03e": {
+    "message": "Make a new key",
+    "description": "Button in the Make a new key? dialog that makes it. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "nclf2v26": {
     "message": "Tag managers",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue (Google Tag Manager and the like). Also searched.",
@@ -20013,6 +20860,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "nfawvg15": {
+    "message": "Couldn’t make a new key",
+    "description": "Error title in the Make a new key? dialog when the key couldn't be made.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "nflc1pwp": {
     "message": "{size} MB",
     "description": "A file's size in megabytes, on the Brand screen. {size} is a number such as 1.6 or 60. Write the unit as your language shortens it.",
@@ -20062,6 +20916,13 @@
       "src/features/scripts/AddScriptDialog.tsx"
     ]
   },
+  "nhdf0tw1": {
+    "message": "Server",
+    "description": "Name of the same page (People and server) on a hosted editor without accounts, where it has no people: in the sidebar, the palette and its heading. Short.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "nhidclzz": {
     "message": "This can’t be read yet — check the brackets, quotes and commas. It isn’t saved until it can.",
     "description": "Under a field edited as JSON text while what is typed isn't valid JSON.",
@@ -20074,6 +20935,13 @@
     "description": "Capture settings dialog: button that copies the new key. Short.",
     "files": [
       "src/features/inbox/CaptureSettingsDialog.tsx"
+    ]
+  },
+  "nhp5bbsk": {
+    "message": "Uploading the backup…",
+    "description": "While the chosen backup file uploads.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "ni2oxhmj": {
@@ -20116,6 +20984,13 @@
     "description": "In an open script, when its kind isn't one the catalogue knows (a plugin's that is off, or a typo).",
     "files": [
       "src/features/scripts/ScriptDetail.tsx"
+    ]
+  },
+  "nivosbc5": {
+    "message": "Optional",
+    "description": "Hint under the live address field in first run: it may be left empty. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "nj2al0ug": {
@@ -20398,6 +21273,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "ns7nk7qp": {
+    "message": "Sign in with the password of the editor the backup came from.",
+    "description": "Under “The backup is back in place.” on an editor with one shared password (no accounts): the password is the backup's.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "ns9892sx": {
     "message": "Content",
     "description": "Heading over the screens in the sidebar's Content group, in the role dialog's checklist. Same word as the sidebar's label.",
@@ -20559,6 +21441,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "nwp6ca5k": {
+    "message": "Connecting…",
+    "description": "The Check again button's label while the site connects. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "nws2lbsl": {
     "message": "Sign in with {provider}",
     "description": "Button that signs in through the organization's sign-in service. {provider} is its name, such as Okta or Google.",
@@ -20587,6 +21476,13 @@
       "src/features/proof/ChangeDetail.tsx"
     ]
   },
+  "nx8i6pc8": {
+    "message": "For safety, this editor is set up only from the link it printed when it started — whoever runs the server finds it in the editor’s log. Open that link in this browser. If the owner’s account has been made already, sign in to carry on.",
+    "description": "Under “Open the setup link to begin.”. The log is the editor's output on the server. Owner is a role.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "nxbyx6fb": {
     "message": "Assistant",
     "description": "Site settings › Connections: the name of the key the assistant uses, as a list row and a choice in the For this site menu. Keep it short.",
@@ -20606,6 +21502,20 @@
     "description": "Redirects: screen reader name of the table's first column, which marks a redirect's problems.",
     "files": [
       "src/features/redirects/RedirectTable.tsx"
+    ]
+  },
+  "nxlmq2ov": {
+    "message": "Live address",
+    "description": "Screen reader name of the live address field in first run (the heading above shows it).",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
+  "nxow7gpu": {
+    "message": "No key",
+    "description": "First run's A few details, when whoever runs the server set no key for the assistant. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "nxqbv7r1": {
@@ -20881,6 +21791,13 @@
       "src/features/forms/test/TestRun.tsx"
     ]
   },
+  "o3fsdr0g": {
+    "message": "E-mail",
+    "description": "First run, Create your account: label of the e-mail field (what the owner signs in with).",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "o3gxcuvc": {
     "message": "A page address per line. * stands for one part of the address (/blog/*), ** for any number (/docs/**).",
     "description": "Hint under the list of page address patterns of a script. * and ** are typed as they are; /blog/* and /docs/** are samples.",
@@ -20937,6 +21854,13 @@
       "src/app/Frames.tsx"
     ]
   },
+  "o53t2gad": {
+    "message": "the top of the repository",
+    "description": "Placeholder of Folder inside the repository: left empty, the site is at the repository's top level.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "o5e0qj9i": {
     "message": "Yours alone: everyone who uses this editor chooses their own. A site’s content keeps its own languages.",
     "description": "Hint under the Language setting in Your account on a hosted install.",
@@ -20958,6 +21882,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "o5oop6m3": {
+    "message": "Starting…",
+    "description": "The Restore button's label while the restore starts. Short.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "o5urtnrk": {
     "message": "Keep content mode",
     "description": "Cancel button of the Build mode dialog.",
@@ -20977,6 +21908,13 @@
     "description": "Field settings, Checks: label of the box for a regular expression of one's own.",
     "files": [
       "src/features/forms/inspector/ValidationEditor.tsx"
+    ]
+  },
+  "o6atpk8z": {
+    "message": "How the editor reaches it",
+    "description": "Label over the two ways the editor can reach the repository, in first run.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "o6dl77g2": {
@@ -21042,6 +21980,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "o891kk81": {
+    "message": "Check",
+    "description": "Button in first run's Connect the site: checks the editor can reach the repository, without connecting it. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "o8lsrw73": {
     "message": "Left out",
     "description": "Add many: a tally over a number: lines that won't be added. Short.",
@@ -21103,6 +22048,13 @@
     "description": "Screen reader label of the spinner while a storage connection is checked.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "o9ybnxyl": {
+    "message": "Technical details",
+    "description": "Disclosure under an error with the raw output, for developers. Glossary term.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "oa19oalr": {
@@ -21180,6 +22132,13 @@
     "description": "Field label in the editor's Search & AI panel: the page's title.",
     "files": [
       "src/features/seo/EntryPanel.tsx"
+    ]
+  },
+  "ob5ecmvl": {
+    "message": "New key made",
+    "description": "Toast title after a new key for the repository was made.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "ob5eksqu": {
@@ -21518,6 +22477,13 @@
       "src/features/accounts/People.tsx"
     ]
   },
+  "oiv9km0d": {
+    "message": "Sign out everywhere",
+    "description": "Button in the Sign out everywhere? dialog that does it. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "oj8r4146": {
     "message": "Following these rules is up to each crawler: reputable ones say they do.",
     "description": "Under the AI crawlers heading on Search & AI.",
@@ -21595,6 +22561,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "ol0ada5t": {
+    "message": "Not set yet.",
+    "description": "Server page, under Publishing name, when none is set.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "ol6qm7ye": {
     "message": "Finished.",
     "description": "Line under a job in the activity tray once it finished, when the job reports nothing more.",
@@ -21649,6 +22622,13 @@
     "description": "Scripts, What loads where: what a script waits for before it loads, when another consent tool (the site's own) asks visitors. {category} is the consent category the script needs.",
     "files": [
       "src/features/scripts/logic/loads.ts"
+    ]
+  },
+  "on8wol4g": {
+    "message": "Make a new key…",
+    "description": "Button in People and server that asks to replace this editor's key to the repository with a new one.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "onixflbs": {
@@ -22050,6 +23030,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "oy5qcdyf": {
+    "message": "Set by whoever runs the server, so it can’t be changed here.",
+    "description": "People and server: under a setting that whoever runs the server set when starting it.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "oy6avynv": {
     "message": "Sent as {name}",
     "description": "Forms, dialog listing a destination's fields: under one to add. {name} is the name it will be sent under, such as email.",
@@ -22209,6 +23196,13 @@
     "description": "Chip on a scheduled release waiting for its time. Short.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "p0l059w7": {
+    "message": "Recommended",
+    "description": "Badge beside the choice “This editor’s own key”. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "p0mxptn2": {
@@ -22503,6 +23497,13 @@
     "description": "Screen reader name of the sidebar inside a site.",
     "files": [
       "src/app/Sidebar.tsx"
+    ]
+  },
+  "p8t605v5": {
+    "message": "Restoring replaces everything this editor keeps — the site and its unpublished changes, settings, stored keys and the people who can sign in — with what the backup holds. What’s here now is gone unless you download a backup of it first.",
+    "description": "Warning in the Restore from a backup dialog, on an editor with accounts (the people who can sign in come from the backup).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "p8xv5iav": {
@@ -23037,11 +24038,25 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "pjxtok8e": {
+    "message": "A file downloaded from an editor’s server page",
+    "description": "Hint under Backup file. The server page is People and server (or Server, without accounts) on a hosted editor.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "pk5cbuts": {
     "message": "AI is switched off for this site. A workspace manager can turn it on in <link>Galley Cloud</link>.",
     "description": "In the translate dialog when the site's Galley Cloud workspace has AI switched off. “Galley Cloud” stays as it is; <link> makes it a link to the workspace's settings, when there is one. Workspace manager covers the workspace's owners and admins.",
     "files": [
       "src/features/i18n/TranslateDialog.tsx"
+    ]
+  },
+  "pk5jchsf": {
+    "message": "Not connected yet",
+    "description": "People and server, beside Repository, when no repository is connected yet.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "pklafpzp": {
@@ -23098,6 +24113,13 @@
     "description": "Item in a site's menu on the Sites screen, on Windows: shows the site's folder in File Explorer (use Windows' own name for it in your language).",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "pm2r1jj7": {
+    "message": "Saved as “{name}”. Keep it somewhere safe, apart from the passphrase.",
+    "description": "Toast text after the backup file was downloaded. {name} is the file's name (“galley-backup-2026-11-23.bin”). The passphrase is the one that seals the backup.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "pm34oj9k": {
@@ -23331,6 +24353,13 @@
       "src/features/scripts/logic/duplicates.ts"
     ]
   },
+  "pqpdq36i": {
+    "message": "A repository that already holds the site",
+    "description": "Choice in first run's Connect the site: connect a repository that has the site in it.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "pqv6hm1f": {
     "message": "Every group",
     "description": "First choice in the Sites screen's group filter: show the sites of every group. Keep it short.",
@@ -23534,6 +24563,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "pukbiuwh": {
+    "message": "Change password",
+    "description": "Button on the Server page that saves the new password. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "pukqjxxi": {
     "message": "Optional. Who it’s for, or what to check — kept with the preview.",
     "description": "Under the Note field of the Share a preview link dialog.",
@@ -23611,6 +24647,13 @@
       "src/features/content/fields/DataSourceField.tsx"
     ]
   },
+  "pw5kkey2": {
+    "message": "The site’s repository",
+    "description": "People and server: heading of the section about the repository (on the code host) the site is kept in.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "px63fk5o": {
     "message": "Analytics script",
     "description": "Chip in the Create a plugin with AI dialog that fills in an idea for an analytics script. Keep it short.",
@@ -23651,6 +24694,13 @@
     "description": "Under the backlink recovery heading on Search & AI. Proof is the screen of changes waiting to be published (glossary term); a redirect costs no AI credits.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "pxpg1x2m": {
+    "message": "Every browser signed in to this editor is signed out, this one included. Anyone who wants back in needs the password. Unpublished changes stay as they are.",
+    "description": "Text of the dialog that confirms signing every browser out. The password is the editor's one shared password.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "pxtfsffk": {
@@ -23744,11 +24794,25 @@
       "src/features/forms/canvas/CanvasField.tsx"
     ]
   },
+  "pzis2uqf": {
+    "message": "Add a new key, and paste this one in.",
+    "description": "Step 2 of adding this editor's key to the repository, on the code host's key settings page.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "pzjm659o": {
     "message": "Insert an answer",
     "description": "Forms, thank-you text toolbar: screen reader label of the menu of the form's fields, whose answer is put into the text.",
     "files": [
       "src/features/forms/after/MessageEditor.tsx"
+    ]
+  },
+  "pzn26ktm": {
+    "message": "This repository already holds a site. A starter needs an empty repository — make a new one, or connect this one as it is.",
+    "description": "Result of Check in first run's Connect the site, when Start from a starter is chosen but the repository already has a site in it. A starter is a ready-made site.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "pzsckk3w": {
@@ -24255,6 +25319,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "qcwh9y6b": {
+    "message": "Restoring replaces everything this editor keeps — the site and its unpublished changes, settings, stored keys and the password — with what the backup holds. What’s here now is gone unless you download a backup of it first.",
+    "description": "Warning in the Restore from a backup dialog, on an editor with one shared password (no accounts).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "qd4jk1hx": {
     "message": "Couldn’t save the theme",
     "description": "Toast title when saving a theme failed; the server's reason shows under it.",
@@ -24274,6 +25345,13 @@
     "description": "Field label in the note dialog: the site's note. Note is a glossary term. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "qdsmyoa6": {
+    "message": "A key is saved. <button>Replace it</button>",
+    "description": "First run's A few details, when the assistant's key is saved already. The text between <button> and </button> is a link-style button that shows the key field to paste another.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "qeir95j2": {
@@ -24437,11 +25515,32 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "qhjk568l": {
+    "message": "Finish",
+    "description": "Button that ends first run's last step. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "qhq6tspg": {
     "message": "Video saved",
     "description": "Toast title after a generated video was saved into media.",
     "files": [
       "src/features/media/MediaScreen.tsx"
+    ]
+  },
+  "qhr4dv3j": {
+    "message": "Restore from a backup…",
+    "description": "Button in People and server that opens the Restore from a backup dialog.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
+  "qhvsfrjq": {
+    "message": "This repository is empty, so there’s no site in it to edit. To begin one, choose Start from a starter.",
+    "description": "Result of Check in first run's Connect the site, when an existing site was chosen but the repository is empty. Start from a starter is the choice above, quoted as it is labelled.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "qi2bp52u": {
@@ -24486,6 +25585,13 @@
       "src/features/forms/editor/Palette.tsx"
     ]
   },
+  "qivuxjmy": {
+    "message": "The one the backup was sealed with. It can’t be recovered if it’s lost.",
+    "description": "Hint under the Passphrase field when restoring a backup.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "qj4gva28": {
     "message": "Publish the settings",
     "description": "Button at the end of putting a site online: publishes only the online settings change. Short.",
@@ -24498,6 +25604,13 @@
     "description": "Toast title after changing someone's role in People. {name} is their name or e-mail. Owner, Editor and Contributor are role names.",
     "files": [
       "src/features/accounts/People.tsx"
+    ]
+  },
+  "qjfr4h95": {
+    "message": "Every other browser was signed out. This one stays signed in.",
+    "description": "Toast text after the editor's shared password was changed.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "qjgzdzwo": {
@@ -24659,6 +25772,13 @@
     "description": "Brand screen, under a website someone added: what reading it will do.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "qn5puk96": {
+    "message": "Not given",
+    "description": "First run's A few details, when whoever runs the server set no live address. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "qn9prmdu": {
@@ -25564,6 +26684,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "r7k3tl1s": {
+    "message": "Changing it signs out every other browser signed in to this editor. This one stays signed in.",
+    "description": "Server page, under the new password fields.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "r7rhy3r2": {
     "message": "Voice",
     "description": "Brand screen section heading: how the site writes (its tone, rules and words). Short.",
@@ -25683,6 +26810,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "rbc207df": {
+    "message": "Repository address",
+    "description": "First run, Connect the site: label of the field for the repository's address.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "rbe1ez8g": {
     "message": "{date}: {cost}, {count, plural, one {# request} other {# requests}}",
     "description": "App settings › Usage: screen reader name of one day's bar in the chart. {date} is a short date, such as “12 Mar”; {cost} an amount, such as “$0.04” or “16 credits”; then the number of requests that day.",
@@ -25772,6 +26906,13 @@
     "description": "Status line under the preview while an edit made by clicking on the page saves.",
     "files": [
       "src/features/preview/useClickToEdit.ts"
+    ]
+  },
+  "rdo9dt7v": {
+    "message": "Where visitors see the site. Proof shows your changes beside it, so you can compare before publishing.",
+    "description": "Under Live address in first run. Proof is the screen of changes waiting to be published.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "re0rmgn4": {
@@ -25912,6 +27053,13 @@
     "description": "Brand screen section heading: the kinds of section the site's pages are built from (glossary: Section). Short.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "rfufr9fu": {
+    "message": "Current password",
+    "description": "Server page: label of the field for the password in use now.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "rfzwk9y8": {
@@ -26083,11 +27231,25 @@
       "src/features/accounts/People.tsx"
     ]
   },
+  "rlm5y44o": {
+    "message": "Live site",
+    "description": "People and server, Where it is: the live site's address, the one visitors use. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "rlp6i5e6": {
     "message": "Its submissions go to another service, so they don’t arrive here. Add the inbox as one of its destinations to keep a copy here too.",
     "description": "Inbox: text when the chosen form's submissions go to other destinations. A destination is where a form sends its submissions.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "rlra5f5s": {
+    "message": "No backup has been downloaded yet.",
+    "description": "People and server, Backup: when no backup has been downloaded.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "rls6t0kh": {
@@ -26531,6 +27693,13 @@
       "src/features/accounts/logic.ts"
     ]
   },
+  "rw5ekjxo": {
+    "message": "Connect the site.",
+    "description": "Heading of first run's second step: connecting the site's repository.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "rw6yah1m": {
     "message": "Open this page in a new tab",
     "description": "Tooltip and screen reader name of the preview toolbar's button that opens the previewed page in a new browser tab.",
@@ -26594,6 +27763,13 @@
       "src/features/media/MediaDetails.tsx"
     ]
   },
+  "ry0l47mm": {
+    "message": "Restore from a backup instead",
+    "description": "Link-style button in first run's Create your account: start this editor from a backup file instead.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "ry63gtio": {
     "message": "Stopped part-way",
     "description": "Heading of Bring your WordPress site's third step when the import was stopped.",
@@ -26627,6 +27803,13 @@
     "description": "Shown in place of the “Open the server page” button to someone who may not open it. “There” is the server page.",
     "files": [
       "src/app/Frames.tsx"
+    ]
+  },
+  "rz3eehwn": {
+    "message": "The assistant changes pages when you ask in chat. It works with your own Anthropic API key, stored on the server and never shown again.",
+    "description": "Under Assistant in first run. Anthropic is a company name: keep it as it is.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "rzapt3ow": {
@@ -26713,6 +27896,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "s1rtfu1m": {
+    "message": "Connecting the site…",
+    "description": "Title over the progress bar while first run connects the site, before the server names the job.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "s21te37t": {
     "message": "Stop after this page",
     "description": "Button in the rebuild-all dialog while it runs: stop once the page being rebuilt is done.",
@@ -26760,6 +27950,13 @@
     "description": "Button in the Rename group dialog: saves the new name and colour. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "s32t0ud7": {
+    "message": "Uploading",
+    "description": "Screen reader name of the spinner while a backup file uploads.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "s36jh1wo": {
@@ -26837,6 +28034,13 @@
     "description": "Search & AI button and dialog title: the assistant writes the descriptions shown in search results that are missing. {count} is how many pages.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "s5f0mn7a": {
+    "message": "Where",
+    "description": "Column heading in What is stored where: the folder on the server. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "s5h8qcf0": {
@@ -26993,6 +28197,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "sabr9xq0": {
+    "message": "Working",
+    "description": "Screen reader name of the spinner beside a running job's title (restoring a backup, connecting the site).",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "saetcxnp": {
     "message": "Preparing the preview…",
     "description": "Heading in the preview pane while the site's packages are installed, before its preview starts.",
@@ -27019,6 +28230,13 @@
     "description": "In the dialog after Stop using Images. Cloudflare Images is a product name.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "sb6li69o": {
+    "message": "Repository: <mono>{repository}</mono>",
+    "description": "First run, Waiting for the key: the repository being connected. {repository} is its address, shown in code type between <mono> and </mono>.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "sba8jv8b": {
@@ -27413,6 +28631,13 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "sl1pljth": {
+    "message": "Optional. Only when the site isn’t at the top of the repository — for example apps/site",
+    "description": "Hint under Folder inside the repository. apps/site is a sample folder path: keep it as it is.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "sl86vu5b": {
     "message": "Keep it",
     "description": "Cancel button of the dialog asking before the site stops using an own domain. Short.",
@@ -27420,11 +28645,25 @@
       "src/features/deploy/Domain.tsx"
     ]
   },
+  "slbfw2jw": {
+    "message": "The access token is stored on the server and is never shown again. To use another one, whoever runs the server replaces it there.",
+    "description": "People and server, when the repository is reached with an access token (a key made on the code host).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "slcjrkoo": {
     "message": "Set, ending in {ending}. One secret serves every form on this site that shows the check.",
     "description": "Form settings, Spam protection: under the Turnstile secret key box once one is saved. {ending} is the secret's last few characters. “The check” is Turnstile's invisible check on the form.",
     "files": [
       "src/features/forms/inspector/FormSettings.tsx"
+    ]
+  },
+  "slj347xj": {
+    "message": "Not connected yet",
+    "description": "People and server, beside Site, when no site is connected yet.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "slumwnw2": {
@@ -27446,6 +28685,13 @@
     "description": "Heading over the screens in the sidebar's Site settings group, in the role dialog's checklist. Glossary term.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
+  "sm1ow57u": {
+    "message": "Start from a starter",
+    "description": "Choice in first run's Connect the site: begin with a starter (a ready-made site). Also quoted in an error, so keep the two the same.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "sm2j7khd": {
@@ -27490,11 +28736,25 @@
       "src/features/import/ImportScreen.tsx"
     ]
   },
+  "sn14or4k": {
+    "message": "The site is copied from the repository to this editor. A large site can take a few minutes.",
+    "description": "Under “Connecting the site…” when the site is copied from a repository that already holds it.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "sn4jh8q6": {
     "message": "Query",
     "description": "Column heading in a Search & AI table: the search query typed into a search engine. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "snfxai76": {
+    "message": "Change the repository",
+    "description": "Button in first run's Waiting for the key: back to the form, to connect another repository.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "snlhpawo": {
@@ -27537,6 +28797,13 @@
     "description": "Error under the sign-in form, on an editor with one shared password, when it is empty.",
     "files": [
       "src/features/accounts/logic.ts"
+    ]
+  },
+  "soznn2iq": {
+    "message": "It has been used already, or it isn’t this editor’s. If the owner’s account has been made, sign in with it. Otherwise whoever runs the server can make a new setup link there.",
+    "description": "Under “This setup link can’t be used.”. Owner is a role.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "sp067i5k": {
@@ -27593,6 +28860,13 @@
     "description": "Error title in a confirmation whose action failed, when the screen gave no more specific one.",
     "files": [
       "src/ui/Dialog.tsx"
+    ]
+  },
+  "sr7qc1ww": {
+    "message": "Go to the site",
+    "description": "Button under it that leaves first run for the site.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "sr8dg5eb": {
@@ -27903,6 +29177,13 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "swq5qnby": {
+    "message": "Starter",
+    "description": "Label over the list of starters (ready-made sites) in first run. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "swy9lgo9": {
     "message": "Save note",
     "description": "Button in the note dialog: saves the site's note. Keep it short.",
@@ -28092,6 +29373,20 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "t0xzi1e2": {
+    "message": "Open the repository’s key settings on {host}.",
+    "description": "Step 1 of adding this editor's key to the repository. {host} is the code host's name (GitHub, GitLab or Bitbucket).",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
+  "t18564oy": {
+    "message": "What people publish here carries their own name. This one is for versions published with nobody signed in, by a script or an AI tool using this server’s access key.",
+    "description": "First run's A few details, under Publishing name, on an editor with accounts: what the editor's own publishing name is still for. The access key is a key to this server's API, for scripts and AI tools.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "t1eq2w9v": {
     "message": "Sent",
     "description": "Toast or dialog heading after Send now got published versions to the site's host. No full stop.",
@@ -28202,6 +29497,13 @@
     "description": "Choice in the Running at once menu of App settings › Previews: how many previews may run at the same time. Keep it short.",
     "files": [
       "src/screens/settings/PreviewsSection.tsx"
+    ]
+  },
+  "t43l77pj": {
+    "message": "Setting up this editor is for its owners. If something here needs doing, ask an owner of this editor.",
+    "description": "Under the heading of first run when an Editor or Contributor opens it (only an Owner may set the editor up). Owner is a role, lower case in text.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "t43ol3sg": {
@@ -28477,6 +29779,20 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
+  "t8y0kha9": {
+    "message": "Your account",
+    "description": "First run's step list, step 1: making the owner's account. Short.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
+  "t95toqye": {
+    "message": "Restore from a backup",
+    "description": "Title of the dialog that restores this editor from a backup file.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "t9an414h": {
     "message": "{who} · {role}",
     "description": "Heading at the top of the account menu: who is signed in, then their role. {who} is their name or e-mail; {role} is their role's name (“Editor”, or a custom role as “Marketing (Editor)”).",
@@ -28673,11 +29989,25 @@
       "src/app/Sidebar.tsx"
     ]
   },
+  "tcwphz80": {
+    "message": "Couldn’t make the editor’s key",
+    "description": "Error title in first run when this editor's key couldn't be made.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "td02z3ci": {
     "message": "View it",
     "description": "Redirects: link that opens the host's redirect file in a new tab. Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "tdd0c4xo": {
+    "message": "This editor’s own key",
+    "description": "People and server, beside “Reached with”: the repository is reached with an SSH key this editor made.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "tdhrwus6": {
@@ -28771,6 +30101,13 @@
       "src/features/seo/EntryPanel.tsx"
     ]
   },
+  "tf8qpr7n": {
+    "message": "Only the name and email are needed now. Everything here can be changed later.",
+    "description": "Under “A few details.” in first run.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "tfaj9wt8": {
     "message": "Not loaded in preview",
     "description": "Scripts, What loads where: why a script doesn't load: it is set not to load in the preview. Short.",
@@ -28825,6 +30162,13 @@
     "description": "Brand screen, under the website field when the address someone gave couldn't be read.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "tgkuwab0": {
+    "message": "Address",
+    "description": "People and server, Where it is: the editor's own web address. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "tgofs7ig": {
@@ -29114,6 +30458,13 @@
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
   },
+  "tn0a7561": {
+    "message": "What",
+    "description": "Column heading in What is stored where: the kind of data (the site, keys, settings…). Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "tn32io9e": {
     "message": "A Fly.io access key.",
     "description": "Site settings › Connections: hint under the field for this site's own Fly.io key. Fly.io is a company name.",
@@ -29126,6 +30477,13 @@
     "description": "Brand screen heading over the questions from reading the brand, once all are answered.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "tngtwg8h": {
+    "message": "This setup link can’t be used.",
+    "description": "Heading of first run when its setup link (a link that works once) was refused.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "tnltyko4": {
@@ -29492,6 +30850,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "tup6kjoq": {
+    "message": "The file holds the site with its unpublished changes, this editor’s settings, and the keys stored here — so it is sealed with a passphrase you choose now.",
+    "description": "Opening text of the Download a backup dialog. The passphrase is a password for the backup file, not the sign-in password.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "tuqsgjgc": {
     "message": "{type} {number}",
     "description": "One step of a field's place in the click-to-edit list of places (“Features (section 2) › Question 3 › Answer”): an item within a section. {type} is what the site calls the item; {number} is its place, from 1.",
@@ -29511,6 +30876,13 @@
     "description": "Toast title after submissions were deleted. {count} is a number.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "tv9ifg0u": {
+    "message": "Who can sign in, and this editor on its server: where it is, the repository it works on, and its backups.",
+    "description": "Under the heading People and server, on an editor with accounts.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "tvj9in2c": {
@@ -29583,6 +30955,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "txeombag": {
+    "message": "Enter the name to publish under.",
+    "description": "Error under Name in first run's A few details, when it is empty: the name versions are published under.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "txhp72z0": {
     "message": "The preview isn’t answering yet. Try again in a moment.",
     "description": "Under “The preview couldn’t be opened” when the preview didn't answer. A Try again button follows.",
@@ -29595,6 +30974,13 @@
     "description": "Redirects: heading over the host's redirect file as the list would write it. Short.",
     "files": [
       "src/features/redirects/WhereCard.tsx"
+    ]
+  },
+  "txq0x00n": {
+    "message": "Open the repository’s key settings on the code host.",
+    "description": "Step 1 of adding this editor's key to the repository, when the code host's name isn't known but its key page is.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "txutrbtk": {
@@ -29630,6 +31016,13 @@
     "description": "Themes screen, hint under the Sidebar choice Plate.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "tyex4bbh": {
+    "message": "No address set, so the preview stays empty",
+    "description": "People and server, beside Preview, when no preview address was set.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "tymimlyl": {
@@ -29702,6 +31095,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "u0b75mb2": {
+    "message": "Choose a starter.",
+    "description": "Error in first run's Connect the site form when Start from a starter is chosen but no starter (a ready-made site) is picked.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "u0ml2tfb": {
     "message": "It leaves this list. Its folder and files stay exactly where they are, and you can add it again any time. Any key or author kept for this site alone is forgotten.",
     "description": "Body of the confirmation that takes a site off this app's list. A key is a service's key (for AI or media storage, say) and an author is the name versions are published under, when kept for this site only.",
@@ -29742,6 +31142,13 @@
     "description": "Site settings section about what the AI assistant may do on this site.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "u20jhjgj": {
+    "message": "Keep this key",
+    "description": "Button in the Make a new key? dialog that closes it without a change. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "u22yzvjm": {
@@ -30010,6 +31417,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "u86mpnsx": {
+    "message": "Couldn’t list the starters",
+    "description": "Error title in first run when the starters (ready-made sites) couldn't be listed.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "u88h8i7c": {
     "message": "on the website",
     "description": "Brand screen: where a value came from, a website someone added whose address isn't known. Lower case.",
@@ -30036,6 +31450,13 @@
     "description": "Text under “What’s the site called?” in the new-site steps.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "u8kt2wky": {
+    "message": "The backup couldn’t be put back.",
+    "description": "Error under “Couldn’t restore the backup” when the server didn't say why.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "u8owv9g2": {
@@ -30220,6 +31641,13 @@
       "src/features/redirects/TryAddress.tsx"
     ]
   },
+  "uc2faq6f": {
+    "message": "The same password again",
+    "description": "First run, Create your account: label of the field where the password is typed a second time.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "ucf6grbp": {
     "message": "Couldn’t make that image",
     "description": "Error title in the image generator when making images failed.",
@@ -30340,6 +31768,13 @@
       "src/features/forms/editor/FormBuilder.tsx"
     ]
   },
+  "ufai0wh6": {
+    "message": "In a backup",
+    "description": "Column heading in What is stored where: whether a downloaded backup carries it. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "ufkdz4wo": {
     "message": "Browsers always say which site they’re on, and only this site’s addresses are let in. A program on a server says nothing, so it needs a key, sent as the <code>X-Capture-Key</code> header.",
     "description": "Capture settings dialog, Sending from another server. X-Capture-Key is the name of an HTTP header, shown in code type: copy it exactly.",
@@ -30401,6 +31836,13 @@
     "description": "Button that saves a plugin's setting. Keep it short.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "uhsdyh85": {
+    "message": "A few details.",
+    "description": "Heading of first run's third step: the publishing name, live address and the assistant's key.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "uic0z43j": {
@@ -30746,6 +32188,13 @@
       "src/features/accounts/LinkScreen.tsx"
     ]
   },
+  "ur38jlhh": {
+    "message": "The starter is copied, recorded as the site’s first version and sent to the repository. This can take a minute.",
+    "description": "Under “Connecting the site…” when the site starts from a starter (a ready-made site) sent to an empty repository.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "ur48a7wd": {
     "message": "Where you are",
     "description": "Sample sidebar item on the Themes screen, shown as the current place. Short.",
@@ -30947,6 +32396,13 @@
     "description": "Column heading in a Search & AI table: the competitor's site that ranks for the query. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "uwsdbn69": {
+    "message": "For a lost laptop or a password that was shared too widely.",
+    "description": "Server page: under “Sign out everywhere”, when it is for.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "uwyuvi2s": {
@@ -31530,6 +32986,13 @@
       "src/app/CommandPalette.tsx"
     ]
   },
+  "v8v2orqe": {
+    "message": "Add it to the repository with write access before the next publish.",
+    "description": "Toast text after a new key for the repository was made.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "v8vhq83f": {
     "message": "Advertising and follow-up. Loads once the visitor agrees to marketing.",
     "description": "Scripts: what the \"Marketing\" consent category means.",
@@ -31584,6 +33047,13 @@
     "description": "Form builder: one of a field's rules in the line under it on the canvas: the fewest characters the answer may have. Lower case.",
     "files": [
       "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "va34jy9w": {
+    "message": "Enter the password you sign in with now.",
+    "description": "Error in the Server page's Password section when Current password is empty.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "va8qbg5d": {
@@ -31808,6 +33278,13 @@
     "description": "Scripts, Consent: label over the consent categories that count as agreed until the visitor chooses.",
     "files": [
       "src/features/scripts/ConsentCard.tsx"
+    ]
+  },
+  "vh0axw4q": {
+    "message": "Connecting…",
+    "description": "The Connect button's label while the site connects. Short.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "vh0l880x": {
@@ -32279,6 +33756,13 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "vs4nygqj": {
+    "message": "Paste the repository’s address.",
+    "description": "Error in first run's Connect the site form when the Repository address field is empty.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "vs5d5jum": {
     "message": "Event registration",
     "description": "New form dialog: the name of a starting point for a new form. Short.",
@@ -32552,6 +34036,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "vz1ervt4": {
+    "message": "Couldn’t sign out everywhere",
+    "description": "Error title in the Sign out everywhere? dialog when it failed.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "vz3fkj9n": {
     "message": "Replace the list",
     "description": "Add many: the new list takes the place of the redirects already here. Short (a segmented control).",
@@ -32615,6 +34106,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "w0m6unru": {
+    "message": "Change it in <link>App settings › You</link>.",
+    "description": "Server page, under Publishing name. The text between <link> and </link> links to the You section of App settings: translate App settings and You as those screens' names.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "w0t84m95": {
     "message": "The conversation goes away. Changes it made stay where they are — in Proof, or published.",
     "description": "Body of the dialog that deletes a chat conversation. Proof is the screen of changes waiting to be published.",
@@ -32627,6 +34125,13 @@
     "description": "The name of a new theme made from another one (a duplicate of it). {name} is that theme's name, such as “Plate copy”. The whole name may be up to 40 characters: the app shortens {name} to fit.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "w0yjzzoi": {
+    "message": "Not now",
+    "description": "Button that closes the Download a backup dialog. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "w1d4kph1": {
@@ -32783,6 +34288,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "w4dr0fcp": {
+    "message": "One file with everything this editor keeps, to put back here or on a new server.",
+    "description": "People and server: under “Backup”.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "w4g1zii1": {
     "message": "Edited",
     "description": "Chip beside a change's name on Proof: the page or file was edited since the last publish. Short.",
@@ -32923,6 +34435,13 @@
       "src/features/accounts/LinkScreen.tsx"
     ]
   },
+  "w88vaop5": {
+    "message": "Set on the server",
+    "description": "Badge in first run's A few details, beside a value whoever runs the server set when starting it. Short.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "w8c55fkz": {
     "message": "Sending…",
     "description": "The Publish dialog's main button while it sends the changes for review. Short.",
@@ -33049,6 +34568,13 @@
       "src/features/content/body/BodyEditor.tsx"
     ]
   },
+  "wampyd4q": {
+    "message": "Repository",
+    "description": "People and server, The site's repository: the repository's address. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "wan75zhg": {
     "message": "Now {position} of {total}.",
     "description": "Notice after a script was moved with the keyboard: its new place. {position} and {total} are numbers.",
@@ -33068,6 +34594,13 @@
     "description": "A plugin's secret setting (a key or token) that has a value, never shown: only its last four characters. environment: the value comes from the environment the app was started in; {hint} is the last four characters, like \"4f2a\".",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "wbn3ad54": {
+    "message": "Live address",
+    "description": "First run's A few details: heading of the part for the live site's address, the one visitors use.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "wbtul7f2": {
@@ -33173,6 +34706,13 @@
     "description": "Screen reader name of the button that opens the chat panel's conversations menu.",
     "files": [
       "src/features/chat/ChatHeadActions.tsx"
+    ]
+  },
+  "webbciap": {
+    "message": "Publishing name",
+    "description": "Server page (without accounts): heading of the section with the name and e-mail versions are published under.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "wecrxp07": {
@@ -33462,6 +35002,13 @@
       "src/features/forms/file/AiReadable.tsx"
     ]
   },
+  "wlaxb8ly": {
+    "message": "Site",
+    "description": "People and server, The site's repository: the site's name. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "wlenqjoj": {
     "message": "Can’t reach this app",
     "description": "Error title when this Galley app (running on the person's computer or a server) stops answering while putting the site online.",
@@ -33558,6 +35105,13 @@
     "description": "Brand screen, under a text file someone added: what reading it will do.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "wo0ls8no": {
+    "message": "Passphrase",
+    "description": "Download a backup dialog: label of the field for the passphrase that seals the file. Not the sign-in password.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "wo8ccysi": {
@@ -33756,6 +35310,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "ws2sdehq": {
+    "message": "This editor on its server: where it is, the repository it works on, its password, and its backups.",
+    "description": "Under the heading Server, on an editor with one shared password (no accounts).",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "ws4vcej7": {
     "message": "Remove them",
     "description": "Toast button: delete the unused uploads from the storage bucket. Keep it short.",
@@ -33917,6 +35478,13 @@
       "src/features/media/storage/MoveFiles.tsx"
     ]
   },
+  "wwhwptga": {
+    "message": "Start this editor from a backup file instead: the site, its unpublished changes, its settings and the keys stored with it all come back, along with the people who could sign in to that editor.",
+    "description": "Under “Restore from a backup.” in first run.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "wwk1xojf": {
     "message": "Open a site",
     "description": "Button under “This site isn’t in your list.”: choose a site's folder to open.",
@@ -34076,6 +35644,13 @@
     "description": "Badge in the Glossary table: the term has only a note for the AI, no set translation. Keep it short.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "wzs8l5l8": {
+    "message": "New password",
+    "description": "Server page: label of the field for the new password.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "wzv2oiu3": {
@@ -35191,6 +36766,13 @@
       "src/features/preview/PreviewToolbar.tsx"
     ]
   },
+  "xsm978tk": {
+    "message": "Paste the access token.",
+    "description": "Error in first run's Connect the site form when the Access token field (a key made on the code host) is empty.",
+    "files": [
+      "src/features/install/logic.ts"
+    ]
+  },
   "xsnxic5j": {
     "message": "Assistant access",
     "description": "App settings › Assistant: name of the row saying whether the assistant may be used, when AI is paid for with credits.",
@@ -35352,6 +36934,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "xwsbvpes": {
+    "message": "Saving…",
+    "description": "The Create account button's label while it saves. Short.",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
+    ]
+  },
   "xwtyl4fe": {
     "message": "Half width — click for full width",
     "description": "Form builder: tooltip of the ½ button on a field drawn half the form's width.",
@@ -35420,6 +37009,13 @@
     "description": "Search & AI, the bar of crawler choices not yet saved: what will change. {allowed} is a list of crawlers, such as “OpenAI's training crawler and Anthropic's training crawler”.",
     "files": [
       "src/features/seo/logic.ts"
+    ]
+  },
+  "xy6uk6us": {
+    "message": "The passphrase can’t be recovered. Without it, the backup can’t be opened by anyone, you included.",
+    "description": "Warning in the Download a backup dialog.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "xyo4s9xi": {
@@ -35492,6 +37088,13 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "y0joorxa": {
+    "message": "Enter the passphrase the backup was sealed with.",
+    "description": "Error under the Passphrase field when restoring a backup, when it is empty. The passphrase seals the backup file; it is not the sign-in password.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "y0phx8dc": {
     "message": "Capabilities",
     "description": "Screen-reader label of the list of what a plugin adds (image generators, scripts, assistant tools…).",
@@ -35506,6 +37109,13 @@
       "src/features/chat/ChatHeadActions.tsx"
     ]
   },
+  "y0uztl6t": {
+    "message": "Connecting the site…",
+    "description": "Heading of first run while the site is connected.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
+    ]
+  },
   "y0yl0yq5": {
     "message": "Try a shorter word, or look in Spam.",
     "description": "Inbox: text when a search found no submissions. Spam is the inbox's list of caught submissions.",
@@ -35518,6 +37128,13 @@
     "description": "Opening line of the Share a preview link dialog, with changes waiting in Proof. {count} is how many unpublished changes there are; {host} is the host (Cloudflare, Vercel).",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "y16la4bj": {
+    "message": "Everything this editor keeps is in one folder on the server, <mono>{folder}</mono>. Previews are the site’s own code, running on this server.",
+    "description": "People and server, What is stored where. The text between <mono> and </mono> is {folder}, the folder's path on the server (“/data”), shown in code type.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "y18n3v86": {
@@ -35574,6 +37191,13 @@
     "description": "The setup dialog's main button while the host checks what was entered. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "y3af4bfk": {
+    "message": "What is stored where",
+    "description": "People and server: heading of the section listing what the editor keeps on the server, and in which folder.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
     ]
   },
   "y3er9n0e": {
@@ -35735,6 +37359,13 @@
     "description": "Forms: title of the dialog that confirms deleting a form. {name} is the form's name.",
     "files": [
       "src/features/forms/list/FormList.tsx"
+    ]
+  },
+  "y7ncg4mm": {
+    "message": "Waiting for the key.",
+    "description": "Heading of first run while the repository hasn't yet accepted this editor's key (an SSH key the editor made).",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "y7pkg60u": {
@@ -35919,6 +37550,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "ybtf0mp2": {
+    "message": "This editor’s public key",
+    "description": "Screen reader name of the box that holds this editor's public SSH key, to paste into the code host.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "yc2efvl4": {
     "message": "Controls how translated files are stored in Git and how localized URLs are built. Changes land in Proof.",
     "description": "Under the “URL slugs & file layout” heading on the Languages screen. Git stays as it is; Proof is the screen of changes waiting to be published (glossary term).",
@@ -35959,6 +37597,13 @@
     "description": "The Start the preview button while the preview starts (Search & AI).",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "ydcmkrd0": {
+    "message": "Couldn’t restore the backup",
+    "description": "Error title when restoring a backup failed.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "ydh9bt6w": {
@@ -36080,6 +37725,13 @@
       "src/app/ErrorBoundary.tsx"
     ]
   },
+  "yf6x4j5f": {
+    "message": "Where the site is kept. Each publish sends a new version there.",
+    "description": "People and server: under “The site’s repository”.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "yfao93g7": {
     "message": "Vercel access token",
     "description": "Site settings › Connections: placeholder of the empty Vercel key field. Vercel is a company name.",
@@ -36141,6 +37793,13 @@
     "description": "App settings › You: error under the Email field when what was typed isn't an e-mail address. name@example.com is a sample address: keep it as is.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "yg1sy4cp": {
+    "message": "That email address is missing something. It should look like name@example.com.",
+    "description": "Error under Email in first run's A few details, when it isn't an e-mail address. name@example.com is a sample address: keep it as it is.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "yg4toml4": {
@@ -36227,6 +37886,13 @@
       "src/features/accounts/CustomRoles.tsx"
     ]
   },
+  "yikvrewc": {
+    "message": "Reached with",
+    "description": "People and server, The site's repository: how the editor reaches the repository (its own key, or an access token). Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "yin2jnuu": {
     "message": "Platform",
     "description": "Column heading in a Search & AI table: the AI product that answered, such as ChatGPT. Keep it short.",
@@ -36260,6 +37926,13 @@
     "description": "State of a page in the rebuild-all queue after it was stopped before this page. Keep it short.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "yjkswtxh": {
+    "message": "The backup is back in place.",
+    "description": "Heading once a backup has been restored.",
+    "files": [
+      "src/features/install/parts.tsx"
     ]
   },
   "yjlf6hre": {
@@ -36456,6 +38129,13 @@
     "description": "Confirm button that removes a group of sites. Keep it short.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "yo6vrm3d": {
+    "message": "Anthropic API key",
+    "description": "First run's A few details: label of the field for the assistant's key. Anthropic is a company name: keep it as it is.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
     ]
   },
   "yo88s01b": {
@@ -36885,6 +38565,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "z03l0y3u": {
+    "message": "Putting the backup back…",
+    "description": "Title over the progress bar while a backup is restored.",
+    "files": [
+      "src/features/install/parts.tsx"
+    ]
+  },
   "z0sh4wet": {
     "message": "Export",
     "description": "Name of the Brand screen's Export menu, for screen readers. Short.",
@@ -37086,6 +38773,13 @@
     "description": "Under Used on in the media details, for a file kept in the bucket or Cloudflare Images that no page uses.",
     "files": [
       "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "z6ol3gsi": {
+    "message": "Open the setup link to begin.",
+    "description": "Heading of first run opened without the setup link (a link that works once and opens first run).",
+    "files": [
+      "src/features/install/setup/SetupScreen.tsx"
     ]
   },
   "z6oxux18": {
@@ -37389,6 +39083,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "zd4lcecd": {
+    "message": "Download backup",
+    "description": "Button in the Download a backup dialog that makes and downloads the file. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "zded0izf": {
     "message": "{count, plural, one {# result} other {# results}}",
     "description": "Read by screen readers: how many results a search of a data source found.",
@@ -37536,6 +39237,13 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
+  "zfya6efn": {
+    "message": "Download a backup",
+    "description": "Title of the dialog that downloads a backup file of everything this editor keeps.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "zg0bpp8f": {
     "message": "Changed {when}",
     "description": "Tooltip of an entry's status in a collection's list. {when} is how long ago, such as “2 min ago” or “yesterday”.",
@@ -37562,6 +39270,13 @@
     "description": "Under the disabled \"Read it from this site\" button when the site has no pages.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "zgeoa762": {
+    "message": "The repository can be read, but the access token can’t send changes to it. Give it write access, then check again.",
+    "description": "Result of Check in first run's Connect the site, when the access token (a key made on the code host) can read the repository but not send changes to it.",
+    "files": [
+      "src/features/install/logic.ts"
     ]
   },
   "zgjo3exp": {
@@ -37737,6 +39452,13 @@
     "description": "Tooltip on the Brand screen's \"Inferred\" chip.",
     "files": [
       "src/features/brand/words.ts"
+    ]
+  },
+  "zkltphe5": {
+    "message": "Optional. Shown in the editor; you can change it later",
+    "description": "Hint under Site name in first run.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   },
   "zknr759l": {
@@ -38271,6 +39993,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "zx0k1po8": {
+    "message": "Each version published from this editor is recorded with this name and email, in Version history and in the repository.",
+    "description": "First run's A few details, under Publishing name, on an editor with one shared password (no accounts). Version history is a screen.",
+    "files": [
+      "src/features/install/setup/DetailsStep.tsx"
+    ]
+  },
   "zxbu7la3": {
     "message": "Name",
     "description": "Field label in the dialog that asks for a name after signing in: the person's own name.",
@@ -38334,6 +40063,13 @@
       "src/features/scripts/logic/entries.ts"
     ]
   },
+  "zym5njfw": {
+    "message": "Yes",
+    "description": "Badge in the In a backup column: a backup carries this. Short.",
+    "files": [
+      "src/features/install/InstallScreen.tsx"
+    ]
+  },
   "zyq81s56": {
     "message": "Couldn’t run translation",
     "description": "Error in the translate dialog when the estimate or the translation can't run.",
@@ -38381,6 +40117,13 @@
     "description": "In the dialog after the assistant tuned a page for a search query (Search & AI): an empty value before the change.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "zzyzj72f": {
+    "message": "Whoever runs the server set which repository this editor works on, so it’s connected from there.",
+    "description": "Under “Connect the site.” when whoever runs the server set the repository when starting it.",
+    "files": [
+      "src/features/install/setup/SiteStep.tsx"
     ]
   }
 }
