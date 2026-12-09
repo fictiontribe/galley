@@ -400,7 +400,7 @@ export function sleepsWhileUnused(host: Pick<EditorHostInfo, "options">, options
   return (options?.sleep ?? choice.default) !== "off";
 }
 
-/** A key's name without the "(optional)" some hosts put in it: the Optional badge says that once. */
+/** A key's name without the "(optional)" a plugin's host may put in it (the built-in hosts say none): the Optional badge says that once. */
 export function credentialName(label: string): string {
   return label.replace(/\s*\(optional\)\s*$/i, "");
 }
@@ -513,8 +513,9 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * One resource as a row: what it is in plain words, then its name (left out
  * when the detail already says it), then the detail — with a place shown by
- * its name rather than its code ("in iad" → "in Ashburn, Virginia (US)") and
- * the app's account by its name, when those are known.
+ * its name rather than its code ("in iad" → "in Ashburn, Virginia (US)": the
+ * English of records made before the server named the place itself) and the
+ * app's account by its name, when those are known.
  */
 export function resourceWords(resource: HostedResource, known: KnownNames = {}): { what: string | null; name: string | null; detail: string | null } {
   let detail = resource.detail?.trim() || null;

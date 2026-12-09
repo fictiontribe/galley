@@ -3,6 +3,7 @@
  * Each is said where the removal is shown (`speak`); a host's own reasons sit
  * in its file.
  */
+import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
 // i18n: Why removing the hosted editor leaves one thing it created alone: it was deleted already. Shown under “Left alone”.
@@ -24,4 +25,9 @@ export const NO_CLOUDFLARE_KEY = say({ id: "u8zv2lvb", defaultMessage: "There's 
 export function renamed(name: string): Said {
   // i18n: Why removing the hosted editor leaves something alone. {name} is its name on the host now.
   return say({ id: "hia92g1x", defaultMessage: "It's called “{name}” now, so it was changed after it was created." }, { name });
+}
+
+/** What a removal found that this app didn't make, each thing said and the list joined as the language of the work in progress joins one ("a and b", "a, b and c"). */
+export function spokenList(things: Said[]): string {
+  return new Intl.ListFormat(currentLanguage(), { type: "conjunction" }).format(things.map(speak));
 }

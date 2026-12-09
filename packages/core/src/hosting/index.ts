@@ -28,7 +28,7 @@ export type { HostingReason } from "./errors";
 export { createHostingService, PLAN_TTL_MS, repositoryAddress } from "./service";
 export type { HostingService, HostingServiceOptions } from "./service";
 export { BUILT_IN_EDITOR_HOSTS, builtInEditorHosts, editorHostsAbsent, registerEditorHost } from "./registry";
-export { createFlyHost, FLY_API, FLY_DEFAULT_REGION, FLY_REGIONS, flyCost, volumeName } from "./fly";
+export { createFlyHost, FLY_API, FLY_DEFAULT_REGION, FLY_REGION_IDS, flyCost, flyRegionName, flyRegions, volumeName } from "./fly";
 export { createGcpHost, GCP_DEFAULT_REGION, GCP_DISK_GB, GCP_FOLDER, GCP_IMAGE, GCP_LABEL, GCP_SIZES, gcpCost, gcpNames, gcpRecipeFiles, gcpStartupScript, regionName } from "./gcp";
 export type { GcpSize } from "./gcp";
 export { GCP_APIS, GCP_PERMISSIONS, GCP_ROLES, normalizeServiceAccountKey, parseServiceAccountKey, serviceAccountKeyHint } from "./gcp-api";
