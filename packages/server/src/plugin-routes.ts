@@ -7,7 +7,8 @@
  */
 import { z } from "zod";
 import type { PluginCatalog } from "@galley/core/api";
-import { GalleyError, mapStrings, say } from "@galley/core";
+import { formProviderIn, GalleyError, mapStrings, say, scriptIntegrationIn } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import { BUILTIN_PLUGIN_NAME, ensureSitePlugins, type PluginRegistry } from "@galley/core/plugins";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import type { SiteService } from "@galley/core/types";
@@ -102,10 +103,13 @@ async function catalog(ctx: RouteContext, site: SiteService | null): Promise<Plu
   const plugins = ctx.services.plugins;
   const root = site?.root ?? null;
   const builtin = <T extends object>(items: T[]) => items.map((item) => ({ ...item, plugin: BUILTIN_PLUGIN_NAME }));
+  // The built-in entries in the request's language; a plugin's as it wrote them.
+  const formProviders = plugins ? plugins.formProviders(root) : builtin(FORM_PROVIDERS);
+  const scriptIntegrations = plugins ? plugins.scriptIntegrations(root) : builtin(SCRIPT_INTEGRATIONS);
 
   return {
-    formProviders: plugins ? plugins.formProviders(root) : builtin(FORM_PROVIDERS),
-    scriptIntegrations: plugins ? plugins.scriptIntegrations(root) : builtin(SCRIPT_INTEGRATIONS),
+    formProviders: formProviders.map((entry) => (entry.plugin === BUILTIN_PLUGIN_NAME ? formProviderIn(entry, speak) : entry)),
+    scriptIntegrations: scriptIntegrations.map((entry) => (entry.plugin === BUILTIN_PLUGIN_NAME ? scriptIntegrationIn(entry, speak) : entry)),
     imageProviders: await ctx.services.images.providers(),
     videoProviders: ctx.services.videos ? await ctx.services.videos.providers() : [],
     importers: plugins ? plugins.importers(root) : [],
