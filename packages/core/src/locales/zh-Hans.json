@@ -148,9 +148,8 @@
     "source": "919bb4cb"
   },
   "aa6luohd": {
-    "message": "{place, select, list {此处还不是列表。} other {“{field}”还不是列表。}}",
-    "source": "f32aa6f8",
-    "draft": true
+    "message": "{place, select, list {该列表项还不是列表。} other {“{field}”还不是列表。}}",
+    "source": "7c94f457"
   },
   "aafaeo5i": {
     "message": "{count, plural, other {共 # 页。}}",
@@ -269,12 +268,11 @@
     "source": "58852d18"
   },
   "ahhbhkgc": {
-    "message": "{service, select, compatible {S3 兼容存储 只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。} unknown {该存储服务 只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。} other {{name} 只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。}}",
-    "source": "afed8972",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。} unknown {该存储服务只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。} other {{name} 只接受不超过 {megapixels, plural, other {# 百万像素}}的图片。}}",
+    "source": "afed8972"
   },
   "ahp8eo8d": {
-    "message": "{problem} 已跳过该适配器。",
+    "message": "{problem}已跳过该适配器。",
     "source": "76b21314"
   },
   "ahxtln96": {
@@ -535,8 +533,7 @@
   },
   "b1um5kn0": {
     "message": "列表项",
-    "source": "652bcc3a",
-    "draft": true
+    "source": "652bcc3a"
   },
   "b23ncvn2": {
     "message": "没有供 AI 智能体读取的内容",
@@ -919,9 +916,8 @@
     "source": "e5f09d3d"
   },
   "bszk5zxt": {
-    "message": "无法读取品牌文件（读取时出错）。",
-    "source": "0892d8cd",
-    "draft": true
+    "message": "该文件不符合品牌文件格式。",
+    "source": "955f6963"
   },
   "btp1tr2q": {
     "message": "对于 {count, number} 条及以上的列表，Netlify 建议使用通配符；重定向过多时，部署可能会失败。",
@@ -1184,7 +1180,7 @@
     "source": "f49f1fa2"
   },
   "cbq8ehov": {
-    "message": "{article, select, an {一个 {thing}} other {一个 {thing}}}",
+    "message": "{article, select, an {{thing}} other {{thing}}}",
     "source": "699066ab"
   },
   "cc8ldvtk": {
@@ -1381,8 +1377,7 @@
   },
   "cobjuz33": {
     "message": "{place, select, list {此列表共有 {count, plural, other {# 项}}，因此无法这样移动。} other {“{field}”共有 {count, plural, other {# 项}}，因此无法这样移动。}}",
-    "source": "9065a9bd",
-    "draft": true
+    "source": "cd3b6813"
   },
   "cooajl0n": {
     "message": "存储桶名称由 3 到 63 个小写字母、数字、点和连字符组成。",
@@ -1850,8 +1845,7 @@
   },
   "dlg8ey9o": {
     "message": "联系我们",
-    "source": "2b5c3d26",
-    "draft": true
+    "source": "2b5c3d26"
   },
   "dm7w61sm": {
     "message": "匹配模式允许地址带或不带末尾斜杠；已保留其中一种形式。",
@@ -2031,8 +2025,7 @@
   },
   "dw99bygc": {
     "message": "{role, select, background {背景} surface {表面} surfaceMuted {次要表面} text {文字} textMuted {次要文字} accent {强调色} accentText {强调色专用文字色} accentStrong {强调色（按下）} border {线条} inverseBackground {深色背景} inverseText {深色背景专用文字色} positive {成功色} negative {错误色} notice {警示色} other {颜色}}",
-    "source": "6ffe2bf0",
-    "draft": true
+    "source": "6ffe2bf0"
   },
   "dwsorx18": {
     "message": "必须是连接器 ID，例如“r2”、“s3”或“s3-compatible”。",
@@ -2551,9 +2544,8 @@
     "source": "bcbde7bf"
   },
   "ext873sj": {
-    "message": "{service, select, compatible {“S3 兼容存储”拒绝了请求（{code}）。} unknown {“该存储服务”拒绝了请求（{code}）。} other {“{name}”拒绝了请求（{code}）。}}",
-    "source": "8d95e075",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储拒绝了请求（{code}）。} unknown {该存储服务拒绝了请求（{code}）。} other {{name} 拒绝了请求（{code}）。}}",
+    "source": "8d95e075"
   },
   "eylfe0re": {
     "message": "此起始模板的下载记录无效，因此无法使用它。",
@@ -3091,6 +3083,10 @@
     "message": "创建预览",
     "source": "ddd1ca5f"
   },
+  "g22ugfx0": {
+    "message": "“{adapter}”不是可用的适配器：“detect”应为返回匹配结果或 null 的函数。",
+    "source": "ec482216"
+  },
   "g23na428": {
     "message": "文件 {file} 用代码生成集合，因此无法确定表单集合应放在哪里",
     "source": "bd0fa3b7"
@@ -3200,9 +3196,8 @@
     "source": "9e884839"
   },
   "g9455sen": {
-    "message": "{service, select, compatible {“S3 兼容存储”繁忙或其自身出现了问题。请过一分钟再试。} unknown {“该存储服务”繁忙或其自身出现了问题。请过一分钟再试。} other {“{name}”繁忙或其自身出现了问题。请过一分钟再试。}}",
-    "source": "ee82822e",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储繁忙或其自身出现了问题。请过一分钟再试。} unknown {该存储服务繁忙或其自身出现了问题。请过一分钟再试。} other {{name} 繁忙或其自身出现了问题。请过一分钟再试。}}",
+    "source": "ee82822e"
   },
   "g9e61bng": {
     "message": "这些设置中的存储桶或地址与已保存的不同，因此不会把已保存的密钥发送过去。请粘贴此存储桶的密钥。",
@@ -3243,6 +3238,10 @@
   "gcak00rl": {
     "message": "已完成。{posts, plural, other {# 篇文章}}、{pages, plural, other {# 个页面}}和 {images, plural, other {# 张图片}}正在“校对”中等待。{left, plural, other {# 个条目}}被排除，报告中说明了原因。",
     "source": "ba073980"
+  },
+  "gcak2l6k": {
+    "message": "“{adapter}”不是可用的适配器：其 ID 应由小写字母、数字和连字符组成，并以字母开头（例如“eleventy”），而不是 {given}。",
+    "source": "a1994824"
   },
   "gcct3a0w": {
     "message": "为应用分配公网地址",
@@ -3413,9 +3412,8 @@
     "source": "fe936831"
   },
   "gnyq797z": {
-    "message": "{place, select, list {{innerPlace, select, list {此列表只包含单个值，其中没有列表。} other {此列表只包含单个值，其中没有“{child}”。}}} other {{innerPlace, select, list {“{field}”只包含单个值，其中没有列表。} other {“{field}”只包含单个值，其中没有“{child}”。}}}}",
-    "source": "c9f39105",
-    "draft": true
+    "message": "{place, select, list {{innerPlace, select, list {该列表项只包含单个值，不是列表。} other {该列表项只包含单个值，其中没有“{child}”。}}} other {{innerPlace, select, list {“{field}”只包含单个值，不是列表。} other {“{field}”只包含单个值，其中没有“{child}”。}}}}",
+    "source": "1e301227"
   },
   "gnzg7dkg": {
     "message": "内存",
@@ -3930,9 +3928,8 @@
     "source": "398fac53"
   },
   "hwxthdzs": {
-    "message": "无法读取品牌文件（文件：{reason}）。",
-    "source": "026694ce",
-    "draft": true
+    "message": "该文件不符合品牌文件格式：{reason}。",
+    "source": "7d77c2a0"
   },
   "hxh43blz": {
     "message": "访客会从这个地址加载文件，因此它会原样写入你的页面。任何拿到地址的人都能打开对应文件：请不要把私密文档放进存储桶。",
@@ -4128,8 +4125,7 @@
   },
   "id77ap7i": {
     "message": "页面",
-    "source": "9046da16",
-    "draft": true
+    "source": "9046da16"
   },
   "idd1zpw8": {
     "message": "此浏览器当前登录的身份与开始连接时不同。请在“账号”中重新开始。",
@@ -4220,9 +4216,8 @@
     "source": "80a0c9e7"
   },
   "ihsiydi8": {
-    "message": "{service, select, compatible {无法使用“S3 兼容存储”：{reason}} unknown {无法使用“该存储服务”：{reason}} other {无法使用“{name}”：{reason}}}",
-    "source": "67ec3b29",
-    "draft": true
+    "message": "{service, select, compatible {无法使用 S3 兼容存储：{reason}} unknown {无法使用该存储服务：{reason}} other {无法使用 {name}：{reason}}}",
+    "source": "67ec3b29"
   },
   "iimm0ltk": {
     "message": "页面请求的尺寸。每个账号都有“public”；你在“Delivery”标签页中创建的变体也可以使用。",
@@ -4632,6 +4627,10 @@
     "message": "这不是你当前的密码。",
     "source": "e0a76982"
   },
+  "jb70nx29": {
+    "message": "“{adapter}”不是可用的适配器：“apiVersion”应为整数，例如 1。",
+    "source": "0526906f"
+  },
   "jbc774vr": {
     "message": "模板“{label}”缺少文件（{file}）。",
     "source": "0ae6d9d5"
@@ -4669,9 +4668,8 @@
     "source": "584308ca"
   },
   "jeobfmz6": {
-    "message": "{service, select, compatible {文件仍在“S3 兼容存储”中；页面发布后，请在那里删除它们。} unknown {文件仍在“该存储服务”中；页面发布后，请在那里删除它们。} other {文件仍在“{name}”中；页面发布后，请在那里删除它们。}}",
-    "source": "10424420",
-    "draft": true
+    "message": "{service, select, compatible {文件仍在 S3 兼容存储中；页面发布后，请在那里删除它们。} unknown {文件仍在该存储服务中；页面发布后，请在那里删除它们。} other {文件仍在 {name} 中；页面发布后，请在那里删除它们。}}",
+    "source": "10424420"
   },
   "jepfql25": {
     "message": "保存按钮",
@@ -4679,8 +4677,7 @@
   },
   "jevjzr5f": {
     "message": "{step, select, files {添加站点套件的文件} forms {添加表单文件夹和第一个表单} scripts {添加脚本设置} collection {将表单连接到站点内容} layout {将脚本添加到页面布局} other {发布 AI 工具可读的版本}}{withCode, select, no {} other {（{file}：{code}）}}，设置时跳过了这一步，因为{reason}",
-    "source": "3cd1124c",
-    "draft": true
+    "source": "f0179cc7"
   },
   "jexc2ukc": {
     "message": "{count, plural, =1 {{collection} 中的每个 {singular} 都需要 {fields}，而 WordPress 中没有可填入的内容。请为每次搬入指定一个默认值（--default {key}=…），或之后手动添加。} other {{collection} 中的每个 {singular} 都需要 {fields}，而 WordPress 中没有可填入的内容。请为每次搬入指定一个默认值（--default {key}=…），或之后手动添加。}}",
@@ -4723,9 +4720,8 @@
     "source": "965f2ee0"
   },
   "jh3hw4tu": {
-    "message": "{role, select, title {来自标题} seoTitle {来自SEO 标题} description {来自SEO 描述（没有则用摘要，再没有则用开头段落）} seoDescription {来自SEO 描述} excerpt {来自摘要} date {来自发布日期} updated {来自最后修改日期} author {来自作者} tags {来自标签} categories {来自分类} image {来自特色图片} imageAlt {来自特色图片的替代文字} draft {来自发布状态} canonical {来自SEO 插件中设置的规范地址} noindex {来自SEO 插件的“对搜索引擎隐藏”设置} other {来自别名}}",
-    "source": "a120c6ae",
-    "draft": true
+    "message": "{role, select, title {来自标题} seoTitle {来自 SEO 标题} description {来自 SEO 描述（没有则用摘要，再没有则用开头段落）} seoDescription {来自 SEO 描述} excerpt {来自摘要} date {来自发布日期} updated {来自最后修改日期} author {来自作者} tags {来自标签} categories {来自分类} image {来自特色图片} imageAlt {来自特色图片的替代文字} draft {来自发布状态} canonical {来自 SEO 插件中设置的规范地址} noindex {来自 SEO 插件的“对搜索引擎隐藏”设置} other {来自别名}}",
+    "source": "a120c6ae"
   },
   "jhg36i19": {
     "message": "只有当 Google 列为必需的属性都存在时，它才会显示富媒体搜索结果。",
@@ -4864,9 +4860,8 @@
     "source": "62af4b91"
   },
   "juvy18xj": {
-    "message": "{service, select, compatible {暂时无法列出“S3 兼容存储”中的文件，因此这里显示的是上次的内容。{reason}} unknown {暂时无法列出“该存储服务”中的文件，因此这里显示的是上次的内容。{reason}} other {暂时无法列出“{name}”中的文件，因此这里显示的是上次的内容。{reason}}}",
-    "source": "6daec97a",
-    "draft": true
+    "message": "{service, select, compatible {暂时无法列出 S3 兼容存储中的文件，因此这里显示的是上次的内容。{reason}} unknown {暂时无法列出该存储服务中的文件，因此这里显示的是上次的内容。{reason}} other {暂时无法列出 {name} 中的文件，因此这里显示的是上次的内容。{reason}}}",
+    "source": "6daec97a"
   },
   "jv4s0s2j": {
     "message": "此编辑器已保存了 {maxSavedThemes} 个主题。请先删除一个。",
@@ -5005,9 +5000,8 @@
     "source": "a3fd02a4"
   },
   "k5zx7f0s": {
-    "message": "{first}、{second}",
-    "source": "a8c60ace",
-    "draft": true
+    "message": "{first}，并{second}",
+    "source": "a8c60ace"
   },
   "k6ayzpgp": {
     "message": "{at, select, file {此文件是“{given}”操作，站点套件中没有这种操作。} other {“{place}”是“{given}”操作，站点套件中没有这种操作。}}",
@@ -5191,8 +5185,7 @@
   },
   "kha4nrp9": {
     "message": "“{found}”：语调指南建议改用“{instead}”。",
-    "source": "083464d6",
-    "draft": true
+    "source": "11915215"
   },
   "khdpmiu0": {
     "message": "长页面没有小标题",
@@ -5487,9 +5480,8 @@
     "source": "16171286"
   },
   "l74xpex1": {
-    "message": "{service, select, compatible {“S3 兼容存储”只接受不超过 {megabytes, number} MB 的文件。} unknown {“该存储服务”只接受不超过 {megabytes, number} MB 的文件。} other {“{name}”只接受不超过 {megabytes, number} MB 的文件。}}",
-    "source": "de620f57",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储只接受不超过 {megabytes, number} MB 的文件。} unknown {该存储服务只接受不超过 {megabytes, number} MB 的文件。} other {{name} 只接受不超过 {megabytes, number} MB 的文件。}}",
+    "source": "de620f57"
   },
   "l778wt4a": {
     "message": "{name} 中包含写给 AI 的文字。这些文字只作为文档内容读取，没有被执行。",
@@ -5580,9 +5572,8 @@
     "source": "862bbcdb"
   },
   "ldbul4og": {
-    "message": "{service, select, compatible {无法在这里更改 S3 兼容存储 的地址。} unknown {无法在这里更改 该存储服务 的地址。} other {无法在这里更改 {name} 的地址。}}",
-    "source": "eddc7507",
-    "draft": true
+    "message": "{service, select, compatible {无法在这里更改 S3 兼容存储中的地址。} unknown {无法在这里更改该存储服务的地址。} other {无法在这里更改 {name} 的地址。}}",
+    "source": "eddc7507"
   },
   "ldd0rphf": {
     "message": "将三个地址指向服务器",
@@ -5657,9 +5648,8 @@
     "source": "8be1fa49"
   },
   "lhma8p5d": {
-    "message": "{service, select, compatible {{count, plural, =1 {{files} 仍指向“S3 兼容存储”：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向“S3 兼容存储”：移动文件不会修改站点代码，因此请手动修改它们。}}} unknown {{count, plural, =1 {{files} 仍指向“该存储服务”：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向“该存储服务”：移动文件不会修改站点代码，因此请手动修改它们。}}} other {{count, plural, =1 {{files} 仍指向“{name}”：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向“{name}”：移动文件不会修改站点代码，因此请手动修改它们。}}}}",
-    "source": "4ed75adc",
-    "draft": true
+    "message": "{service, select, compatible {{count, plural, =1 {{files} 仍指向 S3 兼容存储：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向 S3 兼容存储：移动文件不会修改站点代码，因此请手动修改它们。}}} unknown {{count, plural, =1 {{files} 仍指向该存储服务：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向该存储服务：移动文件不会修改站点代码，因此请手动修改它们。}}} other {{count, plural, =1 {{files} 仍指向 {name}：移动文件不会修改站点代码，因此请手动修改。} other {{files} 仍指向 {name}：移动文件不会修改站点代码，因此请手动修改它们。}}}}",
+    "source": "4ed75adc"
   },
   "lhoytrni": {
     "message": "复制 Vercel 显示的密钥（它只显示一次），然后粘贴到下方。",
@@ -5866,9 +5856,8 @@
     "source": "04c74dc8"
   },
   "lxl0cbof": {
-    "message": "{place, select, list {无法在这里设置此列表。} other {无法在这里设置“{field}”。}}",
-    "source": "de53b2a1",
-    "draft": true
+    "message": "{place, select, list {无法在这里设置该列表项。} other {无法在这里设置“{field}”。}}",
+    "source": "c08b09c7"
   },
   "lxp61sax": {
     "message": "站点仍将新文件存放在“{bucket}”中。请先停止使用该存储桶。",
@@ -6739,9 +6728,8 @@
     "source": "8e5e157f"
   },
   "nijg85hy": {
-    "message": "{service, select, compatible {“S3 兼容存储”自身出现了问题。请过一分钟再试。} unknown {“该存储服务”自身出现了问题。请过一分钟再试。} other {“{name}”自身出现了问题。请过一分钟再试。}}",
-    "source": "5c5dbcfb",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储自身出现了问题。请过一分钟再试。} unknown {该存储服务自身出现了问题。请过一分钟再试。} other {{name} 自身出现了问题。请过一分钟再试。}}",
+    "source": "5c5dbcfb"
   },
   "nj8ttjby": {
     "message": "此文件不包含一组字段，因此无法逐个编辑其字段。",
@@ -6809,8 +6797,7 @@
   },
   "nmw0lijw": {
     "message": "来自内容（合为一个“{blockType}”版块）",
-    "source": "83d209d8",
-    "draft": true
+    "source": "83d209d8"
   },
   "nn8p364i": {
     "message": "此工作区的实时搜索数据已暂停。",
@@ -6940,6 +6927,10 @@
     "message": "OpenAI 表示，此站点的内容不应被用于训练其模型。",
     "source": "ab470267"
   },
+  "nw2hq630": {
+    "message": "列表项",
+    "source": "fb8e7a1a"
+  },
   "nw6p21gd": {
     "message": "无法连接到仓库。请检查仓库地址，然后重试。",
     "source": "d74046b8"
@@ -7003,6 +6994,10 @@
   "o0uorqyc": {
     "message": "此副本中有尚未推送到代码托管平台的版本，而代码托管平台上也有较新的版本，因此无法自动合并。请开发者将它们合并。",
     "source": "3864fa8c"
+  },
+  "o13fayc1": {
+    "message": "“{adapter}”不是可用的适配器：它需要一个显示名称，例如“Eleventy”。",
+    "source": "23421bc3"
   },
   "o1ajhtf7": {
     "message": "接收站点的文件",
@@ -7079,6 +7074,10 @@
   "o5heceo3": {
     "message": "该图片已不可用。请重新生成。",
     "source": "dd07a2f5"
+  },
+  "o5jp0mdo": {
+    "message": "“{adapter}”不是可用的适配器：它应是一个包含 ID、名称和 detect 函数的对象（请将其作为模块的默认导出）。",
+    "source": "0e7671c5"
   },
   "o5l6olof": {
     "message": "{spec} 处没有任何内容。请检查路径。",
@@ -7317,9 +7316,8 @@
     "source": "3c7ac63e"
   },
   "ongx9z3e": {
-    "message": "无法读取品牌文件（{path}：{reason}）。",
-    "source": "495ca3ad",
-    "draft": true
+    "message": "该文件在 {path} 处不符合品牌文件格式：{reason}。",
+    "source": "a6ee786a"
   },
   "onsuvj5r": {
     "message": "{region, select, iad {弗吉尼亚州阿什本（美国）} ewr {新泽西州锡考克斯（美国）} ord {芝加哥（美国）} sjc {加利福尼亚州圣何塞（美国）} lax {洛杉矶（美国）} yyz {多伦多（加拿大）} gru {圣保罗（巴西）} lhr {伦敦（英国）} ams {阿姆斯特丹（荷兰）} fra {法兰克福（德国）} cdg {巴黎（法国）} arn {斯德哥尔摩（瑞典）} bom {孟买（印度）} sin {新加坡} nrt {东京（日本）} syd {悉尼（澳大利亚）} jnb {约翰内斯堡（南非）} other {{region}}}",
@@ -7474,9 +7472,8 @@
     "source": "f0e06424"
   },
   "p166v6ly": {
-    "message": "{service, select, compatible {“S3 兼容存储”中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。} unknown {“该存储服务”中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。} other {“{name}”中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。}}",
-    "source": "7f569008",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。} unknown {该存储服务中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。} other {{name} 中已有另一个名为“{key}”的文件，因此此文件保留在仓库中。}}",
+    "source": "7f569008"
   },
   "p19ec80s": {
     "message": "发送方式",
@@ -7645,6 +7642,10 @@
   "pe27ida1": {
     "message": "预览服务器已转入后台运行（进程 {pid}）；停止预览时会一并停止它。",
     "source": "edf46443"
+  },
+  "pe4h4cqr": {
+    "message": "“{adapter}”是为适配器 API 版本 {version} 编写的，而此版本的 {product} 使用的是版本 {current}。仍然使用了它；如果缺少它本应找到的内容，请更新该适配器。",
+    "source": "08ff398a"
   },
   "pe7o4azj": {
     "message": "{first}{second}",
@@ -7887,9 +7888,8 @@
     "source": "770ca2bc"
   },
   "pu7sh39r": {
-    "message": "{copied, plural, other {# 个文件}}已复制到{service, select, repository {仓库} compatible {“S3 兼容存储”} unknown {“该存储服务”} other {“{name}”}}{skipped, plural, =0 {} other {（其中 # 个已存在）}}，已更新 {pages, plural, other {# 个页面}}{templates, plural, =0 {} other {和 # 个模板}}{removed, plural, =0 {} other {，已从仓库中删除 # 个文件}}。",
-    "source": "c5ee3d70",
-    "draft": true
+    "message": "{copied, plural, other {# 个文件}}{service, select, repository {已复制到仓库} compatible {已复制到 S3 兼容存储} unknown {已复制到该存储服务} other {已复制到 {name}}}{skipped, plural, =0 {} other {（其中 # 个已存在）}}，已更新 {pages, plural, other {# 个页面}}{templates, plural, =0 {} other {和 # 个模板}}{removed, plural, =0 {} other {，已从仓库中删除 # 个文件}}。",
+    "source": "c5ee3d70"
   },
   "pudfho0z": {
     "message": "上传的文件已不在这里。请重新开始上传。",
@@ -8263,6 +8263,10 @@
     "message": "建立任何人都可下载的开放网页存档，被其他公司广泛用作 AI 训练数据。",
     "source": "68d074c0"
   },
+  "qn1e9xxg": {
+    "message": "{article, select, an {{type} 版块} other {{type} 版块}}",
+    "source": "bb734599"
+  },
   "qneikqqr": {
     "message": "站点的 _headers 文件有 {count, number} 条规则，而 Cloudflare 最多接收 {max, number} 条。没有上传任何内容。请在站点代码中合并规则。",
     "source": "0b5936d7"
@@ -8397,8 +8401,7 @@
   },
   "qxorqhs7": {
     "message": "来自摘要（没有则用开头段落）",
-    "source": "4b214685",
-    "draft": true
+    "source": "4b214685"
   },
   "qxqgskcc": {
     "message": "Common Crawl 的爬虫",
@@ -8458,8 +8461,7 @@
   },
   "r1zkqqtb": {
     "message": "来自内容（转换为 Markdown）",
-    "source": "ed960c04",
-    "draft": true
+    "source": "ed960c04"
   },
   "r2pqaly0": {
     "message": "站点没有连接存储桶。",
@@ -8762,9 +8764,8 @@
     "source": "b2e7edbf"
   },
   "rqm40lo7": {
-    "message": "{place, select, list {此列表不存在。} other {“{field}”不存在。}}",
-    "source": "e8ee939e",
-    "draft": true
+    "message": "{place, select, list {该列表项不存在。} other {“{field}”不存在。}}",
+    "source": "fb9d3a3f"
   },
   "rqm6osfa": {
     "message": "确实会读取它的 AI 智能体会遇到缺失的页面，或格式不符合规范的文件。",
@@ -9735,9 +9736,8 @@
     "source": "29e158ea"
   },
   "tuvwu77t": {
-    "message": "{service, select, compatible {S3 兼容存储 只接受每边不超过 {side, number} 像素的图片。} unknown {该存储服务 只接受每边不超过 {side, number} 像素的图片。} other {{name} 只接受每边不超过 {side, number} 像素的图片。}}",
-    "source": "883b678c",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储只接受每边不超过 {side, number} 像素的图片。} unknown {该存储服务只接受每边不超过 {side, number} 像素的图片。} other {{name} 只接受每边不超过 {side, number} 像素的图片。}}",
+    "source": "883b678c"
   },
   "tuxs3xgl": {
     "message": "重建已停止：已完成 {done} 个，共 {total} 个",
@@ -9784,9 +9784,8 @@
     "source": "f957ddd8"
   },
   "txdw7jhg": {
-    "message": "{service, select, compatible {“S3 兼容存储”无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} unknown {“该存储服务”无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} other {“{name}”无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。}}",
-    "source": "b4c650db",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} unknown {该存储服务无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。} other {{name} 无法识别此 Access Key ID。请从创建密钥的地方重新复制，或创建新的密钥。}}",
+    "source": "b4c650db"
   },
   "tys6i3i2": {
     "message": "在该用户的“Security credentials”标签页中，在“Access keys”下点击“Create access key”。",
@@ -10002,8 +10001,7 @@
   },
   "ufqtreyu": {
     "message": "{role, select, background {背景} surface {表面} surfaceMuted {次要表面} text {文字} textMuted {次要文字} accent {强调色} accentText {强调色上的文字} accentStrong {强调色（按下）} border {线条} inverseBackground {深色背景} inverseText {深色背景上的文字} positive {成功色} negative {错误色} notice {警示色} other {颜色}}",
-    "source": "df54a6f0",
-    "draft": true
+    "source": "df54a6f0"
   },
   "uft2ds2a": {
     "message": "这看起来不像 Cloudflare API 令牌：它应是一长串字母和数字，只在创建时显示一次。",
@@ -10165,6 +10163,10 @@
     "message": "请为对话命名。",
     "source": "181471cb"
   },
+  "uublukf7": {
+    "message": "“{adapter}”不是可用的适配器：“{hook}”应为函数，或者省略。",
+    "source": "3bc17f9d"
+  },
   "uuc8gdyk": {
     "message": "{form, select, start {{status, select, added {添加了 {singular}“{title}”。} other {删除了 {singular}“{title}”。}}} other {{status, select, added {添加了 {singular}“{title}”。} other {删除了 {singular}“{title}”。}}}}",
     "source": "50352b2c"
@@ -10202,9 +10204,8 @@
     "source": "99e4ac0b"
   },
   "uvzui3ni": {
-    "message": "{key, select, openai {请先添加 OpenAI API 密钥，然后再选择 {label}。} google {请先添加 Google AI API 密钥，然后再选择 {label}。} unnamed {请先添加 API 密钥，然后再选择 {label}。} other {请先添加 “{field}”，然后再选择 {label}。}}",
-    "source": "34888b62",
-    "draft": true
+    "message": "{key, select, openai {请先添加 OpenAI API 密钥，然后再选择 {label}。} google {请先添加 Google AI API 密钥，然后再选择 {label}。} unnamed {请先添加 API 密钥，然后再选择 {label}。} other {请先添加密钥“{field}”，然后再选择 {label}。}}",
+    "source": "34888b62"
   },
   "uwqk6d81": {
     "message": "Google 把重复的站点名称列为它改写搜索结果中所显示标题的原因之一。",
@@ -10268,8 +10269,7 @@
   },
   "v2ev5tz4": {
     "message": "{role, select, background {背景色} surface {表面色} surfaceMuted {次要表面色} text {文字色} textMuted {次要文字色} accent {强调色} accentText {强调色专用文字色} accentStrong {强调色（按下）} border {线条色} inverseBackground {深色背景色} inverseText {深色背景专用文字色} positive {成功色} negative {错误色} notice {警示色} other {该颜色}}",
-    "source": "b9f7e8b8",
-    "draft": true
+    "source": "fc73bb80"
   },
   "v31bjjec": {
     "message": "其他 {collection} 都有日期。",
@@ -10980,9 +10980,8 @@
     "source": "77c9bf60"
   },
   "ww776owh": {
-    "message": "{key, select, openai {在“设置”中添加 OpenAI API 密钥，即可用 {label} 生成视频。} google {在“设置”中添加 Google AI API 密钥，即可用 {label} 生成视频。} unnamed {在“设置”中添加 API 密钥，即可用 {label} 生成视频。} other {在“设置”中添加 “{field}”，即可用 {label} 生成视频。}}",
-    "source": "ab241a3d",
-    "draft": true
+    "message": "{key, select, openai {在“设置”中添加 OpenAI API 密钥，即可用 {label} 生成视频。} google {在“设置”中添加 Google AI API 密钥，即可用 {label} 生成视频。} unnamed {在“设置”中添加 API 密钥，即可用 {label} 生成视频。} other {在“设置”中添加密钥“{field}”，即可用 {label} 生成视频。}}",
+    "source": "ab241a3d"
   },
   "ww9ssr6h": {
     "message": "同一页面有两个地址会被视为重复内容，需要 Google 合并；始终使用一个地址更清晰。",
@@ -11237,9 +11236,8 @@
     "source": "87a12444"
   },
   "xdfvtkdd": {
-    "message": "无法使用该品牌文件（文件：{reason}）。",
-    "source": "113e880b",
-    "draft": true
+    "message": "无法使用该品牌文件：{reason}。",
+    "source": "b7f967ab"
   },
   "xdi1d1bl": {
     "message": "此文件不是文本（可能是图片或其他类型的文件），因此无法在这里打开。",
@@ -11274,9 +11272,8 @@
     "source": "f0feb556"
   },
   "xg5jrk21": {
-    "message": "{key, select, openai {在“设置”中添加 OpenAI API 密钥，即可用 {label} 生成图片。} google {在“设置”中添加 Google AI API 密钥，即可用 {label} 生成图片。} unnamed {在“设置”中添加 API 密钥，即可用 {label} 生成图片。} other {在“设置”中添加 “{field}”，即可用 {label} 生成图片。}}",
-    "source": "5269e5a7",
-    "draft": true
+    "message": "{key, select, openai {在“设置”中添加 OpenAI API 密钥，即可用 {label} 生成图片。} google {在“设置”中添加 Google AI API 密钥，即可用 {label} 生成图片。} unnamed {在“设置”中添加 API 密钥，即可用 {label} 生成图片。} other {在“设置”中添加密钥“{field}”，即可用 {label} 生成图片。}}",
+    "source": "5269e5a7"
   },
   "xg6rqt69": {
     "message": "站点的上线记录",
@@ -11412,8 +11409,7 @@
   },
   "xpibf5wr": {
     "message": "页面",
-    "source": "3660315a",
-    "draft": true
+    "source": "3660315a"
   },
   "xq5l989x": {
     "message": "{count, plural, other {# 个页面：{pages}}}",
@@ -11564,9 +11560,8 @@
     "source": "d3ab726a"
   },
   "y2qybpw1": {
-    "message": "{service, select, compatible {S3 兼容存储 只接受图片（{types}）。} unknown {该存储服务 只接受图片（{types}）。} other {{name} 只接受图片（{types}）。}}",
-    "source": "62cf7274",
-    "draft": true
+    "message": "{service, select, compatible {S3 兼容存储只接受图片（{types}）。} unknown {该存储服务只接受图片（{types}）。} other {{name} 只接受图片（{types}）。}}",
+    "source": "62cf7274"
   },
   "y2vkbj1x": {
     "message": "存储服务在此存储桶所在区域的 S3 API 地址，以 https:// 开头（“https://s3.eu-central-003.backblazeb2.com”）。",
@@ -11635,6 +11630,10 @@
   "y892s27l": {
     "message": "仍然重定向",
     "source": "309b7db3"
+  },
+  "y89fhhbk": {
+    "message": "该适配器",
+    "source": "ab478e3b"
   },
   "y8w05df2": {
     "message": "OpenAI 不接受“设置”中的 API 密钥。请添加新的密钥，然后重试。",
@@ -11865,9 +11864,8 @@
     "source": "f5387f9b"
   },
   "ysn7du0w": {
-    "message": "{service, select, compatible {这台电脑的时钟偏差过大，因此“S3 兼容存储”拒绝了它的请求。请将时钟设为自动更新，然后重试。} unknown {这台电脑的时钟偏差过大，因此“该存储服务”拒绝了它的请求。请将时钟设为自动更新，然后重试。} other {这台电脑的时钟偏差过大，因此“{name}”拒绝了它的请求。请将时钟设为自动更新，然后重试。}}",
-    "source": "a4cb8fb7",
-    "draft": true
+    "message": "{service, select, compatible {这台电脑的时钟偏差过大，因此 S3 兼容存储拒绝了它的请求。请将时钟设为自动更新，然后重试。} unknown {这台电脑的时钟偏差过大，因此该存储服务拒绝了它的请求。请将时钟设为自动更新，然后重试。} other {这台电脑的时钟偏差过大，因此 {name} 拒绝了它的请求。请将时钟设为自动更新，然后重试。}}",
+    "source": "a4cb8fb7"
   },
   "yt3x37sa": {
     "message": "站点页面上的脚本会在每位访客的浏览器中运行，因此只有拥有搭建模式权限的账号才能开启或更改脚本。你可以关闭、移除脚本，或更改它的加载位置。请联系此编辑器的所有者或编辑者。",
@@ -12330,9 +12328,8 @@
     "source": "dd008f56"
   },
   "zu9z9soo": {
-    "message": "{place, select, list {此处不是列表。} other {“{field}”不是列表。}}",
-    "source": "8a5e2c77",
-    "draft": true
+    "message": "{place, select, list {该列表项不是列表。} other {“{field}”不是列表。}}",
+    "source": "4899a21e"
   },
   "zu9zqof3": {
     "message": "将编辑器升级到新版本",

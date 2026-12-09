@@ -8,9 +8,8 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "{known, select, no {O que a Outra hospedagem faz com eles} other {O que a {host} faz com eles}}",
-    "source": "e558f5ea",
-    "draft": true
+    "message": "{known, select, no {O que a hospedagem faz com eles} other {O que a {host} faz com eles}}",
+    "source": "e558f5ea"
   },
   "a1esf4op": {
     "message": "Campo movido: {name}",
@@ -2841,9 +2840,8 @@
     "source": "e1e81afd"
   },
   "d3cnqnm2": {
-    "message": "O arquivo ainda está em uso: {pages}. Tire-o {count, plural, =1 {dessa página} one {dessas páginas} other {dessas páginas}} e publique primeiro.",
-    "source": "7b4fb278",
-    "draft": true
+    "message": "{count, plural, =1 {Uma página ainda usa o arquivo: {pages}. Tire-o dessa página e publique primeiro.} one {# páginas ainda usam o arquivo: {pages}. Tire-o dessas páginas e publique primeiro.} other {# páginas ainda usam o arquivo: {pages}. Tire-o dessas páginas e publique primeiro.}}",
+    "source": "a9e6c572"
   },
   "d3hhbog9": {
     "message": "Verificando…",
@@ -3891,8 +3889,7 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "ba0746e1",
-    "draft": true
+    "source": "6ed07844"
   },
   "eb369ngn": {
     "message": "Atualizações em tempo real pausadas: reconectando em {seconds} s",
@@ -4551,9 +4548,8 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "{bound, select, under {Cerca de menos de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}} most {Cerca de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}} other {Cerca de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}}}",
-    "source": "3e77f2db",
-    "draft": true
+    "message": "{bound, select, under {Menos de {amount}} most {Até cerca de {amount}} other {Cerca de {amount}}} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}",
+    "source": "3e77f2db"
   },
   "experiez": {
     "message": "Fechar",
@@ -4796,9 +4792,8 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "{count, plural, =1 {Em {provider}, a chave pode adicionar os nomes do editor a {domains}.} other {Em {provider}, a chave pode adicionar os nomes do editor a {domains}.}}",
-    "source": "f7034de4",
-    "draft": true
+    "message": "{count, plural, =1 {Na {provider}, a chave pode adicionar os nomes do editor ao domínio {domains}.} one {Na {provider}, a chave pode adicionar os nomes do editor aos domínios {domains}.} other {Na {provider}, a chave pode adicionar os nomes do editor aos domínios {domains}.}}",
+    "source": "f7034de4"
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5433,9 +5428,8 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "{bound, select, under {Cerca de menos de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} most {Cerca de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} other {Cerca de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}}}",
-    "source": "16a4801c",
-    "draft": true
+    "message": "{bound, select, under {Menos de {amount}} most {Até cerca de {amount}} other {Cerca de {amount}}} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}",
+    "source": "16a4801c"
   },
   "fsh4ovsj": {
     "message": "Movidos para a caixa de entrada",
@@ -7217,6 +7211,10 @@
     "message": "Buscar {noun}",
     "source": "ae6d95f0"
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {{amount} por clipe} generation {{amount} por geração} other {{amount} por vídeo}}",
+    "source": "1af3abf6"
+  },
   "hp8bsfvx": {
     "message": "Prévia pronta",
     "source": "954fcf76"
@@ -8514,9 +8512,8 @@
     "source": "0dae9509"
   },
   "j49mierk": {
-    "message": "Não há versão em Markdown, então este é o texto da página como é enviado, antes de qualquer script rodar: {from}.",
-    "source": "78cf8786",
-    "draft": true
+    "message": "Não há versão em Markdown, então este é o texto da página como é enviado, antes de qualquer script rodar. Origem: {from}.",
+    "source": "99e9311d"
   },
   "j4aa2e1f": {
     "message": "Documentado por {owner}",
@@ -11812,8 +11809,7 @@
   },
   "mkphxhyx": {
     "message": "Os endereços serão trocados {to, select, repository {pelos endereços do próprio site} other {pelos endereços completos}} em {references, plural, =0 {# lugares} one {# lugar} other {# lugares}} de {pages, plural, =0 {# páginas} one {# página} other {# páginas}}{templates, plural, =0 {} one { e em # template} other { e em # templates}}.",
-    "source": "d6a9882c",
-    "draft": true
+    "source": "b7c78e6d"
   },
   "mkt6o5yv": {
     "message": "Endereço no site",
@@ -11990,6 +11986,10 @@
   "mqgnhr2r": {
     "message": "Esse arquivo tem mais de 20 MB. Divida-o em arquivos menores.",
     "source": "1fef928b"
+  },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {{amount} por clipe ({detail})} generation {{amount} por geração ({detail})} other {{amount} por vídeo ({detail})}}",
+    "source": "93fd29a6"
   },
   "mqvcroof": {
     "message": "Não foi possível adicionar o redirecionamento",
@@ -12358,6 +12358,10 @@
   "n489kdv6": {
     "message": "Trocar de site",
     "source": "6686195b"
+  },
+  "n4f9mifg": {
+    "message": "Não há página neste endereço, então um agente não recebe nada aqui.",
+    "source": "3578f401"
   },
   "n4m6hptl": {
     "message": "O endereço r2.dev serve para testes: conecte um domínio personalizado antes de o site ir ao ar.",
@@ -13805,8 +13809,7 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção {added}. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item {added} ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "6d63c22c",
-    "draft": true
+    "source": "63ad3c13"
   },
   "or8qj86o": {
     "message": "Movido da posição {from} para a {to}",
@@ -16601,9 +16604,8 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "{known, select, no {Manter Outra hospedagem} other {Manter {host}}}",
-    "source": "8292c619",
-    "draft": true
+    "message": "{known, select, no {Manter hospedagem atual} other {Manter {host}}}",
+    "source": "8292c619"
   },
   "rnag40p6": {
     "message": "Para onde vão os envios",
@@ -16807,8 +16809,7 @@
   },
   "rvv8lm79": {
     "message": "{page} (#{position, number})",
-    "source": "2ffddb5d",
-    "draft": true
+    "source": "2ffddb5d"
   },
   "rvvcbycd": {
     "message": "Layout",
@@ -19184,8 +19185,7 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção {added}. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item {added} ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "1e5ac0b4",
-    "draft": true
+    "source": "dca6aa8d"
   },
   "ua1reglp": {
     "message": "O assistente:",
@@ -21844,9 +21844,8 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{bound, select, under {Cerca de menos de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} most {Cerca de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} other {Cerca de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}}}",
-    "source": "dd41d699",
-    "draft": true
+    "message": "{bound, select, under {Menos de {amount}} most {Até cerca de {amount}} other {Cerca de {amount}}} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}",
+    "source": "dd41d699"
   },
   "x5a2i6w1": {
     "message": "A chave de acesso ainda não tem permissão para alterar Bulk Redirects",
