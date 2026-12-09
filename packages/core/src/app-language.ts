@@ -82,8 +82,9 @@ export function acceptedLanguages(header: string | null | undefined): string[] {
  * What is saved, where the server keeps it. `own`: the person's choice (local
  * mode: the server's settings; hosted: their account). `installDefault`: on a
  * hosted install, the default an owner set for everyone who hasn't chosen
- * (the server's settings); always null in local mode, where those settings
- * are the person's own. Null: nothing chosen there.
+ * (the server's settings); in local mode the same settings as `own`, since
+ * the one person's choice is also what shared work speaks. Null: nothing
+ * chosen there.
  */
 export interface SavedLanguage {
   own: AppLanguage | null;

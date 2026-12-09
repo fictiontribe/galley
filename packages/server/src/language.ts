@@ -21,7 +21,8 @@ async function savedLanguage(c: Context, ctx: RouteContext): Promise<SavedLangua
   const { settings } = ctx.services;
   const stored: AppLanguage | null = await (settings.language ? settings.language() : settings.get().then((all) => all.language)).catch(() => null);
 
-  if (ctx.options.mode !== "hosted") return { own: stored, installDefault: null };
+  // A local app has one person: their choice is also what work shared across requests (a site's notes, a cache) speaks.
+  if (ctx.options.mode !== "hosted") return { own: stored, installDefault: stored };
   const install = ctx.options.install ?? null;
   const caller = install ? personFromCookie(c, ctx) : null;
   const own = caller?.kind === "person" ? (install!.store.account(caller.account.id)?.language ?? null) : null;
