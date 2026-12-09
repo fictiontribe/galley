@@ -111,15 +111,17 @@
 
 /* Fields tab: palette · canvas · inspector */
 .kit-fields { flex: 1; min-block-size: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr) 340px; }
-.kit-palette { overflow-y: auto; padding: var(--space-3); border-inline-end: var(--border-hair) solid var(--border-subtle); background: var(--surface-raised); display: grid; align-content: start; gap: var(--space-2); }
+.kit-palette { overflow-y: auto; padding: var(--space-3); border-inline-end: var(--border-hair) solid var(--border-subtle); background: var(--surface-raised); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); }
+/* The column is narrow: a label longer than it (a longer language) wraps rather than being cut. */
+.kit-palette .g-btn { white-space: normal; block-size: auto; min-block-size: var(--_h); padding-block: var(--space-1); line-height: 1.2; text-align: center; }
 .kit-palette__label { margin: var(--space-2) 0 0; }
 .kit-palette__label:first-child { margin-block-start: 0; }
 .kit-palette__tiles { display: grid; grid-template-columns: 1fr; gap: 2px; }
-.kit-tile { display: flex; align-items: center; gap: var(--space-2); block-size: 30px; padding: 0 var(--space-2); border: var(--border-hair) solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink-primary); font: inherit; font-size: var(--text-sm); text-align: start; cursor: grab; }
+.kit-tile { display: flex; align-items: center; gap: var(--space-2); min-block-size: 30px; padding: 0 var(--space-2); border: var(--border-hair) solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink-primary); font: inherit; font-size: var(--text-sm); text-align: start; cursor: grab; }
 .kit-tile:hover { background: var(--surface-sunken); border-color: var(--border-subtle); }
 .kit-tile:active { cursor: grabbing; }
 .kit-tile__glyph { flex: none; display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--radius-xs); background: var(--surface-sunken); font: var(--weight-medium) 10px / 1 var(--font-mono); color: var(--ink-secondary); }
-.kit-tile__label { flex: 1; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-tile__label { flex: 1; min-inline-size: 0; overflow-wrap: break-word; padding-block: 3px; line-height: 1.25; }
 
 .kit-fields__centre { min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; background: var(--surface-sunken); }
 .kit-fields__head { display: flex; justify-content: flex-end; padding: var(--space-2) var(--space-4) 0; }
