@@ -50,7 +50,8 @@ describe("deploy routes", () => {
     const response = await call("POST", "/api/deploy/targets/cloudflare/connect");
 
     expect(response.status).toBe(400);
-    expect((await json(response)).error).toMatchObject({ code: "unconfigured", message: "Cloudflare didn't accept the access key." });
+    // The body the web's deploy screens read (web test/deploy/logic.test.ts): the reason sends the person back to the key.
+    expect((await json(response)).error).toEqual({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key.", detail: "GET accounts → 400" });
   });
 
   it("hand a pasted key to the engine to check before saving, and never echo it", async () => {

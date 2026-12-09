@@ -64,7 +64,8 @@ export class HostingError extends GalleyError {
  * like that, so the routes send it as a 400.
  */
 export function shapeForHttp(error: HostingError): GalleyError {
-  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail) : error;
+  // The reason goes on: it is how the app tells a refused key from any other trouble.
+  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail, undefined, error.reason) : error;
 }
 
 /**

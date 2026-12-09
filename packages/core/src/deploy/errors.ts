@@ -76,7 +76,8 @@ export class DeployError extends GalleyError {
  * deploy errors as 400 by turning them into this code.
  */
 export function shapeForHttp(error: DeployError): GalleyError {
-  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail) : error;
+  // The reason goes on: it is how the app tells a refused key from any other trouble.
+  return error.code === "unauthorized" ? new GalleyError("unconfigured", error.said, error.detail, undefined, error.reason) : error;
 }
 
 /** Cuts every known secret, plus `extra` values, out of a piece of text. */

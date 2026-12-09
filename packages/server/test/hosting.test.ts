@@ -66,7 +66,7 @@ describe("hosting routes", () => {
     expect(seen).toEqual([["fly", { key, secret: "fly" }]]);
     expect(response.status).toBe(400);
     expect(text).not.toContain("fm2_pastedKey");
-    expect(JSON.parse(text).error).toMatchObject({ code: "unconfigured", message: expect.stringContaining("still the one in use") });
+    expect(JSON.parse(text).error).toMatchObject({ code: "unconfigured", reason: "unauthorized", message: expect.stringContaining("still the one in use") });
     expect((await call("POST", "/api/editor-hosts/fly/connect", { key, secret: "netlify" })).status).toBe(400);
     expect((await call("POST", "/api/editor-hosts/fly/connect", { key, extra: 1 })).status).toBe(400);
   });

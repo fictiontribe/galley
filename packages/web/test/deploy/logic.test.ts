@@ -69,10 +69,18 @@ describe("setup", () => {
   });
 });
 
+/** What POST /api/deploy/targets/:id/connect answers for a key the host refused (server test/deploy.test.ts holds it). */
+const REFUSED_KEY = { code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key.", detail: "GET accounts → 400" } as const;
+
 describe("failures", () => {
+  it("send a refused key back to the key step, as the server's deploy routes answer it", () => {
+    expect(failureFor(REFUSED_KEY, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ shape: { ...REFUSED_KEY, message: "Cloudflare не принял ключ доступа." } }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+  });
+
   it("maps what went wrong to a title, the sentence and the step that fixes it", () => {
     expect(failureFor({ offline: true, shape: { code: "internal", message: "x" } })).toMatchObject({ title: "Can’t reach this app", back: null });
-    expect(failureFor({ code: "unauthorized", reason: "unauthorized", message: "Cloudflare didn't accept the access key. It may have been deleted." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key. It may have been deleted." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
     expect(failureFor({ code: "forbidden", reason: "permission", message: "Cloudflare didn't let the access key list the Workers in this account. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit." })).toMatchObject({ title: "The access key is missing a permission", back: "key" });
     expect(failureFor({ code: "conflict", reason: "taken", message: "Vercel says the name “x” can't be used. Choose a different name." })).toMatchObject({ back: "name" });
     expect(failureFor({ code: "unconfigured", reason: "account-setup", message: "This Cloudflare account doesn't have a workers.dev address yet." })).toMatchObject({ back: "account" });
@@ -90,7 +98,7 @@ describe("failures", () => {
 
 describe("failures said in another language", () => {
   it("still lead to the same title and step: they go by code and reason, never by the words", () => {
-    expect(failureFor({ code: "unauthorized", reason: "unauthorized", message: "Cloudflare не принял ключ доступа." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare не принял ключ доступа." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
     expect(failureFor({ code: "unconfigured", reason: "account-setup", message: "У этой учётной записи Cloudflare ещё нет адреса workers.dev." })).toMatchObject({ back: "account" });
     expect(jobFailureTitle(job({ state: "error", reason: "build", detail: "Сборка сайта остановилась с ошибкой." }))).toBe("The site couldn’t be built");
     expect(nextStepForJob(job({ state: "error", reason: "taken", detail: "Vercel сообщает, что имя «x» занято." }))).toBe("name");

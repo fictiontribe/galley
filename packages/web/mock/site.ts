@@ -78,6 +78,8 @@ export class MockError extends Error {
     readonly code: GalleyErrorShape["code"],
     message: string,
     readonly detail?: string,
+    /** As the real server sends it (GalleyErrorShape `reason`): what the app acts on. */
+    readonly reason?: string,
   ) {
     super(message);
   }

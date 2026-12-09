@@ -140,8 +140,8 @@ export interface MockServer {
 const isRaw = (value: unknown): value is RawReply => typeof value === "object" && value !== null && "kind" in value && ((value as RawReply).kind === "bytes" || (value as RawReply).kind === "sse");
 
 /** The real server's error body (server/src/errors.ts `errorBody`): the code and the sentence, and `detail` only when there is one. */
-function errorBody(code: GalleyErrorShape["code"], message: string, detail?: string): { error: GalleyErrorShape } {
-  return { error: detail ? { code, message, detail } : { code, message } };
+function errorBody(code: GalleyErrorShape["code"], message: string, detail?: string, reason?: string): { error: GalleyErrorShape } {
+  return { error: { code, message, ...(detail ? { detail } : {}), ...(reason ? { reason } : {}) } };
 }
 
 function json(status: number, body: unknown): MockAnswer {
@@ -220,7 +220,7 @@ export function createMockServer(options: MockServerOptions): MockServer {
       return json(200, result);
     } catch (error) {
       if (error instanceof MockRoleError) entry.refused = true;
-      if (error instanceof MockError) return json(error instanceof MockTooManyError ? 429 : STATUS[error.code], errorBody(error.code, error.message, error.detail));
+      if (error instanceof MockError) return json(error instanceof MockTooManyError ? 429 : STATUS[error.code], errorBody(error.code, error.message, error.detail, error.reason));
       return json(500, errorBody("internal", "The mock server ran into a problem.", error instanceof Error ? error.message : String(error)));
     }
   }

@@ -150,11 +150,11 @@ export function createMockDeploy(mock: MockBackend) {
       const secret = target.credentials[0]!.secret;
       if (body?.key) {
         // Like the engine: a key containing "wrong" is refused and the stored one stays.
-        if (body.key.includes("wrong")) throw new MockError("unconfigured", `${target.name} didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.${mock.secrets[secret].configured ? " The key saved before is still the one in use." : ""}`);
+        if (body.key.includes("wrong")) throw new MockError("unconfigured", `${target.name} didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.${mock.secrets[secret].configured ? " The key saved before is still the one in use." : ""}`, undefined, "unauthorized");
         mock.secrets[secret] = { name: secret, configured: true, source: "stored", hint: body.key.slice(-4) };
       }
-      if (!mock.secrets[target.credentials[0]!.secret].configured) throw new MockError("unconfigured", `Add a ${target.name} access key first.`);
-      if (mock.secrets[target.credentials[0]!.secret].hint === "nope") throw new MockError("unconfigured", `${target.name} didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.`);
+      if (!mock.secrets[target.credentials[0]!.secret].configured) throw new MockError("unconfigured", `Add a ${target.name} access key first.`, undefined, "no-key");
+      if (mock.secrets[target.credentials[0]!.secret].hint === "nope") throw new MockError("unconfigured", `${target.name} didn't accept the access key. It may have been deleted or have expired. Create a new one and paste it here.`, undefined, "unauthorized");
       return { accounts: ACCOUNTS[target.id] ?? [] };
     },
     "POST /api/sites/:siteId/deploy/check": async ({ body }) => {

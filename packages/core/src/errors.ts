@@ -35,7 +35,7 @@ export class GalleyError extends Error {
    * a code host that couldn't be asked is somebody else's server not
    * answering (502), not a failure of this one (the 500 of "git").
    */
-  constructor(code: GalleyErrorShape["code"], said: Said, detail?: string, status?: number) {
+  constructor(code: GalleyErrorShape["code"], said: Said, detail?: string, status?: number, reason?: string) {
     // A caller the type checker doesn't see (an extension in plain JavaScript) may still hand over text: it is shown as written.
     said = typeof said === "string" ? english(said) : said;
     super(englishOf(said));
@@ -44,6 +44,7 @@ export class GalleyError extends Error {
     this.said = said;
     this.detail = detail;
     this.status = status ?? STATUS[code];
+    if (reason !== undefined) this.reason = reason;
   }
 
   /** Whether this error says `other` (values aside): how code recognizes a particular refusal, never by its English. */
