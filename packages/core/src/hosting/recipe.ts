@@ -122,7 +122,7 @@ function editorService(input: RecipeInput, extra: string[] = []): string[] {
     `    image: ${JSON.stringify(input.image)}`,
     "    restart: unless-stopped",
     "    env_file: .env",
-    "    # Hardened: an ordinary user, nothing written outside /data and /tmp, no extra powers.",
+    `    # Hardened: an ordinary user, nothing written outside /data, ${MIRROR_MOUNT} and /tmp, no extra powers.`,
     "    user: node",
     "    read_only: true",
     "    tmpfs:",

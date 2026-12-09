@@ -186,7 +186,7 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
        image: "ghcr.io/fictiontribe/galley:0.5.0"
        restart: unless-stopped
        env_file: .env
-       # Hardened: an ordinary user, nothing written outside /data and /tmp, no extra powers.
+       # Hardened: an ordinary user, nothing written outside /data, /mirror and /tmp, no extra powers.
        user: node
        read_only: true
        tmpfs:
@@ -199,9 +199,10 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
        pids_limit: 512
        # Time to finish a publish in progress and stop the preview (up to 20 s) before Docker kills it.
        stop_grace_period: 30s
-       # Everything the editor keeps: the site, its settings and keys, its history.
+       # Everything the editor keeps: the site, its settings and keys, its history; and, apart, its own copy of the repository.
        volumes:
          - data:/data
+         - mirror:/mirror
        healthcheck:
          test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4400/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
          interval: 30s
@@ -224,6 +225,7 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
          - editor
    volumes:
      data:
+     mirror:
      caddy-data:
      caddy-config:
    ```
@@ -249,9 +251,11 @@ are exactly the files below for the `caddy` variant at `cms.example.com`
    GALLEY_SITE_REPOSITORY=git@github.com:example/acme-site.git
    # The site's own preview and build stop at this, so a runaway build ends itself instead of the whole editor.
    GALLEY_PREVIEW_MEMORY_MB=1024
+   # The editor's own copy of the site's repository, outside the data folder: the only place it reaches the code host from.
+   GALLEY_MIRROR_DIR=/mirror
    # No setup code was given, and none is needed: on its first start the editor makes a one-time setup link by itself
    # and prints it in its log (docker compose logs editor). Optional, before the first start: GALLEY_SETUP_TOKEN_SHA256
-   # (the SHA-256 of a code of your own) to use your code instead, or GALLEY_PASSWORD to set the first owner's password up front.
+   # (the SHA-256 of a code of your own) to use your code instead, or GALLEY_PASSWORD to set the password up front.
    ```
 
 2. **Point the three names at the server.** At whoever holds the domain, an
@@ -285,7 +289,8 @@ The other two front ends:
 In every variant the editor runs as the user `node`, with a read-only root
 filesystem, a tmpfs at `/tmp`, every capability dropped, no privilege
 escalation, a 2 GB memory and 512-process limit, 30 seconds to stop
-(`stop_grace_period`), one volume and no published port. The compose project
+(`stop_grace_period`), two volumes (its data, and its own copy of the
+repository at `/mirror`) and no published port. The compose project
 is `galley-<name>`; the shared proxy's is `galley-proxy`.
 
 **An address at the top of a two-part suffix** (`example.co.uk`) gets
@@ -1779,6 +1784,14 @@ app is upgraded from there (**Upgrade to …**, or `galley host upgrade`). At
 start-up the new version migrates the data folder to the layout it knows
 before anything reads it. Done twice on the real server: healthy again in
 8–11 seconds, the state unchanged.
+
+A `compose.yaml` written before the editor kept its own copy of the
+repository has no `/mirror` volume and no `GALLEY_MIRROR_DIR` in its `.env`.
+The image sets `GALLEY_MIRROR_DIR=/mirror` itself and declares `/mirror` a
+volume, so Docker makes an unnamed volume there: the copy is on disk, not in
+memory under `/tmp`, and is kept when the container is recreated. To give it
+a name, add `- mirror:/mirror` under the editor's `volumes:` and `mirror:`
+under the file's own `volumes:`, as `galley host recipe` writes them now.
 
 **Never start an older image on a newer data folder.** It refuses a folder a
 newer version wrote rather than misread it; to go back, restore the backup

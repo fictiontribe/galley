@@ -27,8 +27,10 @@ entry says how.
   differs). The site's repository exchanges versions with that copy as a pack
   on a pipe, checked with `index-pack --strict`, with no key in reach. The
   site's pre-push hook is run by the editor before a push, which then carries a
-  lease on what the hook was told. The generated compose files add a volume
-  for it.
+  lease on what the hook was told. The image keeps it in `/mirror`, a volume
+  of its own: an install upgraded with a compose file from 0.5.0 or before
+  gets an unnamed volume there from Docker, on disk, with no change to its
+  files. The generated compose files name the volume.
 - `GALLEY_SITE_STARTER_LOOK` and `GALLEY_SITE_STARTER_NAME`: a starter's look
   and name from the environment.
 
