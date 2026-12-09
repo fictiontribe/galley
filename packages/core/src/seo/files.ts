@@ -5,6 +5,8 @@
  * `_redirects`), which tell the engine where a moved page went.
  */
 import { parse as parseToml } from "smol-toml";
+import { speak } from "../messages/language";
+import { message, say } from "../messages/said";
 import { decodeEntities } from "./html";
 
 export interface SitemapFile {
@@ -39,6 +41,11 @@ export interface LlmsTxt {
 }
 
 /** llms.txt as the proposal describes it: an H1 (the only required part), a blockquote summary, H2 sections of `[name](url)` lists. */
+// i18n: Search & AI, a problem with the site's llms.txt file (a plain-text file for AI agents).
+const NO_TITLE = message({ id: "ev1uksgz", defaultMessage: "It doesn't start with a top-level heading naming the site, the one part the format requires." });
+// i18n: Search & AI, a problem with the site's llms.txt file (a plain-text file for AI agents).
+const A_WEB_PAGE = message({ id: "fpkc68s7", defaultMessage: "It's a web page, not a plain-text file (the address probably serves an error page)." });
+
 export function parseLlmsTxt(text: string): LlmsTxt {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/);
   const first = lines.find((line) => line.trim() !== "");
@@ -59,8 +66,8 @@ export function parseLlmsTxt(text: string): LlmsTxt {
 
     if (link && section) links.push({ name: link[1]!, url: link[2]!, section });
   }
-  if (!title) problems.push("It doesn't start with a top-level heading naming the site, the one part the format requires.");
-  if (/^\s*<(!doctype|html)/i.test(text)) problems.push("It's a web page, not a plain-text file (the address probably serves an error page).");
+  if (!title) problems.push(speak(say(NO_TITLE)));
+  if (/^\s*<(!doctype|html)/i.test(text)) problems.push(speak(say(A_WEB_PAGE)));
   return { title, summary, links, problems };
 }
 

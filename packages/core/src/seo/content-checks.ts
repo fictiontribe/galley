@@ -4,6 +4,8 @@
  * depends on how the site renders a value (a title pattern, a fallback
  * image) is left to the rendered checks.
  */
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import type { EditOp, FieldPath, JsonValue, SiteModel } from "../types";
 import type { ContentLink, ContentPage } from "./content";
 import { finding } from "./finding";
@@ -293,7 +295,7 @@ function dedupeOps(ops: EditOp[]): EditOp[] {
 }
 
 /** Pages nothing in the content links to. Only for collections whose pages aren't listed by code (see caller). */
-export function orphanChecks(ctx: ContentContext, inbound: Map<string, Set<string>>, eligible: (page: ContentPage) => boolean, how: string): Finding[] {
+export function orphanChecks(ctx: ContentContext, inbound: Map<string, Set<string>>, eligible: (page: ContentPage) => boolean, how: Said): Finding[] {
   const out: Finding[] = [];
 
   for (const page of ctx.pages) {
@@ -301,7 +303,7 @@ export function orphanChecks(ctx: ContentContext, inbound: Map<string, Set<strin
     const from = inbound.get(pathKey(page.url));
 
     if (from && [...from].some((source) => source !== page.path)) continue;
-    out.push(finding("page-orphan", { ...base(page), evidence: { note: how } }));
+    out.push(finding("page-orphan", { ...base(page), evidence: { note: speak(how) } }));
   }
   return out;
 }

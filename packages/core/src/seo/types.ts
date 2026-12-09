@@ -21,6 +21,8 @@ export type FindingGroup = "titles" | "content" | "images" | "links" | "indexing
 export type WriteKind = "description" | "alt" | "title" | "intro" | "faq";
 
 export interface SourceRef {
+  /** Who publishes it, as it writes its own name ("Google", "W3C"): a name, the same in every language. */
+  owner: string;
   /** Who says it, in plain words: "Google Search Central — title links". */
   label: string;
   url: string;
@@ -197,8 +199,10 @@ export interface AgentReadableReport {
   markdownTwins: { checked: number; advertised: number; reachable: number };
   /** Whether this could be judged at all (needs a preview or a build). */
   known: boolean;
-  /** Plain sentence. */
+  /** Plain sentence: on a kit site, what the kit is set to publish, then what was found served. */
   summary: string;
+  /** What was found served, without the kit's settings (which the screen shows on its own). */
+  served: string;
 }
 
 export interface SeverityCounts {

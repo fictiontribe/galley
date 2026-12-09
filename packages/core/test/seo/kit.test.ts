@@ -140,6 +140,8 @@ describe("the kit's agent-readable output", () => {
       markdownTwins: { checked: 7, advertised: 7, reachable: 7 },
     });
     expect(audit.agentReadable.summary).toMatch(/^The site kit publishes a markdown version of each page, llms.txt, llms-full.txt and agent.md, set in src\/data\/visibility.json\. The last build serves llms.txt, llms-full.txt and agent.md/);
+    // The screen shows the kit's settings on its own: what was found served comes without them, in its own field.
+    expect(audit.agentReadable.served).toMatch(/^The last build serves llms.txt, llms-full.txt and agent.md/);
     expect(audit.crawlers.policy).toBe("Blocks AI training (CCBot).");
   });
 

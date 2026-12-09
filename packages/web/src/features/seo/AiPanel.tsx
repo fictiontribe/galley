@@ -288,8 +288,8 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
         <h3 id="seo-agent-title" className="seo-panel__title">
           {/* i18n: Heading of the Search & AI panel that shows what an AI agent receives when it reads one of the site's pages. */ intl.formatMessage({ id: "r86e3d0a", defaultMessage: "What an AI agent reads" })}
         </h3>
-        {/* On a kit site the note below says what is published; the lede keeps only what was found served. */}
-        <p className="seo-panel__lede">{report.kit ? (report.summary.split(`${report.kit.file}. `)[1] ?? report.summary) : report.summary}</p>
+        {/* On a kit site the note below says what is published; the lede says only what was found served. */}
+        <p className="seo-panel__lede">{report.served}</p>
       </header>
       {report.kit ? (
         <p className="seo-panel__note">

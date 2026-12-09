@@ -10,6 +10,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { glob } from "tinyglobby";
 import { OVERLAY_SCRIPT_PATH } from "../api";
+import { say, type Said } from "../messages/said";
 import { stripBase } from "./html";
 import type { SiteModel, SiteService } from "../types";
 import { normalizeRepoPath, shownWhereTheyAre } from "../workspace/paths";
@@ -27,7 +28,8 @@ export interface RenderSource {
   kind: "preview" | "build";
   /** The site's base path ("" or "/docs"). Every address the source takes and gives is without it. */
   base: string;
-  detail: string;
+  /** What was read, as a phrase for a sentence: "the running preview (your unpublished changes included)". */
+  detail: Said;
   stale: boolean;
   /** Every page address the source knows of (the build's HTML files); null when it can't list them (the preview). */
   pages(): Promise<string[] | null>;
@@ -45,14 +47,13 @@ const FETCH_TIMEOUT_MS = 6_000;
 /** A dev server's first request can wait on its dependency pass and first compile; well past the usual timeout. */
 const PATIENT_TIMEOUT_MS = 30_000;
 
-function ago(ms: number): string {
+function ago(ms: number): Said {
   const minutes = Math.round(ms / 60_000);
-
-  if (minutes < 2) return "just now";
-  if (minutes < 90) return `${minutes} minutes old`;
   const hours = Math.round(minutes / 60);
+  const [unit, count] = minutes < 2 ? (["now", 0] as const) : minutes < 90 ? (["minutes", minutes] as const) : hours < 36 ? (["hours", hours] as const) : (["days", Math.round(hours / 24)] as const);
 
-  return hours < 36 ? `${hours} hours old` : `${Math.round(hours / 24)} days old`;
+  // i18n: Search & AI, how old the site's last build is, inside “the last build ({age})”. {count} is a number of minutes, hours or days.
+  return say({ id: "zf0bwfzp", defaultMessage: "{unit, select, now {just now} minutes {{count, plural, other {# minutes old}}} hours {{count, plural, other {# hours old}}} other {{count, plural, other {# days old}}}}" }, { unit, count });
 }
 
 /** The overlay script the preview proxy injects isn't part of the site. */
@@ -141,7 +142,8 @@ function previewSource(origin: string, base: string): RenderSource {
   return {
     kind: "preview",
     base,
-    detail: "the running preview (your unpublished changes included)",
+    // i18n: Search & AI, what the checks of the rendered pages read, inside a sentence such as “Rendered checks used {source}.”
+    detail: say({ id: "w35le9xt", defaultMessage: "the running preview (your unpublished changes included)" }),
     stale: false,
     pages: async () => null,
     get,
@@ -197,7 +199,8 @@ function buildSource(dir: string, builtAt: number, newestContent: number, base: 
   return {
     kind: "build",
     base,
-    detail: `the last build (${ago(Date.now() - builtAt)}${stale ? "; content has changed since" : ""})`,
+    // i18n: Search & AI, what the checks of the rendered pages read, inside a sentence such as “Rendered checks used {source}.” {age} is how old the build is, such as “2 hours old” or “just now”; {stale} is yes when the content changed after it.
+    detail: say({ id: "zpoen8eh", defaultMessage: "{stale, select, yes {the last build ({age}; content has changed since)} other {the last build ({age})}}" }, { age: ago(Date.now() - builtAt), stale: stale ? "yes" : "no" }),
     stale,
     async pages() {
       const files = await glob("**/*.html", { cwd: dir, onlyFiles: true });

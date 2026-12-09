@@ -7,6 +7,8 @@
 import { PRODUCT } from "../brand";
 import { createGuardedFetch } from "../forms/net";
 import { guardedWorkNeedsCaller } from "../install/caller";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import type { SiteService } from "../types";
 import { readContentPage } from "./content";
 import { finding } from "./finding";
@@ -110,7 +112,14 @@ export async function checkExternalLinks(site: SiteService, options: ExternalOpt
               url: page.url,
               ...(page.title ? { pageTitle: page.title } : {}),
               key: url,
-              evidence: { value: url, note: status === null ? "The other site didn't answer (it may be down, or gone)." : `The other site answered ${status === 404 ? "“not found”" : "“gone”"}.` },
+              evidence: {
+                value: url,
+                note: speak(
+                  status === null
+                    ? /* i18n: Search & AI, under the finding about a link to another site that no longer answers. */ say({ id: "mjrjqih3", defaultMessage: "The other site didn't answer (it may be down, or gone)." })
+                    : /* i18n: Search & AI, under the finding about a link to another site that no longer answers: what that site answered (HTTP 404 “not found”, or 410 “gone”). */ say({ id: "bnp0rsob", defaultMessage: "{answer, select, missing {The other site answered “not found”.} other {The other site answered “gone”.}}" }, { answer: status === 404 ? "missing" : "gone" }),
+                ),
+              },
             })
           );
         }
@@ -126,7 +135,7 @@ const AGENT_TEXT_CHARS = 12_000;
 export async function agentView(site: SiteService, urlPath: string): Promise<AgentView> {
   const model = await site.model();
   const source = await findRenderSource(site, model, 0);
-  const finish = (kind: AgentView["kind"], from: string, text: string): AgentView => ({ url: urlPath, kind, from, text: text.length > AGENT_TEXT_CHARS ? `${text.slice(0, AGENT_TEXT_CHARS).trimEnd()}…` : text, truncated: text.length > AGENT_TEXT_CHARS });
+  const finish = (kind: AgentView["kind"], from: Said, text: string): AgentView => ({ url: urlPath, kind, from: speak(from), text: text.length > AGENT_TEXT_CHARS ? `${text.slice(0, AGENT_TEXT_CHARS).trimEnd()}…` : text, truncated: text.length > AGENT_TEXT_CHARS });
 
   if (source) {
     const page = await source.get(urlPath);
@@ -139,16 +148,22 @@ export async function agentView(site: SiteService, urlPath: string): Promise<Age
         const href = new URL(twin.href, `http://local.invalid${urlPath}`).pathname;
         const markdown = await source.get(href);
 
-        if (markdown && markdown.status === 200 && !/html/.test(markdown.type)) return finish("markdown", `${href}, from ${source.detail}`, markdown.body);
+        if (markdown && markdown.status === 200 && !/html/.test(markdown.type)) {
+          // i18n: Search & AI, where what an AI agent reads came from, inside “The page’s own markdown version: {from}.” {href} is the markdown copy's address; {source} names what was read, such as “the running preview (your unpublished changes included)”.
+          return finish("markdown", say({ id: "nu36fdna", defaultMessage: "{href}, from {source}" }, { href, source: source.detail }), markdown.body);
+        }
       }
-      return finish("text", `the page's text with scripts off, from ${source.detail}`, facts.text);
+      // i18n: Search & AI, where what an AI agent reads came from, inside “No markdown version, so this is the page’s text as sent, before any script runs — {from}.” {source} names what was read, such as “the running preview (your unpublished changes included)”.
+      return finish("text", say({ id: "x6d9jatn", defaultMessage: "the page's text with scripts off, from {source}" }, { source: source.detail }), facts.text);
     }
   }
   const entry = await site.entryForUrl(urlPath);
 
-  if (!entry) return finish("content", "nothing: no page lives at this address", "");
+  // i18n: Search & AI, where what an AI agent reads came from, inside “Read from {from}.”, when no page lives at the address asked about.
+  if (!entry) return finish("content", say({ id: "qfiac94v", defaultMessage: "nothing: no page lives at this address" }), "");
   const collection = model.collections.find((c) => c.id === entry.collection);
   const page = collection ? readContentPage(await site.readEntry(entry.path), collection) : null;
 
-  return finish("content", "the content files (start the preview or build the site to see what is actually sent)", [page?.title?.value, page?.description?.value, page?.text].filter(Boolean).join("\n\n"));
+  // i18n: Search & AI, where what an AI agent reads came from, inside “Read from {from}.”, when nothing rendered could be read.
+  return finish("content", say({ id: "avuh4fqf", defaultMessage: "the content files (start the preview or build the site to see what is actually sent)" }), [page?.title?.value, page?.description?.value, page?.text].filter(Boolean).join("\n\n"));
 }

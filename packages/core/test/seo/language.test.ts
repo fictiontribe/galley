@@ -1,0 +1,33 @@
+/**
+ * Search & AI's report text is said in the language of whoever asked for the
+ * report, when it is made; the crawler catalogue the site kit mirrors stays
+ * English.
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { checkCatalogue, finding } from "../../src/seo/finding";
+import { CRAWLERS, crawlerStatus, summarizeCrawlers } from "../../src/seo/robots";
+
+afterEach(() => setCatalogForTests("ru", null));
+
+const inRussian = <T>(run: () => T): T => withLanguage({ language: "ru", installDefault: null }, run);
+
+describe("Search & AI in the person's language", () => {
+  it("says a finding's title, its reason and its source's name, and keeps who publishes the source as a name", () => {
+    setCatalogForTests("ru", { uv422bzg: "Нет заголовка страницы", pqdjj72w: "Без заголовка страницу называют как придётся.", wau9gbar: "Google Search Central — заголовки" });
+    const said = inRussian(() => finding("title-missing", { path: "a.md", url: "/a/" }));
+
+    expect(said).toMatchObject({ title: "Нет заголовка страницы", why: "Без заголовка страницу называют как придётся.", source: { owner: "Google", label: "Google Search Central — заголовки" } });
+    expect(inRussian(() => checkCatalogue()).find((check) => check.code === "title-missing")?.title).toBe("Нет заголовка страницы");
+    expect(finding("title-missing", { path: "a.md" }).title).toBe("No page title");
+  });
+
+  it("names the crawlers in a report in the person's language, and the kit's catalogue in English", () => {
+    setCatalogForTests("ru", { d3nczxjr: "Поисковый робот ChatGPT" });
+    const statuses = inRussian(() => crawlerStatus(null));
+
+    expect(statuses.find((status) => status.token === "OAI-SearchBot")?.label).toBe("Поисковый робот ChatGPT");
+    expect(inRussian(() => summarizeCrawlers(statuses))[0]).toMatch(/^OpenAI: Поисковый робот ChatGPT /);
+    expect(CRAWLERS.find((crawler) => crawler.token === "OAI-SearchBot")?.label).toBe("ChatGPT's search crawler");
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CRAWLERS, finding } from "@galley/core/seo";
-import { audienceChoice, AUDIENCE_OF, batchesFor, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
+import { audienceChoice, AUDIENCE_OF, batchesFor, checkedWords, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
 
 describe("Search & AI copy", () => {
   it("says the findings' tally in one line, leaving out what there is none of", () => {
@@ -27,6 +27,20 @@ describe("Search & AI copy", () => {
     expect(kindLabel(finding("image-alt-filename", { path: "a.md" }))).toBe("Documented by W3C");
     expect(pageName(documented)).toBe("About");
     expect(pageName(finding("sitemap-missing", {}))).toBeNull();
+  });
+
+  it("names who documents a finding from the source's publisher, never from the words of its label", () => {
+    const documented = finding("title-duplicate", { path: "a.md", url: "/a/" });
+    const translated = { ...documented, source: { ...documented.source!, label: "Google 検索セントラル: タイトルリンク" } };
+
+    expect(sourceOwner(translated)).toBe("Google");
+    expect(kindLabel(translated)).toBe("Documented by Google");
+  });
+
+  it("says what a site check read, from its numbers", () => {
+    expect(checkedWords(12, { source: "none", sampled: 0, total: 9 })).toBe("Checked 12 entries in the content.");
+    expect(checkedWords(1, { source: "preview", sampled: 1, total: 1 })).toBe("Checked 1 entry in the content and 1 rendered page.");
+    expect(checkedWords(30, { source: "build", sampled: 20, total: 24 })).toBe("Checked 30 entries in the content and 20 rendered pages (a sample of 24).");
   });
 
   it("names a finding's page as the rest of the app does: Home page, a data file's own name, never a path", () => {
