@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { goneLine, moveActive, pickImageSrc } from "../../src/features/content/fields/dataSource";
+import { afterAll, describe, expect, it } from "vitest";
+import { goneLine, goneSentence, moveActive, pickImageSrc } from "../../src/features/content/fields/dataSource";
+import { setCatalogForTests, showLanguage } from "@/lib/intl";
 
 const media = { dir: "public/images", publicPath: "/images", roots: [{ dir: "public/images", publicPath: "/images" }] };
 const raw = (path: string) => `/api/sites/s1/raw?path=${encodeURIComponent(path)}`;
+
+afterAll(() => void showLanguage("en"));
 
 describe("data-source picker", () => {
   it("reads a site-root picture from the running preview, else from the site's media", () => {
@@ -23,6 +26,19 @@ describe("data-source picker", () => {
     expect(goneLine("Products in the shop")).toBe("No longer in the shop");
     expect(goneLine("Collections in the shop")).toBe("No longer in the shop");
     expect(goneLine("Team directory")).toBe("No longer offered by Team directory");
+  });
+
+  it("names a plugin's source whole in another language, never cutting its English label into that language's sentence", async () => {
+    setCatalogForTests("fr", {
+      v89fer15: { message: "Ne figure plus dans {place}", source: "00000000" },
+      q57q8m9v: { message: "N’est plus proposé par {source}", source: "00000000" },
+      fyoyhz6k: { message: "N’est plus proposé par {source}. La page l’omet jusqu’à un autre choix.", source: "00000000" },
+    });
+    await showLanguage("fr");
+    expect(goneLine("Products in the shop")).toBe("N’est plus proposé par Products in the shop");
+    expect(goneSentence("Products in the shop")).toBe("N’est plus proposé par Products in the shop. La page l’omet jusqu’à un autre choix.");
+    await showLanguage("en");
+    expect(goneLine("Products in the shop")).toBe("No longer in the shop");
   });
 
   it("moves through the results with the arrow keys, wrapping, and leaves other keys alone", () => {
