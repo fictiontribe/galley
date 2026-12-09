@@ -48,7 +48,7 @@ import { requireHostname } from "./domains";
 import { currentAccountAuthor } from "../workspace/author";
 import type { DeployContext, DeployTarget, DomainInput } from "./types";
 import { english, say } from "../messages/said";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 
 export interface DeployServiceOptions {
   /** Galley home: deployment records live in `<home>/state/<siteId>/`. */
@@ -162,16 +162,17 @@ export function configuredDomains(config: DeployConfig | null | undefined): Depl
 }
 
 /** Keeps `domain` synced as primary (`domains[0]`) and drops both when empty. */
-/** The note a deployment carries on the host, shown with it in the history: in the language of whoever put it online. */
+/** The note a deployment carries on the host, shown with it in the history to everyone: in the install's shared language. */
 function deploymentLabel(kind: DeployKind, commit: string | null | undefined): string {
   const short = commit?.slice(0, 7);
+  const note =
+    kind !== "production"
+      ? /* i18n: The note kept with a preview on the host, shown in the site's list of deployments. */ say({ id: "ibmgmduo", defaultMessage: "Preview of unpublished changes" })
+      : short
+        ? /* i18n: The note kept with a published version put online, shown in the site's list of deployments. {commit} is the short code of the published version, such as 1a2b3c4. */ say({ id: "wwzlsag9", defaultMessage: "Published version {commit}" }, { commit: short })
+        : /* i18n: The note kept with a published version put online, shown in the site's list of deployments. */ say({ id: "f6dasn4s", defaultMessage: "Published version" });
 
-  // i18n: The note kept with a preview on the host, shown in the site's list of deployments.
-  if (kind !== "production") return speak(say({ id: "ibmgmduo", defaultMessage: "Preview of unpublished changes" }));
-  // i18n: The note kept with a published version put online, shown in the site's list of deployments. {commit} is the short code of the published version, such as 1a2b3c4.
-  if (short) return speak(say({ id: "wwzlsag9", defaultMessage: "Published version {commit}" }, { commit: short }));
-  // i18n: The note kept with a published version put online, shown in the site's list of deployments.
-  return speak(say({ id: "f6dasn4s", defaultMessage: "Published version" }));
+  return inSharedLanguage(() => speak(note));
 }
 
 function withDomains(config: DeployConfig, list: DeployDomainConfig[]): DeployConfig {
