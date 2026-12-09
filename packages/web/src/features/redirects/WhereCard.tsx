@@ -10,14 +10,13 @@ import { useId, useState, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { CloudflareRecord, RedirectHostId, RedirectsOverview } from "@galley/core/redirects-info";
-import { HOST_INFO } from "@galley/core/redirects-info";
 import { api, errorShape, rawFileUrl } from "@/lib/api";
 import { commaList, relativeTime, saidAsDate } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, ConfirmDialog, Dialog, Icon, ProofMark, buttonClass, cx } from "@/ui";
 import { chooseHost, exportUrl, setOverview } from "./data";
-import { hostLine, share } from "./words";
+import { docTitle, hostLine, hostName, hostWords, share } from "./words";
 import { useMay, useMayBuild, useMaySiteSettings, useShows } from "@/lib/may";
 
 /* i18n: Redirects: where the host would be chosen, for someone whose role doesn't include the site's settings
@@ -84,7 +83,7 @@ export function HostChooser({ siteId, overview, detected, onDone }: { siteId: st
             }}
           >
             <span className="redir-host__name">
-              {HOST_INFO[host.id].name}
+              {hostName(host.id)}
               {suggested === host.id ? (
                 <Badge tone="accent" mark={null}>
                   {/* i18n: Redirects: badge on the host the site's own files point to (a netlify.toml, a vercel.json). Short. */ intl.formatMessage({ id: "qbu179ns", defaultMessage: "Looks like it" })}
@@ -315,7 +314,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
           <Button size="sm" variant="quiet" onClick={() => setChanging(false)}>
             {/* i18n: Redirects: button that closes the choice of host without changing it. {host} is the host's name (Netlify, Vercel, Cloudflare). Short. */ intl.formatMessage(
               { id: "rn8f576e", defaultMessage: "Keep {host}" },
-              { host: HOST_INFO[shown].name },
+              { host: hostName(shown) },
             )}
           </Button>
         ) : null}
@@ -351,7 +350,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
         {/* i18n: Redirects: heading of the card about where the redirects take effect (the site's host). */ intl.formatMessage({ id: "i9pavkpb", defaultMessage: "Where they take effect" })}
       </h2>
       <p className="redir-where__host">
-        <strong>{info!.name}</strong>
+        <strong>{hostName(info!.id)}</strong>
         {overview.host.from === "deploy" ? (
           <span className="g-faint">
             {" · "}
@@ -366,7 +365,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
           </button>
         ) : null}
       </p>
-      <p className="redir-where__how">{info!.howItWorks}</p>
+      <p className="redir-where__how">{hostWords(info!.id).howItWorks}</p>
       {overview.derived ? <DerivedState siteId={siteId} overview={overview} onImport={onImport} /> : null}
       {usage && (info!.limits.static !== null || info!.limits.total !== null) ? (
         <div className="redir-meters">
@@ -400,7 +399,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
         <p className="g-hint">
           {/* i18n: Redirects: some redirects can't be written in the host's file. {count} is how many; {host} the host's name (Netlify, Vercel); {reason} the first one's reason, a sentence. */ intl.formatMessage(
             { id: "fn7uwz8o", defaultMessage: "{count, plural, one {# can’t go in {host}’s file: {reason}} other {# can’t go in {host}’s file: {reason}}}" },
-            { count: usage.leftOut.length, host: info!.name, reason: usage.leftOut[0]!.reason },
+            { count: usage.leftOut.length, host: hostName(info!.id), reason: usage.leftOut[0]!.reason },
           )}
         </p>
       ) : null}
@@ -409,7 +408,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
           <ProofMark kind="bang" />{" "}
           {/* i18n: Redirects: the list has more redirects than the host's file takes. {host} is the host's name (Netlify, Vercel, Cloudflare). A second sentence follows. */ intl.formatMessage(
             { id: "juyy6as3", defaultMessage: "More than {host}’s file takes." },
-            { host: info!.name },
+            { host: hostName(info!.id) },
           )}{" "}
           {host === "cloudflare"
             ? /* i18n: Redirects: after “More than Cloudflare’s file takes.”: setting the redirects on Cloudflare itself (Bulk Redirects) takes far more. */ intl.formatMessage({ id: "hqccq3ui", defaultMessage: "Set them on Cloudflare to cover the whole list." })
@@ -421,7 +420,7 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
           <span>
             {/* i18n: Redirects: a redirect file this app wrote for a host the site no longer uses. {host} is that host's name (Netlify, Vercel); {path} the file's path, in code type. */ intl.formatMessage(
               { id: "dvyvp1i2", defaultMessage: "The redirect file for {host}, <code>{path}</code>, is still in the site." },
-              { host: HOST_INFO[leftover.host].name, path: leftover.path, code },
+              { host: hostName(leftover.host), path: leftover.path, code },
             )}
           </span>
           {mayBuild ? (
@@ -456,17 +455,17 @@ export function WhereCard({ siteId, overview, detected, onImport, onCloudflare }
         <summary>
           {/* i18n: Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage(
             { id: "a1adlxyu", defaultMessage: "What {host} does with them" },
-            { host: info!.name },
+            { host: hostName(info!.id) },
           )}
         </summary>
         <ul>
-          <li>{info!.queryStrings}</li>
-          <li>{info!.trailingSlash}</li>
-          <li>{info!.caseSensitivity}</li>
+          <li>{hostWords(info!.id).queryStrings}</li>
+          <li>{hostWords(info!.id).trailingSlash}</li>
+          <li>{hostWords(info!.id).caseSensitivity}</li>
           {info!.docs.map((doc) => (
             <li key={doc.url}>
               <a href={doc.url} target="_blank" rel="noopener noreferrer">
-                {doc.title}
+                {docTitle(doc)}
               </a>
             </li>
           ))}

@@ -19,7 +19,7 @@ import { HealthCard } from "./HealthCard";
 import { RedirectEditor, RedirectTable, type Row } from "./RedirectTable";
 import { TryAddress } from "./TryAddress";
 import { WhereCard } from "./WhereCard";
-import { detectedHost, importToOpen, issuesByRow, matchesSearch, problemFilters, waitingImports } from "./words";
+import { bringInLabel, detectedHost, importName, importToOpen, issuesByRow, matchesSearch, problemFilters, waitingImports } from "./words";
 import { useMaySiteSettings } from "@/lib/may";
 import "./redirects.css";
 
@@ -216,11 +216,7 @@ export function RedirectsScreen() {
                   <div className="redir-empty__offers">
                     {overview.imports.map((source) => (
                       <Button key={source.path} variant="quiet" icon="download" onClick={() => setMany({ open: true, start: source })}>
-                        {/* i18n: Redirects, before the first redirect: a button that reads a list of redirects already in the site. {source} names it (such as “the WordPress import's redirects”); {count} is how many it has. */ intl.formatMessage(
-                          { id: "vlmffyx7", defaultMessage: "Bring in {source} ({count, number})" },
-                          // i18n-server-text: source.label is the server's English; the regex only lowers a leading "The". S gives the label a mid-sentence form.
-                          { source: source.label.replace(/^The /, "the "), count: source.count },
-                        )}
+                        {bringInLabel(source)}
                       </Button>
                     ))}
                   </div>
@@ -235,7 +231,7 @@ export function RedirectsScreen() {
                       <span>
                         {/* i18n: Redirects: above the list, when the WordPress import brought redirects not added yet. {source} names that list (“The WordPress import's redirects”); {count} is how many aren't in the list. */ intl.formatMessage(
                           { id: "kgayvre6", defaultMessage: "{source}: {count, plural, one {# isn’t} other {# aren’t}} in the list yet." },
-                          { source: source.label, count: source.waiting ?? source.count },
+                          { source: importName(source), count: source.waiting ?? source.count },
                         )}
                       </span>
                       <Button size="sm" variant="secondary" icon="download" disabled={Boolean(overview.problem)} onClick={() => setMany({ open: true, start: source })}>

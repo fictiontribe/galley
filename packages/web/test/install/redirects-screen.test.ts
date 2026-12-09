@@ -43,6 +43,12 @@ describe("Redirects before the first one", () => {
     expect(writes(server)).toEqual([]);
   });
 
+  it("offers the WordPress import's redirects by name, read from the offer's path", async () => {
+    const server = await startServer({ mode: "local" });
+    await open(server);
+    expect(byText(document.querySelector(".redir-empty")!, "button", "Bring in the WordPress import's redirects (2)")).not.toBeNull();
+  });
+
   it("leads the empty state with Add one and leaves the blue to Publish", async () => {
     const server = await startServer({ mode: "local" });
     await open(server);

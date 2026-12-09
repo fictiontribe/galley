@@ -6,7 +6,16 @@
  * permanent, temporary — never rule, regex or splat.
  */
 import type { RedirectHostId, RedirectIssue, RedirectIssueCode, RedirectsOverview, RedirectStatus } from "@galley/core/redirects-info";
-import { HOST_INFO } from "@galley/core/redirects-info";
+import {
+  CLOUDFLARE_BULK_DOCS,
+  CLOUDFLARE_PAGES_REDIRECTS_DOCS,
+  CLOUDFLARE_REDIRECTS_DOCS,
+  HOST_INFO,
+  NETLIFY_REDIRECT_OPTIONS_DOCS,
+  NETLIFY_REDIRECTS_DOCS,
+  VERCEL_REDIRECT_LIMITS_DOCS,
+  VERCEL_REDIRECTS_DOCS,
+} from "@galley/core/redirects-info";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 export function isWildcard(from: string): boolean {
@@ -171,6 +180,32 @@ export function importToOpen<T extends { path: string }>(imports: T[], wanted: s
   return imports.find((source) => source.path === wanted || source.path.startsWith(`${wanted}/`)) ?? null;
 }
 
+/** Which list an import offer reads: the WordPress import's (by its folder), or a redirect file the site already had. */
+export function importKind(source: { path: string }): "wordpress" | "file" {
+  return source.path.startsWith(`${WORDPRESS_IMPORT}/`) ? "wordpress" : "file";
+}
+
+/** An import offer's name, as a list's title: “The WordPress import's redirects”, “The redirects already in public/_redirects”. */
+export function importName(source: { path: string }): string {
+  return currentIntl().formatMessage(
+    /* i18n: Redirects: the name of a list of redirects in the site that can be brought in: the WordPress import's (keep it the same as
+       the name the import's report gives it), or the redirects already in a host's file ({path}, such as public/_redirects). */
+    { id: "iczfjm7q", defaultMessage: "{kind, select, wordpress {The WordPress import's redirects} other {The redirects already in {path}}}" },
+    { kind: importKind(source), path: source.path },
+  );
+}
+
+/** The button that reads an import offer, before the first redirect: “Bring in the WordPress import's redirects (60)”. */
+export function bringInLabel(source: { path: string; count: number }): string {
+  return currentIntl().formatMessage(
+    /* i18n: Redirects, before the first redirect: a button that reads a list of redirects already in the site: the WordPress import's
+       (keep its name the same as the import's report gives it), or the redirects already in a host's file ({path}, such as
+       public/_redirects). {count} is how many it has. */
+    { id: "vlmffyx7", defaultMessage: "Bring in {kind, select, wordpress {the WordPress import's redirects} other {the redirects already in {path}}} ({count, number})" },
+    { kind: importKind(source), path: source.path, count: source.count },
+  );
+}
+
 /** Imports with redirects still to bring in, for the offer above a list that isn't empty. */
 export function waitingImports<T extends { count: number; waiting?: number }>(imports: T[]): T[] {
   return imports.filter((source) => (source.waiting ?? source.count) > 0);
@@ -186,12 +221,132 @@ export function detectedHost(overview: Pick<RedirectsOverview, "host" | "redirec
   return overview.host.id || overview.redirects.length ? null : (overview.host.suggestion?.id ?? null);
 }
 
+/** A host's name: the product's own (Cloudflare, Netlify, Vercel), or the words for a host this app doesn't know. */
+export function hostName(host: RedirectHostId): string {
+  return host === "other"
+    ? /* i18n: Redirects: the choice of a host other than Cloudflare, Netlify and Vercel, and its name where a host's name goes (“Keep Another host”). */ currentIntl().formatMessage({
+        id: "zoc3r7kb",
+        defaultMessage: "Another host",
+      })
+    : HOST_INFO[host].name;
+}
+
+/* i18n: Redirects, Where they take effect, under “What {host} does with them”: for a host this app doesn't know, on query strings,
+   trailing slashes and capitals alike. */
+const DEPENDS = message({ id: "npubkkn0", defaultMessage: "Depends on the host." });
+
+/** What each host does with redirects, from its docs, in the web's own words (core's HOST_INFO keeps the English for the server). */
+const HOST_WORDS: Record<RedirectHostId, { howItWorks: Descriptor; queryStrings: Descriptor; trailingSlash: Descriptor; caseSensitivity: Descriptor }> = {
+  cloudflare: {
+    // i18n: Redirects, Where they take effect: how redirects work on Cloudflare. _redirects is a file name: keep it as it is.
+    howItWorks: message({ id: "q8nb4juy", defaultMessage: "Cloudflare reads a file called _redirects from the published site and applies it before serving any page. It travels with the site, so no access key is needed." }),
+    // i18n: Redirects, under “What Cloudflare does with them”. The query string is the part after “?”.
+    queryStrings: message({ id: "zgke9651", defaultMessage: "Cloudflare can't match old addresses by their query string (the part after “?”); a new address may carry one." }),
+    // i18n: Redirects, under “What Cloudflare does with them”.
+    trailingSlash: message({ id: "enmq9858", defaultMessage: "Cloudflare treats /page and /page/ as different addresses, so each needs its own redirect." }),
+    // i18n: Redirects, under “What Cloudflare does with them”. Capitals are capital letters.
+    caseSensitivity: message({ id: "fzjn1qk7", defaultMessage: "Cloudflare's docs don't say whether capitals matter; keep old addresses exactly as they were." }),
+  },
+  netlify: {
+    // i18n: Redirects, Where they take effect: how redirects work on Netlify. _redirects is a file name: keep it as it is.
+    howItWorks: message({ id: "cvv3vyte", defaultMessage: "Netlify reads a file called _redirects from the published site, top to bottom, and uses the first rule that matches." }),
+    // i18n: Redirects, under “What Netlify does with them”. The query string is the part after “?”.
+    queryStrings: message({ id: "q7z4sjbn", defaultMessage: "Netlify passes the visitor's query string on to the new address, and can match an old address by its query parameters." }),
+    // i18n: Redirects, under “What Netlify does with them”.
+    trailingSlash: message({ id: "wo1rryae", defaultMessage: "Netlify matches /page and /page/ alike, so one redirect covers both." }),
+    // i18n: Redirects, under “What Netlify does with them”. Capitals are capital letters.
+    caseSensitivity: message({ id: "usn5ubed", defaultMessage: "Netlify matches paths with capitals exactly as written." }),
+  },
+  vercel: {
+    // i18n: Redirects, Where they take effect: how redirects work on Vercel. vercel.json is a file name: keep it as it is.
+    howItWorks: message({ id: "u961ze92", defaultMessage: "Vercel reads the redirects list in vercel.json when the site is built and applies it everywhere it serves the site." }),
+    // i18n: Redirects, under “What Vercel does with them”. The query string is the part after “?”.
+    queryStrings: message({ id: "wntr082m", defaultMessage: "Vercel passes the visitor's query string on to the new address; an old address can be matched by a query parameter." }),
+    // i18n: Redirects, under “What Vercel does with them”.
+    trailingSlash: message({ id: "kvdz47wl", defaultMessage: "Vercel treats /page and /page/ as different addresses unless the site's trailing-slash setting joins them." }),
+    // i18n: Redirects, under “What Vercel does with them”. Capitals are capital letters.
+    caseSensitivity: message({ id: "koolaxwd", defaultMessage: "Vercel matches old addresses with capitals exactly as written." }),
+  },
+  other: {
+    // i18n: Redirects, Where they take effect: for a host this app can't write redirects for.
+    howItWorks: message({ id: "j387g3vm", defaultMessage: "This app can't write redirects for this host. Download them in the host's format and add them where its documentation says." }),
+    queryStrings: DEPENDS,
+    trailingSlash: DEPENDS,
+    caseSensitivity: DEPENDS,
+  },
+};
+
+/** How a host takes redirects, and what it does with query strings, trailing slashes and capitals. */
+export function hostWords(host: RedirectHostId): { howItWorks: string; queryStrings: string; trailingSlash: string; caseSensitivity: string } {
+  const intl = currentIntl();
+  const words = HOST_WORDS[host];
+
+  return {
+    howItWorks: intl.formatMessage(words.howItWorks),
+    queryStrings: intl.formatMessage(words.queryStrings),
+    trailingSlash: intl.formatMessage(words.trailingSlash),
+    caseSensitivity: intl.formatMessage(words.caseSensitivity),
+  };
+}
+
+/** The titles of the hosts' own documentation pages, by address. */
+const DOC_TITLES: Record<string, Descriptor> = {
+  // i18n: Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Workers is Cloudflare's product name.
+  [CLOUDFLARE_REDIRECTS_DOCS]: message({ id: "vpuljn3q", defaultMessage: "Redirects (Workers static assets)" }),
+  // i18n: Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Pages is Cloudflare's product name.
+  [CLOUDFLARE_PAGES_REDIRECTS_DOCS]: message({ id: "aw0hsiua", defaultMessage: "Redirects (Pages)" }),
+  // i18n: Redirects, under “What Cloudflare does with them”: a link to Cloudflare's documentation page of this name. Bulk Redirects is Cloudflare's name for the feature: use the name Cloudflare shows in your language.
+  [CLOUDFLARE_BULK_DOCS]: message({ id: "ntma1moy", defaultMessage: "Bulk Redirects" }),
+  // i18n: Redirects, under “What Netlify does with them”: a link to Netlify's documentation page of this name.
+  [NETLIFY_REDIRECTS_DOCS]: message({ id: "cdymbv7b", defaultMessage: "Redirects and rewrites" }),
+  // i18n: Redirects, under “What Netlify does with them”: a link to Netlify's documentation page of this name.
+  [NETLIFY_REDIRECT_OPTIONS_DOCS]: message({ id: "ancqppc8", defaultMessage: "Redirect options" }),
+  // i18n: Redirects, under “What Vercel does with them”: a link to Vercel's documentation page of this name. vercel.json is a file name.
+  [VERCEL_REDIRECTS_DOCS]: message({ id: "k2zeef4f", defaultMessage: "vercel.json redirects" }),
+  // i18n: Redirects, under “What Vercel does with them”: a link to Vercel's documentation page of this name.
+  [VERCEL_REDIRECT_LIMITS_DOCS]: message({ id: "jglqjmis", defaultMessage: "Configuration redirects and limits" }),
+};
+
+/** A host documentation page's title in the language showing; a page this app doesn't know by its address keeps the title it came with. */
+export function docTitle(doc: { title: string; url: string }): string {
+  const title = DOC_TITLES[doc.url];
+
+  return title ? currentIntl().formatMessage(title) : doc.title;
+}
+
+/**
+ * Adding the Bulk Redirects permissions to the key made for putting the site
+ * online, step by step. The names in “…” and after › are Cloudflare's own, on
+ * its API Tokens page.
+ */
+const KEY_STEPS: Descriptor[] = [
+  // i18n: Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. API Tokens and My Profile are pages on Cloudflare: use the names Cloudflare shows in your language.
+  message({ id: "gizde4hr", defaultMessage: "Open Cloudflare's API Tokens page (My Profile › API Tokens)." }),
+  // i18n: Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. Edit is Cloudflare's button: use the name Cloudflare shows in your language.
+  message({ id: "ednb9wd7", defaultMessage: "Find the key you made for this site and select Edit (the three dots beside it)." }),
+  // i18n: Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Permissions”, “Add more” and Account › Account Filter Lists › Edit are Cloudflare's names: use the ones Cloudflare shows in your language.
+  message({ id: "z9uk1fz1", defaultMessage: "Under “Permissions”, select “Add more” and choose Account › Account Filter Lists › Edit." }),
+  // i18n: Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Add more” and Account › Bulk URL Redirects › Edit are Cloudflare's names: use the ones Cloudflare shows in your language.
+  message({ id: "hiar0u62", defaultMessage: "Select “Add more” again and choose Account › Bulk URL Redirects › Edit." }),
+  // i18n: Set the redirects on Cloudflare dialog: a step of giving the access key the permissions. “Account Resources” is Cloudflare's name: use the one Cloudflare shows in your language.
+  message({ id: "gr394a8e", defaultMessage: "Check that “Account Resources” includes the account the site's domain is in." }),
+  // i18n: Set the redirects on Cloudflare dialog: the last step of giving the access key the permissions. “Continue to summary” and “Update token” are Cloudflare's buttons: use the names Cloudflare shows in your language.
+  message({ id: "s4ipnzxm", defaultMessage: "Select “Continue to summary”, then “Update token”. The key stays the same, so nothing needs pasting again." }),
+];
+
+/** The steps of adding the Bulk Redirects permissions to the site's Cloudflare access key. */
+export function cloudflareKeySteps(): string[] {
+  const intl = currentIntl();
+
+  return KEY_STEPS.map((step) => intl.formatMessage(step));
+}
+
 /** Where the redirects go, in one line: "Redirects are written where Netlify reads them." */
 export function hostLine(host: RedirectHostId): string {
-  const { name, file } = HOST_INFO[host];
+  const { file } = HOST_INFO[host];
   const intl = currentIntl();
 
   return file
-    ? /* i18n: Redirects: where the redirects go, before the first one. {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage({ id: "h93aspdd", defaultMessage: "Redirects are written where {host} reads them." }, { host: name })
+    ? /* i18n: Redirects: where the redirects go, before the first one. {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage({ id: "h93aspdd", defaultMessage: "Redirects are written where {host} reads them." }, { host: hostName(host) })
     : /* i18n: Redirects: where the redirects go, before the first one, for a host this app can't write a file for. */ intl.formatMessage({ id: "aailnz0i", defaultMessage: "Redirects are downloaded in the host’s own format." });
 }
