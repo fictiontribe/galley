@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { isPublicAddress, loadKitBundle, planSiteKit, runSiteKitSetup, setInboxEndpoint } from "../../src/site-kit/index";
 import { disposeAll, openSite, sh, tempDir, writeTree } from "../site/helpers";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 
 const FIXTURE = fileURLToPath(new URL("../fixtures/pre-kit-astro", import.meta.url));
 const CAPTURE = "http://127.0.0.1:4620/f/test-site";
@@ -26,6 +27,7 @@ function preKitSite(change?: (root: string) => void): string {
 }
 
 afterEach(disposeAll);
+afterEach(() => setCatalogForTests("fr", null));
 
 describe("Set it up for me", () => {
   it("adds the kit, a Contact form and the scripts setup, and wires the starter's config and layout surgically", async () => {
@@ -192,6 +194,33 @@ describe("Set it up for me", () => {
     await setInboxEndpoint(site, "https://forms.example.org/f/test-site");
     expect(readFileSync(join(root, "src/galley/settings.json"), "utf8")).toBe(settings.replace(PUBLIC, "https://forms.example.org/f/test-site"));
     expect([isPublicAddress("http://localhost:4400/f/x"), isPublicAddress("http://192.168.1.4/f/x"), isPublicAddress("https://galley.internal/f/x"), isPublicAddress("https://cms.example.com/f/x")]).toEqual([false, false, false, true]);
+  }, 180_000);
+
+  it("answers in the asker's language: steps, why one is left, and the request for the assistant", async () => {
+    const root = preKitSite((dir) => {
+      const config = readFileSync(join(dir, "src/content.config.ts"), "utf8");
+
+      writeFileSync(join(dir, "src/content.config.ts"), config.replace("export const collections = { pages, blog, team };", "const all = { pages, blog, team };\nexport const collections = { ...all };"));
+    });
+    const { site } = await openSite(root);
+
+    setCatalogForTests("fr", {
+      f41yiimw: "Ajouter les fichiers du kit",
+      rwb0k120: "Relier les formulaires au contenu du site",
+      n0jsmmxx: "{file} reprend ses collections d’ailleurs : où mettre celle des formulaires n’est pas clair.",
+      jevjzr5f: "{step, select, collection {relier les formulaires au contenu du site} other {une autre étape}}{withCode, select, no {} other { ({file})}}, laissé parce que {reason}",
+      p5a1jc2f: "Termine l’installation du kit sur ce site, en mode build : {tasks}.",
+    });
+    const plan = await withLanguage({ language: "fr", installDefault: null }, () => planSiteKit(site));
+    const steps = Object.fromEntries(plan.status.steps.map((step) => [step.id, step]));
+
+    expect(steps.files?.label).toBe("Ajouter les fichiers du kit");
+    expect(steps.collection).toMatchObject({ label: "Relier les formulaires au contenu du site", state: "left", detail: "src/content.config.ts reprend ses collections d’ailleurs : où mettre celle des formulaires n’est pas clair." });
+    expect(plan.status.assistantRequest).toBe(
+      "Termine l’installation du kit sur ce site, en mode build : relier les formulaires au contenu du site (src/content.config.ts), laissé parce que src/content.config.ts reprend ses collections d’ailleurs : où mettre celle des formulaires n’est pas clair.",
+    );
+    // The next request, in English, isn't said from the French one.
+    expect((await planSiteKit(site)).status.steps.find((step) => step.id === "collection")?.label).toBe("Connect forms to the site’s content");
   }, 180_000);
 
   it("says plainly that the kit is Astro-only on another framework, and writes nothing", async () => {

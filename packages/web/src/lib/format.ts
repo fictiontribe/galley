@@ -10,7 +10,7 @@
  * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
-import type { Collection } from "@galley/core/types";
+import type { Collection, ModelListPrice } from "@galley/core/types";
 import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
 
@@ -256,6 +256,24 @@ export function money(value: number | null): string {
   }
   if (value > 0 && value < 0.01) return "<$0.01";
   return `$${value.toFixed(2)}`;
+}
+
+/** What a model's list price is for, as the message below selects on it. */
+const PER: Record<ModelListPrice["per"], string> = { image: "image", megapixel: "megapixel", request: "request", second: "second", video: "video", "million-output-tokens": "tokens" };
+
+/** `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per image", "12–32 credits per second". */
+export function pricePerUnit(amount: string, per: ModelListPrice["per"]): string {
+  return currentIntl().formatMessage(
+    /* i18n: A model's price, in the image and video model menus and the video generator's cost line. {amount} is a price
+       in US dollars or in Galley AI credits, or a range (“$0.04”, “16 credits”, “12–32 credits”); {unit} is what the
+       price is for. */
+    {
+      id: "ym9kqll8",
+      defaultMessage:
+        "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} request {{amount} per request} second {{amount} per second} video {{amount} per video} tokens {{amount} per million output tokens} other {{amount}}}",
+    },
+    { amount, unit: PER[per] },
+  );
 }
 
 /** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */

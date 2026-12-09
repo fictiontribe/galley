@@ -28,14 +28,15 @@ import { createBucketStore } from "./bucket-store";
 import { inARow, runCheck, settingsFailure, testNameFor } from "./check";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaImagesStatus, MediaMovePlan, MediaMoveRequest, MediaMoveResult, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaStoreLocation, MediaUsage } from "./contract";
 import { createMediaLibrary, type LibraryItem, type MediaLibrary } from "./library";
-import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageConfig, settingsProblems } from "./info";
+import { BUCKET_CONNECTORS, isTrialAddress, normalizePrefix, normalizeStorageConfig, settingsProblems, storeInfoIn } from "./info";
 import { createMediaKeys, KEY_SHAPES, normalizeMediaKey, scrub, type MediaKeys } from "./keys";
 import { createReadLine } from "./read-line";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, escapePattern, parseStorePath, placeFile, StoreError, StoreNameTaken, storePath, trimFound, type MediaStore, type StoredItem } from "./store";
 import { keyUnder } from "./bucket-store";
+import { PRODUCT } from "../brand";
 import { english, mapStrings, say, type Said } from "../messages/said";
-import { speak } from "../messages/language";
+import { inSharedLanguage, speak } from "../messages/language";
 
 // i18n: “Account › Cloudflare Images › Edit” is Cloudflare's own permission label.
 const PASTE_IMAGES_TOKEN = say({ id: "imj16fm2", defaultMessage: "Paste an API token with Account › Cloudflare Images › Edit." });
@@ -57,14 +58,15 @@ const extra: BucketConnector[] = [];
  * A taken id is refused, so a built-in can't be quietly replaced.
  */
 export function registerBucketConnector(connector: BucketConnector): void {
-  if (builtInConnectors().some((known) => known.info.id === connector.info.id) || extra.some((known) => known.info.id === connector.info.id)) {
+  if (BUCKET_CONNECTORS.some((known) => known.id === connector.info.id) || extra.some((known) => known.info.id === connector.info.id)) {
     throw new Error(`A media storage connector called “${connector.info.id}” is already registered.`);
   }
   extra.push(connector);
 }
 
+/** Made again for each answer, so their words are said in the language of whoever asks. */
 function builtInConnectors(): BucketConnector[] {
-  return BUCKET_CONNECTORS.map((info) => ({ info, create: (input) => createBucketStore(input) }));
+  return BUCKET_CONNECTORS.map((info) => ({ info: storeInfoIn(info, speak), create: (input) => createBucketStore(input) }));
 }
 
 /** The most the app shows of a stored file through the server: the library's own upload limit. */
@@ -252,13 +254,14 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
   function makeStore(config: MediaStorageConfig, credentials: Credentials): MediaStore {
     const connector = connectorFor(config.connector);
 
-    if (!connector) throw new GalleyError("invalid", say({ id: "clza2gcc", defaultMessage: "Galley doesn't know a storage service called “{connector}”." }, { connector: config.connector }));
+    // i18n: {product} is the editor's name (Galley); {connector} is the code name of a storage service the settings ask for, such as “r2”.
+    if (!connector) throw new GalleyError("invalid", say({ id: "clza2gcc", defaultMessage: "{product} doesn't know a storage service called “{connector}”." }, { connector: config.connector, product: PRODUCT.name }));
     return connector.create({ config, credentials, fetch: apiFetch, ...(options.now ? { now: options.now } : {}) });
   }
 
   async function checkWith(site: SiteService, config: MediaStorageConfig, request?: MediaConnectRequest): Promise<MediaCheckResult> {
     if (!connectorFor(config.connector)) {
-      return settingsFailure([{ field: undefined, message: say({ id: "clza2gcc", defaultMessage: "Galley doesn't know a storage service called “{connector}”." }, { connector: config.connector }) }]);
+      return settingsFailure([{ field: undefined, message: say({ id: "clza2gcc", defaultMessage: "{product} doesn't know a storage service called “{connector}”." }, { connector: config.connector, product: PRODUCT.name }) }]);
     }
     const problems = settingsProblems(config, { hosted: Boolean(options.hosted) });
 
@@ -315,7 +318,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
 
   const service: MediaStorageService = {
     // The buckets, then Cloudflare Images (pictures only, alongside a bucket or the repository).
-    connectors: () => [...all().map((connector) => connector.info), IMAGES_INFO],
+    connectors: () => [...all().map((connector) => connector.info), storeInfoIn(IMAGES_INFO, speak)],
 
     async status(site) {
       const config = await savedConfig(site);
@@ -423,7 +426,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       const earlier = await madeRecord(site.id);
 
       // One bucket made per site at a time, so none is ever forgotten while still public.
-      if (earlier) throw new GalleyError("conflict", say({ id: "rwzsw1hc", defaultMessage: "Galley already made “{bucket}” for this site. Use it, or remove it first (it must be empty)." }, { bucket: earlier.bucket }));
+      // i18n: {product} is the editor's name (Galley); {bucket} is the name of the storage bucket it made.
+      if (earlier) throw new GalleyError("conflict", say({ id: "rwzsw1hc", defaultMessage: "{product} already made “{bucket}” for this site. Use it, or remove it first (it must be empty)." }, { bucket: earlier.bucket, product: PRODUCT.name }));
       const account = request.account.trim().toLowerCase();
       const name = request.name.trim();
       const probe = settingsProblems({ connector: "r2", account, bucket: name, publicUrl: "https://example.com" });
@@ -447,7 +451,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       guard("DELETE /api/sites/:siteId/media/storage/made-bucket");
       const created = await madeRecord(site.id);
 
-      if (!created) throw new GalleyError("not-found", say({ id: "kpr4wixv", defaultMessage: "Galley hasn't made a bucket for this site." }));
+      // i18n: {product} is the editor's name (Galley).
+      if (!created) throw new GalleyError("not-found", say({ id: "kpr4wixv", defaultMessage: "{product} hasn't made a bucket for this site." }, { product: PRODUCT.name }));
       if ((await savedConfig(site))?.bucket === created.bucket) throw new GalleyError("conflict", say({ id: "lxp61sax", defaultMessage: "The site still keeps new files in “{bucket}”. Stop using the bucket first." }, { bucket: created.bucket }));
       const token = (await options.settings?.readSecret("cloudflare", { siteId: site.id }).catch(() => null)) ?? null;
 
@@ -480,12 +485,12 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       if (!stores.length) return toRepository();
       const checked = checkUpload(upload);
       const placement = placeFile(stores, { type: checked.type, size: upload.data.byteLength, ...(checked.width && checked.height ? { width: checked.width, height: checked.height } : {}) });
-      const why = placement.passedOver.map((passed) => passed.reason).join(" ");
+      const why = passedOverWhy(placement.passedOver.map((passed) => passed.reason));
 
       if (!placement.store) {
         const item = await toRepository();
 
-        return why ? { ...item, placement: `Kept in the repository: ${why}` } : item;
+        return why ? { ...item, placement: speak(keptIn(null, why)) } : item;
       }
       const store = placement.store;
       const { subfolder } = mediaSubfolder((await site.model()).media, upload.directory);
@@ -519,7 +524,7 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
         };
 
         await library.update(site.id, (items) => [...items.filter((item) => !(item.location === entry.location && item.key === entry.key)), entry]);
-        return { ...itemOf(entry), ...(why ? { placement: `Kept in ${placeName(store)}: ${why}` } : {}) };
+        return { ...itemOf(entry), ...(why ? { placement: speak(keptIn(store, why)) } : {}) };
       }
       throw new GalleyError("conflict", say({ id: "ifqsxdaz", defaultMessage: "Too many files already use that name. Pick a different name." }), checked.base);
     },
@@ -650,7 +655,10 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
       moving.set(site.id, job.id);
       starting.delete(site.id);
       // How it ended is kept before the job says so: whoever hears the job end can read the whole of it at once.
-      void runMove(await moveContext(site, (detail, progress) => job.update({ detail, progress })), request).then(
+      const context = await moveContext(site, (detail, progress) => job.update({ detail, progress }));
+
+      // What the move says is kept for the site's status, which everyone reads: said in the install's shared language.
+      void inSharedLanguage(() => runMove(context, request)).then(
         async (outcome) => {
           await rememberMove(site.id, request, outcome);
           // Done unless something went wrong. A file that stays because code or a template uses it is the move working as meant.
@@ -1016,7 +1024,8 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
 
   /** Searching is what keeps a used file from being deleted: without it, nothing is deleted. */
   function requireSearch(site: SiteService): NonNullable<SiteService["grepText"]> {
-    if (!site.grepText) throw new GalleyError("internal", say({ id: "i8pb5ctq", defaultMessage: "This site's files can't be searched, so Galley can't tell which pages use a file. Nothing was deleted." }));
+    // i18n: {product} is the editor's name (Galley).
+    if (!site.grepText) throw new GalleyError("internal", say({ id: "i8pb5ctq", defaultMessage: "This site's files can't be searched, so {product} can't tell which pages use a file. Nothing was deleted." }, { product: PRODUCT.name }));
     return site.grepText.bind(site);
   }
 
@@ -1058,8 +1067,19 @@ export function createMediaStorageService(options: MediaStorageServiceOptions): 
   return service;
 }
 
-function placeName(store: MediaStore): string {
-  return store.location === "bucket" ? "the bucket" : store.name;
+/** Why a file went past the stores tried first: one sentence for each. */
+function passedOverWhy(reasons: Said[]): Said | null {
+  if (reasons.length === 0) return null;
+  // i18n: Two sentences, one after the other: why a file passed over the media stores tried first. {first} and {second} are whole sentences.
+  return reasons.reduce((first, second) => say({ id: "pe7o4azj", defaultMessage: "{first} {second}" }, { first, second }));
+}
+
+/** Where a new file was kept, and why it wasn't the first place tried. */
+function keptIn(store: MediaStore | null, why: Said): Said {
+  /* i18n: Shown after an upload, when a file went somewhere other than the first place media goes. {why} says why, in
+     a sentence or two; {name} is a media store's name, such as Cloudflare Images. repository is the site's own files;
+     bucket is the site's storage bucket. */
+  return say({ id: "ei01hs1v", defaultMessage: "{place, select, repository {Kept in the repository: {why}} bucket {Kept in the bucket: {why}} other {Kept in {name}: {why}}}" }, { place: store ? store.location : "repository", name: store?.name ?? "", why });
 }
 
 /** A store's file as the library shows it. */

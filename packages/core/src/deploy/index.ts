@@ -13,7 +13,7 @@ export { DeployError, scrub, scrubError, shapeForHttp } from "./errors";
 export type { DeployReason } from "./errors";
 export { appendDeployment, readDeployments } from "./history";
 export { buildForDeploy, publishedCommit, versionsBetween } from "./source";
-export { defaultProjectName, projectNameProblem, VALID_PROJECT, CLOUDFLARE_INFO, CLOUDFLARE_CREDENTIALS, VERCEL_INFO, VERCEL_CREDENTIALS } from "./info";
+export { defaultProjectName, projectNameProblem, VALID_PROJECT, CLOUDFLARE_INFO, CLOUDFLARE_CREDENTIALS, VERCEL_INFO, VERCEL_CREDENTIALS, credentialsIn, hostInfoIn, type HostCredential, type HostInfo } from "./info";
 export type { DeployContext, DeployInput, DeployOutcome, DeployProgress, DeploySourceInput, DeployTarget, PromoteInput } from "./types";
 export { apexOf, hostnameProblem, normalizeHostname, requireHostname } from "./domains";
 export { configuredDomains, hasCustomAddress } from "./service";

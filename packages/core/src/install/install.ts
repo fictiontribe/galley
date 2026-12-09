@@ -36,13 +36,15 @@ import { createSingleSiteRegistry, type SingleSiteRegistry } from "./single-site
 import { hasOwner, mintSetupCode, otherIssuer, SITE_FOLDER, type InstallStore } from "./state";
 import type { StartingValues } from "./starting";
 import type { DeployKeyInfo, InstallFixed, InstallMeta, InstallSite, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./types";
-import { english, mapStrings, type Said, sameMessage, say } from "../messages/said";
+import { english, englishOf, mapStrings, type Said, sameMessage, say } from "../messages/said";
 import { speak } from "../messages/language";
 
 const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare", "vercel"];
 const CONNECTED_ALREADY = say({ id: "dcuavrhj", defaultMessage: "This editor already looks after a site. Each site gets an editor of its own." });
 // i18n: Refusal when someone types an access key on an editor whose key is set on the server it runs on.
 const FROM_THE_SERVER = say({ id: "qy9rsyot", defaultMessage: "This editor gets its access key from the server it runs on." });
+// i18n: On the first-run screen, when the site was connected before but its folder is gone.
+const FOLDER_MISSING = say({ id: "x0j397y5", defaultMessage: "The site's folder is missing from this editor's data folder. Restore a backup, or connect the site again." });
 const COPY_REFUSED_START = "The editor's own copy of the site's repository won't be used.";
 const STARTER_HAS_VERSIONS = say({ id: "qvmxtrqd", defaultMessage: "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is." });
 const STARTER_NEEDS_EMPTY = say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." });
@@ -154,7 +156,7 @@ export interface Install {
    * the state again and reopen the site. Returns a sentence when the restored
    * record names another repository than the one this editor is pinned to.
    */
-  reload(): Promise<string | null>;
+  reload(): Promise<Said | null>;
   /** The editor's own copy of the repository (tests, the server's start). */
   readonly copy: EditorCopy;
   dispose(): Promise<void>;
@@ -295,7 +297,8 @@ export function createInstall(options: InstallOptions): Install {
   let running: { id: string; done: Promise<void> } | null = null;
   let claimed = false;
   let lastJob: string | null = null;
-  let problem: { message: string; waiting: boolean } | null = null;
+  /** Why the last connect failed, kept as a sentence and said to whoever asks. */
+  let problem: { said: Said; waiting: boolean } | null = null;
   let unregister: (() => void) | null = null;
   let autoFinish = false;
   let disposed = false;
@@ -477,12 +480,12 @@ export function createInstall(options: InstallOptions): Install {
     const deployKey = await readDeployKey(home, record?.repository ?? null).catch(() => null);
 
     if (!record) {
-      return { state: running ? "connecting" : "none", id: null, name: null, repository: null, folder: null, branch: null, access: "none", deployKey, job, problem: problem?.message ?? null };
+      return { state: running ? "connecting" : "none", id: null, name: null, repository: null, folder: null, branch: null, access: "none", deployKey, job, problem: problem ? speak(problem.said) : null };
     }
     let current: InstallSite["state"];
     let name: string | null = null;
     let branch = record.branch;
-    let why = problem?.message ?? null;
+    let why = problem ? speak(problem.said) : null;
 
     if (running) current = "connecting";
     else if (record.connectedAt) {
@@ -495,7 +498,7 @@ export function createInstall(options: InstallOptions): Install {
         why = null;
       } else {
         current = "failed";
-        why = "The site's folder is missing from this editor's data folder. Restore a backup, or connect the site again.";
+        why = speak(FOLDER_MISSING);
       }
     } else current = problem && !problem.waiting ? "failed" : "waiting";
 
@@ -641,11 +644,12 @@ export function createInstall(options: InstallOptions): Install {
     return target;
   }
 
-  async function sendStarter(target: string, url: string, access: RepositoryAccess, starter: NonNullable<SiteConnectRequest["starter"]>, requestedBranch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
+  async function sendStarter(target: string, url: string, access: RepositoryAccess, starter: NonNullable<SiteConnectRequest["starter"]>, requestedBranch: string | undefined, update: (detail: Said, progress?: number) => void): Promise<void> {
     const dir = await starterDir(starter);
     const viaCopy = usesCopy(url);
 
-    update("Checking the repository is empty", 0.05);
+    // i18n: A progress line while a starter (a ready-made site to begin from) is sent to the site's repository on first run.
+    update(say({ id: "kyyqu3v2", defaultMessage: "Checking the repository is empty" }), 0.05);
     let pin: Pin | null = null;
 
     if (viaCopy) {
@@ -663,17 +667,19 @@ export function createInstall(options: InstallOptions): Install {
     }
     const name = starter.name?.trim() || (parseRemoteUrl(url)?.path.split("/").pop() ?? "Site");
 
-    update("Copying the starter", 0.15);
+    // i18n: A starter is a ready-made site to begin from.
+    update(say({ id: "eagov5sw", defaultMessage: "Copying the starter" }), 0.15);
     await scaffoldSite({
       starterDir: dir,
       targetDir: target,
       name,
       ...(starter.look ? { look: starter.look } : {}),
-      onDownload: (size) => update(`Downloading the starter (${size})`, 0.1),
+      // i18n: A starter is a ready-made site to begin from. {size} is its download size, such as 2.4 MB.
+      onDownload: (size) => update(say({ id: "p83vsce3", defaultMessage: "Downloading the starter ({size})" }, { size }), 0.1),
       // The owner who sent it from first run, like every other version a person records; started unattended, the install's own name.
       author: currentAccountAuthor() ?? (await savedAuthor()),
       beforeFirstVersion: async (root) => {
-        update("Installing the site's dependencies", 0.3);
+        update(say({ id: "cl0h0v6b", defaultMessage: "Installing the site's dependencies" }), 0.3);
         try {
           await installStarterDependencies(root, () => undefined);
         } catch (error) {
@@ -686,7 +692,8 @@ export function createInstall(options: InstallOptions): Install {
 
     if (branch !== "main") await runGit(target, ["branch", "-m", "main", branch]);
     await runGit(target, ["remote", "add", "origin", pin?.address ?? url]);
-    update("Sending the first version", 0.8);
+    // i18n: A progress line while a starter (a ready-made site to begin from) is sent to the site's repository: its first recorded version goes up.
+    update(say({ id: "f1rk6gn8", defaultMessage: "Sending the first version" }), 0.8);
     if (!pin) {
       const pushed = await runGit(target, ["push", "-u", "origin", `${branch}:refs/heads/${branch}`], { allowFailure: true, timeoutMs: GIT_NETWORK_TIMEOUT_MS });
 
@@ -710,15 +717,17 @@ export function createInstall(options: InstallOptions): Install {
    * it. The site's steps are tried once more, after emptying its folder, when
    * they fail.
    */
-  async function copySite(target: string, url: string, access: RepositoryAccess, branch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
-    update("Connecting", 0.02);
+  async function copySite(target: string, url: string, access: RepositoryAccess, branch: string | undefined, update: (detail: Said, progress?: number) => void): Promise<void> {
+    // i18n: The first progress line while the site is copied from its repository on first run: reaching the code host.
+    update(say({ id: "ov3yjg2y", defaultMessage: "Connecting" }), 0.02);
     const made = await copy.ensure({ address: pinForm(url), branch: branch ?? null, allowNoRecord: true });
 
     if (made.probe && !made.probe.reachable) throw new GalleyError("git", probeProblem(made.probe, access));
     const pin = made.pin;
     const followed = pin.branch ?? branch ?? "main";
 
-    update("Copying the site", 0.6);
+    // i18n: A progress line while the site is copied from its repository on first run.
+    update(say({ id: "e1o070e1", defaultMessage: "Copying the site" }), 0.6);
     for (let attempt = 0; ; attempt += 1) {
       try {
         const init = await runCommand("git", ["init", "-q", `--initial-branch=${followed}`, `--object-format=${pin.objectFormat}`, target], { cwd: "/", env: gitEnvForSite(), timeoutMs: 60_000 });
@@ -773,8 +782,11 @@ export function createInstall(options: InstallOptions): Install {
     await registerAccess();
     problem = null;
     const target = freshTarget();
-    const job = jobs.start("setup", starter ? "Sending the starter to the repository" : "Copying the site from its repository");
-    const update = (detail: string, progress?: number) => job.update({ detail, ...(progress !== undefined ? { progress } : {}) });
+    const label = starter
+      ? /* i18n: The label of the first-run job that sends a starter (a ready-made site to begin from) to the site's repository. */ say({ id: "tgx0an78", defaultMessage: "Sending the starter to the repository" })
+      : /* i18n: The label of the first-run job that copies the site from its repository. */ say({ id: "sbjuodfm", defaultMessage: "Copying the site from its repository" });
+    const job = jobs.start("setup", speak(label));
+    const update = (detail: Said, progress?: number) => job.update({ detail: speak(detail), ...(progress !== undefined ? { progress } : {}) });
 
     lastJob = job.id;
     const done = (async () => {
@@ -783,10 +795,11 @@ export function createInstall(options: InstallOptions): Install {
         await emptySite(target);
         if (starter) await sendStarter(target, address.url, access, starter, branch, update);
         else if (usesCopy(address.url)) await copySite(target, address.url, access, branch, update);
-        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(detail, progress));
+        // git's progress, in workspace/scaffold.ts's words.
+        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(english(detail), progress));
         // The whole repository is copied; the site is the folder inside it.
         if (folder) await checkFolderInside(target, folder);
-        update("Opening the site", 0.95);
+        update(say({ id: "flvjh1xy", defaultMessage: "Opening the site" }), 0.95);
         const opened = await registry.admit(folder ? join(target, ...folder.split("/")) : target);
         const current = (await runGit(target, ["symbolic-ref", "-q", "--short", "HEAD"], { allowFailure: true, readOnly: true })).text.trim();
 
@@ -797,13 +810,16 @@ export function createInstall(options: InstallOptions): Install {
           draft.site.branch = current || draft.site.branch;
         });
         await afterConnected().catch((error: unknown) => notice(`The site is connected, but first run couldn't be finished by itself: ${error instanceof GalleyError ? error.message : "an unexpected problem"}.`));
-        job.finish("done", { siteId: opened.id, progress: 1, detail: "The site is connected." });
+        // i18n: The last line of the first-run job, once the site is copied (or the starter sent) and open.
+        const connected = say({ id: "qv2n4huh", defaultMessage: "The site is connected." });
+
+        job.finish("done", { siteId: opened.id, progress: 1, detail: speak(connected) });
       } catch (error) {
         await emptySite(target).catch(() => undefined);
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.
         const said =
           error instanceof CopyRefusal || error instanceof RepositoryKeyError
-            ? english(error.message)
+            ? error.said
             : error instanceof GalleyError && error.code === "git" && error.detail
             ? accessProblem(error.detail, access)
             : error instanceof GalleyError && error.code !== "internal"
@@ -812,8 +828,8 @@ export function createInstall(options: InstallOptions): Install {
         // A key the code host doesn't know yet is a step still to take, not a failure.
         const waiting = access === "deploy-key" && sameMessage(said, accessProblem("Permission denied", "deploy-key"));
 
-        problem = { message: speak(said), waiting };
-        job.finish("error", { detail: problem.message });
+        problem = { said, waiting };
+        job.finish("error", { detail: speak(said) });
       } finally {
         running = null;
       }
@@ -882,7 +898,7 @@ export function createInstall(options: InstallOptions): Install {
   }
 
   /** The record against the pin, said when they differ: at start, and after a restore. Rewritten to the pin with GALLEY_SITE_REPOSITORY_REPIN=<pin>. */
-  async function compareRecord(notices: string[], atStart: boolean): Promise<string | null> {
+  async function compareRecord(notices: string[], atStart: boolean): Promise<Said | null> {
     const pinned = pinnedNow();
     const recorded = store.read().site;
 
@@ -906,7 +922,7 @@ export function createInstall(options: InstallOptions): Install {
     }
     const sentence = pinDiffers(pinned.address, shown);
 
-    notices.push(sentence);
+    notices.push(englishOf(sentence));
     if (repin) notices.push(`GALLEY_SITE_REPOSITORY_REPIN is ${repin}, which isn't the pinned address, so it changed nothing.`);
     return sentence;
   }
@@ -948,10 +964,10 @@ export function createInstall(options: InstallOptions): Install {
         await storeAccessToken(home, fromEnvironment);
         notices.push("GALLEY_SITE_TOKEN from the server's environment is now the site's stored access key.");
       } else {
-        notices.push(`The site's repository needs an access key, and none is set (neither GALLEY_SITE_TOKEN_COMMAND nor a stored key). ${NO_KEY} Editing, previewing and publishing here go on; set GALLEY_SITE_TOKEN or GALLEY_SITE_TOKEN_COMMAND and start it again to reach the code host.`);
+        notices.push(`The site's repository needs an access key, and none is set (neither GALLEY_SITE_TOKEN_COMMAND nor a stored key). ${englishOf(NO_KEY)} Editing, previewing and publishing here go on; set GALLEY_SITE_TOKEN or GALLEY_SITE_TOKEN_COMMAND and start it again to reach the code host.`);
       }
     }
-    if (network && reach.settings.mirror.problem === "nowhere") notices.push(NOWHERE_FOR_COPY);
+    if (network && reach.settings.mirror.problem === "nowhere") notices.push(englishOf(NOWHERE_FOR_COPY));
     else if (network && reach.settings.mirror.fallback && reach.settings.mirror.dir) {
       notices.push(
         `This editor keeps its own copy of the site's repository in ${reach.settings.mirror.dir}, under the system's temporary folder. It is made again, with the address it is pinned to, whenever that folder is cleared (each time trusting GALLEY_SITE_REPOSITORY or, without it, the install's record), and another user of this server can block it by making that folder first. Set GALLEY_MIRROR_DIR to a folder outside the data folder to avoid both.`

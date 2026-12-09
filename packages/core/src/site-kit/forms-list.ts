@@ -1,7 +1,8 @@
 /**
  * The forms list in one answer: each form's definition, its status in the
  * working copy and the pages that show it — what the list's rows used to
- * fetch one request at a time (an entry and a search per form).
+ * fetch one request at a time (an entry and a search per form). Made per
+ * request, so a row's problem is said in the asker's language.
  */
 import type { FormListItem } from "../api";
 import { parseDocument } from "../content/document/parse";
@@ -9,8 +10,13 @@ import { formatOf } from "../content/entries/entries";
 import { asFormDefinition } from "../forms/definitions";
 import { formsNamedIn, isFormField, pagesUsing } from "../forms/shared";
 import type { Collection, Field, SiteModel, SiteService } from "../types";
+import { speak } from "../messages/language";
+import { message, say } from "../messages/said";
 
 type Page = FormListItem["pages"][number];
+
+// i18n: Forms, in the list of the site's forms: a form whose file can't be read (it is missing, or isn't JSON), shown on its row.
+const UNREADABLE = message({ id: "yycycexj", defaultMessage: "This form's file can't be read." });
 
 /** Whether a collection's schema has a form field with a default somewhere: its entries can show a form without naming it. */
 function hasDefaultedFormField(fields: readonly Field[], formsCollection: string): boolean {
@@ -84,7 +90,7 @@ export async function listForms(site: SiteService): Promise<FormListItem[]> {
       if ("definition" in result) definition = result.definition;
       else problem = result.problem;
     } catch {
-      problem = "This form's file can't be read.";
+      problem = speak(say(UNREADABLE));
     }
     // Search still finds a form named in a page's body (`<Form id="…" />` in MDX), which fields don't hold.
     const hits = await site.search(id, { limit: 50 }).catch(() => []);

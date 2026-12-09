@@ -385,7 +385,8 @@ export function normalizeEmail(raw: unknown): string {
  * nothing in it that a reader can't see (names.ts).
  */
 export function cleanName(raw: unknown): string {
-  const tooLong = () => new GalleyError("invalid", say({ id: "qi2ex3yi", defaultMessage: "Keep the name under {nameLimit} characters." }, { nameLimit: NAME_LIMIT }));
+  // i18n: Said when a person's name is too long. {max} is the most characters a name may have.
+  const tooLong = () => new GalleyError("invalid", say({ id: "qi2ex3yi", defaultMessage: "Keep the name under {max, plural, one {# character} other {# characters}}." }, { max: NAME_LIMIT }));
 
   // Far past the limit already: refused before any of it is read through.
   if (typeof raw === "string" && raw.length > NAME_LIMIT * 16) throw tooLong();
@@ -459,7 +460,8 @@ function customRoleIn(state: InstallStateFile, id: string): CustomRole {
 
 /** A custom role's name as kept: tidied as a person's is (names.ts), 1 to CUSTOM_ROLE_LIMITS.name characters. */
 function cleanRoleName(raw: unknown): string {
-  const tooLong = () => new GalleyError("invalid", say({ id: "ibiilzb4", defaultMessage: "Keep the role's name to {name} characters or fewer." }, { name: CUSTOM_ROLE_LIMITS.name }));
+  // i18n: Said when a custom role's name is too long (People › Roles). {max} is the most characters it may have.
+  const tooLong = () => new GalleyError("invalid", say({ id: "ibiilzb4", defaultMessage: "Keep the role's name to {max, plural, one {# character} other {# characters}} or fewer." }, { max: CUSTOM_ROLE_LIMITS.name }));
 
   if (typeof raw === "string" && raw.length > CUSTOM_ROLE_LIMITS.name * 16) throw tooLong();
   if (typeof raw === "string" && UNSAFE_NAME.test(raw)) throw new GalleyError("invalid", say({ id: "ltz8wkqg", defaultMessage: "A role's name can't hold control characters, or ones that change the direction of the text." }));
@@ -475,7 +477,8 @@ function checkRoleNameFree(roles: readonly CustomRole[], name: string, exceptId:
   const key = lookalikeKey(name);
   const builtIn = ACCOUNT_ROLES.find((role) => lookalikeKey(ROLE_NAMES[role]) === key);
 
-  if (builtIn) throw new GalleyError("conflict", say({ id: "ry70shy8", defaultMessage: "{value1} is a built-in role. Give the custom role another name." }, { value1: ROLE_NAMES[builtIn] }));
+  // i18n: Said when a new custom role is named like a built-in one. Owner, Editor and Contributor are the built-in roles; write each as the app names that role.
+  if (builtIn) throw new GalleyError("conflict", say({ id: "ry70shy8", defaultMessage: "{role, select, owner {Owner is a built-in role. Give the custom role another name.} editor {Editor is a built-in role. Give the custom role another name.} other {Contributor is a built-in role. Give the custom role another name.}}" }, { role: builtIn }));
   const taken = roles.find((role) => role.id !== exceptId && lookalikeKey(role.name) === key);
 
   if (taken) throw new GalleyError("conflict", say({ id: "w35jr937", defaultMessage: "There's a role called “{name}” here already. Give this one another name." }, { name: taken.name }));
@@ -486,7 +489,8 @@ function roleScreens(raw: readonly string[]): string[] {
   if (!raw.every((id) => typeof id === "string" && SCREEN_ID.test(id))) throw new GalleyError("invalid", say({ id: "oedq55xh", defaultMessage: "Name each screen by its id, such as “media” or “forms”." }));
   const screens = [...new Set(raw)];
 
-  if (screens.length > CUSTOM_ROLE_LIMITS.screens) throw new GalleyError("invalid", say({ id: "k7bkbcix", defaultMessage: "A role shows at most {screens} screens." }, { screens: CUSTOM_ROLE_LIMITS.screens }));
+  // i18n: Said when a custom role lists too many screens (People › Roles). {max} is the most screens a role may show.
+  if (screens.length > CUSTOM_ROLE_LIMITS.screens) throw new GalleyError("invalid", say({ id: "k7bkbcix", defaultMessage: "A role shows at most {max, plural, one {# screen} other {# screens}}." }, { max: CUSTOM_ROLE_LIMITS.screens }));
   return screens;
 }
 

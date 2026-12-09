@@ -16,7 +16,7 @@
  * Polling cadence and backoff belong to the engine (VideoService); this file
  * only answers "where is it now".
  */
-import { ProviderError, type ProviderCallContext, type VideoGenerationRequest, type VideoJobState, type VideoModelInfo, type VideoProviderPlugin } from "@galleycms/plugin-kit";
+import { ProviderError, type ModelListPrice, type ProviderCallContext, type VideoGenerationRequest, type VideoJobState, type VideoModelInfo, type VideoProviderPlugin } from "@galleycms/plugin-kit";
 import { call, classify, dataUrl, headers, money, readBody, resolveBaseUrl, scrub, type BaseUrlOption } from "./client";
 
 interface CatalogueVideoModel {
@@ -36,41 +36,46 @@ interface CatalogueVideoModel {
  * https://openrouter.ai/blog/insights/image-to-video-models-compared/
  */
 export const FALLBACK_VIDEO_MODELS: VideoModelInfo[] = [
-  { id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second" },
-  { id: "google/veo-3.1-fast", label: "Veo 3.1 Fast", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], supportsFirstFrame: true, audio: true, price: "$0.08–$0.30 per second" },
-  { id: "google/veo-3.1", label: "Veo 3.1", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], supportsFirstFrame: true, audio: true, price: "$0.20–$0.60 per second" },
+  { id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second", listPrice: { low: 0.03, high: 0.08, per: "second" } },
+  { id: "google/veo-3.1-fast", label: "Veo 3.1 Fast", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], supportsFirstFrame: true, audio: true, price: "$0.08–$0.30 per second", listPrice: { low: 0.08, high: 0.3, per: "second" } },
+  { id: "google/veo-3.1", label: "Veo 3.1", durations: [4, 6, 8], resolutions: ["720p", "1080p", "4K"], supportsFirstFrame: true, audio: true, price: "$0.20–$0.60 per second", listPrice: { low: 0.2, high: 0.6, per: "second" } },
   { id: "bytedance/seedance-2.0-fast", label: "Seedance 2.0 Fast", resolutions: ["480p", "720p"], supportsFirstFrame: true, audio: true },
-  { id: "kwaivgi/kling-v3.0-std", label: "Kling 3.0 Standard", resolutions: ["720p"], supportsFirstFrame: true, audio: true, price: "$0.084 per second" },
+  { id: "kwaivgi/kling-v3.0-std", label: "Kling 3.0 Standard", resolutions: ["720p"], supportsFirstFrame: true, audio: true, price: "$0.084 per second", listPrice: { low: 0.084, high: 0.084, per: "second" } },
   { id: "alibaba/wan-3.0", label: "Wan 3.0", resolutions: ["480p", "720p", "1080p"], supportsFirstFrame: true, audio: true },
 ];
 
 export const DEFAULT_VIDEO_MODEL = "google/veo-3.1-lite";
 
-/** pricing_skus → words. SKU names say their unit ("per-video-second", "per-video-second-1080p"); others are shown as named. */
-export function videoPrice(skus: Record<string, string> | null | undefined): string | undefined {
-  const entries = Object.entries(skus ?? {})
+function skuPrices(skus: Record<string, string> | null | undefined): Array<readonly [string, number]> {
+  return Object.entries(skus ?? {})
     .map(([sku, value]) => [sku, Number(value)] as const)
     .filter(([, value]) => Number.isFinite(value));
+}
 
-  if (entries.length === 0) return undefined;
-  const perSecond = entries.filter(([sku]) => /second/.test(sku));
+/** pricing_skus → numbers the app says itself, when the SKU names say they are per second ("per-video-second", "per-video-second-1080p"). */
+export function videoListPrice(skus: Record<string, string> | null | undefined): ModelListPrice | undefined {
+  const values = skuPrices(skus)
+    .filter(([sku]) => /second/.test(sku))
+    .map(([, value]) => value);
 
-  if (perSecond.length) {
-    const values = perSecond.map(([, value]) => value);
-    const low = Math.min(...values);
-    const high = Math.max(...values);
+  return values.length ? { low: Math.min(...values), high: Math.max(...values), per: "second" } : undefined;
+}
 
-    return low === high ? `${money(low)} per second` : `${money(low)}–${money(high)} per second`;
-  }
-  const [sku, value] = entries[0]!;
+/** pricing_skus → words. Per second when the SKU names say so; others are shown as named. */
+export function videoPrice(skus: Record<string, string> | null | undefined): string | undefined {
+  const perSecond = videoListPrice(skus);
 
-  return `${money(value)} (${sku.replace(/[-_]/g, " ")})`;
+  if (perSecond) return perSecond.low === perSecond.high ? `${money(perSecond.low)} per second` : `${money(perSecond.low)}–${money(perSecond.high)} per second`;
+  const [first] = skuPrices(skus);
+
+  return first ? `${money(first[1])} (${first[0].replace(/[-_]/g, " ")})` : undefined;
 }
 
 export function videoRecordFrom(model: CatalogueVideoModel): VideoModelInfo | null {
   if (typeof model.id !== "string") return null;
   const durations = (model.supported_durations ?? []).filter((value) => Number.isInteger(value) && value > 0);
   const price = videoPrice(model.pricing_skus);
+  const listPrice = videoListPrice(model.pricing_skus);
 
   return {
     id: model.id,
@@ -81,6 +86,7 @@ export function videoRecordFrom(model: CatalogueVideoModel): VideoModelInfo | nu
     supportsFirstFrame: Boolean(model.supported_frame_images?.includes("first_frame")),
     audio: model.generate_audio === true,
     ...(price ? { price } : {}),
+    ...(listPrice ? { listPrice } : {}),
   };
 }
 

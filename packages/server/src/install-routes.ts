@@ -113,7 +113,8 @@ export const installRoutes: Pick<RouteTable, InstallRouteKey> = {
     const off = passwordsOffRefusal(ctx);
 
     // With passwords off the first owner is named on the server (GALLEY_OIDC_OWNER), whoever asks here, the operator's token too.
-    if (off) throw forbidden(say({ id: "yhrd0462", defaultMessage: "{message} The first owner is named on the server with GALLEY_OIDC_OWNER." }, { message: off.message }));
+    // i18n: Said when someone tries to set the first owner's password where passwords are off. {message} is a whole sentence saying passwords are off and how to sign in instead; GALLEY_OIDC_OWNER is a setting's name: keep it as written.
+    if (off) throw forbidden(say({ id: "yhrd0462", defaultMessage: "{message} The first owner is named on the server with GALLEY_OIDC_OWNER." }, { message: off.said }));
     const body = await v.body(c, setPasswordBody);
 
     if (install.store.hasOwner()) throw new GalleyError("conflict", say({ id: "c9n3jqb2", defaultMessage: "The password has been chosen already. Sign in with it." }));

@@ -36,7 +36,7 @@ import { readFile } from "node:fs/promises";
 import { DeployError } from "./errors";
 import { eachLimited, type DeployFile } from "./files";
 import { describeResponse, DOING, hostRequest, type HostResponse, type RequestBody } from "./http";
-import { CLOUDFLARE_CREDENTIALS, CLOUDFLARE_INFO, projectNameProblem } from "./info";
+import { CLOUDFLARE_CREDENTIALS, CLOUDFLARE_INFO, credentialsIn, hostInfoIn, projectNameProblem } from "./info";
 import { apexOf } from "./domains";
 import { checkCloudflareHeaders, checkCloudflareRedirects, hasMarkdown, withCloudflareMarkdownHeader } from "./routing";
 import type { Deployment, DomainPlan } from "../types";
@@ -285,8 +285,13 @@ export function createCloudflareTarget(): DeployTarget {
     id: "cloudflare",
     name: NAME,
     apiBase: CLOUDFLARE_API,
-    credentials: CLOUDFLARE_CREDENTIALS,
-    info: CLOUDFLARE_INFO,
+    // Said in the language of whoever asks: read once per answer.
+    get credentials() {
+      return credentialsIn(CLOUDFLARE_CREDENTIALS, speak);
+    },
+    get info() {
+      return hostInfoIn(CLOUDFLARE_INFO, speak);
+    },
 
     async connect(ctx) {
       const response = await hostRequest<CfEnvelope<Array<{ id?: string; name?: string }>>>(ctx, NAME, { path: "accounts", query: { per_page: "50" } });

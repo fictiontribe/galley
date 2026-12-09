@@ -1217,13 +1217,27 @@ export interface ImageSaveRequest {
   filename?: string;
 }
 
+/**
+ * A model's list price as the service publishes it, for the app to say in its
+ * own words: `low` to `high` US dollars (the same when there is one price)
+ * for each `per`.
+ */
+export interface ModelListPrice {
+  low: number;
+  high: number;
+  per: "image" | "megapixel" | "request" | "million-output-tokens" | "second" | "video";
+}
+
 export interface ImageProviderInfo {
   id: string;
   label: string;
   /** Whether a key is available. The "mock" provider is always configured. */
   configured: boolean;
-  /** A model's own `supports…` overrides the provider's; `price` is a plain line when the service publishes one. */
-  models: Array<{ id: string; label: string; supportsReferences?: boolean; supportsTransparency?: boolean; price?: string }>;
+  /**
+   * A model's own `supports…` overrides the provider's. `price` is a plain line in the service's own words when it
+   * publishes one; `listPrice` the same as numbers, when the provider gives them, and the app says that one itself.
+   */
+  models: Array<{ id: string; label: string; supportsReferences?: boolean; supportsTransparency?: boolean; price?: string; listPrice?: ModelListPrice }>;
   defaultModel: string;
   supportsReferences: boolean;
   supportsTransparency: boolean;
@@ -1274,7 +1288,8 @@ export interface VideoProviderInfo {
   label: string;
   /** Whether a key is available. */
   configured: boolean;
-  models: Array<{ id: string; label: string; durations?: number[]; resolutions?: string[]; aspects?: string[]; supportsFirstFrame?: boolean; audio?: boolean; price?: string }>;
+  /** `price` and `listPrice` as for ImageProviderInfo's models. */
+  models: Array<{ id: string; label: string; durations?: number[]; resolutions?: string[]; aspects?: string[]; supportsFirstFrame?: boolean; audio?: boolean; price?: string; listPrice?: ModelListPrice }>;
   defaultModel: string;
 }
 

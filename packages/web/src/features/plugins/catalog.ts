@@ -14,6 +14,7 @@ import { create } from "zustand";
 import type { PluginCatalog } from "@galley/core/api";
 import type { ScriptEntry, ScriptIntegrationInfo } from "@galley/core/kit";
 import { FORM_PROVIDERS, SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
+import { spokenFormProvider, spokenScriptIntegration } from "./kitWords";
 import type { JsonValue } from "@galley/core/types";
 import { api } from "@/lib/api";
 import { currentIntl } from "@/lib/intl";
@@ -92,9 +93,10 @@ export function useSiteCatalog(siteId: string): SiteCatalog {
   );
   const fallback = useCatalogStore.getState();
   const data = catalog.data;
+  // The built-in entries in the app's language, whatever the server said them in; a plugin's as it wrote them.
   return {
-    formProviders: data?.result.formProviders ?? builtin(FORM_PROVIDERS),
-    scriptIntegrations: data?.result.scriptIntegrations ?? builtin(SCRIPT_INTEGRATIONS),
+    formProviders: (data?.result.formProviders ?? builtin(FORM_PROVIDERS)).map((entry) => (entry.plugin === BUILTIN_PLUGIN ? spokenFormProvider(entry) : entry)),
+    scriptIntegrations: (data?.result.scriptIntegrations ?? builtin(SCRIPT_INTEGRATIONS)).map((entry) => (entry.plugin === BUILTIN_PLUGIN ? spokenScriptIntegration(entry) : entry)),
     live: Boolean(data),
     nameOf: (plugin) => data?.names[plugin] ?? fallback.pluginNames[plugin] ?? plugin,
   };

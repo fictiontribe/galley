@@ -11,6 +11,7 @@ export * from "./types";
 export * from "./api";
 export * from "./kit";
 export * from "./kit-catalog";
+export * from "./kit-words";
 export * from "./brand";
 export * from "./errors";
 export * from "./messages/said";

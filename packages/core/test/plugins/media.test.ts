@@ -11,6 +11,7 @@ import { readUsage } from "../../src/ai/usage";
 import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION, ProviderError, type PluginRegistry, type VideoJobState } from "../../src/plugins/index";
 import type { ServerEvent } from "../../src/types";
 import { disposeAll, makeSite, openSite, tempDir } from "../site/helpers";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 
 afterAll(() => disposeAll());
 
@@ -158,6 +159,22 @@ describe("a plugin's video provider", () => {
     expect(item).toMatchObject({ path: "public/images/waves-pebble-beach.mp4", type: "video/mp4", status: "added" });
     expect(new Uint8Array(readFileSync(join(root, item.path)))).toEqual(MP4);
     await expect(videos.read(status!.candidates[0]!.id)).resolves.toBeNull();
+  });
+
+  it("says a video job's label and lines in the language of whoever started it, when they are written", async () => {
+    const { registry, videos } = await engine();
+    const { site } = await openSite(makeSite());
+
+    await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
+    setCatalogForTests("fr", { g4uzv8ng: "Vidéo en cours : {prompt}", xlhodf0v: "{count, plural, one {La vidéo est prête.} other {# vidéos sont prêtes.}}" });
+    try {
+      const job = await withLanguage({ language: "fr", installDefault: null }, () => videos.generate(site, { prompt: "Waves on a pebble beach" }));
+
+      expect(job.label).toBe("Vidéo en cours : Waves on a pebble beach");
+      expect((await videos.settled(job.id))?.job).toMatchObject({ state: "done", label: "Vidéo en cours : Waves on a pebble beach", detail: "La vidéo est prête." });
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("hands the site's imagery direction to the provider after the request, as images do", async () => {

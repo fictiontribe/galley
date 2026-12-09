@@ -64,11 +64,17 @@ describe("making a custom role", () => {
 
     expect(made).toEqual({ id: expect.any(String), name: sixty, base: "editor", screens: ["media", "forms"] });
     expect(createPeople(await openInstallState(home)).roles()).toEqual([made]);
-    expect(await refusal(people.createRole({ name: "𝒜".repeat(CUSTOM_ROLE_LIMITS.name + 1), base: "editor", screens: [] }))).toMatchObject({ code: "invalid" });
+    expect(await refusal(people.createRole({ name: "𝒜".repeat(CUSTOM_ROLE_LIMITS.name + 1), base: "editor", screens: [] }))).toMatchObject({ code: "invalid", message: "Keep the role's name to 60 characters or fewer." });
+    const screens = Array.from({ length: CUSTOM_ROLE_LIMITS.screens + 1 }, (_, at) => `screen-${at}`);
+    expect(await refusal(people.createRole({ name: "Writers", base: "editor", screens }))).toMatchObject({ code: "invalid", message: "A role shows at most 32 screens." });
     expect(await refusal(people.createRole({ name: " ​ ", base: "editor", screens: [] }))).toMatchObject({ code: "invalid", message: "Give the role a name." });
     expect(await refusal(people.createRole({ name: "Writers", base: "editor", screens: ["Media"] }))).toMatchObject({ code: "invalid" });
-    for (const name of ["editor", "OWNER", "Ｃｏｎｔｒｉｂｕｔｏｒ"]) {
-      expect(await refusal(people.createRole({ name, base: "contributor", screens: [] })), name).toMatchObject({ code: "conflict" });
+    for (const [name, role, english] of [["editor", "editor", "Editor"], ["OWNER", "owner", "Owner"], ["Ｃｏｎｔｒｉｂｕｔｏｒ", "contributor", "Contributor"]] as const) {
+      const refused = await refusal(people.createRole({ name, base: "contributor", screens: [] }));
+
+      expect(refused, name).toMatchObject({ code: "conflict", message: `${english} is a built-in role. Give the custom role another name.` });
+      // The role goes in as its code, so each language names it its own way.
+      expect(refused.said.kind === "message" && refused.said.values, name).toEqual({ role });
     }
     await people.createRole({ name: "Marketing", base: "contributor", screens: [] });
     expect(await refusal(people.createRole({ name: "MARKETING", base: "editor", screens: [] }))).toMatchObject({ code: "conflict", message: "There's a role called “Marketing” here already. Give this one another name." });

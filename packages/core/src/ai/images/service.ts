@@ -26,8 +26,8 @@ import { mayBeShown } from "../../workspace/policy";
 import { builtinImageHandles } from "../../plugins/defaults";
 import { safeDetail } from "../errors";
 import { PLACEHOLDER_PROVIDER } from "./catalog";
-import type { GeneratedImage } from "./provider";
-import { capability, keyConfigured, providerInfo, readKey, type ImageProviderSource } from "./providers";
+import { ImageProviderError, type GeneratedImage } from "./provider";
+import { capability, keyCode, keyConfigured, providerInfo, readKey, type ImageProviderSource } from "./providers";
 import { english, say } from "../../messages/said";
 
 export const CANDIDATE_TTL_MS = 2 * 60 * 60 * 1000;
@@ -226,7 +226,11 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
       const key = await readKey(handle, (secret) => options.settings.readSecret(secret));
 
       if (handle.key && !key) {
-        throw new GalleyError("unconfigured", say({ id: "xg5jrk21", defaultMessage: "Add {phrase} in Settings to generate images with {label}." }, { phrase: handle.key.phrase, label: handle.label }));
+        /* i18n: Said when someone generates an image before the service's key is added. {key} picks the key: openai
+           and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it,
+           with “a” or “an” before it. {label} is the image service's name, such as OpenAI. Settings is the app's
+           settings screen. */
+        throw new GalleyError("unconfigured", say({ id: "xg5jrk21", defaultMessage: "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add {phrase} in Settings to generate images with {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase ?? "", label: handle.label }));
       }
       // A model may say more than its provider does (one OpenRouter model takes references, another doesn't).
       const modelInfo = request.transparent || request.referencePaths?.length ? (await handle.models()).find((item) => item.id === model) : undefined;
@@ -259,9 +263,9 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
           fetchImpl
         );
       } catch (error) {
-        // The provider's own sentence, as it wrote it: not ours to translate.
+        // A built-in provider's sentence is ours, said in the person's language; a plugin's is its own, as it wrote it.
         if (isProviderError(error)) {
-          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", english(error.plain), safeDetail(error.detail ?? ""));
+          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", error instanceof ImageProviderError ? error.said : english(error.plain), safeDetail(error.detail ?? ""));
         }
         if (error instanceof GalleyError) throw error;
         throw new GalleyError("ai", say({ id: "zca813ol", defaultMessage: "{label} couldn't make the image. Try again." }, { label: handle.label }), safeDetail(error));
