@@ -152,6 +152,21 @@ describe("Cloudflare: use your own domain", { timeout: 90_000 }, () => {
     expect(cf!.dnsRecords.has("mail.example.com")).toBe(true);
   });
 
+  it("names the Worker that already shows an address, or calls it “unnamed” when Cloudflare gives no name", async () => {
+    const { deploy, site } = await rig("cloudflare");
+
+    cf!.domains.push(
+      { id: "dom-named", hostname: "shop.example.com", service: "storefront", zone_id: "z", zone_name: "example.com" },
+      { id: "dom-unnamed", hostname: "blog.example.com", zone_id: "z", zone_name: "example.com" }
+    );
+    expect((await deploy.planDomain(site, "shop.example.com")).summary).toBe(
+      "shop.example.com already shows another Worker in this account (“storefront”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
+    expect((await deploy.planDomain(site, "blog.example.com")).summary).toBe(
+      "blog.example.com already shows another Worker in this account (“unnamed”). Choose another address, or free that one on Cloudflare first. Nothing was changed."
+    );
+  });
+
   it("an address already pointing at this Worker (attached by hand) is used, but never detached", async () => {
     const { deploy, site, root, events } = await rig("cloudflare");
 

@@ -204,4 +204,21 @@ describe("a plugin's video provider", () => {
       expect(status?.candidates).toEqual([]);
     }
   });
+
+  it("names the kind of video it can't keep, or says “unknown” when the provider names none", async () => {
+    const root = makeSite();
+    const { site } = await openSite(root);
+
+    for (const [mime, english] of [
+      ["video/webm", "Fake sent a kind of video the media library can't keep (video/webm). Only MP4 videos can be added."],
+      ["", "Fake sent a kind of video the media library can't keep (unknown). Only MP4 videos can be added."],
+    ] as const) {
+      const { registry, videos } = await engine(mediaPlugin(undefined, mime));
+
+      await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
+      const status = await videos.settled((await videos.generate(site, { prompt: "Waves" })).id);
+
+      expect(status?.job).toMatchObject({ state: "error", detail: english });
+    }
+  });
 });
