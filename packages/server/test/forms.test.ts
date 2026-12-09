@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createFormCapture, type FormCaptureService } from "@galley/core/forms";
+import { setCatalogForTests } from "@galley/core/messages";
 import type { FormDefinition } from "@galley/core/kit";
 import type { SiteModel, SiteService } from "@galley/core/types";
 import { createBus, fake, json, SITE_ID, testApp, TOKEN } from "./helpers";
@@ -45,14 +46,14 @@ function formsSite(): SiteService {
   });
 }
 
-function setup(overrides: Parameters<typeof testApp>[1] = {}) {
+function setup(overrides: Parameters<typeof testApp>[1] = {}, fakes: Parameters<typeof testApp>[0] = {}) {
   const home = mkdtempSync(join(tmpdir(), "galley-server-forms-"));
 
   cleanups.push(() => rmSync(home, { recursive: true, force: true }));
   const site = formsSite();
   const events = createBus();
   const forms: FormCaptureService = createFormCapture({ home, registry: { get: async (id: string) => (id === SITE_ID ? site : null) }, events, mode: "hosted", mailer: null, appUrl: () => "https://cms.example.com", log: () => {} });
-  const t = testApp({ site, events }, overrides);
+  const t = testApp({ ...fakes, site, events }, overrides);
 
   t.services.forms = forms;
   return { ...t, forms };
@@ -288,6 +289,31 @@ describe("a form posted without JavaScript", () => {
 });
 
 describe("the inbox routes", () => {
+  it("say what each destination answered in the reader's language, not the English it was kept with", async () => {
+    const t = setup({}, { settings: { language: async () => "ru" } });
+
+    await t.forms.patchCaptureSettings(SITE_ID, { notify: { contact: ["team@example.com"] } });
+    const { id } = await json(await capture(t, SITE_ORIGIN));
+
+    await t.forms.idle();
+    expect((await t.forms.get(SITE_ID, "contact", id)).delivery?.[0]?.detail).toBe("No e-mail was sent: this server has no mail settings (GALLEY_SMTP_URL and GALLEY_MAIL_FROM).");
+    setCatalogForTests("ru", { drx9jwxa: "Письмо не отправлено: на этом сервере нет настроек почты (GALLEY_SMTP_URL и GALLEY_MAIL_FROM)." });
+    try {
+      const russian = "Письмо не отправлено: на этом сервере нет настроек почты (GALLEY_SMTP_URL и GALLEY_MAIL_FROM).";
+      const one = await json(await t.call("GET", `${S}/inbox/contact/${id}`));
+      const list = await json(await t.call("GET", `${S}/inbox/contact`));
+      const marked = await json(await t.call("PATCH", `${S}/inbox/contact`, { ids: [id], read: true }));
+      const retried = await json(await t.call("POST", `${S}/inbox/contact/${id}/retry`, { destination: "email" }));
+
+      for (const shown of [one, list.items[0], marked.items[0], retried]) {
+        expect(shown.delivery).toEqual([expect.objectContaining({ provider: "email", ok: false, detail: russian })]);
+        expect(shown.delivery[0]).not.toHaveProperty("said");
+      }
+    } finally {
+      setCatalogForTests("ru", null);
+    }
+  });
+
   it("lists, reads, marks, deletes, restores, exports, and keeps the settings", async () => {
     const t = setup();
     const id = (await json(await capture(t, SITE_ORIGIN))).id as string;

@@ -16,7 +16,9 @@
 import type { FormDefinition, FormDestination, FormField, FormSubmission } from "../kit";
 import { OutboundRefused, type GuardedFetch, type GuardOptions } from "./net";
 import { isLayoutField, ruleHolds } from "./validate";
-import { say } from "../messages/said";
+import { GalleyError } from "../errors";
+import { speak } from "../messages/language";
+import { englishOf, isSaid, say, type Said } from "../messages/said";
 
 export interface ForwardContext {
   siteId: string;
@@ -35,8 +37,10 @@ export interface ForwardContext {
 
 export interface ForwardResult {
   ok: boolean;
-  /** Plain words for the inbox: what the other side said, or why it wasn't sent. */
+  /** Plain words for the inbox: what the other side said, or why it wasn't sent. A plugin's own words, shown as written. */
   detail?: string;
+  /** The same as a sentence (`say`), said in each reader's language when the inbox shows it. Wins over `detail`. */
+  said?: Said;
   /** False when trying again can't help (a refused address, a 400). Default: retry on failure. */
   retry?: boolean;
 }
@@ -45,6 +49,38 @@ export interface FormForwarder {
   /** The provider id it serves (`FormDestination.provider`). */
   id: string;
   send(submission: FormSubmission, destination: FormDestination, ctx: ForwardContext): Promise<ForwardResult>;
+}
+
+type Delivery = NonNullable<FormSubmission["delivery"]>[number];
+
+/**
+ * A delivery result as this server keeps it: the record's, with its sentence
+ * kept unsaid, since whoever opens the inbox later reads it in their own
+ * language. `detail` holds its English (logs, agents, the record).
+ */
+export type DeliveryResult = Delivery & { said?: Said };
+
+/** A result's sentence, and its English as the detail. */
+export function deliveryNote(said: Said): { said: Said; detail: string } {
+  return { said, detail: englishOf(said).slice(0, 500) };
+}
+
+/**
+ * A submission as the inbox answers with it: each kept sentence said in the
+ * language of the request, the reader's. Results stored before sentences were
+ * kept, and a plugin's own words, show their detail as written.
+ */
+export function spokenDelivery(submission: FormSubmission): FormSubmission {
+  if (!submission.delivery?.some((entry) => "said" in entry)) return submission;
+  return {
+    ...submission,
+    delivery: submission.delivery.map((entry) => {
+      if (!("said" in entry)) return entry;
+      const { said, ...rest } = entry;
+
+      return isSaid(said) ? { ...rest, detail: speak(said) } : rest;
+    }),
+  };
 }
 
 export class ForwarderRegistry {
@@ -109,7 +145,12 @@ export const webhookForwarder: FormForwarder = {
   async send(submission, destination, ctx) {
     const settings = destination.settings ?? {};
 
-    if (typeof settings.url !== "string" || settings.url.trim() === "") return { ok: false, detail: "This webhook has no address.", retry: false };
+    if (typeof settings.url !== "string" || settings.url.trim() === "") {
+      // i18n: Inbox, Sent on: why a submission wasn't sent to a webhook (a web address another service gave to receive form answers).
+      const said = say({ id: "yn90omn7", defaultMessage: "This webhook has no address." });
+
+      return { ok: false, said, retry: false };
+    }
     const format = settings.format === "form" ? "form" : "json";
     const headers: Record<string, string> = {
       "content-type": format === "form" ? "application/x-www-form-urlencoded" : "application/json",
@@ -137,13 +178,28 @@ export const webhookForwarder: FormForwarder = {
       }
       const response = await ctx.fetch(url, { method: "POST", headers, body }, { ...ctx.guard, maxBytes: 64 * 1024, timeoutMs: 10_000, maxRedirects: 0 });
 
-      if (response.status >= 200 && response.status < 300) return { ok: true, detail: `Accepted (${response.status}).` };
-      const retry = response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
+      const status = String(response.status);
 
-      return { ok: false, detail: `The webhook answered ${response.status}.`, retry };
+      if (response.status >= 200 && response.status < 300) {
+        // i18n: Inbox, Sent on: a webhook took the submission. {status} is the HTTP status code it answered with, such as 200.
+        const said = say({ id: "jqetzqzy", defaultMessage: "Accepted ({status})." }, { status });
+
+        return { ok: true, said };
+      }
+      const retry = response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
+      // i18n: Inbox, Sent on: a webhook refused the submission. {status} is the HTTP status code it answered with, such as 500.
+      const said = say({ id: "sayz07g2", defaultMessage: "The webhook answered {status}." }, { status });
+
+      return { ok: false, said, retry };
     } catch (error) {
-      if (error instanceof OutboundRefused) return { ok: false, detail: error.message, retry: false };
-      return { ok: false, detail: `The webhook couldn't be reached: ${error instanceof Error ? error.message : String(error)}`, retry: true };
+      if (error instanceof OutboundRefused) return { ok: false, said: error.said, retry: false };
+      const reason = error instanceof GalleyError ? error.said : (error instanceof Error ? error.message : String(error)).slice(0, 400);
+
+      /* i18n: Inbox, Sent on: the webhook's address didn't answer. {reason} is why: the network's own words (often English,
+         such as “connect ECONNREFUSED 203.0.113.5:443”), or a sentence of ours. */
+      const said = say({ id: "d89ujpp7", defaultMessage: "The webhook couldn't be reached: {reason}" }, { reason });
+
+      return { ok: false, said, retry: true };
     }
   },
 };
@@ -164,11 +220,15 @@ export async function forwardWithRetries(
   ctx: ForwardContext,
   policy: RetryPolicy = DEFAULT_RETRY,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms))
-): Promise<NonNullable<FormSubmission["delivery"]>[number]> {
+): Promise<DeliveryResult> {
   const base = { provider: destination.provider, destination: ctx.index };
 
   if (!forwarder) {
-    return { ...base, ok: false, attempts: 0, at: new Date().toISOString(), detail: `Nothing on this server can send to “${destination.provider}”. Install the plugin that adds it, or send from the page instead.` };
+    /* i18n: Inbox, Sent on: a form destination this server has no way to send to. {provider} is the destination's id, such
+       as “crm-x”; a plugin adds it. “send from the page” means letting the site's form send it from the visitor's browser. */
+    const said = say({ id: "tin2pj5r", defaultMessage: "Nothing on this server can send to “{provider}”. Install the plugin that adds it, or send from the page instead." }, { provider: destination.provider });
+
+    return { ...base, ok: false, attempts: 0, at: new Date().toISOString(), ...deliveryNote(said) };
   }
   let result: ForwardResult = { ok: false };
   let attempts = 0;
@@ -179,9 +239,12 @@ export async function forwardWithRetries(
     try {
       result = await forwarder.send(submission, destination, ctx);
     } catch (error) {
-      result = { ok: false, detail: error instanceof Error ? error.message : String(error) };
+      // A plugin's own error is shown as it wrote it; one of ours (a refused address) is said in the reader's language.
+      result = error instanceof GalleyError ? { ok: false, said: error.said } : { ok: false, detail: error instanceof Error ? error.message : String(error) };
     }
     if (result.ok || result.retry === false) break;
   }
-  return { ...base, ok: result.ok, attempts, at: new Date().toISOString(), ...(result.detail ? { detail: result.detail.slice(0, 500) } : {}) };
+  const note = result.said ? deliveryNote(result.said) : result.detail ? { detail: result.detail.slice(0, 500) } : {};
+
+  return { ...base, ok: result.ok, attempts, at: new Date().toISOString(), ...note };
 }

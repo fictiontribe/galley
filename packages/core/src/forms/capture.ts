@@ -23,7 +23,7 @@ import type { FormDefinition, FormSubmission } from "../kit";
 import type { EventBus, JsonValue, SiteRegistry, SiteService } from "../types";
 import { csvFileName, submissionsCsv } from "./csv";
 import { capturesHere, listFormFiles, loadForm, type DefinitionSource } from "./definitions";
-import { destinationPayload, ForwarderRegistry, forwardWithRetries, serverSideDestinations, webhookForwarder, DEFAULT_RETRY, type RetryPolicy } from "./forward";
+import { deliveryNote, destinationPayload, ForwarderRegistry, forwardWithRetries, serverSideDestinations, webhookForwarder, DEFAULT_RETRY, type DeliveryResult, type RetryPolicy } from "./forward";
 import { createIdMinter, SUBMISSION_ID } from "./ids";
 import { introspectForm } from "./introspect";
 import { createSmtpTransport, mailConfigFromEnv, notificationMessage, type MailTransport } from "./mail";
@@ -504,7 +504,7 @@ export class FormCaptureService {
 
   /** E-mail and forwarding, in parallel, each result recorded on the submission. */
   private async afterStore(site: SiteService, form: FormDefinition, submission: FormSubmission): Promise<void> {
-    const tasks: Array<Promise<NonNullable<FormSubmission["delivery"]>[number] | null>> = [this.sendNotification(site, form, submission)];
+    const tasks: Array<Promise<DeliveryResult | null>> = [this.sendNotification(site, form, submission)];
 
     for (const { index } of serverSideDestinations(form, submission.values)) tasks.push(this.forwardOne(site.id, form, submission, index));
     const results = (await Promise.all(tasks)).filter((item): item is NonNullable<typeof item> => item !== null);
@@ -512,7 +512,7 @@ export class FormCaptureService {
     if (results.length) await this.recordDelivery(site.id, submission, results);
   }
 
-  private async recordDelivery(siteId: string, submission: FormSubmission, results: NonNullable<FormSubmission["delivery"]>): Promise<FormSubmission | null> {
+  private async recordDelivery(siteId: string, submission: FormSubmission, results: DeliveryResult[]): Promise<FormSubmission | null> {
     const key = (item: { provider: string; destination?: number }) => `${item.provider}#${item.destination ?? "-"}`;
     const [updated] = await this.store.update(siteId, submission.form, [submission.id], (item) => {
       const kept = (item.delivery ?? []).filter((entry) => !results.some((result) => key(result) === key(entry)));
@@ -524,27 +524,39 @@ export class FormCaptureService {
     return updated ?? null;
   }
 
-  private async sendNotification(site: SiteService, form: FormDefinition, submission: FormSubmission): Promise<NonNullable<FormSubmission["delivery"]>[number] | null> {
+  private async sendNotification(site: SiteService, form: FormDefinition, submission: FormSubmission): Promise<DeliveryResult | null> {
     const to = (await this.settings.read(site.id)).notify[submission.form] ?? [];
 
     if (!to.length) return null;
     const base = { provider: "email", at: new Date().toISOString(), attempts: 1 };
 
-    if (!this.mail.transport) return { ...base, attempts: 0, ok: false, detail: "No e-mail was sent: this server has no mail settings (GALLEY_SMTP_URL and GALLEY_MAIL_FROM)." };
+    if (!this.mail.transport) {
+      // i18n: Inbox, Sent on: why the e-mail about a submission wasn't sent. GALLEY_SMTP_URL and GALLEY_MAIL_FROM are names of server settings: keep them as written.
+      const said = say({ id: "drx9jwxa", defaultMessage: "No e-mail was sent: this server has no mail settings (GALLEY_SMTP_URL and GALLEY_MAIL_FROM)." });
+
+      return { ...base, attempts: 0, ok: false, ...deliveryNote(said) };
+    }
     const app = this.appUrl();
     const inboxUrl = app ? `${app}/sites/${encodeURIComponent(site.id)}/inbox?form=${encodeURIComponent(submission.form)}&id=${submission.id}` : null;
     const siteName = (await site.model().catch(() => null))?.name ?? "your site";
 
     try {
       await this.mail.transport.send(notificationMessage({ to, form, formId: submission.form, siteName, submission, inboxUrl }));
-      return { ...base, ok: true, detail: `Sent to ${to.join(", ")}.` };
+      // i18n: Inbox, Sent on: the e-mail about a submission went out. {to} is the e-mail addresses it went to, separated by commas.
+      const said = say({ id: "g8zfxtwe", defaultMessage: "Sent to {to}." }, { to: to.join(", ") });
+
+      return { ...base, ok: true, ...deliveryNote(said) };
     } catch (error) {
       this.log(`[forms] notification for ${site.id}/${submission.form}/${submission.id} failed: ${error instanceof Error ? error.message : String(error)}`);
-      return { ...base, ok: false, detail: `The e-mail couldn't be sent: ${error instanceof Error ? error.message.slice(0, 200) : String(error)}` };
+      /* i18n: Inbox, Sent on: the e-mail about a submission failed. {reason} is the mail server's own words, often English
+         (such as “Invalid login: 535 Authentication failed”). */
+      const said = say({ id: "xi9za2h7", defaultMessage: "The e-mail couldn't be sent: {reason}" }, { reason: error instanceof Error ? error.message.slice(0, 200) : String(error) });
+
+      return { ...base, ok: false, ...deliveryNote(said) };
     }
   }
 
-  private async forwardOne(siteId: string, form: FormDefinition, submission: FormSubmission, index: number): Promise<NonNullable<FormSubmission["delivery"]>[number]> {
+  private async forwardOne(siteId: string, form: FormDefinition, submission: FormSubmission, index: number): Promise<DeliveryResult> {
     const destination = form.destinations[index]!;
     const secrets = (await this.settings.secrets(siteId)).forward;
 
@@ -668,7 +680,7 @@ export class FormCaptureService {
     const loaded = await loadForm(site, formId, "published");
 
     if (!loaded) throw new GalleyError("not-found", say({ id: "pfhba2qp", defaultMessage: "This form's file is gone, so there's nothing to send to." }));
-    let result: NonNullable<FormSubmission["delivery"]>[number] | null;
+    let result: DeliveryResult | null;
 
     if (destination === "email") {
       result = await this.sendNotification(site, loaded.definition, submission);
