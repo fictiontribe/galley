@@ -182,7 +182,7 @@ function Contrast({ brand }: { brand: SiteBrandFile }) {
                     {intl.formatMessage(
                       // i18n: Brand screen, after a contrast pair: the pages it was seen on. {pages} is a list of page addresses, such as "/, /pricing/". Lower case.
                       { id: "cy87yusr", defaultMessage: "seen on {pages}" },
-                      { pages: intl.formatList(pair.measuredOn.slice(0, 3), { type: "unit" }) },
+                      { pages: intl.formatList(pair.measuredOn.slice(0, 3), { style: "narrow" }) },
                     )}
                   </span>
                 ) : null}
@@ -414,7 +414,7 @@ function Logos({ siteId, brand }: { siteId: string; brand: SiteBrandFile }) {
                   aria-label={intl.formatMessage(
                     // i18n: Screen reader label of a logo's color chips on the Brand screen. {colors} is a list of color values, such as "#2F5D50, #FFFFFF".
                     { id: "e0ksl3lb", defaultMessage: "Colors: {colors}" },
-                    { colors: intl.formatList(logo.colors, { type: "unit" }) },
+                    { colors: intl.formatList(logo.colors, { style: "narrow" }) },
                   )}
                 >
                   {logo.colors.map((c) => (
@@ -545,7 +545,7 @@ function Voice({ siteId, brand, onChange, editable }: { siteId: string; brand: S
               <tr key={word.say}>
                 <td>{word.say}</td>
                 <td>
-                  {intl.formatList(word.insteadOf, { type: "unit" })}
+                  {intl.formatList(word.insteadOf, { style: "narrow" })}
                   {word.why ? <span className="brand-words__why"> — {word.why}</span> : null}
                 </td>
               </tr>
