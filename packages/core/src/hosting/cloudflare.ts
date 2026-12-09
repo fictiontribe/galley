@@ -26,7 +26,7 @@ import { canReadDns, cf, cfFailure, cfRaw, checkCloudflareKey, CLOUDFLARE_API, c
 import { HostingError } from "./errors";
 import { INSTALL_PORT, recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, RecordedResource, ManualStep } from "./types";
 import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 import { ALREADY_GONE, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, UNKNOWN_KIND } from "./left-alone";
@@ -256,9 +256,9 @@ export function createCloudflareEditorHost(): EditorHost {
           });
         }
       }
-      const resources: HostedResource[] = [
-        { kind: "tunnel", id: "", name: request.name, detail: speak(/* i18n: What the plan will create on Cloudflare: the tunnel. {port} is a port number; keep the address “http://editor:{port}” as it is. */ say({ id: "zyjhbo7q", defaultMessage: "A Cloudflare Tunnel sending the three names to the editor (http://editor:{port} on your computer)" }, { port: String(INSTALL_PORT) })) },
-        ...names.map((host) => ({ kind: "dns-record", id: "", name: host, detail: speak(/* i18n: What the plan will create on Cloudflare: a DNS name. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "z8cps79m", defaultMessage: "{host} → the tunnel, through Cloudflare" }, { host })) })),
+      const resources: RecordedResource[] = [
+        { kind: "tunnel", id: "", name: request.name, detail: /* i18n: What the plan will create on Cloudflare: the tunnel. {port} is a port number; keep the address “http://editor:{port}” as it is. */ say({ id: "zyjhbo7q", defaultMessage: "A Cloudflare Tunnel sending the three names to the editor (http://editor:{port} on your computer)" }, { port: String(INSTALL_PORT) }) },
+        ...names.map((host) => ({ kind: "dns-record", id: "", name: host, detail: /* i18n: What the plan will create on Cloudflare: a DNS name. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "z8cps79m", defaultMessage: "{host} → the tunnel, through Cloudflare" }, { host }) })),
       ];
       const files = recipeFiles({ name: request.name, addresses: input.addresses, image: input.image, proxy: "tunnel", ...(input.environment?.GALLEY_SETUP_TOKEN_SHA256 ? { setupTokenSha256: input.environment.GALLEY_SETUP_TOKEN_SHA256 } : {}) });
 
@@ -280,7 +280,7 @@ export function createCloudflareEditorHost(): EditorHost {
       const tunnelId = created.body?.result?.id;
 
       if (!tunnelId) throw new HostingError("host", say({ id: "gz1ruxsp", defaultMessage: "Cloudflare didn't say which tunnel it made. Try again." }), "POST cfd_tunnel returned no id");
-      await input.onResource({ kind: "tunnel", id: tunnelId, name: request.name, detail: speak(/* i18n: What was created on Cloudflare, as the removal lists it later. {account} is the Cloudflare account's id. */ say({ id: "zsqy7etv", defaultMessage: "Cloudflare Tunnel in account {account}" }, { account })) });
+      await input.onResource({ kind: "tunnel", id: tunnelId, name: request.name, detail: /* i18n: What was created on Cloudflare, as the removal lists it later. {account} is the Cloudflare account's id. */ say({ id: "zsqy7etv", defaultMessage: "Cloudflare Tunnel in account {account}" }, { account }) });
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online behind Cloudflare: its three addresses are routed through the tunnel. */ say({ id: "xh3qlj3f", defaultMessage: "Sending the three names through the tunnel…" })), progress: 0.3 });
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
 
@@ -292,7 +292,7 @@ export function createCloudflareEditorHost(): EditorHost {
         input.onProgress({ detail: speak(/* i18n: A job's progress line. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "q0r7x0li", defaultMessage: "Adding the DNS name {host}…" }, { host })), progress: 0.45 + index * 0.15 });
         const record = await createRecord(ctx, key, zone, { name: host, content: `${tunnelId}.cfargotunnel.com`, proxied: true, comment: recordComment(request.name) });
 
-        await input.onResource({ kind: "dns-record", id: recordResourceId(zone.id, record.id), name: host, detail: speak(/* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {zone} its domain (example.com). */ say({ id: "b6bm8xvh", defaultMessage: "{host} → the tunnel, on {zone}" }, { host, zone: zone.name })) });
+        await input.onResource({ kind: "dns-record", id: recordResourceId(zone.id, record.id), name: host, detail: /* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {zone} its domain (example.com). */ say({ id: "b6bm8xvh", defaultMessage: "{host} → the tunnel, on {zone}" }, { host, zone: zone.name }) });
       }
       input.onProgress({ detail: speak(/* i18n: How putting the editor online behind Cloudflare ends: nothing runs until the person starts the files. {product} is the editor's name. */ say({ id: "r061ksh8", defaultMessage: "The tunnel is ready. Start the files on your computer; {product} hands the site over once it answers." }, { product: PRODUCT.name })), progress: 1 });
     },
@@ -326,8 +326,8 @@ export function createCloudflareEditorHost(): EditorHost {
 
     async removal(ctx, record) {
       const key = await keyOf(ctx);
-      const resources: HostedResource[] = [];
-      const skipped: Array<{ resource: HostedResource; reason: string }> = [];
+      const resources: RecordedResource[] = [];
+      const skipped: Array<{ resource: RecordedResource; reason: string }> = [];
       const tunnelId = record.resources.find((resource) => resource.kind === "tunnel")?.id;
 
       for (const resource of record.resources) {

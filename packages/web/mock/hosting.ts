@@ -41,7 +41,6 @@ import type {
   HandoverLine,
   HostedEditorHealth,
   HostedEditorPlan,
-  HostedEditorRecord,
   HostedEditorRequest,
   HostedEditorStatus,
   HostedResource,
@@ -314,7 +313,8 @@ const DOMAINS = [
 interface MockState {
   keys: Partial<Record<SecretName, string>>;
   plans: Map<string, { plan: HostedEditorPlan; request: HostedEditorRequest; siteId: string; expires: number }>;
-  records: Map<string, HostedEditorRecord>;
+  /** As the server answers them: details in words, with the names they hold flagged. */
+  records: Map<string, MockRecord>;
   /** Sites whose settings name an editor this computer didn't create. */
   configs: Map<string, EditorConfig>;
   health: Map<string, HostedEditorHealth>;
@@ -325,7 +325,10 @@ interface MockState {
 }
 
 /** A certificate renamed on the host since it was made is left alone when removing, to show that state. */
-function skippedOf(record: HostedEditorRecord): Array<{ resource: HostedResource; reason: string }> {
+/** A record as the server answers it (status, removal): its resources' details said. */
+type MockRecord = NonNullable<HostedEditorStatus["record"]>;
+
+function skippedOf(record: MockRecord): Array<{ resource: HostedResource; reason: string }> {
   return record.resources
     .filter((resource) => resource.kind === "certificate" && resource.name.startsWith("handbook-live"))
     .map((resource) => ({ resource, reason: "Its note on the host was changed, so it may belong to something else now." }));
@@ -396,7 +399,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
   const seeded = [...mock.sites.values()].filter((site) => !site.seed.missing)[1];
   // "here": made from this computer, one certificate since changed on the host (left alone on removal); "clean": the same, nothing changed.
   const seedMode = process.env.GALLEY_MOCK_EDITOR ?? "here";
-  const leftAlone = (record: HostedEditorRecord) => (seedMode === "clean" ? [] : skippedOf(record));
+  const leftAlone = (record: MockRecord) => (seedMode === "clean" ? [] : skippedOf(record));
   if (seeded && (seedMode === "here" || seedMode === "clean")) {
     const addresses = { editor: "handbook.example.com", preview: "handbook-preview.example.com", live: "handbook-live.example.com" };
     state.records.set(seeded.id, {
@@ -407,15 +410,15 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       image: `${IMAGE}:0.0.9`,
       version: "0.0.9",
       createdAt: new Date(Date.now() - 20 * 86_400_000).toISOString(),
-      // As the real engine records them (core/src/hosting/fly.ts): ids, and terse details with the account and place as codes.
+      // As the real engine answers them (core/src/hosting/fly.ts, service.ts): ids, terse details naming the place, the app's organization by its short name.
       resources: [
-        { kind: "app", id: "handbook-editor", name: "handbook-editor", detail: "In the organization studio" },
+        { kind: "app", id: "handbook-editor", name: "handbook-editor", detail: "In the organization studio", organization: "studio" },
         { kind: "ip", id: "66.241.124.10", name: "shared IPv4" },
         { kind: "ip", id: "2a09:8280:1::2", name: "IPv6" },
-        { kind: "volume", id: "vol_2b7c", name: "handbook_editor_data", detail: "3 GB in lhr" },
-        { kind: "machine", id: "e286", name: "handbook-editor", detail: "2 GB in lhr" },
+        { kind: "volume", id: "vol_2b7c", name: "handbook_editor_data", detail: "3 GB in London (UK)" },
+        { kind: "machine", id: "e286", name: "handbook-editor", detail: "2 GB in London (UK)" },
         ...namesOf(addresses).map((host) => ({ kind: "certificate", id: host, name: host })),
-        ...namesOf(addresses).map((host, index) => ({ kind: "dns-record", id: `zone-1/rec-${index}`, name: host, detail: `${host} → handbook-editor.fly.dev, on example.com` })),
+        ...namesOf(addresses).map((host, index) => ({ kind: "dns-record", id: `zone-1/rec-${index}`, name: host, detail: `${host} → handbook-editor.fly.dev, on example.com`, namedInDetail: true as const })),
       ],
       options: { region: "lhr", memory: "2048", sleep: "on" },
       setup: "done",
@@ -526,7 +529,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
     mock.changed(siteId, ["galley.config.json"], "user");
   }
 
-  function handOver(siteId: string, record: HostedEditorRecord) {
+  function handOver(siteId: string, record: MockRecord) {
     record.handedOver = new Date().toISOString();
     state.health.set(siteId, "setup");
     state.runningVersion.set(siteId, record.version);
@@ -534,7 +537,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
     noteEditor(siteId, { url: `https://${record.addresses.editor}`, host: record.host });
   }
 
-  function needRecord(siteId: string): HostedEditorRecord {
+  function needRecord(siteId: string): MockRecord {
     const record = state.records.get(siteId);
     if (!record) throw new MockError("not-found", "This computer didn't put this site's editor online, so it can only open it. Upgrade or remove it from the computer that did, or on the host itself.");
     return record;
@@ -639,8 +642,8 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
           { kind: "ip", id: "", name: "shared IPv4", detail: "A shared IPv4 address (free)" },
           { kind: "volume", id: "", name: `${name.replace(/-/g, "_")}_data`, detail: `A 3 GB disk in ${region} for everything the editor keeps; Fly.io copies it daily, keeping 7 days` },
           { kind: "machine", id: "", name, detail: `1 shared CPU, ${memory === "1024" ? "1 GB" : "2 GB"} memory, in ${region}${options.sleep === "off" ? "; always awake" : "; sleeps while nobody is using it"}` },
-          ...namesOf(addresses).map((hostname) => ({ kind: "certificate", id: "", name: hostname, detail: `HTTPS certificate for ${hostname}` })),
-          ...(dns ? namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → ${name}.fly.dev, on Cloudflare` })) : []),
+          ...namesOf(addresses).map((hostname) => ({ kind: "certificate", id: "", name: hostname, detail: `HTTPS certificate for ${hostname}`, namedInDetail: true as const })),
+          ...(dns ? namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → ${name}.fly.dev, on Cloudflare`, namedInDetail: true as const })) : []),
         ];
         if (!dns) steps.unshift(...dnsSteps(addresses, name));
       } else if (host.id === "gcp") {
@@ -654,7 +657,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
           { kind: "address", id: "", name: `${name}-ip`, detail: `A fixed address in ${place}, so the three names keep pointing at the editor` },
           { kind: "machine", id: "", name, detail: `A virtual machine with ${size === "e2-medium" ? "4 GB" : "2 GB"} of memory (${size}), Ubuntu 24.04, in ${place}; it installs Docker and starts the editor with Caddy for HTTPS by itself` },
           { kind: "disk", id: "", name, detail: "A 20 GB disk for everything the editor keeps; it goes with the virtual machine" },
-          ...(dns ? namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → the editor's fixed address (DNS only), on Cloudflare` })) : []),
+          ...(dns ? namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → the editor's fixed address (DNS only), on Cloudflare`, namedInDetail: true as const })) : []),
         ];
         if (!dns) {
           steps.unshift(
@@ -665,7 +668,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       } else if (host.id === "cloudflare") {
         resources = [
           { kind: "tunnel", id: "", name, detail: "A tunnel: the connector on your computer dials out to Cloudflare, so no ports are opened" },
-          ...namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → the tunnel, on Cloudflare` })),
+          ...namesOf(addresses).map((hostname) => ({ kind: "dns-record", id: "", name: hostname, detail: `${hostname} → the tunnel, on Cloudflare`, namedInDetail: true as const })),
         ];
         files = filesFor("cloudflare", addresses, name);
         steps.unshift(...selfRunSteps("cloudflare", addresses));
@@ -689,7 +692,7 @@ export function hostingHandlers(mock: MockBackend): Pick<Handlers, HostingRouteK
       state.plans.delete(body.plan);
       const { plan, request } = entry;
       const host = hostOf(plan.host);
-      const record: HostedEditorRecord = { host: plan.host, account: plan.account, name: plan.name, addresses: plan.addresses, image: plan.image, version: VERSION, createdAt: new Date().toISOString(), resources: [], setup: "pending", options: { ...(request.options ?? {}) } };
+      const record: MockRecord = { host: plan.host, account: plan.account, name: plan.name, addresses: plan.addresses, image: plan.image, version: VERSION, createdAt: new Date().toISOString(), resources: [], setup: "pending", options: { ...(request.options ?? {}) } };
       state.records.set(params.siteId, record);
       state.health.set(params.siteId, "unreachable");
       state.checks.delete(params.siteId);

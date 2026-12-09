@@ -59,9 +59,9 @@ import {
 import type { ApiResponse } from "./http";
 import { recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep, RecipeFile } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, RecordedResource, ManualStep, RecipeFile } from "./types";
 import { speak } from "../messages/language";
-import { message, say, type Said } from "../messages/said";
+import { englishOf, message, say, type Said } from "../messages/said";
 import { ALREADY_GONE, NO_CLOUDFLARE_KEY, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, spokenList, UNKNOWN_KIND } from "./left-alone";
 
 // i18n: Why removing the hosted editor on Google Cloud leaves something alone: the label this app put on it was edited.
@@ -367,7 +367,8 @@ function dnsSteps(addresses: EditorAddresses, ip: string | null): ManualStep[] {
 /** The fixed address, as the machine's record says it: the number in its detail, which every language's sentence keeps as a value. */
 function addressOf(record: Pick<HostedEditorRecord, "resources">): string | null {
   for (const resource of record.resources) {
-    const found = (resource.kind === "address" || resource.kind === "machine") && IPV4.exec(resource.detail ?? "")?.[1];
+    const detail = typeof resource.detail === "object" ? englishOf(resource.detail) : (resource.detail ?? "");
+    const found = (resource.kind === "address" || resource.kind === "machine") && IPV4.exec(detail)?.[1];
 
     if (found) return found;
   }
@@ -630,26 +631,26 @@ export function createGcpHost(): EditorHost {
             }
           }
         }
-        const resources: HostedResource[] = [
-          { kind: "network", id: "", name: names.network, detail: speak(/* i18n: What the plan will create on Google Cloud: the network. */ say({ id: "zs057i50", defaultMessage: "A network of its own for the editor, apart from anything else in the project" })) },
-          { kind: "subnet", id: "", name: names.subnet, detail: speak(/* i18n: What the plan will create on Google Cloud: the subnet. {range} is its address range (10.20.0.0/24); {region} a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "zkfgo69f", defaultMessage: "Its one subnet ({range}), in {region}" }, { range: SUBNET_RANGE, region: place })) },
-          { kind: "firewall-rule", id: "", name: names.firewall, detail: speak(/* i18n: What the plan will create on Google Cloud: the firewall rule. SSH is the remote-login service. */ say({ id: "hh7jnjcq", defaultMessage: "Lets the web in on ports 80 and 443, to the editor's virtual machine only — no other port, no SSH" })) },
-          { kind: "address", id: "", name: names.address, detail: speak(/* i18n: What the plan will create on Google Cloud: the fixed address. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "k2gcoabg", defaultMessage: "A fixed address in {region}, so the three names keep pointing at the editor" }, { region: place })) },
+        const resources: RecordedResource[] = [
+          { kind: "network", id: "", name: names.network, detail: /* i18n: What the plan will create on Google Cloud: the network. */ say({ id: "zs057i50", defaultMessage: "A network of its own for the editor, apart from anything else in the project" }) },
+          { kind: "subnet", id: "", name: names.subnet, detail: /* i18n: What the plan will create on Google Cloud: the subnet. {range} is its address range (10.20.0.0/24); {region} a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "zkfgo69f", defaultMessage: "Its one subnet ({range}), in {region}" }, { range: SUBNET_RANGE, region: place }) },
+          { kind: "firewall-rule", id: "", name: names.firewall, detail: /* i18n: What the plan will create on Google Cloud: the firewall rule. SSH is the remote-login service. */ say({ id: "hh7jnjcq", defaultMessage: "Lets the web in on ports 80 and 443, to the editor's virtual machine only — no other port, no SSH" }) },
+          { kind: "address", id: "", name: names.address, detail: /* i18n: What the plan will create on Google Cloud: the fixed address. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "k2gcoabg", defaultMessage: "A fixed address in {region}, so the three names keep pointing at the editor" }, { region: place }) },
           {
             kind: "machine",
             id: "",
             name: names.machine,
             // i18n: What the plan will create on Google Cloud: the virtual machine. {gigabytes} is its memory in GB; {size} Google's name for its size (e2-small); {region} a region's name, such as “Iowa (us-central1)”. Ubuntu is an operating system; Docker and Caddy are programs.
-            detail: speak(say({ id: "ki4auotn", defaultMessage: "A virtual machine with {gigabytes} GB of memory ({size}), Ubuntu 24.04, in {region}; it installs Docker and starts the editor with Caddy for HTTPS by itself" }, { gigabytes: GCP_SIZES[size].gigabytes, size, region: place })),
+            detail: say({ id: "ki4auotn", defaultMessage: "A virtual machine with {gigabytes} GB of memory ({size}), Ubuntu 24.04, in {region}; it installs Docker and starts the editor with Caddy for HTTPS by itself" }, { gigabytes: GCP_SIZES[size].gigabytes, size, region: place }),
           },
-          { kind: "disk", id: "", name: names.disk, detail: speak(/* i18n: What the plan will create on Google Cloud: the disk. {gigabytes} is its size in GB. */ say({ id: "t4tq42j8", defaultMessage: "A {gigabytes} GB disk for everything the editor keeps; it goes with the virtual machine" }, { gigabytes: GCP_DISK_GB })) },
+          { kind: "disk", id: "", name: names.disk, detail: /* i18n: What the plan will create on Google Cloud: the disk. {gigabytes} is its size in GB. */ say({ id: "t4tq42j8", defaultMessage: "A {gigabytes} GB disk for everything the editor keeps; it goes with the virtual machine" }, { gigabytes: GCP_DISK_GB }) },
           ...(dns
             ? hosts.map((host) => ({
                 kind: "dns-record",
                 id: "",
                 name: host,
                 // i18n: What the plan will create on Cloudflare: a DNS name. {host} is one of the hosted editor's addresses. “DNS only” is Cloudflare's own setting.
-                detail: speak(say({ id: "if18wk4x", defaultMessage: "{host} → the editor's fixed address (DNS only), on Cloudflare" }, { host })),
+                detail: say({ id: "if18wk4x", defaultMessage: "{host} → the editor's fixed address (DNS only), on Cloudflare" }, { host }),
               }))
             : []),
         ];
@@ -679,14 +680,14 @@ export function createGcpHost(): EditorHost {
           json: { name: names.network, description, autoCreateSubnetworks: false },
           name: names.network,
           what: "network",
-          onAccepted: () => input.onResource({ kind: "network", id: networkId, name: names.network, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the network. */ say({ id: "el81wael", defaultMessage: "A network of its own" })) }),
+          onAccepted: () => input.onResource({ kind: "network", id: networkId, name: names.network, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the network. */ say({ id: "el81wael", defaultMessage: "A network of its own" }) }),
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "d0ueew10", defaultMessage: "Making its subnet…" })), progress: 0.15 });
         await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/subnetworks`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "ry3qu5lj", defaultMessage: "make the editor's subnet" }), {
           json: { name: names.subnet, description, network: project(client, networkId), ipCidrRange: SUBNET_RANGE },
           name: names.subnet,
           what: "subnet",
-          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the subnet. {range} is its address range (10.20.0.0/24); {region} is a Google Cloud region's code (us-central1), shown as it is. */ say({ id: "vmej995r", defaultMessage: "{range} in {region}" }, { range: SUBNET_RANGE, region })) }),
+          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the subnet. {range} is its address range (10.20.0.0/24); {region} is a region's name, such as “Iowa (us-central1)”. */ say({ id: "vmej995r", defaultMessage: "{range} in {region}" }, { range: SUBNET_RANGE, region: place }) }),
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud: the firewall rule is made. */ say({ id: "x0u7mvvv", defaultMessage: "Opening the web ports to it…" })), progress: 0.25 });
         await change(ctx, client, "POST", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dsyf64cb", defaultMessage: "open the web ports to the editor" }), {
@@ -705,7 +706,7 @@ export function createGcpHost(): EditorHost {
           },
           name: names.firewall,
           what: "firewall",
-          onAccepted: () => input.onResource({ kind: "firewall-rule", id: `global/firewalls/${names.firewall}`, name: names.firewall, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the firewall rule. */ say({ id: "zh4zlig5", defaultMessage: "Ports 80 and 443, to the editor only" })) }),
+          onAccepted: () => input.onResource({ kind: "firewall-rule", id: `global/firewalls/${names.firewall}`, name: names.firewall, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the firewall rule. */ say({ id: "zh4zlig5", defaultMessage: "Ports 80 and 443, to the editor only" }) }),
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "f717i5f0", defaultMessage: "Reserving its fixed address…" })), progress: 0.35 });
         const addressId = `regions/${region}/addresses/${names.address}`;
@@ -714,7 +715,7 @@ export function createGcpHost(): EditorHost {
           json: { name: names.address, description, addressType: "EXTERNAL", networkTier: "PREMIUM", labels },
           name: names.address,
           what: "address",
-          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the fixed address. {region} is a Google Cloud region's code (us-central1), shown as it is. */ say({ id: "z6s6txxp", defaultMessage: "Reserved in {region}" }, { region })) }),
+          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the fixed address. {region} is a region's name, such as “Iowa (us-central1)”. */ say({ id: "z6s6txxp", defaultMessage: "Reserved in {region}" }, { region: place }) }),
         });
         let reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "gel6heyk", defaultMessage: "read the editor's fixed address" }));
 
@@ -753,8 +754,8 @@ export function createGcpHost(): EditorHost {
           name: names.machine,
           what: "machine",
           onAccepted: async () => {
-            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} Google's code for where it runs (us-central1-a); {ip} its fixed internet address. Keep {ip}: the app reads the address from this line. */ say({ id: "dt33zmk6", defaultMessage: "{size} in {zone}, at {ip}" }, { size, zone, ip })) });
-            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} Google's code for where it is (us-central1-a). */ say({ id: "gi3drw87", defaultMessage: "{gigabytes} GB in {zone}" }, { gigabytes: GCP_DISK_GB, zone })) });
+            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} Google's code for where it runs (us-central1-a); {ip} its fixed internet address. Keep {ip}: the app reads the address from this line. */ say({ id: "dt33zmk6", defaultMessage: "{size} in {zone}, at {ip}" }, { size, zone, ip }) });
+            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: /* i18n: What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} Google's code for where it is (us-central1-a). */ say({ id: "gi3drw87", defaultMessage: "{gigabytes} GB in {zone}" }, { gigabytes: GCP_DISK_GB, zone }) });
           },
         });
         input.onProgress({ detail: speak(/* i18n: A job's progress line. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "kjj9qrb6", defaultMessage: "Waiting for the virtual machine to start in {region}…" }, { region: place })), progress: 0.7 });
@@ -767,7 +768,7 @@ export function createGcpHost(): EditorHost {
             input.onProgress({ detail: speak(/* i18n: A job's progress line. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "xf8gz5xs", defaultMessage: "Adding the DNS name {host} on Cloudflare…" }, { host })), progress: 0.8 + index * 0.05 });
             const record = await createRecord(ctx, dns.key, dns.zone, { type: "A", name: host, content: ip, proxied: false, comment: recordComment(request.name) });
 
-            await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: speak(/* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {target} the fixed internet address it points to; {zone} the domain (example.com). */ say({ id: "ihm6cq84", defaultMessage: "{host} → {target}, on {zone}" }, { host, target: ip, zone: dns.zone.name })) });
+            await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: /* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {target} the fixed internet address it points to; {zone} the domain (example.com). */ say({ id: "ihm6cq84", defaultMessage: "{host} → {target}, on {zone}" }, { host, target: ip, zone: dns.zone.name }) });
           }
         }
         input.onProgress({ detail: speak(/* i18n: A job's progress line once everything for the hosted editor exists on Google Cloud. Docker is a program. */ say({ id: "l7bv7sxk", defaultMessage: "Everything is created on Google Cloud. The virtual machine is installing Docker and starting the editor (a few minutes)." })), progress: 1 });
@@ -840,15 +841,15 @@ export function createGcpHost(): EditorHost {
     removal(ctx, record) {
       return guarded(async () => {
         const client = await gcpClient(ctx);
-        const resources: HostedResource[] = [];
-        const skipped: Array<{ resource: HostedResource; reason: string }> = [];
+        const resources: RecordedResource[] = [];
+        const skipped: Array<{ resource: RecordedResource; reason: string }> = [];
         /** The kinds left alone on purpose (not merely gone): what holds them stays too. */
         const kept = new Set<string>();
-        const keep = (resource: HostedResource, reason: Said): void => {
+        const keep = (resource: RecordedResource, reason: Said): void => {
           skipped.push({ resource, reason: speak(reason) });
           kept.add(resource.kind);
         };
-        const gone = (resource: HostedResource): void => {
+        const gone = (resource: RecordedResource): void => {
           skipped.push({ resource, reason: speak(ALREADY_GONE) });
         };
         const name = record.name;
@@ -860,7 +861,7 @@ export function createGcpHost(): EditorHost {
         const subnet = ours("subnet");
         const network = ours("network");
 
-        const check = async (resource: HostedResource): Promise<void> => {
+        const check = async (resource: RecordedResource): Promise<void> => {
           if (resource.kind === "dns-record") {
             const ids = splitRecordId(resource.id);
             const cfKey = await ctx.secret("cloudflare");

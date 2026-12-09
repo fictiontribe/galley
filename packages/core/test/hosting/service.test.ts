@@ -11,7 +11,7 @@
  * every job, record, error and event.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { tunnelRefusal } from "../../src/hosting/cloudflare-api";
@@ -720,7 +720,41 @@ describe("in the person's language", () => {
 
     expect(job).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur" });
     expect(await finished(hosting, job)).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur", state: "done" });
-    // What the record keeps was said when it was written, in the language of whoever's work it was; the region by its code, as ever.
-    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toBe("3 Go à lhr");
+    // The record keeps the sentence, not its words: each answer says it in its own request's language.
+    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toMatchObject({ kind: "message", values: { gigabytes: 3 } });
+    expect((await inFrench(() => hosting.status(harness.site))).record!.resources.find((resource) => resource.kind === "volume")!.detail).toBe("3 Go à Londres (Royaume-Uni)");
+    expect((await hosting.status(harness.site)).record!.resources.find((resource) => resource.kind === "volume")!.detail).toBe("3 GB in London (UK)");
+  });
+
+  it("says what a record keeps in the language of each answer, with the fields a screen needs, and an older record's words as written", async () => {
+    const { hosting, harness, home } = await rig();
+
+    setCatalogForTests("fr", {
+      [idOf("{region, select, iad {Ashburn, Virginia (US)}")]: "{region, select, lhr {Londres (Royaume-Uni)} other {{region}}}",
+      ...Object.fromEntries(Object.entries(catalog as Record<string, { message: string }>).filter(([, entry]) => entry.message === "{gigabytes} GB in {region}").map(([id]) => [id, "{gigabytes} Go à {region}"])),
+    });
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly", { options: { region: "lhr" } })));
+
+    // A detail that names its thing is flagged, so a screen needn't read the words to know.
+    expect(plan.resources.filter((resource) => resource.namedInDetail).map((resource) => resource.kind)).toEqual(["certificate", "certificate", "certificate", "dns-record", "dns-record", "dns-record"]);
+    await finished(hosting, await inFrench(() => hosting.create(harness.site, plan.id, true)));
+    const detailOf = (removal: { resources: Array<{ kind: string; detail?: string }> }, kind: string) => removal.resources.find((resource) => resource.kind === kind)!.detail;
+
+    expect(detailOf(await hosting.removal(harness.site), "volume")).toBe("3 GB in London (UK)");
+    expect(detailOf(await inFrench(() => hosting.removal(harness.site)), "volume")).toBe("3 Go à Londres (Royaume-Uni)");
+    const app = (await hosting.removal(harness.site)).resources.find((resource) => resource.kind === "app")!;
+
+    expect(app).toMatchObject({ detail: "In the organization personal", organization: "personal" });
+    expect(app.namedInDetail).toBeUndefined();
+    // A record kept before details were sentences: its words as written, a name in them still found.
+    const older = record(home);
+
+    older.resources.find((resource: { kind: string }) => resource.kind === "volume").detail = "3 GB in lhr";
+    older.resources.find((resource: { kind: string; name: string }) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor).detail = `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`;
+    writeFileSync(recordPath(home, "test-site"), JSON.stringify(older));
+    const removal = await inFrench(() => hosting.removal(harness.site));
+
+    expect(detailOf(removal, "volume")).toBe("3 GB in lhr");
+    expect(removal.resources.find((resource) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor)).toMatchObject({ detail: `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`, namedInDetail: true });
   });
 });

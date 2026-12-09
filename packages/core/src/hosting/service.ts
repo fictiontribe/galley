@@ -58,8 +58,9 @@ import type {
   HostedEditorStatus,
   HostedResource,
   ManualStep,
+  RecordedResource,
 } from "./types";
-import { say, type Said } from "../messages/said";
+import { isSaid, say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
 
 export const PLAN_TTL_MS = 15 * 60_000;
@@ -131,6 +132,22 @@ interface StoredPlan {
 }
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** Words in the language of the request answered: a sentence said, a plugin's words or an older record's as written. */
+const words = (text: string | Said): string => (typeof text === "string" ? text : speak(text));
+
+/** Whether a detail says the thing's name: a sentence holding it as a value, or words holding it whole between spaces. */
+function namesItself(name: string, detail: string | Said): boolean {
+  if (typeof detail === "string") return detail.split(/\s+/).some((token) => token.replace(/^[(“"]+/, "").replace(/[,.;:)”"]+$/, "") === name);
+  if (detail.kind === "english") return false;
+  return Object.values(detail.values).some((value) => (typeof value === "string" ? value === name : isSaid(value) && namesItself(name, value)));
+}
+
+/** A resource as an answer shows it: its detail said in the request's language, and whether that detail already names it. */
+function answered({ detail, ...resource }: RecordedResource): HostedResource {
+  if (detail === undefined) return resource;
+  return { ...resource, detail: words(detail), ...(resource.name && namesItself(resource.name, detail) ? { namedInDetail: true as const } : {}) };
+}
 
 /** The repository's address with any password or token cut out; null for one the install can't reach (a folder on this computer). */
 export function repositoryAddress(remote: string | undefined | null): string | null {
@@ -573,7 +590,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       return {
         config,
-        record,
+        record: record && { ...record, resources: record.resources.map(answered) },
         health,
         // The install's own answers name no version; this is the one it was created or last upgraded with.
         runningVersion: record && (health === "healthy" || health === "setup") ? record.version : null,
@@ -633,7 +650,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         name,
         addresses,
         image,
-        resources: part.resources,
+        resources: part.resources.map(answered),
         cost: part.cost,
         handover: handover.lines,
         steps: [...part.steps, ...handover.steps],
@@ -802,7 +819,8 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const live = model.urls?.production || model.deploy?.productionUrl;
 
       return {
-        ...part,
+        resources: part.resources.map(answered),
+        skipped: part.skipped.map(({ resource, reason }) => ({ resource: answered(resource), reason })),
         kept: [
           speak(/* i18n: A line under “Kept” when removing the hosted editor: what removing leaves alone. */ say({ id: "byd11xb3", defaultMessage: "The site, its repository and every version published from it" })),
           live
@@ -839,7 +857,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
           ctx,
           { ...record, resources: removal.resources },
           {
-            onRemoved: async (resource: HostedResource) => {
+            onRemoved: async (resource: RecordedResource) => {
               record.resources = record.resources.filter((kept) => !(kept.kind === resource.kind && kept.id === resource.id && kept.name === resource.name));
               await writeRecord(options.home, site.id, record);
             },

@@ -19,10 +19,10 @@ import { EditorJobFailure, EditorProgress, ResourceRow, ResourceSections } from 
 import { removeEditor } from "./useHosting";
 
 /**
- * The names of the accounts and places the record keeps only by id, asked of
- * the host the way the guided flow asks (it creates nothing). Without them —
- * no key any more, the host not answering — the rows show the ids, which are
- * still true.
+ * The names of the accounts the record keeps only by id, asked of the host
+ * the way the guided flow asks (it creates nothing). Without them — no key
+ * any more, the host not answering — the rows show the ids, which are still
+ * true.
  */
 function useKnownNames(hostId: string, open: boolean): KnownNames {
   const [known, setKnown] = useState<KnownNames>({});
@@ -30,7 +30,7 @@ function useKnownNames(hostId: string, open: boolean): KnownNames {
     if (!open || !hostId || hostId === "own-server") return;
     let current = true;
     api("POST /api/editor-hosts/:hostId/connect", { params: { hostId }, body: {} }).then(
-      (account) => current && setKnown({ accounts: account.accounts, regions: account.regions }),
+      (account) => current && setKnown({ accounts: account.accounts }),
       () => undefined,
     );
     return () => {

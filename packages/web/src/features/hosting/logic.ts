@@ -502,37 +502,31 @@ export function resourceGroups(resources: HostedResource[], host: { id: string; 
   return groups;
 }
 
-/** Names the person knows for the ids a record keeps: accounts and places (regions). */
+/** Names the person knows for the ids a record keeps: the host's accounts (Fly.io's organizations). */
 export interface KnownNames {
   accounts?: Array<{ id: string; name: string }>;
-  regions?: Array<{ id: string; name: string }>;
 }
-
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * One resource as a row: what it is in plain words, then its name (left out
- * when the detail already says it), then the detail — with a place shown by
- * its name rather than its code ("in iad" → "in Ashburn, Virginia (US)") and
- * the app's account by its name, when those are known.
+ * when the server says its detail already names it), then the detail as the
+ * server said it — or, for Fly.io's app, the organization it is in by its
+ * name, when that is known.
  */
 export function resourceWords(resource: HostedResource, known: KnownNames = {}): { what: string | null; name: string | null; detail: string | null } {
   let detail = resource.detail?.trim() || null;
-  if (detail) {
-    for (const region of known.regions ?? []) {
-      if (region.id && region.name && region.id !== region.name) detail = detail.replace(new RegExp(`\\bin ${escape(region.id)}\\b`, "g"), `in ${region.name}`);
-    }
-    if (resource.kind === "app") {
-      for (const account of known.accounts ?? []) {
-        if (account.id && account.name && account.id !== account.name) detail = detail.replace(new RegExp(`(^|\\s)${escape(account.id)}(?=$|[\\s,.;])`), `$1“${account.name}”`);
-      }
-    }
+  const organization = resource.organization ? known.accounts?.find((account) => account.id === resource.organization)?.name : undefined;
+  if (detail && organization && organization !== resource.organization) {
+    detail = currentIntl().formatMessage(
+      // i18n: The detail of Fly.io's app in the lists of what is created and removed. {organization} is the name of the Fly.io organization it is in.
+      { id: "ty3za7zv", defaultMessage: "In the organization “{organization}”" },
+      { organization },
+    );
   }
   const name = resource.name.trim() || null;
   if (detail && name && detail === name) detail = null;
-  const tokens = detail ? detail.split(/\s+/).map((token) => token.replace(/^[(“"]+/, "").replace(/[,.;:)”"]+$/, "")) : [];
   const what = RESOURCE_WORDS[resource.kind];
-  return { what: what ? currentIntl().formatMessage(what) : null, name: name && tokens.includes(name) ? null : name, detail };
+  return { what: what ? currentIntl().formatMessage(what) : null, name: name && resource.namedInDetail ? null : name, detail };
 }
 
 /**

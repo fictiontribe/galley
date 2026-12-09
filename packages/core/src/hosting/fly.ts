@@ -29,7 +29,7 @@ import { HostingError } from "./errors";
 import { apiRequest, describe, type ApiResponse } from "./http";
 import { INSTALL_PORT } from "./recipe";
 import { recordComment, TAG_KEY } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedResource, ManualStep } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, RecordedResource, ManualStep } from "./types";
 import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 import { ALREADY_GONE, NO_CLOUDFLARE_KEY, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, spokenList, UNKNOWN_KIND } from "./left-alone";
@@ -449,33 +449,33 @@ export function createFlyHost(): EditorHost {
         }
       }
       const gigabytes = memory / 1024;
-      const resources: HostedResource[] = [
-        { kind: "app", id: "", name: request.name, detail: speak(/* i18n: What the plan will create on Fly.io: the app. {address} is its own Fly.io address (acme-editor.fly.dev). */ say({ id: "bz3y9brz", defaultMessage: "The editor's app, also reachable at {address}" }, { address: `${request.name}.fly.dev` })) },
-        { kind: "ip", id: "", name: "shared IPv4", detail: speak(/* i18n: What the plan will create on Fly.io: an internet address shared with other apps. */ say({ id: "os2sklcn", defaultMessage: "A shared IPv4 address (free)" })) },
-        { kind: "ip", id: "", name: "IPv6", detail: speak(/* i18n: What the plan will create on Fly.io: an internet address of the app's own. */ say({ id: "zpc4vufk", defaultMessage: "An IPv6 address of its own (free)" })) },
+      const resources: RecordedResource[] = [
+        { kind: "app", id: "", name: request.name, detail: /* i18n: What the plan will create on Fly.io: the app. {address} is its own Fly.io address (acme-editor.fly.dev). */ say({ id: "bz3y9brz", defaultMessage: "The editor's app, also reachable at {address}" }, { address: `${request.name}.fly.dev` }) },
+        { kind: "ip", id: "", name: "shared IPv4", detail: /* i18n: What the plan will create on Fly.io: an internet address shared with other apps. */ say({ id: "os2sklcn", defaultMessage: "A shared IPv4 address (free)" }) },
+        { kind: "ip", id: "", name: "IPv6", detail: /* i18n: What the plan will create on Fly.io: an internet address of the app's own. */ say({ id: "zpc4vufk", defaultMessage: "An IPv6 address of its own (free)" }) },
         {
           kind: "volume",
           id: "",
           name: volumeName(request.name),
           // i18n: What the plan will create on Fly.io: the disk. {gigabytes} is its size in GB, {limit} the most it grows to in GB; {region} is a place (Ashburn, Virginia (US)).
-          detail: speak(say({ id: "lzyiurd1", defaultMessage: "A {gigabytes} GB disk in {region} for everything the editor keeps; it grows by itself up to {limit} GB, and Fly.io copies it daily, keeping 7 days" }, { gigabytes: DISK_GB, region: place, limit: DISK_LIMIT_GB })),
+          detail: say({ id: "lzyiurd1", defaultMessage: "A {gigabytes} GB disk in {region} for everything the editor keeps; it grows by itself up to {limit} GB, and Fly.io copies it daily, keeping 7 days" }, { gigabytes: DISK_GB, region: place, limit: DISK_LIMIT_GB }),
         },
         {
           kind: "machine",
           id: "",
           name: request.name,
           detail: sleeps
-            ? speak(/* i18n: What the plan will create on Fly.io: the computer, which sleeps while unused. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "w8qg7e8j", defaultMessage: "1 shared CPU, {gigabytes} GB memory, in {region}; sleeps while nobody is using it" }, { gigabytes, region: place }))
-            : speak(/* i18n: What the plan will create on Fly.io: the computer, which stays awake. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "p5gfqtl8", defaultMessage: "1 shared CPU, {gigabytes} GB memory, in {region}; always awake" }, { gigabytes, region: place })),
+            ? /* i18n: What the plan will create on Fly.io: the computer, which sleeps while unused. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "w8qg7e8j", defaultMessage: "1 shared CPU, {gigabytes} GB memory, in {region}; sleeps while nobody is using it" }, { gigabytes, region: place })
+            : /* i18n: What the plan will create on Fly.io: the computer, which stays awake. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "p5gfqtl8", defaultMessage: "1 shared CPU, {gigabytes} GB memory, in {region}; always awake" }, { gigabytes, region: place }),
         },
-        ...names.map((host) => ({ kind: "certificate", id: "", name: host, detail: speak(/* i18n: What the plan will create on Fly.io: a certificate. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "gfd740z9", defaultMessage: "HTTPS certificate for {host}" }, { host })) })),
+        ...names.map((host) => ({ kind: "certificate", id: "", name: host, detail: /* i18n: What the plan will create on Fly.io: a certificate. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "gfd740z9", defaultMessage: "HTTPS certificate for {host}" }, { host }) })),
         ...(dns
           ? names.map((host) => ({
               kind: "dns-record",
               id: "",
               name: host,
               // i18n: What the plan will create on Cloudflare: a DNS name. {host} is one of the hosted editor's addresses; {target} its Fly.io address (acme-editor.fly.dev). “DNS only” is Cloudflare's own setting.
-              detail: speak(say({ id: "ccsm8n79", defaultMessage: "{host} → {target} (DNS only), on Cloudflare" }, { host, target: `${request.name}.fly.dev` })),
+              detail: say({ id: "ccsm8n79", defaultMessage: "{host} → {target} (DNS only), on Cloudflare" }, { host, target: `${request.name}.fly.dev` }),
             }))
           : []),
       ];
@@ -494,7 +494,7 @@ export function createFlyHost(): EditorHost {
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io. */ say({ id: "k5ecfrfk", defaultMessage: "Creating the app on Fly.io…" })), progress: 0.05 });
       const created = await flyOk<{ id?: string }>(ctx, key, "POST", "v1/apps", /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "bm1t0wgi", defaultMessage: "create the app" }), { json: { app_name: name, name, org_slug: request.account }, name });
 
-      await input.onResource({ kind: "app", id: created.id ?? name, name, detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the app. {organization} is the Fly.io organization's short name. */ say({ id: "e1ghz3h6", defaultMessage: "In the organization {organization}" }, { organization: request.account })) });
+      await input.onResource({ kind: "app", id: created.id ?? name, name, detail: /* i18n: What was created on Fly.io, as the removal lists it later: the app. {organization} is the Fly.io organization's short name. */ say({ id: "e1ghz3h6", defaultMessage: "In the organization {organization}" }, { organization: request.account }), organization: request.account });
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io: its app gets its internet addresses. */ say({ id: "kou2ziob", defaultMessage: "Giving it its public addresses…" })), progress: 0.15 });
       for (const [type, label] of [["shared_v4", "shared IPv4"], ["v6", "IPv6"]] as const) {
         const ip = await flyOk<{ ip?: string; address?: string }>(ctx, key, "POST", `${app(name)}/ip_assignments`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "gcct3a0w", defaultMessage: "give the app a public address" }), { json: { type } });
@@ -509,14 +509,14 @@ export function createFlyHost(): EditorHost {
       });
 
       if (!volume.id) throw new HostingError("host", say({ id: "jvdx3242", defaultMessage: "Fly.io didn't say which disk it made. Remove it here and try again." }), "POST volumes returned no id");
-      await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the disk. {gigabytes} is its size in GB; {region} is a Fly.io region's code (iad), shown as it is. */ say({ id: "w1o07qs2", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: DISK_GB, region })) });
+      await input.onResource({ kind: "volume", id: volume.id, name: volumeName(name), detail: /* i18n: What was created on Fly.io, as the removal lists it later: the disk. {gigabytes} is its size in GB; {region} is a place (Ashburn, Virginia (US)). */ say({ id: "w1o07qs2", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: DISK_GB, region: flyRegionName(region) }) });
       input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Fly.io. */ say({ id: "m1ldin02", defaultMessage: "Starting the editor's computer…" })), progress: 0.4 });
       const machine = await flyOk<FlyMachine>(ctx, key, "POST", `${app(name)}/machines`, /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "pukn00tq", defaultMessage: "start the editor's computer" }), {
         json: { name, region, config: machineConfig({ image: plan.image, environment: input.environment, volume: volume.id, memory, sleeps, name }) },
       });
 
       if (!machine.id) throw new HostingError("host", say({ id: "fytn6215", defaultMessage: "Fly.io didn't say which computer it made. Remove it here and try again." }), "POST machines returned no id");
-      await input.onResource({ kind: "machine", id: machine.id, name, detail: speak(/* i18n: What was created on Fly.io, as the removal lists it later: the computer. {gigabytes} is its memory in GB (1 or 2); {region} is a Fly.io region's code (iad), shown as it is. */ say({ id: "vvlhu5wr", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: memory / 1024, region })) });
+      await input.onResource({ kind: "machine", id: machine.id, name, detail: /* i18n: What was created on Fly.io, as the removal lists it later: the computer. {gigabytes} is its memory in GB (1 or 2); {region} is a place (Ashburn, Virginia (US)). */ say({ id: "vvlhu5wr", defaultMessage: "{gigabytes} GB in {region}" }, { gigabytes: memory / 1024, region: flyRegionName(region) }) });
       await waitStarted(ctx, key, name, machine.id);
       const names = [plan.addresses.editor, plan.addresses.preview, plan.addresses.live];
 
@@ -533,7 +533,7 @@ export function createFlyHost(): EditorHost {
           input.onProgress({ detail: speak(/* i18n: A job's progress line. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "kf7dfozp", defaultMessage: "Adding the DNS name {host} on Cloudflare…" }, { host })), progress: 0.8 + index * 0.05 });
           const record = await createRecord(ctx, dns.key, dns.zone, { name: host, content: `${name}.fly.dev`, proxied: false, comment: recordComment(name) });
 
-          await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: speak(/* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {target} its Fly.io address (acme-editor.fly.dev); {zone} the domain (example.com). */ say({ id: "zpq51ukc", defaultMessage: "{host} → {target}, on {zone}" }, { host, target: `${name}.fly.dev`, zone: dns.zone.name })) });
+          await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: /* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {target} its Fly.io address (acme-editor.fly.dev); {zone} the domain (example.com). */ say({ id: "zpq51ukc", defaultMessage: "{host} → {target}, on {zone}" }, { host, target: `${name}.fly.dev`, zone: dns.zone.name }) });
         }
       }
       input.onProgress({ detail: speak(/* i18n: A job's progress line once everything for the hosted editor exists on Fly.io. */ say({ id: "zitb670l", defaultMessage: "Everything is created on Fly.io." })), progress: 1 });
@@ -582,13 +582,13 @@ export function createFlyHost(): EditorHost {
 
     async removal(ctx, record) {
       const key = await keyOf(ctx);
-      const resources: HostedResource[] = [];
-      const skipped: Array<{ resource: HostedResource; reason: string }> = [];
+      const resources: RecordedResource[] = [];
+      const skipped: Array<{ resource: RecordedResource; reason: string }> = [];
       const ours = { machines: new Set<string>(), volumes: new Set<string>() };
       const changedInside: string[] = [];
       /** Machines that will go (or are gone): a disk attached to any other one must stay. */
       const leaving = new Set<string>();
-      let appResource: HostedResource | null = null;
+      let appResource: RecordedResource | null = null;
       const appGone = { value: false };
 
       for (const resource of record.resources) {

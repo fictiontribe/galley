@@ -235,14 +235,15 @@ describe("the card", () => {
 
 describe("what is created and removed, in plain words", () => {
   const fly = { id: "fly", name: "Fly.io" };
-  const known = { accounts: [{ id: "personal", name: "Sam's organization" }], regions: [{ id: "iad", name: "Ashburn, Virginia (US)" }] };
+  const known = { accounts: [{ id: "personal", name: "Sam's organization" }] };
+  /** As the server answers a record: details said, the place by its name, the app's organization by its short name, a detail that names its thing flagged. */
   const record = [
-    { kind: "app", id: "a1", name: "site-editor", detail: "In the organization personal" },
+    { kind: "app", id: "a1", name: "site-editor", detail: "In the organization personal", organization: "personal" },
     { kind: "ip", id: "66.241.124.10", name: "shared IPv4" },
-    { kind: "volume", id: "vol_1", name: "site_editor_data", detail: "3 GB in iad" },
-    { kind: "machine", id: "m1", name: "site-editor", detail: "2 GB in iad" },
+    { kind: "volume", id: "vol_1", name: "site_editor_data", detail: "3 GB in Ashburn, Virginia (US)" },
+    { kind: "machine", id: "m1", name: "site-editor", detail: "2 GB in Ashburn, Virginia (US)" },
     { kind: "certificate", id: "cms.example.com", name: "cms.example.com" },
-    { kind: "dns-record", id: "zone/rec", name: "cms.example.com", detail: "cms.example.com → site-editor.fly.dev, on example.com" },
+    { kind: "dns-record", id: "zone/rec", name: "cms.example.com", detail: "cms.example.com → site-editor.fly.dev, on example.com", namedInDetail: true as const },
   ];
 
   it("groups by where each thing lives: a built-in host's DNS names are on Cloudflare", () => {
@@ -263,10 +264,10 @@ describe("what is created and removed, in plain words", () => {
     expect(resourceWords(record[3]!, known).what).toBe("The computer");
     expect(resourceWords(record[4]!).what).toBe("A certificate");
     expect(resourceWords(record[5]!)).toEqual({ what: "A name at your domain’s provider", name: null, detail: "cms.example.com → site-editor.fly.dev, on example.com" });
-    // Without the names, the codes stay: still true.
-    expect(resourceWords(record[2]!).detail).toBe("3 GB in iad");
-    // A plan's row already names it in its detail.
-    expect(resourceWords({ kind: "certificate", id: "", name: "cms.example.com", detail: "HTTPS certificate for cms.example.com" }).name).toBeNull();
+    // Without the organization's name, the server's words stay: still true.
+    expect(resourceWords(record[0]!).detail).toBe("In the organization personal");
+    // A plan's row already names it in its detail: the server says so.
+    expect(resourceWords({ kind: "certificate", id: "", name: "cms.example.com", detail: "HTTPS certificate for cms.example.com", namedInDetail: true }).name).toBeNull();
     expect(resourceWords({ kind: "app", id: "", name: "site-editor", detail: "The editor's app, also reachable at site-editor.fly.dev" }).name).toBe("site-editor");
     expect(resourceWords({ kind: "widget", id: "", name: "w1", detail: "A widget" })).toEqual({ what: null, name: "w1", detail: "A widget" });
   });
@@ -281,7 +282,17 @@ describe("what is created and removed, in plain words", () => {
     ];
     expect(resourceGroups(made, { id: "gcp", name: "Google Cloud" }).map((group) => [group.place, group.resources.length])).toEqual([["Google Cloud", 4], ["Cloudflare", 1]]);
     expect(made.slice(0, 4).map((resource) => resourceWords(resource).what)).toEqual(["A network of its own", "A firewall rule", "A fixed address", "The disk"]);
-    expect(resourceWords(made[2]!, { regions: [{ id: "us-central1", name: "Iowa (us-central1)" }] }).detail).toBe("Reserved in Iowa (us-central1)");
+    expect(resourceWords({ ...made[2]!, detail: "Reserved in Iowa (us-central1)" }).detail).toBe("Reserved in Iowa (us-central1)");
+  });
+
+  it("reads the fields the server gives, never the words: any language, and records kept before keep their words", () => {
+    // The detail in French: the organization comes from its field, the name is hidden only when the server flags it.
+    expect(resourceWords({ kind: "app", id: "a1", name: "site-editor", detail: "Dans l’organisation personal", organization: "personal" }, known).detail).toBe("In the organization “Sam's organization”");
+    expect(resourceWords({ kind: "certificate", id: "", name: "cms.example.com", detail: "Certificat HTTPS de cms.example.com", namedInDetail: true }).name).toBeNull();
+    expect(resourceWords({ kind: "app", id: "", name: "site-editor", detail: "L’app site-editor" }).name).toBe("site-editor");
+    // A record kept before details were sentences: shown as written.
+    expect(resourceWords({ kind: "volume", id: "vol_1", name: "site_editor_data", detail: "3 GB in iad" }, known).detail).toBe("3 GB in iad");
+    expect(resourceWords({ kind: "app", id: "a1", name: "site-editor", detail: "In the organization personal" }, known).detail).toBe("In the organization personal");
   });
 
   it("says what a finished removal took, by place", () => {
