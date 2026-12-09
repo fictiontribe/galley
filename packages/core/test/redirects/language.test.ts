@@ -138,6 +138,17 @@ describe("the overview", () => {
   });
 });
 
+describe("a list file that can't be read", () => {
+  it("nests its problem as a sentence of its own in the refusal, said in the same language", async () => {
+    const { site, redirects } = await rig({ files: { "src/data/redirects.json": '{\n  "redirects": [{ "from": "old", "to": "/b/", "status": 301 }]\n}\n' } });
+    const error = await redirects.save(site, { redirects: [] }).catch((caught: unknown) => caught);
+
+    expect((error as GalleyError).message).toBe("Redirect 1: the old address must be a path starting with “/”. The file itself needs fixing first — a developer can do that — then try again. Nothing was changed.");
+    setCatalogForTests("fr", { zuvrv5nk: "Redirection {number} : l’ancienne adresse doit commencer par « / ».", b8t5l868: "{problem} Le fichier doit d’abord être corrigé." });
+    expect(format((error as GalleyError).said, "fr")).toBe("Redirection 1 : l’ancienne adresse doit commencer par « / ». Le fichier doit d’abord être corrigé.");
+  });
+});
+
 describe("setting the redirects on Cloudflare", () => {
   it("says the job's progress and outcome in the language of the person who started it, the count a plural and the domains a list", async () => {
     const fake = createFakeCloudflare();
