@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 #
-# One hosted install: this app for ONE site, with its whole state in /data.
-# See docs/cloud-install.md for running it (a reverse proxy in front, three
-# hostnames, one volume).
+# One hosted install: this app for ONE site, with its whole state in /data and
+# its own copy of the site's repository in /mirror. See docs/cloud-install.md
+# for running it (a reverse proxy in front, three hostnames, two volumes).
 #
 #   docker build -t galley .
-#   docker run --rm -p 4400:4400 -v galley-data:/data \
+#   docker run --rm -p 4400:4400 -v galley-data:/data -v galley-mirror:/mirror \
 #     -e GALLEY_PUBLIC_URL=http://localhost:4400 galley
 #
 # It needs BuildKit, Docker's default builder (the buildx plugin; on Debian's
@@ -68,9 +68,12 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 # deploy key. tini: PID 1 that forwards the stop signal and reaps the
 # preview's children. corepack: sites that pin pnpm or yarn get it on first
 # use. (setpriv, which the entrypoint drops root with, is part of the base image.)
-# /mirror: where GALLEY_MIRROR_DIR points in the compose files, the editor's own
-# copy of the site's repository, outside the data folder (a volume mounted there
-# takes its owner and mode over).
+# /mirror: the editor's own copy of the site's repository (GALLEY_MIRROR_DIR,
+# set below), outside the data folder. A volume, so that it is on disk and
+# writable under a read-only root filesystem even where nothing is mounted
+# there (a compose file written before the copy existed): Docker then makes an
+# unnamed volume for it, node's and 0700 like this folder, and keeps it when
+# the container is recreated.
 # /run/galley: a folder for GALLEY_SOCKET, the server's own (a named volume
 # mounted there takes this over), which the proxy's container reaches as group
 # node — see GALLEY_SOCKET_MODE below.
@@ -96,6 +99,7 @@ RUN apt-get update \
 # that group. Outside it the server can't know that, so its default is 0600.
 ENV GALLEY_HOME=/data \
     HOME=/data/home \
+    GALLEY_MIRROR_DIR=/mirror \
     GALLEY_HOST=0.0.0.0 \
     GALLEY_PORT=4400 \
     GALLEY_SOCKET_MODE=0660 \
@@ -112,7 +116,7 @@ COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/galley-entrypoint
 # /data over. Where the user can be set (docker-compose.yml: `user: node`),
 # root is never involved at all.
 WORKDIR /data
-VOLUME ["/data"]
+VOLUME ["/data", "/mirror"]
 # One port. The preview and the live comparison are reached through it by
 # hostname (docs/cloud-install.md), so nothing else is ever published.
 EXPOSE 4400

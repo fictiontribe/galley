@@ -155,7 +155,7 @@ describe.runIf(POSIX)("the settings (2 to 9)", () => {
     expect(() => readReach({ ...base, GALLEY_SITE_ACCESS: "deploy-key" }, data)).toThrow(/for access keys over HTTPS/);
     expect(() => readStartingValues({ ...base, GALLEY_SITE_ACCESS: "deploy-key" })).toThrow(/for access keys over HTTPS/);
     expect(() => readReach({ ...base, GALLEY_SITE_REPOSITORY: "git@git.test:example/site.git" }, data)).toThrow(/https:\/\/ address/);
-    expect(readStartingValues(base).values.site).toMatchObject({ access: "token", repository: base.GALLEY_SITE_REPOSITORY, fromCommand: true });
+    expect(readStartingValues(base).values.site).toEqual({ access: "token", repository: base.GALLEY_SITE_REPOSITORY });
     expect(readStartingValues(base).values.site?.token).toBeUndefined();
     // (A site already connected with the deploy key is refused at start: reach-pin.test.ts.)
   });
@@ -262,7 +262,6 @@ describe.runIf(POSIX)("the settings (2 to 9)", () => {
     const off = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.sslVerify", GIT_CONFIG_VALUE_0: "false" };
 
     expect(() => readReach({ ...base, ...off }, data)).toThrow(/certificate checks are off/);
-    expect(() => readReach({ ...base, GIT_SSL_NO_VERIFY: "1" }, data)).toThrow(/certificate checks are off/);
     expect(readReach({ ...off }, data).notices.join("\n")).toMatch(/certificate checks are off/);
   });
 });

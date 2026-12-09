@@ -6,7 +6,7 @@ services:
     image: "ghcr.io/fictiontribe/galley:0.5.0"
     restart: unless-stopped
     env_file: .env
-    # Hardened: an ordinary user, nothing written outside /data and /tmp, no extra powers.
+    # Hardened: an ordinary user, nothing written outside /data, /mirror and /tmp, no extra powers.
     user: node
     read_only: true
     tmpfs:
