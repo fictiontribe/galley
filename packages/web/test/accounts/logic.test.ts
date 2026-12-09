@@ -4,7 +4,8 @@ import { ACCOUNT_ROLES, ROLE_ACCESS, type AccountRole, type AccountSession } fro
 import { ROUTE_ACCESS, roleMayCall } from "@galley/core/install/route-access";
 import type { ApiRouteKey } from "@galley/core/api";
 import { BUILD_MODE_LEVEL, SITE_SETTINGS_LEVEL } from "@galley/core/install/route-access";
-import { accountOf, mayCall, mayLevel, ROLE_LINES } from "../../src/lib/may";
+import { accountOf, mayCall, mayLevel, ROLE_LINES, roleName } from "../../src/lib/may";
+import { currentIntl } from "../../src/lib/intl";
 import { codeFromHash, completeKind, emailProblem, initials, linkKindAt, loginBody, loginProblem, nameProblem, personLabel, providerRefusal, takeLinkCode, timeLeft } from "../../src/features/accounts/logic";
 
 function meta(role: AccountRole | null, mode: "local" | "hosted" = "hosted"): MetaInfo {
@@ -58,8 +59,13 @@ describe("may this person do that", () => {
   });
 
   it("has a line for every role, in plain words", () => {
-    for (const role of ACCOUNT_ROLES) expect(ROLE_LINES[role]).toMatch(/\.$/);
-    for (const line of Object.values(ROLE_LINES)) expect(line).not.toMatch(/user|permission|token|session/i);
+    const lines = ACCOUNT_ROLES.map((role) => currentIntl().formatMessage(ROLE_LINES[role]));
+    for (const line of lines) expect(line).toMatch(/\.$/);
+    for (const line of lines) expect(line).not.toMatch(/user|permission|token|session/i);
+  });
+
+  it("names each built-in role by its code", () => {
+    expect(ACCOUNT_ROLES.map(roleName)).toEqual(["Owner", "Editor", "Contributor"]);
   });
 });
 

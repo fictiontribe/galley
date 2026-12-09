@@ -104,6 +104,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "a3nv9xo0": {
+    "message": "Send the link",
+    "description": "Button in the forgotten-password form: asks for a new-password link by e-mail. Keep it short.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
   "a3ufppgx": {
     "message": "The default",
     "description": "Name of a theme in the theme lists before signing in: the editor's default theme, whose own name isn't known yet.",
@@ -391,6 +398,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "aaz29ndd": {
+    "message": "Remove (switch off)",
+    "description": "Item in the menu beside someone who signs in through the identity provider: switching them off is how they are removed.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "abb8l33d": {
     "message": "Checked",
     "description": "Label in a site's Details dialog, beside when the app last checked what the site is waiting on. Keep it short.",
@@ -615,6 +629,13 @@
       "src/features/plugins/directory.ts"
     ]
   },
+  "ahfz5pkx": {
+    "message": "An owner of this editor chooses each person’s role.",
+    "description": "Under the Role heading in Your account. \"This editor\" is the hosted app, not the Editor role; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "ahj91e62": {
     "message": "What goes · {chosen} of {total}",
     "description": "Heading over the Publish dialog's list of changes to tick. {chosen} is how many are ticked, {total} how many there are.",
@@ -657,11 +678,25 @@
       "src/app/StatusBar.tsx"
     ]
   },
+  "aiove6m9": {
+    "message": "Delete {name}",
+    "description": "Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "aip5ns8j": {
     "message": "Put back in Proof",
     "description": "Toast title after a scheduled release was cancelled and its changes went back to waiting in Proof.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "aiubylsf": {
+    "message": "The link sent to {email} doesn’t work any more.",
+    "description": "Toast body after taking an open invitation back in People. {email} is the address it was for.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "aj09qi1p": {
@@ -713,6 +748,13 @@
       "src/app/nav.ts"
     ]
   },
+  "ajr6cppj": {
+    "message": "{provider}’s answer couldn’t be checked, so you weren’t signed in. Try again; if it keeps happening, tell whoever runs this editor.",
+    "description": "On the sign-in page when the identity provider's answer failed its checks. {provider} is its name (“Acme ID”). \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "ajvl51qr": {
     "message": "from the <link>Online settings</link>",
     "description": "Redirects: after the host's name, when the host comes from the Online screen; <link> opens it. Online is a screen name.",
@@ -732,6 +774,13 @@
     "description": "Sample stamp on the Themes screen: a success. Short.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "akdkfeyq": {
+    "message": "People",
+    "description": "Heading of the People section of the People and server page (a glossary term).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "aklg2zm0": {
@@ -762,6 +811,13 @@
       "src/app/CommandPalette.tsx"
     ]
   },
+  "am28vv2q": {
+    "message": "People now sign in to this editor with their own e-mail and password, and each version they publish carries their own name. Add yours: you’ll sign in with this e-mail from now on, and you can invite others. Your password stays the same.",
+    "description": "In the dialog that asks the owner of an editor set up before accounts for their name and e-mail. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "am6c7xn8": {
     "message": "New",
     "description": "Add many: a tally over a number: redirects the list adds. Short.",
@@ -781,6 +837,13 @@
     "description": "Redirects: a filter in the Show menu, for redirects that lead to another redirect. A count in brackets follows.",
     "files": [
       "src/features/redirects/words.ts"
+    ]
+  },
+  "amggin2r": {
+    "message": "Enter your e-mail and password.",
+    "description": "Error under the sign-in form, on an editor where people sign in with an e-mail, when the e-mail or the password is empty.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "amkjlgdr": {
@@ -930,6 +993,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "appobgkm": {
+    "message": "They can’t sign in through the identity provider until you let them back. Then their next sign-in there makes a new account.",
+    "description": "Under the Removed heading in People, when the identity provider's name isn't known.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "apqsl5v2": {
     "message": "Done",
     "description": "Button that closes the setup dialog once the site is online or the preview link works. Short.",
@@ -1000,11 +1070,32 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "as2cixmn": {
+    "message": "Another owner can change your role",
+    "description": "Tooltip on your own role in People's list: you can't change it yourself. An owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
+  "ascdklb5": {
+    "message": "No name yet",
+    "description": "In People's list, in place of the name of someone whose account has none yet.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "asd07g7m": {
     "message": "Create form",
     "description": "New form dialog: the button that creates the form and opens it in the form builder.",
     "files": [
       "src/features/forms/list/NewFormDialog.tsx"
+    ]
+  },
+  "asib7vz6": {
+    "message": "{inviter} invited <strong>{email}</strong> to edit this site.",
+    "description": "On the page an invitation link opens. {inviter} is the name of the person who invited them; {email} is the invited address.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "aslawhhb": {
@@ -1175,6 +1266,13 @@
       "src/features/brand/Specimen.tsx"
     ]
   },
+  "ax53no8m": {
+    "message": "You were removed from this editor. Ask one of its owners.",
+    "description": "On the sign-in page when an owner removed this person. \"This editor\" is the hosted app, not the Editor role; owners are people with the Owner role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "axc799mv": {
     "message": "{count, plural, other {# unread}}",
     "description": "Forms list: after “Inbox” in a form's Where submissions go column, how many of its submissions are unread. Short; English has no noun.",
@@ -1201,6 +1299,13 @@
     "description": "Title of the dialog that lists the site's section types to add to a page.",
     "files": [
       "src/features/content/fields/SectionPalette.tsx"
+    ]
+  },
+  "axn0i7f4": {
+    "message": "Enter the password you sign in with now.",
+    "description": "Error in Your account when the current password is empty (changing the password, or connecting the identity provider).",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "axo4kxag": {
@@ -1336,6 +1441,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "b0eje0q8": {
+    "message": "Go to the site",
+    "description": "Button on the page someone sees at a screen their role doesn't include: goes to the site's start screen. Keep it short.",
+    "files": [
+      "src/features/accounts/NotYours.tsx"
+    ]
+  },
   "b0fzbc7n": {
     "message": "This image is used in more than one place.",
     "description": "Heading of the click-to-edit popover when the clicked image fills several fields of the page; a list of them follows.",
@@ -1348,6 +1460,13 @@
     "description": "Forms, Test run: the value of an answer left empty. Short.",
     "files": [
       "src/features/forms/test/TestRun.tsx"
+    ]
+  },
+  "b0piuwfj": {
+    "message": "Enter the password you signed in with.",
+    "description": "Error under Current password in the dialog that asks for a name and e-mail, when it is empty.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
     ]
   },
   "b0qqt2dw": {
@@ -1441,6 +1560,13 @@
       "src/features/redirects/TryAddress.tsx"
     ]
   },
+  "b28zvhou": {
+    "message": "Invite someone",
+    "description": "Heading in People over the invite form.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "b2agihmd": {
     "message": "Pick the ones to add. Fields this form already sends are left out.",
     "description": "Forms: under the title of the dialog listing a destination's fields.",
@@ -1516,6 +1642,13 @@
     "description": "Heading in the video generator on a Galley Cloud site with no video plugin on.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "b48vg0yj": {
+    "message": "Yours, kept in this browser",
+    "description": "Hint under the theme choice in Your account: the choice is this person's own, kept in this browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "b493328y": {
@@ -1938,6 +2071,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "bfx2mf1s": {
+    "message": "Sign out everywhere",
+    "description": "Heading of the Your account section that signs you out of every browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "bfygh6lt": {
     "message": "An editor or owner can add or change custom code.",
     "description": "Forms, After sending: why Run custom code is off in the Add a step menu, for a Contributor (whose role doesn't include build mode). Editor and owner are roles.",
@@ -2020,6 +2160,13 @@
     "description": "Button that goes back a step in the setup dialog. Short.",
     "files": [
       "src/features/deploy/DeploySetupDialog.tsx"
+    ]
+  },
+  "bicku897": {
+    "message": "Sending",
+    "description": "On the Send the link button while the new-password link is asked for. Keep it short.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
     ]
   },
   "bil3imx7": {
@@ -2237,6 +2384,13 @@
     "description": "Second line of the appearance switch's tooltip. ↓ is the down arrow key.",
     "files": [
       "src/app/ThemeSwitch.tsx"
+    ]
+  },
+  "bn6a5kkh": {
+    "message": "Sign out",
+    "description": "Account menu item that signs you out of this browser. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
     ]
   },
   "bn81klru": {
@@ -2645,6 +2799,13 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "bvnlh0pb": {
+    "message": "Connect",
+    "description": "Heading of the page that confirms connecting your account to the identity provider, while it loads.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "bw01c0n7": {
     "message": "Open one folder…",
     "description": "Item in the Add sites menu on the Sites screen: opens the folder chooser to open one site's folder.",
@@ -2834,6 +2995,13 @@
       "src/features/plugins/PluginsScreen.tsx"
     ]
   },
+  "c14jp3da": {
+    "message": "The one you just signed in with",
+    "description": "Hint under Current password in the dialog that asks for a name and e-mail.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "c1nmftzb": {
     "message": "Click to edit: click text or an image on the page to change it. On a link, Enter edits it and {follow} follows it.",
     "description": "Tooltip of the Click to edit tool. Starts with the tool's name and a colon. Enter is the key; {follow} is the shortcut that follows a link, ⌘Enter on a Mac or Ctrl+Enter elsewhere.",
@@ -2876,6 +3044,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "c2hybxz9": {
+    "message": "Everyone who can sign in to this editor. Each person signs in through {provider}, or with their own e-mail and password, and what they publish carries their name.",
+    "description": "Under the People heading, when people sign in through the identity provider or with a password. {provider} is its name (“Acme ID”). \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "c315x8nl": {
     "message": "Skip to content",
     "description": "Link for keyboard users, shown when focused at the top of every screen: jumps past the sidebar to the screen's content.",
@@ -2909,6 +3084,13 @@
     "description": "Confirm button of the dialog on Proof that throws away a new page or file. Short.",
     "files": [
       "src/features/proof/changes.ts"
+    ]
+  },
+  "c3sgfmie": {
+    "message": "Needed to change the e-mail: it’s where a new-password link is sent",
+    "description": "Hint under Current password in Your account, shown when the e-mail changed.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "c42aezdv": {
@@ -2946,11 +3128,25 @@
       "src/features/chat/ChatPanel.tsx"
     ]
   },
+  "c4oniaa0": {
+    "message": "Wait a minute.",
+    "description": "Heading of the one-time link page after too many tries from this address.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "c4p0qksi": {
     "message": "Sidebar",
     "description": "Themes screen heading of a choice: how this app's sidebar looks. Short.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "c4qd2tbk": {
+    "message": "Back to sign in",
+    "description": "Link-style button under the forgotten-password form: back to the sign-in form.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
     ]
   },
   "c4usgr6k": {
@@ -3023,6 +3219,20 @@
       "src/features/sites/logic.ts"
     ]
   },
+  "c7i8izr9": {
+    "message": "Change password",
+    "description": "Button in Your account that changes your password. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "c7pe6m1j": {
+    "message": "Signing in with {provider} isn’t working: this editor’s settings for it don’t match {provider}. Whoever runs the server can see why in its log.",
+    "description": "On the sign-in page when this editor's settings for the identity provider are wrong. {provider} is its name (“Acme ID”), twice. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "c7pik3r7": {
     "message": "Australia",
     "description": "A country in the menu of regions to fetch search data for (Search & AI).",
@@ -3042,6 +3252,13 @@
     "description": "Button on a deleted file's row in Proof that brings it back (after a confirmation). Short.",
     "files": [
       "src/features/proof/ChangeList.tsx"
+    ]
+  },
+  "c7ymcchw": {
+    "message": "Joining…",
+    "description": "On the Join button while the invitation is accepted. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "c8a90fvu": {
@@ -3098,6 +3315,13 @@
     "description": "Under the Assistant instructions heading in Site settings.",
     "files": [
       "src/screens/site-settings/SiteSettingsScreen.tsx"
+    ]
+  },
+  "c98o9idz": {
+    "message": "Remove {name}",
+    "description": "Confirm button that removes someone in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "c9byjoeh": {
@@ -3310,6 +3534,13 @@
       "src/app/ActivityTray.tsx"
     ]
   },
+  "cdlftyzl": {
+    "message": "Your name is how the others who use this editor know you. You sign in with this e-mail.",
+    "description": "Under the You heading in Your account, for a Contributor (who doesn't publish). \"This editor\" is the hosted app.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "cds33lic": {
     "message": "Also remove the Images token from this app",
     "description": "Checkbox in the dialog after Stop using Images: also forget the saved Cloudflare Images token.",
@@ -3371,6 +3602,13 @@
     "description": "Themes screen, hint under the Sidebar choice Paper. A sheet is a raised panel.",
     "files": [
       "src/features/themes/model.ts"
+    ]
+  },
+  "cfevbh0w": {
+    "message": "Nothing to connect.",
+    "description": "Heading of the connect page when no sign-in through the identity provider is waiting to be connected.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "cfgq3fed": {
@@ -3492,6 +3730,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "cjkpczds": {
+    "message": "Sign everyone out…",
+    "description": "Button in People that asks before signing everyone out of this editor.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "cjompwhc": {
     "message": "Field settings",
     "description": "Form builder: screen reader label of the right-hand panel with the settings of a field that has no label.",
@@ -3560,6 +3805,13 @@
     "description": "What one entry is called when its collection isn't known, in “… from the “Home” page” in the note after adding a section. Short.",
     "files": [
       "src/features/content/form/scaffold.ts"
+    ]
+  },
+  "clperthj": {
+    "message": "Signing out",
+    "description": "On the Sign out button in Your account while it signs out. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "clrlsj7h": {
@@ -3644,6 +3896,13 @@
     "description": "Heading of Bring your WordPress site's first step. WordPress stays as it is.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "cnagnjkv": {
+    "message": "Whoever runs the server made this link to let you back in. It signs you in once, without a password, and changes nothing else.",
+    "description": "On the page a sign-in link opens: a link whoever runs the server made to let someone back in without a password.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "cnlxz3jt": {
@@ -3751,6 +4010,13 @@
       "src/features/plugins/PluginDrawer.tsx"
     ]
   },
+  "cpx8elp9": {
+    "message": "Invite",
+    "description": "Button in People's invite form that makes the invitation. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "cq0wg6e0": {
     "message": "{place, select, hosted {Kept on the server, in this editor’s own data, never in the site's files, and never shown again.} other {Kept on this computer only, never in the site's files, and never shown again.}}",
     "description": "In the media storage form, under a key's box: where the pasted key is kept. {place} is hosted when this editor runs on a server, other on a person's own computer.",
@@ -3821,6 +4087,13 @@
       "src/screens/site-settings/SiteSettingsScreen.tsx"
     ]
   },
+  "crp1ce07": {
+    "message": "Going there…",
+    "description": "On the Connect with … button while it goes to the identity provider. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "crqjspbx": {
     "message": "Submission",
     "description": "Inbox: heading of an opened submission that has no answers to name it by.",
@@ -3856,11 +4129,25 @@
       "src/features/media/video/VideoJobs.tsx"
     ]
   },
+  "csxt52rl": {
+    "message": "New-password link",
+    "description": "Item in the menu beside someone in People: makes a one-time link for them to choose a new password.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "ct2hh44u": {
     "message": "Name",
     "description": "Forms, After sending, Record a conversion: screen reader label of a detail's name box.",
     "files": [
       "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
+  "ctam437n": {
+    "message": "For a lost laptop or a password that was shared too widely. Everyone signs in again with their own e-mail and password.",
+    "description": "Under the Sign everyone out heading in People: when to use it.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "ctsuksmz": {
@@ -3917,6 +4204,13 @@
     "description": "Brand screen, under the fonts, when the brand was read from added files that don't give text sizes.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "cvsfcl14": {
+    "message": "This link can’t be used.",
+    "description": "Heading of the page a one-time link (an invitation or a new-password link) opens when the link can't be used.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "cvu9hf05": {
@@ -4050,6 +4344,13 @@
     "description": "Brand screen, after a contrast pair: the pages it was seen on. {pages} is a list of page addresses, such as \"/, /pricing/\". Lower case.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "cyfd1kr4": {
+    "message": "Invite someone",
+    "description": "Screen-reader name of the invite form in People.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "cyma9o4p": {
@@ -4262,11 +4563,25 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "d47doqpu": {
+    "message": "The same password again",
+    "description": "Field label on the page a one-time link opens: the password typed a second time, to check it.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "d4e2d2y9": {
     "message": "Nothing new: the pages use only the brand’s colors and fonts.",
     "description": "Dialog comparing the site with its brand, when the pages use nothing outside the brand.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "d4enm4ag": {
+    "message": "That sign-in couldn’t be finished. Start it again.",
+    "description": "On the sign-in page when a sign-in through the identity provider came back but couldn't be matched to the one started here.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "d4l355u3": {
@@ -4437,6 +4752,13 @@
       "src/features/forms/editor/useFieldActions.ts"
     ]
   },
+  "dayzjtr3": {
+    "message": "Keep it",
+    "description": "Button in the dialog that changes someone's e-mail: closes it without changing anything. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "db1c7r2j": {
     "message": "Nothing to send",
     "description": "Toast or dialog heading after Send now, when every published version had already reached the site's host. No full stop.",
@@ -4470,6 +4792,13 @@
     "description": "Breadcrumb and window title of the Sites screen, the list of sites this app looks after. Glossary term.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "dbco76uo": {
+    "message": "Couldn’t sign out",
+    "description": "Toast title when signing out failed. The server's reason follows.",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
     ]
   },
   "dbf292e5": {
@@ -4759,6 +5088,13 @@
       "src/features/media/video/cost.ts"
     ]
   },
+  "dkwfwdlr": {
+    "message": "Person",
+    "description": "Column heading in People's table: the person. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "dl0kk8vm": {
     "message": "Built a plugin for Galley? <link>Submit it to the community directory</link>.",
     "description": "At the foot of the Plugins screen's Directory. <link> opens a GitHub discussion where people suggest their plugin for the directory.",
@@ -4778,6 +5114,13 @@
     "description": "At the top of the Languages screen's Translation memory tab (glossary term: saved translations). {file} is a file name in code type; <strong> is bold. “Pills” are the small buttons that insert a saved translation.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "dlnmviwz": {
+    "message": "Save password",
+    "description": "Button on a new-password link's page: saves the new password. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "dloqcsam": {
@@ -4976,6 +5319,13 @@
       "src/screens/sites/SiteViews.tsx"
     ]
   },
+  "dpvsu3o5": {
+    "message": "Sign in with {provider}",
+    "description": "Heading of the Your account section that connects your account to the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "dq0y3np3": {
     "message": "Hide from search engines",
     "description": "Label of a page's noindex switch, in the Search and sharing card of a page built from sections.",
@@ -5002,6 +5352,13 @@
     "description": "Redirects, Health: an old address the site still links to, and where. {address} is the old address, in code type; {pages} up to three page names, each a link, separated by commas.",
     "files": [
       "src/features/redirects/HealthCard.tsx"
+    ]
+  },
+  "dqdfj8iv": {
+    "message": "Cancelling…",
+    "description": "On the Cancel button while connecting is called off. Keep it short.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "dqdrmjwq": {
@@ -5298,6 +5655,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "dw687toy": {
+    "message": "They sign in with it from now on. Links made for them before don’t work any more.",
+    "description": "Toast body after changing someone's e-mail in People. Links are one-time links (invitations, new-password links).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "dwi4ruyn": {
     "message": "This editor’s default ({language})",
     "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen. {language} is its own name (for example “Español”).",
@@ -5401,6 +5765,13 @@
     "description": "Button on a scheduled release that shows or hides its files: how many it holds.",
     "files": [
       "src/features/proof/ScheduledList.tsx"
+    ]
+  },
+  "dyoltbo4": {
+    "message": "E-mail of the person to invite",
+    "description": "Field label in People's invite form.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "dyz04dlr": {
@@ -5536,6 +5907,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "e2mai6ha": {
+    "message": "Passwords are off: nobody is invited here. Whoever {provider} lets sign in to this editor gets an account at their first sign-in, with the role it gives them.",
+    "description": "In People when everyone signs in through the identity provider (passwords are off). {provider} is its name (“Acme ID”). \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "e2mfwve3": {
     "message": "Enter both a language code (like “es” or “fr-CA”) and a label.",
     "description": "Error in the Add a language dialog when the code or the label is empty. “es” and “fr-CA” are language codes: keep them.",
@@ -5588,6 +5966,13 @@
   "e4mppcx5": {
     "message": "Access set at {provider}",
     "description": "Under the role choice of someone who signs in through the identity provider: only custom roles with the access it gave them are offered. {provider} is its name, “Acme ID”.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
+  "e4pgedry": {
+    "message": "{provider} sets it with each sign-in",
+    "description": "Tooltip on the role of someone in People's list whose role the identity provider sets. {provider} is its name (“Acme ID”).",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -5753,11 +6138,25 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "e8nh6n3w": {
+    "message": "This invitation is for <strong>{email}</strong>.",
+    "description": "On the page an invitation link opens, when who invited them isn't known. {email} is the invited address.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "e8ssjctd": {
     "message": "AI is switched off for this site.",
     "description": "Tooltip on a Search & AI button that has the assistant write, when Galley Cloud has AI switched off for this site.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "ea1085z9": {
+    "message": "Connect with {provider}?",
+    "description": "Heading of the page that confirms connecting your account to the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "eax2c70x": {
@@ -5828,6 +6227,13 @@
     "description": "Version history status line, after “# newer versions are waiting in the repository.”, for someone whose role can't bring them in. Editor and owner are roles.",
     "files": [
       "src/screens/history/sync.ts"
+    ]
+  },
+  "ebw3xnvc": {
+    "message": "Taking it off…",
+    "description": "On the Take … off button while it works. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "ebyj1ech": {
@@ -5982,6 +6388,13 @@
     "description": "In place of a made video's preview when the browser can't play it.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "efw5aul7": {
+    "message": "Switched off",
+    "description": "Badge beside someone in People's list whose account an owner switched off. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "eg00kjjc": {
@@ -6285,6 +6698,13 @@
       "src/features/scripts/ScriptsScreen.tsx"
     ]
   },
+  "elqkbgs3": {
+    "message": "If that address has an account here, a link is on its way.",
+    "description": "On the sign-in page after asking for a new-password link. Said the same whether or not the address has an account, so nobody can find out who has one.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
   "elswkgp8": {
     "message": "Starting…",
     "description": "The Put live button in the Publish dialog's result while it starts. Short.",
@@ -6572,6 +6992,20 @@
       "src/features/content/body/SourceView.tsx"
     ]
   },
+  "ery6elzy": {
+    "message": "Connect",
+    "description": "Breadcrumb and window title of the page that confirms connecting your account to the identity provider.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
+  "es4hpc66": {
+    "message": "Sign out everywhere?",
+    "description": "Title of the confirmation before signing you out of every browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "es5vit97": {
     "message": "A developer can approve “these changes” before it goes live.",
     "description": "In the Publish dialog under “Sent for review.”, when the person wrote no note.",
@@ -6584,6 +7018,13 @@
     "description": "Title of the dialog for proposing a theme to the community's shared themes.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "es80f0do": {
+    "message": "Password",
+    "description": "Heading of the Your account section that changes your password. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "esft6h7b": {
@@ -6943,6 +7384,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "f0qilj3s": {
+    "message": "Saved",
+    "description": "Toast title after saving your name and e-mail in Your account.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "f0reitck": {
     "message": "{path} (read by {readers})",
     "description": "A file path in a list of what still uses a file, with the source files that read it. {path} is a file path; {readers} is a list of file paths.",
@@ -7279,6 +7727,13 @@
       "src/features/content/form/labels.ts"
     ]
   },
+  "f99n264h": {
+    "message": "Sign out everywhere",
+    "description": "Confirm button that signs you out of every browser. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "f9bv58ny": {
     "message": "The assistant replied.",
     "description": "Read out by screen readers when the assistant finishes its reply.",
@@ -7419,6 +7874,13 @@
       "src/features/import/SourceStep.tsx"
     ]
   },
+  "fbm9svaa": {
+    "message": "Switch on",
+    "description": "Item in the menu beside someone switched off in People: lets them sign in again.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "fbxwlqq5": {
     "message": "How this site was read",
     "description": "Site settings section listing notes on how Galley worked out the site's settings.",
@@ -7508,6 +7970,13 @@
     "description": "App settings › AI credits: alert when this period's credits are all used.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "fe8tlclr": {
+    "message": "Your role on this editor doesn’t include this page. If you need it, ask an owner of this editor.",
+    "description": "Under \"This isn’t part of your account.\" \"This editor\" is the hosted app, not the Editor role; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/NotYours.tsx"
     ]
   },
   "fecrlxl8": {
@@ -7606,6 +8075,13 @@
     "description": "Button beside \"# new files to read\" on the Brand screen: read them for the brand. {count} is how many. Short.",
     "files": [
       "src/features/brand/BrandScreen.tsx"
+    ]
+  },
+  "fg3oxxcg": {
+    "message": "This link stops working {when}, or once it’s used.",
+    "description": "At the foot of the page a one-time link opens. {when} is how long until it stops working, as Intl says it: “in 7 days”, “in 45 minutes”, or “now”.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "fg6wa6c8": {
@@ -7804,6 +8280,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "fkmzzqkq": {
+    "message": "Sign everyone out?",
+    "description": "Title of the confirmation before signing everyone out, in People.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "fkoj6y5o": {
     "message": "Key",
     "description": "Label in the media storage dialog: the bucket's access key. Short.",
@@ -7944,6 +8427,13 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "fn0d31oj": {
+    "message": "{name}’s role is {role} now",
+    "description": "Toast title after giving someone a custom role in People. {name} is their name or e-mail; {role} is the custom role, as “Marketing (Editor)”.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "fn7uwz8o": {
     "message": "{count, plural, one {# can’t go in {host}’s file: {reason}} other {# can’t go in {host}’s file: {reason}}}",
     "description": "Redirects: some redirects can't be written in the host's file. {count} is how many; {host} the host's name (Netlify, Vercel); {reason} the first one's reason, a sentence.",
@@ -8075,6 +8565,13 @@
     "description": "Column heading in a Search & AI table: a subject a competitor ranks for. Keep it short.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "fqd1ggxg": {
+    "message": "{role, select, owner {Owner} editor {Editor} other {Contributor}}",
+    "description": "A built-in role's name on its own: People's role menu and list, an invitation, Your account. Owner, Editor and Contributor are role names (glossary terms); Editor is the role, not the app.",
+    "files": [
+      "src/lib/may.ts"
     ]
   },
   "fqeedhy6": {
@@ -8322,6 +8819,13 @@
       "src/features/media/video/GenerateVideoPanel.tsx"
     ]
   },
+  "fwreamxw": {
+    "message": "Take {provider} off",
+    "description": "Button in Your account that stops your account signing in through the identity provider. {provider} is its name (“Acme ID”). Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "fwrens66": {
     "message": "Cloudflare account ID",
     "description": "Set the redirects on Cloudflare dialog: label of the Cloudflare account ID field.",
@@ -8425,6 +8929,13 @@
     "description": "Form builder, a rule: screen reader label of the box for the answer the field must have.",
     "files": [
       "src/features/forms/inspector/ConditionEditor.tsx"
+    ]
+  },
+  "fyvfesmw": {
+    "message": "Not yet",
+    "description": "In People's Last signed in column, for someone who never signed in.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "fzov0pnx": {
@@ -8617,6 +9128,13 @@
       "src/features/forms/after/AfterSending.tsx"
     ]
   },
+  "g4sqcfn7": {
+    "message": "Role",
+    "description": "Heading of the Your account section with your role. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "g4xx8eq6": {
     "message": "Already added",
     "description": "Form builder, Add tracking fields: the button, disabled, when the form has every tracking field already.",
@@ -8673,6 +9191,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "g6wt1goo": {
+    "message": "Set at {provider}",
+    "description": "Tooltip on your own role in People's list when the identity provider sets it. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "g712ts4j": {
     "message": "Click a field to change it. Drag to reorder, or use Alt and the arrow keys. Drag a field’s right edge to set its width.",
     "description": "Form builder: a hint under the canvas. Alt is the key's name.",
@@ -8692,6 +9217,13 @@
     "description": "Under an App settings heading (Assistant, Search data), when a workspace manager has switched it off.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "g7qvyd1u": {
+    "message": "New password",
+    "description": "Field label on the page a new-password link opens.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "g7rsd4mh": {
@@ -8720,6 +9252,13 @@
     "description": "Button in the Arrange panel when the page can't be arranged: shows the page's form beside the preview. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "g8f04d72": {
+    "message": "Last signed in",
+    "description": "Column heading in People's table: when each person last signed in. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "g8hdduc5": {
@@ -8995,6 +9534,13 @@
       "src/features/forms/logic/actions.ts"
     ]
   },
+  "ggmey2ks": {
+    "message": "Plugins",
+    "description": "Account menu item that opens Plugins (a screen name).",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
+    ]
+  },
   "ggmh56hu": {
     "message": "Ochre",
     "description": "A group's colour (screen reader label and tooltip of its swatch): a yellow-brown earth colour.",
@@ -9049,6 +9595,13 @@
     "description": "Heading of the last new-site step, above a summary of the brief. {name} is the site's name as typed.",
     "files": [
       "src/features/wizard/steps.tsx"
+    ]
+  },
+  "ghy1f4b9": {
+    "message": "Check your e-mail.",
+    "description": "Heading on the sign-in page after asking for a new-password link.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
     ]
   },
   "ghyzv4ef": {
@@ -9254,6 +9807,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "gld6h7je": {
+    "message": "Add your name and e-mail",
+    "description": "Title of the dialog that asks the owner of an editor set up before accounts for their name and e-mail, right after they sign in.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "gldioakj": {
     "message": "Comparing…",
     "description": "The Add & compare button on Search & AI while search data is fetched for the competitors.",
@@ -9329,6 +9889,13 @@
     "description": "Button that starts making the video.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "gmro0ddc": {
+    "message": "E-mail",
+    "description": "Field label in the dialog that asks for a name and e-mail: the e-mail to sign in with.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
     ]
   },
   "gn847g7i": {
@@ -9464,6 +10031,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "gpvq9b90": {
+    "message": "Name",
+    "description": "Field label in Your account: your name.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "gq0qzag3": {
     "message": "Rose",
     "description": "A group's colour (screen reader label and tooltip of its swatch): a soft pink-red.",
@@ -9588,6 +10162,13 @@
     "description": "Toast title when saving a storage connection failed.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "gtkwca10": {
+    "message": "The link",
+    "description": "Screen-reader label of the box that holds a one-time link's address, in People.",
+    "files": [
+      "src/features/accounts/parts.tsx"
     ]
   },
   "gtp38cf2": {
@@ -9800,6 +10381,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "gzk34o9j": {
+    "message": "Theme and appearance",
+    "description": "Heading of the Your account section with the theme and appearance (glossary terms), kept in this browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "gzmim8nj": {
     "message": "Options, one per line",
     "description": "Paste the options dialog: screen reader label of the box the options are pasted into.",
@@ -9819,6 +10407,13 @@
     "description": "Forms, Test run: the value of a hidden field the page fills in as the visitor sends.",
     "files": [
       "src/features/forms/test/TestRun.tsx"
+    ]
+  },
+  "gzz8b5hz": {
+    "message": "Every browser signed in as you is signed out, this one included. Other people stay signed in. Unpublished changes stay as they are.",
+    "description": "Body of the confirmation before signing you out of every browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "h02eqf2i": {
@@ -10087,6 +10682,13 @@
       "src/features/forms/canvas/InsertMenu.tsx"
     ]
   },
+  "h5s8n6cu": {
+    "message": "Your other browsers were signed out. This one stays signed in.",
+    "description": "Toast body after changing your password in Your account.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "h61lba1o": {
     "message": "{count, plural, one {And # more.} other {And # more.}}",
     "description": "Add many: under the preview, which shows the first 200: how many more redirects the list adds or changes.",
@@ -10171,6 +10773,13 @@
       "src/features/import/ReportStep.tsx"
     ]
   },
+  "h7onv97d": {
+    "message": "Enter an e-mail address.",
+    "description": "Error under an e-mail field (sign-in help, first run, Your account, People) when it is empty.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "h7qe1f7q": {
     "message": "Not opened yet",
     "description": "Beside Opened in a site's Details dialog: the site hasn't been opened in this app.",
@@ -10218,6 +10827,13 @@
     "description": "Under a made video, at the top of Media.",
     "files": [
       "src/features/media/video/VideoJobs.tsx"
+    ]
+  },
+  "h9fvcgri": {
+    "message": "Your account",
+    "description": "The account menu at the end of the top bar: its screen-reader name, and its item that opens the Your account screen (a screen name).",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
     ]
   },
   "h9m1atqv": {
@@ -10388,6 +11004,13 @@
       "src/features/media/storage/MoveFiles.tsx"
     ]
   },
+  "he2ay5gt": {
+    "message": "{provider} taken off",
+    "description": "Toast title after your account stopped signing in through the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "he454v2o": {
     "message": "Delete this theme?",
     "description": "Title of the dialog confirming a theme's deletion, while it closes.",
@@ -10400,6 +11023,13 @@
     "description": "Placeholder of the command palette's search box inside a site.",
     "files": [
       "src/app/CommandPalette.tsx"
+    ]
+  },
+  "hesxtqud": {
+    "message": "Sign out",
+    "description": "Button in Your account that signs you out of this browser. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "het9l9gh": {
@@ -10491,6 +11121,13 @@
     "description": "The rebuild-all dialog's main button while the rebuild starts.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "hgivicld": {
+    "message": "{role} · invited by {inviter} {when} · {sent, select, emailed {e-mailed} other {sent by hand}} · stops working {left}",
+    "description": "Under an open invitation's e-mail in People. {role} is the role it gives (“Editor”, or a custom role as “Marketing (Editor)”); {inviter} is the name of who invited; {when} is the date and time they did (“12 Mar, 14:05”); then whether the link was e-mailed or sent by hand; {left} is how long until it stops working, as Intl says it (“in 7 days”).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "hgyjbwq6": {
@@ -10773,6 +11410,13 @@
       "src/features/seo/AiPanel.tsx"
     ]
   },
+  "hnkg6umo": {
+    "message": "They can’t sign in through {provider} until you let them back. Then their next sign-in there makes a new account.",
+    "description": "Under the Removed heading in People. {provider} is the identity provider's name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "hoag0rp4": {
     "message": "{what, select, Address {Address copied} Value {Value copied} Key {Key copied} Link {Link copied} Text {Text copied} Policy {Policy copied} other {{what} copied}}",
     "description": "Toast title after a Copy button, one per thing copied: a site's address, a DNS record's value, a public SSH key, an invitation link, the text of a server setup step, a storage bucket's access policy. In the last branch {what} is the name of a file whose contents were copied (“Caddyfile”).",
@@ -10785,6 +11429,13 @@
     "description": "Forms, Use this form: the popover's title.",
     "files": [
       "src/features/forms/embed/UseThisForm.tsx"
+    ]
+  },
+  "hoq97970": {
+    "message": "Signs in with {provider} ({subject}) · {email}",
+    "description": "Under the name of someone in People's list who signs in through the identity provider. {provider} is its name (“Acme ID”); {subject} is its id for them (keep it as it is); {email} is their e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "hoszab56": {
@@ -11144,6 +11795,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "hxrcwcm0": {
+    "message": "Taking back…",
+    "description": "On the Take back button while the invitation is taken back. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "hy7d2pjq": {
     "message": "From an address",
     "description": "Add a script dialog, custom script: load the script from its web address. Short (a segmented control).",
@@ -11179,6 +11837,13 @@
       "src/features/themes/model.ts"
     ]
   },
+  "hzc6job0": {
+    "message": "This server doesn’t e-mail links, so copy each one and send it yourself. Whoever runs the server can have it e-mail them — the guide to running this editor says how.",
+    "description": "In People, when the server can't e-mail one-time links (invitations, new-password links). \"This editor\" is the hosted app, not the Editor role; the guide is its documentation for whoever runs the server.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "hzix7is4": {
     "message": "All time",
     "description": "App settings › Usage: small label over the totals of everything so far. Keep it short.",
@@ -11193,6 +11858,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "hzr892tc": {
+    "message": "Changing…",
+    "description": "On the Change password button while it changes. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "i04xoocm": {
     "message": "Move {name}",
     "description": "Title of the dialog that moves a site to another group (or out of every group). {name} is the site's name.",
@@ -11205,6 +11877,13 @@
     "description": "Button that closes the dialog after the assistant tuned a page (Search & AI).",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "i0978dcd": {
+    "message": "Couldn’t sign out",
+    "description": "Toast title when signing out failed. The server's reason follows.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "i099igr3": {
@@ -11226,6 +11905,13 @@
     "description": "Shown on the folder browser's main button, in place of its label, while the chosen site opens. Keep it short.",
     "files": [
       "src/screens/sites/FolderBrowserDialog.tsx"
+    ]
+  },
+  "i0rlbqqy": {
+    "message": "Couldn’t sign everyone out",
+    "description": "Above the server's reason when signing everyone out failed.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "i18dv4ga": {
@@ -11361,6 +12047,13 @@
       "src/features/proof/ProofScreen.tsx"
     ]
   },
+  "i4biordf": {
+    "message": "{provider} signed in <strong>{email}</strong>.",
+    "description": "On the page that confirms connecting your account to the identity provider: whom it signed in. {provider} is its name (“Acme ID”); {email} is the e-mail it confirmed.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "i4brtu1h": {
     "message": "What does {name} do?",
     "description": "Heading of the new-site step that asks what the organization the site is for does. {name} is the site's name as typed.",
@@ -11478,6 +12171,13 @@
     "description": "Toast title after the site stopped using one of the person's own domains.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "i6a1tgtx": {
+    "message": "What to do about {name}",
+    "description": "Screen-reader name (and menu label) of the button beside someone in People's list that opens what an owner can do about them. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "i6im3wpt": {
@@ -11802,6 +12502,13 @@
       "src/features/editor/EditorScreen.tsx"
     ]
   },
+  "idfjrirg": {
+    "message": "The link works once, within {minutes, plural, one {# minute} other {# minutes}}. If nothing arrives, ask an owner of this editor for one.",
+    "description": "Under “Check your e-mail.” on the sign-in page. {minutes} is how long a new-password link works (60). \"This editor\" is the hosted app; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
   "idnbaebz": {
     "message": "Couldn’t save the preview limits",
     "description": "Toast title when a change in App settings › Previews (how many previews run at once, when an unused one stops) fails to save. Preview is a glossary term.",
@@ -11998,11 +12705,25 @@
       "src/features/proof/UndoPublishDialog.tsx"
     ]
   },
+  "iif4oz6d": {
+    "message": "The link was e-mailed to {who}, and isn’t shown here.",
+    "description": "In People, after making a new-password link the server e-mailed to the person it is for. {who} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/parts.tsx"
+    ]
+  },
   "iifbfqt4": {
     "message": "Copy",
     "description": "Button in the Install a plugin dialog that copies the command. Keep it short.",
     "files": [
       "src/features/plugins/AddPlugin.tsx"
+    ]
+  },
+  "iij35lyc": {
+    "message": "An owner of this editor can change it",
+    "description": "Hint under the e-mail in Your account when it isn't theirs to change. \"This editor\" is the hosted app, not the Editor role; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "iip50qc7": {
@@ -12115,6 +12836,13 @@
     "description": "Themes screen, after the readability check's summary.",
     "files": [
       "src/features/themes/ThemesScreen.tsx"
+    ]
+  },
+  "ik8ja2pd": {
+    "message": "This link was e-mailed to {who}. You can also send it yourself:",
+    "description": "In People, above a one-time link (an invitation or a new-password link) the server also e-mailed. {who} is the person's name or e-mail. The link follows the colon.",
+    "files": [
+      "src/features/accounts/parts.tsx"
     ]
   },
   "ikew8apw": {
@@ -12248,6 +12976,13 @@
     "description": "Tooltip of the Put back button beside an edited field.",
     "files": [
       "src/features/content/fields/PutBack.tsx"
+    ]
+  },
+  "in825zmu": {
+    "message": "Let them back",
+    "description": "Button beside someone in People's list of the removed: lets them sign in through the identity provider again. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "io457ob2": {
@@ -12432,6 +13167,13 @@
       "src/features/import/data.ts"
     ]
   },
+  "itmhorze": {
+    "message": "{provider} signed in <strong>{name}</strong> (subject <code>{subject}</code>). {provider} hasn’t confirmed an e-mail for this account.",
+    "description": "On the page that confirms connecting your account to the identity provider: whom it signed in, when it confirmed no e-mail. {provider} is its name (“Acme ID”), twice; {name} is its name for the person; {subject} is its id for them (code, keep it as it is).",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "itnas4ej": {
     "message": "Replace this site’s key…",
     "description": "Site settings › Connections: button that opens a field to type a new key for this site.",
@@ -12465,6 +13207,13 @@
     "description": "Set the redirects on Cloudflare dialog, the plan: the Cloudflare rule was changed outside this app and is restored.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "iuug21n1": {
+    "message": "It goes with everything you publish",
+    "description": "Hint under Your name when accepting an invitation for a role that publishes: the name is shown with each version they publish.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "iux8k7qh": {
@@ -12563,6 +13312,13 @@
     "description": "Form builder: screen reader label of a step's menu. {title} is the step's title.",
     "files": [
       "src/features/forms/canvas/StepTabs.tsx"
+    ]
+  },
+  "iy87n8bj": {
+    "message": "The sign-in was cancelled at {provider}.",
+    "description": "On the sign-in page when the person cancelled at the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "iy9t5o65": {
@@ -12936,6 +13692,13 @@
       "src/features/media/storage/moveWords.ts"
     ]
   },
+  "j8dgglgm": {
+    "message": "Connecting…",
+    "description": "On the Connect button while the account is connected. Keep it short.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "j8j55u5b": {
     "message": "Fields",
     "description": "Forms: column heading over how many fields each form has. Short.",
@@ -13053,6 +13816,13 @@
     "description": "Field settings: the title of a field that has no label yet.",
     "files": [
       "src/features/forms/inspector/FieldInspector.tsx"
+    ]
+  },
+  "jbzipz2o": {
+    "message": "A new-password link for {name}",
+    "description": "Title of the People dialog that shows a new-password link just made. {name} is the person's name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "jbzkgk86": {
@@ -13223,6 +13993,13 @@
       "src/features/forms/logic/validation.ts"
     ]
   },
+  "jfkcnqpf": {
+    "message": "Password changed",
+    "description": "Toast title after changing your password in Your account.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "jfqsebp0": {
     "message": "Show the whole text",
     "description": "Link button on Proof that unfolds a page's main text shown in part. Short.",
@@ -13328,6 +14105,13 @@
       "src/features/media/GeneratePanel.tsx"
     ]
   },
+  "jih4w0i7": {
+    "message": "Your account at {provider} doesn’t say what you may do in this editor. Ask whoever looks after your account there.",
+    "description": "On the sign-in page when the person's account at the identity provider gives them no role here. {provider} is its name (“Acme ID”). “Your account” is their account there, not the Your account screen. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "jij59frn": {
     "message": "The new {label} section starts with {parts}. Change them in the form.",
     "description": "Toast body after adding a section that borrowed values so it can draw, from several places. {label} is the section type's name from the site's config, such as “Film”; {parts} lists what each place gave (“the video from the “Home” page and the poster from the site’s own example”).",
@@ -13398,6 +14182,13 @@
       "src/features/content/fields/BlocksField.tsx"
     ]
   },
+  "jldq8xje": {
+    "message": "People who can sign in",
+    "description": "Screen-reader caption of People's table.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "jlge9kz6": {
     "message": "{product} — the site",
     "description": "Screen reader label of the product's name at the top of a hosted editor's sidebar: it goes to the editor's one site. {product} is the product's name.",
@@ -13447,6 +14238,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "jmub3t1m": {
+    "message": "It may have been used already, taken back, or run out of time. Ask whoever sent it for a new one.",
+    "description": "Under “This link can’t be used.”",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "jmwp0kgn": {
     "message": "Nothing to fix on this page.",
     "description": "The editor's Search & AI panel when the page has no findings.",
@@ -13480,6 +14278,13 @@
     "description": "Option of the Languages screen's status filter: pages whose translation is up to date.",
     "files": [
       "src/features/i18n/LanguagesScreen.tsx"
+    ]
+  },
+  "jni3e4za": {
+    "message": "Sign everyone out",
+    "description": "Heading in People over the button that signs everyone out.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "jnn72bb6": {
@@ -14238,6 +15043,13 @@
       "src/features/content/body/BodyEditor.tsx"
     ]
   },
+  "k5ug94m4": {
+    "message": "Open invitations",
+    "description": "Heading in People over the invitations not yet accepted.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "k67io0ct": {
     "message": "Notifications",
     "description": "Screen reader name of the corner where notifications (toasts) appear.",
@@ -14497,6 +15309,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "kap04esy": {
+    "message": "Signing out…",
+    "description": "On the Sign everyone out button while it signs everyone out. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "kasf295g": {
     "message": "Visitors' browsers send submissions to this server's public address.",
     "description": "Inbox and Forms: when the live site's forms can send to this inbox (a hosted editor with a public address).",
@@ -14532,6 +15351,13 @@
       "src/features/forms/file/SetupState.tsx"
     ]
   },
+  "kbkgm4v7": {
+    "message": "Try again",
+    "description": "Button on the one-time link page after too many tries: checks the link again. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "kbkhzpuj": {
     "message": "What it’s for, for your colleagues",
     "description": "Form settings: placeholder of the form's description.",
@@ -14560,6 +15386,13 @@
       "src/features/forms/destinations/ConstantsList.tsx"
     ]
   },
+  "kcpkzh4r": {
+    "message": "removed {when} by {who}",
+    "description": "In People's list of the removed, after someone's id at the identity provider. {when} is how long ago they were removed (“3 min ago”, “yesterday”); {who} is the name of the owner who removed them.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "kcq59upq": {
     "message": "How many",
     "description": "Label of the image generator's choice of how many images to make (1 to 4). Short.",
@@ -14572,6 +15405,13 @@
     "description": "Option of the image generator's Provider menu: Galley's own labelled placeholder artwork.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "kd3rqo3g": {
+    "message": "Role",
+    "description": "Column heading in People's table: their role. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "kda6yr9b": {
@@ -14791,6 +15631,13 @@
       "src/app/SidebarViews.tsx"
     ]
   },
+  "kjb87mrx": {
+    "message": "{inviter} invited <strong>{email}</strong> to edit this site as <strong>{role, select, owner {Owner} editor {Editor} other {Contributor}}</strong>.",
+    "description": "On the page an invitation link opens. {inviter} is the name of the person who invited them; {email} is the invited address; {role} is the role the invitation gives (Owner, Editor and Contributor are role names).",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "kjdadwje": {
     "message": "Empty",
     "description": "On a folded section or list item's card in place of its text, while it has none. Short.",
@@ -14831,6 +15678,13 @@
     "description": "Title of the dialog where the options of a Choice or Checkboxes field are pasted.",
     "files": [
       "src/features/forms/inspector/OptionsEditor.tsx"
+    ]
+  },
+  "kk0kbp9s": {
+    "message": "{role} · invited by {inviter} {when} · {sent, select, emailed {e-mailed} other {sent by hand}} · stops working {left}",
+    "description": "Under an open invitation's e-mail in People. {role} is the role it gives (“Editor”, or a custom role as “Marketing (Editor)”); {inviter} is the name of who invited; {when} is how long ago they did (“3 min ago”, “yesterday”); then whether the link was e-mailed or sent by hand; {left} is how long until it stops working, as Intl says it (“in 7 days”).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "kk0swe49": {
@@ -14880,6 +15734,13 @@
     "description": "Toast title after duplicating a section or list item. {name} is its label, such as “Hero” or “Question 2”.",
     "files": [
       "src/features/content/fields/items/listActions.ts"
+    ]
+  },
+  "kkq3fstq": {
+    "message": "removed {when} by {who}",
+    "description": "In People's list of the removed, after someone's id at the identity provider. {when} is the date and time they were removed (“12 Mar, 14:05”); {who} is the name of the owner who removed them.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "kkw77p3w": {
@@ -15006,6 +15867,13 @@
     "description": "Status bar line while Galley asks whether the site has a host and a live address.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "koazj9f9": {
+    "message": "Invitation taken back",
+    "description": "Toast title after taking an open invitation back in People.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "kodzkgab": {
@@ -15722,6 +16590,13 @@
       "src/features/chat/attachments.ts"
     ]
   },
+  "l4rcs8rf": {
+    "message": "For a lost laptop, or a browser you signed in on and can’t reach now.",
+    "description": "Under the Sign out everywhere heading in Your account: when to use it.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "l5dp2sn2": {
     "message": "{count, plural, other {must fix}}",
     "description": "Screen reader text after a number on a badge in the editor's Search & AI panel: how many findings must be fixed (“2 must fix”).",
@@ -16009,6 +16884,13 @@
       "src/features/editor/EditorScreen.tsx"
     ]
   },
+  "lcq8m2dt": {
+    "message": "Removing…",
+    "description": "On the Remove button while the person is removed. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "lcqadodm": {
     "message": "Folder for new images",
     "description": "Site settings field: the folder in the site where uploaded images go.",
@@ -16289,6 +17171,13 @@
       "src/features/sites/AddFromFolderDialog.tsx"
     ]
   },
+  "li9mpvdc": {
+    "message": "For a lost laptop. Everyone signs in again, as they usually do.",
+    "description": "Under the Sign everyone out heading in People, when everyone signs in through the identity provider: when to use it.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "lim6eo89": {
     "message": "Moved to Spam",
     "description": "Toast title after a submission was moved to Spam, the inbox's list of caught submissions.",
@@ -16373,6 +17262,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "llgtnbnj": {
+    "message": "You were signed out at {time}. Sign in again.",
+    "description": "On the sign-in page after this person was signed out (by an owner, or everywhere at once). {time} is the clock time it happened, “16:40” or “04:40 PM”.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "llt5991n": {
     "message": "Always on",
     "description": "Where the on/off switch would be, on a plugin's card and in its details, for a plugin that can't be turned off. Keep it short.",
@@ -16399,6 +17295,13 @@
     "description": "Tag beside the breadcrumbs: the page open has unpublished changes. Edited is a change state, with New and Deleted. Keep it short.",
     "files": [
       "src/features/editor/EditorScreen.tsx"
+    ]
+  },
+  "lmd5vhcf": {
+    "message": "What you publish from now on carries this name and email.",
+    "description": "Toast body after saving your name in Your account, for someone who publishes.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "lmin91uq": {
@@ -16485,6 +17388,13 @@
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
   },
+  "lo1fcivk": {
+    "message": "Stay signed in",
+    "description": "The safe button in the confirmation before signing you out everywhere. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "lo9yum97": {
     "message": "A crisp edge and a layered fall",
     "description": "Themes screen, hint under the Depth choice Lit.",
@@ -16525,6 +17435,13 @@
     "description": "Screen reader label of the field for a competitor's domain on Search & AI.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "lowdhylx": {
+    "message": "The first owner",
+    "description": "Stands for a person with neither a name nor an e-mail: the owner of an editor set up before it had accounts. It is shown on its own (the account menu, People's list) and as the person's name inside other sentences (“Remove {name}?”). Owner is a role name.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "lp2lm1cf": {
@@ -16798,6 +17715,13 @@
     "description": "Site settings › Connections: toast title after this site's own Cloudflare key is saved. Cloudflare is a company name: write it as the company does, whatever the case of the English.",
     "files": [
       "src/screens/site-settings/ConnectionsSection.tsx"
+    ]
+  },
+  "lwcjmp35": {
+    "message": "New password",
+    "description": "Field label in Your account › Stop signing in with the identity provider: the password to sign in with from now on.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "lwcr644x": {
@@ -17080,6 +18004,20 @@
       "src/features/redirects/data.ts"
     ]
   },
+  "m23e4lcx": {
+    "message": "Signing in…",
+    "description": "On the Sign in button of a sign-in link's page while it signs in. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
+  "m2azt976": {
+    "message": "You were signed out. Sign in again.",
+    "description": "On the sign-in page after this person was signed out (by an owner, or everywhere at once), when the time isn't known.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "m2gmxyvu": {
     "message": "Use a different key for this site…",
     "description": "Site settings › Connections: button that opens a menu to give this site a key or publishing author of its own.",
@@ -17099,6 +18037,13 @@
     "description": "Heading over a run of changed lines of a file's code: the first and last line numbers.",
     "files": [
       "src/ui/diff/SourceDiff.tsx"
+    ]
+  },
+  "m32wb00o": {
+    "message": "Back to your account",
+    "description": "Button back to the Your account screen.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "m38cqo8z": {
@@ -17183,6 +18128,13 @@
     "description": "Set the redirects on Cloudflare dialog: opens the steps to make the access key. {permissions} lists Cloudflare's permission names, as Cloudflare shows them.",
     "files": [
       "src/features/redirects/CloudflareDialog.tsx"
+    ]
+  },
+  "m6ap602j": {
+    "message": "Saved",
+    "description": "Toast title after saving the name (and e-mail) asked for right after signing in.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
     ]
   },
   "m6chj7e3": {
@@ -17388,6 +18340,13 @@
       "src/features/media/MediaScreen.tsx"
     ]
   },
+  "mbl9ikug": {
+    "message": "Current password",
+    "description": "Field label in the dialog that asks for a name and e-mail: the password the person signs in with.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "mbs6nor1": {
     "message": "Kind",
     "description": "Redirects: screen reader label of the menu of a redirect's kind (permanent or temporary) when editing it.",
@@ -17472,6 +18431,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "mdsek0ey": {
+    "message": "Done",
+    "description": "Button that closes the dialog showing a one-time link just made, in People. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "mdvac348": {
     "message": "Keep current",
     "description": "Button beside the search box of a field that picks from a data source: keep the value already chosen. Short.",
@@ -17498,6 +18464,13 @@
     "description": "Button under a site's address (live address or preview link): opens it in a new tab. Short.",
     "files": [
       "src/features/deploy/parts.tsx"
+    ]
+  },
+  "mei9da24": {
+    "message": "Connect",
+    "description": "Button that connects your account to the identity provider. Keep it short.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "mey2dexp": {
@@ -17591,11 +18564,25 @@
       "src/features/content/fields/items/ItemCard.tsx"
     ]
   },
+  "mfn7mkgw": {
+    "message": "{name}’s e-mail is {email} now",
+    "description": "Toast title after changing someone's e-mail in People. {name} is their name (or their old e-mail); {email} is the new e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "mfphouar": {
     "message": "Couldn’t tune page",
     "description": "Toast title when the assistant couldn't tune a page for a search query (Search & AI). The toast's text is the error, from the server.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "mftvafje": {
+    "message": "Sign everyone out",
+    "description": "Confirm button that signs everyone out. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "mg3ub8vy": {
@@ -17815,6 +18802,13 @@
       "src/app/SidebarViews.tsx"
     ]
   },
+  "mm23j8eu": {
+    "message": "Join",
+    "description": "Window title of the page an invitation link opens. The product name follows it.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "mm25k5t6": {
     "message": "It joins the Sidebar view menu. Saving under a name you already use replaces that view.",
     "description": "Under the title “Save this view”. Sidebar view is the menu in the sidebar's foot.",
@@ -17883,6 +18877,13 @@
     "description": "State of a page in the rebuild-all queue whose rebuild failed with no reason given. Keep it short.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "mnu02bc0": {
+    "message": "Role",
+    "description": "Label over the roles to choose from in People's invite form.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "mo0md7jt": {
@@ -17990,6 +18991,13 @@
       "src/features/forms/inspector/NameEditor.tsx"
     ]
   },
+  "mq29vipl": {
+    "message": "Letting them back…",
+    "description": "On the Let them back button while it works. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "mq6zmduo": {
     "message": "Replacing…",
     "description": "Redirects: the Replace it with the list button while it rewrites the file. Short.",
@@ -18067,6 +19075,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "msjawq8v": {
+    "message": "Couldn’t load the people",
+    "description": "Above the reason when People's list couldn't be loaded.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "mslx00vh": {
     "message": "Nothing matches.",
     "description": "Redirects: when no redirect matches the search or filter.",
@@ -18137,6 +19152,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "muji4mzj": {
+    "message": "This isn’t part of your account.",
+    "description": "Heading of the page someone sees at the address of a screen their role doesn't include, and of first run for someone who isn't an owner. Calm, not an error.",
+    "files": [
+      "src/features/accounts/NotYours.tsx"
+    ]
+  },
   "mujpbo3g": {
     "message": "Paste a list, or drop a file: a spreadsheet, a _redirects file, .htaccess or nginx lines, a Cloudflare list. Nothing is added until you confirm.",
     "description": "Under the title of the Add many dialog. _redirects and .htaccess are file names; nginx is a product name.",
@@ -18149,6 +19171,20 @@
     "description": "Toast title after a plugin is switched off. {plugin} is its name, like \"OpenRouter\".",
     "files": [
       "src/features/plugins/words.ts"
+    ]
+  },
+  "muodd297": {
+    "message": "The others who use this editor see it",
+    "description": "Hint under Your name when accepting an invitation as a Contributor (who doesn't publish). \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
+  "murtj7v0": {
+    "message": "No sign-in is waiting to be connected to your account.",
+    "description": "Under “Nothing to connect.”",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "muu6mkle": {
@@ -18298,6 +19334,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "mxhtp6yi": {
+    "message": "Too many sign-ins from here. Wait a minute, then try again.",
+    "description": "On the sign-in page after too many sign-ins from this address.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "mxhyecpq": {
     "message": "The codes from the visit when the form was sent.",
     "description": "Form builder, Add tracking fields: under the choice when Latest visit is chosen.",
@@ -18331,6 +19374,13 @@
     "description": "Option of the video generator's Length choice: a number of seconds, abbreviated. Short.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "myag9a69": {
+    "message": "Give the e-mail you sign in with. A link to choose a new password is sent there.",
+    "description": "Under “Forgot your password?” on the sign-in page.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
     ]
   },
   "mz5qxkz2": {
@@ -18443,6 +19493,13 @@
     "description": "Forms, After sending: button that moves a step up. {name} is the step's kind, such as “Go to a page”.",
     "files": [
       "src/features/forms/after/AfterSending.tsx"
+    ]
+  },
+  "n1tahx86": {
+    "message": "Changing it signs you out of your other browsers. This one stays signed in.",
+    "description": "Under the password fields in Your account › Password.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "n20s874a": {
@@ -18795,6 +19852,13 @@
       "src/features/plugins/PluginSettings.tsx"
     ]
   },
+  "nalfo801": {
+    "message": "Keep them",
+    "description": "The safe button in the confirmation before removing someone in People. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "nao3z782": {
     "message": "{place, select, server {Plugins are added with a command on the server so installing executable code is always an intentional step.} other {Plugins are added with a command in your terminal so installing executable code is always an intentional step.}}",
     "description": "Under the title of the Install a plugin dialog. server: in a hosted editor (the app runs on a server); other: the app runs on this computer.",
@@ -18900,6 +19964,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "neb788lr": {
+    "message": "From now on, sign in with your email and password.",
+    "description": "Toast body after the owner of an editor set up before accounts added their name and e-mail.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "nei9gc2l": {
     "message": "Plugin prompt copied",
     "description": "Toast title after Copy agent prompt in the Create a plugin with AI dialog.",
@@ -18961,6 +20032,13 @@
     "description": "Breadcrumb and window title of the Inbox, where form submissions arrive.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "ng2eirzl": {
+    "message": "Password",
+    "description": "Field label on the page an invitation link opens: the password the new account will sign in with.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "ngpcr4rl": {
@@ -19152,6 +20230,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "nnijxjhk": {
+    "message": "The address they sign in with, and where a new-password link is sent.",
+    "description": "Under the title of the People dialog that changes someone else's e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "nnmrad0r": {
     "message": "your changes",
     "description": "Beside Main text in the list of edits that weren't saved, in place of what was typed.",
@@ -19213,6 +20298,13 @@
     "description": "Under the Custom roles heading in People. Editor and Contributor are role names.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
+    ]
+  },
+  "npbhuoqu": {
+    "message": "You’re invited.",
+    "description": "Heading of the page an invitation link opens.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "npmd2ct1": {
@@ -19397,6 +20489,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "nutksjsu": {
+    "message": "Copy link",
+    "description": "Button beside a one-time link in People: copies its address. Keep it short.",
+    "files": [
+      "src/features/accounts/parts.tsx"
+    ]
+  },
   "nuytqwsq": {
     "message": "Top 3",
     "description": "Choice in the position filter of Search & AI's rankings table: the first three results.",
@@ -19514,6 +20613,13 @@
     "description": "Under a picked value when its data source couldn't be asked about it. {reason} is the server's reason.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
+    ]
+  },
+  "nxsf4mcs": {
+    "message": "Every browser signed in as them is signed out. They can sign in again.",
+    "description": "Toast body after signing someone out in People.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "nxvaspje": {
@@ -19656,6 +20762,13 @@
       "src/features/preview/PreviewStates.tsx"
     ]
   },
+  "o09b205z": {
+    "message": "Take back",
+    "description": "Button beside an open invitation in People: takes it back, so its link stops working. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "o0e4ot6h": {
     "message": "This site uses the shared key again",
     "description": "Site settings › Connections: toast title after this site's own key is removed, so it uses the key every site shares.",
@@ -19731,6 +20844,13 @@
     "description": "Under the title of the Add a script dialog, before a script is picked.",
     "files": [
       "src/features/scripts/AddScriptDialog.tsx"
+    ]
+  },
+  "o1le5hs4": {
+    "message": "Cancel",
+    "description": "Button that calls off connecting your account to the identity provider. Keep it short.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "o1s9lh2u": {
@@ -19892,6 +21012,20 @@
     "description": "Text under “Nothing lives at this address.”. {path} is the address that was opened, such as /sites/blog/old-page, shown in a code font between the <code> tags.",
     "files": [
       "src/screens/NotFoundScreen.tsx"
+    ]
+  },
+  "o6topmxi": {
+    "message": "{name} can sign in again",
+    "description": "Toast title after switching someone back on in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
+  "o6wbbkl7": {
+    "message": "Choose a new password.",
+    "description": "Heading of the page a new-password link opens.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "o6zf4sq4": {
@@ -20062,6 +21196,13 @@
       "src/features/preview/PreviewPane.tsx"
     ]
   },
+  "obahn7jv": {
+    "message": "Saving…",
+    "description": "On the Change e-mail button while it saves. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "obb79hly": {
     "message": "Saved this site’s own assistant key",
     "description": "Site settings › Connections: toast title after this site's own assistant key is saved.",
@@ -20174,6 +21315,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "odoceku7": {
+    "message": "Connected with {provider}",
+    "description": "Toast title after connecting your account to the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "odzb2ods": {
     "message": "No pages match this filter",
     "description": "Empty state of the Languages screen's Pages tab when the filter and search leave no page.",
@@ -20279,6 +21427,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "oh6c6kd5": {
+    "message": "Their account here is deleted, and they are kept on the list of removed people, so signing in through {provider} won’t make it again until an owner lets them back. What they published keeps their name.",
+    "description": "Body of the confirmation before deleting the account of someone who signed in through the identity provider. {provider} is its name (“Acme ID”). An owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "oheo5mzz": {
     "message": "Advanced",
     "description": "Folded part of Site settings with the preview, media, instructions and settings file sections.",
@@ -20354,6 +21509,13 @@
     "description": "Heading in the preview pane when a hosted editor can't let this browser in to the site's preview.",
     "files": [
       "src/features/preview/PreviewPane.tsx"
+    ]
+  },
+  "oiscccrk": {
+    "message": "{role, select, owner {Owner} editor {Editor} other {Contributor}}, set at {provider}",
+    "description": "The role of someone in People's list whose role the identity provider sets. {provider} is its name (“Acme ID”). Owner, Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "oj8r4146": {
@@ -20734,6 +21896,20 @@
       "src/features/plugins/words.ts"
     ]
   },
+  "ou2l1vul": {
+    "message": "Current password",
+    "description": "Field label in Your account › Sign in with the identity provider: the password you sign in with now, to confirm it's you.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "oucu1miu": {
+    "message": "Edits the site, checks changes in Proof, publishes, and reads the inbox.",
+    "description": "What the Editor role may do, in one line under its name (People's role menu, an invitation, Your account, the role dialog). Editor is a role name (not the app); Proof and the inbox are screens of the app.",
+    "files": [
+      "src/lib/may.ts"
+    ]
+  },
   "oucxglpr": {
     "message": "Yours is not set yet<mono> '<'{email}></mono>. Change it in <link>Your account</link>.",
     "description": "App settings › You, when the person signed in has no name set. {email} is their e-mail address, in code type between angle brackets. <link> is a link to the Your account screen (glossary term).",
@@ -20797,6 +21973,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "ovv8olgg": {
+    "message": "An owner of this editor can set this up.",
+    "description": "In place of a link to a settings page, for someone whose role doesn't include that page (“Open settings” when the assistant has no key). \"This editor\" is the hosted app, not the Editor role; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/SettingsLink.tsx"
+    ]
+  },
   "ovy9pw8u": {
     "message": "Copy",
     "description": "Button under a site's address (live address or preview link): copies it. Short.",
@@ -20818,6 +22001,13 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
+  "owp0iqgb": {
+    "message": "Signed in as {who}.",
+    "description": "Under the Your account heading. {who} is your e-mail, or your name when you have no e-mail.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "owxkhwb1": {
     "message": "Can also change the site’s design and code, and check the build.",
     "description": "Beside the chat mode switch when Build is chosen.",
@@ -20837,6 +22027,13 @@
     "description": "Under a number, in what Bring your WordPress site will bring over. {count} is that number, shown above it. Give the word every plural form your language has (one, few, many…), not only =1.",
     "files": [
       "src/features/import/PlanStep.tsx"
+    ]
+  },
+  "oxaozmwx": {
+    "message": "Too many tries from here. Wait a minute, then try again.",
+    "description": "On the page a one-time link (an invitation or a new-password link) opens, after too many tries from this address.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "oxbncrrp": {
@@ -20879,6 +22076,13 @@
     "description": "Main button of the own-domain dialog: checks the typed domain with the host and shows the plan. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "oyq0egad": {
+    "message": "removed {when}",
+    "description": "In People's list of the removed, after someone's id at the identity provider. {when} is the date and time they were removed (“12 Mar, 14:05”).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "oyrfrvkm": {
@@ -21070,6 +22274,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "p22xag72": {
+    "message": "Your account has no name yet. Choose one: it’s what this editor shows, and what the versions you publish carry, so publishing waits until you have. A name someone else here already has can’t be used; add something that tells the two of you apart, such as a middle initial.",
+    "description": "In the dialog that asks someone whose account has no name for one. \"This editor\" is the hosted app, not the Editor role; a version is what each publish saves (Version history).",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "p25qnkhi": {
     "message": "“{note}” is back in Proof as pending changes.",
     "description": "Toast body under “Put back in Proof”. {note} is the release's note, as written.",
@@ -21082,6 +22293,13 @@
     "description": "Under \"No matching plugins yet.\" in the Plugins screen's Directory. {query} is what the person searched for.",
     "files": [
       "src/features/plugins/PluginDirectory.tsx"
+    ]
+  },
+  "p2fcajav": {
+    "message": "Sign in.",
+    "description": "Heading of the page a sign-in link opens (a link whoever runs the server made to let someone back in).",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "p2z432i3": {
@@ -21714,6 +22932,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "pink81cr": {
+    "message": "Signed in as {role, select, owner {Owner} editor {Editor} other {Contributor}}.",
+    "description": "Under the Your account heading, for an account with neither an e-mail nor a name: your role. Owner, Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "pitaiuvx": {
     "message": "Close",
     "description": "Button that closes the assistant's writing dialog (Search & AI) when it has finished.",
@@ -21889,6 +23114,13 @@
       "src/features/media/video/cost.ts"
     ]
   },
+  "pm97acj5": {
+    "message": "Their next sign-in through {provider} makes a new account.",
+    "description": "Toast body after letting a removed person back, in People. {provider} is the identity provider's name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "pmf7xizi": {
     "message": "Fetch search data from Overview to check AI answer citations.",
     "description": "Search & AI's AI answer citations before search data was fetched. Overview is a tab on the same screen.",
@@ -21915,6 +23147,13 @@
     "description": "Heading over the selected section's options (its switches and short choices) in the Arrange panel. Short.",
     "files": [
       "src/features/builder/ArrangePanel.tsx"
+    ]
+  },
+  "pmpxc4ts": {
+    "message": "Appearance",
+    "description": "Label of the light, dark or match-the-computer choice in Your account (a glossary term), for people who don't look after the editor's settings.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "pmsu16bs": {
@@ -22393,6 +23632,13 @@
       "src/screens/site-settings/ConnectionsSection.tsx"
     ]
   },
+  "pxjlz285": {
+    "message": "Removed",
+    "description": "Heading in People over the people removed who signed in through the identity provider.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "pxkjyaez": {
     "message": "The preview's pages didn't answer, so only the site's code was read.",
     "description": "Toast body on the Brand screen when reading the site: none of the preview's pages could be measured.",
@@ -22687,6 +23933,13 @@
       "src/features/inbox/CaptureSettingsDialog.tsx"
     ]
   },
+  "q4knscpy": {
+    "message": "{provider} didn’t answer. Try again in a moment.",
+    "description": "On the sign-in page (or Your account) when the identity provider didn't answer. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "q4ktyxnk": {
     "message": "Removed",
     "description": "On Proof, the chip beside a change: a section, card or field was taken out (no place in a list to name). Short.",
@@ -22699,6 +23952,13 @@
     "description": "Toast body under “Nothing to put back”.",
     "files": [
       "src/features/proof/WhatChanged.tsx"
+    ]
+  },
+  "q4y0stvn": {
+    "message": "Enter your current password to change your e-mail.",
+    "description": "Error under Current password in Your account when the e-mail changed and the password is empty.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "q57q8m9v": {
@@ -23156,6 +24416,13 @@
       "src/features/deploy/DeploySetupDialog.tsx"
     ]
   },
+  "qhfoqns5": {
+    "message": "{name} is removed",
+    "description": "Toast title after removing someone in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "qhg3d5rw": {
     "message": "Show as it reads",
     "description": "Toggle button on Proof that shows a changed text as it reads on the page. Short.",
@@ -23224,6 +24491,13 @@
     "description": "Button at the end of putting a site online: publishes only the online settings change. Short.",
     "files": [
       "src/features/deploy/logic.ts"
+    ]
+  },
+  "qj60mf13": {
+    "message": "{name}’s role is {role, select, owner {Owner} editor {Editor} other {Contributor}} now",
+    "description": "Toast title after changing someone's role in People. {name} is their name or e-mail. Owner, Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "qjgzdzwo": {
@@ -23364,6 +24638,13 @@
     "description": "Toast body after a site was taken off this app's list.",
     "files": [
       "src/screens/sites/SitesScreen.tsx"
+    ]
+  },
+  "qmx96o77": {
+    "message": "Current password",
+    "description": "Field label in Your account, shown when the e-mail changed: the password you sign in with now.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "qn12dpuw": {
@@ -23527,6 +24808,13 @@
       "src/lib/credits.ts"
     ]
   },
+  "qs3vgfhh": {
+    "message": "E-mail",
+    "description": "Field label in the dialog that changes someone's e-mail: their new e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "qs6tyz9g": {
     "message": "View request",
     "description": "Link button in the Publish dialog that opens the review request (on the code host) in a new tab. Short.",
@@ -23567,6 +24855,13 @@
     "description": "Screen reader label of the field holding a brand font's name. \"display\" is the headings' font, \"mono\" the code font. Lower case.",
     "files": [
       "src/features/brand/Specimen.tsx"
+    ]
+  },
+  "qsuv90tt": {
+    "message": "Signs in with {provider} ({subject})",
+    "description": "Under the name of someone in People's list who signs in through the identity provider, with no e-mail. {provider} is its name (“Acme ID”); {subject} is its id for them (keep it as it is).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "qswf1sr2": {
@@ -24549,6 +25844,13 @@
       "src/features/themes/ThemesScreen.tsx"
     ]
   },
+  "rf7d777m": {
+    "message": "Every browser signed in to this editor is signed out, yours included. Everyone can sign in again with their own e-mail and password. Unpublished changes stay as they are.",
+    "description": "Body of the confirmation before signing everyone out, in People. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "rfa9gnpp": {
     "message": "Off",
     "description": "Tag beside a script's name when it is switched off. Short.",
@@ -24725,6 +26027,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "rjt41oac": {
+    "message": "Change e-mail…",
+    "description": "Item in the menu beside someone in People: opens the dialog that changes their e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "rk0pqj3q": {
     "message": "An editor or owner can rebuild them with the assistant.",
     "description": "On the WordPress import's report, for someone whose role doesn't include build mode (which rebuilding pages needs), after the sentence about the pages to rebuild. Editor and owner are roles.",
@@ -24767,6 +26076,13 @@
       "src/features/builder/ArrangePanel.tsx"
     ]
   },
+  "rljwmfm2": {
+    "message": "Delete {name}?",
+    "description": "Title of the confirmation before deleting the account of someone switched off who signed in through the identity provider. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "rlp6i5e6": {
     "message": "Its submissions go to another service, so they don’t arrive here. Add the inbox as one of its destinations to keep a copy here too.",
     "description": "Inbox: text when the chosen form's submissions go to other destinations. A destination is where a form sends its submissions.",
@@ -24786,6 +26102,20 @@
     "description": "Forms: heading of the form builder's tab for where submissions are sent (the destinations).",
     "files": [
       "src/features/forms/destinations/Destinations.tsx"
+    ]
+  },
+  "rm314w6b": {
+    "message": "Save",
+    "description": "Button that saves the name (and e-mail) asked for after signing in. Keep it short.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
+  "rmasic18": {
+    "message": "Everyone who can sign in to this editor. Each person signs in with their own e-mail and password, and what they publish carries their name.",
+    "description": "Under the People heading, when people sign in with their e-mail and password. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "rmb1rmgr": {
@@ -24842,6 +26172,13 @@
     "description": "Label in a site's Details dialog: the group the site is in. Group is a glossary term. Keep it short.",
     "files": [
       "src/features/sites/dialogs.tsx"
+    ]
+  },
+  "rmuq83tm": {
+    "message": "Forgot your password?",
+    "description": "Heading of the forgotten-password form on the sign-in page.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
     ]
   },
   "rmw73vr4": {
@@ -24977,6 +26314,13 @@
       "src/features/import/logic.ts"
     ]
   },
+  "rpz34t0s": {
+    "message": "Stop signing in with {provider}",
+    "description": "Heading of the Your account section that stops your account signing in through the identity provider. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "rpzdkl29": {
     "message": "{language} (Default)",
     "description": "Tooltip of the button for the site's default content language, above a page's fields. {language} is the language's name as the site gives it (for example “English”).",
@@ -25082,6 +26426,20 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "rsvqgom5": {
+    "message": "Ask an owner of this editor for a new-password link. It lets you choose a new password once.",
+    "description": "On the sign-in page under \"Forgot your password?\", when the server can't e-mail links. \"This editor\" is the hosted app, not the Editor role; an owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
+  "rt7964pr": {
+    "message": "Saving…",
+    "description": "On the Save password button while the new password is saved. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "rtaiw100": {
     "message": "Arrange",
     "description": "Heading of the Arrange panel beside the preview. A feature name. Short.",
@@ -25166,11 +26524,25 @@
       "src/features/forms/inspector/FormSettings.tsx"
     ]
   },
+  "rw24zmi7": {
+    "message": "Your account on this editor is switched off. Ask one of its owners.",
+    "description": "On the sign-in page when an owner switched this person's account off. \"This editor\" is the hosted app; owners are people with the Owner role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "rw6yah1m": {
     "message": "Open this page in a new tab",
     "description": "Tooltip and screen reader name of the preview toolbar's button that opens the previewed page in a new browser tab.",
     "files": [
       "src/features/preview/PreviewToolbar.tsx"
+    ]
+  },
+  "rwb5ia9b": {
+    "message": "Remove…",
+    "description": "Item in the menu beside someone in People: asks before removing them.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "rwzsihw9": {
@@ -25227,6 +26599,13 @@
     "description": "Heading of Bring your WordPress site's third step when the import was stopped.",
     "files": [
       "src/features/import/ImportScreen.tsx"
+    ]
+  },
+  "ry78p86c": {
+    "message": "At least {count, plural, one {# character} other {# characters}}",
+    "description": "Hint under the password field on the page a one-time link opens. {count} is the shortest length a password may have (12).",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "ryd0bo62": {
@@ -25306,6 +26685,13 @@
       "src/features/forms/list/FormList.tsx"
     ]
   },
+  "s171y5jt": {
+    "message": "Delete…",
+    "description": "Item in the menu beside someone switched off who signed in through the identity provider: asks before deleting their account.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "s1ey8fxv": {
     "message": "Match my system’s appearance",
     "description": "Command palette entry: the app follows the computer's light or dark setting.",
@@ -25332,6 +26718,13 @@
     "description": "Button in the rebuild-all dialog while it runs: stop once the page being rebuilt is done.",
     "files": [
       "src/features/import/RebuildAllDialog.tsx"
+    ]
+  },
+  "s25r46u0": {
+    "message": "New password",
+    "description": "Window title of the page a new-password link opens. The product name follows it.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "s28kgba9": {
@@ -25670,6 +27063,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "scrfnlqd": {
+    "message": "{provider} didn’t ask you to sign in again, so nothing was connected. Try again.",
+    "description": "In Your account when connecting the account to the identity provider failed because the provider didn't ask the person to sign in again. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "scsr5l5j": {
     "message": "Cloudflare already matches the list. Nothing to change.",
     "description": "Set the redirects on Cloudflare dialog: the plan's headline when Cloudflare already has the list.",
@@ -25866,6 +27266,13 @@
       "src/features/import/PlanStep.tsx"
     ]
   },
+  "sgqcwtlh": {
+    "message": "Send this link to {who} yourself — by e-mail, chat, however you like:",
+    "description": "In People, above a one-time link (an invitation or a new-password link) to send by hand. {who} is the person's name or e-mail. The link follows the colon.",
+    "files": [
+      "src/features/accounts/parts.tsx"
+    ]
+  },
   "sgswqv74": {
     "message": "{count, plural, one {# form submission not read yet.} other {# form submissions not read yet.}}",
     "description": "Tooltip of the chip counting unread form submissions.",
@@ -25941,6 +27348,13 @@
     "description": "Form builder, a field's settings: a choice in “Must look like”: the answer may not contain web links. Short.",
     "files": [
       "src/features/forms/logic/validation.ts"
+    ]
+  },
+  "sjg4wgas": {
+    "message": "E-mail",
+    "description": "Field label in Your account: the e-mail you sign in with.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "sjtngi8m": {
@@ -26116,6 +27530,13 @@
     "description": "Forms, After sending: why Go to a page is off in the Add a step menu.",
     "files": [
       "src/features/forms/logic/actions.ts"
+    ]
+  },
+  "sop0xwrc": {
+    "message": "Enter the password.",
+    "description": "Error under the sign-in form, on an editor with one shared password, when it is empty.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "sp067i5k": {
@@ -26356,6 +27777,13 @@
       "src/features/seo/logic.ts"
     ]
   },
+  "su1z92qn": {
+    "message": "It works once, and stops working {when}. If it doesn’t arrive, make a new one here.",
+    "description": "Under a new-password link the server e-mailed, in People. {when} is how long until it stops working, as Intl says it: “in 7 days”, “in 45 minutes”, or “now”.",
+    "files": [
+      "src/features/accounts/parts.tsx"
+    ]
+  },
   "su3bajm8": {
     "message": "Open in a new window",
     "description": "Item in a site's menu on the Sites screen, in the desktop app: opens the site in a window of its own.",
@@ -26517,6 +27945,13 @@
       "src/features/forms/canvas/FieldPreview.tsx"
     ]
   },
+  "sygbp6l3": {
+    "message": "Couldn’t check this link",
+    "description": "Above the reason when the page a one-time link opens couldn't check the link.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "sygjlain": {
     "message": "Would record “{name}” {target, select, gtag {with the Google tag} dom {as a page event} other {in the Tag Manager data layer}} with {params}.",
     "description": "Forms, Test run: what a step that records an event for analytics would do. {name} is the event's name; {target} picks where it goes (Google tag and Tag Manager are Google's names: use the ones Google shows in your language); {params} is its values, as “name: value” pairs.",
@@ -26664,6 +28099,13 @@
       "src/features/proof/publishOutcome.ts"
     ]
   },
+  "t1f7xrsi": {
+    "message": "Change {name}’s e-mail",
+    "description": "Title (and screen-reader name of the form) of the People dialog that changes someone else's e-mail. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "t1gm6txf": {
     "message": "Switch language",
     "description": "Screen reader name of the row of language buttons above a page's fields. Each button opens the page in one of the site's content languages.",
@@ -26676,6 +28118,13 @@
     "description": "Form builder, a field's menu: the keys for Move down, Alt and the down arrow. Key names as printed on keyboards.",
     "files": [
       "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
+  "t1jcnwgg": {
+    "message": "Their next sign-in through the identity provider makes a new account.",
+    "description": "Toast body after letting a removed person back, in People, when the identity provider's name isn't known.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "t1r6onjp": {
@@ -26711,6 +28160,13 @@
     "description": "New form dialog: the name of a starting point for a new form. Short.",
     "files": [
       "src/features/forms/logic/starters.ts"
+    ]
+  },
+  "t375ots0": {
+    "message": "{name} is switched off",
+    "description": "Toast title after switching someone off in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "t37rv5dy": {
@@ -26753,6 +28209,13 @@
     "description": "Search & AI's Backlinks tab when every missing address with links already has a redirect.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "t4bc17sv": {
+    "message": "Your name and e-mail go with every version you publish, in Version history. You sign in with this e-mail.",
+    "description": "Under the You heading in Your account, for someone who publishes. Version history is a screen name.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "t4f32rux": {
@@ -26823,6 +28286,13 @@
     "description": "Redirects: placeholder of the search box over the list.",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "t5s57y9f": {
+    "message": "They can’t sign in any more, and any browser signed in as them is signed out. What they published keeps their name, in Version history and in the repository.",
+    "description": "Body of the confirmation before removing someone in People. Version history is a screen name; the repository is where the site's files are kept.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "t5zqii1v": {
@@ -27005,6 +28475,20 @@
     "description": "Text under “Sign in to edit.” when the only way in is the organization's sign-in service. {provider} is its name, such as Okta or Google.",
     "files": [
       "src/screens/login/LoginScreen.tsx"
+    ]
+  },
+  "t9an414h": {
+    "message": "{who} · {role}",
+    "description": "Heading at the top of the account menu: who is signed in, then their role. {who} is their name or e-mail; {role} is their role's name (“Editor”, or a custom role as “Marketing (Editor)”).",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
+    ]
+  },
+  "t9d5bgnt": {
+    "message": "Saving…",
+    "description": "On the Save button of the dialog that asks for a name, while it saves. Keep it short.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
     ]
   },
   "t9i3zqi2": {
@@ -27203,6 +28687,13 @@
       "src/features/sites/dialogs.tsx"
     ]
   },
+  "tdsdg3b3": {
+    "message": "Remove {name}?",
+    "description": "Title of the confirmation before removing someone in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "tdwl41ve": {
     "message": "Spent: {credits, plural, one {# credit} other {# credits}}",
     "description": "In the translate dialog while it translates: what it has cost so far. {credits} is how many Galley AI credits.",
@@ -27217,6 +28708,13 @@
       "src/features/forms/embed/UseThisForm.tsx"
     ]
   },
+  "te5g8xtg": {
+    "message": "This editor can’t take any more accounts. Ask one of its owners.",
+    "description": "On the sign-in page when the editor has as many accounts as it can take. \"This editor\" is the hosted app; owners are people with the Owner role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "te6nz9bc": {
     "message": "Loading the language",
     "description": "Screen reader name of the small working mark beside the Language setting while the chosen language's words load.",
@@ -27229,6 +28727,13 @@
     "description": "Under \"Read it from this site\" on the Brand screen.",
     "files": [
       "src/features/brand/Start.tsx"
+    ]
+  },
+  "tejw0uur": {
+    "message": "You stay Owner: you’re the last owner who can sign in here, though {provider} says {role, select, owner {Owner} editor {Editor} other {Contributor}}.",
+    "description": "On the page that confirms connecting your account to the identity provider, for the last owner who can sign in: they stay an Owner whatever role the provider gives. {provider} is its name (“Acme ID”); {role} is the role it gives. Owner, Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "telsf0fb": {
@@ -28092,6 +29597,13 @@
       "src/features/redirects/WhereCard.tsx"
     ]
   },
+  "txutrbtk": {
+    "message": "Couldn’t sign out everywhere",
+    "description": "Above the server's reason when signing out everywhere failed.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "txz4zpj6": {
     "message": "{count, plural, one {Apply # from memory (0 credits)} other {Apply # from memory (0 credits)}}",
     "description": "The translate dialog's main button when every translation already sits in Translation memory (glossary term), so nothing is spent. {count} is how many page translations it applies.",
@@ -28146,6 +29658,13 @@
     "description": "Beside a switch field that is on. Short.",
     "files": [
       "src/features/content/fields/ChoiceFields.tsx"
+    ]
+  },
+  "tz0d6qko": {
+    "message": "You sign in there from now on. Your password here no longer works, and your other browsers were signed out.",
+    "description": "Toast body after connecting your account to the identity provider: you sign in there from now on.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "tz26951s": {
@@ -28253,6 +29772,13 @@
       "src/features/wizard/brief.ts"
     ]
   },
+  "u2heg89x": {
+    "message": "For <strong>{email}</strong>. Your old password works until you choose this one.",
+    "description": "On the page a new-password link opens. {email} is the account's e-mail.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "u32666w1": {
     "message": "Open with your session link.",
     "description": "Heading of the screen that asks for the session link, the link this app printed (in the terminal) when it started on this computer.",
@@ -28307,6 +29833,13 @@
     "description": "Text under “Nothing to publish.” on Site home, for a Contributor (who may not publish). Editor and owner are roles.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "u4qo3jnr": {
+    "message": "Your account",
+    "description": "Link beside your own row in People's list: opens the Your account screen (a screen name).",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "u4tdqcu7": {
@@ -28772,6 +30305,13 @@
       "src/features/seo/IntelligencePanels.tsx"
     ]
   },
+  "ue0m4pj6": {
+    "message": "It comes from where you sign in, with each sign-in",
+    "description": "Hint under the e-mail in Your account, for someone who signs in through the identity provider: the e-mail comes from it.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "ue7ev7v1": {
     "message": "Most characters",
     "description": "Field settings, Checks: the most characters an answer may have. Short.",
@@ -28926,6 +30466,13 @@
       "src/features/redirects/CloudflareDialog.tsx"
     ]
   },
+  "ujyq3kfh": {
+    "message": "Actions",
+    "description": "Screen-reader heading of People's column of menus (what to do about each person).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "uk3glzwg": {
     "message": "Top-up",
     "description": "App settings › AI credits: small label over the number of credits bought on top of the plan. Keep it short.",
@@ -28989,6 +30536,20 @@
       "src/components/FileChangeRow.tsx"
     ]
   },
+  "umc7wgz2": {
+    "message": "New password",
+    "description": "Field label in Your account › Password.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "umi4ie8i": {
+    "message": "Your name",
+    "description": "Field label on the page an invitation link opens: the invited person's own name.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "umik493o": {
     "message": "Language",
     "description": "Heading of the section in App settings and Your account where the language of the app’s own screens is chosen.",
@@ -29008,6 +30569,13 @@
     "description": "Screen-reader label of the Save button while a plugin's setting is being saved.",
     "files": [
       "src/features/plugins/PluginSettings.tsx"
+    ]
+  },
+  "umsmppmi": {
+    "message": "This invitation is for <strong>{email}</strong> as <strong>{role, select, owner {Owner} editor {Editor} other {Contributor}}</strong>.",
+    "description": "On the page an invitation link opens, when who invited them isn't known. {email} is the invited address; {role} is the role it gives (Owner, Editor and Contributor are role names).",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "umti1umb": {
@@ -29078,6 +30646,13 @@
     "description": "Proof's heading when no change waits but releases are scheduled. The draft is the changes not yet published.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "uotb6win": {
+    "message": "You sign in with this password now. Your other browsers were signed out.",
+    "description": "Toast body after your account stopped signing in through the identity provider and you chose a password.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "up0hen6q": {
@@ -29162,6 +30737,13 @@
     "description": "Tooltip of the chip counting published versions not yet online.",
     "files": [
       "src/features/sites/logic.ts"
+    ]
+  },
+  "ur01iqyp": {
+    "message": "Join",
+    "description": "Button that accepts an invitation and makes the account. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "ur48a7wd": {
@@ -29710,6 +31292,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "v3glqrfq": {
+    "message": "Edits the site and sees changes in Proof. An editor or owner publishes them.",
+    "description": "What the Contributor role may do, in one line under its name (People's role menu, an invitation, Your account, the role dialog). Contributor, editor and owner are role names; Proof is a screen of the app.",
+    "files": [
+      "src/lib/may.ts"
+    ]
+  },
   "v3ki7clf": {
     "message": "Saved settings wait in Proof.",
     "description": "In the save bar of Site settings: the saved settings file is a change in Proof, waiting to be published.",
@@ -30025,6 +31614,13 @@
       "src/features/content/EntryForm.tsx"
     ]
   },
+  "vaq8ocp8": {
+    "message": "Switch off",
+    "description": "Item in the menu beside someone in People: stops them signing in, keeping their account.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "vas2a945": {
     "message": "Send now",
     "description": "Status bar button: send the waiting versions to the site's host now. Keep it short.",
@@ -30165,6 +31761,13 @@
       "src/features/brand/words.ts"
     ]
   },
+  "vf57r8n5": {
+    "message": "{role}, set at {provider}",
+    "description": "The role of someone in People's list whose role the identity provider sets. {role} is their custom role, as “Marketing (Editor)”; {provider} is the provider's name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "vfd7dagk": {
     "message": "No competitors added yet.",
     "description": "Search & AI's Competitors tab before any competitor domain was added.",
@@ -30177,6 +31780,13 @@
     "description": "In the dialog after the assistant tuned a page (Search & AI): label over the page's description (shown in search results) before and after.",
     "files": [
       "src/features/seo/IntelligencePanels.tsx"
+    ]
+  },
+  "vfulm1a7": {
+    "message": "You",
+    "description": "Badge beside your own name in People's list. Keep it very short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "vg93kcb5": {
@@ -30256,6 +31866,13 @@
       "src/features/seo/VisibilityScreen.tsx"
     ]
   },
+  "vimj1j0c": {
+    "message": "You came in with the link whoever runs the server made. If this account was connected to the wrong person at {provider}, take {provider} off it and choose a password: you’ll sign in with it from now on.",
+    "description": "In Your account, under “Stop signing in with {provider}”, for someone who came in with the link whoever runs the server made. {provider} is the identity provider's name (“Acme ID”), twice.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "viqswhnl": {
     "message": "A workspace manager can connect it in Galley Cloud.",
     "description": "Under “The assistant isn't connected for this site yet.” Galley Cloud is a product name; a workspace manager is a Cloud role.",
@@ -30282,6 +31899,13 @@
     "description": "Screen reader name of the spinner while the host attaches a domain, when it gives no detail. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "vjkb8h93": {
+    "message": "You’ll be {role, select, owner {Owner} editor {Editor} other {Contributor}} here, as {provider} says.",
+    "description": "On the page that confirms connecting your account to the identity provider: the role you'll have, which it gives. {provider} is its name (“Acme ID”). Owner, Editor and Contributor are role names.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "vjkctr6a": {
@@ -30410,6 +32034,13 @@
       "src/features/wizard/brief.ts"
     ]
   },
+  "vmtgmo3q": {
+    "message": "Kept in this browser. Match my system follows your computer’s light or dark setting",
+    "description": "Hint under Appearance in Your account. “Match my system” is the label of one of its choices: use the same words.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "vmtlfgfr": {
     "message": "Sent for review",
     "description": "Heading in the Publish dialog after Send for review sent the changes to a developer. No full stop: the dialog adds one.",
@@ -30464,6 +32095,13 @@
     "description": "Error title in the Share a preview link dialog; the reason follows.",
     "files": [
       "src/features/deploy/SharePreview.tsx"
+    ]
+  },
+  "vnnu506s": {
+    "message": "Signing in with {provider} is turned off: it doesn’t say it protects its sign-in codes (PKCE), and this editor has no client secret for it. Whoever runs the server can fix this.",
+    "description": "On the sign-in page when signing in through the identity provider is turned off because it doesn't say it supports PKCE and this editor has no client secret for it. {provider} is its name (“Acme ID”). Keep PKCE as it is. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "vnofp4qi": {
@@ -30620,6 +32258,13 @@
       "src/features/scripts/ConsentCard.tsx"
     ]
   },
+  "vrywjlqw": {
+    "message": "You",
+    "description": "Heading of the Your account section with your name and e-mail. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "vs2hiz8g": {
     "message": "Couldn’t load glossary",
     "description": "Error on the Languages screen's Glossary tab (glossary term: the site's terms for translation).",
@@ -30690,6 +32335,13 @@
       "src/features/proof/changes.ts"
     ]
   },
+  "vtvxrilb": {
+    "message": "Your account at {provider} gives a role this editor doesn’t know. Ask whoever looks after your account there.",
+    "description": "On the sign-in page when the person's account at the identity provider gives a role this editor doesn't have. {provider} is its name (“Acme ID”). “Your account” is their account there, not the Your account screen. \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/logic.ts"
+    ]
+  },
   "vu3i5r4f": {
     "message": "Theme",
     "description": "Field label in settings: the theme (colors) of this app's own screens. Glossary: Themes. Short.",
@@ -30709,6 +32361,20 @@
     "description": "Breadcrumb and window title of Proof, the screen listing every change waiting to be published. Glossary term.",
     "files": [
       "src/features/proof/ProofScreen.tsx"
+    ]
+  },
+  "vuendadz": {
+    "message": "Current password",
+    "description": "Field label in Your account › Password: the password you sign in with now.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "vugdr7r8": {
+    "message": "Enter a name. It goes with everything published under it.",
+    "description": "Error under a person's name field (first run, an invitation, Your account) when it is empty. Their name is shown with each version they publish.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "vuno12wm": {
@@ -30900,6 +32566,13 @@
       "src/features/import/RebuildAllDialog.tsx"
     ]
   },
+  "vzcw1qin": {
+    "message": "Your account",
+    "description": "Breadcrumb back to the Your account screen (a screen name).",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "vzd8nkjz": {
     "message": "Topics where rivals rank in the top 10 and {domain} has no ranking page yet.",
     "description": "Under the competitor content gaps heading on Search & AI. {domain} is the site's domain, such as example.com.",
@@ -30912,6 +32585,13 @@
     "description": "Label of the image generator's description box.",
     "files": [
       "src/features/media/GeneratePanel.tsx"
+    ]
+  },
+  "vzw9peac": {
+    "message": "Change e-mail",
+    "description": "Button that saves someone's new e-mail, in People. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "w02mydhz": {
@@ -31045,6 +32725,13 @@
     "description": "Form builder: a field type, in the palette, the ＋ menu between fields and over the field's settings: a single box the visitor ticks or leaves empty. Short.",
     "files": [
       "src/features/forms/logic/fieldTypes.ts"
+    ]
+  },
+  "w3d5y2wa": {
+    "message": "Your account",
+    "description": "The Your account screen's name (a glossary term): its breadcrumb, window title and heading.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "w3m75l9i": {
@@ -31229,6 +32916,13 @@
       "src/features/forms/inspector/ValidationEditor.tsx"
     ]
   },
+  "w87lohne": {
+    "message": "Sign in",
+    "description": "Button on a sign-in link's page: signs in once without a password. Keep it short.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "w8c55fkz": {
     "message": "Sending…",
     "description": "The Publish dialog's main button while it sends the changes for review. Short.",
@@ -31362,6 +33056,13 @@
       "src/features/scripts/ScriptRow.tsx"
     ]
   },
+  "was2gatn": {
+    "message": "Signed in as {who}. Your account",
+    "description": "Screen-reader name of the account button at the end of the top bar, which opens the account menu. {who} is the signed-in person's name or e-mail.",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
+    ]
+  },
   "wbih7hf3": {
     "message": "{line, select, environmentEnds {Set by this computer’s environment · ends in {hint}} environment {Set by this computer’s environment} storedEnds {Set · ends in {hint}} other {Set}}",
     "description": "A plugin's secret setting (a key or token) that has a value, never shown: only its last four characters. environment: the value comes from the environment the app was started in; {hint} is the last four characters, like \"4f2a\".",
@@ -31458,6 +33159,13 @@
     "description": "Toast title after the selected submissions were marked read.",
     "files": [
       "src/features/inbox/InboxScreen.tsx"
+    ]
+  },
+  "wdxtb98y": {
+    "message": "Another sign-in was started in this browser. Start again.",
+    "description": "On the sign-in page when a newer sign-in through the identity provider, started in another tab, replaced this one.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "weagk48i": {
@@ -31607,6 +33315,13 @@
       "src/screens/site-home/SiteHomeScreen.tsx"
     ]
   },
+  "whb1o1bl": {
+    "message": "Not part of your account",
+    "description": "Breadcrumb and window title of the page someone sees at the address of a screen their role doesn't include.",
+    "files": [
+      "src/features/accounts/NotYours.tsx"
+    ]
+  },
   "whgq6w0n": {
     "message": "Couldn’t discard",
     "description": "Error heading in the discard dialog on Proof when discarding or putting back a file failed.",
@@ -31684,6 +33399,13 @@
       "src/features/forms/inspector/FieldInspector.tsx"
     ]
   },
+  "wk8xyk7i": {
+    "message": "The others who use this editor see your new name from now on.",
+    "description": "Toast body after saving your name in Your account, for a Contributor (who doesn't publish). \"This editor\" is the hosted app.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "wk9cc8r6": {
     "message": "Add a second language to start translating",
     "description": "Empty state of the Languages screen while the site has only one content language.",
@@ -31717,6 +33439,13 @@
     "description": "Confirm button of the dialog after Stop using Images. Images is Cloudflare Images.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
+    ]
+  },
+  "wl6ros0y": {
+    "message": "{subject} can come back",
+    "description": "Toast title after letting a removed person back, in People. {subject} is their id at the identity provider.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "wl8rs0ld": {
@@ -31936,6 +33665,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "wq8c53rp": {
+    "message": "{provider} signed in someone (subject <code>{subject}</code>). {provider} hasn’t confirmed an e-mail for this account.",
+    "description": "On the page that confirms connecting your account to the identity provider, when it gave neither a name nor a confirmed e-mail. {provider} is its name (“Acme ID”), twice; {subject} is its id for the person (code, keep it as it is).",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "wqd0f56q": {
     "message": "about {amount}",
     "description": "The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.",
@@ -31983,6 +33719,13 @@
     "description": "Forms, the Inbox destination: a note of where submissions are kept.",
     "files": [
       "src/features/forms/destinations/DestinationCard.tsx"
+    ]
+  },
+  "wrod8m5x": {
+    "message": "App settings",
+    "description": "Account menu item that opens App settings (a screen name).",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
     ]
   },
   "wrrninos": {
@@ -32060,6 +33803,13 @@
     "description": "Button that closes the own-domain dialog, to create the DNS record and check later. Short.",
     "files": [
       "src/features/deploy/Domain.tsx"
+    ]
+  },
+  "wtc3x6b1": {
+    "message": "Role of {name}",
+    "description": "Screen-reader name of the role choice beside someone in People's list. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "wtl53yx5": {
@@ -32179,6 +33929,13 @@
     "description": "Forms and Scripts: screen reader label of the spinner while the site kit's set-up runs.",
     "files": [
       "src/features/forms/file/SetupState.tsx"
+    ]
+  },
+  "wwy84gx7": {
+    "message": "That e-mail address is missing something. It should look like name@example.com.",
+    "description": "Error under an e-mail field when what was typed isn't an e-mail address. Keep name@example.com exactly as it is: it is a sample address.",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "wwz0nn6e": {
@@ -32391,6 +34148,13 @@
       "src/features/proof/WhatChanged.tsx"
     ]
   },
+  "x1x50ydx": {
+    "message": "New password again",
+    "description": "Field label in Your account › Password: the new password typed a second time, to check it.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "x1zixtu7": {
     "message": "Marketing",
     "description": "Add a script dialog: heading of a group of scripts in the catalogue. Also searched.",
@@ -32515,6 +34279,13 @@
     "description": "Search & AI, a note when no preview runs: only the site's content files were checked, not the pages as the server sends them.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "x4jjnkcu": {
+    "message": "Signing out…",
+    "description": "On the Sign out everywhere button while it signs out. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "x4mh954p": {
@@ -32993,6 +34764,13 @@
       "src/features/media/MediaDetails.tsx"
     ]
   },
+  "xgejugbk": {
+    "message": "Sign out",
+    "description": "Item in the menu beside someone in People: signs them out of every browser.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "xgt3sox0": {
     "message": "All content",
     "description": "The option on WordPress's export screen that exports everything, quoted in Bring your WordPress site. Use the label WordPress shows in your language.",
@@ -33175,6 +34953,13 @@
       "src/features/wizard/steps.tsx"
     ]
   },
+  "xmr54g2n": {
+    "message": "{name} is signed out",
+    "description": "Toast title after signing someone out in People. {name} is their name or e-mail.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "xmuexoq4": {
     "message": "Save author",
     "description": "Site settings › Connections: button that saves the name and e-mail this site publishes under. Keep it short.",
@@ -33217,6 +35002,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "xnu3wvn1": {
+    "message": "removed {when}",
+    "description": "In People's list of the removed, after someone's id at the identity provider. {when} is how long ago they were removed (“3 min ago”, “yesterday”).",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "xnv2yphy": {
     "message": "First",
     "description": "Field settings, From which visit: the visitor's first visit. Short (a segmented control).",
@@ -33250,6 +35042,13 @@
     "description": "Category filter in the Plugins screen's Directory: plugins that measure visits. Keep it short.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "xopdpnta": {
+    "message": "{provider} didn’t sign you in. Try again, or ask whoever looks after your account there.",
+    "description": "On the sign-in page when the identity provider refused to sign the person in. {provider} is its name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/logic.ts"
     ]
   },
   "xoqit3vz": {
@@ -33497,6 +35296,13 @@
       "src/screens/sites/FolderBrowserDialog.tsx"
     ]
   },
+  "xv2ulynp": {
+    "message": "Saving…",
+    "description": "On the Save button in Your account while it saves. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "xv7sfy6j": {
     "message": "Open the page",
     "description": "Button under a step of connecting a bucket, opening the provider's page for that step in a new tab.",
@@ -33586,6 +35392,13 @@
     "description": "Error under the name in Save this view when it is too long. {max} is a number.",
     "files": [
       "src/app/SidebarViews.tsx"
+    ]
+  },
+  "xxlru5pg": {
+    "message": "Connected with the provider",
+    "description": "Toast title after connecting your account to the identity provider, when its name isn't known.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
     ]
   },
   "xxnv7c9x": {
@@ -33840,6 +35653,13 @@
       "src/features/redirects/RedirectTable.tsx"
     ]
   },
+  "y4xk7128": {
+    "message": "Connect with {provider}",
+    "description": "Button in Your account that goes to the identity provider to connect your account. {provider} is its name (“Acme ID”). Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "y4xr6r8q": {
     "message": "Every page. You can limit it to some pages once it’s added.",
     "description": "Add a script dialog: where a new script loads.",
@@ -33943,6 +35763,13 @@
     "description": "Item in a site's menu on the Sites screen: opens the dialog that adds a note (glossary term) to the site.",
     "files": [
       "src/screens/sites/SiteViews.tsx"
+    ]
+  },
+  "y88b3ghg": {
+    "message": "It works once, and stops working {when}. It isn’t shown again: {kind, select, invitation {to send a new one, take this invitation back and invite them again.} other {to get another, make a new one here.}}",
+    "description": "Under a one-time link in People, which is shown only this once. {when} is how long until it stops working, as Intl says it: “in 7 days”, “in 45 minutes”, or “now”. The last sentence says how to get another: for an invitation, take it back and invite the person again; for a new-password link, make a new one.",
+    "files": [
+      "src/features/accounts/parts.tsx"
     ]
   },
   "y8do5gj7": {
@@ -34050,6 +35877,13 @@
       "src/features/i18n/TranslateDialog.tsx"
     ]
   },
+  "yb6f85js": {
+    "message": "E-mail",
+    "description": "Field label in the forgotten-password form: the e-mail the person signs in with.",
+    "files": [
+      "src/features/accounts/ForgotPassword.tsx"
+    ]
+  },
   "yb8dlkcl": {
     "message": "{name} ({base, select, editor {Editor} other {Contributor}})",
     "description": "A custom role, wherever a role is shown (People, invitations, Your account, the account menu). {name} is the name an owner gave it; in brackets, the built-in role whose access it has (Editor or Contributor; glossary terms, as role names).",
@@ -34097,6 +35931,13 @@
     "description": "Screen reader name of the click-to-edit popover over the preview.",
     "files": [
       "src/features/preview/EditAssist.tsx"
+    ]
+  },
+  "ycm140ya": {
+    "message": "New password again",
+    "description": "Field label in Your account › Stop signing in with the identity provider: the new password typed a second time.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "ycnjfo7s": {
@@ -34148,6 +35989,13 @@
       "src/features/deploy/logic.ts"
     ]
   },
+  "ydvn92xk": {
+    "message": "Choose your name",
+    "description": "Title of the dialog that asks someone whose account has no name for one, right after they sign in.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "ydwi9vu9": {
     "message": "Main text",
     "description": "Screen reader name of the part of Proof showing a page's main text (its body) before and after.",
@@ -34174,6 +36022,13 @@
     "description": "Heading (and screen reader label) of the side column of Search & AI about AI crawlers and agents.",
     "files": [
       "src/features/seo/VisibilityScreen.tsx"
+    ]
+  },
+  "yeeso4bo": {
+    "message": "Sign out everywhere…",
+    "description": "Button in Your account that asks before signing you out of every browser.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
     ]
   },
   "yegdwk70": {
@@ -34519,6 +36374,13 @@
       "src/features/deploy/Online.tsx"
     ]
   },
+  "ym962mfl": {
+    "message": "Keep everyone signed in",
+    "description": "The safe button in the confirmation before signing everyone out. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "ymicq8yd": {
     "message": "In the page head",
     "description": "Scripts: where in the page's HTML a script is put: inside <head>. An option in a menu, and a line ending in a full stop in the Add a script dialog.",
@@ -34636,6 +36498,13 @@
     "description": "Error in the video generator. {reason} is why, a sentence of its own in the server's words.",
     "files": [
       "src/features/media/video/GenerateVideoPanel.tsx"
+    ]
+  },
+  "ypta7t0y": {
+    "message": "Sign in",
+    "description": "Window title of the page a sign-in link opens. The product name follows it.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "ypxh5m0x": {
@@ -34960,6 +36829,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "yy9czqvz": {
+    "message": "Use your account at {provider} to sign in here, instead of a password. You’ll sign in there, then confirm who it signed in. After that your password here stops working, and you’re signed out everywhere else.",
+    "description": "In Your account, under “Sign in with {provider}”. {provider} is the identity provider's name (“Acme ID”).",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
   "yy9xkrjx": {
     "message": "Health",
     "description": "Redirects: heading of the card that lists redirects leading nowhere and old addresses the site still links to.",
@@ -34972,6 +36848,13 @@
     "description": "Form builder: on the canvas, under a hidden field's label (one visitors don't see) that the page doesn't fill in.",
     "files": [
       "src/features/forms/canvas/CanvasField.tsx"
+    ]
+  },
+  "yyhiwx08": {
+    "message": "For <strong>{email}</strong>. Whoever runs the server made this link to let you back in. It signs you in once, without a password, and changes nothing else.",
+    "description": "On the page a sign-in link opens: a link whoever runs the server made to let someone back in without a password. {email} is the account's e-mail.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "yyws4kkg": {
@@ -35014,6 +36897,13 @@
     "description": "Redirects: under the list, why it can't be reordered. A wildcard is an old address that covers everything under it (/blog/*).",
     "files": [
       "src/features/redirects/RedirectsScreen.tsx"
+    ]
+  },
+  "z1lj2v4w": {
+    "message": "Everything, including the people who can sign in, stored keys, backups and the server page.",
+    "description": "What the Owner role may do, in one line under its name (People's role menu, an invitation, Your account). Owner is a role name. \"The server page\" is the hosted editor's People and server page.",
+    "files": [
+      "src/lib/may.ts"
     ]
   },
   "z1mafrb8": {
@@ -35198,6 +37088,13 @@
       "src/features/media/MediaDetails.tsx"
     ]
   },
+  "z6oxux18": {
+    "message": "{role, select, owner {Owner: Everything, including the people who can sign in, stored keys, backups and the server page.} editor {Editor: Edits the site, checks changes in Proof, publishes, and reads the inbox.} other {Contributor: Edits the site and sees changes in Proof. An editor or owner publishes them.}}",
+    "description": "On the page an invitation link opens: the role it gives, then what that role may do. Owner, Editor and Contributor are role names (Editor is the role, not the app); \"the server page\" is the hosted editor's People and server page; Proof and the inbox are screens of the app. Each line also shows on its own under the role's name elsewhere: keep the same words.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
+    ]
+  },
   "z6wcjck1": {
     "message": "Added ({count, number})",
     "description": "Set the redirects on Cloudflare dialog, the plan: opens the redirects it adds. {count} is how many. Short.",
@@ -35254,6 +37151,27 @@
       "src/screens/sites/CloneDialog.tsx"
     ]
   },
+  "z83gatx9": {
+    "message": "No e-mail yet",
+    "description": "In People's list, in place of the e-mail of someone whose account has none yet.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
+  "z87snrft": {
+    "message": "Save",
+    "description": "Button that saves your name and e-mail in Your account. Keep it short.",
+    "files": [
+      "src/features/accounts/AccountScreen.tsx"
+    ]
+  },
+  "z885d42w": {
+    "message": "Signed in as {who}",
+    "description": "Tooltip of the account button at the end of the top bar. {who} is the signed-in person's name or e-mail.",
+    "files": [
+      "src/features/accounts/AccountMenu.tsx"
+    ]
+  },
   "z89f4wda": {
     "message": "Everything published here has already reached the site’s host.",
     "description": "Under “Nothing to send” after Send now.",
@@ -35308,6 +37226,13 @@
     "description": "The idea the Analytics script chip puts in the Create a plugin with AI box. The person reads and edits it, then AI writes the plugin from it. Plausible Analytics is a product name.",
     "files": [
       "src/features/plugins/directory.ts"
+    ]
+  },
+  "z8safy4w": {
+    "message": "They can’t sign in until an owner switches them on. What they published keeps their name.",
+    "description": "Toast body after switching someone off in People. An owner is a person with the Owner role.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "z8wl1u1s": {
@@ -35434,6 +37359,13 @@
     "description": "In the media details beside Kept in. {place}: images is Cloudflare Images (a product name), bucket the site's storage bucket, named the bucket with its service's name ({store}, such as Cloudflare R2), other the site's repository.",
     "files": [
       "src/features/media/MediaDetails.tsx"
+    ]
+  },
+  "zc7eboh0": {
+    "message": "Everyone who can sign in to this editor. Each person signs in through {provider}, and what they publish carries their name.",
+    "description": "Under the People heading, when everyone signs in through the identity provider (passwords are off). {provider} is its name (“Acme ID”). \"This editor\" is the hosted app, not the Editor role.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "zcci10tx": {
@@ -35737,6 +37669,13 @@
       "src/features/i18n/LanguagesScreen.tsx"
     ]
   },
+  "zj4sp8z2": {
+    "message": "Couldn’t remove them",
+    "description": "Above the server's reason when someone couldn't be removed in People.",
+    "files": [
+      "src/features/accounts/People.tsx"
+    ]
+  },
   "zj9qbv1y": {
     "message": "The name your analytics or ads count, e.g. generate_lead.",
     "description": "Forms, After sending, Record a conversion: hint under “Conversion name”. generate_lead is a sample event name: keep it as it is.",
@@ -35884,6 +37823,13 @@
       "src/features/proof/PublishDialog.tsx"
     ]
   },
+  "zm4ibci4": {
+    "message": "Connect only if that is you. From then on you sign in with it, your password here stops working, and you’re signed out everywhere else.",
+    "description": "Under the role, on the page that confirms connecting your account to the identity provider. \"It\" is the identity provider.",
+    "files": [
+      "src/features/accounts/ConnectScreen.tsx"
+    ]
+  },
   "zm8yv1i0": {
     "message": "Form destination",
     "description": "Chip in the Create a plugin with AI dialog that fills in an idea for a form destination (where a form's submissions go). Keep it short.",
@@ -35989,6 +37935,13 @@
       "src/screens/settings/AppSettingsScreen.tsx"
     ]
   },
+  "zoho2tmh": {
+    "message": "Not now",
+    "description": "Button in the dialog that asks for a name (and e-mail) after signing in: closes it; it asks again the next time the app opens. Keep it short.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "zp1fq9iv": {
     "message": "The site’s address",
     "description": "Screen reader name of Bring your WordPress site's address box: the old WordPress site's address.",
@@ -36092,6 +38045,13 @@
     "description": "App settings › Assistant: one of four effort choices in a row of buttons. Keep it short.",
     "files": [
       "src/screens/settings/AppSettingsScreen.tsx"
+    ]
+  },
+  "zr0fvq67": {
+    "message": "An invitation for {email}",
+    "description": "Title of the People dialog that shows an invitation link just made. {email} is the invited address.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "zr126969": {
@@ -36311,6 +38271,13 @@
       "src/features/brand/BrandScreen.tsx"
     ]
   },
+  "zxbu7la3": {
+    "message": "Name",
+    "description": "Field label in the dialog that asks for a name after signing in: the person's own name.",
+    "files": [
+      "src/features/accounts/CompleteAccount.tsx"
+    ]
+  },
   "zxhw1c7l": {
     "message": "up to {max, plural, one {# character} other {# characters}}",
     "description": "Form builder: one of a field's rules in the line under it on the canvas: the most characters the answer may have. Lower case.",
@@ -36323,6 +38290,13 @@
     "description": "Forms, After sending, Offer a download: the field for the words on the download button visitors press.",
     "files": [
       "src/features/forms/after/ActionBody.tsx"
+    ]
+  },
+  "zxvtiyc4": {
+    "message": "Inviting…",
+    "description": "On the Invite button while the invitation is made. Keep it short.",
+    "files": [
+      "src/features/accounts/People.tsx"
     ]
   },
   "zy00zuo8": {

@@ -163,7 +163,7 @@ function RoleDialog({ open, role, onClose, onSaved }: { open: boolean; role: Cus
                   <input type="radio" name="role-base" value={candidate} className="app-model__radio" checked={base === candidate} onChange={() => setBase(candidate)} />
                   <span className="app-model__text">
                     <span className="app-model__name">{intl.formatMessage(ACCESS[candidate])}</span>
-                    <span className="app-model__blurb">{ROLE_LINES[candidate]}</span>
+                    <span className="app-model__blurb">{intl.formatMessage(ROLE_LINES[candidate])}</span>
                   </span>
                 </label>
               ))}

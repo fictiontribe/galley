@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useIntl } from "react-intl";
 import { MIN_INSTALL_PASSWORD_LENGTH, type SetupStatus } from "@galley/core/install/types";
 import { api, errorShape, getSetupCode, isApiFailure, setSetupCode } from "@/lib/api";
 import { hostedInstall } from "@/lib/hosted";
@@ -181,9 +182,10 @@ function DoneStep({ status, heading }: Pick<StepProps, "status" | "heading">) {
  * send them looking for a link they don't need.
  */
 function NotYoursHere({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
+  const intl = useIntl();
   return (
     <div className="wizard-form">
-      <StepHead heading={heading} title={NOT_YOURS_TITLE} lede="Setting up this editor is for its owners. If something here needs doing, ask an owner of this editor." />
+      <StepHead heading={heading} title={intl.formatMessage(NOT_YOURS_TITLE)} lede="Setting up this editor is for its owners. If something here needs doing, ask an owner of this editor." />
       <div className="wizard-actions">
         <span className="g-toolbar__spacer" />
         <Link className={buttonClass("primary", "md")} to="/">
