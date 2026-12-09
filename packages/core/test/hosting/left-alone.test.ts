@@ -14,4 +14,11 @@ describe("spokenList", () => {
     expect(spokenList(things, "or")).toBe("Fly.io or Google Cloud");
     expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => spokenList(things, "or"))).toBe("Fly.io 或 Google Cloud");
   });
+
+  it("puts Japanese's comma before または between verb phrases", () => {
+    const doing = [english("ポートを開く"), english("ポートを閉じる")];
+
+    expect(withLanguage({ language: "ja", installDefault: null }, () => spokenList(doing, "or"))).toBe("ポートを開くまたはポートを閉じる");
+    expect(withLanguage({ language: "ja", installDefault: null }, () => spokenList(doing, "or", { clauses: true }))).toBe("ポートを開く、またはポートを閉じる");
+  });
 });

@@ -33,9 +33,10 @@ export function renamed(name: string): Said {
  * Things in a sentence, each said, the list joined as the language of the work
  * in progress joins one. English (and the pseudo-language, which reads as
  * English) keeps the joins these sentences always had: "a and b and c", or
- * "a, b or c"; other languages join through Intl ("a, b et c").
+ * "a, b or c"; other languages join through Intl ("a, b et c"). `clauses`:
+ * the things are verb phrases, which Japanese parts with a comma before または.
  */
-export function spokenList(things: Said[], joiner: "and" | "or" = "and"): string {
+export function spokenList(things: Said[], joiner: "and" | "or" = "and", { clauses = false }: { clauses?: boolean } = {}): string {
   const language = currentLanguage();
   const items = things.map(speak);
 
@@ -43,5 +44,5 @@ export function spokenList(things: Said[], joiner: "and" | "or" = "and"): string
     if (joiner === "and" || items.length < 2) return items.join(" and ");
     return `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
   }
-  return formatList(language, items, { type: joiner === "or" ? "disjunction" : "conjunction" });
+  return formatList(language, items, { type: joiner === "or" ? "disjunction" : "conjunction", clauses });
 }
