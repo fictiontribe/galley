@@ -80,9 +80,12 @@ export function readReach(env: NodeJS.ProcessEnv, dataDir: string, platform: Nod
       throw refused("GALLEY_SITE_REPOSITORY isn't a valid address.");
     }
     if (url.username || url.password) throw refused(`GALLEY_SITE_REPOSITORY has a user name or a key in it. With ${TOKEN_COMMAND} the key comes from the program: give the address alone.`);
-    if (off) throw refused(`${TOKEN_COMMAND} can't be used while git's certificate checks are off (http.sslVerify=false in GIT_CONFIG_*, or GIT_SSL_NO_VERIFY): the key would go to whoever answers.`);
+    if (off) throw refused(`${TOKEN_COMMAND} can't be used while git's certificate checks are off (http.sslVerify=false in GIT_CONFIG_*): the key would go to whoever answers.`);
   } else if (off) {
-    notices.push("git's certificate checks are off for the editor's calls with the code host (http.sslVerify=false in GIT_CONFIG_*, or GIT_SSL_NO_VERIFY): its access key goes to whoever answers at that address.");
+    notices.push("git's certificate checks are off for the editor's calls with the code host (http.sslVerify=false in GIT_CONFIG_*): its access key goes to whoever answers at that address.");
+  }
+  if (env.GIT_SSL_NO_VERIFY !== undefined) {
+    notices.push("GIT_SSL_NO_VERIFY is set, but the editor's calls with the code host don't get it, so git checks the code host's certificate there. For a certificate of your own, give its CA in GIT_SSL_CAINFO.");
   }
   // GALLEY_MIRROR_DIR: required with the command; otherwise a folder under the system's temporary folder.
   const given = value(env, MIRROR_DIR);
