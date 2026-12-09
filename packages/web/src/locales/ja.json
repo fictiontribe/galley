@@ -1193,8 +1193,7 @@
   },
   "bbr57oob": {
     "message": "{kind, select, section {「{name}」を移動した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を移動した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
-    "source": "1131eebc",
-    "draft": true
+    "source": "1131eebc"
   },
   "bbsh4yye": {
     "message": "キーワード「{keyword}」向けに {path} の下書きを作成しました。「校正」で確認して公開してください。",
@@ -2454,8 +2453,7 @@
   },
   "cokvp7s9": {
     "message": "入力 {input} · 出力 {output}",
-    "source": "7cdf9711",
-    "draft": true
+    "source": "7cdf9711"
   },
   "como4srh": {
     "message": "{state, select, done {完了} running {実行中} stopped {停止} other {待機中}}",
@@ -2839,8 +2837,7 @@
   },
   "d4nqzrfb": {
     "message": "{kind, select, section {「{name}」を変更できませんでした} other {「{name}」を変更できませんでした}}",
-    "source": "aa04087e",
-    "draft": true
+    "source": "aa04087e"
   },
   "d4qe7uic": {
     "message": "独自のコード向けのページイベント",
@@ -3895,7 +3892,7 @@
     "source": "153734e9"
   },
   "ecv9g8v8": {
-    "message": "半角英小文字の単語をハイフンでつないでください。拡張子は自動で付きます。",
+    "message": "英字は小文字にして、単語をハイフンでつないでください。拡張子は自動で付きます。",
     "source": "946f628f"
   },
   "ecx1821p": {
@@ -7488,8 +7485,7 @@
   },
   "i5czov44": {
     "message": "{paths} にも記載があります。{count, plural, =1 {{product} がたどれる範囲では、サイトのビルドに使われるファイルからは読み込まれていないため、変更されず、コピーも残りません。ビルドで読み込まれる場合は、先に build.sources に指定してください。} other {{product} がたどれる範囲では、サイトのビルドに使われるファイルからは読み込まれていないため、変更されず、コピーも残りません。ビルドで読み込まれるものがある場合は、先に build.sources に指定してください。}}",
-    "source": "9eba4048",
-    "draft": true
+    "source": "65c4df56"
   },
   "i5e1a0wu": {
     "message": "このフィルターに一致する検索順位はありません。",
@@ -7793,8 +7789,7 @@
   },
   "ifiqr8h3": {
     "message": "{kind, select, section {{name}を複製しました} other {{name}を複製しました}}",
-    "source": "8bcce264",
-    "draft": true
+    "source": "8bcce264"
   },
   "ifj3gkwo": {
     "message": "エディターに外部からアクセスできるアドレスを設定するか、フォームの送信先を Webhook や CRM にしてください。",
@@ -7990,8 +7985,7 @@
   },
   "imx2sems": {
     "message": "サイトをオンラインにするための Cloudflare キーを使って、{product} がバケットを作成し、試用のための r2.dev アドレスをオンにします。このキーには「Account › Workers R2 Storage › Edit」の権限が必要です。ファイル用のキー（ステップ 3）は別途作成してください。",
-    "source": "ffb9a66b",
-    "draft": true
+    "source": "0bb71a07"
   },
   "imy77zhz": {
     "message": "{reason} 変更内容はここに残っています。",
@@ -11555,8 +11549,7 @@
   },
   "mk28988d": {
     "message": "{pages, plural, other {# ページ}}の {references, plural, other {# か所}}で、代わりに {url} を使うようになります。{product} はまず、新しいアドレスからバケットのファイルが配信されるかを確認します。配信されない場合は何も変わりません。",
-    "source": "eef8962c",
-    "draft": true
+    "source": "2ab8050c"
   },
   "mk5fn024": {
     "message": "デフォルトのテーマを変更できませんでした",
@@ -11625,6 +11618,10 @@
   "mmw5jx0f": {
     "message": "技術的な詳細",
     "source": "890ab358"
+  },
+  "mn2edw46": {
+    "message": "約 {amount}",
+    "source": "3e7851c0"
   },
   "mn904ytk": {
     "message": "リポジトリ内のフォルダー",
@@ -11932,8 +11929,7 @@
   },
   "mxiul93e": {
     "message": "{kind, select, section {{name}を削除しました} other {{name}を削除しました}}",
-    "source": "2a53bb81",
-    "draft": true
+    "source": "2a53bb81"
   },
   "mxki2pvq": {
     "message": "プレースホルダー",
@@ -12057,8 +12053,7 @@
   },
   "n2v3udsv": {
     "message": "{product} が画像をこのサイトのものとして記録する前に接続されたため、把握済みの画像だけが表示されています。新しい画像も記録して一覧に表示するには、もう一度接続してください（「設定を変更」を押してから「チェックして接続」）。",
-    "source": "8699049d",
-    "draft": true
+    "source": "ebc8d95a"
   },
   "n2xlyx4i": {
     "message": "ステップ",
@@ -12069,7 +12064,7 @@
     "source": "feead925"
   },
   "n2z7ibdd": {
-    "message": "半角英小文字の単語をハイフンでつないでください。.mp4 は自動で付きます。",
+    "message": "英字は小文字にして、単語をハイフンでつないでください。.mp4 は自動で付きます。",
     "source": "04a0a1e6"
   },
   "n30kepkq": {
@@ -12366,8 +12361,7 @@
   },
   "nfn5ygyf": {
     "message": "ページの {area}",
-    "source": "92b36523",
-    "draft": true
+    "source": "92b36523"
   },
   "nfzylog3": {
     "message": "受信トレイ",
@@ -12407,8 +12401,7 @@
   },
   "nhw11ywz": {
     "message": "{kind, select, section {{label}のその他の操作} other {{label}のその他の操作}}",
-    "source": "5b6c7ef9",
-    "draft": true
+    "source": "5b6c7ef9"
   },
   "ni2oxhmj": {
     "message": "ページを追加",
@@ -12545,6 +12538,10 @@
   "np5zlo85": {
     "message": "サイトのフォルダーが移動されたか、名前が変更されました。何も削除されていません。",
     "source": "3ec53dfc"
+  },
+  "np6c2ldx": {
+    "message": "{path}（{reason}）",
+    "source": "2eb56c1d"
   },
   "np7xbx6l": {
     "message": "独自の役割には編集者か寄稿者の権限があり、その役割のユーザーには選んだ画面だけが表示されます。",
@@ -13024,8 +13021,7 @@
   },
   "o7lq7r3w": {
     "message": "{kind, select, section {「{name}」を複製した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を複製した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
-    "source": "7315a035",
-    "draft": true
+    "source": "7315a035"
   },
   "o7zu7ic1": {
     "message": "開始中…",
@@ -13749,8 +13745,7 @@
   },
   "p0b7euic": {
     "message": "バケットから完全に削除されます。元に戻す方法はなく、「校正」で破棄することもできません。{product} はまず、公開済みかどうかにかかわらず、このファイルを使っているページがないかを確認します。",
-    "source": "48ac9f98",
-    "draft": true
+    "source": "816bc1cd"
   },
   "p0h20ffh": {
     "message": "変更内容を確認…",
@@ -15186,8 +15181,7 @@
   },
   "qick2mcx": {
     "message": "{size} を追加中… {percent}",
-    "source": "f34a9f1d",
-    "draft": true
+    "source": "f34a9f1d"
   },
   "qiodoqa0": {
     "message": "サイト設定を開く",
@@ -16367,8 +16361,7 @@
   },
   "rrjhl60x": {
     "message": "{name} をアップロード中（{size} 中 {percent}）",
-    "source": "4d0d204f",
-    "draft": true
+    "source": "4d0d204f"
   },
   "rrlbne1r": {
     "message": "テーマと外観は各ユーザーが選び、それぞれのブラウザーに保存されます。サイドバー下部の 2 つのスイッチでも変更できます。",
@@ -17944,8 +17937,7 @@
   },
   "tfu0sbaf": {
     "message": "{kind, select, section {「{name}」を削除した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。} other {「{name}」を削除した後、ページを表示できなくなりました。「取り消す」を押すとページが元の状態に戻ります。ほかの変更は失われていません。}}",
-    "source": "4ad28d9d",
-    "draft": true
+    "source": "4ad28d9d"
   },
   "tfujmely": {
     "message": "今すぐ送信",
@@ -18351,6 +18343,10 @@
     "message": "プレビューを起動できなかったため、サイトのコードだけを読み取りました。",
     "source": "71ad2fbc"
   },
+  "tuc9p5lg": {
+    "message": "ここではまだ設定されておらず、{place, select, server {サーバー} other {このコンピューター}}の Git 設定に名前とメールアドレスの両方がそろっていないため、バージョンには仮の名前が使われます。",
+    "source": "a2a3b28a"
+  },
   "tumr4z2z": {
     "message": "検索データを取得できませんでした",
     "source": "7b126846"
@@ -18507,6 +18503,10 @@
     "message": "スターターを選んでください。",
     "source": "b04ed282"
   },
+  "u0ivgf4x": {
+    "message": "{low}〜{high}",
+    "source": "3e0c52fa"
+  },
   "u0ml2tfb": {
     "message": "このサイトは一覧から外れます。フォルダーとファイルは今の場所にそのまま残り、いつでも再び追加できます。このサイト専用に保存していたキーや公開者の設定は消去されます。",
     "source": "8f9de12c"
@@ -18594,6 +18594,10 @@
   "u4fl511f": {
     "message": "ここの内容はすべて本番サイトと一致しています。加えた変更は、編集者またはオーナーが公開するまでここに表示されます。",
     "source": "f88fb2c4"
+  },
+  "u4kbb32r": {
+    "message": "最大で約 {amount}",
+    "source": "d54d15df"
   },
   "u4qo3jnr": {
     "message": "マイアカウント",
@@ -22245,8 +22249,7 @@
   },
   "y7w00obe": {
     "message": "{kind, select, section {{label}のメニュー} other {{label}のメニュー}}",
-    "source": "b8027776",
-    "draft": true
+    "source": "b8027776"
   },
   "y7xqg22w": {
     "message": "メッセージ",
@@ -22498,8 +22501,7 @@
   },
   "yfym0glm": {
     "message": "{kind, select, section {{name}を移動しました} other {{name}を移動しました}}",
-    "source": "a0622cc0",
-    "draft": true
+    "source": "a0622cc0"
   },
   "yg1r7ydl": {
     "message": "メールアドレスの一部が欠けているようです。name@example.com のような形式で入力してください。",
@@ -22660,6 +22662,10 @@
   "ym962mfl": {
     "message": "全員のログインを維持",
     "source": "f4ab3e14"
+  },
+  "ym9kqll8": {
+    "message": "{unit, select, image {画像 1 枚あたり {amount}} megapixel {100 万画素あたり {amount}} second {1 秒あたり {amount}} video {動画 1 本あたり {amount}} clip {クリップ 1 本あたり {amount}} tokens {出力 100 万トークンあたり {amount}} other {{amount}}}",
+    "source": "809f4ff4"
   },
   "ymicq8yd": {
     "message": "ページの head 内",
@@ -22860,6 +22866,10 @@
   "yv9deyfs": {
     "message": "スマートフォン",
     "source": "63dceb88"
+  },
+  "yva59wop": {
+    "message": "「{text}」",
+    "source": "ce4c1965"
   },
   "yvd1x7fd": {
     "message": "フォームのフィールド",

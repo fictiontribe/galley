@@ -1193,8 +1193,7 @@
   },
   "bbr57oob": {
     "message": "{kind, select, section {移动“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {移动“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
-    "source": "1131eebc",
-    "draft": true
+    "source": "1131eebc"
   },
   "bbsh4yye": {
     "message": "已为“{keyword}”起草 {path}。在“校对”中查看并发布。",
@@ -2454,8 +2453,7 @@
   },
   "cokvp7s9": {
     "message": "输入 {input} · 输出 {output}",
-    "source": "7cdf9711",
-    "draft": true
+    "source": "7cdf9711"
   },
   "como4srh": {
     "message": "{state, select, done {已完成} running {进行中} stopped {已停止} other {等待中}}",
@@ -2839,8 +2837,7 @@
   },
   "d4nqzrfb": {
     "message": "{kind, select, section {无法修改“{name}”} other {无法修改“{name}”}}",
-    "source": "aa04087e",
-    "draft": true
+    "source": "aa04087e"
   },
   "d4qe7uic": {
     "message": "页面事件，供你自己的代码使用",
@@ -3895,7 +3892,7 @@
     "source": "153734e9"
   },
   "ecv9g8v8": {
-    "message": "使用小写单词和连字符；文件类型会自动添加。",
+    "message": "各词之间用连字符连接，英文字母用小写；文件类型会自动添加。",
     "source": "946f628f"
   },
   "ecx1821p": {
@@ -7488,8 +7485,7 @@
   },
   "i5czov44": {
     "message": "{paths} 中也有提及。{count, plural, =1 {据 {product} 所能追踪，站点构建时不会读取该文件，因此不会修改它，也不会为它保留副本。如果构建确实会读取该文件，请先在 build.sources 中列出它。} other {据 {product} 所能追踪，站点构建时不会读取这些文件，因此不会修改它们，也不会为它们保留副本。如果构建确实会读取其中某个文件，请先在 build.sources 中列出该文件。}}",
-    "source": "9eba4048",
-    "draft": true
+    "source": "65c4df56"
   },
   "i5e1a0wu": {
     "message": "没有符合此筛选条件的排名。",
@@ -7793,8 +7789,7 @@
   },
   "ifiqr8h3": {
     "message": "{kind, select, section {已创建 {name} 的副本} other {已创建 {name} 的副本}}",
-    "source": "8bcce264",
-    "draft": true
+    "source": "8bcce264"
   },
   "ifj3gkwo": {
     "message": "请为编辑器设置一个公开地址，或改为将表单发送到 Webhook 或你的 CRM。",
@@ -7990,8 +7985,7 @@
   },
   "imx2sems": {
     "message": "{product} 会使用站点用于上线的 Cloudflare 密钥创建存储桶，并开启它的 r2.dev 地址供试用。该密钥需要 Account › Workers R2 Storage › Edit 权限。你仍需为存储桶中的文件创建密钥（第 3 步）。",
-    "source": "ffb9a66b",
-    "draft": true
+    "source": "0bb71a07"
   },
   "imy77zhz": {
     "message": "{reason} 你的更改仍安全保存在这里。",
@@ -11555,8 +11549,7 @@
   },
   "mk28988d": {
     "message": "{pages, plural, other {# 个页面}}中的 {references, plural, other {# 处}}将改用 {url}。{product} 会先检查新地址能否提供存储桶中的文件；如果不能，则不做任何更改。",
-    "source": "eef8962c",
-    "draft": true
+    "source": "2ab8050c"
   },
   "mk5fn024": {
     "message": "无法更改默认主题",
@@ -11625,6 +11618,10 @@
   "mmw5jx0f": {
     "message": "技术详情",
     "source": "890ab358"
+  },
+  "mn2edw46": {
+    "message": "约 {amount}",
+    "source": "3e7851c0"
   },
   "mn904ytk": {
     "message": "仓库中的文件夹",
@@ -11932,8 +11929,7 @@
   },
   "mxiul93e": {
     "message": "{kind, select, section {已移除 {name}} other {已移除 {name}}}",
-    "source": "2a53bb81",
-    "draft": true
+    "source": "2a53bb81"
   },
   "mxki2pvq": {
     "message": "占位文字",
@@ -12057,8 +12053,7 @@
   },
   "n2v3udsv": {
     "message": "此连接是在 {product} 开始标记此站点图片之前建立的，因此只显示已知的图片。重新连接（点击“更改设置”，然后点击“检查并连接”）即可标记并列出新图片。",
-    "source": "8699049d",
-    "draft": true
+    "source": "ebc8d95a"
   },
   "n2xlyx4i": {
     "message": "步骤",
@@ -12069,7 +12064,7 @@
     "source": "feead925"
   },
   "n2z7ibdd": {
-    "message": "使用小写单词和连字符；.mp4 会自动添加。",
+    "message": "各词之间用连字符连接，英文字母用小写；.mp4 会自动添加。",
     "source": "04a0a1e6"
   },
   "n30kepkq": {
@@ -12366,8 +12361,7 @@
   },
   "nfn5ygyf": {
     "message": "占页面的 {area}",
-    "source": "92b36523",
-    "draft": true
+    "source": "92b36523"
   },
   "nfzylog3": {
     "message": "收件箱",
@@ -12407,8 +12401,7 @@
   },
   "nhw11ywz": {
     "message": "{kind, select, section {{label} 的更多操作} other {{label} 的更多操作}}",
-    "source": "5b6c7ef9",
-    "draft": true
+    "source": "5b6c7ef9"
   },
   "ni2oxhmj": {
     "message": "添加页面",
@@ -12545,6 +12538,10 @@
   "np5zlo85": {
     "message": "站点文件夹已被移动或重命名。没有任何内容被删除。",
     "source": "3ec53dfc"
+  },
+  "np6c2ldx": {
+    "message": "{path}（{reason}）",
+    "source": "2eb56c1d"
   },
   "np7xbx6l": {
     "message": "自定义角色拥有编辑者或贡献者的权限，并只向拥有它的人显示你选择的界面。",
@@ -13024,8 +13021,7 @@
   },
   "o7lq7r3w": {
     "message": "{kind, select, section {复制“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {复制“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
-    "source": "7315a035",
-    "draft": true
+    "source": "7315a035"
   },
   "o7zu7ic1": {
     "message": "正在启动…",
@@ -13749,8 +13745,7 @@
   },
   "p0b7euic": {
     "message": "它将从存储桶中被永久删除：无法找回，“校对”也无法放弃这项删除。{product} 会先检查是否有页面（无论是否已发布）在使用它。",
-    "source": "48ac9f98",
-    "draft": true
+    "source": "816bc1cd"
   },
   "p0h20ffh": {
     "message": "查看会有哪些变化…",
@@ -15186,8 +15181,7 @@
   },
   "qick2mcx": {
     "message": "正在添加 {size}… {percent}",
-    "source": "f34a9f1d",
-    "draft": true
+    "source": "f34a9f1d"
   },
   "qiodoqa0": {
     "message": "打开站点设置",
@@ -16367,8 +16361,7 @@
   },
   "rrjhl60x": {
     "message": "正在上传 {name}（{percent}，共 {size}）",
-    "source": "4d0d204f",
-    "draft": true
+    "source": "4d0d204f"
   },
   "rrlbne1r": {
     "message": "每个人自行选择主题和外观，并保存在各自的浏览器中。侧边栏底部的两个开关也可以更改它们。",
@@ -17944,8 +17937,7 @@
   },
   "tfu0sbaf": {
     "message": "{kind, select, section {移除“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。} other {移除“{name}”后，页面无法绘制。点击“撤销”可将页面恢复原样。你的其他更改都还在。}}",
-    "source": "4ad28d9d",
-    "draft": true
+    "source": "4ad28d9d"
   },
   "tfujmely": {
     "message": "立即推送",
@@ -18351,6 +18343,10 @@
     "message": "预览无法启动，因此只读取了站点的代码。",
     "source": "71ad2fbc"
   },
+  "tuc9p5lg": {
+    "message": "此处尚未设置，而且{place, select, server {服务器} other {这台电脑}}的 git 设置中缺少姓名或邮箱，因此版本会使用一个占位名称。",
+    "source": "a2a3b28a"
+  },
   "tumr4z2z": {
     "message": "无法获取搜索数据",
     "source": "7b126846"
@@ -18507,6 +18503,10 @@
     "message": "请选择起始模板。",
     "source": "b04ed282"
   },
+  "u0ivgf4x": {
+    "message": "{low}–{high}",
+    "source": "3e0c52fa"
+  },
   "u0ml2tfb": {
     "message": "它会从此列表中移除。它的文件夹和文件会原样保留，你随时可以重新添加。仅为此站点保存的密钥或作者信息将被清除。",
     "source": "8f9de12c"
@@ -18594,6 +18594,10 @@
   "u4fl511f": {
     "message": "这里的所有内容都与正式站点一致。你所做的更改会在这里等待，直到编辑者或所有者发布。",
     "source": "f88fb2c4"
+  },
+  "u4kbb32r": {
+    "message": "最多约 {amount}",
+    "source": "d54d15df"
   },
   "u4qo3jnr": {
     "message": "账号",
@@ -22245,8 +22249,7 @@
   },
   "y7w00obe": {
     "message": "{kind, select, section {{label} 操作} other {{label} 操作}}",
-    "source": "b8027776",
-    "draft": true
+    "source": "b8027776"
   },
   "y7xqg22w": {
     "message": "消息",
@@ -22498,8 +22501,7 @@
   },
   "yfym0glm": {
     "message": "{kind, select, section {已移动 {name}} other {已移动 {name}}}",
-    "source": "a0622cc0",
-    "draft": true
+    "source": "a0622cc0"
   },
   "yg1r7ydl": {
     "message": "这个邮箱地址不完整。格式应类似 name@example.com。",
@@ -22660,6 +22662,10 @@
   "ym962mfl": {
     "message": "保持所有人登录",
     "source": "f4ab3e14"
+  },
+  "ym9kqll8": {
+    "message": "{unit, select, image {每张图片 {amount}} megapixel {每百万像素 {amount}} second {每秒 {amount}} video {每个视频 {amount}} clip {每个片段 {amount}} tokens {每百万输出词元 {amount}} other {{amount}}}",
+    "source": "809f4ff4"
   },
   "ymicq8yd": {
     "message": "页面头部",
@@ -22860,6 +22866,10 @@
   "yv9deyfs": {
     "message": "手机",
     "source": "63dceb88"
+  },
+  "yva59wop": {
+    "message": "“{text}”",
+    "source": "ce4c1965"
   },
   "yvd1x7fd": {
     "message": "表单字段",

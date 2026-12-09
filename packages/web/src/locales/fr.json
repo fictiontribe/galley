@@ -1193,8 +1193,7 @@
   },
   "bbr57oob": {
     "message": "{kind, select, section {L’affichage s’est arrêté après le déplacement de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après le déplacement de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
-    "source": "1131eebc",
-    "draft": true
+    "source": "1131eebc"
   },
   "bbsh4yye": {
     "message": "Brouillon créé pour « {keyword} » : {path}. Vérifiez-le et publiez-le depuis Relecture.",
@@ -2454,8 +2453,7 @@
   },
   "cokvp7s9": {
     "message": "{input} en lecture · {output} en écriture",
-    "source": "7cdf9711",
-    "draft": true
+    "source": "7cdf9711"
   },
   "como4srh": {
     "message": "{state, select, done {terminée} running {en cours} stopped {arrêtée} other {en attente}}",
@@ -2839,8 +2837,7 @@
   },
   "d4nqzrfb": {
     "message": "{kind, select, section {Impossible de modifier « {name} »} other {Impossible de modifier « {name} »}}",
-    "source": "aa04087e",
-    "draft": true
+    "source": "aa04087e"
   },
   "d4qe7uic": {
     "message": "Un événement de page, pour votre propre code",
@@ -7488,8 +7485,7 @@
   },
   "i5czov44": {
     "message": "Les fichiers déplacés sont aussi mentionnés dans {paths}. {count, plural, =1 {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que {product} peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} one {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que {product} peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} other {Rien de ce qui sert à construire le site ne lit ces fichiers, d’après ce que {product} peut suivre : ils ne sont donc pas modifiés et ne gardent aucune copie. Si le build en lit un malgré tout, indiquez-le d’abord dans build.sources.}}",
-    "source": "9eba4048",
-    "draft": true
+    "source": "65c4df56"
   },
   "i5e1a0wu": {
     "message": "Aucune position ne correspond à ce filtre.",
@@ -7792,9 +7788,8 @@
     "source": "5937ac05"
   },
   "ifiqr8h3": {
-    "message": "{kind, select, section {Élément dupliqué : {name}} other {Élément dupliqué : {name}}}",
-    "source": "8bcce264",
-    "draft": true
+    "message": "{kind, select, section {Section dupliquée : {name}} other {Élément dupliqué : {name}}}",
+    "source": "8bcce264"
   },
   "ifj3gkwo": {
     "message": "Donnez une adresse publique à l’éditeur, ou envoyez plutôt le formulaire à un webhook ou à votre CRM.",
@@ -7990,8 +7985,7 @@
   },
   "imx2sems": {
     "message": "Avec la clé Cloudflare qui sert à mettre le site en ligne, {product} crée le bucket et active son adresse r2.dev pour les essais. La clé doit avoir l’autorisation Account › Workers R2 Storage › Edit. Vous créez quand même la clé de ses fichiers (étape 3).",
-    "source": "ffb9a66b",
-    "draft": true
+    "source": "0bb71a07"
   },
   "imy77zhz": {
     "message": "{reason} Vos modifications sont conservées ici.",
@@ -11555,8 +11549,7 @@
   },
   "mk28988d": {
     "message": "L’adresse {url} remplacera l’ancienne en {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}. {product} vérifie d’abord que la nouvelle adresse sert bien les fichiers du bucket ; rien ne change si ce n’est pas le cas.",
-    "source": "eef8962c",
-    "draft": true
+    "source": "2ab8050c"
   },
   "mk5fn024": {
     "message": "Impossible de modifier le thème par défaut",
@@ -11625,6 +11618,10 @@
   "mmw5jx0f": {
     "message": "Détails techniques",
     "source": "890ab358"
+  },
+  "mn2edw46": {
+    "message": "environ {amount}",
+    "source": "3e7851c0"
   },
   "mn904ytk": {
     "message": "Dossier dans le dépôt",
@@ -11931,9 +11928,8 @@
     "source": "bb19580e"
   },
   "mxiul93e": {
-    "message": "{kind, select, section {Élément retiré : {name}} other {Élément retiré : {name}}}",
-    "source": "2a53bb81",
-    "draft": true
+    "message": "{kind, select, section {Section retirée : {name}} other {Élément retiré : {name}}}",
+    "source": "2a53bb81"
   },
   "mxki2pvq": {
     "message": "Texte indicatif",
@@ -12057,8 +12053,7 @@
   },
   "n2v3udsv": {
     "message": "Connexion établie avant que {product} ne marque les images comme appartenant à ce site : seules les images déjà connues sont affichées. Connectez-le de nouveau (« Modifier les paramètres », puis « Vérifier et connecter ») pour marquer les nouvelles et les afficher.",
-    "source": "8699049d",
-    "draft": true
+    "source": "ebc8d95a"
   },
   "n2xlyx4i": {
     "message": "Étapes",
@@ -12366,8 +12361,7 @@
   },
   "nfn5ygyf": {
     "message": "{area} de la page",
-    "source": "92b36523",
-    "draft": true
+    "source": "92b36523"
   },
   "nfzylog3": {
     "message": "Boîte de réception",
@@ -12407,8 +12401,7 @@
   },
   "nhw11ywz": {
     "message": "{kind, select, section {Plus d’options pour {label}} other {Plus d’options pour {label}}}",
-    "source": "5b6c7ef9",
-    "draft": true
+    "source": "5b6c7ef9"
   },
   "ni2oxhmj": {
     "message": "Ajoutez une page",
@@ -12545,6 +12538,10 @@
   "np5zlo85": {
     "message": "Le dossier du site a été déplacé ou renommé. Rien n’a été supprimé.",
     "source": "3ec53dfc"
+  },
+  "np6c2ldx": {
+    "message": "{path} ({reason})",
+    "source": "2eb56c1d"
   },
   "np7xbx6l": {
     "message": "Un rôle personnalisé donne l’accès d’un rédacteur ou d’un contributeur, et n’affiche que les écrans que vous choisissez.",
@@ -13024,8 +13021,7 @@
   },
   "o7lq7r3w": {
     "message": "{kind, select, section {L’affichage s’est arrêté après la duplication de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après la duplication de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
-    "source": "7315a035",
-    "draft": true
+    "source": "7315a035"
   },
   "o7zu7ic1": {
     "message": "Démarrage…",
@@ -13749,8 +13745,7 @@
   },
   "p0b7euic": {
     "message": "Il est supprimé définitivement du bucket : rien ne peut le récupérer, et il est impossible de l’abandonner dans Relecture. {product} vérifie d’abord qu’aucune page ne l’utilise, publiée ou non.",
-    "source": "48ac9f98",
-    "draft": true
+    "source": "816bc1cd"
   },
   "p0h20ffh": {
     "message": "Voir ce qui change…",
@@ -15186,8 +15181,7 @@
   },
   "qick2mcx": {
     "message": "Ajout de {size}… {percent}",
-    "source": "f34a9f1d",
-    "draft": true
+    "source": "f34a9f1d"
   },
   "qiodoqa0": {
     "message": "Ouvrir les paramètres du site",
@@ -16367,8 +16361,7 @@
   },
   "rrjhl60x": {
     "message": "Téléversement du fichier {name} : {percent} de {size}",
-    "source": "4d0d204f",
-    "draft": true
+    "source": "4d0d204f"
   },
   "rrlbne1r": {
     "message": "Chaque personne choisit son thème et son apparence, conservés dans son navigateur. Les deux boutons en bas de la barre latérale les modifient aussi.",
@@ -17944,8 +17937,7 @@
   },
   "tfu0sbaf": {
     "message": "{kind, select, section {L’affichage s’est arrêté après le retrait de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après le retrait de « {name} ». « Annuler » remet la page dans son état précédent. Vos autres modifications ne sont pas perdues.}}",
-    "source": "4ad28d9d",
-    "draft": true
+    "source": "4ad28d9d"
   },
   "tfujmely": {
     "message": "Envoyer maintenant",
@@ -18351,6 +18343,10 @@
     "message": "L’aperçu n’a pas pu démarrer : seul le code du site a été analysé.",
     "source": "71ad2fbc"
   },
+  "tuc9p5lg": {
+    "message": "Rien n’est encore défini ici, et il manque le nom, l’adresse e-mail ou les deux dans les paramètres git {place, select, server {du serveur} other {de cet ordinateur}}, donc les versions sont enregistrées sous un nom générique.",
+    "source": "a2a3b28a"
+  },
   "tumr4z2z": {
     "message": "Impossible de récupérer les données de référencement",
     "source": "7b126846"
@@ -18507,6 +18503,10 @@
     "message": "Choisissez un modèle de site.",
     "source": "b04ed282"
   },
+  "u0ivgf4x": {
+    "message": "{low}–{high}",
+    "source": "3e0c52fa"
+  },
   "u0ml2tfb": {
     "message": "Il quitte cette liste. Son dossier et ses fichiers restent exactement où ils sont, et vous pouvez l’ajouter de nouveau à tout moment. Les clés ou l’auteur propres à ce site sont oubliés.",
     "source": "8f9de12c"
@@ -18594,6 +18594,10 @@
   "u4fl511f": {
     "message": "Tout ici correspond déjà au site en ligne. Vos modifications attendent ici jusqu’à ce qu’un rédacteur ou un propriétaire publie.",
     "source": "f88fb2c4"
+  },
+  "u4kbb32r": {
+    "message": "jusqu’à environ {amount}",
+    "source": "d54d15df"
   },
   "u4qo3jnr": {
     "message": "Votre compte",
@@ -22245,8 +22249,7 @@
   },
   "y7w00obe": {
     "message": "{kind, select, section {Options pour {label}} other {Options pour {label}}}",
-    "source": "b8027776",
-    "draft": true
+    "source": "b8027776"
   },
   "y7xqg22w": {
     "message": "Message",
@@ -22497,9 +22500,8 @@
     "source": "7a9b13ca"
   },
   "yfym0glm": {
-    "message": "{kind, select, section {Élément déplacé : {name}} other {Élément déplacé : {name}}}",
-    "source": "a0622cc0",
-    "draft": true
+    "message": "{kind, select, section {Section déplacée : {name}} other {Élément déplacé : {name}}}",
+    "source": "a0622cc0"
   },
   "yg1r7ydl": {
     "message": "Il manque quelque chose à cette adresse e-mail. Elle doit ressembler à name@example.com.",
@@ -22660,6 +22662,10 @@
   "ym962mfl": {
     "message": "Ne déconnecter personne",
     "source": "f4ab3e14"
+  },
+  "ym9kqll8": {
+    "message": "{unit, select, image {{amount} par image} megapixel {{amount} par mégapixel} second {{amount} par seconde} video {{amount} par vidéo} clip {{amount} par clip} tokens {{amount} par million de jetons en sortie} other {{amount}}}",
+    "source": "809f4ff4"
   },
   "ymicq8yd": {
     "message": "Dans l’en-tête de la page",
@@ -22860,6 +22866,10 @@
   "yv9deyfs": {
     "message": "Téléphone",
     "source": "63dceb88"
+  },
+  "yva59wop": {
+    "message": "« {text} »",
+    "source": "ce4c1965"
   },
   "yvd1x7fd": {
     "message": "Votre champ",
