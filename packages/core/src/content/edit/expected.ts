@@ -19,7 +19,8 @@ export function refuse(reason: Said): { ok: false; reason: Said } {
 
 /**
  * The field a path ends in, as a refusal names it: `place` is "field" with its
- * label, or "list" when the path names no field (a list item of a list file).
+ * label, or "list" when the path names no field (an item of a list file, by
+ * position, or the file's list itself).
  */
 function describe(path: FieldPath): { place: "field" | "list"; field: string } {
   const named = [...path].reverse().find((segment) => typeof segment === "string");
@@ -33,6 +34,8 @@ export const FILE_IS_A_LIST = (key: string): Said => say({ id: "tkjm9fa0", defau
 export const NOT_A_SET_OF_FIELDS = say({ id: "nj8ttjby", defaultMessage: "This file does not hold a set of fields, so its fields can't be edited one by one." });
 // i18n: An edit was refused because it named no field.
 export const SAY_WHICH_FIELD = say({ id: "ercfny6n", defaultMessage: "Say which field to change." });
+// i18n: An edit was refused: it adds a list item to a file that isn't a list.
+const FILE_NOT_A_LIST = say({ id: "h22wrtke", defaultMessage: "This file is not a list." });
 
 function noItem(path: FieldPath, number: number): Said {
   // i18n: An edit was refused: the list has no item at that place. {number} is the item's place, from 1; {field} is the list's label (place "list": the path named no field).
@@ -62,8 +65,8 @@ function containerFor(
     let next = child(current, segment);
 
     if (next === undefined || next === null) {
-      // i18n: An edit was refused: the field it changes isn't there. {field} is the field's label; with place "list", the path named no field.
-      if (!create) return refuse(say({ id: "rqm40lo7", defaultMessage: "{place, select, list {this list does not exist.} other {“{field}” does not exist.}}" }, describe(path.slice(0, i + 1))));
+      // i18n: An edit was refused: the field it changes isn't there. {field} is the field's label; place "list": the path named no field, only an item of a list file by its position.
+      if (!create) return refuse(say({ id: "rqm40lo7", defaultMessage: "{place, select, list {That item does not exist.} other {“{field}” does not exist.}}" }, describe(path.slice(0, i + 1))));
       if (Array.isArray(current)) {
         // i18n: An edit was refused: the list item it changes isn't there. {number} is the item's place in the list, from 1; {field} is the list's label (place "list": the path named no field).
         const reason = say({ id: "iahbe4nq", defaultMessage: "{place, select, list {Item {number} of this list does not exist.} other {Item {number} of “{field}” does not exist.}}" }, { ...describe(path.slice(0, i)), number: Number(segment) + 1 });
@@ -71,8 +74,8 @@ function containerFor(
         return { ok: false, reason };
       }
       if (typeof nextSegment === "number") {
-        // i18n: An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place "list": the path named no field).
-        return refuse(say({ id: "aa6luohd", defaultMessage: "{place, select, list {this list is not a list yet.} other {“{field}” is not a list yet.}}" }, describe(path.slice(0, i + 1))));
+        // i18n: An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place "list": the path named no field, only an item of a list file by its position).
+        return refuse(say({ id: "aa6luohd", defaultMessage: "{place, select, list {That item is not a list yet.} other {“{field}” is not a list yet.}}" }, describe(path.slice(0, i + 1))));
       }
       next = {};
       (current as JsonObject)[String(segment)] = next;
@@ -81,12 +84,13 @@ function containerFor(
       const outer = describe(path.slice(0, i + 1));
       const inner = describe([nextSegment]);
       /* i18n: An edit was refused: it changes something inside a field that holds one value, not fields or a list. {field} is that
-         field's label, {child} the label of what the edit names inside it; with place or innerPlace "list", the path named no field there. */
+         field's label, {child} the label of what the edit names inside it. place "list": the path named no field there, only an item of a
+         list file by its position; innerPlace "list": the edit names an item inside it by its position, as if it were a list. */
       const reason = say(
         {
           id: "gnyq797z",
           defaultMessage:
-            "{place, select, list {{innerPlace, select, list {this list holds a single value, so it has no this list inside it.} other {this list holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, so it has no this list inside it.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
+            "{place, select, list {{innerPlace, select, list {That item holds a single value, not a list.} other {That item holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, not a list.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
         },
         { ...outer, innerPlace: inner.place, child: inner.field }
       );
@@ -96,8 +100,8 @@ function containerFor(
     current = next;
   }
   if (!Array.isArray(current) && !isObject(current)) {
-    // i18n: An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place "list": the path named no field).
-    return refuse(say({ id: "lxl0cbof", defaultMessage: "{place, select, list {this list cannot be set here.} other {“{field}” cannot be set here.}}" }, describe(path)));
+    // i18n: An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place "list": the path named no field, only an item of a list file by its position).
+    return refuse(say({ id: "lxl0cbof", defaultMessage: "{place, select, list {That item cannot be set here.} other {“{field}” cannot be set here.}}" }, describe(path)));
   }
   return { ok: true, container: current };
 }
@@ -109,9 +113,10 @@ function listAt(root: JsonValue, path: FieldPath): { ok: true; list: JsonValue[]
     current = current === undefined || current === null ? undefined : child(current, segment);
   }
   if (current === undefined || current === null) return { ok: true, list: undefined };
-  // i18n: An edit to a list was refused because the field isn't a list. {field} is the field's label (place "list": the path named no field).
-  if (!Array.isArray(current)) return refuse(say({ id: "zu9z9soo", defaultMessage: "{place, select, list {this list is not a list.} other {“{field}” is not a list.}}" }, describe(path)));
-  return { ok: true, list: current };
+  if (Array.isArray(current)) return { ok: true, list: current };
+  if (path.length === 0) return refuse(FILE_NOT_A_LIST);
+  // i18n: An edit to a list was refused because the field isn't a list. {field} is the field's label (place "list": the path named no field, only an item of a list file by its position).
+  return refuse(say({ id: "zu9z9soo", defaultMessage: "{place, select, list {That item is not a list.} other {“{field}” is not a list.}}" }, describe(path)));
 }
 
 export function expectedAfter(before: JsonValue, op: DataOp): Expected {
@@ -170,8 +175,7 @@ export function expectedAfter(before: JsonValue, op: DataOp): Expected {
         return { ok: false, reason };
       }
       if (!found.list) {
-        // i18n: An edit was refused: it adds a list item to a file that isn't a list.
-        if (op.path.length === 0) return refuse(say({ id: "h22wrtke", defaultMessage: "This file is not a list." }));
+        if (op.path.length === 0) return refuse(FILE_NOT_A_LIST);
         return expectedAfter(before, { op: "set", path: op.path, value: [op.value] });
       }
       found.list.splice(op.index, 0, op.value);
@@ -185,8 +189,8 @@ export function expectedAfter(before: JsonValue, op: DataOp): Expected {
       const inRange = (n: number) => Number.isInteger(n) && n >= 0 && n < list.length;
 
       if (!inRange(op.from) || !inRange(op.to)) {
-        // i18n: An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place "list": the path named no field); {count} how many items it has.
-        const reason = say({ id: "cobjuz33", defaultMessage: "{place, select, list {this list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}" }, { ...describe(op.path), count: list.length });
+        // i18n: An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place "list": the path named no field, so the list is the file's own or an item of it); {count} how many items it has.
+        const reason = say({ id: "cobjuz33", defaultMessage: "{place, select, list {The list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}" }, { ...describe(op.path), count: list.length });
 
         return { ok: false, reason };
       }

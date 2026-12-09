@@ -255,8 +255,8 @@
     ]
   },
   "aa6luohd": {
-    "message": "{place, select, list {this list is not a list yet.} other {“{field}” is not a list yet.}}",
-    "description": "An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item is not a list yet.} other {“{field}” is not a list yet.}}",
+    "description": "An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -2336,8 +2336,8 @@
     ]
   },
   "cobjuz33": {
-    "message": "{place, select, list {this list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}",
-    "description": "An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place \"list\": the path named no field); {count} how many items it has.",
+    "message": "{place, select, list {The list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}",
+    "description": "An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place \"list\": the path named no field, so the list is the file's own or an item of it); {count} how many items it has.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -5732,8 +5732,8 @@
     ]
   },
   "gnyq797z": {
-    "message": "{place, select, list {{innerPlace, select, list {this list holds a single value, so it has no this list inside it.} other {this list holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, so it has no this list inside it.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
-    "description": "An edit was refused: it changes something inside a field that holds one value, not fields or a list. {field} is that field's label, {child} the label of what the edit names inside it; with place or innerPlace \"list\", the path named no field there.",
+    "message": "{place, select, list {{innerPlace, select, list {That item holds a single value, not a list.} other {That item holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, not a list.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
+    "description": "An edit was refused: it changes something inside a field that holds one value, not fields or a list. {field} is that field's label, {child} the label of what the edit names inside it. place \"list\": the path named no field there, only an item of a list file by its position; innerPlace \"list\": the edit names an item inside it by its position, as if it were a list.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -9835,8 +9835,8 @@
     ]
   },
   "lxl0cbof": {
-    "message": "{place, select, list {this list cannot be set here.} other {“{field}” cannot be set here.}}",
-    "description": "An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item cannot be set here.} other {“{field}” cannot be set here.}}",
+    "description": "An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -14696,8 +14696,8 @@
     ]
   },
   "rqm40lo7": {
-    "message": "{place, select, list {this list does not exist.} other {“{field}” does not exist.}}",
-    "description": "An edit was refused: the field it changes isn't there. {field} is the field's label; with place \"list\", the path named no field.",
+    "message": "{place, select, list {That item does not exist.} other {“{field}” does not exist.}}",
+    "description": "An edit was refused: the field it changes isn't there. {field} is the field's label; place \"list\": the path named no field, only an item of a list file by its position.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -20665,8 +20665,8 @@
     ]
   },
   "zu9z9soo": {
-    "message": "{place, select, list {this list is not a list.} other {“{field}” is not a list.}}",
-    "description": "An edit to a list was refused because the field isn't a list. {field} is the field's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item is not a list.} other {“{field}” is not a list.}}",
+    "description": "An edit to a list was refused because the field isn't a list. {field} is the field's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]
