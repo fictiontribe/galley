@@ -19,20 +19,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { GalleyError } from "../errors";
 import { isAppLanguage, type AppLanguage } from "../app-language";
-import type { AccountRole } from "./accounts";
-import {
-  MAX_COLLECTION_IDS,
-  MAX_CUSTOM_ROLES,
-  MAX_SAVED_SIDEBAR_MODES,
-  ROLE_DESCRIPTION_MAX,
-  ROLE_NAME_MAX,
-  SAVED_MODE_NAME_MAX,
-  SIDEBAR_ITEM_IDS,
-  SIDEBAR_PRESET_IDS,
-  type CustomRole,
-  type RoleSidebarPolicy,
-  type UserSidebarPreference,
-} from "./roles";
+import { CUSTOM_ROLE_BASES, CUSTOM_ROLE_LIMITS, SCREEN_ID, readSidebarPreference, type AccountRole, type CustomRole, type SidebarPreference } from "./accounts";
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
@@ -85,16 +72,12 @@ export interface StoredAccount {
   identity?: { issuer: string; subject: string };
   /** The provider's time (ms) of this subject's last back-channel logout: a sign-in whose ID token is from before it is refused. */
   providerLogoutAt?: number;
-  /** Assigned custom role id from `install.customRoles`, if any. */
-  customRoleId?: string | null;
-  /** Optional custom role display name override (e.g. pushed from Galley Cloud). */
-  customRoleName?: string | null;
-  /** Optional direct sidebar policy override (e.g. pushed from Galley Cloud). */
-  sidebarPolicy?: RoleSidebarPolicy | null;
-  /** Per-user saved sidebar order, hidden items, active mode, and saved custom modes. */
-  sidebarPreference?: UserSidebarPreference | null;
   /** The language they chose for the editor's own screens. Absent: none chosen, the app follows the browser. */
   language?: AppLanguage;
+  /** Their custom role's id. It counts only while its base is `role` (accounts.ts `customRoleOf`). */
+  customRoleId?: string;
+  /** How they arranged their own sidebar. Absent: the default. */
+  sidebar?: SidebarPreference;
 }
 
 /** A removed account that signed in through the provider: that subject's next sign-in is refused, not made into an account again. */
@@ -124,12 +107,8 @@ export interface StoredLink {
   email: string;
   /** Invitations: the role the new account gets. */
   role: AccountRole | null;
-  /** Invitations: optional custom role id assigned to the new account. */
-  customRoleId?: string | null;
-  /** Invitations: optional custom role display name override. */
-  customRoleName?: string | null;
-  /** Invitations: optional direct sidebar policy override. */
-  sidebarPolicy?: RoleSidebarPolicy | null;
+  /** Invitations: the custom role the new account gets, while it is there and its base is `role`. */
+  customRoleId?: string;
   /** New-password links: whose password it sets. */
   accountId: string | null;
   /** The account that made it; null: nobody in the app ("forgot my password", or `serve --reset-password`). */
@@ -171,14 +150,14 @@ export interface InstallStateFile {
   lastBackupAt: string | null;
   /** Starting values (environment, install file) already applied once: never applied again, so a person's later change sticks. */
   seeded: string[];
+  /** The custom roles owners made, in the order they were made. */
+  customRoles: CustomRole[];
   /** Removed accounts that signed in through the identity provider (StoredTombstone). */
   tombstones: StoredTombstone[];
   /** Recent back-channel logouts for subjects with no account here (StoredProviderLogout). */
   providerLogouts: StoredProviderLogout[];
   /** When the install first started with passwords off (ms): a session from before it, other than the provider's, is never read again. */
   oidcOnlySince: number | null;
-  /** Custom roles defined on this install (optional in older state files; normalized to `[]`). */
-  customRoles?: CustomRole[];
 }
 
 const SiteRecordSchema = z.object({
@@ -223,41 +202,6 @@ const SPENT_CODES_KEPT = 50;
 
 const ROLE = z.enum(["owner", "editor", "contributor"]);
 const ID = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
-const SidebarItemSchema = z.enum(SIDEBAR_ITEM_IDS);
-const SidebarPresetOrCustomSchema = z.enum([...SIDEBAR_PRESET_IDS, "custom"]);
-const RoleSidebarPolicySchema = z.object({
-  preset: SidebarPresetOrCustomSchema,
-  allowedItems: z.array(SidebarItemSchema).min(1).max(SIDEBAR_ITEM_IDS.length),
-  defaultOrder: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length).optional(),
-  defaultHidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length).optional(),
-  allowedCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).nullable().optional(),
-  allowCustomizeSidebar: z.boolean(),
-});
-const CustomRoleSchema = z.object({
-  id: ID,
-  name: z.string().min(1).max(ROLE_NAME_MAX),
-  description: z.string().max(ROLE_DESCRIPTION_MAX),
-  baseRole: ROLE,
-  sidebar: RoleSidebarPolicySchema,
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
-const CustomSidebarModeSchema = z.object({
-  id: z.string().min(1).max(64),
-  name: z.string().min(1).max(SAVED_MODE_NAME_MAX),
-  order: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
-  hidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
-  collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-  hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-});
-const UserSidebarPreferenceSchema = z.object({
-  mode: z.string().min(1).max(64),
-  order: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
-  hidden: z.array(SidebarItemSchema).max(SIDEBAR_ITEM_IDS.length),
-  collectionOrder: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-  hiddenCollections: z.array(z.string().max(200)).max(MAX_COLLECTION_IDS).optional(),
-  savedModes: z.array(CustomSidebarModeSchema).max(MAX_SAVED_SIDEBAR_MODES).optional(),
-});
 const AccountSchema = z.object({
   id: ID,
   name: z.string().max(200),
@@ -272,25 +216,27 @@ const AccountSchema = z.object({
   sessionsValidAfter: z.number(),
   identity: z.object({ issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255) }).optional(),
   providerLogoutAt: z.number().optional(),
-  customRoleId: ID.nullable().optional(),
-  customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
-  sidebarPolicy: RoleSidebarPolicySchema.nullable().optional(),
-  sidebarPreference: UserSidebarPreferenceSchema.nullable().optional(),
   // One that isn't a language the app has (a hand edit, or one since dropped) reads as none: never a reason not to start.
   language: z.custom<AppLanguage>(isAppLanguage).optional().catch(undefined),
+  // Never a reason not to start either: an id that doesn't read is no custom role, and a sidebar is read as far as it holds.
+  customRoleId: ID.optional().catch(undefined),
+  sidebar: z
+    .unknown()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : readSidebarPreference(value))),
 });
+// Counted in UTF-16 units, generously: a name of CUSTOM_ROLE_LIMITS.name characters always fits, so every name accepted is read back.
+const CustomRoleSchema = z.object({ id: ID, name: z.string().min(1).max(400), base: z.enum(CUSTOM_ROLE_BASES), screens: z.array(z.string().regex(SCREEN_ID)).max(CUSTOM_ROLE_LIMITS.screens) });
 const LinkSchema = z.object({
   id: ID,
   kind: z.enum(["invitation", "password"]),
   codeSha256: z.string().regex(/^[0-9a-f]{64}$/),
   email: z.string().max(320),
   role: ROLE.nullable(),
-  customRoleId: ID.nullable().optional(),
-  customRoleName: z.string().max(ROLE_NAME_MAX).nullable().optional(),
-  sidebarPolicy: RoleSidebarPolicySchema.nullable().optional(),
   accountId: ID.nullable(),
   createdBy: ID.nullable(),
   madeBy: z.literal("server").optional(),
+  customRoleId: ID.optional().catch(undefined),
   createdByName: z.string().max(200),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -310,12 +256,17 @@ const StateSchema = z.object({
   pendingLiveUrl: z.string().nullable().catch(null),
   lastBackupAt: z.string().nullable(),
   seeded: z.array(z.string()).catch([]),
+  // A custom role that doesn't read (a hand edit, or a base this version doesn't allow) is dropped: its people keep their role.
+  customRoles: z
+    .array(z.unknown())
+    .optional()
+    .catch(undefined)
+    .transform((roles) => (roles ?? []).flatMap((role) => CustomRoleSchema.safeParse(role).data ?? []).slice(0, CUSTOM_ROLE_LIMITS.roles)),
   tombstones: z
     .array(z.object({ id: ID, issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255), removedAt: z.string(), removedBy: ID.nullable() }))
     .max(TOMBSTONES_KEPT),
   providerLogouts: z.array(z.object({ issuer: z.string().min(1).max(2048), subject: z.string().min(1).max(255), at: z.number() })).max(PROVIDER_LOGOUTS_KEPT),
   oidcOnlySince: z.number().nullable(),
-  customRoles: z.array(CustomRoleSchema).max(MAX_CUSTOM_ROLES).optional().default([]),
 });
 
 function folderOf(home: string, site: InstallSiteRecord | null): string {
@@ -394,6 +345,8 @@ export interface InstallStore {
   hasOwner(): boolean;
   /** One account as it is kept (a copy), without copying the whole state: read on every request and every event a person is sent. */
   account(id: string): StoredAccount | null;
+  /** The custom roles (a copy), without copying the whole state: read with every GET /api/meta. */
+  customRoles(): CustomRole[];
 
   /** Whether `code` is the live setup code. Never true once an owner exists. */
   setupCodeMatches(code: string): boolean;
@@ -684,6 +637,7 @@ export async function openInstallState(home: string, options: OpenInstallStateOp
 
       return found ? { ...found } : null;
     },
+    customRoles: () => structuredClone(state.customRoles),
 
     setupCodeSpent(code) {
       const sha = "plain" in code ? sha256Hex(code.plain) : code.sha256.toLowerCase();

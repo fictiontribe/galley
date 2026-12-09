@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { UserSidebarPreference } from "@galley/core/install/accounts";
 import type { MetaInfo } from "@galley/core/types";
 import { api } from "../api";
 import { hostedInstall, isHostedInstall } from "../hosted";
@@ -9,7 +8,6 @@ interface MetaStore {
   status: "loading" | "ready" | "error";
   error: unknown;
   load: () => Promise<MetaInfo | null>;
-  setSidebarPreference: (preference: UserSidebarPreference) => void;
 }
 
 /** Product info and the white-label brand, from GET /api/meta. Loaded once at boot. */
@@ -26,20 +24,6 @@ export const useMeta = create<MetaStore>((set) => ({
       set({ status: "error", error });
       return null;
     }
-  },
-  setSidebarPreference(preference) {
-    set((state) => {
-      if (!state.meta?.account) return state;
-      return {
-        meta: {
-          ...state.meta,
-          account: {
-            ...state.meta.account,
-            sidebarPreference: preference,
-          },
-        },
-      };
-    });
   },
 }));
 

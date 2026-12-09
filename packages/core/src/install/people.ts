@@ -18,29 +18,28 @@ import type { AppLanguage } from "../app-language";
 import { GalleyError } from "../errors";
 import {
   ACCOUNT_ROLES,
+  CUSTOM_ROLE_BASES,
+  CUSTOM_ROLE_LIMITS,
+  customRoleOf,
   INVITATION_DAYS,
-  MAX_CUSTOM_ROLES,
-  normalizeSidebarPolicy,
-  normalizeUserSidebarPreference,
   PASSWORD_LINK_MINUTES,
+  readSidebarPreference,
   ROLE_ACCESS,
-  ROLE_DESCRIPTION_MAX,
-  ROLE_NAME_MAX,
   ROLE_NAMES,
+  SCREEN_ID,
+  UNSAFE_NAME,
   type Account,
   type AccountRole,
   type AccountSession,
   type CustomRole,
-  type CustomRoleInput,
-  type CustomRolePatch,
+  type CustomRoleBase,
   type Invitation,
   type LinkPreview,
   type OperatorAccount,
   type PeopleAccount,
-  type RoleSidebarPolicy,
-  type UserSidebarPreference,
+  type SidebarPreference,
 } from "./accounts";
-import { nameKey, tidyName } from "./names";
+import { lookalikeKey, nameKey, tidyName } from "./names";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 import { hasOwner, otherIssuer, PROVIDER_LOGOUT_KEPT_MS, PROVIDER_LOGOUTS_KEPT, sha256Hex, signsInWithPassword, spendSetupCode, TOMBSTONES_KEPT, type InstallStateFile, type InstallStore, type StoredAccount, type StoredLink, type StoredTombstone } from "./state";
 
@@ -55,6 +54,10 @@ export const WRONG_CURRENT_PASSWORD = "That isn't your current password.";
 export const OWN_EMAIL_REFUSAL = "Only an owner can change the e-mail you sign in with. Ask an owner of this editor to change it for you.";
 /** The server's access token asked to change an account in any way but switching it off. */
 export const TOKEN_ONLY_SWITCHES_OFF = 'With the server\'s access token, an account can only be switched off ({ "disabled": true }). Switching someone on, a role and an e-mail are an owner\'s, in People.';
+/** A custom role asked for by id isn't there: another owner deleted it, or it never was. */
+export const CUSTOM_ROLE_GONE = "That role isn't on this editor any more. Reload the list.";
+/** A custom role for someone who signs in through the identity provider would change the role it gives them. */
+export const PROVIDER_GIVES_ROLE = "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there.";
 /** The server's access token asked to delete an account that is still switched on. */
 export const TOKEN_DELETES_ONLY_SWITCHED_OFF = "With the server's access token, only an account that is switched off can be deleted. Switch it off first.";
 /** Taking the provider off an account (from a recovery session), or binding another subject in its place (`galley accounts link --replace`), when the list of removed ones is full: the subject it was linked to has nowhere to go. */
@@ -127,8 +130,8 @@ export type ProviderSignInResult =
 export const ACCOUNTS_KEPT = 10_000;
 
 export interface PeopleService {
-  /** Everyone (with their subject, for those who sign in through the provider) and the open invitations (newest first). */
-  list(): { accounts: PeopleAccount[]; invitations: Invitation[] };
+  /** Everyone (with their subject, for those who sign in through the provider), the open invitations (newest first) and the custom roles. */
+  list(): { accounts: PeopleAccount[]; invitations: Invitation[]; roles: CustomRole[] };
   get(id: string): Account | null;
   /** The signed-in person as GET /api/meta tells the app: their account and what their role may do. */
   session(id: string): AccountSession | null;
@@ -230,10 +233,8 @@ export interface PeopleService {
   /** A starting value (GALLEY_OWNER_NAME / GALLEY_OWNER_EMAIL): fills in what the owner is missing. False when nothing was missing or the e-mail is taken. */
   completeOwner(input: { name?: string; email?: string }): Promise<boolean>;
 
-  invite(
-    byId: string,
-    input: { email: string; role: AccountRole; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null }
-  ): Promise<{ invitation: Invitation; link: MadeLink }>;
+  /** With a custom role, the invitation gives its base as the role, and the custom role while it is there when the invitation is used. */
+  invite(byId: string, input: { email: string; role: AccountRole } | { email: string; customRoleId: string }): Promise<{ invitation: Invitation; link: MadeLink }>;
   /** Takes an invitation back; its link stops working. Returns what it was. */
   cancelInvitation(byId: string, invitationId: string): Promise<Invitation>;
   /** Writes down whether a link's e-mail went out. */
@@ -241,31 +242,17 @@ export interface PeopleService {
   /**
    * Changes someone's role or e-mail, or switches them off or on. Switching
    * off ends their sessions and their open links at once; a new e-mail ends
-   * their open links (each was made for the old one).
+   * their open links (each was made for the old one). A role change, custom
+   * or not, ends no session: the next request reads the new role.
+   *
+   * `customRoleId` gives a custom role, and its base becomes their role;
+   * null takes it off (with `role`, that role and no custom role). A `role`
+   * on its own is a built-in role and takes any custom role off. Someone who
+   * signs in through the identity provider keeps the role it gives: only a
+   * custom role with that base. `byId` null: the server's access token,
+   * which may only switch an account off.
    */
-  /** `byId` null: the server's access token, which may only switch an account off. */
-  change(
-    byId: string | null,
-    accountId: string,
-    input: {
-      role?: AccountRole;
-      disabled?: boolean;
-      email?: string;
-      customRoleId?: string | null;
-      customRoleName?: string | null;
-      sidebarPolicy?: RoleSidebarPolicy | null;
-    }
-  ): Promise<{ before: Account; after: Account }>;
-  /** Lists all custom roles configured on this install. */
-  listRoles(): CustomRole[];
-  /** Creates a new custom role (owner / manage only). */
-  createRole(byId: string | null, input: CustomRoleInput): Promise<CustomRole>;
-  /** Updates a custom role and keeps assigned accounts' base roles synced (preserving the last-owner invariant). */
-  updateRole(byId: string | null, roleId: string, patch: CustomRolePatch): Promise<CustomRole>;
-  /** Deletes a custom role, reverting assigned accounts to their built-in base role. */
-  deleteRole(byId: string | null, roleId: string): Promise<void>;
-  /** Saves a user's own sidebar layout preference (order, hidden items, active mode, saved custom modes). */
-  setSidebarPreference(accountId: string, pref: UserSidebarPreference): Promise<UserSidebarPreference>;
+  change(byId: string | null, accountId: string, input: { role?: AccountRole; customRoleId?: string | null; disabled?: boolean; email?: string }): Promise<{ before: Account; after: Account }>;
   /** Removes someone: their sessions and open links end at once. */
   /**
    * Deletes an account. One that signs in through the identity provider is
@@ -299,18 +286,27 @@ export interface PeopleService {
   /** Changes a person's own password. False: `current` isn't their password. Their other sessions end. */
   changePassword(accountId: string, current: string, next: string): Promise<boolean>;
   /**
-   * A person's own name, e-mail and language. A different e-mail needs their
+   * A person's own name, e-mail, language and sidebar. A different e-mail needs their
    * current password, and is theirs to change only as an owner or while their
    * account has none yet; everyone else's is changed by an owner (`change`).
-   * A null language clears the choice.
+   * A null language or sidebar clears it.
    */
-  updateProfile(accountId: string, input: { name?: string; email?: string; password?: string; language?: AppLanguage | null }): Promise<Account>;
+  updateProfile(accountId: string, input: { name?: string; email?: string; password?: string; language?: AppLanguage | null; sidebar?: SidebarPreference | null }): Promise<Account>;
   /** Signs one person out of every browser. */
   signOut(accountId: string): Promise<void>;
   /** Signs everyone out of every browser: the install's own "sign out everywhere", and each person's, so whatever is bound to a person's session (an open event stream) ends too. */
   signOutEveryone(): Promise<void>;
   /** The operator's way back in (`serve --reset-password`): a new-password link for the only owner, or the owner with this e-mail. Null: there is no owner yet. */
   rescue(target?: string | RescueTarget): Promise<{ account: Account; link: MadeLink } | null>;
+
+  /** The custom roles owners made here, in the order they were made. */
+  roles(): CustomRole[];
+  /** A custom role: a name nobody's role here has, an Editor's or a Contributor's rights, and the screens it shows. */
+  createRole(input: { name: string; base: CustomRoleBase; screens: string[] }): Promise<CustomRole>;
+  /** A custom role's name or screens. Its base never changes, so nobody's role, session or invitation does. */
+  changeRole(roleId: string, input: { name?: string; screens?: string[] }): Promise<{ before: CustomRole; after: CustomRole }>;
+  /** Deletes a custom role and takes it off everyone and every open invitation in the same write. They keep its base as their role, and their sessions. */
+  removeRole(roleId: string): Promise<{ role: CustomRole; people: number }>;
 }
 
 export interface PeopleOptions {
@@ -345,11 +341,7 @@ function operatorAccount(stored: StoredAccount, issuer: string): OperatorAccount
   return { id: stored.id, role: stored.role, disabled: stored.disabled, subject: stored.identity?.issuer === issuer ? stored.identity.subject : null };
 }
 
-export function publicAccount(stored: StoredAccount, customRoles?: CustomRole[]): Account {
-  const resolvedRole = stored.customRoleId ? (customRoles?.find((candidate) => candidate.id === stored.customRoleId) ?? null) : null;
-  const customRoleId = stored.customRoleId ?? undefined;
-  const customRoleName = stored.customRoleName ?? resolvedRole?.name ?? undefined;
-
+export function publicAccount(stored: StoredAccount): Account {
   return {
     id: stored.id,
     name: stored.name,
@@ -359,61 +351,20 @@ export function publicAccount(stored: StoredAccount, customRoles?: CustomRole[])
     lastSeenAt: stored.lastSeenAt,
     disabled: stored.disabled,
     ...(stored.incomplete ? { incomplete: true } : {}),
-    ...(customRoleId ? { customRoleId } : {}),
-    ...(customRoleName ? { customRoleName } : {}),
   };
 }
 
-function publicInvitation(link: StoredLink, customRoles?: CustomRole[]): Invitation {
-  const resolvedRole = link.customRoleId ? (customRoles?.find((candidate) => candidate.id === link.customRoleId) ?? null) : null;
-  const customRoleId = link.customRoleId ?? undefined;
-  const customRoleName = link.customRoleName ?? resolvedRole?.name ?? undefined;
+/** An account as People and the person themselves see it: with the custom role they hold (`customRoleOf`), and no other. */
+function heldAccount(stored: StoredAccount, roles: readonly CustomRole[]): Account {
+  const held = customRoleOf(stored, roles);
 
-  return {
-    id: link.id,
-    email: link.email,
-    role: link.role ?? "contributor",
-    ...(customRoleId ? { customRoleId } : {}),
-    ...(customRoleName ? { customRoleName } : {}),
-    invitedBy: link.createdByName,
-    createdAt: link.createdAt,
-    expiresAt: link.expiresAt,
-    emailed: link.emailed,
-  };
+  return held ? { ...publicAccount(stored), customRoleId: held.id } : publicAccount(stored);
 }
 
-const BUILTIN_ROLE_KEYS = new Set(ACCOUNT_ROLES.map((role) => ROLE_NAMES[role].toLowerCase()));
+function publicInvitation(link: StoredLink, roles: readonly CustomRole[]): Invitation {
+  const held = customRoleOf(link, roles);
 
-function cleanRoleName(raw: unknown): string {
-  const name = typeof raw === "string" ? tidyName(raw) : "";
-
-  if (!name) throw new GalleyError("invalid", "Give this role a name.");
-  if ([...name].length > ROLE_NAME_MAX) throw new GalleyError("invalid", `Keep the role name under ${ROLE_NAME_MAX} characters.`);
-  if (/[<>]/.test(name)) throw new GalleyError("invalid", "A role name can't contain < or >.");
-  if (BUILTIN_ROLE_KEYS.has(name.toLowerCase())) {
-    throw new GalleyError("conflict", `“${name}” is a built-in role name. Choose a different name.`);
-  }
-  return name;
-}
-
-function cleanRoleDescription(raw: unknown): string {
-  if (raw === undefined || raw === null) return "";
-  const text = typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
-
-  if ([...text].length > ROLE_DESCRIPTION_MAX) {
-    throw new GalleyError("invalid", `Keep the role description under ${ROLE_DESCRIPTION_MAX} characters.`);
-  }
-  return text;
-}
-
-function cleanOptionalRoleName(raw: unknown): string | undefined {
-  if (raw === undefined || raw === null) return undefined;
-  const name = typeof raw === "string" ? tidyName(raw) : "";
-
-  if (!name) return undefined;
-  if ([...name].length > ROLE_NAME_MAX) throw new GalleyError("invalid", `Keep the role name under ${ROLE_NAME_MAX} characters.`);
-  if (/[<>]/.test(name)) throw new GalleyError("invalid", "A role name can't contain < or >.");
-  return name;
+  return { id: link.id, email: link.email, role: link.role ?? "contributor", ...(held ? { customRoleId: held.id } : {}), invitedBy: link.createdByName, createdAt: link.createdAt, expiresAt: link.expiresAt, emailed: link.emailed };
 }
 
 /** An e-mail address as it is kept and compared: trimmed and lower-case. Throws a plain refusal for one that can't be an address. */
@@ -494,6 +445,46 @@ function linkFor(state: InstallStateFile, code: unknown, now: number): StoredLin
 
 function notHere(): GalleyError {
   return new GalleyError("not-found", "That person isn't on this editor any more. Reload the list.");
+}
+
+function customRoleIn(state: InstallStateFile, id: string): CustomRole {
+  const role = ID.test(id) ? state.customRoles.find((candidate) => candidate.id === id) : undefined;
+
+  if (!role) throw new GalleyError("not-found", CUSTOM_ROLE_GONE);
+  return role;
+}
+
+/** A custom role's name as kept: tidied as a person's is (names.ts), 1 to CUSTOM_ROLE_LIMITS.name characters. */
+function cleanRoleName(raw: unknown): string {
+  const tooLong = () => new GalleyError("invalid", `Keep the role's name to ${CUSTOM_ROLE_LIMITS.name} characters or fewer.`);
+
+  if (typeof raw === "string" && raw.length > CUSTOM_ROLE_LIMITS.name * 16) throw tooLong();
+  if (typeof raw === "string" && UNSAFE_NAME.test(raw)) throw new GalleyError("invalid", "A role's name can't hold control characters, or ones that change the direction of the text.");
+  const name = typeof raw === "string" ? tidyName(raw.normalize("NFC")) : "";
+
+  if (!name) throw new GalleyError("invalid", "Give the role a name.");
+  if ([...name].length > CUSTOM_ROLE_LIMITS.name) throw tooLong();
+  return name;
+}
+
+/** Refuses a name a reader would take for a built-in role's, or for another custom role's here (names.ts `lookalikeKey`: any case, width or accent, and look-alike letters). */
+function checkRoleNameFree(roles: readonly CustomRole[], name: string, exceptId: string | null): void {
+  const key = lookalikeKey(name);
+  const builtIn = ACCOUNT_ROLES.find((role) => lookalikeKey(ROLE_NAMES[role]) === key);
+
+  if (builtIn) throw new GalleyError("conflict", `${ROLE_NAMES[builtIn]} is a built-in role. Give the custom role another name.`);
+  const taken = roles.find((role) => role.id !== exceptId && lookalikeKey(role.name) === key);
+
+  if (taken) throw new GalleyError("conflict", `There's a role called “${taken.name}” here already. Give this one another name.`);
+}
+
+/** The screens a custom role shows, each once, by the app's screen ids (checked by shape: the app keeps the list). */
+function roleScreens(raw: readonly string[]): string[] {
+  if (!raw.every((id) => typeof id === "string" && SCREEN_ID.test(id))) throw new GalleyError("invalid", "Name each screen by its id, such as “media” or “forms”.");
+  const screens = [...new Set(raw)];
+
+  if (screens.length > CUSTOM_ROLE_LIMITS.screens) throw new GalleyError("invalid", `A role shows at most ${CUSTOM_ROLE_LIMITS.screens} screens.`);
+  return screens;
 }
 
 export function createPeople(store: InstallStore, options: PeopleOptions = {}): PeopleService {
@@ -590,45 +581,38 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     list() {
       const state = store.read();
       const at = now();
-      const customRoles = state.customRoles ?? [];
 
       return {
         // Owners see how each signs in: the subject at the provider, for those who sign in through it.
-        accounts: state.accounts.map((account) => ({ ...publicAccount(account, customRoles), ...(account.identity ? { subject: account.identity.subject } : {}) })),
+        accounts: state.accounts.map((account) => ({ ...heldAccount(account, state.customRoles), ...(account.identity ? { subject: account.identity.subject } : {}) })),
         invitations: state.links
           .filter((link) => link.kind === "invitation" && Date.parse(link.expiresAt) > at)
-          .map((link) => publicInvitation(link, customRoles))
+          .map((link) => publicInvitation(link, state.customRoles))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        roles: state.customRoles,
       };
     },
 
     get(id) {
-      if (!ID.test(id)) return null;
-      const state = store.read();
-      const account = state.accounts.find((candidate) => candidate.id === id);
+      const account = ID.test(id) ? store.account(id) : null;
 
-      return account ? publicAccount(account, state.customRoles ?? []) : null;
+      return account ? publicAccount(account) : null;
     },
 
     session(id) {
-      if (!ID.test(id)) return null;
-      const state = store.read();
-      const stored = state.accounts.find((candidate) => candidate.id === id);
+      const stored = ID.test(id) ? store.account(id) : null;
 
       if (!stored) return null;
-      const customRoles = state.customRoles ?? [];
-      const customRole = stored.customRoleId ? customRoles.find((candidate) => candidate.id === stored.customRoleId) : undefined;
-      const sidebarPolicy = stored.sidebarPolicy ?? customRole?.sidebar ?? null;
-      const sidebarPreference = stored.sidebarPreference ?? null;
+      const customRole = customRoleOf(stored, store.customRoles());
 
-      // Whether they sign in through the provider is theirs to know (no password to change, a name the only thing to add); never which subject.
       return {
-        ...publicAccount(stored, customRoles),
+        ...publicAccount(stored),
+        ...(customRole ? { customRoleId: customRole.id, customRole } : {}),
         access: [...ROLE_ACCESS[stored.role]],
+        // Whether they sign in through the provider is theirs to know (no password to change, a name the only thing to add); never which subject.
         ...(stored.identity ? { viaProvider: true as const } : {}),
-        ...(sidebarPolicy ? { sidebarPolicy: structuredClone(sidebarPolicy) } : {}),
-        ...(sidebarPreference ? { sidebarPreference: structuredClone(sidebarPreference) } : {}),
         language: stored.language ?? null,
+        sidebar: stored.sidebar ?? null,
       };
     },
 
@@ -774,6 +758,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           else {
             notes.push(`its role is now ${input.role}, as the provider says`);
             account.role = input.role;
+            delete account.customRoleId;
             changedOthers = true;
           }
         }
@@ -859,7 +844,10 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (linkOptions.role !== undefined && linkOptions.role !== target.role) {
           if (target.role === "owner" && !target.disabled && enabledOwners(draft, target.id) === 0) keptOwner = true;
-          else target.role = linkOptions.role;
+          else {
+            target.role = linkOptions.role;
+            delete target.customRoleId;
+          }
         }
         // Removed by whoever runs the server, as a deletion with the server's access token is.
         if (rememberReplaced) draft.tombstones.push({ id: newId(), issuer: replaced.issuer, subject: replaced.subject, removedAt: iso(now()), removedBy: null });
@@ -1071,9 +1059,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       if (options.passwordsOff) throw new GalleyError("forbidden", `${PASSWORDS_OFF} Nobody is invited with a link: whoever may sign in there comes in.`);
       const email = normalizeEmail(input.email);
 
-      if (!ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
-      const customRoleName = cleanOptionalRoleName(input.customRoleName);
-      const sidebarPolicy = input.sidebarPolicy ? normalizeSidebarPolicy(input.sidebarPolicy) : undefined;
+      if ("role" in input && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
       let result: { invitation: Invitation; link: MadeLink } | null = null;
 
       await store.update((draft) => {
@@ -1087,34 +1073,18 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (draft.links.some((link) => link.kind === "invitation" && link.email === email)) {
           throw new GalleyError("conflict", "That e-mail has an open invitation already. Take it back first to make a new one.");
         }
-        const customRoles = draft.customRoles ?? [];
-        let effectiveRole: AccountRole = input.role;
-        let customRoleId: string | undefined;
+        let given: Pick<StoredLink, "role" | "customRoleId">;
 
-        if (typeof input.customRoleId === "string" && input.customRoleId.trim()) {
-          const found = customRoles.find((candidate) => candidate.id === input.customRoleId);
+        if ("role" in input) given = { role: input.role };
+        else {
+          const custom = customRoleIn(draft, input.customRoleId);
 
-          if (!found) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-          customRoleId = found.id;
-          effectiveRole = found.baseRole;
+          given = { role: custom.base, customRoleId: custom.id };
         }
-        const { stored, made } = mintLink(
-          {
-            kind: "invitation",
-            email,
-            role: effectiveRole,
-            ...(customRoleId ? { customRoleId } : {}),
-            ...(!customRoleId && customRoleName ? { customRoleName } : {}),
-            ...(!customRoleId && sidebarPolicy ? { sidebarPolicy } : {}),
-            accountId: null,
-            createdBy: by.id,
-            createdByName: by.name,
-          },
-          INVITATION_DAYS * 24 * 60 * 60_000
-        );
+        const { stored, made } = mintLink({ kind: "invitation", email, ...given, accountId: null, createdBy: by.id, createdByName: by.name }, INVITATION_DAYS * 24 * 60 * 60_000);
 
         draft.links.push(stored);
-        result = { invitation: publicInvitation(stored, customRoles), link: made };
+        result = { invitation: publicInvitation(stored, draft.customRoles), link: made };
       });
       return result!;
     },
@@ -1128,7 +1098,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (!link) throw new GalleyError("not-found", "That invitation isn't open any more: it was used, taken back or it ran out.");
         draft.links = draft.links.filter((candidate) => candidate !== link);
-        removed = publicInvitation(link, draft.customRoles ?? []);
+        removed = publicInvitation(link, draft.customRoles);
       });
       return removed!;
     },
@@ -1144,81 +1114,26 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     async change(byId, accountId, input) {
       if (input.role !== undefined && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
       const email = input.email === undefined ? undefined : normalizeEmail(input.email);
-      const customRoleName = input.customRoleName === undefined ? undefined : (cleanOptionalRoleName(input.customRoleName) ?? null);
-      const normalizedPolicy = input.sidebarPolicy === undefined ? undefined : input.sidebarPolicy === null ? null : normalizeSidebarPolicy(input.sidebarPolicy);
       let before: Account | null = null;
       let after: Account | null = null;
-      let changedSessions = false;
+      let ended = false;
 
-      // The token ends access, never grants it: no role, no e-mail, never switching someone on.
-      if (
-        byId === null &&
-        (input.role !== undefined ||
-          input.email !== undefined ||
-          input.customRoleId !== undefined ||
-          input.customRoleName !== undefined ||
-          input.sidebarPolicy !== undefined ||
-          input.disabled !== true)
-      ) {
-        throw new GalleyError("forbidden", TOKEN_ONLY_SWITCHES_OFF);
-      }
+      // The token ends access, never grants it: no role, custom or not, no e-mail, never switching someone on.
+      if (byId === null && (input.role !== undefined || input.customRoleId !== undefined || input.email !== undefined || input.disabled !== true)) throw new GalleyError("forbidden", TOKEN_ONLY_SWITCHES_OFF);
       await store.update((draft) => {
         const target = accountOf(draft, accountId);
 
         if (!target) throw notHere();
         if (target.id === byId) throw new GalleyError("conflict", ASK_ANOTHER_OWNER);
-        const customRoles = draft.customRoles ?? [];
+        before = heldAccount(target, draft.customRoles);
+        const custom = typeof input.customRoleId === "string" ? customRoleIn(draft, input.customRoleId) : null;
 
-        before = publicAccount(target, customRoles);
-        let role: AccountRole = input.role ?? target.role;
-        let nextCustomRoleId: string | null | undefined = target.customRoleId;
-        let nextCustomRoleName: string | null | undefined = target.customRoleName;
-        let nextSidebarPolicy: RoleSidebarPolicy | null | undefined = target.sidebarPolicy;
-
-        if (input.customRoleId !== undefined) {
-          if (input.customRoleId === null || input.customRoleId === "") {
-            nextCustomRoleId = undefined;
-            if (normalizedPolicy !== undefined) {
-              if (normalizedPolicy === null) {
-                nextSidebarPolicy = undefined;
-                nextCustomRoleName = undefined;
-              } else {
-                nextSidebarPolicy = normalizedPolicy;
-                nextCustomRoleName = customRoleName ?? undefined;
-              }
-            } else {
-              if (customRoleName === undefined) nextCustomRoleName = undefined;
-              nextSidebarPolicy = undefined;
-            }
-          } else {
-            const found = customRoles.find((candidate) => candidate.id === input.customRoleId);
-
-            if (!found) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-            nextCustomRoleId = found.id;
-            nextCustomRoleName = undefined;
-            nextSidebarPolicy = undefined;
-            role = found.baseRole;
-          }
-        } else if (normalizedPolicy !== undefined) {
-          if (normalizedPolicy === null) {
-            nextCustomRoleId = undefined;
-            nextSidebarPolicy = undefined;
-            nextCustomRoleName = undefined;
-          } else {
-            nextCustomRoleId = undefined;
-            nextSidebarPolicy = normalizedPolicy;
-            nextCustomRoleName = customRoleName ?? undefined;
-          }
-        } else if (input.role !== undefined) {
-          // Assigning a built-in role clears any custom role or Cloud policy override.
-          nextCustomRoleId = undefined;
-          nextCustomRoleName = undefined;
-          nextSidebarPolicy = undefined;
-        }
-        if (customRoleName !== undefined && !nextCustomRoleId) {
-          nextCustomRoleName = customRoleName ?? undefined;
-        }
-
+        if (custom && input.role !== undefined && input.role !== custom.base) throw new GalleyError("invalid", "Give a role or a custom role, not both. A custom role gives the role it is based on.");
+        // The provider says what their role is at every sign-in: a custom role may narrow what they see, never change it.
+        if (custom && custom.base !== target.role && target.identity && options.providerConfigured) throw new GalleyError("conflict", PROVIDER_GIVES_ROLE);
+        const role = custom?.base ?? input.role ?? target.role;
+        // Kept only when neither a role nor a custom role was given: any other choice replaces it.
+        const customRoleId = custom?.id ?? (input.role === undefined && input.customRoleId === undefined ? target.customRoleId : undefined);
         const disabled = input.disabled ?? target.disabled;
 
         if (target.role === "owner" && !target.disabled && (role !== "owner" || disabled) && enabledOwners(draft, target.id) === 0) {
@@ -1234,148 +1149,16 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if (disabled && !target.disabled) {
           endSessions(target);
           dropPasswordLinks(draft, target.id);
-          changedSessions = true;
-        }
-        if (
-          target.role !== role ||
-          target.customRoleId !== nextCustomRoleId ||
-          target.customRoleName !== nextCustomRoleName ||
-          JSON.stringify(target.sidebarPolicy ?? null) !== JSON.stringify(nextSidebarPolicy ?? null)
-        ) {
-          changedSessions = true;
+          ended = true;
         }
         target.role = role;
+        if (customRoleId === undefined) delete target.customRoleId;
+        else target.customRoleId = customRoleId;
         target.disabled = disabled;
-        if (nextCustomRoleId) target.customRoleId = nextCustomRoleId;
-        else delete target.customRoleId;
-        if (nextCustomRoleName) target.customRoleName = nextCustomRoleName;
-        else delete target.customRoleName;
-        if (nextSidebarPolicy) target.sidebarPolicy = nextSidebarPolicy;
-        else delete target.sidebarPolicy;
-        after = publicAccount(target, customRoles);
+        after = heldAccount(target, draft.customRoles);
       });
-      if (changedSessions) store.sessionsChanged();
+      if (ended) store.sessionsChanged();
       return { before: before!, after: after! };
-    },
-
-    listRoles() {
-      return structuredClone(store.read().customRoles ?? []);
-    },
-
-    async createRole(byId, input) {
-      const name = cleanRoleName(input.name);
-      const description = cleanRoleDescription(input.description);
-
-      if (!ACCOUNT_ROLES.includes(input.baseRole)) throw new GalleyError("invalid", "Choose a base access level: Owner, Editor or Contributor.");
-      const sidebar = normalizeSidebarPolicy(input.sidebar);
-      let created: CustomRole | null = null;
-
-      await store.update((draft) => {
-        if (byId !== null && !accountOf(draft, byId)) throw notHere();
-        draft.customRoles ??= [];
-        if (draft.customRoles.length >= MAX_CUSTOM_ROLES) {
-          throw new GalleyError("conflict", `This editor can hold at most ${MAX_CUSTOM_ROLES} custom roles. Delete one before creating another.`);
-        }
-        if (draft.customRoles.some((candidate) => candidate.name.toLowerCase() === name.toLowerCase())) {
-          throw new GalleyError("conflict", `A custom role named “${name}” already exists. Choose a different name.`);
-        }
-        const at = iso(now());
-
-        created = { id: newId(), name, description, baseRole: input.baseRole, sidebar, createdAt: at, updatedAt: at };
-        draft.customRoles.push(created);
-      });
-      return structuredClone(created!);
-    },
-
-    async updateRole(byId, roleId, patch) {
-      if (!ID.test(roleId)) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-      const nextName = patch.name !== undefined ? cleanRoleName(patch.name) : undefined;
-      const nextDescription = patch.description !== undefined ? cleanRoleDescription(patch.description) : undefined;
-
-      if (patch.baseRole !== undefined && !ACCOUNT_ROLES.includes(patch.baseRole)) {
-        throw new GalleyError("invalid", "Choose a base access level: Owner, Editor or Contributor.");
-      }
-      const nextSidebar = patch.sidebar !== undefined ? normalizeSidebarPolicy(patch.sidebar) : undefined;
-      let updated: CustomRole | null = null;
-      let affectedAccounts = false;
-
-      await store.update((draft) => {
-        if (byId !== null && !accountOf(draft, byId)) throw notHere();
-        draft.customRoles ??= [];
-        const existing = draft.customRoles.find((candidate) => candidate.id === roleId);
-
-        if (!existing) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-        if (nextName !== undefined && draft.customRoles.some((candidate) => candidate.id !== roleId && candidate.name.toLowerCase() === nextName.toLowerCase())) {
-          throw new GalleyError("conflict", `A custom role named “${nextName}” already exists. Choose a different name.`);
-        }
-        const targetBaseRole = patch.baseRole ?? existing.baseRole;
-
-        if (existing.baseRole === "owner" && targetBaseRole !== "owner") {
-          const assignedEnabled = draft.accounts.filter((account) => account.customRoleId === roleId && !account.disabled);
-          const otherEnabledOwners = draft.accounts.filter((account) => account.role === "owner" && !account.disabled && account.customRoleId !== roleId);
-
-          if (assignedEnabled.length > 0 && otherEnabledOwners.length === 0) {
-            throw new GalleyError("conflict", LAST_OWNER);
-          }
-        }
-        if (nextName !== undefined) existing.name = nextName;
-        if (nextDescription !== undefined) existing.description = nextDescription;
-        if (patch.baseRole !== undefined) existing.baseRole = patch.baseRole;
-        if (nextSidebar !== undefined) existing.sidebar = nextSidebar;
-        existing.updatedAt = iso(now());
-        // Keep every assigned account and open invitation synced to the role's baseRole.
-        for (const account of draft.accounts) {
-          if (account.customRoleId !== roleId) continue;
-          account.role = existing.baseRole;
-          affectedAccounts = true;
-        }
-        for (const link of draft.links) {
-          if (link.kind === "invitation" && link.customRoleId === roleId) link.role = existing.baseRole;
-        }
-        updated = structuredClone(existing);
-      });
-      if (affectedAccounts) store.sessionsChanged();
-      return updated!;
-    },
-
-    async deleteRole(byId, roleId) {
-      if (!ID.test(roleId)) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-      let affectedAccounts = false;
-
-      await store.update((draft) => {
-        if (byId !== null && !accountOf(draft, byId)) throw notHere();
-        draft.customRoles ??= [];
-        const index = draft.customRoles.findIndex((candidate) => candidate.id === roleId);
-
-        if (index < 0) throw new GalleyError("not-found", "That custom role isn't on this editor any more. Reload the list.");
-        draft.customRoles.splice(index, 1);
-        // Reset any accounts assigned to this custom role back to their built-in baseRole.
-        for (const account of draft.accounts) {
-          if (account.customRoleId !== roleId) continue;
-          delete account.customRoleId;
-          delete account.customRoleName;
-          affectedAccounts = true;
-        }
-        for (const link of draft.links) {
-          if (link.kind === "invitation" && link.customRoleId === roleId) {
-            delete link.customRoleId;
-            delete link.customRoleName;
-          }
-        }
-      });
-      if (affectedAccounts) store.sessionsChanged();
-    },
-
-    async setSidebarPreference(accountId, pref) {
-      const normalized = normalizeUserSidebarPreference(pref);
-
-      await store.update((draft) => {
-        const target = accountOf(draft, accountId);
-
-        if (!target) throw notHere();
-        target.sidebarPreference = normalized;
-      });
-      return structuredClone(normalized);
     },
 
     async remove(byId, accountId) {
@@ -1484,16 +1267,14 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (link.kind === "invitation") {
           if (draft.accounts.some((account) => account.email === link.email)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here. Sign in instead.");
-          const customRoles = draft.customRoles ?? [];
-          const activeCustomRole = link.customRoleId ? customRoles.find((candidate) => candidate.id === link.customRoleId) : undefined;
+          // Only while it holds: a pair left behind some other way (an older version, a hand edit) gives the role alone.
+          const custom = customRoleOf(link, draft.customRoles);
           const created: StoredAccount = {
             id: newId(),
             name: nameless ? "" : name!,
             email: link.email,
-            role: activeCustomRole ? activeCustomRole.baseRole : (link.role ?? "contributor"),
-            ...(activeCustomRole ? { customRoleId: activeCustomRole.id } : {}),
-            ...(!activeCustomRole && link.customRoleName ? { customRoleName: link.customRoleName } : {}),
-            ...(!activeCustomRole && link.sidebarPolicy ? { sidebarPolicy: link.sidebarPolicy } : {}),
+            role: link.role ?? "contributor",
+            ...(custom ? { customRoleId: custom.id } : {}),
             passwordHash: hash,
             passwordChangedAt: at,
             createdAt: at,
@@ -1504,7 +1285,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           };
 
           draft.accounts.push(created);
-          result = { kind: "invitation", account: publicAccount(created, customRoles) };
+          result = { kind: "invitation", account: heldAccount(created, draft.customRoles) };
           return;
         }
         const currentKind = kindOf(draft, link);
@@ -1584,6 +1365,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         }
         if (input.language === null) delete target.language;
         else if (input.language !== undefined) target.language = input.language;
+        if (input.sidebar === null) delete target.sidebar;
+        else if (input.sidebar !== undefined) target.sidebar = readSidebarPreference(input.sidebar);
         // For an account with an identity, only a name is missing: its e-mail comes from the provider or not at all.
         target.incomplete = !target.name || (!target.email && target.identity === undefined);
         updated = publicAccount(target);
@@ -1608,6 +1391,62 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         for (const account of draft.accounts) endSessions(account);
       });
       await store.signOutEverywhere();
+    },
+
+    roles() {
+      return store.customRoles();
+    },
+
+    async createRole(input) {
+      const name = cleanRoleName(input.name);
+
+      if (!(CUSTOM_ROLE_BASES as readonly string[]).includes(input.base)) throw new GalleyError("invalid", "Base a custom role on Editor or Contributor.");
+      const role: CustomRole = { id: newId(), name, base: input.base, screens: roleScreens(input.screens) };
+
+      await store.update((draft) => {
+        checkRoleNameFree(draft.customRoles, name, null);
+        if (draft.customRoles.length >= CUSTOM_ROLE_LIMITS.roles) throw new GalleyError("conflict", `This editor has ${CUSTOM_ROLE_LIMITS.roles} custom roles, as many as it keeps. Delete one first.`);
+        draft.customRoles.push(structuredClone(role));
+      });
+      return role;
+    },
+
+    async changeRole(roleId, input) {
+      const name = input.name === undefined ? undefined : cleanRoleName(input.name);
+      const screens = input.screens === undefined ? undefined : roleScreens(input.screens);
+      let result: { before: CustomRole; after: CustomRole } | null = null;
+
+      await store.update((draft) => {
+        const role = customRoleIn(draft, roleId);
+        const before = structuredClone(role);
+
+        if (name !== undefined) {
+          checkRoleNameFree(draft.customRoles, name, role.id);
+          role.name = name;
+        }
+        if (screens !== undefined) role.screens = screens;
+        result = { before, after: structuredClone(role) };
+      });
+      return result!;
+    },
+
+    async removeRole(roleId) {
+      let result: { role: CustomRole; people: number } | null = null;
+
+      await store.update((draft) => {
+        const role = customRoleIn(draft, roleId);
+        let people = 0;
+
+        draft.customRoles = draft.customRoles.filter((candidate) => candidate !== role);
+        for (const account of draft.accounts) {
+          if (account.customRoleId !== role.id) continue;
+          delete account.customRoleId;
+          people += 1;
+        }
+        for (const link of draft.links) if (link.customRoleId === role.id) delete link.customRoleId;
+        result = { role, people };
+      });
+      return result!;
     },
 
     async rescue(given) {

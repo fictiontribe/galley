@@ -108,7 +108,7 @@ describe("the Language setting's list", () => {
 });
 
 describe("where the choice is saved", () => {
-  const account = { id: "a", name: "Ada", email: "ada@example.com", role: "editor" as const, createdAt: "2026-01-01T00:00:00.000Z", lastSeenAt: null, disabled: false, access: [], language: null };
+  const account = { id: "a", name: "Ada", email: "ada@example.com", role: "editor" as const, createdAt: "2026-01-01T00:00:00.000Z", lastSeenAt: null, disabled: false, access: [], language: null, sidebar: null };
 
   it("is the computer's settings in local mode, the account when signed in on a hosted install, else this browser", () => {
     expect(languageKeeper({ mode: "local", authenticated: true })).toBe("settings");

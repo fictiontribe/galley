@@ -19,7 +19,7 @@ import { ScheduledList } from "./ScheduledList";
 import { activeSchedules, useSchedules } from "./useSchedules";
 import { savesHereOnly } from "./publishOutcome";
 import "./proof.css";
-import { useMay } from "@/lib/may";
+import { useMay, useShows } from "@/lib/may";
 
 function LoadingProof() {
   return (
@@ -49,6 +49,7 @@ const shorten = (text: string, max = 72) => (text.length > max ? `${text.slice(0
 function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled: boolean }) {
   const intl = useIntl();
   const last = useSite((s) => s.detail?.git.lastCommit);
+  const showsHistory = useShows()("history");
   // i18n: Link on Proof, when nothing is waiting, to the site's editor.
   const openEditor = intl.formatMessage({ id: "i49nen16", defaultMessage: "Open the editor" });
   if (hasScheduled) {
@@ -98,7 +99,7 @@ function NothingWaiting({ siteId, hasScheduled }: { siteId: string; hasScheduled
             <Link className={buttonClass("secondary", "md")} to={`/sites/${siteId}/edit`}>
               {openEditor}
             </Link>
-            {last ? (
+            {last && showsHistory ? (
               <Link className={buttonClass("quiet", "md")} to={`/sites/${siteId}/history`}>
                 {/* i18n: Link on Proof's empty state to Version history, the list of published versions. */ intl.formatMessage({ id: "flyc048v", defaultMessage: "See version history" })}
               </Link>

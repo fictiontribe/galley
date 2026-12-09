@@ -74,23 +74,7 @@ import type { FormProviderInfo, ScriptIntegrationInfo } from "./kit";
 import type { CloudflareCheck, CloudflarePlan, ImportMode, ImportResolutions, ImportReview, Redirect, RedirectExportFormat, RedirectHealth, RedirectHostId, RedirectsOverview, RedirectTrace } from "./redirects/types";
 import type { AddSitesRequest, AddSitesResult, ScanSitesRequest, ScanSitesResult, SiteConnections, SiteGroup, SiteGroupInput, SitePatch, SiteUsageTotals, UndoResult } from "./types";
 import type { DeployKeyInfo, InstallInfo, RestoreUpload, SetupHandover, SetupStatus, SiteAccessCheck, SiteConnectRequest } from "./install/types";
-import type {
-  Account,
-  AccountRole,
-  AccountSession,
-  CustomRole,
-  CustomRoleInput,
-  CustomRolePatch,
-  Invitation,
-  LinkPreview,
-  OneTimeLink,
-  OperatorAccount,
-  PendingLinkView,
-  People,
-  RoleSidebarPolicy,
-  SidebarPreset,
-  UserSidebarPreference,
-} from "./install/accounts";
+import type { Account, AccountRole, AccountSession, CustomRole, CustomRoleBase, Invitation, LinkPreview, OneTimeLink, OperatorAccount, PendingLinkView, People, SidebarPreference } from "./install/accounts";
 import type { AppLanguage } from "./app-language";
 import type { MediaCreatedRecord, MediaCheckResult, MediaConnectRequest, MediaConnectResult, MediaImagesConnectRequest, MediaImagesConnectResult, MediaLibraryAnswer, MediaMovePlan, MediaMoveRequest, MediaStorageStatus, MediaStoreDeleteResult, MediaStoreInfo, MediaUsage } from "./media-storage/contract";
 import type { EditorHostAbsent, EditorHostAccount, EditorHostInfo, HostedEditorBackup, HostedEditorPlan, HostedEditorRemoval, HostedEditorRequest, HostedEditorStatus } from "./hosting/types";
@@ -1089,18 +1073,17 @@ export interface ApiRoutes {
   /** The signed-in person. */
   "GET /api/account": { response: AccountSession };
   /**
-   * Change your own name, e-mail or the language the editor shows you; only a
-   * different e-mail needs `password` (your current one). The e-mail is what
-   * a new-password link is sent to, and publishes from now on carry the name
-   * and e-mail. A null language clears the choice.
+   * Change your own name, e-mail, the language the editor shows you or how
+   * your sidebar is arranged; only a different e-mail needs `password` (your
+   * current one). The e-mail is what a new-password link is sent to, and
+   * publishes from now on carry the name and e-mail. A null language clears
+   * the choice; a null sidebar goes back to the default.
    */
-  "PATCH /api/account": { body: { name?: string; email?: string; password?: string; language?: AppLanguage | null }; response: AccountSession };
+  "PATCH /api/account": { body: { name?: string; email?: string; password?: string; language?: AppLanguage | null; sidebar?: SidebarPreference | null }; response: AccountSession };
   // `email` above: an owner may change their own (with `password`), and so may an
   // account that has none yet. Everyone else's e-mail is changed by an owner, in People.
   /** Change your own password. Your other browsers are signed out; this one stays. */
   "POST /api/account/password": { body: { current: string; next: string }; response: Ok };
-  /** Save the signed-in person's own sidebar customization (mode, item order, hidden items, and saved custom modes). */
-  "PATCH /api/account/sidebar": { body: UserSidebarPreference; response: UserSidebarPreference };
   /**
    * From a recovery session (the link `serve --reset-password` makes) on an
    * account that signs in through the identity provider, with passwords on:
@@ -1124,8 +1107,8 @@ export interface ApiRoutes {
    */
   "POST /api/auth/oidc/link/confirm": { body: { connect: boolean }; response: Ok };
   /**
-   * Everyone with an account, the open invitations, and whether this server
-   * e-mails links. With the server's access token, only where an identity
+   * Everyone with an account, the open invitations, the custom roles, and
+   * whether this server e-mails links. With the server's access token, only where an identity
    * provider is set up: `OperatorPeople` instead — each account's id, role,
    * whether it is switched off and its subject at the provider; never a name
    * or an e-mail.
@@ -1142,12 +1125,9 @@ export interface ApiRoutes {
    * Invite someone. The link is told once, here; it is also e-mailed when the
    * server e-mails links (outgoing e-mail and its public address both set).
    * A link is only ever built from that public address. Inviting an e-mail that already has an
-   * account, or an open invitation, is refused.
+   * account, or an open invitation, is refused. Give a role, or a custom role (its base is the role).
    */
-  "POST /api/people/invitations": {
-    body: { email: string; role: AccountRole; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null };
-    response: { invitation: Invitation; link: OneTimeLink };
-  };
+  "POST /api/people/invitations": { body: { email: string; role: AccountRole } | { email: string; customRoleId: string }; response: { invitation: Invitation; link: OneTimeLink } };
   /**
    * Let a removed person back: their subject is taken off the list of removed
    * accounts, so they may sign in through the identity provider again (as a
@@ -1158,23 +1138,23 @@ export interface ApiRoutes {
   "DELETE /api/people/invitations/:invitationId": { response: Ok };
   /**
    * Change someone's role or e-mail, or switch their account off or on.
-   * Switching off signs them out at once. The last owner can't be demoted
+   * A custom role (`customRoleId`) sets their role to its base; null takes it
+   * off and keeps the role. Switching off signs them out at once. The last owner can't be demoted
    * or switched off. With the server's access token, only where an identity
    * provider is set up, and only `{ "disabled": true }`; it answers an
    * `OperatorAccount`.
    */
-  "PATCH /api/people/:accountId": {
-    body: { role?: AccountRole; disabled?: boolean; email?: string; customRoleId?: string | null; customRoleName?: string | null; sidebarPolicy?: RoleSidebarPolicy | null };
-    response: Account;
-  };
-  /** Custom roles configured on this install and the built-in workspace presets. */
-  "GET /api/roles": { response: { roles: CustomRole[]; presets: SidebarPreset[] } };
-  /** Create a custom role (owner only). */
-  "POST /api/roles": { body: CustomRoleInput; response: CustomRole };
-  /** Update a custom role and keep assigned accounts' base roles in sync (owner only). */
-  "PATCH /api/roles/:roleId": { body: CustomRolePatch; response: CustomRole };
-  /** Delete a custom role, reverting assigned accounts to their built-in base role (owner only). */
-  "DELETE /api/roles/:roleId": { response: Ok };
+  "PATCH /api/people/:accountId": { body: { role?: AccountRole; customRoleId?: string | null; disabled?: boolean; email?: string }; response: Account };
+  /**
+   * Make a custom role: an Editor's or a Contributor's rights (`base`, fixed
+   * from now on) and the screens it shows. A role changes what its people
+   * see, never what they may do.
+   */
+  "POST /api/people/roles": { body: { name: string; base: CustomRoleBase; screens: string[] }; response: CustomRole };
+  /** Rename a custom role, or change the screens it shows. Its base never changes, so nobody's rights do. */
+  "PATCH /api/people/roles/:roleId": { body: { name?: string; screens?: string[] }; response: CustomRole };
+  /** Delete a custom role. Its people and open invitations keep its base role and see every screen it may use. */
+  "DELETE /api/people/roles/:roleId": { response: Ok };
   /**
    * Remove an account. What they published keeps their name. The last owner
    * can't be removed, and nobody removes themselves. One that signs in through

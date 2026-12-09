@@ -5,25 +5,9 @@
 # (src/features/proof). Add an area in the same change that moves its text out. List a folder only
 # once every file in it is converted; until then, list the converted files.
 src/features/language
-# src/app but Sidebar.tsx, CommandPalette.tsx and routes.tsx, which #143 rewrites.
-src/app/ActivityTray.tsx
-src/app/App.tsx
-src/app/Boot.tsx
-src/app/BrandEffects.tsx
-src/app/ErrorBoundary.tsx
-src/app/Frames.tsx
-src/app/SidebarCustomize.tsx
-src/app/StatusBar.tsx
-src/app/ThemeSwitch.tsx
-src/app/TopBar.tsx
-src/app/chrome.ts
-src/app/language.ts
-src/app/look.ts
-src/app/nav.ts
-src/app/rail.ts
-src/app/theme.ts
-src/app/title.ts
+src/app
 src/components
+src/features/accounts/CustomRoles.tsx
 src/features/brand
 src/features/editor
 src/features/i18n
@@ -57,7 +41,6 @@ src/lib/stores/changes.ts
 src/lib/stores/jobs.ts
 src/lib/stores/meta.ts
 src/lib/stores/preview.ts
-src/lib/stores/sidebar.ts
 src/lib/stores/site.ts
 src/lib/stores/sites.ts
 src/lib/stores/themes.ts
@@ -84,4 +67,3 @@ src/features/scripts
 src/features/inbox
 src/features/redirects
 src/features/forms
-src/features/accounts/RolesManager.tsx

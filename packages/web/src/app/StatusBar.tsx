@@ -10,7 +10,7 @@ import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import { sendNowWithToast } from "@/features/proof/sendNow";
 import { notify } from "@/lib/stores/toasts";
-import { useMay } from "@/lib/may";
+import { useMay, useShows } from "@/lib/may";
 import { ProofMark, Spinner } from "@/ui";
 import { DeployStatusItem } from "@/features/deploy/DeployStatusItem";
 import { AttentionIndicator } from "@/features/sites/AttentionIndicator";
@@ -153,7 +153,8 @@ function WaitingItem({ siteId }: { siteId: string }) {
   const intl = useIntl();
   const hosted = useHostedInstall();
   const behind = useSite((s) => (s.detail?.git.hasRemote ? s.detail.git.behind : 0));
-  if (!hosted || behind <= 0) return null;
+  const showsHistory = useShows()("history");
+  if (!hosted || behind <= 0 || !showsHistory) return null;
   return (
     <Link className="g-statusbar__item app-status--waiting" to={`/sites/${encodeURIComponent(siteId)}/history`}>
       <ProofMark kind="bang" />
