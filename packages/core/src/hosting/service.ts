@@ -28,7 +28,8 @@ import { createJobTracker, type JobHandle } from "../site/jobs";
 import { changeSettings } from "../site/settings-records";
 import type { EventBus, GalleyConfig, Job, SecretName, SecretStatus, SettingsService, SiteService } from "../types";
 import type { SetupHandover } from "../install/types";
-import { editorNameProblem, defaultEditorName, resolveAddresses } from "./addresses";
+import { addressesProblemSaid, editorNameSaid } from "./address-messages";
+import { checkAddresses, checkEditorName, defaultEditorName } from "./addresses";
 import { checkCloudflareKey, CLOUDFLARE_API } from "./cloudflare-api";
 import { HostingError, scrubHostingError, scrubText } from "./errors";
 import { checkFlyKey, FLY_API } from "./fly";
@@ -58,7 +59,7 @@ import type {
   HostedResource,
   ManualStep,
 } from "./types";
-import { english, say } from "../messages/said";
+import { say } from "../messages/said";
 import { speak } from "../messages/language";
 
 export const PLAN_TTL_MS = 15 * 60_000;
@@ -563,13 +564,13 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       prunePlans();
       const host = hostFor(request.host);
       const name = request.name?.trim() ?? "";
-      const nameProblem = editorNameProblem(name);
+      const nameProblem = checkEditorName(name);
 
-      // English: the web runs these same checks before it asks (features/hosting/logic.ts), as the command line does, so only a caller that skipped them reads these.
-      if (nameProblem) throw new HostingError("invalid", english(nameProblem));
-      const resolved = resolveAddresses(request);
+      // The web runs these same checks before it asks (features/hosting/logic.ts), as the command line does, so only a caller that skipped them reads these.
+      if (nameProblem) throw new HostingError("invalid", editorNameSaid(nameProblem));
+      const resolved = checkAddresses(request);
 
-      if ("problem" in resolved) throw new HostingError("invalid", english(resolved.problem));
+      if ("problem" in resolved) throw new HostingError("invalid", addressesProblemSaid(resolved.problem));
       const { addresses } = resolved;
 
       await requireKeys(host);

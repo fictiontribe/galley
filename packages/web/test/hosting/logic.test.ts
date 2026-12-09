@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { EditorHostAccount, EditorHostInfo, HostedEditorStatus } from "@galley/core/hosting/types";
 import type { Job } from "@galley/core/types";
+import { setCatalogForTests, showLanguage } from "@/lib/intl";
+import english from "@/locales/en.json";
 import {
   PLAN_FRESH_MS,
   blockingGaps,
@@ -124,6 +126,23 @@ describe("the answers", () => {
     expect(choiceProblems({ ...draft, name: "Acme Editor" }, null).name).toBeDefined();
     expect(choiceProblems({ ...draft, previewAddress: "cms.example.com" }, null).preview).toContain("each need a name of their own");
     expect(suggestedAddresses(ACCOUNT)).toEqual(["cms.example.com"]);
+  });
+
+  it("says core's address and name codes in the web's own words, each about its field", async () => {
+    const draft = { ...emptyDraft("acme-editor"), address: "cms.example.com" };
+    expect(choiceProblems({ ...draft, previewAddress: "p.example.com:8443" }, null).preview).toBe("The preview's address should be just the name, without a port — like cms.example.com.");
+    expect(choiceProblems({ ...draft, liveAddress: "intranet" }, null).live).toBe("The live comparison's address needs a domain, like cms.example.com.");
+    expect(choiceProblems({ ...draft, address: "" }, null).address).toBe("The editor's address is missing. Type a name like cms.example.com.");
+    expect(choiceProblems({ ...draft, name: "a".repeat(26) }, null).name).toBe("Keep the name to 25 characters or fewer.");
+
+    const port = Object.entries(english).find(([, entry]) => entry.message.startsWith("{field, select, preview {The preview's address should be just the name, without a port"))![0];
+    setCatalogForTests("fr", { [port]: { message: "{field, select, preview {Aperçu : sans port.} live {Comparaison : sans port.} other {Éditeur : sans port.}}", source: "00000000" } });
+    await showLanguage("fr");
+    try {
+      expect(choiceProblems({ ...draft, liveAddress: "l.example.com:8443" }, null).live).toBe("Comparaison : sans port.");
+    } finally {
+      await showLanguage("en");
+    }
   });
 
   it("sends exactly the answers: keys only as ticked, names only when changed", () => {

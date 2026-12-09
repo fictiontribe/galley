@@ -3,8 +3,13 @@
  * the derivation agrees with the install's own lives in the server's suite,
  * which can read packages/server/src/gateway.ts.)
  */
-import { describe, expect, it } from "vitest";
-import { addressProblem, defaultEditorName, depthBelow, deriveAddresses, editorNameProblem, resolveAddresses } from "../../src/hosting/addresses";
+import { afterEach, describe, expect, it } from "vitest";
+import { addressesProblemSaid, addressProblemSaid, editorNameSaid } from "../../src/hosting/address-messages";
+import { addressProblem, checkAddress, checkAddresses, checkEditorName, defaultEditorName, depthBelow, deriveAddresses, editorNameProblem, resolveAddresses } from "../../src/hosting/addresses";
+import { format, setCatalogForTests } from "../../src/messages/language";
+import { englishOf } from "../../src/messages/said";
+
+afterEach(() => setCatalogForTests("fr", null));
 
 describe("editor addresses", () => {
   it("derive the preview and live names one level below the same domain", () => {
@@ -50,6 +55,43 @@ describe("editor addresses", () => {
     expect(editorNameProblem("1acme")).toContain("starting with a letter");
     expect(editorNameProblem("acme--editor")).toContain("single dashes");
     expect(editorNameProblem("a".repeat(26))).toContain("25 characters");
+  });
+
+  it("say each problem as a code, for the web and the server to put in words", () => {
+    expect(checkAddress("https://cms.example.com")).toEqual({ code: "scheme", scheme: "https:" });
+    expect(checkAddress("[2001:db8::1]")).toEqual({ code: "ip" });
+    expect(checkAddress("cms.example.com:8443")).toEqual({ code: "port" });
+    expect(checkAddress("")).toEqual({ code: "missing" });
+    expect(checkAddress("cms.example.com")).toBeNull();
+    expect(checkAddresses({ address: "cms.example.com", previewAddress: "p.example.com", liveAddress: "intranet" })).toEqual({ problem: { code: "address", field: "live", problem: { code: "no-domain" } } });
+    expect(checkAddresses({ address: "intranet.local", previewAddress: "intranet.local" })).toEqual({ problem: { code: "same" } });
+    expect(checkAddresses({ address: "localhost.", previewAddress: "" })).toMatchObject({ addresses: { editor: "localhost" } });
+    expect(checkEditorName("a".repeat(26))).toBe("too-long");
+    expect(checkEditorName("")).toBe("missing");
+  });
+
+  it("are said by the server in the same English as before, about the field each one is", () => {
+    for (const input of ["", "https://cms.example.com", "*.example.com", "cms.example.com/admin", "10.0.0.4", "cms.example.com:8443", `${"a".repeat(250)}.com`, "cms_1.example.com", "intranet"]) {
+      const problem = checkAddress(input)!;
+
+      expect(englishOf(addressProblemSaid(problem, "editor"))).toBe(addressProblem(input));
+      expect(englishOf(addressProblemSaid(problem, "preview"))).toBe(addressProblem(input, "The preview's address"));
+      expect(englishOf(addressProblemSaid(problem, "live"))).toBe(addressProblem(input, "The live comparison's address"));
+    }
+    for (const input of [{ address: "cms.example.com", previewAddress: "https://p.example.com" }, { address: "intranet.local", previewAddress: "intranet.local" }, { address: `${"a".repeat(60)}.example.com` }]) {
+      const resolved = checkAddresses(input);
+      const english = resolveAddresses(input);
+
+      expect("problem" in resolved && "problem" in english && englishOf(addressesProblemSaid(resolved.problem))).toBe("problem" in english && english.problem);
+    }
+    for (const name of ["", "a".repeat(26), "Acme"]) expect(englishOf(editorNameSaid(checkEditorName(name)!))).toBe(editorNameProblem(name));
+  });
+
+  it("are said by the server in the person's language, the field chosen by its code", () => {
+    const said = addressProblemSaid({ code: "port" }, "live");
+
+    setCatalogForTests("fr", { [said.kind === "message" ? said.id! : ""]: "{field, select, preview {L’adresse de l’aperçu : sans port.} live {L’adresse de la comparaison : sans port.} other {L’adresse de l’éditeur : sans port.}}" });
+    expect(format(said, "fr")).toBe("L’adresse de la comparaison : sans port.");
   });
 
   it("count how deep a name sits below a domain", () => {

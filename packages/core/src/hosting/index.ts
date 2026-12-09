@@ -5,7 +5,22 @@
  * See docs/cloud-install.md.
  */
 export * from "./types";
-export { addressProblem, defaultEditorName, deriveAddresses, depthBelow, EDITOR_NAME, editorNameProblem, MAX_EDITOR_NAME, normalizeAddress, resolveAddresses } from "./addresses";
+export {
+  addressProblem,
+  addressProblemEnglish,
+  checkAddress,
+  checkAddresses,
+  checkEditorName,
+  defaultEditorName,
+  deriveAddresses,
+  depthBelow,
+  EDITOR_NAME,
+  editorNameProblem,
+  MAX_EDITOR_NAME,
+  normalizeAddress,
+  resolveAddresses,
+} from "./addresses";
+export type { AddressesProblem, AddressField, AddressProblem, EditorNameProblem } from "./addresses";
 export { CADDY_IMAGE, CLOUDFLARED_IMAGE, defaultImage, IMAGE_REFERENCE, INSTALL_PORT, installEnvironment, RECIPE_PROXIES, recipeFiles, SHARED_PROXY_NETWORK } from "./recipe";
 export type { RecipeInput, RecipeProxy } from "./recipe";
 export { HostingError, scrubHostingError, scrubText, secretParts, shapeForHttp } from "./errors";
