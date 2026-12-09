@@ -330,7 +330,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       if (author?.name?.trim() && author.email?.trim()) {
         record.author = { name: author.name.trim(), email: author.email.trim() };
-        lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: the name and e-mail address its publishes are signed with; they follow. */ say({ id: "nje5oh2y", defaultMessage: "Publishing name and e-mail" })), value: `${record.author.name} <${record.author.email}>`, secret: false });
+        lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: the name and e-mail address that sign each publish; they follow. */ say({ id: "nje5oh2y", defaultMessage: "Publishing name and e-mail" })), value: `${record.author.name} <${record.author.email}>`, secret: false });
       } else {
         steps.push({
           // i18n: A step the person does by hand on the hosted editor once it is online: its title. The publishing name and e-mail sign each publish.
@@ -447,12 +447,8 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       }
       job.update({
         detail: up
-          ? speak(
-              /* i18n: A job's progress line while the new hosted editor starts. {editor} is its address (cms.example.com). */
-              say({ id: "qtfsj6of", defaultMessage: "The editor is starting at https://{editor}…" }, { editor }))
-          : speak(
-              /* i18n: A job's progress line while the new hosted editor's address doesn't answer yet. {editor} is its address (cms.example.com). */
-              say({ id: "xkqc0y00", defaultMessage: "Waiting for https://{editor} to answer (a new address and its certificate can take a few minutes)…" }, { editor })),
+          ? speak(/* i18n: A job's progress line while the new hosted editor starts. {editor} is its address (cms.example.com). */ say({ id: "qtfsj6of", defaultMessage: "The editor is starting at https://{editor}…" }, { editor }))
+          : speak(/* i18n: A job's progress line while the new hosted editor's address doesn't answer yet. {editor} is its address (cms.example.com). */ say({ id: "xkqc0y00", defaultMessage: "Waiting for https://{editor} to answer (a new address and its certificate can take a few minutes)…" }, { editor })),
         progress: from + (to - from) * Math.min(1, elapsed / timing.timeoutMs),
       });
       await new Promise((resolve) => setTimeout(resolve, interval));
@@ -810,12 +806,8 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         kept: [
           speak(/* i18n: A line under “Kept” when removing the hosted editor: what removing leaves alone. */ say({ id: "byd11xb3", defaultMessage: "The site, its repository and every version published from it" })),
           live
-            ? speak(
-                /* i18n: A line under “Kept” when removing the hosted editor. {url} is the live site's address. */
-                say({ id: "vxjmh2u6", defaultMessage: "The live site at {url}" }, { url: live }))
-            : speak(
-                /* i18n: A line under “Kept” when removing the hosted editor. */
-                say({ id: "sdvfrqcb", defaultMessage: "The live site" })),
+            ? speak(/* i18n: A line under “Kept” when removing the hosted editor. {url} is the live site's address. */ say({ id: "vxjmh2u6", defaultMessage: "The live site at {url}" }, { url: live }))
+            : speak(/* i18n: A line under “Kept” when removing the hosted editor. */ say({ id: "sdvfrqcb", defaultMessage: "The live site" })),
           ...(host.info.kind === "self-run"
             ? [
                 speak(

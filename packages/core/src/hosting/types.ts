@@ -27,6 +27,7 @@ export type EditorHostId = "fly" | "gcp" | "cloudflare" | "own-server" | (string
 /** One thing the person must provide to use a host. */
 export interface EditorHostCredential {
   secret: SecretName;
+  /** The key's name alone ("Cloudflare access key"): `required` says whether it is optional. */
   label: string;
   help: string;
   /** Where the key is made. */
@@ -326,7 +327,11 @@ export interface EditorHostCreateInput {
 export interface EditorHost {
   id: EditorHostId;
   name: string;
-  /** Everything the first screen shows, except secret status (the engine adds it). */
+  /**
+   * Everything the first screen shows, except secret status (the engine adds
+   * it). Read each time it is shown: the built-in hosts' is a getter that says
+   * it in the language of the request reading it.
+   */
   info: Omit<EditorHostInfo, "secrets">;
   /** Default origins of the APIs this host talks to, by name. */
   apis: Record<string, string>;
