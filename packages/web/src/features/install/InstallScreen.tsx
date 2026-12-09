@@ -58,11 +58,11 @@ function Where({ info }: { info: InstallInfo }) {
           </a>
         </dd>
         <dt>{/* i18n: People and server, Where it is: the address the site's preview (with unpublished changes) is shown at. Short. */ intl.formatMessage({ id: "dd19w4zu", defaultMessage: "Preview" })}</dt>
-        <dd className="g-mono">
+        <dd className={info.previewAddress ? "g-mono" : undefined}>
           {info.previewAddress ?? <span className="g-faint">{/* i18n: People and server, beside Preview, when no preview address was set. */ intl.formatMessage({ id: "tyex4bbh", defaultMessage: "No address set, so the preview stays empty" })}</span>}
         </dd>
         <dt>{/* i18n: People and server, Where it is: the live site's address, the one visitors use. Short. */ intl.formatMessage({ id: "rlm5y44o", defaultMessage: "Live site" })}</dt>
-        <dd className="g-mono">{info.liveAddress ?? <span className="g-faint">{/* i18n: People and server, beside Live site, when no address was given. Short. */ intl.formatMessage({ id: "b3vs4kbz", defaultMessage: "Not set" })}</span>}</dd>
+        <dd className={info.liveAddress ? "g-mono" : undefined}>{info.liveAddress ?? <span className="g-faint">{/* i18n: People and server, beside Live site, when no address was given. Short. */ intl.formatMessage({ id: "b3vs4kbz", defaultMessage: "Not set" })}</span>}</dd>
         <dt>{/* i18n: People and server, Where it is: the version of this app the server runs. Short. */ intl.formatMessage({ id: "ledzefs4", defaultMessage: "Version" })}</dt>
         <dd>{info.version}</dd>
         <dt>{/* i18n: People and server, Where it is: the date and time the editor was set up (its first run). Short. */ intl.formatMessage({ id: "bh720bvi", defaultMessage: "Set up" })}</dt>
@@ -88,7 +88,7 @@ function Repository({ info, onKey }: { info: InstallInfo; onKey: (key: DeployKey
         <dt>{/* i18n: People and server, The site's repository: the site's name. Short. */ intl.formatMessage({ id: "wlaxb8ly", defaultMessage: "Site" })}</dt>
         <dd>{site.name ?? <span className="g-faint">{/* i18n: People and server, beside Site, when no site is connected yet. */ intl.formatMessage({ id: "slj347xj", defaultMessage: "Not connected yet" })}</span>}</dd>
         <dt>{/* i18n: People and server, The site's repository: the repository's address. Short. */ intl.formatMessage({ id: "wampyd4q", defaultMessage: "Repository" })}</dt>
-        <dd className="g-mono">{site.repository ?? <span className="g-faint">{/* i18n: People and server, beside Repository, when no repository is connected yet. */ intl.formatMessage({ id: "pk5jchsf", defaultMessage: "Not connected yet" })}</span>}</dd>
+        <dd className={site.repository ? "g-mono" : undefined}>{site.repository ?? <span className="g-faint">{/* i18n: People and server, beside Repository, when no repository is connected yet. */ intl.formatMessage({ id: "pk5jchsf", defaultMessage: "Not connected yet" })}</span>}</dd>
         <dt>{/* i18n: People and server, The site's repository: how the editor reaches the repository (its own key, or an access token). Short. */ intl.formatMessage({ id: "yikvrewc", defaultMessage: "Reached with" })}</dt>
         <dd>{accessWords(site.access)}</dd>
       </dl>
