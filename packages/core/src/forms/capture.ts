@@ -22,7 +22,7 @@ import { GalleyError } from "../errors";
 import type { FormDefinition, FormSubmission } from "../kit";
 import type { EventBus, JsonValue, SiteRegistry, SiteService } from "../types";
 import { csvFileName, submissionsCsv } from "./csv";
-import { capturesHere, listFormFiles, loadForm, type DefinitionSource } from "./definitions";
+import { capturesHere, listFormFiles, loadForm, notAForm, type DefinitionSource } from "./definitions";
 import { deliveryNote, destinationPayload, ForwarderRegistry, forwardWithRetries, serverSideDestinations, webhookForwarder, DEFAULT_RETRY, type DeliveryResult, type RetryPolicy } from "./forward";
 import { createIdMinter, SUBMISSION_ID } from "./ids";
 import { introspectForm } from "./introspect";
@@ -33,7 +33,8 @@ import { CaptureSettingsStore, normaliseOrigin } from "./settings";
 import { DuplicateGuard, localSpamReason, RateLimiter, verifyTurnstile, type SpamReason } from "./spam";
 import { checkFormId, FORM_ID_PATTERN, SubmissionStore } from "./store";
 import { validateSubmission } from "./validate";
-import { say } from "../messages/said";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 
 export const CAPTURE_BODY_LIMIT = 64 * 1024;
 export const CAPTURE_KEY_HEADER = "x-capture-key";
@@ -183,6 +184,9 @@ function json(status: number, body: CaptureResponse["body"], allowOrigin: string
 }
 
 /** The host name of an address, without IPv6 brackets; null when it can't be read. */
+// i18n: Inbox: under a form's name when its file was deleted but submissions to it are still kept.
+const FILE_GONE = say({ id: "nba2l28m", defaultMessage: "This form's file is gone. Its submissions are kept here until you delete them." });
+
 function hostOf(address: string): string | null {
   try {
     return new URL(address).hostname.replace(/^\[|\]$/g, "") || null;
@@ -233,7 +237,7 @@ export class FormCaptureService {
   private readonly limiter = new RateLimiter();
   private readonly duplicates = new DuplicateGuard();
   private readonly fetch: GuardedFetch;
-  private readonly mail: { transport: MailTransport | null; problem: string | null };
+  private readonly mail: { transport: MailTransport | null; problem: Said | null };
   private readonly pending = new Set<Promise<unknown>>();
   private readonly log: (line: string) => void;
 
@@ -247,9 +251,9 @@ export class FormCaptureService {
     if (options.mailer !== undefined) {
       this.mail = { transport: options.mailer, problem: null };
     } else {
-      const { config, problem } = mailConfigFromEnv(options.env ?? process.env);
+      const { config, said } = mailConfigFromEnv(options.env ?? process.env);
 
-      this.mail = { transport: config ? createSmtpTransport(config) : null, problem };
+      this.mail = { transport: config ? createSmtpTransport(config) : null, problem: said ?? null };
     }
   }
 
@@ -611,8 +615,8 @@ export class FormCaptureService {
         latestAt: kept.length ? kept[kept.length - 1]!.at : null,
       };
 
-      if (!file) summary.problem = "This form's file is gone. Its submissions are kept here until you delete them.";
-      else if (!file.definition) summary.problem = file.problem ?? "This form's file can't be read.";
+      if (!file) summary.problem = speak(FILE_GONE);
+      else if (!file.definition) summary.problem = file.problem ?? notAForm("unreadable").problem;
       forms.push(summary);
     }
     // Forms that send here first, then by name.
@@ -715,20 +719,19 @@ export class FormCaptureService {
     const host = hostOf(app);
     const kind = this.options.mode !== "hosted" ? "this-computer" : reachable ? "public" : "private-address";
 
+    /* i18n: Where the inbox is offered: whether visitors' browsers can reach this server to send submissions. {kind} picks
+       which; {host} is this editor's host name, and {named} says whether it is known. */
+    const reachability = say({ id: "h0kes53w", defaultMessage: "{kind, select, public {Visitors' browsers send submissions to this server's public address.} private {{named, select, yes {Browsers on the internet can't reach this editor's address ({host}): it's a local or private name, not one on the internet. Test submissions arrive; for real ones, give the editor a public address.} other {Browsers on the internet can't reach this editor's address: it's a local or private name, not one on the internet. Test submissions arrive; for real ones, give the editor a public address.}}} other {Submissions can only arrive when this app runs on a server visitors can reach. On this computer it works for testing.}}" }, { kind: kind === "private-address" ? "private" : kind === "public" ? "public" : "local", named: host ? "yes" : "no", host: host ?? "" });
+
     return {
       captureAddress,
       captureReachable: reachable,
-      reachability:
-        kind === "public"
-          ? "Visitors' browsers send submissions to this server's public address."
-          : kind === "private-address"
-            ? `Browsers on the internet can't reach this editor's address${host ? ` (${host})` : ""}: it's a local or private name, not one on the internet. Test submissions arrive; for real ones, give the editor a public address.`
-            : "Submissions can only arrive when this app runs on a server visitors can reach. On this computer it works for testing.",
+      reachability: speak(reachability),
       captureReach: { kind, host },
       origins,
       captureKey: stored.captureKey ? { enabled: true, hint: stored.captureKey.hint, createdAt: stored.captureKey.createdAt } : { enabled: false },
       notify: stored.notify,
-      mail: this.mail.transport ? { configured: true, from: this.mail.transport.from } : { configured: false, ...(this.mail.problem ? { problem: this.mail.problem } : {}) },
+      mail: this.mail.transport ? { configured: true, from: this.mail.transport.from } : { configured: false, ...(this.mail.problem ? { problem: speak(this.mail.problem) } : {}) },
       turnstile: secrets.turnstile ? { configured: true, hint: secrets.turnstile.slice(-4) } : { configured: false },
       rateLimits: stored.rateLimits,
       forwardSecrets: Object.keys(secrets.forward).sort(),
