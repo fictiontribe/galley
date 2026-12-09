@@ -102,6 +102,11 @@ describe("an entry's problems", () => {
     );
     expect(said).toHaveLength(english.length);
     for (const message of said) expect(message).toMatch(SAID);
+    // What code acts on (the SEO check's fix for a broken link) is carried beside the words, never read out of them.
+    const issues = await inMarked(async () => (await readEntry(root, model, "notes/odd.md", undefined, nothing)).issues);
+
+    expect(issues.find((issue) => issue.code === "broken-link")?.target).toBe("/nowhere/");
+    expect(issues.filter((issue) => issue.code === "broken-image").map((issue) => issue.target)).toEqual(expect.arrayContaining(["/images/missing.png", "/images/gone.png"]));
   });
 });
 

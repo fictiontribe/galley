@@ -95,6 +95,7 @@ function checkLink(walk: Walk, href: string, label: string | null, field?: Field
     severity: "warning",
     code: "broken-link",
     message: speak(brokenLink(target, label)),
+    target,
     path: walk.path,
     ...(field ? { field } : {}),
   });
@@ -109,6 +110,7 @@ function checkImage(walk: Walk, src: string, label: string | null, field?: Field
     severity: "warning",
     code: "broken-image",
     message: speak(brokenImage(target, label)),
+    target,
     path: walk.path,
     ...(field ? { field } : {}),
   });

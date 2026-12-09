@@ -639,9 +639,12 @@ export interface ValidationIssue {
   severity: "error" | "warning";
   /** Stable machine code, e.g. "required", "type", "enum", "broken-image", "broken-link". */
   code: string;
+  /** In the words of whoever asked. */
   message: string;
   path?: string;
   field?: FieldPath;
+  /** For "broken-link" and "broken-image": the address that leads nowhere, for code to act on. */
+  target?: string;
 }
 
 export interface SearchHit {
