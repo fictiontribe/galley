@@ -178,7 +178,7 @@ export function refusal(store: Pick<MediaStore, "abilities" | "name">, file: Fil
   if (file.size > accepts.maxBytes) return say({ id: "l74xpex1", defaultMessage: "{name} takes files up to {megabytes} MB." }, { name, megabytes: Math.round((accepts.maxBytes / (1024 * 1024)) * 10) / 10 });
   if (file.width && file.height) {
     // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.
-    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return say({ id: "tuvwu77t", defaultMessage: "{name} takes pictures up to {side} pixels on a side." }, { name, side: accepts.maxSide });
+    if (accepts.maxSide && Math.max(file.width, file.height) > accepts.maxSide) return say({ id: "tuvwu77t", defaultMessage: "{name} takes pictures up to {side, number} pixels on a side." }, { name, side: accepts.maxSide });
     // i18n: Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megapixels} is a number of megapixels (millions of pixels).
     if (accepts.maxPixels && file.width * file.height > accepts.maxPixels) return say({ id: "ahhbhkgc", defaultMessage: "{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}." }, { name, megapixels: Math.round(accepts.maxPixels / 1_000_000) });
   }
