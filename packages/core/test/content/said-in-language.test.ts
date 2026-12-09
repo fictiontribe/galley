@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
+import { defineAdapter, detectWithAdapters } from "../../src/adapter/index";
 import { loadSiteModel, validateConfig } from "../../src/content/index";
 import { setCatalogForTests, withLanguage, type Catalog } from "../../src/messages/language";
 import { PLAIN } from "./helpers";
@@ -54,5 +55,28 @@ describe("the site settings file", () => {
     expect(broken.notes.at(-1)).toMatch(SAID);
     expect(read.notes.filter((note) => SAID.test(note)).length).toBeGreaterThanOrEqual(3);
     expect(read.notes.join("\n")).not.toMatch(/needs a path|Applied galley\.config\.json|which this site doesn't have/);
+  });
+});
+
+describe("reading a site", () => {
+  it("says the engine's notes in that language, and keeps the adapter kit's report in English", async () => {
+    const root = site("flaky");
+
+    writeFileSync(join(root, "marker.txt"), "");
+    const flaky = defineAdapter({
+      id: "flaky",
+      name: "Flaky",
+      detect: (ctx) => (ctx.exists("marker.txt") ? { confidence: 0.9 } : null),
+      conventions: () => ({ dev: { port: "eighty" as unknown as number } }),
+      collections: async () => {
+        throw new Error("config unreadable");
+      },
+    });
+    const run = await inMarked(() => detectWithAdapters(root, { adapters: [flaky] }));
+    const engine = run.model.notes.filter((note) => !note.startsWith("Flaky:"));
+
+    expect(engine.length).toBeGreaterThanOrEqual(4);
+    for (const note of engine) expect(note).toMatch(SAID);
+    expect(run.problems).toEqual(["The Flaky adapter's collections step failed (config unreadable), so content folders were scanned instead."]);
   });
 });
