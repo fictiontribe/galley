@@ -8,8 +8,9 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "“{host}”如何处理重定向",
-    "source": "13821f85"
+    "message": "{known, select, no {“其他托管平台”如何处理重定向} other {“{host}”如何处理重定向}}",
+    "source": "e558f5ea",
+    "draft": true
   },
   "a1esf4op": {
     "message": "已移动 {name}",
@@ -1823,10 +1824,6 @@
     "message": "正在打开…",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "不到 {amount}",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "创建站点",
     "source": "2872081c"
@@ -2845,7 +2842,8 @@
   },
   "d3cnqnm2": {
     "message": "仍有页面在使用它：{pages}。请先将它从{count, plural, =1 {该页面} other {这些页面}}中移除并发布。",
-    "source": "7b4fb278"
+    "source": "7b4fb278",
+    "draft": true
   },
   "d3hhbog9": {
     "message": "正在检查…",
@@ -3893,7 +3891,8 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {添加版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "ba0746e1"
+    "source": "ba0746e1",
+    "draft": true
   },
   "eb369ngn": {
     "message": "实时更新已暂停，{seconds} 秒后重新连接",
@@ -4552,8 +4551,9 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "每秒约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费",
-    "source": "3a4d38cd"
+    "message": "{bound, select, under {每秒约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费} most {每秒约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费} other {每秒约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费}}",
+    "source": "3e77f2db",
+    "draft": true
   },
   "experiez": {
     "message": "关闭",
@@ -4759,10 +4759,6 @@
     "message": "打开",
     "source": "acfe1b40"
   },
-  "f4owygp3": {
-    "message": "已不在 {place} 中。在你另选之前，页面不会显示它。",
-    "source": "2fbc6764"
-  },
   "f4pbxb93": {
     "message": "{count, plural, other {你的 # 项更改已在此记录为新版本，但未送达站点的托管平台。}}{reason}",
     "source": "2e606ed5"
@@ -4800,8 +4796,9 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "在 {provider} 上，它可以在 {domains} 下添加编辑器的地址。",
-    "source": "5e3173f4"
+    "message": "{count, plural, =1 {在 {provider} 上，它可以在 {domains} 下添加编辑器的地址。} other {在 {provider} 上，它可以在 {domains} 下添加编辑器的地址。}}",
+    "source": "f7034de4",
+    "draft": true
   },
   "f5szp4q1": {
     "message": "{width} × {height} 像素",
@@ -5436,8 +5433,9 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "此视频约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费",
-    "source": "da298273"
+    "message": "{bound, select, under {此视频约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} most {此视频约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} other {此视频约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费}}",
+    "source": "16a4801c",
+    "draft": true
   },
   "fsh4ovsj": {
     "message": "已移至收件箱",
@@ -8517,7 +8515,8 @@
   },
   "j49mierk": {
     "message": "没有 Markdown 文本，因此这是页面发送时、任何脚本运行之前的文字：{from}。",
-    "source": "78cf8786"
+    "source": "78cf8786",
+    "draft": true
   },
   "j4aa2e1f": {
     "message": "依据 {owner} 的文档",
@@ -11813,7 +11812,8 @@
   },
   "mkphxhyx": {
     "message": "{pages, plural, other {# 个页面}}{templates, plural, =0 {} other {和 # 个模板}}中的 {references, plural, other {# 处}}将指向{to, select, repository {站点自己的地址} other {文件的完整地址}}。",
-    "source": "d6a9882c"
+    "source": "d6a9882c",
+    "draft": true
   },
   "mkt6o5yv": {
     "message": "站点上的地址",
@@ -13805,7 +13805,8 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "6d63c22c"
+    "source": "6d63c22c",
+    "draft": true
   },
   "or8qj86o": {
     "message": "从第 {from} 位移到第 {to} 位",
@@ -16600,8 +16601,9 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "保留“{host}”",
-    "source": "68717ba3"
+    "message": "{known, select, no {保留“其他托管平台”} other {保留“{host}”}}",
+    "source": "8292c619",
+    "draft": true
   },
   "rnag40p6": {
     "message": "接收方",
@@ -16802,6 +16804,11 @@
   "rvknp6e7": {
     "message": "你想修改什么？",
     "source": "2c029f3c"
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "source": "2ffddb5d",
+    "draft": true
   },
   "rvvcbycd": {
     "message": "布局",
@@ -19177,7 +19184,8 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "1e5ac0b4"
+    "source": "1e5ac0b4",
+    "draft": true
   },
   "ua1reglp": {
     "message": "助手：",
@@ -20062,10 +20070,6 @@
   "v82ltbbd": {
     "message": "{google} 表示其搜索不会使用这些内容，目前也几乎没有证据表明其他 AI 系统会读取它们。是否提供由你决定，并非必需。",
     "source": "224a404d"
-  },
-  "v89fer15": {
-    "message": "已不在 {place} 中",
-    "source": "b6a6a925"
   },
   "v89floug": {
     "message": "{count, plural, other {仓库中有 # 个较新版本待获取。}}",
@@ -21527,10 +21531,6 @@
     "message": "收集设置…",
     "source": "2bbd72c0"
   },
-  "wtrfcita": {
-    "message": "来自{field}",
-    "source": "80617514"
-  },
   "wu6tk8m3": {
     "message": "站点有了页面后，这里会显示搜索引擎和 AI 工具如何看待这些页面。",
     "source": "16788d6f"
@@ -21844,8 +21844,9 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{seconds, plural, other {# 秒}}约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费",
-    "source": "6fd79f65"
+    "message": "{bound, select, under {{seconds, plural, other {# 秒}}约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} most {{seconds, plural, other {# 秒}}约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} other {{seconds, plural, other {# 秒}}约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费}}",
+    "source": "dd41d699",
+    "draft": true
   },
   "x5a2i6w1": {
     "message": "访问密钥还无法更改 Bulk Redirects",

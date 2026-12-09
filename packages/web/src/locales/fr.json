@@ -8,8 +8,9 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "Ce qu’en fait {host}",
-    "source": "13821f85"
+    "message": "{known, select, no {Ce qu’en fait Autre hébergeur} other {Ce qu’en fait {host}}}",
+    "source": "e558f5ea",
+    "draft": true
   },
   "a1esf4op": {
     "message": "Champ déplacé : {name}",
@@ -1823,10 +1824,6 @@
     "message": "Ouverture",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "moins de {amount}",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "Créer le site",
     "source": "2872081c"
@@ -2845,7 +2842,7 @@
   },
   "d3cnqnm2": {
     "message": "{count, plural, =1 {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} one {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} other {Des pages l’utilisent encore : {pages}. Retirez-le de ces pages et publiez d’abord.}}",
-    "source": "7b4fb278"
+    "source": "a9e6c572"
   },
   "d3hhbog9": {
     "message": "Vérification…",
@@ -3893,7 +3890,7 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {L’affichage s’est arrêté après l’ajout d’une section. « Annuler » retire la section, ou complétez-la dans le formulaire. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après l’ajout d’un élément ({one}). « Annuler » retire l’élément, ou complétez-le dans le formulaire. Vos autres modifications ne sont pas perdues.}}",
-    "source": "ba0746e1"
+    "source": "6ed07844"
   },
   "eb369ngn": {
     "message": "Mises à jour en direct en pause, reconnexion dans {seconds} s",
@@ -4552,8 +4549,9 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "Environ {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée",
-    "source": "3a4d38cd"
+    "message": "{bound, select, under {Environ moins de {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée} most {Environ {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée} other {Environ {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée}}",
+    "source": "3e77f2db",
+    "draft": true
   },
   "experiez": {
     "message": "Fermer",
@@ -4759,10 +4757,6 @@
     "message": "L’ouvrir",
     "source": "acfe1b40"
   },
-  "f4owygp3": {
-    "message": "Plus disponible dans {place}. La page l’ignore tant que vous n’avez pas fait un autre choix.",
-    "source": "2fbc6764"
-  },
   "f4pbxb93": {
     "message": "{count, plural, one {# modification est enregistrée ici comme nouvelle version, mais n’a pas atteint l’hébergeur du site.} other {# modifications sont enregistrées ici comme nouvelle version, mais n’ont pas atteint l’hébergeur du site.}} {reason}",
     "source": "2e606ed5"
@@ -4800,8 +4794,9 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "Chez {provider}, elle peut ajouter les noms de l’éditeur à {domains}.",
-    "source": "5e3173f4"
+    "message": "{count, plural, =1 {Chez {provider}, elle peut ajouter les noms de l’éditeur à {domains}.} other {Chez {provider}, elle peut ajouter les noms de l’éditeur à {domains}.}}",
+    "source": "f7034de4",
+    "draft": true
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5436,8 +5431,9 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "Environ {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}",
-    "source": "da298273"
+    "message": "{bound, select, under {Environ moins de {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} most {Environ {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} other {Environ {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}}}",
+    "source": "16a4801c",
+    "draft": true
   },
   "fsh4ovsj": {
     "message": "Déplacées dans la boîte de réception",
@@ -8517,7 +8513,8 @@
   },
   "j49mierk": {
     "message": "Pas de version Markdown : voici le texte de la page tel qu’il est envoyé, avant l’exécution de tout script ({from}).",
-    "source": "78cf8786"
+    "source": "78cf8786",
+    "draft": true
   },
   "j4aa2e1f": {
     "message": "Documenté par {owner}",
@@ -11813,7 +11810,8 @@
   },
   "mkphxhyx": {
     "message": "Les liens de {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { et # modèle d’élément} other { et # modèles d’élément}} pointeront vers {to, select, repository {les adresses propres au site} other {leurs adresses complètes}}.",
-    "source": "d6a9882c"
+    "source": "d6a9882c",
+    "draft": true
   },
   "mkt6o5yv": {
     "message": "Adresse sur le site",
@@ -13805,7 +13803,7 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {L’affichage s’est arrêté après l’ajout d’une section {added}. « Annuler » retire la section, ou complétez-la dans le formulaire. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après l’ajout d’un élément ({one} {added}). « Annuler » retire l’élément, ou complétez-le dans le formulaire. Vos autres modifications ne sont pas perdues.}}",
-    "source": "6d63c22c"
+    "source": "63ad3c13"
   },
   "or8qj86o": {
     "message": "Déplacé de la position {from} à la position {to}",
@@ -16600,8 +16598,9 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "Conserver {host}",
-    "source": "68717ba3"
+    "message": "{known, select, no {Conserver Autre hébergeur} other {Conserver {host}}}",
+    "source": "8292c619",
+    "draft": true
   },
   "rnag40p6": {
     "message": "Destination des réponses",
@@ -16802,6 +16801,11 @@
   "rvknp6e7": {
     "message": "Que voulez-vous modifier ?",
     "source": "2c029f3c"
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "source": "2ffddb5d",
+    "draft": true
   },
   "rvvcbycd": {
     "message": "Disposition",
@@ -19177,7 +19181,7 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {L’affichage s’est arrêté après l’ajout d’une section {added}. « Annuler » retire la section, ou complétez-la dans le formulaire. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après l’ajout d’un élément ({one} {added}). « Annuler » retire l’élément, ou complétez-le dans le formulaire. Vos autres modifications ne sont pas perdues.}}",
-    "source": "1e5ac0b4"
+    "source": "dca6aa8d"
   },
   "ua1reglp": {
     "message": "L’assistant :",
@@ -20062,10 +20066,6 @@
   "v82ltbbd": {
     "message": "{google} indique que son moteur de recherche ne les utilise pas, et pour l’instant rien ou presque ne montre que d’autres systèmes d’IA les lisent. En proposer une est un choix, pas une obligation.",
     "source": "224a404d"
-  },
-  "v89fer15": {
-    "message": "Plus disponible dans {place}",
-    "source": "b6a6a925"
   },
   "v89floug": {
     "message": "{count, plural, one {# version plus récente attend dans le dépôt.} other {# versions plus récentes attendent dans le dépôt.}}",
@@ -21527,10 +21527,6 @@
     "message": "Paramètres de collecte…",
     "source": "2bbd72c0"
   },
-  "wtrfcita": {
-    "message": "depuis {field}",
-    "source": "80617514"
-  },
   "wu6tk8m3": {
     "message": "Dès que le site aura des pages, vous verrez ici comment les moteurs de recherche et les assistants d’IA les voient.",
     "source": "16788d6f"
@@ -21844,8 +21840,9 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "Environ {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}",
-    "source": "6fd79f65"
+    "message": "{bound, select, under {Environ moins de {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} most {Environ {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} other {Environ {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}}}",
+    "source": "dd41d699",
+    "draft": true
   },
   "x5a2i6w1": {
     "message": "La clé d’accès ne peut pas encore modifier Bulk Redirects",

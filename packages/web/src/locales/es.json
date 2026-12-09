@@ -8,8 +8,9 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "Qué hace {host} con ellas",
-    "source": "13821f85"
+    "message": "{known, select, no {Qué hace Otro hosting con ellas} other {Qué hace {host} con ellas}}",
+    "source": "e558f5ea",
+    "draft": true
   },
   "a1esf4op": {
     "message": "Se movió {name}",
@@ -1823,10 +1824,6 @@
     "message": "Abriendo",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "menos de {amount}",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "Crear el sitio",
     "source": "2872081c"
@@ -2845,7 +2842,8 @@
   },
   "d3cnqnm2": {
     "message": "Todavía se usa en {pages}. Quítalo de {count, plural, =1 {esa página} one {esa página} other {esas páginas}} y publica primero.",
-    "source": "7b4fb278"
+    "source": "7b4fb278",
+    "draft": true
   },
   "d3hhbog9": {
     "message": "Verificando…",
@@ -3893,7 +3891,8 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {Dejó de mostrarse al agregar una sección. Deshacer la quita de nuevo; si no, complétala con el formulario. Tus otros cambios están a salvo.} other {Dejó de mostrarse al agregar un elemento ({one}). Deshacer lo quita de nuevo; si no, complétalo con el formulario. Tus otros cambios están a salvo.}}",
-    "source": "ba0746e1"
+    "source": "ba0746e1",
+    "draft": true
   },
   "eb369ngn": {
     "message": "Actualizaciones en vivo en pausa: reconectando en {seconds} s",
@@ -4552,8 +4551,9 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "Unos {amount} por segundo{depends, select, resolution {, según la resolución} other {}}; este modelo elige la duración (cobra {provider})",
-    "source": "3a4d38cd"
+    "message": "{bound, select, under {Unos menos de {amount} por segundo{depends, select, resolution {, según la resolución} other {}}; este modelo elige la duración (cobra {provider})} most {Unos {amount} por segundo{depends, select, resolution {, según la resolución} other {}}; este modelo elige la duración (cobra {provider})} other {Unos {amount} por segundo{depends, select, resolution {, según la resolución} other {}}; este modelo elige la duración (cobra {provider})}}",
+    "source": "3e77f2db",
+    "draft": true
   },
   "experiez": {
     "message": "Cerrar",
@@ -4759,10 +4759,6 @@
     "message": "Abrirlo",
     "source": "acfe1b40"
   },
-  "f4owygp3": {
-    "message": "Ya no está en {place}. La página lo omite hasta que elijas otro.",
-    "source": "2fbc6764"
-  },
   "f4pbxb93": {
     "message": "{count, plural, one {# cambio quedó registrado aquí como una versión nueva, pero no llegó al hosting del sitio.} other {# cambios quedaron registrados aquí como una versión nueva, pero no llegaron al hosting del sitio.}} {reason}",
     "source": "2e606ed5"
@@ -4800,8 +4796,9 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "En {provider} puede agregar las direcciones del editor a {domains}.",
-    "source": "5e3173f4"
+    "message": "{count, plural, =1 {En {provider} puede agregar las direcciones del editor a {domains}.} other {En {provider} puede agregar las direcciones del editor a {domains}.}}",
+    "source": "f7034de4",
+    "draft": true
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5436,8 +5433,9 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "Unos {amount} por este video{depends, select, resolution {, según la resolución} other {}} (cobra {provider})",
-    "source": "da298273"
+    "message": "{bound, select, under {Unos menos de {amount} por este video{depends, select, resolution {, según la resolución} other {}} (cobra {provider})} most {Unos {amount} por este video{depends, select, resolution {, según la resolución} other {}} (cobra {provider})} other {Unos {amount} por este video{depends, select, resolution {, según la resolución} other {}} (cobra {provider})}}",
+    "source": "16a4801c",
+    "draft": true
   },
   "fsh4ovsj": {
     "message": "Se movieron a la bandeja de entrada",
@@ -8517,7 +8515,8 @@
   },
   "j49mierk": {
     "message": "No hay versión en Markdown, así que este es el texto de la página tal como se envía, antes de que se ejecute cualquier script: {from}.",
-    "source": "78cf8786"
+    "source": "78cf8786",
+    "draft": true
   },
   "j4aa2e1f": {
     "message": "Documentado por {owner}",
@@ -11813,7 +11812,8 @@
   },
   "mkphxhyx": {
     "message": "En {pages, plural, one {# página} other {# páginas}}{templates, plural, =0 {} one { y # plantilla de entrada} other { y # plantillas de entrada}}, {references, plural, one {# lugar apuntará} other {# lugares apuntarán}} a {to, select, repository {las direcciones propias del sitio} other {sus direcciones completas}}.",
-    "source": "d6a9882c"
+    "source": "d6a9882c",
+    "draft": true
   },
   "mkt6o5yv": {
     "message": "Dirección en el sitio",
@@ -13805,7 +13805,8 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {Dejó de mostrarse al agregar una sección {added}. Deshacer la quita de nuevo; si no, complétala con el formulario. Tus otros cambios están a salvo.} other {Dejó de mostrarse al agregar un elemento {added} ({one}). Deshacer lo quita de nuevo; si no, complétalo con el formulario. Tus otros cambios están a salvo.}}",
-    "source": "6d63c22c"
+    "source": "6d63c22c",
+    "draft": true
   },
   "or8qj86o": {
     "message": "Se movió de la posición {from} a la {to}",
@@ -16600,8 +16601,9 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "Conservar {host}",
-    "source": "68717ba3"
+    "message": "{known, select, no {Conservar Otro hosting} other {Conservar {host}}}",
+    "source": "8292c619",
+    "draft": true
   },
   "rnag40p6": {
     "message": "Adónde van los envíos",
@@ -16802,6 +16804,11 @@
   "rvknp6e7": {
     "message": "¿Qué te gustaría cambiar?",
     "source": "2c029f3c"
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "source": "2ffddb5d",
+    "draft": true
   },
   "rvvcbycd": {
     "message": "Disposición",
@@ -19177,7 +19184,8 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {Dejó de mostrarse al agregar una sección {added}. Deshacer la quita de nuevo; si no, complétala con el formulario. Tus otros cambios están a salvo.} other {Dejó de mostrarse al agregar un elemento {added} ({one}). Deshacer lo quita de nuevo; si no, complétalo con el formulario. Tus otros cambios están a salvo.}}",
-    "source": "1e5ac0b4"
+    "source": "1e5ac0b4",
+    "draft": true
   },
   "ua1reglp": {
     "message": "El asistente:",
@@ -20062,10 +20070,6 @@
   "v82ltbbd": {
     "message": "{google} dice que su buscador no las usa, y por ahora hay pocos indicios de que otros sistemas de IA las lean. Ofrecer una es una opción, no un requisito.",
     "source": "224a404d"
-  },
-  "v89fer15": {
-    "message": "Ya no está en {place}",
-    "source": "b6a6a925"
   },
   "v89floug": {
     "message": "{count, plural, one {Hay # versión más reciente esperando en el repositorio.} other {Hay # versiones más recientes esperando en el repositorio.}}",
@@ -21527,10 +21531,6 @@
     "message": "Configuración de captura…",
     "source": "2bbd72c0"
   },
-  "wtrfcita": {
-    "message": "de {field}",
-    "source": "80617514"
-  },
   "wu6tk8m3": {
     "message": "Cuando el sitio tenga páginas, aquí verás cómo las ven los buscadores y los asistentes de IA.",
     "source": "16788d6f"
@@ -21844,8 +21844,9 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "Unos {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, según la resolución} other {}} (cobra {provider})",
-    "source": "6fd79f65"
+    "message": "{bound, select, under {Unos menos de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, según la resolución} other {}} (cobra {provider})} most {Unos {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, según la resolución} other {}} (cobra {provider})} other {Unos {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, según la resolución} other {}} (cobra {provider})}}",
+    "source": "dd41d699",
+    "draft": true
   },
   "x5a2i6w1": {
     "message": "La clave de acceso aún no puede cambiar Bulk Redirects",

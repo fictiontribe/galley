@@ -8,8 +8,9 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "「{host}」でのリダイレクトの扱い",
-    "source": "13821f85"
+    "message": "{known, select, no {「その他のホスティング先」でのリダイレクトの扱い} other {「{host}」でのリダイレクトの扱い}}",
+    "source": "e558f5ea",
+    "draft": true
   },
   "a1esf4op": {
     "message": "{name}を移動しました",
@@ -1823,10 +1824,6 @@
     "message": "開いています",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "{amount} 未満",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "サイトを作成",
     "source": "2872081c"
@@ -2845,7 +2842,8 @@
   },
   "d3cnqnm2": {
     "message": "まだこのファイルを使っているページがあります：{pages}。先に{count, plural, =1 {そのページ} other {それらのページ}}から外して、公開してください。",
-    "source": "7b4fb278"
+    "source": "7b4fb278",
+    "draft": true
   },
   "d3hhbog9": {
     "message": "チェック中…",
@@ -3893,7 +3891,8 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {セクションを追加した後、ページを表示できなくなりました。「取り消す」を押してセクションを取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。} other {{one}を追加した後、ページを表示できなくなりました。「取り消す」を押して取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。}}",
-    "source": "ba0746e1"
+    "source": "ba0746e1",
+    "draft": true
   },
   "eb369ngn": {
     "message": "ライブ更新を一時停止中（{seconds} 秒後に再接続）",
@@ -4552,8 +4551,9 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "1 秒あたり約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。長さはこのモデルが決めます。{provider} が請求します。",
-    "source": "3a4d38cd"
+    "message": "{bound, select, under {1 秒あたり約 {amount} 未満{depends, select, resolution {（解像度により異なる）} other {}}。長さはこのモデルが決めます。{provider} が請求します。} most {1 秒あたり約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。長さはこのモデルが決めます。{provider} が請求します。} other {1 秒あたり約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。長さはこのモデルが決めます。{provider} が請求します。}}",
+    "source": "3e77f2db",
+    "draft": true
   },
   "experiez": {
     "message": "閉じる",
@@ -4759,10 +4759,6 @@
     "message": "開く",
     "source": "acfe1b40"
   },
-  "f4owygp3": {
-    "message": "{place} にはもうありません。別のものを選ぶまで、ページには表示されません。",
-    "source": "2fbc6764"
-  },
   "f4pbxb93": {
     "message": "{count, plural, other {# 件の変更は新しいバージョンとしてここに記録されましたが、サイトのホスティング先に届きませんでした。}}{reason}",
     "source": "2e606ed5"
@@ -4800,8 +4796,9 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "{provider} では、エディターの名前を {domains} に追加できます。",
-    "source": "5e3173f4"
+    "message": "{count, plural, =1 {{provider} では、エディターの名前を {domains} に追加できます。} other {{provider} では、エディターの名前を {domains} に追加できます。}}",
+    "source": "f7034de4",
+    "draft": true
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5436,8 +5433,9 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "この動画で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。",
-    "source": "da298273"
+    "message": "{bound, select, under {この動画で約 {amount} 未満{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。} most {この動画で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。} other {この動画で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。}}",
+    "source": "16a4801c",
+    "draft": true
   },
   "fsh4ovsj": {
     "message": "受信トレイに移動しました",
@@ -8517,7 +8515,8 @@
   },
   "j49mierk": {
     "message": "Markdown 版がないため、スクリプトが実行される前の、送信されたままのページのテキストです：{from}。",
-    "source": "78cf8786"
+    "source": "78cf8786",
+    "draft": true
   },
   "j4aa2e1f": {
     "message": "出典：{owner}",
@@ -11813,7 +11812,8 @@
   },
   "mkphxhyx": {
     "message": "{pages, plural, other {# ページ}}{templates, plural, =0 {} other {と # 件のテンプレート}}にある {references, plural, other {# か所}}が、{to, select, repository {サイト内のアドレス} other {完全なアドレス}}を指すようになります。",
-    "source": "d6a9882c"
+    "source": "d6a9882c",
+    "draft": true
   },
   "mkt6o5yv": {
     "message": "サイト上のアドレス",
@@ -13805,7 +13805,8 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {{added}セクションを追加した後、ページを表示できなくなりました。「取り消す」を押してセクションを取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。} other {{added}の{one}を追加した後、ページを表示できなくなりました。「取り消す」を押して取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。}}",
-    "source": "6d63c22c"
+    "source": "6d63c22c",
+    "draft": true
   },
   "or8qj86o": {
     "message": "{from} 番目から {to} 番目に移動",
@@ -16600,8 +16601,9 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "「{host}」のままにする",
-    "source": "68717ba3"
+    "message": "{known, select, no {「その他のホスティング先」のままにする} other {「{host}」のままにする}}",
+    "source": "8292c619",
+    "draft": true
   },
   "rnag40p6": {
     "message": "送信先",
@@ -16802,6 +16804,11 @@
   "rvknp6e7": {
     "message": "何を変えますか？",
     "source": "2c029f3c"
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "source": "2ffddb5d",
+    "draft": true
   },
   "rvvcbycd": {
     "message": "レイアウト",
@@ -19177,7 +19184,8 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {{added}セクションを追加した後、ページを表示できなくなりました。「取り消す」を押してセクションを取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。} other {{added}の{one}を追加した後、ページを表示できなくなりました。「取り消す」を押して取り除くか、フォームで内容を入力してください。ほかの変更は失われていません。}}",
-    "source": "1e5ac0b4"
+    "source": "1e5ac0b4",
+    "draft": true
   },
   "ua1reglp": {
     "message": "アシスタント：",
@@ -20062,10 +20070,6 @@
   "v82ltbbd": {
     "message": "{google} は検索でこれらを使っていないとしており、ほかの AI システムが読んでいるという証拠もまだほとんどありません。提供するかどうかは任意で、必須ではありません。",
     "source": "224a404d"
-  },
-  "v89fer15": {
-    "message": "{place} にはもうありません",
-    "source": "b6a6a925"
   },
   "v89floug": {
     "message": "{count, plural, other {リポジトリに新しいバージョンが # 件あります。}}",
@@ -21527,10 +21531,6 @@
     "message": "受信設定…",
     "source": "2bbd72c0"
   },
-  "wtrfcita": {
-    "message": "{field}から",
-    "source": "80617514"
-  },
   "wu6tk8m3": {
     "message": "サイトにページができると、検索エンジンや AI アシスタントからの見え方がここに表示されます。",
     "source": "16788d6f"
@@ -21844,8 +21844,9 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{seconds, plural, other {# 秒}}で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。",
-    "source": "6fd79f65"
+    "message": "{bound, select, under {{seconds, plural, other {# 秒}}で約 {amount} 未満{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。} most {{seconds, plural, other {# 秒}}で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。} other {{seconds, plural, other {# 秒}}で約 {amount}{depends, select, resolution {（解像度により異なる）} other {}}。{provider} が請求します。}}",
+    "source": "dd41d699",
+    "draft": true
   },
   "x5a2i6w1": {
     "message": "アクセスキーにまだ Bulk Redirects を変更する権限がありません",

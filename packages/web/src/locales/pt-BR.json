@@ -8,8 +8,9 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "O que a {host} faz com eles",
-    "source": "13821f85"
+    "message": "{known, select, no {O que a Outra hospedagem faz com eles} other {O que a {host} faz com eles}}",
+    "source": "e558f5ea",
+    "draft": true
   },
   "a1esf4op": {
     "message": "Campo movido: {name}",
@@ -1823,10 +1824,6 @@
     "message": "Abrindo",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "menos de {amount}",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "Criar site",
     "source": "2872081c"
@@ -2845,7 +2842,8 @@
   },
   "d3cnqnm2": {
     "message": "O arquivo ainda está em uso: {pages}. Tire-o {count, plural, =1 {dessa página} one {dessas páginas} other {dessas páginas}} e publique primeiro.",
-    "source": "7b4fb278"
+    "source": "7b4fb278",
+    "draft": true
   },
   "d3hhbog9": {
     "message": "Verificando…",
@@ -3893,7 +3891,8 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "ba0746e1"
+    "source": "ba0746e1",
+    "draft": true
   },
   "eb369ngn": {
     "message": "Atualizações em tempo real pausadas: reconectando em {seconds} s",
@@ -4552,8 +4551,9 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "Cerca de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}",
-    "source": "3a4d38cd"
+    "message": "{bound, select, under {Cerca de menos de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}} most {Cerca de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}} other {Cerca de {amount} por segundo{depends, select, resolution {, conforme a resolução} other {}}; este modelo escolhe a duração · cobrança: {provider}}}",
+    "source": "3e77f2db",
+    "draft": true
   },
   "experiez": {
     "message": "Fechar",
@@ -4759,10 +4759,6 @@
     "message": "Abrir",
     "source": "acfe1b40"
   },
-  "f4owygp3": {
-    "message": "Não está mais disponível ({place}). A página deixa de mostrá-lo até você escolher outro.",
-    "source": "2fbc6764"
-  },
   "f4pbxb93": {
     "message": "{count, plural, one {# alteração foi registrada aqui como uma nova versão, mas não chegou à hospedagem do site.} other {# alterações foram registradas aqui como uma nova versão, mas não chegaram à hospedagem do site.}} {reason}",
     "source": "2e606ed5"
@@ -4800,8 +4796,9 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "Em {provider}, a chave pode adicionar os nomes do editor a {domains}.",
-    "source": "5e3173f4"
+    "message": "{count, plural, =1 {Em {provider}, a chave pode adicionar os nomes do editor a {domains}.} other {Em {provider}, a chave pode adicionar os nomes do editor a {domains}.}}",
+    "source": "f7034de4",
+    "draft": true
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5436,8 +5433,9 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "Cerca de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}",
-    "source": "da298273"
+    "message": "{bound, select, under {Cerca de menos de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} most {Cerca de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} other {Cerca de {amount} por este vídeo{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}}}",
+    "source": "16a4801c",
+    "draft": true
   },
   "fsh4ovsj": {
     "message": "Movidos para a caixa de entrada",
@@ -8517,7 +8515,8 @@
   },
   "j49mierk": {
     "message": "Não há versão em Markdown, então este é o texto da página como é enviado, antes de qualquer script rodar: {from}.",
-    "source": "78cf8786"
+    "source": "78cf8786",
+    "draft": true
   },
   "j4aa2e1f": {
     "message": "Documentado por {owner}",
@@ -11813,7 +11812,8 @@
   },
   "mkphxhyx": {
     "message": "Os endereços serão trocados {to, select, repository {pelos endereços do próprio site} other {pelos endereços completos}} em {references, plural, =0 {# lugares} one {# lugar} other {# lugares}} de {pages, plural, =0 {# páginas} one {# página} other {# páginas}}{templates, plural, =0 {} one { e em # template} other { e em # templates}}.",
-    "source": "d6a9882c"
+    "source": "d6a9882c",
+    "draft": true
   },
   "mkt6o5yv": {
     "message": "Endereço no site",
@@ -13805,7 +13805,8 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção {added}. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item {added} ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "6d63c22c"
+    "source": "6d63c22c",
+    "draft": true
   },
   "or8qj86o": {
     "message": "Movido da posição {from} para a {to}",
@@ -16600,8 +16601,9 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "Manter {host}",
-    "source": "68717ba3"
+    "message": "{known, select, no {Manter Outra hospedagem} other {Manter {host}}}",
+    "source": "8292c619",
+    "draft": true
   },
   "rnag40p6": {
     "message": "Para onde vão os envios",
@@ -16802,6 +16804,11 @@
   "rvknp6e7": {
     "message": "O que você quer mudar?",
     "source": "2c029f3c"
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "source": "2ffddb5d",
+    "draft": true
   },
   "rvvcbycd": {
     "message": "Layout",
@@ -19177,7 +19184,8 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {A página deixou de ser exibida depois que você adicionou uma seção {added}. Clique em Desfazer para remover a seção ou preencha-a pelo formulário. Suas outras alterações estão a salvo.} other {A página deixou de ser exibida depois que você adicionou um item {added} ({one}). Clique em Desfazer para remover o item ou preencha-o pelo formulário. Suas outras alterações estão a salvo.}}",
-    "source": "1e5ac0b4"
+    "source": "1e5ac0b4",
+    "draft": true
   },
   "ua1reglp": {
     "message": "O assistente:",
@@ -20062,10 +20070,6 @@
   "v82ltbbd": {
     "message": "O {google} diz que a busca dele não usa essas versões, e até agora há poucas evidências de que outros sistemas de IA as leiam. Oferecer uma é uma escolha, não uma exigência.",
     "source": "224a404d"
-  },
-  "v89fer15": {
-    "message": "Não está mais disponível ({place})",
-    "source": "b6a6a925"
   },
   "v89floug": {
     "message": "{count, plural, one {# versão mais nova está aguardando no repositório.} other {# versões mais novas estão aguardando no repositório.}}",
@@ -21527,10 +21531,6 @@
     "message": "Configurações de captura…",
     "source": "2bbd72c0"
   },
-  "wtrfcita": {
-    "message": "de {field}",
-    "source": "80617514"
-  },
   "wu6tk8m3": {
     "message": "Quando o site tiver páginas, aqui aparece como os mecanismos de busca e os assistentes de IA as veem.",
     "source": "16788d6f"
@@ -21844,8 +21844,9 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "Cerca de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}",
-    "source": "6fd79f65"
+    "message": "{bound, select, under {Cerca de menos de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} most {Cerca de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}} other {Cerca de {amount} por {seconds, plural, one {# segundo} other {# segundos}}{depends, select, resolution {, conforme a resolução} other {}} · cobrança: {provider}}}",
+    "source": "dd41d699",
+    "draft": true
   },
   "x5a2i6w1": {
     "message": "A chave de acesso ainda não tem permissão para alterar Bulk Redirects",
