@@ -795,8 +795,8 @@ export function createInstall(options: InstallOptions): Install {
         await emptySite(target);
         if (starter) await sendStarter(target, address.url, access, starter, branch, update);
         else if (usesCopy(address.url)) await copySite(target, address.url, access, branch, update);
-        // git's progress, in workspace/scaffold.ts's words.
-        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(english(detail), progress));
+        // git's progress, in workspace/scaffold.ts's words, already said in the person's language.
+        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => job.update({ detail, ...(progress !== undefined ? { progress } : {}) }));
         // The whole repository is copied; the site is the folder inside it.
         if (folder) await checkFolderInside(target, folder);
         update(say({ id: "flvjh1xy", defaultMessage: "Opening the site" }), 0.95);
