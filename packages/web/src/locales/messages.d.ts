@@ -714,7 +714,7 @@ declare global {
       "d2leg0gx": {};
       "d36wkyja": {};
       "d37e3uxj": { field: string };
-      "d3cnqnm2": { pages: MessageValue; count: number };
+      "d3cnqnm2": { count: number; pages: MessageValue };
       "d3hhbog9": {};
       "d3r684em": {};
       "d3wl8ahs": {};

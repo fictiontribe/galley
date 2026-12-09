@@ -4970,7 +4970,7 @@
     ]
   },
   "d3cnqnm2": {
-    "message": "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first.",
+    "message": "{count, plural, =1 {A page still uses it: {pages}. Take it out of that page and publish first.} other {# pages still use it: {pages}. Take it out of those pages and publish first.}}",
     "description": "Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.",
     "files": [
       "src/features/media/MediaScreen.tsx"
@@ -6804,7 +6804,7 @@
     ]
   },
   "eax2c70x": {
-    "message": "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was added; an Undo button follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”.",
     "files": [
       "src/features/builder/declined.ts"
@@ -24172,7 +24172,7 @@
     ]
   },
   "or13vinp": {
-    "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Image”); {kind} and {one} as in the message without a kind. English has this message twice only for “an” and “a” before {added}: give both the same translation.",
     "files": [
       "src/features/builder/declined.ts"
@@ -33581,7 +33581,7 @@
     ]
   },
   "u9ybcf25": {
-    "message": "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Film”); {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case.",
     "files": [
       "src/features/builder/declined.ts"
