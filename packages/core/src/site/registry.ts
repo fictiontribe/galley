@@ -147,6 +147,9 @@ function isWithin(parent: string, child: string): boolean {
 }
 
 /** What went wrong, for a job's detail or a skipped folder's reason: the error's own sentence, else `fallback`, said now. */
+// i18n: Why a folder wasn't added from Add from folder: that site is already on the Sites screen.
+const ALREADY_LISTED = say({ id: "lxqq85v8", defaultMessage: "It's already in the list." });
+
 function messageOf(error: unknown, fallback: Said): string {
   return speak(saidOf(error, fallback));
 }
@@ -803,7 +806,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
         const id = siteIdFor(real);
 
         if (store.get(id) || records.some((record) => record.id === id)) {
-          result.skipped.push({ path, reason: "It's already in the list." });
+          result.skipped.push({ path, reason: speak(ALREADY_LISTED) });
           continue;
         }
         const probe = await probeSite(real).catch(() => null);

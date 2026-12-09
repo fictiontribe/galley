@@ -194,9 +194,9 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
       const key = await readKey(handle, (secret) => options.settings.readSecret(secret));
 
       /* i18n: Said when someone makes a video before the service's key is added. {key} picks the key: openai and google
-         are the app's own; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or
+         are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or
          “an” before it. {label} is the video service's name, such as OpenRouter. Settings is the app's settings screen. */
-      if (handle.key && !key) throw new GalleyError("unconfigured", say({ id: "ww776owh", defaultMessage: "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} other {Add {phrase} in Settings to make videos with {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase, label: handle.label }));
+      if (handle.key && !key) throw new GalleyError("unconfigured", say({ id: "ww776owh", defaultMessage: "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} unnamed {Add an API key in Settings to make videos with {label}.} other {Add {phrase} in Settings to make videos with {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase ?? "", label: handle.label }));
       const model = request.model ?? (preferred && chosen?.model ? chosen.model : handle.defaultModel);
       const frame = await firstFrame(site, request.firstFramePath);
       const brand = request.brandDirection?.trim().slice(0, 800);

@@ -43,6 +43,8 @@ const SECRET_NAMES: SecretName[] = ["anthropic", "openai", "google", "cloudflare
 const CONNECTED_ALREADY = say({ id: "dcuavrhj", defaultMessage: "This editor already looks after a site. Each site gets an editor of its own." });
 // i18n: Refusal when someone types an access key on an editor whose key is set on the server it runs on.
 const FROM_THE_SERVER = say({ id: "qy9rsyot", defaultMessage: "This editor gets its access key from the server it runs on." });
+// i18n: On the first-run screen, when the site was connected before but its folder is gone.
+const FOLDER_MISSING = say({ id: "x0j397y5", defaultMessage: "The site's folder is missing from this editor's data folder. Restore a backup, or connect the site again." });
 const COPY_REFUSED_START = "The editor's own copy of the site's repository won't be used.";
 const STARTER_HAS_VERSIONS = say({ id: "qvmxtrqd", defaultMessage: "That repository already has versions in it, so a starter can't be sent to it. Use an empty repository, or connect this one as it is." });
 const STARTER_NEEDS_EMPTY = say({ id: "re2sfryn", defaultMessage: "That repository already has versions in it. A starter needs an empty repository: create a new one, or connect this one as it is." });
@@ -295,7 +297,8 @@ export function createInstall(options: InstallOptions): Install {
   let running: { id: string; done: Promise<void> } | null = null;
   let claimed = false;
   let lastJob: string | null = null;
-  let problem: { message: string; waiting: boolean } | null = null;
+  /** Why the last connect failed, kept as a sentence and said to whoever asks. */
+  let problem: { said: Said; waiting: boolean } | null = null;
   let unregister: (() => void) | null = null;
   let autoFinish = false;
   let disposed = false;
@@ -477,12 +480,12 @@ export function createInstall(options: InstallOptions): Install {
     const deployKey = await readDeployKey(home, record?.repository ?? null).catch(() => null);
 
     if (!record) {
-      return { state: running ? "connecting" : "none", id: null, name: null, repository: null, folder: null, branch: null, access: "none", deployKey, job, problem: problem?.message ?? null };
+      return { state: running ? "connecting" : "none", id: null, name: null, repository: null, folder: null, branch: null, access: "none", deployKey, job, problem: problem ? speak(problem.said) : null };
     }
     let current: InstallSite["state"];
     let name: string | null = null;
     let branch = record.branch;
-    let why = problem?.message ?? null;
+    let why = problem ? speak(problem.said) : null;
 
     if (running) current = "connecting";
     else if (record.connectedAt) {
@@ -495,7 +498,7 @@ export function createInstall(options: InstallOptions): Install {
         why = null;
       } else {
         current = "failed";
-        why = "The site's folder is missing from this editor's data folder. Restore a backup, or connect the site again.";
+        why = speak(FOLDER_MISSING);
       }
     } else current = problem && !problem.waiting ? "failed" : "waiting";
 
@@ -825,8 +828,8 @@ export function createInstall(options: InstallOptions): Install {
         // A key the code host doesn't know yet is a step still to take, not a failure.
         const waiting = access === "deploy-key" && sameMessage(said, accessProblem("Permission denied", "deploy-key"));
 
-        problem = { message: speak(said), waiting };
-        job.finish("error", { detail: problem.message });
+        problem = { said, waiting };
+        job.finish("error", { detail: speak(said) });
       } finally {
         running = null;
       }

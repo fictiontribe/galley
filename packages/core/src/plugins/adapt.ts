@@ -25,7 +25,8 @@ const BUILTIN_SECRETS = Object.keys(SECRET_ENV) as SecretName[];
 function keyFor(owner: ContributionOwner, keySetting: string | undefined): ProviderKey {
   if (!keySetting) return null;
   const field = owner.fields.find((item) => item.key === keySetting);
-  const phrase = withArticle(field?.label ?? "API key");
+  // A key setting without a label is named by the messages themselves ("an API key").
+  const phrase = field?.label ? withArticle(field.label) : null;
 
   // The app's own keys keep their one path through Settings (its checks, its env names).
   if (owner.trusted && field?.secretName && (BUILTIN_SECRETS as string[]).includes(field.secretName)) {

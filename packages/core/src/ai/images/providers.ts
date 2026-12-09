@@ -12,8 +12,8 @@ import type { GeneratedImage, ProviderRequest } from "./provider";
 
 /** Where a provider's key comes from: one of the app's own keys, a plugin's secret setting, or none. */
 export type ProviderKey =
-  | { kind: "builtin"; secret: SecretName; phrase: string }
-  | { kind: "plugin"; phrase: string; configured(): Promise<boolean>; read(): Promise<string | null> }
+  | { kind: "builtin"; secret: SecretName; phrase: string | null }
+  | { kind: "plugin"; phrase: string | null; configured(): Promise<boolean>; read(): Promise<string | null> }
   | null;
 
 export interface ImageProviderHandle {
@@ -37,9 +37,10 @@ export function withArticle(label: string): string {
   return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
 }
 
-/** The app's own key a provider needs, as the "Add … key" messages select on it: openai, google, or other (a plugin's, said as its `phrase`). */
+/** The key a provider needs, as the "Add … key" messages select on it: openai or google (the app's own), unnamed (a plugin's key setting without a label), or other (said as its `phrase`). */
 export function keyCode(key: NonNullable<ProviderKey>): string {
-  return key.kind === "builtin" ? key.secret : "other";
+  if (key.kind === "builtin") return key.secret;
+  return key.phrase === null ? "unnamed" : "other";
 }
 
 /** Whether a provider's key is there, through whichever path holds it. */

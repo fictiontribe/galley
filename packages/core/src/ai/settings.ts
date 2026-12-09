@@ -223,9 +223,9 @@ export function createSettingsService(options: SettingsServiceOptions): GalleySe
     // Choosing a service before its key is there would show it as selected while generation is refused.
     if (handle?.key && !(await keyConfigured(handle, async (secret) => (await secretStatus(secret)).configured))) {
       /* i18n: Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and
-         google are the app's own; other is a plugin's, and {phrase} is then its name as the plugin writes it, with
+         google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with
          “a” or “an” before it. {label} is the image service's name, such as OpenAI. */
-      throw new GalleyError("invalid", say({ id: "uvzui3ni", defaultMessage: "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} other {Add {phrase} first, then choose {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase, label: handle.label }), provider!);
+      throw new GalleyError("invalid", say({ id: "uvzui3ni", defaultMessage: "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add {phrase} first, then choose {label}.}}" }, { key: keyCode(handle.key), phrase: handle.key.phrase ?? "", label: handle.label }), provider!);
     }
     if (patch.images?.model !== undefined && patch.images.model !== null) {
       const models = handle ? await handle.models() : null;
