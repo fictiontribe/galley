@@ -18,7 +18,7 @@
   .seo-layout { grid-template-columns: minmax(0, 1fr); }
 }
 .seo-loading { display: grid; gap: var(--space-3); }
-.seo-fineprint { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--ink-tertiary); max-inline-size: 72ch; }
+.seo-fineprint { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--ink-tertiary); max-inline-size: 72ch; text-wrap: pretty; }
 
 /* Groups */
 .seo-group__heading { margin: 0; font: inherit; }
