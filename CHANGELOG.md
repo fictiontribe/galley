@@ -11,14 +11,11 @@ entry says how.
 
 - **Spanish.** The editor's own screens are in Spanish: choose **Español** in
   the Language setting. The translation was made with AI and reviewed against
-  the English, and corrections from Spanish speakers are welcome. The newest
-  parts (custom roles, the sidebar's views and the command palette) are still
-  in English, so Spanish stays in beta and the editor doesn't pick it from the
-  browser yet.
+  the English, and corrections from Spanish speakers are welcome. It stays in
+  beta for now, so the editor doesn't pick it from the browser yet.
 - **French, Brazilian Portuguese, Russian, Ukrainian, Japanese and Simplified
   Chinese.** The editor's own screens come in these too, made and reviewed the
-  same way as Spanish, with the same parts still in English. Each stays in
-  beta until it is finished.
+  same way as Spanish. Each stays in beta for now.
 
 ### Changed
 
