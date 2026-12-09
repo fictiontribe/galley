@@ -10,7 +10,7 @@ import { toolByName } from "../../src/ai/tools/index";
 import type { ToolContext } from "../../src/ai/tools/types";
 import { GalleyError } from "../../src/errors";
 import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
-import { checkRedirects, createRedirectsService, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
+import { checkRedirects, createRedirectsService, parseRedirects, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
 import { createEventBus } from "../../src/site/index";
 import type { Settings } from "../../src/types";
 import { disposeAll, makeSite, openSite, sh, tempDir, until, writeTree } from "../site/helpers";
@@ -89,6 +89,22 @@ describe("the checks", () => {
     const outcome = await inFrench(() => toolByName("check_redirects")!.run({}, { site, mode: "content" } as unknown as ToolContext));
 
     expect(JSON.parse(outcome.content as string).issues).toMatchObject([{ code: "duplicate", message: "/a/ is listed 2 times. Only the first counts." }]);
+  });
+});
+
+describe("reading a pasted list", () => {
+  it("says why a line wasn't read, and what was adjusted, in the request's language, keeping the adjustment as a code", () => {
+    const text = JSON.stringify([{ from: "about/", to: "/contact/" }, { from: "https://elsewhere.example/x", to: "/y/" }]);
+    const read = () => parseRedirects(text, { siteHosts: ["lowfield.example"], trailingSlash: "always" });
+    const english = read();
+
+    expect(english.redirects[0]).toMatchObject({ adjusted: ["leading-slash"], notes: ["Added the leading slash."] });
+    expect(english.rejected[0]?.reason).toBe("The old address is on elsewhere.example, which isn't this site's address. This site's redirects only see its own addresses.");
+    setCatalogForTests("fr", { lkrloz4k: "Barre oblique ajoutée au début.", bccsji7n: "L’ancienne adresse est sur {host}, qui n’est pas l’adresse de ce site." });
+    const french = inFrench(read);
+
+    expect(french.redirects[0]).toMatchObject({ adjusted: ["leading-slash"], notes: ["Barre oblique ajoutée au début."] });
+    expect(french.rejected[0]?.reason).toBe("L’ancienne adresse est sur elsewhere.example, qui n’est pas l’adresse de ce site.");
   });
 });
 
