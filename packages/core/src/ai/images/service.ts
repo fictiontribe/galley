@@ -8,7 +8,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { join } from "node:path";
 import { imageSize } from "image-size";
 import { GalleyError } from "../../errors";
-import { cutMediaName, mediaNameWords } from "../../media-name";
+import { cutMediaName, mediaNameLength, mediaNameWords } from "../../media-name";
 import type {
   ChangeOrigin,
   ImageAspect,
@@ -89,7 +89,7 @@ export function filenameFromPrompt(prompt: string): string {
   for (const word of words) {
     const next = name ? `${name}-${word}` : word;
 
-    if (next.length > 60) break;
+    if (mediaNameLength(next) > 60) break;
     name = next;
   }
   return name || cutMediaName(words[0] ?? "", 60) || "image";

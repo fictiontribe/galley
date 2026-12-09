@@ -153,6 +153,10 @@ describe("media library", () => {
     expect(sanitizeMediaName("a/../..\u0000.png")).toEqual({ base: "image", ext: "png" });
     expect(sanitizeMediaName("\u202Egnp.exe\u0007.png")).toEqual({ base: "gnp-exe", ext: "png" });
     expect(sanitizeMediaName("\u0301\u0301.png")).toEqual({ base: "image", ext: "png" });
+    expect(sanitizeMediaName("\u3164.png")).toEqual({ base: "image", ext: "png" });
+    expect(sanitizeMediaName("ж\uFE0F.png")).toEqual({ base: "ж", ext: "png" });
+    expect(sanitizeMediaName("a\u034Fb\u180Bc\u17B4d.png")).toEqual({ base: "a-b-c-d", ext: "png" });
+    expect(sanitizeMediaName("می\u200Cخواهم.png")).toEqual({ base: "می-خواهم", ext: "png" });
     const long = sanitizeMediaName(`${"𠀀".repeat(70)}.png`).base;
     expect(new TextEncoder().encode(long).length).toBeLessThanOrEqual(200);
     expect(long).toBe("𠀀".repeat(50));

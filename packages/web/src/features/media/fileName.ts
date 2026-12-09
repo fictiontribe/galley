@@ -6,7 +6,7 @@
  * phrase: `wool-coat-on-an-iron-hook`. Words in any script stay ("красное-пальто"),
  * as the server keeps them.
  */
-import { cutMediaName, mediaNameWords } from "@galley/core/media-name";
+import { cutMediaName, mediaNameLength, mediaNameWords } from "@galley/core/media-name";
 
 /** Words that only join others: a name never starts or ends on one. */
 const JOINING = new Set([
@@ -24,7 +24,7 @@ export function fileNameFromPrompt(prompt: string, max = NAME_LENGTH, fallback =
   let length = 0;
 
   for (const word of words) {
-    const next = length + (kept.length ? 1 : 0) + word.length;
+    const next = length + (kept.length ? 1 : 0) + mediaNameLength(word);
     if (next > max && kept.length) break;
     kept.push(word);
     length = next;
