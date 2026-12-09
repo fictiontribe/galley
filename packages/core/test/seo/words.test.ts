@@ -1,7 +1,7 @@
 /** Words in scripts written without spaces: the counts and phrases the checks measure pages by. */
 import { describe, expect, it } from "vitest";
 import type { ContentContext } from "../../src/seo/content-checks";
-import { aiContentChecks, qualityChecks } from "../../src/seo/content-checks";
+import { aiContentChecks, headingContentChecks, qualityChecks } from "../../src/seo/content-checks";
 import type { ContentPage } from "../../src/seo/content";
 import { jaccard, shingles, similarPairs, wordCount, words } from "../../src/seo/text";
 
@@ -88,5 +88,37 @@ describe("checks on Japanese and Chinese pages", () => {
     expect(intro("Northwind Traders", "We sell tea and coffee to cafés across the city.")).toEqual(["ai-intro-unclear"]);
     expect(intro("Bo Li", "Bo Li paints portraits in oil.")).toEqual([]);
     expect(intro("Bo Li", "She paints portraits in oil.")).toEqual(["ai-intro-unclear"]);
+  });
+});
+
+describe("the word limits on Japanese and Chinese pages", () => {
+  // Japanese counts its particles as words, so its counts run about 1.4 times English for the same text. These pin where the
+  // limits fall today, so a change to the counting moves them only on purpose.
+  const checks = (text: string, headings: string[] = []) =>
+    headingContentChecks({ ...page("about.md", "/about/", text), headings: headings.map((heading) => ({ level: 2, text: heading, inBody: true, field: null })) }).map((finding) => finding.code);
+  const paragraphs = (text: string, count: number) => Array.from({ length: count }, () => text).join("\n\n");
+
+  it("counts a paragraph as these words", () => {
+    expect(wordCount(JA)).toBe(97);
+    expect(wordCount(ZH)).toBe(67);
+  });
+
+  it("calls a page long without subheadings past 700 words", () => {
+    expect(checks(paragraphs(JA, 7))).toEqual([]);
+    expect(checks(paragraphs(JA, 8))).toEqual(["long-no-subheads"]);
+    expect(checks(paragraphs(ZH, 10))).toEqual([]);
+    expect(checks(paragraphs(ZH, 11))).toEqual(["long-no-subheads"]);
+  });
+
+  it("calls a heading a sentence past 25 words", () => {
+    const shortJa = "季節の果物を使ったタルトのご予約について";
+    const longJa = "当店のパンは毎朝四時から石窯で焼き上げ、漁から戻った人たちが朝ごはんを買いに来る六時には店頭に並べています";
+    const shortZh = "当季水果挞的预订方式";
+    const longZh = "我们的面包每天凌晨四点开始用石窑烘烤，六点准时摆上柜台，出海归来的渔民会来买早餐，周末建议大家提前打电话预订";
+
+    expect([shortJa, longJa, shortZh, longZh].map((heading) => words(heading).length)).toEqual([12, 33, 6, 33]);
+    expect(checks(JA, [shortJa, shortZh])).toEqual([]);
+    expect(checks(JA, [longJa])).toEqual(["heading-decoration"]);
+    expect(checks(ZH, [longZh])).toEqual(["heading-decoration"]);
   });
 });
