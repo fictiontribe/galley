@@ -3048,7 +3048,7 @@
     "source": "f2ca7142"
   },
   "dwqmqyqz": {
-    "message": "{hook, select, beforePublish {Uma etapa que verifica cada publicação antes de ela acontecer} afterPublish {Uma etapa executada após cada publicação} afterDeploy {Uma etapa executada sempre que o site é colocado online} onSubmission {Uma etapa executada a cada envio de formulário} other {Uma etapa executada em “{hook}”}}",
+    "message": "{hook, select, beforePublish {Uma etapa que verifica antes de cada publicação} afterPublish {Uma etapa executada após cada publicação} afterDeploy {Uma etapa executada sempre que o site é colocado online} onSubmission {Uma etapa executada a cada envio de formulário} other {Uma etapa executada em “{hook}”}}",
     "source": "8e8dd37f"
   },
   "dxfov1me": {
@@ -8908,7 +8908,7 @@
     "source": "a0d7e57c"
   },
   "l1eym37f": {
-    "message": "{hook, select, beforePublish {verificam cada publicação antes de ela acontecer} afterPublish {são executadas após cada publicação} afterDeploy {são executadas sempre que o site é colocado online} onSubmission {são executadas a cada envio de formulário} other {são executadas em “{hook}”}}",
+    "message": "{hook, select, beforePublish {verificam antes de cada publicação} afterPublish {são executadas após cada publicação} afterDeploy {são executadas sempre que o site é colocado online} onSubmission {são executadas a cada envio de formulário} other {são executadas em “{hook}”}}",
     "source": "1cfb2260"
   },
   "l1f5vg6v": {
