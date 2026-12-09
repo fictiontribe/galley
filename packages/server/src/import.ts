@@ -495,7 +495,7 @@ function stepText(step: ImportStep): Said {
 
 // ─────────────────────────────────────────────────────────── the report
 
-function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind: "address" | "file"): ImportReportView {
+export function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind: "address" | "file"): ImportReportView {
   const pathOf = new Map<string, string>();
 
   for (const item of report.items) if (item.path && !pathOf.has(item.title)) pathOf.set(item.title, item.path);
@@ -537,16 +537,23 @@ function reportView(runId: string, plan: ImportPlan, report: ImportReport, kind:
       items: attention.links.flatMap((entry) => entry.items.map((title) => at(title, entry.url, "link"))),
     });
   }
-  // Notes on single items, grouped by what they are about: "Description was written from the opening paragraph" once, with every post it applies to.
-  const grouped = new Map<ImportNoteCode, { title: string; items: ImportReportView["needsLook"][number]["items"] }>();
+  // Notes on single items, grouped by what they say: "Description was written from the opening paragraph" once, with every post it applies to.
+  // One code can say several things (the opening paragraph, or the text before the "more" break), each its own group, as the words were.
+  const grouped = new Map<string, { code: ImportNoteCode; title: string; items: ImportReportView["needsLook"][number]["items"] }>();
 
   for (const note of attention.notes) {
-    const group = grouped.get(note.code) ?? { title: (note.heading ?? note.note).replace(/[.。]$/, ""), items: [] };
+    const title = (note.heading ?? note.note).replace(/[.。]$/, "");
+    const key = `${note.code}\u0000${title.replace(/“[^”]*”/g, "“…”").replace(/\d+/g, "#")}`;
+    const group = grouped.get(key) ?? { code: note.code, title, items: [] };
 
     group.items.push(at(note.title, note.note, note.code));
-    grouped.set(note.code, group);
+    grouped.set(key, group);
   }
-  for (const [code, { title, items }] of [...grouped.entries()].sort((a, b) => b[1].items.length - a[1].items.length)) needsLook.push({ id: `note:${code}`, title, items });
+  const groups = [...grouped.values()].sort((a, b) => b.items.length - a.items.length);
+  for (const [index, { code, title, items }] of groups.entries()) {
+    const earlier = groups.slice(0, index).filter((group) => group.code === code).length;
+    needsLook.push({ id: earlier === 0 ? `note:${code}` : `note:${code}-${earlier + 1}`, title, items });
+  }
   const oldUrl = new Map(plan.items.map((item) => [item.path, item.oldUrl]));
   const counted = (action: string) => report.items.filter((item) => item.action === action);
 
