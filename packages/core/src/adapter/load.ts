@@ -11,6 +11,8 @@ import { isAbsolute, join, relative, resolve as resolvePath } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { PRODUCT } from "../brand";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 import { ADAPTER_API_VERSION } from "./define";
 import type { GalleyAdapter } from "./types";
 
@@ -18,39 +20,67 @@ export const ADAPTER_ID = /^[a-z][a-z0-9-]*$/;
 const OPTIONAL_HOOKS = ["conventions", "collections", "routes", "environment", "forgetPreviewSaves"] as const;
 const PACKAGE_NAME = /^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 
-export type AdapterCheck = { ok: true; adapter: GalleyAdapter; warnings: string[] } | { ok: false; problem: string };
+export type AdapterCheck = { ok: true; adapter: GalleyAdapter; warnings: Said[] } | { ok: false; problem: Said };
+
+// i18n: Names an adapter (a piece of code that teaches the app a kind of site) in a sentence about a problem with it, when nothing else names it: “The adapter is not a usable adapter: …”.
+const THE_ADAPTER = say({ id: "y89fhhbk", defaultMessage: "The adapter" });
 
 /**
  * Structural check of a value that should be a GalleyAdapter. `label` names
  * it in messages ("./tools/my-adapter.mjs"). Problems say what to change.
  */
-export function validateAdapter(value: unknown, label = "The adapter"): AdapterCheck {
-  const fail = (problem: string): AdapterCheck => ({ ok: false, problem: `${label} is not a usable adapter: ${problem}` });
+export function validateAdapter(value: unknown, label: string | Said = THE_ADAPTER): AdapterCheck {
+  const fail = (problem: Said): AdapterCheck => ({ ok: false, problem });
 
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return fail("it should be an object with an id, a name and a detect function (export it as the module's default export).");
+    // i18n: A note in Site settings, or a check's result for an adapter's author: what the site's adapter module exports isn't an adapter. {adapter} names it (its file or package, or “The adapter”).
+    return fail(say({ id: "o5jp0mdo", defaultMessage: "{adapter} is not a usable adapter: it should be an object with an id, a name and a detect function (export it as the module's default export)." }, { adapter: label }));
   }
   const adapter = value as Record<string, unknown>;
 
   if (typeof adapter.id !== "string" || !ADAPTER_ID.test(adapter.id)) {
-    return fail(`its id should be lowercase letters, digits and dashes, starting with a letter (like "eleventy"), not ${JSON.stringify(adapter.id)}.`);
+    /* i18n: A note in Site settings, or a check's result for an adapter's author: an adapter's id has the wrong form. {adapter} names it
+       (its file or package, or “The adapter”); {given} is the id it has, as code (“"Bad Id"”, “undefined”). */
+    return fail(say({ id: "gcak2l6k", defaultMessage: "{adapter} is not a usable adapter: its id should be lowercase letters, digits and dashes, starting with a letter (like \"eleventy\"), not {given}." }, { adapter: label, given: String(JSON.stringify(adapter.id)) }));
   }
-  if (typeof adapter.name !== "string" || adapter.name.trim() === "") return fail("it needs a display name, like \"Eleventy\".");
-  if (typeof adapter.detect !== "function") return fail("“detect” should be a function that returns a match or null.");
+  if (typeof adapter.name !== "string" || adapter.name.trim() === "") {
+    // i18n: A note in Site settings, or a check's result for an adapter's author: an adapter has no name to show. {adapter} names it (its file or package, or “The adapter”).
+    return fail(say({ id: "o13fayc1", defaultMessage: "{adapter} is not a usable adapter: it needs a display name, like \"Eleventy\"." }, { adapter: label }));
+  }
+  if (typeof adapter.detect !== "function") {
+    // i18n: A note in Site settings, or a check's result for an adapter's author: an adapter's detect step isn't code it can run. {adapter} names it (its file or package, or “The adapter”). “detect” is code: keep it as written.
+    return fail(say({ id: "g22ugfx0", defaultMessage: "{adapter} is not a usable adapter: “detect” should be a function that returns a match or null." }, { adapter: label }));
+  }
   for (const hook of OPTIONAL_HOOKS) {
-    if (adapter[hook] !== undefined && typeof adapter[hook] !== "function") return fail(`“${hook}” should be a function, or left out.`);
+    if (adapter[hook] !== undefined && typeof adapter[hook] !== "function") {
+      // i18n: A note in Site settings, or a check's result for an adapter's author: one of an adapter's optional steps isn't code it can run. {adapter} names it (its file or package, or “The adapter”); {hook} is the step's name in code, such as routes.
+      return fail(say({ id: "uublukf7", defaultMessage: "{adapter} is not a usable adapter: “{hook}” should be a function, or left out." }, { adapter: label, hook }));
+    }
   }
   if (adapter.apiVersion !== undefined && (typeof adapter.apiVersion !== "number" || !Number.isInteger(adapter.apiVersion))) {
-    return fail("“apiVersion” should be a whole number, like 1.");
+    // i18n: A note in Site settings, or a check's result for an adapter's author: an adapter's apiVersion isn't a whole number. {adapter} names it (its file or package, or “The adapter”). “apiVersion” is code: keep it as written.
+    return fail(say({ id: "jb70nx29", defaultMessage: "{adapter} is not a usable adapter: “apiVersion” should be a whole number, like 1." }, { adapter: label }));
   }
-  const warnings: string[] = [];
+  const warnings: Said[] = [];
 
   if (adapter.apiVersion !== undefined && adapter.apiVersion !== ADAPTER_API_VERSION) {
-    warnings.push(
-      `${label} was written for adapter API version ${adapter.apiVersion as number}, and this version of ${PRODUCT.name} speaks version ${ADAPTER_API_VERSION}. It was used anyway; if something it should find is missing, update the adapter.`
+    /* i18n: A note in Site settings, or a check's result for an adapter's author: an adapter was made for another version of the app's
+       adapter interface, and was used anyway. {adapter} names it (its file or package, or “The adapter”); {version} is the version it
+       was written for, {current} the one this app speaks; {product} is the app's name. */
+    const warning = say(
+      { id: "pe4h4cqr", defaultMessage: "{adapter} was written for adapter API version {version}, and this version of {product} speaks version {current}. It was used anyway; if something it should find is missing, update the adapter." },
+      { adapter: label, version: adapter.apiVersion as number, product: PRODUCT.name, current: ADAPTER_API_VERSION }
     );
+
+    warnings.push(warning);
   }
   return { ok: true, adapter: adapter as unknown as GalleyAdapter, warnings };
+}
+
+/** A note that an adapter was left out: `problem`, from validateAdapter, says why. */
+export function adapterSkipped(problem: Said): Said {
+  // i18n: A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads, a sentence naming it.
+  return say({ id: "ahp8eo8d", defaultMessage: "{problem} It was skipped." }, { problem });
 }
 
 /** The adapter a module exports: its default export, or a named `adapter` export. */
@@ -205,7 +235,7 @@ export async function loadSiteAdapters(root: string, specifiers: string[], env: 
     const check = validateAdapter(adapterFromModule(module), specifier);
 
     if (!check.ok) {
-      notes.push(`${check.problem} It was skipped.`);
+      notes.push(speak(adapterSkipped(check.problem)));
       continue;
     }
     if (adapters.some((adapter) => adapter.id === check.adapter.id)) {
@@ -213,7 +243,7 @@ export async function loadSiteAdapters(root: string, specifiers: string[], env: 
       continue;
     }
     // Say plainly which of the site's own code now runs inside the app.
-    notes.push(`Loaded the ${check.adapter.name} adapter from ${specifier}.`, ...check.warnings);
+    notes.push(`Loaded the ${check.adapter.name} adapter from ${specifier}.`, ...check.warnings.map(speak));
     adapters.push(check.adapter);
   }
   return { adapters, notes };

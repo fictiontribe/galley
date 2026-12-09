@@ -16,7 +16,7 @@ import { basename } from "node:path";
 
 import { PRODUCT } from "../../brand";
 import { createAdapterContext, createShared, readPackageJson, setContextConventions } from "../../adapter/context";
-import { validateAdapter } from "../../adapter/load";
+import { adapterSkipped, validateAdapter } from "../../adapter/load";
 import type { AdapterContext, AdapterConventions, AdapterMatch, CollectionDraft, GalleyAdapter, PackageJsonLike } from "../../adapter/types";
 import { BUILTIN_ADAPTERS, GENERIC_ID, genericAdapter } from "../../adapters/index";
 import type { Collection, EntryFormat, Field, FrameworkInfo, MediaConfig, PackageManager, SiteModel } from "../../types";
@@ -498,8 +498,7 @@ export async function runDetection(root: string, options: DetectOptions = {}): P
     const check = validateAdapter(candidate);
 
     if (!check.ok) {
-      // i18n: A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads (a sentence in English, naming it).
-      notes.push(speak(say({ id: "ahp8eo8d", defaultMessage: "{problem} It was skipped." }, { problem: check.problem })));
+      notes.push(speak(adapterSkipped(check.problem)));
       continue;
     }
     if (!registry.some((adapter) => adapter === check.adapter)) registry.push(check.adapter);

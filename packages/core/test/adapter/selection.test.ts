@@ -10,6 +10,8 @@ import {
   type GalleyAdapter,
 } from "../../src/adapter/index";
 import { detectSite } from "../../src/content/index";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { englishOf } from "../../src/messages/said";
 import { cleanup, entries, site } from "./helpers";
 
 afterAll(cleanup);
@@ -194,7 +196,7 @@ describe("validateAdapter", () => {
     const problem = (value: unknown) => {
       const result = validateAdapter(value, "./my-adapter.mjs");
 
-      return result.ok ? null : result.problem;
+      return result.ok ? null : englishOf(result.problem);
     };
 
     expect(problem(null)).toBe("./my-adapter.mjs is not a usable adapter: it should be an object with an id, a name and a detect function (export it as the module's default export).");
@@ -210,6 +212,28 @@ describe("validateAdapter", () => {
     const result = validateAdapter(future, "galley-adapter-future");
 
     expect(result.ok).toBe(true);
-    expect(result.ok && result.warnings[0]).toMatch(/written for adapter API version 2, and this version of Galley speaks version 1/);
+    expect(result.ok && englishOf(result.warnings[0]!)).toBe(
+      "galley-adapter-future was written for adapter API version 2, and this version of Galley speaks version 1. It was used anyway; if something it should find is missing, update the adapter."
+    );
+  });
+
+  it("says a problem as one sentence in the reader's language, the adapter's name a value", async () => {
+    const check = validateAdapter({ id: "Bad Id", name: "Bad", detect: () => null });
+
+    expect(check.ok ? null : englishOf(check.problem)).toBe(
+      'The adapter is not a usable adapter: its id should be lowercase letters, digits and dashes, starting with a letter (like "eleventy"), not "Bad Id".'
+    );
+    setCatalogForTests("ru", {
+      ahp8eo8d: "{problem} Он пропущен.",
+      y89fhhbk: "Адаптер",
+      gcak2l6k: "{adapter} не подходит: id должен состоять из строчных латинских букв, цифр и дефисов, а не {given}.",
+    });
+    try {
+      const model = await withLanguage({ language: "ru", installDefault: null }, () => detectSite(site({}), { adapters: [{ id: "Bad Id", name: "Bad", detect: () => null } as GalleyAdapter] }));
+
+      expect(model.notes[0]).toBe("Адаптер не подходит: id должен состоять из строчных латинских букв, цифр и дефисов, а не \"Bad Id\". Он пропущен.");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });

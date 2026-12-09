@@ -468,9 +468,9 @@
   },
   "ahp8eo8d": {
     "message": "{problem} It was skipped.",
-    "description": "A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads (a sentence in English, naming it).",
+    "description": "A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads, a sentence naming it.",
     "files": [
-      "src/content/detect/detect.ts"
+      "src/adapter/load.ts"
     ]
   },
   "ahxtln96": {
@@ -5196,6 +5196,13 @@
       "src/deploy/http.ts"
     ]
   },
+  "g22ugfx0": {
+    "message": "{adapter} is not a usable adapter: “detect” should be a function that returns a match or null.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's detect step isn't code it can run. {adapter} names it (its file or package, or “The adapter”). “detect” is code: keep it as written.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "g23na428": {
     "message": "{file} builds its collections with code, so where the forms collection goes isn’t clear",
     "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
@@ -5450,6 +5457,13 @@
     "description": "How a WordPress import ended when some entries were left out. {posts}, {pages} and {images} are how many arrived; {left} is how many were left out. Proof is where changes wait to be checked.",
     "files": [
       "../server/src/import.ts"
+    ]
+  },
+  "gcak2l6k": {
+    "message": "{adapter} is not a usable adapter: its id should be lowercase letters, digits and dashes, starting with a letter (like \"eleventy\"), not {given}.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's id has the wrong form. {adapter} names it (its file or package, or “The adapter”); {given} is the id it has, as code (“\"Bad Id\"”, “undefined”).",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "gcct3a0w": {
@@ -7772,6 +7786,13 @@
     "files": [
       "../server/src/oidc/routes.ts",
       "src/install/people.ts"
+    ]
+  },
+  "jb70nx29": {
+    "message": "{adapter} is not a usable adapter: “apiVersion” should be a whole number, like 1.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's apiVersion isn't a whole number. {adapter} names it (its file or package, or “The adapter”). “apiVersion” is code: keep it as written.",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "jbc774vr": {
@@ -11731,6 +11752,13 @@
       "src/workspace/publish.ts"
     ]
   },
+  "o13fayc1": {
+    "message": "{adapter} is not a usable adapter: it needs a display name, like \"Eleventy\".",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter has no name to show. {adapter} names it (its file or package, or “The adapter”).",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "o1ajhtf7": {
     "message": "take the site's files",
     "description": "An action, completing “… couldn't …” and “… didn't let the access key …” (said of a host, such as Cloudflare).",
@@ -11856,6 +11884,13 @@
     "message": "That image is no longer available. Generate it again.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "o5jp0mdo": {
+    "message": "{adapter} is not a usable adapter: it should be an object with an id, a name and a detect function (export it as the module's default export).",
+    "description": "A note in Site settings, or a check's result for an adapter's author: what the site's adapter module exports isn't an adapter. {adapter} names it (its file or package, or “The adapter”).",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "o5l6olof": {
@@ -12812,6 +12847,13 @@
     "description": "A line of the preview's log: the site's preview server keeps running as a background process. {pid} is the number of that process.",
     "files": [
       "src/workspace/preview/controller.ts"
+    ]
+  },
+  "pe4h4cqr": {
+    "message": "{adapter} was written for adapter API version {version}, and this version of {product} speaks version {current}. It was used anyway; if something it should find is missing, update the adapter.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter was made for another version of the app's adapter interface, and was used anyway. {adapter} names it (its file or package, or “The adapter”); {version} is the version it was written for, {current} the one this app speaks; {product} is the app's name.",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "pe7o4azj": {
@@ -17048,6 +17090,13 @@
       "src/ai/runtime.ts"
     ]
   },
+  "uublukf7": {
+    "message": "{adapter} is not a usable adapter: “{hook}” should be a function, or left out.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: one of an adapter's optional steps isn't code it can run. {adapter} names it (its file or package, or “The adapter”); {hook} is the step's name in code, such as routes.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "uuc8gdyk": {
     "message": "{form, select, start {{status, select, added {Added the {singular} “{title}”.} other {Deleted the {singular} “{title}”.}}} other {{status, select, added {added the {singular} “{title}”.} other {deleted the {singular} “{title}”.}}}}",
     "description": "A change summary on Proof: a page or entry added or deleted. {singular} is what the site calls one of its kind (“blog post”), {title} its title. {status} is a code. {form} is a code: start, a sentence of its own; other, after a name and a colon in the Publish dialog (“Night watch: added the blog post “Night watch”.”), lower case in English.",
@@ -19501,6 +19550,13 @@
     "description": "Redirects, Add many: a choice for redirects that would hide live pages: add them all the same. Short.",
     "files": [
       "src/redirects/review.ts"
+    ]
+  },
+  "y89fhhbk": {
+    "message": "The adapter",
+    "description": "Names an adapter (a piece of code that teaches the app a kind of site) in a sentence about a problem with it, when nothing else names it: “The adapter is not a usable adapter: …”.",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "y8w05df2": {

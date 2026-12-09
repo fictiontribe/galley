@@ -771,6 +771,7 @@ export interface MessageValues {
   "g1d4blya": { editor: MessageValue; preview: MessageValue; live: MessageValue };
   "g1igfnz2": { key: MessageValue };
   "g1p8hyyj": {};
+  "g22ugfx0": { adapter: MessageValue };
   "g23na428": { file: MessageValue };
   "g2afyrg3": {};
   "g2bdip4g": {};
@@ -809,6 +810,7 @@ export interface MessageValues {
   "gbsrkev6": {};
   "gbykwljp": {};
   "gcak00rl": { posts: number; pages: number; images: number; left: number };
+  "gcak2l6k": { adapter: MessageValue; given: MessageValue };
   "gcct3a0w": {};
   "gcfoz9jr": { count: number; a: MessageValue; b: MessageValue; c: MessageValue };
   "gcr9wc7r": {};
@@ -1154,6 +1156,7 @@ export interface MessageValues {
   "jajvs5q7": {};
   "jamsbo4q": {};
   "jatdjgaw": {};
+  "jb70nx29": { adapter: MessageValue };
   "jbc774vr": { label: MessageValue; file: MessageValue };
   "jbpt40ya": {};
   "jc41n9f0": { name: MessageValue };
@@ -1743,6 +1746,7 @@ export interface MessageValues {
   "o0htpsou": {};
   "o0rt40l0": {};
   "o0uorqyc": {};
+  "o13fayc1": { adapter: MessageValue };
   "o1ajhtf7": {};
   "o1fy7f3h": {};
   "o1kq3nlu": {};
@@ -1762,6 +1766,7 @@ export interface MessageValues {
   "o55o5szs": {};
   "o5d4g8bg": {};
   "o5heceo3": {};
+  "o5jp0mdo": { adapter: MessageValue };
   "o5l6olof": { spec: MessageValue };
   "o5q88hou": {};
   "o615z2cx": {};
@@ -1903,6 +1908,7 @@ export interface MessageValues {
   "pdq6f9kn": { level: MessageValue; text: MessageValue };
   "pdvy07jt": { count: number };
   "pe27ida1": { pid: MessageValue };
+  "pe4h4cqr": { adapter: MessageValue; version: MessageValue; product: MessageValue; current: MessageValue };
   "pe7o4azj": { first: MessageValue; second: MessageValue };
   "peww3wd8": {};
   "pfhba2qp": {};
@@ -2534,6 +2540,7 @@ export interface MessageValues {
   "uthsb46y": {};
   "utkc555e": {};
   "uu8ufd87": {};
+  "uublukf7": { adapter: MessageValue; hook: MessageValue };
   "uuc8gdyk": { form: string; status: string; singular: MessageValue; title: MessageValue };
   "uuvd4l05": {};
   "uux2h08g": { setting: MessageValue };
@@ -2900,6 +2907,7 @@ export interface MessageValues {
   "y7o465yb": {};
   "y863x0wj": { where: string };
   "y892s27l": {};
+  "y89fhhbk": {};
   "y8w05df2": {};
   "y93tmstu": { file: MessageValue };
   "y9f5k5td": {};
