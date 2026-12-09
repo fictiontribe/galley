@@ -79,6 +79,14 @@ describe("the checks", () => {
     expect(inFrench(messages)).toMatchObject({ duplicate: "/a/ figure 2 fois. Seule la première compte.", "case-twin": "/Team/ et /team/ ne diffèrent que par les majuscules.", "from-query": "/?p=1 : Netlify." });
   });
 
+  it("join three case twins as English always did, and as the language does elsewhere", () => {
+    const twins = [r("/Team/", "/about/"), r("/team/", "/about/"), r("/TEAM/", "/about/")];
+    const twin = () => checkRedirects(twins, { routes, host: "netlify" }).find((issue) => issue.code === "case-twin")?.message;
+    expect(twin()).toBe("/Team/ and /team/ and /TEAM/ differ only in capital letters. Most hosts treat them as different addresses, so both are kept.");
+    setCatalogForTests("fr", { lhbf8o4g: "{addresses} ne diffèrent que par les majuscules." });
+    expect(inFrench(twin)).toBe("/Team/, /team/ et /TEAM/ ne diffèrent que par les majuscules.");
+  });
+
   it("stay English for the assistant and MCP, whatever the person's language", async () => {
     const root = makeSite();
 
