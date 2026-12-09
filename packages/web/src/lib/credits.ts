@@ -3,7 +3,7 @@
  * usage figures into whole Galley AI credits when `meta.ai.managed` is enabled.
  */
 import type { ModelListPrice } from "@galley/core/types";
-import { pricePerUnit } from "./format";
+import { pricePerUnit, VIDEO_UNIT_NAME } from "./format";
 import { currentIntl } from "./intl";
 import { useMeta } from "./stores/meta";
 
@@ -75,11 +75,49 @@ export function listPriceInCredits(price: ModelListPrice, creditMillicents = DEF
 }
 
 /** What a plugin's own price line is per, as its English says it. */
-const PER: ReadonlyMap<string, ModelListPrice["per"]> = new Map([["image", "image"], ["megapixel", "megapixel"], ["request", "request"], ["second", "second"], ["video", "video"], ["million output tokens", "million-output-tokens"]]);
+const PER: ReadonlyMap<string, ModelListPrice["per"]> = new Map([["image", "image"], ["megapixel", "megapixel"], ["request", "request"], ["second", "second"], ["video second", "second"], ["video", "video"], ["million output tokens", "million-output-tokens"]]);
+
+/** A line that is only a price and what it is for: "$3", "$0.03–$0.08 per second", "$0.50 (per clip 720p)". */
+const WHOLE_LINE = /^\$\s?\d+(?:\.\d+)?(?:\s*[–—-]\s*\$\s?\d+(?:\.\d+)?)?(?:\s+per\s+(.+?)|\s*\(per\s+([^)]+)\))?$/i;
+
+/** A model's price only in its plugin's own words (no `listPrice`: a plugin on an older kit), read. */
+export interface PriceLine {
+  /** The least and the most of its dollar figures. */
+  low: number;
+  high: number;
+  /** What the price is for, when its words say it in a way the app knows ("per second", "/s", "per clip 720p"). */
+  unit: Pick<ModelListPrice, "per" | "perLabel"> | null;
+  /** The line is only the price and what it is for, so the app can say all of it in its own words. */
+  whole: boolean;
+}
+
+function unitNamed(words: string): Pick<ModelListPrice, "per" | "perLabel"> | null {
+  const per = PER.get(words.toLowerCase());
+  if (per) return { per };
+  const label = `per ${words}`;
+  return VIDEO_UNIT_NAME.test(label) ? { per: "video", perLabel: label } : null;
+}
 
 /**
- * A model's price only in its plugin's own words (no `listPrice`: a plugin on an older kit), in credits, read as it
- * always was:
+ * A plugin's own price line, read as it always was: its dollar figures and what they are for. A line that is only that
+ * ("$0.03–$0.08 per second") is whole, so the app can say it in its own words; in one with more words ("$0.03/s at
+ * 720p") only whether it is by the second or by the video is read. Null for a line with no dollar figure.
+ */
+export function readPriceLine(text: string | undefined): PriceLine | null {
+  if (!text) return null;
+  const figures = [...text.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
+  if (figures.length === 0) return null;
+  const range = { low: Math.min(...figures), high: Math.max(...figures) };
+  const line = WHOLE_LINE.exec(text.trim());
+  const words = line?.[1] ?? line?.[2];
+  const unit = words === undefined ? null : unitNamed(words);
+  if (line && (words === undefined || unit)) return { ...range, unit, whole: true };
+  const per = /per\s+(video\s+)?second|\/\s?s(ec)?\b/i.test(text) ? "second" : /per\s+(video|clip|generation)\b/i.test(text) ? "video" : null;
+  return { ...range, unit: per ? { per } : null, whole: false };
+}
+
+/**
+ * A model's price only in its plugin's own words, in credits:
  *   "$3"                     → "1,200 credits"
  *   "$0.03 per megapixel"    → "12 credits per megapixel"
  *   "$0.03–$0.08 per second" → "12–32 credits per second"
@@ -87,13 +125,10 @@ const PER: ReadonlyMap<string, ModelListPrice["per"]> = new Map([["image", "imag
  * dollar figure is returned unchanged.
  */
 export function formatPriceStringAsCredits(priceText: string, creditMillicents = DEFAULT_CREDIT_MILLICENTS): string {
-  if (!priceText) return priceText;
-  const line = /^\$\s?(\d+(?:\.\d+)?)(?:\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?))?(?:\s+per\s+(.+?))?\s*$/.exec(priceText.trim());
+  const line = readPriceLine(priceText);
 
-  if (line && line[3] === undefined) return creditRange(Number(line[1]), Number(line[2] ?? line[1]), creditMillicents);
-  const per = line?.[3] === undefined ? undefined : PER.get(line[3]);
-
-  if (line && per) return listPriceInCredits({ low: Number(line[1]), high: Number(line[2] ?? line[1]), per }, creditMillicents);
+  if (!line) return priceText;
+  if (line.whole) return line.unit ? listPriceInCredits({ low: line.low, high: line.high, ...line.unit }, creditMillicents) : creditRange(line.low, line.high, creditMillicents);
   const rangePattern = /\$\s?(\d+(?:\.\d+)?)\s*[–—-]\s*\$\s?(\d+(?:\.\d+)?)/;
   const rangeMatch = rangePattern.exec(priceText);
 

@@ -21030,7 +21030,7 @@
   },
   "mrwqmzjv": {
     "message": "{provider} lists this model at {price} — charged by {provider}",
-    "description": "The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).",
+    "description": "The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, such as “$0.04 per image”, or in the service's own English words when the app can't say them (“$0.50 (generate)”).",
     "files": [
       "src/features/media/video/cost.ts"
     ]

@@ -76,6 +76,19 @@ describe("video prices", () => {
     expect(modelOptionLabel({ label: "Wan", price: "$0.50 (generate)" }, 250)).toBe("Wan — 200 credits (generate)");
   });
 
+  it("says a plugin's own price line in the app's words when it can read all of it", () => {
+    expect(costLine({ id: "l", label: "Lumen 2", price: "$0.5 per request" }, 5, "Lumen")).toBe("Lumen lists this model at $0.50 per request — charged by Lumen");
+    expect(costLine({ id: "l", label: "Lumen 2", price: "$3" }, 5, "Lumen")).toBe("Lumen lists this model at $3 — charged by Lumen");
+    expect(modelOptionLabel({ label: "Pictures 1", price: "$0.5 per image" })).toBe("Pictures 1 — $0.50 per image");
+    expect(modelOptionLabel({ label: "Wan", price: "$0.50 (per clip 720p)" })).toBe("Wan — $0.50 per clip (720p)");
+    expect(modelOptionLabel({ label: "Wan", price: "$0.50 (per clip 720p)" }, 250)).toBe("Wan — 200 credits per clip (720p)");
+    expect(costLine({ id: "w", label: "Wan", price: "$0.50 (per clip 720p)" }, 5, "OpenRouter")).toBe("About $0.50 for this video — charged by OpenRouter");
+    expect(modelOptionLabel({ label: "Lumen 2", price: "$0.10 per video second" })).toBe("Lumen 2 — $0.10 per second");
+    expect(costLine({ id: "l", label: "Lumen 2", price: "$0.10 per video second" }, 5, "Lumen")).toBe("About $0.50 for 5 seconds — charged by Lumen");
+    expect(modelOptionLabel({ label: "Lumen 2", price: "$0.03/s at 720p" })).toBe("Lumen 2 — $0.03/s at 720p");
+    expect(costLine({ id: "l", label: "Lumen 2", price: "$0.03/s at 720p" }, 5, "Lumen")).toBe("About $0.15 for 5 seconds — charged by Lumen");
+  });
+
   it("never invents a number", () => {
     expect(costLine({ id: "s", label: "Seedance" }, 5, "OpenRouter")).toBe("OpenRouter doesn’t publish a price for this model. It’s charged to your OpenRouter account when the video is made.");
   });

@@ -6,7 +6,7 @@
  * price, no number.
  */
 import type { ImageProviderInfo, ModelListPrice, VideoProviderInfo } from "@galley/core/types";
-import { creditRange, formatPriceStringAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
+import { creditRange, formatPriceStringAsCredits, listPriceInCredits, readPriceLine, usdToCredits } from "@/lib/credits";
 import { commaList, money, pricePerUnit, unitPrice } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
@@ -27,17 +27,14 @@ interface Priced {
 
 /**
  * The model's list price; without one, its plugin's own line ("$0.03–$0.08 per second", from a plugin on an older kit),
- * read as it always was. That line is the plugin's text, not the app's: a line it can't read is null.
+ * read as it always was. That line is the plugin's text, not the app's: a line with no dollar figure is null.
  */
 function priced(model: Pick<VideoModel, "price" | "listPrice"> | undefined): Priced | null {
   const list = model?.listPrice;
-  if (list) return { low: list.low, high: list.high, unit: list.per === "second" || list.per === "video" ? list.per : null };
-  const price = model?.price;
-  if (!price) return null;
-  const amounts = [...price.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
-  if (amounts.length === 0 || amounts.some((value) => !Number.isFinite(value))) return null;
-  const unit = /per\s+(video\s+)?second|\/\s?s(ec)?\b/i.test(price) ? "second" : /per\s+(video|clip|generation)\b/i.test(price) ? "video" : null;
-  return { low: Math.min(...amounts), high: Math.max(...amounts), unit };
+  const line = list ? { ...list, unit: { per: list.per } } : readPriceLine(model?.price);
+  if (!line) return null;
+  const per = line.unit?.per;
+  return { low: line.low, high: line.high, unit: per === "second" || per === "video" ? per : null };
 }
 
 function span(low: string, high: string): string {
@@ -59,9 +56,20 @@ function estimate(low: number, high: number): { amount: string; bound: "under" |
   return { amount: Math.abs(high - low) < 0.005 ? money(low) : span(money(low), money(high)), bound: "about" };
 }
 
+function figures(low: number, high: number): string {
+  return low === high ? unitPrice(low) : span(unitPrice(low), unitPrice(high));
+}
+
 /** A model's list price in dollars: "$0.04 per image", "$0.03–$0.08 per second". */
 export function listPriceInDollars(price: ModelListPrice): string {
-  return pricePerUnit(price.low === price.high ? unitPrice(price.low) : span(unitPrice(price.low), unitPrice(price.high)), price);
+  return pricePerUnit(figures(price.low, price.high), price);
+}
+
+/** A plugin's own price line in dollars, in the app's words when it can read all of it ("$0.5 per image" → "$0.50 per image"), else as the plugin wrote it. */
+function lineInDollars(text: string): string {
+  const line = readPriceLine(text);
+  if (!line?.whole) return text;
+  return line.unit ? listPriceInDollars({ low: line.low, high: line.high, ...line.unit }) : figures(line.low, line.high);
 }
 
 /**
@@ -147,9 +155,10 @@ export function costLine(model: VideoModel | undefined, seconds: number | undefi
     );
   }
   return intl.formatMessage(
-    // i18n: The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).
+    /* i18n: The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, such
+       as “$0.04 per image”, or in the service's own English words when the app can't say them (“$0.50 (generate)”). */
     { id: "mrwqmzjv", defaultMessage: "{provider} lists this model at {price} — charged by {provider}" },
-    { provider, price: model.listPrice ? listPriceInDollars(model.listPrice) : model.price },
+    { provider, price: model.listPrice ? listPriceInDollars(model.listPrice) : lineInDollars(model.price ?? "") },
   );
 }
 
@@ -188,10 +197,10 @@ export function imageModelFacts(provider: Pick<ImageProviderInfo, "supportsRefer
 
 /**
  * "FLUX.2 Pro — $0.03 per megapixel" (or in credits when `creditMillicents` is provided). A price only in the
- * plugin's own words is shown as written, its dollar figure in credits.
+ * plugin's own words is said in the app's words when it can be read, else shown as written, its dollar figure in credits.
  */
 export function modelOptionLabel(model: { label: string; price?: string; listPrice?: ModelListPrice }, creditMillicents?: number): string {
   if (model.listPrice) return `${model.label} — ${creditMillicents !== undefined ? listPriceInCredits(model.listPrice, creditMillicents) : listPriceInDollars(model.listPrice)}`;
   if (!model.price) return model.label;
-  return `${model.label} — ${creditMillicents !== undefined ? formatPriceStringAsCredits(model.price, creditMillicents) : model.price}`;
+  return `${model.label} — ${creditMillicents !== undefined ? formatPriceStringAsCredits(model.price, creditMillicents) : lineInDollars(model.price)}`;
 }

@@ -108,6 +108,8 @@ describe("prices", () => {
     await inLanguage("ru", { "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} request {{amount} per request} second {{amount} per second} video {{amount} per video} tokens {{amount} per million output tokens} other {{amount}}}": "{unit, select, image {{amount} за изображение} megapixel {{amount} за мегапиксель} request {{amount} за запрос} second {{amount} в секунду} video {{amount} за видео} tokens {{amount} за миллион выходных токенов} other {{amount}}}" });
     expect(credits.listPriceInCredits({ low: 0.04, high: 0.04, per: "image" })).toBe("16 credits за изображение");
     expect(cost.listPriceInDollars({ low: 0.04, high: 0.04, per: "image" }).replace(/\s/g, " ")).toBe("0,04 $ за изображение");
+    expect(cost.modelOptionLabel({ label: "Pictures 1", price: "$0.04 per image" }).replace(/\s/g, " ")).toBe("Pictures 1 — 0,04 $ за изображение");
+    expect(cost.costLine({ id: "l", label: "Lumen 2", price: "$0.04 per image" }, 5, "Lumen").replace(/\s/g, " ")).toBe("Lumen lists this model at 0,04 $ за изображение — charged by Lumen");
     expect(credits.listPriceInCredits({ low: 3, high: 3, per: "million-output-tokens" })).toMatch(/^1.200 credits за миллион выходных токенов$/);
     expect(format.listPrice(0.1).replace(/\s/g, " ")).toBe("0,10 $");
     expect(format.unitPrice(0.00012).replace(/\s/g, " ")).toBe("0,00012 $");
