@@ -385,4 +385,36 @@ describe.runIf(POSIX)("the program's variables are cut from its own error output
   });
 });
 
+describe.runIf(POSIX)("a path the program names is refused in a whole sentence", () => {
+  it("says which path, where it is named, and why", () => {
+    const data = tempDir("rv-data-");
+    const inData = join(data, "conf.json");
+    const interpreter = join(data, "interpreter");
+    const refusal = (argv: string[]) => {
+      try {
+        readTokenCommand({ GALLEY_SITE_TOKEN_COMMAND: JSON.stringify(argv) }, data);
+      } catch (error) {
+        return (error as Error).message;
+      }
+      return "";
+    };
+    const script = (line: string) => {
+      const path = join(safeDir("shebang-"), "site-key");
+
+      writeFileSync(path, `${line}\necho key\n`);
+      chmodSync(path, 0o755);
+      return path;
+    };
+
+    writeFileSync(inData, "{}\n");
+    writeFileSync(interpreter, "#!/bin/sh\n");
+    chmodSync(interpreter, 0o755);
+    const inside = `is inside the data folder (${data}), which the site's code can write.`;
+
+    expect(refusal([program("echo key"), inData])).toBe(`The path ${inData} in GALLEY_SITE_TOKEN_COMMAND's arguments ${inside}`);
+    expect(refusal([script(`#!/bin/sh ${inData}`)])).toBe(`The path ${inData} on the #! line of GALLEY_SITE_TOKEN_COMMAND's program ${inside}`);
+    expect(refusal([script(`#!${interpreter}`)])).toBe(`The interpreter ${interpreter} on the #! line of GALLEY_SITE_TOKEN_COMMAND's program ${inside}`);
+  });
+});
+
 export { lstatSync, readdirSync, execFileSync };
