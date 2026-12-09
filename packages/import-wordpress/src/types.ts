@@ -6,6 +6,7 @@
  * writing, reporting — works on that one shape, so neither source has code
  * paths of its own past `source/`.
  */
+import type { Said } from "@galley/core";
 import type { ImportNoteCode, JsonValue } from "@galley/core/types";
 
 // ─────────────────────────────────────────────────────────────── source model
@@ -136,8 +137,8 @@ export interface WordPressSite {
   features: string[];
   /** Comments on the content read (counted, never imported). */
   commentCount: number;
-  /** Plain-language notes from reading ("The site's list of authors is private, so names come from each post."). */
-  notes: string[];
+  /** Notes from reading, kept unsaid: a read is kept for a while and may be shown to someone else, in their language. */
+  notes: Said[];
 }
 
 export type WordPressSource =

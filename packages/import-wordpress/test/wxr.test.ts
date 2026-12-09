@@ -1,6 +1,7 @@
 import { createWriteStream, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core";
 import { ImportError } from "../src/errors";
 import { readWxr } from "../src/source/wxr";
 import { FIXTURES, tempDir } from "./helpers";
@@ -109,7 +110,7 @@ describe("reading an export file", () => {
     const wp = await readWxr(file);
 
     expect(wp.items.map((item) => item.title)).toEqual(["Has  a control char"]);
-    expect(wp.notes.join(" ")).toMatch(/formatting problem/);
+    expect(wp.notes.map(englishOf).join(" ")).toMatch(/formatting problem/);
   });
 
   it("streams a large export without holding it all in memory", async () => {

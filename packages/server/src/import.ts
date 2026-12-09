@@ -443,7 +443,7 @@ function planView(read: Read, plan: ImportPlan, questions: ImportQuestion[], kin
       titles: plan.items.filter((item) => item.seo.title === "kept").length,
       canonicals: plan.items.filter((item) => item.seo.canonical).length,
     },
-    notes: [...wp.notes, ...(read.privateHost ? [speak(LOCAL_NOTE)] : [])],
+    notes: [...wp.notes, ...(read.privateHost ? [LOCAL_NOTE] : [])].map(speak),
   };
 }
 
