@@ -186,7 +186,7 @@ const SPECS = {
   },
   "image-alt-redundant": {
     group: "images", severity: "idea", kind: "documented", needsRender: false, source: "waiAlt",
-    // i18n: Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words.
+    // i18n: Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words. “image of” is the English the check looks for in the site's alt text, so keep it in English.
     title: say({ id: "bsi4ezwq", defaultMessage: "Alt text says “image of”" }),
     // i18n: Search & AI, Site checks: why the finding “Alt text says “image of”” matters, shown under it.
     why: say({ id: "nf67aomi", defaultMessage: "Screen readers already announce an image; the words should describe what it shows." }),

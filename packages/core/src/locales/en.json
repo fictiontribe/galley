@@ -1529,7 +1529,7 @@
   },
   "bsi4ezwq": {
     "message": "Alt text says “image of”",
-    "description": "Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words.",
+    "description": "Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words. “image of” is the English the check looks for in the site's alt text, so keep it in English.",
     "files": [
       "src/seo/catalog.ts"
     ]
@@ -15130,7 +15130,7 @@
   },
   "s58n4ppg": {
     "message": "The description started with “image of”.",
-    "description": "Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image).",
+    "description": "Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image); it is the English the check looks for in the assistant's alt text, so keep it in English.",
     "files": [
       "src/seo/write.ts"
     ]
