@@ -32,8 +32,6 @@ export interface StartingSite {
   access: "deploy-key" | "token";
   token?: string;
   starter?: { id: string; look?: string; name?: string };
-  /** The key comes from GALLEY_SITE_TOKEN_COMMAND, not from a stored one. */
-  fromCommand?: boolean;
 }
 
 export interface StartingValues {
@@ -239,7 +237,6 @@ export function readStartingValues(env: NodeJS.ProcessEnv, cwd = process.cwd()):
       ...(access === "token" && token ? { token } : {}),
       ...(starter ? { starter } : {}),
     };
-    if (command) values.site.fromCommand = true;
   }
 
   const ownerName = value(env, "GALLEY_OWNER_NAME") ?? fromFile.owner?.name;

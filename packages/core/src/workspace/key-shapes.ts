@@ -39,11 +39,7 @@ export function rememberRepositoryKey(key: string): void {
   while (recentKeys.length > KEPT_KEYS_REMEMBERED) recentKeys.shift();
 }
 
-/**
- * Values cut by value under a name of their own, replaced whole each time
- * (the stored key, which can change; the values of the variables
- * GALLEY_SITE_TOKEN_COMMAND_ENV names). An empty list forgets them.
- */
+/** Values cut by value under a name of their own, replaced whole each time (the stored key, which can change). An empty list forgets them. */
 export function setCutValues(name: string, values: Iterable<string>): void {
   const kept = [...values].filter((value) => typeof value === "string" && value.length >= MIN_CUT_LENGTH);
 

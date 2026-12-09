@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { GalleyError } from "../../src/errors";
-import { accessEnv, ensureDeployKey, fingerprintOf, keysDir, readDeployKey, sshCommand } from "../../src/install/access";
+import { ensureDeployKey, fingerprintOf, keysDir, readDeployKey, sshCommand } from "../../src/install/access";
 import { deployKeyPage, normalizeRepository, redactAddress } from "../../src/install/address";
 import { APP_SECRET_ENV_NAMES } from "../../src/install/starting";
 import { hideFromSiteCommands, resolveCommand } from "../../src/workspace/command";
@@ -77,9 +77,10 @@ describe("the install's own deploy key", () => {
 
   it("is used over SSH with nothing else: no agent, no prompts, host keys kept in keys/", async () => {
     const home = tempDir("install-home-");
-    const command = (await accessEnv(home, "deploy-key", null)).GIT_SSH_COMMAND!;
 
-    expect(command).toBe(sshCommand(home));
+    await ensureDeployKey(home, null);
+    const command = sshCommand(home);
+
     // `ssh -G` prints the settings a connection would use, without connecting.
     const effective = execFileSync("sh", ["-c", `${command} -G code.example`], { encoding: "utf8" });
 

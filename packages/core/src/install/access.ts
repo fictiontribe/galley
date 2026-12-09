@@ -21,8 +21,7 @@ import { join } from "node:path";
 import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import { runCommand } from "../workspace/exec";
-import type { HostKind } from "../workspace/remote";
-import { deployKeyPage, tokenUserName } from "./address";
+import { deployKeyPage } from "./address";
 import type { DeployKeyInfo } from "./types";
 import { say } from "../messages/said";
 
@@ -30,7 +29,6 @@ export const KEYS_DIR = "keys";
 const PRIVATE_KEY = "deploy_key";
 const KNOWN_HOSTS = "known_hosts";
 const TOKEN_FILE = "site-token";
-const ASKPASS = "askpass";
 
 export function keysDir(home: string): string {
   return join(home, KEYS_DIR);
@@ -141,27 +139,6 @@ export function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-/**
- * The program git asks for the user name and the access key. It reads the
- * key from its file at the moment git asks, so the key is in no process's
- * arguments and no environment variable.
- */
-async function writeAskpass(dir: string, tokenFile: string, host: HostKind | null, name = ASKPASS): Promise<string> {
-  const path = join(dir, name);
-  const script = [
-    "#!/bin/sh",
-    `# Written by ${PRODUCT.name}: answers git's questions for the site's repository. Holds no secret itself.`,
-    'case "$1" in',
-    `  Username*) printf '%s\\n' ${shellQuote(tokenUserName(host))} ;;`,
-    `  *) cat ${shellQuote(tokenFile)} ;;`,
-    "esac",
-    "",
-  ].join("\n");
-
-  await writePrivate(path, script, 0o700);
-  return path;
-}
-
 /** GIT_SSH_COMMAND for the install's key: only that key, no agent, no prompts, host keys accepted on first use and kept in the keys folder. */
 export function sshCommand(home: string): string {
   const dir = keysDir(home);
@@ -179,61 +156,4 @@ export function sshCommand(home: string): string {
   ].join(" ");
 }
 
-/**
- * Environment for git when the site's repository is reached with an access
- * key: GIT_ASKPASS answers, and the machine's own credential helpers are
- * switched off for these calls (GIT_CONFIG_*), so the key is neither looked
- * up elsewhere nor saved anywhere.
- */
-function tokenEnv(askpass: string): Record<string, string> {
-  return {
-    GIT_ASKPASS: askpass,
-    GIT_CONFIG_COUNT: "1",
-    GIT_CONFIG_KEY_0: "credential.helper",
-    GIT_CONFIG_VALUE_0: "",
-  };
-}
-
 export type RepositoryAccess = "deploy-key" | "token" | "none";
-
-/** What git needs in its environment for the stored access. Writes the askpass program when an access key is used. */
-export async function accessEnv(home: string, access: RepositoryAccess, host: HostKind | null): Promise<Record<string, string>> {
-  if (access === "deploy-key") {
-    // ssh skips an identity file that isn't there and falls back to the server user's own keys: the install's key must exist first.
-    await ensureDeployKey(home, null);
-    return { GIT_SSH_COMMAND: sshCommand(home) };
-  }
-  if (access === "token") {
-    const dir = await ensureKeysDir(home);
-
-    return tokenEnv(await writeAskpass(dir, join(dir, TOKEN_FILE), host));
-  }
-  return {};
-}
-
-/**
- * Access for one check of a repository with an access key that isn't stored
- * yet: the key goes into its own short-lived file. `dispose` removes both.
- */
-export async function trialAccess(
-  home: string,
-  access: RepositoryAccess,
-  host: HostKind | null,
-  token: string | null
-): Promise<{ env: Record<string, string>; dispose: () => Promise<void> }> {
-  if (access !== "token" || token === null) return { env: await accessEnv(home, access, host), dispose: async () => {} };
-  const dir = await ensureKeysDir(home);
-  const id = randomBytes(6).toString("hex");
-  const file = join(dir, `.check-${id}`);
-
-  await writePrivate(file, `${token}\n`);
-  const askpass = await writeAskpass(dir, file, host, `.askpass-${id}`);
-
-  return {
-    env: tokenEnv(askpass),
-    dispose: async () => {
-      await rm(file, { force: true });
-      await rm(askpass, { force: true });
-    },
-  };
-}

@@ -358,9 +358,8 @@ export function copyEnvironment(input: {
   };
 }
 
-/** The operator's `http.sslVerify=false` (in GIT_CONFIG_*), or GIT_SSL_NO_VERIFY: a server that turned off checking who it talks to. */
+/** The operator's `http.sslVerify=false` (in GIT_CONFIG_*): a server that turned off checking who it talks to. Not GIT_SSL_NO_VERIFY, which no call in the copy gets. */
 export function sslVerifyOff(env: NodeJS.ProcessEnv): boolean {
-  if (env.GIT_SSL_NO_VERIFY !== undefined && env.GIT_SSL_NO_VERIFY !== "") return true;
   return operatorConfig(env).some(([key, value]) => /^http\.(.*\.)?sslverify$/i.test(key) && /^(|false|no|off|0)$/i.test(value.trim()));
 }
 
@@ -462,6 +461,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
   let chain: Promise<unknown> = Promise.resolve();
   let transfers = 0;
   let lastRemake = -Infinity;
+  /** A missing copy that couldn't be made again: calls fail with this, without trying, for an hour. */
+  let missingFailed: { at: number; error: unknown } | null = null;
   let lastNetworkFsck = -Infinity;
   const said = new Set<string>();
   /** Branches whose records the copy keeps: the followed one, and those the editor pushed or fetched this run. */
@@ -930,7 +931,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
     }
   }
 
-  /** The copy is ready for a call: first use when there is no state/, the copy made again when only it is missing, every check passed. */
+  /** The copy is ready for a call: first use when there is no state/, the copy made again when only it is missing (at most once an hour while that fails), every check passed. */
   async function ready(input: { seedFrom?: string | null; allowNoRecord?: boolean } = {}): Promise<{ place: Place; pin: Pin }> {
     await prepareDir();
     if (!existsSync(stateDir) && !isLink(stateDir)) {
@@ -945,9 +946,17 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
     const pin = checkPlace(state, { pinOnly: true, ...(input.allowNoRecord ? { allowNoRecord: true } : {}) });
 
     if (!existsSync(state.copy) && !isLink(state.copy)) {
+      if (missingFailed && now() - missingFailed.at < HOUR_MS) throw missingFailed.error;
       sayOnce(`missing:${pin.address}`, `The editor's copy of the repository was missing, so it is made again from the pinned address, ${pin.address}.`);
       known.add(pin.branch!);
-      await remakeCopy(pin, input.seedFrom ?? null);
+      try {
+        await remakeCopy(pin, input.seedFrom ?? null);
+      } catch (error) {
+        missingFailed = { at: now(), error };
+        options.log(`The editor's copy of the repository couldn't be made again (${error instanceof Error ? error.message : String(error)}). It is tried again in an hour, or when the editor next starts.`);
+        throw error;
+      }
+      missingFailed = null;
       copyListener?.({ kind: "remake", reason: "missing" });
     }
     checkPlace(state, input.allowNoRecord ? { allowNoRecord: true } : {});

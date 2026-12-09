@@ -13,14 +13,15 @@
  * minutes before the expiry it states (an hour at most; five minutes when it
  * states none). One run at a time; a failure is remembered for 10 seconds.
  * Nothing it prints is logged, and every key it gave is cut out of what the
- * editor writes and shows (workspace/key-shapes.ts).
+ * editor writes and shows (workspace/key-shapes.ts). The values of the
+ * variables it is given are cut from its error output.
  */
 import { english } from "../messages/said";
 import { readSync, openSync, closeSync, constants } from "node:fs";
 import { basename, isAbsolute, resolve } from "node:path";
 import { GalleyError } from "../errors";
 import { runCommand } from "../workspace/exec";
-import { rememberRepositoryKey, setCutValues } from "../workspace/key-shapes";
+import { rememberRepositoryKey } from "../workspace/key-shapes";
 import { checkOwnedPath, insideDataFolder, isRunnableFile, NOT_ON_WINDOWS, realPathNearest } from "./owned-path";
 import { scrubLine } from "./secrets";
 
@@ -143,12 +144,15 @@ interface PathProblem {
   message: string;
 }
 
-/** What a path the command names must be: outside the data folder, and changeable by its owner alone (owned-path.ts). Returns a problem, or null; notes when it belongs to the server's user. */
-function checkNamedPath(path: string, dataDir: string, what: string, ownedByServer: { value: boolean }, options: { missingOk?: boolean } = {}): PathProblem | null {
-  if (insideDataFolder(path, dataDir)) return { message: `${what} ${path} is inside the data folder (${dataDir}), which the site's code can write` };
+/**
+ * What a path the command names must be: outside the data folder, and changeable by its owner alone (owned-path.ts).
+ * `subject` names the path and where it is named, for a sentence. Returns a problem, or null; notes when it belongs to the server's user.
+ */
+function checkNamedPath(path: string, dataDir: string, subject: string, ownedByServer: { value: boolean }, options: { missingOk?: boolean } = {}): PathProblem | null {
+  if (insideDataFolder(path, dataDir)) return { message: `${subject} is inside the data folder (${dataDir}), which the site's code can write` };
   const owned = checkOwnedPath(path, { missingOk: options.missingOk ?? true });
 
-  if (!owned.ok) return { message: `${what} ${path} ${owned.reason}` };
+  if (!owned.ok) return { message: `${subject} ${owned.reason}` };
   if (owned.ownedByServerUser) ownedByServer.value = true;
   return null;
 }
@@ -192,7 +196,7 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
 
   if (!real.exists) throw refused(`${TOKEN_COMMAND}'s program ${program} doesn't exist.`);
   if (!isRunnableFile(real.real)) throw refused(`${TOKEN_COMMAND}'s program ${program} isn't a file this server's user may run.`);
-  const programProblem = checkNamedPath(program, dataDir, `${TOKEN_COMMAND}'s program`, owned, { missingOk: false });
+  const programProblem = checkNamedPath(program, dataDir, `${TOKEN_COMMAND}'s program ${program}`, owned, { missingOk: false });
 
   if (programProblem) throw refused(`${programProblem.message}.`);
   // What runs is where the walk of the configured path ended, every link on the way checked.
@@ -201,7 +205,7 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
   if (!walked.ok || !walked.real) throw refused(`${TOKEN_COMMAND}'s program ${program} ${walked.reason ?? "can't be checked"}.`);
   for (const element of args) {
     for (const path of namedPathsOf(element)) {
-      const problem = checkNamedPath(path, dataDir, `${TOKEN_COMMAND} names`, owned);
+      const problem = checkNamedPath(path, dataDir, `The path ${path} in ${TOKEN_COMMAND}'s arguments`, owned);
 
       if (problem) throw refused(`${problem.message}.`);
     }
@@ -224,12 +228,12 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
     }
 
     if (!interpreterReal.exists || !isRunnableFile(interpreterReal.real)) throw refused(`${TOKEN_COMMAND}'s program ${program} names an interpreter, ${interpreter}, that isn't a file this server's user may run.`);
-    const problem = checkNamedPath(interpreter, dataDir, `The interpreter of ${TOKEN_COMMAND}'s program,`, owned, { missingOk: false });
+    const problem = checkNamedPath(interpreter, dataDir, `The interpreter ${interpreter} on the #! line of ${TOKEN_COMMAND}'s program`, owned, { missingOk: false });
 
     if (problem) throw refused(`${problem.message}.`);
     for (const element of rest) {
       for (const path of namedPathsOf(element)) {
-        const argumentProblem = checkNamedPath(path, dataDir, `The #! line of ${TOKEN_COMMAND}'s program names`, owned);
+        const argumentProblem = checkNamedPath(path, dataDir, `The path ${path} on the #! line of ${TOKEN_COMMAND}'s program`, owned);
 
         if (argumentProblem) throw refused(`${argumentProblem.message}.`);
       }
@@ -245,7 +249,7 @@ export function checkProgram(settings: TokenCommandSettings, dataDir: string): P
 
 function checkHome(home: string, dataDir: string, owned: { value: boolean }): string | null {
   if (!isAbsolute(home)) return `${TOKEN_COMMAND_HOME} must be an absolute path.`;
-  const problem = checkNamedPath(home, dataDir, TOKEN_COMMAND_HOME, owned);
+  const problem = checkNamedPath(home, dataDir, `${TOKEN_COMMAND_HOME} ${home}`, owned);
 
   return problem ? `${problem.message}.` : null;
 }
@@ -323,14 +327,14 @@ export interface RepositoryDescription {
   protocol: "https";
   /** The host, with its port when the address has one. */
   host: string;
-  /** The path, without the leading `/`. */
+  /** The path as the address writes it, %-escapes kept, without the leading `/`: never a line break, and nothing to fail on. */
   path: string;
 }
 
 export function describeAddress(address: string): RepositoryDescription {
   const url = new URL(address);
 
-  return { protocol: "https", host: url.port ? `${url.hostname}:${url.port}` : url.hostname, path: decodeURIComponent(url.pathname).replace(/^\/+/, "") };
+  return { protocol: "https", host: url.port ? `${url.hostname}:${url.port}` : url.hostname, path: url.pathname.replace(/^\/+/, "") };
 }
 
 /** A key the editor holds for the site's repository. */
@@ -482,10 +486,13 @@ export function createTokenSource(options: TokenSourceOptions): TokenSource {
   let leftRunningSaid = false;
   let disposed = false;
 
-  setCutValues("token-command-env", settings.envNames.map((name) => options.handedEnv[name] ?? ""));
+  // The named variables reach this program and nothing else the editor starts, so its error output is the only
+  // place they can come back from. They are cut there whatever they look like, and nowhere else: a profile or
+  // a region cut everywhere would also go from every file name and reply that holds the same word.
+  const namedValues = settings.envNames.map((name) => options.handedEnv[name] ?? "");
 
   const fail = (what: string, stderr = "") => {
-    const tail = stderr ? stderrTail(stderr) : "";
+    const tail = stderr ? stderrTail(stderr, (text) => scrubLine(text, namedValues)) : "";
     const line = `Repository key: ${programName} ${what}${tail ? `; the last line of its error output: ${tail}` : ""}.`;
 
     if (line !== said) options.log(line);
