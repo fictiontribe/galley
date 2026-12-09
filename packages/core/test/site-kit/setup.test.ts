@@ -146,10 +146,10 @@ describe("Set it up for me", () => {
     expect(outcome.status.ready).toBe(false);
     expect(outcome.status.assistantRequest).toContain("publish a version AI assistants can read (astro.config.ts: ");
     expect(outcome.status.assistantRequest).toMatch(/^Finish setting up the site kit on this site\. Use build mode: connect forms to the site’s content \(src\/content\.config\.ts: /);
-    // Each reason whole after “because”, as main's request said it.
-    expect(outcome.status.assistantRequest).toContain(" — set-up left it because src/content.config.ts spreads collections in from elsewhere, so where the forms collection goes isn’t clear; and add the scripts to the page layout (");
-    expect(outcome.status.assistantRequest).toContain(" — set-up left it because 2 files write their own <html>, <head> and <body> (src/layouts/Base.astro, src/layouts/Landing.astro), so which one every page uses isn’t clear; and publish a version AI assistants can read (");
-    expect(outcome.status.assistantRequest).toMatch(/ — set-up left it because astro\.config\.ts builds its integrations with code, so where the kit’s build step goes isn’t clear\. Change only what that needs, run the build to check it, then tell me what changed\.$/);
+    // Each reason whole, after a colon.
+    expect(outcome.status.assistantRequest).toContain(" — set-up left it: src/content.config.ts spreads collections in from elsewhere, so where the forms collection goes isn’t clear; and add the scripts to the page layout (");
+    expect(outcome.status.assistantRequest).toContain(" — set-up left it: 2 files write their own <html>, <head> and <body> (src/layouts/Base.astro, src/layouts/Landing.astro), so which one every page uses isn’t clear; and publish a version AI assistants can read (");
+    expect(outcome.status.assistantRequest).toMatch(/ — set-up left it: astro\.config\.ts builds its integrations with code, so where the kit’s build step goes isn’t clear\. Change only what that needs, run the build to check it, then tell me what changed\.$/);
     // The site's own code is untouched.
     const changed = (await site.changes()).files.map((file) => file.path);
 
@@ -243,7 +243,7 @@ describe("Set it up for me", () => {
     }
   }, 180_000);
 
-  it("ends a left step's reason with the language's own full stop, and says the reason whole after “because”", async () => {
+  it("ends a left step's reason with the language's own full stop, and says the reason whole in the request", async () => {
     const root = preKitSite((dir) => {
       const config = readFileSync(join(dir, "src/content.config.ts"), "utf8");
 
