@@ -1,7 +1,20 @@
-import { describe, expect, it } from "vitest";
-import { BY_HAND, bytes, contrastWords, evidenceWords, inkFor, pairWords, plan, quotePlace, whereFrom, whereKept } from "../../src/features/brand/words";
+import { afterAll, describe, expect, it } from "vitest";
+import { setCatalogForTests, showLanguage } from "@/lib/intl";
+import english from "@/locales/en.json";
+import { ASKED_IN_WORDS, BY_HAND, bytes, contrastWords, evidenceWords, inkFor, pairWords, plan, quotePlace, whereFrom, whereKept } from "../../src/features/brand/words";
+
+afterAll(() => void showLanguage("en"));
 
 describe("the Brand screen's words", () => {
+  it("says a source name the server stores in the language showing, never as the stored English", async () => {
+    const id = Object.entries(english).find(([, entry]) => entry.message === "Asked for in words")![0];
+
+    setCatalogForTests("fr", { [id]: { message: "Demandé avec des mots", source: "00000000" } });
+    await showLanguage("fr");
+    expect(evidenceWords({ kind: "source", sourceName: ASKED_IN_WORDS })).toBe("Demandé avec des mots");
+    await showLanguage("en");
+  });
+
   it("names a contrast pair once, not “Text on accent on accent”", () => {
     expect(pairWords("text", "background")).toBe("Text on background");
     expect(pairWords("accent-text", "accent")).toBe("Text on accent");
@@ -20,6 +33,7 @@ describe("the Brand screen's words", () => {
     expect(evidenceWords({ kind: "source", sourceName: "Guidelines.pdf", sourcePage: 14 })).toBe("page 14 of Guidelines.pdf");
     expect(evidenceWords({ kind: "source", sourcePage: 3 })).toBe("page 3 of your material");
     expect(evidenceWords({ kind: "source", sourceName: BY_HAND })).toBe("Changed by hand");
+    expect(evidenceWords({ kind: "source", sourceName: ASKED_IN_WORDS })).toBe("Asked for in words");
     expect(evidenceWords({ kind: "page", page: "/pricing/" })).toBe("measured on /pricing/");
     expect(evidenceWords({ kind: "file", file: "src/styles/tokens.css", line: 12 })).toBe("tokens.css:12");
     expect(whereFrom([{ kind: "page", page: "/" }, { kind: "file", file: "src/styles/tokens.css", line: 44 }])).toBe("measured on the home page and tokens.css:44");

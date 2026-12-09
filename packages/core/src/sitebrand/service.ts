@@ -27,14 +27,14 @@ import { brandDigest, imageryBrief, renderGuide } from "./guide";
 import { readInventory, type Inventory } from "./inventory";
 import { mergeMeasurements, parseMeasurements, type MergedMeasurements } from "./measured";
 import { PDF_LIMITS, readPdfContent, readPictureContent, readSource, readTextContent, revise, sumUsage, synthesise, usageOf, type CallOptions } from "./model";
-import { buildCandidates, buildProposal, evidencePack, refresh, roleWords, type Candidates, type SourceInput } from "./proposal";
+import { buildCandidates, buildProposal, evidencePack, refresh, rolePhrase, roleWords, type Candidates, type SourceInput } from "./proposal";
 import { inertSvg } from "./svg";
 import { createSourceStore, factsOf, safeSourceName, SOURCE_LIMITS, type SourceStore, type StoredSource, type UploadChunk } from "./sources";
 import type { Reading, Synthesis } from "./schema";
 import { siteBrandFileSchema } from "./schema";
 import type { ApplyPlan, BrandCheckItem, BrandProposal, BrandSource, BrandStep, DriftReport, MeasureSummary, SiteBrandFile, SiteBrandState, SourceManifest } from "./types";
 import { mayBeShown } from "../workspace/policy";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
 
 export interface SiteBrandServiceOptions {
@@ -392,11 +392,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const pages = source.facts.pdf?.pages ?? source.pages ?? 0;
 
       if (bytes.length > PDF_LIMITS.maxBytes || pages > PDF_LIMITS.maxPages) {
-        source.limited = `Too long to read in full (${pages ? `${pages} pages, ` : ""}${Math.round(bytes.length / 1048576)} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.`;
+        source.limited = /* i18n: Brand, under a PDF someone added that is too long to read whole. {pages} is its number of pages (0 when unknown); {size} its size in megabytes. */ speak(say({ id: "tcqaj1qq", defaultMessage: "{pages, plural, =0 {Too long to read in full ({size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}" }, { pages, size: Math.round(bytes.length / 1048576) }));
         return null;
       }
       if (source.facts.pdf?.encrypted) {
-        source.limited = "It is protected, so it couldn't be read. Add a copy without a password.";
+        source.limited = /* i18n: Brand, under a PDF someone added that has a password. */ speak(say({ id: "gmihkckb", defaultMessage: "It is protected, so it couldn't be read. Add a copy without a password." }));
         return null;
       }
       content = readPdfContent(source.name, source.note, Buffer.from(bytes).toString("base64"));
@@ -404,7 +404,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const picture = source.analysisPath ? await readFile(source.analysisPath).catch(() => null) : null;
 
       if (!picture) {
-        source.limited = "This picture can only be read once the app has made a copy of it; add it again from the Brand screen.";
+        source.limited = /* i18n: Brand, under a picture someone added that the app couldn't read. Brand is a screen (product term). */ speak(say({ id: "jefu01p5", defaultMessage: "This picture can only be read once the app has made a copy of it; add it again from the Brand screen." }));
         return null;
       }
       const facts = (source.facts.palette ?? []).map((p) => `${p.color} ${Math.round(p.share * 100)}%`).join(", ") || "no clear colours";
@@ -445,11 +445,14 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
     if (reading.summary.trim()) lines.push(reading.summary.trim().slice(0, 300));
     const stated = reading.colors.filter((c) => c.how === "stated");
 
-    if (stated.length) lines.push(`States ${stated.length === 1 ? "1 colour" : `${stated.length} colours`}: ${stated.slice(0, 6).map((c) => `${c.name ? `${c.name} ` : ""}${c.hex}${c.page ? ` (p. ${c.page})` : ""}`).join(", ")}.`);
-    if (reading.fonts.length) lines.push(`Fonts: ${[...new Set(reading.fonts.map((f) => f.family))].join(", ")}.`);
+    if (stated.length) {
+      // i18n: Brand, what was learned from a file someone added. {count} is how many colours it states; {colors} lists up to six, each a name and a value such as “Ink #1A1A1A (p. 3)”, separated by commas.
+      lines.push(speak(say({ id: "f1egoddb", defaultMessage: "{count, plural, one {States # colour: {colors}.} other {States # colours: {colors}.}}" }, { count: stated.length, colors: stated.slice(0, 6).map((c) => `${c.name ? `${c.name} ` : ""}${c.hex}${c.page ? ` (p. ${c.page})` : ""}`).join(", ") })));
+    }
+    if (reading.fonts.length) lines.push(/* i18n: Brand, what was learned from a file someone added. {fonts} lists font names, separated by commas. */ speak(say({ id: "xelvpvpg", defaultMessage: "Fonts: {fonts}." }, { fonts: [...new Set(reading.fonts.map((f) => f.family))].join(", ") })));
     const rules = reading.logo.length + reading.voice.length + reading.imagery.length + reading.layout.length + reading.vocabulary.length;
 
-    if (rules) lines.push(`${rules === 1 ? "1 rule" : `${rules} rules`} for the logo, voice, pictures or layout.`);
+    if (rules) lines.push(/* i18n: Brand, what was learned from a file someone added. {count} is how many rules it gives. */ speak(say({ id: "unaqycys", defaultMessage: "{count, plural, one {# rule for the logo, voice, pictures or layout.} other {# rules for the logo, voice, pictures or layout.}}" }, { count: rules })));
     return lines;
   }
 
@@ -526,7 +529,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         files = result.files;
         const colours = declared.variables.filter((v) => v.kind === "color").length;
 
-        setStep(analysis, index, { state: "done", detail: declared.tokensFile ? `${colours} colours and ${declared.fonts.length} fonts in ${declared.tokensFile}` : `${colours} colours, ${declared.fonts.length} fonts` }, job);
+        const read = declared.tokensFile
+          ? /* i18n: Brand, beside the step “Reading the site's styles” when it is done. {colours} and {fonts} are counts; {file} is the site's tokens file. */ say({ id: "rxq2yww8", defaultMessage: "{colours, plural, other {# colours}} and {fonts, plural, other {# fonts}} in {file}" }, { colours, fonts: declared.fonts.length, file: declared.tokensFile })
+          : /* i18n: Brand, beside the step “Reading the site's styles” when it is done. {colours} and {fonts} are counts. */ say({ id: "tmgrgmgp", defaultMessage: "{colours, plural, other {# colours}}, {fonts, plural, other {# fonts}}" }, { colours, fonts: declared.fonts.length });
+
+        setStep(analysis, index, { state: "done", detail: speak(read) }, job);
         index += 1;
         abort();
         // Step 2: the measurements.
@@ -534,15 +541,21 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         if (measurements.length) {
           measured = mergeMeasurements(measurements);
           await writeJson(measuredFile(siteId), measurements);
-          setStep(analysis, index, { state: "done", detail: measurements.length === 1 ? `1 page: ${measurements[0]!.path}` : `${measurements.length} pages: ${measurements.map((m) => m.path).join(", ")}` }, job);
+          // i18n: Brand, beside the step “Measuring the pages” when it is done. {count} is how many pages; {pages} lists their addresses, separated by commas.
+          const detail = say({ id: "xq5l989x", defaultMessage: "{count, plural, one {# page: {pages}} other {# pages: {pages}}}" }, { count: measurements.length, pages: measurements.map((m) => m.path).join(", ") });
+
+          setStep(analysis, index, { state: "done", detail: speak(detail) }, job);
         } else {
-          setStep(analysis, index, { state: "skipped", detail: "The preview wasn't measured, so only the code was read." }, job);
+          setStep(analysis, index, { state: "skipped", detail: /* i18n: Brand, beside the step “Measuring the pages” when it was skipped. */ speak(say({ id: "pqx985h4", defaultMessage: "The preview wasn't measured, so only the code was read." })) }, job);
         }
         index += 1;
         // Step 3: sections and copy.
         setStep(analysis, index, { state: "running" }, job);
         inventory = await readInventory(site, model, files);
-        setStep(analysis, index, { state: "done", detail: `${inventory.components.length} section types, ${inventory.pages.length} pages` }, job);
+        // i18n: Brand, beside the step “Listing the sections” when it is done. {types} is how many kinds of section the site has; {pages} how many pages.
+        const listed = say({ id: "jpokdi4l", defaultMessage: "{types, plural, other {# section types}}, {pages, plural, other {# pages}}" }, { types: inventory.components.length, pages: inventory.pages.length });
+
+        setStep(analysis, index, { state: "done", detail: speak(listed) }, job);
         index += 1;
         const early = buildCandidates({ declared, measured, sources: [], website: null });
 
@@ -557,13 +570,13 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       const inputs: SourceInput[] = [];
 
       for (const [n, source] of sources.entries()) {
-        setStep(analysis, index, { state: "running", detail: `${n + 1} of ${sources.length}` }, job);
+        setStep(analysis, index, { state: "running", detail: /* i18n: Brand, beside the step reading a file someone added: which file of how many. {number} is its place, {count} how many files there are. */ speak(say({ id: "m0wr8zup", defaultMessage: "{count, plural, other {{number} of #}}" }, { number: n + 1, count: sources.length })) }, job);
         let reading: Reading | null = null;
 
         if (anthropic) {
           reading = await readOne(call, siteId, source, usage);
         } else {
-          source.limited = "No assistant key is set, so only its colours and fonts were read.";
+          source.limited = /* i18n: Brand, under a file someone added, when no AI key is set. */ speak(say({ id: "q7xdp8v1", defaultMessage: "No assistant key is set, so only its colours and fonts were read." }));
         }
         if (source.bytesPath && Object.keys(source.facts).length === 0 && source.type !== "website") {
           const bytes = await sourceBytes(source);
@@ -601,13 +614,17 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
 
             if (!current) {
               proposal.brand.colors.push({ id: `${stated.role}-${proposal.brand.colors.length + 1}`, role: stated.role, name: candidate.names[0] ?? roleWords(stated.role), value: candidate.hex, confidence: "declared", evidence: [stated.evidence] });
-              proposal.findings.push({ id: `new-${candidate.hex}`, kind: "note", text: `${stated.evidence.sourceName} adds ${candidate.hex} as the ${roleWords(stated.role)}.`, about: [candidate.hex] });
+              // i18n: Brand, a note after reading a file someone added. {source} is the file's name; {hex} a colour value such as #1A1A1A; {role} a colour role, such as “muted text”.
+              const text = say({ id: "ns8fv2jd", defaultMessage: "{source} adds {hex} as the {role}." }, { source: stated.evidence.sourceName ?? "", hex: candidate.hex, role: rolePhrase(stated.role) });
+
+              proposal.findings.push({ id: `new-${candidate.hex}`, kind: "note", text: speak(text), about: [candidate.hex] });
               added += 1;
             } else if (deltaE(current.value, candidate.hex) >= 2.5 && !proposal.questions.some((q) => q.target === `colors.${stated.role}`)) {
               proposal.questions.push({
                 id: `q-${stated.role}-${proposal.questions.length + 1}`,
                 target: `colors.${stated.role}`,
-                text: `${stated.evidence.sourceName} says ${candidate.hex} for ${roleWords(stated.role)}; the proposal has ${current.value} — which is right?`,
+                // i18n: Brand, a question after reading a file someone added. {source} is the file's name; {hex} and {value} are colour values such as #1A1A1A; {role} a colour role, such as “text”.
+                text: speak(say({ id: "nnvcmvzw", defaultMessage: "{source} says {hex} for {role}; the proposal has {value} — which is right?" }, { source: stated.evidence.sourceName ?? "", hex: candidate.hex, role: rolePhrase(stated.role), value: current.value })),
                 options: [
                   { label: candidate.hex, value: candidate.hex, evidence: [stated.evidence] },
                   { label: current.value, value: current.value, evidence: current.evidence.slice(0, 2) },
@@ -619,7 +636,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         }
         for (const input of inputs) {
           for (const rule of input.reading ? [...input.reading.voice, ...input.reading.imagery, ...input.reading.layout, ...input.reading.logo] : []) {
-            proposal.findings.push({ id: `new-${proposal.findings.length + 1}`, kind: "note", text: `${input.source.name}${rule.page ? ` (p. ${rule.page})` : ""}: ${rule.rule}`.slice(0, 300) });
+            const text = rule.page
+              ? /* i18n: Brand, a note after reading a file someone added: a rule it gives. {source} is the file's name; {page} a page number in it; {rule} the rule, in the words the reading wrote. */ say({ id: "pd9261kv", defaultMessage: "{source} (p. {page}): {rule}" }, { source: input.source.name, page: rule.page, rule: rule.rule })
+              : /* i18n: Brand, a note after reading a file someone added: a rule it gives. {source} is the file's name; {rule} the rule, in the words the reading wrote. */ say({ id: "rw0jaoen", defaultMessage: "{source}: {rule}" }, { source: input.source.name, rule: rule.rule });
+
+            proposal.findings.push({ id: `new-${proposal.findings.length + 1}`, kind: "note", text: speak(text).slice(0, 300) });
             added += 1;
           }
         }
@@ -628,7 +649,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         proposal.cost = (proposal.cost ?? 0) + (usage.cost ?? 0);
         await saveProposal(siteId, proposal);
         await markRead(siteId, inputs);
-        setStep(analysis, index, { state: "done", detail: added === 1 ? "1 new finding to review" : `${added} new findings to review` }, job);
+        setStep(analysis, index, { state: "done", detail: /* i18n: Brand, beside the step “Adding what they say” when it is done. {count} is how many new findings and questions there are. */ speak(say({ id: "cir0xwnm", defaultMessage: "{count, plural, one {# new finding to review} other {# new findings to review}}" }, { count: added })) }, job);
       } else {
         // Put it together.
         setStep(analysis, index, { state: "running" }, job);
@@ -661,7 +682,11 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
         } else {
           synthesis = plainSynthesis(candidates);
         }
-        setStep(analysis, index, { state: "done", detail: anthropic ? "Roles, voice and guide written" : "Colours, fonts and sizes read; no assistant key, so no voice or guide" }, job);
+        const together = anthropic
+          ? /* i18n: Brand, beside the step “Putting it together” when it is done. */ say({ id: "ofpim7um", defaultMessage: "Roles, voice and guide written" })
+          : /* i18n: Brand, beside the step “Putting it together” when it is done without an AI key. */ say({ id: "rqs6y1l9", defaultMessage: "Colours, fonts and sizes read; no assistant key, so no voice or guide" });
+
+        setStep(analysis, index, { state: "done", detail: speak(together) }, job);
         index += 1;
         setStep(analysis, index, { state: "running" }, job);
         const previous = (await readSavedBrand(site, location)).brand;
@@ -682,12 +707,16 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
           model: anthropic ? settings.ai.model : null,
         });
 
-        if (!anthropic) proposal.findings.unshift({ id: "no-assistant", kind: "note", text: "No assistant key is set, so the voice and guide weren't written. Add a key in Settings and read it again." });
+        if (!anthropic) proposal.findings.unshift({ id: "no-assistant", kind: "note", text: /* i18n: Brand, a note in the proposal when no AI key is set. Settings is App settings (a screen, product term). */ speak(say({ id: "eu9f87r7", defaultMessage: "No assistant key is set, so the voice and guide weren't written. Add a key in Settings and read it again." })) });
         await saveProposal(siteId, proposal);
         await markRead(siteId, inputs);
         const fails = proposal.brand.contrast.filter((p) => p.result === "fail").length;
 
-        setStep(analysis, index, { state: "done", detail: fails ? `${fails} pair${fails === 1 ? "" : "s"} hard to read` : "Every pair is easy to read" }, job);
+        const contrast = fails
+          ? /* i18n: Brand, beside the step “Checking contrast” when it is done. {count} is how many pairs of text and background colours are hard to read. */ say({ id: "n6bp3ds4", defaultMessage: "{count, plural, one {# pair hard to read} other {# pairs hard to read}}" }, { count: fails })
+          : /* i18n: Brand, beside the step “Checking contrast” when it is done. */ say({ id: "aem4jnjr", defaultMessage: "Every pair is easy to read" });
+
+        setStep(analysis, index, { state: "done", detail: speak(contrast) }, job);
       }
       analysis.state = "done";
       job.finish("done", { progress: 1, detail: speak(say({ id: "isx3gaex", defaultMessage: "Ready to review" })) });
@@ -699,12 +728,28 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
   function stepsFor(request: AnalyseRequest, sources: StoredSource[], readSite: boolean): BrandStep[] {
     const steps: BrandStep[] = [];
 
+    const step = (label: Said): BrandStep => ({ label: speak(label), state: "waiting" });
+
     if (readSite && !request.sources?.length) {
-      steps.push({ label: "Reading the site's styles", state: "waiting" }, { label: "Measuring the pages", state: "waiting" }, { label: "Listing the sections", state: "waiting" });
+      steps.push(
+        // i18n: Brand, a step of reading the brand: the site's CSS and tokens.
+        step(say({ id: "eiittq90", defaultMessage: "Reading the site's styles" })),
+        // i18n: Brand, a step of reading the brand: measuring the pages in the preview.
+        step(say({ id: "pseegm5z", defaultMessage: "Measuring the pages" })),
+        // i18n: Brand, a step of reading the brand: the kinds of section the site has.
+        step(say({ id: "ta74n7y4", defaultMessage: "Listing the sections" })),
+      );
     }
-    for (const source of sources) steps.push({ label: `Reading ${source.name}`, state: "waiting" });
-    if (request.sources?.length) steps.push({ label: "Adding what they say", state: "waiting" });
-    else steps.push({ label: "Putting it together", state: "waiting" }, { label: "Checking contrast", state: "waiting" });
+    for (const source of sources) steps.push(step(/* i18n: Brand, a step of reading the brand: one file someone added. {name} is the file's name. */ say({ id: "czwjz834", defaultMessage: "Reading {name}" }, { name: source.name })));
+    if (request.sources?.length) steps.push(step(/* i18n: Brand, a step of reading the brand: adding what newly added files say to the proposal. */ say({ id: "s5gvs1ez", defaultMessage: "Adding what they say" })));
+    else {
+      steps.push(
+        // i18n: Brand, a step of reading the brand: writing the proposal.
+        step(say({ id: "umush4ya", defaultMessage: "Putting it together" })),
+        // i18n: Brand, a step of reading the brand: checking that text colours read on their backgrounds.
+        step(say({ id: "frqzqlys", defaultMessage: "Checking contrast" })),
+      );
+    }
     return steps;
   }
 
@@ -845,9 +890,15 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       await saveProposal(siteId, proposal);
       // The contrast is measured here, not claimed by the model.
       const affected = proposal.brand.contrast.filter((p) => changed.length && proposal.brand.colors.some((c) => (c.id === p.text || c.id === p.background) && changed.includes(c.name)));
-      const verdict = affected.length ? (affected.every((p) => p.result !== "fail") ? ` Contrast checked: ${affected.map((p) => `${p.ratio}:1`).join(", ")} — still easy to read.` : ` Contrast checked: ${affected.filter((p) => p.result === "fail").length} pair${affected.filter((p) => p.result === "fail").length === 1 ? " is" : "s are"} now hard to read.`) : "";
+      const failing = affected.filter((p) => p.result === "fail").length;
+      const verdict = !affected.length
+        ? null
+        : failing === 0
+          ? /* i18n: Brand, after the assistant's answer to a change asked for in words. {ratios} lists contrast ratios such as “4.6:1, 7.1:1”. */ say({ id: "yhak4j8o", defaultMessage: "Contrast checked: {ratios} — still easy to read." }, { ratios: affected.map((p) => `${p.ratio}:1`).join(", ") })
+          : /* i18n: Brand, after the assistant's answer to a change asked for in words. {count} is how many pairs of text and background colours became hard to read. */ say({ id: "lvey7sd9", defaultMessage: "{count, plural, one {Contrast checked: # pair is now hard to read.} other {Contrast checked: # pairs are now hard to read.}}" }, { count: failing });
+      const reply = result.data.reply.trim().slice(0, 400);
 
-      return { proposal, reply: `${result.data.reply.trim().slice(0, 400)}${verdict}` };
+      return { proposal, reply: verdict ? /* i18n: Brand, the assistant's answer to a change asked for in words, then the app's own check of the contrast. {reply} is the assistant's answer; {verdict} one sentence. */ speak(say({ id: "k21nvxs5", defaultMessage: "{reply} {verdict}" }, { reply, verdict })) : reply };
     } catch (error) {
       sumUsage(usage, usageOf(error));
       throw error;
@@ -1067,7 +1118,7 @@ export function createSiteBrandService(options: SiteBrandServiceOptions) {
       sha256: createHash("sha256").update(text).digest("hex"),
       addedAt: now().toISOString(),
       stored: "outside",
-      learned: [`Read the page “${title}”${css.length ? ` and ${css.length === 1 ? "1 stylesheet" : `${css.length} stylesheets`}` : ""}.`],
+      learned: [/* i18n: Brand, what was learned from a website someone added. {title} is the page's title; {count} how many stylesheets were read. */ speak(say({ id: "rnavyh42", defaultMessage: "{count, plural, =0 {Read the page “{title}”.} one {Read the page “{title}” and # stylesheet.} other {Read the page “{title}” and # stylesheets.}}" }, { title, count: css.length }))],
       bytesPath: path,
       analysisPath: null,
       facts: { website: { url: url.href, title, css: css.length, textChars: text.length } },

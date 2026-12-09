@@ -19935,10 +19935,6 @@
     "message": "{count, plural, one {# сайт потребує уваги} few {# сайти потребують уваги} many {# сайтів потребують уваги} other {# сайту потребують уваги}}",
     "source": "7c57336f"
   },
-  "vlmffyx7": {
-    "message": "Додати: {source} ({count, number})",
-    "source": "fb44dd38"
-  },
   "vlpwxxke": {
     "message": "Не вдалося внести цю зміну.",
     "source": "be498828"

@@ -9,11 +9,14 @@
  * Loops are refused: they block confirming until the person chooses to leave
  * them out.
  */
+import { speak } from "../messages/language";
+import { say } from "../messages/said";
 import { checkRedirects, hostUsage } from "./check";
 import { HOST_INFO } from "./info";
 import { canonicalOrder } from "./match";
 import type { SiteRoutes } from "./routes";
-import type { ImportMode, ImportProblem, ImportResolutions, ImportReview, ParsedRedirect, ParseResult, Redirect, RedirectHostId, RedirectIssue } from "./types";
+import type { ImportMode, ImportProblem, ImportResolutions, ImportReview, ParsedRedirect, ParseResult, ReadNote, Redirect, RedirectHostId, RedirectIssue } from "./types";
+import { listed, READ_NOTES } from "./words";
 
 export interface ReviewOptions {
   mode: ImportMode;
@@ -34,14 +37,17 @@ export const DEFAULT_RESOLUTIONS: FullResolutions = {
   loops: "refuse",
 };
 
-const n = (count: number) => count.toLocaleString("en-US");
-const plural = (count: number, one: string, many = `${one}s`) => `${n(count)} ${count === 1 ? one : many}`;
 const MAX_EXAMPLES = 20;
 const MAX_PREVIEW = 500;
 
 type Item = Redirect & { line?: number; imported: boolean };
 
 const same = (a: Redirect, b: Redirect) => a.to === b.to && a.status === b.status;
+
+// i18n: Redirects, Add many: a choice for repeated lines or an old address sent to two places: the first one stays. Short.
+const KEEP_FIRST = say({ id: "ac086abh", defaultMessage: "Keep the first" });
+// i18n: Redirects, Add many: a choice for pasted redirects with a problem: don't add them. Short.
+const LEAVE_OUT = say({ id: "m2c66dvp", defaultMessage: "Leave them out" });
 
 export interface ReviewOutcome {
   review: ImportReview;
@@ -68,9 +74,18 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "missing-status",
     severity: "warning",
     count: missing.length,
-    title: `${plural(missing.length, "line")} didn't say permanent or temporary`,
-    body: "Hosts disagree here: Cloudflare reads a missing kind as temporary, Netlify as permanent, Apache as temporary. Choose what these are.",
-    resolution: { key: "missingStatus", value: String(resolutions.missingStatus), options: [{ value: "301", label: "Permanent (301)" }, { value: "302", label: "Temporary (302)" }] },
+    // i18n: Redirects, Add many: the title of a group of pasted lines with no kind (permanent or temporary). {count} is how many lines.
+    title: speak(say({ id: "octsk96f", defaultMessage: "{count, plural, one {# line} other {# lines}} didn't say permanent or temporary" }, { count: missing.length })),
+    // i18n: Redirects, Add many: under “3 lines didn't say permanent or temporary”. Cloudflare, Netlify and Apache are hosts and web servers.
+    body: speak(say({ id: "yplo99g5", defaultMessage: "Hosts disagree here: Cloudflare reads a missing kind as temporary, Netlify as permanent, Apache as temporary. Choose what these are." })),
+    resolution: {
+      key: "missingStatus",
+      value: String(resolutions.missingStatus),
+      options: [
+        { value: "301", label: /* i18n: Redirects, Add many: a choice for pasted lines with no kind. 301 is the status code. Short. */ speak(say({ id: "wl3dcerk", defaultMessage: "Permanent (301)" })) },
+        { value: "302", label: /* i18n: Redirects, Add many: a choice for pasted lines with no kind. 302 is the status code. Short. */ speak(say({ id: "sigxih0l", defaultMessage: "Temporary (302)" })) },
+      ],
+    },
     examples: missing.map((redirect) => example(redirect)),
   });
 
@@ -96,10 +111,13 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "duplicate",
     severity: "info",
     count: duplicates.length,
-    title: `${plural(duplicates.length, "duplicate")}`,
-    body: "The same old address with the same new address appears more than once. Only one is kept.",
-    resolution: { key: "duplicates", value: "keep-first", options: [{ value: "keep-first", label: "Keep the first" }] },
-    examples: duplicates.map((redirect) => example(redirect, `line ${redirect.line}`)),
+    // i18n: Redirects, Add many: the title of a group of pasted lines that repeat another line. {count} is how many.
+    title: speak(say({ id: "wtl1uxmo", defaultMessage: "{count, plural, one {# duplicate} other {# duplicates}}" }, { count: duplicates.length })),
+    // i18n: Redirects, Add many: under “3 duplicates”.
+    body: speak(say({ id: "kkc4t1ui", defaultMessage: "The same old address with the same new address appears more than once. Only one is kept." })),
+    resolution: { key: "duplicates", value: "keep-first", options: [{ value: "keep-first", label: speak(KEEP_FIRST) }] },
+    // i18n: Redirects, Add many: beside an example of a repeated line: where it is. {line} is the line's number in the pasted list.
+    examples: duplicates.map((redirect) => example(redirect, speak(say({ id: "ttztyu4m", defaultMessage: "line {line}" }, { line: redirect.line })))),
   });
 
   // 3. Against the list already there.
@@ -128,17 +146,32 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "conflict",
     severity: "warning",
     count: conflicts.length,
-    title: `${plural(conflicts.length, "old address", "old addresses")} sent to two places`,
-    body: "Each old address can go to one place only. Choose which one stays.",
+    // i18n: Redirects, Add many: the title of a group of old addresses sent to two different new addresses. {count} is how many.
+    title: speak(say({ id: "u4zbkkd9", defaultMessage: "{count, plural, one {# old address} other {# old addresses}} sent to two places" }, { count: conflicts.length })),
+    // i18n: Redirects, Add many: under “3 old addresses sent to two places”.
+    body: speak(say({ id: "t3vlyld4", defaultMessage: "Each old address can go to one place only. Choose which one stays." })),
     resolution: {
       key: "conflicts",
       value: resolutions.conflicts === "keep-last" ? "keep-last" : "keep-first",
       options: [
-        { value: "keep-first", label: options.mode === "add" ? "Keep the first (the list's own wins)" : "Keep the first" },
-        { value: "keep-last", label: "Use the last" },
+        {
+          value: "keep-first",
+          label: speak(
+            options.mode === "add"
+              ? /* i18n: Redirects, Add many: a choice for an old address sent to two places, when adding to the list: the redirect already in the list stays. Short. */ say({ id: "e4yvvsmh", defaultMessage: "Keep the first (the list's own wins)" })
+              : KEEP_FIRST,
+          ),
+        },
+        { value: "keep-last", label: /* i18n: Redirects, Add many: a choice for an old address sent to two places: the last one in the pasted list stays. Short. */ speak(say({ id: "jajvs5q7", defaultMessage: "Use the last" })) },
       ],
     },
-    examples: conflicts.map(({ kept, other }) => example({ from: kept.from, to: resolutions.conflicts === "keep-last" ? other.to : kept.to, ...(other.line !== undefined ? { line: other.line } : {}) }, `also ${resolutions.conflicts === "keep-last" ? kept.to : other.to}`)),
+    examples: conflicts.map(({ kept, other }) =>
+      example(
+        { from: kept.from, to: resolutions.conflicts === "keep-last" ? other.to : kept.to, ...(other.line !== undefined ? { line: other.line } : {}) },
+        // i18n: Redirects, Add many: beside an example of an old address sent to two places: the other new address. {address} is that address.
+        speak(say({ id: "qz80gfd2", defaultMessage: "also {address}" }, { address: resolutions.conflicts === "keep-last" ? kept.to : other.to })),
+      ),
+    ),
   });
 
   // 4. Redirects to themselves are never kept.
@@ -150,8 +183,10 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "self",
     severity: "info",
     count: selfSet.size,
-    title: `${plural(selfSet.size, "redirect")} to the same address`,
-    body: "These point at themselves, so they're left out.",
+    // i18n: Redirects, Add many: the title of a group of pasted redirects whose new address is their own old address. {count} is how many.
+    title: speak(say({ id: "sbk0wyl5", defaultMessage: "{count, plural, one {# redirect} other {# redirects}} to the same address" }, { count: selfSet.size })),
+    // i18n: Redirects, Add many: under “2 redirects to the same address”.
+    body: speak(say({ id: "whjnz1bg", defaultMessage: "These point at themselves, so they're left out." })),
     examples: [...selfSet].map((index) => example(list[index]!)),
   });
   list = list.filter((_, index) => !selfSet.has(index));
@@ -163,10 +198,16 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "live-page",
     severity: "warning",
     count: live.length,
-    title: `${plural(live.length, "would hide a live page", "would hide live pages")}`,
-    body: "These old addresses are pages the site still has. Redirecting them means visitors never see those pages again.",
-    resolution: { key: "livePages", value: resolutions.livePages, options: [{ value: "leave-out", label: "Leave them out" }, { value: "keep", label: "Redirect anyway" }] },
-    examples: live.map((issue) => example(list[issue.indices[0]!]!, issue.detail ? `“${issue.detail}”` : undefined)),
+    // i18n: Redirects, Add many: the title of a group of pasted redirects whose old address is a page the site still has. {count} is how many redirects.
+    title: speak(say({ id: "gd3yqg9m", defaultMessage: "{count, plural, one {# would hide a live page} other {# would hide live pages}}" }, { count: live.length })),
+    // i18n: Redirects, Add many: under “2 would hide live pages”.
+    body: speak(say({ id: "v94o3n05", defaultMessage: "These old addresses are pages the site still has. Redirecting them means visitors never see those pages again." })),
+    resolution: {
+      key: "livePages",
+      value: resolutions.livePages,
+      options: [{ value: "leave-out", label: speak(LEAVE_OUT) }, { value: "keep", label: /* i18n: Redirects, Add many: a choice for redirects that would hide live pages: add them all the same. Short. */ speak(say({ id: "y892s27l", defaultMessage: "Redirect anyway" })) }],
+    },
+    examples: live.map((issue) => example(list[issue.indices[0]!]!, issue.detail ? /* i18n: Redirects, Add many: beside an example of a redirect that would hide a live page: the page's title, in quotes. {title} is that title. */ speak(say({ id: "rhdg8vrv", defaultMessage: "“{title}”" }, { title: issue.detail })) : undefined)),
   });
   if (resolutions.livePages === "leave-out") {
     const drop = new Set(live.map((issue) => issue.indices[0]!));
@@ -183,9 +224,11 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "loop",
     severity: resolutions.loops === "leave-out" ? "info" : "error",
     count: loops.length,
-    title: `${plural(loops.length, "loop")}`,
-    body: "These send visitors round in a circle, so they can't be added. Leave them out, or fix the addresses and paste again.",
-    resolution: { key: "loops", value: resolutions.loops, options: [{ value: "leave-out", label: "Leave them out" }] },
+    // i18n: Redirects, Add many: the title of a group of pasted redirects that lead back to where they started. {count} is how many.
+    title: speak(say({ id: "hbmtnxad", defaultMessage: "{count, plural, one {# loop} other {# loops}}" }, { count: loops.length })),
+    // i18n: Redirects, Add many: under “2 loops”.
+    body: speak(say({ id: "jnczbple", defaultMessage: "These send visitors round in a circle, so they can't be added. Leave them out, or fix the addresses and paste again." })),
+    resolution: { key: "loops", value: resolutions.loops, options: [{ value: "leave-out", label: speak(LEAVE_OUT) }] },
     examples: loops.map((issue) => example({ from: list[issue.indices[0]!]!.from, to: list[issue.indices[0]!]!.to, ...(list[issue.indices[0]!]!.line !== undefined ? { line: list[issue.indices[0]!]!.line! } : {}) }, issue.message)),
   });
   if (resolutions.loops === "leave-out" && loopImported.length) {
@@ -202,9 +245,18 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "chain",
     severity: "warning",
     count: chains.length,
-    title: `${plural(chains.length, "chain")}`,
-    body: "These go through more than one redirect before arriving. Pointing each straight at the final address is faster for visitors and keeps search rankings.",
-    resolution: { key: "chains", value: resolutions.chains, options: [{ value: "flatten", label: "Point straight to the final address" }, { value: "keep", label: "Keep the steps" }] },
+    // i18n: Redirects, Add many: the title of a group of pasted redirects that lead to another redirect. {count} is how many.
+    title: speak(say({ id: "ix3ai200", defaultMessage: "{count, plural, one {# chain} other {# chains}}" }, { count: chains.length })),
+    // i18n: Redirects, Add many: under “2 chains”.
+    body: speak(say({ id: "nf7ddgmz", defaultMessage: "These go through more than one redirect before arriving. Pointing each straight at the final address is faster for visitors and keeps search rankings." })),
+    resolution: {
+      key: "chains",
+      value: resolutions.chains,
+      options: [
+        { value: "flatten", label: /* i18n: Redirects, Add many: a choice for redirects that lead to another redirect. Short. */ speak(say({ id: "bnh5l381", defaultMessage: "Point straight to the final address" })) },
+        { value: "keep", label: /* i18n: Redirects, Add many: a choice for redirects that lead to another redirect: leave them as they are. Short. */ speak(say({ id: "fnzp7er4", defaultMessage: "Keep the steps" })) },
+      ],
+    },
     examples: chains.map((issue) => example(list[issue.indices[0]!]!, `→ ${issue.suggestion}`)),
   });
   if (resolutions.chains === "flatten") {
@@ -224,14 +276,23 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "broken-target",
     severity: "warning",
     count: broken.length,
-    title: `${plural(broken.length, "new address", "new addresses")} not found on this site`,
-    body: fixable.length ? "Nothing is at these addresses on the site yet. Some are a page written slightly differently, which can be used instead." : "Nothing is at these addresses on the site yet. Keep them if the pages are still to come.",
+    // i18n: Redirects, Add many: the title of a group of pasted redirects whose new address has nothing at it on the site. {count} is how many.
+    title: speak(say({ id: "rst8kc92", defaultMessage: "{count, plural, one {# new address} other {# new addresses}} not found on this site" }, { count: broken.length })),
+    body: speak(
+      fixable.length
+        ? /* i18n: Redirects, Add many: under “3 new addresses not found on this site”, when some look like a page written differently. */ say({ id: "z2ce9ju8", defaultMessage: "Nothing is at these addresses on the site yet. Some are a page written slightly differently, which can be used instead." })
+        : /* i18n: Redirects, Add many: under “3 new addresses not found on this site”. */ say({ id: "bynbii1l", defaultMessage: "Nothing is at these addresses on the site yet. Keep them if the pages are still to come." }),
+    ),
     resolution: {
       key: "brokenTargets",
       value: resolutions.brokenTargets,
-      options: [{ value: "keep", label: "Keep them" }, ...(fixable.length ? [{ value: "use-suggestion", label: "Use the page that matches" }] : []), { value: "leave-out", label: "Leave them out" }],
+      options: [
+        { value: "keep", label: /* i18n: Redirects, Add many: a choice for redirects whose new address has nothing at it yet: keep them. Short. */ speak(say({ id: "ll9fs4bn", defaultMessage: "Keep them" })) },
+        ...(fixable.length ? [{ value: "use-suggestion", label: /* i18n: Redirects, Add many: a choice for redirects whose new address is a page written differently: use the page's own address. Short. */ speak(say({ id: "bkz0zkdo", defaultMessage: "Use the page that matches" })) }] : []),
+        { value: "leave-out", label: speak(LEAVE_OUT) },
+      ],
     },
-    examples: broken.map((issue) => example(list[issue.indices[0]!]!, issue.suggestion ? `the page is ${issue.suggestion}` : undefined)),
+    examples: broken.map((issue) => example(list[issue.indices[0]!]!, issue.suggestion ? /* i18n: Redirects, Add many: beside an example of a new address with nothing at it: the page that looks meant. {address} is that page's address. */ speak(say({ id: "qzi124gt", defaultMessage: "the page is {address}" }, { address: issue.suggestion })) : undefined)),
   });
   if (resolutions.brokenTargets === "leave-out") {
     const drop = new Set(broken.map((issue) => issue.indices[0]!));
@@ -252,14 +313,26 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "from-query",
     severity: options.host === "cloudflare" ? "warning" : "info",
     count: queries.length,
-    title: `${plural(queries.length, "old address", "old addresses")} with a query string`,
-    body: options.host ? HOST_INFO[options.host].queryStrings : "Hosts differ on whether an old address can be matched by its query string (the part after “?”).",
+    // i18n: Redirects, Add many: the title of a group of pasted old addresses with a query string (the part after “?”). {count} is how many.
+    title: speak(say({ id: "pdvy07jt", defaultMessage: "{count, plural, one {# old address} other {# old addresses}} with a query string" }, { count: queries.length })),
+    /* i18n: Redirects, Add many: under “2 old addresses with a query string”: what the site's host does with them (Cloudflare,
+       Netlify, Vercel, another host, or none chosen yet). The query string is the part after “?”. */
+    body: speak(
+      say(
+        {
+          id: "l0qgh047",
+          defaultMessage:
+            "{host, select, cloudflare {Cloudflare can't match old addresses by their query string (the part after “?”); a new address may carry one.} netlify {Netlify passes the visitor's query string on to the new address, and can match an old address by its query parameters.} vercel {Vercel passes the visitor's query string on to the new address; an old address can be matched by a query parameter.} none {Hosts differ on whether an old address can be matched by its query string (the part after “?”).} other {Depends on the host.}}",
+        },
+        { host: options.host ?? "none" },
+      ),
+    ),
     examples: queries.map((issue) => example(final[issue.indices[0]!]!)),
   });
-  const notes = new Map<string, ParsedRedirect[]>();
+  const notes = new Map<ReadNote, ParsedRedirect[]>();
 
   for (const redirect of parsed.redirects) {
-    for (const note of redirect.notes) {
+    for (const note of redirect.adjusted) {
       const lines = notes.get(note);
 
       if (lines) lines.push(redirect);
@@ -267,7 +340,7 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     }
   }
   for (const [note, lines] of notes) {
-    add({ code: "note", severity: "info", count: lines.length, title: `${plural(lines.length, "line")}: ${note.replace(/\.$/, "").replace(/^./, (char) => char.toLowerCase())}`, body: note, examples: lines.map((redirect) => example(redirect)) });
+    add({ code: "note", severity: "info", count: lines.length, title: speak(READ_NOTES[note].title(lines.length)), body: speak(READ_NOTES[note].says), examples: lines.map((redirect) => example(redirect)) });
   }
 
   // 10. Lines not read.
@@ -277,24 +350,36 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     code: "malformed",
     severity: "warning",
     count: rejectedBy("malformed").length,
-    title: `${plural(rejectedBy("malformed").length, "line")} not understood`,
-    body: "These lines weren't read as redirects and won't be added. Each says why.",
+    // i18n: Redirects, Add many: the title of a group of pasted lines that weren't read as redirects. {count} is how many lines.
+    title: speak(say({ id: "m2i7leoz", defaultMessage: "{count, plural, one {# line} other {# lines}} not understood" }, { count: rejectedBy("malformed").length })),
+    // i18n: Redirects, Add many: under “3 lines not understood”.
+    body: speak(say({ id: "f1765610", defaultMessage: "These lines weren't read as redirects and won't be added. Each says why." })),
     examples: rejectedBy("malformed").map((line) => ({ from: line.text, line: line.line, detail: line.reason })),
   });
   add({
     code: "needs-person",
     severity: "warning",
     count: rejectedBy("needs-person").length,
-    title: `${plural(rejectedBy("needs-person").length, "line needs", "lines need")} a person`,
-    body: "These are real rules, but more than a plain redirect from one address to another. They won't be added; a developer can carry them over by hand.",
+    // i18n: Redirects, Add many: the title of a group of pasted lines that are rules too clever to read as one redirect each. {count} is how many lines.
+    title: speak(say({ id: "wv9lzb7k", defaultMessage: "{count, plural, one {# line needs} other {# lines need}} a person" }, { count: rejectedBy("needs-person").length })),
+    // i18n: Redirects, Add many: under “3 lines need a person”.
+    body: speak(say({ id: "cud62s5m", defaultMessage: "These are real rules, but more than a plain redirect from one address to another. They won't be added; a developer can carry them over by hand." })),
     examples: rejectedBy("needs-person").map((line) => ({ from: line.text, line: line.line, detail: line.reason })),
   });
   add({
     code: "other-domain",
     severity: "warning",
     count: rejectedBy("other-domain").length,
-    title: `${plural(rejectedBy("other-domain").length, "old address", "old addresses")} on another domain`,
-    body: parsed.unknownHosts.length ? `These start with ${parsed.unknownHosts.map((host) => host.host).slice(0, 3).join(", ")}. If that is this site's address, say so and they're read as this site's.` : "These are on another domain, which this site's redirects can't answer for.",
+    // i18n: Redirects, Add many: the title of a group of pasted old addresses on a domain that isn't the site's. {count} is how many.
+    title: speak(say({ id: "bie7yln5", defaultMessage: "{count, plural, one {# old address} other {# old addresses}} on another domain" }, { count: rejectedBy("other-domain").length })),
+    body: speak(
+      parsed.unknownHosts.length
+        ? /* i18n: Redirects, Add many: under “3 old addresses on another domain”. {domains} lists up to three of those domains (www.example.com), joined in your language's way. */ say(
+            { id: "f4tqea2m", defaultMessage: "These start with {domains}. If that is this site's address, say so and they're read as this site's." },
+            { domains: listed(parsed.unknownHosts.map((host) => host.host).slice(0, 3), "comma") },
+          )
+        : /* i18n: Redirects, Add many: under “3 old addresses on another domain”. */ say({ id: "v28j4tq2", defaultMessage: "These are on another domain, which this site's redirects can't answer for." }),
+    ),
     examples: rejectedBy("other-domain").map((line) => ({ from: line.text, line: line.line, detail: line.reason })),
   });
 
@@ -304,7 +389,10 @@ export function reviewImport(existing: Redirect[], parsed: ParseResult, options:
     if (usage.over) {
       const limit = finalIssues.find((issue) => issue.code === "host-limit" && issue.indices.length === 0);
 
-      add({ code: "host-limit", severity: "warning", count: 1, title: `Over ${HOST_INFO[options.host].name}'s limits`, body: limit?.message ?? "", examples: [] });
+      // i18n: Redirects, Add many: the title of the problem that the list would be longer than the host's file takes. {host} is the host's name (Cloudflare, Vercel).
+      const title = say({ id: "jr1xgahd", defaultMessage: "Over {host}'s limits" }, { host: HOST_INFO[options.host].name });
+
+      add({ code: "host-limit", severity: "warning", count: 1, title: speak(title), body: limit?.message ?? "", examples: [] });
     }
   }
 

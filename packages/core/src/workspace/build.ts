@@ -5,7 +5,8 @@ import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { GalleyError } from "../errors";
-import { say } from "../messages/said";
+import { speak } from "../messages/language";
+import { message, say } from "../messages/said";
 import type { BuildResult, PackageManager } from "../types";
 import { resolveCommand } from "./command";
 import { runCommand, tailLines } from "./exec";
@@ -16,6 +17,11 @@ const OUTPUT_LINES = 200;
 const OUTPUT_CHARS = 20_000;
 export const BUILD_TIMEOUT_MS = 10 * 60_000;
 export const INSTALL_TIMEOUT_MS = 15 * 60_000;
+
+// i18n: Shown as a build's output when the site's build command couldn't be started. {reason} is the system's own description of why, in English.
+const NOT_STARTED = message({ id: "nbnm34bu", defaultMessage: "The build command couldn't be started: {reason}" });
+// i18n: The last line of a build's output when the site's build ran past its time limit.
+const TOOK_TOO_LONG = say({ id: "ob6cn7ik", defaultMessage: "The build took too long and was stopped." });
 
 function trimOutput(lines: string[]): string {
   const text = tailLines(lines.join("\n"), OUTPUT_LINES);
@@ -37,7 +43,7 @@ export async function runBuild(root: string, command: string, options: { timeout
   try {
     resolved = resolveCommand(root, command, { CI: "1", ...options.env });
   } catch (error) {
-    return { ok: false, output: error instanceof Error ? error.message : String(error), durationMs: Date.now() - started };
+    return { ok: false, output: error instanceof GalleyError ? speak(error.said) : error instanceof Error ? error.message : String(error), durationMs: Date.now() - started };
   }
   const result = await runCommand(resolved.file, resolved.args, {
     cwd: root,
@@ -52,8 +58,8 @@ export async function runBuild(root: string, command: string, options: { timeout
   });
   let output = trimOutput(lines);
 
-  if (result.spawnError) output = `The build command couldn't be started: ${result.spawnError.message}`;
-  if (result.timedOut) output = `${output}\n\nThe build took too long and was stopped.`.trim();
+  if (result.spawnError) output = speak(say(NOT_STARTED, { reason: result.spawnError.message }));
+  if (result.timedOut) output = `${output}\n\n${speak(TOOK_TOO_LONG)}`.trim();
   return { ok: result.code === 0 && !result.timedOut, output, durationMs: Date.now() - started };
 }
 

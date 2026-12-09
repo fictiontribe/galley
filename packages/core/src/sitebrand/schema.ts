@@ -154,13 +154,14 @@ export const siteBrandFileSchema = z
   })
   .strict();
 
-export function parseBrandFile(value: unknown): { ok: true; brand: SiteBrandFile } | { ok: false; problem: string } {
+/** A brand file that isn't one: where (a field path, "" for the whole file) and zod's reason, both API vocabulary; no issue when it couldn't be read at all. */
+export function parseBrandFile(value: unknown): { ok: true; brand: SiteBrandFile } | { ok: false; issue: { path: string; reason: string } | null } {
   const result = siteBrandFileSchema.safeParse(value);
 
   if (result.success) return { ok: true, brand: result.data as SiteBrandFile };
   const issue = result.error.issues[0];
 
-  return { ok: false, problem: issue ? `${issue.path.join(".") || "the file"}: ${issue.message}` : "it couldn't be read" };
+  return { ok: false, issue: issue ? { path: issue.path.join("."), reason: issue.message } : null };
 }
 
 // ─────────────────────────────────────────────────────────────── model answers

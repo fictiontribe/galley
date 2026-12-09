@@ -162,7 +162,8 @@ export function classifyPushError(stderr: string, timedOut: boolean): Said {
     return say({ id: "iyq69np8", defaultMessage: "Couldn't reach the code host in time. Your change is saved on this computer — check your connection and publish again." });
   }
   if (/\[rejected\]|non-fast-forward|fetch first|\(stale info\)|Updates were rejected/i.test(stderr)) {
-    return say({ id: "rjgbbk7l", defaultMessage: "Someone else published at the same moment, so this version didn't reach the site's host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent." });
+    // i18n: Publishing: git refused the version because someone else sent one to the repository first. The code host is where the site's repository is kept (GitHub, GitLab…), not where the site is served.
+    return say({ id: "kyuqew1r", defaultMessage: "Someone else published at the same moment, so this version didn't reach the code host. It's saved here, and your work is safe. A developer needs to combine the two versions before it can be sent." });
   }
   if (/protected branch|GH006|pre-receive hook declined|not allowed to push|push declined/i.test(stderr)) {
     // i18n: “Send for review” is the publishing choice of that name in Site settings (glossary).

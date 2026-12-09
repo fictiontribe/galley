@@ -12,6 +12,7 @@ import { isRedirectsFile } from "../redirects/locate";
 import type { Checkpoint, SiteModel, SiteService, UndoResult } from "../types";
 import { auditSite, lastFinding } from "./audit";
 import type { FixProposal, FixResult } from "./types";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 const UNDO_KEEP = 20;
@@ -30,7 +31,8 @@ function release(checkpoint: Checkpoint): void {
  * redirect into a page redirecting to itself.
  */
 export function fixRefusal(model: Pick<SiteModel, "collections" | "media" | "redirects">, fix: Pick<FixProposal, "edits">): string | null {
-  if (fix.edits.some((edit) => isRedirectsFile(model, edit.path))) return "Redirects are changed on the Redirects screen, not by a fix.";
+  // i18n: Search & AI, why a fix wasn't made: it would change the redirects list. Redirects is a screen (product term).
+  if (fix.edits.some((edit) => isRedirectsFile(model, edit.path))) return speak(say({ id: "lglsuwx3", defaultMessage: "Redirects are changed on the Redirects screen, not by a fix." }));
   return null;
 }
 
@@ -38,7 +40,8 @@ export async function applyFixes(site: SiteService, ids: string[]): Promise<FixR
   if (!ids.length) return { applied: [], refused: [], undoId: null };
   if (ids.some((id) => !lastFinding(site, id))) await auditSite(site);
   const model = await site.model();
-  const checkpoint = site.checkpoint("Search & AI fixes");
+  // i18n: The name of the step Undo takes back after fixes made on Search & AI (a screen, product term).
+  const checkpoint = site.checkpoint(speak(say({ id: "itplg073", defaultMessage: "Search & AI fixes" })));
   const hashes = new Map<string, string>();
   const result: FixResult = { applied: [], refused: [], undoId: null };
 
@@ -47,13 +50,13 @@ export async function applyFixes(site: SiteService, ids: string[]): Promise<FixR
       const known = lastFinding(site, id);
 
       if (!known) {
-        result.refused.push({ id, reason: "That problem isn't there any more." });
+        result.refused.push({ id, reason: /* i18n: Search & AI, why a fix wasn't made: the problem was fixed some other way since it was found. */ speak(say({ id: "j9zaketr", defaultMessage: "That problem isn't there any more." })) });
         continue;
       }
       const fix = known.finding.fix;
 
       if (!fix) {
-        result.refused.push({ id, reason: "This one needs a person (or the assistant) to decide what to write." });
+        result.refused.push({ id, reason: /* i18n: Search & AI, why a fix wasn't made: it has no automatic fix. */ speak(say({ id: "mh5y10um", defaultMessage: "This one needs a person (or the assistant) to decide what to write." })) });
         continue;
       }
       const refusal = fixRefusal(model, fix);
@@ -78,7 +81,10 @@ export async function applyFixes(site: SiteService, ids: string[]): Promise<FixR
           hashes.set(edit.path, outcome.entry.hash);
         } catch (error) {
           ok = false;
-          result.refused.push({ id, reason: error instanceof GalleyError && error.code === "conflict" ? "The page changed since it was checked. Check again, then fix." : error instanceof Error ? error.message : String(error) });
+          // i18n: Search & AI, why a fix wasn't made: the page was changed after the check.
+          const changed = say({ id: "rj47pn51", defaultMessage: "The page changed since it was checked. Check again, then fix." });
+
+          result.refused.push({ id, reason: error instanceof GalleyError && error.code === "conflict" ? speak(changed) : error instanceof GalleyError ? speak(error.said) : error instanceof Error ? error.message : String(error) });
           break;
         }
       }

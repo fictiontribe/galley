@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { Link, useParams } from "react-router-dom";
-import { GROUP_LABELS, GROUP_ORDER } from "@galley/core/seo/catalog";
+import { GROUP_ORDER } from "@galley/core/seo/catalog";
 import type { CrawlerReport, Finding, FindingGroup, SiteAudit, TuneEntryResult, WriteKind } from "@galley/core/seo/types";
 import "./seo.css";
 import { useTopBar } from "@/app/chrome";
@@ -27,7 +27,7 @@ import {
   SearchDataLine,
   TuneResultDialog,
 } from "./IntelligencePanels";
-import { AI_OFF_LINE, batchesFor, CLOUD_PRODUCT, sampleWords, SEVERITY, SEVERITY_COUNT, tallyWords, WRITE_LABEL } from "./logic";
+import { AI_OFF_LINE, batchesFor, checkedWords, CLOUD_PRODUCT, sampleWords, SEVERITY, SEVERITY_COUNT, tallyWords, WRITE_LABEL } from "./logic";
 import { useFixes, useSearchIntelligence, useSiteAudit, visibilityKeys } from "./useVisibility";
 import { isVisibilitySettings } from "@/features/forms/logic/locate";
 
@@ -48,6 +48,24 @@ function SettingsFileLink({ siteId }: { siteId: string }) {
     </p>
   );
 }
+
+/** Each group's name on Search & AI, by its code. */
+const GROUP_LABEL = {
+  // i18n: Search & AI, Site checks: the name of the group of checks about page titles and the descriptions search results show.
+  titles: message({ id: "b4obncfc", defaultMessage: "Titles & descriptions" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about the pages' headings and text.
+  content: message({ id: "n1m10csq", defaultMessage: "Headings & content" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about images.
+  images: message({ id: "n3zv3mfr", defaultMessage: "Images" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about links.
+  links: message({ id: "wxl4thvt", defaultMessage: "Links" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about indexing: whether search engines may list each page, and under which preferred address.
+  indexing: message({ id: "i7rmzan9", defaultMessage: "Indexing" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about structured data (schema.org details in the page).
+  structured: message({ id: "nmdm9t01", defaultMessage: "Structured data" }),
+  // i18n: Search & AI, Site checks: the name of the group of checks about AI crawlers and how plainly the site says who it is to AI assistants.
+  ai: message({ id: "xmdmb4z3", defaultMessage: "AI visibility" }),
+} satisfies Record<FindingGroup, unknown>;
 
 /** Under each group's name on Search & AI: what its checks are about. */
 const GROUP_BLURB = {
@@ -105,7 +123,7 @@ function Group({ siteId, group, findings, open, onToggle, connected, address, fi
         <button type="button" className="seo-group__toggle" aria-expanded={open} aria-controls={id} onClick={onToggle} disabled={findings.length === 0}>
           <Icon name={open ? "chevron-down" : "chevron-right"} className="seo-group__chevron" />
           <span className="seo-group__text">
-            <span className="seo-group__label">{GROUP_LABELS[group]}</span>
+            <span className="seo-group__label">{intl.formatMessage(GROUP_LABEL[group])}</span>
             <span className="seo-group__blurb">{intl.formatMessage(GROUP_BLURB[group])}</span>
           </span>
           <span className="seo-group__counts">
@@ -132,7 +150,7 @@ function Group({ siteId, group, findings, open, onToggle, connected, address, fi
               aria-label={intl.formatMessage(
                 // i18n: Screen reader label of the buttons that act on several findings at once in a group of Search & AI checks. {group} is the group's name, such as “Titles and descriptions”.
                 { id: "cmdazqsq", defaultMessage: "Do several at once in {group}" },
-                { group: GROUP_LABELS[group] },
+                { group: intl.formatMessage(GROUP_LABEL[group]) },
               )}
             >
               {fixes.length > 1 ? (
@@ -379,9 +397,8 @@ function Body({ siteId, audit, refetch }: { siteId: string; audit: SiteAudit; re
   const aiHeading = intl.formatMessage({ id: "yedyy48p", defaultMessage: "How AI systems see this site" });
   const checks = (
     <>
-      {/* The summary's first sentence says what was checked; its counts are in the tally before it. */}
       <p className="seo-overview">
-        <b>{tallyWords(audit.counts)}</b> {audit.summary.split(/(?<=\.)\s/)[0]}
+        <b>{tallyWords(audit.counts)}</b> {checkedWords(audit.pages.checked, audit.rendering)}
       </p>
       <RenderNote siteId={siteId} audit={audit} />
       <div className="seo-layout">

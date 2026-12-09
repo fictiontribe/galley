@@ -11,7 +11,7 @@ import { GalleyError } from "../../errors";
 import type { BlockType, Collection, CollectionConfig, Field, FieldConfig, GalleyConfig, SiteModel } from "../../types";
 import { siteExtensions } from "../../plugins/site";
 import { builtFromGlobs } from "../detect/built-from";
-import { adapterName, runDetection } from "../detect/detect";
+import { adapterName, FRAMEWORK_SET, runDetection } from "../detect/detect";
 import { inspectCollection } from "../detect/inspect";
 import { formatForPath } from "../document/parse";
 import { absolute, listCollectionFiles } from "../entries/files";
@@ -19,7 +19,8 @@ import { collectionForPath, normalizePath } from "../entries/paths";
 import { collectionNames, labelForKey } from "../util/text";
 import { redirectPaths } from "../../redirects/locate";
 import { CONFIG_SCHEMA_URL, validateConfig } from "./schema";
-import { say } from "../../messages/said";
+import { speak } from "../../messages/language";
+import { say, type Said } from "../../messages/said";
 
 export async function readConfig(root: string): Promise<GalleyConfig | null> {
   let text: string;
@@ -39,7 +40,7 @@ export async function readConfig(root: string): Promise<GalleyConfig | null> {
   const result = validateConfig(value);
 
   if (!result.ok) {
-    // i18n: {productConfigFile} is the settings file's name, such as galley.config.json. {problems} lists each problem, naming the setting; it stays in English.
+    // i18n: {productConfigFile} is the settings file's name, such as galley.config.json. {problems} lists each problem, naming the setting.
     throw new GalleyError(
       "invalid",
       say(
@@ -160,7 +161,8 @@ export function mergeConfig(detected: SiteModel, config: GalleyConfig | null): S
     const merged = applyCollectionConfig(at === -1 ? undefined : collections[at], entry);
 
     if (!merged) {
-      notes.push(`The “${entry.id}” collection in ${PRODUCT.configFile} needs a path; it was skipped.`);
+      // i18n: A note in Site settings, under how the site was read. {collection} is a collection's id from the site settings file; {configFile} is that file's name, galley.config.json.
+      notes.push(speak(say({ id: "pt4uz6rf", defaultMessage: "The “{collection}” collection in {configFile} needs a path; it was skipped." }, { collection: entry.id, configFile: PRODUCT.configFile })));
       continue;
     }
     if (at === -1) collections.push(merged);
@@ -208,11 +210,15 @@ export function mergeConfig(detected: SiteModel, config: GalleyConfig | null): S
   // adapter, every file counts already.
   const sources = config.build?.sources ? builtFromGlobs(config.build.sources) : [];
 
-  if (sources === null) notes.push(`“build.sources” in ${PRODUCT.configFile} has to be globs inside the site; it was left out.`);
+  if (sources === null) {
+    // i18n: A note in Site settings, under how the site was read. “build.sources” is a setting's name and globs are file patterns; {configFile} is the site settings file's name, galley.config.json.
+    notes.push(speak(say({ id: "jr386spt", defaultMessage: "“build.sources” in {configFile} has to be globs inside the site; it was left out." }, { configFile: PRODUCT.configFile })));
+  }
   const builtFrom = detected.builtFrom ? [...new Set([...detected.builtFrom, ...(sources ?? [])])] : undefined;
 
-  if (config.framework && config.framework !== detected.framework.id) notes.push(`${PRODUCT.configFile} sets the framework to ${framework.name}.`);
-  notes.push(`Applied ${PRODUCT.configFile}.`);
+  if (config.framework && config.framework !== detected.framework.id) notes.push(speak(say(FRAMEWORK_SET, { configFile: PRODUCT.configFile, framework: framework.name })));
+  // i18n: A note in Site settings, under how the site was read: the site settings file was read and laid over what was found. {configFile} is its name, galley.config.json.
+  notes.push(speak(say({ id: "lizmks8i", defaultMessage: "Applied {configFile}." }, { configFile: PRODUCT.configFile })));
   return {
     ...detected,
     ...(builtFrom ? { builtFrom } : {}),
@@ -244,17 +250,27 @@ async function checkDeclaredFiles(root: string, model: SiteModel): Promise<SiteM
   const missing = (path: string) => !existsSync(absolute(root, path));
   const templates = (model.templates ?? []).filter((template) => {
     if (!model.collections.some((collection) => collection.id === template.collection)) {
-      notes.push(`The template “${template.label}” is for a “${template.collection}” collection, which this site doesn't have, so it was left out.`);
+      // i18n: A note in Site settings, under how the site was read. {template} is a page template's name; {collection} is a collection's id, both from the site settings file.
+      notes.push(speak(say({ id: "yt99efpe", defaultMessage: "The template “{template}” is for a “{collection}” collection, which this site doesn't have, so it was left out." }, { template: template.label, collection: template.collection })));
       return false;
     }
-    if (missing(template.file)) notes.push(`The template “${template.label}” points at ${template.file}, which doesn't exist; it can't be used until that file is there.`);
-    if (template.thumbnail && missing(template.thumbnail)) notes.push(`The picture of the template “${template.label}” (${template.thumbnail}) doesn't exist.`);
+    if (missing(template.file)) {
+      // i18n: A note in Site settings, under how the site was read. {template} is a page template's name; {file} is a file path in the site.
+      notes.push(speak(say({ id: "qw3x3s8h", defaultMessage: "The template “{template}” points at {file}, which doesn't exist; it can't be used until that file is there." }, { template: template.label, file: template.file })));
+    }
+    if (template.thumbnail && missing(template.thumbnail)) {
+      // i18n: A note in Site settings, under how the site was read. {template} is a page template's name; {file} is the path of its picture in the site.
+      notes.push(speak(say({ id: "es6fa0g9", defaultMessage: "The picture of the template “{template}” ({file}) doesn't exist." }, { template: template.label, file: template.thumbnail })));
+    }
     return true;
   });
   const visit = (fields: Field[]) => {
     for (const field of fields) {
       for (const block of field.blocks ?? []) {
-        if (block.thumbnail && missing(block.thumbnail)) notes.push(`The picture of the “${block.label}” section (${block.thumbnail}) doesn't exist.`);
+        if (block.thumbnail && missing(block.thumbnail)) {
+          // i18n: A note in Site settings, under how the site was read. {section} is a section type's name, such as Hero; {file} is the path of its picture in the site.
+          notes.push(speak(say({ id: "qjea0ckk", defaultMessage: "The picture of the “{section}” section ({file}) doesn't exist." }, { section: block.label, file: block.thumbnail })));
+        }
         visit(block.fields);
       }
       visit(field.fields ?? []);
@@ -302,18 +318,21 @@ export async function detectSiteModel(root: string): Promise<SiteModel> {
  */
 export async function loadSiteModel(root: string): Promise<SiteModel> {
   let config: GalleyConfig | null = null;
-  let configProblem: string | null = null;
+  let configProblem: Said | string | null = null;
 
   try {
     config = await readConfig(root);
   } catch (error) {
-    configProblem = error instanceof GalleyError ? error.message : String(error);
+    configProblem = error instanceof GalleyError ? error.said : String(error);
   }
   if (configProblem !== null) {
     // A config that can't be read names no adapters to trust; the built-ins describe the site.
     const { model } = await runDetection(root);
 
-    return { ...model, notes: [...model.notes, `${configProblem} The file was ignored until it is fixed.`] };
+    // i18n: A note in Site settings, under how the site was read. {problem} says what is wrong with the site settings file (one or more sentences).
+    const ignored = speak(say({ id: "f7k077dh", defaultMessage: "{problem} The file was ignored until it is fixed." }, { problem: configProblem }));
+
+    return { ...model, notes: [...model.notes, ignored] };
   }
   const loaded = await siteExtensions(root, config);
   const { model: detected, adapter } = await runDetection(root, { adapters: loaded.adapters, ...(config?.framework ? { framework: config.framework } : {}), notes: loaded.notes });

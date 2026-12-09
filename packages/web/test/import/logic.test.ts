@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ImportReportView, ImportRunStatus } from "@galley/core/types";
-import { addressReady, costRange, exportFileProblem, inspectionFacts, nextSteps, reportHead, reportStanding, shortAddress, stepLine, toBase64, visibleSteps } from "@/features/import/logic";
+import { addressReady, costRange, exportFileProblem, inspectionFacts, nextSteps, noteAdds, reportHead, reportStanding, shortAddress, stepLine, toBase64, visibleSteps } from "@/features/import/logic";
 
 const report = (patch: Partial<ImportReportView> = {}): ImportReportView => ({
   runId: "r",
@@ -109,5 +109,28 @@ describe("the WordPress move's words and checks", () => {
     expect(costRange({ low: 0.001, high: 1.2 })).toBe("up to about $1.20");
     expect(costRange({ low: 0.001, high: 0.004 })).toBe("under $0.01");
     expect(costRange({ low: 0.001, high: 0.001 })).toBe("under $0.01");
+  });
+});
+
+describe("an item's note in a needs-a-look group", () => {
+  it("is shown or not by its code, whatever language its words are in", () => {
+    const credited = "В WordPress автором была «Анна», которой нет в Авторах; запись приписана человеку, выбранному для импорта.";
+    const group = { title: "В WordPress автором была «Анна», которой нет в Авторах; запись приписана человеку, выбранному для импорта" };
+
+    expect(noteAdds({ title: "Пост", note: credited, code: "author-credited" }, group)).toBe(false);
+    expect(noteAdds({ title: "Glaze notes", note: "It's private on WordPress, so it's marked as a draft here.", code: "draft" }, { title: "It's scheduled on WordPress, so it's marked as a draft here" })).toBe(true);
+    expect(noteAdds({ title: "Glaze notes", note: "On WordPress it was written by “Ann”, who isn't in Authors; it's credited to the person chosen for the import.", code: "draft" }, { title: "Drafts" })).toBe(true);
+  });
+
+  it("never repeats the item's title or the group's heading, on reports kept from before codes too", () => {
+    expect(noteAdds({ title: "Contact", note: "Contact" }, { title: "Forms" })).toBe(false);
+    expect(noteAdds({ title: "Glaze notes", note: "Description was written from the opening paragraph" }, { title: "Description was written from the opening paragraph" })).toBe(false);
+    expect(noteAdds({ title: "Glaze notes", note: "https://old.example/a.jpg — Couldn't download it — the old site answered 404." }, { title: "Files that didn't come across" })).toBe(true);
+  });
+
+  it("leaves out the credited author under its heading on reports kept from before codes, as main did", () => {
+    const heading = { title: "On WordPress it was written by “Ann”, who isn't in Authors; it's credited to the person chosen for the import" };
+
+    expect(noteAdds({ title: "Glaze notes", note: "On WordPress it was written by “Bob”, who isn't in Authors; it's credited to the person chosen for the import." }, heading)).toBe(false);
   });
 });

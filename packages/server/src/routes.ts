@@ -11,6 +11,7 @@ import type { Context } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
 import type { ApiRouteKey, RouteResponse } from "@galley/core/api";
 import { GalleyError, mapStrings, say } from "@galley/core";
+import { inSharedLanguage } from "@galley/core/messages";
 import { aiMetaFromEnv, fetchManagedAiCredits } from "@galley/core/ai";
 import { searchDataMetaFromEnv } from "@galley/core/seo";
 import { validateConfig } from "@galley/core/content";
@@ -627,7 +628,8 @@ export const routes: RouteTable = {
     const site = await siteOf(c, ctx);
     const { paths } = await v.body(c, v.pathsBody);
 
-    return { message: await ctx.services.agent.describeChanges(site.id, onlyPaths(await site.changes(), paths)) };
+    // A commit message is read by everyone in the site's history: written in the shared language, from changes said in it.
+    return { message: await inSharedLanguage(async () => ctx.services.agent.describeChanges(site.id, onlyPaths(await site.changes(), paths))) };
   },
   "POST /api/sites/:siteId/publish/check": async (c, ctx) => {
     const site = await siteOf(c, ctx);

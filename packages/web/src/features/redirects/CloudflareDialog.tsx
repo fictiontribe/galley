@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { CloudflareCheck, CloudflarePlan, CloudflareRedirectItem, RedirectsOverview } from "@galley/core/redirects-info";
-import { CLOUDFLARE_BULK_KEY_STEPS, CLOUDFLARE_KEY_URL } from "@galley/core/redirects-info";
+import { CLOUDFLARE_KEY_URL } from "@galley/core/redirects-info";
 import { api, errorShape } from "@/lib/api";
 import { joinWords } from "@/lib/format";
 import { message } from "@/lib/intl";
@@ -17,6 +17,7 @@ import { useJob, useJobs, useShowingJob } from "@/lib/stores/jobs";
 import { notify } from "@/lib/stores/toasts";
 import { Button, ConfirmDialog, Dialog, ErrorState, Field, Icon, Input, ProofMark, Spinner } from "@/ui";
 import { redirectKeys, setOverview } from "./data";
+import { cloudflareKeySteps } from "./words";
 import { invalidate } from "@/lib/query";
 import { useMaySiteSettings, useShows } from "@/lib/may";
 
@@ -147,7 +148,7 @@ function KeySteps() {
   return (
     <div className="redir-key">
       <ol className="redir-key__steps">
-        {CLOUDFLARE_BULK_KEY_STEPS.map((step) => (
+        {cloudflareKeySteps().map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>

@@ -12,6 +12,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { creditsFromUsd, readManagedAiConfig } from "../ai/credits";
 import { noKeyError, safeDetail } from "../ai/errors";
+import { GalleyError } from "../errors";
 import { costFor } from "../ai/models";
 import { contentWriteRefusal } from "../site/content-code";
 import { createJobTracker } from "../site/jobs";
@@ -33,6 +34,7 @@ import type {
   TranslationState,
 } from "./types";
 import { speak } from "../messages/language";
+import { message, say } from "../messages/said";
 
 export const TRANSLATE_MAX_BATCH = 200;
 export const HIGH_CREDITS_CONFIRM_THRESHOLD = 600;
@@ -338,10 +340,11 @@ export async function planTranslation(
     estimatedUsd,
     estimatedCredits,
     requiresConfirmation: estimatedCredits > HIGH_CREDITS_CONFIRM_THRESHOLD,
-    note:
+    note: speak(
       requests === 0 && capped.length > 0
-        ? "Every segment matched Translation Memory — 0 AI credits and $0.00. Translations land in Proof for review."
-        : "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Everything waits in Proof; nothing is published automatically.",
+        ? /* i18n: Languages, in the dialog before translating pages, when every piece of text was translated before. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published). */ say({ id: "imz68lzq", defaultMessage: "Every segment matched Translation Memory — 0 AI credits and $0.00. Translations land in Proof for review." })
+        : /* i18n: Languages, in the dialog before translating pages. Translation Memory is the store of earlier translations; Proof is a product term (where changes wait to be published). */ say({ id: "cx6f17pz", defaultMessage: "One AI request per page and language needing new translations. Exact Translation Memory matches are applied free. Everything waits in Proof; nothing is published automatically." }),
+    ),
   };
 }
 
@@ -426,6 +429,11 @@ export interface TranslationJobs {
   dispose(): void;
 }
 
+// i18n: Languages, the progress of translating pages. {done} is how many are done, {count} how many there are.
+const DONE_OF = message({ id: "w960zif4", defaultMessage: "{count, plural, other {{done} of #}}" });
+// i18n: Languages, why a page's translation failed: its collection is no longer in the site's model.
+const NO_COLLECTION = message({ id: "og0ihtbx", defaultMessage: "Collection not found." });
+
 export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
   const jobs = createJobTracker(deps.events);
   const runs = new Map<string, { status: TranslationJobStatus; controller: AbortController }>();
@@ -442,7 +450,8 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
       }
 
       const items: TranslationJobItem[] = plan.items.map((item) => ({ ...item, jobState: "pending" }));
-      const job = jobs.start("i18n", `Translating · ${items.length} ${items.length === 1 ? "page" : "pages"}`);
+      // i18n: Languages, the progress line of translating pages. {count} is how many pages (one per page and language).
+      const job = jobs.start("i18n", speak(say({ id: "p65npmq1", defaultMessage: "{count, plural, one {Translating · # page} other {Translating · # pages}}" }, { count: items.length })));
       const controller = new AbortController();
       const status: TranslationJobStatus = {
         job: { ...job.snapshot(), siteId: site.id },
@@ -459,7 +468,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         items,
       };
 
-      job.update({ siteId: site.id, progress: items.length === 0 ? 1 : 0, detail: `0 of ${items.length}` });
+      job.update({ siteId: site.id, progress: items.length === 0 ? 1 : 0, detail: speak(say(DONE_OF, { done: 0, count: items.length })) });
       runs.set(job.id, { status, controller });
 
       void (async () => {
@@ -494,14 +503,14 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         for (const item of items) {
           if (controller.signal.aborted) {
             item.jobState = "skipped";
-            item.reason = "Stopped before this page.";
+            item.reason = /* i18n: Languages, why a page wasn't translated: the translation was stopped. */ speak(say({ id: "cw6t84g1", defaultMessage: "Stopped before this page." }));
             continue;
           }
 
           try {
             const collection = discovered.collectionsById.get(item.collection);
 
-            if (!collection) throw new Error("Collection not found.");
+            if (!collection) throw new GalleyError("not-found", say(NO_COLLECTION));
             const held = contentWriteRefusal(item.sourcePath, model, { origin: "agent" });
 
             if (held) {
@@ -509,7 +518,7 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
               item.reason = speak(held);
               done += 1;
               status.completed = done;
-              job.update({ progress: done / Math.max(1, items.length), detail: `${done} of ${items.length}` });
+              job.update({ progress: done / Math.max(1, items.length), detail: speak(say(DONE_OF, { done, count: items.length })) });
               status.job = { ...job.snapshot(), siteId: site.id };
               continue;
             }
@@ -655,16 +664,18 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
           } catch (error) {
             item.jobState = "failed";
             item.reason = controller.signal.aborted
-              ? "Stopped."
-              : error instanceof Error && "status" in error
-                ? "The assistant couldn't be reached."
-                : safeDetail(error, 200);
+              ? /* i18n: Languages, why a page's translation failed: the translation was stopped. */ speak(say({ id: "bi811cmg", defaultMessage: "Stopped." }))
+              : error instanceof GalleyError && error.says(say(NO_COLLECTION))
+                ? speak(error.said)
+                : error instanceof Error && "status" in error
+                  ? /* i18n: Languages, why a page's translation failed. */ speak(say({ id: "fsrkn3zj", defaultMessage: "The assistant couldn't be reached." }))
+                  : safeDetail(error, 200);
             deps.log(`i18n translation failed for ${item.sourcePath} (${item.targetLocale}): ${safeDetail(error, 300)}`);
           }
 
           done += 1;
           status.completed = done;
-          job.update({ progress: done / Math.max(1, items.length), detail: `${done} of ${items.length}` });
+          job.update({ progress: done / Math.max(1, items.length), detail: speak(say(DONE_OF, { done, count: items.length })) });
           status.job = { ...job.snapshot(), siteId: site.id };
         }
 
@@ -676,9 +687,11 @@ export function createTranslationJobs(deps: TranslatorDeps): TranslationJobs {
         job.finish(controller.signal.aborted ? "error" : "done", {
           progress: 1,
           siteId: site.id,
-          detail: controller.signal.aborted
-            ? `Stopped. ${okCount} translated; waiting in Proof.`
-            : `${okCount} of ${items.length} translated. Ready to review in Proof.`,
+          detail: speak(
+            controller.signal.aborted
+              ? /* i18n: Languages, translating pages after it was stopped. {count} is how many pages were translated. Proof is a product term (where changes wait to be published). */ say({ id: "yb7hbeo9", defaultMessage: "{count, plural, other {Stopped. # translated; waiting in Proof.}}" }, { count: okCount })
+              : /* i18n: Languages, translating pages when it is done. {count} is how many pages were translated, {total} how many were asked for. Proof is a product term (where changes wait to be published). */ say({ id: "c93wabu7", defaultMessage: "{total, plural, other {{count} of # translated. Ready to review in Proof.}}" }, { count: okCount, total: items.length }),
+          ),
         });
         status.job = { ...job.snapshot(), siteId: site.id };
       })();

@@ -23,8 +23,8 @@ import type {
   UpdateScheduleInput,
 } from "./types";
 import { setupScheduleWorkflow } from "./workflow";
-import { english, say } from "../messages/said";
-import { speak } from "../messages/language";
+import { english, say, type Said } from "../messages/said";
+import { inSharedLanguage, speak } from "../messages/language";
 
 /**
  * Optional authorization check evaluated before executing a scheduled release.
@@ -164,6 +164,18 @@ async function writeSnapshotsToWorkingTree(site: SiteService, files: ScheduledFi
   }
 }
 
+/** The commit message of a scheduled release of one file that has no summary of its own. */
+function updateOne(path: string): Said {
+  // i18n: The commit message of a scheduled release of one file that has no summary of its own. {path} is the file's path in the site.
+  return say({ id: "l5u5er9l", defaultMessage: "Update {path}" }, { path });
+}
+
+/** The commit message of a scheduled release of several files when no note was written. */
+function scheduledUpdate(count: number): Said {
+  // i18n: The commit message of a scheduled release of several files when no note was written. {count} is how many, at least 2.
+  return say({ id: "m7s2dz2p", defaultMessage: "Scheduled update ({count, plural, one {# file} other {# files}})" }, { count });
+}
+
 export function createScheduleService(options: ScheduleServiceOptions = {}): ScheduleService {
   const store: ScheduleStore = createScheduleStore(options.home);
   const now = options.now ?? (() => new Date());
@@ -286,7 +298,8 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
       const checkedTime = normalizeFutureSchedule(input.scheduledAt, now());
 
       if (!checkedTime.ok) throw new GalleyError("invalid", checkedTime.message);
-      const [changes, model] = await Promise.all([site.changes(), site.model()]);
+      // The release's files keep their summaries for everyone, and one may become its commit message: said in the shared language.
+      const [changes, model] = await Promise.all([inSharedLanguage(() => site.changes()), site.model()]);
       const wanted = input.paths?.length ? new Set(input.paths) : null;
       const selected = changes.files.filter((file) => !wanted || wanted.has(file.path));
 
@@ -323,10 +336,7 @@ export function createScheduleService(options: ScheduleServiceOptions = {}): Sch
 
       const author = await resolveAuthor(site, options.settings);
       const caller = currentCaller();
-      const defaultMessage =
-        selected.length === 1
-          ? selected[0]!.summary || `Update ${selected[0]!.path}`
-          : `Scheduled update (${selected.length} files)`;
+      const defaultMessage = inSharedLanguage(() => (selected.length === 1 ? selected[0]!.summary || speak(updateOne(selected[0]!.path)) : speak(scheduledUpdate(selected.length))));
       const schedule: ScheduledRelease = {
         id: `sched-${randomUUID().slice(0, 8)}`,
         siteId: site.id,

@@ -456,7 +456,8 @@ function Detail({
                     {entry.attempts && entry.attempts > 1
                       ? intl.formatMessage(
                           /* i18n: Inbox, Sent on: what a destination answered, then how many times sending was tried. {detail} is
-                             the destination's answer, a sentence (it can be empty); {attempts} is a number, always more than 1. */
+                             the destination's answer, a sentence already in this language (a plugin's own words may be in
+                             English; it can be empty); {attempts} is a number, always more than 1. */
                           { id: "rqi6fcb9", defaultMessage: "{detail} {attempts, plural, one {# try} other {# tries}}." },
                           { detail: entry.detail ?? "", attempts: entry.attempts },
                         )

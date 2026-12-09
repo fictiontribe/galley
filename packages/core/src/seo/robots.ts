@@ -7,8 +7,10 @@
  * Honouring robots.txt is voluntary on the crawler's side; the reports say
  * so, and quote each provider's own caveats.
  */
-import { say, type Said } from "../messages/said";
-import { SOURCES } from "./sources";
+import { speak } from "../messages/language";
+import { englishOf, say, type Said } from "../messages/said";
+import { sourceRef, type SourceId } from "./sources";
+import { clauses } from "./words";
 import type { CrawlerChoice, CrawlerInfo, CrawlerStatus } from "./types";
 
 export interface RobotsGroup {
@@ -107,120 +109,190 @@ export function isAllowed(file: RobotsFile, token: string, path: string): { allo
  * the robots.txt it writes; the app can't import the kit at runtime, so the
  * words are mirrored here and test/seo/kit.test.ts fails when they drift.
  */
-export const CRAWLERS: CrawlerInfo[] = [
+interface CrawlerSpec {
+  token: string;
+  vendor: string;
+  label: Said;
+  purpose: CrawlerInfo["purpose"];
+  crawls: boolean;
+  what: Said;
+  ifBlocked: Said;
+  caveat?: Said;
+  source: SourceId;
+}
+
+const CRAWLER_SPECS: CrawlerSpec[] = [
   {
     token: "OAI-SearchBot",
     vendor: "OpenAI",
-    label: "ChatGPT's search crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (OpenAI's robots.txt token OAI-SearchBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "d3nczxjr", defaultMessage: "ChatGPT's search crawler" }),
     purpose: "search",
     crawls: true,
-    what: "Finds pages to show and link in ChatGPT's search answers.",
-    ifBlocked: "OpenAI says the site isn't shown in ChatGPT search answers (it may still appear as a plain link).",
-    source: SOURCES.openaiBots,
+    // i18n: Search & AI, under an AI crawler's name (OAI-SearchBot): what it does, as OpenAI documents it.
+    what: say({ id: "ehfp9gg7", defaultMessage: "Finds pages to show and link in ChatGPT's search answers." }),
+    // i18n: Search & AI, beside an AI crawler (OAI-SearchBot): what blocking it does, as OpenAI documents it.
+    ifBlocked: say({ id: "do2p9tui", defaultMessage: "OpenAI says the site isn't shown in ChatGPT search answers (it may still appear as a plain link)." }),
+    source: "openaiBots",
   },
   {
     token: "GPTBot",
     vendor: "OpenAI",
-    label: "OpenAI's training crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (OpenAI's robots.txt token GPTBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "lfct5eou", defaultMessage: "OpenAI's training crawler" }),
     purpose: "training",
     crawls: true,
-    what: "Collects pages that may be used to train OpenAI's models.",
-    ifBlocked: "OpenAI says the site's content shouldn't be used to train its models.",
-    source: SOURCES.openaiBots,
+    // i18n: Search & AI, under an AI crawler's name (GPTBot): what it does, as OpenAI documents it.
+    what: say({ id: "m1aw849t", defaultMessage: "Collects pages that may be used to train OpenAI's models." }),
+    // i18n: Search & AI, beside an AI crawler (GPTBot): what blocking it does, as OpenAI documents it.
+    ifBlocked: say({ id: "nvl6bhbi", defaultMessage: "OpenAI says the site's content shouldn't be used to train its models." }),
+    source: "openaiBots",
   },
   {
     token: "ChatGPT-User",
     vendor: "OpenAI",
-    label: "ChatGPT fetching a page for someone",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (OpenAI's robots.txt token ChatGPT-User). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "s4akufo0", defaultMessage: "ChatGPT fetching a page for someone" }),
     purpose: "user",
     crawls: true,
-    what: "Visits a page when a person asks ChatGPT something that needs it.",
-    ifBlocked: "ChatGPT may not open the page for the person who asked.",
-    caveat: "OpenAI says robots rules may not apply, because a person started the visit.",
-    source: SOURCES.openaiBots,
+    // i18n: Search & AI, under an AI crawler's name (ChatGPT-User): what it does, as OpenAI documents it.
+    what: say({ id: "vmxf021o", defaultMessage: "Visits a page when a person asks ChatGPT something that needs it." }),
+    // i18n: Search & AI, beside an AI crawler (ChatGPT-User): what blocking it does, as OpenAI documents it.
+    ifBlocked: say({ id: "tb1f7yb7", defaultMessage: "ChatGPT may not open the page for the person who asked." }),
+    // i18n: Search & AI, under an AI crawler (ChatGPT-User): a caveat OpenAI itself states.
+    caveat: say({ id: "y2h37lfj", defaultMessage: "OpenAI says robots rules may not apply, because a person started the visit." }),
+    source: "openaiBots",
   },
   {
     token: "Claude-SearchBot",
     vendor: "Anthropic",
-    label: "Claude's search crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Anthropic's robots.txt token Claude-SearchBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "s39aamkx", defaultMessage: "Claude's search crawler" }),
     purpose: "search",
     crawls: true,
-    what: "Reads pages to improve the search results Claude gives.",
-    ifBlocked: "Anthropic says the site isn't indexed for Claude's search, which may reduce its visibility there.",
-    source: SOURCES.anthropicBots,
+    // i18n: Search & AI, under an AI crawler's name (Claude-SearchBot): what it does, as Anthropic documents it.
+    what: say({ id: "x15hitth", defaultMessage: "Reads pages to improve the search results Claude gives." }),
+    // i18n: Search & AI, beside an AI crawler (Claude-SearchBot): what blocking it does, as Anthropic documents it.
+    ifBlocked: say({ id: "ihjdl761", defaultMessage: "Anthropic says the site isn't indexed for Claude's search, which may reduce its visibility there." }),
+    source: "anthropicBots",
   },
   {
     token: "ClaudeBot",
     vendor: "Anthropic",
-    label: "Anthropic's training crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Anthropic's robots.txt token ClaudeBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "os254hxq", defaultMessage: "Anthropic's training crawler" }),
     purpose: "training",
     crawls: true,
-    what: "Collects pages that may be used to train Anthropic's models.",
-    ifBlocked: "Anthropic says the site's future pages are left out of its training data.",
-    source: SOURCES.anthropicBots,
+    // i18n: Search & AI, under an AI crawler's name (ClaudeBot): what it does, as Anthropic documents it.
+    what: say({ id: "njtup3e1", defaultMessage: "Collects pages that may be used to train Anthropic's models." }),
+    // i18n: Search & AI, beside an AI crawler (ClaudeBot): what blocking it does, as Anthropic documents it.
+    ifBlocked: say({ id: "cju230s8", defaultMessage: "Anthropic says the site's future pages are left out of its training data." }),
+    source: "anthropicBots",
   },
   {
     token: "Claude-User",
     vendor: "Anthropic",
-    label: "Claude fetching a page for someone",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Anthropic's robots.txt token Claude-User). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "uyxt2dlj", defaultMessage: "Claude fetching a page for someone" }),
     purpose: "user",
     crawls: true,
-    what: "Visits a page when a person asks Claude something that needs it.",
-    ifBlocked: "Claude can't open the page for the person who asked.",
-    source: SOURCES.anthropicBots,
+    // i18n: Search & AI, under an AI crawler's name (Claude-User): what it does, as Anthropic documents it.
+    what: say({ id: "xbhpay0b", defaultMessage: "Visits a page when a person asks Claude something that needs it." }),
+    // i18n: Search & AI, beside an AI crawler (Claude-User): what blocking it does, as Anthropic documents it.
+    ifBlocked: say({ id: "lkvbrmcx", defaultMessage: "Claude can't open the page for the person who asked." }),
+    source: "anthropicBots",
   },
   {
     token: "PerplexityBot",
     vendor: "Perplexity",
-    label: "Perplexity's search crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Perplexity's robots.txt token PerplexityBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "ca9vljnt", defaultMessage: "Perplexity's search crawler" }),
     purpose: "search",
     crawls: true,
-    what: "Finds pages to show and link in Perplexity's answers. Perplexity says it isn't used to train models.",
-    ifBlocked: "The site isn't surfaced in Perplexity's search results.",
-    source: SOURCES.perplexityBots,
+    // i18n: Search & AI, under an AI crawler's name (PerplexityBot): what it does, as Perplexity documents it.
+    what: say({ id: "s56ubjq3", defaultMessage: "Finds pages to show and link in Perplexity's answers. Perplexity says it isn't used to train models." }),
+    // i18n: Search & AI, beside an AI crawler (PerplexityBot): what blocking it does, as Perplexity documents it.
+    ifBlocked: say({ id: "zzquv0o9", defaultMessage: "The site isn't surfaced in Perplexity's search results." }),
+    source: "perplexityBots",
   },
   {
     token: "Perplexity-User",
     vendor: "Perplexity",
-    label: "Perplexity fetching a page for someone",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Perplexity's robots.txt token Perplexity-User). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "uyw3iovk", defaultMessage: "Perplexity fetching a page for someone" }),
     purpose: "user",
     crawls: true,
-    what: "Visits a page when a person asks Perplexity something that needs it.",
-    ifBlocked: "Usually nothing: Perplexity says this fetcher generally ignores robots.txt.",
-    caveat: "Perplexity says it generally ignores robots.txt, because a person started the visit.",
-    source: SOURCES.perplexityBots,
+    // i18n: Search & AI, under an AI crawler's name (Perplexity-User): what it does, as Perplexity documents it.
+    what: say({ id: "xeqg0o0c", defaultMessage: "Visits a page when a person asks Perplexity something that needs it." }),
+    // i18n: Search & AI, beside an AI crawler (Perplexity-User): what blocking it does, as Perplexity documents it.
+    ifBlocked: say({ id: "f21n9clt", defaultMessage: "Usually nothing: Perplexity says this fetcher generally ignores robots.txt." }),
+    // i18n: Search & AI, under an AI crawler (Perplexity-User): a caveat Perplexity itself states.
+    caveat: say({ id: "f1z1nvfj", defaultMessage: "Perplexity says it generally ignores robots.txt, because a person started the visit." }),
+    source: "perplexityBots",
   },
   {
     token: "Google-Extended",
     vendor: "Google",
-    label: "Google's Gemini training control",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Google's robots.txt token Google-Extended). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "wh6iqq9k", defaultMessage: "Google's Gemini training control" }),
     purpose: "training",
     crawls: false,
-    what: "Not a crawler: a setting Google reads to decide whether pages it crawls may train Gemini models and ground Gemini answers.",
-    ifBlocked: "Google says it doesn't affect inclusion or ranking in Google Search. AI Overviews and AI Mode are part of Search and follow Googlebot.",
-    source: SOURCES.googleCrawlers,
+    // i18n: Search & AI, under an AI crawler's name (Google-Extended): what it does, as Google documents it.
+    what: say({ id: "xeq1wkj8", defaultMessage: "Not a crawler: a setting Google reads to decide whether pages it crawls may train Gemini models and ground Gemini answers." }),
+    // i18n: Search & AI, beside an AI crawler (Google-Extended): what blocking it does, as Google documents it.
+    ifBlocked: say({ id: "y7m02ru8", defaultMessage: "Google says it doesn't affect inclusion or ranking in Google Search. AI Overviews and AI Mode are part of Search and follow Googlebot." }),
+    source: "googleCrawlers",
   },
   {
     token: "Applebot-Extended",
     vendor: "Apple",
-    label: "Apple's AI training control",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Apple's robots.txt token Applebot-Extended). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "x83pu138", defaultMessage: "Apple's AI training control" }),
     purpose: "training",
     crawls: false,
-    what: "Not a crawler: a setting Apple reads to decide whether pages Applebot crawled may train its foundation models.",
-    ifBlocked: "Apple says the pages can still appear in Spotlight, Siri and Safari search, and ranking isn't affected.",
-    source: SOURCES.appleBots,
+    // i18n: Search & AI, under an AI crawler's name (Applebot-Extended): what it does, as Apple documents it.
+    what: say({ id: "s3xe1ahe", defaultMessage: "Not a crawler: a setting Apple reads to decide whether pages Applebot crawled may train its foundation models." }),
+    // i18n: Search & AI, beside an AI crawler (Applebot-Extended): what blocking it does, as Apple documents it.
+    ifBlocked: say({ id: "nci4thjh", defaultMessage: "Apple says the pages can still appear in Spotlight, Siri and Safari search, and ranking isn't affected." }),
+    source: "appleBots",
   },
   {
     token: "CCBot",
     vendor: "Common Crawl",
-    label: "Common Crawl's crawler",
+    // i18n: Search & AI, the name of an AI crawler or control, as the AI crawler list and its sentences show it (Common Crawl's robots.txt token CCBot). A noun phrase: it is the subject of “… is allowed” and “… is blocked”. Product names (ChatGPT, Claude, Gemini…) stay as they are.
+    label: say({ id: "qxqgskcc", defaultMessage: "Common Crawl's crawler" }),
     purpose: "dataset",
     crawls: true,
-    what: "Builds an open archive of the web that anyone can download — widely used as AI training data by others.",
-    ifBlocked: "New crawls leave the site out of the archive; copies already published stay.",
-    source: SOURCES.ccbot,
+    // i18n: Search & AI, under an AI crawler's name (CCBot): what it does, as Common Crawl documents it.
+    what: say({ id: "qmnatiwi", defaultMessage: "Builds an open archive of the web that anyone can download — widely used as AI training data by others." }),
+    // i18n: Search & AI, beside an AI crawler (CCBot): what blocking it does, as Common Crawl documents it.
+    ifBlocked: say({ id: "abwudqb7", defaultMessage: "New crawls leave the site out of the archive; copies already published stay." }),
+    source: "ccbot",
   },
 ];
+
+/** A crawler's words, each put by `put` (English for the kit's catalogue, the person's language for a report). */
+function crawlerInfo(spec: CrawlerSpec, put: (said: Said) => string): CrawlerInfo {
+  return {
+    token: spec.token,
+    vendor: spec.vendor,
+    label: put(spec.label),
+    purpose: spec.purpose,
+    crawls: spec.crawls,
+    what: put(spec.what),
+    ifBlocked: put(spec.ifBlocked),
+    ...(spec.caveat ? { caveat: put(spec.caveat) } : {}),
+    source: sourceRef(spec.source, put),
+  };
+}
+
+/** The catalogue in English, as the site kit says it. */
+export const CRAWLERS: CrawlerInfo[] = CRAWLER_SPECS.map((spec) => crawlerInfo(spec, englishOf));
+
+/** The catalogue in the language of the work in progress, for a report a person reads. */
+function saidCrawlers(): CrawlerInfo[] {
+  return CRAWLER_SPECS.map((spec) => crawlerInfo(spec, speak));
+}
 
 /** Search engines, for context in the same report (not AI-specific, not part of the policy controls). */
 export const SEARCH_ENGINES = ["Googlebot", "Bingbot", "Applebot"];
@@ -257,7 +329,7 @@ export function describePolicy(choices: Record<string, CrawlerChoice>): string {
 
 /** Statuses straight from the kit's data file: what it will write into robots.txt. */
 export function kitCrawlerStatus(choices: Record<string, CrawlerChoice>, siteBlocked: boolean): CrawlerStatus[] {
-  return CRAWLERS.map((crawler) => {
+  return saidCrawlers().map((crawler) => {
     const choice = Object.entries(choices).find(([token]) => token.toLowerCase() === crawler.token.toLowerCase())?.[1];
 
     return { ...crawler, allowed: choice ? choice === "allow" && !siteBlocked : !siteBlocked, decidedBy: choice ? "rule" : "wildcard" };
@@ -265,7 +337,7 @@ export function kitCrawlerStatus(choices: Record<string, CrawlerChoice>, siteBlo
 }
 
 export function crawlerStatus(file: RobotsFile | null): CrawlerStatus[] {
-  return CRAWLERS.map((crawler) => {
+  return saidCrawlers().map((crawler) => {
     if (!file) return { ...crawler, allowed: true, decidedBy: "default" as const };
     const result = isAllowed(file, crawler.token, "/");
 
@@ -273,11 +345,14 @@ export function crawlerStatus(file: RobotsFile | null): CrawlerStatus[] {
   });
 }
 
+/** A company's crawlers' states in one line; `statuses` has at least one. */
 function vendorLine(vendor: string, statuses: CrawlerStatus[]): string {
-  const parts = statuses.map((status) => `${status.label} is ${status.allowed ? "allowed" : "blocked"}`);
-  const joined = parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join("; ")}; ${parts[parts.length - 1]}`;
-
-  return `${vendor}: ${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`;
+  const states = statuses.map((status) =>
+    // i18n: Search & AI, one crawler's state in a line of the AI crawler summary. {label} is the crawler's name, such as “ChatGPT's search crawler”.
+    say({ id: "fe6hcv7e", defaultMessage: "{state, select, allowed {{label} is allowed} other {{label} is blocked}}" }, { state: status.allowed ? "allowed" : "blocked", label: status.label }),
+  );
+  // i18n: Search & AI, one line of the AI crawler summary per company. {vendor} is the company's name, such as OpenAI; {states} is its crawlers' states, such as “ChatGPT's search crawler is allowed; OpenAI's training crawler is blocked”.
+  return speak(say({ id: "j9a6kfw7", defaultMessage: "{vendor}: {states}." }, { vendor, states: clauses(states) }));
 }
 
 /** One plain line per vendor: "OpenAI: ChatGPT's search crawler is allowed; OpenAI's training crawler is blocked; …". */

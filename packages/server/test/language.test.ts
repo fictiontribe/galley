@@ -94,6 +94,14 @@ describe("the request's language", () => {
     expect(await language("")).toBe("en");
   });
 
+  it("makes a local app's choice the language work shared across requests speaks", async () => {
+    const { services, options } = serveContext();
+    await services.settings.update({ language: "fr" });
+    const probe = new Hono().get("/", async (c) => c.json(await requestLanguage(c, { services, options } as unknown as RouteContext)));
+
+    expect(await (await probe.request("/")).json()).toEqual({ language: "fr", installDefault: "fr" });
+  });
+
   it("puts the person's choice before the browser's, a preview language included", async () => {
     translate("es", { [SITE_GONE]: "Ese sitio no está abierto aquí." });
 

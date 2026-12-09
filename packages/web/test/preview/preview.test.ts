@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { Field, JsonValue, ResolveResult, SourceMatch } from "@galley/core/types";
+import type { Field, FieldPlaceStep, JsonValue, ResolveResult, SourceMatch } from "@galley/core/types";
 import { actionFor, actionForMatch, editFor, fieldPathLabel, findImageFields, matchLabel, placedFieldLabel, plainFieldLabel } from "../../src/features/preview/clickToEdit";
 import { addressToPath, canGo, frameUrl, go, pagePath, parseOverlayMessage, startHistory, visit } from "../../src/features/preview/frames";
 import { fitSheet } from "../../src/features/preview/fit";
 
+/** The steps of a place written as its one-line label ("Sections › 1 (Hero) › Heading"), for matches made by hand. */
+const placeOf = (label: string): FieldPlaceStep[] =>
+  label.split(" › ").map((part) => {
+    const item = /^(\d+)(?: \((.+)\))?$/.exec(part);
+    return item ? { kind: "item" as const, index: Number(item[1]) - 1, ...(item[2] ? { type: item[2] } : {}) } : { kind: "field" as const, label: part };
+  });
+
 const field = (patch: Partial<SourceMatch> = {}): SourceMatch => ({
   path: "src/content/pages/index.md",
   title: "Home page",
-  location: { kind: "field", field: ["sections", 0, "heading"], label: "Hero › Heading" },
+  location: { kind: "field", field: ["sections", 0, "heading"], label: "Hero › Heading", place: placeOf("Hero › Heading") },
   value: "Make more of the home you already have.",
   plain: true,
   editable: true,
@@ -26,44 +33,59 @@ describe("resolve result → what the person can do", () => {
   });
 
   it("several places: choose", () => {
-    const result: ResolveResult = { status: "ambiguous", matches: [field(), field({ path: "src/data/site.json", title: undefined })], reason: "This text appears 2 times." };
+    const result: ResolveResult = { status: "ambiguous", matches: [field(), field({ path: "src/data/site.json", title: undefined })], reason: "This text appears 2 times.", reasonCode: "elsewhere" };
     expect(actionFor(result)).toMatchObject({ kind: "choose", reason: "This text appears 2 times." });
   });
 
   it("not content, or only in the site's code: part of the design", () => {
-    expect(actionFor({ status: "none", matches: [], reason: "This text isn't in any content file." })).toMatchObject({ kind: "design", reason: expect.stringContaining("part of the site’s design") });
-    expect(actionFor({ status: "none", matches: [], reason: "This text appears in 40 places, which is too many to tell which one this is." })).toMatchObject({ reason: expect.stringContaining("too many") });
-    expect(actionFor({ status: "none", matches: [], reason: "The selected text is too short to find reliably." })).toEqual({ kind: "design", reason: "The selected text is too short to find reliably." });
+    expect(actionFor({ status: "none", matches: [], reason: "This text isn't in any content file.", reasonCode: "not-content" })).toMatchObject({ kind: "design", reason: expect.stringContaining("part of the site’s design") });
+    expect(actionFor({ status: "none", matches: [], reason: "This text appears in 40 places, which is too many to tell which one this is.", reasonCode: "too-common" })).toMatchObject({ reason: expect.stringContaining("too many") });
+    expect(actionFor({ status: "none", matches: [], reason: "The selected text is too short to find reliably.", reasonCode: "too-short" })).toEqual({ kind: "design", reason: "The selected text is too short to find reliably." });
     expect(actionForMatch(field({ location: { kind: "source", line: 3, column: 4 }, editable: false }))).toMatchObject({ kind: "design" });
+  });
+
+  it("decides by the resolver's reason code, never its words, which are in the person's language", () => {
+    const french = (reasonCode: ResolveResult["reasonCode"], reason: string): ResolveResult => ({ status: "none", matches: [], reason, reasonCode });
+
+    expect(actionFor(french("too-short", "Le texte choisi est trop court."))).toEqual({ kind: "design", reason: "Le texte choisi est trop court." });
+    expect(actionFor(french("no-words", "Le texte choisi n’a pas de mots."))).toEqual({ kind: "design", reason: "Le texte choisi n’a pas de mots." });
+    expect(actionFor(french("too-common", "Ce texte figure à 40 endroits."))).toEqual({ kind: "design", reason: "Ce texte figure à 40 endroits." });
+    // English words that once matched no longer decide: the code does.
+    expect(actionFor(french("not-content", "This text appears in too many places."))).toMatchObject({ reason: expect.stringContaining("part of the site’s design") });
+    expect(actionFor({ status: "none", matches: [], reason: "The selected text is too short to find reliably." })).toMatchObject({ reason: expect.stringContaining("part of the site’s design") });
   });
 
   it("writes exactly where the resolver said, and nowhere else", () => {
     expect(editFor(field(), "New heading")).toEqual({ path: "src/content/pages/index.md", ops: [{ op: "set", path: ["sections", 0, "heading"], value: "New heading" }] });
     const body = field({ location: { kind: "body", start: 10, end: 30, block: "p2" }, value: "Old paragraph." });
     expect(editFor(body, "New paragraph.")).toEqual({ path: "src/content/pages/index.md", ops: [{ op: "body-replace", find: "Old paragraph.", replace: "New paragraph." }] });
-    const settings = field({ path: "src/data/site.json", location: { kind: "field", field: ["tagline"], label: "Tagline" } });
+    const settings = field({ path: "src/data/site.json", location: { kind: "field", field: ["tagline"], label: "Tagline", place: placeOf("Tagline") } });
     expect(editFor(settings, "x")?.path).toBe("src/data/site.json");
     expect(editFor(field({ location: { kind: "source", line: 1, column: 1 } }), "x")).toBeNull();
   });
 
   it("labels each candidate in plain terms", () => {
     expect(matchLabel(field())).toBe("Home page › Hero › Heading");
-    expect(matchLabel(field({ title: undefined, path: "src/data/site.json", location: { kind: "field", field: ["tagline"], label: "Tagline" } }), "Site settings")).toBe("Site settings › Tagline");
+    expect(matchLabel(field({ title: undefined, path: "src/data/site.json", location: { kind: "field", field: ["tagline"], label: "Tagline", place: placeOf("Tagline") } }), "Site settings")).toBe("Site settings › Tagline");
     expect(matchLabel(field({ location: { kind: "body", start: 0, end: 1, block: "p1" } }))).toBe("Home page › Body text");
-    const long = field({ title: "Harbour Dental — architecture for the homes people already love", location: { kind: "field", field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading" } });
+    const long = field({ title: "Harbour Dental — architecture for the homes people already love", location: { kind: "field", field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading", place: placeOf("Sections › 1 (Hero) › Heading") } });
     expect(matchLabel(long)).toBe("Home page › Hero › Heading");
     expect(matchLabel({ ...long, path: "src/content/pages/about.md", title: "About the studio — Harbour" })).toBe("About the studio › Hero › Heading");
-    expect(plainFieldLabel("Sections › 3 (Features) › Items › 2 (Item) › Heading")).toBe("Features › Item › Heading");
+    expect(plainFieldLabel(placeOf("Sections › 3 (Features) › Items › 2 (Item) › Heading"))).toBe("Features › Item › Heading");
+    // The same reading as the old label's: an item with a type stands for the step before it, once.
+    expect(plainFieldLabel(placeOf("Items › 1 › 2 (Quote)"))).toBe("Items › Quote");
+    expect(plainFieldLabel(placeOf("Sections › 1 (Hero) › 2 (Quote)"))).toBe("Hero › 2 (Quote)");
+    expect(plainFieldLabel([{ kind: "field", label: "Price › tiers (USD)" }, { kind: "item", index: 0 }])).toBe("Price › tiers (USD) › 1");
   });
 
   it("says where each of two alike matches is, when asking which one", () => {
-    const first = field({ location: { kind: "field", field: ["sections", 1, "cta", "label"], label: "Sections › 2 (Features) › Button label" } });
-    const second = field({ location: { kind: "field", field: ["sections", 4, "cta", "label"], label: "Sections › 5 (Features) › Button label" } });
+    const first = field({ location: { kind: "field", field: ["sections", 1, "cta", "label"], label: "Sections › 2 (Features) › Button label", place: placeOf("Sections › 2 (Features) › Button label") } });
+    const second = field({ location: { kind: "field", field: ["sections", 4, "cta", "label"], label: "Sections › 5 (Features) › Button label", place: placeOf("Sections › 5 (Features) › Button label") } });
 
     expect(matchLabel(first)).toBe(matchLabel(second));
     expect(matchLabel(first, undefined, { places: true })).toBe("Home page › Features (section 2) › Button label");
     expect(matchLabel(second, undefined, { places: true })).toBe("Home page › Features (section 5) › Button label");
-    expect(placedFieldLabel("Sections › 3 (Features) › Items › 2 (Item) › Heading")).toBe("Features (section 3) › Item 2 › Heading");
+    expect(placedFieldLabel(placeOf("Sections › 3 (Features) › Items › 2 (Item) › Heading"))).toBe("Features (section 3) › Item 2 › Heading");
   });
 });
 

@@ -6,7 +6,8 @@
  */
 import type { MediaConfig } from "@galley/core/types";
 import { thumbnailSource } from "@/features/media/mediaPaths";
-import { currentIntl } from "@/lib/intl";
+import { currentIntl, currentLanguage } from "@/lib/intl";
+import { SOURCE_LANGUAGE } from "@/lib/language";
 
 /** How many results a search asks for. */
 export const PICK_LIMIT = 12;
@@ -28,10 +29,14 @@ export function pickImageSrc(image: string | undefined, previewUrl: string | nul
 }
 
 /**
- * Where a source's items are. Sources are labelled as what they hold and
- * where ("Products in the shop"), so the place is the part after " in ".
+ * Where a source's items are. Sources are labelled in English as what they
+ * hold and where ("Products in the shop"), so the place is the part after
+ * " in ". Only while the app speaks English: a plugin's label is its own
+ * text, so in another language it is named whole rather than cut into a
+ * sentence of that language.
  */
 function placeOf(sourceLabel: string): string | undefined {
+  if (currentLanguage() !== SOURCE_LANGUAGE) return undefined;
   return /\sin\s(.+)$/i.exec(sourceLabel.trim())?.[1];
 }
 

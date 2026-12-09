@@ -16,6 +16,7 @@ import { detectKit, KIT_GLOB, type KitInfo } from "./kit";
 import type { RenderSource } from "./render";
 import { CRAWLERS, crawlerStatus, describePolicy, isAllowed, kitCrawlerStatus, parseRobots, planRobotsPolicy, summarizeCrawlers, type RobotsFile } from "./robots";
 import type { CrawlerChoice, CrawlerReport } from "./types";
+import { speak } from "../messages/language";
 import { say } from "../messages/said";
 
 const STATIC = ["public/robots.txt", "static/robots.txt", "src/robots.txt", "robots.txt", "site/robots.txt"];
@@ -102,15 +103,18 @@ export function crawlerReport(read: RobotsRead, writable: boolean): CrawlerRepor
   const blocksEverything = read.file ? !isAllowed(read.file, "googlebot", "/").allowed && !isAllowed(read.file, "*", "/").allowed : false;
   let editNote: string | undefined;
 
-  if (read.where.kind === "generated") editNote = `This site writes its robots rules in code (${read.where.path}). Change them in build mode, or ask a developer.`;
-  else if (!writable) editNote = "Changing robots.txt needs build mode, which is turned off for this site.";
+  if (read.where.kind === "generated") editNote = /* i18n: Search & AI, under the AI crawler choices when the site's code writes robots.txt. {path} is that code's file. Build mode is a product term. */ speak(say({ id: "kaihcu3e", defaultMessage: "This site writes its robots rules in code ({path}). Change them in build mode, or ask a developer." }, { path: read.where.path }));
+  else if (!writable) editNote = /* i18n: Search & AI, under the AI crawler choices when the site doesn't allow build mode (a product term). */ speak(say({ id: "lcj2pih6", defaultMessage: "Changing robots.txt needs build mode, which is turned off for this site." }));
+  const unread = read.where.kind === "generated"
+    ? /* i18n: Search & AI, the AI crawler summary when the site's code writes robots.txt and nothing rendered could be read. */ say({ id: "aqg30e0e", defaultMessage: "The rules are written by the site's code; start the preview or build the site to read what they say." })
+    : /* i18n: Search & AI, the AI crawler summary when the site has no robots.txt. */ say({ id: "jmwodi8w", defaultMessage: "No robots rules were found, so every crawler is allowed by default." });
   return {
     where: read.where,
     readable,
     readFrom: read.from,
     blocksEverything,
     crawlers: statuses,
-    summary: readable ? summarizeCrawlers(statuses) : [read.where.kind === "generated" ? "The rules are written by the site's code; start the preview or build the site to read what they say." : "No robots rules were found, so every crawler is allowed by default."],
+    summary: readable ? summarizeCrawlers(statuses) : [speak(unread)],
     editable: read.where.kind !== "generated" && writable,
     ...(editNote ? { editNote } : {}),
     sitemaps: read.file?.sitemaps ?? [],

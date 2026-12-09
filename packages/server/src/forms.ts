@@ -12,7 +12,7 @@
  */
 import type { Context } from "hono";
 import { z } from "zod";
-import { CAPTURE_ID_HEADER, CAPTURE_KEY_HEADER, CAPTURED_AT_HEADER, introspectForm, type CaptureResponse, type FormCaptureService } from "@galley/core/forms";
+import { CAPTURE_ID_HEADER, CAPTURE_KEY_HEADER, CAPTURED_AT_HEADER, introspectForm, spokenDelivery, type CaptureResponse, type FormCaptureService } from "@galley/core/forms";
 import type { FormSubmission } from "@galley/core/kit";
 import type { JsonValue } from "@galley/core/types";
 import { GalleyError, say } from "@galley/core";
@@ -198,13 +198,17 @@ export const inboxRoutes: Pick<RouteTable, InboxRouteKey> = {
       },
     });
   },
-  "GET /api/sites/:siteId/inbox/:formId": async (c, ctx) => formsOf(ctx).list(await siteId(c, ctx), param(c, "formId"), v.query(c, inboxQuery)),
-  "GET /api/sites/:siteId/inbox/:formId/:submissionId": async (c, ctx) => formsOf(ctx).get(await siteId(c, ctx), param(c, "formId"), param(c, "submissionId")),
+  "GET /api/sites/:siteId/inbox/:formId": async (c, ctx) => {
+    const list = await formsOf(ctx).list(await siteId(c, ctx), param(c, "formId"), v.query(c, inboxQuery));
+
+    return { ...list, items: list.items.map(spokenDelivery) };
+  },
+  "GET /api/sites/:siteId/inbox/:formId/:submissionId": async (c, ctx) => spokenDelivery(await formsOf(ctx).get(await siteId(c, ctx), param(c, "formId"), param(c, "submissionId"))),
   "PATCH /api/sites/:siteId/inbox/:formId": async (c, ctx) => {
     const id = await siteId(c, ctx);
     const body = await v.body(c, markBody);
 
-    return { items: await formsOf(ctx).mark(id, param(c, "formId"), body.ids, { read: body.read, spam: body.spam }) };
+    return { items: (await formsOf(ctx).mark(id, param(c, "formId"), body.ids, { read: body.read, spam: body.spam })).map(spokenDelivery) };
   },
   "POST /api/sites/:siteId/inbox/:formId/delete": async (c, ctx) => {
     const id = await siteId(c, ctx);
@@ -219,7 +223,7 @@ export const inboxRoutes: Pick<RouteTable, InboxRouteKey> = {
   "POST /api/sites/:siteId/inbox/:formId/:submissionId/retry": async (c, ctx) => {
     const id = await siteId(c, ctx);
 
-    return formsOf(ctx).retry(id, param(c, "formId"), param(c, "submissionId"), (await v.body(c, retryBody)).destination);
+    return spokenDelivery(await formsOf(ctx).retry(id, param(c, "formId"), param(c, "submissionId"), (await v.body(c, retryBody)).destination));
   },
   "GET /api/sites/:siteId/capture": async (c, ctx) => formsOf(ctx).captureSettings(await siteId(c, ctx)),
   "PATCH /api/sites/:siteId/capture": async (c, ctx) => {

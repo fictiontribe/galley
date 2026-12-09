@@ -100,6 +100,13 @@ export const CONFIDENCE_HINT = {
 // i18n-ignore: a value stored in the site's brand file, shown through a message
 export const BY_HAND = "Changed by hand";
 
+/**
+ * The source name the server gives a color the assistant changed when someone asked for it in words
+ * (core sitebrand/service.ts). Stored in the brand file like BY_HAND, and said the same way.
+ */
+// i18n-ignore: a value stored in the site's brand file, shown through a message
+export const ASKED_IN_WORDS = "Asked for in words";
+
 /** "page 14 of Guidelines.pdf", "measured on /pricing/", "tokens.css:12". */
 export function evidenceWords(evidence: Evidence): string {
   const intl = currentIntl();
@@ -124,6 +131,10 @@ export function evidenceWords(evidence: Evidence): string {
       if (evidence.sourceName === BY_HAND) {
         // i18n: Brand screen: where a color came from when someone changed it on the sheet.
         return intl.formatMessage({ id: "mfdh02ra", defaultMessage: "Changed by hand" });
+      }
+      if (evidence.sourceName === ASKED_IN_WORDS) {
+        // i18n: Brand screen: where a color came from when the assistant changed it because someone asked for the change in words.
+        return intl.formatMessage({ id: "u6tt8llg", defaultMessage: "Asked for in words" });
       }
       if (evidence.sourcePage)
         return evidence.sourceName

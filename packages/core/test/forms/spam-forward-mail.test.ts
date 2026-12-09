@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FormDestination, FormSubmission } from "../../src/kit";
 import { DuplicateGuard, localSpamReason, RateLimiter, verifyTurnstile, TURNSTILE_VERIFY_URL } from "../../src/forms/spam";
-import { destinationPayload, ForwarderRegistry, forwardWithRetries, serverSideDestinations, webhookForwarder, withSecrets, type ForwardContext } from "../../src/forms/forward";
+import { destinationPayload, ForwarderRegistry, forwardWithRetries, serverSideDestinations, spokenDelivery, webhookForwarder, withSecrets, type ForwardContext } from "../../src/forms/forward";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { createGuardedFetch, type ResolvedAddress, type Transport } from "../../src/forms/net";
 import { createSmtpTransport, mailConfigFromEnv, notificationMessage } from "../../src/forms/mail";
 import { trimPageUrl } from "../../src/forms/page";
@@ -161,6 +162,28 @@ describe("forwarding", () => {
     expect(sent).toEqual([submission.id]);
     remove();
     expect(registry.get("crm-x")).toBeNull();
+  });
+
+  it("keeps each result's sentence, said in the language of whoever opens the inbox; old results and a plugin's words stay as written", async () => {
+    const destination = webhook({ url: "https://hooks.example.com/a" });
+    const { ctx } = context(destination, [{ status: 500 }]);
+    const result = await forwardWithRetries(webhookForwarder, submission, destination, ctx, { attempts: 1, delays: [] }, noWait);
+
+    expect(result.detail).toBe("The webhook answered 500.");
+    const old = { provider: "webhook", destination: 2, ok: false, detail: "The webhook answered 503." };
+    const plugin = await forwardWithRetries({ id: "crm-x", send: async () => ({ ok: false, detail: "Quota exceeded" }) }, submission, destination, ctx, { attempts: 1, delays: [] }, noWait);
+    const stored: FormSubmission = { ...submission, delivery: [result, old, plugin] };
+
+    setCatalogForTests("ru", { sayz07g2: "Вебхук ответил {status}." });
+    try {
+      const shown = withLanguage({ language: "ru", installDefault: null }, () => spokenDelivery(stored));
+
+      expect(shown.delivery?.map((entry) => entry.detail)).toEqual(["Вебхук ответил 500.", "The webhook answered 503.", "Quota exceeded"]);
+      expect(shown.delivery?.some((entry) => "said" in entry)).toBe(false);
+      expect(spokenDelivery(stored).delivery?.[0]?.detail).toBe("The webhook answered 500.");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });
 

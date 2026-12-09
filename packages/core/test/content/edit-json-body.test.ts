@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { applyEdits, enumerateBodyBlocks } from "../../src/content/index";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { changedLines } from "./helpers";
 
 const JSON_FILE = `{
@@ -190,5 +191,24 @@ describe("body edits", () => {
   it("replaces the whole file with raw", () => {
     expect(applyEdits("a", "markdown", [{ op: "raw", value: "b" }])).toEqual({ content: "b", applied: 1, refused: [] });
     expect(applyEdits("a", "markdown", [{ op: "raw", value: "a" }]).applied).toBe(0);
+  });
+});
+
+describe("refusals in the language of whoever asked", () => {
+  afterEach(() => setCatalogForTests("fr", null));
+
+  it("says why in that language, with the count and the field's label as values", () => {
+    setCatalogForTests("fr", {
+      zj3iw9or: "Ce texte figure {count, plural, one {# fois} other {# fois}} dans le texte principal. Précisez lequel changer.",
+      aprztff7: "Il n’y a pas d’élément {number} dans {place, select, list {cette liste} other {« {field} »}}.",
+    });
+    const raw = "---\ntitle: x\nlinks: []\n---\n\nLearn more. Learn more.\n";
+    const inFrench = <T>(run: () => T) => withLanguage({ language: "fr", installDefault: null }, run);
+
+    expect(inFrench(() => applyEdits(raw, "markdown", [{ op: "body-replace", find: "Learn more", replace: "x" }])).refused[0]?.reason).toBe(
+      "Ce texte figure 2 fois dans le texte principal. Précisez lequel changer."
+    );
+    expect(inFrench(() => applyEdits(raw, "markdown", [{ op: "remove", path: ["links"], index: 3 }])).refused[0]?.reason).toBe("Il n’y a pas d’élément 4 dans « Links ».");
+    expect(applyEdits(raw, "markdown", [{ op: "remove", path: ["links"], index: 3 }]).refused[0]?.reason).toBe("There is no item 4 in “Links”.");
   });
 });

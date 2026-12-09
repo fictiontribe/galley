@@ -4,7 +4,7 @@
  * findings a batch would act on. Copy follows brand/voice.md: "search
  * results", "AI assistants", "description shown in results".
  */
-import type { CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
+import type { AgentReadableReport, CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
 import type { Collection } from "@galley/core/types";
 import { joinWords, nameOf } from "@/lib/format";
 import { currentIntl, message } from "@/lib/intl";
@@ -40,12 +40,9 @@ export const CHATGPT = "ChatGPT";
    Cloud workspace owner or admin. */
 export const AI_OFF_LINE = message({ id: "ec56b2xt", defaultMessage: "AI is switched off for this site. A workspace manager can turn it on in {cloud}." });
 
-/** Who says so, from the source's own label ("Google Search Central — title links" → "Google"). */
+/** Who says so: the source's publisher, as it writes its own name ("Google", "W3C"). */
 export function sourceOwner(finding: Finding): string | null {
-  const label = finding.source?.label;
-
-  if (!label) return null;
-  return label.split(/\s+[—-]\s+/)[0]!.replace(/ Search Central| Webmaster Blog/, "").replace(/^W3C WCAG 2\.2|^W3C WAI/, "W3C");
+  return finding.source?.owner ?? null;
 }
 
 export function kindLabel(finding: Finding): string {
@@ -135,6 +132,34 @@ export function sampleWords(rendering: { sampled: number; total: number }): stri
     { id: "drnnczd9", defaultMessage: "{sampled, plural, one {# of {total, plural, one {# page} other {# pages}} was checked as sent.} other {# of {total, plural, one {# page} other {# pages}} were checked as sent.}}" },
     { sampled: rendering.sampled, total: rendering.total },
   );
+}
+
+/**
+ * The lede over what an AI agent reads. On a kit site that publishes something, the note under it
+ * says what, so the lede says only what was found served; a kit set to publish nothing keeps its own
+ * sentence in the lede, before what was served.
+ */
+export function agentLede(report: Pick<AgentReadableReport, "kit" | "summary" | "served">): string {
+  const kit = report.kit;
+
+  return kit && !(kit.markdownTwins || kit.llmsTxt || kit.llmsFullTxt || kit.agentPage) ? report.summary : report.served;
+}
+
+/** What a site check read, as its report's first sentence: the entries in the content, and the rendered pages when there were any. */
+export function checkedWords(pages: number, rendering: { source: "preview" | "build" | "none"; sampled: number; total: number }): string {
+  const intl = currentIntl();
+
+  if (rendering.source === "none") {
+    // i18n: Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files).
+    return intl.formatMessage({ id: "w0tigz8b", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content." }, { pages });
+  }
+  if (rendering.sampled < rendering.total) {
+    /* i18n: Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries
+       (pages, posts, data files); {sampled} is how many of the site's {total} pages were fetched as visitors get them. */
+    return intl.formatMessage({ id: "s9b47bhv", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}} (a sample of {total, number})." }, { pages, sampled: rendering.sampled, total: rendering.total });
+  }
+  // i18n: Search & AI, Site checks, after the tally of findings: what was checked. {pages} is a number of content entries (pages, posts, data files); {sampled} is how many pages were fetched as visitors get them.
+  return intl.formatMessage({ id: "j5dfvfnt", defaultMessage: "Checked {pages, plural, one {# entry} other {# entries}} in the content and {sampled, plural, one {# rendered page} other {# rendered pages}}." }, { pages, sampled: rendering.sampled });
 }
 
 /** The findings' tally as one sentence: "1 must fix, 1 should fix, and 2 ideas.", leaving out what there is none of. */

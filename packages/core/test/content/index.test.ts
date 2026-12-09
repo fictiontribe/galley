@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { buildContentIndex, detectSite } from "../../src/content/index";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { ASTRO } from "./helpers";
 
 const model = await detectSite(ASTRO);
@@ -55,7 +56,12 @@ describe("search", () => {
   it("labels field hits the way the form does", () => {
     const [hit] = index.search("Teach knots");
 
-    expect(hit?.location).toEqual({ kind: "field", field: ["sections", 1, "items", 1, "label"], label: "Sections › 2 (Feature grid) › Items › 2 › Label" });
+    expect(hit?.location).toEqual({
+      kind: "field",
+      field: ["sections", 1, "items", 1, "label"],
+      label: "Sections › 2 (Feature grid) › Items › 2 › Label",
+      place: [{ kind: "field", label: "Sections" }, { kind: "item", index: 1, type: "Feature grid" }, { kind: "field", label: "Items" }, { kind: "item", index: 1 }, { kind: "field", label: "Label" }],
+    });
   });
 });
 
@@ -175,7 +181,27 @@ describe("update", () => {
     const local = await buildContentIndex(ASTRO, model);
 
     for (let i = 0; i < 60; i += 1) local.update(`src/content/blog/repeat-${i}.md`, "---\ntitle: Repeat\n---\n\nRead on\n");
-    expect(local.resolve({ urlPath: "/about/", text: "Read on" })).toMatchObject({ status: "none", reason: expect.stringMatching(/too many/) });
+    expect(local.resolve({ urlPath: "/about/", text: "Read on" })).toMatchObject({ status: "none", reason: expect.stringMatching(/too many/), reasonCode: "too-common" });
+  });
+});
+
+describe("resolve says why in the asking person's language, with a code beside it", () => {
+  afterEach(() => setCatalogForTests("fr", null));
+
+  it("gives every reason a code, and the words in the request's language", async () => {
+    setCatalogForTests("fr", {
+      qpwfiomg: "Le texte choisi est trop court.",
+      e25to9sw: "Ce texte figure à {count, plural, one {# endroit} other {# endroits}}, trop pour savoir lequel.",
+    });
+    const local = await buildContentIndex(ASTRO, model);
+
+    for (let i = 0; i < 60; i += 1) local.update(`src/content/blog/repeat-${i}.md`, "---\ntitle: Repeat\n---\n\nRead on\n");
+    const inFrench = <T>(run: () => T) => withLanguage({ language: "fr", installDefault: null }, run);
+
+    expect(inFrench(() => local.resolve({ urlPath: "/", text: "A" }))).toMatchObject({ status: "none", reasonCode: "too-short", reason: "Le texte choisi est trop court." });
+    expect(inFrench(() => local.resolve({ urlPath: "/about/", text: "Read on" }))).toMatchObject({ status: "none", reasonCode: "too-common", reason: "Ce texte figure à 60 endroits, trop pour savoir lequel." });
+    expect(local.resolve({ urlPath: "/", text: "?!?!" })).toMatchObject({ status: "none", reasonCode: "no-words" });
+    expect(local.resolve({ urlPath: "/", text: "Nobody ever wrote this" })).toMatchObject({ status: "none", reasonCode: "not-content" });
   });
 });
 

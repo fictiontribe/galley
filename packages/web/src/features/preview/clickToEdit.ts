@@ -3,7 +3,7 @@
  * exactly which write it becomes. Nothing here guesses — a write only ever
  * goes to the file and place the resolver named.
  */
-import type { EditOp, Field, FieldPath, JsonValue, ResolveResult, SourceMatch } from "@galley/core/types";
+import type { EditOp, Field, FieldPath, FieldPlaceStep, JsonValue, ResolveReasonCode, ResolveResult, SourceMatch } from "@galley/core/types";
 import { entryName, fileName, friendlyLabel } from "@/lib/format";
 import { currentIntl, message } from "@/lib/intl";
 
@@ -21,8 +21,7 @@ export type EditAction =
    “This text is part of the site’s design.” “The assistant can change it for you.” follows. */
 const DESIGN_REASON = message({ id: "ac3g4uqc", defaultMessage: "It isn’t stored with the page’s content: it’s part of the site’s design, or worked out from other details, so it can’t be edited here." });
 /** Resolver reasons worth passing on as they are (they say something specific); the rest get the plain sentence. */
-// i18n-server-text: matches the server resolver's English reasons ("too many…", "too short", "no words") to decide whether to show them.
-const SPECIFIC = /too (many|short)|no words/i;
+const SPECIFIC: ReadonlySet<ResolveReasonCode> = new Set(["too-common", "too-short", "no-words"]);
 
 /** What one match allows on its own. */
 export function actionForMatch(match: SourceMatch): EditAction {
@@ -37,8 +36,9 @@ export function actionForMatch(match: SourceMatch): EditAction {
 }
 
 export function actionFor(result: ResolveResult): EditAction {
-  // i18n-server-text: SPECIFIC tests the server resolver's English reason; a reason it doesn't match is replaced by our own sentence.
-  if (result.status === "none" || result.matches.length === 0) return { kind: "design", reason: result.reason && SPECIFIC.test(result.reason) ? result.reason : currentIntl().formatMessage(DESIGN_REASON) };
+  if (result.status === "none" || result.matches.length === 0) {
+    return { kind: "design", reason: result.reason && result.reasonCode && SPECIFIC.has(result.reasonCode) ? result.reason : currentIntl().formatMessage(DESIGN_REASON) };
+  }
   if (result.status === "unique" && result.matches.length === 1 && result.matches[0]) return actionForMatch(result.matches[0]);
   return {
     kind: "choose",
@@ -60,38 +60,62 @@ export function editFor(match: SourceMatch, value: string): { path: string; ops:
 }
 
 /**
- * A field label in the words of the form: "Sections › 1 (Hero) › Heading"
- * reads "Hero › Heading" — the section's own name stands for its place.
+ * A field's place in steps, joined: a list item with a type stands for the
+ * step before it ("Sections", item 1 of type Hero, "Heading" reads "Hero ›
+ * Heading"); `typed` says such an item, counting them from 0 (`depth`).
+ * Another step reads as the form names it: a field's label, an item's
+ * position from 1 with its type in brackets.
  */
-export function plainFieldLabel(label: string): string {
-  // i18n-server-text: parses the server's field-place label ("Sections › 1 (Hero) › Heading") by its " › " and "N (type)" shape.
-  return label.replace(/(^|› )[^›]*? › \d+ \(([^)]+)\)/g, "$1$2");
+function placeParts(place: readonly FieldPlaceStep[], typed: (type: string, number: number, depth: number) => string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  for (let at = 0; at < place.length; at += 1) {
+    const step = place[at]!;
+    const next = place[at + 1];
+    if (next?.kind === "item" && next.type !== undefined) {
+      parts.push(typed(next.type, next.index + 1, depth++));
+      at += 1;
+    } else if (step.kind === "field") parts.push(step.label);
+    else parts.push(step.type === undefined ? String(step.index + 1) : `${step.index + 1} (${step.type})`);
+  }
+  return parts;
+}
+
+/** The steps of `plainFieldLabel`, unjoined. */
+export function plainPlaceParts(place: readonly FieldPlaceStep[]): string[] {
+  return placeParts(place, (type) => type);
 }
 
 /**
- * The same label with each section's place kept: "Sections › 2 (Features) ›
- * Button" reads "Features (section 2) › Button". For choosing between
- * matches that would otherwise read alike — two "Learn more" buttons in two
- * Features sections.
+ * A field's place in the words of the form: Sections, item 1 (Hero),
+ * Heading reads "Hero › Heading": the section's own name stands for its place.
  */
-export function placedFieldLabel(label: string): string {
+export function plainFieldLabel(place: readonly FieldPlaceStep[]): string {
+  return plainPlaceParts(place).join(" › ");
+}
+
+/**
+ * The same place with each section's position kept: Sections, item 2
+ * (Features), Button reads "Features (section 2) › Button". For choosing
+ * between matches that would otherwise read alike: two "Learn more" buttons
+ * in two Features sections.
+ */
+export function placedFieldLabel(place: readonly FieldPlaceStep[]): string {
   // The outermost list is the page's sections; anything deeper is an item within one ("Item 2").
-  // i18n-server-text: parses the server's field-place label ("Sections › 2 (Features) › Button") by its " › " and "N (type)" shape.
-  let depth = 0;
-  return label.replace(/(^|› )[^›]*? › (\d+) \(([^)]+)\)/g, (_all, lead: string, at: string, type: string) =>
-    depth++ === 0
-      ? `${lead}${currentIntl().formatMessage(
+  return placeParts(place, (type, number, depth) =>
+    depth === 0
+      ? currentIntl().formatMessage(
           /* i18n: One step of a field's place in the click-to-edit list of places ("Features (section 2) › Button"). {type} is the section's type, as the site names it; {number} is its place on the page, from 1. */
           { id: "ekvl2iah", defaultMessage: "{type} (section {number})" },
-          { type, number: at },
-        )}`
-      : `${lead}${currentIntl().formatMessage(
+          { type, number: String(number) },
+        )
+      : currentIntl().formatMessage(
           /* i18n: One step of a field's place in the click-to-edit list of places (“Features (section 2) › Question 3 › Answer”): an item
              within a section. {type} is what the site calls the item; {number} is its place, from 1. */
           { id: "tuqsgjgc", defaultMessage: "{type} {number}" },
-          { type, number: at },
-        )}`,
-  );
+          { type, number: String(number) },
+        ),
+  ).join(" › ");
 }
 
 /** "Home page › Hero › Heading", "Site settings › Tagline", "About › Body text". */
@@ -99,7 +123,7 @@ export function matchLabel(match: SourceMatch, collectionLabel?: string, options
   const title = match.title ? entryName(match.path, match.title) : (collectionLabel ?? entryName(match.path, undefined));
   switch (match.location.kind) {
     case "field":
-      return `${title} › ${options.places ? placedFieldLabel(match.location.label) : plainFieldLabel(match.location.label)}`;
+      return `${title} › ${options.places ? placedFieldLabel(match.location.place) : plainFieldLabel(match.location.place)}`;
     case "body":
       // i18n: Where clicked text is stored, in the click-to-edit popover: the page's main text. {title} is the page's name ("Home page › Body text").
       return currentIntl().formatMessage({ id: "gnanasme", defaultMessage: "{title} › Body text" }, { title });

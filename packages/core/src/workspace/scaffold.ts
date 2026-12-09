@@ -10,6 +10,7 @@ import { applyJsonOp } from "../content/edit/json";
 import { runCommand } from "./exec";
 import { gitEnv, runGit, git as createGit } from "./git";
 import { NEUTRAL_AUTHOR } from "./workspace";
+import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 
 /** Never copied out of a starter: installed packages, history, build output, OS litter. */
@@ -35,15 +36,30 @@ async function isEmptyOrMissing(directory: string): Promise<boolean> {
   }
 }
 
+// i18n: A step of downloading a site from its repository, shown under the job's name: reaching the code host.
+const CONNECTING = say({ id: "xbm8ylp4", defaultMessage: "Connecting" });
+// i18n: A step of downloading a site from its repository, shown under the job's name: the code host counts what it will send.
+const LOOKING = say({ id: "n0maymlx", defaultMessage: "Looking at the repository" });
+// i18n: A step of downloading a site from its repository, shown under the job's name: the code host packs what it will send.
+const PREPARING = say({ id: "a8o5djvq", defaultMessage: "Preparing the download" });
+// i18n: A step of downloading a site from its repository, shown under the job's name.
+const DOWNLOADING = say({ id: "frark8o6", defaultMessage: "Downloading" });
+// i18n: A step of downloading a site from its repository, shown under the job's name: what was downloaded is unpacked.
+const UNPACKING = say({ id: "uh49xhxg", defaultMessage: "Unpacking" });
+// i18n: A step of downloading a site from its repository, shown under the job's name: the site's files are written to disk.
+const WRITING = say({ id: "r5ayb6o4", defaultMessage: "Writing files" });
+const DONE = say({ id: "gzqvf6d8", defaultMessage: "Done" });
+
 /** Progress phases git reports, mapped onto one 0–1 bar. */
-const PHASES: Array<{ pattern: RegExp; from: number; to: number; label: string }> = [
-  { pattern: /^remote: (?:Enumerating|Counting) objects:\s+(\d+)%/, from: 0, to: 0.05, label: "Looking at the repository" },
-  { pattern: /^remote: Compressing objects:\s+(\d+)%/, from: 0.05, to: 0.1, label: "Preparing the download" },
-  { pattern: /^Receiving objects:\s+(\d+)%/, from: 0.1, to: 0.8, label: "Downloading" },
-  { pattern: /^Resolving deltas:\s+(\d+)%/, from: 0.8, to: 0.95, label: "Unpacking" },
-  { pattern: /^(?:Updating files|Checking out files):\s+(\d+)%/, from: 0.95, to: 1, label: "Writing files" },
+const PHASES: Array<{ pattern: RegExp; from: number; to: number; label: Said }> = [
+  { pattern: /^remote: (?:Enumerating|Counting) objects:\s+(\d+)%/, from: 0, to: 0.05, label: LOOKING },
+  { pattern: /^remote: Compressing objects:\s+(\d+)%/, from: 0.05, to: 0.1, label: PREPARING },
+  { pattern: /^Receiving objects:\s+(\d+)%/, from: 0.1, to: 0.8, label: DOWNLOADING },
+  { pattern: /^Resolving deltas:\s+(\d+)%/, from: 0.8, to: 0.95, label: UNPACKING },
+  { pattern: /^(?:Updating files|Checking out files):\s+(\d+)%/, from: 0.95, to: 1, label: WRITING },
 ];
 
+/** Where a line of git's progress puts the download, its step said in the language of whoever's work it is. */
 export function parseCloneProgress(line: string): { detail: string; progress: number } | null {
   for (const phase of PHASES) {
     const match = phase.pattern.exec(line.trim());
@@ -51,7 +67,7 @@ export function parseCloneProgress(line: string): { detail: string; progress: nu
     if (match) {
       const percent = Math.min(100, Number(match[1])) / 100;
 
-      return { detail: phase.label, progress: Math.round((phase.from + (phase.to - phase.from) * percent) * 1000) / 1000 };
+      return { detail: speak(phase.label), progress: Math.round((phase.from + (phase.to - phase.from) * percent) * 1000) / 1000 };
     }
   }
   return null;
@@ -91,7 +107,7 @@ export async function cloneRepository(
   const existed = await lstat(input.directory).then(() => true, () => false);
 
   await mkdir(input.directory, { recursive: true });
-  onProgress?.("Connecting", 0);
+  onProgress?.(speak(CONNECTING), 0);
   const args = [
     "-c", "protocol.ext.allow=never", "-c", "core.fsmonitor=false",
     "clone", "--progress", ...(input.branch ? ["--branch", input.branch] : []), "--", url, input.directory,
@@ -129,7 +145,7 @@ export async function cloneRepository(
     }
     throw new GalleyError("git", classifyCloneError(result.stderr, result.timedOut), result.stderr.trim().replace(/(https?:\/\/)[^@/\s]+@/gi, "$1"));
   }
-  onProgress?.("Done", 1);
+  onProgress?.(speak(DONE), 1);
 }
 
 /**

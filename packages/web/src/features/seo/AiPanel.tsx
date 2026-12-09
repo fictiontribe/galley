@@ -11,7 +11,7 @@ import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { notify } from "@/lib/stores/toasts";
 import { Button, Icon, SegmentedControl, Select, Skeleton } from "@/ui";
-import { audienceChoice, AUDIENCE_OF, crawlerChangeWords, GOOGLE, rebaseChoices, type CrawlerAudience } from "./logic";
+import { agentLede, audienceChoice, AUDIENCE_OF, crawlerChangeWords, GOOGLE, rebaseChoices, type CrawlerAudience } from "./logic";
 import { useMay, useMayBuild } from "@/lib/may";
 
 /** Where the crawler choices would be, for someone whose role doesn't include changing robots.txt (part of the site's code). */
@@ -288,8 +288,7 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
         <h3 id="seo-agent-title" className="seo-panel__title">
           {/* i18n: Heading of the Search & AI panel that shows what an AI agent receives when it reads one of the site's pages. */ intl.formatMessage({ id: "r86e3d0a", defaultMessage: "What an AI agent reads" })}
         </h3>
-        {/* On a kit site the note below says what is published; the lede keeps only what was found served. */}
-        <p className="seo-panel__lede">{report.kit ? (report.summary.split(`${report.kit.file}. `)[1] ?? report.summary) : report.summary}</p>
+        <p className="seo-panel__lede">{agentLede(report)}</p>
       </header>
       {report.kit ? (
         <p className="seo-panel__note">

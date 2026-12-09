@@ -11,19 +11,24 @@
  * password — is skipped with the reason, not imported "close enough".
  */
 import { createHash } from "node:crypto";
+import { say, type Said } from "@galley/core";
+import { speak } from "@galley/core/messages";
 import type { BlockType, Collection, Field, JsonValue, SiteModel } from "@galley/core/types";
 import { htmlToText } from "./convert/dom";
 import { convertItem } from "./convert/index";
 import { summarize } from "./convert/html";
-import { mapRoles, ROLE_WORDS, setPath, uncoveredRequired, type Role, type RoleMap } from "./fields";
+import { mapRoles, roleWords, setPath, uncoveredRequired, type Role, type RoleMap } from "./fields";
 import { usesDatedFolders } from "./media";
 import { buildRebuildBrief } from "./rebuild";
 import { oldPath, pathKey, samePath } from "./redirects";
+import { itemNote, listOf } from "./speech";
 import type {
   CollectionTarget,
   FeatureNote,
   FieldMapping,
   ImportPlan,
+  ItemNote,
+  LeftBehind,
   MediaRef,
   PlanOptions,
   PlanQuestion,
@@ -90,13 +95,46 @@ function likelyCollection(collections: Collection[], pattern: RegExp): string | 
 const POSTS_NAMES = /^(blog|posts?|news|journal|articles?|stories|insights|updates)$/i;
 const PAGES_NAMES = /^(pages?|site|main)$/i;
 
-function question(id: PlanQuestion["id"], text: string, options: PlanQuestion["options"], fallback: string | undefined): PlanQuestion {
-  return { id, question: text, options, ...(fallback && options.some((option) => option.value === fallback) ? { default: fallback } : {}) };
+function question(id: PlanQuestion["id"], text: Said, options: PlanQuestion["options"], fallback: string | undefined): PlanQuestion {
+  return { id, question: speak(text), options, ...(fallback && options.some((option) => option.value === fallback) ? { default: fallback } : {}) };
 }
 
-function joinWords(words: string[]): string {
-  return words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+/** A field filled from the WordPress text: a note on the item, and the heading over every item it applies to. */
+/* i18n: The WordPress import's plan, after “from”: where a description field gets its value when the SEO description has a
+   field of its own. A noun phrase; the excerpt is WordPress's short summary. */
+const EXCERPT_FIRST = say({ id: "qxorqhs7", defaultMessage: "the excerpt, else the opening paragraph" });
+// i18n: The WordPress import: the name shown for a WordPress item that has no title.
+const UNTITLED = say({ id: "b700qhkm", defaultMessage: "(untitled)" });
+// i18n: In a question of the WordPress import's plan, the name of the author field when the site's field has none.
+const AUTHOR = say({ id: "v18y8rw0", defaultMessage: "Author" });
+
+function writtenFrom(field: string, more: boolean): Said {
+  /* i18n: A note on one imported item in the WordPress import's report, and the heading over every item it applies to.
+     {field} is the name of a field of this site (such as Description); {source} says which part of the WordPress text
+     it was written from. */
+  return say({ id: "ez1lwgfx", defaultMessage: "{source, select, more {{field} was written from the text before the “more” break} other {{field} was written from the opening paragraph}}" }, { field, source: more ? "more" : "opening" });
 }
+
+function creditedTo(name: string, people: string): Said {
+  /* i18n: A note on one imported item, in the WordPress import's report. {name} is a person's name on WordPress; {people}
+     is the name of the collection of people on this site (such as Authors). */
+  return say({ id: "ce00q4cy", defaultMessage: "On WordPress it was written by “{name}”, who isn't in {people}; it's credited to the person chosen for the import." }, { name, people });
+}
+
+/* i18n: Headings in the WordPress import's plan and report over what a WordPress site used that a static site can't do by
+   itself (site-wide features). {feature} picks which. */
+const featureTitle = (feature: FeatureNote["feature"]) =>
+  say({ id: "u3omnbkr", defaultMessage: "{feature, select, forms {Forms} comments {Comments} ecommerce {Shop features} membership {Members-only content} search {Site search} events {Events calendar} multilingual {Translations} other {Scripts in content}}" }, { feature: feature === "e-commerce" ? "ecommerce" : feature });
+const FEATURE_TITLES: Record<FeatureNote["feature"], Said> = {
+  forms: featureTitle("forms"),
+  comments: featureTitle("comments"),
+  "e-commerce": featureTitle("e-commerce"),
+  membership: featureTitle("membership"),
+  search: featureTitle("search"),
+  events: featureTitle("events"),
+  multilingual: featureTitle("multilingual"),
+  scripts: featureTitle("scripts"),
+};
 
 // ─────────────────────────────────────────────────────────── targets
 
@@ -109,29 +147,70 @@ function describeContent(collection: Collection): CollectionTarget["content"] {
   return { kind: "none" };
 }
 
+/** The row for where the WordPress content goes: the body, or one section. */
+function contentField(content: CollectionTarget["content"]): FieldMapping[] {
+  if (content.kind === "body") {
+    return [
+      {
+        field: "(body)",
+        // i18n: The WordPress import's plan: the name of an entry's main text, in the list of this site's fields.
+        label: speak(say({ id: "u48z2bh4", defaultMessage: "Body" })),
+        // i18n: The WordPress import's plan, after “from”: the entry's main text comes from the WordPress content. A noun phrase.
+        from: speak(say({ id: "r1zkqqtb", defaultMessage: "the content, converted to Markdown" })),
+      },
+    ];
+  }
+  if (content.kind !== "section") return [];
+  return [
+    {
+      field: content.field,
+      // i18n: The WordPress import's plan: the name of an entry's sections, in the list of this site's fields. Sections are the blocks a page is built from.
+      label: speak(say({ id: "zji0bi6d", defaultMessage: "Sections" })),
+      // i18n: The WordPress import's plan, after “from”: the WordPress content becomes one section. A noun phrase. {blockType} is the section type's id, such as “rich-text”.
+      from: speak(say({ id: "nmw0lijw", defaultMessage: "the content, as one “{blockType}” section" }, { blockType: content.blockType })),
+    },
+  ];
+}
+
 function targetFor(collection: Collection, wp: WordPressSite): { target: CollectionTarget; roles: RoleMap } {
   const roles = mapRoles(collection);
   const fields: FieldMapping[] = Object.entries(roles).map(([role, ref]) => ({
     field: ref!.path.join("."),
     label: ref!.field.label,
-    from: role === "description" && !roles.seoDescription ? ROLE_WORDS.description : role === "description" ? "the excerpt, else the opening paragraph" : ROLE_WORDS[role as Role],
+    from: speak(role === "description" && roles.seoDescription ? EXCERPT_FIRST : roleWords(role as Role)),
   }));
   const content = describeContent(collection);
   const unmapped: string[] = [];
   const items = wp.items;
 
-  if (!roles.seoTitle && items.some((item) => item.seo.title)) unmapped.push("SEO titles (the page title is used instead)");
-  if (!roles.tags && !roles.categories && items.some((item) => item.tagIds.length || item.categoryIds.length)) unmapped.push("categories and tags");
-  if (!roles.image && items.some((item) => item.featuredMediaId)) unmapped.push("featured images");
-  if (!roles.author && items.some((item) => item.authorId)) unmapped.push("authors");
-  if (!roles.updated && items.some((item) => item.modified)) unmapped.push("last-changed dates");
-  if (!roles.canonical && items.some((item) => item.seo.canonical)) unmapped.push("canonical addresses set in the SEO plugin");
-  if (!roles.noindex && items.some((item) => item.seo.noindex)) unmapped.push("“hide from search engines” settings");
+  const nowhere = (detail: "seoTitles" | "taxonomy" | "images" | "authors" | "updated" | "canonical" | "noindex") =>
+    unmapped.push(
+      speak(
+        /* i18n: The WordPress import's plan lists, after “This site has nowhere to keep”, the WordPress details a collection
+           has no field for: each is one item of that list, a noun phrase. {detail} picks which. */
+        say(
+          {
+            id: "h7zkbo5y",
+            defaultMessage:
+              "{detail, select, seoTitles {SEO titles (the page title is used instead)} taxonomy {categories and tags} images {featured images} authors {authors} updated {last-changed dates} canonical {canonical addresses set in the SEO plugin} other {“hide from search engines” settings}}",
+          },
+          { detail }
+        )
+      )
+    );
+
+  if (!roles.seoTitle && items.some((item) => item.seo.title)) nowhere("seoTitles");
+  if (!roles.tags && !roles.categories && items.some((item) => item.tagIds.length || item.categoryIds.length)) nowhere("taxonomy");
+  if (!roles.image && items.some((item) => item.featuredMediaId)) nowhere("images");
+  if (!roles.author && items.some((item) => item.authorId)) nowhere("authors");
+  if (!roles.updated && items.some((item) => item.modified)) nowhere("updated");
+  if (!roles.canonical && items.some((item) => item.seo.canonical)) nowhere("canonical");
+  if (!roles.noindex && items.some((item) => item.seo.noindex)) nowhere("noindex");
   return {
     target: {
       collection: collection.id,
       label: collection.label,
-      fields: [...fields, ...(content.kind === "body" ? [{ field: "(body)", label: "Body", from: "the content, converted to Markdown" }] : content.kind === "section" ? [{ field: content.field, label: "Sections", from: `the content, as one “${content.blockType}” section` }] : [])],
+      fields: [...fields, ...contentField(content)],
       content,
       unmapped,
     },
@@ -269,7 +348,8 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     if (!postsCollection || postsCollection.kind !== "entries" || !postsCollection.create) {
       const offered = postCandidates(model).length ? postCandidates(model) : model.collections.filter((c) => c.kind === "entries" && c.create);
 
-      questions.push(question("posts-collection", `There's no collection called “${options.postsCollection}” that can take new posts. Which collection should posts go into?`, optionsFor(offered), likelyCollection(offered, POSTS_NAMES)));
+      // i18n: A question in the WordPress import's plan. {name} is the collection id someone asked for (a collection is a kind of content on this site, such as a blog).
+      questions.push(question("posts-collection", say({ id: "qxo5g004", defaultMessage: "There's no collection called “{name}” that can take new posts. Which collection should posts go into?" }, { name: options.postsCollection }), optionsFor(offered), likelyCollection(offered, POSTS_NAMES)));
       postsCollection = undefined;
     }
   } else if (hasPosts) {
@@ -280,11 +360,15 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       const all = model.collections.filter((collection) => collection.kind === "entries" && collection.create && collection.body);
 
       const offered = found.length > 1 ? found : all;
+      // i18n: A question in the WordPress import's plan. {collections} is two or more collection names joined as a list with “or” (“Blog or News”).
+      const choose = say({ id: "w39blcpp", defaultMessage: "Posts could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "or", "every") });
+      // i18n: A question in the WordPress import's plan. A collection is a kind of content on this site.
+      const none = say({ id: "pt38bq1p", defaultMessage: "No collection on this site looks like a blog (one with a date and a body). Which collection should posts go into?" });
 
       questions.push(
         question(
           "posts-collection",
-          found.length > 1 ? `Posts could go into ${found.map((c) => c.label).join(" or ")}. Which one should they go into?` : "No collection on this site looks like a blog (one with a date and a body). Which collection should posts go into?",
+          found.length > 1 ? choose : none,
           optionsFor(offered),
           likelyCollection(offered, POSTS_NAMES)
         )
@@ -296,7 +380,8 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     if (!pagesCollection || pagesCollection.kind !== "entries" || !pagesCollection.create) {
       const offered = pageCandidates(model, postsCollection?.id);
 
-      questions.push(question("pages-collection", `There's no collection called “${options.pagesCollection}” that can take new pages. Which collection should pages go into?`, optionsFor(offered), likelyCollection(offered, PAGES_NAMES)));
+      // i18n: A question in the WordPress import's plan. {name} is the collection id someone asked for (a collection is a kind of content on this site).
+      questions.push(question("pages-collection", say({ id: "u66q9233", defaultMessage: "There's no collection called “{name}” that can take new pages. Which collection should pages go into?" }, { name: options.pagesCollection }), optionsFor(offered), likelyCollection(offered, PAGES_NAMES)));
       pagesCollection = undefined;
     }
   } else if (hasPages) {
@@ -307,11 +392,15 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     else if (found.length === 1) pagesCollection = found[0];
     else {
       const offered = found.length > 1 ? found : model.collections.filter((collection) => collection.kind === "entries" && collection.create);
+      // i18n: A question in the WordPress import's plan. {collections} is two or more collection names joined as a list with “or” (“Pages or Landing pages”).
+      const choose = say({ id: "azf94rji", defaultMessage: "Pages could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "or", "every") });
+      // i18n: A question in the WordPress import's plan. A collection is a kind of content on this site.
+      const none = say({ id: "lddammnn", defaultMessage: "No collection on this site looks like a place for pages. Which collection should pages go into?" });
 
       questions.push(
         question(
           "pages-collection",
-          found.length > 1 ? `Pages could go into ${found.map((c) => c.label).join(" or ")}. Which one should they go into?` : "No collection on this site looks like a place for pages. Which collection should pages go into?",
+          found.length > 1 ? choose : none,
           optionsFor(offered),
           likelyCollection(offered, PAGES_NAMES)
         )
@@ -335,7 +424,8 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     if (!collection || collection.kind !== "entries" || !collection.create) {
       const offered = model.collections.filter((c) => c.kind === "entries" && c.create);
 
-      questions.push(question(`type:${type}`, `Which collection should “${type}” items go into? There's no collection called “${collectionId}” that can take them.`, optionsFor(offered), offered[0]?.id));
+      // i18n: A question in the WordPress import's plan. {type} is a WordPress content type's id (such as “portfolio”); {name} is the collection id someone asked for.
+      questions.push(question(`type:${type}`, say({ id: "z0c91txi", defaultMessage: "Which collection should “{type}” items go into? There's no collection called “{name}” that can take them." }, { type, name: collectionId }), optionsFor(offered), offered[0]?.id));
       continue;
     }
     typeTargets[type] = targetOf(collection)!.target;
@@ -411,8 +501,8 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
   const items: PlannedItem[] = [];
   const rebuilds: RebuildBrief[] = [];
   const features = new Map<FeatureNote["feature"], FeatureNote>();
-  const feature = (key: FeatureNote["feature"], title: string, where: string, advice: string) => {
-    const note = features.get(key) ?? { feature: key, title, where: [], advice };
+  const feature = (key: FeatureNote["feature"], title: Said, where: string, advice: Said) => {
+    const note = features.get(key) ?? { feature: key, title: speak(title), where: [], advice: speak(advice) };
 
     if (where && !note.where.includes(where)) note.where.push(where);
     features.set(key, note);
@@ -428,26 +518,37 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     // No destination yet: the plan's question covers it.
     if (!target) continue;
     const { collection, roles } = target;
-    const skip = (reason: string) => skipped.push({ sourceId: item.id, title: item.title || "(untitled)", kind, oldUrl: item.link, reason });
+    const skip = (reason: Said) =>
+      skipped.push({
+        sourceId: item.id,
+        title: item.title || speak(UNTITLED),
+        kind,
+        oldUrl: item.link,
+        reason: speak(reason),
+      });
 
     if (item.passwordProtected) {
-      skip("It's password-protected on WordPress, and a static site can't put a page behind a password, so it wasn't imported.");
+      // i18n: Why one WordPress item wasn't imported. A static site is one built ahead of time, with no server code of its own.
+      skip(say({ id: "o8klm93s", defaultMessage: "It's password-protected on WordPress, and a static site can't put a page behind a password, so it wasn't imported." }));
       continue;
     }
     const published = item.status === "publish";
 
     if (!published && !roles.draft) {
-      skip(`It isn't published on WordPress (${item.status === "future" ? "it's scheduled" : `it's ${item.status === "private" ? "private" : "a draft"}`}), and ${collection.label} has no draft setting, so importing it would publish it.`);
+      /* i18n: Why one WordPress item wasn't imported. {status} is what WordPress has it as; {collection} is the name of a
+         collection of this site (a kind of content, such as Blog). */
+      skip(say({ id: "qoko66tl", defaultMessage: "It isn't published on WordPress ({status, select, future {it's scheduled} private {it's private} other {it's a draft}}), and {collection} has no draft setting, so importing it would publish it." }, { status: item.status, collection: collection.label }));
       continue;
     }
     if (target.target.content.kind === "none") {
-      skip(`${collection.label} has no place for the text of a ${kind} (no body and no plain-text section).`);
+      // i18n: Why one WordPress item wasn't imported. {collection} is the name of a collection of this site (a kind of content); {kind} says whether the item is a page or a post.
+      skip(say({ id: "x9ksgp04", defaultMessage: "{kind, select, page {{collection} has no place for the text of a page (no body and no plain-text section).} other {{collection} has no place for the text of a post (no body and no plain-text section).}}" }, { kind, collection: collection.label }));
       continue;
     }
     const slug = slugs.get(item)!;
     const conversion = convertItem(item, wp, { resolveLink, mdx: collection.format === "mdx" });
-    const notes: string[] = [];
-    const derived: string[] = [];
+    const notes: ItemNote[] = [];
+    const derived: ItemNote[] = [];
     const data: Record<string, unknown> = {};
     const set = (role: Role, value: unknown) => {
       const ref = roles[role];
@@ -458,7 +559,10 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     };
     const title = item.title || (item.slug ? item.slug.replace(/-/g, " ") : "Untitled");
 
-    if (!item.title) notes.push("It had no title on WordPress; one was made from its address.");
+    if (!item.title) {
+      // i18n: A note on one imported item, in the WordPress import's report. Its address is the WordPress address it had.
+      notes.push(itemNote("untitled", say({ id: "byy2uvhk", defaultMessage: "It had no title on WordPress; one was made from its address." })));
+    }
     set("title", title);
     if (item.seo.title && item.seo.title !== title) set("seoTitle", item.seo.title);
     const excerpt = manualExcerpt(item);
@@ -470,12 +574,20 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       if (roles.description) {
         const value = excerpt || teaser || summary;
 
-        if (set("description", value) && !excerpt) derived.push(`${roles.description.field.label} was written from the ${teaser && value === teaser ? "text before the “more” break" : "opening paragraph"}`);
+        if (set("description", value) && !excerpt) derived.push(itemNote("description-written", writtenFrom(roles.description.field.label, teaser !== "" && value === teaser)));
       }
     } else if (roles.description) {
       const value = item.seo.description || excerpt || teaser || summary;
 
-      if (set("description", value) && !item.seo.description && !excerpt) derived.push(`${roles.description.field.label} was written from the ${teaser && value === teaser ? "text before the “more” break" : "opening paragraph"} — check it reads well in search results`);
+      if (set("description", value) && !item.seo.description && !excerpt) {
+        const label = roles.description.field.label;
+        const more = teaser !== "" && value === teaser;
+        /* i18n: A note on one imported item, in the WordPress import's report. {field} is the name of a field of this site
+           (such as Description); {source} says which part of the WordPress text it was written from. */
+        const check = say({ id: "f3e4drjw", defaultMessage: "{source, select, more {{field} was written from the text before the “more” break — check it reads well in search results} other {{field} was written from the opening paragraph — check it reads well in search results}}" }, { field: label, source: more ? "more" : "opening" });
+
+        derived.push(itemNote("description-written", check, writtenFrom(label, more)));
+      }
     }
     if (roles.excerpt) set("excerpt", excerpt || teaser);
     if (roles.date) set("date", dateValue(roles.date.field, item, "date"));
@@ -503,9 +615,11 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
           open.names.add(author.name);
           authorQuestions.set(id, open);
           set("author", field.type === "list" ? [entries[0]!.slug] : entries[0]!.slug);
-          notes.push(`On WordPress it was written by “${author.name}”, who isn't in ${people}; it's credited to the person chosen for the import.`);
-        } else if (given === undefined) notes.push(`The author “${author.name}” isn't in ${people}, so the author was left empty.`);
-        else notes.push(`On WordPress it was written by “${author.name}”, who isn't in ${people}; it's credited to the person chosen for the import.`);
+          notes.push(itemNote("author-credited", creditedTo(author.name, people)));
+        } else if (given === undefined) {
+          // i18n: A note on one imported item, in the WordPress import's report. {name} is a person's name on WordPress; {people} is the name of the collection of people on this site (such as Authors).
+          notes.push(itemNote("author-left-empty", say({ id: "epfdtjo7", defaultMessage: "The author “{name}” isn't in {people}, so the author was left empty." }, { name: author.name, people })));
+        } else notes.push(itemNote("author-credited", creditedTo(author.name, people)));
       } else {
         set("author", field.type === "tags" || field.type === "list" ? [author.name] : author.name);
       }
@@ -521,7 +635,10 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       const values = allowed(field, uniqueCaseless(categories));
 
       set("categories", listy(field) ? values : values[0]);
-      if (field.type === "select" && categories.length && !values.length) notes.push(`Its categories (${categories.join(", ")}) aren't among the choices for ${field.label}.`);
+      if (field.type === "select" && categories.length && !values.length) {
+        // i18n: A note on one imported item, in the WordPress import's report. {categories} is its WordPress categories, separated by commas; {field} is the name of a field of this site.
+        notes.push(itemNote("categories-not-choices", say({ id: "ou2nc4an", defaultMessage: "Its categories ({categories}) aren't among the choices for {field}." }, { categories: categories.join(", "), field: field.label })));
+      }
     } else if (roles.tags) {
       set("tags", uniqueCaseless([...categories, ...tags]));
     } else if (roles.categories) {
@@ -549,18 +666,24 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
         if (objectField) set("image", { [objectField.key]: candidatesList[0], ...(altInObject && alt ? { [altInObject.key]: alt } : {}) });
         else set("image", candidatesList[0]);
         imageFields.push({ field: [...roles.image.path, ...(objectField ? [objectField.key] : [])].join("."), candidates: candidatesList, required: field.required, ...(roles.imageAlt ? { altField: roles.imageAlt.path.join(".") } : {}) });
-        if (!featured) derived.push("The featured image is the first image in the text (WordPress had none set)");
+        if (!featured) {
+          // i18n: A note on one imported item, in the WordPress import's report, and the heading over every item it applies to.
+          derived.push(itemNote("image-from-text", say({ id: "bvydj39d", defaultMessage: "The featured image is the first image in the text (WordPress had none set)" })));
+        }
         if (roles.imageAlt && alt) set("imageAlt", alt);
         for (const url of candidatesList) media.push({ url, role: "featured", ...(alt ? { alt } : {}) });
       } else if (field.required) {
         const fallback = options.defaults?.[collection.id]?.[roles.image.path[0]!];
 
         if (fallback === undefined) {
-          skip(`Every ${collection.singular} in ${collection.label} needs an image, and this one has none on WordPress (no featured image, no image in the text). Give it a featured image on WordPress, then import again to bring it over.`);
+          /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as
+             post); {collection} is the collection's name (such as Blog). */
+          skip(say({ id: "xo2xsz2g", defaultMessage: "Every {singular} in {collection} needs an image, and this one has none on WordPress (no featured image, no image in the text). Give it a featured image on WordPress, then import again to bring it over." }, { singular: collection.singular, collection: collection.label }));
           continue;
         }
         setPath(data, roles.image.path, fallback);
-        notes.push("It had no image on WordPress, so it uses the default image given for the import.");
+        // i18n: A note on one imported item, in the WordPress import's report.
+        notes.push(itemNote("default-image", say({ id: "z7by5us4", defaultMessage: "It had no image on WordPress, so it uses the default image given for the import." })));
       }
     }
     if (roles.draft) {
@@ -572,13 +695,23 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
 
         if (value) set("draft", value);
       }
-      if (!published) notes.push(`It's ${item.status === "future" ? "scheduled" : item.status === "private" ? "private" : "a draft"} on WordPress, so it's marked as a draft here.`);
+      if (!published) {
+        // A code each, so the report groups scheduled, private and draft posts apart.
+        const code = item.status === "future" ? "scheduled" : item.status === "private" ? "private" : "draft";
+
+        // i18n: A note on one imported item, in the WordPress import's report. {status} is what WordPress has it as.
+        notes.push(itemNote(code, say({ id: "nchxkb76", defaultMessage: "{status, select, future {It's scheduled on WordPress, so it's marked as a draft here.} private {It's private on WordPress, so it's marked as a draft here.} other {It's a draft on WordPress, so it's marked as a draft here.}}" }, { status: item.status })));
+      }
     }
     if (item.seo.canonical && !samePath(oldPath(item.seo.canonical, wp.siteUrl) ?? "", oldPath(item.link, wp.siteUrl) ?? "") && set("canonical", item.seo.canonical)) {
-      notes.push("Its SEO plugin pointed search engines at another address; that canonical address was kept.");
+      // i18n: A note on one imported item, in the WordPress import's report. A canonical address tells search engines which address is the real one.
+      notes.push(itemNote("canonical-kept", say({ id: "l3fdng53", defaultMessage: "Its SEO plugin pointed search engines at another address; that canonical address was kept." })));
     }
     if (item.seo.noindex) {
-      if (!set("noindex", true)) notes.push("WordPress hid it from search engines, and this site has no field for that — it will be visible to search engines here.");
+      if (!set("noindex", true)) {
+        // i18n: A note on one imported item, in the WordPress import's report.
+        notes.push(itemNote("noindex-lost", say({ id: "gyrbrs9k", defaultMessage: "WordPress hid it from search engines, and this site has no field for that — it will be visible to search engines here." })));
+      }
     }
     if (roles.slug) set("slug", slug.split("/").pop());
     // Values the site requires that WordPress has nothing for.
@@ -593,19 +726,26 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     }
     for (const [key, value] of Object.entries(defaults)) if (!(key in data) && collection.fields.some((field) => field.key === key)) data[key] = value;
     if (stillMissing.length) {
-      skip(`Every ${collection.singular} in ${collection.label} needs ${stillMissing.map((name) => `“${name}”`).join(" and ")}, and WordPress has nothing to fill ${stillMissing.length === 1 ? "it" : "them"} with. Give a value for every import (--default ${missing[0]!.key}=…) or add it by hand afterwards.`);
+      /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as post);
+         {collection} is the collection's name; {fields} is the names of the fields it lacks, each in quotes, as a list;
+         {count} is how many. --default {key}=… is a command-line option: keep it as written. */
+      skip(say({ id: "jexc2ukc", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill it with. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill them with. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: stillMissing.length, singular: collection.singular, collection: collection.label, fields: listOf(stillMissing.map((name) => `“${name}”`), "and", "every"), key: missing[0]!.key }));
       continue;
     }
     // A page whose WordPress content is empty is drawn by the theme (a blog index, a query loop): nothing to bring.
     if (!conversion.markdown.trim() && !conversion.outline?.sections.length) {
-      skip("It has no content of its own on WordPress — the theme fills that page in (a list of posts, for example) — so there's nothing to import. This site's own pages do that job.");
+      // i18n: Why one WordPress page wasn't imported. The theme is WordPress's design for the site.
+      skip(say({ id: "r7sk14sa", defaultMessage: "It has no content of its own on WordPress — the theme fills that page in (a list of posts, for example) — so there's nothing to import. This site's own pages do that job." }));
       continue;
     }
     // Every value the site requires must be there, or its build would fail.
     const empty = collection.fields.filter((field) => field.required && field.type !== "blocks" && field.default === undefined && !field.hidden && (data[field.key] === undefined || data[field.key] === "") && !(content.kind === "section" && field.key === content.field));
 
     if (empty.length) {
-      skip(`Every ${collection.singular} in ${collection.label} needs ${empty.map((field) => `“${field.label || field.key}”`).join(" and ")}, and this one has nothing to fill ${empty.length === 1 ? "it" : "them"} with on WordPress. Give a value for every import (--default ${empty[0]!.key}=…) or add it by hand afterwards.`);
+      /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as post);
+         {collection} is the collection's name; {fields} is the names of the fields left empty, each in quotes, as a list;
+         {count} is how many. --default {key}=… is a command-line option: keep it as written. */
+      skip(say({ id: "klmi2i8g", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and this one has nothing to fill it with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and this one has nothing to fill them with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: empty.length, singular: collection.singular, collection: collection.label, fields: listOf(empty.map((field) => `“${field.label || field.key}”`), "and", "every"), key: empty[0]!.key }));
       continue;
     }
     // Content: the body, or one prose section.
@@ -620,16 +760,50 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     const where = `${title}${urlFor(collection, slug) ? ` (${urlFor(collection, slug)})` : ""}`;
 
     if (conversion.forms || shortcodes.some((name) => FORM_SHORTCODES.test(name))) {
-      feature("forms", "Forms", where, "A static site can't receive form entries by itself. Connect a form service (many hosts include one) or use an email link; the form's place is marked in the page.");
+      feature(
+        "forms",
+        FEATURE_TITLES.forms,
+        where,
+        // i18n: Advice in the WordPress import's plan and report under the heading Forms, for pages that had a form. A static site is one built ahead of time, with no server code of its own.
+        say({ id: "qcqn9yxw", defaultMessage: "A static site can't receive form entries by itself. Connect a form service (many hosts include one) or use an email link; the form's place is marked in the page." })
+      );
     }
-    if (shortcodes.some((name) => MEMBER_SHORTCODES.test(name))) feature("membership", "Members-only content", where, "A static site can't hide pages behind a login. Keep that content on a membership service, or publish it openly if it no longer needs protecting.");
-    if (shortcodes.some((name) => SHOP_SHORTCODES.test(name))) feature("e-commerce", "Shop features", where, "Products, carts and checkout need a shop service; this import doesn't bring them across. Link to the shop, or embed a shop provider's buy buttons.");
-    if (shortcodes.some((name) => SEARCH_SHORTCODES.test(name)) || /wp-block-search/.test(item.content)) feature("search", "Site search", where, "Search needs a static search index or a search service; the search box was left out.");
-    if (conversion.scriptsRemoved) feature("scripts", "Scripts in content", where, "Scripts pasted into content (tracking codes, widgets) were removed; add the ones still needed to the site's layout instead.");
-    if (conversion.dynamicBlocks.length) notes.push(`WordPress generated ${conversion.dynamicBlocks.map((name) => `a “${name}” block`).join(", ")} here when the page was shown; it has no content of its own, so its place is marked in the page.`);
-    if (conversion.missingReusable.length) notes.push("It used a reusable block that wasn't in the export; its place is marked in the page.");
-    if (conversion.builderModules.length) notes.push(`Page-builder modules without a direct equivalent (${[...new Set(conversion.builderModules)].join(", ")}) were imported as their text.`);
-    if (item.commentCount) notes.push(`It had ${item.commentCount} ${item.commentCount === 1 ? "comment" : "comments"}, which weren't imported.`);
+    if (shortcodes.some((name) => MEMBER_SHORTCODES.test(name))) {
+      // i18n: Advice in the WordPress import's plan and report under the heading Members-only content, for pages that had it.
+      feature("membership", FEATURE_TITLES.membership, where, say({ id: "ajq9upmv", defaultMessage: "A static site can't hide pages behind a login. Keep that content on a membership service, or publish it openly if it no longer needs protecting." }));
+    }
+    if (shortcodes.some((name) => SHOP_SHORTCODES.test(name))) {
+      // i18n: Advice in the WordPress import's plan and report under the heading Shop features, for pages that had them.
+      feature("e-commerce", FEATURE_TITLES["e-commerce"], where, say({ id: "c0xes79g", defaultMessage: "Products, carts and checkout need a shop service; this import doesn't bring them across. Link to the shop, or embed a shop provider's buy buttons." }));
+    }
+    if (shortcodes.some((name) => SEARCH_SHORTCODES.test(name)) || /wp-block-search/.test(item.content)) {
+      // i18n: Advice in the WordPress import's plan and report under the heading Site search.
+      feature("search", FEATURE_TITLES.search, where, say({ id: "aeqis8qd", defaultMessage: "Search needs a static search index or a search service; the search box was left out." }));
+    }
+    if (conversion.scriptsRemoved) {
+      // i18n: Advice in the WordPress import's plan and report under the heading Scripts in content.
+      feature("scripts", FEATURE_TITLES.scripts, where, say({ id: "ce3y5gcx", defaultMessage: "Scripts pasted into content (tracking codes, widgets) were removed; add the ones still needed to the site's layout instead." }));
+    }
+    if (conversion.dynamicBlocks.length) {
+      const blocks = conversion.dynamicBlocks;
+      /* i18n: A note on one imported page, in the WordPress import's report. {name} is a WordPress block's name; {blocks} is
+         two or more block names, each in quotes, as a list; {count} is how many. */
+      const said = say({ id: "mn3fwo2v", defaultMessage: "{count, plural, =1 {WordPress generated a “{name}” block here when the page was shown; it has no content of its own, so its place is marked in the page.} other {WordPress generated # blocks here when the page was shown ({blocks}); they have no content of their own, so their places are marked in the page.}}" }, { count: blocks.length, name: blocks[0]!, blocks: listOf(blocks.map((name) => `“${name}”`), "and", "last") });
+
+      notes.push(itemNote("dynamic-blocks", said));
+    }
+    if (conversion.missingReusable.length) {
+      // i18n: A note on one imported page, in the WordPress import's report. A reusable block is a piece WordPress keeps once and shows on many pages.
+      notes.push(itemNote("reusable-block", say({ id: "i4e0yjsr", defaultMessage: "It used a reusable block that wasn't in the export; its place is marked in the page." })));
+    }
+    if (conversion.builderModules.length) {
+      // i18n: A note on one imported page, in the WordPress import's report. {modules} is the page builder's module names, separated by commas.
+      notes.push(itemNote("builder-modules", say({ id: "yh8nbhg7", defaultMessage: "Page-builder modules without a direct equivalent ({modules}) were imported as their text." }, { modules: [...new Set(conversion.builderModules)].join(", ") })));
+    }
+    if (item.commentCount) {
+      // i18n: A note on one imported item, in the WordPress import's report. {count} is how many comments it had on WordPress.
+      notes.push(itemNote("comments", say({ id: "jsx4503l", defaultMessage: "{count, plural, one {It had # comment, which weren't imported.} other {It had # comments, which weren't imported.}}" }, { count: item.commentCount })));
+    }
     const newUrl = urlFor(collection, slug);
     const path = pathFor(collection, slug);
     const planned: PlannedItem = {
@@ -669,7 +843,8 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       if (sections?.blocks?.length) {
         rebuilds.push(buildRebuildBrief({ title, path, url: newUrl, builder: conversion.builder, outline: conversion.outline, blocks: sections.blocks, blocksLabel: `${sections.label.toLowerCase()}`, discriminator: sections.discriminator ?? "type" }));
       } else {
-        notes.push("It was made with a page builder; this site's pages aren't built from sections, so it was imported as text.");
+        // i18n: A note on one imported page, in the WordPress import's report. Sections are the blocks a page of this site can be built from.
+        notes.push(itemNote("builder-as-text", say({ id: "wmknbek4", defaultMessage: "It was made with a page builder; this site's pages aren't built from sections, so it was imported as text." })));
       }
     }
   }
@@ -680,7 +855,18 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     questions.push(
       question(
         id as PlanQuestion["id"],
-        `WordPress names ${names.length === 1 ? `${names[0]} as the author` : `${joinWords(names)} as authors`}, but ${open.field.label || "Author"} in ${open.collection.label} has to be someone already on this site. Who should ${open.collection.label} entries be credited to?`,
+        /* i18n: A question in the WordPress import's plan. {names} is one or more people's names (two or more joined as a
+           list with “and”); {count} is how many. {field} is the name of a field of this site that holds the author;
+           {collection} is the name of a collection of this site (such as Blog). */
+        say(
+          { id: "tc3tz3y6", defaultMessage: "{count, plural, =1 {WordPress names {names} as the author, but {field} in {collection} has to be someone already on this site. Who should {collection} entries be credited to?} other {WordPress names {names} as authors, but {field} in {collection} has to be someone already on this site. Who should {collection} entries be credited to?}}" },
+          {
+            count: names.length,
+            names: listOf(names, "and", "last"),
+            field: open.field.label || AUTHOR,
+            collection: open.collection.label,
+          }
+        ),
         open.options,
         open.options[0]?.value
       )
@@ -688,12 +874,30 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
   }
 
   // Site-wide features.
-  if (wp.commentCount > 0) feature("comments", "Comments", "", `The site has ${wp.commentCount} ${wp.commentCount === 1 ? "comment" : "comments"}. A static site has no comment system of its own: people add a hosted comment service, or close comments and keep the old ones in the WordPress export.`);
-  if (wp.features.includes("woocommerce") || wp.features.includes("e-commerce")) feature("e-commerce", "Shop features", "", "Products, carts and checkout need a shop service; this import doesn't bring products across.");
-  if (wp.features.some((f) => f === "contact-form-7" || f === "wpforms" || f === "gravity-forms")) feature("forms", "Forms", "", "A static site can't receive form entries by itself. Connect a form service (many hosts include one) or use an email link.");
-  if (wp.features.includes("membership")) feature("membership", "Members-only content", "", "A static site can't hide pages behind a login.");
-  if (wp.features.includes("events")) feature("events", "Events calendar", "", "Events are a content type of their own on WordPress; import them as a custom type (they're listed below) or link to an events service.");
-  if (wp.features.includes("wpml") || wp.features.includes("polylang")) feature("multilingual", "Translations", "", "The site uses a translation plugin. This import reads the site's main language only; each other language needs its own import (or the site's own i18n setup).");
+  if (wp.commentCount > 0) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Comments. {count} is how many comments the WordPress site has.
+    feature("comments", FEATURE_TITLES.comments, "", say({ id: "shwsng4o", defaultMessage: "{count, plural, one {The site has # comment. A static site has no comment system of its own: people add a hosted comment service, or close comments and keep the old ones in the WordPress export.} other {The site has # comments. A static site has no comment system of its own: people add a hosted comment service, or close comments and keep the old ones in the WordPress export.}}" }, { count: wp.commentCount }));
+  }
+  if (wp.features.includes("woocommerce") || wp.features.includes("e-commerce")) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Shop features, for a site with a shop plugin.
+    feature("e-commerce", FEATURE_TITLES["e-commerce"], "", say({ id: "qtd3th5g", defaultMessage: "Products, carts and checkout need a shop service; this import doesn't bring products across." }));
+  }
+  if (wp.features.some((f) => f === "contact-form-7" || f === "wpforms" || f === "gravity-forms")) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Forms, for a site with a form plugin.
+    feature("forms", FEATURE_TITLES.forms, "", say({ id: "ddkvob53", defaultMessage: "A static site can't receive form entries by itself. Connect a form service (many hosts include one) or use an email link." }));
+  }
+  if (wp.features.includes("membership")) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Members-only content, for a site with a membership plugin.
+    feature("membership", FEATURE_TITLES.membership, "", say({ id: "e3ncy24o", defaultMessage: "A static site can't hide pages behind a login." }));
+  }
+  if (wp.features.includes("events")) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Events calendar.
+    feature("events", FEATURE_TITLES.events, "", say({ id: "l7fb7sod", defaultMessage: "Events are a content type of their own on WordPress; import them as a custom type (they're listed below) or link to an events service." }));
+  }
+  if (wp.features.includes("wpml") || wp.features.includes("polylang")) {
+    // i18n: Advice in the WordPress import's plan and report under the heading Translations (of the site's content into other languages).
+    feature("multilingual", FEATURE_TITLES.multilingual, "", say({ id: "uxhr28bk", defaultMessage: "The site uses a translation plugin. This import reads the site's main language only; each other language needs its own import (or the site's own i18n setup)." }));
+  }
 
   // Redirects for everything whose address changes.
   const redirects: Redirect[] = [];
@@ -708,18 +912,58 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
 
   const library: MediaRef[] = options.only?.includes("media") ? wp.media.map((media) => ({ url: media.url, role: "library" as const, ...(media.alt ? { alt: media.alt } : {}) })) : [];
   const mediaDirectory = options.mediaDirectory ?? model.media.dir;
+  // What is left behind on purpose: a heading (what) and its reason (why), in the plan and the report.
+  const left = (what: Said, why: Said, feature?: LeftBehind["feature"]): LeftBehind => ({ what: speak(what), why: speak(why), ...(feature ? { feature } : {}) });
   const notImported: ImportPlan["notImported"] = [
-    { what: "Comments", why: "A static site has no comment system; the comments stay in WordPress and its export." },
-    { what: "User accounts and passwords", why: "Only authors' names come across. Logins don't exist on a static site." },
-    { what: "The theme, menus and widgets", why: "The new site has its own design and navigation; set up the menu in the site's navigation settings." },
-    { what: "Plugin settings and data", why: "Plugins don't run on a static site. What they showed on pages is listed above where it needs a person." },
-    { what: "Revisions and trashed items", why: "Only the current version of each item is imported." },
+    // i18n: The WordPress import's list of what isn't brought over: why comments aren't. A static site is one built ahead of time, with no server code of its own.
+    left(FEATURE_TITLES.comments, say({ id: "twep53se", defaultMessage: "A static site has no comment system; the comments stay in WordPress and its export." }), "comments"),
+    left(
+      // i18n: The WordPress import's list of what isn't brought over: a heading.
+      say({ id: "ihgdee74", defaultMessage: "User accounts and passwords" }),
+      // i18n: The WordPress import's list of what isn't brought over: why user accounts aren't.
+      say({ id: "a7q92qel", defaultMessage: "Only authors' names come across. Logins don't exist on a static site." })
+    ),
+    left(
+      // i18n: The WordPress import's list of what isn't brought over: a heading. The theme is WordPress's design for the site.
+      say({ id: "ljtih5u8", defaultMessage: "The theme, menus and widgets" }),
+      // i18n: The WordPress import's list of what isn't brought over: why the theme, menus and widgets aren't.
+      say({ id: "usk6nc51", defaultMessage: "The new site has its own design and navigation; set up the menu in the site's navigation settings." })
+    ),
+    left(
+      // i18n: The WordPress import's list of what isn't brought over: a heading.
+      say({ id: "hb41hvlp", defaultMessage: "Plugin settings and data" }),
+      // i18n: The WordPress import's list of what isn't brought over: why WordPress plugins aren't.
+      say({ id: "z0hpb2y1", defaultMessage: "Plugins don't run on a static site. What they showed on pages is listed above where it needs a person." })
+    ),
+    left(
+      // i18n: The WordPress import's list of what isn't brought over: a heading.
+      say({ id: "wr6jm43w", defaultMessage: "Revisions and trashed items" }),
+      // i18n: The WordPress import's list of what isn't brought over: why old revisions and trashed items aren't.
+      say({ id: "p69mwzuv", defaultMessage: "Only the current version of each item is imported." })
+    ),
   ];
   const offeredTypes = wp.postTypes.filter((type) => !options.types?.[type.slug]).map((type) => ({ slug: type.slug, name: type.name, ...(type.count !== undefined ? { count: type.count } : {}) }));
+  // i18n: The WordPress import's list of what isn't brought over: why posts or pages weren't, when the import was told to leave them out.
+  const notAsked = say({ id: "mazdywbb", defaultMessage: "Not asked for this time." });
 
-  if (offeredTypes.length) notImported.push({ what: `Other content types (${offeredTypes.map((type) => type.name).join(", ")})`, why: "They're specific to plugins or the theme. Choose them by name to import them into a collection." });
-  if (!only.has("posts") && wp.items.some((item) => item.type === "post")) notImported.push({ what: "Posts", why: "Not asked for this time." });
-  if (!only.has("pages") && wp.items.some((item) => item.type === "page")) notImported.push({ what: "Pages", why: "Not asked for this time." });
+  if (offeredTypes.length) {
+    notImported.push(
+      left(
+        // i18n: The WordPress import's list of what isn't brought over: a heading. {types} is the names of WordPress content types, separated by commas.
+        say({ id: "tmy712un", defaultMessage: "Other content types ({types})" }, { types: offeredTypes.map((type) => type.name).join(", ") }),
+        // i18n: The WordPress import's list of what isn't brought over: why other content types aren't. A collection is a kind of content on this site.
+        say({ id: "ir2idmjg", defaultMessage: "They're specific to plugins or the theme. Choose them by name to import them into a collection." })
+      )
+    );
+  }
+  if (!only.has("posts") && wp.items.some((item) => item.type === "post")) {
+    // i18n: The WordPress import's list of what isn't brought over: a heading, WordPress's posts.
+    notImported.push(left(say({ id: "aovy200l", defaultMessage: "Posts" }), notAsked));
+  }
+  if (!only.has("pages") && wp.items.some((item) => item.type === "page")) {
+    // i18n: The WordPress import's list of what isn't brought over: a heading, WordPress's pages.
+    notImported.push(left(say({ id: "wjc8ypnm", defaultMessage: "Pages" }), notAsked));
+  }
 
   return {
     source: { siteUrl: wp.siteUrl, title: wp.title, kind: wp.source.kind },

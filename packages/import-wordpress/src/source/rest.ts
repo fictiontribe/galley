@@ -19,7 +19,7 @@ import type { ReadOptions, WordPressAuthor, WordPressItem, WordPressMedia, WordP
 import { createFetcher, defaultCacheDir, type Fetcher, type HttpResponse } from "./http";
 import { seoFromRest } from "./seo";
 import { decodeSlug, FEATURE_NAMESPACES, INTERNAL_TYPES, isAfter, normalizeStatus } from "./shared";
-import { say } from "@galley/core";
+import { say, type Said } from "@galley/core";
 
 type Json = Record<string, unknown>;
 
@@ -222,7 +222,7 @@ export async function readRest(input: string, options: RestReadOptions = {}): Pr
 
   for (const ns of namespaces) for (const [pattern, feature] of FEATURE_NAMESPACES) if (pattern.test(ns)) features.add(feature);
   const only = new Set(options.only ?? ["posts", "pages", "media"]);
-  const notes: string[] = [];
+  const notes: Said[] = [];
   const authors = new Map<number, WordPressAuthor>();
   const terms = new Map<number, WordPressTerm>();
   const media = new Map<number, WordPressMedia>();
@@ -249,7 +249,8 @@ export async function readRest(input: string, options: RestReadOptions = {}): Pr
       // Some sites refuse the status filter even for signed-in users; fall back to what's published.
       const { status: _ignored, ...rest } = params;
 
-      notes.push("This account can't list drafts on this site, so only published content was read.");
+      // i18n: A note in Bring your WordPress site after reading a WordPress site while signed in with an application password.
+      notes.push(say({ id: "gr9a3ahd", defaultMessage: "This account can't list drafts on this site, so only published content was read." }));
       return list(route, rest, limit);
     }
     if (!Array.isArray(first.body)) {
@@ -426,7 +427,10 @@ export async function readRest(input: string, options: RestReadOptions = {}): Pr
     }
     const unnamed = items.filter((item) => item.authorId && !authors.has(item.authorId) && !item.authorName).length;
 
-    if (unnamed) notes.push(`The site keeps its list of authors private, so ${unnamed === 1 ? "one item has" : `${unnamed} items have`} no author name.`);
+    if (unnamed) {
+      // i18n: A note in Bring your WordPress site after reading a WordPress site. {count} is how many items have no author name.
+      notes.push(say({ id: "pyy9adi0", defaultMessage: "{count, plural, =1 {The site keeps its list of authors private, so one item has no author name.} other {The site keeps its list of authors private, so # items have no author name.}}" }, { count: unnamed }));
+    }
   }
   let commentCount = 0;
   const comments = await fetcher.get(endpoint(apiRoot, "wp/v2/comments", { per_page: 1 }));

@@ -1,8 +1,4 @@
 {
-  "a0ol4t6a": {
-    "message": "{where}（{from}）缺少新地址。",
-    "source": "2df534df"
-  },
   "a1h354qm": {
     "message": "查找名称",
     "source": "25ea514d"
@@ -947,10 +943,6 @@
     "message": "站点自身的检查用时过长，因此没有发布任何内容。请重试。",
     "source": "b6774fd7"
   },
-  "ee72vog1": {
-    "message": "{where}（{from}）：备注请控制在 500 个字符以内。",
-    "source": "9445767d"
-  },
   "ee9l1rhi": {
     "message": "该 Cloudflare 密钥无法更改 {zone} 的 DNS：它需要 Zone › DNS › Edit 权限。",
     "source": "6fbe8235"
@@ -1422,10 +1414,6 @@
   "gk5y9wso": {
     "message": "暂时无法查询站点媒体存储中上传的文件：{reason}",
     "source": "fa30b8b1"
-  },
-  "gkh1mtf4": {
-    "message": "该 {kind} 名称不符合 git 的要求。",
-    "source": "80baa5bc"
   },
   "gkk5za42": {
     "message": "该备份由更新版本的 {product} 生成（数据版本 {schema}；此编辑器最高只能读取 {installSchemaVersion}）。请先更新此编辑器，再恢复该备份。{nothingChanged}",
@@ -2555,10 +2543,6 @@
     "message": "同时显示的存储文件过多。请稍后重试。",
     "source": "f2bf6d17"
   },
-  "m12wkrq1": {
-    "message": "{where}：通配符必须位于地址末尾，例如“/blog/*”。",
-    "source": "c837ecec"
-  },
   "m15x1m6f": {
     "message": "无法连接到代码托管平台。请检查网络连接，然后重试。",
     "source": "0202a09f"
@@ -2798,10 +2782,6 @@
   "mz2bfejf": {
     "message": "预览已就绪。它的服务器在后台的端口 {port} 上运行，预览停止后仍会继续运行。",
     "source": "a71227bd"
-  },
-  "mzg35pww": {
-    "message": "{where}（{from}）：新地址必须以“/”或“https://”开头。",
-    "source": "abdfd604"
   },
   "mzw2cnal": {
     "message": "该邮箱已有一份待接受的邀请。请先撤回它，再发出新的邀请。",
@@ -3259,10 +3239,6 @@
     "message": "此服务器不支持生成视频。",
     "source": "24d4a2d4"
   },
-  "pbnk6dfi": {
-    "message": "该 {what} 不存在。",
-    "source": "e7ddd699"
-  },
   "pbpkhff4": {
     "message": "该地址会拒绝访客访问。请确认自定义域名已连接到此存储桶且状态为“Active”，或 r2.dev 地址显示为“Allowed”。",
     "source": "02094928"
@@ -3350,10 +3326,6 @@
   "prgqyyom": {
     "message": "“{address}”不是网页地址。请使用完整地址，例如 https://www.example.com。",
     "source": "1e9c7315"
-  },
-  "prxrwko1": {
-    "message": "{where}：旧地址中有空格。请将空格写成 %20。",
-    "source": "2511f254"
   },
   "psllvztr": {
     "message": "{label} 无法生成透明背景。请关闭该选项，或选择其他服务商。",
@@ -3694,10 +3666,6 @@
   "rjam27hu": {
     "message": "搬入已停止。没有再获取更多内容。",
     "source": "a780f1c5"
-  },
-  "rjgbbk7l": {
-    "message": "有其他人在同一时间发布，因此此版本没有推送到站点的托管平台。它已保存在这里，你的工作不会丢失。需要由开发者合并这两个版本后才能推送。",
-    "source": "ab4e81c9"
   },
   "rjqfzbru": {
     "message": "该定时发布的内容已经发布。",
@@ -4051,10 +4019,6 @@
     "message": "设置新密码的链接今后会发送到新的邮箱地址。",
     "source": "ed56a829"
   },
-  "t8s265ec": {
-    "message": "{where}（{from}）：请选择永久或临时。",
-    "source": "9bdc8ed3"
-  },
   "tb1ymue7": {
     "message": "创建磁盘",
     "source": "7c13263d"
@@ -4164,8 +4128,9 @@
     "source": "d0721f43"
   },
   "ts5hkd1j": {
-    "message": "{count, plural, =1 {仓库中的较新版本修改了 {files}，而该文件在这里有未发布的更改。Galley 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对该文件的更改（“校对”中会显示它，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。} other {仓库中的较新版本修改了 # 个在这里有未发布更改的文件（{files}）。Galley 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对这些文件的更改（“校对”中会显示它们，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。}}",
-    "source": "3e1dba1c"
+    "message": "{count, plural, =1 {仓库中的较新版本修改了 {files}，而该文件在这里有未发布的更改。{product} 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对该文件的更改（“校对”中会显示它，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。} other {仓库中的较新版本修改了 # 个在这里有未发布更改的文件（{files}）。{product} 无法将两者合并，因此没有发布任何内容，也没有覆盖任何内容。请放弃对这些文件的更改（“校对”中会显示它们，你可以先复制自己写的内容），获取最新版本，然后重新进行更改。}}",
+    "source": "3e1dba1c",
+    "draft": true
   },
   "tvtzpz43": {
     "message": "助手无法接受该请求。请重试；如果问题持续出现，请开始新对话。",
@@ -4610,10 +4575,6 @@
   "wfw2yq0p": {
     "message": "请粘贴该密钥的 Access Key ID。",
     "source": "5ec89475"
-  },
-  "wg3g9wn3": {
-    "message": "{where}：旧地址必须以“/”开头。",
-    "source": "4aabb501"
   },
   "wg8fn7or": {
     "message": "{problem}测试图片“{name}”也未能删除；请在该服务上删除它。",

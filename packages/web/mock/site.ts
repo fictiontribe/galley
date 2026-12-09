@@ -22,6 +22,7 @@ import type {
   EntrySummary,
   FieldChange,
   FieldPath,
+  FieldPlaceStep,
   FileChange,
   FileDiff,
   FrameworkInfo,
@@ -527,6 +528,8 @@ export class MockSite {
         change.media = { type: mimeOf(path), size: record.current.length, ...imageSize(path, record.current) };
       }
       change.summary = summarize(change, collection);
+      // The server's English form after a name and a colon: the same line, lower case first.
+      change.summaryInline = change.summary.replace(/^./, (first) => first.toLowerCase());
       files.push(change);
     }
     files.sort((a, b) => (this.files.get(b.path)?.modifiedAt ?? 0) - (this.files.get(a.path)?.modifiedAt ?? 0));
@@ -698,12 +701,12 @@ export class MockSite {
 
   // ── search & resolve ───────────────────────────────────────────────────
 
-  private strings(): Array<{ path: string; collection: Collection; field?: FieldPath; label: string; value: string; body?: boolean }> {
-    const out: Array<{ path: string; collection: Collection; field?: FieldPath; label: string; value: string; body?: boolean }> = [];
+  private strings(): Array<{ path: string; collection: Collection; field?: FieldPath; label: string; place?: FieldPlaceStep[]; value: string; body?: boolean }> {
+    const out: Array<{ path: string; collection: Collection; field?: FieldPath; label: string; place?: FieldPlaceStep[]; value: string; body?: boolean }> = [];
     for (const collection of this.collections()) {
       for (const path of this.entryPathsOf(collection)) {
         const doc = parseDoc(this.read(path)?.toString("utf8") ?? "", collection.format);
-        walkStrings(doc.data, [], (field, value) => out.push({ path, collection, field, value, label: labelFor(field, doc.data, collection) }));
+        walkStrings(doc.data, [], (field, value) => out.push({ path, collection, field, value, ...placed(field, doc.data, collection) }));
         if (doc.body) for (const block of doc.body.split(/\n{2,}/)) if (block.trim()) out.push({ path, collection, label: "Body", value: block.trim(), body: true });
       }
     }
@@ -729,7 +732,7 @@ export class MockSite {
         collection: item.collection.id,
         title: summary.title,
         url: summary.url,
-        location: item.body ? { kind: "body", start: 0, end: item.value.length, block: "paragraph" } : { kind: "field", field: item.field ?? [], label: item.label },
+        location: item.body ? { kind: "body", start: 0, end: item.value.length, block: "paragraph" } : { kind: "field", field: item.field ?? [], label: item.label, place: item.place ?? [] },
         excerpt,
       });
     }
@@ -746,7 +749,7 @@ export class MockSite {
       path: item.path,
       collection: item.collection.id,
       title: this.summary(item.path, item.collection).title,
-      location: item.field ? { kind: "field", field: item.field, label: item.label } : { kind: "body", start: 0, end: item.value.length, block: "paragraph" },
+      location: item.field ? { kind: "field", field: item.field, label: item.label, place: item.place ?? [] } : { kind: "body", start: 0, end: item.value.length, block: "paragraph" },
       value: item.value,
       plain: item.value === request.text,
       editable: true,
@@ -756,8 +759,8 @@ export class MockSite {
       const match = matches[request.occurrence];
       if (match) return { status: "unique", matches: [match] };
     }
-    if (matches.length > 1) return { status: "ambiguous", matches, reason: `That text appears ${matches.length} times.` };
-    return { status: "none", matches: [], reason: "That text isn’t in any page’s content. It may be part of the site’s design." };
+    if (matches.length > 1) return { status: "ambiguous", matches, reason: `That text appears ${matches.length} times.`, reasonCode: onPage.length > 0 ? "on-page" : "elsewhere" };
+    return { status: "none", matches: [], reason: "That text isn’t in any page’s content. It may be part of the site’s design.", reasonCode: "not-content" };
   }
 
   entryForUrl(url: string): EntrySummary | null {
@@ -799,25 +802,40 @@ function walkStrings(value: JsonValue, path: FieldPath, visit: (path: FieldPath,
   else if (value && typeof value === "object") for (const [key, child] of Object.entries(value)) walkStrings(child, [...path, key], visit);
 }
 
-/** "Hero › Heading" for ["sections", 0, "heading"] — sections are named by their type. */
-function labelFor(path: FieldPath, data: JsonValue, collection: Collection): string {
-  const parts: string[] = [];
+/** The steps to ["sections", 0, "heading"], as the engine sends them: Sections, item 1 of type Hero, Heading. */
+function placeFor(path: FieldPath, data: JsonValue, collection: Collection): FieldPlaceStep[] {
+  const place: FieldPlaceStep[] = [];
   let node: JsonValue | undefined = data;
   path.forEach((part, index) => {
     const next: JsonValue | undefined = node && typeof node === "object" ? (Array.isArray(node) ? node[Number(part)] : node[String(part)]) : undefined;
     if (typeof part === "number") {
       const type = next && typeof next === "object" && !Array.isArray(next) ? next.type : undefined;
-      if (typeof type === "string") {
-        parts.pop();
-        parts.push(humanize(type));
-      } else parts.push(`${parts.pop() ?? "Item"} ${part + 1}`);
+      place.push(typeof type === "string" ? { kind: "item", index: part, type: humanize(type) } : { kind: "item", index: part });
     } else {
       const field = index === 0 ? collection.fields.find((f) => f.key === part) : undefined;
-      parts.push(field?.label ?? humanize(part));
+      place.push({ kind: "field", label: field?.label ?? humanize(part) });
     }
     node = next;
   });
+  return place;
+}
+
+/** "Hero › Heading" for ["sections", 0, "heading"] — sections are named by their type. */
+function labelFor(path: FieldPath, data: JsonValue, collection: Collection): string {
+  const parts: string[] = [];
+  for (const step of placeFor(path, data, collection)) {
+    if (step.kind === "field") parts.push(step.label);
+    else if (step.type !== undefined) {
+      parts.pop();
+      parts.push(step.type);
+    } else parts.push(`${parts.pop() ?? "Item"} ${step.index + 1}`);
+  }
   return parts.join(" › ");
+}
+
+/** A field change's place, both ways. */
+function placed(path: FieldPath, data: JsonValue, collection: Collection): { label: string; place: FieldPlaceStep[] } {
+  return { label: labelFor(path, data, collection), place: placeFor(path, data, collection) };
 }
 
 function fieldChanges(before: { [key: string]: JsonValue }, after: { [key: string]: JsonValue }, collection: Collection): FieldChange[] {
@@ -838,7 +856,7 @@ function fieldChanges(before: { [key: string]: JsonValue }, after: { [key: strin
         if (pair.exact && !pair.moved) continue;
         const itemPath = [...path, pair.to];
         const sub: FieldChange[] = [];
-        if (pair.moved) sub.push({ field: itemPath, label: labelFor(itemPath, after, collection), kind: "moved", from: pair.from, to: pair.to });
+        if (pair.moved) sub.push({ field: itemPath, ...placed(itemPath, after, collection), kind: "moved", from: pair.from, to: pair.to });
         if (!pair.exact) {
           // Its own field changes, at its place now.
           const mark = out.length;
@@ -847,13 +865,12 @@ function fieldChanges(before: { [key: string]: JsonValue }, after: { [key: strin
         }
         rows.push({ at: pair.to, rows: sub });
       }
-      for (const to of plan.added) rows.push({ at: to, rows: [{ field: [...path, to], label: labelFor([...path, to], after, collection), kind: "added", after: b[to] }] });
-      for (const from of plan.removed) rows.push({ at: from - 0.5, rows: [{ field: [...path, from], label: labelFor([...path, from], before, collection), kind: "removed", before: a[from] }] });
+      for (const to of plan.added) rows.push({ at: to, rows: [{ field: [...path, to], ...placed([...path, to], after, collection), kind: "added", after: b[to] }] });
+      for (const from of plan.removed) rows.push({ at: from - 0.5, rows: [{ field: [...path, from], ...placed([...path, from], before, collection), kind: "removed", before: a[from] }] });
       for (const group of rows.sort((x, y) => x.at - y.at)) out.push(...group.rows);
       return;
     }
-    const label = labelFor(path, b === undefined ? before : after, collection);
-    out.push({ field: path, label, kind: a === undefined ? "added" : b === undefined ? "removed" : "changed", before: a, after: b });
+    out.push({ field: path, ...placed(path, b === undefined ? before : after, collection), kind: a === undefined ? "added" : b === undefined ? "removed" : "changed", before: a, after: b });
   };
   walk(before, after, []);
   return out;

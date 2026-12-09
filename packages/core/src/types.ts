@@ -639,9 +639,12 @@ export interface ValidationIssue {
   severity: "error" | "warning";
   /** Stable machine code, e.g. "required", "type", "enum", "broken-image", "broken-link". */
   code: string;
+  /** In the words of whoever asked. */
   message: string;
   path?: string;
   field?: FieldPath;
+  /** For "broken-link" and "broken-image": the address that leads nowhere, for code to act on. */
+  target?: string;
 }
 
 export interface SearchHit {
@@ -656,7 +659,7 @@ export interface SearchHit {
 }
 
 export type SourceLocation =
-  | { kind: "field"; field: FieldPath; label: string }
+  | { kind: "field"; field: FieldPath; label: string; place: FieldPlaceStep[] }
   | { kind: "body"; start: number; end: number; block: string }
   | { kind: "source"; line: number; column: number };
 
@@ -700,17 +703,40 @@ export interface SourceMatch {
 export interface ResolveResult {
   status: "unique" | "ambiguous" | "none";
   matches: SourceMatch[];
+  /** Why it isn't unique, in the words of whoever asked. */
   reason?: string;
+  /** The same reason, for code to act on; set whenever `reason` is. */
+  reasonCode?: ResolveReasonCode;
 }
+
+/**
+ * Why a resolution isn't unique. "too-short" and "no-words": the selected
+ * text can't be looked up; "not-content": no content file holds it;
+ * "too-common": more places hold it than can be told apart. Ambiguous:
+ * "on-page", several places on the page; "page-count", the page shows it a
+ * different number of times than its content holds it; "elsewhere", several
+ * places across the site.
+ */
+export type ResolveReasonCode = "too-short" | "no-words" | "not-content" | "too-common" | "on-page" | "page-count" | "elsewhere";
 
 // ─────────────────────────────────────────────────────────────── changes
 
 export type ChangeKind = "content" | "media" | "code" | "config" | "other";
 
+/**
+ * One step of where a field is in an entry, outermost first: a field, by the
+ * label the form gives it, or a list item, by its position (from 0) and the
+ * label of its type when it has one. The app says a place in its own words
+ * from these; `label` joins them in one line for agents and logs.
+ */
+export type FieldPlaceStep = { kind: "field"; label: string } | { kind: "item"; index: number; type?: string };
+
 export interface FieldChange {
   field: FieldPath;
-  /** "Hero › Heading" */
+  /** "Sections › 2 (Feature grid) › Title": the place in one line. */
   label: string;
+  /** The same place, step by step. */
+  place: FieldPlaceStep[];
   /** "moved": a list item that is the same but sits elsewhere; `field` is where it is now. */
   kind: "added" | "removed" | "changed" | "moved";
   before?: JsonValue;
@@ -737,8 +763,10 @@ export interface FileChange {
   bodyChanged?: boolean;
   /** For images: what the file is now (absent when it was deleted). */
   media?: { type: string; size: number; width?: number; height?: number };
-  /** One plain-language line: "Changed the heading and 2 other fields". */
+  /** One plain-language line: "Changed the heading and 2 other fields.", in the words of whoever asked. */
   summary: string;
+  /** The same line as it reads after a name and a colon ("About: changed the heading."). Absent from records made before it was sent. */
+  summaryInline?: string;
 }
 
 /** Everything that differs between the working tree and the last commit. */
@@ -1471,7 +1499,12 @@ export interface Job {
   url?: string;
   /** Technical detail behind an error, e.g. the last lines of a failed build. Never secrets. */
   output?: string;
-  /** Why a failed job failed, for code to act on (its error's `reason`, as GalleyErrorShape has it). Never shown. */
+  /**
+   * Why a failed job failed, for code to act on (its error's `reason`, as
+   * GalleyErrorShape has it); on a job that finished anyway, what went wrong
+   * on the way ("install-failed": a site created whose dependencies didn't
+   * install). Never shown.
+   */
   reason?: string;
   /** A deploy job's aim: a preview link, or the live site. */
   intent?: "preview" | "production";
@@ -2614,11 +2647,45 @@ export interface ImportStep {
   total?: number;
 }
 
+/**
+ * What a note on one imported item is about, for code to group and decide by
+ * (never by its words): a note the importer made on the item, or the kind of
+ * row in a "needs a look" group (a feature's page, a shortcode, a file, a link).
+ */
+export type ImportNoteCode =
+  | "untitled"
+  | "description-written"
+  | "image-from-text"
+  | "author-credited"
+  | "author-left-empty"
+  | "categories-not-choices"
+  | "default-image"
+  | "draft"
+  | "scheduled"
+  | "private"
+  | "canonical-kept"
+  | "noindex-lost"
+  | "dynamic-blocks"
+  | "reusable-block"
+  | "builder-modules"
+  | "comments"
+  | "builder-as-text"
+  | "featured-from-text"
+  | "featured-none"
+  | "image-failed"
+  | "change-refused"
+  | "feature"
+  | "shortcode"
+  | "media"
+  | "link";
+
 export interface ImportReportItem {
   title: string;
   /** The entry, when it is in the site. */
   path?: string;
   note: string;
+  /** What the note is about. Absent on reports kept from before it. */
+  code?: ImportNoteCode;
 }
 
 /** The import as it ended: what arrived, what needs a look, redirects, SEO and what to do next. */

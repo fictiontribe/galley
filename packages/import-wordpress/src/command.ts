@@ -10,7 +10,7 @@
 import { existsSync, realpathSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { isGalleyError } from "@galley/core";
+import { englishOf, isGalleyError } from "@galley/core";
 import { PRODUCT } from "@galley/core/brand";
 import { createEventBus, createSiteService, siteIdFor } from "@galley/core/site";
 import type { JsonValue, SiteModel, SiteService } from "@galley/core/types";
@@ -260,7 +260,7 @@ export const importCommand = {
           context: await planContext(site, model),
         });
 
-        for (const note of wp.notes) io.err(`! ${note}`);
+        for (const note of wp.notes) io.err(`! ${englishOf(note)}`);
         const report = await runImport(site, wp, plan, {
           dryRun: dryRun || plan.questions.length > 0,
           onProgress,

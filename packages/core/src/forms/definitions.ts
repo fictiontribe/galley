@@ -13,6 +13,8 @@ import type { FormDefinition, FormField } from "../kit";
 import type { SiteService } from "../types";
 import { FORM_ID_PATTERN } from "./store";
 import { mayBeShown } from "../workspace/policy";
+import { speak } from "../messages/language";
+import { say, type Said } from "../messages/said";
 
 export const FORMS_COLLECTION = "forms";
 
@@ -33,13 +35,22 @@ export interface FormFile {
   problem?: string;
 }
 
-/** Turns parsed JSON into a FormDefinition, or a plain reason it isn't one. */
+/** Why a form's file isn't a form, in the forms list and the inbox. {problem} picks which. */
+export function notAForm(problem: "file" | "name" | "fields" | "unreadable"): { problem: string } {
+  /* i18n: Forms list and Inbox: under a form's name when its file isn't a usable form. {problem} picks which: the file
+     isn't a form at all, has no name, has no fields, or can't be read. */
+  const said: Said = say({ id: "q9xn3y9x", defaultMessage: "{problem, select, file {This form's file isn't a form.} name {This form has no name.} fields {This form has no fields.} other {This form's file can't be read.}}" }, { problem });
+
+  return { problem: speak(said) };
+}
+
+/** Turns parsed JSON into a FormDefinition, or a plain reason it isn't one, said in the language of the work in progress. */
 export function asFormDefinition(raw: unknown): { definition: FormDefinition } | { problem: string } {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { problem: "This form's file isn't a form." };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return notAForm("file");
   const input = raw as Partial<FormDefinition> & { fields?: unknown; destinations?: unknown };
 
-  if (typeof input.name !== "string" || !input.name.trim()) return { problem: "This form has no name." };
-  if (!Array.isArray(input.fields)) return { problem: "This form has no fields." };
+  if (typeof input.name !== "string" || !input.name.trim()) return notAForm("name");
+  if (!Array.isArray(input.fields)) return notAForm("fields");
   const fields = input.fields.filter(
     (field): field is FormField => Boolean(field) && typeof field === "object" && typeof (field as FormField).id === "string" && typeof (field as FormField).type === "string"
   );
@@ -86,7 +97,7 @@ export async function listFormFiles(site: SiteService): Promise<FormFile[]> {
     try {
       text = (await site.readFile(entry.path)).content;
     } catch {
-      files.push({ id: entry.slug, path: entry.path, definition: null, problem: "This form's file can't be read." });
+      files.push({ id: entry.slug, path: entry.path, definition: null, ...notAForm("unreadable") });
       continue;
     }
     const result = asFormDefinition(parse(text));

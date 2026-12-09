@@ -643,7 +643,7 @@ export async function createSiteRegistry(options: SiteRegistryOptions): Promise<
           });
           const service = await openAt(siteIdFor(target), realpathSync(target));
 
-          job.finish("done", { siteId: service.id, progress: 1, detail: speak(note ?? SITE_READY) });
+          job.finish("done", { siteId: service.id, progress: 1, detail: speak(note ?? SITE_READY), ...(note ? { reason: "install-failed" } : {}) });
         } catch (error) {
           if (!existed) await rm(target, { recursive: true, force: true }).catch(() => undefined);
           job.finish("error", { detail: messageOf(error, say({ id: "vozcnnuh", defaultMessage: "The site couldn't be created." })) });
