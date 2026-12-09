@@ -77,10 +77,12 @@ function filesFor(record: Pick<HostedEditorRecord, "name" | "addresses" | "image
   return recipeFiles({ name: record.name, addresses: record.addresses, image: record.image, proxy, ...(record.environment?.GALLEY_SETUP_TOKEN_SHA256 ? { setupTokenSha256: record.environment.GALLEY_SETUP_TOKEN_SHA256 } : {}) });
 }
 
+// i18n: The name of a place the hosted editor can run: a server of the person's own with Docker (a program). Shown in the list of hosts and in sentences such as “On {host}”.
+export const OWN_SERVER_NAME = say({ id: "tgsab45w", defaultMessage: "Any server with Docker" });
+
 /** The host's name, in the language of the request asking. */
 function ownServerName(): string {
-  // i18n: The name of a place the hosted editor can run: a server of the person's own with Docker (a program). Shown in the list of hosts and in sentences such as “On {host}”.
-  return speak(say({ id: "tgsab45w", defaultMessage: "Any server with Docker" }));
+  return speak(OWN_SERVER_NAME);
 }
 
 export function createOwnServerHost(): EditorHost {

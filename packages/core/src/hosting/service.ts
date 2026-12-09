@@ -58,9 +58,12 @@ import type {
   HostedEditorStatus,
   HostedResource,
   ManualStep,
+  PlanProblem,
   RecordedResource,
 } from "./types";
 import { isSaid, say, type Said } from "../messages/said";
+import { CLOUDFLARE_HOST_NAME } from "./cloudflare";
+import { OWN_SERVER_NAME } from "./own-server";
 import { speak } from "../messages/language";
 
 export const PLAN_TTL_MS = 15 * 60_000;
@@ -123,6 +126,8 @@ export interface HostingService {
 
 interface StoredPlan {
   plan: HostedEditorPlan;
+  /** The plan's problems as sentences, so a refusal later says them in its own language. */
+  problems: PlanProblem[];
   request: HostedEditorRequest;
   siteId: string;
   code: string;
@@ -148,6 +153,12 @@ function answered({ detail, ...resource }: RecordedResource): HostedResource {
   if (detail === undefined) return resource;
   return { ...resource, detail: words(detail), ...(resource.name && namesItself(resource.name, detail) ? { namedInDetail: true as const } : {}) };
 }
+
+const answeredProblem = ({ message, fix }: PlanProblem): { message: string; fix?: string } => ({ message: words(message), ...(fix === undefined ? {} : { fix: words(fix) }) });
+
+/** The built-in hosts whose names are words, said in each sentence's language; another host's name is as it gave it. */
+const HOST_NAMES: Partial<Record<EditorHostId, Said>> = { "own-server": OWN_SERVER_NAME, cloudflare: CLOUDFLARE_HOST_NAME };
+const nameOf = (host: EditorHost): string | Said => HOST_NAMES[host.id] ?? host.info.name;
 
 /** The repository's address with any password or token cut out; null for one the install can't reach (a folder on this computer). */
 export function repositoryAddress(remote: string | undefined | null): string | null {
@@ -315,11 +326,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     for (const [id, entry] of plans) if (entry.expires <= now()) plans.delete(id);
   }
 
-  async function handoverFor(site: SiteService, choice: HandoverChoice): Promise<{ record: HandoverRecord; lines: HandoverLine[]; steps: ManualStep[]; problems: Array<{ message: string; fix?: string }> }> {
+  async function handoverFor(site: SiteService, choice: HandoverChoice): Promise<{ record: HandoverRecord; lines: HandoverLine[]; steps: ManualStep[]; problems: PlanProblem[] }> {
     const record: HandoverRecord = { keys: [] };
     const lines: HandoverLine[] = [];
     const steps: ManualStep[] = [];
-    const problems: Array<{ message: string; fix?: string }> = [];
+    const problems: PlanProblem[] = [];
 
     if (choice.repository) {
       const [summary, model] = await Promise.all([site.summary(), site.model()]);
@@ -375,7 +386,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     }
     for (const name of [...new Set(choice.keys)]) {
       if (!SECRET_NAMES.includes(name)) {
-        problems.push({ message: speak(/* i18n: A problem in the plan: a key asked to be handed over that this app doesn't know. {name} is what was asked for. */ say({ id: "q58orhg0", defaultMessage: "“{name}” isn't a key this app knows." }, { name: String(name) })) });
+        problems.push({ message: /* i18n: A problem in the plan: a key asked to be handed over that this app doesn't know. {name} is what was asked for. */ say({ id: "q58orhg0", defaultMessage: "“{name}” isn't a key this app knows." }, { name: String(name) }) });
         continue;
       }
       const value = await readKey(name, site.id);
@@ -383,9 +394,9 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       if (!value) {
         problems.push({
           // i18n: A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. The assistant is the AI you chat with; the live search data key reads the site's search data.
-          message: speak(say({ id: "d1prglnl", defaultMessage: "There's no {key, select, anthropic {assistant's key (Anthropic)} openai {OpenAI key} google {Google AI key} cloudflare {Cloudflare key} vercel {Vercel key} fly {Fly.io key} gcp {Google Cloud key file} search_data {live search data key} other {{key} key}} on this computer to hand over." }, { key: name })),
+          message: say({ id: "d1prglnl", defaultMessage: "There's no {key, select, anthropic {assistant's key (Anthropic)} openai {OpenAI key} google {Google AI key} cloudflare {Cloudflare key} vercel {Vercel key} fly {Fly.io key} gcp {Google Cloud key file} search_data {live search data key} other {{key} key}} on this computer to hand over." }, { key: name }),
           // i18n: How to fix “There's no … key on this computer to hand over.”
-          fix: speak(say({ id: "mewpi6sb", defaultMessage: "Leave it out, or add it first." })),
+          fix: say({ id: "mewpi6sb", defaultMessage: "Leave it out, or add it first." }),
         });
         continue;
       }
@@ -547,7 +558,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       if (key) {
         const name = input.secret ?? host.info.credentials[0]?.secret;
 
-        if (!name || !host.info.credentials.some((credential) => credential.secret === name)) throw new HostingError("invalid", say({ id: "lh6tsw2k", defaultMessage: "{name} doesn't use that key." }, { name: host.info.name }));
+        if (!name || !host.info.credentials.some((credential) => credential.secret === name)) throw new HostingError("invalid", say({ id: "lh6tsw2k", defaultMessage: "{name} doesn't use that key." }, { name: nameOf(host) }));
         known.add(key);
         const previous = await readKey(name);
 
@@ -624,22 +635,22 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const image = defaultImage(env);
       const normalized: HostedEditorRequest = { ...request, name, address: addresses.editor, previewAddress: addresses.preview, liveAddress: addresses.live, account: request.account?.trim() ?? "" };
       const part = await withHost(host, (ctx) => host.plan(ctx, normalized, { image, addresses, environment }));
-      const problems = [...handover.problems, ...part.problems];
+      const problems: PlanProblem[] = [...handover.problems, ...part.problems];
       const [existing, config] = await Promise.all([readRecord(options.home, site.id), readEditorConfig(site)]);
 
       if (existing) {
         problems.unshift({
           // i18n: A problem in the plan. {editor} is the address of the hosted editor the site already has (cms.example.com).
-          message: speak(say({ id: "advmsu2r", defaultMessage: "This site already has an editor online at https://{editor}." }, { editor: existing.addresses.editor })),
+          message: say({ id: "advmsu2r", defaultMessage: "This site already has an editor online at https://{editor}." }, { editor: existing.addresses.editor }),
           // i18n: How to fix “This site already has an editor online at …”.
-          fix: speak(say({ id: "vao7svcd", defaultMessage: "Remove it first, then put a new one online." })),
+          fix: say({ id: "vao7svcd", defaultMessage: "Remove it first, then put a new one online." }),
         });
       } else if (config) {
         problems.unshift({
           // i18n: A problem in the plan. {url} is the address of the hosted editor the site's settings name.
-          message: speak(say({ id: "bs8lr60n", defaultMessage: "This site's settings say its editor is at {url} already." }, { url: config.url })),
+          message: say({ id: "bs8lr60n", defaultMessage: "This site's settings say its editor is at {url} already." }, { url: config.url }),
           // i18n: How to fix “This site's settings say its editor is at … already.” Keep “editor” as it is: it is the name of a setting.
-          fix: speak(say({ id: "xik223oq", defaultMessage: "Remove it from the computer that put it online (or take “editor” out of the site's settings) first." })),
+          fix: say({ id: "xik223oq", defaultMessage: "Remove it from the computer that put it online (or take “editor” out of the site's settings) first." }),
         });
       }
       const plan: HostedEditorPlan = {
@@ -655,10 +666,10 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         handover: handover.lines,
         steps: [...part.steps, ...handover.steps],
         files: part.files,
-        problems,
+        problems: problems.map(answeredProblem),
       };
 
-      plans.set(plan.id, { plan, request: normalized, siteId: site.id, code, environment, handover: handover.record, expires: now() + PLAN_TTL_MS });
+      plans.set(plan.id, { plan, problems, request: normalized, siteId: site.id, code, environment, handover: handover.record, expires: now() + PLAN_TTL_MS });
       return plan;
     },
 
@@ -671,7 +682,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         throw new HostingError("invalid", say({ id: "vunyv8ay", defaultMessage: "That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again." }));
       }
       // i18n: {problem} is a sentence of its own, the first problem the plan listed.
-      if (entry.plan.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {problem}" }, { problem: entry.plan.problems[0]!.message }));
+      if (entry.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {problem}" }, { problem: entry.problems[0]!.message }));
       notBusy(site);
       if (await readRecord(options.home, site.id)) throw new HostingError("invalid", say({ id: "bffhshbf", defaultMessage: "This site already has an editor online. Remove it first, then put a new one online." }));
       plans.delete(planId);
@@ -698,7 +709,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       return launch(site, "create", async (job) => {
         const ctx = contextFor(host);
 
-        job.update({ detail: speak(/* i18n: A job's progress line. {host} is the host's name (Fly.io, Google Cloud…). */ say({ id: "oah9sgkm", defaultMessage: "Connecting to {host}…" }, { host: host.info.name })), progress: 0.02 });
+        job.update({ detail: speak(/* i18n: A job's progress line. {host} is the host's name (Fly.io, Google Cloud…). */ say({ id: "oah9sgkm", defaultMessage: "Connecting to {host}…" }, { host: nameOf(host) })), progress: 0.02 });
         try {
           await host.create(ctx, {
             plan,

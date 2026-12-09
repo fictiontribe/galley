@@ -29,7 +29,7 @@ import { HostingError } from "./errors";
 import { apiRequest, describe, type ApiResponse } from "./http";
 import { INSTALL_PORT } from "./recipe";
 import { recordComment, TAG_KEY } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, RecordedResource, ManualStep } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, PlanProblem, RecordedResource, ManualStep } from "./types";
 import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 import { ALREADY_GONE, NO_CLOUDFLARE_KEY, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, spokenList, UNKNOWN_KIND } from "./left-alone";
@@ -407,19 +407,19 @@ export function createFlyHost(): EditorHost {
 
     async plan(ctx, request, input) {
       const key = await keyOf(ctx);
-      const problems: Array<{ message: string; fix?: string }> = [];
+      const problems: PlanProblem[] = [];
       const region = request.options?.region?.trim() || FLY_DEFAULT_REGION;
       const memory = memoryOf(request.options);
       const sleeps = sleepsOf(request.options);
       const place = flyRegionName(region);
 
-      if (!request.account) problems.push({ message: speak(/* i18n: A problem in the plan for the hosted editor on Fly.io: no organization was chosen. */ say({ id: "wo3jupqk", defaultMessage: "Choose the Fly.io organization the editor goes in." })) });
+      if (!request.account) problems.push({ message: /* i18n: A problem in the plan for the hosted editor on Fly.io: no organization was chosen. */ say({ id: "wo3jupqk", defaultMessage: "Choose the Fly.io organization the editor goes in." }) });
       if (!/^[a-z]{3}$/.test(region)) {
         problems.push({
           // i18n: A problem in the plan. {region} is what was sent as a Fly.io region's code.
-          message: speak(say({ id: "iq6hj31o", defaultMessage: "“{region}” isn't a Fly.io region." }, { region })),
+          message: say({ id: "iq6hj31o", defaultMessage: "“{region}” isn't a Fly.io region." }, { region }),
           // i18n: How to fix “… isn't a Fly.io region.”
-          fix: speak(say({ id: "uv80f4u0", defaultMessage: "Choose one from the list." })),
+          fix: say({ id: "uv80f4u0", defaultMessage: "Choose one from the list." }),
         });
       }
       const existing = await fly<{ organization?: { slug?: string } }>(ctx, key, "GET", app(request.name));
@@ -427,9 +427,9 @@ export function createFlyHost(): EditorHost {
       if (existing.ok) {
         problems.push({
           // i18n: A problem in the plan. {name} is the hosted editor's short name (“acme-editor”).
-          message: speak(say({ id: "njpysmjr", defaultMessage: "There's already an app called “{name}” on your Fly.io account." }, { name: request.name })),
+          message: say({ id: "njpysmjr", defaultMessage: "There's already an app called “{name}” on your Fly.io account." }, { name: request.name }),
           // i18n: How to fix a name that is already taken on the host.
-          fix: speak(say({ id: "pyz7wi71", defaultMessage: "Choose another name." })),
+          fix: say({ id: "pyz7wi71", defaultMessage: "Choose another name." }),
         });
       }
       else if (existing.status !== 404) throw flyFailure(existing, "GET", app(request.name), /* i18n: A step, after “Fly.io couldn't”: lower case, in the infinitive. */ say({ id: "a1h354qm", defaultMessage: "look up the name" }));
@@ -441,9 +441,9 @@ export function createFlyHost(): EditorHost {
           if ((await recordsNamed(ctx, dns.key, dns.zone.id, host)).length > 0) {
             problems.push({
               // i18n: A problem in the plan. {host} is one of the hosted editor's addresses (cms.example.com).
-              message: speak(say({ id: "hpsczxtb", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host })),
+              message: say({ id: "hpsczxtb", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host }),
               // i18n: How to fix “There's already a DNS record for … on Cloudflare.”
-              fix: speak(say({ id: "q00i131y", defaultMessage: "Choose another address, or delete that record on Cloudflare first." })),
+              fix: say({ id: "q00i131y", defaultMessage: "Choose another address, or delete that record on Cloudflare first." }),
             });
           }
         }

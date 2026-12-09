@@ -15,7 +15,8 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { tunnelRefusal } from "../../src/hosting/cloudflare-api";
-import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import type { GalleyError } from "../../src/errors";
+import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { englishOf } from "../../src/messages/said";
 import catalog from "../../src/locales/en.json" with { type: "json" };
 import { createHostingService, type HostingService } from "../../src/hosting/service";
@@ -756,5 +757,30 @@ describe("in the person's language", () => {
 
     expect(detailOf(removal, "volume")).toBe("3 GB in lhr");
     expect(removal.resources.find((resource) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor)).toMatchObject({ detail: `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`, namedInDetail: true });
+  });
+
+  it("says a refusal in the language of the request refused, its English copy in English", async () => {
+    const { hosting, harness } = await rig();
+
+    fly!.apps.set("acme-editor", { id: "app_taken", name: "acme-editor", org: "personal", ips: [], volumes: new Map(), machines: new Map(), certificates: new Map() });
+    setCatalogForTests("fr", {
+      [idOf("There's already an app called “{name}” on your Fly.io account.")]: "Il y a déjà une app « {name} » sur votre compte Fly.io.",
+      [idOf("Nothing was created: {problem}")]: "Rien n’a été créé : {problem}",
+      [idOf("Cloudflare, in front of a computer of yours")]: "Cloudflare, devant un ordinateur à vous",
+      [idOf("{name} doesn't use that key.")]: "{name} n’utilise pas cette clé.",
+    });
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly")));
+
+    expect(plan.problems[0]!.message).toBe("Il y a déjà une app « acme-editor » sur votre compte Fly.io.");
+    // The plan was made in French; the refusal of an English request is English, and keeps the problem as a sentence.
+    const refused = (await hosting.create(harness.site, plan.id, true).catch((error: unknown) => error)) as GalleyError;
+
+    expect(refused.message).toBe("Nothing was created: There's already an app called “acme-editor” on your Fly.io account.");
+    expect(format(refused.said, "fr")).toBe("Rien n’a été créé : Il y a déjà une app « acme-editor » sur votre compte Fly.io.");
+    // A host's name in a refusal is a sentence too, said in the refusal's language.
+    const key = (await inFrench(() => hosting.connect("cloudflare", { key: "not-a-cloudflare-key", secret: "fly" })).catch((error: unknown) => error)) as GalleyError;
+
+    expect(key.message).toBe("Cloudflare, in front of a computer of yours doesn't use that key.");
+    expect(format(key.said, "fr")).toBe("Cloudflare, devant un ordinateur à vous n’utilise pas cette clé.");
   });
 });

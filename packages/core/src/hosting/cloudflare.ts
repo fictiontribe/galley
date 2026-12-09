@@ -22,14 +22,17 @@
  */
 import { PRODUCT } from "../brand";
 import { depthBelow } from "./addresses";
-import { canReadDns, cf, cfFailure, cfRaw, checkCloudflareKey, CLOUDFLARE_API, createRecord, deleteRecord, dnsGap, dnsRefusal, listAccounts, listZones, readRecord, recordResourceId, recordsNamed, splitRecordId, tunnelGap, tunnelRefusal, ZONE_LIST_LACK, zoneFor, zoneListGap, type CfZone } from "./cloudflare-api";
+import { canReadDns, cf, cfFailure, cfRaw, checkCloudflareKey, CLOUDFLARE_API, createRecord, deleteRecord, dnsGap, dnsLack, dnsRefusal, listAccounts, listZones, readRecord, recordResourceId, recordsNamed, splitRecordId, tunnelGap, tunnelLack, tunnelRefusal, ZONE_LIST_LACK, zoneFor, zoneListGap, type CfZone } from "./cloudflare-api";
 import { HostingError } from "./errors";
 import { INSTALL_PORT, recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, RecordedResource, ManualStep } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostAccount, EditorHostContext, EditorHostGap, HostedEditorRecord, PlanProblem, RecordedResource, ManualStep } from "./types";
 import { speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
 import { ALREADY_GONE, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, UNKNOWN_KIND } from "./left-alone";
+
+// i18n: The name of a place the hosted editor can run: on the person's own computer, reached through Cloudflare (a company). Shown in the list of hosts and in sentences such as “On {host}”.
+export const CLOUDFLARE_HOST_NAME = say({ id: "qzdk5d6x", defaultMessage: "Cloudflare, in front of a computer of yours" });
 
 /** What the Cloudflare host costs, in the language of the request asking. */
 export function cloudflareCost(): CostEstimate {
@@ -190,8 +193,7 @@ export function createCloudflareEditorHost(): EditorHost {
     get info(): EditorHost["info"] {
       return {
         id: "cloudflare",
-        // i18n: The name of a place the hosted editor can run: on the person's own computer, reached through Cloudflare (a company). Shown in the list of hosts and in sentences such as “On {host}”.
-        name: speak(say({ id: "qzdk5d6x", defaultMessage: "Cloudflare, in front of a computer of yours" })),
+        name: speak(CLOUDFLARE_HOST_NAME),
         // i18n: What the host “Cloudflare, in front of a computer of yours” is, in the list of hosts. Docker is a program; a tunnel is Cloudflare's link to the computer.
         summary: speak(say({ id: "pbimuszl", defaultMessage: "Runs the editor on any computer of yours with Docker and reaches it at your own addresses through Cloudflare, with no ports opened. A tunnel and three DNS names are created on your Cloudflare account." })),
         kind: "self-run",
@@ -220,23 +222,23 @@ export function createCloudflareEditorHost(): EditorHost {
 
     async plan(ctx, request, input) {
       const key = await keyOf(ctx);
-      const problems: Array<{ message: string; fix?: string }> = [];
+      const problems: PlanProblem[] = [];
       const { zone, problem } = zoneProblem(await listZones(ctx, key), input.addresses);
 
-      if (!request.account) problems.push({ message: speak(/* i18n: A problem in the plan for a hosted editor behind Cloudflare: no Cloudflare account was chosen. */ say({ id: "cwweowhk", defaultMessage: "Choose the Cloudflare account the tunnel goes in." })) });
-      if (problem) problems.push({ message: speak(problem.message), fix: speak(problem.fix) });
+      if (!request.account) problems.push({ message: /* i18n: A problem in the plan for a hosted editor behind Cloudflare: no Cloudflare account was chosen. */ say({ id: "cwweowhk", defaultMessage: "Choose the Cloudflare account the tunnel goes in." }) });
+      if (problem) problems.push({ message: problem.message, fix: problem.fix });
       const names = [input.addresses.editor, input.addresses.preview, input.addresses.live];
 
       if (zone && !problem) {
-        if (!(await canReadDns(ctx, key, zone.id))) problems.push({ message: dnsGap(zone.name, true).what, fix: dnsGap(zone.name, true).where });
+        if (!(await canReadDns(ctx, key, zone.id))) problems.push({ message: dnsLack(zone.name).what, fix: dnsLack(zone.name).where });
         else {
           for (const host of names) {
             if ((await recordsNamed(ctx, key, zone.id, host)).length > 0) {
               problems.push({
                 // i18n: A problem in the plan. {host} is one of the hosted editor's addresses (cms.example.com).
-                message: speak(say({ id: "sqax1m7x", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host })),
+                message: say({ id: "sqax1m7x", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host }),
                 // i18n: How to fix “There's already a DNS record for … on Cloudflare.”
-                fix: speak(say({ id: "ce3vsaug", defaultMessage: "Choose another address, or delete that record on Cloudflare first." })),
+                fix: say({ id: "ce3vsaug", defaultMessage: "Choose another address, or delete that record on Cloudflare first." }),
               });
             }
           }
@@ -245,14 +247,14 @@ export function createCloudflareEditorHost(): EditorHost {
       if (request.account) {
         const response = await cfRaw<Array<{ name?: string; deleted_at?: string | null }>>(ctx, key, "GET", tunnelPath(request.account), { query: { name: request.name, is_deleted: "false" } });
 
-        if (response.status === 403) problems.push({ message: tunnelGap(await accountName(ctx, key, request.account)).what, fix: tunnelGap(request.account).where });
+        if (response.status === 403) problems.push({ message: tunnelLack(await accountName(ctx, key, request.account)).what, fix: tunnelLack(request.account).where });
         else if (!response.ok || response.body?.success === false) throw cfFailure(response, "GET", tunnelPath(request.account), /* i18n: A step, after “Cloudflare couldn't”: lower case, in the infinitive. */ say({ id: "fibf3er3", defaultMessage: "list the account's tunnels" }));
         else if ((response.body?.result ?? []).some((tunnel) => tunnel.name === request.name && !tunnel.deleted_at)) {
           problems.push({
             // i18n: A problem in the plan. {name} is the hosted editor's short name (“acme-editor”); a tunnel is Cloudflare's link to the person's computer.
-            message: speak(say({ id: "vjjtaev8", defaultMessage: "There's already a tunnel called “{name}” in this Cloudflare account." }, { name: request.name })),
+            message: say({ id: "vjjtaev8", defaultMessage: "There's already a tunnel called “{name}” in this Cloudflare account." }, { name: request.name }),
             // i18n: How to fix a name that is already taken on the host.
-            fix: speak(say({ id: "wwienis4", defaultMessage: "Choose another name." })),
+            fix: say({ id: "wwienis4", defaultMessage: "Choose another name." }),
           });
         }
       }

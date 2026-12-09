@@ -50,7 +50,7 @@ export interface CfRecord {
 }
 
 /** What a key lacks, and where to give it that: the two sentences of a gap, and of the error a refused write throws. */
-interface Lack {
+export interface Lack {
   readonly what: Said;
   readonly where: Said;
 }
@@ -61,7 +61,7 @@ export const ZONE_LIST_LACK: Lack = {
 };
 
 /** `zone`: the one domain the key can see, or null for all of them ("your domains"). */
-function dnsLack(zone: string | null): Lack {
+export function dnsLack(zone: string | null): Lack {
   if (zone === null) {
     return {
       // i18n: The Cloudflare key can see the person's domains but change the DNS of none. “Zone › DNS › Edit” is a permission's name on Cloudflare's screens: keep it as Cloudflare writes it.
@@ -78,7 +78,7 @@ function dnsLack(zone: string | null): Lack {
   };
 }
 
-function tunnelLack(account: string): Lack {
+export function tunnelLack(account: string): Lack {
   return {
     // i18n: {account} is the name of an account on Cloudflare.
     what: say({ id: "en7e1mel", defaultMessage: "The Cloudflare key can't make tunnels in the account “{account}”: it needs Account › Cloudflare Tunnel › Edit." }, { account }),

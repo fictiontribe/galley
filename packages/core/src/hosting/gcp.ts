@@ -59,7 +59,7 @@ import {
 import type { ApiResponse } from "./http";
 import { recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
-import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, RecordedResource, ManualStep, RecipeFile } from "./types";
+import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, PlanProblem, RecordedResource, ManualStep, RecipeFile } from "./types";
 import { speak } from "../messages/language";
 import { englishOf, message, say, type Said } from "../messages/said";
 import { ALREADY_GONE, NO_CLOUDFLARE_KEY, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, spokenList, UNKNOWN_KIND } from "./left-alone";
@@ -539,7 +539,7 @@ export function createGcpHost(): EditorHost {
     plan(ctx, request, input) {
       return guarded(async () => {
         const client = await gcpClient(ctx);
-        const problems: Array<{ message: string; fix?: string }> = [];
+        const problems: PlanProblem[] = [];
         const region = request.options?.region?.trim() || GCP_DEFAULT_REGION;
         const size = sizeOf(request.options);
         const names = gcpNames(request.name);
@@ -549,19 +549,19 @@ export function createGcpHost(): EditorHost {
         if (request.account && request.account !== client.project) {
           problems.push({
             // i18n: A problem in the plan for the hosted editor on Google Cloud. {project} is the key's project's id; {chosen} the project chosen.
-            message: speak(say({ id: "h9q1lfo2", defaultMessage: "The key belongs to the project “{project}”, not “{chosen}”." }, { project: client.project, chosen: request.account })),
+            message: say({ id: "h9q1lfo2", defaultMessage: "The key belongs to the project “{project}”, not “{chosen}”." }, { project: client.project, chosen: request.account }),
             // i18n: How to fix “The key belongs to the project …, not ….”
-            fix: speak(say({ id: "mhwuwat8", defaultMessage: "Choose that project, or paste a key from the other one." })),
+            fix: say({ id: "mhwuwat8", defaultMessage: "Choose that project, or paste a key from the other one." }),
           });
         }
-        if (!request.account) problems.push({ message: speak(/* i18n: A problem in the plan for the hosted editor on Google Cloud: no project was chosen. */ say({ id: "qhtqmzr3", defaultMessage: "Choose the Google Cloud project the editor goes in." })) });
+        if (!request.account) problems.push({ message: /* i18n: A problem in the plan for the hosted editor on Google Cloud: no project was chosen. */ say({ id: "qhtqmzr3", defaultMessage: "Choose the Google Cloud project the editor goes in." }) });
         for (const host of hosts) {
           if (host === "localhost" || host.endsWith(".localhost")) {
             problems.push({
               // i18n: A problem in the plan. {host} is one of the hosted editor's addresses, a name such as cms.localhost that only this computer knows.
-              message: speak(say({ id: "fgsvcre1", defaultMessage: "{host} is a name only this computer knows, so the editor's virtual machine can't get a certificate for it." }, { host })),
+              message: say({ id: "fgsvcre1", defaultMessage: "{host} is a name only this computer knows, so the editor's virtual machine can't get a certificate for it." }, { host }),
               // i18n: How to fix “… is a name only this computer knows…”.
-              fix: speak(say({ id: "w5d3g1w7", defaultMessage: "Use names on a domain that's yours, like cms.example.com." })),
+              fix: say({ id: "w5d3g1w7", defaultMessage: "Use names on a domain that's yours, like cms.example.com." }),
             });
           }
         }
@@ -573,25 +573,25 @@ export function createGcpHost(): EditorHost {
         if (off) {
           problems.push({
             // i18n: A problem in the plan. {project} is the Google Cloud project's id; Compute Engine is Google's product's name.
-            message: speak(say({ id: "rg70q3qv", defaultMessage: "The Compute Engine API is off in the project “{project}”." }, { project: client.project })),
+            message: say({ id: "rg70q3qv", defaultMessage: "The Compute Engine API is off in the project “{project}”." }, { project: client.project }),
             // i18n: How to fix “The Compute Engine API is off…”. {url} is the Google Cloud page where it is turned on.
-            fix: speak(say({ id: "obepiuh4", defaultMessage: "Turn it on at {url}, wait a minute, then make the plan again." }, { url: off })),
+            fix: say({ id: "obepiuh4", defaultMessage: "Turn it on at {url}, wait a minute, then make the plan again." }, { url: off }),
           });
         } else if (regionAnswer.status === 404 || regionAnswer.status === 400) {
           problems.push({
             // i18n: A problem in the plan. {region} is what was sent as a Google Cloud region's code.
-            message: speak(say({ id: "hnkgocaf", defaultMessage: "“{region}” isn't a Google Cloud region." }, { region })),
+            message: say({ id: "hnkgocaf", defaultMessage: "“{region}” isn't a Google Cloud region." }, { region }),
             // i18n: How to fix “… isn't a Google Cloud region.”
-            fix: speak(say({ id: "rnnltczn", defaultMessage: "Choose one from the list." })),
+            fix: say({ id: "rnnltczn", defaultMessage: "Choose one from the list." }),
           });
         }
         else if (!regionAnswer.ok) throw gcpFailure(regionAnswer, "GET", regionPath, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dalu77k6", defaultMessage: "look up the region" }), { project: client.project, email: client.key.client_email });
         else if (regionAnswer.body?.status !== "UP") {
           problems.push({
             // i18n: A problem in the plan. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”.
-            message: speak(say({ id: "fnv7yyjk", defaultMessage: "Google Cloud says {region} is down right now." }, { region: place })),
+            message: say({ id: "fnv7yyjk", defaultMessage: "Google Cloud says {region} is down right now." }, { region: place }),
             // i18n: How to fix “Google Cloud says … is down right now.”
-            fix: speak(say({ id: "fxb7mkfc", defaultMessage: "Choose another region." })),
+            fix: say({ id: "fxb7mkfc", defaultMessage: "Choose another region." }),
           });
         }
         else zone = zoneOf(regionAnswer.body, region);
@@ -610,9 +610,9 @@ export function createGcpHost(): EditorHost {
             if (await find(client, `${collection}/${encodeURIComponent(name)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "v70msgc6", defaultMessage: "look up the name {name}" }, { name }))) {
               problems.push({
                 // i18n: A problem in the plan. {name} is the name this app would give it; {project} the Google Cloud project's id.
-                message: speak(say({ id: "l2uuz9vc", defaultMessage: "{what, select, network {There's already a network called “{name}” in the project “{project}”.} subnet {There's already a subnet called “{name}” in the project “{project}”.} firewall {There's already a firewall rule called “{name}” in the project “{project}”.} address {There's already a fixed address called “{name}” in the project “{project}”.} machine {There's already a virtual machine called “{name}” in the project “{project}”.} other {There's already a disk called “{name}” in the project “{project}”.}}" }, { what, name, project: client.project })),
+                message: say({ id: "l2uuz9vc", defaultMessage: "{what, select, network {There's already a network called “{name}” in the project “{project}”.} subnet {There's already a subnet called “{name}” in the project “{project}”.} firewall {There's already a firewall rule called “{name}” in the project “{project}”.} address {There's already a fixed address called “{name}” in the project “{project}”.} machine {There's already a virtual machine called “{name}” in the project “{project}”.} other {There's already a disk called “{name}” in the project “{project}”.}}" }, { what, name, project: client.project }),
                 // i18n: How to fix a name that is already taken in the Google Cloud project: the short name is the one everything created carries (“acme-editor”).
-                fix: speak(say({ id: "pt94gzo3", defaultMessage: "Choose another short name." })),
+                fix: say({ id: "pt94gzo3", defaultMessage: "Choose another short name." }),
               });
             }
           }
@@ -624,9 +624,9 @@ export function createGcpHost(): EditorHost {
             if ((await recordsNamed(ctx, dns.key, dns.zone.id, host)).length > 0) {
               problems.push({
                 // i18n: A problem in the plan. {host} is one of the hosted editor's addresses (cms.example.com).
-                message: speak(say({ id: "dnou8iws", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host })),
+                message: say({ id: "dnou8iws", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host }),
                 // i18n: How to fix “There's already a DNS record for … on Cloudflare.”
-                fix: speak(say({ id: "o1fy7f3h", defaultMessage: "Choose another address, or delete that record on Cloudflare first." })),
+                fix: say({ id: "o1fy7f3h", defaultMessage: "Choose another address, or delete that record on Cloudflare first." }),
               });
             }
           }

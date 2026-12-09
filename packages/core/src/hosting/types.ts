@@ -168,6 +168,11 @@ export interface RecordedResource extends Omit<HostedResource, "detail" | "named
   detail?: string | Said;
 }
 
+/** A reason a plan can't go ahead, as a host gives it: sentences said when the plan is answered, or a plugin host's words. */
+export interface PlanProblem {
+  message: string | Said;
+  fix?: string | Said;
+}
 
 /** One thing the new install will be handed, for the person to read before saying yes. */
 export interface HandoverLine {
@@ -361,7 +366,7 @@ export interface EditorHost {
     ctx: EditorHostContext,
     request: HostedEditorRequest,
     input: { image: string; addresses: EditorAddresses; environment?: Record<string, string> }
-  ): Promise<Pick<HostedEditorPlan, "cost" | "steps" | "files" | "problems"> & { resources: RecordedResource[] }>;
+  ): Promise<Pick<HostedEditorPlan, "cost" | "steps" | "files"> & { resources: RecordedResource[]; problems: PlanProblem[] }>;
   /** Create the install. Resolves when everything exists; the engine then waits for it to answer. */
   create(ctx: EditorHostContext, input: EditorHostCreateInput): Promise<void>;
   /** Move the install to another image, keeping its disk. */
