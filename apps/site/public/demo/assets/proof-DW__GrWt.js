@@ -1,2 +1,0 @@
-import{ct as e}from"./ui-B7DcOwf7.js";import{a as t}from"./query-CA468dd9.js";var n={warnings:[],refusal:null};function r(e){return e.map(e=>`${e.path}:${e.additions}:${e.deletions}`).join(`|`)}function i(i,a,o){let s=r(a),c=o?o.join(`
-`):`*`;return t([`site`,i,`publish-check`,s,c],()=>e(`POST /api/sites/:siteId/publish/check`,{params:{siteId:i},body:o?{paths:o}:{}}),{enabled:a.length>0&&(!o||o.length>0)}).data??n}export{i as n,r as t};

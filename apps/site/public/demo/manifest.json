@@ -1,9 +1,9 @@
 {
   "what": "The Galley demo: the web app built with packages/web/vite.demo.config.ts, and the sample site (starters/astro-editorial) it previews. Generated; don't edit by hand.",
-  "builtAt": "2026-12-09T01:07:39.656Z",
-  "commit": "4bb49072d934+changes",
+  "builtAt": "2026-12-09T01:27:35.777Z",
+  "commit": "6835d154901a",
   "inputs": {
-    "sha256": "8174f35fd6205be8a1512aceb2f6e907360603bb0b3a811f7b4d9d93354b2aca",
+    "sha256": "1e07c211e8baa3f22f37b29bbab40e98724fad36f31646e11407a38e030a8a3e",
     "files": 1181,
     "paths": [
       "packages/web/src",
@@ -22,7 +22,7 @@
     ]
   },
   "files": 270,
-  "bytes": 7634604,
+  "bytes": 7634628,
   "sampleSiteBytes": 1987144,
   "rebuild": "pnpm --filter @galley/web build:demo && pnpm --filter @galley/web demo:publish"
 }
