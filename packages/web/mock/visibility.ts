@@ -16,16 +16,16 @@ import { MockError } from "./site.ts";
 // The mock runs under Node's own type stripping, which can't load the engine's
 // modules, so it carries a small copy of the catalogue for the checks it shows.
 const CHECKED = "2026-11-23";
-const GOOGLE_TITLES = { label: "Google Search Central — title links", url: "https://developers.google.com/search/docs/appearance/title-link", checked: CHECKED };
-const GOOGLE_SNIPPETS = { label: "Google Search Central — snippets and meta descriptions", url: "https://developers.google.com/search/docs/appearance/snippet", checked: CHECKED };
-const GOOGLE_IMAGES = { label: "Google Search Central — image SEO", url: "https://developers.google.com/search/docs/appearance/google-images", checked: CHECKED };
-const GOOGLE_CANONICAL = { label: "Google Search Central — consolidating duplicate URLs", url: "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls", checked: CHECKED };
-const GOOGLE_ARTICLE = { label: "Google Search Central — Article structured data", url: "https://developers.google.com/search/docs/appearance/structured-data/article", checked: CHECKED };
-const GOOGLE_SITE = { label: "Google Search Central — site names (WebSite structured data)", url: "https://developers.google.com/search/docs/appearance/site-names", checked: CHECKED };
-const LLMS = { label: "llms.txt proposal (Jeremy Howard, v2)", url: "https://llmstxt.org/", checked: CHECKED };
-const OPENAI = { label: "OpenAI — overview of OpenAI crawlers", url: "https://developers.openai.com/api/docs/bots", checked: CHECKED };
-const ANTHROPIC = { label: "Anthropic — how site owners can block Anthropic's crawlers", url: "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler", checked: CHECKED };
-const PERPLEXITY = { label: "Perplexity — Perplexity crawlers", url: "https://docs.perplexity.ai/guides/bots", checked: CHECKED };
+const GOOGLE_TITLES = { owner: "Google", label: "Google Search Central — title links", url: "https://developers.google.com/search/docs/appearance/title-link", checked: CHECKED };
+const GOOGLE_SNIPPETS = { owner: "Google", label: "Google Search Central — snippets and meta descriptions", url: "https://developers.google.com/search/docs/appearance/snippet", checked: CHECKED };
+const GOOGLE_IMAGES = { owner: "Google", label: "Google Search Central — image SEO", url: "https://developers.google.com/search/docs/appearance/google-images", checked: CHECKED };
+const GOOGLE_CANONICAL = { owner: "Google", label: "Google Search Central — consolidating duplicate URLs", url: "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls", checked: CHECKED };
+const GOOGLE_ARTICLE = { owner: "Google", label: "Google Search Central — Article structured data", url: "https://developers.google.com/search/docs/appearance/structured-data/article", checked: CHECKED };
+const GOOGLE_SITE = { owner: "Google", label: "Google Search Central — site names (WebSite structured data)", url: "https://developers.google.com/search/docs/appearance/site-names", checked: CHECKED };
+const LLMS = { owner: "llmstxt.org", label: "llms.txt proposal (Jeremy Howard, v2)", url: "https://llmstxt.org/", checked: CHECKED };
+const OPENAI = { owner: "OpenAI", label: "OpenAI — overview of OpenAI crawlers", url: "https://developers.openai.com/api/docs/bots", checked: CHECKED };
+const ANTHROPIC = { owner: "Anthropic", label: "Anthropic — how site owners can block Anthropic's crawlers", url: "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler", checked: CHECKED };
+const PERPLEXITY = { owner: "Perplexity", label: "Perplexity — Perplexity crawlers", url: "https://docs.perplexity.ai/guides/bots", checked: CHECKED };
 const GROUP_ORDER: FindingGroup[] = ["titles", "content", "images", "links", "indexing", "structured", "ai"];
 
 type Base = Pick<Finding, "code" | "group" | "severity" | "kind" | "title" | "why"> & { source?: Finding["source"] };
@@ -160,6 +160,7 @@ export function createMockVisibility(mock: MockBackend) {
         fullText: true,
         kit: { file: "src/data/visibility.json", llmsTxt: true, llmsFullTxt: true, markdownTwins: true, agentPage: true },
         summary: "The site kit publishes a markdown version of each page, llms.txt, llms-full.txt and agent.md, set in src/data/visibility.json. Served: llms.txt, llms-full.txt and agent.md; 12 of 12 pages checked have a markdown version.",
+        served: "Served: llms.txt, llms-full.txt and agent.md; 12 of 12 pages checked have a markdown version.",
       },
       checks: Object.values(CHECKS).map((check) => ({ ...check, needsRender: false })),
     };
