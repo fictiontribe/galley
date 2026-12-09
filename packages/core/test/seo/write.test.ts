@@ -5,6 +5,7 @@
  * the page doesn't are dropped with the reason.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { createEventBus } from "../../src/site/index";
 import { auditSite } from "../../src/seo/audit";
 import { createWriteBatches, planWrite, WRITE_INSTRUCTIONS, type WriterDeps } from "../../src/seo/write";
@@ -116,6 +117,25 @@ describe("writing missing descriptions", () => {
     expect(script.requests).toHaveLength(1);
     await expect(createWriteBatches(deps(null)).start(site, "description")).rejects.toMatchObject({ code: "unconfigured" });
     batches.dispose();
+  });
+
+  it("says its progress in the language of whoever started it", async () => {
+    setCatalogForTests("ru", {
+      swq3i7sx: "{kind, select, description {Пишем описания} other {Пишем}} · {count, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}",
+      efl67yst: "{total, plural, one {Написано {count} из #. Ждут в Proof.} few {Написано {count} из #. Ждут в Proof.} many {Написано {count} из #. Ждут в Proof.} other {Написано {count} из #. Ждут в Proof.}}",
+    });
+    try {
+      const { site } = await openSite(makeFixture(siteFiles()));
+      const script = scriptedFetch([reply({ value: "Where to find the bakery on the harbour front, by the chandlery and the lifeboat station.", reason: "" })]);
+      const batches = createWriteBatches(deps(script.fetch));
+      const done = await withLanguage({ language: "ru", installDefault: null }, async () => finished(batches, await batches.start(site, "description", { limit: 1 })));
+
+      expect(done.job.label).toBe("Пишем описания · 1 страница");
+      expect(done.job.detail).toBe("Написано 1 из 1. Ждут в Proof.");
+      batches.dispose();
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });
 

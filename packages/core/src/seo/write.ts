@@ -15,6 +15,7 @@ import { readFile } from "node:fs/promises";
 import { labelForFieldPath } from "../content/diff/fields";
 import { getIn, isObject } from "../content/util/json";
 import { safeDetail } from "../ai/errors";
+import { GalleyError } from "../errors";
 import { costFor } from "../ai/models";
 import type { EditOp, Entry, EventBus, JsonValue, MediaItem, SiteService } from "../types";
 import { createJobTracker } from "../site/jobs";
@@ -23,7 +24,7 @@ import { readContentPage, type ContentPage } from "./content";
 import { auditSite, lastFindings } from "./audit";
 import { collapse, cut, DISPLAY, textWidth } from "./text";
 import type { WriteBatchStatus, WriteItemResult, WriteKind, WritePlan, WritePlanItem } from "./types";
-import { say } from "../messages/said";
+import { message, say } from "../messages/said";
 import { speak } from "../messages/language";
 
 export const WRITE_MAX_BATCH = 200;
@@ -108,7 +109,8 @@ export async function planWrite(site: SiteService, kind: WriteKind, deps: Pick<W
     requests: Math.min(items.length, WRITE_MAX_BATCH),
     model: await deps.model(),
     connected: client !== null,
-    note: "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Everything lands in Proof for review; nothing is published.",
+    // i18n: Search & AI, in the dialog before the assistant writes for several pages. Proof is a product term (where changes wait to be published).
+    note: speak(say({ id: "lbkfgzvu", defaultMessage: "One request per page. The assistant uses only what the page already says; anything it can't write from the page is left as it is and the reason is listed. Everything lands in Proof for review; nothing is published." })),
   };
 }
 
@@ -128,18 +130,18 @@ export function inventedFacts(answer: string, source: string): string[] {
 }
 
 async function imageInput(site: SiteService, src: string): Promise<Anthropic.ContentBlockParam | { refused: string }> {
-  if (!/^\/(?!\/)/.test(src)) return { refused: "The image isn't one of the site's own files, so it can't be looked at here." };
+  if (!/^\/(?!\/)/.test(src)) return { refused: /* i18n: Search & AI, why the assistant left an image's alt text alone: the image is on another site. */ speak(say({ id: "bpo2ytjs", defaultMessage: "The image isn't one of the site's own files, so it can't be looked at here." })) };
   const item = (await site.listMedia().catch(() => [] as MediaItem[])).find((media) => media.url === src.split(/[?#]/)[0]);
 
-  if (!item) return { refused: "The image file isn't in the site's media." };
+  if (!item) return { refused: /* i18n: Search & AI, why the assistant left an image's alt text alone. */ speak(say({ id: "dvq895w7", defaultMessage: "The image file isn't in the site's media." })) };
   const ext = item.path.split(".").pop()?.toLowerCase() ?? "";
   const bytes = await readFile(site.resolvePath(item.path));
 
   if (ext === "svg") return { type: "text", text: `The image is an SVG drawing. Its source:\n${bytes.toString("utf8").slice(0, SVG_CHARS)}` };
   const mediaType = VISION[ext];
 
-  if (!mediaType) return { refused: "This kind of image file can't be looked at by the assistant." };
-  if (bytes.length > VIEWABLE_BYTES) return { refused: "The image file is too large to send to the assistant." };
+  if (!mediaType) return { refused: /* i18n: Search & AI, why the assistant left an image's alt text alone. */ speak(say({ id: "j6rrfmhc", defaultMessage: "This kind of image file can't be looked at by the assistant." })) };
+  if (bytes.length > VIEWABLE_BYTES) return { refused: /* i18n: Search & AI, why the assistant left an image's alt text alone. */ speak(say({ id: "iyd0vu5q", defaultMessage: "The image file is too large to send to the assistant." })) };
   return { type: "image", source: { type: "base64", media_type: mediaType, data: bytes.toString("base64") } };
 }
 
@@ -165,14 +167,14 @@ async function prepareRequest(site: SiteService, kind: WriteKind, entry: Entry, 
       return { facts, content: [{ type: "text", text: `${header.join("\n")}\nCurrent title: ${page.title?.value ?? "(none)"}\nThe site adds its name to titles itself: unknown — leave the site's name out.\n\nThe page's text:\n${textOf(page)}` }] };
     }
     case "alt": {
-      if (!item.image) return { refused: "No image was named." };
+      if (!item.image) return { refused: /* i18n: Search & AI, why the assistant didn't write alt text for a page: no image was given. */ speak(say({ id: "vrgmisvr", defaultMessage: "No image was named." })) };
       const image = await imageInput(site, item.image);
 
       if ("refused" in image) return image;
       return { facts: page.text, content: [image, { type: "text", text: `${header.join("\n")}\nImage: ${item.image}\n\nThe page's text, for context:\n${cut(page.text, 2_000)}` }] };
     }
     case "intro": {
-      if (!page.opening) return { refused: "The page has no opening paragraph to rewrite." };
+      if (!page.opening) return { refused: /* i18n: Search & AI, why the assistant left a page's opening alone. */ speak(say({ id: "irmnm6m9", defaultMessage: "The page has no opening paragraph to rewrite." })) };
       const about = (await site.entryForUrl("/about/").catch(() => null)) ?? null;
       const aboutText = about && about.path !== page.path ? cut(readContentPage(await site.readEntry(about.path), model.collections.find((c) => c.id === about.collection)!).text, 3_000) : "";
       const facts = `${model.name}\n${page.text}\n${aboutText}`;
@@ -180,8 +182,8 @@ async function prepareRequest(site: SiteService, kind: WriteKind, entry: Entry, 
       return { facts, content: [{ type: "text", text: `${header.join("\n")}\n\nThe opening paragraph to rewrite:\n${page.opening.value}\n\nFacts on this page:\n${textOf(page)}${aboutText ? `\n\nFacts on the about page:\n${aboutText}` : ""}` }] };
     }
     case "faq": {
-      if (!page.faqBlock) return { refused: "This kind of page has no question-and-answer section to put them in." };
-      if (page.sections.includes(page.faqBlock.type)) return { refused: "The page already has a question-and-answer section." };
+      if (!page.faqBlock) return { refused: /* i18n: Search & AI, why the assistant didn't draft questions and answers for a page. */ speak(say({ id: "ggf7h1m3", defaultMessage: "This kind of page has no question-and-answer section to put them in." })) };
+      if (page.sections.includes(page.faqBlock.type)) return { refused: /* i18n: Search & AI, why the assistant didn't draft questions and answers for a page. */ speak(say({ id: "cb0uozg7", defaultMessage: "The page already has a question-and-answer section." })) };
       return { facts: page.text, content: [{ type: "text", text: `${header.join("\n")}\n\nThe page's text:\n${textOf(page)}` }] };
     }
   }
@@ -208,8 +210,8 @@ async function ask(client: Anthropic, modelId: string, kind: WriteKind, prepared
     cacheWriteTokens: message.usage.cache_creation_input_tokens ?? 0,
   };
 
-  if (message.stop_reason === "refusal") return { answer: null, problem: "The assistant declined to write this one.", usage };
-  if (message.stop_reason === "max_tokens") return { answer: null, problem: "The answer was cut off.", usage };
+  if (message.stop_reason === "refusal") return { answer: null, problem: /* i18n: Search & AI, why a page in the assistant's writing batch failed. */ speak(say({ id: "m3sr270b", defaultMessage: "The assistant declined to write this one." })), usage };
+  if (message.stop_reason === "max_tokens") return { answer: null, problem: /* i18n: Search & AI, why a page in the assistant's writing batch failed: the assistant's answer was too long. */ speak(say({ id: "hieisdpk", defaultMessage: "The answer was cut off." })), usage };
   const text = message.content
     .filter((block): block is Anthropic.TextBlock => block.type === "text")
     .map((block) => block.text)
@@ -221,17 +223,20 @@ async function ask(client: Anthropic, modelId: string, kind: WriteKind, prepared
     if (kind === "faq") return { answer: { kind: "faq", heading: typeof parsed.heading === "string" ? parsed.heading : null, items: Array.isArray(parsed.items) ? (parsed.items as Array<{ question: string; answer: string }>) : null, reason: String(parsed.reason ?? "") }, usage };
     return { answer: { kind: "value", value: typeof parsed.value === "string" ? parsed.value : null, reason: String(parsed.reason ?? "") }, usage };
   } catch {
-    return { answer: null, problem: "The answer couldn't be read.", usage };
+    return { answer: null, problem: /* i18n: Search & AI, why a page in the assistant's writing batch failed. */ speak(say({ id: "jyy5bujn", defaultMessage: "The answer couldn't be read." })), usage };
   }
 }
+
+// i18n: Search & AI, why the assistant's text for a page wasn't used: it states facts the page doesn't. {facts} lists up to three of them (figures, prices, addresses), separated by commas.
+const INVENTED = message({ id: "cqhjrb4d", defaultMessage: "It included {facts}, which the page doesn't state." });
 
 /** Checks an answer against the rules and turns it into edits, or says why not. */
 export function answerToOps(kind: WriteKind, answer: Answer, page: ContentPage, entry: Entry, item: WritePlanItem, facts: string): { ops: EditOp[]; value: string } | { reason: string } {
   if (answer.kind === "faq") {
-    if (!answer.items || answer.items.length < 3) return { reason: answer.reason || "The page doesn't answer enough questions." };
+    if (!answer.items || answer.items.length < 3) return { reason: answer.reason || /* i18n: Search & AI, why the assistant left a page without questions and answers. */ speak(say({ id: "oc6rjpji", defaultMessage: "The page doesn't answer enough questions." })) };
     const invented = inventedFacts(answer.items.map((qa) => `${qa.question} ${qa.answer}`).join(" "), facts);
 
-    if (invented.length) return { reason: `It included ${invented.slice(0, 3).join(", ")}, which the page doesn't state.` };
+    if (invented.length) return { reason: speak(say(INVENTED, { facts: invented.slice(0, 3).join(", ") })) };
     const block = page.faqBlock!;
     const collection = entry.fields.find((field) => field.key === block.field);
     const discriminator = collection?.discriminator ?? "type";
@@ -243,22 +248,22 @@ export function answerToOps(kind: WriteKind, answer: Answer, page: ContentPage, 
 
     return { ops: [{ op: "insert", path: [block.field], index, value }], value: answer.items.map((qa) => qa.question).join(" · ") };
   }
-  if (answer.value === null) return { reason: answer.reason || "Nothing to write from what the page says." };
+  if (answer.value === null) return { reason: answer.reason || /* i18n: Search & AI, why the assistant left something unwritten. */ speak(say({ id: "lrhphmo7", defaultMessage: "Nothing to write from what the page says." })) };
   const value = collapse(answer.value);
 
   if (kind === "alt") {
-    if (value.length > 250) return { reason: "The description was too long for alt text." };
-    if (/^(an? )?(image|picture|photo) of\b/i.test(value)) return { reason: "The description started with “image of”." };
+    if (value.length > 250) return { reason: /* i18n: Search & AI, why the assistant's alt text for an image wasn't used. */ speak(say({ id: "gehvummw", defaultMessage: "The description was too long for alt text." })) };
+    if (/^(an? )?(image|picture|photo) of\b/i.test(value)) return { reason: /* i18n: Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image). */ speak(say({ id: "s58n4ppg", defaultMessage: "The description started with “image of”." })) };
     return { ops: [{ op: "set", path: item.field, value }], value };
   }
   const invented = inventedFacts(value, facts);
 
-  if (invented.length) return { reason: `It included ${invented.slice(0, 3).join(", ")}, which the page doesn't state.` };
-  if (kind === "description" && (value.length < 50 || value.length > 320)) return { reason: `It was ${value.length} characters long; descriptions here are kept between 50 and 320.` };
-  if (kind === "title" && textWidth(value, DISPLAY.title.fontPx) > DISPLAY.title.limit) return { reason: "The proposed title was still too long." };
+  if (invented.length) return { reason: speak(say(INVENTED, { facts: invented.slice(0, 3).join(", ") })) };
+  if (kind === "description" && (value.length < 50 || value.length > 320)) return { reason: /* i18n: Search & AI, why the assistant's description for a page wasn't used. {count} is its length in characters. */ speak(say({ id: "tb80zfwg", defaultMessage: "{count, plural, other {It was # characters long; descriptions here are kept between 50 and 320.}}" }, { count: value.length })) };
+  if (kind === "title" && textWidth(value, DISPLAY.title.fontPx) > DISPLAY.title.limit) return { reason: /* i18n: Search & AI, why the assistant's title for a page wasn't used. */ speak(say({ id: "uvc7xb68", defaultMessage: "The proposed title was still too long." })) };
   if (kind === "intro") {
-    if (!page.opening) return { reason: "The page has no opening paragraph." };
-    if (value.length > page.opening.value.length * 1.35 + 40) return { reason: "The rewrite was much longer than the original." };
+    if (!page.opening) return { reason: /* i18n: Search & AI, why the assistant's rewrite of a page's opening wasn't used. */ speak(say({ id: "q9e39reb", defaultMessage: "The page has no opening paragraph." })) };
+    if (value.length > page.opening.value.length * 1.35 + 40) return { reason: /* i18n: Search & AI, why the assistant's rewrite of a page's opening wasn't used. */ speak(say({ id: "bnzlhgh4", defaultMessage: "The rewrite was much longer than the original." })) };
     if (page.opening.field) return { ops: [{ op: "set", path: page.opening.field, value }], value };
     return { ops: [{ op: "body-replace", find: page.opening.value, replace: value }], value };
   }
@@ -280,6 +285,11 @@ export interface WriteBatches {
   dispose(): void;
 }
 
+// i18n: Search & AI, why a page in the assistant's writing batch failed: the page is no longer a content entry the app knows.
+const NOT_CONTENT = message({ id: "ql36mwy0", defaultMessage: "not a content entry" });
+// i18n: Search & AI, the progress of the assistant writing for several pages. {done} is how many pages are done, {count} how many there are.
+const DONE_OF = message({ id: "k7mz10fa", defaultMessage: "{count, plural, other {{done} of #}}" });
+
 export function createWriteBatches(deps: WriterDeps): WriteBatches {
   const jobs = createJobTracker(deps.events);
   const batches = new Map<string, { status: WriteBatchStatus; controller: AbortController }>();
@@ -296,12 +306,13 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
       const plan = await planWrite(site, kind, deps, options.paths);
       const limit = Math.max(0, Math.min(options.limit ?? plan.items.length, WRITE_MAX_BATCH));
       const items: WriteItemResult[] = plan.items.slice(0, limit).map((item) => ({ ...item, state: "pending" }));
-      const label = { description: "Writing descriptions", alt: "Writing alt text", title: "Proposing clearer titles", intro: "Rewriting the opening", faq: "Drafting questions and answers" }[kind];
-      const job = jobs.start("visibility", `${label} · ${items.length} ${items.length === 1 ? "page" : "pages"}`);
+      // i18n: Search & AI, the progress line of the assistant writing for several pages. {count} is how many pages.
+      const label = say({ id: "swq3i7sx", defaultMessage: "{kind, select, description {Writing descriptions} alt {Writing alt text} title {Proposing clearer titles} intro {Rewriting the opening} other {Drafting questions and answers}} · {count, plural, one {# page} other {# pages}}" }, { kind, count: items.length });
+      const job = jobs.start("visibility", speak(label));
       const controller = new AbortController();
       const status: WriteBatchStatus = { job: { ...job.snapshot(), siteId: site.id }, kind, items, requests: items.length };
 
-      job.update({ siteId: site.id, progress: 0, detail: `0 of ${items.length}` });
+      job.update({ siteId: site.id, progress: 0, detail: speak(say(DONE_OF, { done: 0, count: items.length })) });
       batches.set(job.id, { status, controller });
       const modelId = await deps.model();
 
@@ -311,14 +322,14 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
         for (const item of items) {
           if (controller.signal.aborted) {
             item.state = "skipped";
-            item.reason = "Stopped before this one.";
+            item.reason = /* i18n: Search & AI, why a page in the assistant's writing batch was skipped: the batch was stopped. */ speak(say({ id: "qwtnvyix", defaultMessage: "Stopped before this one." }));
             continue;
           }
           try {
             const entry = await site.readEntry(item.path);
             const collection = (await site.model()).collections.find((c) => c.id === entry.collection);
 
-            if (!collection) throw new Error("not a content entry");
+            if (!collection) throw new GalleyError("invalid", say(NOT_CONTENT));
             const page = readContentPage(entry, collection);
 
             // Asked before the model is paid for: a page this write may not change (outside build mode, the assistant may
@@ -330,7 +341,7 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
               item.reason = speak(heldBelowBuild({ origin: "agent" }) === "assistant" ? WRITE_BATCH_HELD : held);
             } else if (!stillNeeded(kind, entry, item)) {
               item.state = "skipped";
-              item.reason = "It was changed since it was checked.";
+              item.reason = /* i18n: Search & AI, why a page in the assistant's writing batch was skipped: someone changed it after the check. */ speak(say({ id: "k1xyhbba", defaultMessage: "It was changed since it was checked." }));
             } else {
               const prepared = await prepareRequest(site, kind, entry, page, item);
 
@@ -343,7 +354,7 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
                 await deps.record({ model: modelId, ...reply.usage, cost: costFor(modelId, reply.usage), siteId: site.id }).catch(() => undefined);
                 if (!reply.answer) {
                   item.state = "failed";
-                  item.reason = reply.problem ?? "No answer.";
+                                    item.reason = reply.problem ?? /* i18n: Search & AI, why a page in the assistant's writing batch failed: the assistant gave no answer. */ speak(say({ id: "dfwrtk5m", defaultMessage: "No answer." }));
                 } else {
                   const planned = answerToOps(kind, reply.answer, page, entry, item, prepared.facts);
 
@@ -359,7 +370,7 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
                       item.fieldLabel = item.field.length ? labelForFieldPath(collection, entry.data, item.field) : item.fieldLabel;
                     } else {
                       item.state = "failed";
-                      item.reason = result.refused[0]?.reason ?? "The edit wasn't accepted.";
+                                            item.reason = result.refused[0]?.reason ?? /* i18n: Search & AI, why a page in the assistant's writing batch failed: the change was refused. */ speak(say({ id: "fie79qae", defaultMessage: "The edit wasn't accepted." }));
                     }
                   }
                 }
@@ -367,16 +378,26 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
             }
           } catch (error) {
             item.state = "failed";
-            item.reason = controller.signal.aborted ? "Stopped." : error instanceof Error && "status" in error ? "The assistant couldn't be reached." : safeDetail(error, 200);
+            item.reason = controller.signal.aborted
+              ? /* i18n: Search & AI, why a page in the assistant's writing batch failed: the batch was stopped. */ speak(say({ id: "sv5jmcek", defaultMessage: "Stopped." }))
+              : error instanceof GalleyError && error.says(say(NOT_CONTENT))
+                ? speak(error.said)
+                : error instanceof Error && "status" in error
+                  ? /* i18n: Search & AI, why a page in the assistant's writing batch failed. */ speak(say({ id: "u89z5f7e", defaultMessage: "The assistant couldn't be reached." }))
+                  : safeDetail(error, 200);
             deps.log(`visibility write failed for ${item.path}: ${safeDetail(error, 300)}`);
           }
           done += 1;
-          job.update({ progress: done / items.length, detail: `${done} of ${items.length}` });
+          job.update({ progress: done / items.length, detail: speak(say(DONE_OF, { done, count: items.length })) });
           status.job = { ...job.snapshot(), siteId: site.id };
         }
         const written = items.filter((item) => item.state === "written").length;
 
-        job.finish(controller.signal.aborted ? "error" : "done", { progress: 1, siteId: site.id, detail: controller.signal.aborted ? `Stopped. ${written} written; they're in Proof.` : `${written} of ${items.length} written. They're waiting in Proof.` });
+        const detail = controller.signal.aborted
+          ? /* i18n: Search & AI, the assistant's writing batch after it was stopped. {count} is how many pages it wrote. Proof is a product term (where changes wait to be published). */ say({ id: "yxv8xfu4", defaultMessage: "{count, plural, other {Stopped. # written; they're in Proof.}}" }, { count: written })
+          : /* i18n: Search & AI, the assistant's writing batch when it is done. {count} is how many pages it wrote, {total} how many it tried. Proof is a product term (where changes wait to be published). */ say({ id: "efl67yst", defaultMessage: "{total, plural, other {{count} of # written. They're waiting in Proof.}}" }, { count: written, total: items.length });
+
+        job.finish(controller.signal.aborted ? "error" : "done", { progress: 1, siteId: site.id, detail: speak(detail) });
         status.job = { ...job.snapshot(), siteId: site.id };
       })();
       return status;

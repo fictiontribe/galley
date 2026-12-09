@@ -5,9 +5,9 @@
  * image) is left to the rendered checks.
  */
 import { speak } from "../messages/language";
-import { say, type Said } from "../messages/said";
+import { message, say, type Said } from "../messages/said";
 import type { EditOp, FieldPath, JsonValue, SiteModel } from "../types";
-import type { ContentLink, ContentPage } from "./content";
+import { labelText, type ContentLink, type ContentPage } from "./content";
 import { finding } from "./finding";
 import { pathKey, type Redirect } from "./files";
 import { collapse, cut, DISPLAY, fitWidth, shingles, similarPairs, textWidth, words } from "./text";
@@ -24,13 +24,41 @@ export interface ContentContext {
 }
 
 export const VAGUE_LINK_TEXT = new Set(["click here", "click", "here", "this", "this link", "link", "read more", "more", "learn more", "go", "this page", "click this"]);
+const PLACEHOLDER_CODE = { "lorem ipsum": "lorem", "a bracketed placeholder": "bracketed", "a to-do marker": "todo", "template wording": "template" } as const;
+
+/** Placeholder text by kind; `kind` is also part of a finding's id, so it never changes. */
 const PLACEHOLDER = [
-  { pattern: /lorem ipsum|dolor sit amet/i, what: "lorem ipsum" },
+  { pattern: /lorem ipsum|dolor sit amet/i, kind: "lorem ipsum" },
   // Not a markdown link or image ("[Add a webhook](…)"): those brackets are link text.
-  { pattern: /(?<![!\]])\[(add|insert|your|todo|tbd|placeholder|enter|replace)\b[^\]]{0,60}\](?![(:[])/i, what: "a bracketed placeholder" },
-  { pattern: /\b(TODO|TBD|FIXME|XXX)\b/, what: "a to-do marker" },
-  { pattern: /\b(your (company|business) name|company name here|insert (text|image) here)\b/i, what: "template wording" },
-];
+  { pattern: /(?<![!\]])\[(add|insert|your|todo|tbd|placeholder|enter|replace)\b[^\]]{0,60}\](?![(:[])/i, kind: "a bracketed placeholder" },
+  { pattern: /\b(TODO|TBD|FIXME|XXX)\b/, kind: "a to-do marker" },
+  { pattern: /\b(your (company|business) name|company name here|insert (text|image) here)\b/i, kind: "template wording" },
+] as const;
+
+// i18n: Search & AI, the label of a measurement under a finding about a title or description that is too long: how wide it would be in a search result on a computer.
+const ESTIMATED_WIDTH = message({ id: "cfm64skw", defaultMessage: "Estimated width in a desktop result" });
+// i18n: Search & AI, how a title's width in search results was estimated (20 px, 600 px: pixels; Arial is a font).
+export const TITLE_WIDTH_REASONING = message({ id: "imz08uo4", defaultMessage: "Measured at 20 px Arial against a 600 px line, a common observation of desktop results. Google publishes no limit: it cuts titles to fit the screen." });
+// i18n: Search & AI, the name of a page's title field when the site's model doesn't name it.
+const TITLE_FIELD = message({ id: "yu6ji9g3", defaultMessage: "Title" });
+// i18n: Search & AI, the name of a page's description field (the text search results show) when the site's model doesn't name it.
+const DESCRIPTION_FIELD = message({ id: "zkdx3cui", defaultMessage: "Description" });
+
+// i18n: Search & AI, a button that takes the repeated site name out of a page's title. Keep it short.
+export const REMOVE_REPEATED_NAME = message({ id: "ifx5f12a", defaultMessage: "Remove the repeated name" });
+// i18n: Search & AI, one line of what a fix will change, in its confirmation. {field} is the field's name, such as Title; {value} is its new value.
+export const SET_FIELD = message({ id: "b30pl3re", defaultMessage: "Set {field} to “{value}”" });
+// i18n: Search & AI, under the finding that a title is likely cut short in results. {shown} is the title as it would likely show, cut short with “…”.
+export const LIKELY_SHOWN = message({ id: "vtn3nvw7", defaultMessage: "Would likely show as “{shown}”." });
+// i18n: Search & AI, Site checks: the title of the finding that the home page asks search engines not to show it.
+export const HOME_KEPT_OUT = message({ id: "o0htpsou", defaultMessage: "The home page is kept out of search" });
+// i18n: Search & AI, Site checks: the title of the finding that a page the site's menu or footer links to asks search engines not to show it.
+export const MENU_PAGE_KEPT_OUT = message({ id: "n4piha0i", defaultMessage: "A page in the menu is kept out of search" });
+
+/** The measure's label, for every finding about a width in results. */
+export function estimatedWidth(): string {
+  return speak(say(ESTIMATED_WIDTH));
+}
 const EXAMPLE_ADDRESS = /\b[\w.+-]+@example\.(com|org|net)\b|https?:\/\/(www\.)?example\.(com|org|net)\b/i;
 const FILE_NAME_ALT = /^(img|image|dsc|pic|photo|screenshot|untitled)?[-_ ]?\d*[\w-]*\.(png|jpe?g|gif|webp|avif|svg)$|^(img|dsc|dscn|pxl|image)[-_]?\d+$/i;
 const REDUNDANT_ALT = /^(an? )?(image|picture|photo|photograph|graphic|icon) of\b/i;
@@ -100,7 +128,12 @@ export function titleChecks(ctx: ContentContext, page: ContentPage): Finding[] {
 
   if (!visible(page)) return out;
   if (!page.title || !page.title.value.trim()) {
-    if (page.titleFieldExists) out.push(finding("title-missing", { ...base(page), field: page.title?.field ?? null, fieldLabel: page.title?.label ?? "Title", write: "title", evidence: { note: "The title field is empty." } }));
+    if (page.titleFieldExists) {
+      // i18n: Search & AI, under the finding that a page has no title.
+      const note = say({ id: "oikf3i4p", defaultMessage: "The title field is empty." });
+
+      out.push(finding("title-missing", { ...base(page), field: page.title?.field ?? null, fieldLabel: page.title ? labelText(page.title.label) : speak(say(TITLE_FIELD)), write: "title", evidence: { note: speak(note) } }));
+    }
     return out;
   }
   const title = collapse(page.title.value);
@@ -109,56 +142,77 @@ export function titleChecks(ctx: ContentContext, page: ContentPage): Finding[] {
 
   if (repeats >= 2 && page.title.field) {
     const fixed = withoutBrand(title, ctx.siteName);
+    // i18n: Search & AI, under the finding that the site's name appears twice in a page's title. {name} is the site's name; {count} how many times it appears (2 or more).
+    const note = say({ id: "tg4do93x", defaultMessage: "{count, plural, other {“{name}” appears # times.}}" }, { name: ctx.siteName, count: repeats });
+    const label = say(REMOVE_REPEATED_NAME);
+    const summary = fixed ? say(SET_FIELD, { field: labelText(page.title.label), value: fixed }) : null;
 
     out.push(
       finding("title-brand-repeated", {
         ...base(page),
         field: page.title.field,
-        fieldLabel: page.title.label,
-        evidence: { value: title, note: `“${ctx.siteName}” appears ${repeats} times.` },
-        ...(fixed ? { fix: { label: "Remove the repeated name", before: title, after: fixed, edits: [{ path: page.path, ops: [{ op: "set", path: page.title.field, value: fixed }], summary: `Set ${page.title.label} to “${fixed}”` }] } } : {}),
+        fieldLabel: labelText(page.title.label),
+        evidence: { value: title, note: speak(note) },
+        ...(fixed && summary ? { fix: { label: speak(label), before: title, after: fixed, edits: [{ path: page.path, ops: [{ op: "set", path: page.title.field, value: fixed }], summary: speak(summary) }] } } : {}),
       })
     );
   }
   const width = textWidth(title, DISPLAY.title.fontPx);
 
   if (width > DISPLAY.title.limit) {
+    // i18n: Search & AI, how a title's width in search results was estimated, for a title as written in the content. 20 px and 600 px are sizes in pixels; Arial is a font.
+    const reasoning = say({ id: "b2h2031w", defaultMessage: "{measured} This is the title as written; the site may add its name to it." }, { measured: say(TITLE_WIDTH_REASONING) });
+    const note = say(LIKELY_SHOWN, { shown: fitWidth(title, DISPLAY.title.fontPx, DISPLAY.title.limit).shown });
+
     out.push(
       finding("title-long", {
         ...base(page),
         field: page.title.field,
-        fieldLabel: page.title.label,
+        fieldLabel: labelText(page.title.label),
         write: "title",
         evidence: {
           value: title,
-          measure: { label: "Estimated width in a desktop result", value: width, limit: DISPLAY.title.limit, unit: "px", reasoning: `${DISPLAY.title.reasoning} This is the title as written; the site may add its name to it.` },
-          note: `Would likely show as “${fitWidth(title, DISPLAY.title.fontPx, DISPLAY.title.limit).shown}”.`,
+          measure: { label: estimatedWidth(), value: width, limit: DISPLAY.title.limit, unit: "px", reasoning: speak(reasoning) },
+          note: speak(note),
         },
       })
     );
   }
-  if (words(title).length <= 1 && title.length <= 3) out.push(finding("title-short", { ...base(page), field: page.title.field, fieldLabel: page.title.label, write: "title", evidence: { value: title } }));
+  if (words(title).length <= 1 && title.length <= 3) out.push(finding("title-short", { ...base(page), field: page.title.field, fieldLabel: labelText(page.title.label), write: "title", evidence: { value: title } }));
   return out;
 }
 
 export function descriptionChecks(page: ContentPage): Finding[] {
   if (!visible(page) || !page.descriptionField) return [];
   const value = collapse(page.description?.value ?? "");
-  const label = page.description?.label ?? "Description";
+  const label = page.description ? labelText(page.description.label) : speak(say(DESCRIPTION_FIELD));
 
-  if (!value) return [finding("description-missing", { ...base(page), field: page.descriptionField, fieldLabel: label, write: "description", evidence: { note: "The description field is empty, so results show text Google picks from the page." } })];
+  if (!value) {
+    // i18n: Search & AI, under the finding that a page has no description.
+    const note = say({ id: "ijpmu1lx", defaultMessage: "The description field is empty, so results show text Google picks from the page." });
+
+    return [finding("description-missing", { ...base(page), field: page.descriptionField, fieldLabel: label, write: "description", evidence: { note: speak(note) } })];
+  }
   const width = textWidth(value, DISPLAY.description.fontPx);
 
   if (value.length < 50) {
-    return [finding("description-short", { ...base(page), field: page.descriptionField, fieldLabel: label, write: "description", evidence: { value, measure: { label: "Length", value: value.length, limit: 50, unit: "characters", reasoning: "Fewer than 50 characters rarely says enough to choose a result by. Google gives no minimum; it asks for descriptions that aren't too short." } } })];
+    // i18n: Search & AI, the label of a measurement under the finding that a page's description is very short: its length in characters.
+    const length = say({ id: "b6vl6plm", defaultMessage: "Length" });
+    // i18n: Search & AI, why a description under 50 characters is flagged.
+    const reasoning = say({ id: "hi5jrwoi", defaultMessage: "Fewer than 50 characters rarely says enough to choose a result by. Google gives no minimum; it asks for descriptions that aren't too short." });
+
+    return [finding("description-short", { ...base(page), field: page.descriptionField, fieldLabel: label, write: "description", evidence: { value, measure: { label: speak(length), value: value.length, limit: 50, unit: "characters", reasoning: speak(reasoning) } } })];
   }
   if (width > DISPLAY.description.limit * 1.5) {
+    // i18n: Search & AI, how a description's width in search results was estimated, and when it is flagged. 14 px and 600 px are sizes in pixels; Arial is a font.
+    const reasoning = say({ id: "kacnkgko", defaultMessage: "Measured at 14 px Arial against two 600 px lines, about what desktop results show. Google publishes no limit and often writes its own snippet from the page. Flagged only past one and a half times that." });
+
     return [
       finding("description-long", {
         ...base(page),
         field: page.descriptionField,
         fieldLabel: label,
-        evidence: { value: cut(value, 400), measure: { label: "Estimated width in a desktop result", value: width, limit: DISPLAY.description.limit, unit: "px", reasoning: `${DISPLAY.description.reasoning} Flagged only past one and a half times that.` } },
+        evidence: { value: cut(value, 400), measure: { label: estimatedWidth(), value: width, limit: DISPLAY.description.limit, unit: "px", reasoning: speak(reasoning) } },
       }),
     ];
   }
@@ -188,12 +242,12 @@ export function duplicateChecks(ctx: ContentContext): Finding[] {
 
   for (const list of duplicates(pages, (page) => page.title?.value ?? null).values()) {
     for (const page of list) {
-      out.push(finding("title-duplicate", { ...base(page), field: page.title?.field ?? null, fieldLabel: page.title?.label ?? "Title", write: "title", evidence: { value: page.title!.value, pages: list.filter((other) => other !== page).map(ref) } }));
+      out.push(finding("title-duplicate", { ...base(page), field: page.title?.field ?? null, fieldLabel: page.title ? labelText(page.title.label) : speak(say(TITLE_FIELD)), write: "title", evidence: { value: page.title!.value, pages: list.filter((other) => other !== page).map(ref) } }));
     }
   }
   for (const list of duplicates(pages, (page) => page.description?.value ?? null).values()) {
     for (const page of list) {
-      out.push(finding("description-duplicate", { ...base(page), field: page.descriptionField, fieldLabel: page.description?.label ?? "Description", write: "description", evidence: { value: cut(page.description!.value, 200), pages: list.filter((other) => other !== page).map(ref) } }));
+      out.push(finding("description-duplicate", { ...base(page), field: page.descriptionField, fieldLabel: page.description ? labelText(page.description.label) : speak(say(DESCRIPTION_FIELD)), write: "description", evidence: { value: cut(page.description!.value, 200), pages: list.filter((other) => other !== page).map(ref) } }));
     }
   }
   return out;
@@ -216,13 +270,19 @@ export function imageChecks(page: ContentPage): Finding[] {
       // Right beside a name or caption that says what it shows, an empty alt is correct (W3C).
       if (image.beside) return;
       // An empty alt field is right for a decorative image, so this asks rather than asserts.
-      out.push(finding("image-alt-missing", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: image.src, note: "Leave it empty only if the image is purely decorative." } }));
+      // i18n: Search & AI, under the finding that an image has no alt text.
+      const note = say({ id: "tt575qf7", defaultMessage: "Leave it empty only if the image is purely decorative." });
+
+      out.push(finding("image-alt-missing", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: image.src, note: speak(note) } }));
       return;
     }
     const file = image.src.split(/[?#]/)[0]!.split("/").pop() ?? "";
 
     if (FILE_NAME_ALT.test(alt) || alt.toLowerCase() === file.toLowerCase() || BARE_ALT.test(alt)) {
-      out.push(finding("image-alt-filename", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt, note: `For ${image.src}.` } }));
+      // i18n: Search & AI, under the finding that an image's alt text is a file name, below that alt text. {image} is the image's address.
+      const note = say({ id: "t0fl3a45", defaultMessage: "For {image}." }, { image: image.src });
+
+      out.push(finding("image-alt-filename", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt, note: speak(note) } }));
     } else if (REDUNDANT_ALT.test(alt)) {
       out.push(finding("image-alt-redundant", { ...base(page), key, field: image.altField, write: "alt", evidence: { value: alt } }));
     }
@@ -239,7 +299,12 @@ export function leadImageFix(page: ContentPage | null): FixProposal | null {
   const lead = page.images.find((image) => !image.inBody && image.field && /^\/(?!\/)/.test(image.src) && !/logo|icon|avatar/i.test(image.field.join(".")));
 
   if (!lead) return null;
-  return { label: "Use the page's own picture", after: lead.src, edits: [{ path: page.path, ops: [{ op: "set", path: page.shareImageField, value: lead.src }], summary: `Set the share picture to ${lead.src}` }] };
+  // i18n: Search & AI, a button that makes a page's first picture its share picture (the picture shown when the page is shared). Keep it short.
+  const label = say({ id: "mzfflh7d", defaultMessage: "Use the page's own picture" });
+  // i18n: Search & AI, one line of what a fix will change, in its confirmation. {image} is the picture's address on the site.
+  const summary = say({ id: "bv8qsxgw", defaultMessage: "Set the share picture to {image}" }, { image: lead.src });
+
+  return { label: speak(label), after: lead.src, edits: [{ path: page.path, ops: [{ op: "set", path: page.shareImageField, value: lead.src }], summary: speak(summary) }] };
 }
 
 /** Links: broken ones (the engine's own check), and the text links say. */
@@ -261,15 +326,22 @@ export function linkChecks(ctx: ContentContext, page: ContentPage): Finding[] {
         return relinkEdit(page, link, `${moved}${suffix}`);
       });
 
-      if (ops.every((op): op is EditOp => op !== null)) edits.push({ path: page.path, ops: dedupeOps(ops), summary: `Point the link at ${moved}` });
+      // i18n: Search & AI, one line of what a fix will change, in its confirmation. {address} is the linked page's new address on the site.
+      const summary = say({ id: "uytha3gq", defaultMessage: "Point the link at {address}" }, { address: moved });
+
+      if (ops.every((op): op is EditOp => op !== null)) edits.push({ path: page.path, ops: dedupeOps(ops), summary: speak(summary) });
     }
+    const movedNote = moved ? /* i18n: Search & AI, under the finding about a link to a page that doesn't exist, when the page has moved. {address} is its new address on the site. */ say({ id: "nfxdpw56", defaultMessage: "That page now lives at {address}." }, { address: moved }) : null;
+    // i18n: Search & AI, a button that points a link at the new address of the page it linked to. Keep it short.
+    const label = say({ id: "p9plih6b", defaultMessage: "Point it at the new address" });
+
     out.push(
       finding("link-broken", {
         ...base(page),
         key: `${issue.field?.join(".") ?? "body"}:${target}`,
         field: issue.field ?? null,
-        evidence: { value: target, note: moved ? `That page now lives at ${moved}.` : issue.message },
-        ...(edits.length ? { fix: { label: "Point it at the new address", before: target, after: moved!, edits } } : {}),
+        evidence: { value: target, note: movedNote ? speak(movedNote) : issue.message },
+        ...(edits.length ? { fix: { label: speak(label), before: target, after: moved!, edits } } : {}),
       })
     );
   }
@@ -277,7 +349,10 @@ export function linkChecks(ctx: ContentContext, page: ContentPage): Finding[] {
     const text = link.text.toLowerCase().replace(/[.…!?:→›»\s]+$/g, "").trim();
 
     if (!VAGUE_LINK_TEXT.has(text)) return;
-    out.push(finding("link-text-vague", { ...base(page), key: `${link.field?.join(".") ?? "body"}:${index}`, field: link.field, evidence: { value: link.text, note: `Links to ${link.href}.` } }));
+    // i18n: Search & AI, under the finding that a link's text doesn't say where it goes, below that text. {address} is where the link goes.
+    const note = say({ id: "pwc6ic4z", defaultMessage: "Links to {address}." }, { address: link.href });
+
+    out.push(finding("link-text-vague", { ...base(page), key: `${link.field?.join(".") ?? "body"}:${index}`, field: link.field, evidence: { value: link.text, note: speak(note) } }));
   });
   return out;
 }
@@ -363,22 +438,31 @@ export function slashChecks(ctx: ContentContext): Finding[] {
           if (op) byPage.set(page.path, dedupeOps([...(byPage.get(page.path) ?? []), op]));
         }
       }
-      for (const [path, ops] of byPage) edits.push({ path, ops, summary: `Link to ${preferred} the same way everywhere` });
+      // i18n: Search & AI, one line of what a fix will change, in its confirmation. {address} is the page's own address, written with or without a slash at the end.
+      const summary = say({ id: "rfivg2wo", defaultMessage: "Link to {address} the same way everywhere" }, { address: preferred });
+
+      for (const [path, ops] of byPage) edits.push({ path, ops, summary: speak(summary) });
     }
     const target = ctx.pages.find((page) => page.url && pathKey(page.url) === key);
+    const note = preferred
+      ? /* i18n: Search & AI, under the finding that a page is linked with and without a trailing slash. {address} is the page's own address. */ say({ id: "jw1uen1z", defaultMessage: "The page's own address is {address}." }, { address: preferred })
+      : /* i18n: Search & AI, under the finding that a page is linked with and without a trailing slash. */ say({ id: "mgdg4wz3", defaultMessage: "The page's own address isn't known, so the app can't choose one." });
 
     out.push(
       finding("link-slash-mixed", {
         scope: "site",
         key,
         ...(target ? { url: target.url, pageTitle: target.title?.value } : { url: key }),
-        evidence: { values: used, note: preferred ? `The page's own address is ${preferred}.` : "The page's own address isn't known, so the app can't choose one." },
-        ...(edits.length ? { fix: { label: `Use ${preferred} everywhere`, after: preferred, edits } } : {}),
+        evidence: { values: used, note: speak(note) },
+        ...(edits.length && preferred ? { fix: { label: speak(say(USE_EVERYWHERE, { address: preferred })), after: preferred, edits } } : {}),
       })
     );
   }
   return out;
 }
+
+// i18n: Search & AI, a button that makes every link to a page use the same form of its address. {address} is that address, such as /about/. Keep it short.
+const USE_EVERYWHERE = message({ id: "nlv2isau", defaultMessage: "Use {address} everywhere" });
 
 export function noindexChecks(ctx: ContentContext, page: ContentPage, navTargets: Set<string>): Finding[] {
   if (!page.isPage || page.draft || !page.noindex.value || !page.url) return [];
@@ -389,9 +473,17 @@ export function noindexChecks(ctx: ContentContext, page: ContentPage, navTargets
   const field = page.noindex.field;
   const raw = field ? page.strings.find((entry) => entry.field?.join(".") === field.join("."))?.value : undefined;
   // A boolean switch can simply be turned off; a "robots" text field is the person's to rewrite.
-  const fix = field && raw === undefined ? { label: "Let search engines show it", edits: [{ path: page.path, ops: [{ op: "set" as const, path: field, value: false as JsonValue }], summary: "Turn off “keep out of search”" }] } : null;
+  // i18n: Search & AI, a button that turns off a page's “keep out of search” switch. Keep it short.
+  const label = say({ id: "ig81n6ix", defaultMessage: "Let search engines show it" });
+  // i18n: Search & AI, one line of what a fix will change, in its confirmation. “Keep out of search” is the name of a page's switch.
+  const summary = say({ id: "ls9qhasn", defaultMessage: "Turn off “keep out of search”" });
+  const fix = field && raw === undefined ? { label: speak(label), edits: [{ path: page.path, ops: [{ op: "set" as const, path: field, value: false as JsonValue }], summary: speak(summary) }] } : null;
+  const title = say(home ? HOME_KEPT_OUT : MENU_PAGE_KEPT_OUT);
+  const note = home
+    ? /* i18n: Search & AI, under the finding that the home page is kept out of search. */ say({ id: "dav0gx5s", defaultMessage: "This is the site's home page." })
+    : /* i18n: Search & AI, under the finding that a page in the menu is kept out of search. */ say({ id: "fqro44rt", defaultMessage: "The site's menu or footer links to it." });
 
-  return [finding("noindex-important", { ...base(page), field, severity: home ? "must" : "should", title: home ? "The home page is kept out of search" : "A page in the menu is kept out of search", evidence: { note: home ? "This is the site's home page." : "The site's menu or footer links to it." }, fix })];
+  return [finding("noindex-important", { ...base(page), field, severity: home ? "must" : "should", title: speak(title), evidence: { note: speak(note) }, fix })];
 }
 
 export function placeholderChecks(page: ContentPage): Finding[] {
@@ -403,14 +495,16 @@ export function placeholderChecks(page: ContentPage): Finding[] {
     // Code samples quote placeholders on purpose ("TODO", "[your key]").
     const value = raw.replace(/^(```|~~~)[\s\S]*?^\1/gm, " ").replace(/`[^`\n]*`/g, " ").replace(/<(code|pre)\b[\s\S]*?<\/\1>/gi, " ");
 
-    for (const { pattern, what } of PLACEHOLDER) {
+    for (const { pattern, kind } of PLACEHOLDER) {
       const match = pattern.exec(value);
 
-      if (!match || seen.has(`${where}:${what}`)) continue;
-      seen.add(`${where}:${what}`);
+      if (!match || seen.has(`${where}:${kind}`)) continue;
+      seen.add(`${where}:${kind}`);
       const at = match.index;
+      // i18n: Search & AI, under the finding that placeholder text was left in a page. {text} is the text found, such as “Lorem ipsum” or “TODO”.
+      const note = say({ id: "mbqk0n16", defaultMessage: "{kind, select, lorem {Contains lorem ipsum: “{text}”.} bracketed {Contains a bracketed placeholder: “{text}”.} todo {Contains a to-do marker: “{text}”.} other {Contains template wording: “{text}”.}}" }, { kind: PLACEHOLDER_CODE[kind], text: match[0] });
 
-      out.push(finding("placeholder-text", { ...base(page), key: `${where}:${what}`, field, evidence: { value: cut(value.slice(Math.max(0, at - 40), at + 80), 140), note: `Contains ${what}: “${match[0]}”.` } }));
+      out.push(finding("placeholder-text", { ...base(page), key: `${where}:${kind}`, field, evidence: { value: cut(value.slice(Math.max(0, at - 40), at + 80), 140), note: speak(note) } }));
     }
   }
   return out;
@@ -440,7 +534,8 @@ export function exampleAddressChecks(pages: ContentPage[]): Finding[] {
       evidence: {
         values: [...new Set(found.map((item) => item.value))].slice(0, 12),
         pages: pagesWith.slice(0, 20).map(ref),
-        note: `${found.length} example address${found.length === 1 ? "" : "es"} in ${pagesWith.length} ${pagesWith.length === 1 ? "file" : "files"}.`,
+        // i18n: Search & AI, under the finding that example addresses (example.com) were left in the site. {count} is how many addresses, {files} in how many files.
+        note: speak(say({ id: "tzb06w0u", defaultMessage: "{count, plural, one {# example address} other {# example addresses}} in {files, plural, one {# file} other {# files}}." }, { count: found.length, files: pagesWith.length })),
       },
     }),
   ];
@@ -455,7 +550,13 @@ export function headingContentChecks(page: ContentPage): Finding[] {
     const count = words(heading.text).length;
 
     if (count === 0 || count > 25) {
-      out.push(finding("heading-decoration", { ...base(page), key: String(index), evidence: { value: heading.text || "(empty)", note: count === 0 ? "A heading with no words in it." : `A heading of ${count} words reads as a paragraph.` } }));
+      const note = count === 0
+        ? /* i18n: Search & AI, under the finding that a heading isn't a heading. */ say({ id: "e6sn0r4b", defaultMessage: "A heading with no words in it." })
+        : /* i18n: Search & AI, under the finding that a heading isn't a heading. {count} is how many words it has (more than 25). */ say({ id: "paz8xese", defaultMessage: "{count, plural, other {A heading of # words reads as a paragraph.}}" }, { count });
+      // i18n: Search & AI, what an empty heading says, shown where its text would be.
+      const empty = say({ id: "mh4cqc2m", defaultMessage: "(empty)" });
+
+      out.push(finding("heading-decoration", { ...base(page), key: String(index), evidence: { value: heading.text || speak(empty), note: speak(note) } }));
     }
   });
   const bodyHeadings = page.headings.filter((heading) => heading.inBody && heading.level >= 2).length;
@@ -463,7 +564,12 @@ export function headingContentChecks(page: ContentPage): Finding[] {
   const count = bodyWords ? words(bodyWords).length : 0;
 
   if (count > 700 && bodyHeadings === 0) {
-    out.push(finding("long-no-subheads", { ...base(page), evidence: { measure: { label: "Words in the main text", value: count, limit: 700, unit: "words", reasoning: "Flagged above 700 words with no subheading at all. Google sets no length; this is about being able to scan the page." } } }));
+    // i18n: Search & AI, the label of a measurement under the finding that a long page has no subheadings: how many words its main text has.
+    const label = say({ id: "b6u75z01", defaultMessage: "Words in the main text" });
+    // i18n: Search & AI, why a long page with no subheadings is flagged.
+    const reasoning = say({ id: "bykj6qle", defaultMessage: "Flagged above 700 words with no subheading at all. Google sets no length; this is about being able to scan the page." });
+
+    out.push(finding("long-no-subheads", { ...base(page), evidence: { measure: { label: speak(label), value: count, limit: 700, unit: "words", reasoning: speak(reasoning) } } }));
   }
   return out;
 }
@@ -494,7 +600,12 @@ export function qualityChecks(ctx: ContentContext, listingKeys: Set<string>, ren
 
     if (sent !== undefined && sent >= 60) continue;
     if (page.words < 60) {
-      out.push(finding("thin-page", { ...base(page), evidence: { measure: { label: "Words of text in the content", value: page.words, limit: 60, unit: "words", reasoning: "Counted from the page's own fields and main text. Google has no word-count target; under 60 words there is little to read or quote." } } }));
+      // i18n: Search & AI, the label of a measurement under the finding that a page has very little text: how many words its content has.
+      const label = say({ id: "gt611opj", defaultMessage: "Words of text in the content" });
+      // i18n: Search & AI, how a page's words were counted, and why under 60 is flagged.
+      const reasoning = say({ id: "wn8a3hlp", defaultMessage: "Counted from the page's own fields and main text. Google has no word-count target; under 60 words there is little to read or quote." });
+
+      out.push(finding("thin-page", { ...base(page), evidence: { measure: { label: speak(label), value: page.words, limit: 60, unit: "words", reasoning: speak(reasoning) } } }));
     }
   }
   const docs = pages.filter((page) => page.words >= 150).map((page) => ({ id: page.path, shingles: shinglesOf(page) }));
@@ -503,7 +614,12 @@ export function qualityChecks(ctx: ContentContext, listingKeys: Set<string>, ren
     const a = pages.find((page) => page.path === pair.a)!;
     const b = pages.find((page) => page.path === pair.b)!;
 
-    out.push(finding("near-duplicate", { ...base(a), key: b.path, evidence: { pages: [ref(b)], measure: { label: "Shared five-word phrases", value: Math.round(pair.similarity * 100), limit: 80, unit: "words", reasoning: "Jaccard similarity of five-word shingles, in percent. Flagged at 80% or more, for pages of 150 words or more." } } }));
+    // i18n: Search & AI, the label of a measurement under the finding that two pages are nearly the same: how many runs of five words they share, in percent.
+    const label = say({ id: "ui8dsnr4", defaultMessage: "Shared five-word phrases" });
+    // i18n: Search & AI, how two pages' likeness was measured. Jaccard similarity and shingles are technical terms (runs of five words).
+    const reasoning = say({ id: "evoobylq", defaultMessage: "Jaccard similarity of five-word shingles, in percent. Flagged at 80% or more, for pages of 150 words or more." });
+
+    out.push(finding("near-duplicate", { ...base(a), key: b.path, evidence: { pages: [ref(b)], measure: { label: speak(label), value: Math.round(pair.similarity * 100), limit: 80, unit: "words", reasoning: speak(reasoning) } } }));
   }
   return out;
 }
@@ -518,7 +634,10 @@ export function aiContentChecks(ctx: ContentContext, page: ContentPage): Finding
     const mentioned = name.length ? name.some((word) => opening.includes(word)) : opening.includes(ctx.siteName.toLowerCase());
 
     if (!mentioned) {
-      out.push(finding("ai-intro-unclear", { ...base(page), write: "intro", evidence: { value: cut(page.text, 220), note: `“${ctx.siteName}” doesn't appear in the first 150 words of the page's text.` } }));
+      // i18n: Search & AI, under the finding that the home page's first screen doesn't say who this is. {name} is the site's name.
+      const note = say({ id: "ciglte5a", defaultMessage: "“{name}” doesn't appear in the first 150 words of the page's text." }, { name: ctx.siteName });
+
+      out.push(finding("ai-intro-unclear", { ...base(page), write: "intro", evidence: { value: cut(page.text, 220), note: speak(note) } }));
     }
   }
   const text = page.text;
@@ -528,7 +647,10 @@ export function aiContentChecks(ctx: ContentContext, page: ContentPage): Finding
     const file = image.src.split(/[?#]/)[0]!.split("/").pop() ?? "";
 
     if (!(FACT_FILE.test(file) || FACT_ALT.test(image.alt ?? "")) || hasFacts) return;
-    out.push(finding("facts-in-images", { ...base(page), key: image.src, field: image.field, evidence: { value: image.src, note: "The picture's name or description suggests prices or times, and the page's text has none." } }));
+    // i18n: Search & AI, under the finding that facts may be only in a picture, below the picture's address.
+    const note = say({ id: "zuzbahbv", defaultMessage: "The picture's name or description suggests prices or times, and the page's text has none." });
+
+    out.push(finding("facts-in-images", { ...base(page), key: image.src, field: image.field, evidence: { value: image.src, note: speak(note) } }));
   });
   return out;
 }
@@ -539,8 +661,22 @@ export function bylineChecks(ctx: ContentContext, page: ContentPage): Finding[] 
   if (!visible(page) || !collection) return [];
   const out: Finding[] = [];
 
-  if (collection.dateField && !page.date.value) out.push(finding("byline-missing", { ...base(page), key: "date", field: page.date.field, title: "No date", evidence: { note: `Other ${collection.label.toLowerCase()} carry a date.` } }));
-  if (page.author.field && !page.author.value) out.push(finding("byline-missing", { ...base(page), key: "author", field: page.author.field, title: "No author", evidence: { note: "This kind of page has an author field, and it's empty." } }));
+  if (collection.dateField && !page.date.value) {
+    // i18n: Search & AI, Site checks: the title of the finding that a post or page has no date.
+    const title = say({ id: "o6846avz", defaultMessage: "No date" });
+    // i18n: Search & AI, under the finding that a post or page has no date. {collection} is the site's own name for that kind of page, in lower case, such as “posts” or “events”.
+    const note = say({ id: "v31bjjec", defaultMessage: "Other {collection} carry a date." }, { collection: collection.label.toLowerCase() });
+
+    out.push(finding("byline-missing", { ...base(page), key: "date", field: page.date.field, title: speak(title), evidence: { note: speak(note) } }));
+  }
+  if (page.author.field && !page.author.value) {
+    // i18n: Search & AI, Site checks: the title of the finding that a post or page has no author.
+    const title = say({ id: "qvtyouvq", defaultMessage: "No author" });
+    // i18n: Search & AI, under the finding that a post or page has no author.
+    const note = say({ id: "kd8wrxuy", defaultMessage: "This kind of page has an author field, and it's empty." });
+
+    out.push(finding("byline-missing", { ...base(page), key: "author", field: page.author.field, title: speak(title), evidence: { note: speak(note) } }));
+  }
   return out;
 }
 
@@ -552,7 +688,10 @@ export function upcomingChecks(ctx: ContentContext, page: ContentPage): Finding[
   const when = Date.parse(page.date.value);
 
   if (Number.isNaN(when) || when >= ctx.now.getTime() - 24 * 3600_000) return [];
-  return [finding("date-past-upcoming", { ...base(page), field: page.date.field, evidence: { value: page.date.value, note: `It's in “${collection.label}”, and that date has passed.` } })];
+  // i18n: Search & AI, under the finding that a page presents a date that has passed as upcoming. {collection} is the site's own name for that kind of page, such as Events.
+  const note = say({ id: "a5kfc1ua", defaultMessage: "It's in “{collection}”, and that date has passed." }, { collection: collection.label });
+
+  return [finding("date-past-upcoming", { ...base(page), field: page.date.field, evidence: { value: page.date.value, note: speak(note) } })];
 }
 
 /** Section headings carry no level in content, so they don't count as subheadings here. */
