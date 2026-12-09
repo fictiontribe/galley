@@ -52,20 +52,25 @@ function skuPrices(skus: Record<string, string> | null | undefined): Array<reado
     .filter(([, value]) => Number.isFinite(value));
 }
 
-/** pricing_skus → numbers the app says itself, when the SKU names say they are per second ("per-video-second", "per-video-second-1080p"). */
+/**
+ * pricing_skus → numbers the app says itself, when the SKU names say what they are per: per second ("per-video-second",
+ * "per-video-second-1080p"), else per video when the first SKU, the one the price line shows, says so ("per-video").
+ */
 export function videoListPrice(skus: Record<string, string> | null | undefined): ModelListPrice | undefined {
-  const values = skuPrices(skus)
-    .filter(([sku]) => /second/.test(sku))
-    .map(([, value]) => value);
+  const prices = skuPrices(skus);
+  const values = prices.filter(([sku]) => /second/.test(sku)).map(([, value]) => value);
 
-  return values.length ? { low: Math.min(...values), high: Math.max(...values), per: "second" } : undefined;
+  if (values.length) return { low: Math.min(...values), high: Math.max(...values), per: "second" };
+  const [first] = prices;
+
+  return first && /per\s+(video|clip|generation)\b/i.test(first[0].replace(/[-_]/g, " ")) ? { low: first[1], high: first[1], per: "video" } : undefined;
 }
 
 /** pricing_skus → words. Per second when the SKU names say so; others are shown as named. */
 export function videoPrice(skus: Record<string, string> | null | undefined): string | undefined {
   const perSecond = videoListPrice(skus);
 
-  if (perSecond) return perSecond.low === perSecond.high ? `${money(perSecond.low)} per second` : `${money(perSecond.low)}–${money(perSecond.high)} per second`;
+  if (perSecond?.per === "second") return perSecond.low === perSecond.high ? `${money(perSecond.low)} per second` : `${money(perSecond.low)}–${money(perSecond.high)} per second`;
   const [first] = skuPrices(skus);
 
   return first ? `${money(first[1])} (${first[0].replace(/[-_]/g, " ")})` : undefined;
