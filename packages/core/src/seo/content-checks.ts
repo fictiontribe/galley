@@ -629,8 +629,9 @@ export function aiContentChecks(ctx: ContentContext, page: ContentPage): Finding
   if (!visible(page)) return out;
   if (page.url === "/" && ctx.siteName.trim()) {
     const opening = words(page.text).slice(0, 150).join(" ");
-    const name = words(ctx.siteName).filter((word) => word.length >= 4);
-    const mentioned = name.length ? name.some((word) => opening.includes(word)) : opening.includes(ctx.siteName.toLowerCase());
+    const nameWords = words(ctx.siteName);
+    const name = nameWords.filter((word) => word.length >= 4);
+    const mentioned = name.length ? name.some((word) => opening.includes(word)) : opening.includes(nameWords.join(" "));
 
     if (!mentioned) {
       // i18n: Search & AI, under the finding that the home page's first screen doesn't say who this is. {name} is the site's name.
