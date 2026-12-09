@@ -861,8 +861,8 @@
     ]
   },
   "b0kdg9oa": {
-    "message": "{setting}: {count, plural, =1 {“{keys}” is not a setting {product} knows.} other {“{keys}” are not settings {product} knows.}}",
-    "description": "A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {keys} are the names it doesn't know, as written in the file and joined by ”, “. {product} is the editor's name.",
+    "message": "{setting}: {count, plural, =1 {{key} is not a setting {product} knows.} other {{keys} are not settings {product} knows.}}",
+    "description": "A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {key} is the one name it doesn't know (=1); {keys} the names it doesn't know (other), already a list, each in quotation marks. {product} is the editor's name.",
     "files": [
       "src/content/config/schema.ts"
     ]

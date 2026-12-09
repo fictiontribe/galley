@@ -129,7 +129,7 @@ export interface MessageValues {
   "az60x93c": { first: string; checked: number };
   "azf94rji": { collections: MessageValue };
   "b06xsful": {};
-  "b0kdg9oa": { setting: MessageValue; count: number; keys: MessageValue; product: MessageValue };
+  "b0kdg9oa": { setting: MessageValue; count: number; key: MessageValue; product: MessageValue; keys: MessageValue };
   "b0qjqw4k": {};
   "b0yzhjuk": {};
   "b16wa1jf": {};
