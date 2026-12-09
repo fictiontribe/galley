@@ -63,6 +63,9 @@ const DOING = {
   removeList: say({ id: "j2uqt7i3", defaultMessage: "remove the redirect list" }),
 } satisfies Record<string, Said>;
 
+// i18n: Progress of setting the redirects on Cloudflare (Bulk Redirects): the first step, before the plan is checked.
+export const CHECKING_CLOUDFLARE = say({ id: "ebarhecx", defaultMessage: "Checking Cloudflare…" });
+
 export const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 const PHASE = "http_request_redirect";
 const MARKER = `Managed by ${PRODUCT.name}`;
@@ -379,7 +382,7 @@ async function waitFor(api: CloudflareApi, account: string, operation: string, o
 
 /** Makes Cloudflare match the plan. Re-plans first and refuses when anything moved since `planId`. */
 export async function applyCloudflare(api: CloudflareApi, target: CloudflareTarget, list: Redirect[], planId: string, onProgress: (progress: ApplyProgress) => void): Promise<CloudflareRecord> {
-  onProgress({ detail: speak(say({ id: "ebarhecx", defaultMessage: "Checking Cloudflare…" })), progress: 0.05 });
+  onProgress({ detail: speak(CHECKING_CLOUDFLARE), progress: 0.05 });
   const { plan, desired, remote } = await planCloudflare(api, target, list);
 
   if (plan.id !== planId) throw new GalleyError("conflict", say({ id: "apqu4b1k", defaultMessage: "Something changed since the plan was made — the list here, or the redirects on Cloudflare. Look at the new plan and apply again. Nothing was changed." }));

@@ -28,7 +28,7 @@ import type { EventBus, GalleyConfig, Job, SettingsService, SiteModel, SiteRegis
 import { hashContent } from "../workspace/files";
 import { writeRefusal } from "../workspace/policy";
 import { checkRedirects, hostUsage } from "./check";
-import { applyCloudflare, checkCloudflare, CLOUDFLARE_API, hostnameProblem, itemsHash, missingPermissionError, planCloudflare, probeCloudflare, removeCloudflare, desiredItems, type CloudflareApi, type CloudflareTarget } from "./cloudflare";
+import { applyCloudflare, CHECKING_CLOUDFLARE, checkCloudflare, CLOUDFLARE_API, hostnameProblem, itemsHash, missingPermissionError, planCloudflare, probeCloudflare, removeCloudflare, desiredItems, type CloudflareApi, type CloudflareTarget } from "./cloudflare";
 import { planDerived, safeToWrite, vercelHash, type DerivedPlan } from "./derived";
 import { readList, serializeList, type ReadList } from "./file";
 import { exportInfo, renderExport } from "./generate";
@@ -44,6 +44,7 @@ import { reviewImport } from "./review";
 import { siteRoutes, type SiteRoutes } from "./routes";
 import { readState, updateState } from "./state";
 import { traceAddress } from "./trace";
+import { listed } from "./words";
 import { mayBeShown } from "../workspace/policy";
 import type {
   CloudflareCheck,
@@ -635,12 +636,16 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
         .then((settings) => settings.author?.name?.trim() || undefined)
         .catch(() => undefined);
 
-      handle.update({ siteId: site.id, detail: "Checking Cloudflare…", progress: 0 });
+      handle.update({ siteId: site.id, detail: speak(CHECKING_CLOUDFLARE), progress: 0 });
       lastJob.set(site.id, handle.id);
       void applyCloudflare(context.api, context.target, context.list, input.planId, (progress) => handle.update({ detail: progress.detail, ...(progress.progress !== undefined ? { progress: progress.progress } : {}) }))
         .then(async (record) => {
           await updateState(options.home, site.id, (state) => ({ ...state, cloudflare: { ...record, ...(who ? { who } : {}) } }));
-          handle.finish("done", { progress: 1, detail: `Cloudflare now has ${record.items.toLocaleString("en-US")} ${record.items === 1 ? "redirect" : "redirects"} for ${record.hostnames.join(", ")}.` });
+          handle.finish("done", {
+            progress: 1,
+            // i18n: The end of setting the redirects on Cloudflare (Bulk Redirects). {count} is how many redirects Cloudflare now has; {hostnames} the site's domains, a list (www.example.com, example.com).
+            detail: speak(say({ id: "npa32exd", defaultMessage: "Cloudflare now has {count, plural, one {# redirect} other {# redirects}} for {hostnames}." }, { count: record.items, hostnames: listed(record.hostnames, "comma") })),
+          });
         })
         .catch((error: unknown) => {
           const shaped = error instanceof GalleyError ? error : new GalleyError("internal", say({ id: "jzh0w7dn", defaultMessage: "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again." }), error instanceof Error ? error.message : String(error));
