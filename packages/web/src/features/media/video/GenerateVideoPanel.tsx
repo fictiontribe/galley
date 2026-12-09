@@ -348,12 +348,14 @@ export function GenerateVideoPanel({ siteId, onStarted, onCancel }: GenerateVide
         /> : null}
       {model?.supportsFirstFrame ? <FirstFrame siteId={siteId} value={frame} onChange={setFrame} /> : null}
 
-      {provider ? (
-        <div className="vid-cost" aria-live="polite">
-          <ProofMark kind="reg" />
-          <span>{costLine(model, seconds, provider.label, managed ? creditMillicents : undefined)}</span>
-        </div>
-      ) : null}
+      <div className="vid-cost" aria-live="polite">
+        {provider ? (
+          <>
+            <ProofMark kind="reg" />
+            <span>{costLine(model, seconds, provider.label, managed ? creditMillicents : undefined)}</span>
+          </>
+        ) : null}
+      </div>
       <p className="g-hint vid-generate__limits">
         {intl.formatMessage(
           // i18n: Under the cost line in the video generator. MP4 is a file format; {hours} is how many hours the server keeps a made video.
