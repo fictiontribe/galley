@@ -4,6 +4,7 @@
  * app's request, or English on the command line, where there is none.
  */
 import type { Said } from "@galley/core";
+import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@galley/core/app-language";
 import { currentLanguage, speak } from "@galley/core/messages";
 import type { ImportNoteCode } from "@galley/core/types";
 import type { ItemNote } from "./types";
@@ -13,9 +14,18 @@ export function itemNote(code: ImportNoteCode, said: Said, heading?: Said): Item
   return { code, text: speak(said), ...(heading ? { heading: speak(heading) } : {}) };
 }
 
-/** Names as one list in the language being spoken ("A, B and C", "A or B"). English keeps its lists without a comma before the last. */
-export function listOf(names: readonly string[], type: "conjunction" | "disjunction" = "conjunction"): string {
+/**
+ * Names as one list in the language being spoken. English (and the
+ * pseudo-language) keeps each sentence's own join from before: `every`
+ * joins every pair ("A or B or C", "“A” and “B” and “C”"), `last` only the
+ * last ("A, B and C"). Other languages join through Intl ("A, B et C").
+ */
+export function listOf(names: readonly string[], joiner: "and" | "or", english: "every" | "last"): string {
   const language = currentLanguage();
 
-  return new Intl.ListFormat(language.startsWith("en") ? "en-GB" : language, { type }).format(names);
+  if (language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE) {
+    if (english === "every" || names.length < 2) return names.join(` ${joiner} `);
+    return `${names.slice(0, -1).join(", ")} ${joiner} ${names[names.length - 1]}`;
+  }
+  return new Intl.ListFormat(language, { type: joiner === "or" ? "disjunction" : "conjunction" }).format(names);
 }

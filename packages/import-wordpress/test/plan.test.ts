@@ -4,6 +4,7 @@ import { loadSiteModel } from "@galley/core/content";
 import { setCatalogForTests, withLanguage } from "@galley/core/messages";
 import type { Collection, Field, SiteModel } from "@galley/core/types";
 import { planImport } from "../src/plan";
+import { listOf } from "../src/speech";
 import { readWxr } from "../src/source/wxr";
 import type { WordPressSite } from "../src/types";
 import { FIXTURES, STARTER, WP_AUTHORS } from "./helpers";
@@ -270,5 +271,18 @@ describe("planning against a site with different field names", () => {
     const none = planImport(wp, model([sitePages]));
 
     expect(none.questions[0]!.question).toMatch(/No collection on this site looks like a blog/);
+  });
+});
+
+describe("lists in the import's words", () => {
+  it("join in English as each sentence did before, and through the language's own lists otherwise", () => {
+    const three = model([c("blog", [f("title", "string", true), f("date", "datetime")]), c("news", [f("title", "string", true), f("date", "datetime")]), c("journal", [f("title", "string", true), f("date", "datetime")])]);
+    const asked = planImport(wp, three).questions.find((question) => question.id === "posts-collection")!;
+
+    expect(asked.question).toBe("Posts could go into Blog or News or Journal. Which one should they go into?");
+    expect(listOf(["“Title”", "“Date”", "“Image”"], "and", "every")).toBe("“Title” and “Date” and “Image”");
+    expect(listOf(["Ana", "Sam", "Tomás"], "and", "last")).toBe("Ana, Sam and Tomás");
+    expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog or News or Journal");
+    expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog, News ou Journal");
   });
 });

@@ -361,7 +361,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
 
       const offered = found.length > 1 ? found : all;
       // i18n: A question in the WordPress import's plan. {collections} is two or more collection names joined as a list with “or” (“Blog or News”).
-      const choose = say({ id: "w39blcpp", defaultMessage: "Posts could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "disjunction") });
+      const choose = say({ id: "w39blcpp", defaultMessage: "Posts could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "or", "every") });
       // i18n: A question in the WordPress import's plan. A collection is a kind of content on this site.
       const none = say({ id: "pt38bq1p", defaultMessage: "No collection on this site looks like a blog (one with a date and a body). Which collection should posts go into?" });
 
@@ -393,7 +393,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
     else {
       const offered = found.length > 1 ? found : model.collections.filter((collection) => collection.kind === "entries" && collection.create);
       // i18n: A question in the WordPress import's plan. {collections} is two or more collection names joined as a list with “or” (“Pages or Landing pages”).
-      const choose = say({ id: "azf94rji", defaultMessage: "Pages could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "disjunction") });
+      const choose = say({ id: "azf94rji", defaultMessage: "Pages could go into {collections}. Which one should they go into?" }, { collections: listOf(found.map((c) => c.label), "or", "every") });
       // i18n: A question in the WordPress import's plan. A collection is a kind of content on this site.
       const none = say({ id: "lddammnn", defaultMessage: "No collection on this site looks like a place for pages. Which collection should pages go into?" });
 
@@ -726,7 +726,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as post);
          {collection} is the collection's name; {fields} is the names of the fields it lacks, each in quotes, as a list;
          {count} is how many. --default {key}=… is a command-line option: keep it as written. */
-      skip(say({ id: "jexc2ukc", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill it with. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill them with. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: stillMissing.length, singular: collection.singular, collection: collection.label, fields: listOf(stillMissing.map((name) => `“${name}”`)), key: missing[0]!.key }));
+      skip(say({ id: "jexc2ukc", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill it with. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and WordPress has nothing to fill them with. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: stillMissing.length, singular: collection.singular, collection: collection.label, fields: listOf(stillMissing.map((name) => `“${name}”`), "and", "every"), key: missing[0]!.key }));
       continue;
     }
     // A page whose WordPress content is empty is drawn by the theme (a blog index, a query loop): nothing to bring.
@@ -742,7 +742,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       /* i18n: Why one WordPress item wasn't imported. {singular} is what one entry of the collection is called (such as post);
          {collection} is the collection's name; {fields} is the names of the fields left empty, each in quotes, as a list;
          {count} is how many. --default {key}=… is a command-line option: keep it as written. */
-      skip(say({ id: "klmi2i8g", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and this one has nothing to fill it with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and this one has nothing to fill them with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: empty.length, singular: collection.singular, collection: collection.label, fields: listOf(empty.map((field) => `“${field.label || field.key}”`)), key: empty[0]!.key }));
+      skip(say({ id: "klmi2i8g", defaultMessage: "{count, plural, =1 {Every {singular} in {collection} needs {fields}, and this one has nothing to fill it with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.} other {Every {singular} in {collection} needs {fields}, and this one has nothing to fill them with on WordPress. Give a value for every import (--default {key}=…) or add it by hand afterwards.}}" }, { count: empty.length, singular: collection.singular, collection: collection.label, fields: listOf(empty.map((field) => `“${field.label || field.key}”`), "and", "every"), key: empty[0]!.key }));
       continue;
     }
     // Content: the body, or one prose section.
@@ -785,7 +785,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
       const blocks = conversion.dynamicBlocks;
       /* i18n: A note on one imported page, in the WordPress import's report. {name} is a WordPress block's name; {blocks} is
          two or more block names, each in quotes, as a list; {count} is how many. */
-      const said = say({ id: "mn3fwo2v", defaultMessage: "{count, plural, =1 {WordPress generated a “{name}” block here when the page was shown; it has no content of its own, so its place is marked in the page.} other {WordPress generated # blocks here when the page was shown ({blocks}); they have no content of their own, so their places are marked in the page.}}" }, { count: blocks.length, name: blocks[0]!, blocks: listOf(blocks.map((name) => `“${name}”`)) });
+      const said = say({ id: "mn3fwo2v", defaultMessage: "{count, plural, =1 {WordPress generated a “{name}” block here when the page was shown; it has no content of its own, so its place is marked in the page.} other {WordPress generated # blocks here when the page was shown ({blocks}); they have no content of their own, so their places are marked in the page.}}" }, { count: blocks.length, name: blocks[0]!, blocks: listOf(blocks.map((name) => `“${name}”`), "and", "last") });
 
       notes.push(itemNote("dynamic-blocks", said));
     }
@@ -859,7 +859,7 @@ export function planImport(wp: WordPressSite, model: SiteModel, options: PlanOpt
           { id: "tc3tz3y6", defaultMessage: "{count, plural, =1 {WordPress names {names} as the author, but {field} in {collection} has to be someone already on this site. Who should {collection} entries be credited to?} other {WordPress names {names} as authors, but {field} in {collection} has to be someone already on this site. Who should {collection} entries be credited to?}}" },
           {
             count: names.length,
-            names: listOf(names),
+            names: listOf(names, "and", "last"),
             field: open.field.label || AUTHOR,
             collection: open.collection.label,
           }
