@@ -2727,6 +2727,13 @@
       "src/hosting/cloudflare-api.ts"
     ]
   },
+  "i2hni5m8": {
+    "message": "The site, its version history and unpublished changes",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the site's files in their repository copy, with its size beside it.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
   "i2v6tz7g": {
     "message": "A plugin hook ({name}) can read the site but not change it.",
     "description": "{name} is a plugin's package name.",
@@ -3658,6 +3665,13 @@
       "src/hosting/service.ts"
     ]
   },
+  "kjvnozri": {
+    "message": "Settings",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the editor's settings files.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
   "kkii97vg": {
     "message": "npm finished, but {trimmed} didn't show up among the installed plugins.",
     "files": [
@@ -4508,6 +4522,13 @@
     "description": "{problem} names the brand's field and what is wrong with it, in the validator's English (such as “colors.0.hex Invalid string”).",
     "files": [
       "src/sitebrand/service.ts"
+    ]
+  },
+  "n2zw7e52": {
+    "message": "Keys: this editor's own key, the repository's access key and stored service keys",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor. \"This editor\" is the hosted app: its own deploy key, the key it reaches the repository with, and the services' keys an owner saved.",
+    "files": [
+      "src/install/storage.ts"
     ]
   },
   "n37d6x0x": {
@@ -5635,6 +5656,13 @@
     "message": "The deployed site address isn't a public web address, so the side-by-side view isn't shown.",
     "files": [
       "src/workspace/preview/controller.ts"
+    ]
+  },
+  "qonn1ptd": {
+    "message": "Assistant conversations",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the chats with the assistant.",
+    "files": [
+      "src/install/storage.ts"
     ]
   },
   "qouevbuy": {
@@ -7114,6 +7142,13 @@
       "src/deploy/files.ts"
     ]
   },
+  "vs7l53m9": {
+    "message": "Caches and installed packages (rebuilt when needed)",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: files the editor can make again, which a backup leaves out.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
   "vsdffdh8": {
     "message": "Cloudflare couldn't take the redirect list. The rule wasn't changed.",
     "files": [
@@ -7685,6 +7720,13 @@
       "src/ai/images/service.ts"
     ]
   },
+  "xg6rqt69": {
+    "message": "When the site went online",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the record of each time the site was published to its host.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
   "xi14gq32": {
     "message": "The consent banner's privacy policy link must use https://, http://, /, or #. Nothing was changed.",
     "files": [
@@ -7902,6 +7944,13 @@
       "src/redirects/service.ts"
     ]
   },
+  "yefuq8g4": {
+    "message": "Plugins: a backup carries their settings; their packages are added again after a restore",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the plugins, and what a backup does with them.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
   "yf8wsb2e": {
     "message": "That site isn't open here.",
     "files": [
@@ -8073,6 +8122,13 @@
     "message": "That scheduled release was cancelled.",
     "files": [
       "src/schedules/runner.ts"
+    ]
+  },
+  "z1xqvaj3": {
+    "message": "Form submissions",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: what the site's forms received.",
+    "files": [
+      "src/install/storage.ts"
     ]
   },
   "z3dk1dqk": {
@@ -8300,6 +8356,20 @@
     "description": "A step, after “Cloudflare couldn't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/cloudflare.ts"
+    ]
+  },
+  "zvj8acv2": {
+    "message": "Sign-in: the password's hash, sessions and the key cookies are signed with",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: what signing in needs, the stored password's hash, the open sessions, and the key that signs the cookies.",
+    "files": [
+      "src/install/storage.ts"
+    ]
+  },
+  "zw3dgxno": {
+    "message": "Brand material",
+    "description": "A row of “What is stored where” on the People and server page of a hosted editor: the files and notes the Brand screen keeps.",
+    "files": [
+      "src/install/storage.ts"
     ]
   },
   "zy8rq3ki": {
