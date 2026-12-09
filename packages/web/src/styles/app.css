@@ -204,6 +204,9 @@ html, body { overflow: hidden; }
 .app-fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 .app-fieldset > legend { padding: 0; margin-block-end: var(--space-2); }
 .g-field > .g-segmented { justify-self: start; }
+/* Options too long for the field (a longer language) go onto a second row instead of past its edge. */
+.g-field > .g-segmented { flex-wrap: wrap; max-inline-size: 100%; }
+.g-field > .g-segmented > button { block-size: auto; min-block-size: 24px; }
 .app-field-aside { margin-inline-start: auto; }
 .app-textarea { overflow-y: hidden; resize: none; min-block-size: 0; }
 

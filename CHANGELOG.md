@@ -7,8 +7,17 @@ entry says how.
 
 ## Unreleased
 
+### Added
+
+- **Spanish.** The editor's own screens are in Spanish: choose **Español** in
+  the Language setting. The translation was made with AI and reviewed against
+  the English, and corrections from Spanish speakers are welcome. It stays in
+  beta for now, so the editor doesn't pick it from the browser yet.
+
 ### Changed
 
+- The Language setting marks a language that isn't fully translated yet
+  **(beta)**, not **(preview)**, which read like the site's Preview.
 - **The kits and the `galleycms` alias aren't on npm yet.** They didn't
   reach npm with 0.5.1. npm refused the name `galleycms` as too similar to
   `galley-cms`, and the release stopped before `@galleycms/astro`,

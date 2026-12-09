@@ -11,7 +11,7 @@ import type { Settings } from "@galley/core/types";
 import { chooseInstallLanguage, chooseLanguage, pseudoOfferedHere } from "@/app/language";
 import { errorShape } from "@/lib/api";
 import { currentLanguage, languageState, message, subscribeLanguage } from "@/lib/intl";
-import { LANGUAGE_NAMES, PSEUDO_LANGUAGE, isAppLanguage, isPreviewLanguage, languageOptions, resolveLanguage, type AppLanguage } from "@/lib/language";
+import { LANGUAGE_NAMES, PSEUDO_LANGUAGE, isAppLanguage, isBetaLanguage, languageOptions, resolveLanguage, type AppLanguage } from "@/lib/language";
 import { useMeta } from "@/lib/stores/meta";
 import { notify } from "@/lib/stores/toasts";
 import { useUi } from "@/lib/stores/ui";
@@ -27,24 +27,24 @@ function chosenFrom(value: string): AppLanguage | null {
   return isAppLanguage(value) ? value : null;
 }
 
-/** "Русский (preview)": the name of a language that isn't finished yet, with the word in the current language. */
-function previewNamer(intl: IntlShape): (name: string) => string {
+/** "Русский (beta)": the name of a language that isn't finished yet, with the word in the current language. "Preview" would read as the site's Preview. */
+function betaNamer(intl: IntlShape): (name: string) => string {
   return (name) =>
-    // i18n: A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “preview” to one short word.
-    intl.formatMessage({ id: "r5ceky1c", defaultMessage: "{language} (preview)" }, { language: name });
+    // i18n: A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “beta” to one short word.
+    intl.formatMessage({ id: "r5ceky1c", defaultMessage: "{language} (beta)" }, { language: name });
 }
 
 /**
  * "No choice" first, then each language in its own words, never translated, so
  * someone who can't read the current one still finds theirs. A language not
- * finished yet carries `preview` (in the current language) after its name.
+ * finished yet carries `beta` (in the current language) after its name.
  */
-function languageChoices(unchosen: string, chosen: AppLanguage | null, preview: (name: string) => string): SelectOption[] {
+function languageChoices(unchosen: string, chosen: AppLanguage | null, beta: (name: string) => string): SelectOption[] {
   // A saved choice of the pseudo-language stays listed where it isn't offered, so the setting shows what is in use.
   const listed = languageOptions(pseudoOfferedHere() || chosen === PSEUDO_LANGUAGE);
   return [
     { value: UNCHOSEN, label: unchosen },
-    ...listed.map((language) => ({ value: language, label: isPreviewLanguage(language) ? preview(LANGUAGE_NAMES[language]) : LANGUAGE_NAMES[language], lang: language })),
+    ...listed.map((language) => ({ value: language, label: isBetaLanguage(language) ? beta(LANGUAGE_NAMES[language]) : LANGUAGE_NAMES[language], lang: language })),
   ];
 }
 
@@ -55,7 +55,7 @@ const HEADING = message({ id: "umik493o", defaultMessage: "Language" });
 /** The person's own language: App settings in local mode, Your account on a hosted install. */
 export function LanguageField() {
   const intl = useIntl();
-  const previewName = previewNamer(intl);
+  const betaName = betaNamer(intl);
   const chosen = useUi((s) => s.language);
   const showing = useSyncExternalStore(subscribeLanguage, currentLanguage);
   const words = useSyncExternalStore(subscribeLanguage, () => (chosen === null ? "ready" : languageState(chosen)));
@@ -63,12 +63,12 @@ export function LanguageField() {
   const hosted = useMeta((s) => s.meta?.mode === "hosted");
   const [mark, saved] = useSavedMark();
   const unchosen = installDefault
-    ? isPreviewLanguage(installDefault)
+    ? isBetaLanguage(installDefault)
       ? intl.formatMessage(
           /* i18n: First choice in the Language setting in Your account: the language an owner set for
              everyone who hasn't chosen, when that language is only partly translated so far.
-             {language} is its own name (for example “Español”). Keep “preview” to one short word. */
-          { id: "ibn984c6", defaultMessage: "This editor’s default ({language}, preview)" },
+             {language} is its own name (for example “Español”). Keep “beta” to one short word. */
+          { id: "ibn984c6", defaultMessage: "This editor’s default ({language}, beta)" },
           { language: LANGUAGE_NAMES[installDefault] },
         )
       : intl.formatMessage(
@@ -110,7 +110,7 @@ export function LanguageField() {
         // The choice shows while its words load; if they didn't arrive, the language showing instead, so choosing it again tries again.
         value={chosen === null ? UNCHOSEN : words === "failed" ? showing : chosen}
         aria-busy={words === "loading" || undefined}
-        options={languageChoices(unchosen, chosen, previewName)}
+        options={languageChoices(unchosen, chosen, betaName)}
         onChange={(value) => {
           void chooseLanguage(chosenFrom(value)).then((ok) => {
             if (ok) saved();
@@ -124,7 +124,7 @@ export function LanguageField() {
 /** A hosted install's default language, for everyone who hasn't chosen their own: App settings, for the people who look after them. */
 export function InstallLanguageField({ settings }: { settings: Settings }) {
   const intl = useIntl();
-  const previewName = previewNamer(intl);
+  const betaName = betaNamer(intl);
   const [saving, setSaving] = useState(false);
   const [mark, saved] = useSavedMark();
   const current = settings.language ?? null;
@@ -143,7 +143,7 @@ export function InstallLanguageField({ settings }: { settings: Settings }) {
       <Select
         value={current ?? UNCHOSEN}
         disabled={saving}
-        options={languageChoices(/* i18n: First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English. */ intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser" }), current, previewName)}
+        options={languageChoices(/* i18n: First choice of the hosted install's default language: each person sees the language their browser asks for when it is one Galley is fully translated into, else English. */ intl.formatMessage({ id: "m00gmmry", defaultMessage: "Same as each person’s browser" }), current, betaName)}
         onChange={(value) => {
           setSaving(true);
           chooseInstallLanguage(chosenFrom(value))

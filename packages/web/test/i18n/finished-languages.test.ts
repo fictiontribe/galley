@@ -1,4 +1,4 @@
-/** A language listed as finished (picked from the browser, shown without "(preview)") must really be: every message translated, none a draft or stale. */
+/** A language listed as finished (picked from the browser, shown without "(beta)") must really be: every message translated, none a draft or stale. */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -11726,8 +11726,8 @@
     ]
   },
   "ibn984c6": {
-    "message": "This editor’s default ({language}, preview)",
-    "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen, when that language is only partly translated so far. {language} is its own name (for example “Español”). Keep “preview” to one short word.",
+    "message": "This editor’s default ({language}, beta)",
+    "description": "First choice in the Language setting in Your account: the language an owner set for everyone who hasn't chosen, when that language is only partly translated so far. {language} is its own name (for example “Español”). Keep “beta” to one short word.",
     "files": [
       "src/features/language/LanguageField.tsx"
     ]
@@ -24144,8 +24144,8 @@
     ]
   },
   "r5ceky1c": {
-    "message": "{language} (preview)",
-    "description": "A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “preview” to one short word.",
+    "message": "{language} (beta)",
+    "description": "A language in the Language setting that is only partly translated so far: choosing it leaves much of the app in English. {language} is that language's own name, for example “Русский”. Keep “beta” to one short word.",
     "files": [
       "src/features/language/LanguageField.tsx"
     ]

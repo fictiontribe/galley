@@ -24,7 +24,7 @@ import {
   PSEUDO_LANGUAGE,
   SOURCE_LANGUAGE,
   isAppLanguage,
-  isPreviewLanguage,
+  isBetaLanguage,
   matchBrowserLanguage,
   resolveLanguage,
   type AppLanguage,
@@ -33,7 +33,7 @@ import {
 import type { MetaInfo } from "@galley/core/types";
 
 // The rule itself lives in core, so the server decides a request's language the same way.
-export { APP_LANGUAGES, FINISHED_LANGUAGES, PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, isPreviewLanguage, matchBrowserLanguage, resolveLanguage, type AppLanguage, type SavedLanguage };
+export { APP_LANGUAGES, FINISHED_LANGUAGES, PSEUDO_LANGUAGE, SOURCE_LANGUAGE, isAppLanguage, isBetaLanguage, matchBrowserLanguage, resolveLanguage, type AppLanguage, type SavedLanguage };
 
 /** Each language in its own words, as the Language setting lists it. Never translated. */
 export const LANGUAGE_NAMES: Readonly<Record<AppLanguage, string>> = {
