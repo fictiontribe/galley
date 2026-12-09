@@ -11,12 +11,13 @@ import type { ReadNote } from "./types";
 
 /**
  * `items` as one list: "a and b" (`and`), or "a, b" (`comma`). English (and the pseudo-language) joins as it always
- * did, "and" between every item ("a and b and c"); another language in its own form.
+ * did, "and" between every item ("a and b and c"); another language in its own form, a list with no "and" as the
+ * web's `commaList` writes it ("a、b、c").
  */
 export function listed(items: readonly string[], kind: "and" | "comma"): string {
   const language = currentLanguage();
   if (language === SOURCE_LANGUAGE || language === PSEUDO_LANGUAGE) return items.join(kind === "and" ? " and " : ", ");
-  return new Intl.ListFormat(language, kind === "and" ? { type: "conjunction" } : { type: "unit", style: "short" }).format(items);
+  return new Intl.ListFormat(language, kind === "and" ? { type: "conjunction" } : { type: "conjunction", style: "narrow" }).format(items);
 }
 
 /** Each adjustment: the sentence said on its lines, and the title of their group in Add many's review ({count} lines). */

@@ -11,6 +11,7 @@ import type { ToolContext } from "../../src/ai/tools/types";
 import { GalleyError } from "../../src/errors";
 import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { checkRedirects, createRedirectsService, parseRedirects, reviewImport, routesFrom, type Redirect, type RedirectsService } from "../../src/redirects/index";
+import { listed } from "../../src/redirects/words";
 import { createEventBus } from "../../src/site/index";
 import type { Settings } from "../../src/types";
 import { disposeAll, makeSite, openSite, sh, tempDir, until, writeTree } from "../site/helpers";
@@ -56,6 +57,18 @@ describe("refusing a list", () => {
     expect((error as GalleyError).message).toBe("Redirect 2: the old address must start with “/”.");
     setCatalogForTests("fr", { wg3g9wn3: "Redirection n° {number} : l’ancienne adresse doit commencer par « / »." });
     expect(format((error as GalleyError).said, "fr")).toBe("Redirection n° 2 : l’ancienne adresse doit commencer par « / ».");
+  });
+});
+
+describe("a list of domains", () => {
+  it("is parted by commas in English as main did, and as each language writes such a list otherwise", () => {
+    const domains = ["a.example", "b.example", "c.example"];
+    const inLanguage = (language: "zh-Hans" | "ja" | "ru") => withLanguage({ language, installDefault: null }, () => listed(domains, "comma"));
+
+    expect(listed(domains, "comma")).toBe("a.example, b.example, c.example");
+    expect(inLanguage("zh-Hans")).toBe("a.example、b.example、c.example");
+    expect(inLanguage("ja")).toBe("a.example、b.example、c.example");
+    expect(inLanguage("ru")).toBe("a.example, b.example, c.example");
   });
 });
 
@@ -172,7 +185,7 @@ describe("setting the redirects on Cloudflare", () => {
 
     expect(job.detail).toBe("Vérification de Cloudflare…");
     await until(() => redirects.job(job.id)?.state !== "running");
-    expect(redirects.job(job.id)?.detail).toBe("Cloudflare a maintenant 2 redirections pour www.lowfield.example et lowfield.example.");
+    expect(redirects.job(job.id)?.detail).toBe("Cloudflare a maintenant 2 redirections pour www.lowfield.example, lowfield.example.");
   });
 
   it("says the plan's notes and why a redirect can't go on Cloudflare in the request's language", async () => {
