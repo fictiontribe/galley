@@ -26,7 +26,7 @@ import { mayBeShown } from "../../workspace/policy";
 import { builtinImageHandles } from "../../plugins/defaults";
 import { safeDetail } from "../errors";
 import { PLACEHOLDER_PROVIDER } from "./catalog";
-import type { GeneratedImage } from "./provider";
+import { ImageProviderError, type GeneratedImage } from "./provider";
 import { capability, keyCode, keyConfigured, providerInfo, readKey, type ImageProviderSource } from "./providers";
 import { english, say } from "../../messages/said";
 
@@ -263,9 +263,9 @@ export function createImageService(options: ImageServiceOptions): GalleyImageSer
           fetchImpl
         );
       } catch (error) {
-        // The provider's own sentence, as it wrote it: not ours to translate.
+        // A built-in provider's sentence is ours, said in the person's language; a plugin's is its own, as it wrote it.
         if (isProviderError(error)) {
-          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", english(error.plain), safeDetail(error.detail ?? ""));
+          throw new GalleyError(error.kind === "auth" || error.kind === "quota" ? "unconfigured" : "ai", error instanceof ImageProviderError ? error.said : english(error.plain), safeDetail(error.detail ?? ""));
         }
         if (error instanceof GalleyError) throw error;
         throw new GalleyError("ai", say({ id: "zca813ol", defaultMessage: "{label} couldn't make the image. Try again." }, { label: handle.label }), safeDetail(error));

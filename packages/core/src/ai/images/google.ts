@@ -13,6 +13,7 @@
  * against the live service.
  */
 import { extractProxyError, scrubSecrets } from "../errors";
+import { english, say } from "../../messages/said";
 import { GOOGLE_ASPECTS } from "./catalog";
 import {
   ImageProviderError,
@@ -60,15 +61,19 @@ function classify(status: number, body: Interaction): ImageProviderError {
   const detail = scrubSecrets(`google ${status} status=${kind} reason=${reason} ${body.error?.message ?? ""}`).slice(0, 600);
   const proxy = extractProxyError(body);
 
-  if (proxy) return new ImageProviderError(proxy.code === "galley_ai_switched_off" ? "auth" : "quota", proxy.message, detail);
+  if (proxy) return new ImageProviderError(proxy.code === "galley_ai_switched_off" ? "auth" : "quota", english(proxy.message), detail);
   if (status === 401 || status === 403 || reason.includes("API_KEY_INVALID") || kind === "UNAUTHENTICATED" || kind === "PERMISSION_DENIED") {
-    return new ImageProviderError("auth", "Google didn't accept the API key in Settings. Add a fresh key and try again.", detail);
+    // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+    return new ImageProviderError("auth", say({ id: "dod5532w", defaultMessage: "Google didn't accept the API key in Settings. Add a fresh key and try again." }), detail);
   }
   if (status === 429 || kind === "RESOURCE_EXHAUSTED") {
-    return new ImageProviderError("quota", "The Google AI account has used up its image allowance for now. Wait, or raise the limit, then try again.", detail);
+    // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+    return new ImageProviderError("quota", say({ id: "bncqst2k", defaultMessage: "The Google AI account has used up its image allowance for now. Wait, or raise the limit, then try again." }), detail);
   }
-  if (status >= 500) return new ImageProviderError("unavailable", "Google's image service had a problem. Try again in a minute.", detail);
-  return new ImageProviderError("invalid", "Google couldn't make that image. Try a simpler description.", detail);
+  // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+  if (status >= 500) return new ImageProviderError("unavailable", say({ id: "k2d7pmgw", defaultMessage: "Google's image service had a problem. Try again in a minute." }), detail);
+  // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+  return new ImageProviderError("invalid", say({ id: "q7cynb7m", defaultMessage: "Google couldn't make that image. Try a simpler description." }), detail);
 }
 
 function imageFrom(body: Interaction): ContentBlock | null {
@@ -85,7 +90,8 @@ export function createGoogleProvider(env?: NodeJS.ProcessEnv): ImageProvider {
   return {
     id: "google",
     async generate(request: ProviderRequest, key: string | null, fetchImpl: typeof fetch): Promise<GeneratedImage[]> {
-      if (!key) throw new ImageProviderError("auth", "Add a Google AI API key in Settings to generate images with Google.", "no key");
+      // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+      if (!key) throw new ImageProviderError("auth", say({ id: "c11qx3nj", defaultMessage: "Add a Google AI API key in Settings to generate images with Google." }), "no key");
       const input = [
         { type: "text", text: request.prompt },
         ...request.references.slice(0, 14).map((ref) => ({ type: "image", mime_type: ref.mime, data: bytesToBase64(ref.data) })),
@@ -108,7 +114,8 @@ export function createGoogleProvider(env?: NodeJS.ProcessEnv): ImageProvider {
             signal: request.signal ?? null,
           });
         } catch (error) {
-          throw new ImageProviderError("unavailable", "Couldn't reach Google. Check the internet connection, then try again.", scrubSecrets(String(error)));
+          // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+          throw new ImageProviderError("unavailable", say({ id: "mdh28z5e", defaultMessage: "Couldn't reach Google. Check the internet connection, then try again." }), scrubSecrets(String(error)));
         }
         const json = (await readJson(response)) as Interaction;
 
@@ -119,7 +126,8 @@ export function createGoogleProvider(env?: NodeJS.ProcessEnv): ImageProvider {
           // A completed interaction with no image is how a declined prompt shows up.
           const detail = scrubSecrets(`google status=${json.status ?? "?"} errors=${JSON.stringify(json.errors ?? [])}`).slice(0, 600);
 
-          throw new ImageProviderError("policy", "Google didn't make that image — it may have declined the description. Try describing it differently.", detail);
+          // i18n: Said when the image service Google (Nano Banana) can't make an image (in the image panel). Settings is the app's settings screen.
+          throw new ImageProviderError("policy", say({ id: "plbilqny", defaultMessage: "Google didn't make that image — it may have declined the description. Try describing it differently." }), detail);
         }
         images.push({ data: base64ToBytes(block.data), mime: block.mime_type ?? "image/jpeg" });
       }

@@ -1,5 +1,6 @@
 /** The one interface every image provider implements. */
 import type { ImageAspect } from "../../types";
+import { englishOf, type Said } from "../../messages/said";
 
 export interface ProviderRequest {
   /** The prompt with any style direction already appended. */
@@ -26,14 +27,18 @@ export interface ImageProvider {
 }
 
 export class ImageProviderError extends Error {
+  /** The same sentence in English, for logs and the shape providers share (plugins/define.ts `isProviderError`). */
+  readonly plain: string;
+
   constructor(
     readonly kind: "auth" | "policy" | "quota" | "rate" | "unavailable" | "invalid" | "empty",
-    /** Plain sentence for the person. */
-    readonly plain: string,
+    /** Plain sentence for the person, said in their language. */
+    readonly said: Said,
     /** Scrubbed technical detail. */
     readonly detail: string
   ) {
-    super(plain);
+    super(englishOf(said));
+    this.plain = englishOf(said);
     this.name = "ImageProviderError";
   }
 }
