@@ -88,16 +88,19 @@ export function hostnameOf(host: string | undefined): string | null {
   return name || null;
 }
 
-function originOf(value: string, what: string): URL {
+/** `what`: which of the three origins it is, said by the select in each sentence. */
+function originOf(value: string, what: "preview" | "live" | "editor"): URL {
   let url: URL;
 
   try {
     url = new URL(value);
   } catch {
-    throw new GalleyError("invalid", say({ id: "zi6bwhwm", defaultMessage: "The {what} address must be a full address like https://cms-preview.example.com, not “{value}”." }, { what, value }));
+    // i18n: A setting the server starts with is wrong. The live comparison is the hosted editor's third address, for comparing changes with the live site. {value} is what the setting holds.
+    throw new GalleyError("invalid", say({ id: "zi6bwhwm", defaultMessage: "{what, select, preview {The preview address must be a full address like https://cms-preview.example.com, not “{value}”.} live {The live comparison address must be a full address like https://cms-preview.example.com, not “{value}”.} other {The editor address must be a full address like https://cms-preview.example.com, not “{value}”.}}" }, { what, value }));
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new GalleyError("invalid", say({ id: "cttaiv37", defaultMessage: "The {what} address must start with https:// (or http://), not “{protocol}”." }, { what, protocol: url.protocol }));
+    // i18n: A setting the server starts with is wrong. The live comparison is the hosted editor's third address. {protocol} is what the setting starts with (“ftp:”).
+    throw new GalleyError("invalid", say({ id: "cttaiv37", defaultMessage: "{what, select, preview {The preview address must start with https:// (or http://), not “{protocol}”.} live {The live comparison address must start with https:// (or http://), not “{protocol}”.} other {The editor address must start with https:// (or http://), not “{protocol}”.}}" }, { what, protocol: url.protocol }));
   }
   return url;
 }
@@ -157,7 +160,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
 export function createPreviewGateway(options: GatewayOptions): ServerGateway {
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const preview = originOf(options.previewOrigin, "preview");
-  const live = originOf(options.liveOrigin, "live comparison");
+  const live = originOf(options.liveOrigin, "live");
   const editor = originOf(options.editorOrigin, "editor");
   const names = { preview: hostnameOf(preview.host)!, baseline: hostnameOf(live.host)! };
   const editorName = hostnameOf(editor.host);

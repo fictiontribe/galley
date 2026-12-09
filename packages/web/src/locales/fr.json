@@ -22661,7 +22661,8 @@
   },
   "ym9kqll8": {
     "message": "{unit, select, image {{amount} par image} megapixel {{amount} par mégapixel} second {{amount} par seconde} video {{amount} par vidéo} clip {{amount} par clip} tokens {{amount} par million de jetons en sortie} other {{amount}}}",
-    "source": "809f4ff4"
+    "source": "809f4ff4",
+    "draft": true
   },
   "ymicq8yd": {
     "message": "Dans l’en-tête de la page",

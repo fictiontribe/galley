@@ -20,7 +20,11 @@ export interface MediaStoreField {
   help: string;
   placeholder?: string;
   required: boolean;
-  /** Kept in the site's key store, never in the site's files, never shown again. */
+  /**
+   * Kept in the site's key store, never in the site's files, never shown
+   * again. The help leaves that out: the app says where the key is kept, in
+   * its own words for where it runs.
+   */
   secret?: boolean;
 }
 

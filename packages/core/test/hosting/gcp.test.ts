@@ -18,6 +18,8 @@ import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { envSecret, normalizeSecret, secretHint, statusFor } from "../../src/ai/secrets";
 import { GCP_LABEL, gcpRecipeFiles, gcpStartupScript } from "../../src/hosting/gcp";
+import { ALREADY_GONE } from "../../src/hosting/left-alone";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { parseServiceAccountKey } from "../../src/hosting/gcp-api";
 import { recordPath } from "../../src/hosting/record";
 import { createHostingService, type HostingService } from "../../src/hosting/service";
@@ -30,6 +32,7 @@ import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 import { startFakeCloudflareHosting, type FakeCloudflareHosting } from "./fakes/cloudflare";
 import { FAKE_PROJECT, GRANTED_ALL, startFakeGcp, startupEnvironment, testServiceAccountKey, type FakeGcp, type FakeGcpOptions } from "./fakes/gcp";
 import { startFakeInstall, type FakeInstall } from "./fakes/install";
+import { expectNamedAsOnMain } from "./rows";
 
 const ZONE_ID = "zone0123456789abcdef0123456789ab";
 const ADDRESSES = { editor: "cms.example.com", preview: "cms-preview.example.com", live: "cms-live.example.com" };
@@ -182,6 +185,16 @@ describe("hosting the editor on Google Cloud", () => {
     expect(gcp!.writes()).toEqual([]);
   });
 
+  it("lists three things a missing role stops as it always did in English: commas, then “or”", async () => {
+    const withheld = ["compute.addresses.create", "compute.addresses.delete", "compute.addresses.setLabels"];
+    const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !withheld.includes(permission)) } });
+    const account = await hosting.connect("gcp");
+
+    expect(account.gaps.map((gap) => gap.what)).toEqual([
+      "The key can't reserve the editor's fixed address, give back the editor's fixed address or label the editor's fixed address: its service account needs the role “Compute Network Admin”.",
+    ]);
+  });
+
   it("says exactly which role a missing permission needs, and where to add it", async () => {
     const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !permission.startsWith("compute.firewalls.")) } });
     const account = await hosting.connect("gcp");
@@ -249,6 +262,27 @@ describe("hosting the editor on Google Cloud", () => {
     await expect(hosting.create(harness.site, plan.id, false)).rejects.toThrow("Nothing was created: the plan needs a yes first.");
     expect(gcp!.writes()).toEqual([]);
     expectNoSecrets(JSON.stringify([account, plan, small]));
+  });
+
+  it("names each row's thing once, as main's screens did: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request());
+
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
+  });
+
+  it("names a zone by its region with the zone's code, where main's screens read “in Iowa (us-central1)-a”", async () => {
+    const { hosting, harness } = await rig();
+
+    await finished(hosting, await hosting.create(harness.site, (await hosting.plan(harness.site, request())).id, true));
+    const resources = (await hosting.removal(harness.site)).resources;
+    const ip = gcp!.addresses.get("us-central1/acme-editor-ip")!.address;
+
+    expect(resources.find((resource) => resource.kind === "machine")!.detail).toBe(`e2-small in Iowa (us-central1-a), at ${ip}`);
+    expect(resources.find((resource) => resource.kind === "disk")!.detail).toBe("20 GB in Iowa (us-central1-a)");
   });
 
   it("the whole life: create, hand over, upgrade, back up, remove exactly what was made and nothing like it", async () => {
@@ -410,6 +444,22 @@ describe("hosting the editor on Google Cloud", () => {
     expect(removal.skipped.map(({ resource, reason }) => `${resource.kind}: ${reason}`)).toEqual(["machine: It's already gone.", "disk: It's already gone."]);
     await finished(hosting, await hosting.remove(harness.site, true));
     expect([gcp!.networks.size, gcp!.subnets.size, gcp!.firewalls.size, gcp!.addresses.size]).toEqual([0, 0, 0, 0]);
+  });
+
+  it("lets what held a thing already gone go too, in any language: gone is a fact, not a sentence compared", async () => {
+    const { hosting, harness } = await rig({ gcp: { failOperation: { target: /instances\/acme-editor$/, code: "ZONE_RESOURCE_POOL_EXHAUSTED", message: "The zone does not have enough resources.", status: 503 } } });
+    const plan = await hosting.plan(harness.site, request());
+
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    setCatalogForTests("fr", { [ALREADY_GONE.kind === "message" ? ALREADY_GONE.id! : ""]: "Il n’existe déjà plus." });
+    try {
+      const removal = await withLanguage({ language: "fr", installDefault: null }, () => hosting.removal(harness.site));
+
+      expect(removal.skipped.map(({ resource, reason }) => `${resource.kind}: ${reason}`)).toEqual(["machine: Il n’existe déjà plus.", "disk: Il n’existe déjà plus."]);
+      expect(removal.resources.map((resource) => resource.kind)).toEqual(["network", "subnet", "firewall-rule", "address"]);
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("leaves alone what was changed or is used by something else, and what holds it", async () => {

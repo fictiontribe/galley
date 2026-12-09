@@ -57,5 +57,5 @@ export const openrouterPlugin = createOpenRouterPlugin();
 export default openrouterPlugin;
 
 export { OPENROUTER_API, classify } from "./client";
-export { aspectFor, DEFAULT_IMAGE_MODEL, FALLBACK_IMAGE_MODELS, priceFrom, recordFrom, resolutionFor } from "./images";
-export { DEFAULT_VIDEO_MODEL, FALLBACK_VIDEO_MODELS, videoPrice, videoRecordFrom } from "./videos";
+export { aspectFor, DEFAULT_IMAGE_MODEL, FALLBACK_IMAGE_MODELS, listPriceFrom, priceFrom, recordFrom, resolutionFor } from "./images";
+export { DEFAULT_VIDEO_MODEL, FALLBACK_VIDEO_MODELS, videoListPrice, videoPrice, videoRecordFrom } from "./videos";

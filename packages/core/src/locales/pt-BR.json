@@ -279,10 +279,6 @@
     "message": "A instalação das dependências do site não funcionou. Os detalhes abaixo explicam o motivo; para corrigir, normalmente é preciso um desenvolvedor.",
     "source": "cf87bece"
   },
-  "b8aixrus": {
-    "message": "A frase secreta precisa ter pelo menos {minInstallPasswordLength} caracteres. Guarde-a em um lugar seguro: sem ela, não é possível abrir o backup.",
-    "source": "eef0ec5f"
-  },
   "b8t5l868": {
     "message": "{problem} O próprio arquivo precisa ser corrigido primeiro (um desenvolvedor pode fazer isso); depois tente novamente. Nada foi alterado.",
     "source": "fc7c84c7"
@@ -344,16 +340,18 @@
     "source": "cc4ef5fd"
   },
   "bjiij1g9": {
-    "message": "Confira se a política em linha do usuário do IAM é a que o Galley mostra, com o nome e a pasta deste bucket.",
-    "source": "498e890e"
+    "message": "Confira se a política em linha do usuário do IAM é a que o {product} mostra, com o nome e a pasta deste bucket.",
+    "source": "498e890e",
+    "draft": true
   },
   "bm1t0wgi": {
     "message": "criar o app",
     "source": "cf69931b"
   },
   "bm4a58hk": {
-    "message": "{host} entrega algo diferente do arquivo que o Galley acabou de salvar. Confira se o endereço público é deste bucket.",
-    "source": "e4c9cb15"
+    "message": "{host} entrega algo diferente do arquivo que o {product} acabou de salvar. Confira se o endereço público é deste bucket.",
+    "source": "e4c9cb15",
+    "draft": true
   },
   "boaatvhy": {
     "message": "{count, plural, =1 {A chave de acesso da Cloudflare ainda não tem permissão para alterar Bulk Redirects. Adicione a permissão {first} à mesma chave na Cloudflare (“My Profile › API Tokens › Edit”) e tente novamente. Nada foi alterado na Cloudflare.} one {A chave de acesso da Cloudflare ainda não tem permissão para alterar Bulk Redirects. Adicione as permissões {first} e {second} à mesma chave na Cloudflare (“My Profile › API Tokens › Edit”) e tente novamente. Nada foi alterado na Cloudflare.} other {A chave de acesso da Cloudflare ainda não tem permissão para alterar Bulk Redirects. Adicione as permissões {first} e {second} à mesma chave na Cloudflare (“My Profile › API Tokens › Edit”) e tente novamente. Nada foi alterado na Cloudflare.}}",
@@ -528,8 +526,9 @@
     "source": "a294e5a0"
   },
   "clza2gcc": {
-    "message": "O Galley não conhece um serviço de armazenamento chamado “{connector}”.",
-    "source": "3c56840d"
+    "message": "O {product} não conhece um serviço de armazenamento chamado “{connector}”.",
+    "source": "3c56840d",
+    "draft": true
   },
   "cm1sddx2": {
     "message": "Alterando o endereço dos arquivos",
@@ -578,10 +577,6 @@
   "cs6yn27x": {
     "message": "Isso não é um endereço da web. Use o endereço completo, começando com https://.",
     "source": "599dcf2b"
-  },
-  "cttaiv37": {
-    "message": "O endereço ({what}) precisa começar com https:// (ou http://), e não “{protocol}”.",
-    "source": "ca9081df"
   },
   "ctzme9um": {
     "message": "{what, select, endpoint {O endereço S3 precisa começar com https://.} public {O endereço público precisa começar com https://.} other {O novo endereço público precisa começar com https://.}}",
@@ -980,8 +975,9 @@
     "source": "6bd4295b"
   },
   "ekhn8fqw": {
-    "message": "{host} responde, mas não com os arquivos deste bucket. Confira se o endereço público aponta para este bucket (sem a pasta: o Galley a adiciona).",
-    "source": "a6593c69"
+    "message": "{host} responde, mas não com os arquivos deste bucket. Confira se o endereço público aponta para este bucket (sem a pasta: o {product} a adiciona).",
+    "source": "a6593c69",
+    "draft": true
   },
   "elas5apv": {
     "message": "Esse modelo não tem essa imagem de prévia.",
@@ -1000,8 +996,9 @@
     "source": "03e04a36"
   },
   "emjo6xpw": {
-    "message": "O bucket bloqueia os visitantes. No console do S3, desative “Block all public access” para o bucket (e para a conta, se a AWS pedir) e adicione a política do bucket que o Galley mostra.",
-    "source": "1ab84fd7"
+    "message": "O bucket bloqueia os visitantes. No console do S3, desative “Block all public access” para o bucket (e para a conta, se a AWS pedir) e adicione a política do bucket que o {product} mostra.",
+    "source": "1ab84fd7",
+    "draft": true
   },
   "en6e7eb0": {
     "message": "Há um erro de sintaxe ou de configuração em {file}. Corrija o erro mostrado nos detalhes técnicos de {file} e reinicie a prévia.",
@@ -1524,8 +1521,9 @@
     "source": "0619fe4b"
   },
   "h0t0cvmw": {
-    "message": "A chave não tem permissão para excluir arquivos. O Galley precisa disso para excluir o arquivo de teste e, quando você pedir, os arquivos que ninguém usa.",
-    "source": "c3583291"
+    "message": "A chave não tem permissão para excluir arquivos. O {product} precisa disso para excluir o arquivo de teste e, quando você pedir, os arquivos que ninguém usa.",
+    "source": "c3583291",
+    "draft": true
   },
   "h0vhm1uk": {
     "message": "listar os deploys do projeto",
@@ -1736,8 +1734,9 @@
     "source": "e8fbfedb"
   },
   "i8pb5ctq": {
-    "message": "Não é possível buscar nos arquivos deste site, então o Galley não consegue saber quais páginas usam um arquivo. Nada foi excluído.",
-    "source": "346309af"
+    "message": "Não é possível buscar nos arquivos deste site, então o {product} não consegue saber quais páginas usam um arquivo. Nada foi excluído.",
+    "source": "346309af",
+    "draft": true
   },
   "i8pdia9n": {
     "message": "O site está sendo conectado agora. Aguarde a conclusão e depois restaure o backup.",
@@ -1754,10 +1753,6 @@
   "iat53070": {
     "message": "Esse tema não está neste editor. Primeiro, salve-o para todas as pessoas daqui.",
     "source": "acc3fdef"
-  },
-  "ibiilzb4": {
-    "message": "O nome da função pode ter no máximo {name} caracteres.",
-    "source": "4314dcb5"
   },
   "icnjx0og": {
     "message": "Entre para continuar.",
@@ -1844,8 +1839,9 @@
     "source": "2846e4d9"
   },
   "in6quk3n": {
-    "message": "Informe só o domínio (https://www.example.com): o Galley adiciona /cdn-cgi/imagedelivery/.",
-    "source": "e528495b"
+    "message": "Informe só o domínio (https://www.example.com): o {product} adiciona /cdn-cgi/imagedelivery/.",
+    "source": "e528495b",
+    "draft": true
   },
   "io9t16i6": {
     "message": "Isso é demais para enviar de uma vez.",
@@ -2207,10 +2203,6 @@
     "message": "listar as máquinas virtuais do projeto",
     "source": "dbdaf88b"
   },
-  "k7bkbcix": {
-    "message": "Uma função mostra no máximo {screens} telas.",
-    "source": "18862f65"
-  },
   "k7ojlkrj": {
     "message": "Este item não existe mais. Ele pode ter sido movido ou excluído.",
     "source": "5c92f3e7"
@@ -2308,16 +2300,13 @@
     "source": "9974feef"
   },
   "kpr4wixv": {
-    "message": "O Galley não criou um bucket para este site.",
-    "source": "c8a98091"
+    "message": "O {product} não criou um bucket para este site.",
+    "source": "c8a98091",
+    "draft": true
   },
   "kr8euwhb": {
     "message": "{siteBase} respondeu com um erro ({status}). Confira o endereço: ele deve ser o da página inicial do site.",
     "source": "2a561fb6"
-  },
-  "ktmxyjlw": {
-    "message": "Esta chave é definida pelo ambiente em que o app foi iniciado ({value1}), então não pode ser alterada aqui. Altere-a lá e reinicie o app.",
-    "source": "fbe5da48"
   },
   "ktulbkmf": {
     "message": "Este computador não tem o link de configuração do editor.",
@@ -3491,10 +3480,6 @@
     "message": "vincular o endereço",
     "source": "da4c9e82"
   },
-  "qi2ex3yi": {
-    "message": "O nome precisa ter menos de {nameLimit} caracteres.",
-    "source": "ad12b59f"
-  },
   "qjf64aee": {
     "message": "Escolha uma pasta para abrir.",
     "source": "09159936"
@@ -3744,8 +3729,9 @@
     "source": "73b4c4ee"
   },
   "rwzsw1hc": {
-    "message": "O Galley já criou o bucket “{bucket}” para este site. Use esse bucket ou exclua-o primeiro (ele precisa estar vazio).",
-    "source": "c8f6804b"
+    "message": "O {product} já criou o bucket “{bucket}” para este site. Use esse bucket ou exclua-o primeiro (ele precisa estar vazio).",
+    "source": "c8f6804b",
+    "draft": true
   },
   "rxovuyed": {
     "message": "Essa imagem gerada expirou. Gere-a de novo.",
@@ -3758,10 +3744,6 @@
   "ry3qu5lj": {
     "message": "criar a sub-rede do editor",
     "source": "22fc72f1"
-  },
-  "ry70shy8": {
-    "message": "{value1} é uma função predefinida. Dê outro nome à função personalizada.",
-    "source": "04284b19"
   },
   "ryfbd5km": {
     "message": "Esse upload precisa começar do início. Adicione o arquivo de novo.",
@@ -4336,10 +4318,6 @@
     "message": "Esse modelo não tem um visual chamado “{look}”. Escolha um destes: {looks}.",
     "source": "99e4ac0b"
   },
-  "uvzui3ni": {
-    "message": "Adicione {phrase} primeiro e depois escolha {label}.",
-    "source": "d43da63e"
-  },
   "v0ru111e": {
     "message": "ler o endereço workers.dev da conta",
     "source": "b0f0d36b"
@@ -4656,10 +4634,6 @@
     "message": "O layout de uma página indica código que o site executa, então adicionar ou alterar um layout (ou começar uma página com um template de página que defina um) exige o modo de construção. Mantenha o layout da página ou peça a um Proprietário ou Editor deste editor.",
     "source": "d0bf8fd5"
   },
-  "ww776owh": {
-    "message": "Adicione {phrase} em Configurações para gerar vídeos com {label}.",
-    "source": "848ac94f"
-  },
   "wwtl6576": {
     "message": "Este editor tem {roles} funções personalizadas, o máximo que ele guarda. Exclua uma primeiro.",
     "source": "a030a6eb"
@@ -4823,10 +4797,6 @@
   "xf09r2da": {
     "message": "{reason} Adicione uma senha de aplicação ou faça upload de um arquivo de exportação.",
     "source": "be7bc5bb"
-  },
-  "xg5jrk21": {
-    "message": "Adicione {phrase} em Configurações para gerar imagens com {label}.",
-    "source": "dd94a653"
   },
   "xg6rqt69": {
     "message": "Quando o site foi colocado online",
@@ -5163,10 +5133,6 @@
   "zi2wde10": {
     "message": "Esta conta da Cloudflare ainda não tem um endereço workers.dev. Abra “Workers & Pages” no painel da Cloudflare uma vez (ele pede que você escolha um) e tente novamente.",
     "source": "2bf6e48a"
-  },
-  "zi6bwhwm": {
-    "message": "O endereço ({what}) precisa ser completo, como https://cms-preview.example.com, e não “{value}”.",
-    "source": "646ae8b9"
   },
   "ziaj2kqz": {
     "message": "Este app não é uma instalação hospedada, então não há contas aqui.",

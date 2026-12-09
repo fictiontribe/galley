@@ -23,7 +23,7 @@ import { DeployError } from "./errors";
 import { linkInstalledPackages } from "./modules";
 import { normalizeRepoPath } from "../workspace/paths";
 import { mayBeShown } from "../workspace/policy";
-import { say } from "../messages/said";
+import { say, type Said } from "../messages/said";
 
 export interface BuiltSite {
   /** Absolute path of the output folder. */
@@ -102,7 +102,7 @@ async function buildWorkingTree(site: SiteService, model: SiteModel): Promise<Bu
   return { dir: join(site.root, build.outDir), outDir: build.outDir, root: site.root, commit: status?.lastCommit?.commit ?? null, cleanup: async () => undefined };
 }
 
-async function buildPublished(site: SiteService, model: SiteModel, onDetail: (detail: string) => void): Promise<BuiltSite> {
+async function buildPublished(site: SiteService, model: SiteModel, onDetail: (detail: Said) => void): Promise<BuiltSite> {
   const build = requireBuild(model);
   const repo = git(site.root);
   const info = await repo.info();
@@ -131,10 +131,11 @@ async function buildPublished(site: SiteService, model: SiteModel, onDetail: (de
     const linked = await linkInstalledPackages(info.topLevel, worktree);
 
     if (linked === 0 && !existsSync(join(siteDir, "node_modules")) && existsSync(join(siteDir, "package.json"))) {
-      onDetail("Installing the site's dependencies…");
+      // i18n: A progress line while the published version is built to be put online.
+      onDetail(say({ id: "b5jz6kd5", defaultMessage: "Installing the site's dependencies…" }));
       await installDependencies(siteDir, model.packageManager, undefined, model.environment);
     }
-    onDetail("Building the published version…");
+    onDetail(say({ id: "q3t04pqq", defaultMessage: "Building the published version…" }));
     const result = await runBuild(siteDir, build.command, model.environment ? { env: model.environment } : {});
 
     if (!result.ok) throw buildFailed(result.output);
@@ -145,11 +146,11 @@ async function buildPublished(site: SiteService, model: SiteModel, onDetail: (de
   }
 }
 
-export async function buildForDeploy(site: SiteService, kind: DeployKind, onDetail: (detail: string) => void): Promise<BuiltSite> {
+export async function buildForDeploy(site: SiteService, kind: DeployKind, onDetail: (detail: Said) => void): Promise<BuiltSite> {
   const model = await site.model();
 
   if (kind === "preview") {
-    onDetail("Building the site with your changes…");
+    onDetail(say({ id: "x38nsah8", defaultMessage: "Building the site with your changes…" }));
     return buildWorkingTree(site, model);
   }
   return buildPublished(site, model, onDetail);

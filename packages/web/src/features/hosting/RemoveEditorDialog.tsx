@@ -112,8 +112,8 @@ export function RemoveEditorDialog({ siteId, address, hostId, hostName, open, on
         <>
           <p className="deploy-setup__note" role="status">
             <Icon name="check" />
-            {/* A clean finish ("Removed.") means everything recorded went, so it is counted here by place; when something was left alone at the last check, the server's own sentence says so. */}
-            <span>{removal && job.detail === "Removed." ? removedLine({ resources: [...removal.resources, ...removal.skipped.map((entry) => entry.resource)] }, host) : job.detail}</span>
+            {/* A clean finish (no output: the job lists in it what it left alone) means everything recorded went, so it is counted here by place; when something was left alone at the last check, the server's own sentence says so. */}
+            <span>{removal && !job.output ? removedLine({ resources: [...removal.resources, ...removal.skipped.map((entry) => entry.resource)] }, host) : job.detail}</span>
           </p>
           {removal && removal.kept.length > 0 ? (
             <section className="host-section">

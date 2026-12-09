@@ -12,8 +12,8 @@ import type { GeneratedImage, ProviderRequest } from "./provider";
 
 /** Where a provider's key comes from: one of the app's own keys, a plugin's secret setting, or none. */
 export type ProviderKey =
-  | { kind: "builtin"; secret: SecretName; phrase: string }
-  | { kind: "plugin"; phrase: string; configured(): Promise<boolean>; read(): Promise<string | null> }
+  | { kind: "builtin"; secret: SecretName; phrase: string | null }
+  | { kind: "plugin"; phrase: string | null; configured(): Promise<boolean>; read(): Promise<string | null> }
   | null;
 
 export interface ImageProviderHandle {
@@ -32,9 +32,22 @@ export interface ImageProviderHandle {
 
 export type ImageProviderSource = () => readonly ImageProviderHandle[];
 
-/** "OpenAI API key" → "an OpenAI API key". */
+/** "OpenAI API key" → "an OpenAI API key": a plugin's key as its label names it, for the `other` branch of the messages below. */
 export function withArticle(label: string): string {
   return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
+}
+
+/** The app's own keys as the openai and google branches of the messages below say them. */
+const OWN_PHRASES: Partial<Record<SecretName, string>> = { openai: "an OpenAI API key", google: "a Google AI API key" };
+
+/**
+ * The key a provider needs, as the "Add … key" messages select on it: unnamed (a key setting without a label),
+ * openai or google (the app's own, when its label reads as the message's own words do), or other (said as its
+ * `phrase`). A trusted plugin's own label for one of the app's keys is its text, so it stays `other`.
+ */
+export function keyCode(key: NonNullable<ProviderKey>): string {
+  if (key.phrase === null) return "unnamed";
+  return key.kind === "builtin" && OWN_PHRASES[key.secret] === key.phrase ? key.secret : "other";
 }
 
 /** Whether a provider's key is there, through whichever path holds it. */
@@ -73,6 +86,7 @@ export async function providerInfo(handle: ImageProviderHandle, configured: bool
       ...(model.supportsReferences !== undefined ? { supportsReferences: model.supportsReferences } : {}),
       ...(model.supportsTransparency !== undefined ? { supportsTransparency: model.supportsTransparency } : {}),
       ...(model.price ? { price: model.price } : {}),
+      ...(model.listPrice ? { listPrice: model.listPrice } : {}),
     })),
     defaultModel: handle.defaultModel,
     supportsReferences: handle.supportsReferences,

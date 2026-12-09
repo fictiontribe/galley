@@ -28,7 +28,8 @@ import { createJobTracker, type JobHandle } from "../site/jobs";
 import { changeSettings } from "../site/settings-records";
 import type { EventBus, GalleyConfig, Job, SecretName, SecretStatus, SettingsService, SiteService } from "../types";
 import type { SetupHandover } from "../install/types";
-import { editorNameProblem, defaultEditorName, resolveAddresses } from "./addresses";
+import { addressesProblemSaid, editorNameSaid } from "./address-messages";
+import { checkAddresses, checkEditorName, defaultEditorName } from "./addresses";
 import { checkCloudflareKey, CLOUDFLARE_API } from "./cloudflare-api";
 import { HostingError, scrubHostingError, scrubText } from "./errors";
 import { checkFlyKey, FLY_API } from "./fly";
@@ -36,7 +37,7 @@ import { checkGcpKey, GCP_APIS } from "./gcp-api";
 import { handover as sendHandover, healthz, readyz, type InstallTarget } from "./install-client";
 import { defaultImage, installEnvironment } from "./recipe";
 import { deleteRecord, forgetSetupCode, readRecord, readSetupCode, writeRecord, writeSetupCode } from "./record";
-import { builtInEditorHosts, EDITOR_HOSTS_ABSENT } from "./registry";
+import { builtInEditorHosts, editorHostsAbsent } from "./registry";
 import type {
   EditorConfig,
   EditorHost,
@@ -57,8 +58,12 @@ import type {
   HostedEditorStatus,
   HostedResource,
   ManualStep,
+  PlanProblem,
+  RecordedResource,
 } from "./types";
-import { english, say } from "../messages/said";
+import { isSaid, say, type Said } from "../messages/said";
+import { CLOUDFLARE_HOST_NAME } from "./cloudflare";
+import { OWN_SERVER_NAME } from "./own-server";
 import { speak } from "../messages/language";
 
 export const PLAN_TTL_MS = 15 * 60_000;
@@ -121,6 +126,8 @@ export interface HostingService {
 
 interface StoredPlan {
   plan: HostedEditorPlan;
+  /** The plan's problems as sentences, so a refusal later says them in its own language. */
+  problems: PlanProblem[];
   request: HostedEditorRequest;
   siteId: string;
   code: string;
@@ -129,18 +136,34 @@ interface StoredPlan {
   expires: number;
 }
 
-const KEY_LABEL: Record<SecretName, string> = {
-  anthropic: "the assistant's key (Anthropic)",
-  openai: "the OpenAI key",
-  google: "the Google AI key",
-  cloudflare: "the Cloudflare key",
-  vercel: "the Vercel key",
-  fly: "the Fly.io key",
-  gcp: "the Google Cloud key file",
-  search_data: "the live search data key",
-};
-
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** Words in the language of the request answered: a sentence said, a plugin's words or an older record's as written. */
+const words = (text: string | Said): string => (typeof text === "string" ? text : speak(text));
+
+/** Whether a detail says the thing's name: a sentence holding it as a value, or words holding it whole between spaces. */
+function namesItself(name: string, detail: string | Said): boolean {
+  if (typeof detail === "string") return detail.split(/\s+/).some((token) => token.replace(/^[(“"]+/, "").replace(/[,.;:)”"]+$/, "") === name);
+  if (detail.kind === "english") return false;
+  return Object.values(detail.values).some((value) => (typeof value === "string" ? value === name : isSaid(value) && namesItself(name, value)));
+}
+
+/** A resource as an answer shows it: its detail said in the request's language, and whether that detail already names it. */
+function answered({ detail, namedInDetail, ...resource }: RecordedResource): HostedResource {
+  if (detail === undefined) return resource;
+  return {
+    ...resource,
+    detail: words(detail),
+    ...(namedInDetail || (resource.name && namesItself(resource.name, detail)) ? { namedInDetail: true as const } : {}),
+    ...(typeof detail === "string" ? { detailAsWritten: true as const } : {}),
+  };
+}
+
+const answeredProblem = ({ message, fix }: PlanProblem): { message: string; fix?: string } => ({ message: words(message), ...(fix === undefined ? {} : { fix: words(fix) }) });
+
+/** The built-in hosts whose names are words, said in each sentence's language; another host's name is as it gave it. */
+const HOST_NAMES: Partial<Record<EditorHostId, Said>> = { "own-server": OWN_SERVER_NAME, cloudflare: CLOUDFLARE_HOST_NAME };
+const nameOf = (host: EditorHost): string | Said => HOST_NAMES[host.id] ?? host.info.name;
 
 /** The repository's address with any password or token cut out; null for one the install can't reach (a folder on this computer). */
 export function repositoryAddress(remote: string | undefined | null): string | null {
@@ -164,6 +187,20 @@ export function repositoryAddress(remote: string | undefined | null): string | n
   }
   // scp-like "git@host:owner/name.git": the user is the SSH account, not a credential.
   return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[^\s]+$/.test(value) ? value : null;
+}
+
+/** How putting a self-run editor online ends, or a managed one whose DNS names are added by hand: the first step still to do, when the host listed one (its title as given, even an empty one). */
+function stillToDo(selfRun: boolean, step: string | undefined): Said {
+  if (selfRun) {
+    // i18n: How putting the editor online ended when the person starts it on their own computer. {step} is the title of the first step still to do, in the person's language.
+    if (step !== undefined) return say({ id: "lem3j879", defaultMessage: "Ready to start: {step}." }, { step });
+    // i18n: How putting the editor online ended when the person starts it on their own computer, the steps unnamed.
+    return say({ id: "uqbt757i", defaultMessage: "Ready to start: start the files." });
+  }
+  // i18n: How putting the editor online ended when something is still to do by hand (the DNS names). {step} is the title of the first step, in the person's language.
+  if (step !== undefined) return say({ id: "y55peipo", defaultMessage: "Created. Still to do: {step}." }, { step });
+  // i18n: How putting the editor online ended when something is still to do by hand, the steps unnamed.
+  return say({ id: "fdm223vg", defaultMessage: "Created. Still to do: the steps listed." });
 }
 
 export function createHostingService(options: HostingServiceOptions): HostingService {
@@ -294,11 +331,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     for (const [id, entry] of plans) if (entry.expires <= now()) plans.delete(id);
   }
 
-  async function handoverFor(site: SiteService, choice: HandoverChoice): Promise<{ record: HandoverRecord; lines: HandoverLine[]; steps: ManualStep[]; problems: Array<{ message: string; fix?: string }> }> {
+  async function handoverFor(site: SiteService, choice: HandoverChoice): Promise<{ record: HandoverRecord; lines: HandoverLine[]; steps: ManualStep[]; problems: PlanProblem[] }> {
     const record: HandoverRecord = { keys: [] };
     const lines: HandoverLine[] = [];
     const steps: ManualStep[] = [];
-    const problems: Array<{ message: string; fix?: string }> = [];
+    const problems: PlanProblem[] = [];
 
     if (choice.repository) {
       const [summary, model] = await Promise.all([site.summary(), site.model()]);
@@ -309,11 +346,16 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       if (repository) {
         record.site = { repository, ...(branch ? { branch } : {}), ...(folder ? { folder } : {}) };
-        lines.push({ label: "Repository", value: repository, secret: false });
-        if (branch) lines.push({ label: "Branch it publishes to", value: branch, secret: false });
-        if (folder) lines.push({ label: "The site's folder in the repository", value: folder, secret: false });
+        lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed (the plan's review): the site's repository; its address follows. */ say({ id: "bcio6riv", defaultMessage: "Repository" })), value: repository, secret: false });
+        if (branch) lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: the branch the site publishes to; its name follows. */ say({ id: "khtjwuu8", defaultMessage: "Branch it publishes to" })), value: branch, secret: false });
+        if (folder) lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: where the site is inside a larger repository; the folder's path follows. */ say({ id: "puue34gn", defaultMessage: "The site's folder in the repository" })), value: folder, secret: false });
       } else {
-        steps.push({ title: "Connect the repository on the editor", detail: "This site has no repository address the editor could reach, so its setup screen asks for one." });
+        steps.push({
+          // i18n: A step the person does by hand on the hosted editor once it is online: its title.
+          title: speak(say({ id: "ro7jqyjv", defaultMessage: "Connect the repository on the editor" })),
+          // i18n: Under the step “Connect the repository on the editor”.
+          detail: speak(say({ id: "xg8is8rv", defaultMessage: "This site has no repository address the editor could reach, so its setup screen asks for one." })),
+        });
       }
     }
     if (choice.identity) {
@@ -321,9 +363,14 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       if (author?.name?.trim() && author.email?.trim()) {
         record.author = { name: author.name.trim(), email: author.email.trim() };
-        lines.push({ label: "Publishing name and e-mail", value: `${record.author.name} <${record.author.email}>`, secret: false });
+        lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: the name and e-mail address that sign each publish; they follow. */ say({ id: "nje5oh2y", defaultMessage: "Publishing name and e-mail" })), value: `${record.author.name} <${record.author.email}>`, secret: false });
       } else {
-        steps.push({ title: "Give the publishing name and e-mail on the editor", detail: "None is set for this site here, so the editor's setup screen asks for them." });
+        steps.push({
+          // i18n: A step the person does by hand on the hosted editor once it is online: its title. The publishing name and e-mail sign each publish.
+          title: speak(say({ id: "liu5c87r", defaultMessage: "Give the publishing name and e-mail on the editor" })),
+          // i18n: Under the step “Give the publishing name and e-mail on the editor”.
+          detail: speak(say({ id: "zr6eizv2", defaultMessage: "None is set for this site here, so the editor's setup screen asks for them." })),
+        });
       }
     }
     if (choice.liveAddress) {
@@ -332,30 +379,45 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       if (live) {
         record.liveUrl = live;
-        lines.push({ label: "Live address", value: live, secret: false });
+        lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: the live site's address; it follows. */ say({ id: "mr522aby", defaultMessage: "Live address" })), value: live, secret: false });
       } else {
-        steps.push({ title: "Give the live address on the editor", detail: "This site has no live address yet, so the editor's setup screen asks for it." });
+        steps.push({
+          // i18n: A step the person does by hand on the hosted editor once it is online: its title.
+          title: speak(say({ id: "fjhbcod5", defaultMessage: "Give the live address on the editor" })),
+          // i18n: Under the step “Give the live address on the editor”.
+          detail: speak(say({ id: "drktxgvy", defaultMessage: "This site has no live address yet, so the editor's setup screen asks for it." })),
+        });
       }
     }
     for (const name of [...new Set(choice.keys)]) {
       if (!SECRET_NAMES.includes(name)) {
-        problems.push({ message: `“${String(name)}” isn't a key this app knows.` });
+        problems.push({ message: /* i18n: A problem in the plan: a key asked to be handed over that this app doesn't know. {name} is what was asked for. */ say({ id: "q58orhg0", defaultMessage: "“{name}” isn't a key this app knows." }, { name: String(name) }) });
         continue;
       }
       const value = await readKey(name, site.id);
 
       if (!value) {
-        problems.push({ message: `There's no ${KEY_LABEL[name].replace(/^the /, "")} on this computer to hand over.`, fix: "Leave it out, or add it first." });
+        problems.push({
+          // i18n: A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data.
+          message: say({ id: "d1prglnl", defaultMessage: "There's no {key, select, anthropic {assistant's key (Anthropic)} openai {OpenAI key} google {Google AI key} cloudflare {Cloudflare key} vercel {Vercel key} fly {Fly.io key} gcp {Google Cloud key file} search_data {live search data key} other {{key} key}} on this computer to hand over." }, { key: name }),
+          // i18n: How to fix “There's no … key on this computer to hand over.”
+          fix: say({ id: "mewpi6sb", defaultMessage: "Leave it out, or add it first." }),
+        });
         continue;
       }
       record.keys.push(name);
-      lines.push({ label: `Key: ${KEY_LABEL[name]}`, value: `…${secretHint(name, value)}`, secret: true });
+      lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: a key, copied to it; its last four characters follow. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data. */ say({ id: "paobkzys", defaultMessage: "Key: {key, select, anthropic {the assistant's key (Anthropic)} openai {the OpenAI key} google {the Google AI key} cloudflare {the Cloudflare key} vercel {the Vercel key} fly {the Fly.io key} gcp {the Google Cloud key file} search_data {the live search data key} other {the {key} key}}" }, { key: name })), value: `…${secretHint(name, value)}`, secret: true });
     }
     return { record, lines, steps, problems };
   }
 
-  function launch(site: SiteService, kind: "create" | "upgrade" | "remove", label: string, work: (job: JobHandle) => Promise<{ detail: string; url?: string; output?: string }>): Job {
-    const tracked = jobs.start("editor-host", label);
+  function launch(site: SiteService, kind: NonNullable<Job["editorHost"]>, work: (job: JobHandle) => Promise<{ detail: string; url?: string; output?: string }>): Job {
+    const label = say(
+      // i18n: The name of a job on the hosted editor, shown while it runs and after it ends (Online screen, Editor online card). The editor is the hosted copy of this app.
+      { id: "z3xvjx5q", defaultMessage: "{action, select, create {Putting the editor online} upgrade {Upgrading the editor} other {Removing the editor}}" },
+      { action: kind },
+    );
+    const tracked = jobs.start("editor-host", speak(label), { editorHost: kind });
     const heard = new Set<(job: Job) => void>();
     const job: JobHandle = {
       id: tracked.id,
@@ -371,7 +433,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     };
 
     listeners.set(job.id, heard);
-    job.update({ siteId: site.id, detail: "Getting ready…", progress: 0 });
+    job.update({ siteId: site.id, detail: speak(/* i18n: A job's first progress line, before any work on the hosted editor starts. */ say({ id: "ilvuwnv6", defaultMessage: "Getting ready…" })), progress: 0 });
     running.set(site.id, { kind, job });
     lastJob.set(site.id, job.id);
     const done = work(job).then(
@@ -417,7 +479,9 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         );
       }
       job.update({
-        detail: up ? `The editor is starting at https://${editor}…` : `Waiting for https://${editor} to answer (a new address and its certificate can take a few minutes)…`,
+        detail: up
+          ? speak(/* i18n: A job's progress line while the new hosted editor starts. {editor} is its address (cms.example.com). */ say({ id: "qtfsj6of", defaultMessage: "The editor is starting at https://{editor}…" }, { editor }))
+          : speak(/* i18n: A job's progress line while the new hosted editor's address doesn't answer yet. {editor} is its address (cms.example.com). */ say({ id: "xkqc0y00", defaultMessage: "Waiting for https://{editor} to answer (a new address and its certificate can take a few minutes)…" }, { editor })),
         progress: from + (to - from) * Math.min(1, elapsed / timing.timeoutMs),
       });
       await new Promise((resolve) => setTimeout(resolve, interval));
@@ -473,7 +537,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       return pending.steps.length || pending.files.length ? pending : null;
     } catch (error) {
-      return { steps: [{ title: "What's left to do couldn't be read just now", detail: speak(clean(error).said) }], files: [] };
+      return { steps: [{ title: speak(/* i18n: Title of a step on the Online screen's Editor online card when the steps still to do couldn't be read; the reason follows. */ say({ id: "vh4za87y", defaultMessage: "What's left to do couldn't be read just now" })), detail: speak(clean(error).said) }], files: [] };
     }
   }
 
@@ -489,7 +553,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
     },
 
     absent() {
-      return EDITOR_HOSTS_ABSENT.map((entry) => ({ ...entry }));
+      return editorHostsAbsent();
     },
 
     async connect(hostId, input = {}) {
@@ -499,7 +563,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       if (key) {
         const name = input.secret ?? host.info.credentials[0]?.secret;
 
-        if (!name || !host.info.credentials.some((credential) => credential.secret === name)) throw new HostingError("invalid", say({ id: "lh6tsw2k", defaultMessage: "{name} doesn't use that key." }, { name: host.info.name }));
+        if (!name || !host.info.credentials.some((credential) => credential.secret === name)) throw new HostingError("invalid", say({ id: "lh6tsw2k", defaultMessage: "{name} doesn't use that key." }, { name: nameOf(host) }));
         known.add(key);
         const previous = await readKey(name);
 
@@ -542,7 +606,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       return {
         config,
-        record,
+        record: record && { ...record, resources: record.resources.map(answered) },
         health,
         // The install's own answers name no version; this is the one it was created or last upgraded with.
         runningVersion: record && (health === "healthy" || health === "setup") ? record.version : null,
@@ -558,13 +622,13 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       prunePlans();
       const host = hostFor(request.host);
       const name = request.name?.trim() ?? "";
-      const nameProblem = editorNameProblem(name);
+      const nameProblem = checkEditorName(name);
 
-      // English: the web runs these same checks before it asks (features/hosting/logic.ts), as the command line does, so only a caller that skipped them reads these.
-      if (nameProblem) throw new HostingError("invalid", english(nameProblem));
-      const resolved = resolveAddresses(request);
+      // The web runs these same checks before it asks (features/hosting/logic.ts), as the command line does, so only a caller that skipped them reads these.
+      if (nameProblem) throw new HostingError("invalid", editorNameSaid(nameProblem));
+      const resolved = checkAddresses(request);
 
-      if ("problem" in resolved) throw new HostingError("invalid", english(resolved.problem));
+      if ("problem" in resolved) throw new HostingError("invalid", addressesProblemSaid(resolved.problem));
       const { addresses } = resolved;
 
       await requireKeys(host);
@@ -576,11 +640,24 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const image = defaultImage(env);
       const normalized: HostedEditorRequest = { ...request, name, address: addresses.editor, previewAddress: addresses.preview, liveAddress: addresses.live, account: request.account?.trim() ?? "" };
       const part = await withHost(host, (ctx) => host.plan(ctx, normalized, { image, addresses, environment }));
-      const problems = [...handover.problems, ...part.problems];
+      const problems: PlanProblem[] = [...handover.problems, ...part.problems];
       const [existing, config] = await Promise.all([readRecord(options.home, site.id), readEditorConfig(site)]);
 
-      if (existing) problems.unshift({ message: `This site already has an editor online at https://${existing.addresses.editor}.`, fix: "Remove it first, then put a new one online." });
-      else if (config) problems.unshift({ message: `This site's settings say its editor is at ${config.url} already.`, fix: "Remove it from the computer that put it online (or take “editor” out of the site's settings) first." });
+      if (existing) {
+        problems.unshift({
+          // i18n: A problem in the plan. {editor} is the address of the hosted editor the site already has (cms.example.com).
+          message: say({ id: "advmsu2r", defaultMessage: "This site already has an editor online at https://{editor}." }, { editor: existing.addresses.editor }),
+          // i18n: How to fix “This site already has an editor online at …”.
+          fix: say({ id: "vao7svcd", defaultMessage: "Remove it first, then put a new one online." }),
+        });
+      } else if (config) {
+        problems.unshift({
+          // i18n: A problem in the plan. {url} is the address of the hosted editor the site's settings name.
+          message: say({ id: "bs8lr60n", defaultMessage: "This site's settings say its editor is at {url} already." }, { url: config.url }),
+          // i18n: How to fix “This site's settings say its editor is at … already.” Keep “editor” as it is: it is the name of a setting.
+          fix: say({ id: "xik223oq", defaultMessage: "Remove it from the computer that put it online (or take “editor” out of the site's settings) first." }),
+        });
+      }
       const plan: HostedEditorPlan = {
         id: randomUUID(),
         host: host.id,
@@ -589,15 +666,15 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         name,
         addresses,
         image,
-        resources: part.resources,
+        resources: part.resources.map(answered),
         cost: part.cost,
         handover: handover.lines,
         steps: [...part.steps, ...handover.steps],
         files: part.files,
-        problems,
+        problems: problems.map(answeredProblem),
       };
 
-      plans.set(plan.id, { plan, request: normalized, siteId: site.id, code, environment, handover: handover.record, expires: now() + PLAN_TTL_MS });
+      plans.set(plan.id, { plan, problems, request: normalized, siteId: site.id, code, environment, handover: handover.record, expires: now() + PLAN_TTL_MS });
       return plan;
     },
 
@@ -610,7 +687,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         throw new HostingError("invalid", say({ id: "vunyv8ay", defaultMessage: "That plan isn't one this app made for this site, or it was already used or is more than fifteen minutes old. Make the plan again." }));
       }
       // i18n: {problem} is a sentence of its own, the first problem the plan listed.
-      if (entry.plan.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {problem}" }, { problem: entry.plan.problems[0]!.message }));
+      if (entry.problems.length > 0) throw new HostingError("invalid", say({ id: "sfk8qip6", defaultMessage: "Nothing was created: {problem}" }, { problem: entry.problems[0]!.message }));
       notBusy(site);
       if (await readRecord(options.home, site.id)) throw new HostingError("invalid", say({ id: "bffhshbf", defaultMessage: "This site already has an editor online. Remove it first, then put a new one online." }));
       plans.delete(planId);
@@ -634,10 +711,10 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       known.add(entry.code);
       await writeRecord(options.home, site.id, record);
       await writeSetupCode(options.home, site.id, entry.code);
-      return launch(site, "create", "Putting the editor online", async (job) => {
+      return launch(site, "create", async (job) => {
         const ctx = contextFor(host);
 
-        job.update({ detail: `Connecting to ${host.info.name}…`, progress: 0.02 });
+        job.update({ detail: speak(/* i18n: A job's progress line. {host} is the host's name (Fly.io, Google Cloud…). */ say({ id: "oah9sgkm", defaultMessage: "Connecting to {host}…" }, { host: nameOf(host) })), progress: 0.02 });
         try {
           await host.create(ctx, {
             plan,
@@ -656,15 +733,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         }
         const pending = await pendingOf(host, record);
 
-        if (pending) {
-          return {
-            detail: host.info.kind === "self-run" ? `Ready to start: ${pending.steps[0]?.title ?? "start the files"}.` : `Created. Still to do: ${pending.steps[0]?.title ?? "the steps listed"}.`,
-          };
-        }
+        if (pending) return { detail: speak(stillToDo(host.info.kind === "self-run", pending.steps[0]?.title)) };
         await waitForInstall(record.addresses.editor, job, 0.6, 0.9);
-        job.update({ detail: "Handing the site over…", progress: 0.92 });
+        job.update({ detail: speak(/* i18n: A job's progress line: the site's repository, publishing name and keys are being sent to the new hosted editor. */ say({ id: "l4fbwmbo", defaultMessage: "Handing the site over…" })), progress: 0.92 });
         await handOver(site, record);
-        return { detail: "The editor is online. Open its first-run link to create the owner's account.", url: `https://${record.addresses.editor}` };
+        return { detail: speak(/* i18n: How putting the editor online ended. “First run” is the name of the hosted editor's one-time setup page. */ say({ id: "xuu0t5nq", defaultMessage: "The editor is online. Open its first-run link to create the owner's account." })), url: `https://${record.addresses.editor}` };
       });
     },
 
@@ -727,13 +800,13 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       }
       const upgrade = host.upgrade.bind(host);
 
-      return launch(site, "upgrade", "Upgrading the editor", async (job) => {
+      return launch(site, "upgrade", async (job) => {
         await upgrade(contextFor(host), record, { image, onProgress: ({ detail, progress }) => job.update({ detail, ...(progress !== undefined ? { progress: progress * 0.7 } : {}) }) });
         record.image = image;
         record.version = VERSION;
         await writeRecord(options.home, site.id, record);
         await waitForInstall(record.addresses.editor, job, 0.7, 0.95);
-        return { detail: `The editor runs version ${VERSION} now.`, url: `https://${record.addresses.editor}` };
+        return { detail: speak(/* i18n: How upgrading the hosted editor ended. {version} is a version number (“0.5.1”). */ say({ id: "k9urf1d7", defaultMessage: "The editor runs version {version} now." }, { version: VERSION })), url: `https://${record.addresses.editor}` };
       });
     },
 
@@ -746,7 +819,12 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
         return withHost(host, (ctx) => backup(ctx, record));
       }
-      return { kind: "page", url: `https://${record.addresses.editor}/install`, message: "Backups are downloaded from the editor's own Install page." };
+      return {
+        kind: "page",
+        url: `https://${record.addresses.editor}/install`,
+        // i18n: After Back up, for a hosted editor whose host can't copy its disk. “Install” is the name of a page in that editor.
+        message: speak(say({ id: "twmhucx7", defaultMessage: "Backups are downloaded from the editor's own Install page." })),
+      };
     },
 
     async removal(site) {
@@ -757,14 +835,25 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const live = model.urls?.production || model.deploy?.productionUrl;
 
       return {
-        ...part,
+        resources: part.resources.map(answered),
+        skipped: part.skipped.map(({ resource, reason }) => ({ resource: answered(resource), reason })),
         kept: [
-          "The site, its repository and every version published from it",
-          live ? `The live site at ${live}` : "The live site",
-          ...(host.info.kind === "self-run" ? ["The editor on your computer and its disk: stop it there with “docker compose down” (add -v to delete its disk too)"] : []),
+          speak(/* i18n: A line under “Kept” when removing the hosted editor: what removing leaves alone. */ say({ id: "byd11xb3", defaultMessage: "The site, its repository and every version published from it" })),
+          live
+            ? speak(/* i18n: A line under “Kept” when removing the hosted editor. {url} is the live site's address. */ say({ id: "vxjmh2u6", defaultMessage: "The live site at {url}" }, { url: live }))
+            : speak(/* i18n: A line under “Kept” when removing the hosted editor. */ say({ id: "sdvfrqcb", defaultMessage: "The live site" })),
+          ...(host.info.kind === "self-run"
+            ? [
+                speak(
+                  // i18n: A line under “Kept” when removing a hosted editor that runs on the person's own computer. Keep the commands “docker compose down” and “-v” as they are.
+                  say({ id: "j9jfd03m", defaultMessage: "The editor on your computer and its disk: stop it there with “docker compose down” (add -v to delete its disk too)" }),
+                ),
+              ]
+            : []),
           ...(hostKept ?? []),
         ],
-        warning: "Changes made on the hosted editor that were never published are deleted with it. Publish them first, or download a backup from its Install page.",
+        // i18n: The warning when removing the hosted editor. Publish is the button that saves changes to the site's history. “Install” is the name of a page in that editor.
+        warning: speak(say({ id: "vajntuht", defaultMessage: "Changes made on the hosted editor that were never published are deleted with it. Publish them first, or download a backup from its Install page." })),
       };
     },
 
@@ -774,17 +863,17 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
       const host = hostFor(record.host);
 
       notBusy(site);
-      return launch(site, "remove", "Removing the editor", async (job) => {
+      return launch(site, "remove", async (job) => {
         const ctx = contextFor(host);
 
-        job.update({ detail: "Checking what was created…", progress: 0.05 });
+        job.update({ detail: speak(/* i18n: A job's progress line: before removing, each thing recorded is checked on the host. */ say({ id: "n7tqzhfq", defaultMessage: "Checking what was created…" })), progress: 0.05 });
         const removal = await host.removal(ctx, record);
 
         await host.remove(
           ctx,
           { ...record, resources: removal.resources },
           {
-            onRemoved: async (resource: HostedResource) => {
+            onRemoved: async (resource: RecordedResource) => {
               record.resources = record.resources.filter((kept) => !(kept.kind === resource.kind && kept.id === resource.id && kept.name === resource.name));
               await writeRecord(options.home, site.id, record);
             },
@@ -797,9 +886,11 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         await deleteRecord(options.home, site.id);
         const skipped = removal.skipped.map(({ resource, reason }) => `${resource.kind} “${resource.name}”: ${reason}`);
 
+        if (skipped.length === 0) return { detail: speak(/* i18n: How removing the hosted editor ended when everything recorded went. */ say({ id: "b3tgvxhq", defaultMessage: "Removed." })) };
         return {
-          detail: skipped.length ? `Removed. ${skipped.length === 1 ? "One thing was" : `${skipped.length} things were`} left alone because ${skipped.length === 1 ? "it" : "they"} changed or had already gone.` : "Removed.",
-          ...(skipped.length ? { output: skipped.join("\n") } : {}),
+          // i18n: How removing the hosted editor ended when some of what was created was left alone. {count} is how many things.
+          detail: speak(say({ id: "cekx1vpk", defaultMessage: "{count, plural, =1 {Removed. One thing was left alone because it changed or had already gone.} other {Removed. # things were left alone because they changed or had already gone.}}" }, { count: skipped.length })),
+          output: skipped.join("\n"),
         };
       });
     },

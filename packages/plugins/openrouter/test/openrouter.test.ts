@@ -11,7 +11,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { checkPlugin, fakeFetch, formatPluginReport, json, providerContext, type FakeRoute, type RecordedRequest } from "@galleycms/plugin-kit";
 import { createFileSecretStore, createSettingsService } from "@galley/core/ai";
 import { createPluginRegistry, createPluginSettingsStore } from "@galley/core/plugins";
-import { aspectFor, classify, createOpenRouterPlugin, DEFAULT_IMAGE_MODEL, FALLBACK_IMAGE_MODELS, priceFrom, resolutionFor, videoPrice } from "../src/index";
+import { aspectFor, classify, createOpenRouterPlugin, DEFAULT_IMAGE_MODEL, FALLBACK_IMAGE_MODELS, listPriceFrom, priceFrom, resolutionFor, videoListPrice, videoPrice } from "../src/index";
 
 const BASE = "https://openrouter.test/api/v1";
 const KEY = "sk-or-v1-0123456789abcdef0123456789abcdef";
@@ -193,6 +193,12 @@ describe("images", () => {
       { id: "openai/gpt-image-2", label: "GPT Image 2", price: "$40 per million output tokens", supportsReferences: true, supportsTransparency: true },
       { id: "bytedance-seed/seedream-5-0-lite", label: "Seedream 5.0 Lite", price: "$0.035 per image", supportsReferences: true, supportsTransparency: false },
     ]);
+    // The same prices as numbers, for the app to say in each language.
+    expect(models.map((model) => model.listPrice)).toEqual([
+      { low: 0.014, high: 0.014, per: "megapixel" },
+      { low: 40, high: 40, per: "million-output-tokens" },
+      { low: 0.035, high: 0.035, per: "image" },
+    ]);
     const count = api.requests.length;
 
     await fresh.models(providerContext({ key: KEY, fetch: api.fetch }));
@@ -219,6 +225,20 @@ describe("images", () => {
     expect(resolutionFor({ ...model, resolutions: ["2K", "4K"] })).toBe("2K");
     expect(resolutionFor({ ...model, resolutions: null })).toBeUndefined();
     expect(priceFrom([{ pricing: [{ billable: "output_image", unit: "request", cost_usd: 0.04, variant: "4K" }] }])).toBeUndefined();
+    expect(priceFrom([{ pricing: [{ billable: "output_image", unit: "request", cost_usd: 0.04 }] }])).toBe("$0.04 per request");
+    expect(listPriceFrom([{ pricing: [{ billable: "output_image", unit: "request", cost_usd: 0.04 }] }])).toEqual({ low: 0.04, high: 0.04, per: "request" });
+    expect(videoListPrice({ "per-video-second": "0.03", "per-video-second-1080p": "0.08" })).toEqual({ low: 0.03, high: 0.08, per: "second" });
+    expect(videoPrice({ "per-video-second": "0.03", "per-video-second-1080p": "0.08" })).toBe("$0.03–$0.08 per second");
+    // A price per something the app has no words for stays the service's line, with no numbers.
+    expect(videoPrice({ generate: "0.5" })).toBe("$0.5 (generate)");
+    expect(videoListPrice({ generate: "0.5" })).toBeUndefined();
+    // A price per video keeps the service's own name for it, as main's line showed it: "$0.25 (per clip 720p)".
+    expect(videoPrice({ "per-video": "0.40" })).toBe("$0.4 (per video)");
+    expect(videoListPrice({ "per-video": "0.40" })).toEqual({ low: 0.4, high: 0.4, per: "video", perLabel: "per video" });
+    expect(videoPrice({ per_clip_720p: "0.25" })).toBe("$0.25 (per clip 720p)");
+    expect(videoListPrice({ per_clip_720p: "0.25" })).toEqual({ low: 0.25, high: 0.25, per: "video", perLabel: "per clip 720p" });
+    expect(videoPrice({ "per-generation": "0.5" })).toBe("$0.5 (per generation)");
+    expect(videoListPrice({ "per-generation": "0.5" })).toEqual({ low: 0.5, high: 0.5, per: "video", perLabel: "per generation" });
   });
 });
 
@@ -301,7 +321,7 @@ describe("video", () => {
     const fresh = createOpenRouterPlugin({ baseUrl: BASE }).videoProviders![0]!;
     const models = await fresh.models(ctx);
 
-    expect(models).toEqual([{ id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second" }]);
+    expect(models).toEqual([{ id: "google/veo-3.1-lite", label: "Veo 3.1 Lite", durations: [4, 6, 8], resolutions: ["720p", "1080p"], aspects: ["16:9", "9:16"], supportsFirstFrame: true, audio: true, price: "$0.03–$0.08 per second", listPrice: { low: 0.03, high: 0.08, per: "second" } }]);
     const frame = { data: new Uint8Array(Buffer.from(PNG, "base64")), mime: "image/png" };
     const { jobId } = await fresh.start({ prompt: "Waves on a pebble beach", model: "google/veo-3.1-lite", aspect: "16:9", durationSeconds: 4, resolution: "720p", audio: false, firstFrame: frame }, ctx);
 

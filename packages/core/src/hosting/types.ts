@@ -19,6 +19,7 @@
  *  - the host's access key never appears in a message, a detail, a job, a
  *    record or a log.
  */
+import type { Said } from "../messages/said";
 import type { Job, SecretName, SecretStatus } from "../types";
 
 /** A place an editor can run. "own-server" needs no account: it writes the files to run one anywhere. */
@@ -27,6 +28,7 @@ export type EditorHostId = "fly" | "gcp" | "cloudflare" | "own-server" | (string
 /** One thing the person must provide to use a host. */
 export interface EditorHostCredential {
   secret: SecretName;
+  /** The key's name alone ("Cloudflare access key"): `required` says whether it is optional. */
   label: string;
   help: string;
   /** Where the key is made. */
@@ -142,15 +144,42 @@ export interface EditorAddresses {
   live: string;
 }
 
-/** One thing that will be (or was) created on the host. */
+/** One thing that will be (or was) created on the host, as an answer shows it. */
 export interface HostedResource {
   /** The host's word for it: "app", "volume", "machine", "certificate", "dns-record", "tunnel". */
   kind: string;
   /** The host's id, once it exists. Empty in a plan. */
   id: string;
   name: string;
-  /** Plain words: "1 shared CPU, 2 GB memory, in Amsterdam". */
+  /** Plain words, in the language of the request answered: "1 shared CPU, 2 GB memory, in Amsterdam". */
   detail?: string;
+  /** The detail already says the name, so a screen needn't show the name beside it. */
+  namedInDetail?: true;
+  /**
+   * The detail is words kept as written, not a sentence said: a record's from before details were sentences ("3 GB
+   * in lhr"), or a plugin host's. A screen may put the names it knows for the codes in them, as it always did.
+   */
+  detailAsWritten?: true;
+  /** Fly.io's app: the organization it is in, by its short name, for a screen that knows the organization's name to say it. */
+  organization?: string;
+}
+
+/**
+ * A resource as a host gives it and a record keeps it. Its detail is a
+ * sentence, said when an answer shows it (a built-in host's), or words as
+ * written (a plugin host's, or a record kept before details were sentences).
+ * A sentence holding the name as a value is found to name it; one whose own
+ * words say the name ("An IPv6 address of its own") is marked `namedInDetail`
+ * by the host where it is made.
+ */
+export interface RecordedResource extends Omit<HostedResource, "detail" | "detailAsWritten"> {
+  detail?: string | Said;
+}
+
+/** A reason a plan can't go ahead, as a host gives it: sentences said when the plan is answered, or a plugin host's words. */
+export interface PlanProblem {
+  message: string | Said;
+  fix?: string | Said;
 }
 
 /** One thing the new install will be handed, for the person to read before saying yes. */
@@ -212,7 +241,7 @@ export interface HostedEditorRecord {
   version: string;
   createdAt: string;
   /** Exactly what was created. Removing deletes these and nothing else. */
-  resources: HostedResource[];
+  resources: RecordedResource[];
   /** pending: first run on the install isn't finished yet. */
   setup: "pending" | "done";
   /**
@@ -254,7 +283,7 @@ export interface HostedEditorStatus {
   /** What the site's settings say. Null: this site has no editor online. */
   config: EditorConfig | null;
   /** Null on a computer that didn't create the install: it can open the editor, but not upgrade or remove it. */
-  record: HostedEditorRecord | null;
+  record: (Omit<HostedEditorRecord, "resources"> & { resources: HostedResource[] }) | null;
   health: HostedEditorHealth;
   /** The version the install reports, when it could be asked. */
   runningVersion: string | null;
@@ -319,14 +348,18 @@ export interface EditorHostCreateInput {
    */
   environment: Record<string, string>;
   /** Called the moment each resource exists, so a failure half-way leaves a record to remove. */
-  onResource(resource: HostedResource): Promise<void>;
+  onResource(resource: RecordedResource): Promise<void>;
   onProgress(progress: { detail: string; progress?: number }): void;
 }
 
 export interface EditorHost {
   id: EditorHostId;
   name: string;
-  /** Everything the first screen shows, except secret status (the engine adds it). */
+  /**
+   * Everything the first screen shows, except secret status (the engine adds
+   * it). Read each time it is shown: the built-in hosts' is a getter that says
+   * it in the language of the request reading it.
+   */
   info: Omit<EditorHostInfo, "secrets">;
   /** Default origins of the APIs this host talks to, by name. */
   apis: Record<string, string>;
@@ -337,7 +370,11 @@ export interface EditorHost {
    * `environment` is what the install will start with (no secret in it), for
    * hosts whose plan shows the files the person runs.
    */
-  plan(ctx: EditorHostContext, request: HostedEditorRequest, input: { image: string; addresses: EditorAddresses; environment?: Record<string, string> }): Promise<Pick<HostedEditorPlan, "resources" | "cost" | "steps" | "files" | "problems">>;
+  plan(
+    ctx: EditorHostContext,
+    request: HostedEditorRequest,
+    input: { image: string; addresses: EditorAddresses; environment?: Record<string, string> }
+  ): Promise<Pick<HostedEditorPlan, "cost" | "steps" | "files"> & { resources: RecordedResource[]; problems: PlanProblem[] }>;
   /** Create the install. Resolves when everything exists; the engine then waits for it to answer. */
   create(ctx: EditorHostContext, input: EditorHostCreateInput): Promise<void>;
   /** Move the install to another image, keeping its disk. */
@@ -354,7 +391,7 @@ export interface EditorHost {
    * Check each recorded resource still is what was created (name and tag). Deletes nothing.
    * `kept`: what the host leaves on purpose besides the site (Google Cloud: the snapshots Back up made), added to the removal's list.
    */
-  removal(ctx: EditorHostContext, record: HostedEditorRecord): Promise<Pick<HostedEditorRemoval, "resources" | "skipped"> & { kept?: string[] }>;
+  removal(ctx: EditorHostContext, record: HostedEditorRecord): Promise<{ resources: RecordedResource[]; skipped: Array<{ resource: RecordedResource; reason: string }>; kept?: string[] }>;
   /** Delete the recorded resources that `removal` confirmed, newest first. */
-  remove(ctx: EditorHostContext, record: HostedEditorRecord, input: { onRemoved(resource: HostedResource): Promise<void>; onProgress(progress: { detail: string; progress?: number }): void }): Promise<void>;
+  remove(ctx: EditorHostContext, record: HostedEditorRecord, input: { onRemoved(resource: RecordedResource): Promise<void>; onProgress(progress: { detail: string; progress?: number }): void }): Promise<void>;
 }

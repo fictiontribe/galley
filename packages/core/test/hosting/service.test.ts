@@ -11,11 +11,14 @@
  * every job, record, error and event.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { tunnelRefusal } from "../../src/hosting/cloudflare-api";
+import type { GalleyError } from "../../src/errors";
+import { format, setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { englishOf } from "../../src/messages/said";
+import catalog from "../../src/locales/en.json" with { type: "json" };
 import { createHostingService, type HostingService } from "../../src/hosting/service";
 import { recordPath } from "../../src/hosting/record";
 import { recordComment, TAG_KEY } from "../../src/hosting/tag";
@@ -27,6 +30,7 @@ import { cleanupAll, sh, tempDir, writeTree } from "../workspace/helpers";
 import { startFakeCloudflareHosting, type FakeCloudflareHosting, type FakeCloudflareHostingOptions } from "./fakes/cloudflare";
 import { startFakeFly, type FakeFly, type FakeFlyOptions } from "./fakes/fly";
 import { startFakeInstall, type FakeInstall } from "./fakes/install";
+import { expectNamedAsOnMain } from "./rows";
 
 const ACCOUNT = "acc0123456789abcdef0123456789abc";
 const ZONE = "zone0123456789abcdef0123456789ab";
@@ -215,7 +219,7 @@ describe("hosting the editor on Fly.io", () => {
     const plan = await hosting.plan(harness.site, request("fly"));
     const job = await finished(hosting, await hosting.create(harness.site, plan.id, true));
 
-    expect(job).toMatchObject({ kind: "editor-host", state: "done", url: "https://cms.example.com", siteId: "test-site" });
+    expect(job).toMatchObject({ kind: "editor-host", editorHost: "create", label: "Putting the editor online", state: "done", url: "https://cms.example.com", siteId: "test-site" });
     // The plan was for one use.
     await expect(hosting.create(harness.site, plan.id, true)).rejects.toThrow("Make the plan again.");
     const app = fly!.apps.get("acme-editor")!;
@@ -273,7 +277,7 @@ describe("hosting the editor on Fly.io", () => {
     const before = machine.instance_id;
     const upgraded = await finished(hosting, await hosting.upgrade(harness.site));
 
-    expect(upgraded).toMatchObject({ state: "done", url: "https://cms.example.com" });
+    expect(upgraded).toMatchObject({ editorHost: "upgrade", label: "Upgrading the editor", state: "done", url: "https://cms.example.com" });
     expect(app.machines.get(machine.id)!.config.image).toBe("ghcr.io/example/editor:9.9.9");
     expect(app.machines.get(machine.id)!.config.mounts).toEqual(machine.config.mounts);
     expect(app.machines.get(machine.id)!.instance_id).not.toBe(before);
@@ -300,7 +304,8 @@ describe("hosting the editor on Fly.io", () => {
     await expect(hosting.remove(harness.site, false)).rejects.toThrow("removing needs a yes first");
     const removed = await finished(hosting, await hosting.remove(harness.site, true));
 
-    expect(removed).toMatchObject({ state: "done", detail: "Removed." });
+    expect(removed).toMatchObject({ editorHost: "remove", label: "Removing the editor", state: "done", detail: "Removed." });
+    expect(removed.output).toBeUndefined();
     expect(fly!.apps.has("acme-editor")).toBe(false);
     expect([...cf!.records.values()].filter((entry) => entry.comment === recordComment("acme-editor"))).toEqual([]);
     // Deleted newest first: the DNS names, the certificates, the machine, the disk, the addresses, the app.
@@ -676,5 +681,132 @@ describe("a site inside a larger repository", () => {
     const plan = await hosting.plan(harness.site, request("own-server", { handover: { repository: true, identity: false, liveAddress: false, keys: [] } }));
 
     expect(plan.handover.map((line) => line.label)).toEqual(["Repository", "Branch it publishes to"]);
+  });
+});
+
+describe("each row names its thing once", () => {
+  it("on Fly.io with Cloudflare's DNS: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request("fly", { options: { region: "lhr" } }));
+
+    expect(plan.resources.find((resource) => resource.name === "IPv6")).toMatchObject({ detail: "An IPv6 address of its own (free)", namedInDetail: true });
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
+  });
+
+  it("behind Cloudflare: the plan, the record and the removal", async () => {
+    const { hosting, harness } = await rig();
+    const plan = await hosting.plan(harness.site, request("cloudflare"));
+
+    expectNamedAsOnMain(plan.resources);
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    expectNamedAsOnMain((await hosting.status(harness.site)).record!.resources);
+    expectNamedAsOnMain((await hosting.removal(harness.site)).resources);
+  });
+});
+
+describe("in the person's language", () => {
+  afterEach(() => setCatalogForTests("fr", null));
+
+  /** A message's id, found by its English in the catalog extract writes. */
+  const idOf = (english: string) => {
+    const found = Object.entries(catalog as Record<string, { message: string }>).find(([, entry]) => entry.message === english || entry.message.startsWith(english));
+
+    if (!found) throw new Error(`No message “${english}”`);
+    return found[0];
+  };
+  const inFrench = <T>(run: () => Promise<T>) => withLanguage({ language: "fr", installDefault: null }, run);
+
+  it("says the hosts, the account, the plan and the job as the request asking says them, never keeping one language for the next", async () => {
+    const { hosting, harness, home } = await rig();
+
+    setCatalogForTests("fr", {
+      [idOf("Fly.io access key")]: "Clé d’accès Fly.io",
+      [idOf("{region, select, iad {Ashburn, Virginia (US)}")]: "{region, select, lhr {Londres (Royaume-Uni)} other {{region}}}",
+      [idOf("Repository")]: "Dépôt",
+      [idOf("A {gigabytes} GB disk in {region}")]: "Un disque de {gigabytes} Go à {region}, jusqu’à {limit} Go",
+      // The disk's and the computer's lines: the same English, two messages (their notes differ).
+      ...Object.fromEntries(Object.entries(catalog as Record<string, { message: string }>).filter(([, entry]) => entry.message === "{gigabytes} GB in {region}").map(([id]) => [id, "{gigabytes} Go à {region}"])),
+      [idOf("{action, select, create {Putting the editor online}")]: "{action, select, create {Mise en ligne de l’éditeur} upgrade {Mise à jour de l’éditeur} other {Suppression de l’éditeur}}",
+    });
+    const fly = (hosts: Awaited<ReturnType<HostingService["hosts"]>>) => hosts.find((host) => host.id === "fly")!;
+
+    expect(fly(await inFrench(() => hosting.hosts())).credentials[0]!.label).toBe("Clé d’accès Fly.io");
+    expect(fly(await hosting.hosts()).credentials[0]!.label).toBe("Fly.io access key");
+    expect((await inFrench(() => hosting.connect("fly"))).regions.find((region) => region.id === "lhr")!.name).toBe("Londres (Royaume-Uni)");
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly", { options: { region: "lhr" } })));
+
+    expect(plan.handover[0]!.label).toBe("Dépôt");
+    // The place is a sentence of its own inside another, said in the same language.
+    expect(plan.resources.find((resource) => resource.kind === "volume")!.detail).toBe("Un disque de 3 Go à Londres (Royaume-Uni), jusqu’à 10 Go");
+    const job = await inFrench(() => hosting.create(harness.site, plan.id, true));
+
+    expect(job).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur" });
+    expect(await finished(hosting, job)).toMatchObject({ editorHost: "create", label: "Mise en ligne de l’éditeur", state: "done" });
+    // The record keeps the sentence, not its words: each answer says it in its own request's language.
+    expect(record(home).resources.find((resource: { kind: string }) => resource.kind === "volume").detail).toMatchObject({ kind: "message", values: { gigabytes: 3 } });
+    expect((await inFrench(() => hosting.status(harness.site))).record!.resources.find((resource) => resource.kind === "volume")!.detail).toBe("3 Go à Londres (Royaume-Uni)");
+    expect((await hosting.status(harness.site)).record!.resources.find((resource) => resource.kind === "volume")!.detail).toBe("3 GB in London (UK)");
+  });
+
+  it("says what a record keeps in the language of each answer, with the fields a screen needs, and an older record's words as written", async () => {
+    const { hosting, harness, home } = await rig();
+
+    setCatalogForTests("fr", {
+      [idOf("{region, select, iad {Ashburn, Virginia (US)}")]: "{region, select, lhr {Londres (Royaume-Uni)} other {{region}}}",
+      ...Object.fromEntries(Object.entries(catalog as Record<string, { message: string }>).filter(([, entry]) => entry.message === "{gigabytes} GB in {region}").map(([id]) => [id, "{gigabytes} Go à {region}"])),
+    });
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly", { options: { region: "lhr" } })));
+
+    // A detail that names its thing is flagged, so a screen needn't read the words to know.
+    expect(plan.resources.filter((resource) => resource.namedInDetail).map((resource) => resource.kind)).toEqual(["ip", "certificate", "certificate", "certificate", "dns-record", "dns-record", "dns-record"]);
+    await finished(hosting, await inFrench(() => hosting.create(harness.site, plan.id, true)));
+    const detailOf = (removal: { resources: Array<{ kind: string; detail?: string }> }, kind: string) => removal.resources.find((resource) => resource.kind === kind)!.detail;
+
+    expect(detailOf(await hosting.removal(harness.site), "volume")).toBe("3 GB in London (UK)");
+    expect(detailOf(await inFrench(() => hosting.removal(harness.site)), "volume")).toBe("3 Go à Londres (Royaume-Uni)");
+    const app = (await hosting.removal(harness.site)).resources.find((resource) => resource.kind === "app")!;
+
+    expect(app).toMatchObject({ detail: "In the organization personal", organization: "personal" });
+    expect(app.namedInDetail).toBeUndefined();
+    // A record kept before details were sentences: its words as written, a name in them still found.
+    const older = record(home);
+
+    older.resources.find((resource: { kind: string }) => resource.kind === "volume").detail = "3 GB in lhr";
+    older.resources.find((resource: { kind: string; name: string }) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor).detail = `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`;
+    writeFileSync(recordPath(home, "test-site"), JSON.stringify(older));
+    const removal = await inFrench(() => hosting.removal(harness.site));
+
+    expect(detailOf(removal, "volume")).toBe("3 GB in lhr");
+    expect(removal.resources.find((resource) => resource.kind === "dns-record" && resource.name === ADDRESSES.editor)).toMatchObject({ detail: `${ADDRESSES.editor} → acme-editor.fly.dev, on example.com`, namedInDetail: true });
+    // Words kept as written are flagged, so a screen puts the names it knows for their codes (“3 GB in London (UK)”), as main's did; a sentence said is not.
+    expect(removal.resources.filter((resource) => resource.detailAsWritten).map((resource) => resource.kind)).toEqual(["volume", "dns-record"]);
+  });
+
+  it("says a refusal in the language of the request refused, its English copy in English", async () => {
+    const { hosting, harness } = await rig();
+
+    fly!.apps.set("acme-editor", { id: "app_taken", name: "acme-editor", org: "personal", ips: [], volumes: new Map(), machines: new Map(), certificates: new Map() });
+    setCatalogForTests("fr", {
+      [idOf("There's already an app called “{name}” on your Fly.io account.")]: "Il y a déjà une app « {name} » sur votre compte Fly.io.",
+      [idOf("Nothing was created: {problem}")]: "Rien n’a été créé : {problem}",
+      [idOf("Cloudflare, in front of a computer of yours")]: "Cloudflare, devant un ordinateur à vous",
+      [idOf("{name} doesn't use that key.")]: "{name} n’utilise pas cette clé.",
+    });
+    const plan = await inFrench(() => hosting.plan(harness.site, request("fly")));
+
+    expect(plan.problems[0]!.message).toBe("Il y a déjà une app « acme-editor » sur votre compte Fly.io.");
+    // The plan was made in French; the refusal of an English request is English, and keeps the problem as a sentence.
+    const refused = (await hosting.create(harness.site, plan.id, true).catch((error: unknown) => error)) as GalleyError;
+
+    expect(refused.message).toBe("Nothing was created: There's already an app called “acme-editor” on your Fly.io account.");
+    expect(format(refused.said, "fr")).toBe("Rien n’a été créé : Il y a déjà une app « acme-editor » sur votre compte Fly.io.");
+    // A host's name in a refusal is a sentence too, said in the refusal's language.
+    const key = (await inFrench(() => hosting.connect("cloudflare", { key: "not-a-cloudflare-key", secret: "fly" })).catch((error: unknown) => error)) as GalleyError;
+
+    expect(key.message).toBe("Cloudflare, in front of a computer of yours doesn't use that key.");
+    expect(format(key.said, "fr")).toBe("Cloudflare, devant un ordinateur à vous n’utilise pas cette clé.");
   });
 });

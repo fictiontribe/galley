@@ -7,7 +7,7 @@
 import { randomUUID } from "node:crypto";
 // Only the dependency-free setup data (and types): this file is loaded by Node directly, not bundled.
 import { englishOf } from "@galley/core/messages/said";
-import { CLOUDFLARE_CREDENTIALS, CLOUDFLARE_INFO, VERCEL_CREDENTIALS, VERCEL_INFO, defaultProjectName, projectNameProblem } from "@galley/core/deploy-info";
+import { CLOUDFLARE_CREDENTIALS, CLOUDFLARE_INFO, VERCEL_CREDENTIALS, VERCEL_INFO, credentialsIn, defaultProjectName, hostInfoIn, projectNameProblem } from "@galley/core/deploy-info";
 import type { DeployConfig, DeployKind, DeployStatus, DeployTargetInfo, Deployment, DomainPlan, Job } from "@galley/core/types";
 import type { Handlers, MockBackend } from "./backend.ts";
 import { MockError } from "./site.ts";
@@ -28,8 +28,8 @@ type DeployKey =
   | "DELETE /api/sites/:siteId/deploy/domain";
 
 const TARGETS = [
-  { id: "cloudflare", name: "Cloudflare", info: CLOUDFLARE_INFO, credentials: CLOUDFLARE_CREDENTIALS },
-  { id: "vercel", name: "Vercel", info: VERCEL_INFO, credentials: VERCEL_CREDENTIALS },
+  { id: "cloudflare", name: "Cloudflare", info: hostInfoIn(CLOUDFLARE_INFO, englishOf), credentials: credentialsIn(CLOUDFLARE_CREDENTIALS, englishOf) },
+  { id: "vercel", name: "Vercel", info: hostInfoIn(VERCEL_INFO, englishOf), credentials: credentialsIn(VERCEL_CREDENTIALS, englishOf) },
 ];
 const ACCOUNTS: Record<string, Array<{ id: string; name: string }>> = {
   cloudflare: [

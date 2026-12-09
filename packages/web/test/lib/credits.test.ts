@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCredits, formatPriceStringAsCredits, formatUsdAsCredits, usdToCredits } from "@/lib/credits";
+import { formatCredits, formatPriceStringAsCredits, formatUsdAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
 import { costLine, modelOptionLabel } from "@/features/media/video/cost";
 
 describe("managed AI credits formatting", () => {
@@ -25,13 +25,21 @@ describe("managed AI credits formatting", () => {
     expect(formatUsdAsCredits(0.4)).toBe("160 credits");
   });
 
-  it("converts dollar price strings cleanly and falls back gracefully", () => {
+  it("says a model's list price in credits", () => {
+    expect(listPriceInCredits({ low: 3, high: 3, per: "million-output-tokens" })).toBe("1,200 credits per million output tokens");
+    expect(listPriceInCredits({ low: 0.03, high: 0.03, per: "megapixel" })).toBe("12 credits per megapixel");
+    expect(listPriceInCredits({ low: 0.04, high: 0.04, per: "image" })).toBe("16 credits per image");
+    expect(listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12–32 credits per second");
+  });
+
+  it("converts a plugin's own price line cleanly and falls back gracefully", () => {
     expect(formatPriceStringAsCredits("$3")).toBe("1,200 credits");
     expect(formatPriceStringAsCredits("$15")).toBe("6,000 credits");
     expect(formatPriceStringAsCredits("$0.03 per megapixel")).toBe("12 credits per megapixel");
     expect(formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits per image");
     expect(formatPriceStringAsCredits("$0.03–$0.08 per second")).toBe("12–32 credits per second");
     expect(formatPriceStringAsCredits("$0.03-$0.08 per second")).toBe("12–32 credits per second");
+    expect(formatPriceStringAsCredits("$0.50 per clip")).toBe("200 credits per clip");
     expect(formatPriceStringAsCredits("$0.5 (generate)")).toBe("200 credits (generate)");
     expect(formatPriceStringAsCredits("Free")).toBe("Free");
   });
@@ -45,22 +53,23 @@ describe("managed AI credits formatting", () => {
       supportsFirstFrame: true,
       audio: true,
       price: "$0.03–$0.08 per second",
+      listPrice: { low: 0.03, high: 0.08, per: "second" as const },
     };
 
     expect(modelOptionLabel(model)).toBe("Veo 3.1 Lite — $0.03–$0.08 per second");
     expect(modelOptionLabel(model, 250)).toBe("Veo 3.1 Lite — 12–32 credits per second");
 
-    expect(costLine({ ...model, price: "$0.08 per second", resolutions: ["720p"] }, 5, "OpenRouter", 250)).toBe(
+    expect(costLine({ ...model, listPrice: { low: 0.08, high: 0.08, per: "second" }, resolutions: ["720p"] }, 5, "OpenRouter", 250)).toBe(
       "About 160 credits for 5 seconds — from your Galley AI credits",
     );
     expect(costLine(model, 5, "OpenRouter", 250)).toBe(
       "About 60–160 credits for 5 seconds, depending on the resolution — from your Galley AI credits",
     );
-    expect(costLine({ ...model, price: undefined }, 5, "OpenRouter", 250)).toBe(
+    expect(costLine({ ...model, price: undefined, listPrice: undefined }, 5, "OpenRouter", 250)).toBe(
       "Drawn from your Galley AI credits when the video is made.",
     );
     // BYOK mode stays unchanged
-    expect(costLine({ ...model, price: "$0.08 per second", resolutions: ["720p"] }, 5, "OpenRouter")).toBe(
+    expect(costLine({ ...model, listPrice: { low: 0.08, high: 0.08, per: "second" }, resolutions: ["720p"] }, 5, "OpenRouter")).toBe(
       "About $0.40 for 5 seconds — charged by OpenRouter",
     );
   });

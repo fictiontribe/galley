@@ -5,7 +5,7 @@
  */
 export { createMediaStorageService, registerBucketConnector, RAW_LIMIT } from "./service";
 export type { BucketConnector, MediaStorageService, MediaStorageServiceOptions } from "./service";
-export { createBucketStore, keyUnder, BUCKET_CONNECTOR_NAMES, IMMUTABLE } from "./bucket-store";
+export { createBucketStore, keyUnder, bucketStoreName, IMMUTABLE } from "./bucket-store";
 export { runCheck, CHECK_LABELS, TEST_PNG } from "./check";
 export { createMediaKeys, MEDIA_KEY_ENV, normalizeMediaKey } from "./keys";
 export type { MediaKeyName, MediaKeys } from "./keys";

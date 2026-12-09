@@ -8,11 +8,13 @@ import type { ConsentCategory, ScriptEntry, ScriptIntegrationInfo } from "@galle
 import { SCRIPT_INTEGRATIONS } from "@galley/core/kit-catalog";
 import { settingText } from "@/features/forms/logic/json";
 import { pluginScriptIntegration } from "@/features/plugins/catalog";
+import { spokenScriptIntegration } from "@/features/plugins/kitWords";
 import { message, type Descriptor } from "@/lib/intl";
 
-/** The built-in catalogue first; then a kind a plugin active for the site adds (from the last catalogue read). */
+/** The built-in catalogue first, in the app's language; then a kind a plugin active for the site adds (from the last catalogue read). */
 export function integrationOf(kind: string): ScriptIntegrationInfo | null {
-  return SCRIPT_INTEGRATIONS.find((integration) => integration.kind === kind) ?? pluginScriptIntegration(kind);
+  const builtIn = SCRIPT_INTEGRATIONS.find((integration) => integration.kind === kind);
+  return builtIn ? spokenScriptIntegration(builtIn) : pluginScriptIntegration(kind);
 }
 
 /** What a script is called in the app. */

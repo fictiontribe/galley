@@ -19,7 +19,7 @@
  * background only where `background` offers it, and reference pictures only
  * where the model takes image input.
  */
-import { ProviderError, type GeneratedImageResult, type ImageAspect, type ImageGenerationRequest, type ImageModelInfo, type ImageProviderPlugin, type ProviderCallContext } from "@galleycms/plugin-kit";
+import { ProviderError, type GeneratedImageResult, type ImageAspect, type ImageGenerationRequest, type ImageModelInfo, type ImageProviderPlugin, type ModelListPrice, type ProviderCallContext } from "@galleycms/plugin-kit";
 import { base64ToBytes, call, classify, dataUrl, headers, money, OPENROUTER_API, readBody, resolveBaseUrl, scrub, type BaseUrlOption } from "./client";
 
 /** What a model accepts, per its catalogue entry. */
@@ -50,15 +50,17 @@ interface CatalogueModel {
  * measured 2026-09-11): https://openrouter.ai/blog/insights/image-generation-models-compared/
  * — check it again before relying on it; the live catalogue wins whenever it answers.
  */
-export const FALLBACK_IMAGE_MODELS: ImageModelRecord[] = [
-  { id: "bytedance-seed/seedream-5-0-lite", label: "Seedream 5.0 Lite", supportsReferences: true, supportsTransparency: false, price: "$0.035 per image" },
-  { id: "black-forest-labs/flux.2-klein-4b", label: "FLUX.2 Klein 4B", supportsReferences: true, supportsTransparency: false, price: "$0.014 per megapixel" },
-  { id: "black-forest-labs/flux.2-pro", label: "FLUX.2 Pro", supportsReferences: true, supportsTransparency: false, price: "$0.03 per megapixel" },
-  { id: "openai/gpt-image-2", label: "GPT Image 2", supportsReferences: true, supportsTransparency: false },
-  { id: "google/gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", supportsReferences: true, supportsTransparency: false },
-  { id: "qwen/qwen-image-3", label: "Qwen Image 3", supportsReferences: true, supportsTransparency: false, price: "$0.03 per image" },
-  { id: "recraft/recraft-v4.1", label: "Recraft V4.1", supportsReferences: true, supportsTransparency: false, price: "$0.035 per image" },
-].map((model) => ({ ...model, aspects: null, resolutions: null, maxN: 1, background: null }));
+export const FALLBACK_IMAGE_MODELS: ImageModelRecord[] = (
+  [
+    { id: "bytedance-seed/seedream-5-0-lite", label: "Seedream 5.0 Lite", supportsReferences: true, supportsTransparency: false, price: "$0.035 per image", listPrice: { low: 0.035, high: 0.035, per: "image" } },
+    { id: "black-forest-labs/flux.2-klein-4b", label: "FLUX.2 Klein 4B", supportsReferences: true, supportsTransparency: false, price: "$0.014 per megapixel", listPrice: { low: 0.014, high: 0.014, per: "megapixel" } },
+    { id: "black-forest-labs/flux.2-pro", label: "FLUX.2 Pro", supportsReferences: true, supportsTransparency: false, price: "$0.03 per megapixel", listPrice: { low: 0.03, high: 0.03, per: "megapixel" } },
+    { id: "openai/gpt-image-2", label: "GPT Image 2", supportsReferences: true, supportsTransparency: false },
+    { id: "google/gemini-3.1-flash-image", label: "Gemini 3.1 Flash Image", supportsReferences: true, supportsTransparency: false },
+    { id: "qwen/qwen-image-3", label: "Qwen Image 3", supportsReferences: true, supportsTransparency: false, price: "$0.03 per image", listPrice: { low: 0.03, high: 0.03, per: "image" } },
+    { id: "recraft/recraft-v4.1", label: "Recraft V4.1", supportsReferences: true, supportsTransparency: false, price: "$0.035 per image", listPrice: { low: 0.035, high: 0.035, per: "image" } },
+  ] satisfies ImageModelInfo[]
+).map((model) => ({ ...model, aspects: null, resolutions: null, maxN: 1, background: null }));
 
 export const DEFAULT_IMAGE_MODEL = "bytedance-seed/seedream-5-0-lite";
 
@@ -90,25 +92,33 @@ interface PricingLine {
   variant?: string;
 }
 
-/** The cheapest endpoint's price for one generated picture, in words: "$0.04 per image". */
-export function priceFrom(endpoints: Array<{ pricing?: PricingLine[] }>): string | undefined {
+/** The cheapest endpoint's price for one generated picture, as numbers the app says itself: { low: 0.04, high: 0.04, per: "image" }. */
+export function listPriceFrom(endpoints: Array<{ pricing?: PricingLine[] }>): ModelListPrice | undefined {
   const lines = endpoints.flatMap((endpoint) => endpoint.pricing ?? []).filter((line) => line.billable === "output_image" && typeof line.cost_usd === "number" && !line.variant);
 
   if (lines.length === 0) return undefined;
   const cheapest = lines.reduce((best, line) => (line.cost_usd! < best.cost_usd! ? line : best));
+  const at = (amount: number, per: ModelListPrice["per"]): ModelListPrice => ({ low: amount, high: amount, per });
 
   switch (cheapest.unit) {
     case "image":
-      return `${money(cheapest.cost_usd!)} per image`;
     case "megapixel":
-      return `${money(cheapest.cost_usd!)} per megapixel`;
     case "request":
-      return `${money(cheapest.cost_usd!)} per request`;
+      return at(cheapest.cost_usd!, cheapest.unit);
     case "token":
-      return `${money(cheapest.cost_usd! * 1_000_000)} per million output tokens`;
+      return at(cheapest.cost_usd! * 1_000_000, "million-output-tokens");
     default:
       return undefined;
   }
+}
+
+const PER_WORDS: Record<ModelListPrice["per"], string> = { image: "per image", megapixel: "per megapixel", request: "per request", "million-output-tokens": "per million output tokens", second: "per second", video: "per video" };
+
+/** The same price in words: "$0.04 per image". */
+export function priceFrom(endpoints: Array<{ pricing?: PricingLine[] }>): string | undefined {
+  const price = listPriceFrom(endpoints);
+
+  return price ? `${money(price.low)} ${PER_WORDS[price.per]}` : undefined;
 }
 
 const RATIO = (aspect: string) => {
@@ -165,9 +175,12 @@ export function createImageCatalogue(options: ImageCatalogueOptions) {
           const priced = await call(ctx, `${base}/images/models/${model.id.split("/").map(encodeURIComponent).join("/")}/endpoints`, { method: "GET", headers: headers(ctx, false) }, "image");
 
           if (priced.ok) {
-            const price = priceFrom(((await readBody(priced)) as { endpoints?: Array<{ pricing?: PricingLine[] }> }).endpoints ?? []);
+            const endpoints = ((await readBody(priced)) as { endpoints?: Array<{ pricing?: PricingLine[] }> }).endpoints ?? [];
+            const price = priceFrom(endpoints);
+            const listPrice = listPriceFrom(endpoints);
 
             if (price) model.price = price;
+            if (listPrice) model.listPrice = listPrice;
           }
         } catch {
           // Unpriced, not unlisted.

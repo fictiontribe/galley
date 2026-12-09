@@ -10,7 +10,7 @@
  * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
-import type { Collection } from "@galley/core/types";
+import type { Collection, ModelListPrice } from "@galley/core/types";
 import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
 
@@ -258,11 +258,54 @@ export function money(value: number | null): string {
   return `$${value.toFixed(2)}`;
 }
 
+/** What a model's list price is for, as the message below selects on it. */
+const PER: Record<ModelListPrice["per"], string> = { image: "image", megapixel: "megapixel", request: "request", second: "second", video: "video", "million-output-tokens": "tokens" };
+
+/**
+ * `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per
+ * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 (per clip 720p)".
+ */
+export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPrice, "per" | "perLabel">): string {
+  if (perLabel) {
+    return currentIntl().formatMessage(
+      /* i18n: A model's price, in the video model menu and the video generator's cost line, when the service names what one
+         price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”);
+         {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per
+         generation”). */
+      { id: "p98hjtcm", defaultMessage: "{amount} ({unit})" },
+      { amount, unit: perLabel },
+    );
+  }
+  return currentIntl().formatMessage(
+    /* i18n: A model's price, in the image and video model menus and the video generator's cost line. {amount} is a price
+       in US dollars or in Galley AI credits, or a range (“$0.04”, “16 credits”, “12–32 credits”); {unit} is what the
+       price is for. */
+    {
+      id: "ym9kqll8",
+      defaultMessage:
+        "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} request {{amount} per request} second {{amount} per second} video {{amount} per video} tokens {{amount} per million output tokens} other {{amount}}}",
+    },
+    { amount, unit: PER[per] },
+  );
+}
+
 /** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */
 export function listPrice(value: number): string {
   const digits = { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 };
   if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", ...digits });
   return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
+}
+
+/**
+ * A model's price for one unit, as `listPrice` says it but with every digit it has: "$0.30", "$0.035", "$0.00012",
+ * "$40" ("0,30 $" in Russian). Read to twelve significant digits first, so a price scaled from a per-token one
+ * (0.000123 × 1,000,000 is 123.00000000000001) says "$123".
+ */
+export function unitPrice(value: number): string {
+  const price = Number(value.toPrecision(12));
+  const digits = { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 20 };
+  if (!inEnglish()) return currentIntl().formatNumber(price, { style: "currency", currency: "USD", ...digits });
+  return `$${new Intl.NumberFormat("en-US", digits).format(price)}`;
 }
 
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */

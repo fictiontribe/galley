@@ -25,7 +25,7 @@ import { join } from "node:path";
 import { DeployError } from "./errors";
 import { cloudflareHash, eachLimited, sha1, type DeployFile } from "./files";
 import { describeResponse, DOING, hostRequest, type HostResponse } from "./http";
-import { VERCEL_CREDENTIALS, VERCEL_INFO, projectNameProblem } from "./info";
+import { credentialsIn, hostInfoIn, VERCEL_CREDENTIALS, VERCEL_INFO, projectNameProblem } from "./info";
 import { apexOf } from "./domains";
 import { hasMarkdown, vercelRoutingMembers, withVercelMarkdownHeader } from "./routing";
 import type { Deployment, DomainRecord } from "../types";
@@ -183,8 +183,13 @@ export function createVercelTarget(): DeployTarget {
     id: "vercel",
     name: NAME,
     apiBase: VERCEL_API,
-    credentials: VERCEL_CREDENTIALS,
-    info: VERCEL_INFO,
+    // Said in the language of whoever asks: read once per answer.
+    get credentials() {
+      return credentialsIn(VERCEL_CREDENTIALS, speak);
+    },
+    get info() {
+      return hostInfoIn(VERCEL_INFO, speak);
+    },
 
     async connect(ctx) {
       const [user, teams] = await Promise.all([

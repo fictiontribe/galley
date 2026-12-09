@@ -17,7 +17,7 @@ import type {
   HostedEditorStatus,
   HostedResource,
 } from "@galley/core/hosting/types";
-import { addressProblem, deriveAddresses, editorNameProblem, normalizeAddress } from "@galley/core/hosting/addresses";
+import { checkAddress, checkEditorName, deriveAddresses, MAX_EDITOR_NAME, normalizeAddress, type AddressField, type AddressProblem, type EditorNameProblem } from "@galley/core/hosting/addresses";
 import type { Job, SecretName, SecretStatus } from "@galley/core/types";
 import { dateText, inEnglish, joinWords } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
@@ -90,7 +90,7 @@ export function chosenAccount(draft: Pick<FlowDraft, "account">, account: Editor
 
 /** The three names as they will be, or null while the address isn't a usable name yet. */
 export function threeNames(draft: Pick<FlowDraft, "address" | "previewAddress" | "liveAddress">): { editor: string; preview: string; live: string } | null {
-  if (addressProblem(draft.address)) return null;
+  if (checkAddress(draft.address)) return null;
   const derived = deriveAddresses(draft.address);
   const preview = draft.previewAddress.trim() ? normalizeAddress(draft.previewAddress) : derived?.preview;
   const live = draft.liveAddress.trim() ? normalizeAddress(draft.liveAddress) : derived?.live;
@@ -110,20 +110,94 @@ export interface ChoiceProblems {
   account?: string;
 }
 
+/** What is wrong with one of the three addresses (core's code), said under its field. */
+export function addressProblemText(problem: AddressProblem, field: AddressField): string {
+  const intl = currentIntl();
+  switch (problem.code) {
+    case "missing":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it is empty. The live comparison is the hosted editor's third address, for comparing changes with the live site.
+        { id: "j2or2x0x", defaultMessage: "{field, select, preview {The preview's address is missing. Type a name like cms.example.com.} live {The live comparison's address is missing. Type a name like cms.example.com.} other {The editor's address is missing. Type a name like cms.example.com.}}" },
+        { field },
+      );
+    case "scheme":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it was typed with a scheme. {scheme} is what was typed before “//” (“https:”). The live comparison is the hosted editor's third address.
+        { id: "cwnfb9e3", defaultMessage: "{field, select, preview {The preview's address should be just the name, without “{scheme}//” — like cms.example.com.} live {The live comparison's address should be just the name, without “{scheme}//” — like cms.example.com.} other {The editor's address should be just the name, without “{scheme}//” — like cms.example.com.}}" },
+        { field, scheme: problem.scheme },
+      );
+    case "wildcard":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it was typed with “*”. The live comparison is the hosted editor's third address.
+        { id: "y2uuzwa6", defaultMessage: "{field, select, preview {The preview's address can't be a wildcard. Type one name, like cms.example.com.} live {The live comparison's address can't be a wildcard. Type one name, like cms.example.com.} other {The editor's address can't be a wildcard. Type one name, like cms.example.com.}}" },
+        { field },
+      );
+    case "path":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it was typed with a path after the name. The live comparison is the hosted editor's third address.
+        { id: "jgdgq21d", defaultMessage: "{field, select, preview {The preview's address should be just the name, without a path — like cms.example.com.} live {The live comparison's address should be just the name, without a path — like cms.example.com.} other {The editor's address should be just the name, without a path — like cms.example.com.}}" },
+        { field },
+      );
+    case "ip":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it was typed as an IP address. The live comparison is the hosted editor's third address.
+        { id: "qeb7nb1f", defaultMessage: "{field, select, preview {The preview's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.} live {The live comparison's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.} other {The editor's address should be a name, not an IP address: HTTPS needs a name, like cms.example.com.}}" },
+        { field },
+      );
+    case "port":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it was typed with a port (“:8443”). The live comparison is the hosted editor's third address.
+        { id: "lpzm6x8r", defaultMessage: "{field, select, preview {The preview's address should be just the name, without a port — like cms.example.com.} live {The live comparison's address should be just the name, without a port — like cms.example.com.} other {The editor's address should be just the name, without a port — like cms.example.com.}}" },
+        { field },
+      );
+    case "too-long":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it is longer than a domain name may be. The live comparison is the hosted editor's third address.
+        { id: "dwrqvi15", defaultMessage: "{field, select, preview {The preview's address is too long for a domain name.} live {The live comparison's address is too long for a domain name.} other {The editor's address is too long for a domain name.}}" },
+        { field },
+      );
+    case "characters":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it has characters a domain name can't have. The live comparison is the hosted editor's third address.
+        { id: "d37e3uxj", defaultMessage: "{field, select, preview {The preview's address can only use letters, digits, dashes and dots, like cms.example.com.} live {The live comparison's address can only use letters, digits, dashes and dots, like cms.example.com.} other {The editor's address can only use letters, digits, dashes and dots, like cms.example.com.}}" },
+        { field },
+      );
+    case "no-domain":
+      return intl.formatMessage(
+        // i18n: Error under an address field in the dialog “Host the editor online” when it is one word with no domain (“intranet”). The live comparison is the hosted editor's third address.
+        { id: "eihm6ffy", defaultMessage: "{field, select, preview {The preview's address needs a domain, like cms.example.com.} live {The live comparison's address needs a domain, like cms.example.com.} other {The editor's address needs a domain, like cms.example.com.}}" },
+        { field },
+      );
+  }
+}
+
+/** What is wrong with the short name (core's code), said under its field. */
+export function editorNameText(problem: EditorNameProblem): string {
+  const intl = currentIntl();
+  if (problem === "missing") {
+    // i18n: Error under the field “Short name” in the dialog “Host the editor online” when it is empty: the name everything created on the host carries. Keep “acme-editor” as it is.
+    return intl.formatMessage({ id: "ljzl66w6", defaultMessage: "Give the editor a short name, like “acme-editor”." });
+  }
+  if (problem === "too-long") {
+    // i18n: Error under the field “Short name” in the dialog “Host the editor online” when it is too long. {limit} is a number of characters.
+    return intl.formatMessage({ id: "zuukxfip", defaultMessage: "Keep the name to {limit, plural, one {# character} other {# characters}} or fewer." }, { limit: MAX_EDITOR_NAME });
+  }
+  // i18n: Error under the field “Short name” in the dialog “Host the editor online” when it has characters it can't have. Keep “acme-editor” as it is.
+  return intl.formatMessage({ id: "e7agajfj", defaultMessage: "Use lowercase letters, digits and single dashes, starting with a letter and ending with a letter or digit — like “acme-editor”." });
+}
+
 /** What stops the address-and-choices step, field by field. Empty when it can go on. */
 export function choiceProblems(draft: FlowDraft, account: EditorHostAccount | null): ChoiceProblems {
   const problems: ChoiceProblems = {};
-  const address = addressProblem(draft.address);
-  if (address) problems.address = address;
+  const address = checkAddress(draft.address);
+  if (address) problems.address = addressProblemText(address, "editor");
   if (draft.previewAddress.trim()) {
-    // i18n-ignore: the subject of core's English sentence (hosting/addresses.ts `addressProblem`), not converted yet.
-    const preview = addressProblem(draft.previewAddress, "The preview's address");
-    if (preview) problems.preview = preview;
+    const preview = checkAddress(draft.previewAddress);
+    if (preview) problems.preview = addressProblemText(preview, "preview");
   }
   if (draft.liveAddress.trim()) {
-    // i18n-ignore: the subject of core's English sentence (hosting/addresses.ts `addressProblem`), not converted yet.
-    const live = addressProblem(draft.liveAddress, "The live comparison's address");
-    if (live) problems.live = live;
+    const live = checkAddress(draft.liveAddress);
+    if (live) problems.live = addressProblemText(live, "live");
   }
   if (!address && !problems.preview && !problems.live) {
     const names = threeNames(draft);
@@ -142,8 +216,8 @@ export function choiceProblems(draft: FlowDraft, account: EditorHostAccount | nu
       );
     }
   }
-  const name = editorNameProblem(draft.name.trim());
-  if (name) problems.name = name;
+  const name = checkEditorName(draft.name.trim());
+  if (name) problems.name = editorNameText(name);
   if (account && account.accounts.length > 1 && !chosenAccount(draft, account)) {
     problems.account = currentIntl().formatMessage(
       // i18n: Error under the Account menu in the dialog “Host the editor online”: an account on the host (Fly.io, Google Cloud…). The editor is the app.
@@ -326,7 +400,7 @@ export function sleepsWhileUnused(host: Pick<EditorHostInfo, "options">, options
   return (options?.sleep ?? choice.default) !== "off";
 }
 
-/** A key's name without the "(optional)" some hosts put in it: the Optional badge says that once. */
+/** A key's name without the "(optional)" a plugin's host may put in it (the built-in hosts say none): the Optional badge says that once. */
 export function credentialName(label: string): string {
   return label.replace(/\s*\(optional\)\s*$/i, "");
 }
@@ -428,7 +502,7 @@ export function resourceGroups(resources: HostedResource[], host: { id: string; 
   return groups;
 }
 
-/** Names the person knows for the ids a record keeps: accounts and places (regions). */
+/** Names the person knows for the ids a record keeps: the host's accounts (Fly.io's organizations) and its places. */
 export interface KnownNames {
   accounts?: Array<{ id: string; name: string }>;
   regions?: Array<{ id: string; name: string }>;
@@ -437,28 +511,50 @@ export interface KnownNames {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
+ * A record's words kept as written, from before details were sentences ("3 GB in lhr", "In the organization acme"),
+ * with the names the person knows put for the codes in them, as the screens always did: a place by its name ("in
+ * London (UK)"), a zone by its region's name holding the zone's code ("in Iowa (us-central1-a)"; left as written when
+ * the name doesn't hold the region's code), and the app's organization by its name.
+ */
+function withKnownNames(detail: string, kind: string, known: KnownNames): string {
+  let words = detail;
+  for (const region of known.regions ?? []) {
+    if (!region.id || !region.name || region.id === region.name) continue;
+    words = words.replace(new RegExp(`\\bin ${escape(region.id)}(-[a-z]+)?(?![\\w-])`, "g"), (whole: string, zone: string | undefined) => {
+      if (!zone) return `in ${region.name}`;
+      return region.name.includes(region.id) ? `in ${region.name.replace(region.id, region.id + zone)}` : whole;
+    });
+  }
+  if (kind === "app") {
+    for (const account of known.accounts ?? []) {
+      if (account.id && account.name && account.id !== account.name) words = words.replace(new RegExp(`(^|\\s)${escape(account.id)}(?=$|[\\s,.;])`), `$1“${account.name}”`);
+    }
+  }
+  return words;
+}
+
+/**
  * One resource as a row: what it is in plain words, then its name (left out
- * when the detail already says it), then the detail — with a place shown by
- * its name rather than its code ("in iad" → "in Ashburn, Virginia (US)") and
- * the app's account by its name, when those are known.
+ * when the server says its detail already names it), then the detail as the
+ * server said it — or, for Fly.io's app, the organization it is in by its
+ * name, when that is known. A record's words kept as written get the names
+ * the person knows for the codes in them.
  */
 export function resourceWords(resource: HostedResource, known: KnownNames = {}): { what: string | null; name: string | null; detail: string | null } {
   let detail = resource.detail?.trim() || null;
-  if (detail) {
-    for (const region of known.regions ?? []) {
-      if (region.id && region.name && region.id !== region.name) detail = detail.replace(new RegExp(`\\bin ${escape(region.id)}\\b`, "g"), `in ${region.name}`);
-    }
-    if (resource.kind === "app") {
-      for (const account of known.accounts ?? []) {
-        if (account.id && account.name && account.id !== account.name) detail = detail.replace(new RegExp(`(^|\\s)${escape(account.id)}(?=$|[\\s,.;])`), `$1“${account.name}”`);
-      }
-    }
+  if (detail && resource.detailAsWritten) detail = withKnownNames(detail, resource.kind, known);
+  const organization = resource.organization ? known.accounts?.find((account) => account.id === resource.organization)?.name : undefined;
+  if (detail && organization && organization !== resource.organization) {
+    detail = currentIntl().formatMessage(
+      // i18n: The detail of Fly.io's app in the lists of what is created and removed. {organization} is the name of the Fly.io organization it is in.
+      { id: "ty3za7zv", defaultMessage: "In the organization “{organization}”" },
+      { organization },
+    );
   }
   const name = resource.name.trim() || null;
   if (detail && name && detail === name) detail = null;
-  const tokens = detail ? detail.split(/\s+/).map((token) => token.replace(/^[(“"]+/, "").replace(/[,.;:)”"]+$/, "")) : [];
   const what = RESOURCE_WORDS[resource.kind];
-  return { what: what ? currentIntl().formatMessage(what) : null, name: name && tokens.includes(name) ? null : name, detail };
+  return { what: what ? currentIntl().formatMessage(what) : null, name: name && detail && resource.namedInDetail ? null : name, detail };
 }
 
 /**

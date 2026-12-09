@@ -47,7 +47,7 @@ export type {
   VideoProviderPlugin,
 } from "@galley/core/plugins";
 export type { GalleyAdapter } from "@galley/core/adapter";
-export type { ChangeSet, ImageAspect, JsonValue, PublishResult, SiteService } from "@galley/core/types";
+export type { ChangeSet, ImageAspect, JsonValue, ModelListPrice, PublishResult, SiteService } from "@galley/core/types";
 export type { FormDestination, FormSubmission } from "@galley/core/kit";
 export { definePlugin, isProviderError, PLUGIN_API_VERSION, ProviderError, resolveScriptSnippet, validatePlugin } from "@galley/core/plugins";
 export { checkPlugin, formatPluginReport, TEST_KEY, type CheckResult, type CheckStatus, type PluginCheckOptions, type PluginReport } from "./check";

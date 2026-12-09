@@ -19,13 +19,15 @@ import { constants, existsSync, lstatSync, readdirSync } from "node:fs";
 import { chmod, lstat, mkdir, mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { say } from "../messages/said";
 import { shellQuote } from "./access";
 import { checkOwnedPath, insideDataFolder, ownPrivateFolderProblem, serverUid } from "./owned-path";
 
 /** The programs the helper runs, by absolute path. */
 export const HELPER_PROGRAMS = ["/bin/sh", "/bin/mv", "/bin/cat", "/bin/rm"] as const;
 
-export const NOWHERE_SAFE = "This editor has nowhere safe to hand git its access key.";
+// i18n: Said on a hosted editor when publishing or getting the latest versions couldn't start: the editor has no safe place to put the repository's access key for git (a developer's tool that sends the site's versions).
+export const NOWHERE_SAFE = say({ id: "mbgnnnnf", defaultMessage: "This editor has nowhere safe to hand git its access key." });
 
 /** Created with O_EXCL and O_NOFOLLOW, never through a link, with `mode`. */
 export async function writeExclusive(path: string, content: string | Uint8Array, mode = 0o600): Promise<void> {

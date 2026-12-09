@@ -4,6 +4,7 @@
  * keeping the key it prints (19 to 24). Real programs, in folders outside the
  * data folder that nobody else can write.
  */
+import { englishOf } from "../../src/messages/said";
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -238,7 +239,7 @@ describe.runIf(POSIX)("the settings (2 to 9)", () => {
       expect((await source.get({ purpose: "push", description: DESCRIPTION })).password).toBe("good-key");
       source.forgetAll();
       scenario.prepare(path, settings);
-      await expect(source.get({ purpose: "push", description: DESCRIPTION }), scenario.name).rejects.toThrow(KEY_UNAVAILABLE);
+      await expect(source.get({ purpose: "push", description: DESCRIPTION }), scenario.name).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
       expect(log.join("\n"), scenario.name).toMatch(scenario.reason);
       expect(existsSync(marker), scenario.name).toBe(false);
       await source.dispose();
@@ -362,7 +363,7 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
       const source = createTokenSource({ settings: settingsFor([path]), handedEnv: { PATH: "/usr/bin:/bin" }, dataDir: tempDir("cmd-data-"), log: (line) => log.push(line), limits: { timeoutMs: 800 } });
       const started = Date.now();
 
-      await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+      await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
       expect(Date.now() - started).toBeLessThan(800 + 4500);
       expect(log.join("\n")).toMatch(/didn't answer within 1 seconds, so it was stopped/);
       if (existsSync(pids)) {
@@ -385,10 +386,10 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
     const waiting = await Promise.allSettled([source.get({ purpose: "push", description: DESCRIPTION }), source.get({ purpose: "fetch", description: DESCRIPTION })]);
 
     expect(Date.now() - started).toBeLessThan(800 + 4000 + 500);
-    for (const one of waiting) expect(one).toMatchObject({ status: "rejected", reason: expect.objectContaining({ message: KEY_UNAVAILABLE }) });
+    for (const one of waiting) expect(one).toMatchObject({ status: "rejected", reason: expect.objectContaining({ message: englishOf(KEY_UNAVAILABLE) }) });
     expect(log.filter((line) => /left a process running/.test(line))).toHaveLength(1);
     // The next call can run the command again.
-    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect(source.runs()).toBe(2);
     expect(log.filter((line) => /left a process running/.test(line))).toHaveLength(1);
     await source.dispose();
@@ -430,7 +431,7 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
       const error = await source.get({ purpose: "push", description: DESCRIPTION }).catch((caught: Error) => caught);
 
       expect(error, body).toBeInstanceOf(Error);
-      expect((error as Error).message).toBe(KEY_UNAVAILABLE);
+      expect((error as Error).message).toBe(englishOf(KEY_UNAVAILABLE));
       expect(log.join("\n"), body).toMatch(reason);
       expect(log.join("\n"), body).not.toContain(secretish);
       if (/head -c 20000/.test(body)) expect(Date.now() - started).toBeLessThan(4000);
@@ -465,7 +466,7 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
     const log: string[] = [];
     const failing = createTokenSource({ settings: settingsFor([program(`echo "first line" >&2\necho "token was ${key}" >&2\nexit 1`)]), handedEnv: {}, dataDir: data, log: (line) => log.push(line) });
 
-    await expect(failing.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(failing.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect(log).toHaveLength(1);
     expect(log[0]).toContain("[redacted]");
     expect(log[0]).not.toContain(key.slice(0, 24));
@@ -478,7 +479,7 @@ describe.runIf(POSIX)("running it (10 to 18)", () => {
     await wait(20);
     const again = createTokenSource({ settings: settingsFor([program("echo '/opt/site-token: connect ENOENT /run/agent.sock' >&2\nexit 1")]), handedEnv: {}, dataDir: data, log: (line) => log.push(line) });
 
-    await expect(again.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(again.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect(log[1]).toContain("/opt/site-token: connect ENOENT /run/agent.sock");
     expect(stderrTail(`x\n${"a1".repeat(200)}`)).toBe("[redacted]");
     await failing.dispose();
@@ -568,7 +569,7 @@ describe.runIf(POSIX)("keeping it (19 to 24)", () => {
     const impatient = source.get({ purpose: "push", description: DESCRIPTION, timeoutMs: 100 });
     const patient = source.get({ purpose: "push", description: DESCRIPTION });
 
-    await expect(impatient).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(impatient).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect((await patient).password).toBe("slow-key-0021");
     await source.dispose();
   });
@@ -578,12 +579,12 @@ describe.runIf(POSIX)("keeping it (19 to 24)", () => {
     const marker = join(dir, "runs");
     const { source, advance } = clocked(`echo run >> '${marker}'\nexit 3`, { failureMemoryMs: 10_000 });
 
-    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     advance(9_000);
-    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect(readFileSync(marker, "utf8").split("\n").filter(Boolean)).toHaveLength(1);
     advance(1_001);
-    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     expect(readFileSync(marker, "utf8").split("\n").filter(Boolean)).toHaveLength(2);
     await source.dispose();
   });
@@ -600,10 +601,10 @@ describe.runIf(POSIX)("keeping it (19 to 24)", () => {
     expect((await source.get({ purpose: "fetch", description: DESCRIPTION })).password).toBe("renewable-key");
     expect((await source.get({ purpose: "fetch", description: DESCRIPTION })).password).toBe("renewable-key");
     expect(log.filter((line) => /use the one it gave before/.test(line))).toHaveLength(1);
-    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
-    await expect(source.get({ purpose: "copy", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "push", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
+    await expect(source.get({ purpose: "copy", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     advance(3 * 60_000 + 1000); // under a minute left
-    await expect(source.get({ purpose: "fetch", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(source.get({ purpose: "fetch", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     await source.dispose();
     // Without a stated expiry: never.
     const unstated = clocked(`[ -e '${flag}' ] && exit 4\necho unstated-key`, { failureMemoryMs: 0 });
@@ -612,7 +613,7 @@ describe.runIf(POSIX)("keeping it (19 to 24)", () => {
     await unstated.source.get({ purpose: "push", description: DESCRIPTION });
     writeFileSync(flag, "");
     unstated.advance(5 * 60_000 + 1);
-    await expect(unstated.source.get({ purpose: "fetch", description: DESCRIPTION })).rejects.toThrow(KEY_UNAVAILABLE);
+    await expect(unstated.source.get({ purpose: "fetch", description: DESCRIPTION })).rejects.toThrow(englishOf(KEY_UNAVAILABLE));
     await unstated.source.dispose();
   });
 

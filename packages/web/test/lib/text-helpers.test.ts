@@ -93,25 +93,26 @@ describe("typed numbers", () => {
 });
 
 describe("prices", () => {
-  const model = (price: string) => ({ id: "m", label: "Veo", durations: [4, 6, 8], resolutions: ["720p", "1080p"], price });
+  const model = (low: number, high: number) => ({ id: "m", label: "Veo", durations: [4, 6, 8], resolutions: ["720p", "1080p"], listPrice: { low, high, per: "second" as const } });
 
   it("read in English as they did, with cents on a list price that has some", async () => {
     await intl.showLanguage("en");
     expect([4, 20, 0.1, 0.5, 0.035].map(format.listPrice)).toEqual(["$4", "$20", "$0.10", "$0.50", "$0.035"]);
-    expect(cost.costLine(model("$0.03–$0.08 per second"), 5, "OpenRouter")).toBe("About $0.15–$0.40 for 5 seconds, depending on the resolution — charged by OpenRouter");
-    expect(credits.formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits per image");
-    expect(credits.formatPriceStringAsCredits("$40 per million output tokens")).toBe("16,000 credits per million output tokens");
-    expect(credits.formatPriceStringAsCredits("$0.03—$0.08 per second")).toBe("12–32 credits per second");
+    expect(cost.costLine(model(0.03, 0.08), 5, "OpenRouter")).toBe("About $0.15–$0.40 for 5 seconds, depending on the resolution — charged by OpenRouter");
+    expect(credits.listPriceInCredits({ low: 0.04, high: 0.04, per: "image" })).toBe("16 credits per image");
+    expect(credits.listPriceInCredits({ low: 40, high: 40, per: "million-output-tokens" })).toBe("16,000 credits per million output tokens");
+    expect(credits.listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12–32 credits per second");
   });
 
   it("word the unit and the range in the language's own message", async () => {
-    await inLanguage("ru", { "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} second {{amount} per second} video {{amount} per video} clip {{amount} per clip} tokens {{amount} per million output tokens} other {{amount}}}": "{unit, select, image {{amount} за изображение} megapixel {{amount} за мегапиксель} second {{amount} в секунду} video {{amount} за видео} clip {{amount} за ролик} tokens {{amount} за миллион выходных токенов} other {{amount}}}" });
-    expect(credits.formatPriceStringAsCredits("$0.04 per image")).toBe("16 credits за изображение");
-    expect(credits.formatPriceStringAsCredits("$3")).toMatch(/^1.200 credits$/);
-    expect(credits.formatPriceStringAsCredits("$0.5 (generate)")).toBe("200 credits (generate)");
+    await inLanguage("ru", { "{unit, select, image {{amount} per image} megapixel {{amount} per megapixel} request {{amount} per request} second {{amount} per second} video {{amount} per video} tokens {{amount} per million output tokens} other {{amount}}}": "{unit, select, image {{amount} за изображение} megapixel {{amount} за мегапиксель} request {{amount} за запрос} second {{amount} в секунду} video {{amount} за видео} tokens {{amount} за миллион выходных токенов} other {{amount}}}" });
+    expect(credits.listPriceInCredits({ low: 0.04, high: 0.04, per: "image" })).toBe("16 credits за изображение");
+    expect(cost.listPriceInDollars({ low: 0.04, high: 0.04, per: "image" }).replace(/\s/g, " ")).toBe("0,04 $ за изображение");
+    expect(credits.listPriceInCredits({ low: 3, high: 3, per: "million-output-tokens" })).toMatch(/^1.200 credits за миллион выходных токенов$/);
     expect(format.listPrice(0.1).replace(/\s/g, " ")).toBe("0,10 $");
+    expect(format.unitPrice(0.00012).replace(/\s/g, " ")).toBe("0,00012 $");
     await inLanguage("ja", { "{low}–{high}": "{low}〜{high}", "{low, number}–{high, plural, one {# credits} other {# credits}}": "{low, number}〜{high, plural, other {# クレジット}}" });
-    expect(cost.costLine(model("$0.03–$0.08 per second"), 5, "OpenRouter")).toContain("$0.15〜$0.40");
-    expect(credits.formatPriceStringAsCredits("$0.03–$0.08 per second")).toBe("12〜32 クレジット per second");
+    expect(cost.costLine(model(0.03, 0.08), 5, "OpenRouter")).toContain("$0.15〜$0.40");
+    expect(credits.listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12〜32 クレジット per second");
   });
 });

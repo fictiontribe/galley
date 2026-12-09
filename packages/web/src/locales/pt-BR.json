@@ -22661,7 +22661,8 @@
   },
   "ym9kqll8": {
     "message": "{unit, select, image {{amount} por imagem} megapixel {{amount} por megapixel} second {{amount} por segundo} video {{amount} por vídeo} clip {{amount} por clipe} tokens {{amount} por milhão de tokens de saída} other {{amount}}}",
-    "source": "809f4ff4"
+    "source": "809f4ff4",
+    "draft": true
   },
   "ymicq8yd": {
     "message": "No cabeçalho da página",

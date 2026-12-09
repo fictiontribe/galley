@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { listenToCopy, pinnableAddressProblem } from "../../src/install/copy";
 import { readReach } from "../../src/install/reach";
+import { englishOf } from "../../src/messages/said";
 import { readStartingValues } from "../../src/install/starting";
 import { forgetCutValues } from "../../src/workspace/key-shapes";
 import { attacker, copyOf, editPage, fakeHost, hostedSite, hostRepository, IS_LINUX, keyProgram, mirrorDir, publishElsewhere, reachInstall, sh, tempDir, type HostedSite } from "./reach-helpers";
@@ -238,7 +239,7 @@ describe.runIf(IS_LINUX)("the pinned address", () => {
     rewriteRecord(hosted.target.home, (site) => (site.repository = hosted.host.url("another-site")));
     const said = await hosted.target.install.reload();
 
-    expect(said).toContain(`This editor is pinned to ${pinned}`);
+    expect(englishOf(said!)).toContain(`This editor is pinned to ${pinned}`);
     expect((await (await hosted.site()).checkGit()).checkProblem).toContain(`pinned to ${pinned}`);
     // The same address: the copy kept, the key asked for again, the restored site brought up to date by the next look.
     await hosted.target.install.closeSite();

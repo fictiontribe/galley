@@ -11,7 +11,7 @@
  */
 // Only the dependency-free setup data (and types): this file is loaded by Node directly, not bundled.
 import { englishOf } from "@galley/core/messages/said";
-import { BUCKET_CONNECTORS, connectorInfo, isTrialAddress, normalizeStorageConfig, settingsProblems } from "@galley/core/media-storage/info";
+import { BUCKET_CONNECTORS, connectorInfo, isTrialAddress, normalizeStorageConfig, settingsProblems, storeInfoIn } from "@galley/core/media-storage/info";
 import { IMAGES_INFO, imagesSettingsProblems, normalizeImagesConfig } from "@galley/core/media-storage/images-info";
 import { randomUUID } from "node:crypto";
 import type { MediaCreatedRecord, MediaCheckResult, MediaCheckStep, MediaCheckStepId, MediaConnectRequest, MediaImagesConnectRequest, MediaKeyStatus, MediaMovePlan, MediaMoveRequest, MediaMoveResult, MediaStorageStatus, MediaStoreDeleteResult, MediaUsage } from "@galley/core/media-storage/contract";
@@ -82,7 +82,8 @@ export function createMockMediaStorage(mock: MockBackend) {
   function status(siteId: string): MediaStorageStatus {
     mock.site(siteId);
     const state = of(siteId);
-    const info = state.config ? connectorInfo(state.config.connector) : null;
+    const found = state.config ? connectorInfo(state.config.connector) : null;
+    const info = found ? storeInfoIn(found, englishOf) : null;
 
     return {
       bucket: {
@@ -151,7 +152,8 @@ export function createMockMediaStorage(mock: MockBackend) {
     if (problems.length) return result("settings", problems.map((p) => englishOf(p.message)).join(" "), problems[0]!.field);
     const accessKeyId = request.accessKeyId?.trim() || state.keys.accessKeyId;
     const secretAccessKey = request.secretAccessKey?.trim() || state.keys.secretAccessKey;
-    const name = connectorInfo(config.connector)?.name ?? "the storage service";
+    const found = connectorInfo(config.connector);
+    const name = found ? storeInfoIn(found, englishOf).name : "the storage service";
 
     if (!accessKeyId) return result("settings", "Paste the key's Access Key ID.", "accessKeyId");
     if (!secretAccessKey) return result("settings", "Paste the key's Secret Access Key.", "secretAccessKey");
@@ -357,7 +359,7 @@ export function createMockMediaStorage(mock: MockBackend) {
       if (result.deleted.length) mock.changed(params.siteId, result.deleted, "user");
       return result;
     },
-    "GET /api/media-storage/connectors": () => ({ connectors: [...BUCKET_CONNECTORS, IMAGES_INFO] }),
+    "GET /api/media-storage/connectors": () => ({ connectors: [...BUCKET_CONNECTORS, IMAGES_INFO].map((info) => storeInfoIn(info, englishOf)) }),
     "GET /api/sites/:siteId/media/storage": ({ params }) => status(params.siteId),
     "POST /api/sites/:siteId/media/storage/check": ({ params, body }) => check(params.siteId, body ?? {}),
     "PUT /api/sites/:siteId/media/storage": async ({ params, body }) => {

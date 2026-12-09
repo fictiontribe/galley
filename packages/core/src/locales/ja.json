@@ -279,10 +279,6 @@
     "message": "サイトの依存関係をインストールできませんでした。原因は下の詳細に表示されています。修正には、通常は開発者の対応が必要です。",
     "source": "cf87bece"
   },
-  "b8aixrus": {
-    "message": "パスフレーズは {minInstallPasswordLength} 文字以上にしてください。パスフレーズがないとバックアップを開けないため、安全な場所に保管してください。",
-    "source": "eef0ec5f"
-  },
   "b8t5l868": {
     "message": "{problem}先にファイル自体を修正する必要があります（開発者が修正できます）。その後、もう一度お試しください。何も変更されていません。",
     "source": "fc7c84c7"
@@ -344,16 +340,18 @@
     "source": "cc4ef5fd"
   },
   "bjiij1g9": {
-    "message": "ユーザーのインラインポリシーが、Galley に表示されているもの（このバケットの名前とフォルダーを含むもの）と同じか確認してください。",
-    "source": "498e890e"
+    "message": "ユーザーのインラインポリシーが、{product} に表示されているもの（このバケットの名前とフォルダーを含むもの）と同じか確認してください。",
+    "source": "498e890e",
+    "draft": true
   },
   "bm1t0wgi": {
     "message": "アプリを作成する",
     "source": "cf69931b"
   },
   "bm4a58hk": {
-    "message": "{host} は、Galley が保存したばかりのファイルとは別のものを返しています。公開アドレスがこのバケットのものか確認してください。",
-    "source": "e4c9cb15"
+    "message": "{host} は、{product} が保存したばかりのファイルとは別のものを返しています。公開アドレスがこのバケットのものか確認してください。",
+    "source": "e4c9cb15",
+    "draft": true
   },
   "boaatvhy": {
     "message": "{count, plural, =1 {Cloudflare のアクセスキーには、まだ Bulk Redirects を変更する権限がありません。Cloudflare で同じキーに {first} を追加してから（「My Profile › API Tokens › Edit」）、もう一度お試しください。Cloudflare では何も変更されていません。} other {Cloudflare のアクセスキーには、まだ Bulk Redirects を変更する権限がありません。Cloudflare で同じキーに {first} と {second} を追加してから（「My Profile › API Tokens › Edit」）、もう一度お試しください。Cloudflare では何も変更されていません。}}",
@@ -528,8 +526,9 @@
     "source": "a294e5a0"
   },
   "clza2gcc": {
-    "message": "Galley は「{connector}」というストレージサービスに対応していません。",
-    "source": "3c56840d"
+    "message": "{product} は「{connector}」というストレージサービスに対応していません。",
+    "source": "3c56840d",
+    "draft": true
   },
   "cm1sddx2": {
     "message": "ファイルのアドレスを変更中",
@@ -578,10 +577,6 @@
   "cs6yn27x": {
     "message": "Web アドレスではありません。https:// で始まる完全なアドレスを使ってください。",
     "source": "599dcf2b"
-  },
-  "cttaiv37": {
-    "message": "{what} のアドレスは、「{protocol}」ではなく https://（または http://）で始まる必要があります。",
-    "source": "ca9081df"
   },
   "ctzme9um": {
     "message": "{what, select, endpoint {S3 アドレスは https:// で始まる必要があります。} public {公開アドレスは https:// で始まる必要があります。} other {新しい公開アドレスは https:// で始まる必要があります。}}",
@@ -980,8 +975,9 @@
     "source": "6bd4295b"
   },
   "ekhn8fqw": {
-    "message": "{host} は応答していますが、このバケットのファイルを返していません。公開アドレスがこのバケットを指しているか確認してください（フォルダーは含めません。Galley が付け加えます）。",
-    "source": "a6593c69"
+    "message": "{host} は応答していますが、このバケットのファイルを返していません。公開アドレスがこのバケットを指しているか確認してください（フォルダーは含めません。{product} が付け加えます）。",
+    "source": "a6593c69",
+    "draft": true
   },
   "elas5apv": {
     "message": "そのスターターに、そのプレビュー画像はありません。",
@@ -1000,8 +996,9 @@
     "source": "03e04a36"
   },
   "emjo6xpw": {
-    "message": "バケットが訪問者のアクセスを拒否しています。S3 コンソールで、バケット（AWS に求められた場合はアカウントも）の「パブリックアクセスをすべて ブロック」（Block all public access）をオフにしてから、Galley に表示されるバケットポリシーを追加してください。",
-    "source": "1ab84fd7"
+    "message": "バケットが訪問者のアクセスを拒否しています。S3 コンソールで、バケット（AWS に求められた場合はアカウントも）の「パブリックアクセスをすべて ブロック」（Block all public access）をオフにしてから、{product} に表示されるバケットポリシーを追加してください。",
+    "source": "1ab84fd7",
+    "draft": true
   },
   "en6e7eb0": {
     "message": "{file} に構文または設定のエラーがあります。「技術的な詳細」に表示されている {file} のエラーを修正してから、プレビューを再起動してください。",
@@ -1524,8 +1521,9 @@
     "source": "0619fe4b"
   },
   "h0t0cvmw": {
-    "message": "キーにファイルを削除する権限がありません。Galley はこの権限を使って、テスト用のファイルや、依頼されたときに使われていないファイルを削除します。",
-    "source": "c3583291"
+    "message": "キーにファイルを削除する権限がありません。{product} はこの権限を使って、テスト用のファイルや、依頼されたときに使われていないファイルを削除します。",
+    "source": "c3583291",
+    "draft": true
   },
   "h0vhm1uk": {
     "message": "プロジェクトのデプロイの一覧を取得する",
@@ -1736,8 +1734,9 @@
     "source": "e8fbfedb"
   },
   "i8pb5ctq": {
-    "message": "このサイトのファイルを検索できないため、Galley はどのページがファイルを使っているか判断できません。何も削除していません。",
-    "source": "346309af"
+    "message": "このサイトのファイルを検索できないため、{product} はどのページがファイルを使っているか判断できません。何も削除していません。",
+    "source": "346309af",
+    "draft": true
   },
   "i8pdia9n": {
     "message": "現在サイトを接続中です。完了してから、バックアップを復元してください。",
@@ -1754,10 +1753,6 @@
   "iat53070": {
     "message": "そのテーマはこのエディターにありません。先に、全員が使えるように保存してください。",
     "source": "acc3fdef"
-  },
-  "ibiilzb4": {
-    "message": "役割の名前は {name} 文字以内にしてください。",
-    "source": "4314dcb5"
   },
   "icnjx0og": {
     "message": "続けるにはログインしてください。",
@@ -1844,8 +1839,9 @@
     "source": "2846e4d9"
   },
   "in6quk3n": {
-    "message": "ドメインだけを入力してください（https://www.example.com）。/cdn-cgi/imagedelivery/ は Galley が付け加えます。",
-    "source": "e528495b"
+    "message": "ドメインだけを入力してください（https://www.example.com）。/cdn-cgi/imagedelivery/ は {product} が付け加えます。",
+    "source": "e528495b",
+    "draft": true
   },
   "io9t16i6": {
     "message": "一度に送信できる量を超えています。",
@@ -2207,10 +2203,6 @@
     "message": "プロジェクトの仮想マシンの一覧を取得する",
     "source": "dbdaf88b"
   },
-  "k7bkbcix": {
-    "message": "役割で表示できる画面は {screens} 件までです。",
-    "source": "18862f65"
-  },
   "k7ojlkrj": {
     "message": "この項目はもう存在しません。移動または削除された可能性があります。",
     "source": "5c92f3e7"
@@ -2308,16 +2300,13 @@
     "source": "9974feef"
   },
   "kpr4wixv": {
-    "message": "Galley はこのサイト用のバケットを作成していません。",
-    "source": "c8a98091"
+    "message": "{product} はこのサイト用のバケットを作成していません。",
+    "source": "c8a98091",
+    "draft": true
   },
   "kr8euwhb": {
     "message": "{siteBase} がエラー（{status}）を返しました。アドレスを確認してください。サイトのトップページのアドレスを指定する必要があります。",
     "source": "2a561fb6"
-  },
-  "ktmxyjlw": {
-    "message": "このキーはアプリの起動環境（{value1}）で設定されているため、ここでは変更できません。起動環境で変更してから、アプリを再起動してください。",
-    "source": "fbe5da48"
   },
   "ktulbkmf": {
     "message": "このコンピューターにはエディターのセットアップリンクがありません。",
@@ -3491,10 +3480,6 @@
     "message": "アドレスを割り当てる",
     "source": "da4c9e82"
   },
-  "qi2ex3yi": {
-    "message": "名前は {nameLimit} 文字以内にしてください。",
-    "source": "ad12b59f"
-  },
   "qjf64aee": {
     "message": "開くフォルダーを選んでください。",
     "source": "09159936"
@@ -3744,8 +3729,9 @@
     "source": "73b4c4ee"
   },
   "rwzsw1hc": {
-    "message": "Galley はこのサイト用に「{bucket}」をすでに作成しています。それを使うか、先に削除してください（空である必要があります）。",
-    "source": "c8f6804b"
+    "message": "{product} はこのサイト用に「{bucket}」をすでに作成しています。それを使うか、先に削除してください（空である必要があります）。",
+    "source": "c8f6804b",
+    "draft": true
   },
   "rxovuyed": {
     "message": "生成した画像の有効期限が切れました。もう一度生成してください。",
@@ -3758,10 +3744,6 @@
   "ry3qu5lj": {
     "message": "エディターのサブネットを作成する",
     "source": "22fc72f1"
-  },
-  "ry70shy8": {
-    "message": "「{value1}」は組み込みの役割です。独自の役割には別の名前を付けてください。",
-    "source": "04284b19"
   },
   "ryfbd5km": {
     "message": "アップロードを最初からやり直す必要があります。もう一度ファイルを追加してください。",
@@ -4336,10 +4318,6 @@
     "message": "このスターターに「{look}」というデザインはありません。次から選んでください：{looks}。",
     "source": "99e4ac0b"
   },
-  "uvzui3ni": {
-    "message": "先に {phrase} を追加してから、{label} を選んでください。",
-    "source": "d43da63e"
-  },
   "v0ru111e": {
     "message": "アカウントの workers.dev アドレスを読み取る",
     "source": "b0f0d36b"
@@ -4656,10 +4634,6 @@
     "message": "ページのレイアウトはサイトが実行するコードを指定するため、レイアウトの追加や変更（レイアウトを指定するページテンプレートからのページ作成を含む）には構築モードが必要です。ページのレイアウトはそのままにするか、このエディターのオーナーか編集者に依頼してください。",
     "source": "d0bf8fd5"
   },
-  "ww776owh": {
-    "message": "{label} で動画を生成するには、「アプリ設定」で {phrase} を追加してください。",
-    "source": "848ac94f"
-  },
   "wwtl6576": {
     "message": "このエディターの独自の役割は {roles} 件で、上限に達しています。先にどれかを削除してください。",
     "source": "a030a6eb"
@@ -4823,10 +4797,6 @@
   "xf09r2da": {
     "message": "{reason}アプリケーションパスワードを追加するか、代わりにエクスポートファイルをアップロードしてください。",
     "source": "be7bc5bb"
-  },
-  "xg5jrk21": {
-    "message": "{label} で画像を生成するには、「アプリ設定」で {phrase} を追加してください。",
-    "source": "dd94a653"
   },
   "xg6rqt69": {
     "message": "サイトをオンラインにした記録",
@@ -5163,10 +5133,6 @@
   "zi2wde10": {
     "message": "この Cloudflare アカウントには、まだ workers.dev のアドレスがありません。Cloudflare ダッシュボードで「Workers & Pages」を一度開いて（アドレスを選ぶよう求められます）から、もう一度お試しください。",
     "source": "2bf6e48a"
-  },
-  "zi6bwhwm": {
-    "message": "{what} のアドレスは、「{value}」ではなく https://cms-preview.example.com のような完全なアドレスにしてください。",
-    "source": "646ae8b9"
   },
   "ziaj2kqz": {
     "message": "このアプリはオンラインエディターではないため、ここにはアカウントがありません。",

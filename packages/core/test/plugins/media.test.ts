@@ -7,10 +7,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { createFileSecretStore, createImageService, createSettingsService, createVideoService } from "../../src/ai/index";
+import { keyCode } from "../../src/ai/images/providers";
 import { readUsage } from "../../src/ai/usage";
-import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION, ProviderError, type PluginRegistry, type VideoJobState } from "../../src/plugins/index";
+import { imageHandle } from "../../src/plugins/adapt";
+import { builtinPlugin, createPluginRegistry, createPluginSettingsStore, definePlugin, PLUGIN_API_VERSION, ProviderError, type PluginRegistry, type PluginSettingField, type VideoJobState } from "../../src/plugins/index";
 import type { ServerEvent } from "../../src/types";
 import { disposeAll, makeSite, openSite, tempDir } from "../site/helpers";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 
 afterAll(() => disposeAll());
 
@@ -131,6 +134,24 @@ describe("a plugin's image provider", () => {
   });
 });
 
+describe("a trusted plugin's key for one of the app's own", () => {
+  it("is asked for as main asked: by the plugin's label, by the app's own words when they read the same, else as an API key", async () => {
+    const handle = (label: string, field: { secretName: string; label?: string }) =>
+      imageHandle(
+        { id: label.toLowerCase(), label, keySetting: "key", defaultModel: "m", models: () => [{ id: "m", label: "M" }], generate: async () => [] },
+        { name: "galley-plugin-trusted", trusted: true, fields: [{ key: "key", secret: true, ...field } as PluginSettingField], context: async () => ({}) as never, secret: () => ({ configured: async () => false, read: async () => null }) },
+      );
+    const handles = [handle("Pictures", { secretName: "cloudflare" }), handle("Team", { secretName: "openai", label: "Team OpenAI key" }), handle("Own", { secretName: "openai", label: "OpenAI API key" })];
+    const settings = createSettingsService({ home: tempDir("plugin-key-"), env: {}, imageProviders: () => handles });
+
+    await expect(settings.update({ images: { provider: "pictures" } })).rejects.toMatchObject({ code: "invalid", message: "Add an API key first, then choose Pictures." });
+    await expect(settings.update({ images: { provider: "team" } })).rejects.toMatchObject({ code: "invalid", message: "Add a Team OpenAI key first, then choose Team." });
+    await expect(settings.update({ images: { provider: "own" } })).rejects.toMatchObject({ code: "invalid", message: "Add an OpenAI API key first, then choose Own." });
+    // Only the app's own words are translated as its own: a label of the plugin's stays its text.
+    expect(handles.map((item) => keyCode(item.key!))).toEqual(["unnamed", "other", "openai"]);
+  });
+});
+
 describe("a plugin's video provider", () => {
   it("makes a video as a job, polls with backoff, and saves an MP4 into the site's media", async () => {
     const { registry, videos, events, sleeps, calls, home } = await engine();
@@ -158,6 +179,22 @@ describe("a plugin's video provider", () => {
     expect(item).toMatchObject({ path: "public/images/waves-pebble-beach.mp4", type: "video/mp4", status: "added" });
     expect(new Uint8Array(readFileSync(join(root, item.path)))).toEqual(MP4);
     await expect(videos.read(status!.candidates[0]!.id)).resolves.toBeNull();
+  });
+
+  it("says a video job's label and lines in the language of whoever started it, when they are written", async () => {
+    const { registry, videos } = await engine();
+    const { site } = await openSite(makeSite());
+
+    await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
+    setCatalogForTests("fr", { g4uzv8ng: "Vidéo en cours : {prompt}", xlhodf0v: "{count, plural, one {La vidéo est prête.} other {# vidéos sont prêtes.}}" });
+    try {
+      const job = await withLanguage({ language: "fr", installDefault: null }, () => videos.generate(site, { prompt: "Waves on a pebble beach" }));
+
+      expect(job.label).toBe("Vidéo en cours : Waves on a pebble beach");
+      expect((await videos.settled(job.id))?.job).toMatchObject({ state: "done", label: "Vidéo en cours : Waves on a pebble beach", detail: "La vidéo est prête." });
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("hands the site's imagery direction to the provider after the request, as images do", async () => {
