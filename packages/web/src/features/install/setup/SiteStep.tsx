@@ -261,7 +261,7 @@ export function SiteStep({ status, onStatus, heading }: StepProps) {
         <div className="wizard-actions">
           {fixed ? null : (
             <Button type="button" variant="quiet" onClick={() => setEditing(true)}>
-              {/* i18n: Button in first run's Waiting for the key: back to the form, to connect another repository. */ intl.formatMessage({ id: "snfxai76", defaultMessage: "Change the repository" })}
+              {/* i18n: Button in first run's Waiting for the key: back to the form, to connect another repository. Keep it short. */ intl.formatMessage({ id: "snfxai76", defaultMessage: "Change the repository" })}
             </Button>
           )}
           <span className="g-toolbar__spacer" />

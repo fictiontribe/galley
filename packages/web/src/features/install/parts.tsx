@@ -282,7 +282,7 @@ export function RestoreFlow({ onDone, onBusy }: { onDone: () => void; onBusy?: (
         {problem ? <Problem>{problem}</Problem> : null}
         <div className="install-actions">
           <Button type="button" variant="quiet" onClick={() => setStage({ at: "file" })}>
-            {/* i18n: Button beside Restore, when a backup file has been uploaded: back to choosing the file. */ intl.formatMessage({ id: "n30kepkq", defaultMessage: "Choose another file" })}
+            {/* i18n: Button beside Restore, when a backup file has been uploaded: back to choosing the file. Keep it short. */ intl.formatMessage({ id: "n30kepkq", defaultMessage: "Choose another file" })}
           </Button>
           <span className="g-toolbar__spacer" />
           <Button type="submit" variant="danger" busy={starting} busyLabel={/* i18n: The Restore button's label while the restore starts. Short. */ intl.formatMessage({ id: "o5oop6m3", defaultMessage: "Starting…" })}>

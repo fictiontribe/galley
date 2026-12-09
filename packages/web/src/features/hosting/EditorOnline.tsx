@@ -45,7 +45,7 @@ function BackupResult({ result }: { result: HostedEditorBackup }) {
       {result.kind === "page" && result.url ? (
         <a className={buttonClass("secondary", "sm")} href={result.url} target="_blank" rel="noopener noreferrer">
           <Icon name="external" />
-          {/* i18n: Button after backing up a hosted editor whose host can't copy its disk: opens the editor's People and server page, where its backup is downloaded. */ intl.formatMessage({ id: "sfu9n4i2", defaultMessage: "Open the server page" })}
+          {/* i18n: Button after backing up a hosted editor whose host can't copy its disk: opens the editor's People and server page, where its backup is downloaded. Keep it short. */ intl.formatMessage({ id: "sfu9n4i2", defaultMessage: "Open the server page" })}
         </a>
       ) : null}
     </p>
@@ -177,7 +177,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
         ) : null}
         <div className="deploy-card__actions">
           <Button variant="secondary" size="sm" icon="globe" onClick={() => useEditorHostingUi.getState().open(siteId)}>
-            {/* i18n: Button on the Online screen's Editor online card that opens the guided setup. Glossary term “Host the editor online”. */ intl.formatMessage({ id: "uce0m65m", defaultMessage: "Host the editor online" })}
+            {/* i18n: Button on the Online screen's Editor online card that opens the guided setup. Glossary term “Host the editor online”. Keep it short. */ intl.formatMessage({ id: "uce0m65m", defaultMessage: "Host the editor online" })}
           </Button>
         </div>
       </div>
@@ -198,7 +198,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
         {failedCreate ? <EditorJobFailure job={job} title={/* i18n: Heading of the host's reason, under “Putting the editor online didn’t finish”. */ intl.formatMessage({ id: "hm8grsfp", defaultMessage: "What happened" })} /> : null}
         <div className="deploy-card__actions">
           <Button variant="danger-quiet" size="sm" icon="trash" onClick={() => address && setRemoving({ address, hostId: hostId ?? "", hostName: hostName ?? "" })}>
-            {/* i18n: Button on the Online screen's Editor online card when putting the editor online stopped half-way: removes what the host made. */ intl.formatMessage({ id: "vb0hv50w", defaultMessage: "Remove what was created" })}
+            {/* i18n: Button on the Online screen's Editor online card when putting the editor online stopped half-way: removes what the host made. Keep it short. */ intl.formatMessage({ id: "vb0hv50w", defaultMessage: "Remove what was created" })}
           </Button>
         </div>
       </div>
@@ -245,7 +245,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
           <div className="deploy-card__actions">
             {record.setup === "pending" && !data.pending ? (
               <Button variant="secondary" size="sm" icon="external" onClick={() => openFirstRun(siteId)}>
-                {/* i18n: Button on the Online screen's Editor online card: opens the hosted editor's first run (its one-time setup page) in a new tab. */ intl.formatMessage({ id: "v9ngsg9y", defaultMessage: "Finish setting it up" })}
+                {/* i18n: Button on the Online screen's Editor online card: opens the hosted editor's first run (its one-time setup page) in a new tab. Keep it short. */ intl.formatMessage({ id: "v9ngsg9y", defaultMessage: "Finish setting it up" })}
               </Button>
             ) : null}
             {data.upgradeAvailable ? (
@@ -257,7 +257,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
                 busyLabel={intl.formatMessage({ id: "o7zu7ic1", defaultMessage: "Starting…" })}
                 onClick={() => void act("upgrade")}
               >
-                {/* i18n: Button on the Online screen's Editor online card: puts this app's newer version on the hosted editor. {version} is that version (“0.1.0”). */ intl.formatMessage({ id: "z5zkp2v6", defaultMessage: "Upgrade to {version}" }, { version: data.currentVersion })}
+                {/* i18n: Button on the Online screen's Editor online card: puts this app's newer version on the hosted editor. {version} is that version (“0.1.0”). Keep it short. */ intl.formatMessage({ id: "z5zkp2v6", defaultMessage: "Upgrade to {version}" }, { version: data.currentVersion })}
               </Button>
             ) : null}
             {!data.pending ? (
@@ -273,7 +273,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
               </Button>
             ) : null}
             <Button variant="danger-quiet" size="sm" icon="trash" onClick={() => address && setRemoving({ address, hostId: hostId ?? "", hostName: hostName ?? "" })}>
-              {/* i18n: Button on the Online screen's Editor online card: opens the dialog that removes the hosted editor and what was created for it. */ intl.formatMessage({ id: "y0e09aib", defaultMessage: "Remove the hosted editor" })}
+              {/* i18n: Button on the Online screen's Editor online card: opens the dialog that removes the hosted editor and what was created for it. Keep it short. */ intl.formatMessage({ id: "y0e09aib", defaultMessage: "Remove the hosted editor" })}
             </Button>
           </div>
         ) : (
@@ -301,7 +301,7 @@ function EditorOnline({ siteId }: { siteId: string }) {
                 busyLabel={intl.formatMessage({ id: "k35rtd9a", defaultMessage: "Checking…" })}
                 onClick={() => void act("check")}
               >
-                {/* i18n: Button on the Online screen's Editor online card, after the steps to start the hosted editor: checks that it answers. */ intl.formatMessage({ id: "o8dqy8xg", defaultMessage: "I’ve started it — check" })}
+                {/* i18n: Button on the Online screen's Editor online card, after the steps to start the hosted editor: checks that it answers. Keep it short. */ intl.formatMessage({ id: "o8dqy8xg", defaultMessage: "I’ve started it — check" })}
               </Button>
             </div>
           </div>

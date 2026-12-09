@@ -97,7 +97,7 @@ function Repository({ info, onKey }: { info: InstallInfo; onKey: (key: DeployKey
           <KeySteps info={site.deployKey} repository={site.repository ?? ""} />
           <div>
             <Button variant="secondary" size="sm" icon="key" onClick={() => setConfirming(true)}>
-              {/* i18n: Button in People and server that asks to replace this editor's key to the repository with a new one. */ intl.formatMessage({ id: "on8wol4g", defaultMessage: "Make a new key…" })}
+              {/* i18n: Button in People and server that asks to replace this editor's key to the repository with a new one. Keep it short. */ intl.formatMessage({ id: "on8wol4g", defaultMessage: "Make a new key…" })}
             </Button>
           </div>
           <ConfirmDialog
@@ -281,7 +281,7 @@ function SignOutEverywhere() {
     >
       <div>
         <Button variant="secondary" onClick={() => setConfirming(true)}>
-          {/* i18n: Button on the Server page that asks to sign every browser out. */ intl.formatMessage({ id: "jdpoy5nl", defaultMessage: "Sign out everywhere…" })}
+          {/* i18n: Button on the Server page that asks to sign every browser out. Keep it short. */ intl.formatMessage({ id: "jdpoy5nl", defaultMessage: "Sign out everywhere…" })}
         </Button>
       </div>
       <ConfirmDialog
@@ -465,10 +465,10 @@ function Backup({ info, onChanged }: { info: InstallInfo; onChanged: () => void 
       </p>
       <div className="install-actions">
         <Button variant="secondary" icon="download" onClick={() => setBackingUp(true)}>
-          {/* i18n: Button in People and server that opens the Download a backup dialog. */ intl.formatMessage({ id: "f3ltjczm", defaultMessage: "Download a backup…" })}
+          {/* i18n: Button in People and server that opens the Download a backup dialog. Keep it short. */ intl.formatMessage({ id: "f3ltjczm", defaultMessage: "Download a backup…" })}
         </Button>
         <Button variant="secondary" icon="upload" onClick={() => setRestoring(true)}>
-          {/* i18n: Button in People and server that opens the Restore from a backup dialog. */ intl.formatMessage({ id: "qhr4dv3j", defaultMessage: "Restore from a backup…" })}
+          {/* i18n: Button in People and server that opens the Restore from a backup dialog. Keep it short. */ intl.formatMessage({ id: "qhr4dv3j", defaultMessage: "Restore from a backup…" })}
         </Button>
       </div>
       <BackupDialog open={backingUp} onClose={() => setBackingUp(false)} onDone={onChanged} />

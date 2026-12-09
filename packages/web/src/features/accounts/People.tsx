@@ -252,7 +252,7 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
   const custom = customRoleOf(person, roles);
   const current = roleLabel(person.role, custom);
   const actions = intl.formatMessage(
-    // i18n: Screen-reader name (and menu label) of the button beside someone in People's list that opens what an owner can do about them. {name} is their name or e-mail.
+    // i18n: Screen-reader name (and menu label) of the button beside someone in People's list that opens what an owner can do about them. {name} is their name or e-mail. Keep it short.
     { id: "i6a1tgtx", defaultMessage: "What to do about {name}" },
     { name },
   );
@@ -382,7 +382,7 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
       <td className="accounts-actions">
         {me ? (
           <Link className={buttonClass("quiet", "sm")} to="/account">
-            {/* i18n: Link beside your own row in People's list: opens the Your account screen (a screen name). */ intl.formatMessage({ id: "u4qo3jnr", defaultMessage: "Your account" })}
+            {/* i18n: Link beside your own row in People's list: opens the Your account screen (a screen name). Keep it short. */ intl.formatMessage({ id: "u4qo3jnr", defaultMessage: "Your account" })}
           </Link>
         ) : (
           <Menu
@@ -394,7 +394,7 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
                 : [
               {
                 id: "password-link",
-                label: /* i18n: Item in the menu beside someone in People: makes a one-time link for them to choose a new password. */ intl.formatMessage({ id: "csxt52rl", defaultMessage: "New-password link" }),
+                label: /* i18n: Item in the menu beside someone in People: makes a one-time link for them to choose a new password. Keep it short. */ intl.formatMessage({ id: "csxt52rl", defaultMessage: "New-password link" }),
                 icon: "key" as const,
                 onSelect: () =>
                   void run(async () => {
@@ -412,10 +412,10 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
                   }),
               },
               ]),
-              ...(viaProvider ? [] : [{ id: "email", label: /* i18n: Item in the menu beside someone in People: opens the dialog that changes their e-mail. */ intl.formatMessage({ id: "rjt41oac", defaultMessage: "Change e-mail…" }), icon: "person" as const, onSelect: () => onEmail(person) }]),
+              ...(viaProvider ? [] : [{ id: "email", label: /* i18n: Item in the menu beside someone in People: opens the dialog that changes their e-mail. Keep it short. */ intl.formatMessage({ id: "rjt41oac", defaultMessage: "Change e-mail…" }), icon: "person" as const, onSelect: () => onEmail(person) }]),
               {
                 id: "sign-out",
-                label: /* i18n: Item in the menu beside someone in People: signs them out of every browser. */ intl.formatMessage({ id: "xgejugbk", defaultMessage: "Sign out" }),
+                label: /* i18n: Item in the menu beside someone in People: signs them out of every browser. Keep it short. */ intl.formatMessage({ id: "xgejugbk", defaultMessage: "Sign out" }),
                 icon: "undo",
                 onSelect: () =>
                   void run(async () => {
@@ -435,10 +435,10 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
                 id: "switch",
                 // For someone who signs in through the provider, switching off is how they are removed.
                 label: person.disabled
-                  ? /* i18n: Item in the menu beside someone switched off in People: lets them sign in again. */ intl.formatMessage({ id: "fbm9svaa", defaultMessage: "Switch on" })
+                  ? /* i18n: Item in the menu beside someone switched off in People: lets them sign in again. Keep it short. */ intl.formatMessage({ id: "fbm9svaa", defaultMessage: "Switch on" })
                   : viaProvider
-                    ? /* i18n: Item in the menu beside someone who signs in through the identity provider: switching them off is how they are removed. */ intl.formatMessage({ id: "aaz29ndd", defaultMessage: "Remove (switch off)" })
-                    : /* i18n: Item in the menu beside someone in People: stops them signing in, keeping their account. */ intl.formatMessage({ id: "vaq8ocp8", defaultMessage: "Switch off" }),
+                    ? /* i18n: Item in the menu beside someone who signs in through the identity provider: switching them off is how they are removed. Keep it short. */ intl.formatMessage({ id: "aaz29ndd", defaultMessage: "Remove (switch off)" })
+                    : /* i18n: Item in the menu beside someone in People: stops them signing in, keeping their account. Keep it short. */ intl.formatMessage({ id: "vaq8ocp8", defaultMessage: "Switch off" }),
                 icon: person.disabled ? "check" : "stop",
                 onSelect: () =>
                   void run(async () => {
@@ -470,8 +470,8 @@ function PersonRow({ person, roles, ways, me, onChanged, onProblem, onLink, onRe
                     {
                       id: "remove",
                       label: viaProvider
-                        ? /* i18n: Item in the menu beside someone switched off who signed in through the identity provider: asks before deleting their account. */ intl.formatMessage({ id: "s171y5jt", defaultMessage: "Delete…" })
-                        : /* i18n: Item in the menu beside someone in People: asks before removing them. */ intl.formatMessage({ id: "rwb5ia9b", defaultMessage: "Remove…" }),
+                        ? /* i18n: Item in the menu beside someone switched off who signed in through the identity provider: asks before deleting their account. Keep it short. */ intl.formatMessage({ id: "s171y5jt", defaultMessage: "Delete…" })
+                        : /* i18n: Item in the menu beside someone in People: asks before removing them. Keep it short. */ intl.formatMessage({ id: "rwb5ia9b", defaultMessage: "Remove…" }),
                       icon: "trash" as const,
                       tone: "danger" as const,
                       onSelect: () => onRemove(person),
@@ -644,7 +644,7 @@ function SignEveryoneOut() {
     <>
       <div>
         <Button variant="secondary" onClick={() => setConfirming(true)}>
-          {/* i18n: Button in People that asks before signing everyone out of this editor. */ intl.formatMessage({ id: "cjkpczds", defaultMessage: "Sign everyone out…" })}
+          {/* i18n: Button in People that asks before signing everyone out of this editor. Keep it short. */ intl.formatMessage({ id: "cjkpczds", defaultMessage: "Sign everyone out…" })}
         </Button>
       </div>
       <ConfirmDialog
@@ -827,12 +827,12 @@ export function PeopleSection() {
         confirmLabel={
           removingViaProvider
             ? intl.formatMessage(
-                // i18n: Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail.
+                // i18n: Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail. Keep it short.
                 { id: "aiove6m9", defaultMessage: "Delete {name}" },
                 { name: removingName },
               )
             : intl.formatMessage(
-                // i18n: Confirm button that removes someone in People. {name} is their name or e-mail.
+                // i18n: Confirm button that removes someone in People. {name} is their name or e-mail. Keep it short.
                 { id: "c98o9idz", defaultMessage: "Remove {name}" },
                 { name: removingName },
               )

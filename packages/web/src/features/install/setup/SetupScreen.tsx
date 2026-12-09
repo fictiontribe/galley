@@ -119,7 +119,7 @@ function AccountStep({ status, onStatus, heading, onRestore, onBlocked }: StepPr
       {problem ? <Problem>{problem}</Problem> : null}
       <div className="wizard-actions">
         <Button type="button" variant="quiet" size="sm" onClick={onRestore}>
-          {/* i18n: Link-style button in first run's Create your account: start this editor from a backup file instead. */ intl.formatMessage({ id: "ry0l47mm", defaultMessage: "Restore from a backup instead" })}
+          {/* i18n: Link-style button in first run's Create your account: start this editor from a backup file instead. Keep it short. */ intl.formatMessage({ id: "ry0l47mm", defaultMessage: "Restore from a backup instead" })}
         </Button>
         <span className="g-toolbar__spacer" />
         <Button type="submit" variant="primary" busy={busy} busyLabel={/* i18n: The Create account button's label while it saves. Short. */ intl.formatMessage({ id: "xwsbvpes", defaultMessage: "Saving…" })}>
@@ -155,7 +155,7 @@ function RestoreStep({ heading, onBack }: { heading: RefObject<HTMLHeadingElemen
       />
       <div className="wizard-actions">
         <Button type="button" variant="quiet" onClick={onBack} disabled={busy}>
-          {/* i18n: Button in first run's Restore from a backup: back to making the owner's account. */ intl.formatMessage({ id: "g8gskkiw", defaultMessage: "Create an account instead" })}
+          {/* i18n: Button in first run's Restore from a backup: back to making the owner's account. Keep it short. */ intl.formatMessage({ id: "g8gskkiw", defaultMessage: "Create an account instead" })}
         </Button>
       </div>
     </div>
@@ -200,7 +200,7 @@ function DoneStep({ status, heading }: Pick<StepProps, "status" | "heading">) {
             void Promise.all([useMeta.getState().load(), useSites.getState().load()]).then(() => navigate(siteId ? `/sites/${encodeURIComponent(siteId)}` : "/", { replace: true }));
           }}
         >
-          {/* i18n: Button at the end of first run that opens the connected site in the editor. */ intl.formatMessage({ id: "g5mt3wkr", defaultMessage: "Open the site" })}
+          {/* i18n: Button at the end of first run that opens the connected site in the editor. Keep it short. */ intl.formatMessage({ id: "g5mt3wkr", defaultMessage: "Open the site" })}
         </Button>
       </div>
     </div>
@@ -226,7 +226,7 @@ function NotYoursHere({ heading }: { heading: RefObject<HTMLHeadingElement | nul
       <div className="wizard-actions">
         <span className="g-toolbar__spacer" />
         <Link className={buttonClass("primary", "md")} to="/">
-          {/* i18n: Button under it that leaves first run for the site. */ intl.formatMessage({ id: "sr7qc1ww", defaultMessage: "Go to the site" })}
+          {/* i18n: Button under it that leaves first run for the site. Keep it short. */ intl.formatMessage({ id: "sr7qc1ww", defaultMessage: "Go to the site" })}
         </Link>
       </div>
     </div>

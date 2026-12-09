@@ -222,7 +222,7 @@ export function RemoveEditorDialog({ siteId, address, hostId, hostName, open, on
   const footer = job ? (
     <Button variant={running ? "secondary" : "primary"} onClick={onClose}>
       {running
-        ? /* i18n: Button in the dialog “Remove the hosted editor” while it is being removed: closes the dialog, and removing goes on. */ intl.formatMessage({ id: "cm4asc15", defaultMessage: "Keep going in the background" })
+        ? /* i18n: Button in the dialog “Remove the hosted editor” while it is being removed: closes the dialog, and removing goes on. Keep it short. */ intl.formatMessage({ id: "cm4asc15", defaultMessage: "Keep going in the background" })
         : /* i18n: Button that closes the dialog “Remove the hosted editor” once removing has finished. Short. */ intl.formatMessage({ id: "ud418zc0", defaultMessage: "Close" })}
     </Button>
   ) : (
@@ -238,7 +238,7 @@ export function RemoveEditorDialog({ siteId, address, hostId, hostName, open, on
         disabled={!removal || !confirmed}
         onClick={() => void remove()}
       >
-        {/* i18n: The button in its dialog that removes the hosted editor (the app, running on a host) and what was created for it. */ intl.formatMessage({ id: "as8byuyr", defaultMessage: "Remove the hosted editor" })}
+        {/* i18n: The button in its dialog that removes the hosted editor (the app, running on a host) and what was created for it. Keep it short. */ intl.formatMessage({ id: "as8byuyr", defaultMessage: "Remove the hosted editor" })}
       </Button>
     </>
   );

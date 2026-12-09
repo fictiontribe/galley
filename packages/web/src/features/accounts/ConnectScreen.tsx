@@ -84,7 +84,7 @@ export function ConnectScreen() {
           mark="reg"
           actions={
             <Link className={buttonClass("secondary")} to="/account">
-              {/* i18n: Button back to the Your account screen. */ intl.formatMessage({ id: "m32wb00o", defaultMessage: "Back to your account" })}
+              {/* i18n: Button back to the Your account screen. Keep it short. */ intl.formatMessage({ id: "m32wb00o", defaultMessage: "Back to your account" })}
             </Link>
           }
         />

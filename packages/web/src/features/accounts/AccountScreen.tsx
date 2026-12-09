@@ -372,7 +372,7 @@ function SignOutEverywhere() {
     >
       <div>
         <Button variant="secondary" onClick={() => setConfirming(true)}>
-          {/* i18n: Button in Your account that asks before signing you out of every browser. */ intl.formatMessage({ id: "yeeso4bo", defaultMessage: "Sign out everywhere…" })}
+          {/* i18n: Button in Your account that asks before signing you out of every browser. Keep it short. */ intl.formatMessage({ id: "yeeso4bo", defaultMessage: "Sign out everywhere…" })}
         </Button>
       </div>
       <ConfirmDialog

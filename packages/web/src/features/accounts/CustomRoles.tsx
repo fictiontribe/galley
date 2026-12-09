@@ -214,10 +214,10 @@ function RoleRow({ role, onEdit, onDelete }: { role: CustomRole; onEdit: () => v
       </span>
       <span className="accounts-custom-role__actions">
         <Button size="sm" variant="secondary" aria-describedby={nameId} onClick={onEdit}>
-          {/* i18n: Button beside a custom role in People: opens the dialog that changes its name and screens. */ intl.formatMessage({ id: "yejg4w2h", defaultMessage: "Edit…" })}
+          {/* i18n: Button beside a custom role in People: opens the dialog that changes its name and screens. Keep it short. */ intl.formatMessage({ id: "yejg4w2h", defaultMessage: "Edit…" })}
         </Button>
         <Button size="sm" variant="secondary" aria-describedby={nameId} onClick={onDelete}>
-          {/* i18n: Button beside a custom role in People: asks before deleting it. */ intl.formatMessage({ id: "x4su2nd4", defaultMessage: "Delete…" })}
+          {/* i18n: Button beside a custom role in People: asks before deleting it. Keep it short. */ intl.formatMessage({ id: "x4su2nd4", defaultMessage: "Delete…" })}
         </Button>
       </span>
     </li>
@@ -245,7 +245,7 @@ export function CustomRoles({ roles, onChanged }: { roles: CustomRole[]; onChang
       ) : null}
       <div>
         <Button size="sm" variant="secondary" icon="plus" onClick={() => setEditing({ role: null })}>
-          {/* i18n: Button in People that opens the dialog to make a custom role. */ intl.formatMessage({ id: "x8akmk5u", defaultMessage: "New role" })}
+          {/* i18n: Button in People that opens the dialog to make a custom role. Keep it short. */ intl.formatMessage({ id: "x8akmk5u", defaultMessage: "New role" })}
         </Button>
       </div>
       <RoleDialog open={editing !== null} role={editing?.role ?? null} onClose={() => setEditing(null)} onSaved={onChanged} />

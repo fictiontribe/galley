@@ -51,7 +51,7 @@ export function ForgotPassword({ emailAvailable, initialEmail, onBack }: { email
   const back = (
     <p className="app-login__body g-hint">
       <button type="button" className="app-link-button" onClick={onBack}>
-        {/* i18n: Link-style button under the forgotten-password form: back to the sign-in form. */ intl.formatMessage({ id: "c4qd2tbk", defaultMessage: "Back to sign in" })}
+        {/* i18n: Link-style button under the forgotten-password form: back to the sign-in form. Keep it short. */ intl.formatMessage({ id: "c4qd2tbk", defaultMessage: "Back to sign in" })}
       </button>
     </p>
   );

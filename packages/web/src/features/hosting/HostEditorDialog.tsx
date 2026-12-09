@@ -204,7 +204,7 @@ function CredentialBlock({
           </span>
           {secret?.source === "env" ? null : (
             <button type="button" className="app-link-button" onClick={() => setReplacing(true)}>
-              {/* i18n: Link-style button beside “A key is saved, ending in …”: shows the field to paste another key. */ intl.formatMessage({ id: "pxzku0ln", defaultMessage: "Use a different key" })}
+              {/* i18n: Link-style button beside “A key is saved, ending in …”: shows the field to paste another key. Keep it short. */ intl.formatMessage({ id: "pxzku0ln", defaultMessage: "Use a different key" })}
             </button>
           )}
         </div>
@@ -212,7 +212,7 @@ function CredentialBlock({
         <>
           <a className={buttonClass("secondary", "sm")} href={credential.docsUrl} target="_blank" rel="noopener noreferrer" style={{ justifySelf: "start" }}>
             <Icon name="external" />
-            {/* i18n: Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab. */ intl.formatMessage({ id: "p9fdqy00", defaultMessage: "Where to make the key" })}
+            {/* i18n: Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab. Keep it short. */ intl.formatMessage({ id: "p9fdqy00", defaultMessage: "Where to make the key" })}
           </a>
           {credential.permissions.length > 0 ? (
             <div className="deploy-key__grants">
@@ -486,7 +486,7 @@ function HandoverStep({ siteId, draft, update }: { siteId: string; draft: FlowDr
         <Toggle
           checked={draft.handover.repository}
           onChange={(checked) => set({ repository: checked })}
-          // i18n: Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like).
+          // i18n: Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like). Keep it short.
           label={intl.formatMessage({ id: "bpm3knfz", defaultMessage: "The repository’s address" })}
           // i18n: Under the switch “The repository’s address”. First run is the hosted editor's one-time setup page.
           description={intl.formatMessage({ id: "au2xr40i", defaultMessage: "The editor makes its own key for it — you’ll add that key to the repository during first run." })}
@@ -503,7 +503,7 @@ function HandoverStep({ siteId, draft, update }: { siteId: string; draft: FlowDr
         <Toggle
           checked={draft.handover.identity}
           onChange={(checked) => set({ identity: checked })}
-          // i18n: Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author).
+          // i18n: Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author). Keep it short.
           label={intl.formatMessage({ id: "mfjvn59q", defaultMessage: "The publishing name and e-mail" })}
           // i18n: Under the switch “The publishing name and e-mail”.
           description={intl.formatMessage({ id: "g7apdi8b", defaultMessage: "Published versions are signed with them." })}
@@ -520,7 +520,7 @@ function HandoverStep({ siteId, draft, update }: { siteId: string; draft: FlowDr
         <Toggle
           checked={draft.handover.liveAddress}
           onChange={(checked) => set({ liveAddress: checked })}
-          // i18n: Switch in the step “What it will be handed”: give the hosted editor the live site's address.
+          // i18n: Switch in the step “What it will be handed”: give the hosted editor the live site's address. Keep it short.
           label={intl.formatMessage({ id: "gsxs8ksw", defaultMessage: "The live address" })}
           // i18n: Under the switch “The live address”: visitors are the people viewing the published site.
           description={intl.formatMessage({ id: "jdbywgfo", defaultMessage: "So changes can be compared with what visitors see." })}
@@ -1090,13 +1090,13 @@ export function HostEditorDialog({ siteId, status, onStatus }: { siteId: string;
         </Button>
         {status?.record?.setup !== "done" ? (
           <Button variant="primary" icon="external" onClick={() => openFirstRun(siteId)} data-autofocus>
-            {/* i18n: Button that opens the hosted editor's first run (its one-time setup page) in a new tab. Glossary term “First run”. */ intl.formatMessage({ id: "u1bk4oko", defaultMessage: "Open first run" })}
+            {/* i18n: Button that opens the hosted editor's first run (its one-time setup page) in a new tab. Glossary term “First run”. Keep it short. */ intl.formatMessage({ id: "u1bk4oko", defaultMessage: "Open first run" })}
           </Button>
         ) : null}
       </>
     ) : step === "creating" ? (
       <Button variant="secondary" onClick={close}>
-        {/* i18n: Button in the dialog “Host the editor online” while the editor is put online: closes the dialog, and the work goes on. */ intl.formatMessage({ id: "rkrmnzqw", defaultMessage: "Keep going in the background" })}
+        {/* i18n: Button in the dialog “Host the editor online” while the editor is put online: closes the dialog, and the work goes on. Keep it short. */ intl.formatMessage({ id: "rkrmnzqw", defaultMessage: "Keep going in the background" })}
       </Button>
     ) : step === "pending" ? (
       <>
@@ -1111,8 +1111,8 @@ export function HostEditorDialog({ siteId, status, onStatus }: { siteId: string;
           onClick={() => void check()}
         >
           {managed
-            ? /* i18n: Button in the dialog “Host the editor online”, after the steps by hand: checks that the hosted editor answers. */ intl.formatMessage({ id: "ol9qmgfp", defaultMessage: "I’ve done these — check" })
-            : /* i18n: Button in the dialog “Host the editor online”, after the steps to start the editor on the person's own computer: checks that it answers. */ intl.formatMessage({ id: "v40sjrqu", defaultMessage: "I’ve started it — check" })}
+            ? /* i18n: Button in the dialog “Host the editor online”, after the steps by hand: checks that the hosted editor answers. Keep it short. */ intl.formatMessage({ id: "ol9qmgfp", defaultMessage: "I’ve done these — check" })
+            : /* i18n: Button in the dialog “Host the editor online”, after the steps to start the editor on the person's own computer: checks that it answers. Keep it short. */ intl.formatMessage({ id: "v40sjrqu", defaultMessage: "I’ve started it — check" })}
         </Button>
       </>
     ) : step === "failed" ? (
@@ -1172,7 +1172,7 @@ export function HostEditorDialog({ siteId, status, onStatus }: { siteId: string;
               title={failure.title}
               error={failure.error}
               onRetry={step === "review" ? () => void makePlan() : undefined}
-              // i18n: Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again.
+              // i18n: Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again. Keep it short.
               retryLabel={intl.formatMessage({ id: "bub49k1w", defaultMessage: "Make the plan again" })}
             />
           ) : null}

@@ -442,7 +442,7 @@
   },
   "aaz29ndd": {
     "message": "Remove (switch off)",
-    "description": "Item in the menu beside someone who signs in through the identity provider: switching them off is how they are removed.",
+    "description": "Item in the menu beside someone who signs in through the identity provider: switching them off is how they are removed. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -757,7 +757,7 @@
   },
   "aiove6m9": {
     "message": "Delete {name}",
-    "description": "Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail.",
+    "description": "Confirm button that deletes the account of someone who signed in through the identity provider. {name} is their name or e-mail. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -1177,7 +1177,7 @@
   },
   "as8byuyr": {
     "message": "Remove the hosted editor",
-    "description": "The button in its dialog that removes the hosted editor (the app, running on a host) and what was created for it.",
+    "description": "The button in its dialog that removes the hosted editor (the app, running on a host) and what was created for it. Keep it short.",
     "files": [
       "src/features/hosting/RemoveEditorDialog.tsx"
     ]
@@ -2745,7 +2745,7 @@
   },
   "bpm3knfz": {
     "message": "The repository’s address",
-    "description": "Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like).",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the address of the site's code repository (on GitHub or the like). Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -2969,7 +2969,7 @@
   },
   "bub49k1w": {
     "message": "Make the plan again",
-    "description": "Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again.",
+    "description": "Button under an error in the step “Check the plan”: tries to make the plan (what will be created, and its cost) again. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -3417,7 +3417,7 @@
   },
   "c4qd2tbk": {
     "message": "Back to sign in",
-    "description": "Link-style button under the forgotten-password form: back to the sign-in form.",
+    "description": "Link-style button under the forgotten-password form: back to the sign-in form. Keep it short.",
     "files": [
       "src/features/accounts/ForgotPassword.tsx"
     ]
@@ -3613,7 +3613,7 @@
   },
   "c98o9idz": {
     "message": "Remove {name}",
-    "description": "Confirm button that removes someone in People. {name} is their name or e-mail.",
+    "description": "Confirm button that removes someone in People. {name} is their name or e-mail. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -4061,7 +4061,7 @@
   },
   "cjkpczds": {
     "message": "Sign everyone out…",
-    "description": "Button in People that asks before signing everyone out of this editor.",
+    "description": "Button in People that asks before signing everyone out of this editor. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -4173,7 +4173,7 @@
   },
   "cm4asc15": {
     "message": "Keep going in the background",
-    "description": "Button in the dialog “Remove the hosted editor” while it is being removed: closes the dialog, and removing goes on.",
+    "description": "Button in the dialog “Remove the hosted editor” while it is being removed: closes the dialog, and removing goes on. Keep it short.",
     "files": [
       "src/features/hosting/RemoveEditorDialog.tsx"
     ]
@@ -4488,7 +4488,7 @@
   },
   "csxt52rl": {
     "message": "New-password link",
-    "description": "Item in the menu beside someone in People: makes a one-time link for them to choose a new password.",
+    "description": "Item in the menu beside someone in People: makes a one-time link for them to choose a new password. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -8121,7 +8121,7 @@
   },
   "f3ltjczm": {
     "message": "Download a backup…",
-    "description": "Button in People and server that opens the Download a backup dialog.",
+    "description": "Button in People and server that opens the Download a backup dialog. Keep it short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
     ]
@@ -8506,7 +8506,7 @@
   },
   "fbm9svaa": {
     "message": "Switch on",
-    "description": "Item in the menu beside someone switched off in People: lets them sign in again.",
+    "description": "Item in the menu beside someone switched off in People: lets them sign in again. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -9872,7 +9872,7 @@
   },
   "g5mt3wkr": {
     "message": "Open the site",
-    "description": "Button at the end of first run that opens the connected site in the editor.",
+    "description": "Button at the end of first run that opens the connected site in the editor. Keep it short.",
     "files": [
       "src/features/install/setup/SetupScreen.tsx"
     ]
@@ -9970,7 +9970,7 @@
   },
   "g8gskkiw": {
     "message": "Create an account instead",
-    "description": "Button in first run's Restore from a backup: back to making the owner's account.",
+    "description": "Button in first run's Restore from a backup: back to making the owner's account. Keep it short.",
     "files": [
       "src/features/install/setup/SetupScreen.tsx"
     ]
@@ -10285,7 +10285,7 @@
   },
   "ggmey2ks": {
     "message": "Plugins",
-    "description": "Account menu item that opens Plugins (a screen name).",
+    "description": "Account menu item that opens Plugins (a screen name). Keep it short.",
     "files": [
       "src/features/accounts/AccountMenu.tsx"
     ]
@@ -10950,7 +10950,7 @@
   },
   "gsxs8ksw": {
     "message": "The live address",
-    "description": "Switch in the step “What it will be handed”: give the hosted editor the live site's address.",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the live site's address. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -13162,7 +13162,7 @@
   },
   "i6a1tgtx": {
     "message": "What to do about {name}",
-    "description": "Screen-reader name (and menu label) of the button beside someone in People's list that opens what an owner can do about them. {name} is their name or e-mail.",
+    "description": "Screen-reader name (and menu label) of the button beside someone in People's list that opens what an owner can do about them. {name} is their name or e-mail. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -14975,7 +14975,7 @@
   },
   "jdpoy5nl": {
     "message": "Sign out everywhere…",
-    "description": "Button on the Server page that asks to sign every browser out.",
+    "description": "Button on the Server page that asks to sign every browser out. Keep it short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
     ]
@@ -19511,7 +19511,7 @@
   },
   "m32wb00o": {
     "message": "Back to your account",
-    "description": "Button back to the Your account screen.",
+    "description": "Button back to the Your account screen. Keep it short.",
     "files": [
       "src/features/accounts/ConnectScreen.tsx"
     ]
@@ -20064,7 +20064,7 @@
   },
   "mfjvn59q": {
     "message": "The publishing name and e-mail",
-    "description": "Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author).",
+    "description": "Switch in the step “What it will be handed”: give the hosted editor the name and e-mail versions are published under (the publishing author). Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -21149,7 +21149,7 @@
   },
   "n30kepkq": {
     "message": "Choose another file",
-    "description": "Button beside Restore, when a backup file has been uploaded: back to choosing the file.",
+    "description": "Button beside Restore, when a backup file has been uploaded: back to choosing the file. Keep it short.",
     "files": [
       "src/features/install/parts.tsx"
     ]
@@ -22815,7 +22815,7 @@
   },
   "o8dqy8xg": {
     "message": "I’ve started it — check",
-    "description": "Button on the Online screen's Editor online card, after the steps to start the hosted editor: checks that it answers.",
+    "description": "Button on the Online screen's Editor online card, after the steps to start the hosted editor: checks that it answers. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -23438,7 +23438,7 @@
   },
   "ol9qmgfp": {
     "message": "I’ve done these — check",
-    "description": "Button in the dialog “Host the editor online”, after the steps by hand: checks that the hosted editor answers.",
+    "description": "Button in the dialog “Host the editor online”, after the steps by hand: checks that the hosted editor answers. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -23494,7 +23494,7 @@
   },
   "on8wol4g": {
     "message": "Make a new key…",
-    "description": "Button in People and server that asks to replace this editor's key to the repository with a new one.",
+    "description": "Button in People and server that asks to replace this editor's key to the repository with a new one. Keep it short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
     ]
@@ -24453,7 +24453,7 @@
   },
   "p9fdqy00": {
     "message": "Where to make the key",
-    "description": "Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab.",
+    "description": "Button in the dialog “Host the editor online”, step Connect: opens the host's page where an access key is made, in a new tab. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -25678,7 +25678,7 @@
   },
   "pxzku0ln": {
     "message": "Use a different key",
-    "description": "Link-style button beside “A key is saved, ending in …”: shows the field to paste another key.",
+    "description": "Link-style button beside “A key is saved, ending in …”: shows the field to paste another key. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -26336,7 +26336,7 @@
   },
   "qdsmyoa6": {
     "message": "A key is saved. <button>Replace it</button>",
-    "description": "First run's A few details, when the assistant's key is saved already. The text between <button> and </button> is a link-style button that shows the key field to paste another.",
+    "description": "First run's A few details, when the assistant's key is saved already. The text between <button> and </button> is a link-style button that shows the key field to paste another: keep its words short.",
     "files": [
       "src/features/install/setup/DetailsStep.tsx"
     ]
@@ -26532,7 +26532,7 @@
   },
   "qhr4dv3j": {
     "message": "Restore from a backup…",
-    "description": "Button in People and server that opens the Restore from a backup dialog.",
+    "description": "Button in People and server that opens the Restore from a backup dialog. Keep it short.",
     "files": [
       "src/features/install/InstallScreen.tsx"
     ]
@@ -28241,7 +28241,7 @@
   },
   "rjt41oac": {
     "message": "Change e-mail…",
-    "description": "Item in the menu beside someone in People: opens the dialog that changes their e-mail.",
+    "description": "Item in the menu beside someone in People: opens the dialog that changes their e-mail. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -28269,7 +28269,7 @@
   },
   "rkrmnzqw": {
     "message": "Keep going in the background",
-    "description": "Button in the dialog “Host the editor online” while the editor is put online: closes the dialog, and the work goes on.",
+    "description": "Button in the dialog “Host the editor online” while the editor is put online: closes the dialog, and the work goes on. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -28815,7 +28815,7 @@
   },
   "rwb5ia9b": {
     "message": "Remove…",
-    "description": "Item in the menu beside someone in People: asks before removing them.",
+    "description": "Item in the menu beside someone in People: asks before removing them. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -28871,7 +28871,7 @@
   },
   "ry0l47mm": {
     "message": "Restore from a backup instead",
-    "description": "Link-style button in first run's Create your account: start this editor from a backup file instead.",
+    "description": "Link-style button in first run's Create your account: start this editor from a backup file instead. Keep it short.",
     "files": [
       "src/features/install/setup/SetupScreen.tsx"
     ]
@@ -28990,7 +28990,7 @@
   },
   "s171y5jt": {
     "message": "Delete…",
-    "description": "Item in the menu beside someone switched off who signed in through the identity provider: asks before deleting their account.",
+    "description": "Item in the menu beside someone switched off who signed in through the identity provider: asks before deleting their account. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -29599,7 +29599,7 @@
   },
   "sfu9n4i2": {
     "message": "Open the server page",
-    "description": "Button after backing up a hosted editor whose host can't copy its disk: opens the editor's People and server page, where its backup is downloaded.",
+    "description": "Button after backing up a hosted editor whose host can't copy its disk: opens the editor's People and server page, where its backup is downloaded. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -29949,7 +29949,7 @@
   },
   "snfxai76": {
     "message": "Change the repository",
-    "description": "Button in first run's Waiting for the key: back to the form, to connect another repository.",
+    "description": "Button in first run's Waiting for the key: back to the form, to connect another repository. Keep it short.",
     "files": [
       "src/features/install/setup/SiteStep.tsx"
     ]
@@ -30075,7 +30075,7 @@
   },
   "sr7qc1ww": {
     "message": "Go to the site",
-    "description": "Button under it that leaves first run for the site.",
+    "description": "Button under it that leaves first run for the site. Keep it short.",
     "files": [
       "src/features/install/setup/SetupScreen.tsx"
     ]
@@ -32392,7 +32392,7 @@
   },
   "u1bk4oko": {
     "message": "Open first run",
-    "description": "Button that opens the hosted editor's first run (its one-time setup page) in a new tab. Glossary term “First run”.",
+    "description": "Button that opens the hosted editor's first run (its one-time setup page) in a new tab. Glossary term “First run”. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -32532,7 +32532,7 @@
   },
   "u4qo3jnr": {
     "message": "Your account",
-    "description": "Link beside your own row in People's list: opens the Your account screen (a screen name).",
+    "description": "Link beside your own row in People's list: opens the Your account screen (a screen name). Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -32959,7 +32959,7 @@
   },
   "uce0m65m": {
     "message": "Host the editor online",
-    "description": "Button on the Online screen's Editor online card that opens the guided setup. Glossary term “Host the editor online”.",
+    "description": "Button on the Online screen's Editor online card that opens the guided setup. Glossary term “Host the editor online”. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -34171,7 +34171,7 @@
   },
   "v40sjrqu": {
     "message": "I’ve started it — check",
-    "description": "Button in the dialog “Host the editor online”, after the steps to start the editor on the person's own computer: checks that it answers.",
+    "description": "Button in the dialog “Host the editor online”, after the steps to start the editor on the person's own computer: checks that it answers. Keep it short.",
     "files": [
       "src/features/hosting/HostEditorDialog.tsx"
     ]
@@ -34423,7 +34423,7 @@
   },
   "v9ngsg9y": {
     "message": "Finish setting it up",
-    "description": "Button on the Online screen's Editor online card: opens the hosted editor's first run (its one-time setup page) in a new tab.",
+    "description": "Button on the Online screen's Editor online card: opens the hosted editor's first run (its one-time setup page) in a new tab. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -34486,7 +34486,7 @@
   },
   "vaq8ocp8": {
     "message": "Switch off",
-    "description": "Item in the menu beside someone in People: stops them signing in, keeping their account.",
+    "description": "Item in the menu beside someone in People: stops them signing in, keeping their account. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -34507,7 +34507,7 @@
   },
   "vb0hv50w": {
     "message": "Remove what was created",
-    "description": "Button on the Online screen's Editor online card when putting the editor online stopped half-way: removes what the host made.",
+    "description": "Button on the Online screen's Editor online card when putting the editor online stopped half-way: removes what the host made. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -36754,7 +36754,7 @@
   },
   "wrod8m5x": {
     "message": "App settings",
-    "description": "Account menu item that opens App settings (a screen name).",
+    "description": "Account menu item that opens App settings (a screen name). Keep it short.",
     "files": [
       "src/features/accounts/AccountMenu.tsx"
     ]
@@ -37356,7 +37356,7 @@
   },
   "x4su2nd4": {
     "message": "Delete…",
-    "description": "Button beside a custom role in People: asks before deleting it.",
+    "description": "Button beside a custom role in People: asks before deleting it. Keep it short.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
     ]
@@ -37510,7 +37510,7 @@
   },
   "x8akmk5u": {
     "message": "New role",
-    "description": "Button in People that opens the dialog to make a custom role.",
+    "description": "Button in People that opens the dialog to make a custom role. Keep it short.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
     ]
@@ -37825,7 +37825,7 @@
   },
   "xgejugbk": {
     "message": "Sign out",
-    "description": "Item in the menu beside someone in People: signs them out of every browser.",
+    "description": "Item in the menu beside someone in People: signs them out of every browser. Keep it short.",
     "files": [
       "src/features/accounts/People.tsx"
     ]
@@ -38630,7 +38630,7 @@
   },
   "y0e09aib": {
     "message": "Remove the hosted editor",
-    "description": "Button on the Online screen's Editor online card: opens the dialog that removes the hosted editor and what was created for it.",
+    "description": "Button on the Online screen's Editor online card: opens the dialog that removes the hosted editor and what was created for it. Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]
@@ -39246,7 +39246,7 @@
   },
   "yeeso4bo": {
     "message": "Sign out everywhere…",
-    "description": "Button in Your account that asks before signing you out of every browser.",
+    "description": "Button in Your account that asks before signing you out of every browser. Keep it short.",
     "files": [
       "src/features/accounts/AccountScreen.tsx"
     ]
@@ -39274,7 +39274,7 @@
   },
   "yejg4w2h": {
     "message": "Edit…",
-    "description": "Button beside a custom role in People: opens the dialog that changes its name and screens.",
+    "description": "Button beside a custom role in People: opens the dialog that changes its name and screens. Keep it short.",
     "files": [
       "src/features/accounts/CustomRoles.tsx"
     ]
@@ -40352,7 +40352,7 @@
   },
   "z5zkp2v6": {
     "message": "Upgrade to {version}",
-    "description": "Button on the Online screen's Editor online card: puts this app's newer version on the hosted editor. {version} is that version (“0.1.0”).",
+    "description": "Button on the Online screen's Editor online card: puts this app's newer version on the hosted editor. {version} is that version (“0.1.0”). Keep it short.",
     "files": [
       "src/features/hosting/EditorOnline.tsx"
     ]

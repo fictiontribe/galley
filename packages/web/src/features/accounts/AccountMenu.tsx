@@ -25,9 +25,9 @@ export function AccountMenu() {
   // i18n: The account menu at the end of the top bar: its screen-reader name, and its item that opens the Your account screen (a screen name).
   const yourAccount = intl.formatMessage({ id: "h9fvcgri", defaultMessage: "Your account" });
   const editor: MenuItem[] = [
-    ...(may("PATCH /api/settings") ? [{ id: "settings", label: /* i18n: Account menu item that opens App settings (a screen name). */ intl.formatMessage({ id: "wrod8m5x", defaultMessage: "App settings" }), icon: "settings" as const, onSelect: () => navigate("/settings") }] : []),
+    ...(may("PATCH /api/settings") ? [{ id: "settings", label: /* i18n: Account menu item that opens App settings (a screen name). Keep it short. */ intl.formatMessage({ id: "wrod8m5x", defaultMessage: "App settings" }), icon: "settings" as const, onSelect: () => navigate("/settings") }] : []),
     ...(may("GET /api/install") ? [{ id: "install", label: serverPageName(true), icon: "install" as const, onSelect: () => navigate("/install") }] : []),
-    ...(may("POST /api/plugins/enabled") ? [{ id: "plugins", label: /* i18n: Account menu item that opens Plugins (a screen name). */ intl.formatMessage({ id: "ggmey2ks", defaultMessage: "Plugins" }), icon: "plugin" as const, onSelect: () => navigate("/plugins") }] : []),
+    ...(may("POST /api/plugins/enabled") ? [{ id: "plugins", label: /* i18n: Account menu item that opens Plugins (a screen name). Keep it short. */ intl.formatMessage({ id: "ggmey2ks", defaultMessage: "Plugins" }), icon: "plugin" as const, onSelect: () => navigate("/plugins") }] : []),
   ];
   return (
     <Menu

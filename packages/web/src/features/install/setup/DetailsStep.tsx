@@ -195,7 +195,7 @@ export function DetailsStep({ status, onStatus, heading }: StepProps) {
           <p className="install-note">
             {intl.formatMessage(
               /* i18n: First run's A few details, when the assistant's key is saved already. The text between <button> and
-                 </button> is a link-style button that shows the key field to paste another. */
+                 </button> is a link-style button that shows the key field to paste another: keep its words short. */
               { id: "qdsmyoa6", defaultMessage: "A key is saved. <button>Replace it</button>" },
               {
                 button: (chunks) => (
