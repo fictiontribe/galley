@@ -11425,8 +11425,8 @@
     ]
   },
   "i5czov44": {
-    "message": "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
-    "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is.",
+    "message": "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as {product} can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as {product} can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+    "description": "In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README, a script) that name the files being moved; {count} is how many; {product} is the app's name, Galley. build.sources is a setting's name: keep it as it is.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -12216,8 +12216,8 @@
     ]
   },
   "imx2sems": {
-    "message": "With the site’s Cloudflare key for putting it online, Galley makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3).",
-    "description": "Under “Make the bucket for me”. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address.",
+    "message": "With the site’s Cloudflare key for putting it online, {product} makes the bucket and turns on its r2.dev address for trying out. The key needs Account › Workers R2 Storage › Edit. You still make the key for its files (step 3).",
+    "description": "Under “Make the bucket for me”. {product} is the app's name, Galley. Account › Workers R2 Storage › Edit is a Cloudflare permission: keep its names as Cloudflare shows them; r2.dev is an address.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
@@ -17732,8 +17732,8 @@
     ]
   },
   "mk28988d": {
-    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. Galley first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
-    "description": "In the dialog before changing the address the bucket's files are loaded from. {references} is how many places, {pages} how many pages; {url} is the new address.",
+    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. {product} first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
+    "description": "In the dialog before changing the address the bucket's files are loaded from. {references} is how many places, {pages} how many pages; {url} is the new address; {product} is the app's name, Galley.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -18467,8 +18467,8 @@
     ]
   },
   "n2v3udsv": {
-    "message": "Connected before Galley marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them.",
-    "description": "In the media storage dialog for a Cloudflare Images connection made by an older Galley. Change settings and Check and connect are the dialog's buttons.",
+    "message": "Connected before {product} marked pictures as this site’s, so only the pictures it already knows are shown. Connect it again (Change settings, then Check and connect) to mark new ones and list them.",
+    "description": "In the media storage dialog for a Cloudflare Images connection made by an older version of the app. {product} is the app's name, Galley. Change settings and Check and connect are the dialog's buttons.",
     "files": [
       "src/features/media/storage/ConnectBucketDialog.tsx"
     ]
@@ -20973,8 +20973,8 @@
     ]
   },
   "p0b7euic": {
-    "message": "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. Galley checks first that no page uses it, published or not.",
-    "description": "In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published.",
+    "message": "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. {product} checks first that no page uses it, published or not.",
+    "description": "In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published. {product} is the app's name, Galley.",
     "files": [
       "src/features/media/MediaScreen.tsx"
     ]

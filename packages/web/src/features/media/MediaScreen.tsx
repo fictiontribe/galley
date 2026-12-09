@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { useParams } from "react-router-dom";
+import { PRODUCT } from "@galley/core/brand";
 import type { MediaItem } from "@galley/core/types";
 import "@/styles/media.css";
 import { useTopBar } from "@/app/chrome";
@@ -271,7 +272,7 @@ export function MediaScreen() {
         }
         body={
           isStored(deleting)
-            ? /* i18n: In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published. */ intl.formatMessage({ id: "p0b7euic", defaultMessage: "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. Galley checks first that no page uses it, published or not." })
+            ? /* i18n: In the dialog before deleting a file from the bucket. Proof is the screen of changes waiting to be published. {product} is the app's name, Galley. */ intl.formatMessage({ id: "p0b7euic", defaultMessage: "It is removed from the bucket for good: nothing can bring it back, and Proof can’t discard it. {product} checks first that no page uses it, published or not." }, { product: PRODUCT.name })
             : deleting?.status === "added"
               ? /* i18n: In the dialog before deleting a file that was never published. */ intl.formatMessage({ id: "dnz4a7cj", defaultMessage: "It hasn’t been published, so once it’s deleted it can’t be brought back. Pages that use it will show a missing image." })
               : /* i18n: In the dialog before deleting a published file that has unpublished changes. Undo is the button in the toast that follows. */ intl.formatMessage({ id: "mbj95uzq", defaultMessage: "Its unpublished changes are lost; Undo brings back only the published version. Pages that use it will show a missing image once this is published." })

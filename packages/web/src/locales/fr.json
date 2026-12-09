@@ -6529,8 +6529,9 @@
     "source": "eb371865"
   },
   "i5czov44": {
-    "message": "Les fichiers déplacés sont aussi mentionnés dans {paths}. {count, plural, =1 {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que Galley peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} one {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que Galley peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} other {Rien de ce qui sert à construire le site ne lit ces fichiers, d’après ce que Galley peut suivre : ils ne sont donc pas modifiés et ne gardent aucune copie. Si le build en lit un malgré tout, indiquez-le d’abord dans build.sources.}}",
-    "source": "9eba4048"
+    "message": "Les fichiers déplacés sont aussi mentionnés dans {paths}. {count, plural, =1 {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que {product} peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} one {Rien de ce qui sert à construire le site ne lit ce fichier, d’après ce que {product} peut suivre : il n’est donc pas modifié et ne garde aucune copie. Si le build le lit malgré tout, indiquez-le d’abord dans build.sources.} other {Rien de ce qui sert à construire le site ne lit ces fichiers, d’après ce que {product} peut suivre : ils ne sont donc pas modifiés et ne gardent aucune copie. Si le build en lit un malgré tout, indiquez-le d’abord dans build.sources.}}",
+    "source": "9eba4048",
+    "draft": true
   },
   "i5e1a0wu": {
     "message": "Aucune position ne correspond à ce filtre.",
@@ -6981,8 +6982,9 @@
     "source": "dc380888"
   },
   "imx2sems": {
-    "message": "Avec la clé Cloudflare qui sert à mettre le site en ligne, Galley crée le bucket et active son adresse r2.dev pour les essais. La clé doit avoir l’autorisation Account › Workers R2 Storage › Edit. Vous créez quand même la clé de ses fichiers (étape 3).",
-    "source": "ffb9a66b"
+    "message": "Avec la clé Cloudflare qui sert à mettre le site en ligne, {product} crée le bucket et active son adresse r2.dev pour les essais. La clé doit avoir l’autorisation Account › Workers R2 Storage › Edit. Vous créez quand même la clé de ses fichiers (étape 3).",
+    "source": "ffb9a66b",
+    "draft": true
   },
   "imy77zhz": {
     "message": "{reason} Vos modifications sont conservées ici.",
@@ -10133,8 +10135,9 @@
     "source": "41536473"
   },
   "mk28988d": {
-    "message": "L’adresse {url} remplacera l’ancienne en {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}. Galley vérifie d’abord que la nouvelle adresse sert bien les fichiers du bucket ; rien ne change si ce n’est pas le cas.",
-    "source": "eef8962c"
+    "message": "L’adresse {url} remplacera l’ancienne en {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}. {product} vérifie d’abord que la nouvelle adresse sert bien les fichiers du bucket ; rien ne change si ce n’est pas le cas.",
+    "source": "eef8962c",
+    "draft": true
   },
   "mk5fn024": {
     "message": "Impossible de modifier le thème par défaut",
@@ -10549,8 +10552,9 @@
     "source": "b326957d"
   },
   "n2v3udsv": {
-    "message": "Connexion établie avant que Galley ne marque les images comme appartenant à ce site : seules les images déjà connues sont affichées. Connectez-le de nouveau (« Modifier les paramètres », puis « Vérifier et connecter ») pour marquer les nouvelles et les afficher.",
-    "source": "8699049d"
+    "message": "Connexion établie avant que {product} ne marque les images comme appartenant à ce site : seules les images déjà connues sont affichées. Connectez-le de nouveau (« Modifier les paramètres », puis « Vérifier et connecter ») pour marquer les nouvelles et les afficher.",
+    "source": "8699049d",
+    "draft": true
   },
   "n2yiuf64": {
     "message": "Renvoyer",
@@ -11978,8 +11982,9 @@
     "source": "af10cddd"
   },
   "p0b7euic": {
-    "message": "Il est supprimé définitivement du bucket : rien ne peut le récupérer, et il est impossible de l’abandonner dans Relecture. Galley vérifie d’abord qu’aucune page ne l’utilise, publiée ou non.",
-    "source": "48ac9f98"
+    "message": "Il est supprimé définitivement du bucket : rien ne peut le récupérer, et il est impossible de l’abandonner dans Relecture. {product} vérifie d’abord qu’aucune page ne l’utilise, publiée ou non.",
+    "source": "48ac9f98",
+    "draft": true
   },
   "p0h20ffh": {
     "message": "Voir ce qui change…",

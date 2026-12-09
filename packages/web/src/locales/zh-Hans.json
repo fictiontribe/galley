@@ -6529,8 +6529,9 @@
     "source": "eb371865"
   },
   "i5czov44": {
-    "message": "{paths} 中也有提及。{count, plural, =1 {据 Galley 所能追踪，站点构建时不会读取该文件，因此不会修改它，也不会为它保留副本。如果构建确实会读取该文件，请先在 build.sources 中列出它。} other {据 Galley 所能追踪，站点构建时不会读取这些文件，因此不会修改它们，也不会为它们保留副本。如果构建确实会读取其中某个文件，请先在 build.sources 中列出该文件。}}",
-    "source": "9eba4048"
+    "message": "{paths} 中也有提及。{count, plural, =1 {据 {product} 所能追踪，站点构建时不会读取该文件，因此不会修改它，也不会为它保留副本。如果构建确实会读取该文件，请先在 build.sources 中列出它。} other {据 {product} 所能追踪，站点构建时不会读取这些文件，因此不会修改它们，也不会为它们保留副本。如果构建确实会读取其中某个文件，请先在 build.sources 中列出该文件。}}",
+    "source": "9eba4048",
+    "draft": true
   },
   "i5e1a0wu": {
     "message": "没有符合此筛选条件的排名。",
@@ -6981,8 +6982,9 @@
     "source": "dc380888"
   },
   "imx2sems": {
-    "message": "Galley 会使用站点用于上线的 Cloudflare 密钥创建存储桶，并开启它的 r2.dev 地址供试用。该密钥需要 Account › Workers R2 Storage › Edit 权限。你仍需为存储桶中的文件创建密钥（第 3 步）。",
-    "source": "ffb9a66b"
+    "message": "{product} 会使用站点用于上线的 Cloudflare 密钥创建存储桶，并开启它的 r2.dev 地址供试用。该密钥需要 Account › Workers R2 Storage › Edit 权限。你仍需为存储桶中的文件创建密钥（第 3 步）。",
+    "source": "ffb9a66b",
+    "draft": true
   },
   "imy77zhz": {
     "message": "{reason} 你的更改仍安全保存在这里。",
@@ -10133,8 +10135,9 @@
     "source": "41536473"
   },
   "mk28988d": {
-    "message": "{pages, plural, other {# 个页面}}中的 {references, plural, other {# 处}}将改用 {url}。Galley 会先检查新地址能否提供存储桶中的文件；如果不能，则不做任何更改。",
-    "source": "eef8962c"
+    "message": "{pages, plural, other {# 个页面}}中的 {references, plural, other {# 处}}将改用 {url}。{product} 会先检查新地址能否提供存储桶中的文件；如果不能，则不做任何更改。",
+    "source": "eef8962c",
+    "draft": true
   },
   "mk5fn024": {
     "message": "无法更改默认主题",
@@ -10549,8 +10552,9 @@
     "source": "b326957d"
   },
   "n2v3udsv": {
-    "message": "此连接是在 Galley 开始标记此站点图片之前建立的，因此只显示已知的图片。重新连接（点击“更改设置”，然后点击“检查并连接”）即可标记并列出新图片。",
-    "source": "8699049d"
+    "message": "此连接是在 {product} 开始标记此站点图片之前建立的，因此只显示已知的图片。重新连接（点击“更改设置”，然后点击“检查并连接”）即可标记并列出新图片。",
+    "source": "8699049d",
+    "draft": true
   },
   "n2yiuf64": {
     "message": "重新发送",
@@ -11978,8 +11982,9 @@
     "source": "af10cddd"
   },
   "p0b7euic": {
-    "message": "它将从存储桶中被永久删除：无法找回，“校对”也无法放弃这项删除。Galley 会先检查是否有页面（无论是否已发布）在使用它。",
-    "source": "48ac9f98"
+    "message": "它将从存储桶中被永久删除：无法找回，“校对”也无法放弃这项删除。{product} 会先检查是否有页面（无论是否已发布）在使用它。",
+    "source": "48ac9f98",
+    "draft": true
   },
   "p0h20ffh": {
     "message": "查看会有哪些变化…",

@@ -6529,8 +6529,9 @@
     "source": "eb371865"
   },
   "i5czov44": {
-    "message": "Também há menções em {paths}. {count, plural, =1 {Pelo que o Galley consegue rastrear, nada usado para compilar o site lê esse arquivo, então ele não é alterado e não guarda cópia. Se a compilação ler esse arquivo, declare-o antes em build.sources.} one {Pelo que o Galley consegue rastrear, nada usado para compilar o site lê esses arquivos, então eles não são alterados e não guardam cópia. Se a compilação ler algum deles, declare-o antes em build.sources.} other {Pelo que o Galley consegue rastrear, nada usado para compilar o site lê esses arquivos, então eles não são alterados e não guardam cópia. Se a compilação ler algum deles, declare-o antes em build.sources.}}",
-    "source": "9eba4048"
+    "message": "Também há menções em {paths}. {count, plural, =1 {Pelo que o {product} consegue rastrear, nada usado para compilar o site lê esse arquivo, então ele não é alterado e não guarda cópia. Se a compilação ler esse arquivo, declare-o antes em build.sources.} one {Pelo que o {product} consegue rastrear, nada usado para compilar o site lê esses arquivos, então eles não são alterados e não guardam cópia. Se a compilação ler algum deles, declare-o antes em build.sources.} other {Pelo que o {product} consegue rastrear, nada usado para compilar o site lê esses arquivos, então eles não são alterados e não guardam cópia. Se a compilação ler algum deles, declare-o antes em build.sources.}}",
+    "source": "9eba4048",
+    "draft": true
   },
   "i5e1a0wu": {
     "message": "Nenhum ranking corresponde a este filtro.",
@@ -6981,8 +6982,9 @@
     "source": "dc380888"
   },
   "imx2sems": {
-    "message": "Com a chave da Cloudflare usada para colocar o site online, o Galley cria o bucket e ativa o endereço r2.dev dele para testes. A chave precisa da permissão “Account › Workers R2 Storage › Edit”. Você ainda precisa criar a chave para os arquivos dele (etapa 3).",
-    "source": "ffb9a66b"
+    "message": "Com a chave da Cloudflare usada para colocar o site online, o {product} cria o bucket e ativa o endereço r2.dev dele para testes. A chave precisa da permissão “Account › Workers R2 Storage › Edit”. Você ainda precisa criar a chave para os arquivos dele (etapa 3).",
+    "source": "ffb9a66b",
+    "draft": true
   },
   "imy77zhz": {
     "message": "{reason} Suas alterações estão a salvo aqui.",
@@ -10133,8 +10135,9 @@
     "source": "41536473"
   },
   "mk28988d": {
-    "message": "{url} vai ser usado em {references, plural, =0 {# lugares} one {# lugar} other {# lugares}} de {pages, plural, =0 {# páginas} one {# página} other {# páginas}}. O Galley verifica antes se o novo endereço entrega os arquivos do bucket; se não entregar, nada muda.",
-    "source": "eef8962c"
+    "message": "{url} vai ser usado em {references, plural, =0 {# lugares} one {# lugar} other {# lugares}} de {pages, plural, =0 {# páginas} one {# página} other {# páginas}}. O {product} verifica antes se o novo endereço entrega os arquivos do bucket; se não entregar, nada muda.",
+    "source": "eef8962c",
+    "draft": true
   },
   "mk5fn024": {
     "message": "Não foi possível alterar o tema padrão",
@@ -10549,8 +10552,9 @@
     "source": "b326957d"
   },
   "n2v3udsv": {
-    "message": "Conectado antes de o Galley marcar as imagens como deste site, então só aparecem as imagens que ele já conhece. Conecte de novo (Alterar configurações e depois Verificar e conectar) para marcar as novas e listá-las.",
-    "source": "8699049d"
+    "message": "Conectado antes de o {product} marcar as imagens como deste site, então só aparecem as imagens que ele já conhece. Conecte de novo (Alterar configurações e depois Verificar e conectar) para marcar as novas e listá-las.",
+    "source": "8699049d",
+    "draft": true
   },
   "n2yiuf64": {
     "message": "Reenviar",
@@ -11978,8 +11982,9 @@
     "source": "af10cddd"
   },
   "p0b7euic": {
-    "message": "O arquivo é excluído do bucket de vez: nada pode recuperá-lo, e a Revisão não pode descartar a exclusão. O Galley verifica antes se nenhuma página o usa, publicada ou não.",
-    "source": "48ac9f98"
+    "message": "O arquivo é excluído do bucket de vez: nada pode recuperá-lo, e a Revisão não pode descartar a exclusão. O {product} verifica antes se nenhuma página o usa, publicada ou não.",
+    "source": "48ac9f98",
+    "draft": true
   },
   "p0h20ffh": {
     "message": "Conferir o que muda…",

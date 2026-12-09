@@ -1636,7 +1636,7 @@ declare global {
       "i56uetu1": {};
       "i56w8ifz": {};
       "i5bugxbd": {};
-      "i5czov44": { paths: MessageValue; count: number };
+      "i5czov44": { paths: MessageValue; count: number; product: MessageValue };
       "i5e1a0wu": {};
       "i5p9fyjx": { kind: string };
       "i601us77": { count: number };
@@ -1749,7 +1749,7 @@ declare global {
       "imf7fgu0": { publisher: string };
       "imf8zw4l": { kind: MessageValue };
       "img3mzrp": {};
-      "imx2sems": {};
+      "imx2sems": { product: MessageValue };
       "imy77zhz": { reason: MessageValue };
       "in7anxij": {};
       "io457ob2": {};
@@ -2537,7 +2537,7 @@ declare global {
       "mjaj0nf4": {};
       "mjg3cqte": {};
       "mjqgisbi": {};
-      "mk28988d": { references: number; pages: number; url: MessageValue };
+      "mk28988d": { references: number; pages: number; url: MessageValue; product: MessageValue };
       "mk5fn024": {};
       "mkphxhyx": { references: number; pages: number; templates: number; to: string };
       "mkt6o5yv": {};
@@ -2642,7 +2642,7 @@ declare global {
       "n2j6cd0h": {};
       "n2lcs31y": {};
       "n2pt0e8w": {};
-      "n2v3udsv": {};
+      "n2v3udsv": { product: MessageValue };
       "n2yiuf64": {};
       "n2z7ibdd": {};
       "n30ugiac": {};
@@ -3000,7 +3000,7 @@ declare global {
       "ozvt1ufm": {};
       "p03fjs46": {};
       "p06p78en": {};
-      "p0b7euic": {};
+      "p0b7euic": { product: MessageValue };
       "p0h20ffh": {};
       "p0hdhbvx": {};
       "p0hn6oav": {};

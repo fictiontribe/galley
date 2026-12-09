@@ -4,6 +4,7 @@
  * built from still uses it is the move working as meant, so only `problems`
  * make it an error.
  */
+import { PRODUCT } from "@galley/core/brand";
 import type { MediaMovePlan, MediaMoveResult } from "@galley/core/media-storage/contract";
 import { bytes, joinClauses, sentences } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
@@ -87,13 +88,13 @@ export function alsoMentionedWords(plan: Pick<MediaMovePlan, "alsoMentioned">): 
   if (!paths.length) return null;
   return currentIntl().formatMessage(
     /* i18n: In the dialog before a move of the site's files. {paths} is a comma list of file paths (a README,
-       a script) that name the files being moved; {count} is how many. build.sources is a setting's name: keep it as it is. */
+       a script) that name the files being moved; {count} is how many; {product} is the app's name, Galley. build.sources is a setting's name: keep it as it is. */
     {
       id: "i5czov44",
       defaultMessage:
-        "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as Galley can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as Galley can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
+        "Also mentioned in {paths}. {count, plural, =1 {Nothing the site is built from reads it, as far as {product} can follow, so it isn’t changed and keeps no copy. If the build does read it, name it in build.sources first.} other {Nothing the site is built from reads them, as far as {product} can follow, so they aren’t changed and keep no copy. If the build does read one, name it in build.sources first.}}",
     },
-    { paths: someOf(paths), count: paths.length },
+    { paths: someOf(paths), count: paths.length, product: PRODUCT.name },
   );
 }
 
@@ -152,13 +153,13 @@ export function planWords(plan: MediaMovePlan): string {
   if (plan.kind === "address") {
     return intl.formatMessage(
       /* i18n: In the dialog before changing the address the bucket's files are loaded from. {references} is how many
-         places, {pages} how many pages; {url} is the new address. */
+         places, {pages} how many pages; {url} is the new address; {product} is the app's name, Galley. */
       {
         id: "mk28988d",
         defaultMessage:
-          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. Galley first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
+          "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}} will use {url} instead. {product} first checks the new address serves the bucket’s files; nothing changes if it doesn’t.",
       },
-      { references: plan.references, pages: plan.pages, url: plan.publicUrl },
+      { references: plan.references, pages: plan.pages, url: plan.publicUrl, product: PRODUCT.name },
     );
   }
   const parts = [
