@@ -23,11 +23,17 @@ import { readContentPage, type ContentPage } from "./content";
 import { auditSite, lastFindings } from "./audit";
 import { collapse, cut, DISPLAY, textWidth } from "./text";
 import type { WriteBatchStatus, WriteItemResult, WriteKind, WritePlan, WritePlanItem } from "./types";
+import { say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export const WRITE_MAX_BATCH = 200;
 /** Why a writing batch leaves a page alone on a hosted install: it works outside build mode, held like the assistant in a content conversation. */
-export const WRITE_BATCH_HELD =
-  "The writing batch works outside build mode, so it leaves alone a page an account without build mode couldn't change (MDX, or another framework's templates). Change this one yourself in the form, or ask the assistant in build mode.";
+// i18n: The writing batch writes page titles and descriptions for many pages at once. Build mode lets the assistant change the site's code (glossary). “The form” is the editor's form for the page.
+export const WRITE_BATCH_HELD = say({
+  id: "mw8jmyl8",
+  defaultMessage:
+    "The writing batch works outside build mode, so it leaves alone a page an account without build mode couldn't change (MDX, or another framework's templates). Change this one yourself in the form, or ask the assistant in build mode.",
+});
 const PAGE_TEXT_CHARS = 6_000;
 const SVG_CHARS = 20_000;
 const VIEWABLE_BYTES = 3_700_000;
@@ -321,7 +327,7 @@ export function createWriteBatches(deps: WriterDeps): WriteBatches {
 
             if (held) {
               item.state = "skipped";
-              item.reason = heldBelowBuild({ origin: "agent" }) === "assistant" ? WRITE_BATCH_HELD : held;
+              item.reason = speak(heldBelowBuild({ origin: "agent" }) === "assistant" ? WRITE_BATCH_HELD : held);
             } else if (!stillNeeded(kind, entry, item)) {
               item.state = "skipped";
               item.reason = "It was changed since it was checked.";

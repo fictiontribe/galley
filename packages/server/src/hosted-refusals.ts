@@ -13,6 +13,7 @@ import type { MiddlewareHandler } from "hono";
 import type { ApiRouteKey } from "@galley/core/api";
 import { ONE_SITE_MESSAGE } from "@galley/core/install";
 import { errorBody } from "./errors";
+import { say } from "@galley/core";
 
 /** Every route a hosted install refuses with 403. */
 export const MULTI_SITE_ROUTES = [
@@ -70,7 +71,7 @@ export function hostedRefusals(): MiddlewareHandler {
     // The path the router matched, not the address as it was typed: "/%61pi/…" is routed as "/api/…".
     const path = c.req.path;
 
-    if (isEditorHostRoute(path)) return c.json(errorBody("not-found", "Hosting the editor online isn't available on a hosted editor. Use the desktop app for that."), 404);
+    if (isEditorHostRoute(path)) return c.json(errorBody("not-found", say({ id: "aslzxpno", defaultMessage: "Hosting the editor online isn't available on a hosted editor. Use the desktop app for that." })), 404);
     if (isMultiSiteRoute(c.req.method, path)) return c.json(errorBody("forbidden", ONE_SITE_MESSAGE), 403);
     return next();
   };

@@ -37,6 +37,7 @@ import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import { GalleyError } from "../errors";
 import { SERVER_LOCK_FILE } from "./backup";
+import { english } from "../messages/said";
 
 export interface ServerLock {
   pid: number;
@@ -197,7 +198,8 @@ function refusal(home: string, lock: ServerLock | null, unchecked = false): Gall
   // An older version's hold can't be watched: say how to carry on when the process named isn't an editor any more.
   const stale = unchecked ? ` If nothing is running there, delete ${lockFile(home)} and start again.` : "";
 
-  return new GalleyError("busy", `Another editor is running on this data folder${describe(lock)}. ${way}${stale}`, home);
+  // Read only at start-up (server.ts turns it into the start's own error), by whoever runs the server.
+  return new GalleyError("busy", english(`Another editor is running on this data folder${describe(lock)}. ${way}${stale}`), home);
 }
 
 function unwritable(home: string, error: unknown): GalleyError {
@@ -205,7 +207,7 @@ function unwritable(home: string, error: unknown): GalleyError {
 
   return new GalleyError(
     "unconfigured",
-    `This server can't take its hold on the data folder ${home}, so it won't start: ${reason.replace(/\.?$/, ".")} Check that the folder is there and that the server may write to it.`,
+    english(`This server can't take its hold on the data folder ${home}, so it won't start: ${reason.replace(/\.?$/, ".")} Check that the folder is there and that the server may write to it.`),
     reason
   );
 }

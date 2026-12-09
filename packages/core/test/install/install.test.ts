@@ -16,6 +16,7 @@ import { readStartingValues } from "../../src/install/starting";
 import { createEventBus, createSiteRegistry } from "../../src/site/index";
 import { withAccountAuthor } from "../../src/workspace/author";
 import { bareRepository, refusingSsh, sh, tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const PASSWORD = "correct horse battery staple";
 const opened: Install[] = [];
@@ -332,7 +333,7 @@ describe("the single-site rule, in the engine", () => {
       registry.addMany!({ paths: ["/tmp"] }),
     ];
 
-    for (const refusal of refusals) await expect(refusal).rejects.toMatchObject({ code: "forbidden", message: ONE_SITE_MESSAGE });
+    for (const refusal of refusals) await expect(refusal).rejects.toMatchObject({ code: "forbidden", message: englishOf(ONE_SITE_MESSAGE) });
     expect(await registry.list()).toEqual([]);
     expect(await registry.groups!()).toEqual([]);
     expect((await registry.starters()).map((starter) => starter.id)).toEqual(["tiny"]);

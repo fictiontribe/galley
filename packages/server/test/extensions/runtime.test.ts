@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Hono } from "hono";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import type { ServerEvent, SiteService } from "@galley/core/types";
 import { declaredEvents, declaredRoutes, defineExtension, ExtensionError, EXTENSION_EVENT_BYTES_A_SECOND } from "../../src/extensions/declare";
 import { isJson, jsonBytes } from "../../src/extensions/json";
@@ -143,7 +144,7 @@ describe("extensions stopped and started again", () => {
     expect(given.lines).toEqual(["Extension “flaky” couldn't start: the service said no to •••. It was stopped and couldn't be started again: its routes answer that it isn't running until the server is restarted."]);
     // The same addresses: the one that runs now answers, and the one that doesn't says so.
     expect(await ask("steady")).toEqual([200, 2]);
-    expect(await ask("flaky")).toEqual([503, { error: { code: "busy", message: NOT_RUNNING } }]);
+    expect(await ask("flaky")).toEqual([503, { error: { code: "busy", message: englishOf(NOT_RUNNING) } }]);
     // The window that was there is not known to the one running now: its stream is ended, to open another. The extension that was stopped is not called about it.
     expect(closed).toEqual([]);
     runtime.endStreams();
@@ -167,7 +168,7 @@ describe("extensions stopped and started again", () => {
     // Stopped for a while: nothing runs, a window that opens meanwhile is kept, and is ended when they run again.
     await runtime.stopForNow();
     expect(runtime.list).toEqual([]);
-    expect(await ask("steady")).toEqual([503, { error: { code: "busy", message: NOT_RUNNING } }]);
+    expect(await ask("steady")).toEqual([503, { error: { code: "busy", message: englishOf(NOT_RUNNING) } }]);
     expect(runtime.streamOpened("steady", { caller: { kind: "local" }, value: "tab-3" }, () => void closed.push("tab-3")).refused).toBeNull();
     expect(told).toHaveLength(3);
     expect(await runtime.restart()).toEqual([]);
@@ -248,7 +249,7 @@ describe("an extension started again, and the addresses it was mounted with", ()
       expect(await runtime.restart(), `table ${round}`).toEqual(["shifting"]);
       // Its own stop was called each time (and once more the first time, for the one that was running): what a setup started is not left running.
       expect(seen.stops, `table ${round}`).toBe(round + 1);
-      expect(await ask("/api/x/shifting/report"), `table ${round}`).toEqual([503, { error: { code: "busy", message: NOT_RUNNING } }]);
+      expect(await ask("/api/x/shifting/report"), `table ${round}`).toEqual([503, { error: { code: "busy", message: englishOf(NOT_RUNNING) } }]);
       expect(await ask("/api/x/steady/n")).toEqual([200, round + 1]);
     }
     expect(given.lines).toEqual(Array.from({ length: 5 }, () => `Extension “shifting” returned other routes than it did when the server started (an address, a level, a size limit or “a person only” differs), and an address keeps the guards it was mounted with. ${AGAIN}`));
@@ -270,7 +271,7 @@ describe("an extension started again, and the addresses it was mounted with", ()
     now = extension("manage");
     const refused = await app.call("GET", "/api/x/status/report");
 
-    expect([refused.status, await refused.json()]).toEqual([503, { error: { code: "busy", message: NOT_RUNNING } }]);
+    expect([refused.status, await refused.json()]).toEqual([503, { error: { code: "busy", message: englishOf(NOT_RUNNING) } }]);
     expect(calls).toEqual(["edit"]);
   });
 
@@ -618,7 +619,7 @@ describe("where there are no accounts", () => {
 
     expect(status).toBe(200);
     expect(events.map((event) => event.type)).toEqual(["hello", "extension"]);
-    expect(events[1]).toMatchObject({ source: "lone", name: "stream.refused", payload: { code: "forbidden", message: NOT_FROM_THE_EDITOR } });
+    expect(events[1]).toMatchObject({ source: "lone", name: "stream.refused", payload: { code: "forbidden", message: englishOf(NOT_FROM_THE_EDITOR) } });
     expect(told).toHaveLength(2);
     const [, own] = await first({ "sec-fetch-site": "same-origin" });
 

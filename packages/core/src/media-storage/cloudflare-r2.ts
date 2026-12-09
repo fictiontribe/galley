@@ -18,6 +18,7 @@
  */
 import { StoreError } from "./store";
 import { CLOUDFLARE_API } from "./cloudflare-images";
+import { say } from "../messages/said";
 
 interface Envelope<T> {
   success: boolean;
@@ -44,7 +45,7 @@ async function call<T>(context: R2Context, method: string, path: string, body?: 
       signal: AbortSignal.timeout(60_000),
     });
   } catch (error) {
-    throw new StoreError("Couldn't reach Cloudflare. Check this computer's internet connection and try again.", { detail: error instanceof Error ? error.message : String(error), transient: true });
+    throw new StoreError(say({ id: "j5t3ykqp", defaultMessage: "Couldn't reach Cloudflare. Check this computer's internet connection and try again." }), { detail: error instanceof Error ? error.message : String(error), transient: true });
   }
   return { status: response.status, data: (await response.json().catch(() => null)) as Envelope<T> | null };
 }
@@ -54,15 +55,15 @@ function explain(status: number, data: Envelope<unknown> | null, name: string): 
   const said = first?.message ?? "";
   const detail = `${status}${first ? ` ${first.code}: ${said}` : ""}`;
 
-  if (/not enabled|subscri|purchase|checkout|enable r2/i.test(said)) return new StoreError("R2 isn't turned on for this Cloudflare account yet. Open R2 in the dashboard and finish Cloudflare's checkout (it has a free monthly allowance), then try again.", { detail });
+  if (/not enabled|subscri|purchase|checkout|enable r2/i.test(said)) return new StoreError(say({ id: "kzer6n5o", defaultMessage: "R2 isn't turned on for this Cloudflare account yet. Open R2 in the dashboard and finish Cloudflare's checkout (it has a free monthly allowance), then try again." }), { detail });
   if (first?.code === 10000 || status === 401 || status === 403) {
-    return new StoreError("The site's Cloudflare key (the one for putting it online) can't make buckets. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Workers R2 Storage › Edit, and try again — or make the bucket by hand.", { field: "account", detail });
+    return new StoreError(say({ id: "awc5xxyg", defaultMessage: "The site's Cloudflare key (the one for putting it online) can't make buckets. On Cloudflare, edit that token (My Profile › API Tokens), add Account › Workers R2 Storage › Edit, and try again — or make the bucket by hand." }), { field: "account", detail });
   }
-  if (/not empty/i.test(said)) return new StoreError(`“${name}” still has files in it, so it wasn't removed. Move or delete them first.`, { detail });
-  if (status === 409 || /already exists/i.test(said)) return new StoreError(`A bucket called “${name}” already exists. Choose another name.`, { field: "bucket", detail });
-  if (status === 404 && /account|route|identifier/i.test(said)) return new StoreError("Cloudflare doesn't know that account ID.", { field: "account", detail });
-  if (status >= 500) return new StoreError("Cloudflare had a problem on its side. Try again in a minute.", { detail, transient: true });
-  return new StoreError(`Cloudflare refused (${detail}).`, { detail });
+  if (/not empty/i.test(said)) return new StoreError(say({ id: "kg9yrj4r", defaultMessage: "“{name}” still has files in it, so it wasn't removed. Move or delete them first." }, { name }), { detail });
+  if (status === 409 || /already exists/i.test(said)) return new StoreError(say({ id: "gdqwvpl0", defaultMessage: "A bucket called “{name}” already exists. Choose another name." }, { name }), { field: "bucket", detail });
+  if (status === 404 && /account|route|identifier/i.test(said)) return new StoreError(say({ id: "x3eefvpo", defaultMessage: "Cloudflare doesn't know that account ID." }), { field: "account", detail });
+  if (status >= 500) return new StoreError(say({ id: "ch05i9tk", defaultMessage: "Cloudflare had a problem on its side. Try again in a minute." }), { detail, transient: true });
+  return new StoreError(say({ id: "e2fpcmct", defaultMessage: "Cloudflare refused ({detail})." }, { detail }), { detail });
 }
 
 /** Makes the bucket and turns on its r2.dev address. Returns that address. */

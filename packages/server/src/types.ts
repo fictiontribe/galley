@@ -14,6 +14,7 @@ import type { SignInClock } from "./sign-in-gate";
 import type { InstallOps } from "./ops";
 import type { McpMount } from "./mcp";
 import type { ImportService } from "./import";
+import type { Said } from "@galley/core";
 
 /** The image service as the server uses it: generation knows the site, so reference pictures can be read from it. */
 export interface ServerImageService extends ImageService {
@@ -127,7 +128,7 @@ export interface AppOptions {
    * with, at once — the editor has no address to show the preview on, and a
    * hosted install never opens ports for it.
    */
-  previewUnavailable?: string | null;
+  previewUnavailable?: Said | null;
   /** Signed-out sessions, shared with whatever else checks them (the preview gateway). Made from the install when absent. */
   revocations?: RevocationList;
   /** Hosted mode: health, backups, restores and the Install page (ops.ts). */

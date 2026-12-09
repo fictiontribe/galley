@@ -4,6 +4,7 @@
  * checked against the engine's own write policy — so a content-mode write to
  * a source file is refused here exactly as the workspace refuses it.
  */
+import { english } from "../../../src/messages/said";
 import picomatch from "picomatch";
 import { buildEntry } from "../../../src/content/entries/entries";
 import { collectionForPath, pathForSlug } from "../../../src/content/entries/paths";
@@ -148,7 +149,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
   const text = (path: string): string => {
     const value = files.get(path);
 
-    if (value === undefined) throw new GalleyError("not-found", "That file doesn't exist.", path);
+    if (value === undefined) throw new GalleyError("not-found", english("That file doesn't exist."), path);
     return typeof value === "string" ? value : new TextDecoder().decode(value);
   };
   const put = (path: string, value: string | Uint8Array | null, origin: ChangeOrigin | undefined, mode: AgentMode | null) => {
@@ -160,7 +161,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     writes.push({ path, origin, mode });
   };
   const entry = (path: string): Entry => {
-    if (!collectionForPath(model, path)) throw new GalleyError("not-found", "This file isn't part of any collection.", path);
+    if (!collectionForPath(model, path)) throw new GalleyError("not-found", english("This file isn't part of any collection."), path);
     return buildEntry(model, path, text(path), { mtimeMs: 0 });
   };
 
@@ -196,7 +197,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async listEntries(collectionId, query = {}): Promise<EntryList> {
       const collection = model.collections.find((c) => c.id === collectionId);
 
-      if (!collection) throw new GalleyError("not-found", "There's no collection with that name.", collectionId);
+      if (!collection) throw new GalleyError("not-found", english("There's no collection with that name."), collectionId);
       const items = [...files.keys()]
         .filter((path) => path.startsWith(`${collection.path}/`) && path.endsWith(".md"))
         .sort()
@@ -212,7 +213,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async updateEntry(path, ops: EditOp[], opts = {}) {
       const current = entry(path);
 
-      if (opts.baseHash && opts.baseHash !== current.hash) throw new GalleyError("conflict", "This entry changed since it was read. Read it again.");
+      if (opts.baseHash && opts.baseHash !== current.hash) throw new GalleyError("conflict", english("This entry changed since it was read. Read it again."));
       const result = applyEdits(current.raw, current.format, ops);
 
       if (result.applied > 0) put(path, result.content, opts.origin, null);
@@ -221,10 +222,10 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async createEntry(input, opts = {}) {
       const collection = model.collections.find((c) => c.id === input.collection);
 
-      if (!collection) throw new GalleyError("not-found", "There's no collection with that name.", input.collection);
+      if (!collection) throw new GalleyError("not-found", english("There's no collection with that name."), input.collection);
       const path = pathForSlug(collection, input.slug);
 
-      if (files.has(path)) throw new GalleyError("conflict", "Something with that name already exists.");
+      if (files.has(path)) throw new GalleyError("conflict", english("Something with that name already exists."));
       put(path, serializeEntry(collection, input.data, input.body), opts.origin, null);
       return entry(path);
     },
@@ -272,7 +273,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
     async readFile(path) {
       const value = files.get(path);
 
-      if (value === undefined) throw new GalleyError("not-found", "That file doesn't exist.", path);
+      if (value === undefined) throw new GalleyError("not-found", english("That file doesn't exist."), path);
       const binary = typeof value !== "string";
 
       return { path, content: binary ? "" : value, hash: hashContent(binary ? "" : value), binary };
@@ -282,7 +283,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
 
       if (refusal) throw new GalleyError("forbidden", refusal, path);
       if (writeOptions.baseHash && files.has(path) && hashContent(text(path)) !== writeOptions.baseHash) {
-        throw new GalleyError("conflict", "That file changed since it was read.");
+        throw new GalleyError("conflict", english("That file changed since it was read."));
       }
       put(path, content, writeOptions.origin, writeOptions.mode);
     },
@@ -310,7 +311,7 @@ export function createFakeSite(options: { id?: string; files?: Record<string, st
       return { path, url: path.replace(/^public/, ""), name: path.split("/").pop() ?? path, size: input.data.length, type: "image/png", modifiedAt: 0, status: "added" };
     },
     resolvePath(path) {
-      throw new GalleyError("not-found", "The fake has no disk.", path);
+      throw new GalleyError("not-found", english("The fake has no disk."), path);
     },
     async changes() {
       throw new Error("not in the fake");

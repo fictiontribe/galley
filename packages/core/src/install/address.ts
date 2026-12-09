@@ -6,6 +6,7 @@
 import { isAbsolute } from "node:path";
 import { GalleyError } from "../errors";
 import { parseRemoteUrl, type HostKind } from "../workspace/remote";
+import { say } from "../messages/said";
 
 export type AddressKind = "ssh" | "https" | "local";
 
@@ -63,17 +64,17 @@ function classify(raw: string): { kind: AddressKind; url: string; embeddedSecret
 export function normalizeRepository(input: unknown, access: "deploy-key" | "token" | "none", options: { allowLocal?: boolean } = {}): RepositoryAddress {
   const raw = typeof input === "string" ? input.trim() : "";
 
-  if (!raw) throw new GalleyError("invalid", "Paste the repository's address, for example git@github.com:you/site.git.");
+  if (!raw) throw new GalleyError("invalid", say({ id: "sozmy8uj", defaultMessage: "Paste the repository's address, for example git@github.com:you/site.git." }));
   // A value starting with "-" would be read by git as an option; ext:: runs a command.
   if (raw.startsWith("-") || /^ext::/i.test(raw) || /[\0\r\n]/.test(raw) || raw.length > 2048) {
-    throw new GalleyError("invalid", "That doesn't look like a repository address.");
+    throw new GalleyError("invalid", say({ id: "i9q6kpm3", defaultMessage: "That doesn't look like a repository address." }));
   }
   const found = classify(raw);
 
-  if (!found) throw new GalleyError("invalid", "That doesn't look like a repository address. Copy it from the code host: it starts with git@ or https://.");
+  if (!found) throw new GalleyError("invalid", say({ id: "la2mtlai", defaultMessage: "That doesn't look like a repository address. Copy it from the code host: it starts with git@ or https://." }));
   if (found.kind === "local") {
     if (!options.allowLocal) {
-      throw new GalleyError("invalid", "Use the repository's address on the code host (it starts with git@ or https://). Folders on this server can't be used.");
+      throw new GalleyError("invalid", say({ id: "l3d9vtoj", defaultMessage: "Use the repository's address on the code host (it starts with git@ or https://). Folders on this server can't be used." }));
     }
     return { url: found.url, kind: "local", host: null, embeddedSecret: null };
   }
@@ -85,13 +86,13 @@ export function normalizeRepository(input: unknown, access: "deploy-key" | "toke
     if (host && path && location?.host === KNOWN_HOSTS[host]) {
       return { url: `git@${KNOWN_HOSTS[host]}:${path}.git`, kind: "ssh", host, embeddedSecret: found.embeddedSecret };
     }
-    throw new GalleyError("invalid", "This editor's own key works with the repository's SSH address, which starts with git@. Copy that address from the code host, or connect with an access key instead.");
+    throw new GalleyError("invalid", say({ id: "odo261pr", defaultMessage: "This editor's own key works with the repository's SSH address, which starts with git@. Copy that address from the code host, or connect with an access key instead." }));
   }
   if (access === "token" && found.kind === "ssh") {
     if (host && path && location?.host === KNOWN_HOSTS[host]) {
       return { url: `https://${KNOWN_HOSTS[host]}/${path}.git`, kind: "https", host, embeddedSecret: null };
     }
-    throw new GalleyError("invalid", "An access key works with the repository's https:// address. Copy that address from the code host, or connect with this editor's own key instead.");
+    throw new GalleyError("invalid", say({ id: "rzdhjphb", defaultMessage: "An access key works with the repository's https:// address. Copy that address from the code host, or connect with this editor's own key instead." }));
   }
   return { url: found.url, kind: found.kind, host, embeddedSecret: found.embeddedSecret };
 }

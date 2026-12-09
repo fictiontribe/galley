@@ -11,6 +11,7 @@ import { GalleyError } from "../../src/errors";
 import { createPeople, LAST_OWNER, REMOVED_LIST_FULL, TOKEN_DELETES_ONLY_SWITCHED_OFF, TOKEN_ONLY_SWITCHES_OFF, type PeopleService } from "../../src/install/people";
 import { openInstallState, TOMBSTONES_KEPT, type InstallStore } from "../../src/install/state";
 import { tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const PASSWORD = "correct horse battery staple";
 const ISSUER = "https://id.example.com";
@@ -57,21 +58,21 @@ describe("the server's access token", () => {
     for (const input of [{ disabled: false }, { role: "owner" as const }, { email: "x@example.com" }, { disabled: true, role: "editor" as const }, { disabled: true, email: "ed@example.com" }, {}]) {
       const error = await refusal(people.change(null, ed, input));
 
-      expect([error.code, error.message]).toEqual(["forbidden", TOKEN_ONLY_SWITCHES_OFF]);
+      expect([error.code, error.message]).toEqual(["forbidden", englishOf(TOKEN_ONLY_SWITCHES_OFF)]);
     }
     expect(people.get(ed)).toMatchObject({ disabled: false, role: "editor" });
     expect((await people.change(null, ed, { disabled: true })).after).toMatchObject({ disabled: true, role: "editor" });
     // Again: nothing to do, and no refusal.
     expect((await people.change(null, ed, { disabled: true })).after.disabled).toBe(true);
     await people.change(null, olive, { disabled: true });
-    expect((await refusal(people.change(null, sam, { disabled: true }))).message).toBe(LAST_OWNER);
+    expect((await refusal(people.change(null, sam, { disabled: true }))).message).toBe(englishOf(LAST_OWNER));
     expect(people.get(sam)?.disabled).toBe(false);
   });
 
   it("deletes only an account already switched off; one with an identity is remembered as removed, once, by nobody in the app", async () => {
     const { store, people, ed, sam } = await install();
 
-    expect((await refusal(people.remove(null, ed))).message).toBe(TOKEN_DELETES_ONLY_SWITCHED_OFF);
+    expect((await refusal(people.remove(null, ed))).message).toBe(englishOf(TOKEN_DELETES_ONLY_SWITCHED_OFF));
     expect(people.get(ed)).not.toBeNull();
     await people.change(null, ed, { disabled: true });
     await people.remove(null, ed);
@@ -125,7 +126,7 @@ describe("deleting an account that signs in through the provider", () => {
     });
     const error = await refusal(people.remove(sam, ed));
 
-    expect([error.code, error.message]).toEqual(["conflict", REMOVED_LIST_FULL]);
+    expect([error.code, error.message]).toEqual(["conflict", englishOf(REMOVED_LIST_FULL)]);
     expect(error.message).toContain("10,000");
     expect(people.get(ed)).not.toBeNull();
     expect(store.read().tombstones).toHaveLength(TOMBSTONES_KEPT);

@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { englishOf, type Said } from "../../src/messages/said";
 import { toolByName } from "../../src/ai/tools/index";
 import type { ToolContext } from "../../src/ai/tools/types";
 import { firstMistake, readList } from "../../src/redirects/file";
@@ -42,7 +43,7 @@ describe("a list that is nothing like a list", () => {
       const read = readList(text);
 
       expect(read.ok).toBe(false);
-      expect((read as { problem: string }).problem).toMatch(/^The redirects file has a formatting mistake/);
+      expect(englishOf((read as { problem: Said }).problem)).toMatch(/^The redirects file has a formatting mistake/);
     }
   });
 
@@ -52,10 +53,10 @@ describe("a list that is nothing like a list", () => {
       ['{\n  "redirects": [\n    nope\n  ]\n}', "near line 3, column 5"],
       ['{"redirects": [1,\n2 3]}', "near line 2, column 3"],
     ] as const) {
-      const without = readList(text) as { problem: string };
+      const without = englishOf((readList(text) as { problem: Said }).problem);
 
-      expect(without.problem, text).toContain(place);
-      expect((readList(`\ufeff${text}`) as { problem: string }).problem, text).toBe(without.problem);
+      expect(without, text).toContain(place);
+      expect(englishOf((readList(`\ufeff${text}`) as { problem: Said }).problem), text).toBe(without);
     }
   });
 });

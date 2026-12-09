@@ -18,6 +18,7 @@ import type { JsonValue } from "../types";
 import { checksum, readGeneratedHeader, renderRedirectsFile, renderVercelRedirects } from "./generate";
 import type { GeneratedHost } from "./locate";
 import type { DerivedState, Redirect } from "./types";
+import { say, type Said } from "../messages/said";
 
 export { derivedPath, isGeneratedHost, publicDir } from "./locate";
 
@@ -48,7 +49,7 @@ export interface DerivedPlan {
   /** The file as the list would make it. null: nothing to write (an empty list and no file). */
   next: string | null;
   /** A short reason when the file can't be edited safely at all (vercel.json that isn't valid JSON). */
-  problem?: string;
+  problem?: Said;
   /** vercel.json: hash of the array `next` holds, to remember once written. */
   writtenHash?: string;
 }
@@ -87,9 +88,9 @@ function planVercel(input: DerivedInput): DerivedPlan {
   try {
     parsed = JSON.parse(input.current);
   } catch {
-    return { ...base, state: "foreign", next: null, problem: "vercel.json has a formatting mistake, so its redirects can't be updated safely. Fix the file first." };
+    return { ...base, state: "foreign", next: null, problem: say({ id: "jw57rg5s", defaultMessage: "vercel.json has a formatting mistake, so its redirects can't be updated safely. Fix the file first." }) };
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ...base, state: "foreign", next: null, problem: "vercel.json doesn't hold a set of settings, so its redirects can't be updated safely." };
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ...base, state: "foreign", next: null, problem: say({ id: "lcqs5qf1", defaultMessage: "vercel.json doesn't hold a set of settings, so its redirects can't be updated safely." }) };
   const existing = (parsed as Record<string, unknown>).redirects;
   const empty = existing === undefined || (Array.isArray(existing) && existing.length === 0);
   const op: DataOp | null = input.list.length === 0 ? (existing === undefined ? null : { op: "unset", path: ["redirects"] }) : { op: "set", path: ["redirects"], value: generated };

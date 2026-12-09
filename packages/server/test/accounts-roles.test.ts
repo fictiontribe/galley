@@ -6,6 +6,7 @@
  * and without signing in again; and a person's sidebar is theirs alone.
  */
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { collectionRowKey, CUSTOM_ROLE_GONE, readSidebarPreference, type AccountSession, type CustomRole, type People, type SidebarPreference } from "@galley/core/install";
 import type { MetaInfo } from "@galley/core/types";
 import { ROLE_REFUSAL } from "../src/app";
@@ -67,7 +68,7 @@ describe("an owner's custom roles", () => {
     expect(await call(port, "POST", "/api/people/roles", { cookie: owner, body: { name: "contributor", base: "contributor", screens: [] } })).toMatchObject({ status: 409 });
     expect(await call(port, "DELETE", `/api/people/roles/${made.id}`, { cookie: owner })).toMatchObject({ status: 200, body: { ok: true } });
     expect((await call<People>(port, "GET", "/api/people", { cookie: owner })).body.roles).toEqual([]);
-    expect(await call(port, "DELETE", `/api/people/roles/${made.id}`, { cookie: owner })).toMatchObject({ status: 404, body: { error: { message: CUSTOM_ROLE_GONE } } });
+    expect(await call(port, "DELETE", `/api/people/roles/${made.id}`, { cookie: owner })).toMatchObject({ status: 404, body: { error: { message: englishOf(CUSTOM_ROLE_GONE) } } });
     expect(logs.join("\n")).toContain("Sam Owner (Owner) made the custom role Marketing, with Editor access.");
     expect(logs.join("\n")).toContain("Sam Owner (Owner) changed the custom role Marketing, now called Marketing team.");
     expect(logs.join("\n")).toContain("Sam Owner (Owner) deleted the custom role Marketing team; the 0 people who had it keep Editor access.");
@@ -98,9 +99,9 @@ describe("an owner's custom roles", () => {
       ["DELETE", `/api/people/roles/${"x".repeat(65)}`],
       ["PATCH", "/api/people/roles/no-such-role"],
     ] as const) {
-      expect(await call(port, method, path, { cookie: owner, body: { name: "Y" } }), `${method} ${path}`).toMatchObject({ status: 404, body: { error: { message: CUSTOM_ROLE_GONE } } });
+      expect(await call(port, method, path, { cookie: owner, body: { name: "Y" } }), `${method} ${path}`).toMatchObject({ status: 404, body: { error: { message: englishOf(CUSTOM_ROLE_GONE) } } });
     }
-    expect(await call(port, "PATCH", `/api/people/${ed.id}`, { cookie: owner, body: { customRoleId: "no-such-role" } })).toMatchObject({ status: 404, body: { error: { message: CUSTOM_ROLE_GONE } } });
+    expect(await call(port, "PATCH", `/api/people/${ed.id}`, { cookie: owner, body: { customRoleId: "no-such-role" } })).toMatchObject({ status: 404, body: { error: { message: englishOf(CUSTOM_ROLE_GONE) } } });
     // A role and null: that role, and no custom role.
     expect(await call(port, "PATCH", `/api/people/${ed.id}`, { cookie: owner, body: { role: "editor", customRoleId: null } })).toMatchObject({ status: 200, body: { role: "editor" } });
   });
@@ -117,7 +118,7 @@ describe("an owner's custom roles", () => {
         ["PATCH", `/api/people/roles/${role.id}`, { screens: ["brand"] }],
         ["DELETE", `/api/people/roles/${role.id}`, undefined],
       ] as const) {
-        expect(await call(port, method, path, { cookie, ...(body ? { body } : {}) }), `${method} ${path}`).toMatchObject({ status: 403, body: { error: { code: "forbidden", message: ROLE_REFUSAL } } });
+        expect(await call(port, method, path, { cookie, ...(body ? { body } : {}) }), `${method} ${path}`).toMatchObject({ status: 403, body: { error: { code: "forbidden", message: englishOf(ROLE_REFUSAL) } } });
       }
     }
     expect((await call<People>(port, "GET", "/api/people", { cookie: owner })).body.roles).toEqual([role]);
@@ -135,7 +136,7 @@ describe("someone with a custom role", () => {
 
     expect(given.status, given.text).toBe(200);
     expect(given.body).toMatchObject({ role: "contributor", customRoleId: role.id });
-    expect(await publish(port, ed.cookie)).toMatchObject({ status: 403, body: { error: { code: "forbidden", message: ROLE_REFUSAL } } });
+    expect(await publish(port, ed.cookie)).toMatchObject({ status: 403, body: { error: { code: "forbidden", message: englishOf(ROLE_REFUSAL) } } });
     expect((await call(port, "GET", "/api/account", { cookie: ed.cookie })).status).toBe(200);
     expect(await meta(port, ed.cookie)).toMatchObject({ role: "contributor", access: ["edit"], customRoleId: role.id, customRole: role });
     expect((await call<People>(port, "GET", "/api/people", { cookie: owner })).body.accounts.find((one) => one.id === ed.id)).toMatchObject({ role: "contributor", customRoleId: role.id });
@@ -157,7 +158,7 @@ describe("someone with a custom role", () => {
       await call(port, "PUT", "/api/sites/not-a-site/config", { cookie: cy.cookie, body: {} }),
       await call(port, "GET", "/api/people", { cookie: cy.cookie }),
     ]) {
-      expect(answer).toMatchObject({ status: 403, body: { error: { message: ROLE_REFUSAL } } });
+      expect(answer).toMatchObject({ status: 403, body: { error: { message: englishOf(ROLE_REFUSAL) } } });
     }
   });
 

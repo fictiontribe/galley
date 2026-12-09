@@ -13,6 +13,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { NO_CALLER_REFUSAL } from "@galley/core/install";
 import type { PublishResult } from "@galley/core/types";
 import { call, EDITOR, git, sandbox, siteRepository, startHosted } from "./hosted-helpers";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("caller-hosted");
 const PASSWORD = "correct horse battery staple";
@@ -72,7 +73,7 @@ describe("guarded work on a started hosted install", () => {
       );
     });
 
-    expect(outcome).toBe(NO_CALLER_REFUSAL);
+    expect(outcome).toBe(englishOf(NO_CALLER_REFUSAL));
     expect(git(folder, "log", "--format=%s", "-n", "1")).toBe("Over MCP");
   }, 180_000);
 });

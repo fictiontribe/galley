@@ -51,7 +51,10 @@ import { handOffToken, routes, type RouteContext } from "./routes";
 import { fileResponse, notBuiltPage, resolveStatic } from "./static";
 import { themeScript } from "./themes-routes";
 import type { AppOptions, Services } from "./types";
+import { speak } from "@galley/core/messages";
+import { inRequestLanguage } from "./language";
 import { callerOf, personFromCookie, settleCaller } from "./who";
+import { say } from "@galley/core";
 
 export const BODY_LIMIT_BYTES = 40 * 1024 * 1024;
 /** The one route that takes a body larger than BODY_LIMIT_BYTES: a backup, streamed to a file (ops.ts), capped by GALLEY_RESTORE_MAX_MB. */
@@ -84,8 +87,8 @@ export const SETUP_PATH = /^\/api\/setup(?:\/|$)/;
  */
 type SetupBearer = "token" | "code" | "wrong" | "blocked" | "session";
 
-const NEEDS_SETUP_LINK = "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up.";
-const SETUP_LINK_USED = "The setup link has been used already. Sign in instead.";
+const NEEDS_SETUP_LINK = say({ id: "v31z4rrt", defaultMessage: "Open the setup link to continue. It was printed when this editor started, or given to whoever set it up." });
+const SETUP_LINK_USED = say({ id: "ebr7f3dy", defaultMessage: "The setup link has been used already. Sign in instead." });
 
 export function uiContentSecurityPolicy(frameSources: string[]): string {
   return [
@@ -128,7 +131,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
             const issuedAt = install.store.nextIssuedAt(Date.now(), accountId);
 
             // A session given again (a changed password) ends when it would have: one that ends now isn't given again.
-            if (life?.expiresAt !== undefined && life.expiresAt <= issuedAt) throw new AuthError("Sign in to continue.");
+            if (life?.expiresAt !== undefined && life.expiresAt <= issuedAt) throw new AuthError(say({ id: "icnjx0og", defaultMessage: "Sign in to continue." }));
             return signSession(options.cookieKey, issuedAt, undefined, accountId, life);
           },
         }
@@ -147,7 +150,9 @@ export function createApp(services: Services, options: AppOptions): Hono {
   const app = new Hono();
 
   app.onError((error, c) => errorResponse(c, error, log));
-  app.notFound((c) => c.json(errorBody("not-found", "There's nothing at this address."), 404));
+  // 0. The language the request is answered in, before any guard can refuse it (language.ts).
+  app.use("/api/*", inRequestLanguage(ctx));
+  app.notFound((c) => c.json(errorBody("not-found", say({ id: "bfttiowd", defaultMessage: "There's nothing at this address." })), 404));
 
   // 1. Host + headers
   app.use("*", async (c, next) => {
@@ -156,7 +161,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
     const url = new URL(c.req.url);
 
     if (allowedHosts && !allowedHosts.has(normalizeHostname(url.hostname))) {
-      return c.json(errorBody("forbidden", "This address isn't one this app answers to."), 403);
+      return c.json(errorBody("forbidden", say({ id: "rd6i50rg", defaultMessage: "This address isn't one this app answers to." })), 403);
     }
     await next();
     c.header("x-content-type-options", "nosniff");
@@ -179,7 +184,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
   // 2. Body limit — except for a backup being uploaded, which is streamed to a file under its own cap.
   const limit = bodyLimit({
     maxSize: BODY_LIMIT_BYTES,
-    onError: (c) => c.json(errorBody("invalid", "That's too much to send in one go. The limit is 40 MB."), 413),
+    onError: (c) => c.json(errorBody("invalid", say({ id: "k0xj1k8a", defaultMessage: "That's too much to send in one go. The limit is 40 MB." })), 413),
   });
 
   app.use("/api/*", async (c, next) => (ops && c.req.method === "POST" && c.req.path === RESTORE_UPLOAD_PATH ? next() : limit(c, next)));
@@ -190,7 +195,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
       if (!ops.restoring() || DURING_RESTORE.test(c.req.path)) return next();
       // A logout written now would be overwritten by the backup: the provider is told to send it again.
       if (c.req.method === "POST" && c.req.path === BACKCHANNEL_LOGOUT_PATH && options.oidc) return logoutDuringRestore(c);
-      return c.json(errorBody("busy", "A backup is being put back. Wait a moment, then sign in again."), 503);
+      return c.json(errorBody("busy", say({ id: "iuqdu8ra", defaultMessage: "A backup is being put back. Wait a moment, then sign in again." })), 503);
     });
   }
 
@@ -254,8 +259,8 @@ export function createApp(services: Services, options: AppOptions): Hono {
   }
   const setupRefusal = (c: Context, verdict: SetupBearer | null) =>
     verdict === "blocked"
-      ? c.json(errorBody("busy", "Too many attempts. Wait a minute, then try again."), 429)
-      : c.json(errorBody("unauthorized", install?.store.hasOwner() ? (verdict === "wrong" ? SETUP_LINK_USED : "Sign in to continue.") : NEEDS_SETUP_LINK), 401);
+      ? c.json(errorBody("busy", say({ id: "dd05yxg0", defaultMessage: "Too many attempts. Wait a minute, then try again." })), 429)
+      : c.json(errorBody("unauthorized", install?.store.hasOwner() ? (verdict === "wrong" ? SETUP_LINK_USED : say({ id: "icnjx0og", defaultMessage: "Sign in to continue." })) : NEEDS_SETUP_LINK), 401);
 
   // 3. Origin (CSRF) — every state-changing request
   app.use("*", async (c, next) => {
@@ -271,7 +276,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
       if (verdict !== "session") return setupRefusal(c, verdict);
     } else if (bearer !== null) {
       if (session.token !== null && safeEqual(bearer, session.token)) return next();
-      return c.json(errorBody("unauthorized", "That access token isn't valid."), 401);
+      return c.json(errorBody("unauthorized", say({ id: "ehofqktb", defaultMessage: "That access token isn't valid." })), 401);
     }
     const origin = c.req.header("origin");
 
@@ -280,7 +285,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
     } else if (c.req.header("sec-fetch-site") === "same-origin") {
       return next();
     }
-    return c.json(errorBody("forbidden", "This request came from outside the app, so it was blocked."), 403);
+    return c.json(errorBody("forbidden", say({ id: "hqi36769", defaultMessage: "This request came from outside the app, so it was blocked." })), 403);
   });
 
   function expectedOrigins(c: Context): string[] {
@@ -292,7 +297,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
   }
 
   // 4. Who may call the route (core install/route-access.ts).
-  const unauthorized = (c: Context) => c.json(errorBody("unauthorized", options.mode === "local" ? "Open the link printed when the app started to continue." : "Sign in to continue."), 401);
+  const unauthorized = (c: Context) => c.json(errorBody("unauthorized", options.mode === "local" ? say({ id: "dns0k9vb", defaultMessage: "Open the link printed when the app started to continue." }) : say({ id: "icnjx0og", defaultMessage: "Sign in to continue." })), 401);
 
   /** A route's level: any session where there are no accounts; on a hosted install a person whose role has it, or the operator's token. */
   const requireLevel =
@@ -345,7 +350,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
       return requireOwner(c, next);
     }
     if (verdict === null && install && callerOf(c, ctx)?.kind === "person") return requireOwner(c, next);
-    if (verdict === "token") return c.json(errorBody("forbidden", "A backup can only be put back from a signed-in browser."), 403);
+    if (verdict === "token") return c.json(errorBody("forbidden", say({ id: "b5tohl60", defaultMessage: "A backup can only be put back from a signed-in browser." })), 403);
     return setupRefusal(c, verdict);
   };
 
@@ -410,8 +415,8 @@ export function createApp(services: Services, options: AppOptions): Hono {
       const detail = options.previewUnavailable;
 
       app.on(method, path, requireLevel(ROUTE_ACCESS[key] as AccessLevel), async (c) => {
-        if (!(await services.registry.get(c.req.param("siteId") ?? ""))) return c.json(errorBody("not-found", "That site isn't open here. Open it again from the Sites screen."), 404);
-        return c.json({ state: "error", url: null, baselineUrl: null, baselineSource: null, log: [], detail } satisfies PreviewStatus);
+        if (!(await services.registry.get(c.req.param("siteId") ?? ""))) return c.json(errorBody("not-found", say({ id: "cc8ldvtk", defaultMessage: "That site isn't open here. Open it again from the Sites screen." })), 404);
+        return c.json({ state: "error", url: null, baselineUrl: null, baselineSource: null, log: [], detail: speak(detail) } satisfies PreviewStatus);
       });
       continue;
     }
@@ -461,7 +466,7 @@ export function createApp(services: Services, options: AppOptions): Hono {
       withAuthor: (person, run) => withAccountAuthor(person, run),
     });
   }
-  app.all("/api/*", (c) => c.json(errorBody("not-found", "There's nothing at this address."), 404));
+  app.all("/api/*", (c) => c.json(errorBody("not-found", say({ id: "bfttiowd", defaultMessage: "There's nothing at this address." })), 404));
 
   // The web UI: token hand-off, then static files with SPA fallback.
   app.on(["GET", "HEAD"], "*", async (c) => {

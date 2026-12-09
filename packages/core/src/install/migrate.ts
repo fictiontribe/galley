@@ -20,6 +20,7 @@ import { runGit } from "../workspace/git";
 import { redactAddress } from "./address";
 import { INSTALL_SCHEMA_VERSION } from "./types";
 import type { InstallStateFile, StoredAccount } from "./state";
+import { english } from "../messages/said";
 
 export interface MigrationContext {
   home: string;
@@ -66,7 +67,7 @@ async function oldSites(home: string): Promise<OldSite[]> {
   } catch {
     throw new GalleyError(
       "conflict",
-      `The list of sites in ${join(home, "sites.json")} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again.`
+      english(`The list of sites in ${join(home, "sites.json")} can't be read, so it isn't clear which site this install should look after. Fix or remove that file, then start again.`)
     );
   }
   const list = Array.isArray(parsed) ? parsed : (parsed as { sites?: unknown }).sites;
@@ -102,16 +103,18 @@ const toVersion1: Migration = async (_state, { home, keepSite, now }) => {
 
       throw new GalleyError(
         "conflict",
-        `This data folder holds ${sites.length} sites (${names.join(", ")}), and a hosted ${PRODUCT.name} now looks after one site. ` +
-          `Set GALLEY_SITE_DIR to the folder of the one this install should keep — for example GALLEY_SITE_DIR=${names[0]} — and start again. ` +
-          "The other folders are left on disk untouched; each can have an install of its own."
+        english(
+          `This data folder holds ${sites.length} sites (${names.join(", ")}), and a hosted ${PRODUCT.name} now looks after one site. ` +
+            `Set GALLEY_SITE_DIR to the folder of the one this install should keep — for example GALLEY_SITE_DIR=${names[0]} — and start again. ` +
+            "The other folders are left on disk untouched; each can have an install of its own."
+        )
       );
     }
     const target = realOrResolved(isAbsolute(wanted) ? wanted : join(home, wanted));
 
     chosen = sites.find((site) => realOrResolved(site.root) === target) ?? null;
     if (!chosen) {
-      throw new GalleyError("conflict", `GALLEY_SITE_DIR names ${target}, which isn't one of the sites this data folder holds. Name one of them and start again.`);
+      throw new GalleyError("conflict", english(`GALLEY_SITE_DIR names ${target}, which isn't one of the sites this data folder holds. Name one of them and start again.`));
     }
   } else {
     chosen = sites[0] ?? null;
@@ -125,8 +128,10 @@ const toVersion1: Migration = async (_state, { home, keepSite, now }) => {
     if (!inside(homeReal, root)) {
       throw new GalleyError(
         "conflict",
-        `The site in ${root} is outside this install's data folder (${homeReal}), and an install keeps everything in its data folder. ` +
-          `Move the site's folder into it (for example to ${join(homeReal, "site")}) and start again.`
+        english(
+          `The site in ${root} is outside this install's data folder (${homeReal}), and an install keeps everything in its data folder. ` +
+            `Move the site's folder into it (for example to ${join(homeReal, "site")}) and start again.`
+        )
       );
     }
     site = {
@@ -215,8 +220,10 @@ export async function migrate(state: unknown, from: number, context: MigrationCo
   if (from > INSTALL_SCHEMA_VERSION) {
     throw new GalleyError(
       "conflict",
-      `This data folder was last used by a newer version of ${PRODUCT.name} (data layout ${from}; this version knows up to ${INSTALL_SCHEMA_VERSION}). ` +
-        "Start the newer version again — an older one can't use the folder safely."
+      english(
+        `This data folder was last used by a newer version of ${PRODUCT.name} (data layout ${from}; this version knows up to ${INSTALL_SCHEMA_VERSION}). ` +
+          "Start the newer version again — an older one can't use the folder safely."
+      )
     );
   }
   let current = state;
@@ -224,7 +231,7 @@ export async function migrate(state: unknown, from: number, context: MigrationCo
   for (let version = from; version < INSTALL_SCHEMA_VERSION; version += 1) {
     const step = MIGRATIONS[version];
 
-    if (!step) throw new GalleyError("internal", `There's no way to upgrade a data folder from layout ${version}.`);
+    if (!step) throw new GalleyError("internal", english(`There's no way to upgrade a data folder from layout ${version}.`));
     current = await step(current, context);
   }
   return current;

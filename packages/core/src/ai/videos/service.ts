@@ -20,6 +20,8 @@ import { safeDetail } from "../errors";
 import { keyConfigured, readKey } from "../images/providers";
 import { filenameFromPrompt } from "../images/service";
 import { mayBeShown } from "../../workspace/policy";
+import { say } from "../../messages/said";
+import { speak } from "../../messages/language";
 
 export const VIDEO_CANDIDATE_TTL_MS = 2 * 60 * 60 * 1000;
 /**
@@ -136,21 +138,25 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
     const ext = path.split(".").pop()?.toLowerCase() ?? "";
     const mime = Object.hasOwn(FRAME_MIME, ext) ? FRAME_MIME[ext] : undefined;
 
-    if (!mime) throw new GalleyError("invalid", "The starting picture must be a PNG, JPG or WebP file.", path);
+    if (!mime) throw new GalleyError("invalid", say({ id: "bv0k85vx", defaultMessage: "The starting picture must be a PNG, JPG or WebP file." }), path);
     // What is read here is sent to the video provider: never a secrets file or one of the version history's own, whatever its name ends in.
-    if (!mayBeShown(path)) throw new GalleyError("forbidden", "That file can't be used as the starting picture.", path);
+    if (!mayBeShown(path)) throw new GalleyError("forbidden", say({ id: "ukb4nqzo", defaultMessage: "That file can't be used as the starting picture." }), path);
     try {
       return { data: new Uint8Array(await readFile(site.resolvePath(path))), mime };
     } catch (error) {
       if (error instanceof GalleyError) throw error;
-      throw new GalleyError("not-found", "The starting picture couldn't be found in the site's media.", path);
+      throw new GalleyError("not-found", say({ id: "oszeoarm", defaultMessage: "The starting picture couldn't be found in the site's media." }), path);
     }
   }
 
+  /** A failed video job's sentence, kept in its status: the provider's own words as it wrote them, else said in the language of whoever started it. */
   function plainFailure(label: string, error: unknown): { message: string; detail: string } {
     if (isProviderError(error)) return { message: error.plain, detail: safeDetail(error.detail ?? "") };
-    if (error instanceof GalleyError) return { message: error.message, detail: safeDetail(error.detail ?? "") };
-    return { message: `${label} couldn't make the video. Try again.`, detail: safeDetail(error) };
+    if (error instanceof GalleyError) return { message: speak(error.said), detail: safeDetail(error.detail ?? "") };
+    // i18n: {label} is the name of a video provider, such as Google Veo.
+    const failed = say({ id: "rry0io5h", defaultMessage: "{label} couldn't make the video. Try again." }, { label });
+
+    return { message: speak(failed), detail: safeDetail(error) };
   }
 
   const service: GalleyVideoService = {
@@ -170,24 +176,24 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
       void sweep();
       const prompt = request.prompt?.trim() ?? "";
 
-      if (prompt.length < 3) throw new GalleyError("invalid", "Describe the video you want in a few words.");
-      if (prompt.length > 4000) throw new GalleyError("invalid", "That description is too long. Keep it under 4,000 characters.");
-      if (request.aspect !== undefined && !ASPECTS.includes(request.aspect)) throw new GalleyError("invalid", "Choose one of the listed video shapes.", String(request.aspect));
+      if (prompt.length < 3) throw new GalleyError("invalid", say({ id: "k7w7edww", defaultMessage: "Describe the video you want in a few words." }));
+      if (prompt.length > 4000) throw new GalleyError("invalid", say({ id: "j99y7rxx", defaultMessage: "That description is too long. Keep it under 4,000 characters." }));
+      if (request.aspect !== undefined && !ASPECTS.includes(request.aspect)) throw new GalleyError("invalid", say({ id: "a25nt6sn", defaultMessage: "Choose one of the listed video shapes." }), String(request.aspect));
       if (request.durationSeconds !== undefined && (!Number.isInteger(request.durationSeconds) || request.durationSeconds < 1 || request.durationSeconds > 60)) {
-        throw new GalleyError("invalid", "Choose a length between 1 and 60 seconds.");
+        throw new GalleyError("invalid", say({ id: "fhb4c0k5", defaultMessage: "Choose a length between 1 and 60 seconds." }));
       }
       const all = handles();
 
-      if (all.length === 0) throw new GalleyError("unconfigured", "No video service is set up here. Turn on a plugin that makes videos on the Plugins screen, then add its key.");
+      if (all.length === 0) throw new GalleyError("unconfigured", say({ id: "m2qrfvgb", defaultMessage: "No video service is set up here. Turn on a plugin that makes videos on the Plugins screen, then add its key." }));
       // A request that names no service uses the one chosen in Settings while it is still there, else the first.
       const chosen = request.provider ? null : ((await options.settings.get().catch(() => null))?.videos ?? null);
       const preferred = chosen?.provider ? all.find((candidate) => candidate.id === chosen.provider) : undefined;
       const handle = request.provider ? all.find((candidate) => candidate.id === request.provider) : (preferred ?? all[0]);
 
-      if (!handle) throw new GalleyError("invalid", "That video service isn't available.", request.provider);
+      if (!handle) throw new GalleyError("invalid", say({ id: "zolpytit", defaultMessage: "That video service isn't available." }), request.provider);
       const key = await readKey(handle, (secret) => options.settings.readSecret(secret));
 
-      if (handle.key && !key) throw new GalleyError("unconfigured", `Add ${handle.key.phrase} in Settings to make videos with ${handle.label}.`);
+      if (handle.key && !key) throw new GalleyError("unconfigured", say({ id: "ww776owh", defaultMessage: "Add {phrase} in Settings to make videos with {label}." }, { phrase: handle.key.phrase, label: handle.label }));
       const model = request.model ?? (preferred && chosen?.model ? chosen.model : handle.defaultModel);
       const frame = await firstFrame(site, request.firstFramePath);
       const brand = request.brandDirection?.trim().slice(0, 800);
@@ -231,7 +237,8 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             }
             job.update({ detail: state.detail ?? `${handle.label} is making it…`, ...(state.progress !== undefined ? { progress: Math.max(0, Math.min(1, state.progress)) } : {}) });
             if (now() - started > poll.timeoutMs) {
-              throw new GalleyError("ai", `${handle.label} is taking longer than ${Math.round(poll.timeoutMs / 60_000)} minutes, so the app stopped waiting. It may still finish there; try again later.`);
+              // i18n: {label} is the name of a video provider, such as Google Veo.
+              throw new GalleyError("ai", say({ id: "h47xvsuv", defaultMessage: "{label} is taking longer than {minutes, plural, one {# minute} other {# minutes}}, so the app stopped waiting. It may still finish there; try again later." }, { label: handle.label, minutes: Math.round(poll.timeoutMs / 60_000) }));
             }
             wait = Math.min(poll.maxMs, Math.round(wait * poll.factor));
           }
@@ -244,7 +251,10 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             const mime = file.mime.split(";")[0]!.trim().toLowerCase();
 
             if (!ACCEPTED[mime]) {
-              throw new GalleyError("ai", `${handle.label} sent a kind of video the media library can't keep (${mime || "unknown"}). Only MP4 videos can be added.`);
+              // i18n: {label} is the name of a video provider, such as Google Veo; {mime} the kind of file it sent, such as video/webm.
+              if (mime) throw new GalleyError("ai", say({ id: "ai4w81za", defaultMessage: "{label} sent a kind of video the media library can't keep ({mime}). Only MP4 videos can be added." }, { label: handle.label, mime }));
+              // i18n: {label} is the name of a video provider, such as Google Veo.
+              throw new GalleyError("ai", say({ id: "zrjwq32g", defaultMessage: "{label} sent a kind of video the media library can't keep (unknown). Only MP4 videos can be added." }, { label: handle.label }));
             }
             const id = randomUUID();
             const record: CandidateMeta = {
@@ -320,7 +330,7 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
       const value = await meta(request.candidateId);
       const bytes = value ? await service.read(request.candidateId) : null;
 
-      if (!value || !bytes) throw new GalleyError("not-found", "That generated video has expired. Make it again.", request.candidateId);
+      if (!value || !bytes) throw new GalleyError("not-found", say({ id: "k0ojmpir", defaultMessage: "That generated video has expired. Make it again." }), request.candidateId);
       const base = request.filename?.trim() ? filenameFromPrompt(request.filename.replace(/\.[a-z0-9]{2,5}$/i, "")) : filenameFromPrompt(value.prompt);
       const ext = ACCEPTED[value.mime] ?? "mp4";
       const item = await site.saveMedia({ filename: `${base || "video"}.${ext}`, ...(request.directory ? { directory: request.directory } : {}), data: bytes.data }, { origin });

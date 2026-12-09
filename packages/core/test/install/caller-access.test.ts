@@ -20,6 +20,7 @@ import { createEventBus, createSiteRegistry } from "../../src/site/index";
 import type { GalleyConfig, ServerEvent, Settings, SiteService } from "../../src/types";
 import { currentAccountAuthor, withAccountAuthor } from "../../src/workspace/author";
 import { AUTHOR, cleanupAll, disposeAll, makeSite, openSite, sh, tempDir, until } from "../site/helpers";
+import { englishOf } from "../../src/messages/said";
 
 afterEach(async () => {
   await disposeAll();
@@ -74,7 +75,7 @@ describe("the site's settings file, whichever way it is written", () => {
       for (const next of [{ ...config, name: "Renamed" }, { ...config, redirects: { host: "netlify" as const } }]) {
         const refused = await as(who, () => refusalOf(site.saveConfig(next)));
 
-        expect(refused, String(who)).toBe(may(who, SITE_SETTINGS_LEVEL) ? null : SITE_SETTINGS_REFUSAL);
+        expect(refused, String(who)).toBe(may(who, SITE_SETTINGS_LEVEL) ? null : englishOf(SITE_SETTINGS_REFUSAL));
       }
       if (!may(who, SITE_SETTINGS_LEVEL)) expect(configText(site)).toBe(before);
     }
@@ -85,7 +86,7 @@ describe("the site's settings file, whichever way it is written", () => {
       const { site } = await openSite(makeSite());
       const before = configText(site);
       const write = (path: string) => as(who, () => refusalOf(site.writeFile(path, '{ "name": "Changed" }\n', { origin: "user", mode: "build" })));
-      const expected = !may(who, BUILD_MODE_LEVEL) ? BUILD_MODE_REFUSAL : !may(who, SITE_SETTINGS_LEVEL) ? SITE_SETTINGS_REFUSAL : null;
+      const expected = !may(who, BUILD_MODE_LEVEL) ? englishOf(BUILD_MODE_REFUSAL) : !may(who, SITE_SETTINGS_LEVEL) ? englishOf(SITE_SETTINGS_REFUSAL) : null;
 
       expect(await write(CONFIG.toUpperCase()), String(who)).toBe(expected);
       expect(await write(`./${CONFIG}`), String(who)).toBe(expected);
@@ -110,13 +111,13 @@ describe("the site's settings file, whichever way it is written", () => {
       for (const path of [CONFIG, "settings-link.json"]) {
         const refused = await as(who, () => refusalOf(site.writeFile(path, before.replace("Lowfield Studio", `Lowfield ${who}`), { origin: "user", mode: "content" })));
 
-        expect(refused, `${who} ${path}`).toBe(may(who, SITE_SETTINGS_LEVEL) ? null : SITE_SETTINGS_REFUSAL);
+        expect(refused, `${who} ${path}`).toBe(may(who, SITE_SETTINGS_LEVEL) ? null : englishOf(SITE_SETTINGS_REFUSAL));
       }
     }
     // writable.content no longer widens what an account below build level may write: a top-level JSON file an owner
     // marked content is not recognised content (no collection, not media), so for a contributor it is refused — the
     // content guard is an allowlist, not writable.content minus the dangerous extensions.
-    expect(await as("contributor", () => refusalOf(site.writeFile("notes.json", "{}\n", { origin: "user", mode: "content" })))).toBe(BUILD_MODE_REFUSAL);
+    expect(await as("contributor", () => refusalOf(site.writeFile("notes.json", "{}\n", { origin: "user", mode: "content" })))).toBe(englishOf(BUILD_MODE_REFUSAL));
     // An account at build level keeps the ordinary content-mode surface: writable.content still lets an owner write it.
     expect(await as("owner", () => refusalOf(site.writeFile("notes.json", "{}\n", { origin: "user", mode: "content" })))).toBeNull();
   });
@@ -132,9 +133,9 @@ describe("the site's settings file, whichever way it is written", () => {
     const changed = configText(site);
 
     for (const who of ["editor", "contributor"] as const) {
-      expect(await as(who, () => refusalOf(site.discard()))).toBe(SITE_SETTINGS_REFUSAL);
-      expect(await as(who, () => refusalOf(site.discard([CONFIG])))).toBe(SITE_SETTINGS_REFUSAL);
-      expect(await as(who, () => refusalOf(checkpoint.restore()))).toBe(SITE_SETTINGS_REFUSAL);
+      expect(await as(who, () => refusalOf(site.discard()))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
+      expect(await as(who, () => refusalOf(site.discard([CONFIG])))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
+      expect(await as(who, () => refusalOf(checkpoint.restore()))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
       expect(configText(site)).toBe(changed);
     }
     // Their own changes they can still discard.
@@ -154,7 +155,7 @@ describe("the site's settings file, whichever way it is written", () => {
     const content = await as("owner", () => site.publish({ message: "About" }));
 
     expect(settings.ok && content.ok).toBe(true);
-    expect(await as("editor", () => refusalOf(site.revert(settings.commit!)))).toBe(SITE_SETTINGS_REFUSAL);
+    expect(await as("editor", () => refusalOf(site.revert(settings.commit!)))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
     expect(configText(site)).toContain("Published name");
     // An editor still undoes a publish that left the settings alone.
     expect(await as("editor", () => refusalOf(site.revert(content.commit!)))).toBeNull();
@@ -170,7 +171,7 @@ describe("build mode", () => {
       const path = "src/components/Note.astro";
       const refused = await as(who, () => refusalOf(site.writeFile(path, "<p>Note</p>\n", { origin: "user", mode: "build" })));
 
-      expect(refused, String(who)).toBe(may(who, BUILD_MODE_LEVEL) ? null : BUILD_MODE_REFUSAL);
+      expect(refused, String(who)).toBe(may(who, BUILD_MODE_LEVEL) ? null : englishOf(BUILD_MODE_REFUSAL));
       expect(await site.listFiles({ glob: path })).toEqual(may(who, BUILD_MODE_LEVEL) ? [path] : []);
     }
   });
@@ -185,13 +186,13 @@ describe("build mode", () => {
       () => site.saveConfig({ ...config, name: "x" }, { mode: "build" }),
     ];
 
-    for (const ask of asks) expect(await as("contributor", () => refusalOf(ask()))).toBe(BUILD_MODE_REFUSAL);
+    for (const ask of asks) expect(await as("contributor", () => refusalOf(ask()))).toBe(englishOf(BUILD_MODE_REFUSAL));
   });
 
   it("custom code in a form counts as build mode for the person in the app too", async () => {
     const form = (code: string) => JSON.stringify({ title: "Contact", afterSubmit: [{ type: "script", code }] });
 
-    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBe(BUILD_MODE_REFUSAL);
+    expect(as("contributor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toEqual(BUILD_MODE_REFUSAL);
     expect(as("editor", () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     expect(as(null, () => formCodeRefusal(null, form("track()"), { origin: "user", allowBuild: true }))).toBeNull();
     // Taking code out stays content editing.
@@ -204,7 +205,7 @@ describe("build mode", () => {
     const edited = await as("contributor", () => site.updateEntry(path, [{ op: "set", path: ["afterSubmit"], value: [{ type: "script", code: "track()" }] }], { origin: "user" }));
 
     expect(edited.applied).toBe(0);
-    expect(edited.refused[0]?.reason).toBe(BUILD_MODE_REFUSAL);
+    expect(edited.refused[0]?.reason).toBe(englishOf(BUILD_MODE_REFUSAL));
     expect(await as("contributor", () => refusalOf(site.writeFile(path, JSON.stringify({ ...data, afterSubmit: [{ type: "script", code: "x()" }] }), { origin: "user", mode: "content" })))).not.toBeNull();
     expect(readFileSync(join(site.root, path), "utf8")).toBe(before);
   });
@@ -226,8 +227,8 @@ describe("publishing and the site's other guarded methods", () => {
           message = error instanceof Error ? error.message : String(error);
         }
         // Allowed: whatever else it says (nothing to publish, no remote), it isn't the refusal.
-        if (may(who, siteMethodLevel(method))) expect(message, `${method} ${who}`).not.toBe(ROLE_REFUSAL);
-        else expect(message, `${method} ${who}`).toBe(ROLE_REFUSAL);
+        if (may(who, siteMethodLevel(method))) expect(message, `${method} ${who}`).not.toBe(englishOf(ROLE_REFUSAL));
+        else expect(message, `${method} ${who}`).toBe(englishOf(ROLE_REFUSAL));
       }
     }
   });
@@ -247,14 +248,14 @@ describe("publishing and the site's other guarded methods", () => {
     // The draft is theirs to change, like anyone's.
     await withCaller(nameless, () => site.writeFile("src/content/pages/about.md", "---\ntitle: About us\n---\nHello\n", { origin: "user", mode: "content" }));
     for (const work of [() => site.publish({ message: "Edit" }), () => site.revert(head), () => site.send(), () => site.pull()]) {
-      expect(await refused(work)).toEqual({ code: "forbidden", message: NAME_NEEDED_REFUSAL, detail: NAME_NEEDED });
+      expect(await refused(work)).toEqual({ code: "forbidden", message: englishOf(NAME_NEEDED_REFUSAL), detail: NAME_NEEDED });
     }
     expect(sh(root, "rev-parse", "HEAD")).toBe(head);
     // Read again when it is checked: once they have a name, the same request's later work goes through.
     named = true;
     expect((await withCaller(nameless, () => site.publish({ message: "Edit" }))).ok).toBe(true);
     // A role without the publish level reads the role's refusal, name or no name.
-    expect(await withCaller({ accountId: "c-1", role: "contributor", named: () => false }, () => refusalOf(site.publish({ message: "x" })))).toBe(ROLE_REFUSAL);
+    expect(await withCaller({ accountId: "c-1", role: "contributor", named: () => false }, () => refusalOf(site.publish({ message: "x" })))).toBe(englishOf(ROLE_REFUSAL));
   });
 
   it("the role is read again when it matters: demoted or switched off part-way, the work can do only what the role allows now", async () => {
@@ -265,11 +266,11 @@ describe("publishing and the site's other guarded methods", () => {
 
     expect(await refusalOf(work())).toBeNull();
     now = "contributor";
-    expect(await refusalOf(work())).toBe(ROLE_REFUSAL);
+    expect(await refusalOf(work())).toBe(englishOf(ROLE_REFUSAL));
     now = null;
-    expect(await refusalOf(work())).toBe(ROLE_REFUSAL);
+    expect(await refusalOf(work())).toBe(englishOf(ROLE_REFUSAL));
     // Promoted part-way doesn't give more than the role the work began with.
-    expect(await withCaller(caller("contributor", () => "owner"), () => refusalOf(site.publish({})))).toBe(ROLE_REFUSAL);
+    expect(await withCaller(caller("contributor", () => "owner"), () => refusalOf(site.publish({})))).toBe(englishOf(ROLE_REFUSAL));
   });
 
   it("work a request starts that outlives it keeps that person's access", async () => {
@@ -279,7 +280,7 @@ describe("publishing and the site's other guarded methods", () => {
       withCaller(caller("contributor"), () => setTimeout(() => resolve(refusalOf(site.saveConfig({ ...config, name: "Later" }))), 10));
     });
 
-    expect(await later).toBe(SITE_SETTINGS_REFUSAL);
+    expect(await later).toBe(englishOf(SITE_SETTINGS_REFUSAL));
   });
 });
 
@@ -314,7 +315,7 @@ describe("long-lived things made during someone's request", () => {
       // A contributor's later request can't do what the owner's could.
       const config = (await site.readConfig()) as GalleyConfig;
 
-      expect(await withCaller(caller("contributor"), () => refusalOf(site.saveConfig({ ...config, name: "Not theirs" })))).toBe(SITE_SETTINGS_REFUSAL);
+      expect(await withCaller(caller("contributor"), () => refusalOf(site.saveConfig({ ...config, name: "Not theirs" })))).toBe(englishOf(SITE_SETTINGS_REFUSAL));
       // An editor publishes: the version is theirs.
       const published = await withCaller(caller("editor"), () => withAccountAuthor({ name: "Ed Editor", email: "ed@example.com" }, () => site.publish({ message: "Outside change" })));
 
@@ -331,8 +332,8 @@ describe("long-lived things made during someone's request", () => {
     await as("owner", () => site.writeFile("src/components/Pending.astro", "<p>Build</p>\n", { origin: "user", mode: "build" }));
     await as("owner", () => site.writeFile("src/content/pages/about.md", "---\ntitle: Draft\n---\nHello\n", { origin: "user", mode: "content" }));
 
-    expect(await as("contributor", () => refusalOf(site.discard()))).toBe(BUILD_MODE_REFUSAL);
-    expect(await as("contributor", () => refusalOf(site.discard(["src/components/Pending.astro"])))).toBe(BUILD_MODE_REFUSAL);
+    expect(await as("contributor", () => refusalOf(site.discard()))).toBe(englishOf(BUILD_MODE_REFUSAL));
+    expect(await as("contributor", () => refusalOf(site.discard(["src/components/Pending.astro"])))).toBe(englishOf(BUILD_MODE_REFUSAL));
     // Content changes can still be discarded by a contributor.
     expect(await as("contributor", () => refusalOf(site.discard(["src/content/pages/about.md"])))).toBeNull();
     // Editors and owners can discard build-mode changes.

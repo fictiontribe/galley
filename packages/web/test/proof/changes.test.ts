@@ -216,7 +216,8 @@ describe("publish outcomes", () => {
   });
 
   it("nothing to publish, and failure with the reason", () => {
-    expect(publishOutcome({ ok: false, files: [], pushed: false, error: "There's nothing to publish." }, commit)).toMatchObject({ kind: "nothing", title: "Nothing to publish" });
+    expect(publishOutcome({ ok: false, files: [], pushed: false, reason: "nothing", error: "There's nothing to publish." }, commit)).toMatchObject({ kind: "nothing", title: "Nothing to publish" });
+    expect(publishOutcome({ ok: false, files: [], pushed: false, reason: "nothing", error: "Публиковать нечего." }, commit)).toMatchObject({ kind: "nothing", title: "Nothing to publish" });
     const failed = publishOutcome({ ok: false, files: ["a.md"], pushed: false, error: "The site's own checks stopped the publish, so nothing was published.", detail: "lint failed" }, commit);
     expect(failed).toMatchObject({ kind: "failed", title: "Couldn’t publish", detail: "lint failed", canRetry: true });
     expect(failed.body).toContain("Your changes are safe here.");

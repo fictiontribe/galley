@@ -19,6 +19,7 @@ import type { ReadOptions, WordPressAuthor, WordPressItem, WordPressMedia, WordP
 import { createFetcher, defaultCacheDir, type Fetcher, type HttpResponse } from "./http";
 import { seoFromRest } from "./seo";
 import { decodeSlug, FEATURE_NAMESPACES, INTERNAL_TYPES, isAfter, normalizeStatus } from "./shared";
+import { say } from "@galley/core";
 
 type Json = Record<string, unknown>;
 
@@ -93,7 +94,7 @@ export function endpoint(apiRoot: string, route: string, params: Record<string, 
 function blocked(siteUrl: string, detail: string): ImportError {
   return new ImportError(
     "blocked",
-    `${siteUrl} is a WordPress site, but it doesn't let its content be read over the web (its REST API is switched off or blocked, often by a security plugin). ${EXPORT_FILE_ROUTE}`,
+    say({ id: "yuawpr3n", defaultMessage: "{siteUrl} is a WordPress site, but it doesn't let its content be read over the web (its REST API is switched off or blocked, often by a security plugin). {exportFileRoute}" }, { siteUrl, exportFileRoute: EXPORT_FILE_ROUTE }),
     detail
   );
 }
@@ -123,7 +124,7 @@ async function discoverAt(start: string, fetcher: Fetcher): Promise<ApiInfo> {
   if (candidates.length === 0) {
     home = await fetcher.get(siteBase || start, { cache: false, auth: false });
     if (home.status >= 400 && home.status !== 401 && home.status !== 403) {
-      throw new ImportError("unreachable", `${siteBase} answered with an error (${home.status}). Check the address — it should be the site's home page.`, `${home.url} ${home.status}`);
+      throw new ImportError("unreachable", say({ id: "kr8euwhb", defaultMessage: "{siteBase} answered with an error ({status}). Check the address — it should be the site's home page." }, { siteBase, status: home.status }), `${home.url} ${home.status}`);
     }
     const advertised = apiFromLinkHeader(home.headers.link) ?? apiFromHead(home.text, home.url);
 
@@ -154,7 +155,15 @@ async function discoverAt(start: string, fetcher: Fetcher): Promise<ApiInfo> {
   if (home && (home.status === 401 || home.status === 403)) throw blocked(siteBase, problems.join("; "));
   throw new ImportError(
     "not-wordpress",
-    `${siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, ${EXPORT_FILE_ROUTE.charAt(0).toLowerCase()}${EXPORT_FILE_ROUTE.slice(1)}`,
+    // i18n: {siteBase} is the WordPress site's address. “Tools › Export” and “All content” are WordPress's own labels.
+    say(
+      {
+        id: "tyshxlaz",
+        defaultMessage:
+          "{siteBase} doesn't look like a WordPress site — it doesn't answer where WordPress sites do. Check the address. If it is WordPress behind a login or a firewall, export a file instead: in WordPress, open Tools › Export, choose “All content”, download the file, and import that.",
+      },
+      { siteBase }
+    ),
     problems.join("; ")
   );
 }
@@ -232,7 +241,7 @@ export async function readRest(input: string, options: RestReadOptions = {}): Pr
 
     if (first.response.status === 401 || first.response.status === 403) {
       if (authenticated) {
-        throw new ImportError("auth", "WordPress didn't accept the user name and application password. Check both (the password is the one made under Users › Profile › Application passwords) and try again.", `${route}: ${first.response.status}`);
+        throw new ImportError("auth", say({ id: "zybbkv0s", defaultMessage: "WordPress didn't accept the user name and application password. Check both (the password is the one made under Users › Profile › Application passwords) and try again." }), `${route}: ${first.response.status}`);
       }
       throw blocked(siteUrl, `${route}: ${first.response.status}`);
     }

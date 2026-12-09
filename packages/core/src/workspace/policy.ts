@@ -3,6 +3,7 @@
  * which mode. Pure functions — containment on disk is `paths.ts`'s job.
  */
 import picomatch from "picomatch";
+import { say, type Said } from "../messages/said";
 import type { AgentMode, WritableConfig } from "../types";
 
 /** Lockfiles: changed by package managers, never by hand or by the assistant. */
@@ -23,7 +24,8 @@ const LOCKFILES = new Set([
   "go.sum",
 ]);
 
-export type DenyReason = string | null;
+/** Why a path is on the hard deny-list, for the person who asked (the assistant reads it in English), or null. */
+export type DenyReason = Said | null;
 
 /**
  * Whether a path is a secrets file's: any part of it, the file's name or a
@@ -87,13 +89,13 @@ export function deniedReason(path: string, mode: AgentMode): DenyReason {
   const segments = path.toLowerCase().split("/");
   const name = segments[segments.length - 1] ?? "";
 
-  if (path === "") return "The site folder itself can't be overwritten.";
-  if (segments.includes(".git")) return "Version-history files can't be changed from here.";
-  if (segments.includes("node_modules")) return "Installed packages can't be changed from here.";
+  if (path === "") return say({ id: "gxh5zqkw", defaultMessage: "The site folder itself can't be overwritten." });
+  if (segments.includes(".git")) return say({ id: "oa6dnxd6", defaultMessage: "Version-history files can't be changed from here." });
+  if (segments.includes("node_modules")) return say({ id: "dyzp8hu4", defaultMessage: "Installed packages can't be changed from here." });
   if (isSecretsFile(path)) {
-    return "Environment files can hold passwords and keys, so they can't be changed from here.";
+    return say({ id: "fk1mhwx5", defaultMessage: "Environment files can hold passwords and keys, so they can't be changed from here." });
   }
-  if (LOCKFILES.has(name)) return "Lockfiles are managed by the package manager and can't be changed by hand.";
+  if (LOCKFILES.has(name)) return say({ id: "l2r3w0ad", defaultMessage: "Lockfiles are managed by the package manager and can't be changed by hand." });
   // Dot-directories hold tool state and settings (.vscode, .astro, .github…).
   // Build mode may touch .github/ (workflows are part of a site's source).
   for (let i = 0; i < segments.length - 1; i += 1) {
@@ -101,7 +103,7 @@ export function deniedReason(path: string, mode: AgentMode): DenyReason {
 
     if (!segment.startsWith(".")) continue;
     if (mode === "build" && i === 0 && segment === ".github") continue;
-    return "Files inside hidden settings folders can't be changed from here.";
+    return say({ id: "i7g7zcpi", defaultMessage: "Files inside hidden settings folders can't be changed from here." });
   }
   return null;
 }
@@ -129,14 +131,14 @@ export function matchesWritable(path: string, config: WritableConfig, mode: Agen
 }
 
 /** Why `path` may not be written in `mode`, or null when it may. */
-export function writeRefusal(path: string, config: WritableConfig, mode: AgentMode): string | null {
+export function writeRefusal(path: string, config: WritableConfig, mode: AgentMode): Said | null {
   const denied = deniedReason(path, mode);
 
   if (denied) return denied;
   if (!matchesWritable(path, config, mode)) {
-    return mode === "content"
-      ? "Only content and media can be changed in content mode. Switch to build mode to change the site's code."
-      : "This file isn't one the app is allowed to change. Add it to the writable files in the site settings if it should be.";
+    // i18n: Content mode and build mode are the assistant's two modes (glossary).
+    if (mode === "content") return say({ id: "yuvb0v7r", defaultMessage: "Only content and media can be changed in content mode. Switch to build mode to change the site's code." });
+    return say({ id: "mitjtph6", defaultMessage: "This file isn't one the app is allowed to change. Add it to the writable files in the site settings if it should be." });
   }
   return null;
 }

@@ -6,13 +6,14 @@
  * that it refuses these names; this one holds the rule itself.
  */
 import { describe, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { deniedReason, HISTORY_NOT_READ, isSecretsFile, mayBeShown, notReadReason, SECRETS_NOT_READ } from "../../src/workspace/index";
 
 describe("a secrets file, by its name", () => {
   it("is any file whose name starts with .env, in any letter case and any folder", () => {
     for (const path of [".env", ".env.local", ".env.production", ".envrc", ".env-production", ".env_local", ".ENV", ".Env.Staging", "config/.envrc", "a/b/.env.test", "a\\b\\.ENVRC"]) {
       expect(isSecretsFile(path), path).toBe(true);
-      expect(deniedReason(path.replace(/\\/g, "/"), "build"), path).toMatch(/can hold passwords and keys/);
+      expect(englishOf(deniedReason(path.replace(/\\/g, "/"), "build")!), path).toMatch(/can hold passwords and keys/);
     }
   });
 

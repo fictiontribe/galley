@@ -803,6 +803,8 @@ export interface PublishResult {
   pushError?: string;
   pullRequestUrl?: string;
   error?: string;
+  /** Why it didn't publish, for code to act on: "nothing" when nothing differs from what is published. `error` says it in the person's language. */
+  reason?: "nothing";
   /** Technical detail behind `error`/`pushError` (a failing check's output, the code host's reply) — for an expandable "details" view. */
   detail?: string;
   /** What plugins' publish checks warned about. The publish went ahead regardless. */
@@ -1469,6 +1471,12 @@ export interface Job {
   url?: string;
   /** Technical detail behind an error, e.g. the last lines of a failed build. Never secrets. */
   output?: string;
+  /** Why a failed job failed, for code to act on (its error's `reason`, as GalleyErrorShape has it). Never shown. */
+  reason?: string;
+  /** A deploy job's aim: a preview link, or the live site. */
+  intent?: "preview" | "production";
+  /** Started by the app on its own (a publish put live by itself), not by a person's click. */
+  automatic?: true;
 }
 
 // ─────────────────────────────────────────────────────────────── sites
@@ -2091,6 +2099,12 @@ export interface GalleyErrorShape {
   /** Extra detail for logs and expandable UI — never secrets. */
   detail?: string;
   status?: number;
+  /**
+   * Finer than `code`, for code to act on: why it failed (a deploy's
+   * DeployReason, a host's HostingReason, an import's reason). Stable and in
+   * English whatever language `message` is in; never shown.
+   */
+  reason?: string;
 }
 
 export interface WriteOptions {
@@ -2377,6 +2391,12 @@ export interface SettingsService {
    * sign-in screen need, on every visit.
    */
   look?(): Promise<string | undefined>;
+  /**
+   * Only the saved language (`language`), read without resolving anything
+   * else: what deciding each request's language needs (local mode: the
+   * person's own; hosted: the install's default).
+   */
+  language?(): Promise<import("./app-language").AppLanguage | null>;
   /**
    * `siteId` (or, when absent, the site whose request is being served — see
    * site/scope.ts) resolves the keys' status and the author for that site:

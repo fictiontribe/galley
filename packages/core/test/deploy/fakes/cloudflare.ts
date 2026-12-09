@@ -29,8 +29,8 @@ export interface FakeCloudflare extends FakeServer {
   stored: Map<string, Buffer>;
   /** How many file parts were uploaded in total. */
   uploadedParts: number;
-  /** Worker Custom Domains in the account. */
-  domains: Array<{ id: string; hostname: string; service: string; zone_id: string; zone_name: string }>;
+  /** Worker Custom Domains in the account (`service` is the Worker's name; a test may leave it out, as Cloudflare's type does). */
+  domains: Array<{ id: string; hostname: string; service?: string; zone_id: string; zone_name: string }>;
   /** Host names that already have a DNS record of their own (not a Worker domain). */
   dnsRecords: Set<string>;
   /** Active production version id per Worker script (updated on production deploy or promote). */

@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { auditEntry, auditSite, forgetAudit } from "../../src/seo/audit";
 import { applyFixes, undoFixes } from "../../src/seo/fixes";
 import { applyCrawlerPolicy, crawlerReport, readRobots } from "../../src/seo/policy";
@@ -195,7 +196,7 @@ describe("fixes", () => {
     const again = (await openSite(root)).site;
 
     // What the undo kept went with the site: it says so, where it used to answer that nothing was put back.
-    await expect(undoFixes(again, result.undoId!)).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+    await expect(undoFixes(again, result.undoId!)).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
     expect(sh(root, "status", "--porcelain")).toBe(fixed);
     // The fixes are still changes waiting in Proof, as the sentence says.
     expect((await again.changes()).files.length).toBe(4);

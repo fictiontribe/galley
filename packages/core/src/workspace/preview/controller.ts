@@ -24,7 +24,9 @@ import { existsSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import { join } from "node:path";
-import { GalleyError } from "../../errors";
+import { GalleyError, saidOf } from "../../errors";
+import { speak } from "../../messages/language";
+import { say, type Said } from "../../messages/said";
 import { checkTarget, OutboundRefused, systemResolver, type ResolvedAddress, type Resolver } from "../../forms/net";
 import { SITE_CLOSED } from "../closed";
 import type { PackageManager, PreviewController, PreviewPause, PreviewState, PreviewStatus } from "../../types";
@@ -102,13 +104,13 @@ export interface PreviewOptions {
 }
 
 /** What the status says after a pause, and while the preview wakes again. */
-export const PAUSE_DETAIL: Record<PreviewPause, string> = {
-  idle: "Stopped after a while unused, to save memory. It starts again when you come back.",
-  limit: "Stopped to make room for another site's preview. It starts again when you come back.",
+export const PAUSE_DETAIL: Record<PreviewPause, Said> = {
+  idle: say({ id: "v1gn366x", defaultMessage: "Stopped after a while unused, to save memory. It starts again when you come back." }),
+  limit: say({ id: "nh1n0psb", defaultMessage: "Stopped to make room for another site's preview. It starts again when you come back." }),
 };
-export const WAKING_DETAIL = "Waking the preview…";
+export const WAKING_DETAIL = say({ id: "zkeg55kf", defaultMessage: "Waking the preview…" });
 /** What the status says while a start waits for newer versions to finish coming in. */
-export const HELD_DETAIL = "Newer versions are coming in. The preview starts as soon as they are in.";
+export const HELD_DETAIL = say({ id: "xchtat8m", defaultMessage: "Newer versions are coming in. The preview starts as soon as they are in." });
 /** How often a start that is waiting looks whether it was stopped meanwhile. */
 const HELD_POLL_MS = 100;
 
@@ -139,7 +141,23 @@ const RECHECK_MS = 15_000;
 /** How many re-checks in a row may fail to tell before a confirmed preview is torn down anyway. */
 const RECHECK_UNKNOWN_LIMIT = 3;
 /** Shown when a program takes a ready preview's port and it is stopped. */
-const TAKEOVER_DETAIL = "Another program took the preview's port while it was running, so the preview was stopped. Start it again.";
+const TAKEOVER_DETAIL = say({ id: "ho5ilgjf", defaultMessage: "Another program took the preview's port while it was running, so the preview was stopped. Start it again." });
+
+/** What a ready preview's status says first: whose server it uses, and on which port. */
+function readySentence(adopted: boolean, externallyOwned: boolean, port: string): Said {
+  // i18n: {port} is a port number.
+  if (adopted) return say({ id: "cqoywwxz", defaultMessage: "Using the preview that's already running on port {port}." }, { port });
+  // i18n: {port} is a port number.
+  if (externallyOwned) return say({ id: "mz2bfejf", defaultMessage: "The preview is ready. Its server runs in the background on port {port} and keeps running after the preview stops." }, { port });
+  return say({ id: "s2lusxnf", defaultMessage: "The preview is ready." });
+}
+
+/** A ready preview's status: `ready`, then what to know about the side-by-side view of the deployed site, if anything. */
+function readyWith(ready: Said, aside: Said | null): Said {
+  if (!aside) return ready;
+  // i18n: Two sentences of the preview's status in a row: {ready} says it is ready, {aside} what to know about the side-by-side view.
+  return say({ id: "dyyi62pe", defaultMessage: "{ready} {aside}" }, { ready, aside });
+}
 
 /** Thrown out of the wait for a dev server: the port it was given is shared with another program, so move off it. */
 class PortTaken extends Error {
@@ -377,8 +395,11 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
 
   const snapshot = (): PreviewStatus => ({ ...status, log: [...log] });
 
-  const set = (state: PreviewState, patch: Partial<PreviewStatus> = {}) => {
-    status = { ...status, ...patch, state };
+  /** A new status; its detail, a sentence, is said now, in the language of whoever's work this is (the preview is shared: the install's). */
+  const set = (state: PreviewState, patch: Omit<Partial<PreviewStatus>, "detail"> & { detail?: Said } = {}) => {
+    const { detail, ...rest } = patch;
+
+    status = { ...status, ...rest, ...(detail ? { detail: speak(detail) } : {}), state };
     options.onStatus?.(snapshot());
   };
 
@@ -525,7 +546,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
       if (Date.now() > deadline) {
         const diagnosed = diagnosePreviewFailure(log, { phase: "timeout" });
 
-        throw new GalleyError("preview", diagnosed ?? "The preview didn't start in time. The log below may say why.", log.slice(-20).join("\n"));
+        throw new GalleyError("preview", diagnosed ?? say({ id: "wpm0n7cc", defaultMessage: "The preview didn't start in time. The log below may say why." }), log.slice(-20).join("\n"));
       }
       // Not listening yet is checked often (a TCP connect is cheap); a first
       // good answer waits out the settle gap before the second look.
@@ -538,8 +559,11 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
     const stale = () => generation !== myGeneration;
 
     // Before the settings are read: whether an install is needed is only known once the files are still.
+    let heldShown = false;
+
     for (let held = options.holdStart?.() ?? null; held && !stale(); held = options.holdStart?.() ?? null) {
-      if (status.detail !== HELD_DETAIL) set("starting", { url: null, baselineUrl: null, baselineSource: null, detail: HELD_DETAIL, startedAt: Date.now() });
+      if (!heldShown) set("starting", { url: null, baselineUrl: null, baselineSource: null, detail: HELD_DETAIL, startedAt: Date.now() });
+      heldShown = true;
       await Promise.race([held.catch(() => undefined), delay(HELD_POLL_MS)]);
     }
     if (stale()) return snapshot();
@@ -551,14 +575,14 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
     uncheckable.clear();
     status = { state: "idle", url: null, baselineUrl: null, baselineSource: null, log: [] };
     if (!settings.dev) {
-      set("error", { detail: "This site has no preview command yet. Add one in the site settings (for example “npm run dev”)." });
+      set("error", { detail: say({ id: "za7szvbg", defaultMessage: "This site has no preview command yet. Add one in the site settings (for example “npm run dev”)." }) });
       return snapshot();
     }
     const startedAt = Date.now();
 
     try {
       if (!settings.installed && existsSync(join(options.root, "package.json"))) {
-        set("installing", { detail: "Installing the site's dependencies. The first time can take a few minutes.", startedAt });
+        set("installing", { detail: say({ id: "rvgimocd", defaultMessage: "Installing the site's dependencies. The first time can take a few minutes." }), startedAt });
         try {
           await installDependencies(options.root, settings.packageManager, pushLog, settings.environment, options.addLockfile === false ? { addLockfile: false } : {});
         } catch (installError) {
@@ -570,7 +594,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
         }
         if (stale()) return snapshot();
       }
-      set("starting", { detail: waking ? WAKING_DETAIL : "Starting the preview.", startedAt });
+      set("starting", { detail: waking ? WAKING_DETAIL : say({ id: "e4o0telx", defaultMessage: "Starting the preview." }), startedAt });
       // After the status says it is starting (the preview policy counts it from then), before the dev server runs.
       if (options.beforeStart) {
         await Promise.resolve()
@@ -615,10 +639,15 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
       // On a hosted install the preview is passed on to signed-in people, so what else listens on the server is the
       // operator's, not theirs to stop: its messages name no port and point to the operator.
       const hosted = options.gateway !== undefined;
-      const portGivenUpMessage = (port: number): string =>
-        hosted
-          ? "The preview couldn't get a port of its own: another program on the server keeps taking it. Whoever runs the server should check what else is listening, or set dev.trustPort in the site settings if the dev command runs its server in a container."
-          : `Port ${port} keeps being taken by another program before the preview can use it. Stop whatever is using the ports around ${configuredPort ?? port}, set another port for the preview in the site settings, or — if the dev command runs its server in a container or elsewhere this computer can't see it as the dev server's own — set dev.trustPort there. Then start it again.`;
+      const portGivenUpMessage = (port: number): Said => {
+        // i18n: dev.trustPort is a setting's name in the site settings file; it stays as written.
+        if (hosted) return say({ id: "wiqq8jka", defaultMessage: "The preview couldn't get a port of its own: another program on the server keeps taking it. Whoever runs the server should check what else is listening, or set dev.trustPort in the site settings if the dev command runs its server in a container." });
+        // i18n: {port} and {around} are port numbers. dev.trustPort is a setting's name in the site settings file; it stays as written.
+        return say(
+          { id: "dje7xgt6", defaultMessage: "Port {port} keeps being taken by another program before the preview can use it. Stop whatever is using the ports around {around}, set another port for the preview in the site settings, or — if the dev command runs its server in a container or elsewhere this computer can't see it as the dev server's own — set dev.trustPort there. Then start it again." },
+          { port: String(port), around: String(configuredPort ?? port) }
+        );
+      };
       if (!adopted) {
         /** Ports this start chose for the dev server and then found to be another program's: not chosen again. */
         const lost: number[] = [];
@@ -711,7 +740,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
             }
             const diagnosed = diagnosePreviewFailure(log, { exitCode: childExitCode, signal: childExitSignal, phase: "start" });
 
-            stoppedEarly = new GalleyError("preview", diagnosed ?? "The preview stopped before it was ready. The log below says why.", log.slice(-20).join("\n"));
+            stoppedEarly = new GalleyError("preview", diagnosed ?? say({ id: "knvjgszs", defaultMessage: "The preview stopped before it was ready. The log below says why." }), log.slice(-20).join("\n"));
             throw stoppedEarly;
           };
           // Only ports this server is known to use: the one it announced, the one
@@ -820,7 +849,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
                   if (!stale()) {
                     const diagnosed = diagnosePreviewFailure(log, { exitCode: childExitCode, signal: childExitSignal, phase: "running" });
 
-                    set("error", { url: null, baselineUrl: null, baselineSource: null, detail: diagnosed ?? "The preview stopped unexpectedly. Restart it to try again." });
+                    set("error", { url: null, baselineUrl: null, baselineSource: null, detail: diagnosed ?? say({ id: "j6jdao6d", defaultMessage: "The preview stopped unexpectedly. Restart it to try again." }) });
                   }
                 });
               }
@@ -915,11 +944,9 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
       }
       const baselineSource = settings.urls.staging ? "staging" : settings.urls.production ? "production" : null;
       const baselineTarget = settings.urls.staging ?? settings.urls.production;
-      let detail = adopted
-        ? `Using the preview that's already running on port ${upstream.port}.`
-        : externallyOwned
-          ? `The preview is ready. Its server runs in the background on port ${upstream.port} and keeps running after the preview stops.`
-          : "The preview is ready.";
+      const ready = readySentence(adopted, externallyOwned, String(upstream.port));
+      /** What there is to know about the side-by-side view of the deployed site, said after `ready`. */
+      let aside: Said | null = null;
 
       if (baselineTarget && baselineSource) {
         let baselinePinned: ResolvedAddress | null = null;
@@ -933,11 +960,10 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
             baselinePinned = await checkTarget(new URL(baselineTarget), { allowHttp: true, allowPrivate: false }, options.resolveBaseline ?? systemResolver);
           } catch (error) {
             baselineRefused = true;
-            if (error instanceof OutboundRefused) {
-              detail += " The deployed site address isn't a public web address, so the side-by-side view isn't shown.";
-            } else {
-              detail += " The deployed site address isn't valid, so the side-by-side view isn't shown.";
-            }
+            aside =
+              error instanceof OutboundRefused
+                ? say({ id: "qnoy7bf6", defaultMessage: "The deployed site address isn't a public web address, so the side-by-side view isn't shown." })
+                : say({ id: "gd88kn00", defaultMessage: "The deployed site address isn't valid, so the side-by-side view isn't shown." });
           }
         }
         if (!baselineRefused) {
@@ -961,9 +987,9 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
           const answer = await probe(options.gateway ? new URL("/", baselineTarget).href : baseline.url + "/", 8000, baselinePinned ? { pinned: baselinePinned } : undefined);
 
           if (answer === 401 || answer === 403) {
-            detail += " The deployed site asks for a password, so you may need to sign in to see it side by side.";
+            aside = say({ id: "ut8g9bmw", defaultMessage: "The deployed site asks for a password, so you may need to sign in to see it side by side." });
           } else if (answer === null || answer >= 500) {
-            detail += " The deployed site isn't answering right now, so the side-by-side view may be empty.";
+            aside = say({ id: "wm5mrpg0", defaultMessage: "The deployed site isn't answering right now, so the side-by-side view may be empty." });
           }
         }
       }
@@ -978,7 +1004,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
         url: preview.url,
         baselineUrl: baseline?.url ?? null,
         baselineSource: baseline ? baselineSource : null,
-        detail,
+        detail: readyWith(ready, aside),
         startedAt,
       });
       return snapshot();
@@ -986,12 +1012,11 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
       if (stale()) return snapshot();
       await teardown();
       if (stale()) return snapshot();
-      const message = error instanceof GalleyError ? error.message : "The preview couldn't start.";
       const extra = error instanceof GalleyError ? error.detail : error instanceof Error ? error.message : String(error);
 
       // Preview errors carry the log tail as detail, which is already in the log.
       if (extra && !(error instanceof GalleyError && error.code === "preview")) pushLog(extra);
-      set("error", { url: null, baselineUrl: null, baselineSource: null, detail: message });
+      set("error", { url: null, baselineUrl: null, baselineSource: null, detail: saidOf(error, say({ id: "yrd4ainj", defaultMessage: "The preview couldn't start." })) });
       return snapshot();
     }
   }
@@ -1044,7 +1069,7 @@ export function createPreviewController(options: PreviewOptions): PreviewControl
         pausedBy = null;
         lastActivityAt = null;
         if (wasActive || pending || status.state !== "stopped") {
-          set("stopped", { url: null, baselineUrl: null, baselineSource: null, detail: "The preview is stopped.", paused: undefined });
+          set("stopped", { url: null, baselineUrl: null, baselineSource: null, detail: say({ id: "m8ad316f", defaultMessage: "The preview is stopped." }), paused: undefined });
         }
       })();
       return stopped;

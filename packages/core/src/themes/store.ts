@@ -12,6 +12,7 @@ import { GalleyError } from "../errors";
 import { isBuiltinTheme } from "./builtin";
 import { checkTheme, type ThemeCheck } from "./check";
 import { THEME_MAX_BYTES, isThemeId, printable, themeFileText, type ThemeFile } from "./contract";
+import { english, say } from "../messages/said";
 
 /** Enough for any install; a bound so a folder can't fill a menu or a disk. */
 export const MAX_SAVED_THEMES = 100;
@@ -107,14 +108,15 @@ export function createThemeStore(options: { home: string }): ThemeStore {
       return serial(async () => {
         const check = checkTheme(input);
 
-        if (!check.ok || !check.theme) throw new GalleyError("invalid", check.refused.join(" ") || "This theme can’t be used.");
+        // The contrast check's refusals are English sentences built from color names (themes/check.ts): said as they are for now.
+        if (!check.ok || !check.theme) throw new GalleyError("invalid", check.refused.length ? english(check.refused.join(" ")) : say({ id: "hk42o4te", defaultMessage: "This theme can’t be used." }));
         const id = check.theme.id;
 
-        if (saveOptions?.id !== undefined && saveOptions.id !== id) throw new GalleyError("invalid", "The theme’s id doesn’t match where it was saved.");
-        if (isBuiltinTheme(id)) throw new GalleyError("conflict", `“${check.theme.name}” has the id of a theme that comes with the app. Give it another name.`);
+        if (saveOptions?.id !== undefined && saveOptions.id !== id) throw new GalleyError("invalid", say({ id: "wk32eb5d", defaultMessage: "The theme’s id doesn’t match where it was saved." }));
+        if (isBuiltinTheme(id)) throw new GalleyError("conflict", say({ id: "dxtzo1nc", defaultMessage: "“{name}” has the id of a theme that comes with the app. Give it another name." }, { name: check.theme.name }));
         const existing = await ids();
 
-        if (!existing.includes(id) && existing.length >= MAX_SAVED_THEMES) throw new GalleyError("invalid", `This editor already keeps ${MAX_SAVED_THEMES} themes. Delete one first.`);
+        if (!existing.includes(id) && existing.length >= MAX_SAVED_THEMES) throw new GalleyError("invalid", say({ id: "jv4s0s2j", defaultMessage: "This editor already keeps {maxSavedThemes} themes. Delete one first." }, { maxSavedThemes: MAX_SAVED_THEMES }));
         await mkdir(folder, { recursive: true });
         const temp = join(folder, `.${id}-${randomUUID()}.tmp`);
 

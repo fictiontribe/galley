@@ -61,6 +61,8 @@ import type {
   RedirectsOverview,
   RedirectTrace,
 } from "./types";
+import { say } from "../messages/said";
+import { speak } from "../messages/language";
 
 export interface RedirectsServiceOptions {
   /** Galley home: what was applied lives in `<home>/state/<siteId>/redirects.json`. */
@@ -159,7 +161,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
 
   async function readText(site: SiteService, path: string): Promise<{ content: string; hash: string } | null> {
     // Read to be shown back, line by line where a line isn't a redirect: never a secrets file or one of the version history's own.
-    if (!mayBeShown(path)) throw new GalleyError("forbidden", "That file can't be read as a list of redirects.", path);
+    if (!mayBeShown(path)) throw new GalleyError("forbidden", say({ id: "cey4uevl", defaultMessage: "That file can't be read as a list of redirects." }), path);
     if (!existsSync(site.resolvePath(path))) return null;
     try {
       const file = await site.readFile(path);
@@ -198,7 +200,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     });
   }
 
-  const LIST_CHANGED = "The redirects changed while you were working (in another window, or by the assistant). Look at the list again, then repeat your change. Nothing was changed.";
+  const LIST_CHANGED = say({ id: "l9ysl159", defaultMessage: "The redirects changed while you were working (in another window, or by the assistant). Look at the list again, then repeat your change. Nothing was changed." });
 
   async function writeDerived(site: SiteService, plan: DerivedPlan, origin: "user" | "agent"): Promise<void> {
     if (plan.next === null || plan.next === plan.current) return;
@@ -227,14 +229,14 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
 
       if (!writeRefusal(listFileOf(saved), saved.writable, "content")) return saved;
     }
-    throw new GalleyError("forbidden", `The redirects list (${file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings.`, file);
+    throw new GalleyError("forbidden", say({ id: "fsheezu6", defaultMessage: "The redirects list ({file}) isn't one of the files this site lets the app change. Add it to the writable files in the site settings." }, { file }), file);
   }
 
   async function write(site: SiteService, list: Redirect[], baseHash: string | null | undefined, origin: "user" | "agent"): Promise<void> {
     let model = await site.model();
     const loaded = await loadList(site, model);
 
-    if (!loaded.read.ok) throw new GalleyError("invalid", `${loaded.read.problem} The file itself needs fixing first — a developer can do that — then try again. Nothing was changed.`);
+    if (!loaded.read.ok) throw new GalleyError("invalid", say({ id: "b8t5l868", defaultMessage: "{problem} The file itself needs fixing first — a developer can do that — then try again. Nothing was changed." }, { problem: loaded.read.problem }));
     if (baseHash !== undefined && (loaded.text?.hash ?? null) !== baseHash) {
       throw new GalleyError("conflict", LIST_CHANGED);
     }
@@ -304,13 +306,13 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     const model = await site.model();
     const token = await options.settings.readSecret("cloudflare");
 
-    if (!token) throw new GalleyError("unconfigured", "Add a Cloudflare access key first, in the site's Online settings (or start the app with CLOUDFLARE_API_TOKEN set).");
+    if (!token) throw new GalleyError("unconfigured", say({ id: "yd0l74uy", defaultMessage: "Add a Cloudflare access key first, in the site's Online settings (or start the app with CLOUDFLARE_API_TOKEN set)." }));
     const account = (model.deploy?.target === "cloudflare" ? model.deploy.account : null) ?? model.redirects?.cloudflare?.account;
 
-    if (!account) throw new GalleyError("unconfigured", "Say which Cloudflare account the site's domain is in first.");
+    if (!account) throw new GalleyError("unconfigured", say({ id: "bbqszqfo", defaultMessage: "Say which Cloudflare account the site's domain is in first." }));
     const hostnames = cloudflareHostnames(model);
 
-    if (hostnames.length === 0) throw new GalleyError("unconfigured", "Add the site's own domain first (like www.example.com). Bulk Redirects apply on a domain in your Cloudflare account, not on a workers.dev address.");
+    if (hostnames.length === 0) throw new GalleyError("unconfigured", say({ id: "s65lwfc7", defaultMessage: "Add the site's own domain first (like www.example.com). Bulk Redirects apply on a domain in your Cloudflare account, not on a workers.dev address." }));
     for (const hostname of hostnames) {
       const problem = hostnameProblem(hostname);
 
@@ -318,7 +320,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     }
     const loaded = await loadList(site, model);
 
-    if (!loaded.read.ok) throw new GalleyError("invalid", `${loaded.read.problem} Fix it first; nothing was sent to Cloudflare.`);
+    if (!loaded.read.ok) throw new GalleyError("invalid", say({ id: "zzzguh44", defaultMessage: "{problem} Fix it first; nothing was sent to Cloudflare." }, { problem: loaded.read.problem }));
     const apiBase = options.cloudflareApi ?? (env.GALLEY_REDIRECTS_CLOUDFLARE_API?.trim() || CLOUDFLARE_API);
 
     return {
@@ -405,7 +407,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       file: loaded.file,
       exists: loaded.text !== null,
       hash: loaded.text?.hash ?? null,
-      ...(loaded.read.ok ? {} : { problem: loaded.read.problem }),
+      ...(loaded.read.ok ? {} : { problem: speak(loaded.read.problem) }),
       redirects: list,
       issues,
       host: { id: host.id, from: host.from, ...(suggestion ? { suggestion } : {}) },
@@ -434,15 +436,15 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
     if (input.path !== undefined) {
       const file = await readText(site, input.path);
 
-      if (!file) throw new GalleyError("not-found", "That file isn't in the site any more.", input.path);
+      if (!file) throw new GalleyError("not-found", say({ id: "wz5n02s0", defaultMessage: "That file isn't in the site any more." }), input.path);
       text = file.content;
       filename = input.path;
     }
-    if (text === undefined || text.trim() === "") throw new GalleyError("invalid", "Paste a list of redirects, or choose a file.");
-    if (text.length > 20 * 1024 * 1024) throw new GalleyError("invalid", "That list is too large to read in one go. Split it into files under 20 MB.");
+    if (text === undefined || text.trim() === "") throw new GalleyError("invalid", say({ id: "s18sj79v", defaultMessage: "Paste a list of redirects, or choose a file." }));
+    if (text.length > 20 * 1024 * 1024) throw new GalleyError("invalid", say({ id: "c5frq61s", defaultMessage: "That list is too large to read in one go. Split it into files under 20 MB." }));
     const loaded = await loadList(site, model);
 
-    if (!loaded.read.ok) throw new GalleyError("invalid", `${loaded.read.problem} Fix it first; nothing was added.`);
+    if (!loaded.read.ok) throw new GalleyError("invalid", say({ id: "c42m2grg", defaultMessage: "{problem} Fix it first; nothing was added." }, { problem: loaded.read.problem }));
     const host = hostOf(model).id;
     const parsed = parseRedirects(text, {
       siteHosts: siteHostsOf(model, input.siteHosts ?? []),
@@ -496,7 +498,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       const outcome = await locked(site.id, async () => {
         const { review, result, loaded } = await reviewFor(site, input);
 
-        if (review.blocking > 0) throw new GalleyError("invalid", "Some of these redirects go round in a circle. Leave them out (or fix them) before adding the list. Nothing was added.");
+        if (review.blocking > 0) throw new GalleyError("invalid", say({ id: "em1kxxm6", defaultMessage: "Some of these redirects go round in a circle. Leave them out (or fix them) before adding the list. Nothing was added." }));
         await write(site, result, input.baseHash === undefined ? (loaded.text?.hash ?? null) : input.baseHash, "user");
         return review;
       });
@@ -562,10 +564,10 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
         const model = await ensureWritable(site, await site.model());
         const loaded = await loadList(site, model);
 
-        if (!loaded.read.ok) throw new GalleyError("invalid", `${loaded.read.problem} Fix it first; nothing was changed.`);
+        if (!loaded.read.ok) throw new GalleyError("invalid", say({ id: "wl8n3eds", defaultMessage: "{problem} Fix it first; nothing was changed." }, { problem: loaded.read.problem }));
         const plan = await planFor(site, model, canonicalOrder(loaded.read.redirects), await siteRoutes(site, model));
 
-        if (!plan) throw new GalleyError("invalid", "This site's host doesn't read a redirect file this app writes.");
+        if (!plan) throw new GalleyError("invalid", say({ id: "ftr5dlu7", defaultMessage: "This site's host doesn't read a redirect file this app writes." }));
         if (plan.problem) throw new GalleyError("invalid", plan.problem);
         await writeDerived(site, plan, "user");
       });
@@ -576,7 +578,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       const model = await site.model();
       const leftovers = await leftoversOf(site, model);
 
-      if (!leftovers.some((leftover) => leftover.path === path)) throw new GalleyError("invalid", "Only a redirect file this app wrote, for a host the site no longer uses, can be removed here.", path);
+      if (!leftovers.some((leftover) => leftover.path === path)) throw new GalleyError("invalid", say({ id: "gp7cjv72", defaultMessage: "Only a redirect file this app wrote, for a host the site no longer uses, can be removed here." }), path);
       await locked(site.id, async () => {
         if (path === "vercel.json") {
           const text = await readText(site, path);
@@ -595,7 +597,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       const loaded = await loadList(site, model);
       const hostname = exportOptions.hostname ?? cloudflareHostnames(model)[0];
 
-      if (format === "cloudflare-csv" && !hostname) throw new GalleyError("invalid", "Say which domain the redirects are for (like www.example.com): a Cloudflare list names it on every line.");
+      if (format === "cloudflare-csv" && !hostname) throw new GalleyError("invalid", say({ id: "wpl1g0dv", defaultMessage: "Say which domain the redirects are for (like www.example.com): a Cloudflare list names it on every line." }));
       const info = exportInfo(format);
 
       return { filename: info.file, type: info.type, body: renderExport(loaded.read.redirects, format, { listFile: loaded.file, ...(hostname ? { hostname } : {}) }) };
@@ -627,7 +629,7 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
       const probe = await probeCloudflare(context.api, context.target.account);
 
       if (probe.missing.length) throw missingPermissionError(probe.missing);
-      const handle = jobs.start("redirects", "Setting the redirects on Cloudflare");
+      const handle = jobs.start("redirects", speak(say({ id: "zhl6xhv9", defaultMessage: "Setting the redirects on Cloudflare" })));
       const who = await options.settings
         .get()
         .then((settings) => settings.author?.name?.trim() || undefined)
@@ -641,9 +643,9 @@ export function createRedirectsService(options: RedirectsServiceOptions): Redire
           handle.finish("done", { progress: 1, detail: `Cloudflare now has ${record.items.toLocaleString("en-US")} ${record.items === 1 ? "redirect" : "redirects"} for ${record.hostnames.join(", ")}.` });
         })
         .catch((error: unknown) => {
-          const shaped = error instanceof GalleyError ? error : new GalleyError("internal", "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again.", error instanceof Error ? error.message : String(error));
+          const shaped = error instanceof GalleyError ? error : new GalleyError("internal", say({ id: "jzh0w7dn", defaultMessage: "Setting the redirects on Cloudflare stopped unexpectedly. Check Cloudflare and try again." }), error instanceof Error ? error.message : String(error));
 
-          handle.finish("error", { detail: shaped.message, ...(shaped.detail ? { output: shaped.detail.slice(0, 4000) } : {}) });
+          handle.finish("error", { detail: speak(shaped.said), ...(shaped.detail ? { output: shaped.detail.slice(0, 4000) } : {}) });
         });
       return handle.snapshot();
     },
@@ -715,17 +717,17 @@ async function linkedOldAddressesOf(site: SiteService, model: SiteModel, list: R
 
 /** What a list must be to be saved: every redirect readable, nothing the file format can't hold. */
 function validateList(list: Redirect[]): void {
-  if (!Array.isArray(list)) throw new GalleyError("invalid", "The redirects should be a list.");
-  if (list.length > 200_000) throw new GalleyError("invalid", "That's more redirects than one list can hold here (200,000).");
+  if (!Array.isArray(list)) throw new GalleyError("invalid", say({ id: "l15urpt4", defaultMessage: "The redirects should be a list." }));
+  if (list.length > 200_000) throw new GalleyError("invalid", say({ id: "y2ieukz4", defaultMessage: "That's more redirects than one list can hold here (200,000)." }));
   list.forEach((redirect, index) => {
     const where = `Redirect ${index + 1}`;
 
-    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", `${where}: the old address must start with “/”.`);
-    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", `${where}: the old address has a space in it. Write spaces as %20.`);
-    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", `${where}: a wildcard must end the address, as in “/blog/*”.`);
-    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", `${where} (${redirect.from}) needs a new address.`);
-    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", `${where} (${redirect.from}): the new address must start with “/” or “https://”.`);
-    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", `${where} (${redirect.from}): choose permanent or temporary.`);
-    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", `${where} (${redirect.from}): keep the note under 500 characters.`);
+    if (typeof redirect?.from !== "string" || !redirect.from.startsWith("/")) throw new GalleyError("invalid", say({ id: "wg3g9wn3", defaultMessage: "{where}: the old address must start with “/”." }, { where }));
+    if (/\s/.test(redirect.from)) throw new GalleyError("invalid", say({ id: "prxrwko1", defaultMessage: "{where}: the old address has a space in it. Write spaces as %20." }, { where }));
+    if (redirect.from.includes("*") && !redirect.from.endsWith("/*")) throw new GalleyError("invalid", say({ id: "m12wkrq1", defaultMessage: "{where}: a wildcard must end the address, as in “/blog/*”." }, { where }));
+    if (typeof redirect.to !== "string" || redirect.to.trim() === "") throw new GalleyError("invalid", say({ id: "a0ol4t6a", defaultMessage: "{where} ({from}) needs a new address." }, { where, from: redirect.from }));
+    if (!redirect.to.startsWith("/") && !isAbsoluteUrl(redirect.to)) throw new GalleyError("invalid", say({ id: "mzg35pww", defaultMessage: "{where} ({from}): the new address must start with “/” or “https://”." }, { where, from: redirect.from }));
+    if (![301, 302, 307, 308].includes(redirect.status)) throw new GalleyError("invalid", say({ id: "t8s265ec", defaultMessage: "{where} ({from}): choose permanent or temporary." }, { where, from: redirect.from }));
+    if (redirect.note !== undefined && (typeof redirect.note !== "string" || redirect.note.length > 500)) throw new GalleyError("invalid", say({ id: "ee72vog1", defaultMessage: "{where} ({from}): keep the note under 500 characters." }, { where, from: redirect.from }));
   });
 }

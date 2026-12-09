@@ -9,13 +9,13 @@
  * can't open a preview: the viewer cookie would outlive nothing.
  */
 import type { Context } from "hono";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import type { PreviewStatus } from "@galley/core/types";
 import { bearerToken, requestSession } from "./auth";
 import { gatewayEntryUrl } from "./gateway";
 import type { RouteContext } from "./routes";
 
-export const ENTRY_NEEDS_SESSION = "A preview can only be opened from a signed-in browser, not with an access token. Sign in to the editor and open it there.";
+export const ENTRY_NEEDS_SESSION = say({ id: "elwv25pg", defaultMessage: "A preview can only be opened from a signed-in browser, not with an access token. Sign in to the editor and open it there." });
 
 export function previewEntry(c: Context, ctx: RouteContext, status: PreviewStatus): { preview: string | null; baseline: string | null } {
   const entry = ctx.options.previewEntry;

@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { RECORD_SETTINGS } from "../../src/site/settings-records";
 import { SITE_CLOSED, UNDO_LOST } from "../../src/workspace";
 import { cleanupAll, disposeAll, HOME, makeSite, openSite } from "./helpers";
@@ -17,7 +18,7 @@ afterEach(async () => {
   cleanupAll();
 });
 
-const CLOSED = { code: "forbidden", message: SITE_CLOSED };
+const CLOSED = { code: "forbidden", message: englishOf(SITE_CLOSED) };
 /** What a closed site still answers: what it is, closing it again, and the registry's reads from memory. */
 const KEPT = new Set<PropertyKey>(["id", "root", "dispose", "snapshot", "previewHandle", "liveUrl", "undoOffered", "isClosed"]);
 /** Members that answer at once: closed, they throw. Every other member rejects. */
@@ -42,8 +43,8 @@ it("a closed site refuses whoever kept it, in one sentence, and writes nothing; 
   await expect(kept.site.model()).rejects.toMatchObject(CLOSED);
   await expect(kept.site.changes()).rejects.toMatchObject(CLOSED);
   await expect(kept.site.refresh()).rejects.toMatchObject(CLOSED);
-  expect(() => kept.site.preview()).toThrow(SITE_CLOSED);
-  expect(() => kept.site.checkpoint("after")).toThrow(SITE_CLOSED);
+  expect(() => kept.site.preview()).toThrow(englishOf(SITE_CLOSED));
+  expect(() => kept.site.checkpoint("after")).toThrow(englishOf(SITE_CLOSED));
   expect(readFileSync(join(root, HOME), "utf8")).toBe(text);
   expect(kept.site.id).toBe("test-site");
   expect(kept.site.root).toBeTruthy();
@@ -69,7 +70,7 @@ it("every member of a closed site but what it is refuses: those that answer at o
     const member = (site as unknown as Record<PropertyKey, (...args: unknown[]) => unknown>)[key]!;
 
     if (SYNC.has(key)) {
-      expect(() => member(), String(key)).toThrow(SITE_CLOSED);
+      expect(() => member(), String(key)).toThrow(englishOf(SITE_CLOSED));
       continue;
     }
     let answer: unknown;
@@ -104,7 +105,7 @@ it("a checkpoint kept from a site that was then closed refuses to undo, in a sen
 
   await site.dispose();
   // What it kept went with the site. It does not answer as if the undo had been done.
-  await expect(kept.restore()).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+  await expect(kept.restore()).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
   expect(kept.left()).toEqual([]);
   expect(readFileSync(join(root, HOME), "utf8")).toContain("written as the kept checkpoint's own work");
   // Work run as the kept checkpoint's own writes nothing to the closed site.
@@ -140,7 +141,7 @@ it("an Undo asked while the site is closing says the site was closed, and puts n
   checkpoint.close();
   const closing = site.dispose();
 
-  await expect(checkpoint.restore()).rejects.toMatchObject({ code: "not-found", message: UNDO_LOST });
+  await expect(checkpoint.restore()).rejects.toMatchObject({ code: "not-found", message: englishOf(UNDO_LOST) });
   await closing;
   expect(readFileSync(join(root, HOME), "utf8")).toContain("the reply's own");
 }, 120_000);

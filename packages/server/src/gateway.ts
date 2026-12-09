@@ -21,7 +21,7 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import { GalleyError } from "@galley/core";
+import { GalleyError, say } from "@galley/core";
 import { OVERLAY_SCRIPT_PATH } from "@galley/core/api";
 import type { PreviewSignInNeeded } from "@galley/core/types";
 import { viewerCookieName, withoutAppCookies, type PreviewGateway, type ProxyHandlers } from "@galley/core/workspace";
@@ -94,10 +94,10 @@ function originOf(value: string, what: string): URL {
   try {
     url = new URL(value);
   } catch {
-    throw new GalleyError("invalid", `The ${what} address must be a full address like https://cms-preview.example.com, not “${value}”.`);
+    throw new GalleyError("invalid", say({ id: "zi6bwhwm", defaultMessage: "The {what} address must be a full address like https://cms-preview.example.com, not “{value}”." }, { what, value }));
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new GalleyError("invalid", `The ${what} address must start with https:// (or http://), not “${url.protocol}”.`);
+    throw new GalleyError("invalid", say({ id: "cttaiv37", defaultMessage: "The {what} address must start with https:// (or http://), not “{protocol}”." }, { what, protocol: url.protocol }));
   }
   return url;
 }
@@ -163,7 +163,7 @@ export function createPreviewGateway(options: GatewayOptions): ServerGateway {
   const editorName = hostnameOf(editor.host);
 
   if (names.preview === names.baseline || names.preview === editorName || names.baseline === editorName) {
-    throw new GalleyError("invalid", "The editor, the preview and the live comparison each need a hostname of their own.");
+    throw new GalleyError("invalid", say({ id: "jy49b4tz", defaultMessage: "The editor, the preview and the live comparison each need a hostname of their own." }));
   }
   const origins = { preview: preview.origin, live: live.origin };
   const originFor: Record<Kind, string> = { preview: origins.preview, baseline: origins.live };

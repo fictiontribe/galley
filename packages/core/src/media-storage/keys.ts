@@ -18,6 +18,7 @@ import { createFileSecretStore, type SecretStore } from "../ai/secrets";
 import { isSiteId } from "../site/scope";
 import type { MediaKeyStatus } from "./contract";
 import { MEDIA_KEY_ENV } from "./env";
+import { say, type Said } from "../messages/said";
 
 export type MediaKeyName = "accessKeyId" | "secretAccessKey" | "imagesToken";
 
@@ -29,17 +30,18 @@ const STORED: Record<MediaKeyName, string> = {
 
 export { MEDIA_KEY_ENV };
 
-const SHAPES: Record<MediaKeyName, { test: RegExp; message: string }> = {
-  accessKeyId: { test: /^[A-Za-z0-9]{16,128}$/, message: "That doesn't look like an Access Key ID: one word of letters and digits, like the one shown next to the secret." },
-  secretAccessKey: { test: /^[A-Za-z0-9/+=_-]{20,256}$/, message: "That doesn't look like a Secret Access Key: one long word, shown once when the key was made." },
-  imagesToken: { test: /^[A-Za-z0-9_-]{30,}$/, message: "That doesn\'t look like a Cloudflare API token: one long word of letters and numbers, shown once when it was made." },
+/** What a pasted key must look like, and what is said when it doesn't (`error.says(...)` tells which key it was). */
+export const KEY_SHAPES: Record<MediaKeyName, { test: RegExp; message: Said }> = {
+  accessKeyId: { test: /^[A-Za-z0-9]{16,128}$/, message: say({ id: "a6mee5o9", defaultMessage: "That doesn't look like an Access Key ID: one word of letters and digits, like the one shown next to the secret." }) },
+  secretAccessKey: { test: /^[A-Za-z0-9/+=_-]{20,256}$/, message: say({ id: "l6y9fp76", defaultMessage: "That doesn't look like a Secret Access Key: one long word, shown once when the key was made." }) },
+  imagesToken: { test: /^[A-Za-z0-9_-]{30,}$/, message: say({ id: "uft2ds2a", defaultMessage: "That doesn't look like a Cloudflare API token: one long word of letters and numbers, shown once when it was made." }) },
 };
 
 /** Trims a pasted key and refuses obvious mistakes. Never echoes it. */
 export function normalizeMediaKey(name: MediaKeyName, value: string): string {
   const trimmed = value.trim().replace(/^["']|["']$/g, "");
 
-  if (!SHAPES[name].test.test(trimmed)) throw new GalleyError("invalid", SHAPES[name].message);
+  if (!KEY_SHAPES[name].test.test(trimmed)) throw new GalleyError("invalid", KEY_SHAPES[name].message);
   return trimmed;
 }
 
@@ -55,7 +57,7 @@ export interface MediaKeys {
 }
 
 function mediaStateDir(home: string, siteId: string): string {
-  if (!isSiteId(siteId)) throw new GalleyError("not-found", "That site isn't in the list.", siteId);
+  if (!isSiteId(siteId)) throw new GalleyError("not-found", say({ id: "a2vnymyq", defaultMessage: "That site isn't in the list." }), siteId);
   return join(home, "state", siteId, "media");
 }
 

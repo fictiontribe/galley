@@ -7,6 +7,7 @@
  * Honouring robots.txt is voluntary on the crawler's side; the reports say
  * so, and quote each provider's own caveats.
  */
+import { say, type Said } from "../messages/said";
 import { SOURCES } from "./sources";
 import type { CrawlerChoice, CrawlerInfo, CrawlerStatus } from "./types";
 
@@ -291,7 +292,10 @@ export function summarizeCrawlers(statuses: CrawlerStatus[]): string[] {
 export const POLICY_START = "# --- AI crawlers: start (edited from the site's Search & AI settings) ---";
 export const POLICY_END = "# --- AI crawlers: end ---";
 
-export type PolicyPlan = { ok: true; text: string; changed: boolean } | { ok: false; reason: string };
+export type PolicyPlan = { ok: true; text: string; changed: boolean } | { ok: false; reason: Said };
+
+/** A policy that can't be written, and why. */
+const refused = (reason: Said): PolicyPlan => ({ ok: false, reason });
 
 /**
  * The robots.txt text with the AI-crawler choices applied. Only the marked
@@ -305,7 +309,7 @@ export function planRobotsPolicy(text: string, choices: Record<string, CrawlerCh
   const start = text.indexOf(POLICY_START);
   const endMarker = start === -1 ? -1 : text.indexOf(POLICY_END, start);
 
-  if (start !== -1 && endMarker === -1) return { ok: false, reason: "robots.txt has the start of the AI crawler section but not its end, so it can't be changed safely. Fix the file by hand." };
+  if (start !== -1 && endMarker === -1) return { ok: false, reason: say({ id: "d4j56r1i", defaultMessage: "robots.txt has the start of the AI crawler section but not its end, so it can't be changed safely. Fix the file by hand." }) };
   const blockEnd = endMarker === -1 ? -1 : endMarker + POLICY_END.length;
   const outside = start === -1 ? text : `${text.slice(0, start)}${text.slice(blockEnd)}`;
   const outsideFile = parseRobots(outside);
@@ -321,7 +325,8 @@ export function planRobotsPolicy(text: string, choices: Record<string, CrawlerCh
 
     if (own) {
       if (choices[crawler.token] && fallsTo !== (choice === "allow")) {
-        return { ok: false, reason: `robots.txt already has its own rules for ${crawler.token}. Change them there, so the file doesn't say two different things.` };
+        // i18n: {crawler} is a crawler's name, such as GPTBot.
+        return refused(say({ id: "sdu91aeh", defaultMessage: "robots.txt already has its own rules for {crawler}. Change them there, so the file doesn't say two different things." }, { crawler: crawler.token }));
       }
       continue;
     }
@@ -330,7 +335,10 @@ export function planRobotsPolicy(text: string, choices: Record<string, CrawlerCh
     if (choice === "allow" && fallsTo) continue;
     lines.push(`User-agent: ${crawler.token}`, choice === "allow" ? "Allow: /" : "Disallow: /", "");
   }
-  for (const token of Object.keys(choices)) if (!known.has(token.toLowerCase())) return { ok: false, reason: `${token} isn't one of the crawlers this setting covers.` };
+  for (const token of Object.keys(choices)) {
+    // i18n: {crawler} is a crawler's name, such as GPTBot.
+    if (!known.has(token.toLowerCase())) return refused(say({ id: "mxamakkc", defaultMessage: "{crawler} isn't one of the crawlers this setting covers." }, { crawler: token }));
+  }
   const block = lines.length ? `${POLICY_START}\n${lines.join("\n")}${POLICY_END}` : "";
   let next: string;
 

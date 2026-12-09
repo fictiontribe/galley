@@ -10,6 +10,7 @@
  * is looked up on disk at run time there, so no install layout can lose them.
  */
 import { GalleyError } from "../errors";
+import { say } from "../messages/said";
 
 export interface KitBundle {
   /** The kit's version, as each file's header names it. */
@@ -34,7 +35,7 @@ export function loadKitBundle(): Promise<KitBundle> {
       return module.kitBundle();
     } catch (error) {
       cached = null;
-      throw new GalleyError("unconfigured", "This copy of the app doesn't include the site kit's files, so it can't add them to a site.", error instanceof Error ? error.message : String(error));
+      throw new GalleyError("unconfigured", say({ id: "by09dt21", defaultMessage: "This copy of the app doesn't include the site kit's files, so it can't add them to a site." }), error instanceof Error ? error.message : String(error));
     }
   })();
   return cached;

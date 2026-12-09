@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import type { MailMessage, MailTransport } from "@galley/core/forms";
 import { hashPassword, INSTALL_SCHEMA_VERSION, type AccountSession, type LinkPreview, type People } from "@galley/core/install";
 import type { GitStatus, MetaInfo, PublishResult } from "@galley/core/types";
@@ -105,7 +106,7 @@ describe("signing in", () => {
       expect(answer.text).toBe(answers[0]!.text);
       expect(answer.cookies).toEqual([]);
     }
-    expect(answers[0]!.body.error.message).toBe(SIGN_IN_REFUSED);
+    expect(answers[0]!.body.error.message).toBe(englishOf(SIGN_IN_REFUSED));
     // Without an e-mail only an owner who has none yet signs in; Sam has one.
     expect((await call(port, "POST", "/api/auth/login", { body: { password: PASSWORD } })).status).toBe(401);
   });
@@ -210,7 +211,7 @@ describe("sessions", () => {
     // Switched off: refused on the next request, and their sign-in is refused like a wrong password.
     expect((await call(port, "PATCH", `/api/people/${ed.id}`, { cookie: owner, body: { disabled: true } })).status).toBe(200);
     expect(await ok(ed3)).toBe(false);
-    expect((await call(port, "POST", "/api/auth/login", { body: { email: "ed@example.com", password: PASSWORD } })).body.error.message).toBe(SIGN_IN_REFUSED);
+    expect((await call(port, "POST", "/api/auth/login", { body: { email: "ed@example.com", password: PASSWORD } })).body.error.message).toBe(englishOf(SIGN_IN_REFUSED));
     // Removed: the same.
     const cy3 = await signIn(port, "cy@example.com");
 
@@ -448,7 +449,7 @@ describe("publishes carry the person's name", () => {
         await call(port, "POST", `/api/sites/${siteId}/pull`, { cookie: ed.cookie, body: {} }),
       ]) {
         expect(refused.status, refused.text).toBe(403);
-        expect(refused.body.error).toMatchObject({ code: "forbidden", message: NAME_NEEDED_REFUSAL, detail: NAME_NEEDED });
+        expect(refused.body.error).toMatchObject({ code: "forbidden", message: englishOf(NAME_NEEDED_REFUSAL), detail: NAME_NEEDED });
       }
       expect(git(site, "rev-parse", "HEAD")).toBe(head);
 

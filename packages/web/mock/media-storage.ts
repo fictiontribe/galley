@@ -10,6 +10,7 @@
  *   a public address with "private"     → visitors are turned away
  */
 // Only the dependency-free setup data (and types): this file is loaded by Node directly, not bundled.
+import { englishOf } from "@galley/core/messages/said";
 import { BUCKET_CONNECTORS, connectorInfo, isTrialAddress, normalizeStorageConfig, settingsProblems } from "@galley/core/media-storage/info";
 import { IMAGES_INFO, imagesSettingsProblems, normalizeImagesConfig } from "@galley/core/media-storage/images-info";
 import { randomUUID } from "node:crypto";
@@ -117,7 +118,7 @@ export function createMockMediaStorage(mock: MockBackend) {
     if (!config) return result("settings", "The site isn't connected to Cloudflare Images yet.", "account");
     const problems = imagesSettingsProblems(config);
 
-    if (problems.length) return result("settings", problems.map((p) => p.message).join(" "), problems[0]!.field);
+    if (problems.length) return result("settings", problems.map((p) => englishOf(p.message)).join(" "), problems[0]!.field);
     const deploy = request.config ? Boolean(request.useDeployKey) : state.imagesUseDeployKey;
     const token = request.token?.trim() || (deploy ? "deploy" : state.imagesToken);
 
@@ -147,7 +148,7 @@ export function createMockMediaStorage(mock: MockBackend) {
     if (!config) return result("settings", "The site isn't connected to a bucket yet.", "bucket");
     const problems = settingsProblems(config);
 
-    if (problems.length) return result("settings", problems.map((p) => p.message).join(" "), problems[0]!.field);
+    if (problems.length) return result("settings", problems.map((p) => englishOf(p.message)).join(" "), problems[0]!.field);
     const accessKeyId = request.accessKeyId?.trim() || state.keys.accessKeyId;
     const secretAccessKey = request.secretAccessKey?.trim() || state.keys.secretAccessKey;
     const name = connectorInfo(config.connector)?.name ?? "the storage service";
@@ -312,7 +313,7 @@ export function createMockMediaStorage(mock: MockBackend) {
     "POST /api/sites/:siteId/media/storage/make-bucket": async ({ params, body }) => {
       await sleep(900);
       const problems = settingsProblems({ connector: "r2", account: body.account.trim().toLowerCase(), bucket: body.name.trim(), publicUrl: "https://example.com" });
-      if (problems.length) throw new MockError("invalid", problems.map((p) => p.message).join(" "));
+      if (problems.length) throw new MockError("invalid", problems.map((p) => englishOf(p.message)).join(" "));
       if (body.name.startsWith("taken")) throw new MockError("invalid", `A bucket called “${body.name}” already exists. Choose another name.`);
       const created: MediaCreatedRecord = { provider: "cloudflare", account: body.account.trim().toLowerCase(), bucket: body.name.trim(), publicUrl: `https://pub-${randomUUID().replace(/-/g, "").slice(0, 32)}.r2.dev`, createdAt: new Date().toISOString() };
       of(params.siteId).created = created;

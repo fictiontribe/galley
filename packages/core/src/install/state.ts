@@ -23,6 +23,7 @@ import { CUSTOM_ROLE_BASES, CUSTOM_ROLE_LIMITS, SCREEN_ID, readSidebarPreference
 import { migrate, type MigrationContext } from "./migrate";
 import { tidyName } from "./names";
 import { INSTALL_SCHEMA_VERSION, type SiteAccess } from "./types";
+import { say, type Said } from "../messages/said";
 
 export const STATE_FILE = "install.json";
 /** Where the one site is checked out, relative to the data folder. */
@@ -424,13 +425,19 @@ export interface OpenInstallStateOptions {
  * Why the state couldn't be saved, and what to do, for the failures a
  * server really meets. Anything else stays the unexpected error it is.
  */
-const SAVE_FAILURES: Record<string, [reason: string, next: string]> = {
-  ENOSPC: ["the disk is full", "Whoever runs this editor needs to free some space on it; then try again."],
-  EMFILE: ["too many files are open on the server", "Try again in a moment."],
-  ENFILE: ["too many files are open on the server", "Try again in a moment."],
-  EIO: ["the disk reported an error", "Try again. If it keeps happening, whoever runs this editor should check the disk."],
-  EPERM: ["the server isn't allowed to write to its data folder", "Whoever runs this editor needs to check who owns that folder."],
-  EBUSY: ["its data file is in use by something else", "Try again in a moment."],
+// i18n: “The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.
+const TOO_MANY_FILES = say({ id: "jji2qd92", defaultMessage: "The editor couldn't save its own state: too many files are open on the server. Nothing was changed. Try again in a moment." });
+const SAVE_FAILURES: Record<string, Said> = {
+  // i18n: “The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.
+  ENOSPC: say({ id: "mj7240uo", defaultMessage: "The editor couldn't save its own state: the disk is full. Nothing was changed. Whoever runs this editor needs to free some space on it; then try again." }),
+  EMFILE: TOO_MANY_FILES,
+  ENFILE: TOO_MANY_FILES,
+  // i18n: “The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.
+  EIO: say({ id: "j1gtj35y", defaultMessage: "The editor couldn't save its own state: the disk reported an error. Nothing was changed. Try again. If it keeps happening, whoever runs this editor should check the disk." }),
+  // i18n: “The editor” and “this editor” are this app; its state is what it keeps about its accounts and its site.
+  EPERM: say({ id: "k58ia6xp", defaultMessage: "The editor couldn't save its own state: the server isn't allowed to write to its data folder. Nothing was changed. Whoever runs this editor needs to check who owns that folder." }),
+  // i18n: “The editor” is this app; its state is what it keeps about its accounts and its site.
+  EBUSY: say({ id: "pmjc7jq3", defaultMessage: "The editor couldn't save its own state: its data file is in use by something else. Nothing was changed. Try again in a moment." }),
 };
 /** A rename refused because something held the file for a moment (a scanner, a backup tool) is tried once more. */
 const RENAME_AGAIN = new Set(["EPERM", "EBUSY"]);
@@ -444,7 +451,7 @@ export function saveFailure(error: unknown): unknown {
 
   if (!known) return error;
   // The state in memory is replaced only after a save, so nothing changed.
-  return new GalleyError("internal", `The editor couldn't save its own state: ${known[0]}. Nothing was changed. ${known[1]}`, code);
+  return new GalleyError("internal", known, code);
 }
 
 async function readState(file: string): Promise<{ raw: unknown; schema: number } | null> {
@@ -454,19 +461,19 @@ async function readState(file: string): Promise<{ raw: unknown; schema: number }
     text = await readFile(file, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new GalleyError("conflict", `The install's state file (${file}) can't be read. Check its owner and permissions, then start again.`, (error as Error).message);
+    throw new GalleyError("conflict", say({ id: "ytn5e6bw", defaultMessage: "The install's state file ({file}) can't be read. Check its owner and permissions, then start again." }, { file }), (error as Error).message);
   }
   let raw: unknown;
 
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new GalleyError("conflict", `The install's state file (${file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.`);
+    throw new GalleyError("conflict", say({ id: "aooqwi3x", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
   }
   const schema = (raw as { schema?: unknown })?.schema;
 
   if (typeof schema !== "number" || !Number.isInteger(schema) || schema < 1) {
-    throw new GalleyError("conflict", `The install's state file (${file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again.`);
+    throw new GalleyError("conflict", say({ id: "u6k2074n", defaultMessage: "The install's state file ({file}) doesn't say which version wrote it, so this install won't start. Put back a copy from a backup, then start again." }, { file }));
   }
   return { raw, schema };
 }
@@ -475,7 +482,7 @@ function parseState(raw: unknown, file: string): InstallStateFile {
   const parsed = StateSchema.safeParse(raw);
 
   if (!parsed.success) {
-    throw new GalleyError("conflict", `The install's state file (${file}) is damaged, so this install won't start. Put back a copy from a backup, then start again.`, parsed.error.message);
+    throw new GalleyError("conflict", say({ id: "aooqwi3x", defaultMessage: "The install's state file ({file}) is damaged, so this install won't start. Put back a copy from a backup, then start again." }, { file }), parsed.error.message);
   }
   const state = parsed.data as InstallStateFile;
 
@@ -653,7 +660,7 @@ export async function openInstallState(home: string, options: OpenInstallStateOp
     async setSetupCode(code) {
       const sha = "plain" in code ? sha256Hex(code.plain) : code.sha256.toLowerCase();
 
-      if (!/^[0-9a-f]{64}$/.test(sha)) throw new GalleyError("invalid", "A setup code's SHA-256 is 64 hexadecimal characters.");
+      if (!/^[0-9a-f]{64}$/.test(sha)) throw new GalleyError("invalid", say({ id: "sxg9ile4", defaultMessage: "A setup code's SHA-256 is 64 hexadecimal characters." }));
       if (hasOwner(state)) return;
       if (state.setup.tokenSha256 === sha) return;
       await update((draft) => {

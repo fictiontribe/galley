@@ -5,6 +5,7 @@
 import { GalleyError } from "../errors";
 import type { SiteService } from "../types";
 import type { ScheduleWorkflowResult } from "./types";
+import { say } from "../messages/said";
 
 export const SCHEDULE_WORKFLOW_PATH = ".github/workflows/galley-schedule.yml";
 export const DEFAULT_SCHEDULE_CRON = "0 * * * *";
@@ -16,7 +17,7 @@ function assertSafeBranch(branch: string): string {
   const clean = branch.trim();
 
   if (!clean || clean.startsWith("-") || CONTROL_CHARS.test(clean) || /\s/.test(clean)) {
-    throw new GalleyError("invalid", "That branch name isn't valid for a workflow file.");
+    throw new GalleyError("invalid", say({ id: "ve71ioeo", defaultMessage: "That branch name isn't valid for a workflow file." }));
   }
   return clean;
 }
@@ -25,7 +26,7 @@ function assertSafeBuildCommand(command: string): string {
   const clean = command.trim();
 
   if (!clean || CONTROL_CHARS.test(clean)) {
-    throw new GalleyError("invalid", "That build command contains unsupported control characters.");
+    throw new GalleyError("invalid", say({ id: "sdmei2ib", defaultMessage: "That build command contains unsupported control characters." }));
   }
   return clean;
 }
@@ -75,7 +76,7 @@ export async function setupScheduleWorkflow(site: SiteService, cronExpression?: 
   const cron = (cronExpression ?? DEFAULT_SCHEDULE_CRON).trim();
 
   if (!CRON_PATTERN.test(cron)) {
-    throw new GalleyError("invalid", "That cron expression isn't valid (expected 5 fields like “0 * * * *”).");
+    throw new GalleyError("invalid", say({ id: "rqhp86lx", defaultMessage: "That cron expression isn't valid (expected 5 fields like “0 * * * *”)." }));
   }
   const model = await site.model();
   const existing = await site.readFile(SCHEDULE_WORKFLOW_PATH).catch(() => null);

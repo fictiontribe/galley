@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { parseLlmsTxt, parseRedirects, parseSitemap, pathKey } from "../../src/seo/files";
 import { parsePage } from "../../src/seo/html";
+import { englishOf } from "../../src/messages/said";
 import { CRAWLERS, crawlerStatus, isAllowed, parseRobots, planRobotsPolicy, POLICY_END, POLICY_START, summarizeCrawlers } from "../../src/seo/robots";
 import { fitWidth, jaccard, shingles, similarPairs, textWidth } from "../../src/seo/text";
 import { inventedFacts } from "../../src/seo/write";
@@ -71,17 +72,17 @@ describe("robots.txt", () => {
     const original = "User-agent: *\nAllow: /\n\nSitemap: https://harbour.test/sitemap.xml\n";
     const first = planRobotsPolicy(original, { GPTBot: "block", ClaudeBot: "block", "OAI-SearchBot": "allow" });
 
-    if (!first.ok) throw new Error(first.reason);
+    if (!first.ok) throw new Error(englishOf(first.reason));
     expect(first.text.startsWith(original)).toBe(true);
     expect(first.text.slice(original.length)).toBe(`\n${POLICY_START}\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n${POLICY_END}\n`);
     // Allowing a crawler the * group already allows writes nothing for it.
     const again = planRobotsPolicy(first.text, { ClaudeBot: "allow" });
 
-    if (!again.ok) throw new Error(again.reason);
+    if (!again.ok) throw new Error(englishOf(again.reason));
     expect(again.text).toBe(`${original}\n${POLICY_START}\nUser-agent: GPTBot\nDisallow: /\n${POLICY_END}\n`);
     const cleared = planRobotsPolicy(again.text, { GPTBot: "allow" });
 
-    if (!cleared.ok) throw new Error(cleared.reason);
+    if (!cleared.ok) throw new Error(englishOf(cleared.reason));
     expect(cleared.text).toBe(original);
     // Under a blocking * group, "allow" needs its own group.
     const strict = planRobotsPolicy("User-agent: *\nDisallow: /\n", { "OAI-SearchBot": "allow" });
@@ -93,7 +94,7 @@ describe("robots.txt", () => {
     const plan = planRobotsPolicy("User-agent: GPTBot\nDisallow: /\n", { GPTBot: "allow" });
 
     expect(plan.ok).toBe(false);
-    expect(plan.ok ? "" : plan.reason).toMatch(/already has its own rules for GPTBot/);
+    expect(plan.ok ? "" : englishOf(plan.reason)).toMatch(/already has its own rules for GPTBot/);
     expect(planRobotsPolicy("User-agent: GPTBot\nDisallow: /\n", { GPTBot: "block" })).toEqual({ ok: true, text: "User-agent: GPTBot\nDisallow: /\n", changed: false });
     expect(planRobotsPolicy("", { NotABot: "block" }).ok).toBe(false);
   });

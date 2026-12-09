@@ -10,9 +10,10 @@
 import { GalleyError } from "../errors";
 import { siteIdFor } from "../site/util";
 import type { Job, SiteRegistry, SiteService, SiteSummary } from "../types";
+import { say } from "../messages/said";
 
 /** The one sentence every multi-site action is refused with on a hosted install. */
-export const ONE_SITE_MESSAGE = "This editor looks after one site. Each site gets an editor of its own.";
+export const ONE_SITE_MESSAGE = say({ id: "aoe44b41", defaultMessage: "This editor looks after one site. Each site gets an editor of its own." });
 
 export function oneSiteOnly(): GalleyError {
   return new GalleyError("forbidden", ONE_SITE_MESSAGE);

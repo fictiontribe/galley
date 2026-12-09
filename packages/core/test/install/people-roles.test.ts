@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join as joinPath } from "node:path";
 import { describe, expect, it } from "vitest";
+import { englishOf } from "../../src/messages/said";
 import { GalleyError } from "../../src/errors";
 import { CUSTOM_ROLE_LIMITS, DEFAULT_SIDEBAR, collectionRowKey, readSidebarPreference, type AccountRole, type SidebarPreference } from "../../src/install/accounts";
 import { ASK_ANOTHER_OWNER, createPeople, CUSTOM_ROLE_GONE, LAST_OWNER, PROVIDER_GIVES_ROLE, TOKEN_ONLY_SWITCHES_OFF, type PeopleOptions } from "../../src/install/people";
@@ -134,7 +135,7 @@ describe("giving someone a custom role", () => {
     expect((await people.change(owner.id, ed.id, { role: "editor", customRoleId: null })).after).toEqual(expect.objectContaining({ role: "editor" }));
     expect(stored(ed.id).customRoleId).toBeUndefined();
     expect(store.sessionValid(eds)).toBe(true);
-    expect(await refusal(people.change(owner.id, ed.id, { customRoleId: "no-such-role" }))).toMatchObject({ code: "not-found", message: CUSTOM_ROLE_GONE });
+    expect(await refusal(people.change(owner.id, ed.id, { customRoleId: "no-such-role" }))).toMatchObject({ code: "not-found", message: englishOf(CUSTOM_ROLE_GONE) });
   });
 
   it("to the last owner is refused with nothing written; nobody gives themselves one; the token gives none; another owner is demoted by one", async () => {
@@ -143,10 +144,10 @@ describe("giving someone a custom role", () => {
     const role = await people.createRole({ name: "Writers", base: "editor", screens: [] });
     const file = readFileSync(store.file, "utf8");
 
-    expect(await refusal(people.change(ed.id, owner.id, { customRoleId: role.id }))).toMatchObject({ code: "conflict", message: LAST_OWNER });
-    expect(await refusal(people.change(owner.id, owner.id, { customRoleId: role.id }))).toMatchObject({ code: "conflict", message: ASK_ANOTHER_OWNER });
+    expect(await refusal(people.change(ed.id, owner.id, { customRoleId: role.id }))).toMatchObject({ code: "conflict", message: englishOf(LAST_OWNER) });
+    expect(await refusal(people.change(owner.id, owner.id, { customRoleId: role.id }))).toMatchObject({ code: "conflict", message: englishOf(ASK_ANOTHER_OWNER) });
     for (const input of [{ customRoleId: role.id }, { customRoleId: null }, { disabled: true, customRoleId: role.id }]) {
-      expect(await refusal(people.change(null, ed.id, input))).toMatchObject({ code: "forbidden", message: TOKEN_ONLY_SWITCHES_OFF });
+      expect(await refusal(people.change(null, ed.id, input))).toMatchObject({ code: "forbidden", message: englishOf(TOKEN_ONLY_SWITCHES_OFF) });
     }
     expect(readFileSync(store.file, "utf8")).toBe(file);
     const second = await join("olive@example.com", { role: "owner" }, "Olive");
@@ -174,7 +175,7 @@ describe("changing and deleting a custom role", () => {
     // Its own name in another case is its own; another role's is not.
     expect((await people.changeRole(role.id, { name: "COPY" })).after.name).toBe("COPY");
     expect(await refusal(people.changeRole(role.id, { name: "reviewers" }))).toMatchObject({ code: "conflict" });
-    expect(await refusal(people.changeRole("no-such-role", { name: "Anything" }))).toMatchObject({ code: "not-found", message: CUSTOM_ROLE_GONE });
+    expect(await refusal(people.changeRole("no-such-role", { name: "Anything" }))).toMatchObject({ code: "not-found", message: englishOf(CUSTOM_ROLE_GONE) });
     expect(people.roles().map((one) => one.id)).toEqual([role.id, other.id]);
     expect(people.checkLink(link.code)).toMatchObject({ kind: "invitation", role: "editor" });
   });
@@ -195,7 +196,7 @@ describe("changing and deleting a custom role", () => {
     expect(store.read().links.find((link) => link.id === invitation.id)?.customRoleId).toBeUndefined();
     expect(store.sessionValid(cys)).toBe(true);
     expect(people.session(cy.id)?.customRole).toBeUndefined();
-    expect(await refusal(people.removeRole(role.id))).toMatchObject({ code: "not-found", message: CUSTOM_ROLE_GONE });
+    expect(await refusal(people.removeRole(role.id))).toMatchObject({ code: "not-found", message: englishOf(CUSTOM_ROLE_GONE) });
   });
 });
 
@@ -224,7 +225,7 @@ describe("an invitation with a custom role", () => {
 
     expect(di.role).toBe("contributor");
     expect(store.read().accounts.find((account) => account.id === di.id)?.customRoleId).toBeUndefined();
-    expect(await refusal(people.invite(owner.id, { email: "fay@example.com", customRoleId: other.id }))).toMatchObject({ code: "not-found", message: CUSTOM_ROLE_GONE });
+    expect(await refusal(people.invite(owner.id, { email: "fay@example.com", customRoleId: other.id }))).toMatchObject({ code: "not-found", message: englishOf(CUSTOM_ROLE_GONE) });
   });
 });
 
@@ -239,7 +240,7 @@ describe("with an identity provider", () => {
       draft.accounts.find((account) => account.id === ed.id)!.identity = { issuer: ISSUER, subject: "ed" };
     });
     expect((await people.change(owner.id, ed.id, { customRoleId: same.id })).after).toMatchObject({ role: "editor", customRoleId: same.id });
-    expect(await refusal(people.change(owner.id, ed.id, { customRoleId: lower.id }))).toMatchObject({ code: "conflict", message: PROVIDER_GIVES_ROLE });
+    expect(await refusal(people.change(owner.id, ed.id, { customRoleId: lower.id }))).toMatchObject({ code: "conflict", message: englishOf(PROVIDER_GIVES_ROLE) });
     expect(stored(ed.id)).toMatchObject({ role: "editor", customRoleId: same.id });
     // With the provider taken away, the role is the editor's own again: any custom role.
     expect((await createPeople(store).change(owner.id, ed.id, { customRoleId: lower.id })).after).toMatchObject({ role: "contributor", customRoleId: lower.id });

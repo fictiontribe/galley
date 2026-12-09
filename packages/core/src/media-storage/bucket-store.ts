@@ -12,6 +12,7 @@ import { endpointFor, normalizePrefix, pathStyleFor, publicUrlOf, regionFor } fr
 import { createS3Client, S3Error, S3NetworkError, type S3Client } from "./s3";
 import type { Credentials } from "./sigv4";
 import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, type MediaStore, type StoredItem } from "./store";
+import { english, say, type Said } from "../messages/said";
 
 export const BUCKET_CONNECTOR_NAMES: Record<string, string> = {
   r2: "Cloudflare R2",
@@ -69,14 +70,15 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
   });
   const now = options.now ?? Date.now;
 
-  const where = config.connector === "s3" ? `in ${config.region ?? "that Region"}` : config.connector === "r2" ? "in that Cloudflare account" : "at that address";
-  const folder = prefix ? `the bucket's “${prefix}” folder` : "the bucket";
-  const permissionFix =
-    config.connector === "r2"
-      ? "On Cloudflare, give the key “Object Read & Write” on this bucket."
-      : config.connector === "s3"
-        ? "Check the user's inline policy is the one Galley shows, with this bucket's name and folder."
-        : "Give the key permission to list, add, read and delete files in the bucket.";
+  /** Where a bucket was looked for, as `NoSuchBucket` says it. */
+  const place = config.connector === "s3" ? (config.region ? "region" : "unknown-region") : config.connector === "r2" ? "r2" : "address";
+  /** The site's folder in the bucket, or "none" (a prefix always ends in "/", so it is never that). */
+  const folder = prefix || "none";
+  // i18n: “Object Read & Write” is Cloudflare's own permission name.
+  const r2Fix = say({ id: "yao2bxwt", defaultMessage: "On Cloudflare, give the key “Object Read & Write” on this bucket." });
+  const s3Fix = say({ id: "bjiij1g9", defaultMessage: "Check the user's inline policy is the one Galley shows, with this bucket's name and folder." });
+  const permissionFix: Said =
+    config.connector === "r2" ? r2Fix : config.connector === "s3" ? s3Fix : say({ id: "aro4nq7h", defaultMessage: "Give the key permission to list, add, read and delete files in the bucket." });
 
   function explain(error: unknown, step: MediaCheckStepId): StoreError {
     if (error instanceof StoreError) return error;
@@ -89,57 +91,75 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
         }
       })();
 
+      // i18n: {host} is the storage service's address, such as s3.eu-west-1.amazonaws.com.
+      const unreachable = say({ id: "dzszo3uf", defaultMessage: "{connector, select, r2 {Couldn't reach {host}. Check the Account ID (32 letters and digits, from R2's Overview page).} s3 {Couldn't reach {host}. Check the Region code.} other {Couldn't reach {host}. Check the S3 address.}}" }, { connector: config.connector, host });
+
+      // i18n: {host} is the storage service's address, such as s3.eu-west-1.amazonaws.com.
+      const slow = say({ id: "pz2fwpb4", defaultMessage: "{host} didn't answer within a minute. Try again; if it keeps happening, check this computer's internet connection." }, { host });
+
       return new StoreError(
-        error.timedOut
-          ? `${host} didn't answer within a minute. Try again; if it keeps happening, check this computer's internet connection.`
-          : config.connector === "r2"
-            ? `Couldn't reach ${host}. Check the Account ID (32 letters and digits, from R2's Overview page).`
-            : config.connector === "s3"
-              ? `Couldn't reach ${host}. Check the Region code.`
-              : `Couldn't reach ${host}. Check the S3 address.`,
+        error.timedOut ? slow : unreachable,
         { step, field: config.connector === "r2" ? (config.endpoint ? "endpoint" : "account") : config.connector === "s3" ? "region" : "endpoint", detail: error.message, transient: true }
       );
     }
-    if (!(error instanceof S3Error)) return new StoreError(`${name} couldn't be used: ${error instanceof Error ? error.message : String(error)}`, { step });
+    // i18n: {name} is the storage service, such as Amazon S3. {reason} is the technical reason, in English.
+    if (!(error instanceof S3Error)) return new StoreError(say({ id: "ihsiydi8", defaultMessage: "{name} couldn't be used: {reason}" }, { name, reason: english(error instanceof Error ? error.message : String(error)) }), { step });
     const detail = `${error.code}${error.message && error.message !== error.code ? `: ${error.message}` : ""}${error.requestId ? ` (request ${error.requestId})` : ""}`;
 
     switch (error.code) {
       case "InvalidAccessKeyId":
-        return new StoreError(`${name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.`, { step, field: "accessKeyId", detail });
+        return new StoreError(say({ id: "txdw7jhg", defaultMessage: "{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key." }, { name }), { step, field: "accessKeyId", detail });
       case "SignatureDoesNotMatch":
-        return new StoreError("The Secret Access Key doesn't go with that Access Key ID. Paste the secret again: it is the longer of the two.", { step, field: "secretAccessKey", detail });
+        return new StoreError(say({ id: "hf37qp5n", defaultMessage: "The Secret Access Key doesn't go with that Access Key ID. Paste the secret again: it is the longer of the two." }), { step, field: "secretAccessKey", detail });
       case "RequestTimeTooSkewed":
-        return new StoreError(`This computer's clock is too far off, so ${name} refuses its requests. Set the clock to update automatically and try again.`, { step, detail });
+        return new StoreError(say({ id: "ysn7du0w", defaultMessage: "This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again." }, { name }), { step, detail });
       case "NoSuchBucket":
-        return new StoreError(`There's no bucket called “${config.bucket}” ${where}. Check the name: it has to match exactly.`, { step, field: "bucket", detail });
+        // i18n: {bucket} is the bucket's name; {region} a storage region's code, such as eu-west-1.
+        return new StoreError(
+          say(
+            {
+              id: "igbnbfzo",
+              defaultMessage:
+                "{place, select, region {There's no bucket called “{bucket}” in {region}. Check the name: it has to match exactly.} r2 {There's no bucket called “{bucket}” in that Cloudflare account. Check the name: it has to match exactly.} address {There's no bucket called “{bucket}” at that address. Check the name: it has to match exactly.} other {There's no bucket called “{bucket}” in that Region. Check the name: it has to match exactly.}}",
+            },
+            { place, bucket: config.bucket, region: config.region ?? "" }
+          ),
+          { step, field: "bucket", detail }
+        );
       case "PermanentRedirect":
       case "AuthorizationHeaderMalformed":
       case "IllegalLocationConstraintException":
         if (error.region && error.region !== regionFor(config) && config.connector !== "r2") {
-          return new StoreError(`The bucket is in ${error.region}, not ${regionFor(config)}. Change the Region to ${error.region}.`, { step, field: "region", detail });
+          // i18n: {region} and {expected} are storage regions' codes, such as eu-west-1.
+          return new StoreError(say({ id: "ky1gdgeu", defaultMessage: "The bucket is in {region}, not {expected}. Change the Region to {region}." }, { region: error.region, expected: regionFor(config) }), { step, field: "region", detail });
         }
         break;
       case "AccessDenied":
       case "AllAccessDisabled": {
-        const what: Record<string, string> = {
-          reach: `The key isn't allowed to look in ${folder}.`,
-          list: `The key isn't allowed to list ${folder}.`,
-          write: `The key can look in ${folder} but isn't allowed to add files.`,
-          read: `The key can add files but isn't allowed to read them back.`,
-          delete: "The key isn't allowed to delete files. Galley needs that to remove its test file, and files nobody uses when you ask it to.",
+        const what: Partial<Record<MediaCheckStepId, Said>> = {
+          // i18n: {folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.
+          reach: say({ id: "rrqnkb67", defaultMessage: "{folder, select, none {The key isn't allowed to look in the bucket.} other {The key isn't allowed to look in the bucket's “{folder}” folder.}}" }, { folder }),
+          // i18n: {folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.
+          list: say({ id: "o8r3b4bc", defaultMessage: "{folder, select, none {The key isn't allowed to list the bucket.} other {The key isn't allowed to list the bucket's “{folder}” folder.}}" }, { folder }),
+          // i18n: {folder} is the site's folder in the bucket, or “none” when the site keeps its files at the bucket's top.
+          write: say({ id: "dfp4on26", defaultMessage: "{folder, select, none {The key can look in the bucket but isn't allowed to add files.} other {The key can look in the bucket's “{folder}” folder but isn't allowed to add files.}}" }, { folder }),
+          read: say({ id: "d494zowd", defaultMessage: "The key can add files but isn't allowed to read them back." }),
+          delete: say({ id: "h0t0cvmw", defaultMessage: "The key isn't allowed to delete files. Galley needs that to remove its test file, and files nobody uses when you ask it to." }),
         };
+        const problem = what[step] ?? say({ id: "ztytcbfi", defaultMessage: "The key isn't allowed to do that." });
 
-        return new StoreError(`${what[step] ?? "The key isn't allowed to do that."} ${permissionFix}`, { step, field: "accessKeyId", detail });
+        // i18n: Two sentences in a row: {problem} what the key may not do, {permissionFix} how to allow it.
+        return new StoreError(say({ id: "jf2wwtd1", defaultMessage: "{problem} {permissionFix}" }, { problem, permissionFix }), { step, field: "accessKeyId", detail });
       }
       case "SlowDown":
       case "ServiceUnavailable":
       case "InternalError":
-        return new StoreError(`${name} is busy or had a problem on its side. Try again in a minute.`, { step, detail, transient: true });
+        return new StoreError(say({ id: "g9455sen", defaultMessage: "{name} is busy or had a problem on its side. Try again in a minute." }, { name }), { step, detail, transient: true });
       default:
         break;
     }
-    if (error.status >= 500) return new StoreError(`${name} had a problem on its side. Try again in a minute.`, { step, detail, transient: true });
-    return new StoreError(`${name} refused (${error.code}).`, { step, detail });
+    if (error.status >= 500) return new StoreError(say({ id: "nijg85hy", defaultMessage: "{name} had a problem on its side. Try again in a minute." }, { name }), { step, detail, transient: true });
+    return new StoreError(say({ id: "ext873sj", defaultMessage: "{name} refused ({code})." }, { name, code: error.code }), { step, detail });
   }
 
   async function attempt<T>(step: MediaCheckStepId, work: () => Promise<T>): Promise<T> {
@@ -173,7 +193,8 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
     async put(input) {
       const key = input.name;
 
-      if (prefix && !key.startsWith(prefix)) throw new StoreError(`Files go in ${folder}.`, { step: "write" });
+      // i18n: {folder} is the site's folder in the bucket.
+      if (prefix && !key.startsWith(prefix)) throw new StoreError(say({ id: "es3g2h3u", defaultMessage: "Files go in the bucket's “{folder}” folder." }, { folder: prefix }), { step: "write" });
       const existing = await attempt("write", () => client.headObject(key));
 
       if (existing) throw new StoreNameTaken(key);
@@ -277,23 +298,25 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
         }
       })();
 
+      const r2 = config.connector === "r2";
+
       switch (kind) {
         case "unreachable":
-          return config.connector === "r2"
-            ? `${host} doesn't answer. If you just connected it as a custom domain, wait until R2 shows it as “Active” and check again.`
-            : `${host} doesn't answer. Check the public address.`;
+          // i18n: {host} is the public address's host, such as media.example.com. “Active” is R2's own word.
+          if (r2) return say({ id: "pnf4ptaz", defaultMessage: "{host} doesn't answer. If you just connected it as a custom domain, wait until R2 shows it as “Active” and check again." }, { host });
+          return say({ id: "fei7cftx", defaultMessage: "{host} doesn't answer. Check the public address." }, { host });
         case "missing":
-          return config.connector === "r2"
-            ? `${host} answers, but not with this bucket's files. Check it is the custom domain (or r2.dev address) shown in this bucket's Settings.`
-            : `${host} answers, but not with this bucket's files. Check the public address points at this bucket${prefix ? " (without the folder: Galley adds it)" : ""}.`;
+          if (r2) return say({ id: "spwiswjm", defaultMessage: "{host} answers, but not with this bucket's files. Check it is the custom domain (or r2.dev address) shown in this bucket's Settings." }, { host });
+          if (prefix) return say({ id: "ekhn8fqw", defaultMessage: "{host} answers, but not with this bucket's files. Check the public address points at this bucket (without the folder: Galley adds it)." }, { host });
+          return say({ id: "jyz5bfpu", defaultMessage: "{host} answers, but not with this bucket's files. Check the public address points at this bucket." }, { host });
         case "refused":
-          return config.connector === "s3"
-            ? "The bucket turns visitors away. In the S3 console, turn off “Block all public access” for the bucket (and for the account if AWS says so), then add the bucket policy Galley shows."
-            : config.connector === "r2"
-              ? "The address turns visitors away. Check the custom domain is connected to this bucket and “Active”, or that the r2.dev address shows “Allowed”."
-              : "The address turns visitors away. Make the bucket's files readable by anyone.";
+          // i18n: “Block all public access” is the S3 console's own label.
+          if (config.connector === "s3") return say({ id: "emjo6xpw", defaultMessage: "The bucket turns visitors away. In the S3 console, turn off “Block all public access” for the bucket (and for the account if AWS says so), then add the bucket policy Galley shows." });
+          // i18n: “Active” and “Allowed” are R2's own words.
+          if (r2) return say({ id: "pbpkhff4", defaultMessage: "The address turns visitors away. Check the custom domain is connected to this bucket and “Active”, or that the r2.dev address shows “Allowed”." });
+          return say({ id: "lp8wpi08", defaultMessage: "The address turns visitors away. Make the bucket's files readable by anyone." });
         case "different":
-          return `${host} serves something other than the file Galley just stored. Check the public address belongs to this bucket.`;
+          return say({ id: "bm4a58hk", defaultMessage: "{host} serves something other than the file Galley just stored. Check the public address belongs to this bucket." }, { host });
       }
     },
   };

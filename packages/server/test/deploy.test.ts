@@ -3,6 +3,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { DeployError, type DeployService } from "@galley/core/deploy";
 import { createPeople, openInstallState, type Account, type AccountRole, type Install } from "@galley/core/install";
 import type { DeployStatus, Deployment, Job, SecretStatus } from "@galley/core/types";
@@ -10,6 +11,7 @@ import { ROLE_REFUSAL } from "../src/app";
 import { signSession } from "../src/auth";
 import { secretName } from "../src/validate";
 import { fake, fakeSite, json, SITE_ID, testApp, TOKEN } from "./helpers";
+import { englishOf } from "@galley/core";
 
 const STATUS: DeployStatus = { config: null, production: null, preview: null, job: null, behind: null, liveAddressSet: false, suggestedProject: "site-1" };
 const JOB: Job = { id: "job-1", kind: "deploy", label: "Putting the site online", state: "running", siteId: SITE_ID, startedAt: 1 };
@@ -42,13 +44,14 @@ describe("deploy routes", () => {
   it("turn a host refusing the key into a 400, so the UI doesn't think its own session ended", async () => {
     const { call } = withDeploy({
       connect: async () => {
-        throw new DeployError("unauthorized", "Cloudflare didn't accept the access key.", "GET accounts → 400");
+        throw new DeployError("unauthorized", english("Cloudflare didn't accept the access key."), "GET accounts → 400");
       },
     });
     const response = await call("POST", "/api/deploy/targets/cloudflare/connect");
 
     expect(response.status).toBe(400);
-    expect((await json(response)).error).toMatchObject({ code: "unconfigured", message: "Cloudflare didn't accept the access key." });
+    // The body the web's deploy screens read (web test/deploy/logic.test.ts): the reason sends the person back to the key.
+    expect((await json(response)).error).toEqual({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key.", detail: "GET accounts → 400" });
   });
 
   it("hand a pasted key to the engine to check before saving, and never echo it", async () => {
@@ -57,7 +60,7 @@ describe("deploy routes", () => {
     const { call } = withDeploy({
       connect: async (target, options) => {
         seen.push([target, options]);
-        throw new DeployError("unauthorized", "Cloudflare didn't accept the access key. The key saved before is still the one in use.");
+        throw new DeployError("unauthorized", english("Cloudflare didn't accept the access key. The key saved before is still the one in use."));
       },
     });
     const response = await call("POST", "/api/deploy/targets/cloudflare/connect", { key });
@@ -177,7 +180,7 @@ describe("deploy routes", () => {
       expect(editorRes.status).toBe(200);
       expect(await json(editorRes)).toEqual(promoted);
       expect(contributorRes.status).toBe(403);
-      expect((await json(contributorRes)).error.message).toBe(ROLE_REFUSAL);
+      expect((await json(contributorRes)).error.message).toBe(englishOf(ROLE_REFUSAL));
       expect(calls).toEqual(["dep-1", "dep-1"]);
     } finally {
       rmSync(home, { recursive: true, force: true });

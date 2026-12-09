@@ -24,6 +24,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { AgentMode, ChatOption, ToolActivity, TurnUsage } from "../types";
+import { speak } from "../messages/language";
 import { describeApiFailure, safeDetail, scrubSecrets } from "./errors";
 import { costFor } from "./models";
 import { buildRequest, contextWindow, estimateInputTokens, type BuiltRequest, type HistoryEntry, type MessageMeta, type RequestProfile, type RequestShape } from "./profiles";
@@ -284,7 +285,8 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
       input.log(`request failed (${profile}): ${safeDetail(error)}`);
       const failure = describeApiFailure(laddering ?? error, { baseURL: client.baseURL });
 
-      return failure.aborted ? result("cancelled") : result("error", { error: failure.message });
+      // Shown to the person in the chat, in their language; the log above keeps the technical cause.
+      return failure.aborted ? result("cancelled") : result("error", { error: speak(failure.said) });
     }
     if (laddering) {
       input.profile.onLadder(rejectionDetail(laddering));

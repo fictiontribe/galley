@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { addedFormCode, wireContentConfig } from "../../src/site-kit/index";
+import { englishOf } from "../../src/messages/said";
 import { scriptCodeRefusal } from "../../src/site-kit/guard";
 import { disposeAll, openSite, sh, tempDir, writeTree } from "../site/helpers";
 
@@ -103,7 +104,7 @@ describe("a form's custom code is build-mode-only", () => {
     const badScripts = JSON.stringify({ scripts: [], consent: { mode: "banner", banner: { policyUrl: "javascript:alert(1)" } } });
     const goodScripts = JSON.stringify({ scripts: [], consent: { mode: "banner", banner: { policyUrl: "https://example.com/privacy" } } });
 
-    expect(scriptCodeRefusal(beforeScripts, badScripts, { origin: "agent", mode: "content", allowBuild: true })).toMatch(/privacy policy link/);
+    expect(englishOf(scriptCodeRefusal(beforeScripts, badScripts, { origin: "agent", mode: "content", allowBuild: true })!)).toMatch(/privacy policy link/);
     expect(scriptCodeRefusal(beforeScripts, goodScripts, { origin: "agent", mode: "content", allowBuild: true })).toBeNull();
   });
 });

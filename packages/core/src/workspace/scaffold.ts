@@ -10,6 +10,7 @@ import { applyJsonOp } from "../content/edit/json";
 import { runCommand } from "./exec";
 import { gitEnv, runGit, git as createGit } from "./git";
 import { NEUTRAL_AUTHOR } from "./workspace";
+import { say, type Said } from "../messages/said";
 
 /** Never copied out of a starter: installed packages, history, build output, OS litter. */
 const STARTER_SKIP = new Set(["node_modules", ".git", "dist", ".astro", ".DS_Store"]);
@@ -56,19 +57,19 @@ export function parseCloneProgress(line: string): { detail: string; progress: nu
   return null;
 }
 
-function classifyCloneError(stderr: string, timedOut: boolean): string {
-  if (timedOut) return "Downloading the site took too long and was stopped. Check your connection and try again.";
+function classifyCloneError(stderr: string, timedOut: boolean): Said {
+  if (timedOut) return say({ id: "xieu7kgo", defaultMessage: "Downloading the site took too long and was stopped. Check your connection and try again." });
   if (/repository .* not found|not found|does not exist|does not appear to be a git repository/i.test(stderr)) {
-    return "That repository wasn't found. Check the address — and that you have access to it.";
+    return say({ id: "q0whstcd", defaultMessage: "That repository wasn't found. Check the address — and that you have access to it." });
   }
   if (/Authentication failed|could not read Username|terminal prompts disabled|Permission denied|publickey|returned error: 40[13]/i.test(stderr)) {
-    return "The code host didn't accept your sign-in for that repository. Sign in to it on this computer, then try again.";
+    return say({ id: "upg3tbac", defaultMessage: "The code host didn't accept your sign-in for that repository. Sign in to it on this computer, then try again." });
   }
-  if (/Remote branch .* not found/i.test(stderr)) return "That branch doesn't exist in the repository.";
+  if (/Remote branch .* not found/i.test(stderr)) return say({ id: "py4e7qly", defaultMessage: "That branch doesn't exist in the repository." });
   if (/Could not resolve host|unable to access|Connection refused|timed out|Network is unreachable/i.test(stderr)) {
-    return "Couldn't reach the code host. Check your internet connection and try again.";
+    return say({ id: "utkc555e", defaultMessage: "Couldn't reach the code host. Check your internet connection and try again." });
   }
-  return "The site couldn't be downloaded.";
+  return say({ id: "lp4owhs8", defaultMessage: "The site couldn't be downloaded." });
 }
 
 export async function cloneRepository(
@@ -79,13 +80,13 @@ export async function cloneRepository(
 
   // A URL starting with "-" would be read as an option; ext:: runs a command.
   if (!url || url.startsWith("-") || /^ext::/i.test(url) || /[\0\n\r]/.test(url)) {
-    throw new GalleyError("invalid", "That doesn't look like a repository address.", url);
+    throw new GalleyError("invalid", say({ id: "i9q6kpm3", defaultMessage: "That doesn't look like a repository address." }), url);
   }
   if (input.branch !== undefined && (!input.branch || input.branch.startsWith("-") || /[\0\s]/.test(input.branch))) {
-    throw new GalleyError("invalid", "That branch name isn't valid.", input.branch);
+    throw new GalleyError("invalid", say({ id: "umdwtamf", defaultMessage: "That branch name isn't valid." }), input.branch);
   }
   if (!(await isEmptyOrMissing(input.directory))) {
-    throw new GalleyError("conflict", "That folder already has files in it. Choose an empty folder or a new name.", input.directory);
+    throw new GalleyError("conflict", say({ id: "uuvd4l05", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.directory);
   }
   const existed = await lstat(input.directory).then(() => true, () => false);
 
@@ -115,7 +116,7 @@ export async function cloneRepository(
 
   if (result.spawnError) {
     if (!existed) await rm(input.directory, { recursive: true, force: true });
-    throw new GalleyError("unconfigured", "Git isn't installed on this computer. Install it from git-scm.com, then try again.", result.spawnError.message);
+    throw new GalleyError("unconfigured", say({ id: "n37d6x0x", defaultMessage: "Git isn't installed on this computer. Install it from git-scm.com, then try again." }), result.spawnError.message);
   }
   if (result.code !== 0 || result.timedOut) {
     // Leave nothing half-downloaded behind; only remove what we created.
@@ -182,9 +183,9 @@ export async function scaffoldFromStarter(input: {
 }): Promise<void> {
   const starter = await lstat(input.starterDir).catch(() => null);
 
-  if (!starter?.isDirectory()) throw new GalleyError("not-found", "That starter couldn't be found.", input.starterDir);
+  if (!starter?.isDirectory()) throw new GalleyError("not-found", say({ id: "b2e1ea2m", defaultMessage: "That starter couldn't be found." }), input.starterDir);
   if (!(await isEmptyOrMissing(input.targetDir))) {
-    throw new GalleyError("conflict", "That folder already has files in it. Choose an empty folder or a new name.", input.targetDir);
+    throw new GalleyError("conflict", say({ id: "uuvd4l05", defaultMessage: "That folder already has files in it. Choose an empty folder or a new name." }), input.targetDir);
   }
   await copyTree(input.starterDir, input.targetDir);
 

@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { englishOf } from "@galley/core/messages";
 import { checkExtensions, declaredRoutes, defineExtension, EXTENSION_BODY_LIMIT, ExtensionError } from "../../src/extensions/declare";
 import { isJson } from "../../src/extensions/mount";
 import { assertRouter, callNow, oneLine, scrubberFor, startExtensions } from "../../src/extensions/run";
@@ -287,10 +288,10 @@ describe("what the server does around an extension", () => {
     expect(calls).toEqual(["status", "start", "status"]);
     // Once the extension has been stopped: every method refuses, and so does its name.
     live = false;
-    for (const method of ["status", "start", "stop", "restart"] as const) expect(() => preview[method](), method).toThrow(STOPPED);
-    for (const method of ["paths", "close"] as const) expect(() => turn[method](), method).toThrow(STOPPED);
-    expect(() => turn.run(() => 7)).toThrow(STOPPED);
-    expect(() => turn.id).toThrow(STOPPED);
+    for (const method of ["status", "start", "stop", "restart"] as const) expect(() => preview[method](), method).toThrow(englishOf(STOPPED));
+    for (const method of ["paths", "close"] as const) expect(() => turn[method](), method).toThrow(englishOf(STOPPED));
+    expect(() => turn.run(() => 7)).toThrow(englishOf(STOPPED));
+    expect(() => turn.id).toThrow(englishOf(STOPPED));
     expect(calls).toEqual(["status", "start", "status"]);
   });
 
@@ -333,8 +334,8 @@ describe("what the server does around an extension", () => {
 
     expect(() => duringGet(() => start())).toThrow(/A GET route can't change a site/);
     live = false;
-    expect(() => start()).toThrow(STOPPED);
-    expect(() => Reflect.get(handed, "status").call(own)).toThrow(STOPPED);
+    expect(() => start()).toThrow(englishOf(STOPPED));
+    expect(() => Reflect.get(handed, "status").call(own)).toThrow(englishOf(STOPPED));
     expect(own.status()).toEqual({ state: "idle" });
     // Nothing else of the engine's object is on it.
     expect("constructor" in handed && (handed as { constructor: unknown }).constructor).toBe(Object);
@@ -376,9 +377,9 @@ describe("what the server does around an extension", () => {
     const checkpoint = guarded.checkpoint("kept");
 
     await site.dispose();
-    await expect(guarded.readFile("index.md")).rejects.toMatchObject({ message: SITE_CLOSED });
-    await expect(guarded.writeFile("index.md", "x", { origin: "user", mode: "content" })).rejects.toMatchObject({ message: SITE_CLOSED });
-    await expect(preview.start()).rejects.toMatchObject({ message: SITE_CLOSED });
+    await expect(guarded.readFile("index.md")).rejects.toMatchObject({ message: englishOf(SITE_CLOSED) });
+    await expect(guarded.writeFile("index.md", "x", { origin: "user", mode: "content" })).rejects.toMatchObject({ message: englishOf(SITE_CLOSED) });
+    await expect(preview.start()).rejects.toMatchObject({ message: englishOf(SITE_CLOSED) });
     await expect(checkpoint.restore()).rejects.toMatchObject({ code: "not-found" });
     await rm(root, { recursive: true, force: true });
   });
@@ -453,9 +454,9 @@ describe("what the server does around an extension", () => {
     expect(guarded.id).toBe("s1");
     expect(guarded.readFile!("a.md")).toBe("content");
     live = false;
-    for (const name of ["readFile", "changes", "writeFile", "preview"]) expect(() => guarded[name]!("a.md"), name).toThrow(STOPPED);
-    expect(() => guarded.id).toThrow(STOPPED);
-    return expect(guarded.grepText!("x")).rejects.toThrow(STOPPED);
+    for (const name of ["readFile", "changes", "writeFile", "preview"]) expect(() => guarded[name]!("a.md"), name).toThrow(englishOf(STOPPED));
+    expect(() => guarded.id).toThrow(englishOf(STOPPED));
+    return expect(guarded.grepText!("x")).rejects.toThrow(englishOf(STOPPED));
   });
 
   it("a declaration that turns out wrong after the setup ran stops that extension like any other: its stop is called, its listeners are gone, what it was handed is dead", async () => {

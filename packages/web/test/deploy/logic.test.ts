@@ -18,7 +18,8 @@ describe("statusLine", () => {
   });
 
   it("shows progress while working, and a failure until something newer succeeds", () => {
-    expect(statusLine({ ...BASE, config: CONFIG }, job({ detail: "Uploading 37 of 214 files…" }), NOW)).toMatchObject({ text: "Uploading 37 of 214 files…", tone: "busy" });
+    expect(statusLine({ ...BASE, config: CONFIG }, job({ detail: "Uploading 37 of 214 files…", progress: 0.6 }), NOW)).toMatchObject({ text: "Uploading 37 of 214 files…", tone: "busy" });
+    expect(statusLine({ ...BASE, config: CONFIG }, job({ detail: "Подготовка…", progress: 0 }), NOW)).toMatchObject({ text: "Putting the site online", tone: "busy" });
     const failed = job({ state: "error", detail: "Cloudflare didn't accept the access key.", finishedAt: NOW - 1000 });
     expect(statusLine({ ...BASE, config: CONFIG, production: LIVE, behind: 0 }, failed, NOW)).toMatchObject({ text: "Couldn’t put the site online", tone: "danger" });
     const older = { ...failed, finishedAt: NOW - 10 * 60_000 };
@@ -62,28 +63,46 @@ describe("setup", () => {
     expect(state.step).toBe("working");
     expect(setupReducer(state, { type: "finished", job: job({ id: "other", state: "done" }) }).step).toBe("working");
     expect(setupReducer(state, { type: "finished", job: job({ state: "done" }) }).step).toBe("done");
-    state = setupReducer(state, { type: "finished", job: job({ state: "error", detail: "Cloudflare didn't accept the access key. Create a new one and paste it here." }) });
+    state = setupReducer(state, { type: "finished", job: job({ state: "error", reason: "unauthorized", detail: "Cloudflare didn't accept the access key. Create a new one and paste it here." }) });
     expect(state).toMatchObject({ step: "failed", retryStep: "key" });
     expect(setupReducer(state, { type: "back" }).step).toBe("key");
   });
 });
 
+/** What POST /api/deploy/targets/:id/connect answers for a key the host refused (server test/deploy.test.ts holds it). */
+const REFUSED_KEY = { code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key.", detail: "GET accounts → 400" } as const;
+
 describe("failures", () => {
+  it("send a refused key back to the key step, as the server's deploy routes answer it", () => {
+    expect(failureFor(REFUSED_KEY, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ shape: { ...REFUSED_KEY, message: "Cloudflare не принял ключ доступа." } }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+  });
+
   it("maps what went wrong to a title, the sentence and the step that fixes it", () => {
     expect(failureFor({ offline: true, shape: { code: "internal", message: "x" } })).toMatchObject({ title: "Can’t reach this app", back: null });
-    expect(failureFor({ code: "unconfigured", message: "Cloudflare didn't accept the access key. It may have been deleted." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
-    expect(failureFor({ code: "forbidden", message: "Cloudflare didn't let the access key list the Workers in this account. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit." })).toMatchObject({ title: "The access key is missing a permission", back: "key" });
-    expect(failureFor({ code: "conflict", message: "Vercel says the name “x” can't be used. Choose a different name." })).toMatchObject({ back: "name" });
-    expect(failureFor({ code: "unconfigured", message: "This Cloudflare account doesn't have a workers.dev address yet." })).toMatchObject({ back: "account" });
+    expect(failureFor({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare didn't accept the access key. It may have been deleted." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ code: "forbidden", reason: "permission", message: "Cloudflare didn't let the access key list the Workers in this account. Edit the key on Cloudflare (My Profile › API Tokens): under Permissions add Account › Workers Scripts › Edit." })).toMatchObject({ title: "The access key is missing a permission", back: "key" });
+    expect(failureFor({ code: "conflict", reason: "taken", message: "Vercel says the name “x” can't be used. Choose a different name." })).toMatchObject({ back: "name" });
+    expect(failureFor({ code: "unconfigured", reason: "account-setup", message: "This Cloudflare account doesn't have a workers.dev address yet." })).toMatchObject({ back: "account" });
     expect(failureFor({ code: "internal", message: "" })).toMatchObject({ title: "Couldn’t put the site online", body: "Nothing on the live site changed. Try again." });
   });
 
   it("names a failed job's trouble", () => {
-    expect(jobFailureTitle(job({ state: "error", detail: "The site's own build stopped with a problem, so nothing was uploaded." }))).toBe("The site couldn’t be built");
-    expect(jobFailureTitle(job({ state: "error", detail: "The site has more than 20,000 files, and Cloudflare takes at most 20,000 in one go. Nothing was uploaded." }))).toBe("The site is too big for this host");
-    expect(jobFailureTitle(job({ state: "error", detail: "This computer can't reach Cloudflare. Check your internet connection." }))).toBe("Couldn’t reach the host");
-    expect(nextStepForJob(job({ state: "error", detail: "The site's own build stopped with a problem" }))).toBeNull();
-    expect(nextStepForJob(job({ state: "error", detail: "Vercel says the name “x” can't be used. Choose a different name." }))).toBe("name");
+    expect(jobFailureTitle(job({ state: "error", reason: "build", detail: "The site's own build stopped with a problem, so nothing was uploaded." }))).toBe("The site couldn’t be built");
+    expect(jobFailureTitle(job({ state: "error", reason: "too-large", detail: "The site has more than 20,000 files, and Cloudflare takes at most 20,000 in one go. Nothing was uploaded." }))).toBe("The site is too big for this host");
+    expect(jobFailureTitle(job({ state: "error", reason: "offline", detail: "This computer can't reach Cloudflare. Check your internet connection." }))).toBe("Couldn’t reach the host");
+    expect(nextStepForJob(job({ state: "error", reason: "build", detail: "The site's own build stopped with a problem" }))).toBeNull();
+    expect(nextStepForJob(job({ state: "error", reason: "taken", detail: "Vercel says the name “x” can't be used. Choose a different name." }))).toBe("name");
+  });
+});
+
+describe("failures said in another language", () => {
+  it("still lead to the same title and step: they go by code and reason, never by the words", () => {
+    expect(failureFor({ code: "unconfigured", reason: "unauthorized", message: "Cloudflare не принял ключ доступа." }, "Cloudflare")).toMatchObject({ title: "Check the access key", back: "key" });
+    expect(failureFor({ code: "unconfigured", reason: "account-setup", message: "У этой учётной записи Cloudflare ещё нет адреса workers.dev." })).toMatchObject({ back: "account" });
+    expect(jobFailureTitle(job({ state: "error", reason: "build", detail: "Сборка сайта остановилась с ошибкой." }))).toBe("The site couldn’t be built");
+    expect(nextStepForJob(job({ state: "error", reason: "taken", detail: "Vercel сообщает, что имя «x» занято." }))).toBe("name");
+    expect(jobFailureTitle(job({ state: "error", intent: "preview", label: "Создание ссылки на предпросмотр", detail: "Что-то пошло не так." }))).toBe("Couldn’t make the preview link");
   });
 });
 

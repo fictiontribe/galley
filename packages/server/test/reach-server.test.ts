@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { english } from "@galley/core/messages";
 import { resolveCommand } from "@galley/core/workspace";
 import { createPullRequestWithGh } from "../../core/src/workspace/remote";
 import { gitEnv } from "../../core/src/workspace/git";
@@ -187,8 +188,8 @@ describe.runIf(POSIX)("the repository key's program at the server", () => {
     // A key of a known shape that this editor never held is cut too (a code host's error can quote one).
     const shaped = `ghs_7654321_${"eyJ0eXAiOiJKV1QifQ"}.${"Qm9keQ".repeat(10)}.sig_-x`;
 
-    expect(JSON.stringify(errorBody("git", `failed: ${shaped}`, `remote: ${shaped}`))).not.toContain(shaped.slice(0, 24));
+    expect(JSON.stringify(errorBody("git", english(`failed: ${shaped}`), `remote: ${shaped}`))).not.toContain(shaped.slice(0, 24));
     rememberRepositoryKey("opaque-key-no-shape-0067");
-    expect(JSON.stringify(errorBody("git", "failed with opaque-key-no-shape-0067", "detail opaque-key-no-shape-0067"))).not.toContain("opaque-key-no-shape-0067");
+    expect(JSON.stringify(errorBody("git", english("failed with opaque-key-no-shape-0067"), "detail opaque-key-no-shape-0067"))).not.toContain("opaque-key-no-shape-0067");
   });
 });

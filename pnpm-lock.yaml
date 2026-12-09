@@ -110,6 +110,9 @@ importers:
       image-size:
         specifier: ^2.1.0
         version: 2.1.0
+      intl-messageformat:
+        specifier: ^12.2.1
+        version: 12.2.1
       nodemailer:
         specifier: ^10.6.1
         version: 10.6.1

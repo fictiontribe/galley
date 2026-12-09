@@ -29,6 +29,8 @@ import { FORMS_DIR, KIT_DIR, KIT_SETTINGS, SCRIPTS_FILE, VENDOR_HEADER } from ".
 import { loadKitBundle, type KitBundle } from "./source";
 import { FORMS_COLLECTION_LINE, isBaseLayout, kitImport, wireAstroConfig, wireContentConfig, wireLayout, type WiringResult } from "./wiring";
 import { ASTRO_CONFIG_FILES } from "../adapters/astro/site-config";
+import { say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
 
 const CONTENT_CONFIGS = ["src/content.config.ts", "src/content.config.mts", "src/content.config.mjs", "src/content.config.js", "src/content/config.ts", "src/content/config.mts", "src/content/config.mjs", "src/content/config.js"];
 const LAYOUT_GLOB = "src/**/*.astro";
@@ -102,7 +104,7 @@ async function inboxStatus(site: SiteService, inbox: SiteKitStatus["inbox"], wri
  */
 export async function setInboxEndpoint(site: SiteService, address: string): Promise<void> {
   if (!isPublicAddress(address)) {
-    throw new GalleyError("invalid", "Visitors' browsers can't reach this app's inbox at that address, so it isn't written into the site. Run the app on a server with a public address, or send the form to another destination.");
+    throw new GalleyError("invalid", say({ id: "v5bayos4", defaultMessage: "Visitors' browsers can't reach this app's inbox at that address, so it isn't written into the site. Run the app on a server with a public address, or send the form to another destination." }));
   }
   // One key set in the file as it is: when the file changed between reading it and writing it, it is read again.
   for (let attempt = 1; ; attempt += 1) {
@@ -111,11 +113,11 @@ export async function setInboxEndpoint(site: SiteService, address: string): Prom
     try {
       file = await site.readFile(KIT_SETTINGS);
     } catch {
-      throw new GalleyError("not-found", "The site kit's settings file (src/galley/settings.json) isn't there. Set up forms first.");
+      throw new GalleyError("not-found", say({ id: "q1c80615", defaultMessage: "The site kit's settings file (src/galley/settings.json) isn't there. Set up forms first." }));
     }
     const edited = applyEdits(file.content, "json", [{ op: "set", path: ["forms", "endpoint"], value: address }]);
 
-    if (edited.refused.length > 0) throw new GalleyError("invalid", `The site kit's settings couldn't be changed: ${edited.refused[0]!.reason}`);
+    if (edited.refused.length > 0) throw new GalleyError("invalid", say({ id: "ljxt6t45", defaultMessage: "The site kit's settings couldn't be changed: {reason}" }, { reason: edited.refused[0]!.reason }));
     if (edited.content === file.content) return;
     try {
       await site.writeFile(KIT_SETTINGS, edited.content, { origin: "user", mode: "build", baseHash: file.hash });
@@ -143,6 +145,8 @@ interface Planned {
   writes: Map<string, string>;
   /** Which step each write belongs to. */
   owners: Map<string, SiteKitStep["id"]>;
+  /** Why the site can't take the kit (`status.reason`, said), when it can't. */
+  unsupported?: Said;
 }
 
 async function readText(site: SiteService, path: string): Promise<string | null> {
@@ -205,15 +209,19 @@ export async function planSiteKit(site: SiteService, options: PlanOptions = {}):
     owners.set(path, id);
   };
 
-  if (model.framework.id !== "astro") {
+  const unsupported = (said: Said): Planned => {
     status.supported = false;
-    status.reason = `The site kit works with Astro sites today, and this site is built with ${framework.name}. An adapter guide explains how to bring forms and managed scripts to another framework.`;
-    return { status, writes, owners };
+    status.reason = speak(said);
+    return { status, writes, owners, unsupported: said };
+  };
+
+  if (model.framework.id !== "astro") {
+    // i18n: The site kit adds forms and managed scripts to a site. {framework} is a site framework's name, such as Hugo.
+    return unsupported(say({ id: "seop06gl", defaultMessage: "The site kit works with Astro sites today, and this site is built with {framework}. An adapter guide explains how to bring forms and managed scripts to another framework." }, { framework: framework.name }));
   }
   if (model.routesDir && !model.routesDir.startsWith("src/")) {
-    status.supported = false;
-    status.reason = "The site keeps its pages outside src/, and the site kit expects the standard src/ folder.";
-    return { status, writes, owners };
+    // i18n: The site kit adds forms and managed scripts to a site.
+    return unsupported(say({ id: "nqbbtiw5", defaultMessage: "The site keeps its pages outside src/, and the site kit expects the standard src/ folder." }));
   }
   if (model.kit?.source === "package") {
     // A site using the published package needs no vendored copy; only the wiring can be missing.
@@ -417,9 +425,9 @@ export async function runSiteKitSetup(site: SiteService, options: PlanOptions & 
   const before = await planSiteKit(site, options);
   const model = await site.model();
 
-  if (!before.status.supported) throw new GalleyError("invalid", before.status.reason ?? "This site can’t take the site kit.");
+  if (!before.status.supported) throw new GalleyError("invalid", before.unsupported ?? say({ id: "ivt5gvny", defaultMessage: "This site can’t take the site kit." }));
   if (!model.ai.allowBuild) {
-    throw new GalleyError("forbidden", "Setting up forms and scripts changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the kit.");
+    throw new GalleyError("forbidden", say({ id: "h7dpn6le", defaultMessage: "Setting up forms and scripts changes the site’s code, and this site’s settings turn that off. Turn on “Allow build mode” in Site settings › Assistant, or have a developer add the kit." }));
   }
   const order = (path: string) => (path.startsWith(`${KIT_DIR}/`) ? 0 : path.startsWith("src/content/") || path.startsWith("src/data/") ? 1 : 2);
   // `only`: just those steps (a kit site turning on the AI-readable version updates the kit's files with it).

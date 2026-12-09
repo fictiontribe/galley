@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { GalleyError } from "@galley/core";
+import { english, GalleyError } from "@galley/core";
 import { DEFAULT_BRAND } from "@galley/core/brand";
 import { brandPencil } from "@galley/core/themes";
 import type { BrandConfig } from "@galley/core/types";
@@ -54,11 +54,12 @@ export function loadBrand(env: NodeJS.ProcessEnv, brandFile = env.GALLEY_BRAND_F
     } catch (error) {
       const reason = (error as NodeJS.ErrnoException).code === "ENOENT" ? "it doesn't exist" : "it isn't valid JSON";
 
-      throw new GalleyError("invalid", `The brand file ${brandFile} can't be used because ${reason}.`);
+      // Start-up only (a broken brand file stops it): read by whoever runs the server.
+      throw new GalleyError("invalid", english(`The brand file ${brandFile} can't be used because ${reason}.`));
     }
     const parsed = brandFileSchema.safeParse(raw);
 
-    if (!parsed.success) throw new GalleyError("invalid", `The brand file ${brandFile} can't be used. ${describeIssues(parsed.error)}`);
+    if (!parsed.success) throw new GalleyError("invalid", english(`The brand file ${brandFile} can't be used. ${describeIssues(parsed.error)}`));
     brand = { ...brand, ...parsed.data };
   }
   const name = env.GALLEY_BRAND_NAME?.trim();
@@ -67,7 +68,7 @@ export function loadBrand(env: NodeJS.ProcessEnv, brandFile = env.GALLEY_BRAND_F
   const accent = env.GALLEY_BRAND_ACCENT?.trim();
 
   if (accent) {
-    if (!hex.safeParse(accent).success) throw new GalleyError("invalid", `GALLEY_BRAND_ACCENT must be a hex color like #1a2b3c, not “${accent}”.`);
+    if (!hex.safeParse(accent).success) throw new GalleyError("invalid", english(`GALLEY_BRAND_ACCENT must be a hex color like #1a2b3c, not “${accent}”.`));
     brand.accent = accent;
   }
   return brand;

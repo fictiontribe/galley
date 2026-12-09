@@ -16,6 +16,7 @@ import { detectKit, KIT_GLOB, type KitInfo } from "./kit";
 import type { RenderSource } from "./render";
 import { CRAWLERS, crawlerStatus, describePolicy, isAllowed, kitCrawlerStatus, parseRobots, planRobotsPolicy, summarizeCrawlers, type RobotsFile } from "./robots";
 import type { CrawlerChoice, CrawlerReport } from "./types";
+import { say } from "../messages/said";
 
 const STATIC = ["public/robots.txt", "static/robots.txt", "src/robots.txt", "robots.txt", "site/robots.txt"];
 const GENERATED = /^(src\/pages\/robots\.txt\.(ts|js|mjs)|src\/pages\/robots\.txt\.astro|app\/robots\.(ts|js)|src\/app\/robots\.(ts|js)|pages\/robots\.txt\.(ts|js)|src\/routes\/robots\.txt\/\+server\.(ts|js))$/;
@@ -127,7 +128,7 @@ export async function applyCrawlerPolicy(site: SiteService, choices: Record<stri
   const where = await locateRobots(site, undefined, kit);
 
   if (where.kind === "kit" && kit) return applyKitPolicy(site, kit, choices);
-  if (where.kind === "generated") throw new GalleyError("invalid", `This site writes its robots rules in code (${where.path}), so they can't be changed from here. Change them in build mode, or ask a developer.`);
+  if (where.kind === "generated") throw new GalleyError("invalid", say({ id: "f816xfry", defaultMessage: "This site writes its robots rules in code ({path}), so they can't be changed from here. Change them in build mode, or ask a developer." }, { path: where.path }));
   const model = await site.model();
   const path = where.kind === "static" ? where.path : model.framework.id === "hugo" ? "static/robots.txt" : "public/robots.txt";
   const current = where.kind === "static" ? await site.readFile(path) : null;
@@ -148,7 +149,7 @@ export async function applyCrawlerPolicy(site: SiteService, choices: Record<stri
 async function applyKitPolicy(site: SiteService, kit: KitInfo, choices: Record<string, CrawlerChoice>): Promise<{ path: string; changed: boolean }> {
   const known = new Map(CRAWLERS.map((crawler) => [crawler.token.toLowerCase(), crawler.token]));
 
-  for (const token of Object.keys(choices)) if (!known.has(token.toLowerCase())) throw new GalleyError("invalid", `${token} isn't one of the crawlers this setting covers.`);
+  for (const token of Object.keys(choices)) if (!known.has(token.toLowerCase())) throw new GalleyError("invalid", say({ id: "am84rwr0", defaultMessage: "{token} isn't one of the crawlers this setting covers." }, { token }));
   const current = { ...kit.crawlers };
   const tokenIn = (token: string) => Object.keys(current).find((key) => key.toLowerCase() === token.toLowerCase());
   const ops: EditOp[] = [];
@@ -180,13 +181,13 @@ async function applyKitPolicy(site: SiteService, kit: KitInfo, choices: Record<s
       try {
         await site.writeFile(kit.file, text, { origin: "user", mode: "build" });
       } catch {
-        throw new GalleyError("forbidden", `The crawler choices go in ${kit.file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just { "crawlers": {} }), or turn on build mode.`);
+        throw new GalleyError("forbidden", say({ id: "pjul9o3m", defaultMessage: "The crawler choices go in {file}, which doesn't exist yet, and creating it needs build mode, which is turned off for this site. Create the file (it can hold just '{ \"crawlers\": {} }'), or turn on build mode." }, { file: kit.file }));
       }
     }
     return { path: kit.file, changed: true };
   }
   const result = await site.updateEntry(kit.file, ops, { origin: "user" });
 
-  if (result.refused.length) throw new GalleyError("invalid", `The crawler choices couldn't be saved: ${result.refused[0]!.reason}`);
+  if (result.refused.length) throw new GalleyError("invalid", say({ id: "ghzxzzpl", defaultMessage: "The crawler choices couldn't be saved: {reason}" }, { reason: result.refused[0]!.reason }));
   return { path: kit.file, changed: result.applied > 0 };
 }

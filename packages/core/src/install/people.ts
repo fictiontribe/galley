@@ -42,26 +42,28 @@ import {
 import { lookalikeKey, nameKey, tidyName } from "./names";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 import { hasOwner, otherIssuer, PROVIDER_LOGOUT_KEPT_MS, PROVIDER_LOGOUTS_KEPT, sha256Hex, signsInWithPassword, spendSetupCode, TOMBSTONES_KEPT, type InstallStateFile, type InstallStore, type StoredAccount, type StoredLink, type StoredTombstone } from "./state";
+import { english, say } from "../messages/said";
 
 /** One refusal for every code that can't be used — unknown, used, taken back, expired — so a guesser learns nothing. */
-export const LINK_REFUSED = "This link doesn't work any more: it was used already, taken back, or it ran out. Ask an owner of this editor for a new one.";
-export const ASK_ANOTHER_OWNER = "Ask another owner to change your own account.";
-export const LAST_OWNER = "This is the last owner who can sign in, so they stay an owner and stay switched on. Make someone else an owner first.";
+export const LINK_REFUSED = say({ id: "iscsbe4e", defaultMessage: "This link doesn't work any more: it was used already, taken back, or it ran out. Ask an owner of this editor for a new one." });
+export const ASK_ANOTHER_OWNER = say({ id: "clbv60pi", defaultMessage: "Ask another owner to change your own account." });
+export const LAST_OWNER = say({ id: "rd2wzag7", defaultMessage: "This is the last owner who can sign in, so they stay an owner and stay switched on. Make someone else an owner first." });
 export const NAME_LIMIT = 100;
 /** A typed current password that isn't the person's: the route counts it against the address's limit. */
-export const WRONG_CURRENT_PASSWORD = "That isn't your current password.";
+export const WRONG_CURRENT_PASSWORD = say({ id: "jatdjgaw", defaultMessage: "That isn't your current password." });
 /** Someone who isn't an owner asks to change the e-mail they sign in with. */
-export const OWN_EMAIL_REFUSAL = "Only an owner can change the e-mail you sign in with. Ask an owner of this editor to change it for you.";
+export const OWN_EMAIL_REFUSAL = say({ id: "cpfuam2b", defaultMessage: "Only an owner can change the e-mail you sign in with. Ask an owner of this editor to change it for you." });
 /** The server's access token asked to change an account in any way but switching it off. */
-export const TOKEN_ONLY_SWITCHES_OFF = 'With the server\'s access token, an account can only be switched off ({ "disabled": true }). Switching someone on, a role and an e-mail are an owner\'s, in People.';
+export const TOKEN_ONLY_SWITCHES_OFF = say({ id: "wp7flw0s", defaultMessage: "With the server's access token, an account can only be switched off ('{' \"disabled\": true '}'). Switching someone on, a role and an e-mail are an owner's, in People." });
 /** A custom role asked for by id isn't there: another owner deleted it, or it never was. */
-export const CUSTOM_ROLE_GONE = "That role isn't on this editor any more. Reload the list.";
+export const CUSTOM_ROLE_GONE = say({ id: "wpr0u4cp", defaultMessage: "That role isn't on this editor any more. Reload the list." });
 /** A custom role for someone who signs in through the identity provider would change the role it gives them. */
-export const PROVIDER_GIVES_ROLE = "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there.";
+export const PROVIDER_GIVES_ROLE = say({ id: "qkx9qefc", defaultMessage: "This person's role comes from where they sign in. Choose a custom role with the same access, or change their role there." });
 /** The server's access token asked to delete an account that is still switched on. */
-export const TOKEN_DELETES_ONLY_SWITCHED_OFF = "With the server's access token, only an account that is switched off can be deleted. Switch it off first.";
+export const TOKEN_DELETES_ONLY_SWITCHED_OFF = say({ id: "z7t5lo8o", defaultMessage: "With the server's access token, only an account that is switched off can be deleted. Switch it off first." });
 /** Taking the provider off an account (from a recovery session), or binding another subject in its place (`galley accounts link --replace`), when the list of removed ones is full: the subject it was linked to has nowhere to go. */
-export const REMOVED_LIST_FULL_FOR_TAKE_OFF = `This editor remembers at most ${TOMBSTONES_KEPT.toLocaleString("en")} removed accounts, and the list is full, so the subject this account was linked to can't be remembered as removed. Let some of the removed back first (People, under Removed, or \`galley accounts unremove\` on the server), then try again.`;
+// i18n: “This editor” is this app. “People” and “Removed” are the names of a screen and of a list on it; `galley accounts unremove` is a command, kept as it is.
+export const REMOVED_LIST_FULL_FOR_TAKE_OFF = say({ id: "vtkhgovt", defaultMessage: "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}}, and the list is full, so the subject this account was linked to can't be remembered as removed. Let some of the removed back first (People, under Removed, or `galley accounts unremove` on the server), then try again." }, { max: TOMBSTONES_KEPT });
 /** Deleting a linked account when the list of removed ones is full. */
 /** A removed account that signed in through a provider, as the list of removed accounts shows it. */
 export interface RemovedIdentity {
@@ -77,11 +79,12 @@ function removedIdentity(removed: StoredTombstone): RemovedIdentity {
   return { id: removed.id, issuer: removed.issuer, subject: removed.subject, removedAt: removed.removedAt, removedBy: removed.removedBy };
 }
 
-export const REMOVED_LIST_FULL = `This editor remembers at most ${TOMBSTONES_KEPT.toLocaleString("en")} removed accounts that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead.`;
+// i18n: “This editor” is this app.
+export const REMOVED_LIST_FULL = say({ id: "znz231tf", defaultMessage: "This editor remembers at most {max, plural, one {# removed account} other {# removed accounts}} that signed in through its identity provider, and the list is full, so this account can't be deleted now. Switch it off instead." }, { max: TOMBSTONES_KEPT });
 /** An account with no password (it signs in through a provider) asked to change it. */
-export const NO_PASSWORD_TO_CHANGE = "This account signs in without a password, so it has none to change.";
+export const NO_PASSWORD_TO_CHANGE = say({ id: "b0qjqw4k", defaultMessage: "This account signs in without a password, so it has none to change." });
 /** An account with no password asked to change its own e-mail, which needs the current password. */
-export const NO_PASSWORD_FOR_EMAIL = "This account signs in without a password, so its e-mail can't be changed in the editor.";
+export const NO_PASSWORD_FOR_EMAIL = say({ id: "lxrgal11", defaultMessage: "This account signs in without a password, so its e-mail can't be changed in the editor." });
 /** The longest e-mail address there can be (RFC 5321's path limit). */
 export const EMAIL_LIMIT = 254;
 
@@ -324,7 +327,7 @@ export interface PeopleOptions {
 }
 
 /** Said for anything passwords are needed for while they are off (GALLEY_OIDC_ONLY). */
-export const PASSWORDS_OFF = "Passwords are off on this editor: people sign in through its identity provider.";
+export const PASSWORDS_OFF = say({ id: "gd8h870e", defaultMessage: "Passwords are off on this editor: people sign in through its identity provider." });
 
 /** Which owner `serve --reset-password` is for: by e-mail, by account id, or by subject at the provider. */
 export interface RescueTarget {
@@ -334,7 +337,7 @@ export interface RescueTarget {
 }
 
 /** A password link for someone who signs in through the identity provider, while one is set up. */
-export const NO_PASSWORD_FOR_PROVIDER_ACCOUNT = "This person signs in through the identity provider: a password would give them a way in that the provider can't take away.";
+export const NO_PASSWORD_FOR_PROVIDER_ACCOUNT = say({ id: "jzbkqsl6", defaultMessage: "This person signs in through the identity provider: a password would give them a way in that the provider can't take away." });
 
 /** An account as the server's access token is shown it: no name, no e-mail. */
 function operatorAccount(stored: StoredAccount, issuer: string): OperatorAccount {
@@ -371,8 +374,8 @@ function publicInvitation(link: StoredLink, roles: readonly CustomRole[]): Invit
 export function normalizeEmail(raw: unknown): string {
   const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
 
-  if (!email) throw new GalleyError("invalid", "Add an e-mail address.");
-  if (email.length > EMAIL_LIMIT || !EMAIL.test(email)) throw new GalleyError("invalid", "That doesn't look like an e-mail address. Check it and try again.");
+  if (!email) throw new GalleyError("invalid", say({ id: "o5q88hou", defaultMessage: "Add an e-mail address." }));
+  if (email.length > EMAIL_LIMIT || !EMAIL.test(email)) throw new GalleyError("invalid", say({ id: "fjjtbza9", defaultMessage: "That doesn't look like an e-mail address. Check it and try again." }));
   return email;
 }
 
@@ -382,21 +385,21 @@ export function normalizeEmail(raw: unknown): string {
  * nothing in it that a reader can't see (names.ts).
  */
 export function cleanName(raw: unknown): string {
-  const tooLong = () => new GalleyError("invalid", `Keep the name under ${NAME_LIMIT} characters.`);
+  const tooLong = () => new GalleyError("invalid", say({ id: "qi2ex3yi", defaultMessage: "Keep the name under {nameLimit} characters." }, { nameLimit: NAME_LIMIT }));
 
   // Far past the limit already: refused before any of it is read through.
   if (typeof raw === "string" && raw.length > NAME_LIMIT * 16) throw tooLong();
   const name = typeof raw === "string" ? tidyName(raw) : "";
 
-  if (!name) throw new GalleyError("invalid", "Add a name. It's what this editor shows, and what your publishes carry.");
+  if (!name) throw new GalleyError("invalid", say({ id: "p45uhm2h", defaultMessage: "Add a name. It's what this editor shows, and what your publishes carry." }));
   if ([...name].length > NAME_LIMIT) throw tooLong();
-  if (/[<>]/.test(name)) throw new GalleyError("invalid", "A name can't contain < or >.");
+  if (/[<>]/.test(name)) throw new GalleyError("invalid", say({ id: "l91yzgl5", defaultMessage: "A name can't contain '<' or >." }));
   return name;
 }
 
 /** Said when a name would read as another person's here. */
 function nameTaken(name: string): GalleyError {
-  return new GalleyError("conflict", `Someone here is already called “${name}”. Add something that tells the two apart, such as a middle initial.`);
+  return new GalleyError("conflict", say({ id: "oyk72ods", defaultMessage: "Someone here is already called “{name}”. Add something that tells the two apart, such as a middle initial." }, { name }));
 }
 
 /** Whether someone else here has a name a reader would take for this one (names.ts `nameKey`). */
@@ -444,7 +447,7 @@ function linkFor(state: InstallStateFile, code: unknown, now: number): StoredLin
 }
 
 function notHere(): GalleyError {
-  return new GalleyError("not-found", "That person isn't on this editor any more. Reload the list.");
+  return new GalleyError("not-found", say({ id: "dfs0uovj", defaultMessage: "That person isn't on this editor any more. Reload the list." }));
 }
 
 function customRoleIn(state: InstallStateFile, id: string): CustomRole {
@@ -456,13 +459,13 @@ function customRoleIn(state: InstallStateFile, id: string): CustomRole {
 
 /** A custom role's name as kept: tidied as a person's is (names.ts), 1 to CUSTOM_ROLE_LIMITS.name characters. */
 function cleanRoleName(raw: unknown): string {
-  const tooLong = () => new GalleyError("invalid", `Keep the role's name to ${CUSTOM_ROLE_LIMITS.name} characters or fewer.`);
+  const tooLong = () => new GalleyError("invalid", say({ id: "ibiilzb4", defaultMessage: "Keep the role's name to {name} characters or fewer." }, { name: CUSTOM_ROLE_LIMITS.name }));
 
   if (typeof raw === "string" && raw.length > CUSTOM_ROLE_LIMITS.name * 16) throw tooLong();
-  if (typeof raw === "string" && UNSAFE_NAME.test(raw)) throw new GalleyError("invalid", "A role's name can't hold control characters, or ones that change the direction of the text.");
+  if (typeof raw === "string" && UNSAFE_NAME.test(raw)) throw new GalleyError("invalid", say({ id: "ltz8wkqg", defaultMessage: "A role's name can't hold control characters, or ones that change the direction of the text." }));
   const name = typeof raw === "string" ? tidyName(raw.normalize("NFC")) : "";
 
-  if (!name) throw new GalleyError("invalid", "Give the role a name.");
+  if (!name) throw new GalleyError("invalid", say({ id: "iexmj2x4", defaultMessage: "Give the role a name." }));
   if ([...name].length > CUSTOM_ROLE_LIMITS.name) throw tooLong();
   return name;
 }
@@ -472,18 +475,18 @@ function checkRoleNameFree(roles: readonly CustomRole[], name: string, exceptId:
   const key = lookalikeKey(name);
   const builtIn = ACCOUNT_ROLES.find((role) => lookalikeKey(ROLE_NAMES[role]) === key);
 
-  if (builtIn) throw new GalleyError("conflict", `${ROLE_NAMES[builtIn]} is a built-in role. Give the custom role another name.`);
+  if (builtIn) throw new GalleyError("conflict", say({ id: "ry70shy8", defaultMessage: "{value1} is a built-in role. Give the custom role another name." }, { value1: ROLE_NAMES[builtIn] }));
   const taken = roles.find((role) => role.id !== exceptId && lookalikeKey(role.name) === key);
 
-  if (taken) throw new GalleyError("conflict", `There's a role called “${taken.name}” here already. Give this one another name.`);
+  if (taken) throw new GalleyError("conflict", say({ id: "w35jr937", defaultMessage: "There's a role called “{name}” here already. Give this one another name." }, { name: taken.name }));
 }
 
 /** The screens a custom role shows, each once, by the app's screen ids (checked by shape: the app keeps the list). */
 function roleScreens(raw: readonly string[]): string[] {
-  if (!raw.every((id) => typeof id === "string" && SCREEN_ID.test(id))) throw new GalleyError("invalid", "Name each screen by its id, such as “media” or “forms”.");
+  if (!raw.every((id) => typeof id === "string" && SCREEN_ID.test(id))) throw new GalleyError("invalid", say({ id: "oedq55xh", defaultMessage: "Name each screen by its id, such as “media” or “forms”." }));
   const screens = [...new Set(raw)];
 
-  if (screens.length > CUSTOM_ROLE_LIMITS.screens) throw new GalleyError("invalid", `A role shows at most ${CUSTOM_ROLE_LIMITS.screens} screens.`);
+  if (screens.length > CUSTOM_ROLE_LIMITS.screens) throw new GalleyError("invalid", say({ id: "k7bkbcix", defaultMessage: "A role shows at most {screens} screens." }, { screens: CUSTOM_ROLE_LIMITS.screens }));
   return screens;
 }
 
@@ -538,10 +541,10 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       if (!target) throw notHere();
       if (byId !== null && !by) throw notHere();
       // The server's own link (`serve --reset-password`) is the one way in besides the provider, and is marked so; nobody else's.
-      if (!server && options.passwordsOff) throw new GalleyError("forbidden", `${PASSWORDS_OFF} A new-password link can't be made.`);
+      if (!server && options.passwordsOff) throw new GalleyError("forbidden", say({ id: "s571s0ry", defaultMessage: "{passwordsOff} A new-password link can't be made." }, { passwordsOff: PASSWORDS_OFF }));
       if (!server && target.identity && options.providerConfigured) throw new GalleyError("conflict", NO_PASSWORD_FOR_PROVIDER_ACCOUNT);
       if (target.disabled) {
-        if (byId !== null) throw new GalleyError("conflict", "This account is switched off, so it can't sign in. Switch it on first.");
+        if (byId !== null) throw new GalleyError("conflict", say({ id: "dpb73cor", defaultMessage: "This account is switched off, so it can't sign in. Switch it on first." }));
         target.disabled = false;
       }
       result = { account: publicAccount(target), link: passwordLinkFor(draft, target, by ?? null, server) };
@@ -800,29 +803,43 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     },
 
     async linkIdentity(accountId, identity, linkOptions = {}) {
-      if (!validSubjectText(identity.subject)) throw new GalleyError("invalid", "A subject is 1 to 255 printable characters, as the provider sends it in `sub`.");
+      if (!validSubjectText(identity.subject)) throw new GalleyError("invalid", say({ id: "q2jor6js", defaultMessage: "A subject is 1 to 255 printable characters, as the provider sends it in `sub`." }));
       let result: { account: Account; replaced: { issuer: string; subject: string; removed: boolean } | null; keptOwner: boolean } | null = null;
 
       await store.update((draft) => {
         const target = accountOf(draft, accountId);
         const same = (one: { issuer: string; subject: string } | undefined) => one?.issuer === identity.issuer && one.subject === identity.subject;
 
-        if (!target) throw new GalleyError("not-found", "No account here has that id. `galley accounts list` shows them.");
+        // English: an id is typed only at `galley accounts link`; the app links the signed-in person's own account.
+        if (!target) throw new GalleyError("not-found", english("No account here has that id. `galley accounts list` shows them."));
         // Kept by issuer, byte for byte, as a start checks: under another one, the removed under the first would be free.
         const otherOne = otherIssuer(draft, identity.issuer);
 
+        // English: a server started with another issuer refuses to start (install.ts), so only `galley accounts link` reaches this.
         if (otherOne !== undefined) {
           throw new GalleyError(
             "conflict",
-            `GALLEY_OIDC_ISSUER is “${identity.issuer}”, but this install has accounts, or removed accounts, from another identity provider: “${otherOne}”. Accounts are kept by issuer, byte for byte, so nothing was linked. Set GALLEY_OIDC_ISSUER to exactly “${otherOne}”, as the server is started with, or move them to the new issuer first, with the server stopped: \`${PRODUCT.slug} accounts rekey --from ${otherOne} --to ${identity.issuer}\`.`
+            english(`GALLEY_OIDC_ISSUER is “${identity.issuer}”, but this install has accounts, or removed accounts, from another identity provider: “${otherOne}”. Accounts are kept by issuer, byte for byte, so nothing was linked. Set GALLEY_OIDC_ISSUER to exactly “${otherOne}”, as the server is started with, or move them to the new issuer first, with the server stopped: \`${PRODUCT.slug} accounts rekey --from ${otherOne} --to ${identity.issuer}\`.`)
           );
         }
         const other = draft.accounts.find((account) => account !== target && same(account.identity));
 
-        if (other) throw new GalleyError("conflict", `That subject already has its own account here (${other.id}${other.name ? `, ${other.name}` : ""}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (\`${PRODUCT.slug} accounts unremove <subject>\`).`);
-        if (draft.tombstones.some((removed) => same(removed))) throw new GalleyError("conflict", `That subject is on this editor's list of removed accounts, so it can't be linked. Take it off the list first, on the server with the server stopped: \`${PRODUCT.slug} accounts unremove <subject>\`.`);
+        // Refused here for the app's own link (server oidc/routes.ts) as much as for `galley accounts link`: said, not English.
+        if (other) {
+          const command = `${PRODUCT.slug} accounts unremove <subject>`;
+
+          // i18n: “Subject” is the identity provider's id for a person. {id} is an account's id, {name} the person's name; {command} a command typed on the server.
+          if (other.name) throw new GalleyError("conflict", say({ id: "nzit02v5", defaultMessage: "That subject already has its own account here ({id}, {name}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`)." }, { id: other.id, name: other.name, command }));
+          // i18n: “Subject” is the identity provider's id for a person. {id} is an account's id; {command} a command typed on the server.
+          throw new GalleyError("conflict", say({ id: "imoipmgd", defaultMessage: "That subject already has its own account here ({id}). Two accounts are never merged: delete that one first, then take its subject off the list of removed accounts (`{command}`)." }, { id: other.id, command }));
+        }
+        if (draft.tombstones.some((removed) => same(removed))) {
+          // i18n: “Subject” is the identity provider's id for a person; “this editor” is this app. {command} is a command typed on the server.
+          throw new GalleyError("conflict", say({ id: "wavst1k2", defaultMessage: "That subject is on this editor's list of removed accounts, so it can't be linked. Take it off the list first, on the server with the server stopped: `{command}`." }, { command: `${PRODUCT.slug} accounts unremove <subject>` }));
+        }
+        // Only `galley accounts link` reaches this: the app refuses to start a link for an account that has one (server oidc/routes.ts).
         if (target.identity && !linkOptions.replace) {
-          throw new GalleyError("conflict", `That account signs in through the provider already (subject ${target.identity.subject}). To bind another subject in its place, add --replace.`);
+          throw new GalleyError("conflict", english(`That account signs in through the provider already (subject ${target.identity.subject}). To bind another subject in its place, add --replace.`));
         }
         const replaced = target.identity && !same(target.identity) ? { ...target.identity } : null;
         // The subject put right is remembered as removed, as when a recovery session takes the provider off: it can't sign in
@@ -836,7 +853,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         const logoutAt = draft.providerLogouts.filter((one) => same(one)).reduce<number | undefined>((latest, one) => Math.max(latest ?? 0, one.at), target.providerLogoutAt);
 
         if (linkOptions.issuedAt !== undefined && logoutAt !== undefined && linkOptions.issuedAt <= logoutAt) {
-          throw new GalleyError("conflict", "The identity provider signed that person out after the sign-in this link came from, so nothing was connected. Start again.");
+          throw new GalleyError("conflict", say({ id: "jyhovpdu", defaultMessage: "The identity provider signed that person out after the sign-in this link came from, so nothing was connected. Start again." }));
         }
         if (logoutAt !== undefined) target.providerLogoutAt = logoutAt;
         // The provider's role, as at a sign-in: but never leaving no owner who can sign in.
@@ -871,7 +888,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     },
 
     async removeIdentity(accountId, newPassword) {
-      if (options.passwordsOff) throw new GalleyError("forbidden", `${PASSWORDS_OFF} Signing in through it is the one way in here.`);
+      if (options.passwordsOff) throw new GalleyError("forbidden", say({ id: "tlpkps2q", defaultMessage: "{passwordsOff} Signing in through it is the one way in here." }, { passwordsOff: PASSWORDS_OFF }));
       const problem = passwordProblem(newPassword);
 
       if (problem) throw new GalleyError("invalid", problem);
@@ -882,7 +899,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         const target = accountOf(draft, accountId);
 
         if (!target) throw notHere();
-        if (!target.identity) throw new GalleyError("conflict", "This account doesn't sign in through the identity provider.");
+        if (!target.identity) throw new GalleyError("conflict", say({ id: "wohjjrtj", defaultMessage: "This account doesn't sign in through the identity provider." }));
         const removed = { ...target.identity };
 
         // The subject it was wrongly linked to is remembered as removed: it can't come back as an account of its own until an owner lets it.
@@ -926,13 +943,13 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       let moved = { accounts: 0, removed: 0 };
 
       await store.update((draft) => {
-        if (from === to) throw new GalleyError("invalid", "--from and --to are the same issuer: nothing to move.");
+        if (from === to) throw new GalleyError("invalid", english("--from and --to are the same issuer: nothing to move."));
         const under = (issuer: string) => new Set([...draft.accounts.flatMap((account) => (account.identity?.issuer === issuer ? [account.identity.subject] : [])), ...draft.tombstones.flatMap((removed) => (removed.issuer === issuer ? [removed.subject] : []))]);
         const there = under(to);
         const clashes = [...under(from)].filter((subject) => there.has(subject));
 
         if (clashes.length > 0) {
-          throw new GalleyError("conflict", `${clashes.length === 1 ? "One subject is" : `${clashes.length} subjects are`} already under ${to} as well as under ${from}, so nothing was moved: two accounts are never merged. Delete whichever account shouldn't stay, or take a removed one off the list (\`${PRODUCT.slug} accounts unremove <subject>\`, under its issuer), then run this again.`);
+          throw new GalleyError("conflict", english(`${clashes.length === 1 ? "One subject is" : `${clashes.length} subjects are`} already under ${to} as well as under ${from}, so nothing was moved: two accounts are never merged. Delete whichever account shouldn't stay, or take a removed one off the list (\`${PRODUCT.slug} accounts unremove <subject>\`, under its issuer), then run this again.`));
         }
         for (const account of draft.accounts) {
           if (account.identity?.issuer !== from) continue;
@@ -959,7 +976,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       await store.update((draft) => {
         const at = draft.tombstones.findIndex((removed) => removed.id === id);
 
-        if (at < 0) throw new GalleyError("not-found", `No removed account has that id. \`${PRODUCT.slug} accounts removed\` lists them.`);
+        // i18n: {command} is a command typed on the server.
+        if (at < 0) throw new GalleyError("not-found", say({ id: "a5pw7vm0", defaultMessage: "No removed account has that id. `{command}` lists them." }, { command: `${PRODUCT.slug} accounts removed` }));
         found = removedIdentity(draft.tombstones.splice(at, 1)[0]!);
       });
       return found!;
@@ -1018,8 +1036,8 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
       let created: StoredAccount | null = null;
 
       await store.update((draft) => {
-        if (hasOwner(draft)) throw new GalleyError("conflict", "This editor has an owner already. Sign in instead.");
-        if (email && draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here.");
+        if (hasOwner(draft)) throw new GalleyError("conflict", say({ id: "f86od5t2", defaultMessage: "This editor has an owner already. Sign in instead." }));
+        if (email && draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
         if (name && sharesName(draft, name, null)) throw nameTaken(name);
         const at = iso(now());
 
@@ -1056,10 +1074,10 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     },
 
     async invite(byId, input) {
-      if (options.passwordsOff) throw new GalleyError("forbidden", `${PASSWORDS_OFF} Nobody is invited with a link: whoever may sign in there comes in.`);
+      if (options.passwordsOff) throw new GalleyError("forbidden", say({ id: "cie0rwl5", defaultMessage: "{passwordsOff} Nobody is invited with a link: whoever may sign in there comes in." }, { passwordsOff: PASSWORDS_OFF }));
       const email = normalizeEmail(input.email);
 
-      if ("role" in input && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
+      if ("role" in input && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", say({ id: "h6r50je4", defaultMessage: "Choose a role: Owner, Editor or Contributor." }));
       let result: { invitation: Invitation; link: MadeLink } | null = null;
 
       await store.update((draft) => {
@@ -1068,10 +1086,10 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (!by) throw notHere();
         // The invitation says who sent it.
-        if (!by.name || !by.email) throw new GalleyError("conflict", "Add your name and e-mail to your account first: an invitation says who sent it.");
-        if (draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here.");
+        if (!by.name || !by.email) throw new GalleyError("conflict", say({ id: "dcv6nk6a", defaultMessage: "Add your name and e-mail to your account first: an invitation says who sent it." }));
+        if (draft.accounts.some((account) => account.email === email)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
         if (draft.links.some((link) => link.kind === "invitation" && link.email === email)) {
-          throw new GalleyError("conflict", "That e-mail has an open invitation already. Take it back first to make a new one.");
+          throw new GalleyError("conflict", say({ id: "mzw2cnal", defaultMessage: "That e-mail has an open invitation already. Take it back first to make a new one." }));
         }
         let given: Pick<StoredLink, "role" | "customRoleId">;
 
@@ -1096,7 +1114,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         prune(draft);
         const link = ID.test(invitationId) ? draft.links.find((candidate) => candidate.kind === "invitation" && candidate.id === invitationId) : undefined;
 
-        if (!link) throw new GalleyError("not-found", "That invitation isn't open any more: it was used, taken back or it ran out.");
+        if (!link) throw new GalleyError("not-found", say({ id: "m22vt1pk", defaultMessage: "That invitation isn't open any more: it was used, taken back or it ran out." }));
         draft.links = draft.links.filter((candidate) => candidate !== link);
         removed = publicInvitation(link, draft.customRoles);
       });
@@ -1112,7 +1130,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     },
 
     async change(byId, accountId, input) {
-      if (input.role !== undefined && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", "Choose a role: Owner, Editor or Contributor.");
+      if (input.role !== undefined && !ACCOUNT_ROLES.includes(input.role)) throw new GalleyError("invalid", say({ id: "h6r50je4", defaultMessage: "Choose a role: Owner, Editor or Contributor." }));
       const email = input.email === undefined ? undefined : normalizeEmail(input.email);
       let before: Account | null = null;
       let after: Account | null = null;
@@ -1128,7 +1146,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         before = heldAccount(target, draft.customRoles);
         const custom = typeof input.customRoleId === "string" ? customRoleIn(draft, input.customRoleId) : null;
 
-        if (custom && input.role !== undefined && input.role !== custom.base) throw new GalleyError("invalid", "Give a role or a custom role, not both. A custom role gives the role it is based on.");
+        if (custom && input.role !== undefined && input.role !== custom.base) throw new GalleyError("invalid", say({ id: "nls7v4ld", defaultMessage: "Give a role or a custom role, not both. A custom role gives the role it is based on." }));
         // The provider says what their role is at every sign-in: a custom role may narrow what they see, never change it.
         if (custom && custom.base !== target.role && target.identity && options.providerConfigured) throw new GalleyError("conflict", PROVIDER_GIVES_ROLE);
         const role = custom?.base ?? input.role ?? target.role;
@@ -1140,7 +1158,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
           throw new GalleyError("conflict", LAST_OWNER);
         }
         if (email !== undefined && email !== target.email) {
-          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here.");
+          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
           // A link made for the old e-mail would still reach whoever reads that inbox.
           dropPasswordLinks(draft, target.id);
           target.email = email;
@@ -1266,7 +1284,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         const at = iso(now());
 
         if (link.kind === "invitation") {
-          if (draft.accounts.some((account) => account.email === link.email)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here. Sign in instead.");
+          if (draft.accounts.some((account) => account.email === link.email)) throw new GalleyError("conflict", say({ id: "fi1kgbyj", defaultMessage: "Someone with that e-mail already has an account here. Sign in instead." }));
           // Only while it holds: a pair left behind some other way (an older version, a hand edit) gives the role alone.
           const custom = customRoleOf(link, draft.customRoles);
           const created: StoredAccount = {
@@ -1343,7 +1361,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
         if ((current.email !== "" || !signsInWithPassword(current)) && current.role !== "owner") throw new GalleyError("forbidden", OWN_EMAIL_REFUSAL);
         // The e-mail is where a new-password link goes: a browser left signed in mustn't be enough to change it. An account with no password has none to type.
         if (current.passwordHash === null) throw new GalleyError("invalid", NO_PASSWORD_FOR_EMAIL);
-        if (typeof input.password !== "string" || input.password.length === 0) throw new GalleyError("invalid", "Type your current password to change your e-mail.");
+        if (typeof input.password !== "string" || input.password.length === 0) throw new GalleyError("invalid", say({ id: "n1nnvh9g", defaultMessage: "Type your current password to change your e-mail." }));
         if (!(await verifyPassword(input.password, current.passwordHash))) throw new GalleyError("invalid", WRONG_CURRENT_PASSWORD);
       }
       let updated: Account | null = null;
@@ -1354,7 +1372,7 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
         if (!target) throw notHere();
         if (email !== undefined && email !== target.email) {
-          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", "Someone with that e-mail already has an account here.");
+          if (draft.accounts.some((account) => account.email === email && account.id !== target.id)) throw new GalleyError("conflict", say({ id: "dpzh10vk", defaultMessage: "Someone with that e-mail already has an account here." }));
           target.email = email;
         }
         if (name !== undefined) {
@@ -1400,12 +1418,12 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
     async createRole(input) {
       const name = cleanRoleName(input.name);
 
-      if (!(CUSTOM_ROLE_BASES as readonly string[]).includes(input.base)) throw new GalleyError("invalid", "Base a custom role on Editor or Contributor.");
+      if (!(CUSTOM_ROLE_BASES as readonly string[]).includes(input.base)) throw new GalleyError("invalid", say({ id: "urnbrftc", defaultMessage: "Base a custom role on Editor or Contributor." }));
       const role: CustomRole = { id: newId(), name, base: input.base, screens: roleScreens(input.screens) };
 
       await store.update((draft) => {
         checkRoleNameFree(draft.customRoles, name, null);
-        if (draft.customRoles.length >= CUSTOM_ROLE_LIMITS.roles) throw new GalleyError("conflict", `This editor has ${CUSTOM_ROLE_LIMITS.roles} custom roles, as many as it keeps. Delete one first.`);
+        if (draft.customRoles.length >= CUSTOM_ROLE_LIMITS.roles) throw new GalleyError("conflict", say({ id: "wwtl6576", defaultMessage: "This editor has {roles} custom roles, as many as it keeps. Delete one first." }, { roles: CUSTOM_ROLE_LIMITS.roles }));
         draft.customRoles.push(structuredClone(role));
       });
       return role;
@@ -1461,19 +1479,19 @@ export function createPeople(store: InstallStore, options: PeopleOptions = {}): 
 
       if (email !== undefined) {
         target = owners.find((owner) => owner.email === email);
-        if (!target) throw new GalleyError("invalid", "No owner of this editor signs in with that e-mail. Check it, or leave --email out when there is only one owner.");
+        if (!target) throw new GalleyError("invalid", english("No owner of this editor signs in with that e-mail. Check it, or leave --email out when there is only one owner."));
       } else if (accountId !== undefined) {
         target = owners.find((owner) => owner.id === accountId);
-        if (!target) throw new GalleyError("invalid", "No owner of this editor has that account id. Check it, or leave --account out when there is only one owner.");
+        if (!target) throw new GalleyError("invalid", english("No owner of this editor has that account id. Check it, or leave --account out when there is only one owner."));
       } else if (subject !== undefined) {
         target = owners.find((owner) => owner.identity?.subject === subject);
-        if (!target) throw new GalleyError("invalid", "No owner of this editor signs in through the identity provider with that subject. Check it, or leave --subject out when there is only one owner.");
+        if (!target) throw new GalleyError("invalid", english("No owner of this editor signs in through the identity provider with that subject. Check it, or leave --subject out when there is only one owner."));
       } else if (owners.length === 1) target = owners[0];
       else {
         // Printed on the server's console, which only someone with a shell there sees: enough to choose by.
         const listed = owners.map((owner) => `  ${owner.id}  ${owner.identity ? `subject ${owner.identity.subject}` : owner.email || "no e-mail"}  ${owner.name || "no name yet"}`).join("\n");
 
-        throw new GalleyError("invalid", `This editor has ${owners.length} owners. Say which one to let back in, with --email <their e-mail>, --account <id> or --subject <subject>:\n${listed}`);
+        throw new GalleyError("invalid", english(`This editor has ${owners.length} owners. Say which one to let back in, with --email <their e-mail>, --account <id> or --subject <subject>:\n${listed}`));
       }
       return makePasswordLink(null, target!.id, true);
     },

@@ -12,6 +12,7 @@ import { GalleyError } from "../../src/errors";
 import { ACCOUNTS_KEPT, createPeople, NO_PASSWORD_FOR_PROVIDER_ACCOUNT, REMOVED_LIST_FULL_FOR_TAKE_OFF, type ProviderSignIn } from "../../src/install/people";
 import { openInstallState, TOMBSTONES_KEPT } from "../../src/install/state";
 import { tempDir } from "./helpers";
+import { englishOf } from "../../src/messages/said";
 
 const ISSUER = "https://id.example.com";
 const at = Date.UTC(2026, 10, 25, 12);
@@ -107,7 +108,7 @@ describe("a password for someone who signs in through the provider", () => {
       const error = await work.then(() => null, (caught: unknown) => caught);
 
       expect(error).toBeInstanceOf(GalleyError);
-      expect((error as GalleyError).message).toBe(NO_PASSWORD_FOR_PROVIDER_ACCOUNT);
+      expect((error as GalleyError).message).toBe(englishOf(NO_PASSWORD_FOR_PROVIDER_ACCOUNT));
     };
 
     expect(await people.forgot("pat@example.com")).toBeNull();
@@ -154,8 +155,8 @@ describe("taking the provider off from a recovery session, with the list of remo
     await store.update((draft) => {
       draft.tombstones = Array.from({ length: TOMBSTONES_KEPT }, (_, i) => ({ id: `t${i}`, issuer: ISSUER, subject: `gone-${i}`, removedAt: "2026-11-01T10:00:00.000Z", removedBy: null }));
     });
-    await expect(people.removeIdentity(id, "a brand new long password")).rejects.toThrow(REMOVED_LIST_FULL_FOR_TAKE_OFF);
-    expect(REMOVED_LIST_FULL_FOR_TAKE_OFF).toMatch(/Let some of the removed back first \(People, under Removed, or `galley accounts unremove` on the server\)/);
+    await expect(people.removeIdentity(id, "a brand new long password")).rejects.toThrow(englishOf(REMOVED_LIST_FULL_FOR_TAKE_OFF));
+    expect(englishOf(REMOVED_LIST_FULL_FOR_TAKE_OFF)).toMatch(/Let some of the removed back first \(People, under Removed, or `galley accounts unremove` on the server\)/);
     expect(store.read().accounts.find((account) => account.id === id)).toMatchObject({ identity: { subject: "sub-1" }, passwordHash: null });
   });
 });
@@ -193,7 +194,7 @@ describe("a wrong link put right on the server (linkIdentity with replace)", () 
     });
     const before = store.read();
 
-    await expect(people.linkIdentity(sam.id, { issuer: ISSUER, subject: "right-subject" }, { replace: true })).rejects.toThrow(REMOVED_LIST_FULL_FOR_TAKE_OFF);
+    await expect(people.linkIdentity(sam.id, { issuer: ISSUER, subject: "right-subject" }, { replace: true })).rejects.toThrow(englishOf(REMOVED_LIST_FULL_FOR_TAKE_OFF));
     expect(store.read()).toEqual(before);
   });
 

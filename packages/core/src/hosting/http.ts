@@ -7,6 +7,7 @@
  */
 import { HostingError } from "./errors";
 import type { EditorHostContext } from "./types";
+import { say } from "../messages/said";
 
 export const REQUEST_TIMEOUT_MS = 60_000;
 const RETRIES = 3;
@@ -72,18 +73,18 @@ export async function apiRequest<T = unknown>(ctx: EditorHostContext, api: strin
         signal,
       });
     } catch (error) {
-      if (ctx.signal?.aborted) throw new HostingError("host", "It was stopped before it finished.");
+      if (ctx.signal?.aborted) throw new HostingError("host", say({ id: "ukxzmfkc", defaultMessage: "It was stopped before it finished." }));
       if (attempt < RETRIES && retry) {
         await wait(500 * 2 ** attempt, ctx.signal);
         continue;
       }
       const where = new URL(url);
+      const detail = `${method} ${where.host}${where.pathname}: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`;
 
-      throw new HostingError(
-        "offline",
-        timeout.aborted ? `${hostName} took too long to answer. Check your internet connection and try again.` : `This computer can't reach ${hostName}. Check your internet connection and try again.`,
-        `${method} ${where.host}${where.pathname}: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`
-      );
+      // i18n: {host} is the hosting company's name, such as Fly.io or Google Cloud.
+      if (timeout.aborted) throw new HostingError("offline", say({ id: "u1j2ytb6", defaultMessage: "{host} took too long to answer. Check your internet connection and try again." }, { host: hostName }), detail);
+      // i18n: {host} is the hosting company's name, such as Fly.io or Google Cloud.
+      throw new HostingError("offline", say({ id: "hydsgugc", defaultMessage: "This computer can't reach {host}. Check your internet connection and try again." }, { host: hostName }), detail);
     }
     const text = (await response.text().catch(() => "")).slice(0, 64 * 1024);
     let body: T | null = null;

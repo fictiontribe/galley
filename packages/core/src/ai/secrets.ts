@@ -11,6 +11,7 @@ import { GalleyError } from "../errors";
 import type { SecretName, SecretStatus } from "../types";
 import { rememberSecret } from "./errors";
 import { normalizeServiceAccountKey, serviceAccountKeyHint } from "../hosting/gcp-api";
+import { say, type Said } from "../messages/said";
 
 /**
  * Names are the app's own keys (SecretName) or a plugin's secrets
@@ -36,30 +37,42 @@ export const SECRET_ENV: Record<SecretName, string[]> = {
   search_data: ["GALLEY_SEARCH_DATA_KEY", "SEARCH_DATA_API_KEY"],
 };
 
-const LABELS: Record<SecretName, string> = {
-  anthropic: "an Anthropic API key",
-  openai: "an OpenAI API key",
-  google: "a Google AI API key",
-  cloudflare: "a Cloudflare access key (API token)",
-  vercel: "a Vercel access key (access token)",
-  fly: "a Fly.io access key (organization token)",
-  gcp: "a key file from Google Cloud (a service account's JSON key)",
-  search_data: "a live search data API key",
-};
-
-/** Rough shapes — enough to catch a pasted sentence or the wrong service's key. */
-const SHAPES: Record<SecretName, { test: RegExp; hint: string }> = {
-  anthropic: { test: /^sk-ant-[A-Za-z0-9_-]{16,}$/, hint: "They start with “sk-ant-”." },
-  openai: { test: /^sk-[A-Za-z0-9_-]{16,}$/, hint: "They start with “sk-”." },
-  google: { test: /^[A-Za-z0-9_-]{20,}$/, hint: "They are a single word of letters and numbers, usually starting with “AIza”." },
-  cloudflare: { test: /^[A-Za-z0-9_-]{30,}$/, hint: "Copy it from the page Cloudflare shows right after you create it: one long word of letters and numbers." },
-  vercel: { test: /^[A-Za-z0-9_-]{20,}$/, hint: "Copy it from the page Vercel shows right after you create it: one long word of letters and numbers." },
+/** Rough shapes — enough to catch a pasted sentence or the wrong service's key — and how to tell the right one. */
+const SHAPES: Record<SecretName, { test: RegExp; hint: Said }> = {
+  anthropic: {
+    test: /^sk-ant-[A-Za-z0-9_-]{16,}$/,
+    // i18n: “They” are Anthropic's API keys.
+    hint: say({ id: "arxjwmpq", defaultMessage: "They start with “sk-ant-”." }),
+  },
+  openai: {
+    test: /^sk-[A-Za-z0-9_-]{16,}$/,
+    // i18n: “They” are OpenAI's API keys.
+    hint: say({ id: "kw9khv40", defaultMessage: "They start with “sk-”." }),
+  },
+  google: {
+    test: /^[A-Za-z0-9_-]{20,}$/,
+    // i18n: “They” are Google AI's API keys.
+    hint: say({ id: "hj3fexcn", defaultMessage: "They are a single word of letters and numbers, usually starting with “AIza”." }),
+  },
+  cloudflare: {
+    test: /^[A-Za-z0-9_-]{30,}$/,
+    // i18n: “It” is a Cloudflare access key.
+    hint: say({ id: "g2w5ezw8", defaultMessage: "Copy it from the page Cloudflare shows right after you create it: one long word of letters and numbers." }),
+  },
+  vercel: {
+    test: /^[A-Za-z0-9_-]{20,}$/,
+    // i18n: “It” is a Vercel access key.
+    hint: say({ id: "m0u5dk2r", defaultMessage: "Copy it from the page Vercel shows right after you create it: one long word of letters and numbers." }),
+  },
   // Fly.io shows its keys as "FlyV1 fm2_…" (one or more parts joined by commas); the whole string, prefix included, is the key.
-  fly: { test: /^(?:FlyV1 )?[A-Za-z0-9_]+_[A-Za-z0-9_+/=,.-]{20,}$/, hint: "Copy the whole key Fly.io shows, including “FlyV1” at the start." },
+  fly: { test: /^(?:FlyV1 )?[A-Za-z0-9_]+_[A-Za-z0-9_+/=,.-]{20,}$/, hint: say({ id: "mrbh9nt2", defaultMessage: "Copy the whole key Fly.io shows, including “FlyV1” at the start." }) },
   // Checked by parsing it (normalizeSecret), not by this pattern.
-  gcp: { test: /^\{[\s\S]*\}$/, hint: "Paste the whole JSON file Google Cloud downloads for a service account's key: it starts with “{” and says \"type\": \"service_account\"." },
+  gcp: {
+    test: /^\{[\s\S]*\}$/,
+    hint: say({ id: "r77heeko", defaultMessage: "Paste the whole JSON file Google Cloud downloads for a service account's key: it starts with “'{'” and says \"type\": \"service_account\"." }),
+  },
   // Accepts login:password or a base64 / bearer token (optional leading "Basic " stripped on normalize).
-  search_data: { test: /^[A-Za-z0-9._@:+/=-]{8,512}$/, hint: "Paste your login:password or base64 API credentials." },
+  search_data: { test: /^[A-Za-z0-9._@:+/=-]{8,512}$/, hint: say({ id: "oyjjtsez", defaultMessage: "Paste your login:password or base64 API credentials." }) },
 };
 
 export function envSecret(env: NodeJS.ProcessEnv, name: SecretName): string | null {
@@ -71,16 +84,23 @@ export function envSecret(env: NodeJS.ProcessEnv, name: SecretName): string | nu
   return null;
 }
 
+/** A pasted key of the wrong shape, and how to tell the right one. */
+function notLike(name: SecretName): Said {
+  // i18n: Which key is chosen by {secret}; each choice is a noun phrase with its article. {hint} is a sentence of its own.
+  return say({ id: "fq5sp9lj", defaultMessage: "That doesn't look like {secret, select, anthropic {an Anthropic API key} openai {an OpenAI API key} google {a Google AI API key} cloudflare {a Cloudflare access key (API token)} vercel {a Vercel access key (access token)} fly {a Fly.io access key (organization token)} gcp {a key file from Google Cloud (a service account's JSON key)} search_data {a live search data API key} other {the key}}. {hint}" }, { secret: name, hint: SHAPES[name].hint });
+}
+
 /** Trims a pasted key and rejects obviously wrong shapes. Never echoes the value. */
 export function normalizeSecret(name: SecretName, value: string): string {
   const trimmed = value.trim().replace(/^["']|["']$/g, "");
 
-  if (trimmed === "") throw new GalleyError("invalid", `Paste ${LABELS[name]} to save it.`);
+  // i18n: Which key is chosen by {secret}; each choice is a noun phrase with its article.
+  if (trimmed === "") throw new GalleyError("invalid", say({ id: "gnw9cba6", defaultMessage: "Paste {secret, select, anthropic {an Anthropic API key} openai {an OpenAI API key} google {a Google AI API key} cloudflare {a Cloudflare access key (API token)} vercel {a Vercel access key (access token)} fly {a Fly.io access key (organization token)} gcp {a key file from Google Cloud (a service account's JSON key)} search_data {a live search data API key} other {the key}} to save it." }, { secret: name }));
   // A JSON document, not one word: stored compact, whatever line breaks it lost or kept on the way.
   if (name === "gcp") {
     const key = normalizeServiceAccountKey(value);
 
-    if (!key) throw new GalleyError("invalid", `That doesn't look like ${LABELS[name]}. ${SHAPES[name].hint}`);
+    if (!key) throw new GalleyError("invalid", notLike(name));
     return key;
   }
   // Fly.io's keys are the one shape with a space in them ("FlyV1 fm2_…"), and they are long.
@@ -93,10 +113,10 @@ export function normalizeSecret(name: SecretName, value: string): string {
   const body = name === "fly" ? key.replace(/^FlyV1 /, "") : key;
 
   if (/\s/.test(body) || key.length > (name === "fly" ? 8192 : 512) || !SHAPES[name].test.test(key)) {
-    throw new GalleyError("invalid", `That doesn't look like ${LABELS[name]}. ${SHAPES[name].hint}`);
+    throw new GalleyError("invalid", notLike(name));
   }
   if (name === "openai" && key.startsWith("sk-ant-")) {
-    throw new GalleyError("invalid", "That's an Anthropic key. Paste it under the assistant's key instead.");
+    throw new GalleyError("invalid", say({ id: "l7mbkyri", defaultMessage: "That's an Anthropic key. Paste it under the assistant's key instead." }));
   }
   return key;
 }

@@ -2,6 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { AuthError, RateLimitError } from "../src/errors";
+import { english } from "@galley/core/messages";
 import { GalleyError } from "@galley/core";
 import type { SiteService } from "@galley/core/types";
 import { loadBrand } from "../src/brand";
@@ -30,7 +32,7 @@ describe("error mapping", () => {
     ["ai", 502],
     ["busy", 409],
   ] as const)("GalleyError %s → %i with its message", async (code, status) => {
-    const response = await testApp({ site: failing(new GalleyError(code, "Plain words here.", "git said no")) }).call("GET", `/api/sites/${SITE_ID}/changes`);
+    const response = await testApp({ site: failing(new GalleyError(code, english("Plain words here."), "git said no")) }).call("GET", `/api/sites/${SITE_ID}/changes`);
     const body = await json(response);
 
     expect(response.status).toBe(status);
@@ -38,7 +40,7 @@ describe("error mapping", () => {
   });
 
   it("drops a detail that carries a stack trace", async () => {
-    const error = new GalleyError("git", "Couldn't publish.", "Error: x\n    at run (/Users/someone/site/file.ts:1:1)");
+    const error = new GalleyError("git", english("Couldn't publish."), "Error: x\n    at run (/Users/someone/site/file.ts:1:1)");
     const body = await json(await testApp({ site: failing(error) }).call("GET", `/api/sites/${SITE_ID}/changes`));
 
     expect(body.error).toEqual({ code: "git", message: "Couldn't publish." });
@@ -58,7 +60,7 @@ describe("error mapping", () => {
   });
 
   it("a failure of the server's own is logged once, with its cause, and the cause never reaches the browser", async () => {
-    const app = testApp({ site: failing(new GalleyError("internal", "The editor couldn't save its own state: the disk reported an error. Nothing was changed. Try again.", "EIO")) });
+    const app = testApp({ site: failing(new GalleyError("internal", english("The editor couldn't save its own state: the disk reported an error. Nothing was changed. Try again."), "EIO")) });
     const response = await app.call("GET", `/api/sites/${SITE_ID}/changes`);
     const text = await response.text();
 
@@ -78,7 +80,7 @@ describe("error mapping", () => {
   });
 
   it("an internal GalleyError hides its detail", async () => {
-    const body = await json(await testApp({ site: failing(new GalleyError("internal", "Couldn't read the site.", "stack here")) }).call("GET", `/api/sites/${SITE_ID}/changes`));
+    const body = await json(await testApp({ site: failing(new GalleyError("internal", english("Couldn't read the site."), "stack here")) }).call("GET", `/api/sites/${SITE_ID}/changes`));
 
     expect(body.error).toEqual({ code: "internal", message: "Couldn't read the site." });
   });
@@ -130,5 +132,14 @@ describe("brand", () => {
     const meta = await json(await testApp({}, { brand: { productName: "Inkwell", byline: "", accent: "#123456" } }).raw("GET", "/api/meta"));
 
     expect(meta.brand).toEqual({ productName: "Inkwell", byline: "", accent: "#123456" });
+  });
+});
+
+describe("refusals handed text", () => {
+  it("say it as written, the way GalleyError does, rather than failing to read it", () => {
+    for (const error of [new AuthError("Sign in again." as never), new RateLimitError("Wait a minute." as never)]) {
+      expect(error.said).toEqual({ kind: "english", text: error.message });
+    }
+    expect(new AuthError("Sign in again." as never).message).toBe("Sign in again.");
   });
 });

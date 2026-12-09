@@ -31,7 +31,7 @@ interface Messages {
   findDescriptors: (sourceText: string, fileName: string) => { descriptors: Descriptor[]; errors: string[] };
   insertIds: (sourceText: string, descriptors: Descriptor[], newId: () => string) => string;
   moveDescriptions: (sourceText: string, descriptors: Descriptor[]) => string;
-  registryText: (english: English) => string;
+  registryText: (english: English, valueModule?: string) => string;
   pseudoLocalize: (message: string) => string;
   sourceHash: (message: string) => string;
   compareCatalog: (english: English, catalog: unknown) => Comparison;
@@ -108,6 +108,8 @@ describe("notes for translators", () => {
     const { descriptors, errors } = findDescriptors(source, fileName);
     return { notes: descriptors.map(({ message, description, move }) => [message, description, move === undefined ? "comment" : "field"]), errors };
   };
+  const unclaimed = (place: string) =>
+    `${place} this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant, return or throw it is given to`;
 
   it("reads an i18n comment before the descriptor, the call, or the property, attribute or constant given the call", () => {
     const source = `// i18n: A constant.
@@ -205,7 +207,7 @@ const d = <p>{"Galley"}</p>;`;
         ["A", undefined, "comment"],
         ["B", undefined, "comment"],
       ],
-      errors: ["src/app/A.ts:2 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to"],
+      errors: [unclaimed("src/app/A.ts:2")],
     });
   });
 
@@ -219,9 +221,74 @@ const d = x; // i18n: Not a message.`;
     expect(findDescriptors(source, "src/app/A.ts").errors).toEqual([
       "src/app/A.ts:4 the i18n comment is empty",
       "src/app/A.ts:5 has both an i18n comment and a description field; keep the comment",
-      "src/app/A.ts:1 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
-      "src/app/A.ts:6 this i18n comment belongs to no message: put it right before the descriptor, the call that takes it, or the property, attribute, constant or return it is given to",
+      unclaimed("src/app/A.ts:1"),
+      unclaimed("src/app/A.ts:6"),
     ]);
+  });
+
+  it("reads a note above a throw, an `if` that only throws or returns, and a call or `new` taking the descriptor at any argument", () => {
+    const source = `function check(name: string) {
+  // i18n: {limit} is a number of characters.
+  if (name.length > NAME_LIMIT) throw new GalleyError("invalid", say({ defaultMessage: "Keep the name under {limit} characters." }, { limit: NAME_LIMIT }));
+  if (!allowed) {
+    // i18n: Refusal when someone without access opens a link.
+    throw new GalleyError("forbidden", say({ defaultMessage: "That link doesn't work any more." }), detail);
+  }
+  // i18n: Above a block that only throws.
+  if (gone) {
+    throw new GalleyError("gone", say({ defaultMessage: "c" }));
+  }
+  // i18n: Above a throw.
+  throw new GalleyError("invalid", say({ defaultMessage: "d" }));
+}
+function guard(c: Context) {
+  // i18n: Above an if that only returns.
+  if (crossSite) return c.json(errorBody("forbidden", say({ defaultMessage: "This request came from outside the app, so it was blocked." })), 403);
+  // i18n: Above a return that hands it through two calls.
+  return c.json(errorBody("forbidden", say({ defaultMessage: "f" })), 403);
+}`;
+    expect(notes(source, "src/server/app.ts")).toEqual({
+      notes: [
+        ["Keep the name under {limit} characters.", "{limit} is a number of characters.", "comment"],
+        ["That link doesn't work any more.", "Refusal when someone without access opens a link.", "comment"],
+        ["c", "Above a block that only throws.", "comment"],
+        ["d", "Above a throw.", "comment"],
+        ["This request came from outside the app, so it was blocked.", "Above an if that only returns.", "comment"],
+        ["f", "Above a return that hands it through two calls.", "comment"],
+      ],
+      errors: [],
+    });
+  });
+
+  it("fails on a note that two messages would share, naming both lines", () => {
+    const source = `// i18n: One note for two.
+foo(say({ defaultMessage: "a" }), say({ defaultMessage: "b" }));
+// i18n: Another for two.
+throw new GalleyError(
+  say({ defaultMessage: "c" }),
+  say({ defaultMessage: "d" }),
+);`;
+    expect(findDescriptors(source, "src/server/app.ts").errors).toEqual([
+      "src/server/app.ts:1 this i18n comment is the note of two messages, both on line 2: give each its own note, right before it",
+      "src/server/app.ts:3 this i18n comment is the note of two messages, on lines 5 and 6: give each its own note, right before it",
+    ]);
+  });
+
+  it("gives no message a note above an `if` with an else, or above a block of more than one statement", () => {
+    const source = `function check() {
+  // i18n: Above an if with an else.
+  if (a) throw new GalleyError("invalid", say({ defaultMessage: "a" }));
+  else other();
+  // i18n: Above a block of two statements.
+  if (b) {
+    log();
+    throw new GalleyError("invalid", say({ defaultMessage: "b" }));
+  }
+  // i18n: Above an if that throws in its else.
+  if (c) other();
+  else throw new GalleyError("invalid", say({ defaultMessage: "c" }));
+}`;
+    expect(findDescriptors(source, "src/server/app.ts").errors).toEqual([unclaimed("src/server/app.ts:2"), unclaimed("src/server/app.ts:5"), unclaimed("src/server/app.ts:10")]);
   });
 
   it("moves a description field into an i18n comment where it reads best, keeping the note word for word", () => {
@@ -308,19 +375,18 @@ const d = (
 });
 
 describe("registryText", () => {
+  const kinds = english({
+    b0000001: "{count, plural, one {# page} other {# pages}}",
+    b0000002: "{place, selectordinal, one {#st} other {#th}} at {rate, number, percent}",
+    b0000003: "{gender, select, female {She} other {They}} left",
+    b0000004: "{when, date, short} {at, time, short}",
+    b0000005: "Hello {name}, read <link>the guide</link>",
+    b0000006: "Nothing to fill in",
+    b0000007: "{n} of {n, plural, other {#}}",
+  });
+
   it("types each kind of value: plural, selectordinal and number as number, select as string, date and time as Date | number, {x} as MessageValue, tags as MessageTag", () => {
-    const text = registryText(
-      english({
-        b0000001: "{count, plural, one {# page} other {# pages}}",
-        b0000002: "{place, selectordinal, one {#st} other {#th}} at {rate, number, percent}",
-        b0000003: "{gender, select, female {She} other {They}} left",
-        b0000004: "{when, date, short} {at, time, short}",
-        b0000005: "Hello {name}, read <link>the guide</link>",
-        b0000006: "Nothing to fill in",
-        b0000007: "{n} of {n, plural, other {#}}",
-      }),
-    );
-    expect(text).toBe(`// Generated by \`pnpm i18n:extract\` from the messages in src. Do not edit.
+    expect(registryText(kinds)).toBe(`// Generated by \`pnpm i18n:extract\` from the messages in src. Do not edit.
 import type { MessageTag, MessageValue } from "react-intl";
 
 declare global {
@@ -341,6 +407,23 @@ declare global {
 
   it("writes an empty interface when there are no messages", () => {
     expect(registryText({})).toContain("    interface MessageArguments {}\n");
+  });
+
+  it("writes a plain module with a valueModule, typing {x} with its MessageValue and a tag as never", () => {
+    expect(registryText(kinds, "../messages/said")).toBe(`// Generated by \`pnpm i18n:extract\` from the messages in src. Do not edit.
+import type { MessageValue } from "../messages/said";
+
+export interface MessageValues {
+  "b0000001": { count: number };
+  "b0000002": { place: number; rate: number };
+  "b0000003": { gender: string };
+  "b0000004": { when: Date | number; at: Date | number };
+  "b0000005": { name: MessageValue; link: never };
+  "b0000006": {};
+  "b0000007": { n: number };
+}
+`);
+    expect(registryText({}, "../messages/said")).toContain("\nexport interface MessageValues {}\n");
   });
 });
 
@@ -429,6 +512,7 @@ describe("exactlyOneProblems", () => {
 });
 
 describe("the messages CLI", () => {
+  let root = "";
   let web = "";
   const write = (path: string, text: string) => {
     mkdirSync(dirname(join(web, path)), { recursive: true });
@@ -439,10 +523,10 @@ describe("the messages CLI", () => {
     const { stdout, status } = spawnSync(process.execPath, [script, ...args, "--package", web], { encoding: "utf8" });
     return { output: stdout.trim(), code: status };
   };
-  afterEach(() => rmSync(web, { recursive: true, force: true }));
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
 
   const setUp = () => {
-    web = mkdtempSync(join(tmpdir(), "messages-"));
+    root = web = mkdtempSync(join(tmpdir(), "messages-"));
     write("src/app/Bar.tsx", `export const Bar = () => <FormattedMessage defaultMessage="{count, plural, one {# page} other {# pages}}" />;\n`);
     write("src/app/labels.ts", `export const SAVED = message({ defaultMessage: "Saved" });\n`);
     write("src/app/types.d.ts", `declare const x: { defaultMessage: "Not a descriptor" };\n`);
@@ -597,6 +681,66 @@ describe("the messages CLI", () => {
     write("src/locales/ru.json", JSON.stringify({ [saved]: { message: "{n} сохранено", source: "00000000", draft: true } }));
     expect(cli("restamp", "ru", saved)).toMatchObject({ code: 1, output: `error: src/locales/ru.json ${saved}: the English takes no values, this takes {n}` });
     expect(cli("restamp", "ru").code).toBe(2);
+  });
+
+  /** A core package taking `i18n` in its package.json, beside server, import-wordpress and web packages. */
+  const setUpPackages = (i18n: object) => {
+    root = mkdtempSync(join(tmpdir(), "messages-"));
+    web = join(root, "core");
+    write("package.json", JSON.stringify({ name: "core", i18n }));
+    write("src/errors.ts", `export const GONE = message({ id: "gone0001", defaultMessage: "Gone" });\n`);
+    write("../server/src/app.ts", `// i18n: {limit} is a number of characters.\nif (name.length > LIMIT) throw new GalleyError("invalid", say({ defaultMessage: "Keep the name under {limit} characters." }, { limit: LIMIT }));\n`);
+    write("../server/src/locales/strings.ts", `export const NOT_SCANNED = { defaultMessage: "In its locales" };\n`);
+    write("../import-wordpress/src/run.ts", `throw new Error(englishOf(say({ defaultMessage: "No posts" })));\n`);
+    write("../web/src/App.tsx", `export const App = () => <FormattedMessage defaultMessage="Not a source" />;\n`);
+  };
+
+  it("scans the packages its package.json names as sources into its catalog, writing their ids there and naming their files from the package", () => {
+    setUpPackages({ sources: ["../server", "../import-wordpress"] });
+    expect(cli("extract")).toEqual({
+      code: 0,
+      output: "3 messages in 3 files; 2 new ids.\nWrote ../import-wordpress/src/run.ts, ../server/src/app.ts, src/locales/en.json, src/locales/messages.d.ts. Next: pnpm i18n:compile.",
+    });
+    cli("compile");
+    expect(cli("check").code).toBe(0);
+    const catalog = Object.values(JSON.parse(read("src/locales/en.json")) as English).sort((a, b) => a.message.localeCompare(b.message));
+    expect(catalog).toEqual([
+      { message: "Gone", files: ["src/errors.ts"] },
+      { message: "Keep the name under {limit} characters.", description: "{limit} is a number of characters.", files: ["../server/src/app.ts"] },
+      { message: "No posts", files: ["../import-wordpress/src/run.ts"] },
+    ]);
+    expect(read("../server/src/app.ts")).toMatch(/say\(\{ id: "[a-z][a-z0-9]{7}", defaultMessage: "Keep the name/);
+    expect(read("../server/src/locales/strings.ts")).not.toContain("id:");
+    expect(read("../web/src/App.tsx")).not.toContain("id=");
+    expect(read("src/locales/messages.d.ts")).toContain("declare global {");
+  });
+
+  it("fails the check on a sources package's new descriptor, its clashing id, and a source that isn't a package", () => {
+    setUpPackages({ sources: ["../server"] });
+    cli("extract");
+    cli("compile");
+    write("../server/src/more.ts", `throw new GalleyError("invalid", say({ defaultMessage: "More" }));\n`);
+    expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("error: the extraction is out of date (1 message has no id).") });
+
+    write("../server/src/more.ts", `export const MORE = { id: "gone0001", defaultMessage: "Gone for good" };\n`);
+    expect(cli("check").output).toContain('the id "gone0001" has two messages, "Gone for good" and "Gone", at ../server/src/more.ts:1 and src/errors.ts:1.');
+
+    write("package.json", JSON.stringify({ i18n: { sources: ["../server", "../nowhere"] } }));
+    expect(cli("check")).toEqual({ code: 1, output: 'error: i18n.sources in package.json must list package directories, relative to it, that have a src folder: ["../server","../nowhere"]' });
+  });
+
+  it("writes and checks a plain-module registry when the package.json names a valueModule", () => {
+    setUpPackages({ sources: ["../server"], registry: { valueModule: "../messages/said" } });
+    cli("extract");
+    cli("compile");
+    const registry = read("src/locales/messages.d.ts");
+    expect(registry).toContain('import type { MessageValue } from "../messages/said";\n\nexport interface MessageValues {\n');
+    expect(registry).toContain('\n  "gone0001": {};\n');
+    expect(registry).toMatch(/^ {2}"[a-z][a-z0-9]{7}": \{ limit: MessageValue \};$/m);
+    expect(cli("check").code).toBe(0);
+
+    write("package.json", JSON.stringify({ i18n: { sources: ["../server"] } }));
+    expect(cli("check")).toMatchObject({ code: 1, output: expect.stringContaining("(src/locales/messages.d.ts differs)") });
   });
 
   it("explains its usage", () => {

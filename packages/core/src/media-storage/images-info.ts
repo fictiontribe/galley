@@ -5,22 +5,24 @@
  * app's fixture backend loads it on its own. From Cloudflare's docs as read on
  * 24 November 2026 (docs/media-storage.md lists the pages).
  */
+// Through the package name: the web's dev server loads this file with Node's own loader, which follows only the package's exports.
+import { say, type Said } from "@galley/core/messages/said";
 import type { MediaImagesConfig } from "../types";
 import type { MediaStoreInfo } from "./contract";
 import type { SettingsProblem } from "./info";
 
-/** https:// only (http:// for this computer); the same rule as info.ts, kept here so this file has type-only imports (the web app's mock loads it in Node). */
-function addressProblem(value: string, what: string, hosted = false): string | null {
+/** https:// only (http:// for this computer); the same rule as info.ts, kept here so this file needs nothing of info.ts at run time (the web app's mock loads it in Node). */
+function deliveryProblem(value: string, hosted = false): Said | null {
   let url: URL;
 
   try {
     url = new URL(value);
   } catch {
-    return `The ${what} should be a full address starting with https://.`;
+    return say({ id: "q9kiqoop", defaultMessage: "The domain to deliver from should be a full address starting with https://." });
   }
-  if (url.protocol === "http:" && (hosted || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))) return `The ${what} has to start with https://, so visitors' browsers load it.`;
-  if (url.protocol !== "https:" && url.protocol !== "http:") return `The ${what} has to start with https://.`;
-  if (url.username || url.password || url.search || url.hash) return `The ${what} can't carry a name, a password, or a ? or # part.`;
+  if (url.protocol === "http:" && (hosted || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))) return say({ id: "epampntb", defaultMessage: "The domain to deliver from has to start with https://, so visitors' browsers load it." });
+  if (url.protocol !== "https:" && url.protocol !== "http:") return say({ id: "y7o465yb", defaultMessage: "The domain to deliver from has to start with https://." });
+  if (url.username || url.password || url.search || url.hash) return say({ id: "gmi6o2gz", defaultMessage: "The domain to deliver from can't carry a name, a password, or a ? or # part." });
   return null;
 }
 
@@ -95,14 +97,14 @@ export function normalizeImagesConfig(config: MediaImagesConfig): MediaImagesCon
 export function imagesSettingsProblems(config: MediaImagesConfig, options: { hosted?: boolean } = {}): SettingsProblem[] {
   const problems: SettingsProblem[] = [];
 
-  if (!ACCOUNT.test(config.account ?? "")) problems.push({ field: "account", message: "The account ID is 32 letters and digits, in the dashboard's address after dash.cloudflare.com/." });
-  if (!HASH.test(config.accountHash ?? "")) problems.push({ field: "accountHash", message: "The account hash is one word from Hosted Images › Developer Resources: the part after imagedelivery.net/." });
-  if (config.variant && !VARIANT.test(config.variant)) problems.push({ field: "variant", message: "A variant's name is letters, digits, dashes and underscores, like “public”." });
+  if (!ACCOUNT.test(config.account ?? "")) problems.push({ field: "account", message: say({ id: "bdgcc8lf", defaultMessage: "The account ID is 32 letters and digits, in the dashboard's address after dash.cloudflare.com/." }) });
+  if (!HASH.test(config.accountHash ?? "")) problems.push({ field: "accountHash", message: say({ id: "j3li2vn4", defaultMessage: "The account hash is one word from Hosted Images › Developer Resources: the part after imagedelivery.net/." }) });
+  if (config.variant && !VARIANT.test(config.variant)) problems.push({ field: "variant", message: say({ id: "wysuwa5f", defaultMessage: "A variant's name is letters, digits, dashes and underscores, like “public”." }) });
   if (config.deliveryUrl) {
-    const problem = addressProblem(config.deliveryUrl, "domain to deliver from", Boolean(options.hosted));
+    const problem = deliveryProblem(config.deliveryUrl, Boolean(options.hosted));
 
     if (problem) problems.push({ field: "deliveryUrl", message: problem });
-    else if (new URL(config.deliveryUrl).pathname.replace(/\/+$/, "") !== "") problems.push({ field: "deliveryUrl", message: "Give just the domain (https://www.example.com): Galley adds /cdn-cgi/imagedelivery/." });
+    else if (new URL(config.deliveryUrl).pathname.replace(/\/+$/, "") !== "") problems.push({ field: "deliveryUrl", message: say({ id: "in6quk3n", defaultMessage: "Give just the domain (https://www.example.com): Galley adds /cdn-cgi/imagedelivery/." }) });
   }
   return problems;
 }

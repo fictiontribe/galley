@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { PRODUCT } from "../../brand";
 import { GalleyError } from "../../errors";
+import { englishOf } from "../../messages/said";
 import { SITE_SETTINGS_LEVEL } from "../../install/route-access";
 import type { GalleyConfig } from "../../types";
 import { hashContent } from "../../workspace/files";
@@ -122,7 +123,9 @@ const writeFile = defineTool({
     const couldnt = `Couldn't write ${fileName(input.path)}`;
 
     // Never written, whatever the mode; said here so that nothing below opens the file to see what is in the way.
-    if (!mayBeShown(input.path)) return refuse(deniedReason(input.path, ctx.mode) ?? notReadReason(input.path) ?? "That file can't be changed from here.", couldnt);
+    // The model reads tool results in English.
+    const denied = deniedReason(input.path, ctx.mode);
+    if (!mayBeShown(input.path)) return refuse((denied ? englishOf(denied) : null) ?? notReadReason(input.path) ?? "That file can't be changed from here.", couldnt);
     try {
       // With the version it was written from; a file never read is sent a version nothing has, so it replaces nothing.
       await ctx.site.writeFile(input.path, input.content, { origin: "agent", mode: ctx.mode, baseHash: read ?? NEVER_READ });

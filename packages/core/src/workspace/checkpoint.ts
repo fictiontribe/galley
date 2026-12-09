@@ -28,6 +28,7 @@ import { PRODUCT } from "../brand";
 import { GalleyError } from "../errors";
 import type { Checkpoint } from "../types";
 import { bytesEqual, hashContent, isBinary } from "./files";
+import { say } from "../messages/said";
 
 /** Pre-images above this size are kept in a temp file instead of memory. */
 export const SPILL_BYTES = 5 * 1024 * 1024;
@@ -150,7 +151,7 @@ export interface WorkspaceCheckpoint extends Checkpoint {
  * There is nothing left to put back: answering "nothing was restored" as if
  * the undo had been done would be untrue.
  */
-export const UNDO_LOST = "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof.";
+export const UNDO_LOST = say({ id: "a2s0nyle", defaultMessage: "That can't be undone from here any more: what Undo kept was let go, because the site was closed or nothing used it for an hour. You can still discard the changes in Proof." });
 
 class CheckpointImpl implements WorkspaceCheckpoint {
   readonly id = randomUUID();

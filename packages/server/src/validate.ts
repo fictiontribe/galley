@@ -26,6 +26,7 @@ import type {
   SiteBrief,
 } from "@galley/core/types";
 import { invalid } from "./errors";
+import { english, say } from "@galley/core";
 
 function describePath(path: PropertyKey[]): string {
   return path.map((part) => (typeof part === "number" ? `[${part}]` : String(part))).join(".").replace(/\.\[/g, "[");
@@ -51,8 +52,9 @@ export function parseWith<S extends z.ZodType>(schema: S, value: unknown): z.out
   const result = schema.safeParse(value);
 
   if (!result.success) {
+    // English on purpose: zod's reasons and the field paths are the API's own words, and the app never sends a malformed body.
     throw invalid(
-      describeIssues(result.error),
+      english(describeIssues(result.error)),
       result.error.issues.map((issue) => `${describePath(issue.path) || "(root)"}: ${issue.message}`).join("\n")
     );
   }
@@ -66,7 +68,7 @@ export async function readJson(c: Context): Promise<unknown> {
   try {
     return JSON.parse(text) as unknown;
   } catch {
-    throw invalid("The request body isn't valid JSON.");
+    throw invalid(say({ id: "eet5equ2", defaultMessage: "The request body isn't valid JSON." }));
   }
 }
 

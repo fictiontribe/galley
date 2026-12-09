@@ -8,6 +8,7 @@
  * Removing one, or editing anything else in the form, is ordinary content
  * editing.
  */
+import { say, type Said } from "../messages/said";
 import { BUILD_MODE_LEVEL } from "../install/route-access";
 import { BUILD_MODE_REFUSAL, callerMay, callerRefusal, callerViaPreview } from "../install/caller";
 import { normalizePath } from "../content/entries/paths";
@@ -132,7 +133,7 @@ export function addedFormCode(before: string | null, after: string): string[] {
 }
 
 /** Why this write of a form file may not add custom code, or null when it may. */
-export function formCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): string | null {
+export function formCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): Said | null {
   const unsafeUrls = addedUnsafeFormUrls(before, after);
   const addsScript = addedFormCode(before, after).length > 0;
 
@@ -142,13 +143,15 @@ export function formCodeRefusal(before: string | null, after: string, who: { ori
   const mode = who.mode ?? (who.origin === "agent" ? "content" : undefined);
 
   if (unsafeUrls.length > 0 && (mode === "content" || !callerMay(BUILD_MODE_LEVEL))) {
-    return "Form action and download addresses must use https://, http://, or a site path starting with /. Nothing was changed.";
+    return say({ id: "mkzhkyce", defaultMessage: "Form action and download addresses must use https://, http://, or a site path starting with /. Nothing was changed." });
   }
   if (!addsScript) return null;
-  if (mode === "content") return "Custom code in a form runs in every visitor's browser, so it can only be added in build mode. Nothing was changed.";
+  // i18n: Build mode lets the assistant change the site's code (glossary).
+  if (mode === "content") return say({ id: "apjzqard", defaultMessage: "Custom code in a form runs in every visitor's browser, so it can only be added in build mode. Nothing was changed." });
   // The person in the app counts as build mode here, so their account must allow build mode too.
   if (!callerMay(BUILD_MODE_LEVEL)) return callerRefusal(BUILD_MODE_REFUSAL);
-  if (!who.allowBuild) return "Custom code in a form can only be added on sites that allow build mode. Nothing was changed.";
+  // i18n: Build mode lets the assistant change the site's code (glossary).
+  if (!who.allowBuild) return say({ id: "wz262kce", defaultMessage: "Custom code in a form can only be added on sites that allow build mode. Nothing was changed." });
   return null;
 }
 
@@ -219,7 +222,7 @@ export function isScriptsFile(path: string, collection: Collection | null): bool
  * build-mode level, and where the site doesn't allow build mode. Turning one
  * off, removing it, or editing its label, placement or consent is content.
  */
-export function scriptCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): string | null {
+export function scriptCodeRefusal(before: string | null, after: string, who: { origin: ChangeOrigin; mode?: AgentMode; allowBuild: boolean }): Said | null {
   const beforePolicy = unsafePolicyUrl(before);
   const afterPolicy = unsafePolicyUrl(after);
   const addsUnsafePolicy = afterPolicy !== null && afterPolicy !== beforePolicy;
@@ -230,7 +233,7 @@ export function scriptCodeRefusal(before: string | null, after: string, who: { o
   const mode = who.mode ?? (who.origin === "agent" ? "content" : undefined);
 
   if (addsUnsafePolicy && (mode === "content" || !callerMay(BUILD_MODE_LEVEL))) {
-    return "The consent banner's privacy policy link must use https://, http://, /, or #. Nothing was changed.";
+    return say({ id: "xi14gq32", defaultMessage: "The consent banner's privacy policy link must use https://, http://, /, or #. Nothing was changed." });
   }
   if (!addsScripts) return null;
   // Each sentence says why and what the person can do instead. Where the site keeps build mode off nobody may, so that
@@ -242,11 +245,11 @@ export function scriptCodeRefusal(before: string | null, after: string, who: { o
 }
 
 /** Said when an account below build-mode level would turn a script on or change one that is on. */
-export const SCRIPT_LEVEL_REFUSAL =
-  "A script on the site's pages runs in every visitor's browser, so only an account with build mode may turn one on or change one. You can turn one off, remove it, or change where it loads. Ask an owner or an editor of this editor.";
+// i18n: “Owner” and “editor” are account roles; “this editor” is this app. Build mode lets the assistant change the site's code (glossary).
+export const SCRIPT_LEVEL_REFUSAL = say({ id: "yt3x37sa", defaultMessage: "A script on the site's pages runs in every visitor's browser, so only an account with build mode may turn one on or change one. You can turn one off, remove it, or change where it loads. Ask an owner or an editor of this editor." });
 /** Said when the site's settings keep build mode off. */
-export const SCRIPT_BUILD_OFF_REFUSAL =
-  "A script on the site's pages runs in every visitor's browser, and this site's settings keep build mode off, so scripts can't be turned on or changed. An owner can turn on “Allow build mode” in Site settings › Assistant. Nothing was changed.";
+// i18n: “Allow build mode” is a setting's label, and Site settings › Assistant where it is; “Owner” is an account role. Build mode lets the assistant change the site's code (glossary).
+export const SCRIPT_BUILD_OFF_REFUSAL = say({ id: "vbeqbygh", defaultMessage: "A script on the site's pages runs in every visitor's browser, and this site's settings keep build mode off, so scripts can't be turned on or changed. An owner can turn on “Allow build mode” in Site settings › Assistant. Nothing was changed." });
 /** Said in content mode: the assistant in a content conversation, or a write of the file that isn't in build mode. */
-export const SCRIPT_CONTENT_MODE_REFUSAL =
-  "A script on the site's pages runs in every visitor's browser, so it can only be turned on or changed in build mode: on the Scripts screen, or by the assistant in a build-mode conversation. Nothing was changed.";
+// i18n: Build mode lets the assistant change the site's code (glossary). Scripts is the screen of that name.
+export const SCRIPT_CONTENT_MODE_REFUSAL = say({ id: "i7hmmeuq", defaultMessage: "A script on the site's pages runs in every visitor's browser, so it can only be turned on or changed in build mode: on the Scripts screen, or by the assistant in a build-mode conversation. Nothing was changed." });

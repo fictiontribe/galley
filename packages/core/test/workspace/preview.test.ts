@@ -8,6 +8,7 @@ import { OVERLAY_SCRIPT_PATH, PROXY_HEALTH_PATH } from "../../src/api";
 import type { PreviewStatus } from "../../src/types";
 import { listenerStartedHere, type PortStanding } from "../../src/workspace/preview/owner";
 import { createPortPool, parsePortRange, portIsFree } from "../../src/workspace/preview/ports";
+import { englishOf } from "../../src/messages/said";
 import { HELD_DETAIL, isWorkingPage, portArguments } from "../../src/workspace/preview/controller";
 import {
   createPreviewController,
@@ -1275,7 +1276,7 @@ http.createServer((_req, res) => { res.writeHead(200, { "content-type": "text/ht
     const starting = counted.controller.start();
 
     await until(() => counted.controller.status().state === "starting");
-    expect(counted.controller.status()).toMatchObject({ state: "starting", detail: HELD_DETAIL, url: null });
+    expect(counted.controller.status()).toMatchObject({ state: "starting", detail: englishOf(HELD_DETAIL), url: null });
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(settingsRead).toBe(0);
     expect(existsSync(join(root, "started.json"))).toBe(false);
@@ -1297,7 +1298,7 @@ http.createServer((_req, res) => { res.writeHead(200, { "content-type": "text/ht
     expect(Date.now() - before).toBeLessThan(2000);
     expect((await again).state).toBe("stopped");
     expect(statuses.map((status) => status.state)).toEqual(["starting", "stopped"]);
-    expect(statuses[0]?.detail).toBe(HELD_DETAIL);
+    expect(statuses[0]?.detail).toBe(englishOf(HELD_DETAIL));
     expect(controller.pid).toBeUndefined();
   });
 

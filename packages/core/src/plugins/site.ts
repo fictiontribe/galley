@@ -157,7 +157,7 @@ export async function ensureSitePlugins(
     try {
       config = await site.readConfig();
     } catch (error) {
-      if (error instanceof GalleyError && error.message === SITE_CLOSED) {
+      if (error instanceof GalleyError && error.says(SITE_CLOSED)) {
         if (perSite.get(site.root) === load) {
           if (current) perSite.set(site.root, current);
           else perSite.delete(site.root);

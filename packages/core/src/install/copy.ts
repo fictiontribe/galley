@@ -23,6 +23,7 @@
  * `--strict --max-input-size`, into a quarantine), and the one named ref is
  * then set by object id.
  */
+import { speak } from "../messages/language";
 import { randomBytes } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readFileSync, readSync, utimesSync } from "node:fs";
@@ -37,6 +38,7 @@ import { inputFolderWithoutKeys, NOWHERE_SAFE, writeExclusive, type KeyFolder } 
 import { checkOwnedPath, insideDataFolder, NOT_ON_WINDOWS, ownPrivateFolderProblem, serverUid } from "./owned-path";
 import { runPrePush } from "./prepush";
 import { describeAddress, KEY_UNAVAILABLE, RepositoryKeyError, type KeyPurpose, type KeySource } from "./token-command";
+import { english, say } from "../messages/said";
 
 export const MIRROR_DIR = "GALLEY_MIRROR_DIR";
 
@@ -46,14 +48,23 @@ export const COPY_REFUSED =
   "This editor's own copy of the repository isn't as it left it, so it didn't reach the code host. Whoever runs it can see why in its log.";
 export const NOWHERE_FOR_COPY = "This editor has nowhere outside its data folder to keep its copy of the repository. Whoever runs it can set GALLEY_MIRROR_DIR.";
 export const NO_KEY = "This editor has no access key for the site's repository.";
-export const KEY_REFUSED = "The code host didn't accept the access key this editor was given.";
-export const HANDOVER_MISMATCH = "The site's version history didn't take the code host's versions as expected, so nothing was changed.";
-export const VERSION_REFUSED =
-  "The version to publish is damaged in the site's version history, so nothing was sent to the code host. It's saved here. A developer needs to look at the site's version history.";
-export const PRE_PUSH_STOPPED =
-  "The site's own checks stopped the version from being sent, so nothing reached the code host. It's saved here. Fix what they report, then publish again.";
-export const BEHIND_AT_PUSH =
-  "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.";
+export const KEY_REFUSED = say({ id: "q3a28dkg", defaultMessage: "The code host didn't accept the access key this editor was given." });
+export const HANDOVER_MISMATCH = say({ id: "zubyh996", defaultMessage: "The site's version history didn't take the code host's versions as expected, so nothing was changed." });
+export const VERSION_REFUSED = say({
+  id: "ckg7nwp7",
+  defaultMessage:
+    "The version to publish is damaged in the site's version history, so nothing was sent to the code host. It's saved here. A developer needs to look at the site's version history.",
+});
+export const PRE_PUSH_STOPPED = say({
+  id: "rz4pqdo0",
+  defaultMessage:
+    "The site's own checks stopped the version from being sent, so nothing reached the code host. It's saved here. Fix what they report, then publish again.",
+});
+export const BEHIND_AT_PUSH = say({
+  id: "qfx68fyd",
+  defaultMessage:
+    "The repository has newer versions than this copy, so nothing was published and nothing was overwritten. Your edits are safe. Get the latest versions, then publish again.",
+});
 
 /** What every refused call says when the install's record in the data folder names another address than the pin. */
 export function pinDiffers(pinned: string, record: string | null): string {
@@ -112,7 +123,7 @@ export interface Pin {
 /** A failure of the copy the editor didn't leave it in: every call with the code host is refused. */
 export class CopyRefusal extends GalleyError {
   constructor(message: string, detail?: string) {
-    super("git", message, detail, 502);
+    super("git", english(message), detail, 502);
     this.name = "CopyRefusal";
   }
 }
@@ -593,7 +604,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
       ...(call.input !== undefined ? { input: call.input } : {}),
     });
 
-    if (result.spawnError) throw new GalleyError("unconfigured", "Git isn't installed on this server.", result.spawnError.message);
+    if (result.spawnError) throw new GalleyError("unconfigured", say({ id: "esylm99u", defaultMessage: "Git isn't installed on this server." }), result.spawnError.message);
     return result;
   }
 
@@ -911,7 +922,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
       if (top) await seed(place, pin, top);
       const fetched = await fetchBranch(place, pin, pin.branch!, "copy", COPY_TIMEOUT_MS);
 
-      if (fetched.result.code !== 0 && !fetched.missing) throw new GalleyError("git", "The editor's copy of the repository couldn't be made again from the code host.", redactRemoteUrl(fetched.result.stderr.trim()));
+      if (fetched.result.code !== 0 && !fetched.missing) throw new GalleyError("git", say({ id: "gqsvzt6j", defaultMessage: "The editor's copy of the repository couldn't be made again from the code host." }), redactRemoteUrl(fetched.result.stderr.trim()));
       await removeSeeds(place, pin);
       await rename(fresh, state.copy);
     } catch (error) {
@@ -930,7 +941,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
       if (first.from === "record") sayOnce(`trusted:${first.address}`, `The editor's copy of the repository is pinned to ${first.address}, taken from the install's record (trusted on first use). Only GALLEY_SITE_REPOSITORY in the server's environment changes it from now on.`);
       const made = await firstUse({ address: first.address, branch: first.branch, seedFrom: input.seedFrom ?? null });
 
-      if (!existsSync(stateDir)) throw new GalleyError("git", "The code host couldn't be reached to make the editor's copy of the repository.", made.probe?.stderr);
+      if (!existsSync(stateDir)) throw new GalleyError("git", say({ id: "w68ojbgq", defaultMessage: "The code host couldn't be reached to make the editor's copy of the repository." }), made.probe?.stderr);
     }
     const pin = checkPlace(state, { pinOnly: true, ...(input.allowNoRecord ? { allowNoRecord: true } : {}) });
 
@@ -1193,12 +1204,12 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
     try {
       return await locked(() =>
         guarded({ seedFrom: input.top }, async (place, pin) => {
-          if (!(await checkBranchName(input.branch))) return { ok: false, stderr: "", timedOut: false, problem: "That branch name isn't valid for git." };
+          if (!(await checkBranchName(input.branch))) return { ok: false, stderr: "", timedOut: false, problem: speak(say({ id: "de0fjxle", defaultMessage: "That branch name isn't valid for git." })) };
           known.add(input.branch);
           const fetched = await fetchBranch(place, pin, input.branch, "fetch");
 
           if (fetched.result.code !== 0) {
-            if (fetched.unauthorised) return { ok: false, stderr: redactRemoteUrl(fetched.result.stderr), timedOut: false, problem: KEY_REFUSED };
+            if (fetched.unauthorised) return { ok: false, stderr: redactRemoteUrl(fetched.result.stderr), timedOut: false, problem: speak(KEY_REFUSED) };
             if (!fetched.missing && !fetched.forbidden && !fetched.result.timedOut) throw new Unexpected("fetch", fetched.result.stderr, true);
             return { ok: false, stderr: redactRemoteUrl(fetched.result.stderr), timedOut: fetched.result.timedOut };
           }
@@ -1214,7 +1225,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
 
   function lookFailure(error: unknown): SiteRemoteLook {
     if (error instanceof Unexpected) return { ok: false, stderr: redactRemoteUrl(error.stderr), timedOut: false };
-    if (error instanceof GalleyError) return { ok: false, stderr: redactRemoteUrl(error.detail ?? ""), timedOut: false, problem: error.message };
+    if (error instanceof GalleyError) return { ok: false, stderr: redactRemoteUrl(error.detail ?? ""), timedOut: false, problem: speak(error.said) };
     throw error;
   }
 
@@ -1223,8 +1234,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
       // Phase 1, under the copy's lock: the record the hook is told about, and the lease will carry.
       const before = await locked(() =>
         guarded({ seedFrom: input.top }, async (place, pin) => {
-          if (!(await checkBranchName(input.branch))) throw new GalleyError("invalid", "That branch name isn't valid for git.");
-          if (!isObjectId(input.commit, pin.objectFormat)) throw new GalleyError("invalid", "That version isn't one the site's version history has.");
+          if (!(await checkBranchName(input.branch))) throw new GalleyError("invalid", say({ id: "de0fjxle", defaultMessage: "That branch name isn't valid for git." }));
+          if (!isObjectId(input.commit, pin.objectFormat)) throw new GalleyError("invalid", say({ id: "k4zolrry", defaultMessage: "That version isn't one the site's version history has." }));
           known.add(input.branch);
           if (input.newBranch) return { pin, record: null as string | null };
           let record = await recordOf(place, pin, input.branch);
@@ -1233,8 +1244,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
             const fetched = await fetchBranch(place, pin, input.branch, "push");
 
             if (fetched.result.code !== 0 && !fetched.missing) {
-              if (fetched.unauthorised) return { pin, record: null, failed: { pushed: false, pushError: KEY_REFUSED } as SitePush };
-              return { pin, record: null, failed: { pushed: false, pushError: classifyPushError(fetched.result.stderr, fetched.result.timedOut), detail: redactRemoteUrl(fetched.result.stderr.trim()) } as SitePush };
+              if (fetched.unauthorised) return { pin, record: null, failed: { pushed: false, pushError: speak(KEY_REFUSED) } as SitePush };
+              return { pin, record: null, failed: { pushed: false, pushError: speak(classifyPushError(fetched.result.stderr, fetched.result.timedOut)), detail: redactRemoteUrl(fetched.result.stderr.trim()) } as SitePush };
             }
             record = await recordOf(place, pin, input.branch);
           }
@@ -1254,7 +1265,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
         inputBase: () => options.keyFolder()?.inputFolder() ?? inputFolderWithoutKeys(dataDir, baseEnv()),
       });
 
-      if (!hook.ok) return { pushed: false, pushError: PRE_PUSH_STOPPED, ...(hook.output ? { detail: redactRemoteUrl(hook.output) } : {}) };
+      if (!hook.ok) return { pushed: false, pushError: speak(PRE_PUSH_STOPPED), ...(hook.output ? { detail: redactRemoteUrl(hook.output) } : {}) };
       // Phase 3, under the lock again: into the copy, checked, then out by object id with the lease on what the hook was told.
       return await locked(() =>
         guarded({ seedFrom: input.top }, async (place, current) => {
@@ -1265,18 +1276,18 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
 
           if (!handed.ok) {
             options.log(`A version wasn't taken into the editor's copy of the repository: ${handed.tooBig ? "it is larger than the hand-over limit" : (handed.detail.split("\n").find((line) => /error|fatal/i.test(line)) ?? handed.detail).slice(0, 300)}`);
-            return { pushed: false, pushError: VERSION_REFUSED, ...(handed.detail ? { detail: redactRemoteUrl(handed.detail).slice(-2000) } : {}) };
+            return { pushed: false, pushError: speak(VERSION_REFUSED), ...(handed.detail ? { detail: redactRemoteUrl(handed.detail).slice(-2000) } : {}) };
           }
           outgoing = id;
           try {
             await mustGit({ args: ["update-ref", outgoingRef, input.commit, ""], place, pin: current });
             const named = await mustGit({ args: ["cat-file", "-t", outgoingRef], place, pin: current });
 
-            if (named.trim() !== "commit") return { pushed: false, pushError: VERSION_REFUSED };
+            if (named.trim() !== "commit") return { pushed: false, pushError: speak(VERSION_REFUSED) };
             if (record !== null) {
               const ancestry = await copyGit({ args: ["merge-base", "--is-ancestor", record, input.commit], place, pin: current });
 
-              if (ancestry.code === 1) return { pushed: false, pushError: BEHIND_AT_PUSH };
+              if (ancestry.code === 1) return { pushed: false, pushError: speak(BEHIND_AT_PUSH) };
               if (ancestry.code !== 0) throw new Unexpected("merge-base", ancestry.stderr);
             }
             const pushed = await keyed({
@@ -1288,11 +1299,11 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
             });
 
             if (pushed.result.code !== 0) {
-              if (pushed.unauthorised) return { pushed: false, pushError: KEY_REFUSED, detail: redactRemoteUrl(pushed.result.stderr.trim()) };
+              if (pushed.unauthorised) return { pushed: false, pushError: speak(KEY_REFUSED), detail: redactRemoteUrl(pushed.result.stderr.trim()) };
               const refusedByHost = /\[rejected\]|stale info|non-fast-forward|fetch first|protected branch|declined|denied|returned error: 4\d\d/i.test(pushed.result.stderr);
 
               if (!refusedByHost && !pushed.result.timedOut && !pushed.forbidden) throw new Unexpected("push", pushed.result.stderr, true);
-              return { pushed: false, pushError: classifyPushError(pushed.result.stderr, pushed.result.timedOut), detail: redactRemoteUrl(pushed.result.stderr.trim()) };
+              return { pushed: false, pushError: speak(classifyPushError(pushed.result.stderr, pushed.result.timedOut)), detail: redactRemoteUrl(pushed.result.stderr.trim()) };
             }
             transfers += 1;
             // The code host has exactly the pushed version now.
@@ -1317,8 +1328,8 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
         })
       );
     } catch (error) {
-      if (error instanceof Unexpected) return { pushed: false, pushError: classifyPushError(error.stderr, false), detail: redactRemoteUrl(error.stderr.trim()) };
-      if (error instanceof GalleyError) return { pushed: false, pushError: error.message, ...(error.detail ? { detail: redactRemoteUrl(error.detail) } : {}) };
+      if (error instanceof Unexpected) return { pushed: false, pushError: speak(classifyPushError(error.stderr, false)), detail: redactRemoteUrl(error.stderr.trim()) };
+      if (error instanceof GalleyError) return { pushed: false, pushError: speak(error.said), ...(error.detail ? { detail: redactRemoteUrl(error.detail) } : {}) };
       throw error;
     }
   }
@@ -1408,7 +1419,7 @@ export function createEditorCopy(options: EditorCopyOptions): EditorCopy {
         } else {
           const problem = pinnableAddressProblem(address);
 
-          if (problem) throw new GalleyError("invalid", "That doesn't look like a repository address this editor can use.", problem);
+          if (problem) throw new GalleyError("invalid", say({ id: "ylo2y1ds", defaultMessage: "That doesn't look like a repository address this editor can use." }), problem);
           pin = { address, branch: null, objectFormat: "sha1" };
         }
         // A staging folder of its own, its pin written before the call; removed after.

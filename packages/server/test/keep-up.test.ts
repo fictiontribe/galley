@@ -15,6 +15,7 @@ import type { ServerEvent, SiteService } from "@galley/core/types";
 import { createKeepUp, SKIPPED_SAID_AFTER_MS, type KeepUpTimer } from "../src/keep-up";
 import { StartupError, startServer } from "../src/server";
 import { call, git, sandbox, siteRepository, startHosted, until } from "./hosted-helpers";
+import { englishOf } from "@galley/core";
 
 const box = sandbox("keep-up");
 const OPERATOR = "an-operator-token-for-scripts-0000";
@@ -223,7 +224,7 @@ describe("the editor's own rounds", () => {
     requireCallerForGuardedWork(true);
     try {
       // Work done for nobody, outside the round: refused.
-      expect(await refusal(() => site.catchUp())).toBe(NO_CALLER_REFUSAL);
+      expect(await refusal(() => site.catchUp())).toBe(englishOf(NO_CALLER_REFUSAL));
       // A listener reacting to what the round announces, as a plugin's callback would.
       bus.subscribe((event) => {
         if (event.type === "repository.checked" || event.type === "changes.updated") {
@@ -234,7 +235,7 @@ describe("the editor's own rounds", () => {
       expect(await keepUp.round()).toBe("brought");
       expect(readFileSync(join(root, PAGE), "utf8")).toContain("By the round");
       expect(attempts.length).toBeGreaterThan(0);
-      expect(new Set(await Promise.all(attempts))).toEqual(new Set([NO_CALLER_REFUSAL]));
+      expect(new Set(await Promise.all(attempts))).toEqual(new Set([englishOf(NO_CALLER_REFUSAL)]));
     } finally {
       requireCallerForGuardedWork(false);
       await site.dispose();

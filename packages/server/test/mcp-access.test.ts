@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { GalleyError } from "@galley/core";
+import { englishOf, GalleyError } from "@galley/core";
 import { createImageService, createSettingsService, executeTool, type ToolContext } from "@galley/core/ai";
 import { BUILD_MODE_REFUSAL, ROLE_REFUSAL, roleMay, SITE_SETTINGS_REFUSAL, withCaller, type AccessLevel, type AccountRole } from "@galley/core/install";
 import { createScheduleService, type ScheduleService } from "@galley/core/schedules";
@@ -33,7 +33,7 @@ afterAll(async () => {
 
 type Who = AccountRole | null;
 const EVERYONE: Who[] = ["owner", "editor", "contributor", null];
-const REFUSALS = [ROLE_REFUSAL, BUILD_MODE_REFUSAL, SITE_SETTINGS_REFUSAL];
+const REFUSALS = [englishOf(ROLE_REFUSAL), englishOf(BUILD_MODE_REFUSAL), englishOf(SITE_SETTINGS_REFUSAL)];
 
 /** What each MCP tool needs, written down on its own (not read from the tools). */
 const NEEDS: Record<string, AccessLevel> = {

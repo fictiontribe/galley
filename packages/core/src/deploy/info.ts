@@ -2,18 +2,22 @@
  * What each built-in host tells the person setting it up — the access-key
  * steps from the host's current docs, what the key allows, preview rules,
  * limits — and the project-name rules. Data and pure functions only, with
- * type-only imports, so the web app's fixture backend can load this file on
- * its own (see packages/web/mock/deploy.ts).
+ * type-only imports besides messages/said (no catalogs), so the web app's
+ * fixture backend can load this file on its own (see packages/web/mock/deploy.ts).
  */
+// Through the package name: the web's dev server loads this file with Node's own loader, which follows only the package's exports.
+import { say, type Said } from "@galley/core/messages/said";
 import type { DeployCredentialInfo, DeployTargetInfo } from "../types";
 
 export const VALID_PROJECT = /^[a-z0-9](?:[a-z0-9-]{0,52}[a-z0-9])?$/;
 export const MAX_PROJECT_LENGTH = 54;
 
-export function projectNameProblem(name: string): string | null {
-  if (!name) return "Give the project a name.";
-  if (name.length > MAX_PROJECT_LENGTH) return `Keep the name to ${MAX_PROJECT_LENGTH} characters or fewer.`;
-  if (!VALID_PROJECT.test(name)) return "Use lowercase letters, digits and dashes, starting and ending with a letter or digit — like “my-site”.";
+export function projectNameProblem(name: string): Said | null {
+  // i18n: The project is the site's place on its host (a Worker on Cloudflare, a project on Vercel).
+  if (!name) return say({ id: "eik0krxe", defaultMessage: "Give the project a name." });
+  if (name.length > MAX_PROJECT_LENGTH) return say({ id: "dipl8f8w", defaultMessage: "Keep the name to {max} characters or fewer." }, { max: MAX_PROJECT_LENGTH });
+  // i18n: “my-site” is an example name; keep it as written.
+  if (!VALID_PROJECT.test(name)) return say({ id: "mxf5gl3x", defaultMessage: "Use lowercase letters, digits and dashes, starting and ending with a letter or digit — like “my-site”." });
   return null;
 }
 

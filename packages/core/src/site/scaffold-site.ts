@@ -13,6 +13,7 @@ import type { GalleyConfig } from "../types";
 import { scaffoldFromStarter } from "../workspace/index";
 import { withFullStarter } from "./starter-download";
 import { readStarterManifest, STARTER_MANIFEST, type StarterManifest } from "./starters";
+import { say } from "../messages/said";
 
 /**
  * Where a starter keeps the site's own name, most likely first. The first
@@ -30,15 +31,12 @@ export function lookFor(manifest: StarterManifest, look: string | undefined): St
   if (look === undefined || look === "") return null;
   const found = manifest.looks.find((candidate) => candidate.id === look);
 
-  if (!found) {
-    throw new GalleyError(
-      "invalid",
-      manifest.looks.length
-        ? `That starter has no look called “${look}”. Choose one of: ${manifest.looks.map((candidate) => candidate.id).join(", ")}.`
-        : `That starter has only one look, so “${look}” can't be chosen.`,
-      look
-    );
+  if (!found && manifest.looks.length) {
+    // i18n: A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for, {looks} the ones it has, by id.
+    throw new GalleyError("invalid", say({ id: "uvjtfep5", defaultMessage: "That starter has no look called “{look}”. Choose one of: {looks}." }, { look, looks: manifest.looks.map((candidate) => candidate.id).join(", ") }), look);
   }
+  // i18n: A starter is a ready-made site to begin from; a look is one of its designs. {look} is the look asked for.
+  if (!found) throw new GalleyError("invalid", say({ id: "n3jjoq7m", defaultMessage: "That starter has only one look, so “{look}” can't be chosen." }, { look }), look);
   return found === manifest.looks[0] ? null : found;
 }
 
@@ -111,7 +109,7 @@ export async function scaffoldSite(input: ScaffoldSiteInput): Promise<void> {
   const look = lookFor(manifest, input.look);
 
   if (look && (!look.file || !manifest.tokens)) {
-    throw new GalleyError("invalid", `The look “${look.label}” can't be applied: the starter doesn't say which file holds its colours.`, look.id);
+    throw new GalleyError("invalid", say({ id: "asujgwdp", defaultMessage: "The look “{label}” can't be applied: the starter doesn't say which file holds its colours." }, { label: look.label }), look.id);
   }
   // Two starters are both Caddow, so the words after the dash are what tell them apart: "the Caddow storefront starter".
   const name = (manifest.name ?? basename(input.starterDir)).split(" — ").join(" ").trim();
@@ -128,7 +126,7 @@ export async function scaffoldSite(input: ScaffoldSiteInput): Promise<void> {
         const source = join(root, ...look.file.split("/"));
 
         if (!(await stat(source).then((info) => info.isFile(), () => false))) {
-          throw new GalleyError("invalid", `The look “${look.label}” is missing its colours file, so it can't be applied.`, look.file);
+          throw new GalleyError("invalid", say({ id: "b7b1vgeq", defaultMessage: "The look “{label}” is missing its colours file, so it can't be applied." }, { label: look.label }), look.file);
         }
         await copyFile(source, join(root, ...manifest.tokens.split("/")));
       }
