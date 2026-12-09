@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CRAWLERS, finding } from "@galley/core/seo";
-import { audienceChoice, AUDIENCE_OF, batchesFor, checkedWords, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
+import { agentLede, audienceChoice, AUDIENCE_OF, batchesFor, checkedWords, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
 
 describe("Search & AI copy", () => {
   it("says the findings' tally in one line, leaving out what there is none of", () => {
@@ -35,6 +35,15 @@ describe("Search & AI copy", () => {
 
     expect(sourceOwner(translated)).toBe("Google");
     expect(kindLabel(translated)).toBe("Documented by Google");
+  });
+
+  it("leads what an AI agent reads with what was served, keeping a kit's sentence only when it publishes nothing", () => {
+    const kit = { file: "src/data/visibility.json", llmsTxt: false, llmsFullTxt: false, markdownTwins: false, agentPage: false };
+    const nothing = { kit, summary: "The site kit is set to publish no agent-readable version (src/data/visibility.json). The preview serves no llms.txt.", served: "The preview serves no llms.txt." };
+
+    expect(agentLede(nothing)).toBe(nothing.summary);
+    expect(agentLede({ ...nothing, kit: { ...kit, llmsTxt: true }, summary: "The site kit publishes llms.txt, set in src/data/visibility.json. The preview serves llms.txt." })).toBe("The preview serves no llms.txt.");
+    expect(agentLede({ summary: "The preview serves llms.txt.", served: "The preview serves llms.txt." })).toBe("The preview serves llms.txt.");
   });
 
   it("says what a site check read, from its numbers", () => {

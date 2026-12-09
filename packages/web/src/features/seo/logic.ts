@@ -4,7 +4,7 @@
  * findings a batch would act on. Copy follows brand/voice.md: "search
  * results", "AI assistants", "description shown in results".
  */
-import type { CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
+import type { AgentReadableReport, CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
 import type { Collection } from "@galley/core/types";
 import { joinWords, nameOf } from "@/lib/format";
 import { currentIntl, message } from "@/lib/intl";
@@ -132,6 +132,17 @@ export function sampleWords(rendering: { sampled: number; total: number }): stri
     { id: "drnnczd9", defaultMessage: "{sampled, plural, one {# of {total, plural, one {# page} other {# pages}} was checked as sent.} other {# of {total, plural, one {# page} other {# pages}} were checked as sent.}}" },
     { sampled: rendering.sampled, total: rendering.total },
   );
+}
+
+/**
+ * The lede over what an AI agent reads. On a kit site that publishes something, the note under it
+ * says what, so the lede says only what was found served; a kit set to publish nothing keeps its own
+ * sentence in the lede, before what was served.
+ */
+export function agentLede(report: Pick<AgentReadableReport, "kit" | "summary" | "served">): string {
+  const kit = report.kit;
+
+  return kit && !(kit.markdownTwins || kit.llmsTxt || kit.llmsFullTxt || kit.agentPage) ? report.summary : report.served;
 }
 
 /** What a site check read, as its report's first sentence: the entries in the content, and the rendered pages when there were any. */
