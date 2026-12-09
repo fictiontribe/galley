@@ -8,8 +8,8 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync,
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { createEditorCopy, CopyRefusal, sslVerifyOff } from "../../src/install/copy";
-import { createKeyFolder, inputFolderWithoutKeys, keyFolderBase } from "../../src/install/key-folder";
+import { createEditorCopy, CopyRefusal, listenToCopy, sslVerifyOff, type CopyEvent } from "../../src/install/copy";
+import { createKeyFolder, inputFolderWithoutKeys, keyFolderBase, NOWHERE_SAFE } from "../../src/install/key-folder";
 import { checkOwnedPath, NOT_ON_WINDOWS } from "../../src/install/owned-path";
 import { readReach } from "../../src/install/reach";
 import { createTokenSource, describeAddress, KEY_UNAVAILABLE, readTokenCommand } from "../../src/install/token-command";
@@ -431,6 +431,48 @@ describe.runIf(POSIX)("the address's path reaches the program as it is written",
     expect(describeAddress("https://git.test/o/%zz.git").path).toBe("o/%zz.git");
     expect((await source.get({ purpose: "fetch", description: describeAddress(planted) })).password).toBe("key-from-one-host-line");
     await source.dispose();
+  });
+});
+
+describe.runIf(POSIX)("a missing copy that can't be made again", () => {
+  it("is tried at most once an hour: until then every call fails at once with what went wrong", async () => {
+    const site = makeRepo({ "a.md": "a\n" });
+    let clock = 1_000_000;
+    const log: string[] = [];
+    const events: CopyEvent[] = [];
+    const copy = createEditorCopy({
+      dir: mirrorDir(),
+      fallback: false,
+      dataDir: tempDir("rv-data-"),
+      keys: () => null,
+      keyFolder: () => null,
+      keyFolderProblem: () => null,
+      sshCommand: async () => "ssh",
+      firstUse: () => ({ address: "https://git.test/o/s.git", branch: "main", from: "environment" }),
+      hidden: withoutHiddenVariables,
+      log: (line) => log.push(line),
+      limits: { now: () => clock },
+    });
+    const remakes = () => events.filter((event) => event.kind === "git" && event.args[0] === "init").length;
+
+    try {
+      await copy.ensure({ seedFrom: site, fetch: false });
+      rmSync(join(copy.dir!, "state", "copy"), { recursive: true });
+      listenToCopy((event) => events.push(event));
+      // The key can't be had: the copy is made and seeded from the site, then the fetch fails.
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      expect(remakes()).toBe(1);
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      expect(remakes()).toBe(1);
+      expect(log.filter((line) => /couldn't be made again .*tried again in an hour/.test(line))).toHaveLength(1);
+      clock += 60 * 60_000;
+      await expect(copy.ensure({ seedFrom: site })).rejects.toThrow(NOWHERE_SAFE);
+      expect(remakes()).toBe(2);
+    } finally {
+      listenToCopy(null);
+      await copy.dispose();
+    }
   });
 });
 
