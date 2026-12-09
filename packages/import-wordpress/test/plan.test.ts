@@ -299,3 +299,30 @@ describe("lists in the import's words", () => {
     expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog, News ou Journal");
   });
 });
+
+describe("names in a list", () => {
+  it("quotes field and block names in the planner's language", () => {
+    const shop = c("articles", [f("title", "string", true), f("date", "datetime"), f("price", "number", true), f("sku", "string", true)]);
+    const pages = c("pages", [f("title", "string", true)], { url: "/{slug}/" });
+    const site = { ...wp, items: wp.items.map((item) => (item.id === 302 ? { ...item, content: "<p>Latest:</p>\n<!-- wp:latest-posts /-->\n<!-- wp:archives /-->" } : item)) };
+    const said = () => {
+      const plan = planImport(site, model([shop, pages]));
+
+      return { skipped: plan.skipped.find((item) => item.sourceId === 101)!.reason, note: plan.items.find((item) => item.sourceId === 302)!.notes.find((note) => note.code === "dynamic-blocks")!.text };
+    };
+
+    expect(said()).toEqual({
+      skipped: "Every article in Articles needs “Price” and “Sku”, and WordPress has nothing to fill them with. Give a value for every import (--default price=…) or add it by hand afterwards.",
+      note: "WordPress generated 2 blocks here when the page was shown (“latest-posts” and “archives”); they have no content of their own, so their places are marked in the page.",
+    });
+    setCatalogForTests("ru", { u5yz2i00: "«{text}»" });
+    try {
+      const russian = withLanguage({ language: "ru", installDefault: null }, said);
+
+      expect(russian.skipped).toContain("needs «Price» и «Sku»,");
+      expect(russian.note).toContain("(«latest-posts» и «archives»)");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
+  });
+});
