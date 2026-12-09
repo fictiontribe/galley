@@ -5,14 +5,18 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createStorageMeter } from "../../src/install/storage";
+import { setCatalogForTests, withLanguage } from "../../src/messages";
+import english from "../../src/locales/en.json" with { type: "json" };
 import { tempDir } from "./helpers";
 
 function files(dir: string, count: number, bytes = 10): void {
   mkdirSync(dir, { recursive: true });
   for (let i = 0; i < count; i += 1) writeFileSync(join(dir, `f${i}.txt`), "x".repeat(bytes));
 }
+
+afterEach(() => setCatalogForTests("ru", null));
 
 const sizeOf = (lines: ReturnType<ReturnType<typeof createStorageMeter>["lines"]>, id: string) => lines.find((line) => line.id === id)?.bytes;
 
@@ -85,5 +89,16 @@ describe("the storage meter", () => {
     expect(sizeOf(meter.lines("site", null), "site")).toBeNull();
     await meter.settled();
     expect(sizeOf(meter.lines("site", null), "site")).toBeNull();
+  });
+
+  it("says each line in the language of the request that reads it", () => {
+    const meter = createStorageMeter(tempDir("storage-"));
+    const id = Object.entries(english).find(([, entry]) => entry.message === "Form submissions")?.[0] ?? "";
+
+    setCatalogForTests("ru", { [id]: "Отправленные формы" });
+    const label = (language: "en" | "ru") => withLanguage({ language, installDefault: null }, () => meter.lines("site", null)).find((line) => line.id === "inbox")?.label;
+
+    expect(label("ru")).toBe("Отправленные формы");
+    expect(label("en")).toBe("Form submissions");
   });
 });

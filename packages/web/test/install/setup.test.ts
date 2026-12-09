@@ -10,6 +10,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MIN_INSTALL_PASSWORD_LENGTH } from "@galley/core/install/types";
 import { ACCOUNTS_PUBLISHING_LINE } from "../../src/features/install/setup/DetailsStep";
+import { currentIntl } from "../../src/lib/intl";
 import { byText, click, field, renderApp, settle, startServer, submit, type, until, type MockServer, type Rendered } from "./harness";
 
 const CODE = "mock-setup-code-not-a-secret";
@@ -224,7 +225,7 @@ describe("first run", () => {
     page = await renderApp(server, "/setup");
     await until(() => expect(page?.text()).toContain("A few details."));
     // The install's name, said for what it is now that each person publishes under their own.
-    expect(page.text()).toContain(ACCOUNTS_PUBLISHING_LINE);
+    expect(page.text()).toContain(currentIntl().formatMessage(ACCOUNTS_PUBLISHING_LINE));
     await type(field(document, "Name"), "");
     await submit(field(document, "Name"));
     expect(page.text()).toContain("Enter the name to publish under.");
