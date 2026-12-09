@@ -3191,13 +3191,6 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
-  "byfeldv0": {
-    "message": "under {amount}",
-    "description": "Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format.",
-    "files": [
-      "src/features/media/video/cost.ts"
-    ]
-  },
   "bygqd57k": {
     "message": "Create the site",
     "description": "Button on the last new-site step that makes the site. Keep it short.",
@@ -7966,8 +7959,8 @@
     ]
   },
   "exnsrt06": {
-    "message": "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}",
-    "description": "The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the second that picks its own length. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name.",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -9513,8 +9506,8 @@
     ]
   },
   "fs66wq0u": {
-    "message": "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
-    "description": "The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the video. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -38230,8 +38223,8 @@
     ]
   },
   "x59se245": {
-    "message": "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
-    "description": "The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
     "files": [
       "src/features/media/video/cost.ts"
     ]

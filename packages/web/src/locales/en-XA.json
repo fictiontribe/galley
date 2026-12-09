@@ -1823,10 +1823,6 @@
     "message": "[ǾǾƥḗḗƞīīƞɠ]",
     "source": "f4b13e93"
   },
-  "byfeldv0": {
-    "message": "[ŭŭƞḓḗḗř {amount}]",
-    "source": "4d8de57c"
-  },
   "bygqd57k": {
     "message": "[Ƈřḗḗȧȧŧḗḗ ŧħḗḗ şīīŧḗḗ]",
     "source": "2872081c"
@@ -4552,8 +4548,8 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "[ȦȦƀǿǿŭŧ {amount} ȧȧȧ şḗḗƈǿǿƞḓ{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}}; ŧħīīīş ḿǿǿǿḓḗḗḗŀ ƈħǿǿǿǿǿǿşḗḗḗş ŧħḗḗḗ ŀḗḗƞɠŧħ — ƈħȧȧřɠḗḗḓ ƀẏẏ {provider}]",
-    "source": "3a4d38cd"
+    "message": "[{bound,select,most{ŬŬƥ ŧǿǿ ȧȧƀǿǿŭŭŧ {amount}} other{ȦȦƀǿǿŭŧ {amount}} under{ŬŬƞḓḗḗř {amount}}} ȧȧȧ şḗḗƈǿǿƞḓ{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}}; ŧħīīīş ḿǿǿǿḓḗḗḗŀ ƈħǿǿǿǿǿǿşḗḗḗş ŧħḗḗḗ ŀḗḗƞɠŧħ — ƈħȧȧřɠḗḗḓ ƀẏẏ {provider}]",
+    "source": "3e77f2db"
   },
   "experiez": {
     "message": "[Ƈŀǿǿşḗḗ]",
@@ -5436,8 +5432,8 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "[ȦȦƀǿǿŭŧ {amount} ƒǿǿǿř ŧħīīş ṽīīḓḗḗǿǿ{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}} — ƈħȧȧȧřɠḗḗḗḓ ƀẏẏẏ {provider}]",
-    "source": "da298273"
+    "message": "[{bound,select,most{ŬŬƥ ŧǿǿ ȧȧƀǿǿŭŭŧ {amount}} other{ȦȦƀǿǿŭŧ {amount}} under{ŬŬƞḓḗḗř {amount}}} ƒǿǿǿř ŧħīīş ṽīīḓḗḗǿǿ{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}} — ƈħȧȧȧřɠḗḗḗḓ ƀẏẏẏ {provider}]",
+    "source": "16a4801c"
   },
   "fsh4ovsj": {
     "message": "[Ḿǿǿǿṽḗḗḓ ŧǿǿ ŧħḗḗ īīƞƀǿǿẋ]",
@@ -21844,8 +21840,8 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "[ȦȦƀǿǿŭŧ {amount} ƒǿǿǿř {seconds,plural,one{# şḗḗḗƈǿǿƞḓ} other{# şḗḗḗƈǿǿƞḓş}}{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}} — ƈħȧȧȧřɠḗḗḗḓ ƀẏẏẏ {provider}]",
-    "source": "6fd79f65"
+    "message": "[{bound,select,most{ŬŬƥ ŧǿǿ ȧȧƀǿǿŭŭŧ {amount}} other{ȦȦƀǿǿŭŧ {amount}} under{ŬŬƞḓḗḗř {amount}}} ƒǿǿǿř {seconds,plural,one{# şḗḗḗƈǿǿƞḓ} other{# şḗḗḗƈǿǿƞḓş}}{depends,select,other{} resolution{, ḓḗḗḗƥḗḗḗƞḓīīƞɠ ǿǿƞ ŧħḗḗ řḗḗşǿǿŀŭŭŧīīǿǿƞ}} — ƈħȧȧȧřɠḗḗḗḓ ƀẏẏẏ {provider}]",
+    "source": "dd41d699"
   },
   "x5a2i6w1": {
     "message": "[Ŧħḗḗḗ ȧȧȧƈƈḗḗḗşş ķḗḗḗẏẏ ƈȧȧƞ’ŧ ƈħȧȧƞɠḗḗ Ɓŭŭŀķ Řḗḗḓīīřḗḗƈŧş ẏẏḗḗŧ]",

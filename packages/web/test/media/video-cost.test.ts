@@ -50,6 +50,15 @@ describe("video prices", () => {
     expect(costLine({ id: "s", label: "Seedance", listPrice: at(0.05, 0.05, "second") }, undefined, "OpenRouter")).toBe("About $0.05 a second; this model chooses the length — charged by OpenRouter");
   });
 
+  it("says a cost below a cent as a whole sentence, never “about under”", () => {
+    expect(costLine({ id: "k", label: "Kling", listPrice: at(0.001, 0.001, "second") }, 5, "OpenRouter")).toBe("Under $0.01 for 5 seconds — charged by OpenRouter");
+    expect(costLine({ id: "k", label: "Kling", listPrice: at(0.001, 0.08, "second") }, 5, "OpenRouter")).toBe("Up to about $0.40 for 5 seconds — charged by OpenRouter");
+    expect(costLine({ id: "s", label: "Seedance", listPrice: at(0.004, 0.004, "second") }, undefined, "OpenRouter")).toBe("Under $0.01 a second; this model chooses the length — charged by OpenRouter");
+    expect(costLine({ id: "s", label: "Seedance", listPrice: at(0.002, 0.05, "second") }, undefined, "OpenRouter")).toBe("Up to about $0.05 a second; this model chooses the length — charged by OpenRouter");
+    expect(costLine({ id: "v", label: "Veo", listPrice: at(0.005, 0.005, "video") }, undefined, "Lumen")).toBe("Under $0.01 for this video — charged by Lumen");
+    expect(costLine({ id: "v", label: "Veo", listPrice: at(0.005, 0.5, "video"), resolutions: ["720p", "1080p"] }, undefined, "Lumen")).toBe("Up to about $0.50 for this video, depending on the resolution — charged by Lumen");
+  });
+
   it("reads a plugin's own price line as it always did when the plugin gives no list price", () => {
     const lumen = { id: "lumen-2", label: "Lumen 2", price: "$0.12 per second" };
 

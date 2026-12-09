@@ -40,12 +40,6 @@ function priced(model: Pick<VideoModel, "price" | "listPrice"> | undefined): Pri
   return { low: Math.min(...amounts), high: Math.max(...amounts), unit };
 }
 
-/** "$0.40"; "under $0.01" for an amount that rounds to nothing. */
-function dollars(value: number): string {
-  if (value > 0 && value < 0.01) return /* i18n: Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format. */ currentIntl().formatMessage({ id: "byfeldv0", defaultMessage: "under {amount}" }, { amount: money(0.01) });
-  return money(value);
-}
-
 function span(low: string, high: string): string {
   return currentIntl().formatMessage(
     // i18n: Part of the cost line in the video generator, and of a model's price in the model menus: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).
@@ -54,9 +48,15 @@ function span(low: string, high: string): string {
   );
 }
 
-function range(low: number, high: number): string {
-  if (Math.abs(high - low) < 0.005) return dollars(low);
-  return span(dollars(low), dollars(high));
+/**
+ * A cost for the cost line's messages to say: about "$0.40" or "$0.18–$0.48"; under "$0.01" when even the most it may
+ * cost rounds to nothing; up to about "$0.48" when only the least does.
+ */
+function estimate(low: number, high: number): { amount: string; bound: "under" | "most" | "about" } {
+  const belowACent = (value: number) => value > 0 && value < 0.01;
+  if (belowACent(high)) return { amount: money(0.01), bound: "under" };
+  if (belowACent(low)) return { amount: money(high), bound: "most" };
+  return { amount: Math.abs(high - low) < 0.005 ? money(low) : span(money(low), money(high)), bound: "about" };
 }
 
 /** A model's list price in dollars: "$0.04 per image", "$0.03–$0.08 per second". */
@@ -119,25 +119,31 @@ export function costLine(model: VideoModel | undefined, seconds: number | undefi
   if (parsed.unit === "second") {
     if (!seconds) {
       return intl.formatMessage(
-        /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a
-           price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name. */
-        { id: "exnsrt06", defaultMessage: "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}" },
-        { amount: range(parsed.low, parsed.high), depends, provider },
+        /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {bound} is
+           under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount}
+           is then the most), else about ({amount} is a price or a range, “$0.03–$0.08”); {depends} is resolution when the price
+           depends on it; {provider} is the service's name. */
+        { id: "exnsrt06", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}" },
+        { ...estimate(parsed.low, parsed.high), depends, provider },
       );
     }
     return intl.formatMessage(
-      /* i18n: The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length;
-         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
-      { id: "x59se245", defaultMessage: "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
-      { amount: range(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
+      /* i18n: The cost line in the video generator. {bound} is under when even the most it costs is below one cent ({amount} is
+         then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range,
+         “$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the
+         service's name, such as OpenRouter. */
+      { id: "x59se245", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { ...estimate(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
     );
   }
   if (parsed.unit === "video") {
     return intl.formatMessage(
-      /* i18n: The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”);
-         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
-      { id: "fs66wq0u", defaultMessage: "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
-      { amount: range(parsed.low, parsed.high), depends, provider },
+      /* i18n: The cost line in the video generator, for a model priced by the video. {bound} is under when even the most it
+         costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about
+         ({amount} is a price or a range, “$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the
+         service's name, such as OpenRouter. */
+      { id: "fs66wq0u", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { ...estimate(parsed.low, parsed.high), depends, provider },
     );
   }
   return intl.formatMessage(

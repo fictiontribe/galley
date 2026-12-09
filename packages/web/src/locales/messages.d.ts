@@ -460,7 +460,6 @@ declare global {
       "bxqcsbph": { link: MessageValue };
       "bxs1bzz7": { count: number };
       "bydsc2q0": {};
-      "byfeldv0": { amount: MessageValue };
       "bygqd57k": {};
       "byko9k0s": {};
       "bykq7ky5": {};
@@ -1142,7 +1141,7 @@ declare global {
       "ewmbobb9": {};
       "ewpeusem": { name: MessageValue };
       "ex3h7k6m": {};
-      "exnsrt06": { amount: MessageValue; depends: string; provider: MessageValue };
+      "exnsrt06": { bound: string; amount: MessageValue; depends: string; provider: MessageValue };
       "experiez": {};
       "exqkmw0v": {};
       "exwo68vj": { count: number };
@@ -1363,7 +1362,7 @@ declare global {
       "frpx98y1": {};
       "fs0fszoc": {};
       "fs4qedjk": {};
-      "fs66wq0u": { amount: MessageValue; depends: string; provider: MessageValue };
+      "fs66wq0u": { bound: string; amount: MessageValue; depends: string; provider: MessageValue };
       "fsh4ovsj": {};
       "fsone2vf": {};
       "fsoqycwk": {};
@@ -5465,7 +5464,7 @@ declare global {
       "x4ywijhp": {};
       "x4z1z64d": { category: MessageValue; line: MessageValue };
       "x52cc2zr": {};
-      "x59se245": { amount: MessageValue; seconds: number; depends: string; provider: MessageValue };
+      "x59se245": { bound: string; amount: MessageValue; seconds: number; depends: string; provider: MessageValue };
       "x5a2i6w1": {};
       "x5ixrj4c": {};
       "x5q58q0b": {};
