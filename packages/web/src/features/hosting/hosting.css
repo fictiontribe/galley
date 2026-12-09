@@ -84,7 +84,7 @@
 .host-confirm-line { margin: 0; font-weight: var(--weight-semibold); color: var(--ink-primary); font-size: var(--text-sm); }
 
 /* The Online screen's card. */
-.host-card__title { margin: 0; font-weight: var(--weight-semibold); color: var(--ink-primary); }
+.host-card__title { margin: 0; font-weight: var(--weight-semibold); color: var(--ink-primary); text-wrap: balance; }
 .host-card__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; margin: 0; font-size: var(--text-sm); color: var(--ink-secondary); }
 .host-card__health { display: inline-flex; gap: var(--space-1-5); align-items: center; }
 .host-card__dot { inline-size: 8px; block-size: 8px; border-radius: var(--radius-pill); background: var(--ink-tertiary); }
