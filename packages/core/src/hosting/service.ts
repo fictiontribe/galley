@@ -398,7 +398,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
 
       if (!value) {
         problems.push({
-          // i18n: A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. The assistant is the AI you chat with; the live search data key reads the site's search data.
+          // i18n: A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data.
           message: say({ id: "d1prglnl", defaultMessage: "There's no {key, select, anthropic {assistant's key (Anthropic)} openai {OpenAI key} google {Google AI key} cloudflare {Cloudflare key} vercel {Vercel key} fly {Fly.io key} gcp {Google Cloud key file} search_data {live search data key} other {{key} key}} on this computer to hand over." }, { key: name }),
           // i18n: How to fix “There's no … key on this computer to hand over.”
           fix: say({ id: "mewpi6sb", defaultMessage: "Leave it out, or add it first." }),
@@ -406,7 +406,7 @@ export function createHostingService(options: HostingServiceOptions): HostingSer
         continue;
       }
       record.keys.push(name);
-      lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: a key, copied to it; its last four characters follow. The assistant is the AI you chat with; the live search data key reads the site's search data. */ say({ id: "paobkzys", defaultMessage: "Key: {key, select, anthropic {the assistant's key (Anthropic)} openai {the OpenAI key} google {the Google AI key} cloudflare {the Cloudflare key} vercel {the Vercel key} fly {the Fly.io key} gcp {the Google Cloud key file} search_data {the live search data key} other {the {key} key}}" }, { key: name })), value: `…${secretHint(name, value)}`, secret: true });
+      lines.push({ label: speak(/* i18n: A line of what the hosted editor will be handed: a key, copied to it; its last four characters follow. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data. */ say({ id: "paobkzys", defaultMessage: "Key: {key, select, anthropic {the assistant's key (Anthropic)} openai {the OpenAI key} google {the Google AI key} cloudflare {the Cloudflare key} vercel {the Vercel key} fly {the Fly.io key} gcp {the Google Cloud key file} search_data {the live search data key} other {the {key} key}}" }, { key: name })), value: `…${secretHint(name, value)}`, secret: true });
     }
     return { record, lines, steps, problems };
   }

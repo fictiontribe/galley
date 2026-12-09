@@ -36,4 +36,17 @@ describe("the server catalog's English", () => {
     }
     expect(left).toEqual([]);
   });
+
+  it("says in its note what a select's value holds wherever a branch shows that value", () => {
+    const shown = (elements: MessageFormatElement[], name: string): boolean =>
+      elements.some((element) => (element.type === TYPE.argument && element.value === name) || ((element.type === TYPE.plural || element.type === TYPE.select) && Object.values(element.options).some((option) => shown(option.value, name))));
+    const selectsShown = (elements: MessageFormatElement[]): string[] =>
+      elements.flatMap((element) => (element.type === TYPE.plural || element.type === TYPE.select ? [...(element.type === TYPE.select && Object.values(element.options).some((option) => shown(option.value, element.value)) ? [element.value] : []), ...Object.values(element.options).flatMap((option) => selectsShown(option.value))] : []));
+    const unsaid: string[] = [];
+
+    for (const [id, { message, description }] of Object.entries(english as Record<string, { message: string; description?: string }>)) {
+      for (const name of selectsShown(parse(message))) if (!description?.includes(`{${name}}`)) unsaid.push(`${id}: {${name}}`);
+    }
+    expect(unsaid).toEqual([]);
+  });
 });

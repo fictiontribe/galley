@@ -1655,7 +1655,7 @@
   },
   "d1prglnl": {
     "message": "There's no {key, select, anthropic {assistant's key (Anthropic)} openai {OpenAI key} google {Google AI key} cloudflare {Cloudflare key} vercel {Vercel key} fly {Fly.io key} gcp {Google Cloud key file} search_data {live search data key} other {{key} key}} on this computer to hand over.",
-    "description": "A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. The assistant is the AI you chat with; the live search data key reads the site's search data.",
+    "description": "A problem in the plan: a key ticked to hand to the hosted editor isn't stored here. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data.",
     "files": [
       "src/hosting/service.ts"
     ]
@@ -8421,7 +8421,7 @@
   },
   "paobkzys": {
     "message": "Key: {key, select, anthropic {the assistant's key (Anthropic)} openai {the OpenAI key} google {the Google AI key} cloudflare {the Cloudflare key} vercel {the Vercel key} fly {the Fly.io key} gcp {the Google Cloud key file} search_data {the live search data key} other {the {key} key}}",
-    "description": "A line of what the hosted editor will be handed: a key, copied to it; its last four characters follow. The assistant is the AI you chat with; the live search data key reads the site's search data.",
+    "description": "A line of what the hosted editor will be handed: a key, copied to it; its last four characters follow. {key} is which key: each built-in one has its own phrase; in the other branch, {key} is the key's short name as the app stores it (lower case, such as replicate), shown as written. The assistant is the AI you chat with; the live search data key reads the site's search data.",
     "files": [
       "src/hosting/service.ts"
     ]
