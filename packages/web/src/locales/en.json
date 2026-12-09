@@ -5685,7 +5685,7 @@
   },
   "dlsyz6mh": {
     "message": "Used on {pages} and {more, plural, one {# more} other {# more}}",
-    "description": "Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it.",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links in a list; {more} is how many other pages show it.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
     ]
@@ -7869,7 +7869,7 @@
   },
   "euyizsli": {
     "message": "Used on {pages}",
-    "description": "Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas.",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links in a list.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
     ]

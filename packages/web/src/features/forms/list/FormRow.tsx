@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { FormListItem } from "@galley/core/api";
@@ -7,6 +6,7 @@ import { Badge, Icon, Menu, type MenuItem } from "@/ui";
 import { isLayout } from "../logic/fieldTypes";
 import { providerName } from "../logic/providers";
 import { Mark, providerMark } from "../file/Mark";
+import { inEnglish } from "@/lib/format";
 import { useNameOf } from "@/lib/names";
 
 export interface FormRowProps {
@@ -23,24 +23,22 @@ function UsedOn({ siteId, pages }: { siteId: string; pages: FormListItem["pages"
   const intl = useIntl();
   const name = useNameOf();
   if (pages.length === 0) return <span className="g-faint">{/* i18n: Forms list: in a form's Pages column when no page shows it. */ intl.formatMessage({ id: "a8x7aeyl", defaultMessage: "Not used on any page yet" })}</span>;
-  const links = pages.slice(0, 3).map((page, index) => (
-    <Fragment key={page.path}>
-      {index > 0 ? ", " : ""}
-      <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
-        {name(page)}
-      </Link>
-    </Fragment>
+  const links = pages.slice(0, 3).map((page) => (
+    <Link key={page.path} className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
+      {name(page)}
+    </Link>
   ));
+  const list = inEnglish() ? links.flatMap((link, index) => (index > 0 ? [", ", link] : [link])) : intl.formatList(links, { style: "narrow" });
   return (
     <span>
       {pages.length > 3
-        ? /* i18n: Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it. */ intl.formatMessage(
+        ? /* i18n: Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links in a list; {more} is how many other pages show it. */ intl.formatMessage(
             { id: "dlsyz6mh", defaultMessage: "Used on {pages} and {more, plural, one {# more} other {# more}}" },
-            { pages: links, more: pages.length - 3 },
+            { pages: list, more: pages.length - 3 },
           )
-        : /* i18n: Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas. */ intl.formatMessage(
+        : /* i18n: Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links in a list. */ intl.formatMessage(
             { id: "euyizsli", defaultMessage: "Used on {pages}" },
-            { pages: links },
+            { pages: list },
           )}
     </span>
   );

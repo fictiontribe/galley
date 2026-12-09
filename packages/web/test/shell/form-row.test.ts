@@ -16,7 +16,11 @@ const ITEM: FormListItem = {
   title: "Contact us",
   status: "clean",
   definition: { name: "Contact us", fields: [], submitLabel: "Send", destinations: [{ provider: "galley", settings: {} }, { provider: "webhook", settings: {} }], afterSubmit: [] },
-  pages: [],
+  pages: [
+    { path: "src/pages/about.md", title: "About" },
+    { path: "src/pages/team.md", title: "Team" },
+    { path: "src/pages/visit.md", title: "Visit" },
+  ],
 };
 
 /** The text of one column of a form's row. */
@@ -32,5 +36,13 @@ describe("a form's row", () => {
     setCatalogForTests("zh-Hans", { hfloieyq: { message: "收件箱", source: "00000000" }, axc799mv: { message: "{count, plural, other {# 条未读}}", source: "00000000" } });
     await showLanguage("zh-Hans");
     expect(column(".kit-row__goes > span:last-child", 2)).toBe("收件箱 · 2 条未读和 Webhook");
+  });
+
+  it("parts the pages a form is on as the language parts a list", async () => {
+    await showLanguage("en");
+    expect(column(".kit-row__used", 0)).toBe("Used on About, Team, Visit");
+    setCatalogForTests("zh-Hans", { euyizsli: { message: "用于 {pages}", source: "00000000" } });
+    await showLanguage("zh-Hans");
+    expect(column(".kit-row__used", 0)).toBe("用于 About、Team、Visit");
   });
 });
