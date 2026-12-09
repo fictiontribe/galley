@@ -14,6 +14,7 @@ import { roleMayCall } from "@galley/core/install/route-access";
 import { api, errorShape, isApiFailure } from "@/lib/api";
 import { disconnectEvents } from "@/lib/events";
 import { message } from "@/lib/intl";
+import { ROLE_LINES, roleName } from "@/lib/may";
 import { clearQueries } from "@/lib/query";
 import { useMeta } from "@/lib/stores/meta";
 import { Button, ErrorState, Field, Input, Logo, Skeleton } from "@/ui";
@@ -195,11 +196,10 @@ function LinkForm({ code, preview, onRefused }: { code: string; preview: LinkPre
       {invitation && role ? (
         <p className="app-login__body g-hint">
           {intl.formatMessage(
-            /* i18n: On the page an invitation link opens: the role it gives, then what that role may do. Owner, Editor and Contributor
-               are role names (Editor is the role, not the app); "the server page" is the hosted editor's People and server page; Proof
-               and the inbox are screens of the app. Each line also shows on its own under the role's name elsewhere: keep the same words. */
-            { id: "z6oxux18", defaultMessage: "{role, select, owner {Owner: Everything, including the people who can sign in, stored keys, backups and the server page.} editor {Editor: Edits the site, checks changes in Proof, publishes, and reads the inbox.} other {Contributor: Edits the site and sees changes in Proof. An editor or owner publishes them.}}" },
-            { role },
+            /* i18n: On the page an invitation link opens: the role it gives, then what that role may do. {role} is the role's name
+               (Owner, Editor or Contributor); {line} is that role's one-line description, the same words as under it in People. */
+            { id: "zlkqh2bj", defaultMessage: "{role}: {line}" },
+            { role: roleName(role), line: intl.formatMessage(ROLE_LINES[role]) },
           )}
         </p>
       ) : null}

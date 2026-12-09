@@ -40392,13 +40392,6 @@
       "src/features/install/setup/SetupScreen.tsx"
     ]
   },
-  "z6oxux18": {
-    "message": "{role, select, owner {Owner: Everything, including the people who can sign in, stored keys, backups and the server page.} editor {Editor: Edits the site, checks changes in Proof, publishes, and reads the inbox.} other {Contributor: Edits the site and sees changes in Proof. An editor or owner publishes them.}}",
-    "description": "On the page an invitation link opens: the role it gives, then what that role may do. Owner, Editor and Contributor are role names (Editor is the role, not the app); \"the server page\" is the hosted editor's People and server page; Proof and the inbox are screens of the app. Each line also shows on its own under the role's name elsewhere: keep the same words.",
-    "files": [
-      "src/features/accounts/LinkScreen.tsx"
-    ]
-  },
   "z6wcjck1": {
     "message": "Added ({count, number})",
     "description": "Set the redirects on Cloudflare dialog, the plan: opens the redirects it adds. {count} is how many. Short.",
@@ -41160,6 +41153,13 @@
     "description": "Button in the head of an editor pane that folds it to a slim rail. One whole phrase per pane: the form (the page's fields), the preview, the assistant. {name} is a pane's name as its heading shows it, for any other pane.",
     "files": [
       "src/features/editor/EditorScreen.tsx"
+    ]
+  },
+  "zlkqh2bj": {
+    "message": "{role}: {line}",
+    "description": "On the page an invitation link opens: the role it gives, then what that role may do. {role} is the role's name (Owner, Editor or Contributor); {line} is that role's one-line description, the same words as under it in People.",
+    "files": [
+      "src/features/accounts/LinkScreen.tsx"
     ]
   },
   "zlopreqs": {

@@ -5774,7 +5774,6 @@ declare global {
       "z68rerv4": {};
       "z6kw5960": {};
       "z6ol3gsi": {};
-      "z6oxux18": { role: string };
       "z6wcjck1": { count: number };
       "z6yhwdwe": {};
       "z754usjf": {};
@@ -5884,6 +5883,7 @@ declare global {
       "zl3ngx0s": {};
       "zl4bcpl2": {};
       "zlfsjsh8": { pane: string; name: MessageValue };
+      "zlkqh2bj": { role: MessageValue; line: MessageValue };
       "zlopreqs": { one: MessageValue };
       "zlrupp6y": {};
       "zm0drp6h": {};
