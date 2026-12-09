@@ -543,6 +543,10 @@
     "message": "{count, plural, one {# ancienne adresse sera redirigée vers sa nouvelle adresse. Vous vérifierez les redirections après le rapatriement.} other {# anciennes adresses seront redirigées vers les nouvelles. Vous vérifierez les redirections après le rapatriement.}}",
     "source": "57c38547"
   },
+  "ancqppc8": {
+    "message": "Options de redirection",
+    "source": "09595926"
+  },
   "ane75bb8": {
     "message": "Options du groupe {group}",
     "source": "564e1cba"
@@ -630,6 +634,10 @@
   "apz9dohu": {
     "message": "Créer une extension avec l’IA",
     "source": "4f0e60f6"
+  },
+  "aq71jf0u": {
+    "message": "Webhook",
+    "source": "4814f62c"
   },
   "aq8cp64h": {
     "message": "{action, select, inspect {Examiner} setUp {Configurer} configure {Paramétrer} other {Détails}}",
@@ -771,6 +779,10 @@
     "message": "Mettre ce site en ligne",
     "source": "d65d299e"
   },
+  "aw0hsiua": {
+    "message": "Redirections (Pages)",
+    "source": "8c995de5"
+  },
   "awehj3fh": {
     "message": "Langues",
     "source": "318655ce"
@@ -911,6 +923,10 @@
     "message": "Cette image est utilisée à plusieurs endroits.",
     "source": "96c4642c"
   },
+  "b0me6za7": {
+    "message": "Adresse Marketo",
+    "source": "2c949ff3"
+  },
   "b0od7rlr": {
     "message": "(vide)",
     "source": "d29a0939"
@@ -1039,8 +1055,12 @@
     "message": "Partir de",
     "source": "eb3f51dc"
   },
+  "b4obncfc": {
+    "message": "Titres de page et descriptions",
+    "source": "74e1f19a"
+  },
   "b4ouq28j": {
-    "message": "Une estimation, pas un devis : tarifs consultés le {date} · <link>Tarifs {host}</link>",
+    "message": "Une estimation, pas un devis : tarifs consultés le {date} · <link>Tarifs : {host}</link>",
     "source": "ac31e8aa"
   },
   "b4q2van7": {
@@ -1755,6 +1775,10 @@
     "message": "En ajouter une",
     "source": "156e294d"
   },
+  "bw7idevd": {
+    "message": "Utilisé quand il n’y a pas d’adresse de script. S’exécute tel quel.",
+    "source": "211eafb1"
+  },
   "bwgi2iwh": {
     "message": "Relecture",
     "source": "7fbb3ccf"
@@ -1810,6 +1834,10 @@
   "byko9k0s": {
     "message": "Impossible de configurer les formulaires et les scripts",
     "source": "e17862e7"
+  },
+  "bykq7ky5": {
+    "message": "Mode d’envoi",
+    "source": "e595f17f"
   },
   "byu1ukb9": {
     "message": "Aperçu actif",
@@ -2023,6 +2051,10 @@
     "message": "Ouvrir la page",
     "source": "911fa06e"
   },
+  "c894jghu": {
+    "message": "Uniquement pour les comptes hors d’Amérique du Nord, par exemple eu1.",
+    "source": "a406faf2"
+  },
   "c8a90fvu": {
     "message": "Ajouter des crédits dans Galley Cloud",
     "source": "9a94049d"
@@ -2198,6 +2230,10 @@
   "cdxd3e20": {
     "message": "Utilisez des lettres minuscules (de a à z), des chiffres et des tirets.",
     "source": "b42ce9e4"
+  },
+  "cdymbv7b": {
+    "message": "Redirections et réécritures",
+    "source": "9638fd47"
   },
   "ce8rycpo": {
     "message": "Restaurer",
@@ -2451,6 +2487,10 @@
     "message": "Aucune extension de génération vidéo n’est activée.",
     "source": "332b4eab"
   },
+  "cofe514p": {
+    "message": "Code de suivi HubSpot",
+    "source": "3f8534ae"
+  },
   "cokvp7s9": {
     "message": "{input} en lecture · {output} en écriture",
     "source": "7cdf9711"
@@ -2615,6 +2655,10 @@
     "message": "Pas maintenant",
     "source": "a0e63d7c"
   },
+  "cvv3vyte": {
+    "message": "Netlify lit un fichier nommé _redirects dans le site publié, de haut en bas, et applique la première règle qui correspond.",
+    "source": "8a4afc07"
+  },
   "cvxp14y1": {
     "message": "Mise en forme",
     "source": "29d4198e"
@@ -2626,6 +2670,10 @@
   "cwgltsxm": {
     "message": "Copier la valeur {type}",
     "source": "17f213a3"
+  },
+  "cwnfb9e3": {
+    "message": "{field, select, preview {L’adresse de l’aperçu doit contenir uniquement le nom, sans « {scheme}// », par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne doit contenir uniquement le nom, sans « {scheme}// », par exemple cms.example.com.} other {L’adresse de l’éditeur doit contenir uniquement le nom, sans « {scheme}// », par exemple cms.example.com.}}",
+    "source": "60a53d52"
   },
   "cwrcjnu1": {
     "message": "Ajuster dans Relecture",
@@ -2791,6 +2839,10 @@
     "message": "Service",
     "source": "d677190e"
   },
+  "d37e3uxj": {
+    "message": "{field, select, preview {L’adresse de l’aperçu ne peut contenir que des lettres, des chiffres, des tirets et des points, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne ne peut contenir que des lettres, des chiffres, des tirets et des points, par exemple cms.example.com.} other {L’adresse de l’éditeur ne peut contenir que des lettres, des chiffres, des tirets et des points, par exemple cms.example.com.}}",
+    "source": "e1e81afd"
+  },
   "d3cnqnm2": {
     "message": "{count, plural, =1 {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} one {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} other {Des pages l’utilisent encore : {pages}. Retirez-le de ces pages et publiez d’abord.}}",
     "source": "7b4fb278"
@@ -2927,6 +2979,10 @@
     "message": "Supprimer",
     "source": "c3812fc4"
   },
+  "d9kt7pb3": {
+    "message": "ID de mesure",
+    "source": "5ae2bbed"
+  },
   "d9le4hzx": {
     "message": "Vos modifications non publiées sur {pages} seront abandonnées. Ce qui est déjà publié ne change pas.",
     "source": "f58556f6"
@@ -2982,6 +3038,10 @@
   "dbf292e5": {
     "message": "vérification personnalisée",
     "source": "9f3c17ea"
+  },
+  "dbjcvjew": {
+    "message": "Objet",
+    "source": "68971283"
   },
   "dbkmldnn": {
     "message": "Démarrage",
@@ -3250,6 +3310,10 @@
   "doj7rmyj": {
     "message": "Relecture",
     "source": "7fbb3ccf"
+  },
+  "domzbf6i": {
+    "message": "frame (par défaut) : envoi en arrière-plan, le visiteur reste sur la page. navigate : le visiteur passe par Salesforce, puis arrive à l’adresse de retour.",
+    "source": "87410df7"
   },
   "dora34j2": {
     "message": "{paths} et {count, plural, one {# autre} other {# autres}}",
@@ -3531,6 +3595,10 @@
     "message": "{hook, select, beforePublish {Une étape qui vérifie d’abord chaque publication} afterPublish {Une étape exécutée après chaque publication} afterDeploy {Une étape exécutée chaque fois que le site est mis en ligne} onSubmission {Une étape exécutée à chaque réponse de formulaire} other {Une étape exécutée lors de « {hook} »}}",
     "source": "8e8dd37f"
   },
+  "dwrqvi15": {
+    "message": "{field, select, preview {L’adresse de l’aperçu est trop longue pour un nom de domaine.} live {L’adresse de la comparaison avec le site en ligne est trop longue pour un nom de domaine.} other {L’adresse de l’éditeur est trop longue pour un nom de domaine.}}",
+    "source": "25083051"
+  },
   "dxfov1me": {
     "message": "{count, plural, one {Afficher # redirection} other {Afficher les # redirections}}",
     "source": "d24782b0"
@@ -3779,6 +3847,10 @@
     "message": "{problem} ({count, number})",
     "source": "a946c8e6"
   },
+  "e7agajfj": {
+    "message": "Utilisez des lettres minuscules, des chiffres et des tirets simples, en commençant par une lettre et en finissant par une lettre ou un chiffre, par exemple « acme-editor ».",
+    "source": "667d9a51"
+  },
   "e7ef5ict": {
     "message": "Cette date est dans un format que le sélecteur ne peut pas afficher : elle est conservée telle que saisie.",
     "source": "8d6af28e"
@@ -3814,6 +3886,10 @@
   "each3e3o": {
     "message": "Ouverture de l’aperçu",
     "source": "13499794"
+  },
+  "eakycs32": {
+    "message": "frame (par défaut) ou navigate, comme pour Salesforce.",
+    "source": "85efa83c"
   },
   "eax2c70x": {
     "message": "{kind, select, section {L’affichage s’est arrêté après l’ajout d’une section. « Annuler » retire la section, ou complétez-la dans le formulaire. Vos autres modifications ne sont pas perdues.} other {L’affichage s’est arrêté après l’ajout d’un élément ({one}). « Annuler » retire l’élément, ou complétez-le dans le formulaire. Vos autres modifications ne sont pas perdues.}}",
@@ -3854,6 +3930,10 @@
   "ebqxji8u": {
     "message": "Un rédacteur ou un propriétaire peut les récupérer.",
     "source": "6f6dc31d"
+  },
+  "ebutso62": {
+    "message": "Dans les paramètres de Plausible, sous Site installation (le nom du fichier pa-….js). Les sites configurés avant octobre 2025 peuvent indiquer le domaine à la place.",
+    "source": "19f76331"
   },
   "ebw3xnvc": {
     "message": "Dissociation…",
@@ -3903,9 +3983,17 @@
     "message": "Résolution",
     "source": "d4055faf"
   },
+  "ed94edv3": {
+    "message": "Cadre sans JavaScript",
+    "source": "d80afd4a"
+  },
   "edixgx6g": {
     "message": "Image {number}, {width} × {height}",
     "source": "be3a4bc9"
+  },
+  "ednb9wd7": {
+    "message": "Trouvez la clé que vous avez créée pour ce site et sélectionnez « Edit » (les trois points à côté).",
+    "source": "52b34a7b"
   },
   "ee3koxtn": {
     "message": "Ce qui est stocké et où",
@@ -4030,6 +4118,10 @@
   "eiduz9bv": {
     "message": "Annuler",
     "source": "a8283ade"
+  },
+  "eihm6ffy": {
+    "message": "{field, select, preview {L’adresse de l’aperçu doit comporter un domaine, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne doit comporter un domaine, par exemple cms.example.com.} other {L’adresse de l’éditeur doit comporter un domaine, par exemple cms.example.com.}}",
+    "source": "70e331ff"
   },
   "eihvtmbp": {
     "message": "{number}. {title}",
@@ -4170,6 +4262,10 @@
   "engvl1sf": {
     "message": "Impossible d’enregistrer le fichier",
     "source": "280a5e55"
+  },
+  "enmq9858": {
+    "message": "Cloudflare considère /page et /page/ comme deux adresses différentes : chacune a donc besoin de sa propre redirection.",
+    "source": "426e9066"
   },
   "enqn3e92": {
     "message": "Envoi…",
@@ -4478,6 +4574,10 @@
   "ey5y388i": {
     "message": "Rien n’a été ajouté. Un fichier de thème se décrit en quelques lignes ; celui-ci a des problèmes :",
     "source": "cd5d5a32"
+  },
+  "ey9et6ij": {
+    "message": "ID du pixel",
+    "source": "b794ab02"
   },
   "eyashg93": {
     "message": "Version {version}",
@@ -4987,6 +5087,10 @@
     "message": "Ce lien expire {when}, ou dès qu’il a servi.",
     "source": "a7aaa5ba"
   },
+  "fg4ddz7i": {
+    "message": "Script personnalisé",
+    "source": "fd761ee1"
+  },
   "fg6wa6c8": {
     "message": "crédits ajoutés",
     "source": "f78626cc"
@@ -5275,6 +5379,10 @@
     "message": "Sujet",
     "source": "7e61847d"
   },
+  "fqakvl85": {
+    "message": "Adresse du script",
+    "source": "0ae9a9e8"
+  },
   "fqd1ggxg": {
     "message": "{role, select, owner {Propriétaire} editor {Rédacteur} other {Contributeur}}",
     "source": "9dce7456"
@@ -5491,9 +5599,17 @@
     "message": "Réponse",
     "source": "b2a3aa60"
   },
+  "fytmg1f5": {
+    "message": "Laissez vide pour utiliser l’adresse définie une fois pour tout le site.",
+    "source": "965f2ee0"
+  },
   "fyvfesmw": {
     "message": "Pas encore",
     "source": "a9549d7d"
+  },
+  "fzjn1qk7": {
+    "message": "La documentation de Cloudflare ne précise pas si les majuscules comptent : conservez les anciennes adresses exactement telles qu’elles étaient.",
+    "source": "cd340087"
   },
   "fzov0pnx": {
     "message": "Terminé",
@@ -5740,7 +5856,7 @@
     "source": "55775526"
   },
   "gasq12vp": {
-    "message": "Cela retire la liste de redirections et la règle créées par cette application. Le fichier de redirections du site reste en place : les redirections qui tiennent dans ses limites continuent donc de fonctionner.",
+    "message": "Cela supprime la liste de redirections et la règle créées par cette application. Le fichier de redirections du site reste en place : les redirections qui tiennent dans ses limites continuent donc de fonctionner.",
     "source": "cba42786"
   },
   "gau05ykz": {
@@ -5770,6 +5886,10 @@
   "gbsdeoi7": {
     "message": "Tous les sites",
     "source": "abeab43d"
+  },
+  "gc45gm85": {
+    "message": "Adresse du gestionnaire de formulaires",
+    "source": "f923af8b"
   },
   "gcbv35rf": {
     "message": "Heure de publication",
@@ -5842,6 +5962,10 @@
   "gf6wstur": {
     "message": "Le texte que vous avez sélectionné sur la page",
     "source": "67d65661"
+  },
+  "gf9v4oh0": {
+    "message": "Uniquement pour les comptes hors d’Amérique du Nord, par exemple eu1.",
+    "source": "a406faf2"
   },
   "gfdl733r": {
     "message": "Contenu",
@@ -5958,6 +6082,10 @@
   "giu2bt0s": {
     "message": "Valeur du secret",
     "source": "6ef47d98"
+  },
+  "gizde4hr": {
+    "message": "Ouvrez la page « API Tokens » de Cloudflare (My Profile › API Tokens).",
+    "source": "11e2326f"
   },
   "gizo0sva": {
     "message": "Paramètres de l’application",
@@ -6199,6 +6327,10 @@
     "message": "Le dépôt n’a pas encore accepté la clé de cet éditeur. Ajoutez-la avec l’accès en écriture, puis vérifiez à nouveau ; rien d’autre n’est à faire ici.",
     "source": "8b8fc861"
   },
+  "gr394a8e": {
+    "message": "Vérifiez que « Account Resources » inclut le compte où se trouve le domaine du site.",
+    "source": "72c6dca1"
+  },
   "gr3ojowe": {
     "message": "Rétablissement",
     "source": "583fa30e"
@@ -6334,6 +6466,10 @@
   "gwjejss4": {
     "message": "Les sections ne peuvent pas être agencées sur cette page.",
     "source": "55775526"
+  },
+  "gwlmewk6": {
+    "message": "Facultatif. La même adresse que le champ Success Location du gestionnaire de formulaires. Une page de ce site permet au formulaire de distinguer une réussite d’un échec.",
+    "source": "d5953f3b"
   },
   "gx2re7hw": {
     "message": "Jusqu’à {max}. Retirez celles dont vous n’avez pas besoin.",
@@ -6603,6 +6739,10 @@
     "message": "{count, plural, =1 {Une correction n’a pas pu être appliquée} one {# correction n’a pas pu être appliquée} other {# corrections n’ont pas pu être appliquées}}",
     "source": "81cba4d5"
   },
+  "h6e4wuc7": {
+    "message": "Seulement si vous hébergez Plausible vous-même.",
+    "source": "daccc476"
+  },
   "h6iwi6ig": {
     "message": "Ajoute une vérification invisible, que la destination doit contrôler.",
     "source": "a0d53c18"
@@ -6735,6 +6875,10 @@
     "message": "Essayez d’effacer votre recherche, ou passez à l’onglet Répertoire pour en découvrir une ou en générer une.",
     "source": "4e934f28"
   },
+  "hc0bmyup": {
+    "message": "Ajoute aussi l’ancien cadre '<'noscript> de Google après '<'body>. Seulement sur les pages où le conteneur ne nécessite aucun consentement.",
+    "source": "e171f57e"
+  },
   "hc34vuay": {
     "message": "Nom de la comparaison avec le site en ligne",
     "source": "d06be551"
@@ -6746,6 +6890,10 @@
   "hcbigtcu": {
     "message": "Le dépôt a répondu. Il acceptera les modifications de cet éditeur.",
     "source": "4939a9b4"
+  },
+  "hcc4viqf": {
+    "message": "Envoie la réponse à n’importe quelle adresse : un outil d’automatisation, une fonction, votre propre service.",
+    "source": "11ed56a1"
   },
   "hcgv9cw0": {
     "message": "{reason} Vos modifications sont toujours là, en attente.",
@@ -6931,6 +7079,10 @@
     "message": "Continuer à modifier",
     "source": "e76fd2ad"
   },
+  "hiar0u62": {
+    "message": "Sélectionnez de nouveau « Add more » et choisissez Account › Bulk URL Redirects › Edit.",
+    "source": "6cbbe4b5"
+  },
   "hingef7n": {
     "message": "L’application ne répond pas. Vérifiez qu’elle tourne toujours, puis réessayez. Rien n’a été modifié.",
     "source": "24839e30"
@@ -6942,6 +7094,10 @@
   "hj79uxjy": {
     "message": "7 jours",
     "source": "7f920bb6"
+  },
+  "hjkcbeox": {
+    "message": "Cartes de chaleur et enregistrements de sessions.",
+    "source": "4addcce5"
   },
   "hjmmd8bk": {
     "message": "Impossible d’analyser la marque",
@@ -7387,6 +7543,10 @@
     "message": "Copié",
     "source": "8d525e5f"
   },
+  "i27vxy36": {
+    "message": "Suivi des visiteurs pour Marketo.",
+    "source": "4606b25a"
+  },
   "i2g9odm5": {
     "message": "Vous pouvez continuer sans elle. Ce qu’elle aurait fait apparaîtra alors sous forme d’étapes à faire à la main.",
     "source": "3bb2dbe1"
@@ -7559,6 +7719,10 @@
     "message": "Ajouter : {item}",
     "source": "19daf8f7"
   },
+  "i7rmzan9": {
+    "message": "Indexation",
+    "source": "cc24d96e"
+  },
   "i82buzmj": {
     "message": "Impossible de vérifier cette page. {error}",
     "source": "8ff79afb"
@@ -7622,6 +7786,10 @@
   "iall8zgo": {
     "message": "Tous les sites",
     "source": "abeab43d"
+  },
+  "iaroy3tz": {
+    "message": "Statistiques de pages respectueuses de la vie privée, sans cookies.",
+    "source": "6d8aa6f9"
   },
   "iaun31px": {
     "message": "Intégrée",
@@ -7690,6 +7858,14 @@
   "icnzqcaf": {
     "message": "{count, plural, one {# à traiter} other {# à traiter}}",
     "source": "032132d0"
+  },
+  "icqf15j4": {
+    "message": "Suivi des visiteurs, chat et pop-ups de HubSpot.",
+    "source": "71531912"
+  },
+  "iczfjm7q": {
+    "message": "{kind, select, wordpress {Redirections du rapatriement WordPress} other {Redirections déjà présentes dans {path}}}",
+    "source": "ef45791a"
   },
   "id33l3ao": {
     "message": "Impossible d’effectuer cette modification",
@@ -8283,9 +8459,17 @@
     "message": "Écarts de contenu ({count})",
     "source": "1bb3a9cc"
   },
+  "j2or2x0x": {
+    "message": "{field, select, preview {L’adresse de l’aperçu est manquante. Saisissez un nom, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne est manquante. Saisissez un nom, par exemple cms.example.com.} other {L’adresse de l’éditeur est manquante. Saisissez un nom, par exemple cms.example.com.}}",
+    "source": "0c19e4cb"
+  },
   "j2s1jn52": {
     "message": "Les classer dans",
     "source": "4ec71fcf"
+  },
+  "j387g3vm": {
+    "message": "Cette application ne peut pas écrire les redirections pour cet hébergeur. Téléchargez-les dans le format de l’hébergeur et ajoutez-les là où sa documentation l’indique.",
+    "source": "9a3b2ecf"
   },
   "j39vja7v": {
     "message": "Vérifier à nouveau",
@@ -8350,6 +8534,10 @@
   "j53f8hz4": {
     "message": "Cette section n’a pas d’options à changer. Ses textes et images se trouvent dans « Modifier le contenu ».",
     "source": "6004a1de"
+  },
+  "j5dfvfnt": {
+    "message": "Vérification effectuée sur {pages, plural, one {# élément} other {# éléments}} du contenu et {sampled, plural, one {# page générée} other {# pages générées}}.",
+    "source": "27219801"
   },
   "j5duo0n0": {
     "message": "Cette clé donne accès à {noun, select, team {{count, plural, one {# équipe} other {# équipes}}. Vous pouvez la limiter à une seule} other {{count, plural, one {# compte} other {# comptes}}. Vous pouvez la limiter à un seul}} chez {host} : <link>voici où</link>.",
@@ -8647,9 +8835,17 @@
     "message": "Pas encore connue",
     "source": "347d3069"
   },
+  "jgdgq21d": {
+    "message": "{field, select, preview {L’adresse de l’aperçu doit contenir uniquement le nom, sans chemin, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne doit contenir uniquement le nom, sans chemin, par exemple cms.example.com.} other {L’adresse de l’éditeur doit contenir uniquement le nom, sans chemin, par exemple cms.example.com.}}",
+    "source": "ee6f686d"
+  },
   "jgfmho6p": {
     "message": "Connectez vos propres identifiants de données de référencement pour les positions, la recherche de mots-clés, les écarts avec les concurrents, les liens entrants et les citations par l’IA. Stockés uniquement {place, select, server {sur le serveur} other {sur cet ordinateur}}.",
     "source": "df1a05cc"
+  },
+  "jglqjmis": {
+    "message": "Redirections et limites de configuration",
+    "source": "a1e93832"
   },
   "jgn7e75b": {
     "message": "Ce type de fichier ne peut pas être lu ici.",
@@ -8754,6 +8950,10 @@
   "jlojdl1l": {
     "message": "Rechercher dans les réponses",
     "source": "90b4f497"
+  },
+  "jlv46emw": {
+    "message": "Clé d’écriture",
+    "source": "4fea45c1"
   },
   "jlyggznz": {
     "message": "Exploration…",
@@ -8991,6 +9191,10 @@
     "message": "Fichier non supprimé : {name}",
     "source": "38f0c60e"
   },
+  "jtnv4ab2": {
+    "message": "json (par défaut) ou form.",
+    "source": "7e238085"
+  },
   "jtqfnjtt": {
     "message": "L’élément quittera le site dès {publisher, select, you {que vous publierez} other {qu’un rédacteur ou un propriétaire publiera}}. D’ici là, vous pouvez revenir en arrière : la suppression de cet élément ({one}) reste dans Relecture, et vous pouvez l’abandonner.",
     "source": "f86fdefe"
@@ -9080,7 +9284,7 @@
     "source": "7add1696"
   },
   "jx3vj6mh": {
-    "message": "Chez {host}",
+    "message": "Hébergement : {host}",
     "source": "69b166e1"
   },
   "jx632tvx": {
@@ -9203,6 +9407,10 @@
     "message": "Un autre endroit",
     "source": "1ce3adc3"
   },
+  "k2zeef4f": {
+    "message": "Redirections vercel.json",
+    "source": "cdb43613"
+  },
   "k35rtd9a": {
     "message": "Vérification…",
     "source": "ec963ffc"
@@ -9263,6 +9471,10 @@
     "message": "En cours",
     "source": "a92f0449"
   },
+  "k50hlaci": {
+    "message": "Région des données",
+    "source": "7adcbfed"
+  },
   "k55pdfzx": {
     "message": "Modifier dans Mise en ligne",
     "source": "09e9106d"
@@ -9278,6 +9490,10 @@
   "k5ug94m4": {
     "message": "Invitations en attente",
     "source": "92599ed3"
+  },
+  "k60rst8t": {
+    "message": "ID du conteneur",
+    "source": "e4f3d7fb"
   },
   "k67io0ct": {
     "message": "Notifications",
@@ -9791,6 +10007,10 @@
     "message": "Détails…",
     "source": "b26266ab"
   },
+  "koolaxwd": {
+    "message": "Vercel compare les anciennes adresses en respectant les majuscules telles qu’elles sont écrites.",
+    "source": "831c4cf9"
+  },
   "kp4j9h7y": {
     "message": "Ton",
     "source": "c2c8b72e"
@@ -9975,6 +10195,10 @@
     "message": "En ligne",
     "source": "b64ac05f"
   },
+  "kvdz47wl": {
+    "message": "Vercel considère /page et /page/ comme deux adresses différentes, sauf si le réglage de barre oblique finale du site les réunit.",
+    "source": "7ca97139"
+  },
   "kvre5xmp": {
     "message": "Ajouter : {label}",
     "source": "c5143fae"
@@ -10151,6 +10375,10 @@
     "message": "Le disque",
     "source": "3b0050ee"
   },
+  "l24hhi3z": {
+    "message": "ID partenaire",
+    "source": "de21f349"
+  },
   "l2657fi2": {
     "message": "Fichier de clé Google Cloud",
     "source": "fbab2ffd"
@@ -10294,6 +10522,10 @@
   "l87mir9m": {
     "message": "La clé d’accès Cloudflare utilisée pour mettre ce site en ligne.",
     "source": "8bcbf034"
+  },
+  "l8i9m6cu": {
+    "message": "Adresse du script",
+    "source": "0ae9a9e8"
   },
   "l8o8z2w7": {
     "message": "Impossible de charger les médias",
@@ -10631,6 +10863,10 @@
     "message": "Les navigateurs des visiteurs peuvent joindre la boîte de réception de cette application à l’adresse <code>{address}</code>. Définissez-la, et le site en ligne y enverra ses formulaires dès {publisher, select, you {que vous aurez publié} other {qu’un rédacteur ou un propriétaire aura publié}}.",
     "source": "28ec86a2"
   },
+  "ljzl66w6": {
+    "message": "Donnez un nom court à l’éditeur, par exemple « acme-editor ».",
+    "source": "3c7ac63e"
+  },
   "lkhts7vj": {
     "message": "Mise à jour",
     "source": "853b3f41"
@@ -10654,6 +10890,10 @@
   "llgtnbnj": {
     "message": "Votre session a été fermée à {time}. Reconnectez-vous.",
     "source": "3684fc36"
+  },
+  "lljutw64": {
+    "message": "Mode d’envoi",
+    "source": "e595f17f"
   },
   "llt5991n": {
     "message": "Toujours activée",
@@ -10786,6 +11026,10 @@
   "lpz5gqnb": {
     "message": "Ajoute la langue à {file} dans Relecture. Rien n’est publié tant que vous n’avez pas publié.",
     "source": "00404662"
+  },
+  "lpzm6x8r": {
+    "message": "{field, select, preview {L’adresse de l’aperçu doit contenir uniquement le nom, sans port, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne doit contenir uniquement le nom, sans port, par exemple cms.example.com.} other {L’adresse de l’éditeur doit contenir uniquement le nom, sans port, par exemple cms.example.com.}}",
+    "source": "152c7b6a"
   },
   "lq12av83": {
     "message": "(rien)",
@@ -11151,6 +11395,10 @@
     "message": "Envoyé",
     "source": "c16bc82b"
   },
+  "m4h8r8bs": {
+    "message": "Demande depuis le site web",
+    "source": "3545294c"
+  },
   "m4pu9exr": {
     "message": "Ouverture de la page…",
     "source": "2981eb2a"
@@ -11235,6 +11483,10 @@
     "message": "Vérifiez le volume de recherche, la difficulté du mot-clé, l’intention de recherche et si votre site couvre déjà un sujet.",
     "source": "e0501fd4"
   },
+  "m86d71s0": {
+    "message": "Hub ID",
+    "source": "a2150e2b"
+  },
   "m88n83j1": {
     "message": "Voici des images.",
     "source": "088ad4de"
@@ -11282,6 +11534,10 @@
   "mabzyyk6": {
     "message": "Les paramètres de ce site désactivent le mode conception : personne ne peut donc ajouter de script ni en activer un, car il s’exécute dans le navigateur de chaque visiteur. Un propriétaire peut activer « Autoriser le mode conception » dans Paramètres du site › Assistant. Vous pouvez toujours en désactiver un, le retirer ou changer les pages où il se charge.",
     "source": "94126fd9"
+  },
+  "maf5l71o": {
+    "message": "Adresse de collecte",
+    "source": "14bf5fbc"
   },
   "magc84wr": {
     "message": "Inséré",
@@ -11556,7 +11812,7 @@
     "source": "380923bd"
   },
   "mkphxhyx": {
-    "message": "Les liens de {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { et # modèle de page} other { et # modèles de page}} pointeront vers {to, select, repository {les adresses propres au site} other {leurs adresses complètes}}.",
+    "message": "Les liens de {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { et # modèle d’élément} other { et # modèles d’élément}} pointeront vers {to, select, repository {les adresses propres au site} other {leurs adresses complètes}}.",
     "source": "d6a9882c"
   },
   "mkt6o5yv": {
@@ -12027,6 +12283,10 @@
     "message": "Message en cas d’échec",
     "source": "212d6939"
   },
+  "n1m10csq": {
+    "message": "Titres et contenu",
+    "source": "3f433cf9"
+  },
   "n1o8c9yp": {
     "message": "Déplacer « {name} » vers le haut",
     "source": "4000b216"
@@ -12082,6 +12342,10 @@
   "n3k31glg": {
     "message": "Pointent vers elles-mêmes",
     "source": "a99ab974"
+  },
+  "n3zv3mfr": {
+    "message": "Images",
+    "source": "be7e2f20"
   },
   "n411sjqx": {
     "message": "Toutes les langues",
@@ -12375,6 +12639,10 @@
     "message": "Il disparaît de cet éditeur pour tout le monde. Les personnes qui l’utilisent reviennent au thème par défaut. Les sites ne sont pas concernés.",
     "source": "02856410"
   },
+  "ngtjzslf": {
+    "message": "Crée une piste avec Web-to-Lead.",
+    "source": "94aa51f9"
+  },
   "nh8xnf1o": {
     "message": "Sans titre",
     "source": "f59ab8d1"
@@ -12463,6 +12731,10 @@
     "message": "Fichiers inutilisés",
     "source": "8665a55b"
   },
+  "nl3ymvwf": {
+    "message": "Un conteneur qui charge vos autres balises.",
+    "source": "d9756fe1"
+  },
   "nla2mv31": {
     "message": "La configurer à partir de vos ressources",
     "source": "a5b779ba"
@@ -12475,9 +12747,17 @@
     "message": "Sections Référencement et IA",
     "source": "effae8db"
   },
+  "nlmg1dt0": {
+    "message": "Destinataire",
+    "source": "9bcbb3bc"
+  },
   "nm9btpr3": {
     "message": "Ce site ne gère pas encore ses scripts ici.",
     "source": "eb791360"
+  },
+  "nmdm9t01": {
+    "message": "Données structurées",
+    "source": "6a2dc311"
   },
   "nmtyg55h": {
     "message": "Inutilisé : aucune page consultée et aucun éditeur ouvert sur son site",
@@ -12519,6 +12799,10 @@
     "message": "Ce nom est trop long. Il doit faire moins de 100 caractères.",
     "source": "93c630d9"
   },
+  "nntwwo7g": {
+    "message": "Domaine du site (ancien script)",
+    "source": "ac9ef038"
+  },
   "nnxsz6dq": {
     "message": "Aperçu arrêté",
     "source": "30d26a25"
@@ -12554,6 +12838,10 @@
   "npmd2ct1": {
     "message": "Visite prise en compte",
     "source": "8034eec5"
+  },
+  "npubkkn0": {
+    "message": "Cela dépend de l’hébergeur.",
+    "source": "360b7c9e"
   },
   "npwjwnf5": {
     "message": "{count, plural, =1 {Fichier téléversé : {name}} one {# fichier téléversé} other {# fichiers téléversés}}",
@@ -12642,6 +12930,10 @@
   "ntkoxf9r": {
     "message": "Annuler",
     "source": "19766ed6"
+  },
+  "ntma1moy": {
+    "message": "Bulk Redirects",
+    "source": "8ac95443"
   },
   "ntupgvdy": {
     "message": "{count, plural, one {Appliquer # modification} other {Appliquer # modifications}}",
@@ -12882,6 +13174,10 @@
   "o1dn5oxq": {
     "message": "Choisissez quoi ajouter. Seul le nécessaire vous sera demandé.",
     "source": "2b725610"
+  },
+  "o1j012kf": {
+    "message": "Logiciel de messagerie",
+    "source": "67c2e1d6"
   },
   "o1le5hs4": {
     "message": "Annuler",
@@ -13231,6 +13527,10 @@
     "message": "Pages",
     "source": "9046da16"
   },
+  "oenqry7e": {
+    "message": "L’adresse depuis laquelle vos formulaires Marketo sont servis (un domaine de pages de destination ou app-xx.marketo.com).",
+    "source": "04e5f33e"
+  },
   "of6fa1t3": {
     "message": "Titres, longueur et texte de chaque page.",
     "source": "221e55b3"
@@ -13322,6 +13622,14 @@
   "oiscccrk": {
     "message": "{role, select, owner {Propriétaire} editor {Rédacteur} other {Contributeur}}, défini chez {provider}",
     "source": "2843c4ab"
+  },
+  "oittsc6w": {
+    "message": "Format",
+    "source": "2f343666"
+  },
+  "oiurqr5r": {
+    "message": "Envoie vers un gestionnaire de formulaires Account Engagement.",
+    "source": "84c3a4bb"
   },
   "oiv9km0d": {
     "message": "Se déconnecter partout",
@@ -13679,6 +13987,10 @@
     "message": "Rétablissement…",
     "source": "56bcd935"
   },
+  "oyi475cl": {
+    "message": "ID du projet",
+    "source": "e511470b"
+  },
   "oyocb8pi": {
     "message": "Vérifier",
     "source": "9d60841e"
@@ -13967,6 +14279,10 @@
     "message": "Ce que voit chaque personne tant qu’elle n’a pas fait son choix dans Votre compte. Cela ne remplace jamais le choix d’une personne.",
     "source": "fd804c56"
   },
+  "p98hjtcm": {
+    "message": "{amount} ({unit})",
+    "source": "dd5d464f"
+  },
   "p9fdqy00": {
     "message": "Où créer la clé",
     "source": "863c8b0b"
@@ -14079,6 +14395,10 @@
     "message": "Vérification…",
     "source": "ec963ffc"
   },
+  "pd7489xa": {
+    "message": "Pages vues et événements dans Google Analytics.",
+    "source": "28293eb9"
+  },
   "pdcvzbkm": {
     "message": "Clé API (identifiant:mot de passe ou base64) pour les positions, la recherche de mots-clés, les écarts avec les concurrents, les liens entrants et les citations par l’IA.",
     "source": "3a61fbc3"
@@ -14175,9 +14495,17 @@
     "message": "{count, plural, one {# titre SEO conservé.} other {# titres SEO conservés.}}",
     "source": "b800a1f7"
   },
+  "ph3ca1de": {
+    "message": "Identifiant de l’application",
+    "source": "3c2f1e20"
+  },
   "ph3iwfye": {
     "message": "Impossible de charger l’historique des versions",
     "source": "f086ab83"
+  },
+  "phnmgz0x": {
+    "message": "Identifiant du formulaire",
+    "source": "174a129e"
   },
   "phrgx0g5": {
     "message": "Publication en pause",
@@ -14864,7 +15192,7 @@
     "source": "2d8eb111"
   },
   "q5k2acwd": {
-    "message": "Impossible de demander à {host} ce qu’il propose",
+    "message": "Impossible de demander à « {host} » ce qu’il propose",
     "source": "9e7c967d"
   },
   "q5pdf6v7": {
@@ -14890,6 +15218,10 @@
   "q6cmuxco": {
     "message": "Lancez-le pour voir vos pages comme les verront les visiteurs, avec vos modifications.",
     "source": "ace23c98"
+  },
+  "q6hijbds": {
+    "message": "L’endroit où votre espace de travail Intercom est hébergé : us (par défaut), eu ou au.",
+    "source": "10082dd7"
   },
   "q6jey63o": {
     "message": "En cas d’échec de l’envoi",
@@ -14919,6 +15251,10 @@
     "message": "Nom",
     "source": "dcd1d522"
   },
+  "q7z4sjbn": {
+    "message": "Netlify transmet à la nouvelle adresse les paramètres de l’adresse visitée, et peut reconnaître une ancienne adresse à ses paramètres.",
+    "source": "0489f1b8"
+  },
   "q8e64qht": {
     "message": "Les redirections s’appliquent via le fichier propre à l’hébergeur. Choisissez une fois pour toutes : ce choix est enregistré avec le site.",
     "source": "9ce119fb"
@@ -14930,6 +15266,10 @@
   "q8iwuw2m": {
     "message": "Tout afficher",
     "source": "2150d8df"
+  },
+  "q8nb4juy": {
+    "message": "Cloudflare lit un fichier nommé _redirects dans le site publié et l’applique avant d’afficher toute page. Ce fichier accompagne le site : aucune clé d’accès n’est donc nécessaire.",
+    "source": "73a3b926"
   },
   "q8t19gbw": {
     "message": "Plus d’options pour ce champ",
@@ -15050,6 +15390,14 @@
   "qe0l9a2n": {
     "message": "{count, plural, one {# élément supprimé} other {# éléments supprimés}} chez {place}.",
     "source": "1716ac43"
+  },
+  "qe6kcft4": {
+    "message": "Les réponses arrivent dans la boîte de réception de cette application, avec des alertes par e-mail et un transfert. Choix par défaut.",
+    "source": "5fa0c370"
+  },
+  "qeb7nb1f": {
+    "message": "{field, select, preview {L’adresse de l’aperçu doit être un nom, et non une adresse IP : le HTTPS a besoin d’un nom, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne doit être un nom, et non une adresse IP : le HTTPS a besoin d’un nom, par exemple cms.example.com.} other {L’adresse de l’éditeur doit être un nom, et non une adresse IP : le HTTPS a besoin d’un nom, par exemple cms.example.com.}}",
+    "source": "0b0da862"
   },
   "qeir95j2": {
     "message": "Désactivé",
@@ -15659,6 +16007,10 @@
     "message": "Aucun coût mensuel",
     "source": "8940187a"
   },
+  "r1s1u987": {
+    "message": "Emplacement de réussite",
+    "source": "934014b9"
+  },
   "r1v46ye2": {
     "message": "Détails techniques",
     "source": "890ab358"
@@ -15935,6 +16287,10 @@
     "message": "Seulement quand le site est sur son propre domaine dans ce compte Cloudflare, avec un trafic qui passe par le proxy de Cloudflare (le nuage orange). Pas sur une adresse workers.dev.",
     "source": "e069025c"
   },
+  "rceu76wa": {
+    "message": "Cartes de chaleur et enregistrements de sessions.",
+    "source": "4addcce5"
+  },
   "rcs5gsiv": {
     "message": "Impossible de supprimer le fichier",
     "source": "d1dd10aa"
@@ -16114,6 +16470,10 @@
   "rj91yij1": {
     "message": "Impossible de les restaurer",
     "source": "32520ace"
+  },
+  "rjjt1igz": {
+    "message": "Le Messenger d’Intercom.",
+    "source": "8e5e157f"
   },
   "rjpl1ecz": {
     "message": "{file}, dans le dossier des thèmes de cet éditeur, a été ignoré : {reason}",
@@ -16571,6 +16931,10 @@
     "message": "Supprimer le rôle",
     "source": "ac18d11a"
   },
+  "s1qrmwgz": {
+    "message": "Adresse de retour",
+    "source": "6659c2a3"
+  },
   "s1qvhuku": {
     "message": "Langues cibles",
     "source": "4ed6a4f4"
@@ -16643,6 +17007,10 @@
     "message": "Publié, mais pas encore en ligne : {reason}",
     "source": "ee9cea8a"
   },
+  "s4ipnzxm": {
+    "message": "Sélectionnez « Continue to summary », puis « Update token ». La clé reste la même : inutile de la coller de nouveau.",
+    "source": "b9ab6b8e"
+  },
   "s4mrh5ki": {
     "message": "Filtrer par catégorie",
     "source": "a9b0a2e6"
@@ -16656,7 +17024,7 @@
     "source": "00f36944"
   },
   "s4x3w5es": {
-    "message": "{host} demande une clé d’accès pour que cette application puisse voir ce que permet votre compte et, une fois votre accord donné, y créer l’éditeur.",
+    "message": "{host} : une clé d’accès est nécessaire pour que cette application puisse voir ce que permet votre compte et, une fois votre accord donné, y créer l’éditeur.",
     "source": "5f6efbf5"
   },
   "s4ymees1": {
@@ -16751,6 +17119,10 @@
     "message": "Récents",
     "source": "690dbe9d"
   },
+  "s9b47bhv": {
+    "message": "Vérification effectuée sur {pages, plural, one {# élément} other {# éléments}} du contenu et {sampled, plural, one {# page générée} other {# pages générées}} (échantillon parmi {total, number} pages).",
+    "source": "a7bc9175"
+  },
   "s9jdveef": {
     "message": "Continuer",
     "source": "31fbef16"
@@ -16803,6 +17175,10 @@
     "message": "Cliquer pour modifier",
     "source": "0678e31f"
   },
+  "sbfyx964": {
+    "message": "Suivi des conversions pour les publicités Facebook et Instagram.",
+    "source": "310c8fb4"
+  },
   "sbq4s8ii": {
     "message": "Extensions",
     "source": "9514b7ff"
@@ -16834,6 +17210,10 @@
   "scuyqry7": {
     "message": "Ajouter {name}",
     "source": "2cc06c85"
+  },
+  "scwstj7s": {
+    "message": "Facultatif. Salesforce redirige le visiteur ici après avoir accepté la piste.",
+    "source": "4c0df488"
   },
   "scy0vfq7": {
     "message": "Arrêter la recherche",
@@ -16955,6 +17335,10 @@
     "message": "Format",
     "source": "e0e49270"
   },
+  "sgz7437a": {
+    "message": "Code",
+    "source": "340f4630"
+  },
   "sh22dpmf": {
     "message": "Où l’enregistrer",
     "source": "bb487c2f"
@@ -16966,6 +17350,10 @@
   "sh94jwix": {
     "message": "Fermer les images",
     "source": "7eda6baa"
+  },
+  "shj4rl0c": {
+    "message": "Région des données",
+    "source": "7adcbfed"
   },
   "shjbh7hw": {
     "message": "Il fait partie du design du site, donc il ne peut pas être modifié ici.",
@@ -17543,6 +17931,10 @@
     "message": "Impossible d’ouvrir l’aperçu",
     "source": "644bce19"
   },
+  "t3jv8eil": {
+    "message": "Hub ID",
+    "source": "a2150e2b"
+  },
   "t3l6kuez": {
     "message": "Chargement des extensions",
     "source": "52fabe38"
@@ -17778,6 +18170,10 @@
   "tb00jatx": {
     "message": "Modèle de site",
     "source": "262b4ff6"
+  },
+  "tb443hiq": {
+    "message": "Ouvre le logiciel de messagerie du visiteur avec les réponses déjà remplies. En dernier recours : rien n’est enregistré.",
+    "source": "bd3e8e90"
   },
   "tb84myuy": {
     "message": "Étape supprimée",
@@ -18443,6 +18839,10 @@
     "message": "Arrêter après cette page",
     "source": "ee33b628"
   },
+  "ty3za7zv": {
+    "message": "Dans l’organisation « {organization} »",
+    "source": "a0afbded"
+  },
   "ty56iyo6": {
     "message": "Supprimé",
     "source": "b48ff39c"
@@ -18647,6 +19047,10 @@
     "message": "Choisissez le vôtre : il est conservé dans ce navigateur. Créez-en un à partir de n’importe lequel.",
     "source": "24f91194"
   },
+  "u6tt8llg": {
+    "message": "Demande à l’assistant",
+    "source": "818b372f"
+  },
   "u6tu0bkg": {
     "message": "Toutes les réponses de ce formulaire sont classées comme spam.",
     "source": "1f94831a"
@@ -18746,6 +19150,14 @@
   "u954twao": {
     "message": "{count, plural, one {# site à traiter} other {# sites à traiter}}",
     "source": "7c57336f"
+  },
+  "u95h1kxe": {
+    "message": "Identifiant du formulaire",
+    "source": "174a129e"
+  },
+  "u961ze92": {
+    "message": "Vercel lit la liste des redirections de vercel.json au moment du build du site et l’applique partout où il sert le site.",
+    "source": "5445ce6b"
   },
   "u99aqba3": {
     "message": "Retour",
@@ -19163,6 +19575,10 @@
     "message": "Seuls les espaces ou les retours à la ligne ont changé.",
     "source": "ed9de639"
   },
+  "uq5ihc57": {
+    "message": "Identifiant du script",
+    "source": "017bd144"
+  },
   "uq7auycc": {
     "message": "Ne diffèrent que par les majuscules",
     "source": "70216e82"
@@ -19214,6 +19630,10 @@
   "us1njb5x": {
     "message": "{count, plural, one {Reconstruire # page avec les sections de ce site} other {Reconstruire # pages avec les sections de ce site}}",
     "source": "7870af16"
+  },
+  "usn5ubed": {
+    "message": "Netlify compare les chemins en respectant les majuscules telles qu’elles sont écrites.",
+    "source": "a4e11c2b"
   },
   "usra9jhn": {
     "message": "Crédits IA Galley",
@@ -19615,6 +20035,10 @@
     "message": "Traduire",
     "source": "8fe14769"
   },
+  "v78ybv89": {
+    "message": "Facultatif. La même adresse que le champ Error Location du gestionnaire de formulaires, sur ce site.",
+    "source": "13a7dbf6"
+  },
   "v7eqman8": {
     "message": "Facile à lire",
     "source": "dc7a6ca6"
@@ -19767,6 +20191,10 @@
     "message": "Bouton « {label} » : modifier les paramètres du formulaire",
     "source": "d9dac7c2"
   },
+  "vclivyzd": {
+    "message": "Adresse",
+    "source": "56ef8f20"
+  },
   "vcrb51ne": {
     "message": "Toutes les versions publiées de ce site, de la plus récente à la plus ancienne. Annuler une publication ajoute une nouvelle version qui l’inverse ; rien n’est jamais effacé ici.",
     "source": "6c853842"
@@ -19907,6 +20335,10 @@
     "message": "En retard sur la liste (modifiée hors de l’application)",
     "source": "86580f3e"
   },
+  "vkauvk3m": {
+    "message": "Emplacement d’erreur",
+    "source": "96311168"
+  },
   "vkc0o4e8": {
     "message": "Annuler",
     "source": "a8283ade"
@@ -19934,6 +20366,10 @@
   "vlfmdcu3": {
     "message": "{count, plural, one {# site à traiter} other {# sites à traiter}}",
     "source": "7c57336f"
+  },
+  "vlmffyx7": {
+    "message": "{kind, select, wordpress {Ajouter les redirections du rapatriement WordPress} other {Ajouter les redirections déjà présentes dans {path}}} ({count, number})",
+    "source": "d50ad6d7"
   },
   "vlpwxxke": {
     "message": "Cette modification n’a pas pu être effectuée.",
@@ -20003,6 +20439,10 @@
     "message": "0 crédit (0,00 $) : correspondance à 100 % avec la mémoire de traduction",
     "source": "c9ccf7ae"
   },
+  "vo4n7w1b": {
+    "message": "Région des données",
+    "source": "7adcbfed"
+  },
   "voazy91s": {
     "message": "Rien n’attend dans Relecture",
     "source": "8c407f2c"
@@ -20043,6 +20483,10 @@
     "message": "Rédiger des questions-réponses",
     "source": "8867e6cf"
   },
+  "vpuljn3q": {
+    "message": "Redirections (Workers static assets)",
+    "source": "1c124a82"
+  },
   "vpuxocfw": {
     "message": "Type",
     "source": "baaddf70"
@@ -20066,6 +20510,10 @@
   "vr0ipv8o": {
     "message": "Impossible d’afficher cette page.",
     "source": "af27bfe8"
+  },
+  "vr4s3xc2": {
+    "message": "Envoie vers un formulaire HubSpot, pour que ses workflows, listes et notifications fonctionnent comme d’habitude.",
+    "source": "f94f2fb6"
   },
   "vrayu4mu": {
     "message": "Impossible d’ouvrir ce dossier",
@@ -20154,6 +20602,10 @@
   "vu8kwz9t": {
     "message": "Relecture",
     "source": "7fbb3ccf"
+  },
+  "vu9bi9j3": {
+    "message": "Munchkin ID",
+    "source": "e110c368"
   },
   "vuendadz": {
     "message": "Mot de passe actuel",
@@ -20322,6 +20774,10 @@
   "w0tgfb4z": {
     "message": "{name} copie",
     "source": "938a6418"
+  },
+  "w0tigz8b": {
+    "message": "Vérification effectuée sur {pages, plural, one {# élément} other {# éléments}} du contenu.",
+    "source": "2e015b87"
   },
   "w0yjzzoi": {
     "message": "Pas maintenant",
@@ -20891,6 +21347,10 @@
     "message": "Toutes ({count, number})",
     "source": "7c1ca7d0"
   },
+  "wntr082m": {
+    "message": "Vercel transmet à la nouvelle adresse les paramètres de l’adresse visitée ; une ancienne adresse peut être reconnue à l’un de ses paramètres.",
+    "source": "6a90f2ef"
+  },
   "wnwouj1r": {
     "message": "Nom de la conversion",
     "source": "7558ca29"
@@ -20902,6 +21362,10 @@
   "wo0ls8no": {
     "message": "Phrase secrète",
     "source": "e7611f05"
+  },
+  "wo1rryae": {
+    "message": "Netlify traite /page et /page/ de la même façon : une seule redirection couvre les deux.",
+    "source": "5ee2eada"
   },
   "wo8ccysi": {
     "message": "Nom dans cette application",
@@ -21147,6 +21611,10 @@
     "message": "Premiers résultats actuels pour « {keyword} »",
     "source": "e882d24f"
   },
+  "wxl4thvt": {
+    "message": "Liens",
+    "source": "9024c197"
+  },
   "wxocbdmt": {
     "message": "Programmer…",
     "source": "10e27907"
@@ -21174,6 +21642,10 @@
   "wy44hnf7": {
     "message": "Paramètre enregistré : {label}",
     "source": "1e37a2e5"
+  },
+  "wy7a9440": {
+    "message": "Suivi des conversions et audiences pour les publicités LinkedIn.",
+    "source": "cbe42a55"
   },
   "wyb9n6pc": {
     "message": "Retirer",
@@ -21306,6 +21778,10 @@
   "x3p5vz8w": {
     "message": "Vérifier dans Relecture",
     "source": "14f72514"
+  },
+  "x3x9igde": {
+    "message": "Identifiant du site",
+    "source": "cb011f79"
   },
   "x3z6j462": {
     "message": "Sinon, le visiteur obtient un bouton sur lequel appuyer.",
@@ -21719,6 +22195,10 @@
     "message": "Supprimer le champ",
     "source": "7afbf568"
   },
+  "xmdmb4z3": {
+    "message": "Visibilité auprès de l’IA",
+    "source": "82d29662"
+  },
   "xmpbv5l7": {
     "message": "Ajouter une clé…",
     "source": "8d735279"
@@ -21798,6 +22278,10 @@
   "xoqit3vz": {
     "message": "Supprimer « cette discussion » ?",
     "source": "25a6b9f4"
+  },
+  "xouykjz7": {
+    "message": "ID d’organisation",
+    "source": "1f466322"
   },
   "xoxy79uy": {
     "message": "Copiez un site depuis GitHub ou un autre hébergeur de code, puis modifiez-le ici.",
@@ -22127,6 +22611,10 @@
     "message": "Monochrome",
     "source": "5f337c1b"
   },
+  "y2uuzwa6": {
+    "message": "{field, select, preview {L’adresse de l’aperçu ne peut pas contenir de caractère générique. Saisissez un seul nom, par exemple cms.example.com.} live {L’adresse de la comparaison avec le site en ligne ne peut pas contenir de caractère générique. Saisissez un seul nom, par exemple cms.example.com.} other {L’adresse de l’éditeur ne peut pas contenir de caractère générique. Saisissez un seul nom, par exemple cms.example.com.}}",
+    "source": "8ad5ba4f"
+  },
   "y2uw07ac": {
     "message": "Ajouter un autre domaine…",
     "source": "ec5ce500"
@@ -22146,6 +22634,10 @@
   "y3fkvs8i": {
     "message": "Réessayer",
     "source": "d8b8392e"
+  },
+  "y3sjz0rh": {
+    "message": "Tout autre script : un fichier à charger ou du code à exécuter.",
+    "source": "39aa5c2e"
   },
   "y3tfj02r": {
     "message": "Restants",
@@ -22660,9 +23152,8 @@
     "source": "f4ab3e14"
   },
   "ym9kqll8": {
-    "message": "{unit, select, image {{amount} par image} megapixel {{amount} par mégapixel} second {{amount} par seconde} video {{amount} par vidéo} clip {{amount} par clip} tokens {{amount} par million de jetons en sortie} other {{amount}}}",
-    "source": "809f4ff4",
-    "draft": true
+    "message": "{unit, select, image {{amount} par image} megapixel {{amount} par mégapixel} request {{amount} par demande} second {{amount} par seconde} video {{amount} par vidéo} tokens {{amount} par million de jetons en sortie} other {{amount}}}",
+    "source": "a503a0c2"
   },
   "ymicq8yd": {
     "message": "Dans l’en-tête de la page",
@@ -22980,6 +23471,10 @@
     "message": "Les adresses exactes viennent d’abord, puis celles à caractère générique, les plus précises en premier : c’est l’ordre qu’exige chaque hébergeur. La liste le respecte d’elle-même.",
     "source": "93d9e31b"
   },
+  "z13t5y5y": {
+    "message": "Envoie via un formulaire Marketo, en conservant sa validation, la reconnaissance des visiteurs connus et ses campagnes.",
+    "source": "8d48eb9e"
+  },
   "z1lj2v4w": {
     "message": "Tout, y compris les personnes autorisées à se connecter, les clés stockées, les sauvegardes et la page Serveur.",
     "source": "7e7cdd72"
@@ -23120,6 +23615,10 @@
     "message": "Ajoute GA4 avec l’identifiant G-ABC123 et ne le charge qu’après consentement",
     "source": "23eea44c"
   },
+  "z7s4rimv": {
+    "message": "Un seul flux d’événements transmis à vos autres outils.",
+    "source": "53bc2223"
+  },
   "z7wju9cg": {
     "message": "Votre nom n’est pas encore défini. Modifiez-le dans <link>Votre compte</link>.",
     "source": "6b21ad1f"
@@ -23219,6 +23718,10 @@
   "z9fcoa43": {
     "message": "Difficile à lire",
     "source": "032aa360"
+  },
+  "z9uk1fz1": {
+    "message": "Sous « Permissions », sélectionnez « Add more » et choisissez Account › Account Filter Lists › Edit.",
+    "source": "d590e55d"
   },
   "zadm6yuv": {
     "message": "Lecture seule",
@@ -23336,6 +23839,10 @@
     "message": "Rechercher un type de section",
     "source": "aa7e7437"
   },
+  "zf16hv75": {
+    "message": "Munchkin ID",
+    "source": "e110c368"
+  },
   "zf1dhu50": {
     "message": "Impossible de les définir chez Cloudflare",
     "source": "39050568"
@@ -23387,6 +23894,10 @@
   "zgjo3exp": {
     "message": "Icônes",
     "source": "eae96e02"
+  },
+  "zgke9651": {
+    "message": "Cloudflare ne peut pas reconnaître les anciennes adresses à leurs paramètres (la partie après « ? ») ; une nouvelle adresse peut en comporter.",
+    "source": "a775af78"
   },
   "zgnyvku8": {
     "message": "En cours… vous pouvez saisir la demande suivante",
@@ -23612,6 +24123,10 @@
     "message": "Crédits IA",
     "source": "75813321"
   },
+  "zoc3r7kb": {
+    "message": "Autre hébergeur",
+    "source": "3abe4294"
+  },
   "zoho2tmh": {
     "message": "Pas maintenant",
     "source": "a0e63d7c"
@@ -23775,6 +24290,10 @@
   "zush15yv": {
     "message": "{keywords, plural, one {# mot-clé positionné} other {# mots-clés positionnés}} et {wins, plural, one {# gain rapide} other {# gains rapides}} chargés pour {domain}.",
     "source": "a9d3c753"
+  },
+  "zuukxfip": {
+    "message": "Le nom doit compter {limit, plural, one {# caractère} other {# caractères}} au maximum.",
+    "source": "7312adce"
   },
   "zuwv0eoc": {
     "message": "Ce site a aussi un éditeur en ligne",
