@@ -347,9 +347,8 @@ export function copyEnvironment(input: {
   };
 }
 
-/** The operator's `http.sslVerify=false` (in GIT_CONFIG_*), or GIT_SSL_NO_VERIFY: a server that turned off checking who it talks to. */
+/** The operator's `http.sslVerify=false` (in GIT_CONFIG_*): a server that turned off checking who it talks to. Not GIT_SSL_NO_VERIFY, which no call in the copy gets. */
 export function sslVerifyOff(env: NodeJS.ProcessEnv): boolean {
-  if (env.GIT_SSL_NO_VERIFY !== undefined && env.GIT_SSL_NO_VERIFY !== "") return true;
   return operatorConfig(env).some(([key, value]) => /^http\.(.*\.)?sslverify$/i.test(key) && /^(|false|no|off|0)$/i.test(value.trim()));
 }
 

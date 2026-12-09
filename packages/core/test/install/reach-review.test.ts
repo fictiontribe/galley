@@ -8,7 +8,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync,
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { createEditorCopy, CopyRefusal, listenToCopy, sslVerifyOff, type CopyEvent } from "../../src/install/copy";
+import { copyEnvironment, createEditorCopy, CopyRefusal, listenToCopy, sslVerifyOff, type CopyEvent } from "../../src/install/copy";
 import { createKeyFolder, inputFolderWithoutKeys, keyFolderBase, NOWHERE_SAFE } from "../../src/install/key-folder";
 import { checkOwnedPath, NOT_ON_WINDOWS } from "../../src/install/owned-path";
 import { readReach } from "../../src/install/reach";
@@ -472,6 +472,23 @@ describe.runIf(POSIX)("a missing copy that can't be made again", () => {
     } finally {
       listenToCopy(null);
       await copy.dispose();
+    }
+  });
+});
+
+describe.runIf(POSIX)("GIT_SSL_NO_VERIFY, which no call with the code host gets", () => {
+  it("stops no start and isn't said to turn certificate checks off; the log says it has no effect there", () => {
+    const data = tempDir("rv-data-");
+    const base = { GALLEY_SITE_TOKEN_COMMAND: program("echo key"), GALLEY_MIRROR_DIR: mirrorDir(), GALLEY_SITE_REPOSITORY: "https://git.test/o/s.git" };
+    const call = copyEnvironment({ base: { PATH: process.env.PATH, GIT_SSL_NO_VERIFY: "1" }, hidden: (env) => env, gitDir: "/x/state/copy", home: "/x/home", dataDir: data, protocol: "https" });
+
+    expect(call.GIT_SSL_NO_VERIFY).toBeUndefined();
+    expect(sslVerifyOff({ GIT_SSL_NO_VERIFY: "1" })).toBe(false);
+    for (const env of [{ ...base, GIT_SSL_NO_VERIFY: "1" }, { GIT_SSL_NO_VERIFY: "1" }]) {
+      const said = readReach(env, data).notices.join("\n");
+
+      expect(said).not.toMatch(/certificate checks are off/);
+      expect(said).toMatch(/GIT_SSL_NO_VERIFY is set, but the editor's calls with the code host don't get it/);
     }
   });
 });
