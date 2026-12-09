@@ -528,6 +528,8 @@ export class MockSite {
         change.media = { type: mimeOf(path), size: record.current.length, ...imageSize(path, record.current) };
       }
       change.summary = summarize(change, collection);
+      // The server's English form after a name and a colon: the same line, lower case first.
+      change.summaryInline = change.summary.replace(/^./, (first) => first.toLowerCase());
       files.push(change);
     }
     files.sort((a, b) => (this.files.get(b.path)?.modifiedAt ?? 0) - (this.files.get(a.path)?.modifiedAt ?? 0));
