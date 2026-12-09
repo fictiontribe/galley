@@ -10,6 +10,10 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { runSiteKitSetup, validateKitFile, wireContentConfig } from "../../src/site-kit/index";
 import { detectSite } from "../../src/content/index";
+import { FORM_PROVIDERS } from "../../src/kit-catalog";
+import { formProviderIn } from "../../src/kit-words";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { PATTERN_RISK_MESSAGE } from "../../src/forms/shared";
 import { disposeAll, openSite, sh, tempDir, writeTree } from "../site/helpers";
 
 const FIXTURE = fileURLToPath(new URL("../fixtures/pre-kit-astro", import.meta.url));
@@ -53,6 +57,7 @@ const form = (extra: Record<string, unknown> = {}) =>
   )}\n`;
 
 afterEach(disposeAll);
+afterEach(() => setCatalogForTests("fr", null));
 
 describe("recognising kit files", () => {
   it("by the kit's schema in the content config, before the folder has any file", async () => {
@@ -137,6 +142,35 @@ describe("Proof's problems for kit files", () => {
 
     expect(issues.map((issue) => issue.message)).toEqual(["Scripts › Google Tag Manager › Container ID: “GTM-12” doesn't look like a Google Tag Manager Container ID (it looks like GTM-XXXXXXX)."]);
     expect(issues[0]?.field).toEqual(["scripts", 0, "settings", "containerId"]);
+  });
+
+  it("says a slow pattern in the form builder's words", () => {
+    const issues = validateKitFile("forms", { name: "A", submitLabel: "Go", fields: [{ id: "zip", type: "text", validation: { pattern: "(\\d+-?)+" } }], destinations: [{ provider: "galley", settings: {} }], afterSubmit: [] }, "f.json");
+
+    expect(issues.map((issue) => issue.message)).toEqual([`Fields › zip › Checks › Custom pattern: ${PATTERN_RISK_MESSAGE}`]);
+  });
+
+  it("says the place and the problem in the asker's language, a setting's label as translated", () => {
+    setCatalogForTests("fr", {
+      ucgis3uo: "Champs",
+      is8bntom: "Obligatoire",
+      cjdk7d3i: "Destinations",
+      l9zafwg7: "ID du Hub",
+      v3evk0w8: "{at, select, file {Ce fichier doit être activé ou non.} other {{expected, select, boolean {« {place} » doit être activé ou non (true ou false).} other {« {place} » doit être {expected}.}}}}",
+      opj2qgcu: "{place} : {problem}",
+      vnhfinco: "{provider} a besoin de son {setting} (settings.{key}).",
+    });
+    const file = { name: "A", submitLabel: "Go", fields: [{ id: "email", type: "email", label: "Work email", required: "yes" }], destinations: [{ provider: "hubspot", settings: { formId: "0f8fad5b-d9cb-469f-a165-70867728950e" } }], afterSubmit: [] };
+    const issues = withLanguage({ language: "fr", installDefault: null }, () => validateKitFile("forms", file, "f.json"));
+
+    expect(issues.map((issue) => issue.message)).toEqual([
+      "« Champs › Work email › Obligatoire » doit être activé ou non (true ou false).",
+      "Destinations › HubSpot › ID du Hub : HubSpot a besoin de son ID du Hub (settings.portalId).",
+    ]);
+  });
+
+  it("has words for every setting a destination's problem names, so its English stays lower case", () => {
+    for (const entry of FORM_PROVIDERS) expect(formProviderIn(entry, () => "said").settings.every((setting) => setting.label === "said"), entry.id).toBe(true);
   });
 
   it("knows when form code is allowed, and when a redirect goes nowhere", () => {

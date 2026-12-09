@@ -41,7 +41,8 @@ export const LAYOUT_TYPES: ReadonlySet<string> = new Set(["heading", "paragraph"
 /** Types that need `options`. */
 export const OPTION_TYPES: ReadonlySet<string> = new Set(["select", "radio", "checkboxes"]);
 
-const FIELD_ID = /^[a-z][a-z0-9_-]*$/;
+/** A form field's or a script's id (validate.ts says the rule in the person's language when one doesn't match). */
+export const FIELD_ID = /^[a-z][a-z0-9_-]*$/;
 const ID_MESSAGE = "Use lowercase letters, digits, hyphens and underscores, starting with a letter.";
 
 export const formFieldSchema = z.object({
@@ -133,39 +134,71 @@ export const formShape = z.object({
     .optional(),
 });
 
-/** The checks across fields — the kit's `checkForm`, line for line. */
+/**
+ * What a check across fields found, as data: the issue's `params`, beside the
+ * kit's English `message`, so the engine says it in the person's language
+ * (validate.ts) without reading the English.
+ */
+export type KitProblem =
+  | { problem: "field-id-taken"; id: string }
+  | { problem: "no-options"; id: string; type: string }
+  | { problem: "no-text"; id: string; type: string }
+  | { problem: "unreadable-pattern"; id: string }
+  /** `step`: the field's step, counted from 1; `steps`: how many the form has. */
+  | { problem: "step-past-last"; id: string; step: number; steps: number }
+  | { problem: "unknown-condition-field"; id: string; field: string }
+  | { problem: "no-destination" }
+  | { problem: "unknown-destination-field"; field: string }
+  | { problem: "unknown-mapping-field"; field: string }
+  | { problem: "setting-missing"; provider: string; key: string }
+  | { problem: "setting-malformed"; provider: string; key: string; value: string }
+  | { problem: "unknown-passed-field"; field: string }
+  | { problem: "script-id-taken"; id: string }
+  | { problem: "script-setting-missing"; kind: string; key: string }
+  | { problem: "script-setting-malformed"; kind: string; key: string; value: string }
+  | { problem: "plausible-unnamed" }
+  | { problem: "custom-script-empty" }
+  | { problem: "attributes-shape" }
+  | { problem: "attributes-refused" };
+
+/** The checks across fields — the kit's `checkForm`, line for line, plus each problem as data (`KitProblem`). */
 export function checkForm(form: FormDefinition, ctx: z.RefinementCtx): void {
   const ids = new Set<string>();
-  const issue = (path: Array<string | number>, message: string) => ctx.addIssue({ code: "custom", path, message });
+  const issue = (path: Array<string | number>, message: string, params: KitProblem) => ctx.addIssue({ code: "custom", path, message, params });
 
   form.fields.forEach((field, index) => {
-    if (ids.has(field.id)) issue(["fields", index, "id"], `Two fields are called “${field.id}”. Each field needs its own id.`);
+    if (ids.has(field.id)) issue(["fields", index, "id"], `Two fields are called “${field.id}”. Each field needs its own id.`, { problem: "field-id-taken", id: field.id });
     ids.add(field.id);
     if (OPTION_TYPES.has(field.type) && !(field.options && field.options.length > 0)) {
-      issue(["fields", index, "options"], `“${field.id}” is a ${field.type} field, so it needs at least one option.`);
+      issue(["fields", index, "options"], `“${field.id}” is a ${field.type} field, so it needs at least one option.`, { problem: "no-options", id: field.id, type: field.type });
     }
     if ((field.type === "heading" || field.type === "paragraph" || field.type === "consent") && !field.text && !field.label) {
-      issue(["fields", index, "text"], `“${field.id}” is a ${field.type}, so it needs its text.`);
+      issue(["fields", index, "text"], `“${field.id}” is a ${field.type}, so it needs its text.`, { problem: "no-text", id: field.id, type: field.type });
     }
     if (field.validation?.pattern !== undefined) {
       try {
         new RegExp(field.validation.pattern, "u");
       } catch {
-        issue(["fields", index, "validation", "pattern"], `The pattern for “${field.id}” isn't a regular expression a browser can read.`);
+        issue(["fields", index, "validation", "pattern"], `The pattern for “${field.id}” isn't a regular expression a browser can read.`, { problem: "unreadable-pattern", id: field.id });
       }
     }
     if (field.step !== undefined && (form.steps?.length ?? 1) <= field.step) {
-      issue(["fields", index, "step"], `“${field.id}” is on step ${field.step + 1}, but the form has ${form.steps?.length ?? 1} step${(form.steps?.length ?? 1) === 1 ? "" : "s"}.`);
+      issue(["fields", index, "step"], `“${field.id}” is on step ${field.step + 1}, but the form has ${form.steps?.length ?? 1} step${(form.steps?.length ?? 1) === 1 ? "" : "s"}.`, {
+        problem: "step-past-last",
+        id: field.id,
+        step: field.step + 1,
+        steps: form.steps?.length ?? 1,
+      });
     }
   });
   form.fields.forEach((field, index) => {
-    if (field.showWhen && !ids.has(field.showWhen.field)) issue(["fields", index, "showWhen", "field"], `“${field.id}” depends on “${field.showWhen.field}”, which isn't a field of this form.`);
+    if (field.showWhen && !ids.has(field.showWhen.field)) issue(["fields", index, "showWhen", "field"], `“${field.id}” depends on “${field.showWhen.field}”, which isn't a field of this form.`, { problem: "unknown-condition-field", id: field.id, field: field.showWhen.field });
   });
-  if (form.destinations.length === 0) issue(["destinations"], "Add at least one destination, so submissions go somewhere.");
+  if (form.destinations.length === 0) issue(["destinations"], "Add at least one destination, so submissions go somewhere.", { problem: "no-destination" });
   form.destinations.forEach((destination, index) => {
-    if (destination.when && !ids.has(destination.when.field)) issue(["destinations", index, "when", "field"], `This destination depends on “${destination.when.field}”, which isn't a field of this form.`);
+    if (destination.when && !ids.has(destination.when.field)) issue(["destinations", index, "when", "field"], `This destination depends on “${destination.when.field}”, which isn't a field of this form.`, { problem: "unknown-destination-field", field: destination.when.field });
     for (const key of Object.keys(destination.mapping ?? {})) {
-      if (!ids.has(key)) issue(["destinations", index, "mapping", key], `The mapping names “${key}”, which isn't a field of this form.`);
+      if (!ids.has(key)) issue(["destinations", index, "mapping", key], `The mapping names “${key}”, which isn't a field of this form.`, { problem: "unknown-mapping-field", field: key });
     }
     const info = FORM_PROVIDERS.find((entry) => entry.id === destination.provider);
 
@@ -173,17 +206,22 @@ export function checkForm(form: FormDefinition, ctx: z.RefinementCtx): void {
       const value = destination.settings[setting.key];
 
       if (value === undefined || value === "" || value === null) {
-        if (setting.required) issue(["destinations", index, "settings", setting.key], `${info?.name} needs its ${setting.label.toLowerCase()} (settings.${setting.key}).`);
+        if (setting.required) issue(["destinations", index, "settings", setting.key], `${info?.name} needs its ${setting.label.toLowerCase()} (settings.${setting.key}).`, { problem: "setting-missing", provider: destination.provider, key: setting.key });
         continue;
       }
       if (setting.pattern && !new RegExp(setting.pattern).test(String(value))) {
-        issue(["destinations", index, "settings", setting.key], `“${String(value)}” doesn't look like a ${info?.name} ${setting.label.toLowerCase()}${setting.placeholder ? ` (for example ${setting.placeholder})` : ""}.`);
+        issue(["destinations", index, "settings", setting.key], `“${String(value)}” doesn't look like a ${info?.name} ${setting.label.toLowerCase()}${setting.placeholder ? ` (for example ${setting.placeholder})` : ""}.`, {
+          problem: "setting-malformed",
+          provider: destination.provider,
+          key: setting.key,
+          value: String(value),
+        });
       }
     }
   });
   form.afterSubmit.forEach((action, index) => {
     if (action.type === "redirect") {
-      for (const field of action.passFields ?? []) if (!ids.has(field)) issue(["afterSubmit", index, "passFields"], `The redirect passes “${field}”, which isn't a field of this form.`);
+      for (const field of action.passFields ?? []) if (!ids.has(field)) issue(["afterSubmit", index, "passFields"], `The redirect passes “${field}”, which isn't a field of this form.`, { problem: "unknown-passed-field", field });
     }
   });
 }
@@ -239,14 +277,15 @@ export const consentSettingsSchema = z.object({
   googleConsentMode: z.boolean().optional(),
 });
 
-/** Each enabled entry of a known kind has the settings its snippet needs — the kit's `checkScripts`, line for line. */
+/** Each enabled entry of a known kind has the settings its snippet needs — the kit's `checkScripts`, line for line, plus each problem as data (`KitProblem`). */
 export function checkScripts(config: ScriptsConfig, ctx: z.RefinementCtx): void {
   const ids = new Set<string>();
+  const problem = (params: KitProblem) => params;
 
   config.scripts.forEach((entry, index) => {
     const at = (key: string) => ["scripts", index, "settings", key];
 
-    if (ids.has(entry.id)) ctx.addIssue({ code: "custom", path: ["scripts", index, "id"], message: `Two scripts are called “${entry.id}”. Each needs its own id.` });
+    if (ids.has(entry.id)) ctx.addIssue({ code: "custom", path: ["scripts", index, "id"], message: `Two scripts are called “${entry.id}”. Each needs its own id.`, params: problem({ problem: "script-id-taken", id: entry.id }) });
     ids.add(entry.id);
     const info = SCRIPT_INTEGRATIONS.find((item) => item.kind === entry.kind);
 
@@ -255,7 +294,7 @@ export function checkScripts(config: ScriptsConfig, ctx: z.RefinementCtx): void 
       const value = entry.settings[setting.key];
 
       if (value === undefined || value === null || value === "") {
-        if (setting.required && entry.enabled) ctx.addIssue({ code: "custom", path: at(setting.key), message: `${info.name} needs its ${setting.label} (settings.${setting.key}${setting.placeholder ? `, like ${setting.placeholder}` : ""}).` });
+        if (setting.required && entry.enabled) ctx.addIssue({ code: "custom", path: at(setting.key), message: `${info.name} needs its ${setting.label} (settings.${setting.key}${setting.placeholder ? `, like ${setting.placeholder}` : ""}).`, params: problem({ problem: "script-setting-missing", kind: entry.kind, key: setting.key }) });
         continue;
       }
       if (setting.pattern && !new RegExp(setting.pattern).test(String(value))) {
@@ -263,22 +302,23 @@ export function checkScripts(config: ScriptsConfig, ctx: z.RefinementCtx): void 
           code: "custom",
           path: at(setting.key),
           message: `“${String(value)}” doesn't look like a ${info.name} ${setting.label}${setting.placeholder ? ` (it looks like ${setting.placeholder})` : ""}.`,
+          params: problem({ problem: "script-setting-malformed", kind: entry.kind, key: setting.key, value: String(value) }),
         });
       }
     }
     if (entry.enabled && entry.kind === "plausible" && !entry.settings.scriptId && !entry.settings.domain) {
-      ctx.addIssue({ code: "custom", path: at("scriptId"), message: "Plausible needs its script ID (pa-…, from Site installation) or, for the older script, the site's domain." });
+      ctx.addIssue({ code: "custom", path: at("scriptId"), message: "Plausible needs its script ID (pa-…, from Site installation) or, for the older script, the site's domain.", params: problem({ problem: "plausible-unnamed" }) });
     }
     if (entry.enabled && entry.kind === "custom" && !entry.settings.src && !entry.settings.inline) {
-      ctx.addIssue({ code: "custom", path: at("src"), message: "A custom script needs a script address (settings.src) or code (settings.inline)." });
+      ctx.addIssue({ code: "custom", path: at("src"), message: "A custom script needs a script address (settings.src) or code (settings.inline).", params: problem({ problem: "custom-script-empty" }) });
     }
     if (entry.kind === "custom" && entry.settings.attributes !== undefined) {
       const attributes = entry.settings.attributes;
 
       if (typeof attributes !== "object" || attributes === null || Array.isArray(attributes) || Object.values(attributes).some((value) => typeof value !== "string" && typeof value !== "boolean")) {
-        ctx.addIssue({ code: "custom", path: at("attributes"), message: "settings.attributes is a list of attribute names and their text (or true for a bare attribute)." });
+        ctx.addIssue({ code: "custom", path: at("attributes"), message: "settings.attributes is a list of attribute names and their text (or true for a bare attribute).", params: problem({ problem: "attributes-shape" }) });
       } else if (Object.keys(attributes).some((name) => !/^[a-z][a-z0-9-]*$/i.test(name) || /^on/i.test(name) || name.toLowerCase() === "src" || name.toLowerCase() === "type")) {
-        ctx.addIssue({ code: "custom", path: at("attributes"), message: "settings.attributes can't set src, type or on… handlers; use settings.src and settings.inline." });
+        ctx.addIssue({ code: "custom", path: at("attributes"), message: "settings.attributes can't set src, type or on… handlers; use settings.src and settings.inline.", params: problem({ problem: "attributes-refused" }) });
       }
     }
   });
