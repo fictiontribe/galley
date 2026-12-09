@@ -7,6 +7,7 @@ import { SYSTEM_PROMPT, briefToPrompt, buildSiteCard, deterministicSummary } fro
 import { describeChangeSet, pageNameOf } from "../../src/ai/describe";
 import { INSTRUCTIONS_FILE_CHARS, loadInstructionFiles } from "../../src/ai/site-card";
 import { PRODUCT } from "../../src/brand";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { loadSiteModel } from "../../src/content/config/config";
 import type { ChangeSet, FileChange, SiteModel } from "../../src/types";
 import { createFakeSite, fakeModel } from "./helpers/fake-site";
@@ -98,6 +99,24 @@ describe("describeChanges", () => {
     expect(deterministicSummary(changes([file({ title: "Home" }), file({ title: "About" }), file({ path: "public/images/a.png", kind: "media", status: "added" })]))).toBe("Update Home and About, and add 1 image");
     expect(deterministicSummary(changes(Array.from({ length: 5 }, (_, i) => file({ title: `P${i}` }))))).toBe("Update 5 pages and posts");
     expect(deterministicSummary(changes([]))).toBe("No changes");
+  });
+
+  it("joins two page names and two parts of the note by their own messages, so a language can join them differently", () => {
+    setCatalogForTests("ja", {
+      rprq4535: "{first}と{second}",
+      k5zx7f0s: "{first}、{second}",
+      l9o854f2: "{form, select, start {{verb, select, add {{names}を追加} remove {{names}を削除} other {{names}を更新}}} other {{verb, select, add {{names}を追加} remove {{names}を削除} other {{names}を更新}}}}",
+      of1sdq3y: "{form, select, start {{verb, select, add {画像{count}枚を追加} remove {画像{count}枚を削除} other {画像{count}枚を更新}}} other {{verb, select, add {画像{count}枚を追加} remove {画像{count}枚を削除} other {画像{count}枚を更新}}}}",
+    });
+    const inJapanese = (files: FileChange[]) => withLanguage({ language: "ja", installDefault: "ja" }, () => deterministicSummary(changes(files)));
+
+    try {
+      expect(inJapanese([file({ title: "Home" }), file({ title: "About" })])).toBe("HomeとAboutを更新");
+      expect(inJapanese([file({ title: "About" }), file({ path: "public/images/a.png", kind: "media", status: "added" })])).toBe("Aboutを更新、画像1枚を追加");
+    } finally {
+      setCatalogForTests("ja", null);
+    }
+    expect(deterministicSummary(changes([file({ title: "About" }), file({ path: "public/images/a.png", kind: "media", status: "added" })]))).toBe("Update About and add 1 image");
   });
 
   it("names the home page “Home page” and other pages by their short title, as the app does — to the model too", async () => {

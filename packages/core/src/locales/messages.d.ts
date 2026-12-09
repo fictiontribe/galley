@@ -1246,6 +1246,7 @@ export interface MessageValues {
   "k5ecfrfk": {};
   "k5iek4kq": {};
   "k5o01s30": { project: MessageValue; role: MessageValue };
+  "k5zx7f0s": { first: MessageValue; second: MessageValue };
   "k6ayzpgp": { at: string; given: MessageValue; place: MessageValue };
   "k6j4e7qr": {};
   "k6xz2vfl": { sent: number; count: number };

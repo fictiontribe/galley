@@ -8388,6 +8388,13 @@
       "src/hosting/gcp-api.ts"
     ]
   },
+  "k5zx7f0s": {
+    "message": "{first} and {second}",
+    "description": "In the suggested publish note: joins two parts, each with its own verb (\"Update About and add 1 image\"). {first} and {second} are the parts (\"Update About\", \"add 1 image\").",
+    "files": [
+      "src/ai/describe.ts"
+    ]
+  },
   "k6ayzpgp": {
     "message": "{at, select, file {This file is a “{given}” action, which the site kit doesn't have.} other {“{place}” is a “{given}” action, which the site kit doesn't have.}}",
     "description": "A problem in Proof with a form file: one of the things that happen after sending is of a kind the site kit doesn't know. at is file when the whole file is meant; {place} is where it is, its parts joined by ›; {given} the kind the file names, as written.",
@@ -14677,7 +14684,7 @@
   },
   "rprq4535": {
     "message": "{first} and {second}",
-    "description": "In the suggested publish note: joins two names (\"Home page and About\") or two parts (\"Update About and add 1 image\"). {first} and {second} are the two.",
+    "description": "In the suggested publish note: two page names (\"Home page and About\"). {first} and {second} are the names, as the site titles them.",
     "files": [
       "src/ai/describe.ts"
     ]
