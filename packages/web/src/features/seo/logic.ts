@@ -4,7 +4,7 @@
  * findings a batch would act on. Copy follows brand/voice.md: "search
  * results", "AI assistants", "description shown in results".
  */
-import type { AgentReadableReport, CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
+import type { AgentReadableReport, AgentView, CrawlerChoice, CrawlerPurpose, Finding, FindingKind, FindingSeverity, WriteKind } from "@galley/core/seo/types";
 import type { Collection } from "@galley/core/types";
 import { joinWords, nameOf } from "@/lib/format";
 import { currentIntl, message } from "@/lib/intl";
@@ -147,6 +147,26 @@ export function agentLede(report: Pick<AgentReadableReport, "kit" | "summary" | 
   const kit = report.kit;
 
   return kit && !(kit.markdownTwins || kit.llmsTxt || kit.llmsFullTxt || kit.agentPage) ? report.summary : report.served;
+}
+
+/** The line over what an AI agent receives for a page: where it was read, or that no page lives at the address. */
+export function agentViewWords(view: AgentView): string {
+  const intl = currentIntl();
+
+  switch (view.kind) {
+    case "markdown":
+      // i18n: Search & AI, over what an AI agent receives for a page. {from} is the address it was read from.
+      return intl.formatMessage({ id: "feluzv7j", defaultMessage: "The page’s own markdown version: {from}." }, { from: view.from });
+    case "text":
+      // i18n: Search & AI, over what an AI agent receives for a page that has no markdown version. {from} names what was read, such as “the running preview (your unpublished changes included)” or “the last build (2 hours old)”.
+      return intl.formatMessage({ id: "j49mierk", defaultMessage: "No markdown version, so this is the page’s text as sent, before any script runs, read from {from}." }, { from: view.from });
+    case "content":
+      // i18n: Search & AI, over what an AI agent receives for a page. {from} is where it was read (a file or an address).
+      return intl.formatMessage({ id: "lv1czh24", defaultMessage: "Read from {from}." }, { from: view.from });
+    case "missing":
+      // i18n: Search & AI, in place of what an AI agent receives for a page, when no page lives at the address chosen.
+      return intl.formatMessage({ id: "n4f9mifg", defaultMessage: "No page lives at this address, so an agent gets nothing here." });
+  }
 }
 
 /** What a site check read, as its report's first sentence: the entries in the content, and the rendered pages when there were any. */

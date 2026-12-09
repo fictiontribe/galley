@@ -8816,7 +8816,7 @@
     "message": "The page’s own markdown version: {from}.",
     "description": "Search & AI, over what an AI agent receives for a page. {from} is the address it was read from.",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "fend4vx7": {
@@ -14904,10 +14904,10 @@
     ]
   },
   "j49mierk": {
-    "message": "No markdown version, so this is the page’s text as sent, before any script runs — {from}.",
-    "description": "Search & AI, over what an AI agent receives for a page that has no markdown version. {from} is the address it was read from.",
+    "message": "No markdown version, so this is the page’s text as sent, before any script runs, read from {from}.",
+    "description": "Search & AI, over what an AI agent receives for a page that has no markdown version. {from} names what was read, such as “the running preview (your unpublished changes included)” or “the last build (2 hours old)”.",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "j4aa2e1f": {
@@ -19527,7 +19527,7 @@
     "message": "Read from {from}.",
     "description": "Search & AI, over what an AI agent receives for a page. {from} is where it was read (a file or an address).",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "lvmrdszi": {
@@ -21635,6 +21635,13 @@
     "description": "Screen reader name of the site switcher, the popover that opens from the site's name at the top of the sidebar.",
     "files": [
       "src/features/sites/QuickSwitcher.tsx"
+    ]
+  },
+  "n4f9mifg": {
+    "message": "No page lives at this address, so an agent gets nothing here.",
+    "description": "Search & AI, in place of what an AI agent receives for a page, when no page lives at the address chosen.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "n4m6hptl": {

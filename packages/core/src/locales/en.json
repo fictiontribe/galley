@@ -13727,13 +13727,6 @@
       "src/site-kit/fields.ts"
     ]
   },
-  "qfiac94v": {
-    "message": "nothing: no page lives at this address",
-    "description": "Search & AI, where what an AI agent reads came from, inside “Read from {from}.”, when no page lives at the address asked about.",
-    "files": [
-      "src/seo/external.ts"
-    ]
-  },
   "qfik6rc1": {
     "message": "On before a choice",
     "description": "Proof names where a problem is in the scripts setup with the Scripts screen's words, joined by ›: the kinds of cookies allowed before a visitor chooses. Short.",
@@ -18746,13 +18739,6 @@
     "message": "The list “{listName}” on Cloudflare isn't a redirect list, so it was left alone. Nothing was changed.",
     "files": [
       "src/redirects/cloudflare.ts"
-    ]
-  },
-  "x6d9jatn": {
-    "message": "the page's text with scripts off, from {source}",
-    "description": "Search & AI, where what an AI agent reads came from, inside “No markdown version, so this is the page’s text as sent, before any script runs — {from}.” {source} names what was read, such as “the running preview (your unpublished changes included)”.",
-    "files": [
-      "src/seo/external.ts"
     ]
   },
   "x6lr4maz": {

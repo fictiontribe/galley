@@ -111,8 +111,7 @@ describe("visibility routes", () => {
     git("checkout", "--", "src/data/visibility.json");
     const view = await api<AgentView>("GET", `/api/sites/${siteId}/visibility/agent-view?url=${encodeURIComponent("/about/")}`);
 
-    expect(view.body).toMatchObject({ kind: "content", url: "/about/" });
-    expect(view.body.text.length).toBeGreaterThan(100);
+    expect(view.body).toMatchObject({ kind: "content", url: "/about/", text: expect.stringMatching(/^[\s\S]{100}/) });
     const plan = await api<WritePlan>("POST", `/api/sites/${siteId}/visibility/write/plan`, { kind: "description" });
 
     expect(plan.body).toMatchObject({ kind: "description", connected: false, requests: 0 });

@@ -135,7 +135,7 @@ const AGENT_TEXT_CHARS = 12_000;
 export async function agentView(site: SiteService, urlPath: string): Promise<AgentView> {
   const model = await site.model();
   const source = await findRenderSource(site, model, 0);
-  const finish = (kind: AgentView["kind"], from: Said, text: string): AgentView => ({ url: urlPath, kind, from: speak(from), text: text.length > AGENT_TEXT_CHARS ? `${text.slice(0, AGENT_TEXT_CHARS).trimEnd()}…` : text, truncated: text.length > AGENT_TEXT_CHARS });
+  const finish = (kind: "markdown" | "text" | "content", from: Said, text: string): AgentView => ({ url: urlPath, kind, from: speak(from), text: text.length > AGENT_TEXT_CHARS ? `${text.slice(0, AGENT_TEXT_CHARS).trimEnd()}…` : text, truncated: text.length > AGENT_TEXT_CHARS });
 
   if (source) {
     const page = await source.get(urlPath);
@@ -153,14 +153,12 @@ export async function agentView(site: SiteService, urlPath: string): Promise<Age
           return finish("markdown", say({ id: "nu36fdna", defaultMessage: "{href}, from {source}" }, { href, source: source.detail }), markdown.body);
         }
       }
-      // i18n: Search & AI, where what an AI agent reads came from, inside “No markdown version, so this is the page’s text as sent, before any script runs — {from}.” {source} names what was read, such as “the running preview (your unpublished changes included)”.
-      return finish("text", say({ id: "x6d9jatn", defaultMessage: "the page's text with scripts off, from {source}" }, { source: source.detail }), facts.text);
+      return finish("text", source.detail, facts.text);
     }
   }
   const entry = await site.entryForUrl(urlPath);
 
-  // i18n: Search & AI, where what an AI agent reads came from, inside “Read from {from}.”, when no page lives at the address asked about.
-  if (!entry) return finish("content", say({ id: "qfiac94v", defaultMessage: "nothing: no page lives at this address" }), "");
+  if (!entry) return { url: urlPath, kind: "missing" };
   const collection = model.collections.find((c) => c.id === entry.collection);
   const page = collection ? readContentPage(await site.readEntry(entry.path), collection) : null;
 

@@ -317,15 +317,18 @@ export interface WriteBatchStatus {
 }
 
 /** What an AI agent receives for one page. */
-export interface AgentView {
-  url: string;
-  /** "markdown": the page's own markdown version. "text": the page's text with scripts off. "content": from the content files (nothing rendered). */
-  kind: "markdown" | "text" | "content";
-  /** Where it was read. */
-  from: string;
-  text: string;
-  truncated: boolean;
-}
+export type AgentView =
+  | {
+      url: string;
+      /** "markdown": the page's own markdown version. "text": the page's text with scripts off. "content": from the content files (nothing rendered). */
+      kind: "markdown" | "text" | "content";
+      /** Where it was read. */
+      from: string;
+      text: string;
+      truncated: boolean;
+    }
+  /** No page lives at the address: an agent gets nothing there. */
+  | { url: string; kind: "missing" };
 
 export type CrawlerChoice = "allow" | "block";
 
