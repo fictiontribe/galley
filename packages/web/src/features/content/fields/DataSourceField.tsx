@@ -203,7 +203,7 @@ export function DataSourcePicker({ sourceId, source, value, onChange, noun, onFo
             // In a list row there's only room for the fact; the field on its own also says what follows from it.
             <span
               className="app-pick__gone"
-              title={compact ? /* i18n: Tooltip of “No longer in …” on a list row whose picked value its data source no longer has. */ intl.formatMessage({ id: "eomi33lj", defaultMessage: "The page leaves it out until you choose another." }) : undefined}
+              title={compact ? /* i18n: Tooltip of “No longer offered by …” on a list row whose picked value its data source no longer has. */ intl.formatMessage({ id: "eomi33lj", defaultMessage: "The page leaves it out until you choose another." }) : undefined}
             >
               <ProofMark kind="bang" />
               {compact ? goneLine(source.label) : goneSentence(source.label)}

@@ -11,6 +11,7 @@ import { deflateSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
 import { createSettingsService } from "../../src/ai/settings";
 import { createSiteBrandService } from "../../src/sitebrand/service";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { SYSTEM } from "../../src/sitebrand/model";
 import type { Job, ServerEvent } from "../../src/types";
 import { cleanEnv, recordingBus, registryOf, tempDir } from "../ai/helpers/env";
@@ -233,6 +234,26 @@ describe("reading the brand from the site", () => {
     const items = await service.check(site.id);
 
     expect(items).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "colour", path: card, line: 2, value: "#FF00AA" })]));
+  });
+
+  it("checks the contrast after a change asked for in words, each ratio and the list in the asker's language", async () => {
+    const revision = (id: string) => answer({ changes: [{ target: "color.value", id, value: "#000000" }], reply: "Darker text." });
+    const { site, service, finished, script } = await setup([...together(synthesis())]);
+
+    await finished(await service.analyse(site.id, { from: "site", measurements: [measuredPage("/")] }));
+    const text = (await service.state(site.id)).proposal!.brand.colors.find((c) => c.role === "text")!;
+
+    script.push(revision(text.id));
+    expect((await service.ask(site.id, "Make the text darker")).reply).toMatch(/^Darker text\. Contrast checked: \d+\.\d:1(, \d+\.\d:1)+ — still easy to read\.$/);
+    setCatalogForTests("ru", { yhak4j8o: "Контраст проверен: {ratios} — читать легко.", mmn9tgiq: "{ratio, number, ::.0}:1", k21nvxs5: "{reply} {verdict}" });
+    try {
+      script.push(revision(text.id));
+      const reply = (await withLanguage({ language: "ru", installDefault: null }, () => service.ask(site.id, "Сделай текст темнее"))).reply;
+
+      expect(reply).toMatch(/^Darker text\. Контраст проверен: \d+,\d:1(, \d+,\d:1)+ — читать легко\.$/);
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 
   it("can be stopped, and says so", async () => {

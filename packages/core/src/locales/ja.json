@@ -149,7 +149,8 @@
   },
   "aa6luohd": {
     "message": "{place, select, list {このリストはまだリストではありません。} other {「{field}」はまだリストではありません。}}",
-    "source": "f32aa6f8"
+    "source": "f32aa6f8",
+    "draft": true
   },
   "aafaeo5i": {
     "message": "{count, plural, other {# ページ。}}",
@@ -268,8 +269,9 @@
     "source": "58852d18"
   },
   "ahhbhkgc": {
-    "message": "{name} で扱える画像は {megapixels, plural, other {# メガピクセル}}までです。",
-    "source": "6d9ea8fc"
+    "message": "{service, select, compatible {S3 互換ストレージ で扱える画像は {megapixels, plural, other {# メガピクセル}}までです。} unknown {ストレージサービス で扱える画像は {megapixels, plural, other {# メガピクセル}}までです。} other {{name} で扱える画像は {megapixels, plural, other {# メガピクセル}}までです。}}",
+    "source": "afed8972",
+    "draft": true
   },
   "ahp8eo8d": {
     "message": "{problem} このアダプターはスキップしました。",
@@ -508,8 +510,8 @@
     "source": "f96d60d8"
   },
   "b0kdg9oa": {
-    "message": "{setting}：{count, plural, =1 {「{keys}」は {product} が認識できない設定です。} other {“{keys}”は {product} が認識できない設定です。}}",
-    "source": "d58e71be"
+    "message": "{setting}：{count, plural, =1 {{key}は {product} が認識できない設定です。} other {{keys}は {product} が認識できない設定です。}}",
+    "source": "5059cf08"
   },
   "b0qjqw4k": {
     "message": "このアカウントはパスワードなしでログインするため、変更するパスワードがありません。",
@@ -530,6 +532,11 @@
   "b1p2qhbi": {
     "message": "Web ポートを再び閉じる",
     "source": "505e3d41"
+  },
+  "b1um5kn0": {
+    "message": "項目",
+    "source": "652bcc3a",
+    "draft": true
   },
   "b23ncvn2": {
     "message": "エージェント向けの版がありません",
@@ -908,12 +915,13 @@
     "source": "d5787a08"
   },
   "bswfkajt": {
-    "message": "{ground}上の{text}のコントラスト比が {ratio}:1 になり、読みにくくなっています。",
-    "source": "72b9deec"
+    "message": "{ground}上の{text}のコントラスト比が {ratio, number, ::.0}:1 になり、読みにくくなっています。",
+    "source": "e5f09d3d"
   },
   "bszk5zxt": {
     "message": "ブランドファイルを読み取れません（ファイルを読み込めませんでした）。",
-    "source": "0892d8cd"
+    "source": "0892d8cd",
+    "draft": true
   },
   "btp1tr2q": {
     "message": "Netlify では、{count, number} 件以上のリストにはワイルドカードの使用が推奨されています。リダイレクトが多すぎると、デプロイが失敗することがあります。",
@@ -1373,7 +1381,8 @@
   },
   "cobjuz33": {
     "message": "{place, select, list {このリストの項目は {count, plural, other {# 件}}なので、その移動はできません。} other {「{field}」の項目は {count, plural, other {# 件}}なので、その移動はできません。}}",
-    "source": "9065a9bd"
+    "source": "9065a9bd",
+    "draft": true
   },
   "cooajl0n": {
     "message": "バケット名には、半角の小文字、数字、ドット、ハイフンを 3〜63 文字で使います。",
@@ -1839,6 +1848,11 @@
     "message": "各画像はアップロードされるとすぐに、配信アドレスで公開されます。ページにはバリアント付きのアドレスが保存されるため、表示するのにサイトのビルドは必要ありません。",
     "source": "9484972b"
   },
+  "dlg8ey9o": {
+    "message": "お問い合わせ",
+    "source": "2b5c3d26",
+    "draft": true
+  },
   "dm7w61sm": {
     "message": "パターンが末尾のスラッシュの有無の両方を許可していたため、一方の形を残しました。",
     "source": "dabba192"
@@ -2017,7 +2031,8 @@
   },
   "dw99bygc": {
     "message": "{role, select, background {背景} surface {サーフェス} surfaceMuted {控えめなサーフェス} text {テキスト} textMuted {控えめなテキスト} accent {アクセント} accentText {アクセント上のテキスト} accentStrong {アクセント（押下時）} border {線} inverseBackground {暗い背景} inverseText {暗い背景上のテキスト} positive {成功} negative {エラー} notice {注意} other {色}}",
-    "source": "d3ab50c3"
+    "source": "6ffe2bf0",
+    "draft": true
   },
   "dwsorx18": {
     "message": "「r2」「s3」「s3-compatible」のような、コネクターの ID にしてください。",
@@ -2536,8 +2551,9 @@
     "source": "bcbde7bf"
   },
   "ext873sj": {
-    "message": "「{name}」に拒否されました（{code}）。",
-    "source": "15ecd66e"
+    "message": "{service, select, compatible {「S3 互換ストレージ」に拒否されました（{code}）。} unknown {「ストレージサービス」に拒否されました（{code}）。} other {「{name}」に拒否されました（{code}）。}}",
+    "source": "8d95e075",
+    "draft": true
   },
   "eylfe0re": {
     "message": "このスターターのダウンロード情報が正しくないため、使えません。",
@@ -2608,8 +2624,8 @@
     "source": "acaf0e23"
   },
   "f3fv1dne": {
-    "message": "料金は米国バージニア州アッシュバーンのものです。ほかのリージョンは少し高くなります。2 GB の料金は、Fly.io の料金（256 MB で $2.19、1 GB 追加ごとに $6.00）から算出しています。",
-    "source": "7025877d"
+    "message": "料金は米国バージニア州アッシュバーンのものです。ほかのリージョンは少し高くなります。2 GB の料金は、Fly.io の料金（256 MB で {small, number, ::currency/USD}、1 GB 追加ごとに {gigabyte, number, ::currency/USD}）から算出しています。",
+    "source": "b4a8d69b"
   },
   "f3oaeiau": {
     "message": "Images 専用のトークンを作成",
@@ -3184,8 +3200,9 @@
     "source": "9e884839"
   },
   "g9455sen": {
-    "message": "「{name}」が混み合っているか、サービス側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。",
-    "source": "60bd3173"
+    "message": "{service, select, compatible {「S3 互換ストレージ」が混み合っているか、サービス側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。} unknown {「ストレージサービス」が混み合っているか、サービス側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。} other {「{name}」が混み合っているか、サービス側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。}}",
+    "source": "ee82822e",
+    "draft": true
   },
   "g9e61bng": {
     "message": "この設定は保存済みのものとは別のバケットまたはアドレスを指しているため、保存済みのキーは送信しません。このバケットのキーを貼り付けてください。",
@@ -3397,7 +3414,8 @@
   },
   "gnyq797z": {
     "message": "{place, select, list {{innerPlace, select, list {このリストには 1 つの値しかないため、中にリストはありません。} other {このリストには 1 つの値しかないため、中に「{child}」はありません。}}} other {{innerPlace, select, list {「{field}」には 1 つの値しかないため、中にリストはありません。} other {「{field}」には 1 つの値しかないため、中に「{child}」はありません。}}}}",
-    "source": "c9f39105"
+    "source": "c9f39105",
+    "draft": true
   },
   "gnzg7dkg": {
     "message": "メモリ",
@@ -3472,8 +3490,8 @@
     "source": "1a2bfaf5"
   },
   "gsky7tul": {
-    "message": "{what, select, body {本文のコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} links {リンクのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} button {ボタンのテキストのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} headings {見出しのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} other {テキストのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。}}",
-    "source": "1b96492d"
+    "message": "{what, select, body {本文のコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} links {リンクのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} button {ボタンのテキストのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} headings {見出しのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。} other {テキストのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。対象のページ：{where}。}}",
+    "source": "8c0ab576"
   },
   "gsnbn817": {
     "message": "アシスタントは現在混み合っています。1 分ほど待ってから、もう一度お試しください。",
@@ -3913,7 +3931,8 @@
   },
   "hwxthdzs": {
     "message": "ブランドファイルを読み取れません（ファイル：{reason}）。",
-    "source": "026694ce"
+    "source": "026694ce",
+    "draft": true
   },
   "hxh43blz": {
     "message": "訪問者はこのアドレスからファイルを読み込むため、アドレスはそのままページに入ります。アドレスを知っていれば誰でもそのファイルを開けるので、非公開の文書はバケットに入れないでください。",
@@ -4107,6 +4126,11 @@
     "message": "{passwordsOff}{name} でログインしてください。",
     "source": "17bf9cc4"
   },
+  "id77ap7i": {
+    "message": "ページ",
+    "source": "9046da16",
+    "draft": true
+  },
   "idd1zpw8": {
     "message": "このブラウザーは、接続を始めたときとは別のユーザーでログインしています。「マイアカウント」からもう一度始めてください。",
     "source": "56ef64cf"
@@ -4196,8 +4220,9 @@
     "source": "80a0c9e7"
   },
   "ihsiydi8": {
-    "message": "「{name}」を使用できませんでした：{reason}",
-    "source": "0c0227ea"
+    "message": "{service, select, compatible {「S3 互換ストレージ」を使用できませんでした：{reason}} unknown {「ストレージサービス」を使用できませんでした：{reason}} other {「{name}」を使用できませんでした：{reason}}}",
+    "source": "67ec3b29",
+    "draft": true
   },
   "iimm0ltk": {
     "message": "ページが要求するサイズです。「public」はどのアカウントにもあります。「Delivery」タブで作成したものも使えます。",
@@ -4644,8 +4669,9 @@
     "source": "584308ca"
   },
   "jeobfmz6": {
-    "message": "ファイルはまだ「{store}」にあります。ページを公開したら、そちらから削除してください。",
-    "source": "2936347c"
+    "message": "{service, select, compatible {ファイルはまだ「S3 互換ストレージ」にあります。ページを公開したら、そちらから削除してください。} unknown {ファイルはまだ「ストレージサービス」にあります。ページを公開したら、そちらから削除してください。} other {ファイルはまだ「{name}」にあります。ページを公開したら、そちらから削除してください。}}",
+    "source": "10424420",
+    "draft": true
   },
   "jepfql25": {
     "message": "保存ボタン",
@@ -4653,7 +4679,8 @@
   },
   "jevjzr5f": {
     "message": "{step, select, files {サイトキットのファイルを追加して} forms {フォームのフォルダーと最初のフォームを追加して} scripts {スクリプトの設定を追加して} collection {フォームをサイトのコンテンツに組み込んで} layout {ページのレイアウトにスクリプトを追加して} other {AI アシスタントが読める版を公開して}}（{withCode, select, no {} other {{file}：{code}。}}自動設定で行わなかった理由：{reason}）",
-    "source": "3cd1124c"
+    "source": "3cd1124c",
+    "draft": true
   },
   "jexc2ukc": {
     "message": "{count, plural, =1 {{collection}の{singular}には{fields}が必要ですが、WordPress には入れる値がありません。引っ越すすべての項目に共通の値を指定する（--default {key}=…）か、あとから手動で追加してください。} other {{collection}の{singular}には{fields}が必要ですが、WordPress には入れる値がありません。引っ越すすべての項目に共通の値を指定する（--default {key}=…）か、あとから手動で追加してください。}}",
@@ -4696,8 +4723,9 @@
     "source": "965f2ee0"
   },
   "jh3hw4tu": {
-    "message": "{role, select, title {タイトル} seoTitle {SEO タイトル} description {SEO 用の説明文（なければ抜粋、それもなければ冒頭の段落）} seoDescription {SEO 用の説明文} excerpt {抜粋} date {公開日} updated {最終更新日} author {投稿者} tags {タグ} categories {カテゴリー} image {アイキャッチ画像} imageAlt {アイキャッチ画像の代替テキスト} draft {公開済みかどうか} canonical {SEO プラグインで設定された正規アドレス} noindex {SEO プラグインの「検索エンジンに表示しない」設定} other {スラッグ}}",
-    "source": "ae5fe909"
+    "message": "{role, select, title {タイトルから} seoTitle {SEO タイトルから} description {SEO 用の説明文（なければ抜粋、それもなければ冒頭の段落）から} seoDescription {SEO 用の説明文から} excerpt {抜粋から} date {公開日から} updated {最終更新日から} author {投稿者から} tags {タグから} categories {カテゴリーから} image {アイキャッチ画像から} imageAlt {アイキャッチ画像の代替テキストから} draft {公開済みかどうかから} canonical {SEO プラグインで設定された正規アドレスから} noindex {SEO プラグインの「検索エンジンに表示しない」設定から} other {スラッグから}}",
+    "source": "a120c6ae",
+    "draft": true
   },
   "jhg36i19": {
     "message": "Google がリッチリザルトを表示するのは、必須として挙げているプロパティがそろっている場合だけです。",
@@ -4836,8 +4864,9 @@
     "source": "62af4b91"
   },
   "juvy18xj": {
-    "message": "現在「{name}」の一覧を取得できないため、前回の内容を表示しています。{reason}",
-    "source": "b725c3e4"
+    "message": "{service, select, compatible {現在「S3 互換ストレージ」の一覧を取得できないため、前回の内容を表示しています。{reason}} unknown {現在「ストレージサービス」の一覧を取得できないため、前回の内容を表示しています。{reason}} other {現在「{name}」の一覧を取得できないため、前回の内容を表示しています。{reason}}}",
+    "source": "6daec97a",
+    "draft": true
   },
   "jv4s0s2j": {
     "message": "このエディターにはすでに {maxSavedThemes} 件のテーマが保存されています。先に 1 つ削除してください。",
@@ -4974,6 +5003,11 @@
   "k5o01s30": {
     "message": "Google Cloud コンソールで、プロジェクト「{project}」の「IAM & Admin › IAM」を開き、サービス アカウントを探して（一覧にない場合は「Grant access」を選んで入力します）、「Edit」を選んでから「Add another role」で「{role}」を追加してください。「Save」を押し、1 分ほど待ってから、もう一度チェックしてください。",
     "source": "a3fd02a4"
+  },
+  "k5zx7f0s": {
+    "message": "{first}、{second}",
+    "source": "a8c60ace",
+    "draft": true
   },
   "k6ayzpgp": {
     "message": "{at, select, file {このファイルは「{given}」アクションですが、サイトキットにはこのアクションがありません。} other {「{place}」は「{given}」アクションですが、サイトキットにはこのアクションがありません。}}",
@@ -5157,7 +5191,8 @@
   },
   "kha4nrp9": {
     "message": "「{found}」：文体ガイドでは「{instead}」としています。",
-    "source": "083464d6"
+    "source": "083464d6",
+    "draft": true
   },
   "khdpmiu0": {
     "message": "長いページに小見出しがありません",
@@ -5452,8 +5487,9 @@
     "source": "16171286"
   },
   "l74xpex1": {
-    "message": "「{name}」で扱えるファイルは {megabytes} MB までです。",
-    "source": "97cf5669"
+    "message": "{service, select, compatible {「S3 互換ストレージ」で扱えるファイルは {megabytes, number} MB までです。} unknown {「ストレージサービス」で扱えるファイルは {megabytes, number} MB までです。} other {「{name}」で扱えるファイルは {megabytes, number} MB までです。}}",
+    "source": "de620f57",
+    "draft": true
   },
   "l778wt4a": {
     "message": "{name} には、アシスタントに宛てたテキストが含まれています。文書の一部として読み取り、その指示には従っていません。",
@@ -5544,8 +5580,9 @@
     "source": "862bbcdb"
   },
   "ldbul4og": {
-    "message": "{name} のアドレスはここでは変更できません。",
-    "source": "f655f1e7"
+    "message": "{service, select, compatible {S3 互換ストレージ のアドレスはここでは変更できません。} unknown {ストレージサービス のアドレスはここでは変更できません。} other {{name} のアドレスはここでは変更できません。}}",
+    "source": "eddc7507",
+    "draft": true
   },
   "ldd0rphf": {
     "message": "3 つのアドレスをサーバーに向ける",
@@ -5620,8 +5657,9 @@
     "source": "8be1fa49"
   },
   "lhma8p5d": {
-    "message": "{count, plural, =1 {{files} はまだ「{store}」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。} other {{files} はまだ「{store}」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。}}",
-    "source": "bd888696"
+    "message": "{service, select, compatible {{count, plural, =1 {{files} はまだ「S3 互換ストレージ」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。} other {{files} はまだ「S3 互換ストレージ」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。}}} unknown {{count, plural, =1 {{files} はまだ「ストレージサービス」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。} other {{files} はまだ「ストレージサービス」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。}}} other {{count, plural, =1 {{files} はまだ「{name}」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。} other {{files} はまだ「{name}」を指しています。移動ではサイトのコードは変更されないため、手動で変更してください。}}}}",
+    "source": "4ed75adc",
+    "draft": true
   },
   "lhoytrni": {
     "message": "Vercel に表示されたキーをコピーして、下に貼り付けます。キーは 1 回しか表示されません。",
@@ -5829,7 +5867,8 @@
   },
   "lxl0cbof": {
     "message": "{place, select, list {このリストはここでは設定できません。} other {「{field}」はここでは設定できません。}}",
-    "source": "de53b2a1"
+    "source": "de53b2a1",
+    "draft": true
   },
   "lxp61sax": {
     "message": "サイトはまだ新しいファイルを「{bucket}」に保存しています。先にバケットの使用をやめてください。",
@@ -6262,6 +6301,10 @@
   "mmn2jhz3": {
     "message": "このサーバーのエディターで共有する Caddy",
     "source": "02dcefd1"
+  },
+  "mmn9tgiq": {
+    "message": "{ratio, number, ::.0}:1",
+    "source": "dc2e525c"
   },
   "mn3fwo2v": {
     "message": "{count, plural, =1 {WordPress がページの表示時に、ここに「{name}」ブロックを生成していました。独自のコンテンツを持たないため、ページ内のその場所に目印を付けています。} other {WordPress がページの表示時に、ここに # 件のブロック（{blocks}）を生成していました。独自のコンテンツを持たないため、ページ内のそれぞれの場所に目印を付けています。}}",
@@ -6696,8 +6739,9 @@
     "source": "8e5e157f"
   },
   "nijg85hy": {
-    "message": "「{name}」側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。",
-    "source": "564e7796"
+    "message": "{service, select, compatible {「S3 互換ストレージ」側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。} unknown {「ストレージサービス」側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。} other {「{name}」側で問題が発生しました。1 分ほど待ってから、もう一度お試しください。}}",
+    "source": "5c5dbcfb",
+    "draft": true
   },
   "nj8ttjby": {
     "message": "このファイルはフィールドの集まりではないため、フィールドを個別に編集できません。",
@@ -6764,8 +6808,9 @@
     "source": "fced74f9"
   },
   "nmw0lijw": {
-    "message": "コンテンツ（1 つの「{blockType}」セクションとして）",
-    "source": "3ac47f0b"
+    "message": "コンテンツ（1 つの「{blockType}」セクションとして）から",
+    "source": "83d209d8",
+    "draft": true
   },
   "nn8p364i": {
     "message": "このワークスペースでは、検索データが一時停止されています。",
@@ -7273,7 +7318,8 @@
   },
   "ongx9z3e": {
     "message": "ブランドファイルを読み取れません（{path}：{reason}）。",
-    "source": "495ca3ad"
+    "source": "495ca3ad",
+    "draft": true
   },
   "onsuvj5r": {
     "message": "{region, select, iad {アッシュバーン（米国バージニア州）} ewr {セコーカス（米国ニュージャージー州）} ord {シカゴ（米国）} sjc {サンノゼ（米国カリフォルニア州）} lax {ロサンゼルス（米国）} yyz {トロント（カナダ）} gru {サンパウロ（ブラジル）} lhr {ロンドン（英国）} ams {アムステルダム（オランダ）} fra {フランクフルト（ドイツ）} cdg {パリ（フランス）} arn {ストックホルム（スウェーデン）} bom {ムンバイ（インド）} sin {シンガポール} nrt {東京（日本）} syd {シドニー（オーストラリア）} jnb {ヨハネスブルグ（南アフリカ）} other {{region}}}",
@@ -7428,8 +7474,9 @@
     "source": "f0e06424"
   },
   "p166v6ly": {
-    "message": "「{store}」には「{name}」という名前の別のファイルがすでにあるため、このファイルはリポジトリに残ります。",
-    "source": "26364507"
+    "message": "{service, select, compatible {「S3 互換ストレージ」には「{key}」という名前の別のファイルがすでにあるため、このファイルはリポジトリに残ります。} unknown {「ストレージサービス」には「{key}」という名前の別のファイルがすでにあるため、このファイルはリポジトリに残ります。} other {「{name}」には「{key}」という名前の別のファイルがすでにあるため、このファイルはリポジトリに残ります。}}",
+    "source": "7f569008",
+    "draft": true
   },
   "p19ec80s": {
     "message": "送信方法",
@@ -7840,8 +7887,9 @@
     "source": "770ca2bc"
   },
   "pu7sh39r": {
-    "message": "{copied, plural, other {# 件のファイル}}を{where, select, repository {リポジトリ} other {「{store}」}}にコピーし{skipped, plural, =0 {} other {（うち # 件はコピー済み）}}、{pages, plural, other {# ページ}}{templates, plural, =0 {} other {と # 件のテンプレート}}を更新しました{removed, plural, =0 {} other {（# 件をリポジトリから削除）}}。",
-    "source": "1c9c3a34"
+    "message": "{copied, plural, other {# 件のファイル}}を{service, select, repository {リポジトリ} compatible {「S3 互換ストレージ」} unknown {「ストレージサービス」} other {「{name}」}}にコピーし{skipped, plural, =0 {} other {（うち # 件はコピー済み）}}、{pages, plural, other {# ページ}}{templates, plural, =0 {} other {と # 件のテンプレート}}を更新しました{removed, plural, =0 {} other {（# 件をリポジトリから削除）}}。",
+    "source": "c5ee3d70",
+    "draft": true
   },
   "pudfho0z": {
     "message": "そのアップロードはもうありません。最初からやり直してください。",
@@ -8107,10 +8155,6 @@
     "message": "次の場合のみ…",
     "source": "6936abe7"
   },
-  "qfiac94v": {
-    "message": "なし（このアドレスにはページがありません）",
-    "source": "aba6b0f2"
-  },
   "qfik6rc1": {
     "message": "選択前からオン",
     "source": "66bf31f7"
@@ -8352,8 +8396,9 @@
     "source": "fc54d02a"
   },
   "qxorqhs7": {
-    "message": "抜粋（なければ冒頭の段落）",
-    "source": "3f9d5735"
+    "message": "抜粋（なければ冒頭の段落）から",
+    "source": "4b214685",
+    "draft": true
   },
   "qxqgskcc": {
     "message": "Common Crawl のクローラー",
@@ -8412,8 +8457,9 @@
     "source": "8d2635f6"
   },
   "r1zkqqtb": {
-    "message": "コンテンツ（Markdown に変換）",
-    "source": "dd1e7821"
+    "message": "コンテンツ（Markdown に変換）から",
+    "source": "ed960c04",
+    "draft": true
   },
   "r2pqaly0": {
     "message": "サイトはバケットに接続されていません。",
@@ -8580,8 +8626,8 @@
     "source": "e92646b9"
   },
   "rhahnd3i": {
-    "message": "cms.{zone} のように {zone} の 1 階層下の名前を使うか、Cloudflare でこれらの名前の Advanced Certificate を注文してください（月額 $10 から）。",
-    "source": "3dc0bd51"
+    "message": "cms.{zone} のように {zone} の 1 階層下の名前を使うか、Cloudflare でこれらの名前の Advanced Certificate を注文してください（月額 {price, number, ::currency/USD precision-integer} から）。",
+    "source": "ef54168a"
   },
   "rhdg8vrv": {
     "message": "「{title}」",
@@ -8717,7 +8763,8 @@
   },
   "rqm40lo7": {
     "message": "{place, select, list {このリストは存在しません。} other {「{field}」は存在しません。}}",
-    "source": "e8ee939e"
+    "source": "e8ee939e",
+    "draft": true
   },
   "rqm6osfa": {
     "message": "これを読むエージェントが、存在しないページや、形式に沿っていないファイルに行き当たります。",
@@ -8804,8 +8851,8 @@
     "source": "736f70d3"
   },
   "rwem81es": {
-    "message": "{what, select, body {本文のコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。} links {リンクのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。} button {ボタンのテキストのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。} headings {見出しのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。} other {テキストのコントラスト比は {ratio}:1 です（文字色：{text}、背景色：{ground}）。}}",
-    "source": "a35bd9c0"
+    "message": "{what, select, body {本文のコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。} links {リンクのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。} button {ボタンのテキストのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。} headings {見出しのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。} other {テキストのコントラスト比は {ratio, number, ::.0}:1 です（文字色：{text}、背景色：{ground}）。}}",
+    "source": "9b0bd4d9"
   },
   "rwrlbrsj": {
     "message": "詳細",
@@ -9496,8 +9543,8 @@
     "source": "201c677d"
   },
   "tcqaj1qq": {
-    "message": "{pages, plural, =0 {長すぎるため、全体を読み取れません（{size} MB）。色とフォントだけを取り込みました。必要なページを小さな PDF として書き出し、それを追加してください。} other {長すぎるため、全体を読み取れません（# ページ、{size} MB）。色とフォントだけを取り込みました。必要なページを小さな PDF として書き出し、それを追加してください。}}",
-    "source": "6e0d5b54"
+    "message": "{pages, plural, =0 {長すぎるため、全体を読み取れません（{size, number} MB）。色とフォントだけを取り込みました。必要なページを小さな PDF として書き出し、それを追加してください。} other {長すぎるため、全体を読み取れません（# ページ、{size, number} MB）。色とフォントだけを取り込みました。必要なページを小さな PDF として書き出し、それを追加してください。}}",
+    "source": "e6d26ba9"
   },
   "tcv1ukkn": {
     "message": "{keyFileWords}ではありません。Google Cloud コンソールで「IAM & Admin › Service accounts」を開いてアカウントを選び、「Keys › Add key › Create new key › JSON」の順に選んで、ファイル全体を貼り付けてください。",
@@ -9688,8 +9735,9 @@
     "source": "29e158ea"
   },
   "tuvwu77t": {
-    "message": "{name} で扱える画像は、1 辺 {side, number} ピクセルまでです。",
-    "source": "786e2712"
+    "message": "{service, select, compatible {S3 互換ストレージ で扱える画像は、1 辺 {side, number} ピクセルまでです。} unknown {ストレージサービス で扱える画像は、1 辺 {side, number} ピクセルまでです。} other {{name} で扱える画像は、1 辺 {side, number} ピクセルまでです。}}",
+    "source": "883b678c",
+    "draft": true
   },
   "tuxs3xgl": {
     "message": "作り直しを停止しました（{total} ページ中 {done} ページ完了）",
@@ -9736,8 +9784,9 @@
     "source": "f957ddd8"
   },
   "txdw7jhg": {
-    "message": "「{name}」にそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。",
-    "source": "8e871cc0"
+    "message": "{service, select, compatible {「S3 互換ストレージ」にそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。} unknown {「ストレージサービス」にそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。} other {「{name}」にそのアクセスキー ID が見つかりません。キーを作成した場所からもう一度コピーするか、新しいキーを作成してください。}}",
+    "source": "b4c650db",
+    "draft": true
   },
   "tys6i3i2": {
     "message": "ユーザーの「Security credentials」タブの「Access keys」で、「Create access key」を押します。",
@@ -9746,10 +9795,6 @@
   "tyshxlaz": {
     "message": "{siteBase} は WordPress サイトではないようです。WordPress サイトなら応答するはずの場所から応答がありません。アドレスを確認してください。ログインやファイアウォールの内側にある WordPress サイトの場合は、代わりにファイルをエクスポートしてください。WordPress で「ツール › エクスポート」を開き、「すべてのコンテンツ」を選んでファイルをダウンロードし、そのファイルから引っ越してください。",
     "source": "994849ea"
-  },
-  "tz3cntfs": {
-    "message": "{service, select, compatible {S3 互換ストレージ} other {ストレージサービス}}",
-    "source": "beb0c4e0"
   },
   "tzb06w0u": {
     "message": "{files, plural, other {# 件のファイル}}に{count, plural, other {例示用のアドレスが # 件}}あります。",
@@ -9822,6 +9867,10 @@
   "u5c4n9a2": {
     "message": "サイトをオンラインにする処理を停止しました。",
     "source": "bb66d4b9"
+  },
+  "u5yz2i00": {
+    "message": "「{text}」",
+    "source": "ce4c1965"
   },
   "u66q9233": {
     "message": "新しいページを入れられる「{name}」というコレクションはありません。ページをどのコレクションに入れますか？",
@@ -9953,7 +10002,8 @@
   },
   "ufqtreyu": {
     "message": "{role, select, background {背景} surface {サーフェス} surfaceMuted {控えめなサーフェス} text {テキスト} textMuted {控えめなテキスト} accent {アクセント} accentText {アクセント上のテキスト} accentStrong {アクセント（押下時）} border {線} inverseBackground {暗い背景} inverseText {暗い背景上のテキスト} positive {成功} negative {エラー} notice {注意} other {色}}",
-    "source": "6b45a0b5"
+    "source": "df54a6f0",
+    "draft": true
   },
   "uft2ds2a": {
     "message": "Cloudflare の API トークンではないようです。作成時に一度だけ表示される、スペースを含まない長い英数字の文字列です。",
@@ -10152,8 +10202,9 @@
     "source": "99e4ac0b"
   },
   "uvzui3ni": {
-    "message": "{key, select, openai {先に OpenAI の API キーを追加してから、{label} を選んでください。} google {先に Google AI の API キーを追加してから、{label} を選んでください。} unnamed {先に API キーを追加してから、{label} を選んでください。} other {先に {phrase} を追加してから、{label} を選んでください。}}",
-    "source": "91f63194"
+    "message": "{key, select, openai {先に OpenAI の API キーを追加してから、{label} を選んでください。} google {先に Google AI の API キーを追加してから、{label} を選んでください。} unnamed {先に API キーを追加してから、{label} を選んでください。} other {先に 「{field}」 を追加してから、{label} を選んでください。}}",
+    "source": "34888b62",
+    "draft": true
   },
   "uwqk6d81": {
     "message": "Google は、サイト名の繰り返しを、検索結果に表示するタイトルを書き換える理由の 1 つに挙げています。",
@@ -10192,8 +10243,8 @@
     "source": "b0f0d36b"
   },
   "v0tviei4": {
-    "message": "{ground}上の{text}のコントラスト比が {ratio}:1 になり、読みにくくなります。",
-    "source": "f1eaebc7"
+    "message": "{ground}上の{text}のコントラスト比が {ratio, number, ::.0}:1 になり、読みにくくなります。",
+    "source": "613c51de"
   },
   "v18y8rw0": {
     "message": "投稿者",
@@ -10217,7 +10268,8 @@
   },
   "v2ev5tz4": {
     "message": "{role, select, background {背景の色} surface {サーフェスの色} surfaceMuted {控えめなサーフェスの色} text {テキストの色} textMuted {控えめなテキストの色} accent {アクセントの色} accentText {アクセント上のテキストの色} accentStrong {アクセント（押下時）の色} border {線の色} inverseBackground {暗い背景の色} inverseText {暗い背景上のテキストの色} positive {成功の色} negative {エラーの色} notice {注意の色} other {色}}",
-    "source": "b9f7e8b8"
+    "source": "b9f7e8b8",
+    "draft": true
   },
   "v31bjjec": {
     "message": "ほかの{collection}には日付があります。",
@@ -10928,8 +10980,9 @@
     "source": "77c9bf60"
   },
   "ww776owh": {
-    "message": "{key, select, openai {{label} で動画を生成するには、「アプリ設定」で OpenAI の API キーを追加してください。} google {{label} で動画を生成するには、「アプリ設定」で Google AI の API キーを追加してください。} unnamed {{label} で動画を生成するには、「アプリ設定」で API キーを追加してください。} other {{label} で動画を生成するには、「アプリ設定」で {phrase} を追加してください。}}",
-    "source": "00d17d8f"
+    "message": "{key, select, openai {{label} で動画を生成するには、「アプリ設定」で OpenAI の API キーを追加してください。} google {{label} で動画を生成するには、「アプリ設定」で Google AI の API キーを追加してください。} unnamed {{label} で動画を生成するには、「アプリ設定」で API キーを追加してください。} other {{label} で動画を生成するには、「アプリ設定」で 「{field}」 を追加してください。}}",
+    "source": "ab241a3d",
+    "draft": true
   },
   "ww9ssr6h": {
     "message": "1 つのページに 2 つのアドレスがあると重複になり、Google がそれらを統合しなければなりません。アドレスを 1 つにそろえたほうが明確です。",
@@ -11087,10 +11140,6 @@
     "message": "Cloudflare のリスト「{listName}」はリダイレクトのリストではないため、手を加えませんでした。何も変更されていません。",
     "source": "0e6c7da3"
   },
-  "x6d9jatn": {
-    "message": "{source}の、スクリプト実行前のページのテキスト",
-    "source": "5110372e"
-  },
   "x6lr4maz": {
     "message": "{label} にスペースを含めないでください。もう一度貼り付けてください。",
     "source": "e4f505f5"
@@ -11189,7 +11238,8 @@
   },
   "xdfvtkdd": {
     "message": "そのブランドファイルは使えません（ファイル：{reason}）。",
-    "source": "113e880b"
+    "source": "113e880b",
+    "draft": true
   },
   "xdi1d1bl": {
     "message": "このファイルはテキストではない（画像など別の種類のファイルの可能性があります）ため、ここでは開けません。",
@@ -11220,12 +11270,13 @@
     "source": "6392c276"
   },
   "xfzprto3": {
-    "message": "Fly.io では、アカウントにカードの登録が必要です。無料プランでは月 $5 分の利用が含まれます。ディスクは最大 10 GB まで自動で拡張され、1 GB 追加ごとに月 $0.15 かかります。",
-    "source": "864f44a2"
+    "message": "Fly.io では、アカウントにカードの登録が必要です。無料プランでは月 {free, number, ::currency/USD precision-integer} 分の利用が含まれます。ディスクは最大 10 GB まで自動で拡張され、1 GB 追加ごとに月 {disk, number, ::currency/USD} かかります。",
+    "source": "f0feb556"
   },
   "xg5jrk21": {
-    "message": "{key, select, openai {{label} で画像を生成するには、「アプリ設定」で OpenAI の API キーを追加してください。} google {{label} で画像を生成するには、「アプリ設定」で Google AI の API キーを追加してください。} unnamed {{label} で画像を生成するには、「アプリ設定」で API キーを追加してください。} other {{label} で画像を生成するには、「アプリ設定」で {phrase} を追加してください。}}",
-    "source": "0c643d69"
+    "message": "{key, select, openai {{label} で画像を生成するには、「アプリ設定」で OpenAI の API キーを追加してください。} google {{label} で画像を生成するには、「アプリ設定」で Google AI の API キーを追加してください。} unnamed {{label} で画像を生成するには、「アプリ設定」で API キーを追加してください。} other {{label} で画像を生成するには、「アプリ設定」で 「{field}」 を追加してください。}}",
+    "source": "5269e5a7",
+    "draft": true
   },
   "xg6rqt69": {
     "message": "サイトをオンラインにした記録",
@@ -11358,6 +11409,11 @@
   "xpdogv5b": {
     "message": "このコマンドはシェルの機能（&&、|、$VARIABLES など）を使っているため、直接実行できません。package.json のスクリプトにまとめて、そのスクリプトを使ってください（例：npm run dev）。",
     "source": "d8a34a29"
+  },
+  "xpibf5wr": {
+    "message": "ページ",
+    "source": "3660315a",
+    "draft": true
   },
   "xq5l989x": {
     "message": "{count, plural, other {# ページ：{pages}}}",
@@ -11508,8 +11564,9 @@
     "source": "d3ab726a"
   },
   "y2qybpw1": {
-    "message": "{name} で扱えるのは画像（{types}）だけです。",
-    "source": "ee64f9f5"
+    "message": "{service, select, compatible {S3 互換ストレージ で扱えるのは画像（{types}）だけです。} unknown {ストレージサービス で扱えるのは画像（{types}）だけです。} other {{name} で扱えるのは画像（{types}）だけです。}}",
+    "source": "62cf7274",
+    "draft": true
   },
   "y2vkbj1x": {
     "message": "このバケットのリージョンに対応する、ストレージの S3 API のアドレス。https:// で始まります（「https://s3.eu-central-003.backblazeb2.com」）。",
@@ -11808,8 +11865,9 @@
     "source": "f5387f9b"
   },
   "ysn7du0w": {
-    "message": "このコンピューターの時計が大きくずれているため、「{name}」がリクエストを拒否しています。時計を自動で合わせる設定にして、もう一度お試しください。",
-    "source": "b0713179"
+    "message": "{service, select, compatible {このコンピューターの時計が大きくずれているため、「S3 互換ストレージ」がリクエストを拒否しています。時計を自動で合わせる設定にして、もう一度お試しください。} unknown {このコンピューターの時計が大きくずれているため、「ストレージサービス」がリクエストを拒否しています。時計を自動で合わせる設定にして、もう一度お試しください。} other {このコンピューターの時計が大きくずれているため、「{name}」がリクエストを拒否しています。時計を自動で合わせる設定にして、もう一度お試しください。}}",
+    "source": "a4cb8fb7",
+    "draft": true
   },
   "yt3x37sa": {
     "message": "サイトのページ上のスクリプトはすべての訪問者のブラウザーで実行されるため、スクリプトをオンにしたり変更したりできるのは、構築モードを使えるアカウントだけです。スクリプトをオフにする、削除する、読み込む場所を変更することはできます。このエディターのオーナーか編集者に依頼してください。",
@@ -12273,7 +12331,8 @@
   },
   "zu9z9soo": {
     "message": "{place, select, list {このリストはリストではありません。} other {「{field}」はリストではありません。}}",
-    "source": "8a5e2c77"
+    "source": "8a5e2c77",
+    "draft": true
   },
   "zu9zqof3": {
     "message": "エディターを新しいバージョンに更新する",

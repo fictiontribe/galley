@@ -17,6 +17,7 @@
 import { ADAPTER_API_VERSION, defineAdapter } from "../../adapter/define";
 import type { AdapterContext, AdapterConventions, CollectionDraft, ModuleExpr, ParsedModule } from "../../adapter/types";
 import type { Collection } from "../../types";
+import { pageNames } from "../words";
 import {
   formatFromPattern,
   formatRoute,
@@ -373,8 +374,7 @@ function readMdxRoutePages(ctx: AdapterContext, state: NextState, seenIds: Set<s
       claimed.push(pagesDir);
       drafts.push({
         id,
-        label: "Pages",
-        singular: "page",
+        ...pageNames(),
         kind: "entries",
         path: pagesDir,
         pattern: "**/*.{md,mdx}",
@@ -398,8 +398,7 @@ function readMdxRoutePages(ctx: AdapterContext, state: NextState, seenIds: Set<s
       claimed.push(appDir);
       drafts.push({
         id,
-        label: "Pages",
-        singular: "page",
+        ...pageNames(),
         kind: "entries",
         path: appDir,
         pattern: "**/page.{md,mdx}",

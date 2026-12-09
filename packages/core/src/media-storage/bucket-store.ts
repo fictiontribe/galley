@@ -11,16 +11,15 @@ import type { MediaCheckStepId } from "./contract";
 import { endpointFor, normalizePrefix, pathStyleFor, publicUrlOf, regionFor } from "./info";
 import { createS3Client, S3Error, S3NetworkError, type S3Client } from "./s3";
 import type { Credentials } from "./sigv4";
-import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, type MediaStore, type StoredItem } from "./store";
+import { ADDRESS_TAIL, cleanKey, escapePattern, StoreError, StoreNameTaken, storeNameValues, type MediaStore, type StoredItem, type StoreName } from "./store";
 import { PRODUCT } from "../brand";
 import { english, say, type Said } from "../messages/said";
 
-/** A bucket's service as sentences name it: a product's name as written, else words. */
-export function bucketStoreName(connector: string): string | Said {
-  if (connector === "r2") return "Cloudflare R2";
-  if (connector === "s3") return "Amazon S3";
-  // i18n: The name of the service a site's media bucket is on, inside sentences such as “{name} doesn't know that Access Key ID.”: compatible is any store that speaks the S3 API; other is a service this version doesn't know.
-  return say({ id: "tz3cntfs", defaultMessage: "{service, select, compatible {S3-compatible storage} other {the storage service}}" }, { service: connector === "s3-compatible" ? "compatible" : "other" });
+/** The service a bucket is on, as sentences name it. */
+export function bucketStoreName(connector: string): StoreName {
+  if (connector === "r2") return { service: "named", name: "Cloudflare R2" };
+  if (connector === "s3") return { service: "named", name: "Amazon S3" };
+  return { service: connector === "s3-compatible" ? "compatible" : "unknown" };
 }
 
 /** What the library takes; a bucket takes all of it. */
@@ -59,6 +58,7 @@ export interface BucketStoreOptions {
 export function createBucketStore(options: BucketStoreOptions): MediaStore & { client: S3Client } {
   const { config } = options;
   const name = bucketStoreName(config.connector);
+  const named = storeNameValues(name);
   const prefix = normalizePrefix(config.prefix);
   const publicBase = config.publicUrl.replace(/\/+$/, "");
   const client = createS3Client({
@@ -106,17 +106,19 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
         { step, field: config.connector === "r2" ? (config.endpoint ? "endpoint" : "account") : config.connector === "s3" ? "region" : "endpoint", detail: error.message, transient: true }
       );
     }
-    // i18n: {name} is the storage service, such as Amazon S3. {reason} is the technical reason, in English.
-    if (!(error instanceof S3Error)) return new StoreError(say({ id: "ihsiydi8", defaultMessage: "{name} couldn't be used: {reason}" }, { name, reason: english(error instanceof Error ? error.message : String(error)) }), { step });
+    // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is the technical reason, in English.
+    if (!(error instanceof S3Error)) return new StoreError(say({ id: "ihsiydi8", defaultMessage: "{service, select, compatible {S3-compatible storage couldn't be used: {reason}} unknown {The storage service couldn't be used: {reason}} other {{name} couldn't be used: {reason}}}" }, { ...named, reason: english(error instanceof Error ? error.message : String(error)) }), { step });
     const detail = `${error.code}${error.message && error.message !== error.code ? `: ${error.message}` : ""}${error.requestId ? ` (request ${error.requestId})` : ""}`;
 
     switch (error.code) {
       case "InvalidAccessKeyId":
-        return new StoreError(say({ id: "txdw7jhg", defaultMessage: "{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key." }, { name }), { step, field: "accessKeyId", detail });
+        // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.
+        return new StoreError(say({ id: "txdw7jhg", defaultMessage: "{service, select, compatible {S3-compatible storage doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} unknown {The storage service doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} other {{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.}}" }, named), { step, field: "accessKeyId", detail });
       case "SignatureDoesNotMatch":
         return new StoreError(say({ id: "hf37qp5n", defaultMessage: "The Secret Access Key doesn't go with that Access Key ID. Paste the secret again: it is the longer of the two." }), { step, field: "secretAccessKey", detail });
       case "RequestTimeTooSkewed":
-        return new StoreError(say({ id: "ysn7du0w", defaultMessage: "This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again." }, { name }), { step, detail });
+        // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.
+        return new StoreError(say({ id: "ysn7du0w", defaultMessage: "{service, select, compatible {This computer's clock is too far off, so S3-compatible storage refuses its requests. Set the clock to update automatically and try again.} unknown {This computer's clock is too far off, so the storage service refuses its requests. Set the clock to update automatically and try again.} other {This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.}}" }, named), { step, detail });
       case "NoSuchBucket":
         // i18n: {bucket} is the bucket's name; {region} a storage region's code, such as eu-west-1.
         return new StoreError(
@@ -159,12 +161,15 @@ export function createBucketStore(options: BucketStoreOptions): MediaStore & { c
       case "SlowDown":
       case "ServiceUnavailable":
       case "InternalError":
-        return new StoreError(say({ id: "g9455sen", defaultMessage: "{name} is busy or had a problem on its side. Try again in a minute." }, { name }), { step, detail, transient: true });
+        // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.
+        return new StoreError(say({ id: "g9455sen", defaultMessage: "{service, select, compatible {S3-compatible storage is busy or had a problem on its side. Try again in a minute.} unknown {The storage service is busy or had a problem on its side. Try again in a minute.} other {{name} is busy or had a problem on its side. Try again in a minute.}}" }, named), { step, detail, transient: true });
       default:
         break;
     }
-    if (error.status >= 500) return new StoreError(say({ id: "nijg85hy", defaultMessage: "{name} had a problem on its side. Try again in a minute." }, { name }), { step, detail, transient: true });
-    return new StoreError(say({ id: "ext873sj", defaultMessage: "{name} refused ({code})." }, { name, code: error.code }), { step, detail });
+    // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.
+    if (error.status >= 500) return new StoreError(say({ id: "nijg85hy", defaultMessage: "{service, select, compatible {S3-compatible storage had a problem on its side. Try again in a minute.} unknown {The storage service had a problem on its side. Try again in a minute.} other {{name} had a problem on its side. Try again in a minute.}}" }, named), { step, detail, transient: true });
+    // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {code} is the service's own error code, such as AccessDenied.
+    return new StoreError(say({ id: "ext873sj", defaultMessage: "{service, select, compatible {S3-compatible storage refused ({code}).} unknown {The storage service refused ({code}).} other {{name} refused ({code}).}}" }, { ...named, code: error.code }), { step, detail });
   }
 
   async function attempt<T>(step: MediaCheckStepId, work: () => Promise<T>): Promise<T> {

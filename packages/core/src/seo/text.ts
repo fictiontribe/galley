@@ -21,8 +21,24 @@ export function plainText(markdown: string): string {
     .trim();
 }
 
+/** Scripts written without spaces between words: a run of their letters is a clause, not a word. */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+
+/**
+ * The words of a text, in lower case. Marks continue a word, so Thai or Hindi
+ * vowel signs don't cut one in pieces; a run in a script without spaces is
+ * split where the dictionary finds words (日本語|の|文章).
+ */
 export function words(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+  const runs = text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) ?? [];
+
+  return runs.flatMap((run) => (UNSPACED.test(run) ? Array.from(segmenter.segment(run)).filter((part) => part.isWordLike).map((part) => part.segment) : [run]));
+}
+
+/** Whether `text` has letters of a script written without spaces between words (Japanese, Chinese, Thai…). */
+export function unspaced(text: string): boolean {
+  return UNSPACED.test(text);
 }
 
 export function wordCount(text: string): number {

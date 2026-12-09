@@ -16,6 +16,7 @@
 import { ADAPTER_API_VERSION, defineAdapter } from "../../adapter/define";
 import type { AdapterContext, AdapterConventions, CollectionDraft, ModuleExpr, ParsedModule } from "../../adapter/types";
 import type { Collection, Field } from "../../types";
+import { itemsField } from "../words";
 import {
   formatFromPattern,
   formatRoute,
@@ -278,7 +279,7 @@ function readContentV3Config(ctx: AdapterContext, state: NuxtState): CollectionD
       const isList = Array.isArray(data);
       const fileFields =
         fields && isList
-          ? [{ key: "items", label: "Items", type: "list" as const, required: true, source: "schema" as const, of: { key: "item", label: "Item", type: "object" as const, required: true, source: "schema" as const, fields } }]
+          ? [itemsField(fields)]
           : fields;
 
       drafts.push({

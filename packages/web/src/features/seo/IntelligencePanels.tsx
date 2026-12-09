@@ -15,7 +15,7 @@ import { useMay } from "@/lib/may";
 import { setQueryData } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, EmptyState, Icon, Input, Select, buttonClass } from "@/ui";
-import { CHATGPT, GOOGLE } from "./logic";
+import { CHATGPT, GOOGLE, PAGE_RANK } from "./logic";
 import { visibilityKeys } from "./useVisibility";
 import { absoluteTime, commaList, money, numberText } from "@/lib/format";
 
@@ -576,7 +576,7 @@ export function OverviewIntelligencePanel({
                     {alert.pages.map((p, idx) => (
                       <span key={p.urlPath}>
                         {idx > 0 ? ` ${/* i18n: Search & AI, between two of the site's pages that compete for the same search query, as in “/coats/ (#5) vs /shop/coats/ (#9)”. A space goes on each side of it. Keep it short. */ intl.formatMessage({ id: "up120rru", defaultMessage: "vs" })} ` : ""}
-                        <span className="g-mono">{p.urlPath}</span> (#{p.position})
+                        {intl.formatMessage(PAGE_RANK, { page: <span className="g-mono">{p.urlPath}</span>, position: p.position })}
                       </span>
                     ))}
                   </li>
@@ -772,8 +772,7 @@ export function RankingsExplorerPanel({
                       <td>
                         {item.coveredBy ? (
                           <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(item.coveredBy.entryPath)}`}>
-                            {item.coveredBy.entryTitle}
-                            {item.coveredBy.position ? ` (#${item.coveredBy.position})` : ""}
+                            {item.coveredBy.position ? intl.formatMessage(PAGE_RANK, { page: item.coveredBy.entryTitle, position: item.coveredBy.position }) : item.coveredBy.entryTitle}
                           </Link>
                         ) : (
                           <span className="g-faint">{/* i18n: Search & AI's keyword explorer, when none of the site's pages covers the query. */ intl.formatMessage({ id: "jhsi99co", defaultMessage: "Not covered yet" })}</span>

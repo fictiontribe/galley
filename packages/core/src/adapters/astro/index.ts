@@ -18,6 +18,7 @@ import { posix } from "node:path";
 import type { Collection, EntryFormat, Field } from "../../types";
 import { ADAPTER_API_VERSION, defineAdapter } from "../../adapter/define";
 import type { AdapterContext, AdapterConventions, CollectionDraft, RouteFile } from "../../adapter/types";
+import { itemsField } from "../words";
 import { analyzeContentConfig, type AstroCollectionDecl } from "./content-config";
 import { ASTRO_CONFIG_FILES, readAstroSiteValues, type AstroSiteValues } from "./site-config";
 
@@ -135,7 +136,7 @@ function draftFor(ctx: AdapterContext, state: AstroState, configFile: string, de
           // Entries keyed by id ({ "ana": {…}, "ben": {…} }): the schema describes each value, not the file, so the files speak for themselves.
           fields = null;
         } else {
-          fields = [{ key: "items", label: "Items", type: "list", required: true, source: "schema", of: { key: "item", label: "Item", type: "object", required: true, source: "schema", fields: decl.fields } }];
+          fields = [itemsField(decl.fields)];
         }
       }
       return { ...base, kind: "data", path, format: formatOfFile(path), body: false, url: null, create: false, fields };

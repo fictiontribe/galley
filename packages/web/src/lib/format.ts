@@ -10,6 +10,7 @@
  * any other language Intl says them that language's way.
  */
 import { PRODUCT } from "@galley/core/brand";
+import { formatList } from "@galley/core/lists";
 import type { Collection, ModelListPrice } from "@galley/core/types";
 import { currentIntl, currentLanguage, message } from "./intl";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "./language";
@@ -209,7 +210,7 @@ export function collectionNouns(collection: { label: string; singular: string })
 
 /** "Home page, About page and one image" — a list joined the way people say it, in the app's language ("A, B и C"). */
 export function joinWords(items: string[], conjunction: "and" | "or" = "and"): string {
-  if (!inEnglish()) return currentIntl().formatList(items, { type: conjunction === "or" ? "disjunction" : "conjunction" });
+  if (!inEnglish()) return formatList(currentIntl().locale, items, { type: conjunction === "or" ? "disjunction" : "conjunction" });
   if (items.length <= 1) return items[0] ?? "";
   if (items.length === 2) return `${items[0]} ${conjunction} ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
@@ -247,31 +248,58 @@ export function quoted(text: string): string {
   return currentIntl().formatMessage({ id: "yva59wop", defaultMessage: "“{text}”" }, { text });
 }
 
+/**
+ * An amount of money in the format locale: "$0.42", "€4.50" ("0,42 $" in Russian). English keeps its "$" and "€" under
+ * every regional form (en-GB alone would write "US$0.42").
+ */
+export function currencyText(value: number, currency: "USD" | "EUR", digits: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {}): string {
+  return currentIntl().formatNumber(value, { style: "currency", currency, ...(inEnglish() ? { currencyDisplay: "narrowSymbol" } : {}), ...digits });
+}
+
 /** US dollars for usage: "$0.42", "$12.30", "<$0.01" ("12,30 $" in Russian). */
 export function money(value: number | null): string {
   if (value === null) return "—";
-  if (!inEnglish()) {
-    const usd = (amount: number) => currentIntl().formatNumber(amount, { style: "currency", currency: "USD" });
-    return value > 0 && value < 0.01 ? `<${usd(0.01)}` : usd(value);
-  }
-  if (value > 0 && value < 0.01) return "<$0.01";
-  return `$${value.toFixed(2)}`;
+  return value > 0 && value < 0.01 ? `<${currencyText(0.01, "USD")}` : currencyText(value, "USD");
 }
 
 /** What a model's list price is for, as the message below selects on it. */
 const PER: Record<ModelListPrice["per"], string> = { image: "image", megapixel: "megapixel", request: "request", second: "second", video: "video", "million-output-tokens": "tokens" };
 
+/** A service's own name for what one video price buys, in a shape the app can say: "per clip 720p", "per generation". */
+export const VIDEO_UNIT_NAME = /^per\s+(video|clip|generation)(?:\s+(.+))?$/i;
+
 /**
  * `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per
- * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 (per clip 720p)".
+ * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 per clip
+ * (720p)", or "$0.25 (per sku 720p)" for a name in another shape.
  */
 export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPrice, "per" | "perLabel">): string {
+  const named = perLabel ? VIDEO_UNIT_NAME.exec(perLabel.trim()) : null;
+  if (named) {
+    const kind = named[1]!.toLowerCase();
+    const detail = named[2];
+    if (detail === undefined) {
+      return currentIntl().formatMessage(
+        /* i18n: A model's price in the video model menu, when the service says what one price buys. {amount} is a price in
+           US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or
+           else video. */
+        { id: "hp6za8b1", defaultMessage: "{kind, select, clip {{amount} per clip} generation {{amount} per generation} other {{amount} per video}}" },
+        { amount, kind },
+      );
+    }
+    return currentIntl().formatMessage(
+      /* i18n: A model's price in the video model menu, when the service says what one price buys and adds a detail about it.
+         {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one
+         run of the model) or else video; {detail} is the service's detail as it sends it, usually a resolution (“720p”). */
+      { id: "mqngtxv8", defaultMessage: "{kind, select, clip {{amount} per clip ({detail})} generation {{amount} per generation ({detail})} other {{amount} per video ({detail})}}" },
+      { amount, kind, detail },
+    );
+  }
   if (perLabel) {
     return currentIntl().formatMessage(
       /* i18n: A model's price, in the video model menu and the video generator's cost line, when the service names what one
          price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”);
-         {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per
-         generation”). */
+         {unit} is the service's own name for what it buys, in English as the service sends it (“per sku 720p”). */
       { id: "p98hjtcm", defaultMessage: "{amount} ({unit})" },
       { amount, unit: perLabel },
     );
@@ -291,9 +319,7 @@ export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPr
 
 /** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */
 export function listPrice(value: number): string {
-  const digits = { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 };
-  if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", ...digits });
-  return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
+  return currencyText(value, "USD", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 });
 }
 
 /**
@@ -303,9 +329,7 @@ export function listPrice(value: number): string {
  */
 export function unitPrice(value: number): string {
   const price = Number(value.toPrecision(12));
-  const digits = { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 20 };
-  if (!inEnglish()) return currentIntl().formatNumber(price, { style: "currency", currency: "USD", ...digits });
-  return `$${new Intl.NumberFormat("en-US", digits).format(price)}`;
+  return currencyText(price, "USD", { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 20 });
 }
 
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */

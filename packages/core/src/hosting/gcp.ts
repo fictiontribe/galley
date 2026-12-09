@@ -327,7 +327,7 @@ async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: s
 function roleGap(client: GcpClient, missing: { role: string; does: Said[] }): EditorHostGap {
   return {
     // i18n: What stops the hosted editor's setup on Google Cloud. {doing} lists what the key can't do, joined with “or” (“make the virtual machine or remove the virtual machine”); {role} is a Google Cloud role's name as its console shows it.
-    what: speak(say({ id: "g3yh4rlp", defaultMessage: "The key can't {doing}: its service account needs the role “{role}”." }, { doing: spokenList(missing.does, "or"), role: missing.role })),
+    what: speak(say({ id: "g3yh4rlp", defaultMessage: "The key can't {doing}: its service account needs the role “{role}”." }, { doing: spokenList(missing.does, "or", { clauses: true }), role: missing.role })),
     where: speak(grantSteps(client.project, client.key.client_email, missing.role)),
     url: iamPage(client.project),
     blocking: true,

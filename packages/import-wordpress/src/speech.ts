@@ -5,6 +5,7 @@
  */
 import type { Said } from "@galley/core";
 import { PSEUDO_LANGUAGE, SOURCE_LANGUAGE } from "@galley/core/app-language";
+import { formatList } from "@galley/core/lists";
 import { currentLanguage, speak } from "@galley/core/messages";
 import type { ImportNoteCode } from "@galley/core/types";
 import type { ItemNote } from "./types";
@@ -27,5 +28,5 @@ export function listOf(names: readonly string[], joiner: "and" | "or", english: 
     if (english === "every" || names.length < 2) return names.join(` ${joiner} `);
     return `${names.slice(0, -1).join(", ")} ${joiner} ${names[names.length - 1]}`;
   }
-  return new Intl.ListFormat(language, { type: joiner === "or" ? "disjunction" : "conjunction" }).format(names);
+  return formatList(language, names, { type: joiner === "or" ? "disjunction" : "conjunction" });
 }

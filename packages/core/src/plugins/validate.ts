@@ -6,6 +6,7 @@
  */
 import { checkTheme } from "../themes/check";
 import { ADAPTER_ID, validateAdapter } from "../adapter/load";
+import { englishOf } from "../messages/said";
 import { PLUGIN_API_VERSION } from "./define";
 import type { GalleyPlugin, ToolInputProperty } from "./types";
 
@@ -243,8 +244,8 @@ function checkPluginValue(value: unknown, label: string, options: ValidateOption
   checkList(plugin, "adapters", problems, (adapter, at) => {
     const check = validateAdapter(adapter, at);
 
-    if (!check.ok) problems.push(check.problem);
-    else warnings.push(...check.warnings);
+    if (!check.ok) problems.push(englishOf(check.problem));
+    else warnings.push(...check.warnings.map(englishOf));
   });
   checkList(plugin, "imageProviders", problems, (provider, at) => {
     providerId(provider, at);

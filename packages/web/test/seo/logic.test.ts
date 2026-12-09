@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { CRAWLERS, finding } from "@galley/core/seo";
-import { agentLede, audienceChoice, AUDIENCE_OF, batchesFor, checkedWords, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
+import { agentLede, agentViewWords, audienceChoice, AUDIENCE_OF, batchesFor, checkedWords, crawlerChangeWords, kindLabel, pageName, rebaseChoices, sampleWords, sourceOwner, tallyWords, WRITE_LABEL } from "@/features/seo/logic";
 
 describe("Search & AI copy", () => {
+  it("says where what an agent reads came from, and when no page lives at the address", () => {
+    const read = { url: "/about/", text: "About the bakery", truncated: false };
+
+    expect(agentViewWords({ ...read, kind: "markdown", from: "/about.md, from the last build (2 hours old)" })).toBe("The page’s own markdown version: /about.md, from the last build (2 hours old).");
+    expect(agentViewWords({ ...read, kind: "text", from: "the running preview (your unpublished changes included)" })).toBe("No markdown version, so this is the page’s text as sent, before any script runs, read from the running preview (your unpublished changes included).");
+    expect(agentViewWords({ ...read, kind: "content", from: "the content files (start the preview or build the site to see what is actually sent)" })).toBe("Read from the content files (start the preview or build the site to see what is actually sent).");
+    expect(agentViewWords({ url: "/nowhere/", kind: "missing" })).toBe("No page lives at this address, so an agent gets nothing here.");
+  });
+
   it("says the findings' tally in one line, leaving out what there is none of", () => {
     expect(tallyWords({ must: 1, should: 1, idea: 2 })).toBe("1 must fix, 1 should fix, and 2 ideas.");
     expect(tallyWords({ must: 0, should: 3, idea: 1 })).toBe("3 should fix and 1 idea.");

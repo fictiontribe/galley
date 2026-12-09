@@ -221,7 +221,7 @@ export function detectedHost(overview: Pick<RedirectsOverview, "host" | "redirec
   return overview.host.id || overview.redirects.length ? null : (overview.host.suggestion?.id ?? null);
 }
 
-/** A host's name: the product's own (Cloudflare, Netlify, Vercel), or the words for a host this app doesn't know. */
+/** A host's name on its own, as a choice or a label: the product's own (Cloudflare, Netlify, Vercel), or the words for a host this app doesn't know. */
 export function hostName(host: RedirectHostId): string {
   return host === "other"
     ? /* i18n: Redirects: the choice of a host other than Cloudflare, Netlify and Vercel, and its name where a host's name goes (“Keep Another host”). */ currentIntl().formatMessage({
@@ -229,6 +229,32 @@ export function hostName(host: RedirectHostId): string {
         defaultMessage: "Another host",
       })
     : HOST_INFO[host].name;
+}
+
+/** A host in a sentence: the product's name, or `known: "no"` for a host this app doesn't know, which each sentence words itself. */
+function hostInSentence(host: RedirectHostId): { host: string; known: "yes" | "no" } {
+  return { host: HOST_INFO[host].name, known: host === "other" ? "no" : "yes" };
+}
+
+/** The button that closes the choice of host without changing it: "Keep Netlify". */
+export function keepHostLabel(host: RedirectHostId): string {
+  return currentIntl().formatMessage(
+    /* i18n: Redirects: button that closes the choice of host without changing it. {known} is no for a host this app doesn't
+       know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel, Cloudflare). Short. */
+    { id: "rn8f576e", defaultMessage: "{known, select, no {Keep the host as it is} other {Keep {host}}}" },
+    hostInSentence(host),
+  );
+}
+
+/** What opens the notes on how the host treats redirects: "What Netlify does with them". */
+export function hostNotesTitle(host: RedirectHostId): string {
+  return currentIntl().formatMessage(
+    /* i18n: Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {known} is no
+       for a host this app doesn't know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel,
+       Cloudflare). */
+    { id: "a1adlxyu", defaultMessage: "{known, select, no {What the host does with them} other {What {host} does with them}}" },
+    hostInSentence(host),
+  );
 }
 
 /* i18n: Redirects, Where they take effect, under “What {host} does with them”: for a host this app doesn't know, on query strings,
@@ -343,10 +369,10 @@ export function cloudflareKeySteps(): string[] {
 
 /** Where the redirects go, in one line: "Redirects are written where Netlify reads them." */
 export function hostLine(host: RedirectHostId): string {
-  const { file } = HOST_INFO[host];
+  const { file, name } = HOST_INFO[host];
   const intl = currentIntl();
 
   return file
-    ? /* i18n: Redirects: where the redirects go, before the first one. {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage({ id: "h93aspdd", defaultMessage: "Redirects are written where {host} reads them." }, { host: hostName(host) })
+    ? /* i18n: Redirects: where the redirects go, before the first one. {host} is the host's name (Netlify, Vercel, Cloudflare). */ intl.formatMessage({ id: "h93aspdd", defaultMessage: "Redirects are written where {host} reads them." }, { host: name })
     : /* i18n: Redirects: where the redirects go, before the first one, for a host this app can't write a file for. */ intl.formatMessage({ id: "aailnz0i", defaultMessage: "Redirects are downloaded in the host’s own format." });
 }

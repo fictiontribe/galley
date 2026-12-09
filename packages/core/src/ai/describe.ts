@@ -43,14 +43,11 @@ export function pageNameOf(file: Pick<FileChange, "path" | "title" | "url" | "ki
   return typeof name === "string" ? name : speak(name);
 }
 
-/* i18n: In the suggested publish note: joins two names ("Home page and About") or two parts ("Update About and add 1 image"). {first}
-   and {second} are the two. */
-const BOTH = (first: Said | string, second: Said | string): Said => say({ id: "rprq4535", defaultMessage: "{first} and {second}" }, { first, second });
-
 /** "a", "a and b", "a, b, and c": up to three page names. */
 function namesOf(names: Array<Said | string>): Said | string {
   if (names.length === 1) return names[0]!;
-  if (names.length === 2) return BOTH(names[0]!, names[1]!);
+  // i18n: In the suggested publish note: two page names ("Home page and About"). {first} and {second} are the names, as the site titles them.
+  if (names.length === 2) return say({ id: "rprq4535", defaultMessage: "{first} and {second}" }, { first: names[0]!, second: names[1]! });
   // i18n: In the suggested publish note: three page names in a list ("Home page, About, and Pricing").
   return say({ id: "tv54t86x", defaultMessage: "{first}, {second}, and {third}" }, { first: names[0]!, second: names[1]!, third: names[2]! });
 }
@@ -115,7 +112,9 @@ function noteOf(changes: ChangeSet): Said {
     // "Update Home and About, and add 1 image": a comma keeps compound parts apart.
     // i18n: In the suggested publish note: joins two parts when the first already joins two names with “and” ("Update Home page and About, and add 1 image").
     if (compound) return say({ id: "da3lp6fx", defaultMessage: "{first}, and {second}" }, { first: first!, second: rest[0]! });
-    return BOTH(first!, rest[0]!);
+    /* i18n: In the suggested publish note: joins two parts, each with its own verb ("Update About and add 1 image"). {first} and {second}
+       are the parts ("Update About", "add 1 image"). */
+    return say({ id: "k5zx7f0s", defaultMessage: "{first} and {second}" }, { first: first!, second: rest[0]! });
   }
   // i18n: In the suggested publish note: three parts in a list ("Update About, add Pricing, and remove 1 image").
   if (rest.length === 2) return say({ id: "bm9cu9ih", defaultMessage: "{first}, {second}, and {third}" }, { first: first!, second: rest[0]!, third: rest[1]! });

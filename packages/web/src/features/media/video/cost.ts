@@ -6,7 +6,7 @@
  * price, no number.
  */
 import type { ImageProviderInfo, ModelListPrice, VideoProviderInfo } from "@galley/core/types";
-import { creditRange, formatPriceStringAsCredits, listPriceInCredits, usdToCredits } from "@/lib/credits";
+import { creditRange, formatPriceStringAsCredits, listPriceInCredits, readPriceLine, usdToCredits } from "@/lib/credits";
 import { commaList, money, pricePerUnit, unitPrice } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
@@ -27,23 +27,14 @@ interface Priced {
 
 /**
  * The model's list price; without one, its plugin's own line ("$0.03–$0.08 per second", from a plugin on an older kit),
- * read as it always was. That line is the plugin's text, not the app's: a line it can't read is null.
+ * read as it always was. That line is the plugin's text, not the app's: a line with no dollar figure is null.
  */
 function priced(model: Pick<VideoModel, "price" | "listPrice"> | undefined): Priced | null {
   const list = model?.listPrice;
-  if (list) return { low: list.low, high: list.high, unit: list.per === "second" || list.per === "video" ? list.per : null };
-  const price = model?.price;
-  if (!price) return null;
-  const amounts = [...price.matchAll(/\$\s?(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
-  if (amounts.length === 0 || amounts.some((value) => !Number.isFinite(value))) return null;
-  const unit = /per\s+(video\s+)?second|\/\s?s(ec)?\b/i.test(price) ? "second" : /per\s+(video|clip|generation)\b/i.test(price) ? "video" : null;
-  return { low: Math.min(...amounts), high: Math.max(...amounts), unit };
-}
-
-/** "$0.40"; "under $0.01" for an amount that rounds to nothing. */
-function dollars(value: number): string {
-  if (value > 0 && value < 0.01) return /* i18n: Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format. */ currentIntl().formatMessage({ id: "byfeldv0", defaultMessage: "under {amount}" }, { amount: money(0.01) });
-  return money(value);
+  const line = list ? { ...list, unit: { per: list.per } } : readPriceLine(model?.price);
+  if (!line) return null;
+  const per = line.unit?.per;
+  return { low: line.low, high: line.high, unit: per === "second" || per === "video" ? per : null };
 }
 
 function span(low: string, high: string): string {
@@ -54,14 +45,31 @@ function span(low: string, high: string): string {
   );
 }
 
-function range(low: number, high: number): string {
-  if (Math.abs(high - low) < 0.005) return dollars(low);
-  return span(dollars(low), dollars(high));
+/**
+ * A cost for the cost line's messages to say: about "$0.40" or "$0.18–$0.48"; under "$0.01" when even the most it may
+ * cost rounds to nothing; up to about "$0.48" when only the least does.
+ */
+function estimate(low: number, high: number): { amount: string; bound: "under" | "most" | "about" } {
+  const belowACent = (value: number) => value > 0 && value < 0.01;
+  if (belowACent(high)) return { amount: money(0.01), bound: "under" };
+  if (belowACent(low)) return { amount: money(high), bound: "most" };
+  return { amount: Math.abs(high - low) < 0.005 ? money(low) : span(money(low), money(high)), bound: "about" };
+}
+
+function figures(low: number, high: number): string {
+  return low === high ? unitPrice(low) : span(unitPrice(low), unitPrice(high));
 }
 
 /** A model's list price in dollars: "$0.04 per image", "$0.03–$0.08 per second". */
 export function listPriceInDollars(price: ModelListPrice): string {
-  return pricePerUnit(price.low === price.high ? unitPrice(price.low) : span(unitPrice(price.low), unitPrice(price.high)), price);
+  return pricePerUnit(figures(price.low, price.high), price);
+}
+
+/** A plugin's own price line in dollars, in the app's words when it can read all of it ("$0.5 per image" → "$0.50 per image"), else as the plugin wrote it. */
+function lineInDollars(text: string): string {
+  const line = readPriceLine(text);
+  if (!line?.whole) return text;
+  return line.unit ? listPriceInDollars({ low: line.low, high: line.high, ...line.unit }) : figures(line.low, line.high);
 }
 
 /**
@@ -119,31 +127,38 @@ export function costLine(model: VideoModel | undefined, seconds: number | undefi
   if (parsed.unit === "second") {
     if (!seconds) {
       return intl.formatMessage(
-        /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a
-           price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name. */
-        { id: "exnsrt06", defaultMessage: "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}" },
-        { amount: range(parsed.low, parsed.high), depends, provider },
+        /* i18n: The cost line in the video generator, for a model priced by the second that picks its own length. {bound} is
+           under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount}
+           is then the most), else about ({amount} is a price or a range, “$0.03–$0.08”); {depends} is resolution when the price
+           depends on it; {provider} is the service's name. */
+        { id: "exnsrt06", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}" },
+        { ...estimate(parsed.low, parsed.high), depends, provider },
       );
     }
     return intl.formatMessage(
-      /* i18n: The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length;
-         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
-      { id: "x59se245", defaultMessage: "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
-      { amount: range(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
+      /* i18n: The cost line in the video generator. {bound} is under when even the most it costs is below one cent ({amount} is
+         then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range,
+         “$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the
+         service's name, such as OpenRouter. */
+      { id: "x59se245", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { ...estimate(parsed.low * seconds, parsed.high * seconds), seconds, depends, provider },
     );
   }
   if (parsed.unit === "video") {
     return intl.formatMessage(
-      /* i18n: The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”);
-         {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter. */
-      { id: "fs66wq0u", defaultMessage: "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
-      { amount: range(parsed.low, parsed.high), depends, provider },
+      /* i18n: The cost line in the video generator, for a model priced by the video. {bound} is under when even the most it
+         costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about
+         ({amount} is a price or a range, “$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the
+         service's name, such as OpenRouter. */
+      { id: "fs66wq0u", defaultMessage: "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}" },
+      { ...estimate(parsed.low, parsed.high), depends, provider },
     );
   }
   return intl.formatMessage(
-    // i18n: The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).
+    /* i18n: The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, such
+       as “$0.04 per image”, or in the service's own English words when the app can't say them (“$0.50 (generate)”). */
     { id: "mrwqmzjv", defaultMessage: "{provider} lists this model at {price} — charged by {provider}" },
-    { provider, price: model.listPrice ? listPriceInDollars(model.listPrice) : model.price },
+    { provider, price: model.listPrice ? listPriceInDollars(model.listPrice) : lineInDollars(model.price ?? "") },
   );
 }
 
@@ -182,10 +197,10 @@ export function imageModelFacts(provider: Pick<ImageProviderInfo, "supportsRefer
 
 /**
  * "FLUX.2 Pro — $0.03 per megapixel" (or in credits when `creditMillicents` is provided). A price only in the
- * plugin's own words is shown as written, its dollar figure in credits.
+ * plugin's own words is said in the app's words when it can be read, else shown as written, its dollar figure in credits.
  */
 export function modelOptionLabel(model: { label: string; price?: string; listPrice?: ModelListPrice }, creditMillicents?: number): string {
   if (model.listPrice) return `${model.label} — ${creditMillicents !== undefined ? listPriceInCredits(model.listPrice, creditMillicents) : listPriceInDollars(model.listPrice)}`;
   if (!model.price) return model.label;
-  return `${model.label} — ${creditMillicents !== undefined ? formatPriceStringAsCredits(model.price, creditMillicents) : model.price}`;
+  return `${model.label} — ${creditMillicents !== undefined ? formatPriceStringAsCredits(model.price, creditMillicents) : lineInDollars(model.price)}`;
 }

@@ -3,7 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { scanDeclared } from "../../src/sitebrand/declared";
 import { mergeMeasurements, parseMeasurements } from "../../src/sitebrand/measured";
-import { buildCandidates, buildProposal, roleFromName } from "../../src/sitebrand/proposal";
+import { buildCandidates, buildProposal, pagesSaid, roleFromName } from "../../src/sitebrand/proposal";
+import { englishOf } from "../../src/messages/said";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { parseBrandFile, readingSchema, synthesisSchema } from "../../src/sitebrand/schema";
 import type { StoredSource } from "../../src/sitebrand/sources";
 import { emptyReading, measuredPage, synthesis } from "./fixtures";
@@ -134,6 +136,37 @@ describe("the proposal", () => {
     expect(texts.some((t) => /^Body text in #59606B on #F1EEE9 is 3\.9:1 on the home page\.$/.test(t))).toBe(true);
   });
 
+  it("names a colour by its role when its name is only the role's words, the ones it has now or had before", () => {
+    const candidates = buildCandidates({ declared: null, measured, sources: [], website: null });
+    const muted = candidates.colors.find((c) => c.hex === "#59606B")!.id;
+    const finding = (name: string) => {
+      const proposal = buildProposal({ ...pack, candidates, sources: [], from: "site", declared: null, previous: null, now, cost: null, model: null, synthesis: synthesis({ colors: [{ candidate: muted, role: "accent-strong", name, usage: "" }] }) });
+
+      return proposal.findings.find((f) => /^Body text in /.test(f.text))?.text;
+    };
+
+    expect(finding("Accent, pressed")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+    expect(finding("Accent hover")).toBe("Body text in the pressed accent colour on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+    expect(finding("Slate")).toBe("Body text in Slate on #F1EEE9 is 3.9:1 on the home page and /pricing/.");
+  });
+
+  it("writes a hard-to-read pair's ratio in the reader's language", () => {
+    const candidates = buildCandidates({ declared: null, measured, sources: [], website: null });
+
+    setCatalogForTests("ru", {
+      gsky7tul: "{what, select, body {Основной текст {text} на {ground}: {ratio, number, ::.0}:1 {where}.} other {Текст {text} на {ground}: {ratio, number, ::.0}:1 {where}.}}",
+      gcfoz9jr: "{count, plural, =1 {на {a}} =2 {на {a} и {b}} other {на {a}, {b} и {c}}}",
+      eoho08tf: "главной странице",
+    });
+    try {
+      const proposal = withLanguage({ language: "ru", installDefault: null }, () => buildProposal({ ...pack, candidates, sources: [], from: "site", declared: null, previous: null, now, cost: null, model: null, synthesis: synthesis() }));
+
+      expect(proposal.findings.map((f) => f.text)).toContain("Основной текст #59606B на #F1EEE9: 3,9:1 на главной странице и /pricing/.");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
+  });
+
   it("leaves out text measured on a ground it doesn't sit on (1.0:1), from the findings and the pairs", () => {
     const base = measuredPage("/");
     const page = measuredPage("/", { pairs: [...base.pairs, { text: "#FBF9F6", background: "#FBF9F6", area: 5_000, count: 6, roles: ["link"], ratio: 1 }] });
@@ -190,12 +223,10 @@ describe("strict schemas", () => {
 });
 
 describe("where a finding was seen", () => {
-  it("names the home page and other pages in words, and says nothing when nowhere is known", async () => {
-    const { pagesWords } = await import("../../src/sitebrand/proposal");
-
-    expect(pagesWords(["/"])).toBe("on the home page");
-    expect(pagesWords(["/about/", "/", "/contact/", "/more/"])).toBe("on /about/, the home page and /contact/");
-    expect(pagesWords([])).toBe("");
-    expect(pagesWords([""])).toBe("");
+  it("names the home page and other pages in words, and says nothing when nowhere is known", () => {
+    expect(englishOf(pagesSaid(["/"])!)).toBe("on the home page");
+    expect(englishOf(pagesSaid(["/about/", "/", "/contact/", "/more/"])!)).toBe("on /about/, the home page and /contact/");
+    expect(pagesSaid([])).toBeNull();
+    expect(pagesSaid([""])).toBeNull();
   });
 });

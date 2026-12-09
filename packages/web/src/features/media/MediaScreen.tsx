@@ -64,7 +64,7 @@ export function MediaScreen() {
         title: intl.formatMessage({ id: "jtl9lu98", defaultMessage: "{name} wasn’t deleted" }, { name: item.name }),
         body: intl.formatMessage(
           // i18n: Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.
-          { id: "d3cnqnm2", defaultMessage: "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first." },
+          { id: "d3cnqnm2", defaultMessage: "{count, plural, =1 {A page still uses it: {pages}. Take it out of that page and publish first.} other {# pages still use it: {pages}. Take it out of those pages and publish first.}}" },
           { pages: commaList(pages), count: pages.length },
         ),
       });
@@ -159,7 +159,7 @@ export function MediaScreen() {
                     /* i18n: Strip at the top of the Media screen when Cloudflare Images (a product name) and a storage bucket are both connected.
                        {named} is yes when {store} holds the bucket's service (such as Cloudflare R2); {bucket} is the bucket's name. */
                     { id: "vj8ls73x", defaultMessage: "New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files go to {named, select, yes {{store}} other {the bucket}} ({bucket})." },
-                    { named: bucket.store?.name ? "yes" : "other", store: bucket.store?.name ?? "", bucket: bucket.config.bucket },
+                    { named: bucket.store?.product ? "yes" : "other", store: bucket.store?.product ?? "", bucket: bucket.config.bucket },
                   )
                 : /* i18n: Strip at the top of the Media screen when Cloudflare Images (a product name) is connected and no bucket. */ intl.formatMessage({ id: "n0hpz8pe", defaultMessage: "New pictures go to Cloudflare Images, resized and sent as WebP or AVIF; other files are kept with the site’s pages." })
               : bucket?.config
@@ -167,7 +167,7 @@ export function MediaScreen() {
                     /* i18n: Strip at the top of the Media screen when a storage bucket is connected. {named} is yes when {store} holds
                        the bucket's service (such as Cloudflare R2); {bucket} is the bucket's name; {host} is the address files load from. */
                     { id: "kfi56c7m", defaultMessage: "New files go to {named, select, yes {{store}} other {the bucket}} ({bucket}) and are loaded from {host}." },
-                    { named: bucket.store?.name ? "yes" : "other", store: bucket.store?.name ?? "", bucket: bucket.config.bucket, host: bucket.config.publicUrl.replace(/^https?:\/\//, "") },
+                    { named: bucket.store?.product ? "yes" : "other", store: bucket.store?.product ?? "", bucket: bucket.config.bucket, host: bucket.config.publicUrl.replace(/^https?:\/\//, "") },
                   )
                 : /* i18n: Strip at the top of the Media screen when no storage is connected: files go in the site's repository. */ intl.formatMessage({ id: "hm15ik1c", defaultMessage: "New files are kept with the site’s pages." })}
             {bucket?.trialAddress

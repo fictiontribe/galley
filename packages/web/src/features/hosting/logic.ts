@@ -19,7 +19,7 @@ import type {
 } from "@galley/core/hosting/types";
 import { checkAddress, checkEditorName, deriveAddresses, MAX_EDITOR_NAME, normalizeAddress, type AddressField, type AddressProblem, type EditorNameProblem } from "@galley/core/hosting/addresses";
 import type { Job, SecretName, SecretStatus } from "@galley/core/types";
-import { dateText, inEnglish, joinWords } from "@/lib/format";
+import { currencyText, dateText, joinWords } from "@/lib/format";
 import { currentIntl, message, type Descriptor } from "@/lib/intl";
 
 // ─────────────────────────────────────────────────────────────── steps
@@ -335,15 +335,10 @@ export function displayRepository(remote: string | undefined | null): string | n
 
 // ─────────────────────────────────────────────────────────────── words
 
-/**
- * A price as the host's price page writes it: in English "$13", "€4.50" (cents
- * dropped when `whole`); in another language through Intl ("4,50 $" in Russian).
- */
+/** A price as the host's price page writes it: "$13", "€4.50" (cents dropped when `whole`); "4,50 $" in Russian. */
 function price(value: number, currency: CostEstimate["currency"], whole: boolean): string {
-  const shown = whole ? Math.round(value) : value;
-  if (inEnglish()) return `${currency === "EUR" ? "€" : "$"}${whole ? String(shown) : shown.toFixed(2)}`;
   const digits = whole ? 0 : 2;
-  return currentIntl().formatNumber(shown, { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return currencyText(whole ? Math.round(value) : value, currency, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** "$13", "$4.50": a month's figure as the host's price page writes it, whole from ten up. */
@@ -427,10 +422,12 @@ export function reachLines(host: Pick<EditorHostInfo, "name">, account: Pick<Edi
       intl.formatMessage(
         /* i18n: In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the
            editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and”
-           (example.com and example.org). */
-        { id: "f5qv0jph", defaultMessage: "On {provider} it can add the editor’s names to {domains}." },
+           (example.com and example.org); {count} is how many there are, never shown. =1 is exactly one domain: say it there.
+           Every other branch is two or more, so where “one” also covers 21 (Russian, Ukrainian), don't give “one” the
+           single-domain words: other alone is enough. */
+        { id: "f5qv0jph", defaultMessage: "{count, plural, =1 {On {provider} it can add the editor’s names to {domains}.} other {On {provider} it can add the editor’s names to {domains}.}}" },
         // i18n-ignore: a company name.
-        { provider: "Cloudflare", domains: joinWords(domains) },
+        { provider: "Cloudflare", domains: joinWords(domains), count: domains.length },
       ),
     );
   }

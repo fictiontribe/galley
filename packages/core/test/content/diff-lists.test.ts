@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { buildEntry, diffFields, loadSiteModel, summarizeChange } from "../../src/content/index";
-import type { Collection, FieldChange, FieldPath, JsonValue } from "../../src/types";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import type { Collection, Field, FieldChange, FieldPath, JsonValue } from "../../src/types";
 import { placeOf } from "./helpers";
 
 // Speed limits are for a quiet laptop; a shared CI runner or a busy machine gets room, and the test still fails if the work stops scaling.
@@ -305,6 +306,36 @@ describe("the one-line summary", () => {
 
   it("keeps field-only changes as they were", () => {
     expect(say([row("Hero › Heading", "changed", ["hero", "heading"]), row("Title", "changed", ["title"])])).toBe("Changed the heading and 1 other field.");
+  });
+
+  it("calls a new typed item a section, whatever the site calls its list", () => {
+    expect(say([row("Secciones › 2 (Hero)", "added", ["secciones", 1])])).toBe("Added a hero section.");
+    expect(say([row("Blocks › 2 (FAQ)", "added", ["blocks", 1])])).toBe("Added an FAQ section.");
+    expect(say([row("Sections › 2 (Hero section)", "added", ["sections", 1])])).toBe("Added a hero section.");
+    expect(say([row("Sections › 2 (Hero Section)", "added", ["sections", 1])])).toBe("Added a hero Section.");
+  });
+
+  it("names a new list item by the site's name for one item of that list, never by its list's label", () => {
+    const links: Field = { key: "links", label: "Links", type: "list", required: false, source: "config", of: { key: "item", label: "Link", type: "object", required: false, source: "config", fields: [{ key: "url", label: "URL", type: "string", required: false, source: "config" }] } };
+    const footer: Collection = { ...pages, fields: [{ key: "footer", label: "Footer", type: "object", required: false, source: "config", fields: [links] }] };
+    const rows = diffFields(footer, { footer: { links: [{ url: "/a" }] } }, { footer: { links: [{ url: "/a" }, { url: "/b" }] } });
+
+    expect(rows.map((change) => change.place)).toEqual([[{ kind: "field", label: "Footer" }, { kind: "field", label: "Links" }, { kind: "item", index: 1, item: "Link" }]]);
+    expect(summary(rows)).toBe("Added a link to the footer.");
+    expect(say([row("Testimonials › 2", "added", ["testimonials", 1])])).toBe("Added an item.");
+  });
+
+  it("says a new section in another language with the type as a value, not an English phrase", () => {
+    setCatalogForTests("ru", {
+      nsljjc7a: "{summary}.",
+      qn1e9xxg: "раздел «{type}»",
+      c2md65s0: "{form, select, start {{verb, select, moved {Перемещён {item}} added {Добавлен {item}} other {Удалён {item}}}} other {{verb, select, moved {перемещён {item}} added {добавлен {item}} other {удалён {item}}}}}",
+    });
+    try {
+      expect(withLanguage({ language: "ru", installDefault: null }, () => say([row("Sections › 2 (Metrics)", "added", ["sections", 1])]))).toBe("Добавлен раздел «metrics».");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });
 

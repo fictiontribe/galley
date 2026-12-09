@@ -67,15 +67,9 @@ export function pagesSaid(pages: readonly string[]): Said | null {
   const named = [...new Set(pages.filter((page) => typeof page === "string" && page.trim()))].slice(0, 3).map((page): string | Said => (page === "/" ? say(HOME_PAGE) : page));
   if (named.length === 0) return null;
   /* i18n: Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an
-     address such as /about/, or “the home page”; {count} is how many are named (1 to 3). */
+     address such as /about/, or “the home page”; {count} is how many are named (1 to 3). It is said only as {where}
+     in gsky7tul (“Body text in … is 3.1:1 {where}.”), so translate the two together. */
   return say({ id: "gcfoz9jr", defaultMessage: "{count, plural, =1 {on {a}} =2 {on {a} and {b}} other {on {a}, {b} and {c}}}" }, { count: named.length, a: named[0]!, b: named[1] ?? "", c: named[2] ?? "" });
-}
-
-/** The same as text in the language of the work in progress; empty when nowhere is known. */
-export function pagesWords(pages: readonly string[]): string {
-  const said = pagesSaid(pages);
-
-  return said ? speak(said) : "";
 }
 
 export function roleFromName(token: string): ColorRole | null {
@@ -105,7 +99,7 @@ const ROLE_WORDS: Record<ColorRole, string> = {
   "text-muted": "muted text",
   accent: "accent",
   "accent-text": "text on the accent",
-  "accent-strong": "accent hover",
+  "accent-strong": "accent, pressed",
   border: "border",
   "inverse-background": "dark ground",
   "inverse-text": "text on the dark ground",
@@ -117,6 +111,16 @@ const ROLE_WORDS: Record<ColorRole, string> = {
 
 export function roleWords(role: ColorRole): string {
   return ROLE_WORDS[role];
+}
+
+/** What `roleWords` said before, still in brand files saved then. */
+const EARLIER_ROLE_WORDS: Partial<Record<ColorRole, string>> = { "accent-strong": "accent hover" };
+
+/** A colour's name is only its role's words: the name a colour gets when nothing names it. */
+function namedByRole(name: string, role: ColorRole): boolean {
+  const words = name.toLowerCase();
+
+  return words === ROLE_WORDS[role] || words === EARLIER_ROLE_WORDS[role];
 }
 
 /** The role's key in a message's select: ICU keys can't have hyphens. */
@@ -144,14 +148,14 @@ const ROLE_KEY: Record<ColorRole, string> = {
  * site's brand file.
  */
 export function rolePhrase(role: ColorRole): Said {
-  // i18n: Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
-  return say({ id: "ufqtreyu", defaultMessage: "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent hover} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}" }, { role: ROLE_KEY[role] });
+  // i18n: Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.
+  return say({ id: "ufqtreyu", defaultMessage: "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent, pressed} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}" }, { role: ROLE_KEY[role] });
 }
 
 /** The same at the start of a sentence ("Muted text on the …"). */
 export function roleStart(role: ColorRole): Said {
-  // i18n: Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.
-  return say({ id: "dw99bygc", defaultMessage: "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent hover} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}" }, { role: ROLE_KEY[role] });
+  // i18n: Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.
+  return say({ id: "dw99bygc", defaultMessage: "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent, pressed} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}" }, { role: ROLE_KEY[role] });
 }
 
 // ─────────────────────────────────────────────────────────────── candidates
@@ -596,7 +600,7 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
     if (!brand) return hex;
     const name = brand.name.trim();
 
-    return name && name.toLowerCase() !== roleWords(brand.role) ? name : /* i18n: Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on. */ say({ id: "v2ev5tz4", defaultMessage: "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the accent hover colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour colour}}" }, { role: ROLE_KEY[brand.role] });
+    return name && !namedByRole(name, brand.role) ? name : /* i18n: Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on; “the pressed accent colour” is the accent's colour while a button is pressed. */ say({ id: "v2ev5tz4", defaultMessage: "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the pressed accent colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour}}" }, { role: ROLE_KEY[brand.role] });
   };
 
   for (const pair of measured.pairs.slice(0, 40)) {
@@ -606,10 +610,10 @@ export function measuredFindings(measured: MergedMeasurements | null, colors: Br
     if (pair.ratio >= needed || pair.ratio < UNKNOWN_GROUND_RATIO || findings.length > 8) continue;
     const what = pair.roles.includes("body") ? "body" : pair.roles.includes("link") ? "links" : pair.roles.includes("button") ? "button" : headingOnly ? "headings" : "text";
     const where = pagesSaid(pair.pages);
-    const values = { what, text: nameOf(pair.text), ground: nameOf(pair.background), ratio: pair.ratio.toFixed(1) };
+    const values = { what, text: nameOf(pair.text), ground: nameOf(pair.background), ratio: Number(pair.ratio.toFixed(1)) };
     const text = where
-      ? /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1; {where} says on which pages, such as “on /about/ and /contact/”. */ say({ id: "gsky7tul", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio}:1 {where}.} links {Links in {text} on {ground} are {ratio}:1 {where}.} button {Button text in {text} on {ground} is {ratio}:1 {where}.} headings {Headings in {text} on {ground} are {ratio}:1 {where}.} other {Text in {text} on {ground} is {ratio}:1 {where}.}}" }, { ...values, where })
-      : /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1. */ say({ id: "rwem81es", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio}:1.} links {Links in {text} on {ground} are {ratio}:1.} button {Button text in {text} on {ground} is {ratio}:1.} headings {Headings in {text} on {ground} are {ratio}:1.} other {Text in {text} on {ground} is {ratio}:1.}}" }, values);
+      ? /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1; {where} says on which pages, such as “on /about/ and /contact/”. */ say({ id: "gsky7tul", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.}}" }, { ...values, where })
+      : /* i18n: Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1. */ say({ id: "rwem81es", defaultMessage: "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1.}}" }, values);
 
     findings.push({ id: `contrast-${pair.text}-${pair.background}`.toLowerCase(), kind: "issue", text: speak(text), about: [pair.text, pair.background] });
   }

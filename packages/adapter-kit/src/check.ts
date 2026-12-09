@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { detectWithAdapters, outsideBuiltFrom, validateAdapter, type DetectionRun, type GalleyAdapter } from "@galley/core/adapter";
 import { applyEdits, findFrontMatter, listEntries, parseDocument } from "@galley/core/content";
+import { englishOf } from "@galley/core/messages/said";
 import type { EditOp, FieldPath, JsonValue, SiteModel } from "@galley/core/types";
 
 export interface AdapterExpectations {
@@ -175,10 +176,10 @@ export async function checkAdapter(adapter: GalleyAdapter, fixtureDir: string, e
   const before = snapshot(root);
 
   if (!shape.ok) {
-    set("shape", "fail", `${shape.problem} Nothing else can be checked until it is.`);
+    set("shape", "fail", `${englishOf(shape.problem)} Nothing else can be checked until it is.`);
     return finish((await detectWithAdapters(root)).model);
   }
-  set("shape", shape.warnings.length > 0 ? "warn" : "pass", shape.warnings[0] ?? `id “${adapter.id}”, name “${adapter.name}”.`);
+  set("shape", shape.warnings.length > 0 ? "warn" : "pass", shape.warnings[0] ? englishOf(shape.warnings[0]) : `id “${adapter.id}”, name “${adapter.name}”.`);
   const durations: number[] = [];
   const subject = timed(adapter, durations);
   const name = `The ${adapter.name} adapter`;

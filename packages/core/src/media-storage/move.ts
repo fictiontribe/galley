@@ -34,7 +34,7 @@ import { inARow } from "./check";
 import { addressProblem, normalizePrefix, publicUrlOf } from "./info";
 import { md5Hex } from "./s3";
 import { getFollowing } from "./net";
-import { ADDRESS_TAIL, commaList, escapePattern, refusal, StoreError, StoreNameTaken, trimFound, type MediaStore } from "./store";
+import { ADDRESS_TAIL, commaList, escapePattern, refusal, StoreError, StoreNameTaken, storeNameValues, trimFound, type MediaStore } from "./store";
 import { PRODUCT } from "../brand";
 import { english, say, type Said } from "../messages/said";
 import { speak } from "../messages/language";
@@ -726,7 +726,8 @@ async function planAddress(context: MoveContext, request: Extract<MediaMoveReque
   const problem = addressProblem(request.publicUrl, "new-public", Boolean(context.hosted));
 
   if (problem) throw new GalleyError("invalid", problem);
-  if (!store.rebase) throw new GalleyError("invalid", say({ id: "ldbul4og", defaultMessage: "{name}'s addresses can't be changed here." }, { name: store.name }));
+  // i18n: {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.
+  if (!store.rebase) throw new GalleyError("invalid", say({ id: "ldbul4og", defaultMessage: "{service, select, compatible {Addresses in S3-compatible storage can't be changed here.} unknown {The storage service's addresses can't be changed here.} other {{name}'s addresses can't be changed here.}}" }, storeNameValues(store.name)));
   const references = await storeReferences(context.site, store);
   const pages = new Set<string>();
   let count = 0;
@@ -812,8 +813,8 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
         if (existing) {
           // The same name is only "already moved" when it holds the same bytes (the ETag of a single upload is their MD5).
           if (existing.size !== bytes.byteLength || (existing.etag && /^[0-9a-f]{32}$/.test(existing.etag) && existing.etag !== md5Hex(bytes))) {
-            // i18n: Why one file didn't move to a media store. {store} is the store's name, such as Cloudflare R2; {name} is the name already taken there.
-            problem(move.from, say({ id: "p166v6ly", defaultMessage: "A different file is already in {store} as “{name}”, so this one stays in the repository." }, { store: store.name, name: move.to }));
+            // i18n: Why one file didn't move to a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2. {key} is the file name already taken there.
+            problem(move.from, say({ id: "p166v6ly", defaultMessage: "{service, select, compatible {A different file is already in S3-compatible storage as “{key}”, so this one stays in the repository.} unknown {A different file is already in the storage service as “{key}”, so this one stays in the repository.} other {A different file is already in {name} as “{key}”, so this one stays in the repository.}}" }, { ...storeNameValues(store.name), key: move.to }));
             continue;
           }
           skipped += 1;
@@ -941,16 +942,18 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
     /** A file that keeps a copy, with what reads it when that is why it counts. */
     const named = (path: string) => (readBy[path] ? speak(readByLine(path, someOf(readBy[path], 2))) : path);
     const sentences: Said[] = [
-      /* i18n: The first sentence of the summary of a media move. {where} is repository (the site's own files) or store, and
-         then {store} is the store's name, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed}
-         are numbers of files, pages and page templates; a part whose number is 0 is left out. */
+      /* i18n: The first sentence of the summary of a media move. {service} says where the files went: repository (the
+         site's own files), compatible (a store that speaks the S3 API), unknown (a service this version doesn't know), or
+         else the store {name} names, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are
+         numbers of files, pages and templates (ready-made entries a new page or post starts from); a part whose number
+         is 0 is left out. */
       say(
         {
           id: "pu7sh39r",
           defaultMessage:
-            "{copied, plural, one {# file} other {# files}} copied to {where, select, repository {the repository} other {{store}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
+            "{copied, plural, one {# file} other {# files}} copied to {service, select, repository {the repository} compatible {S3-compatible storage} unknown {the storage service} other {{name}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # template} other { and # templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
         },
-        { copied, where: toStore ? "store" : "repository", store: toStore?.name ?? "", skipped, pages: pagesUpdated, templates: templates.size, removed },
+        { copied, ...(toStore ? storeNameValues(toStore.name) : { service: "repository", name: "" }), skipped, pages: pagesUpdated, templates: templates.size, removed },
       ),
     ];
 
@@ -967,12 +970,12 @@ export async function runMove(context: MoveContext, request: MediaMoveRequest): 
       sentences.push(say({ id: "n5m2y75a", defaultMessage: "{count, plural, =1 {Also mentioned in {files}: nothing the site is built from reads it, so not changed.} other {Also mentioned in {files}: nothing the site is built from reads them, so not changed.}}" }, { count: also.length, files: someOf(also) }));
     }
     if (source && alone.length) {
-      // i18n: In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them; {store} is the store's name.
-      sentences.push(say({ id: "lhma8p5d", defaultMessage: "{count, plural, =1 {{files} still points at {store}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {store}: a move doesn't change the site's code, so change them by hand.}}" }, { count: alone.length, files: someOf(alone), store: source.name }));
+      // i18n: In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.
+      sentences.push(say({ id: "lhma8p5d", defaultMessage: "{service, select, compatible {{count, plural, =1 {{files} still points at S3-compatible storage: a move doesn't change the site's code, so change it by hand.} other {{files} still point at S3-compatible storage: a move doesn't change the site's code, so change them by hand.}}} unknown {{count, plural, =1 {{files} still points at the storage service: a move doesn't change the site's code, so change it by hand.} other {{files} still point at the storage service: a move doesn't change the site's code, so change them by hand.}}} other {{count, plural, =1 {{files} still points at {name}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {name}: a move doesn't change the site's code, so change them by hand.}}}}" }, { ...storeNameValues(source.name), count: alone.length, files: someOf(alone) }));
     }
     if (source) {
-      // i18n: In the summary of a move of media back to the repository. {store} is the store's name, such as Cloudflare R2.
-      sentences.push(say({ id: "jeobfmz6", defaultMessage: "The files are still in {store}; remove them there once the pages are published." }, { store: source.name }));
+      // i18n: In the summary of a move of media back to the repository. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.
+      sentences.push(say({ id: "jeobfmz6", defaultMessage: "{service, select, compatible {The files are still in S3-compatible storage; remove them there once the pages are published.} unknown {The files are still in the storage service; remove them there once the pages are published.} other {The files are still in {name}; remove them there once the pages are published.}}" }, storeNameValues(source.name)));
     }
     if (staying) {
       // i18n: In the summary of a media move: files the store doesn't take. {files} is how many; {reason} is a whole sentence or two saying why.

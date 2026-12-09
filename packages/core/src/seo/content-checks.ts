@@ -10,7 +10,7 @@ import type { EditOp, FieldPath, JsonValue, SiteModel } from "../types";
 import { labelText, type ContentLink, type ContentPage } from "./content";
 import { finding } from "./finding";
 import { pathKey, type Redirect } from "./files";
-import { collapse, cut, DISPLAY, fitWidth, shingles, similarPairs, textWidth, words } from "./text";
+import { collapse, cut, DISPLAY, fitWidth, shingles, similarPairs, textWidth, unspaced, words } from "./text";
 import type { Finding, FixEdit, FixProposal } from "./types";
 
 export interface ContentContext {
@@ -628,9 +628,14 @@ export function aiContentChecks(ctx: ContentContext, page: ContentPage): Finding
 
   if (!visible(page)) return out;
   if (page.url === "/" && ctx.siteName.trim()) {
-    const opening = words(page.text).slice(0, 150).join(" ");
+    const opening = words(page.text).slice(0, 150);
+    // A name in a script written without spaces is looked for whole: its pieces (東京|ガス|株式会社) are often words any company uses.
     const name = words(ctx.siteName).filter((word) => word.length >= 4);
-    const mentioned = name.length ? name.some((word) => opening.includes(word)) : opening.includes(ctx.siteName.toLowerCase());
+    const mentioned = unspaced(ctx.siteName)
+      ? opening.join("").includes(words(ctx.siteName).join(""))
+      : name.length
+        ? name.some((word) => opening.join(" ").includes(word))
+        : opening.join(" ").includes(ctx.siteName.toLowerCase());
 
     if (!mentioned) {
       // i18n: Search & AI, under the finding that the home page's first screen doesn't say who this is. {name} is the site's name.

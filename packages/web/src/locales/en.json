@@ -14,10 +14,10 @@
     ]
   },
   "a1adlxyu": {
-    "message": "What {host} does with them",
-    "description": "Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {host} is the host's name (Netlify, Vercel, Cloudflare).",
+    "message": "{known, select, no {What the host does with them} other {What {host} does with them}}",
+    "description": "Redirects: opens notes on how the host treats redirects (query strings, trailing slashes, capitals). {known} is no for a host this app doesn't know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel, Cloudflare).",
     "files": [
-      "src/features/redirects/WhereCard.tsx"
+      "src/features/redirects/words.ts"
     ]
   },
   "a1esf4op": {
@@ -3191,13 +3191,6 @@
       "src/screens/login/LoginScreen.tsx"
     ]
   },
-  "byfeldv0": {
-    "message": "under {amount}",
-    "description": "Part of the cost line in the video generator: a price below one cent. {amount} is “$0.01” in the app's money format.",
-    "files": [
-      "src/features/media/video/cost.ts"
-    ]
-  },
   "bygqd57k": {
     "message": "Create the site",
     "description": "Button on the last new-site step that makes the site. Keep it short.",
@@ -4977,7 +4970,7 @@
     ]
   },
   "d3cnqnm2": {
-    "message": "A page still uses it: {pages}. Take it out of {count, plural, =1 {that page} other {those pages}} and publish first.",
+    "message": "{count, plural, =1 {A page still uses it: {pages}. Take it out of that page and publish first.} other {# pages still use it: {pages}. Take it out of those pages and publish first.}}",
     "description": "Toast body under “{name} wasn’t deleted”. {pages} is a comma list of the paths of the pages that use the file; {count} is how many.",
     "files": [
       "src/features/media/MediaScreen.tsx"
@@ -5692,7 +5685,7 @@
   },
   "dlsyz6mh": {
     "message": "Used on {pages} and {more, plural, one {# more} other {# more}}",
-    "description": "Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it.",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links in a list; {more} is how many other pages show it.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
     ]
@@ -6811,7 +6804,7 @@
     ]
   },
   "eax2c70x": {
-    "message": "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section or list item was added; an Undo button follows. {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case, such as “question”.",
     "files": [
       "src/features/builder/declined.ts"
@@ -7526,7 +7519,7 @@
   },
   "eomi33lj": {
     "message": "The page leaves it out until you choose another.",
-    "description": "Tooltip of “No longer in …” on a list row whose picked value its data source no longer has.",
+    "description": "Tooltip of “No longer offered by …” on a list row whose picked value its data source no longer has.",
     "files": [
       "src/features/content/fields/DataSourceField.tsx"
     ]
@@ -7876,7 +7869,7 @@
   },
   "euyizsli": {
     "message": "Used on {pages}",
-    "description": "Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas.",
+    "description": "Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links in a list.",
     "files": [
       "src/features/forms/list/FormRow.tsx"
     ]
@@ -7966,8 +7959,8 @@
     ]
   },
   "exnsrt06": {
-    "message": "About {amount} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}",
-    "description": "The cost line in the video generator, for a model priced by the second that picks its own length. {amount} is a price or a range (“$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} a second{depends, select, resolution {, depending on the resolution} other {}}; this model chooses the length — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the second that picks its own length. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.03–$0.08”); {depends} is resolution when the price depends on it; {provider} is the service's name.",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -8329,13 +8322,6 @@
       "src/features/forms/list/FormList.tsx"
     ]
   },
-  "f4owygp3": {
-    "message": "No longer in {place}. The page leaves it out until you choose another.",
-    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
-    "files": [
-      "src/features/content/fields/dataSource.ts"
-    ]
-  },
   "f4pbxb93": {
     "message": "{count, plural, one {Your # change is recorded here as a new version but didn’t reach the site’s host.} other {Your # changes are recorded here as a new version but didn’t reach the site’s host.}} {reason}",
     "description": "In the Publish dialog under “Saved, not live yet.”. {count} is how many changes were published; {reason} is why they didn't reach the host, in the server's own words.",
@@ -8400,8 +8386,8 @@
     ]
   },
   "f5qv0jph": {
-    "message": "On {provider} it can add the editor’s names to {domains}.",
-    "description": "In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and” (example.com and example.org).",
+    "message": "{count, plural, =1 {On {provider} it can add the editor’s names to {domains}.} other {On {provider} it can add the editor’s names to {domains}.}}",
+    "description": "In the dialog “Host the editor online”, step Connect, after checking a key: the domains it can add the editor's three names to. {provider} is Cloudflare (a company name); {domains} the domains, joined with “and” (example.com and example.org); {count} is how many there are, never shown. =1 is exactly one domain: say it there. Every other branch is two or more, so where “one” also covers 21 (Russian, Ukrainian), don't give “one” the single-domain words: other alone is enough.",
     "files": [
       "src/features/hosting/logic.ts"
     ]
@@ -8823,7 +8809,7 @@
     "message": "The page’s own markdown version: {from}.",
     "description": "Search & AI, over what an AI agent receives for a page. {from} is the address it was read from.",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "fend4vx7": {
@@ -9513,8 +9499,8 @@
     ]
   },
   "fs66wq0u": {
-    "message": "About {amount} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
-    "description": "The cost line in the video generator, for a model priced by the video. {amount} is a price or a range (“$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for this video{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator, for a model priced by the video. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.18–$0.48”); {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -12635,6 +12621,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {{amount} per clip} generation {{amount} per generation} other {{amount} per video}}",
+    "description": "A model's price in the video model menu, when the service says what one price buys. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or else video.",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "hp8bsfvx": {
     "message": "Preview ready",
     "description": "Last of three progress steps while making a preview link: the link works.",
@@ -14904,10 +14897,10 @@
     ]
   },
   "j49mierk": {
-    "message": "No markdown version, so this is the page’s text as sent, before any script runs — {from}.",
-    "description": "Search & AI, over what an AI agent receives for a page that has no markdown version. {from} is the address it was read from.",
+    "message": "No markdown version, so this is the page’s text as sent, before any script runs, read from {from}.",
+    "description": "Search & AI, over what an AI agent receives for a page that has no markdown version. {from} names what was read, such as “the running preview (your unpublished changes included)” or “the last build (2 hours old)”.",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "j4aa2e1f": {
@@ -19527,7 +19520,7 @@
     "message": "Read from {from}.",
     "description": "Search & AI, over what an AI agent receives for a page. {from} is where it was read (a file or an address).",
     "files": [
-      "src/features/seo/AiPanel.tsx"
+      "src/features/seo/logic.ts"
     ]
   },
   "lvmrdszi": {
@@ -20672,8 +20665,8 @@
     ]
   },
   "mkphxhyx": {
-    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} will point at {to, select, repository {the site’s own addresses} other {their full addresses}}.",
-    "description": "In the dialog before a move of the site's files. {references} is how many places in the site's text, {pages} how many pages, {templates} how many of Galley's page templates; {to} says where the files go.",
+    "message": "{references, plural, one {# place} other {# places}} in {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # template} other { and # templates}} will point at {to, select, repository {the site’s own addresses} other {their full addresses}}.",
+    "description": "In the dialog before a move of the site's files. {references} is how many places in the site's text, {pages} how many pages, {templates} how many of the site's templates (ready-made entries a new page or post starts from); {to} says where the files go.",
     "files": [
       "src/features/media/storage/moveWords.ts"
     ]
@@ -20986,6 +20979,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {{amount} per clip ({detail})} generation {{amount} per generation ({detail})} other {{amount} per video ({detail})}}",
+    "description": "A model's price in the video model menu, when the service says what one price buys and adds a detail about it. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or else video; {detail} is the service's detail as it sends it, usually a resolution (“720p”).",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "mqvcroof": {
     "message": "Couldn’t add redirect",
     "description": "Toast title when a redirect couldn't be added on Search & AI's Backlinks tab. The toast's text is the error, from the server.",
@@ -21023,7 +21023,7 @@
   },
   "mrwqmzjv": {
     "message": "{provider} lists this model at {price} — charged by {provider}",
-    "description": "The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, in its own words (“$0.50 per clip”).",
+    "description": "The cost line in the video generator. {provider} is the service's name; {price} is its price for the model, such as “$0.04 per image”, or in the service's own English words when the app can't say them (“$0.50 (generate)”).",
     "files": [
       "src/features/media/video/cost.ts"
     ]
@@ -21628,6 +21628,13 @@
     "description": "Screen reader name of the site switcher, the popover that opens from the site's name at the top of the sidebar.",
     "files": [
       "src/features/sites/QuickSwitcher.tsx"
+    ]
+  },
+  "n4f9mifg": {
+    "message": "No page lives at this address, so an agent gets nothing here.",
+    "description": "Search & AI, in place of what an AI agent receives for a page, when no page lives at the address chosen.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "n4m6hptl": {
@@ -24158,7 +24165,7 @@
     ]
   },
   "or13vinp": {
-    "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Image”); {kind} and {one} as in the message without a kind. English has this message twice only for “an” and “a” before {added}: give both the same translation.",
     "files": [
       "src/features/builder/declined.ts"
@@ -24992,7 +24999,7 @@
   },
   "p98hjtcm": {
     "message": "{amount} ({unit})",
-    "description": "A model's price, in the video model menu and the video generator's cost line, when the service names what one price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per generation”).",
+    "description": "A model's price, in the video model menu and the video generator's cost line, when the service names what one price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {unit} is the service's own name for what it buys, in English as the service sends it (“per sku 720p”).",
     "files": [
       "src/lib/format.ts"
     ]
@@ -29052,10 +29059,10 @@
     ]
   },
   "rn8f576e": {
-    "message": "Keep {host}",
-    "description": "Redirects: button that closes the choice of host without changing it. {host} is the host's name (Netlify, Vercel, Cloudflare). Short.",
+    "message": "{known, select, no {Keep the host as it is} other {Keep {host}}}",
+    "description": "Redirects: button that closes the choice of host without changing it. {known} is no for a host this app doesn't know (the choice “Another host”); otherwise {host} is the host's name (Netlify, Vercel, Cloudflare). Short.",
     "files": [
-      "src/features/redirects/WhereCard.tsx"
+      "src/features/redirects/words.ts"
     ]
   },
   "rnag40p6": {
@@ -29406,6 +29413,13 @@
     "description": "Site home: label of the box where a change is asked of the assistant.",
     "files": [
       "src/screens/site-home/SiteHomeScreen.tsx"
+    ]
+  },
+  "rvv8lm79": {
+    "message": "{page} (#{position, number})",
+    "description": "Search & AI: a page with its place in search results, as in “/coats/ (#5)”, beside a search query. {page} is the page's path or title; {position} is its rank in the search results. Write the rank your language's way.",
+    "files": [
+      "src/features/seo/logic.ts"
     ]
   },
   "rvvcbycd": {
@@ -33560,7 +33574,7 @@
     ]
   },
   "u9ybcf25": {
-    "message": "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+    "message": "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
     "description": "Under “This page couldn’t be drawn.” when it broke right after a section was added; an Undo button follows. {added} is the kind of section added, a name from the site's config (“Film”); {kind} is section for a section of the page, other for an item of a list, whose name {one} comes from the site's config, in lower case.",
     "files": [
       "src/features/builder/declined.ts"
@@ -35112,13 +35126,6 @@
     "description": "Search & AI, about agent-readable versions (llms.txt and markdown copies of pages). {google} is “Google”, the company.",
     "files": [
       "src/features/seo/AiPanel.tsx"
-    ]
-  },
-  "v89fer15": {
-    "message": "No longer in {place}",
-    "description": "On a picked value its data source no longer has (a plugin's products, say). {place} is where the source's items are, from the plugin, such as “the shop”.",
-    "files": [
-      "src/features/content/fields/dataSource.ts"
     ]
   },
   "v89floug": {
@@ -37676,13 +37683,6 @@
       "src/features/inbox/InboxScreen.tsx"
     ]
   },
-  "wtrfcita": {
-    "message": "from {field}",
-    "description": "Beside a field of this site: the WordPress detail that fills it. {field} is that detail in the server's words, a phrase (for example “the excerpt” or “the SEO description, else the excerpt”).",
-    "files": [
-      "src/features/import/PlanStep.tsx"
-    ]
-  },
   "wu6tk8m3": {
     "message": "Once the site has pages, this shows how search engines and AI assistants see them.",
     "description": "Search & AI's empty state, when the site has no pages yet.",
@@ -38230,8 +38230,8 @@
     ]
   },
   "x59se245": {
-    "message": "About {amount} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
-    "description": "The cost line in the video generator. {amount} is a price or a range (“$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
+    "message": "{bound, select, under {Under {amount}} most {Up to about {amount}} other {About {amount}}} for {seconds, plural, one {# second} other {# seconds}}{depends, select, resolution {, depending on the resolution} other {}} — charged by {provider}",
+    "description": "The cost line in the video generator. {bound} is under when even the most it costs is below one cent ({amount} is then “$0.01”), most when only the least is ({amount} is then the most), else about ({amount} is a price or a range, “$0.18–$0.48”); {seconds} is the video's length; {depends} is resolution when the price depends on it; {provider} is the service's name, such as OpenRouter.",
     "files": [
       "src/features/media/video/cost.ts"
     ]

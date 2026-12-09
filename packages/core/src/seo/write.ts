@@ -253,7 +253,7 @@ export function answerToOps(kind: WriteKind, answer: Answer, page: ContentPage, 
 
   if (kind === "alt") {
     if (value.length > 250) return { reason: /* i18n: Search & AI, why the assistant's alt text for an image wasn't used. */ speak(say({ id: "gehvummw", defaultMessage: "The description was too long for alt text." })) };
-    if (/^(an? )?(image|picture|photo) of\b/i.test(value)) return { reason: /* i18n: Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image). */ speak(say({ id: "s58n4ppg", defaultMessage: "The description started with “image of”." })) };
+    if (/^(an? )?(image|picture|photo) of\b/i.test(value)) return { reason: /* i18n: Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image); it is the English the check looks for in the assistant's alt text, so keep it in English. */ speak(say({ id: "s58n4ppg", defaultMessage: "The description started with “image of”." })) };
     return { ops: [{ op: "set", path: item.field, value }], value };
   }
   const invented = inventedFacts(value, facts);

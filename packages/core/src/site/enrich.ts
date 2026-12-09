@@ -38,12 +38,14 @@ export function mediaRootOf(model: SiteModel, path: string): { dir: string; publ
 /** "Added the image hero.png", in the words of whoever asked; `form` as in content/diff/summary.ts. */
 function mediaSummary(status: FileChange["status"], path: string, form: SummaryForm): string {
   /* i18n: A media file in a change summary on Proof ("Added the image hero.png"). {name} is the file's name; {kind} is a code: image,
-     video, pdf, or other (any other file). */
+     video, pdf, or other (any other file). Translate it together with m1syxy8r, which puts this phrase right after its verb: keep every
+     branch starting the same way, so whatever joins the two (an elision such as « d’ ») fits them all. */
   const thing = say({ id: "ddakolzy", defaultMessage: "{kind, select, image {the image {name}} video {the video {name}} pdf {the PDF {name}} other {the file {name}}}" }, { kind: mediaKind(path), name: leaf(path) });
 
   /* i18n: A change summary on Proof for a media file: added, removed or replaced. {thing} is the file ("the image hero.png"); {status} is
      a code (modified: replaced). {form} is a code: start, a line of its own; other, after a name and a colon in the Publish dialog, lower
-     case in English. */
+     case in English. Translate it together with ddakolzy, which says {thing}: {thing} comes right after the verb, so whatever joins
+     them (an elision such as « d’ ») must fit every branch of ddakolzy. */
   return speak(say({ id: "m1syxy8r", defaultMessage: "{form, select, start {{status, select, added {Added {thing}} deleted {Removed {thing}} other {Replaced {thing}}}} other {{status, select, added {added {thing}} deleted {removed {thing}} other {replaced {thing}}}}}" }, { form, status, thing }));
 }
 

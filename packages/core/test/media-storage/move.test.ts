@@ -148,13 +148,13 @@ describe("moving media", { timeout: 240_000 }, () => {
     expect(result).toMatchObject({ state: "done", request: { kind: "move", from: "repository", to: "bucket" }, copied: plan.files, removed: plan.files - result.stayedFiles, problems: [] });
     expect(result.pages).toBeGreaterThan(0);
     expect(status.moving).toBeUndefined();
-    // The words say how many were copied, how many pages and page templates changed, how many stayed and what still uses them,
+    // The words say how many were copied, how many pages and templates changed, how many stayed and what still uses them,
     // and which files beside the site name them without keeping anything.
     expect(result.templates).toBe(3);
     expect(result.alsoMentioned).toEqual(["scripts/gallery/sections.md"]);
     expect(job.detail).toBe(result.summary);
     expect(result.summary).toBe(
-      `${plan.files} files copied to Cloudflare R2, ${result.pages} pages and 3 page templates updated, ${result.removed} removed from the repository. ` +
+      `${plan.files} files copied to Cloudflare R2, ${result.pages} pages and 3 templates updated, ${result.removed} removed from the repository. ` +
         "2 left in the repository: still used by src/layouts/Base.astro. " +
         "The site is built from that file and a move doesn't change it, so what it uses stays where it is. " +
         "Also mentioned in scripts/gallery/sections.md: nothing the site is built from reads it, so not changed. Publish to make it live."
@@ -203,7 +203,7 @@ describe("moving media", { timeout: 240_000 }, () => {
   it("tells whoever moves in their language, and keeps what everyone reads in the shared one", async () => {
     const { storage, site, done } = await setUp();
 
-    setCatalogForTests("fr", { p166v6ly: "Un autre fichier est déjà dans {store} sous le nom « {name} », donc celui-ci reste dans le dépôt.", h1e8roh4: "Publiez pour le mettre en ligne.", gxm9azfe: "{first} {rest}" });
+    setCatalogForTests("fr", { p166v6ly: "{service, select, compatible {Un autre fichier est déjà dans le stockage compatible S3 sous le nom « {key} », donc celui-ci reste dans le dépôt.} unknown {Un autre fichier est déjà dans le service de stockage sous le nom « {key} », donc celui-ci reste dans le dépôt.} other {Un autre fichier est déjà dans {name} sous le nom « {key} », donc celui-ci reste dans le dépôt.}}", h1e8roh4: "Publiez pour le mettre en ligne.", gxm9azfe: "{first} {rest}" });
     fake.buckets.get("moves")!.objects.set("lowfield/team/tomas-reyes.webp", { body: Buffer.from("<svg>someone else's</svg>"), contentType: "image/svg+xml", cacheControl: null, metadata: {}, etag: "z", lastModified: new Date() });
     const started = await withLanguage({ language: "fr", installDefault: null }, () => storage.startMove(site, { kind: "move", from: "repository", to: "bucket", keepCopies: true }));
 

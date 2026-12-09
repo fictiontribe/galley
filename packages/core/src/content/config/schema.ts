@@ -5,7 +5,9 @@
 import { z } from "zod";
 
 import { CONFIG_SCHEMA_URL, PRODUCT } from "../../brand";
-import { speak } from "../../messages/language";
+import { formatList } from "../../lists";
+import { currentLanguage, speak } from "../../messages/language";
+import { quoted } from "../../messages/quoted";
 import { message, say, type Descriptor, type Said, type Values } from "../../messages/said";
 import type { GalleyConfig } from "../../types";
 
@@ -371,10 +373,13 @@ export function describeIssues(error: z.ZodError): Said[] {
 
     switch (issue.code) {
       case "unrecognized_keys":
-        // i18n: A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {keys} are the names it doesn't know, as written in the file and joined by ”, “. {product} is the editor's name.
+        // The list is joined now, in the language of the work in progress, the one validateConfig says these in.
+        /* i18n: A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file.
+           {key} is the one name it doesn't know (=1); {keys} the names it doesn't know (other), already a list, each in quotation marks.
+           {product} is the editor's name. */
         return say(
-          { id: "b0kdg9oa", defaultMessage: "{setting}: {count, plural, =1 {“{keys}” is not a setting {product} knows.} other {“{keys}” are not settings {product} knows.}}" },
-          { setting, count: issue.keys.length, keys: issue.keys.join("”, “"), product: PRODUCT.name }
+          { id: "b0kdg9oa", defaultMessage: "{setting}: {count, plural, =1 {{key} is not a setting {product} knows.} other {{keys} are not settings {product} knows.}}" },
+          { setting, count: issue.keys.length, key: quoted(issue.keys[0]!), keys: formatList(currentLanguage(), issue.keys.map((key) => speak(quoted(key))), { style: "narrow" }), product: PRODUCT.name }
         );
       case "invalid_value":
         // i18n: A problem in the site settings file. {setting} is the setting's name, such as collections[1].format. {values} lists the values it takes, as written in the file.

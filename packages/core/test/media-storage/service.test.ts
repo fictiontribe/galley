@@ -78,6 +78,7 @@ describe("connecting a bucket", () => {
     expect(result.check.message).toBeUndefined();
     expect(result.check.ok).toBe(true);
     expect(lowfield.config.media?.storage?.prefix).toBe("lowfield/");
+    expect(result.status?.bucket.store).toMatchObject({ id: "s3", product: "Amazon S3" });
     expect(fake.log.some((entry) => entry.method === "HEAD" && entry.path === "/aws-media")).toBe(false);
   });
 
@@ -182,7 +183,7 @@ describe("an S3-compatible store", () => {
     const result = await service.connect(lowfield.site, { config, ...S3_KEY });
 
     expect(result.check.ok, result.check.message).toBe(true);
-    expect(result.status?.bucket.store?.name).toBe("Another S3-compatible store");
+    expect(result.status?.bucket.store).toEqual({ id: "s3-compatible", name: "Another S3-compatible store" });
   });
 });
 

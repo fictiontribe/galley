@@ -5,7 +5,6 @@
  * ImageProviderHandle that ImageService and Settings pick from.
  */
 import type { ImageProviderHandle, ProviderKey } from "../ai/images/providers";
-import { withArticle } from "../ai/images/providers";
 import { SECRET_ENV } from "../ai/secrets";
 import type { SecretName } from "../types";
 import type { ImageModelInfo, ImageProviderPlugin, PluginContext, PluginSettingField, ProviderCallContext, VideoModelInfo, VideoProviderPlugin } from "./types";
@@ -26,15 +25,15 @@ function keyFor(owner: ContributionOwner, keySetting: string | undefined): Provi
   if (!keySetting) return null;
   const field = owner.fields.find((item) => item.key === keySetting);
   // A key setting without a label is named by the messages themselves ("an API key").
-  const phrase = field?.label ? withArticle(field.label) : null;
+  const label = field?.label || null;
 
   // The app's own keys keep their one path through Settings (its checks, its env names).
   if (owner.trusted && field?.secretName && (BUILTIN_SECRETS as string[]).includes(field.secretName)) {
-    return { kind: "builtin", secret: field.secretName as SecretName, phrase };
+    return { kind: "builtin", secret: field.secretName as SecretName, label };
   }
   const secret = owner.secret(keySetting);
 
-  return { kind: "plugin", phrase, configured: () => secret.configured(), read: () => secret.read() };
+  return { kind: "plugin", label, configured: () => secret.configured(), read: () => secret.read() };
 }
 
 async function callContext(owner: ContributionOwner, key: string | null, fetchImpl: typeof fetch | undefined, signal: AbortSignal | undefined): Promise<ProviderCallContext> {

@@ -55,10 +55,11 @@ describe("why a page can't be arranged", () => {
     expect(after({ kind: "remove", noun: "section", name: "Hero" })).toBe("It stopped drawing after removing “Hero”. Undo puts the page back as it was. Your other changes are safe.");
     const addedTail = "Undo takes the section away again, or fill it in using the form. Your other changes are safe.";
     expect(after({ kind: "add", noun: "section", added: "Image band" })).toBe(`It stopped drawing after adding an Image band section. ${addedTail}`);
-    expect(after({ kind: "add", noun: { one: "question" }, added: "Open" })).toBe(`It stopped drawing after adding an Open question. ${addedTail}`);
-    expect(after({ kind: "add", noun: { one: "question" }, added: "Short" })).toBe(`It stopped drawing after adding a Short question. ${addedTail}`);
+    const questionTail = "Undo takes the question away again, or fill it in using the form. Your other changes are safe.";
+    expect(after({ kind: "add", noun: { one: "question" }, added: "Open" })).toBe(`It stopped drawing after adding an Open question. ${questionTail}`);
+    expect(after({ kind: "add", noun: { one: "question" }, added: "Short" })).toBe(`It stopped drawing after adding a Short question. ${questionTail}`);
     expect(after({ kind: "add", noun: "section", added: null })).toBe(`It stopped drawing after adding a section. ${addedTail}`);
-    expect(after({ kind: "add", noun: { one: "question" }, added: null })).toBe(`It stopped drawing after adding a question. ${addedTail}`);
+    expect(after({ kind: "add", noun: { one: "question" }, added: null })).toBe(`It stopped drawing after adding a question. ${questionTail}`);
     expect(declineWords("failed").body).toBe("The site ran into a problem drawing this page, so its sections can’t be arranged here. Your changes are safe, and the form still works.");
     expect(declineWords("unavailable").title).toBe("The preview isn’t answering.");
     expect(declineWords("other", { cause: "page-missing" }).title).toBe("This page isn’t in the preview.");

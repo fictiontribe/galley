@@ -92,10 +92,10 @@ export async function readSavedBrand(site: SiteService, where: BrandLocation): P
 
         problem = speak(
           issue?.path
-            ? /* i18n: Brand, when the site's brand file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English. */ say({ id: "ongx9z3e", defaultMessage: "The brand file can't be read ({path}: {reason})." }, { path: issue.path, reason: issue.reason })
+            ? /* i18n: Brand screen, under the title “The brand file can't be read.”: why, when the file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English. */ say({ id: "ongx9z3e", defaultMessage: "It doesn't fit the brand format at {path}: {reason}." }, { path: issue.path, reason: issue.reason })
             : issue
-              ? /* i18n: Brand, when the site's brand file doesn't fit the format at all. {reason} is what is wrong: technical, in English. */ say({ id: "hwxthdzs", defaultMessage: "The brand file can't be read (the file: {reason})." }, { reason: issue.reason })
-              : /* i18n: Brand, when the site's brand file can't be read. */ say({ id: "bszk5zxt", defaultMessage: "The brand file can't be read (it couldn't be read)." }),
+              ? /* i18n: Brand screen, under the title “The brand file can't be read.”: why, when the file as a whole doesn't fit the format. {reason} is what is wrong: technical, in English. */ say({ id: "hwxthdzs", defaultMessage: "It doesn't fit the brand format: {reason}." }, { reason: issue.reason })
+              : /* i18n: Brand screen, under the title “The brand file can't be read.”: why, when nothing more is known. */ say({ id: "bszk5zxt", defaultMessage: "It doesn't fit the brand format." }),
         );
       }
     } catch {

@@ -17,6 +17,7 @@
 import { ADAPTER_API_VERSION, defineAdapter } from "../../adapter/define";
 import type { AdapterContext, AdapterConventions, CollectionDraft } from "../../adapter/types";
 import type { Collection } from "../../types";
+import { pageNames } from "../words";
 import {
   formatRoute,
   normalizeBasePath,
@@ -209,8 +210,7 @@ export const sveltekitAdapter = defineAdapter({
         state.routePageIds.add(id);
         drafts.push({
           id,
-          label: "Pages",
-          singular: "page",
+          ...pageNames(),
           kind: "entries",
           path: state.routesDir,
           pattern: extPattern,

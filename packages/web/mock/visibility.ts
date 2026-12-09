@@ -247,7 +247,7 @@ export function createMockVisibility(mock: MockBackend) {
       const summary = site.entryForUrl(query.url ?? "/");
       const entry = summary ? site.readEntry(summary.path) : null;
       const text = entry ? `${entry.title}\n\n${JSON.stringify(entry.data, null, 1).replace(/[{}[\]",]/g, "").replace(/^\s*\w+:\s*/gm, "").replace(/\n{2,}/g, "\n")}\n${entry.body ?? ""}` : "";
-      const view: AgentView = { url: query.url ?? "/", kind: "text", from: "the page's text with scripts off, from the running preview", text: text.slice(0, 4000), truncated: text.length > 4000 };
+      const view: AgentView = summary ? { url: query.url ?? "/", kind: "text", from: "the running preview (your unpublished changes included)", text: text.slice(0, 4000), truncated: text.length > 4000 } : { url: query.url ?? "/", kind: "missing" };
 
       return view;
     },

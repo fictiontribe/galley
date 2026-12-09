@@ -58,12 +58,11 @@ describe("what an agent reads, and a secrets file", () => {
     for (const page of ["/leak/", "/other/"]) {
       const view = await agentView(site, page);
 
-      expect(view.text, page).not.toContain("not-for-an-agent");
-      expect(view.kind, page).toBe("text");
-      expect(view.text, page).toContain("Its own words.");
+      expect(JSON.stringify(view), page).not.toContain("not-for-an-agent");
+      expect(view, page).toMatchObject({ kind: "text", text: expect.stringContaining("Its own words.") });
     }
     // Asked for by its own address it is not there.
-    for (const path of ["/.env", "/keys/.env.production", "/.env/"]) expect((await agentView(site, path)).text, path).not.toContain("not-for-an-agent");
+    for (const path of ["/.env", "/keys/.env.production", "/.env/"]) expect(await agentView(site, path), path).toEqual({ url: path, kind: "missing" });
   });
 
   it.each([".", "./", ".git", "..", ".envs"])("is never read out of a build folder the settings name as %s", async (outDir) => {
@@ -84,13 +83,19 @@ describe("what an agent reads", () => {
     const built = await openSite(makeFixture(cleanFiles(), distFiles(cleanRendered())));
     const markdown = await agentView(built.site, "/about/");
 
-    expect(markdown.kind).toBe("markdown");
-    expect(markdown.text).toMatch(/^---\ntitle: "About the bakery"\n---\n\n# About the bakery\n/);
+    expect(markdown).toMatchObject({ kind: "markdown", text: expect.stringMatching(/^---\ntitle: "About the bakery"\n---\n\n# About the bakery\n/) });
     const plain = await openSite(makeFixture(cleanFiles()));
     const content = await agentView(plain.site, "/about/");
 
-    expect(content.kind).toBe("content");
-    expect(content.text).toMatch(/converted net loft/);
+    expect(content).toMatchObject({ kind: "content", text: expect.stringMatching(/converted net loft/) });
+  });
+
+  it("names only what was read for a page's text, and says when no page lives at the address", async () => {
+    const dist = distFiles(cleanRendered(), { "dist/plain/index.html": "<!doctype html><html lang=\"en\"><head><title>Plain</title></head><body><h1>Plain</h1><p>Its own words.</p></body></html>" });
+    const { site } = await openSite(makeFixture(cleanFiles(), dist));
+
+    expect(await agentView(site, "/plain/")).toMatchObject({ kind: "text", from: expect.stringMatching(/^the last build \(/) });
+    expect(await agentView(site, "/no-such-page/")).toEqual({ url: "/no-such-page/", kind: "missing" });
   });
 
   it("refuses cross-origin redirects and scheme-relative paths in previewSource", async () => {

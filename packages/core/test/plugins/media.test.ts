@@ -107,7 +107,7 @@ describe("a plugin's image provider", () => {
 
     expect(providers.map((p) => p.id)).toEqual(["mock", "openai", "google", "fake"]);
     expect(providers.find((p) => p.id === "fake")).toMatchObject({ configured: false, models: [{ id: "fake/sketch", label: "Sketch", price: "$0.01 per image" }, { id: "fake/blind", label: "Blind", supportsReferences: false }] });
-    await expect(settings.update({ images: { provider: "fake" } })).rejects.toMatchObject({ code: "invalid", message: "Add a Fake API key first, then choose Fake." });
+    await expect(settings.update({ images: { provider: "fake" } })).rejects.toMatchObject({ code: "invalid", message: "Add the key “Fake API key” first, then choose Fake." });
 
     await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
     expect((await settings.update({ images: { provider: "fake", model: "fake/sketch" } })).images).toMatchObject({ provider: "fake", model: "fake/sketch" });
@@ -116,6 +116,7 @@ describe("a plugin's image provider", () => {
   it("generates with the plugin's key, records the cost the service reported, and honours a model's own limits", async () => {
     const { registry, settings, images, home, calls } = await engine();
 
+    await expect(images.generate({ prompt: "A loaf on a board", provider: "fake" }, { siteId: "site-a" })).rejects.toMatchObject({ code: "unconfigured", message: "Add the key “Fake API key” in Settings to generate images with Fake." });
     await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
     await settings.update({ images: { provider: "fake" } });
     const [candidate] = await images.generate({ prompt: "A loaf on a board", aspect: "16:9" }, { siteId: "site-a" });
@@ -145,7 +146,7 @@ describe("a trusted plugin's key for one of the app's own", () => {
     const settings = createSettingsService({ home: tempDir("plugin-key-"), env: {}, imageProviders: () => handles });
 
     await expect(settings.update({ images: { provider: "pictures" } })).rejects.toMatchObject({ code: "invalid", message: "Add an API key first, then choose Pictures." });
-    await expect(settings.update({ images: { provider: "team" } })).rejects.toMatchObject({ code: "invalid", message: "Add a Team OpenAI key first, then choose Team." });
+    await expect(settings.update({ images: { provider: "team" } })).rejects.toMatchObject({ code: "invalid", message: "Add the key “Team OpenAI key” first, then choose Team." });
     await expect(settings.update({ images: { provider: "own" } })).rejects.toMatchObject({ code: "invalid", message: "Add an OpenAI API key first, then choose Own." });
     // Only the app's own words are translated as its own: a label of the plugin's stays its text.
     expect(handles.map((item) => keyCode(item.key!))).toEqual(["unnamed", "other", "openai"]);
@@ -160,7 +161,7 @@ describe("a plugin's video provider", () => {
     const root = makeSite();
     const { site } = await openSite(root);
 
-    await expect(videos.generate(site, { prompt: "Waves on a pebble beach" })).rejects.toMatchObject({ code: "unconfigured", message: "Add a Fake API key in Settings to make videos with Fake." });
+    await expect(videos.generate(site, { prompt: "Waves on a pebble beach" })).rejects.toMatchObject({ code: "unconfigured", message: "Add the key “Fake API key” in Settings to make videos with Fake." });
     await registry.saveSettings("galley-plugin-fake-media", { apiKey: KEY });
     const job = await videos.generate(site, { prompt: "Waves on a pebble beach", aspect: "16:9", durationSeconds: 4 });
 

@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { detectWithAdapters, nextAdapter } from "../../src/adapter/index";
 import { detectSite } from "../../src/content/index";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import type { SiteModel } from "../../src/types";
 import { cleanup, entries, site } from "../adapter/helpers";
 
@@ -178,5 +179,24 @@ describe("nextAdapter", () => {
     expect(badModel.framework.id).toBe("next");
     expect(badModel.build?.outDir).toBe(".next");
     expect(badModel.collections.map((c) => c.id)).toEqual(["posts"]);
+  });
+
+  it("names route pages in the shared language, whoever's request detects the site", async () => {
+    const root = site({
+      "package.json": JSON.stringify({ name: "harbour-next", dependencies: { next: "^15.2.0", "@next/mdx": "^15.2.0" } }),
+      "next.config.mjs": "export default {};\n",
+      "pages/about.mdx": "---\ntitle: About\n---\nAbout.\n",
+    });
+    const pages = (model: SiteModel) => model.collections.find((c) => c.id === "pages");
+
+    expect(pages(await detectSite(root))).toMatchObject({ label: "Pages", singular: "page" });
+    setCatalogForTests("ru", { id77ap7i: "Страницы", xpibf5wr: "страница" });
+    setCatalogForTests("fr", { id77ap7i: "Les pages", xpibf5wr: "la page" });
+    try {
+      expect(pages(await withLanguage({ language: "fr", installDefault: "ru" }, () => detectSite(root)))).toMatchObject({ label: "Страницы", singular: "страница" });
+    } finally {
+      setCatalogForTests("ru", null);
+      setCatalogForTests("fr", null);
+    }
   });
 });

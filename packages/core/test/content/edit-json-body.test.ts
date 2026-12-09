@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { applyEdits, enumerateBodyBlocks } from "../../src/content/index";
-import { setCatalogForTests, withLanguage } from "../../src/messages/language";
+import { ROOT_LIST_KEY } from "../../src/content/document/parse";
+import { expectedAfter, type DataOp } from "../../src/content/edit/expected";
+import { setCatalogForTests, speak, withLanguage } from "../../src/messages/language";
+import type { JsonValue } from "../../src/types";
 import { changedLines } from "./helpers";
 
 const JSON_FILE = `{
@@ -210,5 +213,30 @@ describe("refusals in the language of whoever asked", () => {
     );
     expect(inFrench(() => applyEdits(raw, "markdown", [{ op: "remove", path: ["links"], index: 3 }])).refused[0]?.reason).toBe("Il n’y a pas d’élément 4 dans « Links ».");
     expect(applyEdits(raw, "markdown", [{ op: "remove", path: ["links"], index: 3 }]).refused[0]?.reason).toBe("There is no item 4 in “Links”.");
+  });
+});
+
+describe("refusals about a list file's own items", () => {
+  const reason = (before: JsonValue, op: DataOp) => {
+    const outcome = expectedAfter(before, op);
+
+    return outcome.ok ? null : speak(outcome.reason);
+  };
+
+  it("name the item or the file, each as a sentence of its own", () => {
+    expect(reason([{ title: "A" }], { op: "insert", path: [0], index: 0, value: "x" })).toBe("That item is not a list.");
+    expect(reason({ title: "A" }, { op: "insert", path: [], index: 0, value: "x" })).toBe("This file is not a list.");
+    expect(reason([{}], { op: "set", path: [0, 4, 0], value: "x" })).toBe("That item is not a list yet.");
+    expect(reason(["text"], { op: "set", path: [0, "title"], value: "x" })).toBe("That item holds a single value, so it has no “Title” inside it.");
+    expect(reason(["text"], { op: "set", path: [0, 1], value: "x" })).toBe("That item holds a single value, not a list.");
+    expect(reason({ title: "A" }, { op: "set", path: ["title", 1], value: "x" })).toBe("“Title” holds a single value, not a list.");
+    expect(reason([1, 2], { op: "move", path: [], from: 0, to: 5 })).toBe("The list has 2 items, so that move is not possible.");
+    expect(reason({ links: [1] }, { op: "move", path: ["links"], from: 0, to: 5 })).toBe("“Links” has 1 item, so that move is not possible.");
+  });
+
+  it("reach a person through a list file's edits the same way", () => {
+    const raw = `[{ "title": "A" }]\n`;
+
+    expect(applyEdits(raw, "json", [{ op: "insert", path: [ROOT_LIST_KEY, 0], index: 0, value: "x" }]).refused[0]?.reason).toBe("That item is not a list.");
   });
 });

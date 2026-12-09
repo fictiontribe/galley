@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { detectWithAdapters, nuxtAdapter } from "../../src/adapter/index";
 import { detectSite } from "../../src/content/index";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { forgetPreviewSaves } from "../../src/workspace/index";
 import type { SiteModel } from "../../src/types";
 import { cleanup, entries, site } from "../adapter/helpers";
@@ -163,5 +164,30 @@ describe("nuxtAdapter", () => {
 
     expect(model.framework.id).toBe("nuxt");
     expect(model.collections.map((c) => c.id)).toEqual(["posts"]);
+  });
+
+  it("names a data file's list and its items in the shared language", async () => {
+    const root = site({
+      "package.json": PKG,
+      "nuxt.config.ts": "export default defineNuxtConfig({});",
+      "content.config.ts": `
+        import { defineContentConfig, defineCollection, z } from "@nuxt/content";
+        export default defineContentConfig({
+          collections: {
+            team: defineCollection({ type: "data", source: "data/team.json", schema: z.object({ name: z.string() }) }),
+          },
+        });
+      `,
+      "content/data/team.json": '[{ "name": "Ana" }]\n',
+    });
+    const list = (model: SiteModel) => model.collections.find((c) => c.id === "team")?.fields[0];
+
+    expect(list(await detectSite(root))).toMatchObject({ key: "items", label: "Items", of: { key: "item", label: "Item" } });
+    setCatalogForTests("ru", { nw2hq630: "Элементы", b1um5kn0: "Элемент" });
+    try {
+      expect(list(await withLanguage({ language: "fr", installDefault: "ru" }, () => detectSite(root)))).toMatchObject({ label: "Элементы", of: { label: "Элемент" } });
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });

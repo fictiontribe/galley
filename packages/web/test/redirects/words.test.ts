@@ -8,10 +8,12 @@ import {
   docTitle,
   hostLine,
   hostName,
+  hostNotesTitle,
   hostWords,
   importName,
   importToOpen,
   issuesByRow,
+  keepHostLabel,
   kindWord,
   matchesSearch,
   newAddressParts,
@@ -92,6 +94,13 @@ describe("redirect words", () => {
     expect(hostLine("netlify")).toBe("Redirects are written where Netlify reads them.");
     expect(hostLine("vercel")).toBe("Redirects are written where Vercel reads them.");
     expect(hostLine("other")).toBe("Redirects are downloaded in the host’s own format.");
+  });
+
+  it("word a host this app doesn't know into a sentence, never naming “Another host” inside one", () => {
+    expect(keepHostLabel("netlify")).toBe("Keep Netlify");
+    expect(keepHostLabel("other")).toBe("Keep the host as it is");
+    expect(hostNotesTitle("vercel")).toBe("What Vercel does with them");
+    expect(hostNotesTitle("other")).toBe("What the host does with them");
   });
 
   it("name an import offer from its path, never from the server's English label", async () => {

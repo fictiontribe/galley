@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { configJsonSchema, detectSite, inferFields, loadSiteModel, mergeConfig, readConfig, serializeConfig, validateConfig } from "../../src/content/index";
 import { mergeFields } from "../../src/content/schema/merge";
 import { GalleyError } from "../../src/errors";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import type { Field, JsonValue } from "../../src/types";
 import { PLAIN } from "./helpers";
 
@@ -120,6 +121,23 @@ describe("galley.config.json", () => {
     expect(validateConfig({ colections: [] })).toEqual({ ok: false, errors: [expect.stringMatching(/“colections” is not a setting/)] });
     expect(validateConfig({ urls: { production: "not a url" } })).toEqual({ ok: false, errors: ["urls.production: should be a valid web address (https://…)."] });
     expect(validateConfig({ collections: [{ id: "pages", fields: [{ key: "hero", fields: [{ key: "title", type: "string" }] }] }] }).ok).toBe(true);
+  });
+
+  it("names unknown settings in the language's quotation marks, as the language lists them", () => {
+    expect(validateConfig({ colections: [], tempaltes: [], urlz: {} })).toEqual({ ok: false, errors: ["The config: “colections”, “tempaltes”, “urlz” are not settings Galley knows."] });
+    setCatalogForTests("es", {
+      u5yz2i00: "«{text}»",
+      b9x8rnpf: "La configuración",
+      b0kdg9oa: "{setting}: {count, plural, =1 {{product} no conoce el ajuste {key}.} other {{product} no conoce los ajustes {keys}.}}",
+    });
+    try {
+      const inSpanish = (value: unknown) => withLanguage({ language: "es", installDefault: null }, () => validateConfig(value));
+
+      expect(inSpanish({ colections: [] })).toEqual({ ok: false, errors: ["La configuración: Galley no conoce el ajuste «colections»."] });
+      expect(inSpanish({ colections: [], tempaltes: [], urlz: {} })).toEqual({ ok: false, errors: ["La configuración: Galley no conoce los ajustes «colections», «tempaltes» y «urlz»."] });
+    } finally {
+      setCatalogForTests("es", null);
+    }
   });
 
   it("serialises with $schema first and a trailing newline", () => {

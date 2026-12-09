@@ -195,6 +195,19 @@ describe("hosting the editor on Google Cloud", () => {
     ]);
   });
 
+  it("joins what a missing role stops as Japanese joins verb phrases, with a comma before または", async () => {
+    const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !permission.startsWith("compute.firewalls.")) } });
+
+    setCatalogForTests("ja", { g3yh4rlp: "キーは{doing}ことができません。サービス アカウントにロール「{role}」が必要です。", klbhyahs: "エディターへのポートを開く", b1p2qhbi: "ポートを再び閉じる" });
+    try {
+      const account = await withLanguage({ language: "ja", installDefault: null }, () => hosting.connect("gcp"));
+
+      expect(account.gaps.map((gap) => gap.what)).toEqual(["キーはエディターへのポートを開く、またはポートを再び閉じることができません。サービス アカウントにロール「Compute Security Admin」が必要です。"]);
+    } finally {
+      setCatalogForTests("ja", null);
+    }
+  });
+
   it("says exactly which role a missing permission needs, and where to add it", async () => {
     const { hosting } = await rig({ gcp: { granted: GRANTED_ALL.filter((permission) => !permission.startsWith("compute.firewalls.")) } });
     const account = await hosting.connect("gcp");

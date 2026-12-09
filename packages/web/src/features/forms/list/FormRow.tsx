@@ -1,11 +1,12 @@
-import { Fragment } from "react";
 import { useIntl } from "react-intl";
 import { Link } from "react-router-dom";
 import type { FormListItem } from "@galley/core/api";
+import { formatListToParts } from "@galley/core/lists";
 import { Badge, Icon, Menu, type MenuItem } from "@/ui";
 import { isLayout } from "../logic/fieldTypes";
 import { providerName } from "../logic/providers";
 import { Mark, providerMark } from "../file/Mark";
+import { inEnglish } from "@/lib/format";
 import { useNameOf } from "@/lib/names";
 
 export interface FormRowProps {
@@ -22,24 +23,22 @@ function UsedOn({ siteId, pages }: { siteId: string; pages: FormListItem["pages"
   const intl = useIntl();
   const name = useNameOf();
   if (pages.length === 0) return <span className="g-faint">{/* i18n: Forms list: in a form's Pages column when no page shows it. */ intl.formatMessage({ id: "a8x7aeyl", defaultMessage: "Not used on any page yet" })}</span>;
-  const links = pages.slice(0, 3).map((page, index) => (
-    <Fragment key={page.path}>
-      {index > 0 ? ", " : ""}
-      <Link className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
-        {name(page)}
-      </Link>
-    </Fragment>
+  const links = pages.slice(0, 3).map((page) => (
+    <Link key={page.path} className="g-link" to={`/sites/${siteId}/edit?path=${encodeURIComponent(page.path)}`}>
+      {name(page)}
+    </Link>
   ));
+  const list = inEnglish() ? links.flatMap((link, index) => (index > 0 ? [", ", link] : [link])) : intl.formatList(links, { style: "narrow" });
   return (
     <span>
       {pages.length > 3
-        ? /* i18n: Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links, separated by commas; {more} is how many other pages show it. */ intl.formatMessage(
+        ? /* i18n: Forms list: a form's Pages column. {pages} is the names of the first three pages that show it, as links in a list; {more} is how many other pages show it. */ intl.formatMessage(
             { id: "dlsyz6mh", defaultMessage: "Used on {pages} and {more, plural, one {# more} other {# more}}" },
-            { pages: links, more: pages.length - 3 },
+            { pages: list, more: pages.length - 3 },
           )
-        : /* i18n: Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links, separated by commas. */ intl.formatMessage(
+        : /* i18n: Forms list: a form's Pages column. {pages} is the names of the pages that show it (up to three), as links in a list. */ intl.formatMessage(
             { id: "euyizsli", defaultMessage: "Used on {pages}" },
-            { pages: links },
+            { pages: list },
           )}
     </span>
   );
@@ -51,22 +50,30 @@ export function FormRow({ siteId, item: summary, unread, onDuplicate, onDelete }
   const form = summary.definition;
   const formId = summary.id;
   const to = `/sites/${siteId}/forms/${encodeURIComponent(formId)}`;
+  const unreadText = unread
+    ? /* i18n: Forms list: after “Inbox” in a form's Where submissions go column, how many of its submissions are unread. Short; English has no noun. */ intl.formatMessage(
+        { id: "axc799mv", defaultMessage: "{count, plural, other {# unread}}" },
+        { count: unread },
+      )
+    : null;
   const inbox =
     unread === undefined ? null : (
       <Link key="inbox" className="g-link" to={`/sites/${siteId}/inbox?form=${encodeURIComponent(formId)}`}>
         {providerName("galley")}
-        {unread > 0 ? (
+        {unreadText ? (
           <strong>
             {" · "}
-            {/* i18n: Forms list: after “Inbox” in a form's Where submissions go column, how many of its submissions are unread. Short; English has no noun. */ intl.formatMessage(
-              { id: "axc799mv", defaultMessage: "{count, plural, other {# unread}}" },
-              { count: unread },
-            )}
+            {unreadText}
           </strong>
         ) : null}
       </Link>
     );
-  const providers = form ? form.destinations.map((destination) => (destination.provider === "galley" && inbox ? inbox : providerName(destination.provider))) : [];
+  const providers = (form?.destinations ?? []).map((destination) => {
+    const name = providerName(destination.provider);
+    return destination.provider === "galley" && inbox ? { text: unreadText ? `${name} · ${unreadText}` : name, node: inbox } : { text: name, node: name };
+  });
+  let nextProvider = 0;
+  const providerList = formatListToParts(intl.locale, providers.map((provider) => provider.text)).map((part) => (part.type === "element" ? providers[nextProvider++]!.node : part.value));
   const fieldCount = form ? form.fields.filter((field) => !isLayout(field)).length : 0;
   const items: MenuItem[] = [
     { id: "duplicate", label: /* i18n: Forms list: a form's menu item that makes a copy of it. Short. */ intl.formatMessage({ id: "max3u2kc", defaultMessage: "Duplicate" }), icon: "copy", onSelect: () => onDuplicate(summary) },
@@ -95,7 +102,7 @@ export function FormRow({ siteId, item: summary, unread, onDuplicate, onDelete }
                   <Mark key={index} text={providerMark(destination.provider)} size="sm" />
                 ))}
               </span>
-              <span>{intl.formatList(providers, { type: "conjunction" })}</span>
+              <span>{providerList}</span>
             </>
           ) : (
             <span className="g-error-text">{/* i18n: Forms list: in a form's Where submissions go column when it has no destination. */ intl.formatMessage({ id: "hw8p3owk", defaultMessage: "Goes nowhere yet" })}</span>

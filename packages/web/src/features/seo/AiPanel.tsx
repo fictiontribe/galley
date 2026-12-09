@@ -11,7 +11,7 @@ import { useSite } from "@/lib/stores/site";
 import { usePreviewStatus } from "@/lib/stores/preview";
 import { notify } from "@/lib/stores/toasts";
 import { Button, Icon, SegmentedControl, Select, Skeleton } from "@/ui";
-import { agentLede, audienceChoice, AUDIENCE_OF, crawlerChangeWords, GOOGLE, rebaseChoices, type CrawlerAudience } from "./logic";
+import { agentLede, agentViewWords, audienceChoice, AUDIENCE_OF, crawlerChangeWords, GOOGLE, rebaseChoices, type CrawlerAudience } from "./logic";
 import { useMay, useMayBuild } from "@/lib/may";
 
 /** Where the crawler choices would be, for someone whose role doesn't include changing robots.txt (part of the site's code). */
@@ -357,17 +357,13 @@ export function AgentPanel({ siteId, report }: { siteId: string; report: AgentRe
       </div>
       {view ? (
         <div className="seo-agent__view">
-          <p className="seo-panel__small">
-            {view.kind === "markdown"
-              ? /* i18n: Search & AI, over what an AI agent receives for a page. {from} is the address it was read from. */ intl.formatMessage({ id: "feluzv7j", defaultMessage: "The page’s own markdown version: {from}." }, { from: view.from })
-              : view.kind === "text"
-                ? /* i18n: Search & AI, over what an AI agent receives for a page that has no markdown version. {from} is the address it was read from. */ intl.formatMessage({ id: "j49mierk", defaultMessage: "No markdown version, so this is the page’s text as sent, before any script runs — {from}." }, { from: view.from })
-                : /* i18n: Search & AI, over what an AI agent receives for a page. {from} is where it was read (a file or an address). */ intl.formatMessage({ id: "lv1czh24", defaultMessage: "Read from {from}." }, { from: view.from })}
-          </p>
-          <pre className="seo-agent__text" tabIndex={0} aria-label={/* i18n: Screen reader label of the text an AI agent receives for a page (Search & AI). */ intl.formatMessage({ id: "js39t0mj", defaultMessage: "What an agent receives" })}>
-            {view.text || /* i18n: Search & AI, in place of what an AI agent receives for a page, when it is empty. */ intl.formatMessage({ id: "lq12av83", defaultMessage: "(nothing)" })}
-            {view.truncated ? "\n…" : ""}
-          </pre>
+          <p className="seo-panel__small">{agentViewWords(view)}</p>
+          {view.kind === "missing" ? null : (
+            <pre className="seo-agent__text" tabIndex={0} aria-label={/* i18n: Screen reader label of the text an AI agent receives for a page (Search & AI). */ intl.formatMessage({ id: "js39t0mj", defaultMessage: "What an agent receives" })}>
+              {view.text || /* i18n: Search & AI, in place of what an AI agent receives for a page, when it is empty. */ intl.formatMessage({ id: "lq12av83", defaultMessage: "(nothing)" })}
+              {view.truncated ? "\n…" : ""}
+            </pre>
+          )}
         </div>
       ) : null}
     </section>

@@ -55,13 +55,13 @@ describe("planning against the real starter", () => {
     expect(plan.pages?.collection).toBe("pages");
     expect(plan.pages?.content).toEqual({ kind: "body" });
     expect(Object.fromEntries(plan.posts!.fields.map((m) => [m.field, m.from]))).toMatchObject({
-      title: "the title",
-      date: "the publication date",
-      author: "the author",
-      tags: "the tags",
-      image: "the featured image",
-      imageAlt: "the featured image's alt text",
-      draft: "whether it was published",
+      title: "from the title",
+      date: "from the publication date",
+      author: "from the author",
+      tags: "from the tags",
+      image: "from the featured image",
+      imageAlt: "from the featured image's alt text",
+      draft: "from whether it was published",
     });
     // No SEO title field on the starter: kept out, and said so.
     expect(plan.posts!.unmapped).toContain("SEO titles (the page title is used instead)");
@@ -297,5 +297,33 @@ describe("lists in the import's words", () => {
     expect(listOf(["Ana", "Sam", "Tomás"], "and", "last")).toBe("Ana, Sam and Tomás");
     expect(withLanguage({ language: "en-XA", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog or News or Journal");
     expect(withLanguage({ language: "fr", installDefault: null }, () => listOf(["Blog", "News", "Journal"], "or", "every"))).toBe("Blog, News ou Journal");
+    expect(withLanguage({ language: "zh-Hans", installDefault: null }, () => listOf(["Blog", "News"], "or", "every"))).toBe("Blog 或 News");
+  });
+});
+
+describe("names in a list", () => {
+  it("quotes field and block names in the planner's language", () => {
+    const shop = c("articles", [f("title", "string", true), f("date", "datetime"), f("price", "number", true), f("sku", "string", true)]);
+    const pages = c("pages", [f("title", "string", true)], { url: "/{slug}/" });
+    const site = { ...wp, items: wp.items.map((item) => (item.id === 302 ? { ...item, content: "<p>Latest:</p>\n<!-- wp:latest-posts /-->\n<!-- wp:archives /-->" } : item)) };
+    const said = () => {
+      const plan = planImport(site, model([shop, pages]));
+
+      return { skipped: plan.skipped.find((item) => item.sourceId === 101)!.reason, note: plan.items.find((item) => item.sourceId === 302)!.notes.find((note) => note.code === "dynamic-blocks")!.text };
+    };
+
+    expect(said()).toEqual({
+      skipped: "Every article in Articles needs “Price” and “Sku”, and WordPress has nothing to fill them with. Give a value for every import (--default price=…) or add it by hand afterwards.",
+      note: "WordPress generated 2 blocks here when the page was shown (“latest-posts” and “archives”); they have no content of their own, so their places are marked in the page.",
+    });
+    setCatalogForTests("ru", { u5yz2i00: "«{text}»" });
+    try {
+      const russian = withLanguage({ language: "ru", installDefault: null }, said);
+
+      expect(russian.skipped).toContain("needs «Price» и «Sku»,");
+      expect(russian.note).toContain("(«latest-posts» и «archives»)");
+    } finally {
+      setCatalogForTests("ru", null);
+    }
   });
 });

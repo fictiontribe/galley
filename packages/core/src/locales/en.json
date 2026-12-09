@@ -242,7 +242,7 @@
   },
   "a9h018wk": {
     "message": "No layout in src/ writes its own '<'html>, '<'head> and '<'body>, so where the scripts go isn’t clear",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: no file in the site writes a whole page. <html>, <head>, <body> and src/ stay as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -255,8 +255,8 @@
     ]
   },
   "aa6luohd": {
-    "message": "{place, select, list {this list is not a list yet.} other {“{field}” is not a list yet.}}",
-    "description": "An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item is not a list yet.} other {“{field}” is not a list yet.}}",
+    "description": "An edit was refused: it changes an item of a list that isn't there yet. {field} is the list's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -460,17 +460,17 @@
     ]
   },
   "ahhbhkgc": {
-    "message": "{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.",
-    "description": "Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megapixels} is a number of megapixels (millions of pixels).",
+    "message": "{service, select, compatible {S3-compatible storage takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} unknown {The storage service takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.} other {{name} takes pictures up to {megapixels, plural, one {# megapixel} other {# megapixels}}.}}",
+    "description": "Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megapixels} is a number of megapixels (millions of pixels).",
     "files": [
       "src/media-storage/store.ts"
     ]
   },
   "ahp8eo8d": {
     "message": "{problem} It was skipped.",
-    "description": "A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads (a sentence in English, naming it).",
+    "description": "A note in Site settings, under how the site was read. {problem} says what is wrong with an adapter the site loads, a sentence naming it.",
     "files": [
-      "src/content/detect/detect.ts"
+      "src/adapter/load.ts"
     ]
   },
   "ahxtln96": {
@@ -855,14 +855,14 @@
   },
   "b06xsful": {
     "message": "The site has no astro.config file to turn the kit’s build step on in",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): the site has no astro.config file. astro.config is a file name, kept as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
   },
   "b0kdg9oa": {
-    "message": "{setting}: {count, plural, =1 {“{keys}” is not a setting {product} knows.} other {“{keys}” are not settings {product} knows.}}",
-    "description": "A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {keys} are the names it doesn't know, as written in the file and joined by ”, “. {product} is the editor's name.",
+    "message": "{setting}: {count, plural, =1 {{key} is not a setting {product} knows.} other {{keys} are not settings {product} knows.}}",
+    "description": "A problem in the site settings file. {setting} is where it is, such as collections[0], or “The config” for the whole file. {key} is the one name it doesn't know (=1); {keys} the names it doesn't know (other), already a list, each in quotation marks. {product} is the editor's name.",
     "files": [
       "src/content/config/schema.ts"
     ]
@@ -898,6 +898,13 @@
     "description": "A step, after “The key can't”: lower case, in the infinitive.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "b1um5kn0": {
+    "message": "Item",
+    "description": "The label of one item in a data file's list, in the form and in change summaries (“Added an item.”).",
+    "files": [
+      "src/adapters/words.ts"
     ]
   },
   "b23ncvn2": {
@@ -1522,7 +1529,7 @@
   },
   "bsi4ezwq": {
     "message": "Alt text says “image of”",
-    "description": "Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words.",
+    "description": "Search & AI, Site checks: the title of a finding in the group about images (check image-alt-redundant). What is wrong, in a few words. “image of” is the English the check looks for in the site's alt text, so keep it in English.",
     "files": [
       "src/seo/catalog.ts"
     ]
@@ -1541,15 +1548,15 @@
     ]
   },
   "bswfkajt": {
-    "message": "{text} on the {ground} is now {ratio}:1, which is hard to read.",
+    "message": "{text} on the {ground} is now {ratio, number, ::.0}:1, which is hard to read.",
     "description": "Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9.",
     "files": [
       "src/sitebrand/check.ts"
     ]
   },
   "bszk5zxt": {
-    "message": "The brand file can't be read (it couldn't be read).",
-    "description": "Brand, when the site's brand file can't be read.",
+    "message": "It doesn't fit the brand format.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when nothing more is known.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -1929,7 +1936,7 @@
   },
   "c9u41phb": {
     "message": "{file} doesn’t have exactly one `export default defineConfig('{'`",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config exports its settings more than once, or in a way it can't find. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config exports its settings more than once, or in a way it can't find. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -1991,7 +1998,7 @@
   },
   "cbq8ehov": {
     "message": "{article, select, an {an {thing}} other {a {thing}}}",
-    "description": "Part of a change summary on Proof (\"Added an FAQ section.\"): something new, by the site's own name for its kind. {thing} is that name, lower-cased; {article} is a code for English only (an or a, by the name's first sound).",
+    "description": "Part of a change summary on Proof (\"Added a link.\"): something new, by the site's own name for its kind (one item of a list, or a type of section whose name already says section). {thing} is that name, lower-cased; {article} is a code for English only (an or a, by the name's first sound).",
     "files": [
       "src/content/diff/summary.ts"
     ]
@@ -2324,7 +2331,7 @@
   },
   "cmhqjcsd": {
     "message": "src/galley/ already holds files that aren't the kit’s ({files}), so they are left as they are",
-    "description": "Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left copying the site kit's files: the folder they go in already has other files. {files} is up to three of their paths, separated by commas, with … when there are more. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -2336,8 +2343,8 @@
     ]
   },
   "cobjuz33": {
-    "message": "{place, select, list {this list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}",
-    "description": "An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place \"list\": the path named no field); {count} how many items it has.",
+    "message": "{place, select, list {The list has {count, plural, one {# item} other {# items}}, so that move is not possible.} other {“{field}” has {count, plural, one {# item} other {# items}}, so that move is not possible.}}",
+    "description": "An edit was refused: it moves a list item from or to a place the list doesn't have. {field} is the list's label (place \"list\": the path named no field, so the list is the file's own or an item of it); {count} how many items it has.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -2394,7 +2401,7 @@
   },
   "crcaqsxp": {
     "message": "{file} spreads its settings in from elsewhere, so where the kit’s build step goes isn’t clear",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config takes its settings from elsewhere. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config takes its settings from elsewhere. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -2922,7 +2929,7 @@
   },
   "ddakolzy": {
     "message": "{kind, select, image {the image {name}} video {the video {name}} pdf {the PDF {name}} other {the file {name}}}",
-    "description": "A media file in a change summary on Proof (\"Added the image hero.png\"). {name} is the file's name; {kind} is a code: image, video, pdf, or other (any other file).",
+    "description": "A media file in a change summary on Proof (\"Added the image hero.png\"). {name} is the file's name; {kind} is a code: image, video, pdf, or other (any other file). Translate it together with m1syxy8r, which puts this phrase right after its verb: keep every branch starting the same way, so whatever joins the two (an elision such as « d’ ») fits them all.",
     "files": [
       "src/site/enrich.ts"
     ]
@@ -3068,7 +3075,7 @@
   },
   "djd9xxej": {
     "message": "{file} doesn’t have exactly one '<'head> written in it",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <head> of its own, or more than one. {file} is the layout's path; <head> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <head> of its own, or more than one. {file} is the layout's path; <head> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -3113,6 +3120,13 @@
     "description": "In the media storage setup for Cloudflare Images, beside the public address: what that address is for, and that anyone with a file's address can open it.",
     "files": [
       "src/media-storage/images-info.ts"
+    ]
+  },
+  "dlg8ey9o": {
+    "message": "Contact",
+    "description": "The name of the first form “Set it up for me” (Forms and Scripts) writes into the site, said in the language everyone on the install shares (its default): a form for people to get in touch. Short, like a page's name.",
+    "files": [
+      "src/site-kit/setup.ts"
     ]
   },
   "dm7w61sm": {
@@ -3413,8 +3427,8 @@
     ]
   },
   "dw99bygc": {
-    "message": "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent hover} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}",
-    "description": "Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.",
+    "message": "{role, select, background {Background} surface {Surface} surfaceMuted {Muted surface} text {Text} textMuted {Muted text} accent {Accent} accentText {Text on the accent} accentStrong {Accent, pressed} border {Border} inverseBackground {Dark ground} inverseText {Text on the dark ground} positive {Positive} negative {Negative} notice {Notice} other {Colour}}",
+    "description": "Brand, a colour role's name starting a sentence, such as “{role} on the background would be 2.1:1, which is hard to read.” “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -4235,7 +4249,7 @@
   },
   "euxquzgj": {
     "message": "{file} doesn’t have exactly one '<'body> written in it",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <body> of its own, or more than one. {file} is the layout's path; <body> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout has no <body> of its own, or more than one. {file} is the layout's path; <body> is HTML, kept as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -4288,7 +4302,8 @@
     ]
   },
   "ext873sj": {
-    "message": "{name} refused ({code}).",
+    "message": "{service, select, compatible {S3-compatible storage refused ({code}).} unknown {The storage service refused ({code}).} other {{name} refused ({code}).}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {code} is the service's own error code, such as AccessDenied.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -4407,8 +4422,8 @@
     ]
   },
   "f3fv1dne": {
-    "message": "Prices for Ashburn, Virginia; other regions cost a little more. The 2 GB price is worked out from Fly.io's rates ($2.19 for 256 MB, $6.00 for each further GB).",
-    "description": "Part of the note under the hosted editor's cost on Fly.io, with 2 GB of memory. Ashburn, Virginia is where a Fly.io region is; Fly.io prints no 2 GB price, so it is worked out.",
+    "message": "Prices for Ashburn, Virginia; other regions cost a little more. The 2 GB price is worked out from Fly.io's rates ({small, number, ::currency/USD} for 256 MB, {gigabyte, number, ::currency/USD} for each further GB).",
+    "description": "Part of the note under the hosted editor's cost on Fly.io, with 2 GB of memory. Ashburn, Virginia is where a Fly.io region is; Fly.io prints no 2 GB price, so it is worked out. {small} is a month's price for 256 MB; {gigabyte} a month's price for each GB more.",
     "files": [
       "src/hosting/fly.ts"
     ]
@@ -4849,7 +4864,7 @@
   },
   "fpxqotma": {
     "message": "{file}'s collections couldn’t be read to the end",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config's list of collections doesn't end where it should. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config's list of collections doesn't end where it should. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -5196,9 +5211,16 @@
       "src/deploy/http.ts"
     ]
   },
+  "g22ugfx0": {
+    "message": "{adapter} is not a usable adapter: “detect” should be a function that returns a match or null.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's detect step isn't code it can run. {adapter} names it (its file or package, or “The adapter”). “detect” is code: keep it as written.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "g23na428": {
     "message": "{file} builds its collections with code, so where the forms collection goes isn’t clear",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config makes its collections with code. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -5379,7 +5401,8 @@
     ]
   },
   "g9455sen": {
-    "message": "{name} is busy or had a problem on its side. Try again in a minute.",
+    "message": "{service, select, compatible {S3-compatible storage is busy or had a problem on its side. Try again in a minute.} unknown {The storage service is busy or had a problem on its side. Try again in a minute.} other {{name} is busy or had a problem on its side. Try again in a minute.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -5452,6 +5475,13 @@
       "../server/src/import.ts"
     ]
   },
+  "gcak2l6k": {
+    "message": "{adapter} is not a usable adapter: its id should be lowercase letters, digits and dashes, starting with a letter (like \"eleventy\"), not {given}.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's id has the wrong form. {adapter} names it (its file or package, or “The adapter”); {given} is the id it has, as code (“\"Bad Id\"”, “undefined”).",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "gcct3a0w": {
     "message": "give the app a public address",
     "description": "A step, after “Fly.io couldn't”: lower case, in the infinitive.",
@@ -5461,7 +5491,7 @@
   },
   "gcfoz9jr": {
     "message": "{count, plural, =1 {on {a}} =2 {on {a} and {b}} other {on {a}, {b} and {c}}}",
-    "description": "Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an address such as /about/, or “the home page”; {count} is how many are named (1 to 3).",
+    "description": "Brand, where on the site something was seen, at the end of a sentence. {a}, {b} and {c} are pages: an address such as /about/, or “the home page”; {count} is how many are named (1 to 3). It is said only as {where} in gsky7tul (“Body text in … is 3.1:1 {where}.”), so translate the two together.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -5732,8 +5762,8 @@
     ]
   },
   "gnyq797z": {
-    "message": "{place, select, list {{innerPlace, select, list {this list holds a single value, so it has no this list inside it.} other {this list holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, so it has no this list inside it.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
-    "description": "An edit was refused: it changes something inside a field that holds one value, not fields or a list. {field} is that field's label, {child} the label of what the edit names inside it; with place or innerPlace \"list\", the path named no field there.",
+    "message": "{place, select, list {{innerPlace, select, list {That item holds a single value, not a list.} other {That item holds a single value, so it has no “{child}” inside it.}}} other {{innerPlace, select, list {“{field}” holds a single value, not a list.} other {“{field}” holds a single value, so it has no “{child}” inside it.}}}}",
+    "description": "An edit was refused: it changes something inside a field that holds one value, not fields or a list. {field} is that field's label, {child} the label of what the edit names inside it. place \"list\": the path named no field there, only an item of a list file by its position; innerPlace \"list\": the edit names an item inside it by its position, as if it were a list.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -5859,7 +5889,7 @@
     ]
   },
   "gsky7tul": {
-    "message": "{what, select, body {Body text in {text} on {ground} is {ratio}:1 {where}.} links {Links in {text} on {ground} are {ratio}:1 {where}.} button {Button text in {text} on {ground} is {ratio}:1 {where}.} headings {Headings in {text} on {ground} are {ratio}:1 {where}.} other {Text in {text} on {ground} is {ratio}:1 {where}.}}",
+    "message": "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1 {where}.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1 {where}.}}",
     "description": "Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1; {where} says on which pages, such as “on /about/ and /contact/”.",
     "files": [
       "src/sitebrand/proposal.ts"
@@ -6544,7 +6574,7 @@
   },
   "htle929f": {
     "message": "Add a forms folder and a first form, “{name}”",
-    "description": "A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site (Contact), kept as written.",
+    "description": "A step of “Set it up for me” (Forms and Scripts), in its list: adding a folder for forms with a first form in it. {name} is that form's name as written into the site, in the language everyone on the install shares (“Contact” in English), kept as written.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -6595,8 +6625,8 @@
     ]
   },
   "hwxthdzs": {
-    "message": "The brand file can't be read (the file: {reason}).",
-    "description": "Brand, when the site's brand file doesn't fit the format at all. {reason} is what is wrong: technical, in English.",
+    "message": "It doesn't fit the brand format: {reason}.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when the file as a whole doesn't fit the format. {reason} is what is wrong: technical, in English.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -6931,6 +6961,13 @@
       "../server/src/accounts-routes.ts"
     ]
   },
+  "id77ap7i": {
+    "message": "Pages",
+    "description": "The name of a collection of a site's pages, in the sidebar and in Site settings (a Next.js or SvelteKit site's route files written in Markdown).",
+    "files": [
+      "src/adapters/words.ts"
+    ]
+  },
   "idd1zpw8": {
     "message": "This browser is signed in as someone else than when the link was started. Start it again from your account.",
     "files": [
@@ -7080,8 +7117,8 @@
     ]
   },
   "ihsiydi8": {
-    "message": "{name} couldn't be used: {reason}",
-    "description": "{name} is the storage service, such as Amazon S3. {reason} is the technical reason, in English.",
+    "message": "{service, select, compatible {S3-compatible storage couldn't be used: {reason}} unknown {The storage service couldn't be used: {reason}} other {{name} couldn't be used: {reason}}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is the technical reason, in English.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -7341,7 +7378,7 @@
   },
   "itfqyvlw": {
     "message": "{count, plural, other {# files write their own '<'html>, '<'head> and '<'body> ({files}), so which one every page uses isn’t clear}}",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: several files write a whole page. {count} is how many (2 or more); {files} up to three of their paths, separated by commas, with … when there are more. <html>, <head> and <body> stay as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: several files write a whole page. {count} is how many (2 or more); {files} up to three of their paths, separated by commas, with … when there are more. <html>, <head> and <body> stay as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -7459,7 +7496,7 @@
   },
   "iyezerhd": {
     "message": "{file} doesn’t export its settings as `export default defineConfig('{ … }')`, so where the kit’s build step goes isn’t clear",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config isn't written the usual way. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config isn't written the usual way. {file} is its path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -7774,6 +7811,13 @@
       "src/install/people.ts"
     ]
   },
+  "jb70nx29": {
+    "message": "{adapter} is not a usable adapter: “apiVersion” should be a whole number, like 1.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter's apiVersion isn't a whole number. {adapter} names it (its file or package, or “The adapter”). “apiVersion” is code: keep it as written.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "jbc774vr": {
     "message": "The template “{label}” is missing its file ({file}).",
     "files": [
@@ -7834,8 +7878,8 @@
     ]
   },
   "jeobfmz6": {
-    "message": "The files are still in {store}; remove them there once the pages are published.",
-    "description": "In the summary of a move of media back to the repository. {store} is the store's name, such as Cloudflare R2.",
+    "message": "{service, select, compatible {The files are still in S3-compatible storage; remove them there once the pages are published.} unknown {The files are still in the storage service; remove them there once the pages are published.} other {The files are still in {name}; remove them there once the pages are published.}}",
+    "description": "In the summary of a move of media back to the repository. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -7848,8 +7892,8 @@
     ]
   },
   "jevjzr5f": {
-    "message": "{step, select, files {add the site kit’s files} forms {add a forms folder and a first form} scripts {add the scripts setup} collection {connect forms to the site’s content} layout {add the scripts to the page layout} other {publish a version AI assistants can read}}{withCode, select, no {} other { ({file}: {code})}} — set-up left it because {reason}",
-    "description": "The request “Set it up for me” (Forms and Scripts) offers to put in the person's chat box, as their own message to the assistant, when it left some steps: one step it left. step is which: copying the site kit's files, a forms folder with a first form, the scripts setup, connecting forms to the site's content, the scripts in the page layout, or the version of the site AI assistants can read. withCode is no when there are no lines of code to add; {file} is the file they go in and {code} the lines, both kept as written. {reason} is why set-up left the step, said after “because” (“The site has no content config (src/content.config.ts) to add the forms collection to”).",
+    "message": "{step, select, files {add the site kit’s files} forms {add a forms folder and a first form} scripts {add the scripts setup} collection {connect forms to the site’s content} layout {add the scripts to the page layout} other {publish a version AI assistants can read}}{withCode, select, no {} other { ({file}: {code})}} — set-up left it: {reason}",
+    "description": "The request “Set it up for me” (Forms and Scripts) offers to put in the person's chat box, as their own message to the assistant, when it left some steps: one step it left. step is which: copying the site kit's files, a forms folder with a first form, the scripts setup, connecting forms to the site's content, the scripts in the page layout, or the version of the site AI assistants can read. withCode is no when there are no lines of code to add; {file} is the file they go in and {code} the lines, both kept as written. {reason} is why set-up left the step, a sentence without its full stop, said after a colon (“The site has no content config (src/content.config.ts) to add the forms collection to”).",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -7921,8 +7965,8 @@
     ]
   },
   "jh3hw4tu": {
-    "message": "{role, select, title {the title} seoTitle {the SEO title} description {the SEO description, else the excerpt, else the opening paragraph} seoDescription {the SEO description} excerpt {the excerpt} date {the publication date} updated {the date it was last changed} author {the author} tags {the tags} categories {the categories} image {the featured image} imageAlt {the featured image's alt text} draft {whether it was published} canonical {the canonical address set in the SEO plugin} noindex {the SEO plugin's “hide from search engines” setting} other {the slug}}",
-    "description": "The WordPress import's plan, after “from”: the WordPress detail a field of this site gets its value from. A noun phrase. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is WordPress's short summary; “hide from search engines” is the SEO plugin's setting.",
+    "message": "{role, select, title {from the title} seoTitle {from the SEO title} description {from the SEO description, else the excerpt, else the opening paragraph} seoDescription {from the SEO description} excerpt {from the excerpt} date {from the publication date} updated {from the date it was last changed} author {from the author} tags {from the tags} categories {from the categories} image {from the featured image} imageAlt {from the featured image's alt text} draft {from whether it was published} canonical {from the canonical address set in the SEO plugin} noindex {from the SEO plugin's “hide from search engines” setting} other {from the slug}}",
+    "description": "The WordPress import's plan, beside a field of this site: the WordPress detail it gets its value from, as a phrase starting with “from”. {role} picks which. The SEO title and SEO description are the ones an SEO plugin keeps; the excerpt is WordPress's short summary; “hide from search engines” is the SEO plugin's setting.",
     "files": [
       "../import-wordpress/src/fields.ts"
     ]
@@ -8158,8 +8202,8 @@
     ]
   },
   "juvy18xj": {
-    "message": "{name} couldn't be listed just now, so this shows what was there last time. {reason}",
-    "description": "{name} is the storage service, such as Amazon S3. {reason} is why, a sentence of its own.",
+    "message": "{service, select, compatible {S3-compatible storage couldn't be listed just now, so this shows what was there last time. {reason}} unknown {The storage service couldn't be listed just now, so this shows what was there last time. {reason}} other {{name} couldn't be listed just now, so this shows what was there last time. {reason}}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3. {reason} is why, a sentence of its own.",
     "files": [
       "src/media-storage/service.ts"
     ]
@@ -8386,6 +8430,13 @@
     "description": "{role} is a Google Cloud role's name as its console shows it, such as “Compute Network Admin”.",
     "files": [
       "src/hosting/gcp-api.ts"
+    ]
+  },
+  "k5zx7f0s": {
+    "message": "{first} and {second}",
+    "description": "In the suggested publish note: joins two parts, each with its own verb (\"Update About and add 1 image\"). {first} and {second} are the parts (\"Update About\", \"add 1 image\").",
+    "files": [
+      "src/ai/describe.ts"
     ]
   },
   "k6ayzpgp": {
@@ -8692,8 +8743,8 @@
     ]
   },
   "kha4nrp9": {
-    "message": "“{found}” — the brand guide says “{instead}”.",
-    "description": "Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the guide asks for.",
+    "message": "“{found}” — the voice guide says “{instead}”.",
+    "description": "Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the voice guide asks for. “Voice guide” is the Brand screen's name for it.",
     "files": [
       "src/sitebrand/check.ts"
     ]
@@ -9193,8 +9244,8 @@
     ]
   },
   "l74xpex1": {
-    "message": "{name} takes files up to {megabytes} MB.",
-    "description": "Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {megabytes} is the largest file it takes, in megabytes.",
+    "message": "{service, select, compatible {S3-compatible storage takes files up to {megabytes, number} MB.} unknown {The storage service takes files up to {megabytes, number} MB.} other {{name} takes files up to {megabytes, number} MB.}}",
+    "description": "Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {megabytes} is the largest file it takes, in megabytes.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -9346,7 +9397,8 @@
     ]
   },
   "ldbul4og": {
-    "message": "{name}'s addresses can't be changed here.",
+    "message": "{service, select, compatible {Addresses in S3-compatible storage can't be changed here.} unknown {The storage service's addresses can't be changed here.} other {{name}'s addresses can't be changed here.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -9474,8 +9526,8 @@
     ]
   },
   "lhma8p5d": {
-    "message": "{count, plural, =1 {{files} still points at {store}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {store}: a move doesn't change the site's code, so change them by hand.}}",
-    "description": "In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them; {store} is the store's name.",
+    "message": "{service, select, compatible {{count, plural, =1 {{files} still points at S3-compatible storage: a move doesn't change the site's code, so change it by hand.} other {{files} still point at S3-compatible storage: a move doesn't change the site's code, so change them by hand.}}} unknown {{count, plural, =1 {{files} still points at the storage service: a move doesn't change the site's code, so change it by hand.} other {{files} still point at the storage service: a move doesn't change the site's code, so change them by hand.}}} other {{count, plural, =1 {{files} still points at {name}: a move doesn't change the site's code, so change it by hand.} other {{files} still point at {name}: a move doesn't change the site's code, so change them by hand.}}}}",
+    "description": "In the summary of a move of media back to the repository: files of the site's code that still use the store's addresses. {count} is how many; {files} lists them. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -9570,7 +9622,7 @@
   },
   "lk8jylun": {
     "message": "{file} uses the name “{name}” for something other than Astro’s {name}",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config uses one of Astro's names (defineCollection, glob) for something else. {file} is the config's path; {name} that name, as written in code. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -9766,7 +9818,7 @@
   },
   "lugr9qkg": {
     "message": "{file} doesn’t have exactly one `export const collections = '{'`",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config declares its collections more than once, or in a way it can't find. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config declares its collections more than once, or in a way it can't find. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -9828,8 +9880,8 @@
     ]
   },
   "lxl0cbof": {
-    "message": "{place, select, list {this list cannot be set here.} other {“{field}” cannot be set here.}}",
-    "description": "An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item cannot be set here.} other {“{field}” cannot be set here.}}",
+    "description": "An edit was refused: what it names sits inside a field that holds one value. {field} is the field's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -9975,7 +10027,7 @@
   },
   "m1syxy8r": {
     "message": "{form, select, start {{status, select, added {Added {thing}} deleted {Removed {thing}} other {Replaced {thing}}}} other {{status, select, added {added {thing}} deleted {removed {thing}} other {replaced {thing}}}}}",
-    "description": "A change summary on Proof for a media file: added, removed or replaced. {thing} is the file (\"the image hero.png\"); {status} is a code (modified: replaced). {form} is a code: start, a line of its own; other, after a name and a colon in the Publish dialog, lower case in English.",
+    "description": "A change summary on Proof for a media file: added, removed or replaced. {thing} is the file (\"the image hero.png\"); {status} is a code (modified: replaced). {form} is a code: start, a line of its own; other, after a name and a colon in the Publish dialog, lower case in English. Translate it together with ddakolzy, which says {thing}: {thing} comes right after the verb, so whatever joins them (an elision such as « d’ ») must fit every branch of ddakolzy.",
     "files": [
       "src/site/enrich.ts"
     ]
@@ -9988,7 +10040,7 @@
   },
   "m205gijs": {
     "message": "{file} keeps its settings on one line, so where the kit’s build step goes isn’t clear",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config writes all its settings on one line. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config writes all its settings on one line. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -10324,7 +10376,7 @@
   },
   "mecb52ta": {
     "message": "{file}'s integrations couldn’t be read to the end",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations doesn't end where it should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations doesn't end where it should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -10557,6 +10609,13 @@
     "description": "An answer to “In front of the editor”, with its note. Caddy is a program.",
     "files": [
       "src/hosting/own-server.ts"
+    ]
+  },
+  "mmn9tgiq": {
+    "message": "{ratio, number, ::.0}:1",
+    "description": "Brand, one contrast ratio in a list of them, such as “4.6:1”. {ratio} is its first number, with one decimal.",
+    "files": [
+      "src/sitebrand/service.ts"
     ]
   },
   "mn3fwo2v": {
@@ -10854,7 +10913,7 @@
   },
   "n0jsmmxx": {
     "message": "{file} spreads collections in from elsewhere, so where the forms collection goes isn’t clear",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config takes collections from other files. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config takes collections from other files. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -11284,7 +11343,8 @@
     ]
   },
   "nijg85hy": {
-    "message": "{name} had a problem on its side. Try again in a minute.",
+    "message": "{service, select, compatible {S3-compatible storage had a problem on its side. Try again in a minute.} unknown {The storage service had a problem on its side. Try again in a minute.} other {{name} had a problem on its side. Try again in a minute.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -11394,8 +11454,8 @@
     ]
   },
   "nmw0lijw": {
-    "message": "the content, as one “{blockType}” section",
-    "description": "The WordPress import's plan, after “from”: the WordPress content becomes one section. A noun phrase. {blockType} is the section type's id, such as “rich-text”.",
+    "message": "from the content, as one “{blockType}” section",
+    "description": "The WordPress import's plan, beside the entry's sections: the WordPress content becomes one section. A phrase starting with “from”. {blockType} is the section type's id, such as “rich-text”.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]
@@ -11415,7 +11475,7 @@
   },
   "nnjk3h5g": {
     "message": "The site has no content config (src/content.config.ts) to add the forms collection to",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the site has no content config file. src/content.config.ts is a path, kept as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -11544,7 +11604,7 @@
   },
   "ns6aag39": {
     "message": "{file} already exists and isn’t a scripts setup",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json). No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts setup: its file is already there with something else in it. {file} is its path (src/data/scripts.json). No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -11615,6 +11675,13 @@
     "description": "Search & AI, beside an AI crawler (GPTBot): what blocking it does, as OpenAI documents it.",
     "files": [
       "src/seo/robots.ts"
+    ]
+  },
+  "nw2hq630": {
+    "message": "Items",
+    "description": "The label of the one field of a data file that holds a list, above its items in the form.",
+    "files": [
+      "src/adapters/words.ts"
     ]
   },
   "nw6p21gd": {
@@ -11722,6 +11789,13 @@
     "message": "This copy has versions that aren't on the code host yet, and the code host has newer ones, so they can't be combined automatically. Ask a developer to combine them.",
     "files": [
       "src/workspace/publish.ts"
+    ]
+  },
+  "o13fayc1": {
+    "message": "{adapter} is not a usable adapter: it needs a display name, like \"Eleventy\".",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter has no name to show. {adapter} names it (its file or package, or “The adapter”).",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "o1ajhtf7": {
@@ -11849,6 +11923,13 @@
     "message": "That image is no longer available. Generate it again.",
     "files": [
       "../server/src/routes.ts"
+    ]
+  },
+  "o5jp0mdo": {
+    "message": "{adapter} is not a usable adapter: it should be an object with an id, a name and a detect function (export it as the module's default export).",
+    "description": "A note in Site settings, or a check's result for an adapter's author: what the site's adapter module exports isn't an adapter. {adapter} names it (its file or package, or “The adapter”).",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "o5l6olof": {
@@ -12248,8 +12329,8 @@
     ]
   },
   "ongx9z3e": {
-    "message": "The brand file can't be read ({path}: {reason}).",
-    "description": "Brand, when the site's brand file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English.",
+    "message": "It doesn't fit the brand format at {path}: {reason}.",
+    "description": "Brand screen, under the title “The brand file can't be read.”: why, when the file doesn't fit the format. {path} is where in the file, {reason} what is wrong: both technical, in English.",
     "files": [
       "src/sitebrand/files.ts"
     ]
@@ -12512,8 +12593,8 @@
     ]
   },
   "p166v6ly": {
-    "message": "A different file is already in {store} as “{name}”, so this one stays in the repository.",
-    "description": "Why one file didn't move to a media store. {store} is the store's name, such as Cloudflare R2; {name} is the name already taken there.",
+    "message": "{service, select, compatible {A different file is already in S3-compatible storage as “{key}”, so this one stays in the repository.} unknown {A different file is already in the storage service as “{key}”, so this one stays in the repository.} other {A different file is already in {name} as “{key}”, so this one stays in the repository.}}",
+    "description": "Why one file didn't move to a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare R2. {key} is the file name already taken there.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -12805,6 +12886,13 @@
     "description": "A line of the preview's log: the site's preview server keeps running as a background process. {pid} is the number of that process.",
     "files": [
       "src/workspace/preview/controller.ts"
+    ]
+  },
+  "pe4h4cqr": {
+    "message": "{adapter} was written for adapter API version {version}, and this version of {product} speaks version {current}. It was used anyway; if something it should find is missing, update the adapter.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: an adapter was made for another version of the app's adapter interface, and was used anyway. {adapter} names it (its file or package, or “The adapter”); {version} is the version it was written for, {current} the one this app speaks; {product} is the app's name.",
+    "files": [
+      "src/adapter/load.ts"
     ]
   },
   "pe7o4azj": {
@@ -13212,8 +13300,8 @@
     ]
   },
   "pu7sh39r": {
-    "message": "{copied, plural, one {# file} other {# files}} copied to {where, select, repository {the repository} other {{store}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # page template} other { and # page templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
-    "description": "The first sentence of the summary of a media move. {where} is repository (the site's own files) or store, and then {store} is the store's name, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are numbers of files, pages and page templates; a part whose number is 0 is left out.",
+    "message": "{copied, plural, one {# file} other {# files}} copied to {service, select, repository {the repository} compatible {S3-compatible storage} unknown {the storage service} other {{name}}}{skipped, plural, =0 {} other { (# already there)}}, {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { and # template} other { and # templates}} updated{removed, plural, =0 {} other {, # removed from the repository}}.",
+    "description": "The first sentence of the summary of a media move. {service} says where the files went: repository (the site's own files), compatible (a store that speaks the S3 API), unknown (a service this version doesn't know), or else the store {name} names, such as Cloudflare R2. {copied}, {skipped}, {pages}, {templates} and {removed} are numbers of files, pages and templates (ready-made entries a new page or post starts from); a part whose number is 0 is left out.",
     "files": [
       "src/media-storage/move.ts"
     ]
@@ -13657,13 +13745,6 @@
       "src/site-kit/fields.ts"
     ]
   },
-  "qfiac94v": {
-    "message": "nothing: no page lives at this address",
-    "description": "Search & AI, where what an AI agent reads came from, inside “Read from {from}.”, when no page lives at the address asked about.",
-    "files": [
-      "src/seo/external.ts"
-    ]
-  },
   "qfik6rc1": {
     "message": "On before a choice",
     "description": "Proof names where a problem is in the scripts setup with the Scripts screen's words, joined by ›: the kinds of cookies allowed before a visitor chooses. Short.",
@@ -13844,6 +13925,13 @@
     "description": "Search & AI, under an AI crawler's name (CCBot): what it does, as Common Crawl documents it.",
     "files": [
       "src/seo/robots.ts"
+    ]
+  },
+  "qn1e9xxg": {
+    "message": "{article, select, an {an {type} section} other {a {type} section}}",
+    "description": "Part of a change summary on Proof (\"Added an FAQ section.\"): a new section of a page. {type} is the site's own name for the section's type, lower-cased; {article} is a code for English only (an or a, by the type's first sound).",
+    "files": [
+      "src/content/diff/summary.ts"
     ]
   },
   "qneikqqr": {
@@ -14068,8 +14156,8 @@
     ]
   },
   "qxorqhs7": {
-    "message": "the excerpt, else the opening paragraph",
-    "description": "The WordPress import's plan, after “from”: where a description field gets its value when the SEO description has a field of its own. A noun phrase; the excerpt is WordPress's short summary.",
+    "message": "from the excerpt, else the opening paragraph",
+    "description": "The WordPress import's plan, beside a description field of this site: where it gets its value when the SEO description has a field of its own. A phrase starting with “from”; the excerpt is WordPress's short summary.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]
@@ -14172,8 +14260,8 @@
     ]
   },
   "r1zkqqtb": {
-    "message": "the content, converted to Markdown",
-    "description": "The WordPress import's plan, after “from”: the entry's main text comes from the WordPress content. A noun phrase.",
+    "message": "from the content, converted to Markdown",
+    "description": "The WordPress import's plan, beside the entry's main text: it comes from the WordPress content. A phrase starting with “from”.",
     "files": [
       "../import-wordpress/src/plan.ts"
     ]
@@ -14453,8 +14541,8 @@
     ]
   },
   "rhahnd3i": {
-    "message": "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from $10 a month).",
-    "description": "{zone} is a domain, such as example.com.",
+    "message": "Use names one level below {zone}, like cms.{zone} — or order an Advanced Certificate for these names on Cloudflare (from {price, number, ::currency/USD precision-integer} a month).",
+    "description": "{zone} is a domain, such as example.com; {price} is the least Cloudflare's Advanced Certificate costs a month, in whole dollars.",
     "files": [
       "src/hosting/cloudflare.ts"
     ]
@@ -14670,7 +14758,7 @@
   },
   "rprq4535": {
     "message": "{first} and {second}",
-    "description": "In the suggested publish note: joins two names (\"Home page and About\") or two parts (\"Update About and add 1 image\"). {first} and {second} are the two.",
+    "description": "In the suggested publish note: two page names (\"Home page and About\"). {first} and {second} are the names, as the site titles them.",
     "files": [
       "src/ai/describe.ts"
     ]
@@ -14682,8 +14770,8 @@
     ]
   },
   "rqm40lo7": {
-    "message": "{place, select, list {this list does not exist.} other {“{field}” does not exist.}}",
-    "description": "An edit was refused: the field it changes isn't there. {field} is the field's label; with place \"list\", the path named no field.",
+    "message": "{place, select, list {That item does not exist.} other {“{field}” does not exist.}}",
+    "description": "An edit was refused: the field it changes isn't there. {field} is the field's label; place \"list\": the path named no field, only an item of a list file by its position.",
     "files": [
       "src/content/edit/expected.ts"
     ]
@@ -14833,7 +14921,7 @@
     ]
   },
   "rwem81es": {
-    "message": "{what, select, body {Body text in {text} on {ground} is {ratio}:1.} links {Links in {text} on {ground} are {ratio}:1.} button {Button text in {text} on {ground} is {ratio}:1.} headings {Headings in {text} on {ground} are {ratio}:1.} other {Text in {text} on {ground} is {ratio}:1.}}",
+    "message": "{what, select, body {Body text in {text} on {ground} is {ratio, number, ::.0}:1.} links {Links in {text} on {ground} are {ratio, number, ::.0}:1.} button {Button text in {text} on {ground} is {ratio, number, ::.0}:1.} headings {Headings in {text} on {ground} are {ratio, number, ::.0}:1.} other {Text in {text} on {ground} is {ratio, number, ::.0}:1.}}",
     "description": "Brand, a finding that text is hard to read. {text} and {ground} are colours: a name, a value such as #6B7280, or a role such as “the muted text colour”; {ratio} is a contrast ratio such as 3.1.",
     "files": [
       "src/sitebrand/proposal.ts"
@@ -15053,7 +15141,7 @@
   },
   "s58n4ppg": {
     "message": "The description started with “image of”.",
-    "description": "Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image).",
+    "description": "Search & AI, why the assistant's alt text for an image wasn't used. “image of” is a phrase alt text shouldn't start with (screen readers already say it is an image); it is the English the check looks for in the assistant's alt text, so keep it in English.",
     "files": [
       "src/seo/write.ts"
     ]
@@ -15995,7 +16083,7 @@
     ]
   },
   "tcqaj1qq": {
-    "message": "{pages, plural, =0 {Too long to read in full ({size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}",
+    "message": "{pages, plural, =0 {Too long to read in full ({size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.} other {Too long to read in full (# pages, {size, number} MB); only its colours and fonts were taken. Export the pages that matter as a smaller PDF and add that.}}",
     "description": "Brand, under a PDF someone added that is too long to read whole. {pages} is its number of pages (0 when unknown); {size} its size in megabytes.",
     "files": [
       "src/sitebrand/service.ts"
@@ -16315,8 +16403,8 @@
     ]
   },
   "tuvwu77t": {
-    "message": "{name} takes pictures up to {side, number} pixels on a side.",
-    "description": "Why a picture goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {side} is a number of pixels.",
+    "message": "{service, select, compatible {S3-compatible storage takes pictures up to {side, number} pixels on a side.} unknown {The storage service takes pictures up to {side, number} pixels on a side.} other {{name} takes pictures up to {side, number} pixels on a side.}}",
+    "description": "Why a picture goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {side} is a number of pixels.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -16394,7 +16482,8 @@
     ]
   },
   "txdw7jhg": {
-    "message": "{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.",
+    "message": "{service, select, compatible {S3-compatible storage doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} unknown {The storage service doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.} other {{name} doesn't know that Access Key ID. Copy it again from where the key was made, or make a new key.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -16411,13 +16500,6 @@
     "description": "{siteBase} is the WordPress site's address. “Tools › Export” and “All content” are WordPress's own labels.",
     "files": [
       "../import-wordpress/src/source/rest.ts"
-    ]
-  },
-  "tz3cntfs": {
-    "message": "{service, select, compatible {S3-compatible storage} other {the storage service}}",
-    "description": "The name of the service a site's media bucket is on, inside sentences such as “{name} doesn't know that Access Key ID.”: compatible is any store that speaks the S3 API; other is a service this version doesn't know.",
-    "files": [
-      "src/media-storage/bucket-store.ts"
     ]
   },
   "tzb06w0u": {
@@ -16541,6 +16623,13 @@
       "src/deploy/http.ts"
     ]
   },
+  "u5yz2i00": {
+    "message": "“{text}”",
+    "description": "A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”), a block's name or a setting's key. Use your language's quotation marks.",
+    "files": [
+      "src/messages/quoted.ts"
+    ]
+  },
   "u66q9233": {
     "message": "There's no collection called “{name}” that can take new pages. Which collection should pages go into?",
     "description": "A question in the WordPress import's plan. {name} is the collection id someone asked for (a collection is a kind of content on this site).",
@@ -16577,7 +16666,7 @@
   },
   "u8ai09jf": {
     "message": "{file} doesn’t export its collections as `export const collections = '{ … }'`",
-    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config isn't written the usual way. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left connecting forms to the site's content: the content config isn't written the usual way. {file} is the config's path; the code in backticks stays as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -16758,8 +16847,8 @@
     ]
   },
   "ufqtreyu": {
-    "message": "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent hover} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}",
-    "description": "Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent hover” is the accent's colour when the pointer is over it.",
+    "message": "{role, select, background {background} surface {surface} surfaceMuted {muted surface} text {text} textMuted {muted text} accent {accent} accentText {text on the accent} accentStrong {accent, pressed} border {border} inverseBackground {dark ground} inverseText {text on the dark ground} positive {positive} negative {negative} notice {notice} other {colour}}",
+    "description": "Brand, a colour role's name inside a sentence, in lower case, such as “for {role}” or “on the {role}”. “Ground” is a background a block of the page sits on; “accent, pressed” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -17027,6 +17116,13 @@
       "src/ai/runtime.ts"
     ]
   },
+  "uublukf7": {
+    "message": "{adapter} is not a usable adapter: “{hook}” should be a function, or left out.",
+    "description": "A note in Site settings, or a check's result for an adapter's author: one of an adapter's optional steps isn't code it can run. {adapter} names it (its file or package, or “The adapter”); {hook} is the step's name in code, such as routes.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "uuc8gdyk": {
     "message": "{form, select, start {{status, select, added {Added the {singular} “{title}”.} other {Deleted the {singular} “{title}”.}}} other {{status, select, added {added the {singular} “{title}”.} other {deleted the {singular} “{title}”.}}}}",
     "description": "A change summary on Proof: a page or entry added or deleted. {singular} is what the site calls one of its kind (“blog post”), {title} its title. {status} is a code. {form} is a code: start, a sentence of its own; other, after a name and a colon in the Publish dialog (“Night watch: added the blog post “Night watch”.”), lower case in English.",
@@ -17090,8 +17186,8 @@
     ]
   },
   "uvzui3ni": {
-    "message": "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add {phrase} first, then choose {label}.}}",
-    "description": "Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the image service's name, such as OpenAI.",
+    "message": "{key, select, openai {Add an OpenAI API key first, then choose {label}.} google {Add a Google AI API key first, then choose {label}.} unnamed {Add an API key first, then choose {label}.} other {Add the key “{field}” first, then choose {label}.}}",
+    "description": "Said when an image service is chosen in Settings before its key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the image service's name, such as OpenAI.",
     "files": [
       "src/ai/settings.ts"
     ]
@@ -17160,7 +17256,7 @@
     ]
   },
   "v0tviei4": {
-    "message": "{text} on the {ground} would be {ratio}:1, which is hard to read.",
+    "message": "{text} on the {ground} would be {ratio, number, ::.0}:1, which is hard to read.",
     "description": "Brand, a warning before applying the brand. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 2.9.",
     "files": [
       "src/sitebrand/apply.ts"
@@ -17201,8 +17297,8 @@
     ]
   },
   "v2ev5tz4": {
-    "message": "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the accent hover colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour colour}}",
-    "description": "Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on.",
+    "message": "{role, select, background {the background colour} surface {the surface colour} surfaceMuted {the muted surface colour} text {the text colour} textMuted {the muted text colour} accent {the accent colour} accentText {the text on the accent colour} accentStrong {the pressed accent colour} border {the border colour} inverseBackground {the dark ground colour} inverseText {the text on the dark ground colour} positive {the positive colour} negative {the negative colour} notice {the notice colour} other {the colour}}",
+    "description": "Brand, a brand colour named by its role inside a sentence about contrast, such as “Body text in the muted text colour on the background colour is 3.1:1.” “Ground” is a background a block of the page sits on; “the pressed accent colour” is the accent's colour while a button is pressed.",
     "files": [
       "src/sitebrand/proposal.ts"
     ]
@@ -17636,7 +17732,7 @@
   },
   "vskuv15n": {
     "message": "The site already has a collection called “forms” in {path}, which isn’t one of the kit’s",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding a forms folder: the site already has a collection named forms. {path} is that collection's folder. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/setup.ts"
     ]
@@ -18396,8 +18492,8 @@
     ]
   },
   "ww776owh": {
-    "message": "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} unnamed {Add an API key in Settings to make videos with {label}.} other {Add {phrase} in Settings to make videos with {label}.}}",
-    "description": "Said when someone makes a video before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the video service's name, such as OpenRouter. Settings is the app's settings screen.",
+    "message": "{key, select, openai {Add an OpenAI API key in Settings to make videos with {label}.} google {Add a Google AI API key in Settings to make videos with {label}.} unnamed {Add an API key in Settings to make videos with {label}.} other {Add the key “{field}” in Settings to make videos with {label}.}}",
+    "description": "Said when someone makes a video before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the video service's name, such as OpenRouter. Settings is the app's settings screen.",
     "files": [
       "src/ai/videos/service.ts"
     ]
@@ -18657,13 +18753,6 @@
       "src/redirects/cloudflare.ts"
     ]
   },
-  "x6d9jatn": {
-    "message": "the page's text with scripts off, from {source}",
-    "description": "Search & AI, where what an AI agent reads came from, inside “No markdown version, so this is the page’s text as sent, before any script runs — {from}.” {source} names what was read, such as “the running preview (your unpublished changes included)”.",
-    "files": [
-      "src/seo/external.ts"
-    ]
-  },
   "x6lr4maz": {
     "message": "{label} shouldn't contain spaces. Paste it again.",
     "files": [
@@ -18821,8 +18910,8 @@
     ]
   },
   "xdfvtkdd": {
-    "message": "That brand file can't be used: the file: {reason}.",
-    "description": "Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong.",
+    "message": "That brand file can't be used: {reason}.",
+    "description": "Brand, importing another site's brand that doesn't fit at all. {reason} is a technical description in English of what is wrong with the file as a whole.",
     "files": [
       "src/sitebrand/export.ts"
     ]
@@ -18876,15 +18965,15 @@
     ]
   },
   "xfzprto3": {
-    "message": "Fly.io needs a card on the account; it covers $5 of use a month on its free plan. The disk grows by itself up to 10 GB, at $0.15 a month for each further GB.",
-    "description": "Part of the note under the hosted editor's cost on Fly.io: its free plan and how its disk grows.",
+    "message": "Fly.io needs a card on the account; it covers {free, number, ::currency/USD precision-integer} of use a month on its free plan. The disk grows by itself up to 10 GB, at {disk, number, ::currency/USD} a month for each further GB.",
+    "description": "Part of the note under the hosted editor's cost on Fly.io: its free plan and how its disk grows. {free} is the use a month the free plan covers, in whole dollars; {disk} a month's price for each GB more.",
     "files": [
       "src/hosting/fly.ts"
     ]
   },
   "xg5jrk21": {
-    "message": "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add {phrase} in Settings to generate images with {label}.}}",
-    "description": "Said when someone generates an image before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {phrase} is then its name as the plugin writes it, with “a” or “an” before it. {label} is the image service's name, such as OpenAI. Settings is the app's settings screen.",
+    "message": "{key, select, openai {Add an OpenAI API key in Settings to generate images with {label}.} google {Add a Google AI API key in Settings to generate images with {label}.} unnamed {Add an API key in Settings to generate images with {label}.} other {Add the key “{field}” in Settings to generate images with {label}.}}",
+    "description": "Said when someone generates an image before the service's key is added. {key} picks the key: openai and google are the app's own; unnamed is a plugin's key without a name; other is a plugin's, and {field} is then the key's name as the plugin's settings write it, quoted. {label} is the image service's name, such as OpenAI. Settings is the app's settings screen.",
     "files": [
       "src/ai/images/service.ts"
     ]
@@ -19005,7 +19094,7 @@
   },
   "xjvo6r6x": {
     "message": "{file} already has a collection called “forms” that isn’t the site kit’s",
-    "description": "Why “Set it up for me” (Forms and Scripts) left a step: the site's content config already has a collection named forms that isn't the site kit's. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left a step: the site's content config already has a collection named forms that isn't the site kit's. {file} is the config's path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -19109,6 +19198,13 @@
     "message": "That command uses shell features (like &&, | or $VARIABLES), which can't be run directly. Put it in a package.json script and use that instead, for example “npm run dev”.",
     "files": [
       "src/workspace/command.ts"
+    ]
+  },
+  "xpibf5wr": {
+    "message": "page",
+    "description": "One of the site's pages, used inside sentences such as “Added the page “About”.” and “New page”. Lower case in English.",
+    "files": [
+      "src/adapters/words.ts"
     ]
   },
   "xq5l989x": {
@@ -19362,8 +19458,8 @@
     ]
   },
   "y2qybpw1": {
-    "message": "{name} takes only pictures ({types}).",
-    "description": "Why a file goes elsewhere than a media store. {name} is the store's name, such as Cloudflare Images; {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.",
+    "message": "{service, select, compatible {S3-compatible storage takes only pictures ({types}).} unknown {The storage service takes only pictures ({types}).} other {{name} takes only pictures ({types}).}}",
+    "description": "Why a file goes elsewhere than a media store. {service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the store's product name, such as Cloudflare Images. {types} lists the kinds of picture it takes, such as “PNG, JPG or WebP”.",
     "files": [
       "src/media-storage/store.ts"
     ]
@@ -19482,6 +19578,13 @@
       "src/redirects/review.ts"
     ]
   },
+  "y89fhhbk": {
+    "message": "The adapter",
+    "description": "Names an adapter (a piece of code that teaches the app a kind of site) in a sentence about a problem with it, when nothing else names it: “The adapter is not a usable adapter: …”.",
+    "files": [
+      "src/adapter/load.ts"
+    ]
+  },
   "y8w05df2": {
     "message": "OpenAI didn't accept the API key in Settings. Add a fresh key and try again.",
     "description": "Said when the image service OpenAI can't make an image (in the image panel). Settings is the app's settings screen.",
@@ -19491,7 +19594,7 @@
   },
   "y93tmstu": {
     "message": "{file}'s integrations couldn’t be found as written",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations isn't where it seemed. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's list of integrations isn't where it seemed. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -19584,7 +19687,7 @@
   },
   "ydhob1ta": {
     "message": "{file} already uses the name “{name}” for something else",
-    "description": "Why “Set it up for me” (Forms and Scripts) left a step: a name it would add to a file of the site's code is already used there. {file} is the file's path; {name} the name, as written in code (forms, formSchema, Scripts, galley). No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left a step: a name it would add to a file of the site's code is already used there. {file} is the file's path; {name} the name, as written in code (forms, formSchema, Scripts, galley). No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -19833,7 +19936,7 @@
   },
   "yq6sbafo": {
     "message": "{file} builds its integrations with code, so where the kit’s build step goes isn’t clear",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config makes its list of integrations with code. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config makes its list of integrations with code. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -19865,7 +19968,8 @@
     ]
   },
   "ysn7du0w": {
-    "message": "This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.",
+    "message": "{service, select, compatible {This computer's clock is too far off, so S3-compatible storage refuses its requests. Set the clock to update automatically and try again.} unknown {This computer's clock is too far off, so the storage service refuses its requests. Set the clock to update automatically and try again.} other {This computer's clock is too far off, so {name} refuses its requests. Set the clock to update automatically and try again.}}",
+    "description": "{service} is compatible for any store that speaks the S3 API, unknown for a service this version doesn't know; otherwise {name} is the storage service's product name, such as Amazon S3.",
     "files": [
       "src/media-storage/bucket-store.ts"
     ]
@@ -19944,7 +20048,7 @@
   },
   "yvf4eku6": {
     "message": "{file}'s settings couldn’t be read to the end",
-    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's settings don't end where they should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” left turning on the version of the site AI assistants can read (the site kit's build step): astro.config's settings don't end where they should. {file} is its path. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -20468,7 +20572,7 @@
   },
   "zl3llo84": {
     "message": "{file}'s frontmatter has no closing ---",
-    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout's frontmatter (the code block between --- lines at its top) isn't closed. {file} is the layout's path; --- stays as written. No full stop at the end: it is shown as a sentence, and said after “because” in the request for the assistant.",
+    "description": "Why “Set it up for me” (Forms and Scripts) left adding the scripts to the page layout: the layout's frontmatter (the code block between --- lines at its top) isn't closed. {file} is the layout's path; --- stays as written. No full stop at the end: it is shown as a sentence, and said after a colon in the request for the assistant.",
     "files": [
       "src/site-kit/wiring.ts"
     ]
@@ -20644,8 +20748,8 @@
     ]
   },
   "zu9z9soo": {
-    "message": "{place, select, list {this list is not a list.} other {“{field}” is not a list.}}",
-    "description": "An edit to a list was refused because the field isn't a list. {field} is the field's label (place \"list\": the path named no field).",
+    "message": "{place, select, list {That item is not a list.} other {“{field}” is not a list.}}",
+    "description": "An edit to a list was refused because the field isn't a list. {field} is the field's label (place \"list\": the path named no field, only an item of a list file by its position).",
     "files": [
       "src/content/edit/expected.ts"
     ]

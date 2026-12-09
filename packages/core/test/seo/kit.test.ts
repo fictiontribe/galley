@@ -165,9 +165,7 @@ describe("the kit's agent-readable output", () => {
     const { site } = await openSite(makeFixture(kitFiles(), distFiles(cleanRendered(), {}, { kit: true })));
     const view = await agentView(site, "/about/");
 
-    expect(view).toMatchObject({ kind: "markdown" });
-    expect(view.from).toMatch(/^\/about\.md, from the last build/);
-    expect(view.text).toMatch(/^---\ntitle: "About the bakery"/);
+    expect(view).toMatchObject({ kind: "markdown", from: expect.stringMatching(/^\/about\.md, from the last build/), text: expect.stringMatching(/^---\ntitle: "About the bakery"/) });
   });
 });
 

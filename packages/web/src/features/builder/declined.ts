@@ -55,7 +55,7 @@ function failedAfter(action: ListActionDone): string {
           {
             id: "eax2c70x",
             defaultMessage:
-              "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+              "{kind, select, section {It stopped drawing after adding a section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
           },
           nounValues(action.noun),
         );
@@ -69,7 +69,7 @@ function failedAfter(action: ListActionDone): string {
             {
               id: "or13vinp",
               defaultMessage:
-                "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+                "{kind, select, section {It stopped drawing after adding an {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding an {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
             },
             { ...nounValues(action.noun), added: action.added },
           )
@@ -80,7 +80,7 @@ function failedAfter(action: ListActionDone): string {
             {
               id: "u9ybcf25",
               defaultMessage:
-                "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the section away again, or fill it in using the form. Your other changes are safe.}}",
+                "{kind, select, section {It stopped drawing after adding a {added} section. Undo takes the section away again, or fill it in using the form. Your other changes are safe.} other {It stopped drawing after adding a {added} {one}. Undo takes the {one} away again, or fill it in using the form. Your other changes are safe.}}",
             },
             { ...nounValues(action.noun), added: action.added },
           );

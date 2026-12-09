@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useIntl, type IntlShape } from "react-intl";
 import { useMatch, useNavigate } from "react-router-dom";
+import { formatList } from "@galley/core/lists";
 import type { FileChange } from "@galley/core/types";
 import { message } from "@/lib/intl";
 import { useNameOf } from "@/lib/names";
@@ -59,14 +60,14 @@ const NO_FILES: FileChange[] = [];
 
 /** "Home page, About page, and 2 more" for confirmations, as a list in the app's language. */
 function describeFiles(names: string[], intl: IntlShape): string {
-  if (names.length <= 3) return intl.formatList(names);
+  if (names.length <= 3) return formatList(intl.locale, names);
   const more = intl.formatMessage(
     /* i18n: Last item of a list of page names that was cut short, as in “Home page, About page, and
        2 more”. */
     { id: "mwtmpte1", defaultMessage: "{count, plural, one {# more} other {# more}}" },
     { count: names.length - 2 },
   );
-  return intl.formatList([...names.slice(0, 2), more]);
+  return formatList(intl.locale, [...names.slice(0, 2), more]);
 }
 
 /**

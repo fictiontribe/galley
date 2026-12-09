@@ -73,7 +73,7 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const bg = now(ground.token) ?? ground.value;
           const ratio = contrastRatio(fg, bg);
 
-          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: /* i18n: Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9. */ speak(say({ id: "bswfkajt", defaultMessage: "{text} on the {ground} is now {ratio}:1, which is hard to read." }, { text: roleStart(text.role), ground: rolePhrase(ground.role), ratio: ratio.toFixed(1) })), path: file.path });
+          if (ratio < 4.5 && pair.ratio >= 4.5) items.push({ kind: "contrast", text: /* i18n: Brand check of the changes waiting in Proof: colours that became hard to read. {text} is a colour role starting the sentence, such as “Muted text”; {ground} a colour role, such as “background”; {ratio} a contrast ratio such as 3.9. */ speak(say({ id: "bswfkajt", defaultMessage: "{text} on the {ground} is now {ratio, number, ::.0}:1, which is hard to read." }, { text: roleStart(text.role), ground: rolePhrase(ground.role), ratio: Number(ratio.toFixed(1)) })), path: file.path });
         }
       }
     }
@@ -83,7 +83,7 @@ export function checkChanges(brand: SiteBrandFile, files: ChangedFile[], options
           const pattern = new RegExp(`(^|[^\\p{L}])(${word.not.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=$|[^\\p{L}])`, "iu");
           const found = pattern.exec(text);
 
-          if (found) items.push({ kind: "words", text: /* i18n: Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the guide asks for. */ speak(say({ id: "kha4nrp9", defaultMessage: "“{found}” — the brand guide says “{instead}”." }, { found: found[2]!, instead: word.say })), path: file.path, line, value: found[2]! });
+          if (found) items.push({ kind: "words", text: /* i18n: Brand check of the changes waiting in Proof: a word the brand's voice guide says to avoid. {found} is the word as written; {instead} the word the voice guide asks for. “Voice guide” is the Brand screen's name for it. */ speak(say({ id: "kha4nrp9", defaultMessage: "“{found}” — the voice guide says “{instead}”." }, { found: found[2]!, instead: word.say })), path: file.path, line, value: found[2]! });
         }
       }
     }

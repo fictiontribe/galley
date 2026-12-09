@@ -40,6 +40,9 @@ describe("managed AI credits formatting", () => {
     expect(formatPriceStringAsCredits("$0.03–$0.08 per second")).toBe("12–32 credits per second");
     expect(formatPriceStringAsCredits("$0.03-$0.08 per second")).toBe("12–32 credits per second");
     expect(formatPriceStringAsCredits("$0.50 per clip")).toBe("200 credits per clip");
+    expect(formatPriceStringAsCredits("$0.50 (per clip 720p)")).toBe("200 credits per clip (720p)");
+    expect(formatPriceStringAsCredits("$0.10 per video second")).toBe("40 credits per second");
+    expect(formatPriceStringAsCredits("$0.03/s at 720p")).toBe("12 credits/s at 720p");
     expect(formatPriceStringAsCredits("$0.5 (generate)")).toBe("200 credits (generate)");
     expect(formatPriceStringAsCredits("Free")).toBe("Free");
   });
