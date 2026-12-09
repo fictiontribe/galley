@@ -5,8 +5,8 @@
  * names who charges. Nothing is guessed: no published price, no number.
  */
 import type { ImageProviderInfo, VideoProviderInfo } from "@galley/core/types";
-import { formatCredits, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
-import { money } from "@/lib/format";
+import { creditRange, formatPriceStringAsCredits, usdToCredits } from "@/lib/credits";
+import { commaList, money } from "@/lib/format";
 import { currentIntl } from "@/lib/intl";
 
 export type VideoModel = VideoProviderInfo["models"][number];
@@ -41,18 +41,10 @@ function dollars(value: number): string {
 
 function range(low: number, high: number): string {
   if (Math.abs(high - low) < 0.005) return dollars(low);
-  return `${dollars(low)}–${dollars(high)}`;
-}
-
-function creditRange(lowUsd: number, highUsd: number, creditMillicents: number): string {
-  const low = usdToCredits(lowUsd, creditMillicents);
-  const high = usdToCredits(highUsd, creditMillicents);
-
-  if (low === high) return formatCredits(low);
   return currentIntl().formatMessage(
-    // i18n: Part of the cost line in the video generator: a range of Galley AI credits, such as “2–5 credits”. {low} is the lower number; {high} the higher, which the word agrees with (English says credits for every range).
-    { id: "lzwmn6vl", defaultMessage: "{low, number}–{high, plural, one {# credits} other {# credits}}" },
-    { low, high },
+    // i18n: Part of the cost line in the video generator: a range of prices, such as “$0.03–$0.08”. {low} and {high} are prices in US dollars. Write the range as your language does (Japanese uses 〜).
+    { id: "u0ivgf4x", defaultMessage: "{low}–{high}" },
+    { low: dollars(low), high: dollars(high) },
   );
 }
 
@@ -155,7 +147,7 @@ export function choices<T>(list: readonly T[] | undefined): T[] {
 export function modelFacts(model: VideoModel): string {
   const intl = currentIntl();
   const parts: string[] = [];
-  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: model.durations.join(", ") }));
+  if (model.durations?.length) parts.push(/* i18n: Part of the line under the video model menu: the lengths the model makes. {lengths} is a comma list of numbers of seconds (“4, 6, 8”). Short. */ intl.formatMessage({ id: "pm4tbw5j", defaultMessage: "{lengths} s" }, { lengths: commaList(model.durations.map((seconds) => intl.formatNumber(seconds))) }));
   if (model.resolutions?.length) parts.push(model.resolutions.join(" / "));
   if (model.supportsFirstFrame) parts.push(/* i18n: Part of the line under the video model menu: the model can begin the video on a chosen picture. Short. */ intl.formatMessage({ id: "k3zsxnop", defaultMessage: "can start from a picture" }));
   if (model.audio) parts.push(/* i18n: Part of the line under the video model menu: the model adds sound. Short. */ intl.formatMessage({ id: "pr0na85m", defaultMessage: "with sound" }));

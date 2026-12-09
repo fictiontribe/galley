@@ -245,9 +245,9 @@ export function SourceStep({ siteId, onReady, initial }: SourceStepProps) {
             <span>
               {upload && upload.fraction < 1
                 ? intl.formatMessage(
-                    // i18n: While an export file uploads. {name} is the file's name; {percent} how much of it is sent; {size} its size (for example “12 MB”).
-                    { id: "e12rf2fq", defaultMessage: "Uploading {name} — {percent, number}% of {size}" },
-                    { name: upload.name, percent: Math.round(upload.fraction * 100), size: bytes(upload.size) },
+                    // i18n: While an export file uploads. {name} is the file's name; {percent} how much of it is sent, with its % sign (“42%”); {size} its size (for example “12 MB”).
+                    { id: "rrjhl60x", defaultMessage: "Uploading {name} — {percent} of {size}" },
+                    { name: upload.name, percent: intl.formatNumber(upload.fraction, { style: "percent" }), size: bytes(upload.size) },
                   )
                 : intl.formatMessage(
                     // i18n: While Bring your WordPress site reads an address or an uploaded file. {address} is the site's address (for example “www.example.com”) or the file's name.

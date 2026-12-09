@@ -7,7 +7,7 @@ const drawn: PageDrawState = { state: "drawn", status: 200, message: null };
 const failed: PageDrawState = { state: "failed", status: 500, message: "ENOENT: no such file or directory, open '/site/public/video/-poster.webp'" };
 const unavailable: PageDrawState = { state: "unavailable", status: 502, message: null };
 const added = { action: { kind: "add" as const, noun: "section" as const, added: "Film" }, at: 2000, path: ["sections"], index: 3 };
-const moved = { action: { kind: "move" as const, name: "Hero" }, at: 2000, path: ["sections"], index: null };
+const moved = { action: { kind: "move" as const, noun: "section" as const, name: "Hero" }, at: 2000, path: ["sections"], index: null };
 
 describe("why a page can't be arranged", () => {
   it("tells the four cases apart", () => {
@@ -51,8 +51,8 @@ describe("why a page can't be arranged", () => {
     });
     expect(declineWords("failed", { after: moved }).body).toBe("It stopped drawing after moving “Hero”. Undo puts the page back as it was. Your other changes are safe.");
     const after = (action: LastListAction["action"]) => declineWords("failed", { after: { ...moved, action } }).body;
-    expect(after({ kind: "duplicate", name: "Hero" })).toBe("It stopped drawing after duplicating “Hero”. Undo puts the page back as it was. Your other changes are safe.");
-    expect(after({ kind: "remove", name: "Hero" })).toBe("It stopped drawing after removing “Hero”. Undo puts the page back as it was. Your other changes are safe.");
+    expect(after({ kind: "duplicate", noun: "section", name: "Hero" })).toBe("It stopped drawing after duplicating “Hero”. Undo puts the page back as it was. Your other changes are safe.");
+    expect(after({ kind: "remove", noun: "section", name: "Hero" })).toBe("It stopped drawing after removing “Hero”. Undo puts the page back as it was. Your other changes are safe.");
     const addedTail = "Undo takes the section away again, or fill it in using the form. Your other changes are safe.";
     expect(after({ kind: "add", noun: "section", added: "Image band" })).toBe(`It stopped drawing after adding an Image band section. ${addedTail}`);
     expect(after({ kind: "add", noun: { one: "question" }, added: "Open" })).toBe(`It stopped drawing after adding an Open question. ${addedTail}`);

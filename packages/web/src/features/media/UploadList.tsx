@@ -19,7 +19,7 @@ export function UploadList({ tasks, onDismiss }: { tasks: UploadTask[]; onDismis
               ? /* i18n: Beside a file being uploaded to media, while the browser reads it. */ intl.formatMessage({ id: "k8ita9u9", defaultMessage: "Reading…" })
               : task.state === "uploading"
                 ? task.progress !== undefined
-                  ? /* i18n: Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, a whole number. */ intl.formatMessage({ id: "uyecxl0y", defaultMessage: "Adding {size}… {percent}%" }, { size: bytes(task.size), percent: String(Math.round(task.progress * 100)) })
+                  ? /* i18n: Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”; {percent} is how much has been sent, with its % sign (“42%”). */ intl.formatMessage({ id: "qick2mcx", defaultMessage: "Adding {size}… {percent}" }, { size: bytes(task.size), percent: intl.formatNumber(task.progress, { style: "percent" }) })
                   : /* i18n: Beside a file being uploaded to media. {size} is its size, such as “2.4 MB”. */ intl.formatMessage({ id: "unw8fdec", defaultMessage: "Adding {size}…" }, { size: bytes(task.size) })
                 : task.state === "done"
                   ? /* i18n: Beside a file once it is uploaded to media. Short. */ intl.formatMessage({ id: "slumwnw2", defaultMessage: "Added" })

@@ -369,27 +369,28 @@ export function exportFileProblem(file: { name: string; size: number }): string 
   return null;
 }
 
-/** A rough cost as a short phrase: "about $0.40–$1.20". */
+/** A rough cost as a short phrase: "about $0.40–$1.20", "up to about $1.20", "under $0.01". */
 export function costRange(estimate: { low: number; high: number } | null): string | null {
   if (!estimate) return null;
   const intl = currentIntl();
-  const price = (value: number) =>
-    value < 0.01
-      ? intl.formatMessage(
-          // i18n: A price too small to show, in the cost of rebuilding pages with the assistant. {amount} is the smallest price shown, in US dollars ($0.01).
-          { id: "cd5mvec9", defaultMessage: "under {amount}" },
-          { amount: money(0.01) },
-        )
-      : money(value);
+
+  if (estimate.high < 0.01) {
+    // i18n: The cost of rebuilding pages with the assistant when it is too small to show. {amount} is the smallest price shown, in US dollars ($0.01).
+    return intl.formatMessage({ id: "cd5mvec9", defaultMessage: "under {amount}" }, { amount: money(0.01) });
+  }
+  if (estimate.low < 0.01) {
+    // i18n: The estimated cost of rebuilding pages with the assistant, when the least it may cost is too small to show. {amount} is the most, a price in US dollars (for example “$1.20”).
+    return intl.formatMessage({ id: "u4kbb32r", defaultMessage: "up to about {amount}" }, { amount: money(estimate.high) });
+  }
   return estimate.low === estimate.high
     ? intl.formatMessage(
-        // i18n: The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”), or “under $0.01”.
+        // i18n: The estimated cost of rebuilding pages with the assistant. {amount} is a price in US dollars (for example “$0.42”).
         { id: "wqd0f56q", defaultMessage: "about {amount}" },
-        { amount: price(estimate.low) },
+        { amount: money(estimate.low) },
       )
     : intl.formatMessage(
-        // i18n: The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”); {low} may be “under $0.01”.
+        // i18n: The estimated cost of rebuilding pages with the assistant, as a range. {low} and {high} are prices in US dollars (for example “$0.40” and “$1.20”).
         { id: "k81y2s64", defaultMessage: "about {low}–{high}" },
-        { low: price(estimate.low), high: price(estimate.high) },
+        { low: money(estimate.low), high: money(estimate.high) },
       );
 }

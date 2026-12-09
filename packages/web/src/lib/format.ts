@@ -215,6 +215,38 @@ export function joinWords(items: string[], conjunction: "and" | "or" = "and"): s
   return `${items.slice(0, -1).join(", ")}, ${conjunction} ${items[items.length - 1]}`;
 }
 
+/** What goes between a sentence and the next: a space, or nothing after a full stop that takes none (Japanese and Chinese "。"). */
+export function spaceAfter(sentence: string): string {
+  return /[。！？]$/.test(sentence) ? "" : " ";
+}
+
+/** Sentences one after another: "Saved. Publish when ready." but "保存しました。公開できます。" */
+export function sentences(parts: readonly string[]): string {
+  return parts.reduce((text, part) => (text ? `${text}${spaceAfter(text)}${part}` : part), "");
+}
+
+/**
+ * A list with no "and", as English always wrote it in code ("a, b, c"), and as another language writes such a list
+ * ("a、b、c"). English keeps its plain commas under every regional form (Intl's en-IN would add "and").
+ */
+export function commaList(items: string[]): string {
+  return inEnglish() ? items.join(", ") : currentIntl().formatList(items, { style: "narrow" });
+}
+
+/**
+ * Items that may hold commas of their own, such as files with their reasons: English parts them with semicolons
+ * ("a.png (too large, over 25 MB); b.png (not found)"), another language as it writes a list ("a.png（…）、b.png（…）").
+ */
+export function joinClauses(items: string[]): string {
+  return inEnglish() ? items.join("; ") : currentIntl().formatList(items, { style: "narrow" });
+}
+
+/** A name or what someone typed, in quotation marks: “email” («email» in Russian, 「email」 in Japanese). */
+export function quoted(text: string): string {
+  // i18n: A name or a piece of text quoted inside a sentence or a list, such as a field's name (“email”) or what someone typed. Use your language's quotation marks.
+  return currentIntl().formatMessage({ id: "yva59wop", defaultMessage: "“{text}”" }, { text });
+}
+
 /** US dollars for usage: "$0.42", "$12.30", "<$0.01" ("12,30 $" in Russian). */
 export function money(value: number | null): string {
   if (value === null) return "—";
@@ -224,6 +256,13 @@ export function money(value: number | null): string {
   }
   if (value > 0 && value < 0.01) return "<$0.01";
   return `$${value.toFixed(2)}`;
+}
+
+/** A list price, such as a model's per million tokens: "$4", "$0.10", "$0.035" ("0,10 $" in Russian). Cents only when it has some. */
+export function listPrice(value: number): string {
+  const digits = { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 4 };
+  if (!inEnglish()) return currentIntl().formatNumber(value, { style: "currency", currency: "USD", ...digits });
+  return `$${new Intl.NumberFormat("en-US", digits).format(value)}`;
 }
 
 /** "12,400" or "1.2 M" for token counts ("46,2 тыс.", "4.6万"). */

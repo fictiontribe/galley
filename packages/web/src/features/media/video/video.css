@@ -13,6 +13,8 @@
 /* The cost, before anything starts: plain, not hidden in a hint. */
 .vid-cost { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--accent-subtle); color: var(--ink-primary); font-size: var(--text-sm); }
 .vid-cost > .g-mark, .vid-cost > svg { color: var(--accent-text); }
+/* Kept mounted while no service is chosen, so its first line is announced: nothing to see until then. */
+.vid-cost:empty { padding: 0; background: none; }
 
 .vid-frame { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .vid-frame__chosen { display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-1) 2px 2px; border: var(--border-hair) solid var(--border-default); border-radius: var(--radius-sm); background: var(--surface-raised); }

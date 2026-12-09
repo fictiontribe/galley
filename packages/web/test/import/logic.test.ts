@@ -101,6 +101,13 @@ describe("the WordPress move's words and checks", () => {
 
   it("shows the cost as a range", () => {
     expect(costRange({ low: 0.42, high: 1.6 })).toBe("about $0.42–$1.60");
+    expect(costRange({ low: 0.42, high: 0.42 })).toBe("about $0.42");
     expect(costRange(null)).toBeNull();
+  });
+
+  it("never says “about under”, when one end is too small to show", () => {
+    expect(costRange({ low: 0.001, high: 1.2 })).toBe("up to about $1.20");
+    expect(costRange({ low: 0.001, high: 0.004 })).toBe("under $0.01");
+    expect(costRange({ low: 0.001, high: 0.001 })).toBe("under $0.01");
   });
 });

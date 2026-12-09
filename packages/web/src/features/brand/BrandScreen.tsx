@@ -389,9 +389,9 @@ function DriftDialog({ report, onClose }: { report: DriftReport | null; onClose:
                   <code>{item.value}</code>{" "}
                   {item.kind === "colour" && item.area
                     ? `· ${intl.formatMessage(
-                        // i18n: After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, such as 12.5.
-                        { id: "nn7hc2a8", defaultMessage: "{area}% of the page" },
-                        { area: item.area },
+                        // i18n: After a color found on the site but not in its brand: how much of the page it covers. {area} is a percentage, with its % sign, such as “12.5%”.
+                        { id: "nfn5ygyf", defaultMessage: "{area} of the page" },
+                        { area: intl.formatNumber(item.area / 100, { style: "percent", maximumFractionDigits: 1 }) },
                       )}`
                     : ""}{" "}
                   · {intl.formatList(item.where, { style: "narrow" })}

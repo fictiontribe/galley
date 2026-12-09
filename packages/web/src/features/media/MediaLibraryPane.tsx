@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react
 import { useIntl } from "react-intl";
 import type { MediaItem } from "@galley/core/types";
 import { api } from "@/lib/api";
+import { sentences } from "@/lib/format";
 import { useQuery } from "@/lib/query";
 import { keys } from "@/lib/sync";
 import { Button, EmptyState, ErrorState, Icon, Input, Skeleton, cx } from "@/ui";
@@ -59,7 +60,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
         tone: "neutral",
         // i18n: Toast title after an upload. {count} is how many files; {name} is the file's name when there is one.
         title: intl.formatMessage({ id: "npwjwnf5", defaultMessage: "{count, plural, =1 {{name} uploaded} other {# files uploaded}}" }, { count: saved.length, name: saved[0]?.name ?? "" }),
-        body: lines.join(" "),
+        body: sentences(lines),
       });
     }
   };
@@ -163,7 +164,7 @@ export function MediaLibraryPane({ siteId, kind, selected, onSelect, onActivate,
       <UploadList tasks={tasks} onDismiss={dismiss} />
       {problems.length ? (
         <p className="media-storage__note" role="status">
-          <Icon name="warning" /> {problems.join(" ")}
+          <Icon name="warning" /> {sentences(problems)}
         </p>
       ) : null}
       <div className="app-library__body">{body}</div>

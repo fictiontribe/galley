@@ -17,7 +17,7 @@ import { notify } from "@/lib/stores/toasts";
 import { Badge, Button, Dialog, EmptyState, Icon, Input, Select, buttonClass } from "@/ui";
 import { CHATGPT, GOOGLE } from "./logic";
 import { visibilityKeys } from "./useVisibility";
-import { absoluteTime, money, numberText } from "@/lib/format";
+import { absoluteTime, commaList, money, numberText } from "@/lib/format";
 
 /** The regions search data can be fetched for, by the search data provider's location code. */
 const LOCATIONS = [
@@ -1076,7 +1076,7 @@ export function CompetitorGapsPanel({
                         <div className="seo-fit-meta">
                           <span className="g-mono">{gap.suggestedCollection}</span>
                           {gap.suggestedSections.length > 0 ? (
-                            <span className="g-faint"> · {gap.suggestedSections.slice(0, 3).join(", ")}</span>
+                            <span className="g-faint"> · {commaList(gap.suggestedSections.slice(0, 3))}</span>
                           ) : null}
                         </div>
                       ) : (

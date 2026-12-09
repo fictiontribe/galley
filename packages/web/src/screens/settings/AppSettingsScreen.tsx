@@ -11,7 +11,7 @@ import { useHostedInstall, useMeta } from "@/lib/stores/meta";
 import { useAccount } from "@/lib/may";
 import { api, errorShape } from "@/lib/api";
 import { formatUsdAsCredits, usdToCredits, useManagedAi } from "@/lib/credits";
-import { compactNumber, dateText, money, numberText } from "@/lib/format";
+import { compactNumber, dateText, listPrice, money, numberText } from "@/lib/format";
 import { message, type Descriptor } from "@/lib/intl";
 import { getQueryState, setQueryData, useQuery } from "@/lib/query";
 import { notify } from "@/lib/stores/toasts";
@@ -596,9 +596,9 @@ function AssistantSection({ settings }: { settings: Settings }) {
                     )
                   : intl.formatMessage(
                       /* i18n: App settings › Assistant: beside a model, its price per million tokens (see the hint below the list) for
-                         what it reads and what it writes. {input} and {output} are amounts in US dollars, after the “$”. */
-                      { id: "i18dv4ga", defaultMessage: "${input} to read · ${output} to write" },
-                      { input: String(model.inputPrice), output: String(model.outputPrice) },
+                         what it reads and what it writes. {input} and {output} are prices in US dollars, such as “$4” and “$0.10”. */
+                      { id: "cokvp7s9", defaultMessage: "{input} to read · {output} to write" },
+                      { input: listPrice(model.inputPrice), output: listPrice(model.outputPrice) },
                     )}
               </span>
             </label>
@@ -998,12 +998,19 @@ function YouSection({ settings }: { settings: Settings }) {
       >
         {machine ? (
           <p className="g-hint">
-            {intl.formatMessage(
-              /* i18n: App settings › You, before a name is saved here. {place} is “server” on a hosted editor (the server's own
-                 git name) and “computer” otherwise (this computer's). {name} and {email} are that name and e-mail address. */
-              { id: "eix325wg", defaultMessage: "Not set here yet, so versions use {place, select, server {the server’s} other {this computer’s}} name: {name} ({email})." },
-              { place: hosted ? "server" : "computer", name: machine.name, email: machine.email },
-            )}
+            {machine.name.trim() && machine.email.trim()
+              ? intl.formatMessage(
+                  /* i18n: App settings › You, before a name is saved here. {place} is “server” on a hosted editor (the server's own
+                     git name) and “computer” otherwise (this computer's). {name} and {email} are that name and e-mail address. */
+                  { id: "eix325wg", defaultMessage: "Not set here yet, so versions use {place, select, server {the server’s} other {this computer’s}} name: {name} ({email})." },
+                  { place: hosted ? "server" : "computer", name: machine.name, email: machine.email },
+                )
+              : intl.formatMessage(
+                  /* i18n: App settings › You, before a name is saved here, when the git settings of the server (on a hosted editor)
+                     or of this computer lack a name, an e-mail address or both. {place} is “server” or “computer”. */
+                  { id: "tuc9p5lg", defaultMessage: "Not set here yet, and {place, select, server {the server’s} other {this computer’s}} git settings don’t have both a name and an e-mail address, so versions get a placeholder name." },
+                  { place: hosted ? "server" : "computer" },
+                )}
           </p>
         ) : null}
         <div className="app-form-row">

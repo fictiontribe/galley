@@ -86,21 +86,21 @@ function failedAfter(action: ListActionDone): string {
           );
     case "move":
       return intl.formatMessage(
-        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”).
-        { id: "bzavg0s1", defaultMessage: "It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe." },
-        { name: action.name },
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was moved; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.
+        { id: "bbr57oob", defaultMessage: "{kind, select, section {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after moving “{name}”. Undo puts the page back as it was. Your other changes are safe.}}" },
+        { name: action.name, kind: nounValues(action.noun).kind },
       );
     case "duplicate":
       return intl.formatMessage(
-        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”).
-        { id: "w3vyce88", defaultMessage: "It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe." },
-        { name: action.name },
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was duplicated; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.
+        { id: "o7lq7r3w", defaultMessage: "{kind, select, section {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after duplicating “{name}”. Undo puts the page back as it was. Your other changes are safe.}}" },
+        { name: action.name, kind: nounValues(action.noun).kind },
       );
     case "remove":
       return intl.formatMessage(
-        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”).
-        { id: "m7jbyqzy", defaultMessage: "It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe." },
-        { name: action.name },
+        // i18n: Under “This page couldn’t be drawn.” when it broke right after a section or list item was removed; an Undo button follows. {name} is its label (“Hero”). {kind} is section for a section of the page, other for an item of a list.
+        { id: "tfu0sbaf", defaultMessage: "{kind, select, section {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.} other {It stopped drawing after removing “{name}”. Undo puts the page back as it was. Your other changes are safe.}}" },
+        { name: action.name, kind: nounValues(action.noun).kind },
       );
   }
 }

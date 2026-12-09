@@ -5,6 +5,7 @@
 import { open, readdir } from "node:fs/promises";
 import { imageSize } from "image-size";
 import { GalleyError } from "../errors";
+import { cutMediaName, mediaNameWords } from "../media-name";
 import type { ChangeOrigin, MediaConfig, MediaItem } from "../types";
 import { normalizeRepoPath } from "./paths";
 import type { Workspace } from "./workspace";
@@ -200,20 +201,12 @@ export async function listMedia(workspace: Workspace, media: MediaConfig): Promi
   return [...items.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
-/** "My Photo (1).JPG" → "my-photo-1.jpg". */
+/** "My Photo (1).JPG" → "my-photo-1.jpg"; "Привет мир.png" → "привет-мир.png" (media-name.ts). */
 export function sanitizeMediaName(filename: string): { base: string; ext: string } {
   const leaf = filename.split(/[\\/]/).pop() ?? "";
   const ext = mediaExtension(leaf);
   const stem = ext ? leaf.slice(0, -(ext.length + 1)) : leaf;
-  const base =
-    stem
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80)
-      .replace(/-+$/g, "") || "image";
+  const base = cutMediaName(mediaNameWords(stem), 80) || "image";
 
   return { base, ext };
 }
