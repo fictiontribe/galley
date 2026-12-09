@@ -18,7 +18,7 @@ import { notify } from "@/lib/stores/toasts";
 import { Button, ConfirmDialog, Dialog, ErrorState, Field, Icon, Input, ProofMark, Spinner } from "@/ui";
 import { redirectKeys, setOverview } from "./data";
 import { invalidate } from "@/lib/query";
-import { useMaySiteSettings } from "@/lib/may";
+import { useMaySiteSettings, useShows } from "@/lib/may";
 
 /* i18n: Set the redirects on Cloudflare dialog: under the account ID and domains, for someone whose role doesn't
    include the site's settings, where they are kept. Owner is a role; “this editor” is this app, not the Editor role. */
@@ -163,6 +163,7 @@ export function CloudflareDialog({ siteId, open, onClose, overview }: { siteId: 
   const summary = overview.cloudflare!;
   // The account and domains are kept in the site's settings file: shown, not changed, by someone whose role doesn't include it.
   const maySettings = useMaySiteSettings();
+  const showsOnline = useShows()("online");
   const [step, setStep] = useState<Step>("setup");
   const [account, setAccount] = useState(summary.account ?? "");
   const [hostnames, setHostnames] = useState(summary.hostnames.join(", "));
@@ -346,7 +347,7 @@ export function CloudflareDialog({ siteId, open, onClose, overview }: { siteId: 
               <ProofMark kind="bang" />{" "}
               {/* i18n: Set the redirects on Cloudflare dialog: when no Cloudflare access key is stored. <link> opens the Online screen's settings (Online is a screen name). The permissions follow. */ intl.formatMessage(
                 { id: "lhbkberg", defaultMessage: "Add a Cloudflare access key first, in the site’s <link>Online settings</link>. Then give it these permissions:" },
-                { link: (chunks: ReactNode) => <Link to={`/sites/${siteId}/online`}>{chunks}</Link> },
+                { link: (chunks: ReactNode) => (showsOnline ? <Link to={`/sites/${siteId}/online`}>{chunks}</Link> : chunks) },
               )}
             </p>
           ) : null}

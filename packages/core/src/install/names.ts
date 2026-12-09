@@ -103,3 +103,22 @@ export function nameKey(name: string): string {
 
   return folded.normalize("NFKC").replace(UNSEEN, "").replace(/\s+/g, " ").trim();
 }
+
+/** Greek and Cyrillic letters a reader takes for Latin ones, and two Latin letters that pass for others. */
+const LOOKALIKES = new Map(
+  "ΑA ΒB ΕE ΖZ ΗH ΙI ΚK ΜM ΝN ΟO ΡP ΤT ΥY ΧX αa βb εe ιi κk νv οo ρp τt υu χx ωw АA ВB ЕE КK МM НH ОO РP СC ТT УY ХX ІI ЈJ ЅS аa еe оo рp сc уy хx іi јj ѕs һh ԁd ԝw ɑa ıi"
+    .split(" ")
+    .map((pair) => [pair[0]!, pair[1]!] as const),
+);
+
+/**
+ * A stricter key than `nameKey`, for a name that must not pass for another
+ * (a custom role's, beside the built-in roles and each other): accents and
+ * the Greek and Cyrillic letters that look Latin don't count either. A short
+ * table, not the whole confusables list: it covers the letters of the roles.
+ */
+export function lookalikeKey(name: string): string {
+  const bare = name.normalize("NFKD").replace(/\p{M}/gu, "");
+
+  return nameKey([...bare].map((char) => LOOKALIKES.get(char) ?? char).join(""));
+}

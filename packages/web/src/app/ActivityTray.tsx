@@ -1,6 +1,7 @@
 import { useIntl } from "react-intl";
 import { useNavigate } from "react-router-dom";
 import type { Job } from "@galley/core/types";
+import { useShows } from "@/lib/may";
 import { useJobs } from "@/lib/stores/jobs";
 import { Button, IconButton, ProofMark, Spinner } from "@/ui";
 
@@ -8,13 +9,14 @@ function JobRow({ job }: { job: Job }) {
   const intl = useIntl();
   const navigate = useNavigate();
   const dismiss = useJobs((s) => s.dismiss);
+  const showsMedia = useShows()("media");
   const percent = job.progress !== undefined ? Math.round(job.progress * 100) : null;
   return (
     <div className={`g-toast app-job app-job--${job.state}`} role="status" aria-live="polite">
       {job.state === "running" ? <Spinner label={/* i18n: Screen reader label of the spinner on a long-running job in the activity tray (cloning, creating or installing a site, making a video, moving media). */ intl.formatMessage({ id: "gtptfdo1", defaultMessage: "Working" })} /> : <ProofMark kind={job.state === "done" ? "reg" : "bang"} />}
       <span className="g-toast__title">{job.label}</span>
       <div className="g-toast__actions">
-        {job.kind === "media" && job.state !== "running" && job.siteId ? (
+        {job.kind === "media" && job.state !== "running" && job.siteId && (job.state === "done" || showsMedia) ? (
           <Button
             size="sm"
             variant="secondary"
@@ -28,7 +30,7 @@ function JobRow({ job }: { job: Job }) {
               ? /* i18n: Button on a finished media move in the activity tray: opens Proof, where the moved files wait to be published. Proof is a glossary term. Keep it short. */ intl.formatMessage({ id: "ytzpt6jn", defaultMessage: "Review in Proof" })
               : /* i18n: Button on a media move that failed, in the activity tray: opens the Media screen listing what went wrong. Keep it short. */ intl.formatMessage({ id: "cdftoygn", defaultMessage: "See what went wrong" })}
           </Button>
-        ) : job.state === "done" && job.siteId ? (
+        ) : job.state === "done" && job.siteId && (job.kind !== "video" || showsMedia) ? (
           <Button
             size="sm"
             variant="secondary"

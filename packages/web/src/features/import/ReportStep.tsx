@@ -12,7 +12,7 @@ import type { ImportReportView } from "@galley/core/types";
 import { Button, Icon, buttonClass, cx } from "@/ui";
 import { WORDPRESS_IMPORT } from "@/features/redirects/words";
 import { REBUILD_BY_OTHERS, nextSteps, reportStanding, shortAddress, type NextStep } from "./logic";
-import { useMay, useMayBuild } from "@/lib/may";
+import { useMay, useMayBuild, useShows } from "@/lib/may";
 import { numberText } from "@/lib/format";
 
 interface ReportStepProps {
@@ -28,6 +28,7 @@ const edit = (siteId: string, path: string) => `/sites/${siteId}/edit?path=${enc
 
 function StepAction({ step, siteId, onRebuildAll, onAgain, mayRebuild }: { step: NextStep; siteId: string; onRebuildAll: () => void; onAgain: () => void; mayRebuild: boolean }) {
   const intl = useIntl();
+  const shows = useShows();
   switch (step.id) {
     case "again":
     case "resume":
@@ -49,17 +50,17 @@ function StepAction({ step, siteId, onRebuildAll, onAgain, mayRebuild }: { step:
         </Button>
       ) : null;
     case "redirects":
-      return (
+      return shows("redirects") ? (
         <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/redirects?add=${WORDPRESS_IMPORT}`}>
           {/* i18n: Link button beside a next step on the WordPress import's report that opens Redirects (glossary term) with the import's list. */ intl.formatMessage({ id: "k4h52q59", defaultMessage: "Review redirects" })}
         </Link>
-      );
+      ) : null;
     case "online":
-      return (
+      return shows("online") ? (
         <Link className={buttonClass("secondary", "sm")} to={`/sites/${siteId}/online`}>
           {/* i18n: Link button beside a next step on the WordPress import's report that opens Online (glossary term), to put the site on a host. */ intl.formatMessage({ id: "e4e68ysp", defaultMessage: "Put it online" })}
         </Link>
-      );
+      ) : null;
     default:
       return null;
   }

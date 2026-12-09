@@ -140,6 +140,8 @@ export type MenuItem =
       disabled?: boolean;
       /** Marks the current choice (e.g. the open site). */
       current?: boolean;
+      /** One of a set of choices, at most one in use (menuitemradio): checked on that one. */
+      checked?: boolean;
     }
   | { kind: "separator"; id: string }
   | { kind: "heading"; id: string; label: string };
@@ -171,7 +173,7 @@ export function Menu({ trigger, items, label, placement = "bottom-start", classN
   const id = useId();
   const described = items.some((item) => (item.kind ?? "item") === "item" && "description" in item && item.description);
 
-  const focusables = () => [...(list.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not([disabled])") ?? [])];
+  const focusables = () => [...(list.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not([disabled]), [role=menuitemradio]:not([disabled])") ?? [])];
 
   const move = (delta: number | "first" | "last") => {
     const all = focusables();
@@ -230,11 +232,12 @@ export function Menu({ trigger, items, label, placement = "bottom-start", classN
               <button
                 key={item.id}
                 type="button"
-                role="menuitem"
+                role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+                aria-checked={item.checked}
                 tabIndex={-1}
                 disabled={item.disabled}
                 aria-current={item.current || undefined}
-                className={cx("g-menu__item", item.tone === "danger" && "app-menu__item--danger", item.current && "app-menu__item--current", item.description ? "app-menu__item--described" : null)}
+                className={cx("g-menu__item", item.tone === "danger" && "app-menu__item--danger", (item.current || item.checked) && "app-menu__item--current", item.description ? "app-menu__item--described" : null)}
                 onClick={() => select(item)}
               >
                 {item.icon ? <Icon name={item.icon} /> : null}
@@ -246,7 +249,7 @@ export function Menu({ trigger, items, label, placement = "bottom-start", classN
                 ) : (
                   <span className="app-menu__label">{item.label}</span>
                 )}
-                {item.current ? <Icon name="check" className="app-menu__check" /> : null}
+                {item.current || item.checked ? <Icon name="check" className="app-menu__check" /> : null}
                 {item.hint ? <span className="app-menu__hint">{item.hint}</span> : null}
               </button>
             );

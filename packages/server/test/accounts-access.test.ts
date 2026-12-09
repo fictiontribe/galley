@@ -2,7 +2,8 @@
  * Who may call what, driven by the one table itself (core
  * install/route-access.ts): for every route in it and each of owner, editor,
  * contributor and signed out, the server either lets the request through to
- * the handler or refuses it exactly as the table says. No list of routes is
+ * the handler or refuses it exactly as the table says; someone holding a
+ * custom role gets exactly its base role's answer. No list of routes is
  * kept here — a route added to the API is checked the moment it is in the
  * table.
  *
@@ -12,7 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ApiRouteKey } from "@galley/core/api";
-import { ACCOUNT_ROLES, createPeople, levelFor, openInstallState, ROLE_REFUSAL as CORE_ROLE_REFUSAL, ROUTE_ACCESS, roleMayCall, type Account, type AccountRole, type Install, type InstallStore } from "@galley/core/install";
+import { ACCOUNT_ROLES, createPeople, CUSTOM_ROLE_BASES, levelFor, openInstallState, ROLE_REFUSAL as CORE_ROLE_REFUSAL, ROUTE_ACCESS, roleMayCall, type Account, type AccountRole, type CustomRoleBase, type Install, type InstallStore } from "@galley/core/install";
 import { randomBytes } from "node:crypto";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +29,9 @@ const home = realpathSync(mkdtempSync(join(tmpdir(), "galley-access-")));
 let store: InstallStore;
 let app: TestApp;
 let key: Uint8Array;
-const people: Record<AccountRole, Account> = {} as Record<AccountRole, Account>;
+/** A built-in role, or a custom role on that base. */
+type Person = AccountRole | `custom ${CustomRoleBase}`;
+const people = {} as Record<Person, Account>;
 
 beforeAll(async () => {
   store = await openInstallState(home);
@@ -41,6 +44,13 @@ beforeAll(async () => {
 
     people[role] = (await engine.useLink(link.code, { password: PASSWORD, name: role })).account;
   }
+  for (const base of CUSTOM_ROLE_BASES) {
+    // Every screen there is, so whatever it shows, only its base decides what it may call.
+    const custom = await engine.createRole({ name: `Everything as ${base}`, base, screens: ["media", "forms", "inbox", "history", "online", "brand", "redirects", "scripts", "plugins", "settings"] });
+    const { link } = await engine.invite(owner.id, { email: `custom-${base}@example.com`, customRoleId: custom.id });
+
+    people[`custom ${base}`] = (await engine.useLink(link.code, { password: PASSWORD, name: `custom ${base}` })).account;
+  }
   // Only what the guards read is real: the state and the people. Anything a handler asks of the install beyond that throws ("not faked").
   const install = fake<Install>("install", { store, people: engine, home, meta: () => ({ singleSite: true, setupNeeded: false, passwordSet: true, siteId: null, signInWith: "email" }) });
 
@@ -51,8 +61,8 @@ beforeAll(async () => {
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** A fresh cookie for this person, as signing in would make it (made per request: a route like "sign out everywhere" ends the ones before). */
-function cookieFor(role: AccountRole): string {
-  const id = people[role].id;
+function cookieFor(who: Person): string {
+  const id = people[who].id;
 
   return `galley_session_test=${signSession(key, store.nextIssuedAt(Date.now(), id), undefined, id)}`;
 }
@@ -63,7 +73,7 @@ function urlOf(route: ApiRouteKey): { method: string; path: string } {
   return { method, path: path.replace(/:([A-Za-z]+)/g, (_match, name: string) => `x-${name.toLowerCase()}`) };
 }
 
-async function ask(route: ApiRouteKey, who: AccountRole | "nobody" | "token"): Promise<{ status: number; message: string }> {
+async function ask(route: ApiRouteKey, who: Person | "nobody" | "token"): Promise<{ status: number; message: string }> {
   const { method, path } = urlOf(route);
   const headers: Record<string, string> = method === "GET" ? {} : { origin: HOST };
 
@@ -119,6 +129,12 @@ describe("who may call what: every route in the table", () => {
 
       expect(refusedBy(answer), `${role} (needs ${levelFor(route) ?? "nothing"}): ${answer.status} ${answer.message}`).toBe(roleMayCall(role, route) ? null : "role");
     }
+    for (const base of CUSTOM_ROLE_BASES) {
+      const answer = await ask(route, `custom ${base}`);
+
+      expect(people[`custom ${base}`]).toMatchObject({ role: base, customRoleId: expect.any(String) });
+      expect(refusedBy(answer), `custom ${base}: ${answer.status} ${answer.message}`).toBe(roleMayCall(base, route) ? null : "role");
+    }
   });
 
   it("a role refusal is one plain sentence with 403 — never a 404, never a crash", async () => {
@@ -148,7 +164,7 @@ describe("the operator's access token keeps the reach it had", () => {
       if (ROUTE_ACCESS[route] === "restore") expect(answer).toEqual({ status: 403, message: "A backup can only be put back from a signed-in browser." });
     }
     // Your own account and the People list are a person's: a script has none.
-    for (const route of ["GET /api/account", "GET /api/people", "POST /api/people/invitations"] as const) {
+    for (const route of ["GET /api/account", "GET /api/people", "POST /api/people/invitations", "POST /api/people/roles", "PATCH /api/people/roles/:roleId", "DELETE /api/people/roles/:roleId"] as const) {
       expect((await ask(route, "token")).message).toMatch(/needs someone signed in to this editor in a browser/);
     }
   });
@@ -157,9 +173,9 @@ describe("the operator's access token keeps the reach it had", () => {
 describe("local mode", () => {
   it("has no accounts: every account route answers 404, and any session may call the rest as before", async () => {
     const local = testApp();
-    const accountRoutes = routes.filter((route) => /^\S+ \/api\/(account|people|roles|auth\/link|auth\/forgot)/.test(route));
+    const accountRoutes = routes.filter((route) => /^\S+ \/api\/(account|people|auth\/link|auth\/forgot)/.test(route));
 
-    expect(accountRoutes).toHaveLength(22);
+    expect(accountRoutes).toHaveLength(20);
     for (const route of accountRoutes) {
       const { method, path } = urlOf(route);
       const response = await local.call(method, path, method === "GET" || method === "DELETE" ? undefined : {});

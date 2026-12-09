@@ -1,28 +1,38 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
-import { isSidebarItemId, SIDEBAR_ITEM_IDS, SIDEBAR_ITEM_META, type SidebarItemId } from "@galley/core/install/accounts";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { useIntl } from "react-intl";
 import type { Collection } from "@galley/core/types";
 import { collectionForPath, collectionIcon, visibleCollections } from "@/lib/collections";
 import { usePendingCount } from "@/lib/stores/changes";
 import { useHostedInstall, useInstallSiteId, useMeta } from "@/lib/stores/meta";
-import { useEffectiveSidebar, useSidebarStore } from "@/lib/stores/sidebar";
 import { useSite } from "@/lib/stores/site";
 import { useSites } from "@/lib/stores/sites";
-import { useSidebarRail } from "./rail";
+import { useIconsOnly, useSidebarRail } from "./rail";
 import { collectionNouns, count } from "@/lib/format";
+import { message } from "@/lib/intl";
 import { Icon, IconButton, Kbd, Logo, Skeleton, type IconName } from "@/ui";
 import { isKitFile } from "@/features/forms/logic/locate";
 import { InboxNavBadge } from "@/features/inbox/InboxNavBadge";
 import { SiteSwitcherButton } from "@/features/sites/SiteSwitcherButton";
 import { useSiteSession } from "@/features/sites/session";
 import { useTwinLine } from "@/features/sites/store";
-import { useAccount, useMay } from "@/lib/may";
+import { useAccount, useMay, useShows } from "@/lib/may";
 import { useHasHost } from "@/features/deploy/useDeploy";
 import { serverPageName } from "@/features/install/logic";
 import { useChrome } from "./chrome";
-import { SidebarCustomizeList, SidebarModeControl } from "./SidebarCustomize";
 import { screenHref, siteScreens, type SiteScreen } from "./nav";
+import { CustomizeRow, DoneButton, HiddenTray, ViewMenu, useCustomize } from "./SidebarViews";
 import { ThemeSwitch } from "./ThemeSwitch";
+import { arrange, layoutOf, sidebarRows, useSidebarPreference, type SidebarRow } from "./views";
+
+// i18n: Screen reader name of the sidebar outside a site: the app's own pages.
+const APP_NAV = message({ id: "ub5g1i15", defaultMessage: "App" });
+// i18n: Sidebar item for App settings, this app's own settings. Glossary term.
+const APP_SETTINGS = message({ id: "vwa62hlt", defaultMessage: "App settings" });
+// i18n: Sidebar item for Plugins outside a site: add-ons for this app's sites. Glossary term.
+const PLUGINS = message({ id: "itelctxv", defaultMessage: "Plugins" });
+// i18n: The sidebar row that opens the screens set once and opened rarely (Online, Brand, Redirects, Scripts, Plugins, Advanced), and the name of that sub-list. Glossary term.
+const SITE_SETTINGS = message({ id: "zubm0thn", defaultMessage: "Site settings" });
 
 interface NavItemProps {
   to: string;
@@ -60,23 +70,34 @@ function NavLabel({ children }: { children: string }) {
 }
 
 function SearchButton() {
+  const intl = useIntl();
   const open = useChrome((s) => s.setPaletteOpen);
   return (
-    <button type="button" className="g-nav__item app-nav__item app-nav__search" onClick={() => open(true)} title="Search and jump">
+    <button
+      type="button"
+      className="g-nav__item app-nav__item app-nav__search"
+      onClick={() => open(true)}
+      title={/* i18n: Tooltip of the sidebar's Search button, which opens the command palette: it searches the site's pages and jumps to screens. */ intl.formatMessage({ id: "b8l8051h", defaultMessage: "Search and jump" })}
+    >
       <Icon name="search" />
-      <span className="app-nav__text">Search</span>
+      <span className="app-nav__text">{/* i18n: Sidebar button that opens the command palette (⌘K). Keep it short. */ intl.formatMessage({ id: "wdvgrkdg", defaultMessage: "Search" })}</span>
       <Kbd keys={["mod", "K"]} className="app-nav__meta-kbd" />
     </button>
   );
 }
 
 function CollapseButton() {
+  const intl = useIntl();
   const { rail: collapsed, toggle } = useSidebarRail();
   return (
     <IconButton
       className="app-sidebar__collapse"
       icon="panel-left"
-      label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      label={
+        collapsed
+          ? /* i18n: Button in the sidebar's foot that widens the sidebar from icons to icons and names. */ intl.formatMessage({ id: "xcb1pfem", defaultMessage: "Expand sidebar" })
+          : /* i18n: Button in the sidebar's foot that narrows the sidebar to its icons. */ intl.formatMessage({ id: "qo5fzppi", defaultMessage: "Collapse sidebar" })
+      }
       aria-expanded={!collapsed}
       onClick={toggle}
       tooltipSide="right"
@@ -85,13 +106,15 @@ function CollapseButton() {
 }
 
 /**
- * The foot of every sidebar: the theme switch beside the collapse control.
- * It stays when the sidebar is collapsed (the two stack) and below 1024 px,
- * where the sidebar is always narrow and the collapse control goes.
+ * The foot of every sidebar: a site's Sidebar view menu (`children`), then
+ * the theme switch beside the collapse control. They stay when the sidebar
+ * is collapsed (they stack) and below 1024 px, where the sidebar is always
+ * narrow and the collapse control goes.
  */
-function SidebarTools() {
+function SidebarTools({ children }: { children?: ReactNode }) {
   return (
     <div className="app-sidebar__tools">
+      {children}
       <ThemeSwitch placement="top-start" tooltipSide="top" />
       <CollapseButton />
     </div>
@@ -109,23 +132,28 @@ function RecentSite({ id, name }: { id: string; name: string }) {
  * People and server): the way back to its one site, and nothing about others.
  */
 function HostedHomeSidebar() {
+  const intl = useIntl();
   const brand = useMeta((s) => s.meta?.brand);
   const siteId = useInstallSiteId();
   const site = useSites((s) => s.sites?.find((candidate) => candidate.id === siteId) ?? s.sites?.[0] ?? null);
   const may = useMay();
   const account = useAccount();
   return (
-    <nav className="g-sidebar app-sidebar" aria-label="App">
-      <Link to="/" className="g-brand app-brand" aria-label={`${brand?.productName ?? ""} — the site`}>
+    <nav className="g-sidebar app-sidebar" aria-label={intl.formatMessage(APP_NAV)}>
+      <Link
+        to="/"
+        className="g-brand app-brand"
+        aria-label={/* i18n: Screen reader label of the product's name at the top of a hosted editor's sidebar: it goes to the editor's one site. {product} is the product's name. */ intl.formatMessage({ id: "jlge9kz6", defaultMessage: "{product} — the site" }, { product: brand?.productName ?? "" })}
+      >
         <Logo />
         <span className="g-brand__name app-nav__text">{brand?.productName}</span>
       </Link>
       <div className="g-nav">
         {site ? <NavItem to={`/sites/${site.id}`} icon="folder-site" label={site.name} /> : null}
         {may("GET /api/install") ? <NavItem to="/install" icon="install" label={serverPageName(account !== null)} /> : null}
-        {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label="App settings" /> : null}
-        {may("POST /api/plugins/enabled") ? <NavItem to="/plugins" icon="plugin" label="Plugins" /> : null}
-        {account ? <NavItem to="/account" icon="person" label="Your account" /> : null}
+        {may("PATCH /api/settings") ? <NavItem to="/settings" icon="settings" label={intl.formatMessage(APP_SETTINGS)} /> : null}
+        {may("POST /api/plugins/enabled") ? <NavItem to="/plugins" icon="plugin" label={intl.formatMessage(PLUGINS)} /> : null}
+        {account ? <NavItem to="/account" icon="person" label={/* i18n: Sidebar item for Your account, the signed-in person's own page. */ intl.formatMessage({ id: "tw6tzamf", defaultMessage: "Your account" })} /> : null}
       </div>
       <div className="app-sidebar__foot">
         {brand?.byline ? <span className="app-sidebar__byline app-nav__text">{brand.byline}</span> : null}
@@ -142,22 +170,27 @@ export function HomeSidebar() {
 }
 
 function MultiSiteHomeSidebar() {
+  const intl = useIntl();
   const brand = useMeta((s) => s.meta?.brand);
   const sites = useSites((s) => s.sites);
   return (
-    <nav className="g-sidebar app-sidebar" aria-label="App">
-      <NavLink to="/" className="g-brand app-brand" aria-label={`${brand?.productName ?? ""} — Sites`}>
+    <nav className="g-sidebar app-sidebar" aria-label={intl.formatMessage(APP_NAV)}>
+      <NavLink
+        to="/"
+        className="g-brand app-brand"
+        aria-label={/* i18n: Screen reader label of the product's name at the top of the sidebar: it goes to the Sites screen. {product} is the product's name; Sites is a glossary term. */ intl.formatMessage({ id: "yob398i1", defaultMessage: "{product} — Sites" }, { product: brand?.productName ?? "" })}
+      >
         <Logo />
         <span className="g-brand__name app-nav__text">{brand?.productName}</span>
       </NavLink>
       <div className="g-nav">
-        <NavItem to="/" end icon="sites" label="Sites" />
-        <NavItem to="/new" icon="plus" label="New site" />
-        <NavItem to="/settings" icon="settings" label="App settings" />
-        <NavItem to="/plugins" icon="plugin" label="Plugins" />
+        <NavItem to="/" end icon="sites" label={/* i18n: Sidebar item for the Sites screen, the list of sites this app looks after. Glossary term. */ intl.formatMessage({ id: "r4ccxcyo", defaultMessage: "Sites" })} />
+        <NavItem to="/new" icon="plus" label={/* i18n: Sidebar item that starts making a new site. Keep it short. */ intl.formatMessage({ id: "kshyp8ho", defaultMessage: "New site" })} />
+        <NavItem to="/settings" icon="settings" label={intl.formatMessage(APP_SETTINGS)} />
+        <NavItem to="/plugins" icon="plugin" label={intl.formatMessage(PLUGINS)} />
         {sites && sites.length > 0 ? (
           <>
-            <NavLabel>Recent</NavLabel>
+            <NavLabel>{/* i18n: Sidebar heading over the sites opened most recently. Keep it short. */ intl.formatMessage({ id: "s973g08l", defaultMessage: "Recent" })}</NavLabel>
             {sites.slice(0, 6).map((site) => (
               <RecentSite key={site.id} id={site.id} name={site.name} />
             ))}
@@ -178,10 +211,16 @@ function MultiSiteHomeSidebar() {
  * (place memory, presence, waking a paused preview) as the switcher does.
  */
 function SiteHeader({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const detail = useSite((s) => s.detail);
   useSiteSession(siteId);
+  const site = detail?.name ?? /* i18n: Stands in for the site's name while it loads, in “{site} — site home”. */ intl.formatMessage({ id: "r9elgaj0", defaultMessage: "This site" });
   return (
-    <Link to={`/sites/${siteId}`} className="g-brand app-brand" aria-label={`${detail?.name ?? "This site"} — site home`}>
+    <Link
+      to={`/sites/${siteId}`}
+      className="g-brand app-brand"
+      aria-label={/* i18n: Screen reader label of the site's name at the top of a hosted editor's sidebar: it goes to Site home. {site} is the site's name. */ intl.formatMessage({ id: "cetc13yq", defaultMessage: "{site} — site home" }, { site })}
+    >
       <Logo />
       <span className="g-brand__name app-nav__text">{detail?.name ?? <Skeleton width={110} height={14} />}</span>
     </Link>
@@ -196,9 +235,11 @@ function SiteSwitcher({ siteId }: { siteId: string }) {
 
 /**
  * Site settings in the sidebar: one row opening the screens that are set
- * once and opened rarely. It is open while one of them is the screen shown.
+ * once and opened rarely. It is open while one of them is the screen shown,
+ * and while the sidebar is customized; with none of them shown it is gone.
  */
-function SettingsGroup({ siteId, children, screens }: { siteId: string; children: ReactNode; screens: SiteScreen[] }) {
+function SettingsGroup({ siteId, children, screens, forceOpen }: { siteId: string; children: ReactNode; screens: SiteScreen[]; forceOpen: boolean }) {
+  const intl = useIntl();
   const { pathname } = useLocation();
   const inside = screens.some((screen) => pathname === screenHref(screen, siteId) || pathname.startsWith(`${screenHref(screen, siteId)}/`));
   const [open, setOpen] = useState(inside);
@@ -207,24 +248,31 @@ function SettingsGroup({ siteId, children, screens }: { siteId: string; children
   }, [inside]);
   const id = useId();
   if (screens.length === 0) return null;
+  const name = intl.formatMessage(SITE_SETTINGS);
+  const shown = open || forceOpen;
   return (
     <>
-      <button type="button" className="g-nav__item app-nav__item" aria-expanded={open} aria-controls={id} title="Site settings" onClick={() => setOpen(!open)}>
+      <button type="button" className="g-nav__item app-nav__item" aria-expanded={shown} aria-controls={id} title={name} onClick={() => setOpen(!shown)}>
         <Icon name="settings" />
-        <span className="app-nav__text">Site settings</span>
+        <span className="app-nav__text">{name}</span>
         <span className="app-nav__text app-nav__chevron">
-          <Icon name={open ? "chevron-down" : "chevron-right"} />
+          <Icon name={shown ? "chevron-down" : "chevron-right"} />
         </span>
       </button>
-      <div id={id} role="group" aria-label="Site settings" className="app-nav__sub" hidden={!open}>
+      <div id={id} role="group" aria-label={name} className="app-nav__sub" hidden={!shown}>
         {children}
       </div>
     </>
   );
 }
 
-/** Sidebar inside a site: respects app/nav.ts, workspace mode, custom role policy, and user drag-and-drop ordering. */
+/**
+ * Sidebar inside a site. Each screen's place in it is app/nav.ts's; the
+ * person's sidebar view orders and hides them, and their collections, within
+ * their groups (app/views.ts). Search, Site home and Proof always lead.
+ */
 export function SiteSidebar({ siteId }: { siteId: string }) {
+  const intl = useIntl();
   const detail = useSite((s) => s.detail);
   const pending = usePendingCount();
   const location = useLocation();
@@ -235,35 +283,14 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
   const hosted = useHostedInstall();
   const may = useMay();
   const account = useAccount();
-  const { rail: collapsed } = useSidebarRail();
   const hasHost = useHasHost(siteId);
-  const effective = useEffectiveSidebar();
-  const customizing = useSidebarStore((s) => s.customizing);
-  const setCustomizing = useSidebarStore((s) => s.setCustomizing);
-
-  useEffect(() => {
-    if ((collapsed || !effective.canCustomize) && customizing) setCustomizing(false);
-  }, [collapsed, effective.canCustomize, customizing, setCustomizing]);
-
-  const screens = siteScreens(may, hasHost);
-  const screenById = new Map(screens.map((screen) => [screen.id, screen]));
-  const screenSidebarItem = (screen: SiteScreen): SidebarItemId | undefined => (screen.id === "plugins" ? "settings" : isSidebarItemId(screen.id) ? screen.id : undefined);
-
-  const itemPermittedByRole = (id: SidebarItemId): boolean => {
-    if (id === "inbox") return may("GET /api/sites/:siteId/inbox");
-    if (id === "settings") return may("PUT /api/sites/:siteId/config");
-    if (id === "online") return screenById.has("online");
-    return true;
-  };
-
-  const visibleItems = effective.visible.filter(itemPermittedByRole);
-  const hiddenItems = effective.hidden.filter(itemPermittedByRole);
-  const visibleSet = new Set(visibleItems);
-  const visibleScreens = screens.filter((screen) => {
-    const item = screenSidebarItem(screen);
-    return !item || visibleSet.has(item);
-  });
-  const place = (where: SiteScreen["place"]) => visibleScreens.filter((screen) => screen.place === where);
+  const shows = useShows();
+  const iconsOnly = useIconsOnly();
+  const collections = detail ? visibleCollections(detail.model).filter((collection) => !isKitFile(collection)) : null;
+  const rows = sidebarRows(siteScreens(may, hasHost, shows), collections ?? []);
+  const [preference, save] = useSidebarPreference();
+  const { shown, hidden } = arrange(rows, layoutOf(preference));
+  const customize = useCustomize(rows, preference, save, !iconsOnly);
 
   const screenItem = (screen: SiteScreen) => (
     <NavItem
@@ -273,36 +300,9 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
       label={screen.label}
       // Forms holds the inbox: its unread count (not loaded at all for someone who may not read it), and it is where you are in a form's submissions.
       current={screen.id === "forms" && location.pathname === `${base}/inbox` ? true : undefined}
-      trailing={
-        screen.id === "forms" && may("GET /api/sites/:siteId/inbox") && visibleSet.has("inbox") ? (
-          <InboxNavBadge siteId={siteId} />
-        ) : screen.id === "inbox" && may("GET /api/sites/:siteId/inbox") ? (
-          <InboxNavBadge siteId={siteId} />
-        ) : undefined
-      }
+      trailing={screen.id === "forms" && may("GET /api/sites/:siteId/inbox") ? <InboxNavBadge siteId={siteId} /> : undefined}
     />
   );
-
-  // Permitted collections, ordered by user preference (then site default order).
-  const rawCollections = detail ? visibleCollections(detail.model).filter((collection) => !isKitFile(collection)) : null;
-  const allowedCollections = rawCollections
-    ? effective.allowedCollections === null
-      ? rawCollections
-      : rawCollections.filter((collection) => effective.allowedCollections!.includes(collection.id))
-    : null;
-  const orderedCollections = allowedCollections
-    ? [
-        ...effective.collectionOrder
-          .map((id) => allowedCollections.find((collection) => collection.id === id))
-          .filter((collection): collection is Collection => collection !== undefined),
-        ...allowedCollections.filter((collection) => !effective.collectionOrder.includes(collection.id)),
-      ]
-    : null;
-  const hiddenCollectionSet = new Set(effective.hiddenCollections);
-  const shownCollections = orderedCollections ? orderedCollections.filter((collection) => !hiddenCollectionSet.has(collection.id)) : null;
-  const hiddenCollectionItems = orderedCollections ? orderedCollections.filter((collection) => hiddenCollectionSet.has(collection.id)) : [];
-  const allCollectionIds = allowedCollections ? allowedCollections.map((collection) => collection.id) : [];
-
   const collectionItem = (collection: Collection) => (
     <NavItem
       key={collection.id}
@@ -319,154 +319,64 @@ export function SiteSidebar({ siteId }: { siteId: string }) {
       }
     />
   );
-
-  let prevCanonical = -1;
-  let isCustomOrder = false;
-  for (const id of visibleItems) {
-    const idx = SIDEBAR_ITEM_IDS.indexOf(id);
-    if (idx < prevCanonical) {
-      isCustomOrder = true;
-      break;
-    }
-    prevCanonical = idx;
-  }
-
-  // Keep the classic "Site" section label whenever core items precede site items cleanly in custom order.
-  const firstSiteIndex = visibleItems.findIndex((id) => SIDEBAR_ITEM_META[id].group === "site");
-  const lastCoreIndex = visibleItems.reduce((last, id, index) => (SIDEBAR_ITEM_META[id].group === "core" ? index : last), -1);
-  const showCustomSiteHeading = firstSiteIndex >= 0 && lastCoreIndex < firstSiteIndex;
-
-  const proofItem = (
-    <NavItem
-      to={`${base}/proof`}
-      icon="proof"
-      label="Proof"
-      trailing={
-        pending > 0 ? (
-          <span className="g-nav__meta app-nav__text" aria-label={count(pending, "unpublished change")}>
-            {pending.toLocaleString()}
-          </span>
-        ) : null
-      }
-    />
-  );
-
-  const collectionSkeletons = [0, 1, 2].map((index) => (
-    <span key={index} className="g-nav__item app-nav__item" aria-hidden="true">
-      <Skeleton width={16} height={16} />
-      <Skeleton width={90 - index * 14} height={12} className="app-nav__text" />
-    </span>
-  ));
-
-  const homeItem = <NavItem to={base} end icon="home" label="Site home" />;
-  const mediaItem = <NavItem to={`${base}/media`} icon="image" label="Media" />;
-  const contentHeading = <NavLabel>Content</NavLabel>;
-  const siteHeading = <NavLabel>Site</NavLabel>;
-  // With accounts the editor's own pages are in the avatar menu; an install from before accounts has no menu, so they stay here.
-  const legacyEditorLinks =
-    hosted && !account ? (
-      <>
-        <NavLabel>Editor</NavLabel>
-        <NavItem to="/install" icon="install" label={serverPageName(false)} />
-        <NavItem to="/settings" icon="settings" label="App settings" />
-      </>
-    ) : null;
-
-  const renderCustomItem = (id: SidebarItemId): ReactNode => {
-    switch (id) {
-      case "home":
-        return homeItem;
-      case "proof":
-        return proofItem;
-      case "content":
-        return (
-          <>
-            {contentHeading}
-            {shownCollections ? shownCollections.map(collectionItem) : collectionSkeletons}
-          </>
-        );
-      case "media":
-        return mediaItem;
-      case "settings": {
-        const settingsScreen = screenById.get("settings");
-        const pluginsScreen = screenById.get("plugins");
-        return (
-          <>
-            {pluginsScreen ? screenItem(pluginsScreen) : null}
-            {settingsScreen ? screenItem(settingsScreen) : null}
-          </>
-        );
-      }
-      default: {
-        const screen = screenById.get(id);
-        return screen ? screenItem(screen) : null;
-      }
-    }
+  const rowItem = (row: SidebarRow, index: number, group: readonly SidebarRow[]) => {
+    if (customize.on) return <CustomizeRow key={row.key} row={row} first={index === 0} last={index === group.length - 1} customize={customize} />;
+    return row.screen ? screenItem(row.screen) : collectionItem(row.collection);
   };
 
-  const inboxScreen = screenById.get("inbox");
-  const topScreens = place("top");
-  const contentScreens = place("content");
-  const siteGroupScreens = place("site");
-  const settingsScreens = place("settings");
-  const showContentGroup = visibleSet.has("content") || visibleSet.has("media") || contentScreens.length > 0 || (visibleSet.has("inbox") && !visibleSet.has("forms") && Boolean(inboxScreen));
-  const showSiteGroup = siteGroupScreens.length > 0 || settingsScreens.length > 0;
-
   return (
-    <nav className="g-sidebar app-sidebar" aria-label="Site">
+    <nav ref={customize.root} className="g-sidebar app-sidebar" aria-label={/* i18n: Screen reader name of the sidebar inside a site. */ intl.formatMessage({ id: "p8qyxjb7", defaultMessage: "Site" })} onKeyDown={customize.onKeyDown}>
       <SiteSwitcher siteId={siteId} />
       <div className="g-nav">
         <SearchButton />
-        {customizing && effective.canCustomize ? (
-          <SidebarCustomizeList
-            visibleItems={visibleItems}
-            hiddenItems={hiddenItems}
-            visibleCollections={shownCollections ?? []}
-            hiddenCollections={hiddenCollectionItems}
-            allCollectionIds={allCollectionIds}
-            onDone={() => setCustomizing(false)}
-          />
-        ) : isCustomOrder ? (
+        <NavItem to={base} end icon="home" label={/* i18n: Sidebar item for Site home, the site's start screen. Glossary term. */ intl.formatMessage({ id: "au77akqv", defaultMessage: "Site home" })} />
+        <NavItem
+          to={`${base}/proof`}
+          icon="proof"
+          label={/* i18n: Sidebar item for Proof, the screen listing every change waiting to be published. Glossary term. */ intl.formatMessage({ id: "doj7rmyj", defaultMessage: "Proof" })}
+          trailing={
+            pending > 0 ? (
+              <span
+                className="g-nav__meta app-nav__text"
+                aria-label={/* i18n: Screen reader label of the count beside Proof in the sidebar. */ intl.formatMessage({ id: "uk8lr0gk", defaultMessage: "{count, plural, one {# unpublished change} other {# unpublished changes}}" }, { count: pending })}
+              >
+                {pending.toLocaleString()}
+              </span>
+            ) : null
+          }
+        />
+        {shown.top.map(rowItem)}
+        {collections === null || shown.content.length > 0 ? <NavLabel>{/* i18n: Sidebar heading over the site's collections, Media and Forms. */ intl.formatMessage({ id: "uikspzmw", defaultMessage: "Content" })}</NavLabel> : null}
+        {collections === null
+          ? [0, 1, 2].map((index) => (
+              <span key={index} className="g-nav__item app-nav__item" aria-hidden="true">
+                <Skeleton width={16} height={16} />
+                <Skeleton width={90 - index * 14} height={12} className="app-nav__text" />
+              </span>
+            ))
+          : null}
+        {shown.content.map(rowItem)}
+        {shown.site.length > 0 || shown.settings.length > 0 ? <NavLabel>{/* i18n: Sidebar heading over the screens about the whole site (Search & AI, Languages, Site settings). */ intl.formatMessage({ id: "tcr2oaxc", defaultMessage: "Site" })}</NavLabel> : null}
+        {shown.site.map(rowItem)}
+        <SettingsGroup siteId={siteId} screens={shown.settings.flatMap((row) => (row.screen ? [row.screen] : []))} forceOpen={customize.on}>
+          {shown.settings.map(rowItem)}
+        </SettingsGroup>
+        {customize.on ? <HiddenTray rows={hidden} customize={customize} /> : null}
+        {/* With accounts the editor's own pages are in the avatar menu; an install from before accounts has no menu, so they stay here. */}
+        {hosted && !account ? (
           <>
-            {visibleItems.map((id, index) => (
-              <Fragment key={id}>
-                {showCustomSiteHeading && index === firstSiteIndex ? siteHeading : null}
-                {renderCustomItem(id)}
-              </Fragment>
-            ))}
-            {legacyEditorLinks}
+            <NavLabel>{/* i18n: Sidebar heading over the hosted editor's own pages (its server page, App settings), on an install from before accounts. "Editor" is this app, not the role. */ intl.formatMessage({ id: "hkuod72c", defaultMessage: "Editor" })}</NavLabel>
+            <NavItem to="/install" icon="install" label={serverPageName(false)} />
+            <NavItem to="/settings" icon="settings" label={intl.formatMessage(APP_SETTINGS)} />
           </>
-        ) : (
-          <>
-            {visibleSet.has("home") ? homeItem : null}
-            {visibleSet.has("proof") ? proofItem : null}
-            {topScreens.map(screenItem)}
-            {showContentGroup ? (
-              <>
-                {contentHeading}
-                {visibleSet.has("content") ? (shownCollections ? shownCollections.filter((collection) => collection.kind === "entries").map(collectionItem) : collectionSkeletons) : null}
-                {visibleSet.has("media") ? mediaItem : null}
-                {contentScreens.map(screenItem)}
-                {visibleSet.has("inbox") && !visibleSet.has("forms") && inboxScreen ? screenItem(inboxScreen) : null}
-                {visibleSet.has("content") ? shownCollections?.filter((collection) => collection.kind !== "entries").map(collectionItem) : null}
-              </>
-            ) : null}
-            {showSiteGroup ? (
-              <>
-                {siteHeading}
-                {siteGroupScreens.map(screenItem)}
-                <SettingsGroup siteId={siteId} screens={settingsScreens}>
-                  {settingsScreens.map(screenItem)}
-                </SettingsGroup>
-              </>
-            ) : null}
-            {legacyEditorLinks}
-          </>
-        )}
+        ) : null}
+      </div>
+      <div role="status" className="g-sr">
+        {customize.said}
       </div>
       <div className="app-sidebar__foot">
-        <SidebarModeControl collapsed={collapsed} />
-        <SidebarTools />
+        {customize.on ? <DoneButton customize={customize} /> : null}
+        <SidebarTools>{customize.on ? null : <ViewMenu preference={preference} save={save} onCustomize={iconsOnly ? null : customize.start} />}</SidebarTools>
       </div>
     </nav>
   );

@@ -6,6 +6,7 @@ import type { Finding, WriteKind } from "@galley/core/seo/types";
 import "./seo.css";
 import { api } from "@/lib/api";
 import { message } from "@/lib/intl";
+import { useShows } from "@/lib/may";
 import { useQuery } from "@/lib/query";
 import { useSite } from "@/lib/stores/site";
 import { useForm, useFormState, useFormValue } from "@/features/content/form/context";
@@ -55,6 +56,7 @@ function useTextField(path: FieldPath | undefined) {
  */
 export function EntryPanel() {
   const intl = useIntl();
+  const showsVisibility = useShows()("visibility");
   const { siteId, entryPath } = useForm();
   const hash = useFormState((state) => state.hash);
   const [open, setOpen] = useState(readOpen);
@@ -170,9 +172,11 @@ export function EntryPanel() {
               )}
               <p className="seo-entry__foot">
                 {audit.data.rendering.source === "none" ? `${/* i18n: Foot of the editor's Search & AI panel when no preview runs: the page was checked from its content files only. Followed by the link “The whole site”. */ intl.formatMessage({ id: "wc1sa4uw", defaultMessage: "Checked from the content; start the preview to check the page as sent." })} ` : ""}
-                <Link className="g-link" to={`/sites/${encodeURIComponent(siteId)}/visibility`}>
-                  {/* i18n: Link at the foot of the editor's Search & AI panel to the Search & AI screen, which checks every page. */ intl.formatMessage({ id: "jf2yaljt", defaultMessage: "The whole site" })}
-                </Link>
+                {showsVisibility ? (
+                  <Link className="g-link" to={`/sites/${encodeURIComponent(siteId)}/visibility`}>
+                    {/* i18n: Link at the foot of the editor's Search & AI panel to the Search & AI screen, which checks every page. */ intl.formatMessage({ id: "jf2yaljt", defaultMessage: "The whole site" })}
+                  </Link>
+                ) : null}
               </p>
             </>
           )}

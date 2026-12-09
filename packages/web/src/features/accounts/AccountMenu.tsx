@@ -7,11 +7,11 @@
 import { useNavigate } from "react-router-dom";
 import { errorShape } from "@/lib/api";
 import { signOut } from "@/lib/auth";
-import { roleName, useAccount, useMay } from "@/lib/may";
+import { useAccount, useMay } from "@/lib/may";
 import { notify } from "@/lib/stores/toasts";
 import { Menu, type MenuItem } from "@/ui";
 import { serverPageName } from "@/features/install/logic";
-import { initials, personLabel } from "./logic";
+import { initials, personLabel, roleLabel } from "./logic";
 import "./accounts.css";
 
 export function AccountMenu() {
@@ -30,7 +30,7 @@ export function AccountMenu() {
       label="Your account"
       placement="bottom-end"
       items={[
-        { kind: "heading", id: "who", label: `${who} · ${roleName(account.role)}` },
+        { kind: "heading", id: "who", label: `${who} · ${roleLabel(account.role, account.customRole)}` },
         { id: "account", label: "Your account", icon: "person", onSelect: () => navigate("/account") },
         ...editor,
         { kind: "separator", id: "sep" },
