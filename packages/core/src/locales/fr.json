@@ -148,9 +148,8 @@
     "source": "919bb4cb"
   },
   "aa6luohd": {
-    "message": "{place, select, list {cette liste n’est pas encore une liste.} other {« {field} » n’est pas encore une liste.}}",
-    "source": "f32aa6f8",
-    "draft": true
+    "message": "{place, select, list {Cet élément n’est pas encore une liste.} other {« {field} » n’est pas encore une liste.}}",
+    "source": "7c94f457"
   },
   "aafaeo5i": {
     "message": "{count, plural, one {# page.} other {# pages.}}",
@@ -269,9 +268,8 @@
     "source": "58852d18"
   },
   "ahhbhkgc": {
-    "message": "{service, select, compatible {le stockage compatible S3 accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.} unknown {le service de stockage accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.} other {{name} accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.}}",
-    "source": "afed8972",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.} unknown {Le service de stockage accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.} other {{name} accepte les images jusqu’à {megapixels, plural, one {# mégapixel} other {# mégapixels}}.}}",
+    "source": "afed8972"
   },
   "ahp8eo8d": {
     "message": "{problem} Cet adaptateur a été ignoré.",
@@ -535,8 +533,7 @@
   },
   "b1um5kn0": {
     "message": "Élément",
-    "source": "652bcc3a",
-    "draft": true
+    "source": "652bcc3a"
   },
   "b23ncvn2": {
     "message": "Aucune version lisible par les agents",
@@ -919,9 +916,8 @@
     "source": "e5f09d3d"
   },
   "bszk5zxt": {
-    "message": "Impossible de lire le fichier de la marque (il n’a pas pu être lu).",
-    "source": "0892d8cd",
-    "draft": true
+    "message": "Il ne respecte pas le format des fichiers de marque.",
+    "source": "955f6963"
   },
   "btp1tr2q": {
     "message": "Netlify recommande les caractères génériques pour les listes de {count, number} redirections ou plus, et un déploiement peut échouer si ses redirections sont trop volumineuses.",
@@ -1380,9 +1376,8 @@
     "source": "c4d1cfc0"
   },
   "cobjuz33": {
-    "message": "{place, select, list {cette liste compte {count, plural, one {# élément} other {# éléments}} : ce déplacement est impossible.} other {« {field} » compte {count, plural, one {# élément} other {# éléments}} : ce déplacement est impossible.}}",
-    "source": "9065a9bd",
-    "draft": true
+    "message": "{place, select, list {La liste compte {count, plural, one {# élément} other {# éléments}} : ce déplacement est impossible.} other {« {field} » compte {count, plural, one {# élément} other {# éléments}} : ce déplacement est impossible.}}",
+    "source": "cd3b6813"
   },
   "cooajl0n": {
     "message": "Le nom d’un bucket compte de 3 à 63 caractères : lettres minuscules, chiffres, points et tirets.",
@@ -1850,8 +1845,7 @@
   },
   "dlg8ey9o": {
     "message": "Contact",
-    "source": "2b5c3d26",
-    "draft": true
+    "source": "2b5c3d26"
   },
   "dm7w61sm": {
     "message": "Le motif acceptait l’adresse avec ou sans barre oblique finale ; une seule forme a été conservée.",
@@ -2031,8 +2025,7 @@
   },
   "dw99bygc": {
     "message": "{role, select, background {Arrière-plan} surface {Surface} surfaceMuted {Surface atténuée} text {Texte} textMuted {Texte atténué} accent {Accent} accentText {Texte sur l’accent} accentStrong {Accent appuyé} border {Lignes} inverseBackground {Fond sombre} inverseText {Texte sur fond sombre} positive {Positif} negative {Négatif} notice {Avertissement} other {Couleur}}",
-    "source": "6ffe2bf0",
-    "draft": true
+    "source": "6ffe2bf0"
   },
   "dwsorx18": {
     "message": "doit être l’identifiant d’un connecteur, comme « r2 », « s3 » ou « s3-compatible ».",
@@ -2552,8 +2545,7 @@
   },
   "ext873sj": {
     "message": "{service, select, compatible {La requête a été refusée par le stockage compatible S3 ({code}).} unknown {La requête a été refusée par le service de stockage ({code}).} other {La requête a été refusée par {name} ({code}).}}",
-    "source": "8d95e075",
-    "draft": true
+    "source": "8d95e075"
   },
   "eylfe0re": {
     "message": "La fiche de téléchargement de ce modèle de site n’est pas valide : il ne peut donc pas être utilisé.",
@@ -3091,6 +3083,10 @@
     "message": "créer l’aperçu",
     "source": "ddd1ca5f"
   },
+  "g22ugfx0": {
+    "message": "{adapter} n’est pas utilisable : « detect » doit être une fonction qui renvoie une correspondance ou null.",
+    "source": "ec482216"
+  },
   "g23na428": {
     "message": "{file} crée ses collections avec du code : l’emplacement de la collection des formulaires n’est donc pas clair",
     "source": "bd0fa3b7"
@@ -3200,9 +3196,8 @@
     "source": "9e884839"
   },
   "g9455sen": {
-    "message": "{service, select, compatible {Un problème est survenu chez le stockage compatible S3, ou le service est indisponible pour le moment. Réessayez dans une minute.} unknown {Un problème est survenu chez le service de stockage, ou le service est indisponible pour le moment. Réessayez dans une minute.} other {Un problème est survenu chez {name}, ou le service est indisponible pour le moment. Réessayez dans une minute.}}",
-    "source": "ee82822e",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 est indisponible pour le moment ou a rencontré un problème de son côté. Réessayez dans une minute.} unknown {Le service de stockage est indisponible pour le moment ou a rencontré un problème de son côté. Réessayez dans une minute.} other {Un problème est survenu chez {name}, ou le service est indisponible pour le moment. Réessayez dans une minute.}}",
+    "source": "ee82822e"
   },
   "g9e61bng": {
     "message": "Ces paramètres indiquent un autre bucket ou une autre adresse que ceux enregistrés : la clé enregistrée n’y est donc pas envoyée. Collez la clé de ce bucket.",
@@ -3243,6 +3238,10 @@
   "gcak00rl": {
     "message": "Terminé. {posts, plural, one {# article} other {# articles}}, {pages, plural, one {# page} other {# pages}} et {images, plural, one {# image} other {# images}} attendent dans Relecture. {left, plural, one {# élément a été laissé de côté} other {# éléments ont été laissés de côté}} ; le rapport explique pourquoi.",
     "source": "ba073980"
+  },
+  "gcak2l6k": {
+    "message": "{adapter} n’est pas utilisable : son identifiant doit commencer par une lettre et ne contenir que des lettres minuscules, des chiffres et des tirets (comme « eleventy ») ; {given} ne convient pas.",
+    "source": "a1994824"
   },
   "gcct3a0w": {
     "message": "attribuer une adresse publique à l’application",
@@ -3413,9 +3412,8 @@
     "source": "fe936831"
   },
   "gnyq797z": {
-    "message": "{place, select, list {{innerPlace, select, list {cette liste contient une seule valeur : elle ne contient donc pas cette liste.} other {cette liste contient une seule valeur : elle ne contient donc pas « {child} ».}}} other {{innerPlace, select, list {« {field} » contient une seule valeur : ce champ ne contient donc pas cette liste.} other {« {field} » contient une seule valeur : ce champ ne contient donc pas « {child} ».}}}}",
-    "source": "c9f39105",
-    "draft": true
+    "message": "{place, select, list {{innerPlace, select, list {Cet élément contient une seule valeur, pas une liste.} other {Cet élément contient une seule valeur : il ne contient donc pas « {child} ».}}} other {{innerPlace, select, list {« {field} » contient une seule valeur, pas une liste.} other {« {field} » contient une seule valeur : ce champ ne contient donc pas « {child} ».}}}}",
+    "source": "1e301227"
   },
   "gnzg7dkg": {
     "message": "Mémoire",
@@ -3930,9 +3928,8 @@
     "source": "398fac53"
   },
   "hwxthdzs": {
-    "message": "Impossible de lire le fichier de la marque (fichier : {reason}).",
-    "source": "026694ce",
-    "draft": true
+    "message": "Il ne respecte pas le format des fichiers de marque : {reason}.",
+    "source": "7d77c2a0"
   },
   "hxh43blz": {
     "message": "Les visiteurs chargent les fichiers depuis cette adresse : elle est donc intégrée telle quelle dans vos pages. Toute personne disposant d’une adresse peut ouvrir le fichier correspondant : ne mettez pas de documents privés dans le bucket.",
@@ -4128,8 +4125,7 @@
   },
   "id77ap7i": {
     "message": "Pages",
-    "source": "9046da16",
-    "draft": true
+    "source": "9046da16"
   },
   "idd1zpw8": {
     "message": "Ce navigateur utilise un autre compte que celui qui a lancé la connexion au fournisseur. Recommencez depuis l’écran Votre compte.",
@@ -4221,8 +4217,7 @@
   },
   "ihsiydi8": {
     "message": "{service, select, compatible {Impossible d’utiliser le stockage compatible S3 : {reason}} unknown {Impossible d’utiliser le service de stockage : {reason}} other {Impossible d’utiliser {name} : {reason}}}",
-    "source": "67ec3b29",
-    "draft": true
+    "source": "67ec3b29"
   },
   "iimm0ltk": {
     "message": "La taille demandée par les pages. « public » existe sur tous les comptes ; une variante créée dans l’onglet Delivery fonctionne aussi.",
@@ -4632,6 +4627,10 @@
     "message": "Ce n’est pas votre mot de passe actuel.",
     "source": "e0a76982"
   },
+  "jb70nx29": {
+    "message": "{adapter} n’est pas utilisable : « apiVersion » doit être un nombre entier, comme 1.",
+    "source": "0526906f"
+  },
   "jbc774vr": {
     "message": "Le fichier du modèle d’élément « {label} » est introuvable ({file}).",
     "source": "0ae6d9d5"
@@ -4670,8 +4669,7 @@
   },
   "jeobfmz6": {
     "message": "{service, select, compatible {Les fichiers sont toujours dans le stockage compatible S3 ; supprimez-les de ce service une fois les pages publiées.} unknown {Les fichiers sont toujours dans le service de stockage ; supprimez-les de ce service une fois les pages publiées.} other {Les fichiers sont toujours dans {name} ; supprimez-les de ce service une fois les pages publiées.}}",
-    "source": "10424420",
-    "draft": true
+    "source": "10424420"
   },
   "jepfql25": {
     "message": "Bouton d’enregistrement",
@@ -4679,8 +4677,7 @@
   },
   "jevjzr5f": {
     "message": "{step, select, files {ajoute les fichiers du kit de site} forms {ajoute un dossier de formulaires et un premier formulaire} scripts {ajoute la configuration des scripts} collection {connecte les formulaires au contenu du site} layout {ajoute les scripts à la mise en page commune} other {publie une version lisible par les assistants d’IA}}{withCode, select, no {} other { ({file} : {code})}}, étape laissée de côté par la configuration automatique : {reason}",
-    "source": "3cd1124c",
-    "draft": true
+    "source": "f0179cc7"
   },
   "jexc2ukc": {
     "message": "{count, plural, =1 {Chaque élément ({singular}) de la collection {collection} nécessite le champ {fields}, et WordPress n’a rien pour le remplir. Indiquez une valeur pour tout le rapatriement (--default {key}=…) ou complétez à la main ensuite.} one {Chaque élément ({singular}) de la collection {collection} nécessite le champ {fields}, et WordPress n’a rien pour le remplir. Indiquez une valeur pour tout le rapatriement (--default {key}=…) ou complétez à la main ensuite.} other {Chaque élément ({singular}) de la collection {collection} nécessite les champs {fields}, et WordPress n’a rien pour les remplir. Indiquez une valeur pour tout le rapatriement (--default {key}=…) ou complétez à la main ensuite.}}",
@@ -4724,8 +4721,7 @@
   },
   "jh3hw4tu": {
     "message": "{role, select, title {depuis le titre} seoTitle {depuis le titre SEO} description {depuis la description SEO, sinon l’extrait, sinon le premier paragraphe} seoDescription {depuis la description SEO} excerpt {depuis l’extrait} date {depuis la date de publication} updated {depuis la date de dernière modification} author {depuis l’auteur} tags {depuis les étiquettes} categories {depuis les catégories} image {depuis l’image mise en avant} imageAlt {depuis le texte alternatif de l’image mise en avant} draft {depuis l’état de publication} canonical {depuis l’adresse canonique définie dans l’extension SEO} noindex {depuis le paramètre « masquer aux moteurs de recherche » de l’extension SEO} other {depuis le slug}}",
-    "source": "a120c6ae",
-    "draft": true
+    "source": "a120c6ae"
   },
   "jhg36i19": {
     "message": "Google n’affiche un résultat enrichi que si les propriétés qu’il indique comme obligatoires sont présentes.",
@@ -4865,8 +4861,7 @@
   },
   "juvy18xj": {
     "message": "{service, select, compatible {Impossible pour l’instant de lister ce que contient le stockage compatible S3 : voici ce qui s’y trouvait la dernière fois. {reason}} unknown {Impossible pour l’instant de lister ce que contient le service de stockage : voici ce qui s’y trouvait la dernière fois. {reason}} other {Impossible pour l’instant de lister ce que contient {name} : voici ce qui s’y trouvait la dernière fois. {reason}}}",
-    "source": "6daec97a",
-    "draft": true
+    "source": "6daec97a"
   },
   "jv4s0s2j": {
     "message": "Cet éditeur conserve déjà {maxSavedThemes} thèmes. Supprimez-en d’abord un.",
@@ -5006,8 +5001,7 @@
   },
   "k5zx7f0s": {
     "message": "{first} et {second}",
-    "source": "a8c60ace",
-    "draft": true
+    "source": "a8c60ace"
   },
   "k6ayzpgp": {
     "message": "{at, select, file {Ce fichier est une action « {given} », que le kit de site ne connaît pas.} other {« {place} » est une action « {given} », que le kit de site ne connaît pas.}}",
@@ -5191,8 +5185,7 @@
   },
   "kha4nrp9": {
     "message": "« {found} » : le guide de ton indique « {instead} ».",
-    "source": "083464d6",
-    "draft": true
+    "source": "11915215"
   },
   "khdpmiu0": {
     "message": "Page longue sans intertitres",
@@ -5487,9 +5480,8 @@
     "source": "16171286"
   },
   "l74xpex1": {
-    "message": "{service, select, compatible {le stockage compatible S3 accepte les fichiers jusqu’à {megabytes, number} Mo.} unknown {le service de stockage accepte les fichiers jusqu’à {megabytes, number} Mo.} other {{name} accepte les fichiers jusqu’à {megabytes, number} Mo.}}",
-    "source": "de620f57",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 accepte les fichiers jusqu’à {megabytes, number} Mo.} unknown {Le service de stockage accepte les fichiers jusqu’à {megabytes, number} Mo.} other {{name} accepte les fichiers jusqu’à {megabytes, number} Mo.}}",
+    "source": "de620f57"
   },
   "l778wt4a": {
     "message": "{name} contient un texte adressé à un assistant. Il a été lu comme faisant partie du document, sans être suivi.",
@@ -5580,9 +5572,8 @@
     "source": "862bbcdb"
   },
   "ldbul4og": {
-    "message": "{service, select, compatible {Les adresses du service le stockage compatible S3 ne peuvent pas être modifiées ici.} unknown {Les adresses du service le service de stockage ne peuvent pas être modifiées ici.} other {Les adresses du service {name} ne peuvent pas être modifiées ici.}}",
-    "source": "eddc7507",
-    "draft": true
+    "message": "{service, select, compatible {Les adresses du stockage compatible S3 ne peuvent pas être modifiées ici.} unknown {Les adresses du service de stockage ne peuvent pas être modifiées ici.} other {Les adresses du service {name} ne peuvent pas être modifiées ici.}}",
+    "source": "eddc7507"
   },
   "ldd0rphf": {
     "message": "Faire pointer les trois adresses vers le serveur",
@@ -5658,8 +5649,7 @@
   },
   "lhma8p5d": {
     "message": "{service, select, compatible {{count, plural, =1 {{files} pointe toujours vers le stockage compatible S3 : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} one {{files} pointe toujours vers le stockage compatible S3 : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} other {{files} pointent toujours vers le stockage compatible S3 : un déplacement ne modifie pas le code du site, modifiez-les donc à la main.}}} unknown {{count, plural, =1 {{files} pointe toujours vers le service de stockage : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} one {{files} pointe toujours vers le service de stockage : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} other {{files} pointent toujours vers le service de stockage : un déplacement ne modifie pas le code du site, modifiez-les donc à la main.}}} other {{count, plural, =1 {{files} pointe toujours vers {name} : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} one {{files} pointe toujours vers {name} : un déplacement ne modifie pas le code du site, modifiez-le donc à la main.} other {{files} pointent toujours vers {name} : un déplacement ne modifie pas le code du site, modifiez-les donc à la main.}}}}",
-    "source": "4ed75adc",
-    "draft": true
+    "source": "4ed75adc"
   },
   "lhoytrni": {
     "message": "Copiez la clé affichée par Vercel (elle n’est affichée qu’une fois) et collez-la ci-dessous.",
@@ -5866,9 +5856,8 @@
     "source": "04c74dc8"
   },
   "lxl0cbof": {
-    "message": "{place, select, list {impossible de définir cette liste ici.} other {impossible de définir « {field} » ici.}}",
-    "source": "de53b2a1",
-    "draft": true
+    "message": "{place, select, list {Impossible de définir cet élément ici.} other {Impossible de définir « {field} » ici.}}",
+    "source": "c08b09c7"
   },
   "lxp61sax": {
     "message": "Le site stocke encore les nouveaux fichiers dans « {bucket} ». Cessez d’abord d’utiliser ce bucket.",
@@ -6739,9 +6728,8 @@
     "source": "8e5e157f"
   },
   "nijg85hy": {
-    "message": "{service, select, compatible {Un problème est survenu chez le stockage compatible S3. Réessayez dans une minute.} unknown {Un problème est survenu chez le service de stockage. Réessayez dans une minute.} other {Un problème est survenu chez {name}. Réessayez dans une minute.}}",
-    "source": "5c5dbcfb",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 a rencontré un problème de son côté. Réessayez dans une minute.} unknown {Le service de stockage a rencontré un problème de son côté. Réessayez dans une minute.} other {Un problème est survenu chez {name}. Réessayez dans une minute.}}",
+    "source": "5c5dbcfb"
   },
   "nj8ttjby": {
     "message": "Ce fichier ne contient pas d’ensemble de champs : ses champs ne peuvent pas être modifiés un par un.",
@@ -6809,8 +6797,7 @@
   },
   "nmw0lijw": {
     "message": "depuis le contenu, en une seule section « {blockType} »",
-    "source": "83d209d8",
-    "draft": true
+    "source": "83d209d8"
   },
   "nn8p364i": {
     "message": "Les données de référencement en direct sont temporairement suspendues pour cet espace de travail.",
@@ -6940,6 +6927,10 @@
     "message": "OpenAI indique que le contenu du site ne doit pas servir à entraîner ses modèles.",
     "source": "ab470267"
   },
+  "nw2hq630": {
+    "message": "Éléments",
+    "source": "fb8e7a1a"
+  },
   "nw6p21gd": {
     "message": "Le dépôt est injoignable. Vérifiez son adresse, puis réessayez.",
     "source": "d74046b8"
@@ -7003,6 +6994,10 @@
   "o0uorqyc": {
     "message": "Cette copie a des versions qui ne sont pas encore chez l’hébergeur de code, et l’hébergeur de code en a de plus récentes : elles ne peuvent donc pas être combinées automatiquement. Demandez à un développeur de les combiner.",
     "source": "3864fa8c"
+  },
+  "o13fayc1": {
+    "message": "{adapter} n’est pas utilisable : il doit avoir un nom d’affichage, comme « Eleventy ».",
+    "source": "23421bc3"
   },
   "o1ajhtf7": {
     "message": "recevoir les fichiers du site",
@@ -7079,6 +7074,10 @@
   "o5heceo3": {
     "message": "Cette image n’est plus disponible. Générez-la à nouveau.",
     "source": "dd07a2f5"
+  },
+  "o5jp0mdo": {
+    "message": "{adapter} n’est pas utilisable : il doit s’agir d’un objet doté d’un identifiant, d’un nom et d’une fonction detect (exportez-le comme export par défaut du module).",
+    "source": "0e7671c5"
   },
   "o5l6olof": {
     "message": "Rien ne se trouve à l’emplacement {spec}. Vérifiez le chemin.",
@@ -7317,9 +7316,8 @@
     "source": "3c7ac63e"
   },
   "ongx9z3e": {
-    "message": "Impossible de lire le fichier de la marque ({path} : {reason}).",
-    "source": "495ca3ad",
-    "draft": true
+    "message": "Il ne respecte pas le format des fichiers de marque à l’emplacement {path} : {reason}.",
+    "source": "a6ee786a"
   },
   "onsuvj5r": {
     "message": "{region, select, iad {Ashburn, Virginie (États-Unis)} ewr {Secaucus, New Jersey (États-Unis)} ord {Chicago (États-Unis)} sjc {San José, Californie (États-Unis)} lax {Los Angeles (États-Unis)} yyz {Toronto (Canada)} gru {São Paulo (Brésil)} lhr {Londres (Royaume-Uni)} ams {Amsterdam (Pays-Bas)} fra {Francfort (Allemagne)} cdg {Paris (France)} arn {Stockholm (Suède)} bom {Mumbai (Inde)} sin {Singapour} nrt {Tokyo (Japon)} syd {Sydney (Australie)} jnb {Johannesburg (Afrique du Sud)} other {{region}}}",
@@ -7475,8 +7473,7 @@
   },
   "p166v6ly": {
     "message": "{service, select, compatible {Un autre fichier se trouve déjà dans le stockage compatible S3 sous le nom « {key} » : celui-ci reste donc dans le dépôt.} unknown {Un autre fichier se trouve déjà dans le service de stockage sous le nom « {key} » : celui-ci reste donc dans le dépôt.} other {Un autre fichier se trouve déjà dans {name} sous le nom « {key} » : celui-ci reste donc dans le dépôt.}}",
-    "source": "7f569008",
-    "draft": true
+    "source": "7f569008"
   },
   "p19ec80s": {
     "message": "Mode d’envoi",
@@ -7645,6 +7642,10 @@
   "pe27ida1": {
     "message": "Le serveur d’aperçu est passé en arrière-plan (processus {pid}) ; arrêter l’aperçu l’arrêtera aussi.",
     "source": "edf46443"
+  },
+  "pe4h4cqr": {
+    "message": "{adapter} cible la version {version} de l’API des adaptateurs, alors que {product} utilise la version {current}. Cet adaptateur a quand même été utilisé ; s’il ne trouve pas tout ce qu’il devrait, mettez-le à jour.",
+    "source": "08ff398a"
   },
   "pe7o4azj": {
     "message": "{first} {second}",
@@ -7887,9 +7888,8 @@
     "source": "770ca2bc"
   },
   "pu7sh39r": {
-    "message": "{copied, plural, one {# fichier copié} other {# fichiers copiés}} vers {service, select, repository {le dépôt} compatible {le stockage compatible S3} unknown {le service de stockage} other {{name}}}{skipped, plural, =0 {} one { (# déjà présent)} other { (# déjà présents)}}, {pages, plural, one {# page mise à jour} other {# pages mises à jour}}{templates, plural, =0 {} one { (et # modèle d’élément)} other { (et # modèles d’élément)}}{removed, plural, =0 {} one {, # fichier supprimé du dépôt} other {, # fichiers supprimés du dépôt}}.",
-    "source": "c5ee3d70",
-    "draft": true
+    "message": "{copied, plural, one {# fichier copié} other {# fichiers copiés}} vers {service, select, repository {le dépôt} compatible {le stockage compatible S3} unknown {le service de stockage} other {{name}}}{skipped, plural, =0 {} one { (# déjà présent)} other { (# déjà présents)}}, {templates, plural, =0 {{pages, plural, one {# page mise à jour} other {# pages mises à jour}}} one {{pages, plural, one {# page} other {# pages}} et # modèle d’élément mis à jour} other {{pages, plural, one {# page} other {# pages}} et # modèles d’élément mis à jour}}{removed, plural, =0 {} one {, # fichier supprimé du dépôt} other {, # fichiers supprimés du dépôt}}.",
+    "source": "c5ee3d70"
   },
   "pudfho0z": {
     "message": "Ce téléversement n’est plus disponible. Relancez-le.",
@@ -8263,6 +8263,10 @@
     "message": "Constitue une archive ouverte du web que tout le monde peut télécharger, très utilisée par d’autres comme données d’entraînement d’IA.",
     "source": "68d074c0"
   },
+  "qn1e9xxg": {
+    "message": "{article, select, an {d’une section « {type} »} other {d’une section « {type} »}}",
+    "source": "bb734599"
+  },
   "qneikqqr": {
     "message": "Le fichier _headers du site contient {count, number} règles, et Cloudflare en accepte au maximum {max, number}. Rien n’a été téléversé. Regroupez des règles dans le code du site.",
     "source": "0b5936d7"
@@ -8397,8 +8401,7 @@
   },
   "qxorqhs7": {
     "message": "depuis l’extrait, sinon le premier paragraphe",
-    "source": "4b214685",
-    "draft": true
+    "source": "4b214685"
   },
   "qxqgskcc": {
     "message": "Robot de Common Crawl",
@@ -8458,8 +8461,7 @@
   },
   "r1zkqqtb": {
     "message": "depuis le contenu, converti en Markdown",
-    "source": "ed960c04",
-    "draft": true
+    "source": "ed960c04"
   },
   "r2pqaly0": {
     "message": "Le site n’est pas connecté à un bucket.",
@@ -8762,9 +8764,8 @@
     "source": "b2e7edbf"
   },
   "rqm40lo7": {
-    "message": "{place, select, list {cette liste n’existe pas.} other {« {field} » n’existe pas.}}",
-    "source": "e8ee939e",
-    "draft": true
+    "message": "{place, select, list {Cet élément n’existe pas.} other {« {field} » n’existe pas.}}",
+    "source": "fb9d3a3f"
   },
   "rqm6osfa": {
     "message": "Les agents qui la lisent trouvent des pages manquantes ou un fichier qui ne respecte pas le format.",
@@ -9735,9 +9736,8 @@
     "source": "29e158ea"
   },
   "tuvwu77t": {
-    "message": "{service, select, compatible {le stockage compatible S3 accepte les images jusqu’à {side, number} pixels de côté.} unknown {le service de stockage accepte les images jusqu’à {side, number} pixels de côté.} other {{name} accepte les images jusqu’à {side, number} pixels de côté.}}",
-    "source": "883b678c",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 accepte les images jusqu’à {side, number} pixels de côté.} unknown {Le service de stockage accepte les images jusqu’à {side, number} pixels de côté.} other {{name} accepte les images jusqu’à {side, number} pixels de côté.}}",
+    "source": "883b678c"
   },
   "tuxs3xgl": {
     "message": "Reconstruction arrêtée ({done} sur {total})",
@@ -9785,8 +9785,7 @@
   },
   "txdw7jhg": {
     "message": "{service, select, compatible {Cet « Access Key ID » n’est pas reconnu par le stockage compatible S3. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.} unknown {Cet « Access Key ID » n’est pas reconnu par le service de stockage. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.} other {Cet « Access Key ID » n’est pas reconnu par {name}. Copiez-le de nouveau depuis l’endroit où la clé a été créée, ou créez une nouvelle clé.}}",
-    "source": "b4c650db",
-    "draft": true
+    "source": "b4c650db"
   },
   "tys6i3i2": {
     "message": "Dans l’onglet « Security credentials » de l’utilisateur, sous « Access keys », choisissez « Create access key ».",
@@ -10002,8 +10001,7 @@
   },
   "ufqtreyu": {
     "message": "{role, select, background {arrière-plan} surface {surface} surfaceMuted {surface atténuée} text {texte} textMuted {texte atténué} accent {accent} accentText {texte sur l’accent} accentStrong {accent appuyé} border {lignes} inverseBackground {fond sombre} inverseText {texte sur fond sombre} positive {positif} negative {négatif} notice {avertissement} other {couleur}}",
-    "source": "df54a6f0",
-    "draft": true
+    "source": "df54a6f0"
   },
   "uft2ds2a": {
     "message": "Cela ne ressemble pas à un jeton API Cloudflare : un seul long mot fait de lettres et de chiffres, affiché une seule fois à sa création.",
@@ -10165,6 +10163,10 @@
     "message": "Donnez un nom à la discussion.",
     "source": "181471cb"
   },
+  "uublukf7": {
+    "message": "{adapter} n’est pas utilisable : « {hook} » doit être une fonction, ou être omis.",
+    "source": "3bc17f9d"
+  },
   "uuc8gdyk": {
     "message": "{form, select, start {{status, select, added {Ajout de l’élément « {title} » ({singular}).} other {Suppression de l’élément « {title} » ({singular}).}}} other {{status, select, added {ajout de l’élément « {title} » ({singular}).} other {suppression de l’élément « {title} » ({singular}).}}}}",
     "source": "50352b2c"
@@ -10202,9 +10204,8 @@
     "source": "99e4ac0b"
   },
   "uvzui3ni": {
-    "message": "{key, select, openai {Ajoutez d’abord une clé API OpenAI, puis choisissez {label}.} google {Ajoutez d’abord une clé API Google AI, puis choisissez {label}.} unnamed {Ajoutez d’abord une clé API, puis choisissez {label}.} other {Ajoutez d’abord la clé requise (« {field} »), puis choisissez {label}.}}",
-    "source": "34888b62",
-    "draft": true
+    "message": "{key, select, openai {Ajoutez d’abord une clé API OpenAI, puis choisissez {label}.} google {Ajoutez d’abord une clé API Google AI, puis choisissez {label}.} unnamed {Ajoutez d’abord une clé API, puis choisissez {label}.} other {Ajoutez d’abord la clé « {field} », puis choisissez {label}.}}",
+    "source": "34888b62"
   },
   "uwqk6d81": {
     "message": "Google cite la répétition du nom du site parmi les raisons pour lesquelles il réécrit le titre affiché dans les résultats.",
@@ -10268,8 +10269,7 @@
   },
   "v2ev5tz4": {
     "message": "{role, select, background {arrière-plan} surface {surface} surfaceMuted {surface atténuée} text {texte} textMuted {texte atténué} accent {accent} accentText {texte sur l’accent} accentStrong {accent appuyé} border {lignes} inverseBackground {fond sombre} inverseText {texte sur fond sombre} positive {positif} negative {négatif} notice {avertissement} other {couleur}}",
-    "source": "b9f7e8b8",
-    "draft": true
+    "source": "fc73bb80"
   },
   "v31bjjec": {
     "message": "Les autres éléments ({collection}) ont une date.",
@@ -10980,9 +10980,8 @@
     "source": "77c9bf60"
   },
   "ww776owh": {
-    "message": "{key, select, openai {Ajoutez une clé API OpenAI dans Paramètres pour générer des vidéos avec {label}.} google {Ajoutez une clé API Google AI dans Paramètres pour générer des vidéos avec {label}.} unnamed {Ajoutez une clé API dans Paramètres pour générer des vidéos avec {label}.} other {Pour générer des vidéos avec {label}, ajoutez la clé requise (« {field} ») dans Paramètres.}}",
-    "source": "ab241a3d",
-    "draft": true
+    "message": "{key, select, openai {Ajoutez une clé API OpenAI dans Paramètres pour générer des vidéos avec {label}.} google {Ajoutez une clé API Google AI dans Paramètres pour générer des vidéos avec {label}.} unnamed {Ajoutez une clé API dans Paramètres pour générer des vidéos avec {label}.} other {Ajoutez la clé « {field} » dans Paramètres pour générer des vidéos avec {label}.}}",
+    "source": "ab241a3d"
   },
   "ww9ssr6h": {
     "message": "Deux adresses pour une même page sont des doublons que Google doit regrouper ; une adresse unique et cohérente est plus claire.",
@@ -11237,9 +11236,8 @@
     "source": "87a12444"
   },
   "xdfvtkdd": {
-    "message": "Ce fichier de marque ne peut pas être utilisé (fichier : {reason}).",
-    "source": "113e880b",
-    "draft": true
+    "message": "Ce fichier de marque ne peut pas être utilisé : {reason}.",
+    "source": "b7f967ab"
   },
   "xdi1d1bl": {
     "message": "Ce fichier n’est pas du texte (c’est peut-être une image ou un autre type de fichier) : il ne peut donc pas être ouvert ici.",
@@ -11274,9 +11272,8 @@
     "source": "f0feb556"
   },
   "xg5jrk21": {
-    "message": "{key, select, openai {Ajoutez une clé API OpenAI dans Paramètres pour générer des images avec {label}.} google {Ajoutez une clé API Google AI dans Paramètres pour générer des images avec {label}.} unnamed {Ajoutez une clé API dans Paramètres pour générer des images avec {label}.} other {Pour générer des images avec {label}, ajoutez la clé requise (« {field} ») dans Paramètres.}}",
-    "source": "5269e5a7",
-    "draft": true
+    "message": "{key, select, openai {Ajoutez une clé API OpenAI dans Paramètres pour générer des images avec {label}.} google {Ajoutez une clé API Google AI dans Paramètres pour générer des images avec {label}.} unnamed {Ajoutez une clé API dans Paramètres pour générer des images avec {label}.} other {Ajoutez la clé « {field} » dans Paramètres pour générer des images avec {label}.}}",
+    "source": "5269e5a7"
   },
   "xg6rqt69": {
     "message": "Mises en ligne du site",
@@ -11412,8 +11409,7 @@
   },
   "xpibf5wr": {
     "message": "page",
-    "source": "3660315a",
-    "draft": true
+    "source": "3660315a"
   },
   "xq5l989x": {
     "message": "{count, plural, one {# page : {pages}} other {# pages : {pages}}}",
@@ -11564,9 +11560,8 @@
     "source": "d3ab726a"
   },
   "y2qybpw1": {
-    "message": "{service, select, compatible {le stockage compatible S3 n’accepte que les images ({types}).} unknown {le service de stockage n’accepte que les images ({types}).} other {{name} n’accepte que les images ({types}).}}",
-    "source": "62cf7274",
-    "draft": true
+    "message": "{service, select, compatible {Le stockage compatible S3 n’accepte que les images ({types}).} unknown {Le service de stockage n’accepte que les images ({types}).} other {{name} n’accepte que les images ({types}).}}",
+    "source": "62cf7274"
   },
   "y2vkbj1x": {
     "message": "L’adresse S3 API du service pour la région de ce bucket, qui commence par https:// (« https://s3.eu-central-003.backblazeb2.com »).",
@@ -11635,6 +11630,10 @@
   "y892s27l": {
     "message": "Rediriger quand même",
     "source": "309b7db3"
+  },
+  "y89fhhbk": {
+    "message": "L’adaptateur",
+    "source": "ab478e3b"
   },
   "y8w05df2": {
     "message": "OpenAI n’a pas accepté la clé API indiquée dans Paramètres. Ajoutez une nouvelle clé et réessayez.",
@@ -11866,8 +11865,7 @@
   },
   "ysn7du0w": {
     "message": "{service, select, compatible {L’horloge de cet ordinateur est trop décalée : le stockage compatible S3 refuse donc ses requêtes. Réglez l’horloge pour qu’elle se mette à jour automatiquement, puis réessayez.} unknown {L’horloge de cet ordinateur est trop décalée : le service de stockage refuse donc ses requêtes. Réglez l’horloge pour qu’elle se mette à jour automatiquement, puis réessayez.} other {L’horloge de cet ordinateur est trop décalée : {name} refuse donc ses requêtes. Réglez l’horloge pour qu’elle se mette à jour automatiquement, puis réessayez.}}",
-    "source": "a4cb8fb7",
-    "draft": true
+    "source": "a4cb8fb7"
   },
   "yt3x37sa": {
     "message": "Un script sur les pages du site s’exécute dans le navigateur de chaque visiteur : seul un compte disposant du mode conception peut donc en activer un ou le modifier. Vous pouvez toujours en désactiver un, le retirer ou changer les pages où il se charge. Demandez à un propriétaire ou à un rédacteur de cet éditeur.",
@@ -12330,9 +12328,8 @@
     "source": "dd008f56"
   },
   "zu9z9soo": {
-    "message": "{place, select, list {cette liste n’est pas une liste.} other {« {field} » n’est pas une liste.}}",
-    "source": "8a5e2c77",
-    "draft": true
+    "message": "{place, select, list {Cet élément n’est pas une liste.} other {« {field} » n’est pas une liste.}}",
+    "source": "4899a21e"
   },
   "zu9zqof3": {
     "message": "faire passer l’éditeur à la nouvelle version",

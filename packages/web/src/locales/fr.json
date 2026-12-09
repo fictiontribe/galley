@@ -8,9 +8,8 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "{known, select, no {Ce qu’en fait Autre hébergeur} other {Ce qu’en fait {host}}}",
-    "source": "e558f5ea",
-    "draft": true
+    "message": "{known, select, no {Ce qu’en fait l’hébergeur} other {Ce qu’en fait {host}}}",
+    "source": "e558f5ea"
   },
   "a1esf4op": {
     "message": "Champ déplacé : {name}",
@@ -2841,7 +2840,7 @@
     "source": "e1e81afd"
   },
   "d3cnqnm2": {
-    "message": "{count, plural, =1 {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} one {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} other {Des pages l’utilisent encore : {pages}. Retirez-le de ces pages et publiez d’abord.}}",
+    "message": "{count, plural, =1 {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} one {Une page l’utilise encore : {pages}. Retirez-le de cette page et publiez d’abord.} other {# pages l’utilisent encore : {pages}. Retirez-le de ces pages et publiez d’abord.}}",
     "source": "a9e6c572"
   },
   "d3hhbog9": {
@@ -4549,9 +4548,8 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "{bound, select, under {Environ moins de {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée} most {Environ {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée} other {Environ {amount} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée}}",
-    "source": "3e77f2db",
-    "draft": true
+    "message": "{bound, select, under {Moins de {amount}} most {Jusqu’à environ {amount}} other {Environ {amount}}} par seconde{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider} ; ce modèle choisit la durée",
+    "source": "3e77f2db"
   },
   "experiez": {
     "message": "Fermer",
@@ -4794,9 +4792,8 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "{count, plural, =1 {Chez {provider}, elle peut ajouter les noms de l’éditeur à {domains}.} other {Chez {provider}, elle peut ajouter les noms de l’éditeur à {domains}.}}",
-    "source": "f7034de4",
-    "draft": true
+    "message": "{count, plural, =1 {Chez {provider}, elle peut ajouter les noms de l’éditeur au domaine {domains}.} one {Chez {provider}, elle peut ajouter les noms de l’éditeur au domaine {domains}.} other {Chez {provider}, elle peut ajouter les noms de l’éditeur aux domaines {domains}.}}",
+    "source": "f7034de4"
   },
   "f5szp4q1": {
     "message": "{width} × {height} px",
@@ -5431,9 +5428,8 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "{bound, select, under {Environ moins de {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} most {Environ {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} other {Environ {amount} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}}}",
-    "source": "16a4801c",
-    "draft": true
+    "message": "{bound, select, under {Moins de {amount}} most {Jusqu’à environ {amount}} other {Environ {amount}}} pour cette vidéo{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}",
+    "source": "16a4801c"
   },
   "fsh4ovsj": {
     "message": "Déplacées dans la boîte de réception",
@@ -7215,6 +7211,10 @@
     "message": "Rechercher dans « {noun} »",
     "source": "ae6d95f0"
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {{amount} par clip} generation {{amount} par génération} other {{amount} par vidéo}}",
+    "source": "1af3abf6"
+  },
   "hp8bsfvx": {
     "message": "Aperçu prêt",
     "source": "954fcf76"
@@ -8512,9 +8512,8 @@
     "source": "0dae9509"
   },
   "j49mierk": {
-    "message": "Pas de version Markdown : voici le texte de la page tel qu’il est envoyé, avant l’exécution de tout script ({from}).",
-    "source": "78cf8786",
-    "draft": true
+    "message": "Pas de version Markdown : voici le texte de la page tel qu’il est envoyé, avant l’exécution de tout script, lu depuis {from}.",
+    "source": "99e9311d"
   },
   "j4aa2e1f": {
     "message": "Documenté par {owner}",
@@ -11810,8 +11809,7 @@
   },
   "mkphxhyx": {
     "message": "Les liens de {references, plural, one {# endroit} other {# endroits}} sur {pages, plural, one {# page} other {# pages}}{templates, plural, =0 {} one { et # modèle d’élément} other { et # modèles d’élément}} pointeront vers {to, select, repository {les adresses propres au site} other {leurs adresses complètes}}.",
-    "source": "d6a9882c",
-    "draft": true
+    "source": "b7c78e6d"
   },
   "mkt6o5yv": {
     "message": "Adresse sur le site",
@@ -11988,6 +11986,10 @@
   "mqgnhr2r": {
     "message": "Ce fichier dépasse 20 Mo. Divisez-le en fichiers plus petits.",
     "source": "1fef928b"
+  },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {{amount} par clip ({detail})} generation {{amount} par génération ({detail})} other {{amount} par vidéo ({detail})}}",
+    "source": "93fd29a6"
   },
   "mqvcroof": {
     "message": "Impossible d’ajouter la redirection",
@@ -12356,6 +12358,10 @@
   "n489kdv6": {
     "message": "Changer de site",
     "source": "6686195b"
+  },
+  "n4f9mifg": {
+    "message": "Aucune page ne se trouve à cette adresse : un agent ne reçoit donc rien ici.",
+    "source": "3578f401"
   },
   "n4m6hptl": {
     "message": "L’adresse r2.dev sert aux essais : connectez un domaine personnalisé avant la mise en ligne du site.",
@@ -16598,9 +16604,8 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "{known, select, no {Conserver Autre hébergeur} other {Conserver {host}}}",
-    "source": "8292c619",
-    "draft": true
+    "message": "{known, select, no {Conserver l’hébergeur} other {Conserver {host}}}",
+    "source": "8292c619"
   },
   "rnag40p6": {
     "message": "Destination des réponses",
@@ -16803,9 +16808,8 @@
     "source": "2c029f3c"
   },
   "rvv8lm79": {
-    "message": "{page} (#{position, number})",
-    "source": "2ffddb5d",
-    "draft": true
+    "message": "{page} (pos. {position, number})",
+    "source": "2ffddb5d"
   },
   "rvvcbycd": {
     "message": "Disposition",
@@ -21840,9 +21844,8 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{bound, select, under {Environ moins de {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} most {Environ {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}} other {Environ {amount} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}}}",
-    "source": "dd41d699",
-    "draft": true
+    "message": "{bound, select, under {Moins de {amount}} most {Jusqu’à environ {amount}} other {Environ {amount}}} pour {seconds, plural, one {# seconde} other {# secondes}}{depends, select, resolution {, selon la résolution} other {}}, facturé par {provider}",
+    "source": "dd41d699"
   },
   "x5a2i6w1": {
     "message": "La clé d’accès ne peut pas encore modifier Bulk Redirects",

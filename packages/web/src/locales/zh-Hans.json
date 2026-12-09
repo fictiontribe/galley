@@ -8,9 +8,8 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "{known, select, no {“其他托管平台”如何处理重定向} other {“{host}”如何处理重定向}}",
-    "source": "e558f5ea",
-    "draft": true
+    "message": "{known, select, no {托管平台如何处理重定向} other {{host} 如何处理重定向}}",
+    "source": "e558f5ea"
   },
   "a1esf4op": {
     "message": "已移动 {name}",
@@ -2841,9 +2840,8 @@
     "source": "e1e81afd"
   },
   "d3cnqnm2": {
-    "message": "仍有页面在使用它：{pages}。请先将它从{count, plural, =1 {该页面} other {这些页面}}中移除并发布。",
-    "source": "7b4fb278",
-    "draft": true
+    "message": "{count, plural, =1 {仍有一个页面在使用它：{pages}。请先将它从该页面中移除并发布。} other {仍有 # 个页面在使用它：{pages}。请先将它从这些页面中移除并发布。}}",
+    "source": "a9e6c572"
   },
   "d3hhbog9": {
     "message": "正在检查…",
@@ -3890,9 +3888,8 @@
     "source": "85efa83c"
   },
   "eax2c70x": {
-    "message": "{kind, select, section {添加版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "ba0746e1",
-    "draft": true
+    "message": "{kind, select, section {添加版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {one} 后，页面无法绘制。点击“撤销”可再次移除该 {one}，也可以通过表单填写它。你的其他更改都还在。}}",
+    "source": "6ed07844"
   },
   "eb369ngn": {
     "message": "实时更新已暂停，{seconds} 秒后重新连接",
@@ -4551,9 +4548,8 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "{bound, select, under {每秒约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费} most {每秒约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费} other {每秒约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费}}",
-    "source": "3e77f2db",
-    "draft": true
+    "message": "每秒{bound, select, under {不到 {amount}} most {最多约 {amount}} other {约 {amount}}}{depends, select, resolution {，具体取决于分辨率} other {}}；此模型自行决定时长，由 {provider} 收费",
+    "source": "3e77f2db"
   },
   "experiez": {
     "message": "关闭",
@@ -4797,8 +4793,7 @@
   },
   "f5qv0jph": {
     "message": "{count, plural, =1 {在 {provider} 上，它可以在 {domains} 下添加编辑器的地址。} other {在 {provider} 上，它可以在 {domains} 下添加编辑器的地址。}}",
-    "source": "f7034de4",
-    "draft": true
+    "source": "f7034de4"
   },
   "f5szp4q1": {
     "message": "{width} × {height} 像素",
@@ -5433,9 +5428,8 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "{bound, select, under {此视频约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} most {此视频约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} other {此视频约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费}}",
-    "source": "16a4801c",
-    "draft": true
+    "message": "此视频{bound, select, under {不到 {amount}} most {最多约 {amount}} other {约 {amount}}}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费",
+    "source": "16a4801c"
   },
   "fsh4ovsj": {
     "message": "已移至收件箱",
@@ -7217,6 +7211,10 @@
     "message": "搜索 {noun}",
     "source": "ae6d95f0"
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {每个片段 {amount}} generation {每次生成 {amount}} other {每个视频 {amount}}}",
+    "source": "1af3abf6"
+  },
   "hp8bsfvx": {
     "message": "预览已就绪",
     "source": "954fcf76"
@@ -8514,9 +8512,8 @@
     "source": "0dae9509"
   },
   "j49mierk": {
-    "message": "没有 Markdown 文本，因此这是页面发送时、任何脚本运行之前的文字：{from}。",
-    "source": "78cf8786",
-    "draft": true
+    "message": "没有 Markdown 文本，因此这是页面发送时、任何脚本运行之前的文字，读取自{from}。",
+    "source": "99e9311d"
   },
   "j4aa2e1f": {
     "message": "依据 {owner} 的文档",
@@ -9787,7 +9784,7 @@
     "source": "804ba6d4"
   },
   "kfi56c7m": {
-    "message": "新文件会存入{named, select, yes {“{store}”} other {存储桶}}（{bucket}），并从 {host} 加载。",
+    "message": "新文件会存入{named, select, yes { {store}} other {存储桶}}（{bucket}），并从 {host} 加载。",
     "source": "2b8bb10a"
   },
   "kfl2o6kz": {
@@ -11812,8 +11809,7 @@
   },
   "mkphxhyx": {
     "message": "{pages, plural, other {# 个页面}}{templates, plural, =0 {} other {和 # 个模板}}中的 {references, plural, other {# 处}}将指向{to, select, repository {站点自己的地址} other {文件的完整地址}}。",
-    "source": "d6a9882c",
-    "draft": true
+    "source": "b7c78e6d"
   },
   "mkt6o5yv": {
     "message": "站点上的地址",
@@ -11990,6 +11986,10 @@
   "mqgnhr2r": {
     "message": "该文件超过 20 MB。请将它拆分成较小的文件。",
     "source": "1fef928b"
+  },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {每个片段 {amount}（{detail}）} generation {每次生成 {amount}（{detail}）} other {每个视频 {amount}（{detail}）}}",
+    "source": "93fd29a6"
   },
   "mqvcroof": {
     "message": "无法添加重定向",
@@ -12358,6 +12358,10 @@
   "n489kdv6": {
     "message": "切换站点",
     "source": "6686195b"
+  },
+  "n4f9mifg": {
+    "message": "此地址没有页面，因此 AI 智能体在这里收不到任何内容。",
+    "source": "3578f401"
   },
   "n4m6hptl": {
     "message": "r2.dev 地址仅供试用：站点上线前，请连接自定义域名。",
@@ -13804,9 +13808,8 @@
     "source": "7ca41615"
   },
   "or13vinp": {
-    "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "6d63c22c",
-    "draft": true
+    "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除该 {one}，也可以通过表单填写它。你的其他更改都还在。}}",
+    "source": "63ad3c13"
   },
   "or8qj86o": {
     "message": "从第 {from} 位移到第 {to} 位",
@@ -16601,9 +16604,8 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "{known, select, no {保留“其他托管平台”} other {保留“{host}”}}",
-    "source": "8292c619",
-    "draft": true
+    "message": "{known, select, no {保持不变} other {保留 {host}}}",
+    "source": "8292c619"
   },
   "rnag40p6": {
     "message": "接收方",
@@ -16806,9 +16808,8 @@
     "source": "2c029f3c"
   },
   "rvv8lm79": {
-    "message": "{page} (#{position, number})",
-    "source": "2ffddb5d",
-    "draft": true
+    "message": "{page}（第 {position, number} 名）",
+    "source": "2ffddb5d"
   },
   "rvvcbycd": {
     "message": "布局",
@@ -19183,9 +19184,8 @@
     "source": "f328bb4d"
   },
   "u9ybcf25": {
-    "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除它，也可以通过表单填写它。你的其他更改都还在。}}",
-    "source": "1e5ac0b4",
-    "draft": true
+    "message": "{kind, select, section {添加 {added} 版块后，页面无法绘制。点击“撤销”可再次移除该版块，也可以通过表单填写它。你的其他更改都还在。} other {添加 {added} {one} 后，页面无法绘制。点击“撤销”可再次移除该 {one}，也可以通过表单填写它。你的其他更改都还在。}}",
+    "source": "dca6aa8d"
   },
   "ua1reglp": {
     "message": "助手：",
@@ -20312,7 +20312,7 @@
     "source": "1a6bff3e"
   },
   "vj8ls73x": {
-    "message": "新图片会存入 Cloudflare Images，调整尺寸后以 WebP 或 AVIF 格式提供；其他文件会存入{named, select, yes {“{store}”} other {存储桶}}（{bucket}）。",
+    "message": "新图片会存入 Cloudflare Images，调整尺寸后以 WebP 或 AVIF 格式提供；其他文件会存入{named, select, yes { {store}} other {存储桶}}（{bucket}）。",
     "source": "8f57e513"
   },
   "vjcg0pvw": {
@@ -21844,9 +21844,8 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{bound, select, under {{seconds, plural, other {# 秒}}约 不到 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} most {{seconds, plural, other {# 秒}}约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费} other {{seconds, plural, other {# 秒}}约 {amount}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费}}",
-    "source": "dd41d699",
-    "draft": true
+    "message": "{seconds, plural, other {# 秒}}视频{bound, select, under {不到 {amount}} most {最多约 {amount}} other {约 {amount}}}{depends, select, resolution {，具体取决于分辨率} other {}}，由 {provider} 收费",
+    "source": "dd41d699"
   },
   "x5a2i6w1": {
     "message": "访问密钥还无法更改 Bulk Redirects",

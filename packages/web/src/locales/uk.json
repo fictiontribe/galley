@@ -8,9 +8,8 @@
     "source": "94a9eac4"
   },
   "a1adlxyu": {
-    "message": "{known, select, no {Що з ними робить Інший хостинг} other {Що з ними робить {host}}}",
-    "source": "e558f5ea",
-    "draft": true
+    "message": "{known, select, no {Що з ними робить хостинг} other {Що з ними робить {host}}}",
+    "source": "e558f5ea"
   },
   "a1esf4op": {
     "message": "{name}: переміщено",
@@ -2841,9 +2840,8 @@
     "source": "e1e81afd"
   },
   "d3cnqnm2": {
-    "message": "Файл ще використовується: {pages}. Спершу приберіть його {count, plural, =1 {з цієї сторінки й} one {з цих сторінок і} few {з цих сторінок і} many {з цих сторінок і} other {з цих сторінок і}} опублікуйте зміни.",
-    "source": "7b4fb278",
-    "draft": true
+    "message": "{count, plural, =1 {Файл ще використовується на сторінці {pages}. Спершу приберіть його з цієї сторінки й опублікуйте зміни.} one {Файл ще використовується на # сторінці: {pages}. Спершу приберіть його з цих сторінок і опублікуйте зміни.} few {Файл ще використовується на # сторінках: {pages}. Спершу приберіть його з цих сторінок і опублікуйте зміни.} many {Файл ще використовується на # сторінках: {pages}. Спершу приберіть його з цих сторінок і опублікуйте зміни.} other {Файл ще використовується на # сторінки: {pages}. Спершу приберіть його з цих сторінок і опублікуйте зміни.}}",
+    "source": "a9e6c572"
   },
   "d3hhbog9": {
     "message": "Перевірка…",
@@ -3891,8 +3889,7 @@
   },
   "eax2c70x": {
     "message": "{kind, select, section {Сторінка перестала відображатися після додавання секції. Натисніть «Відмінити», щоб прибрати секцію, або заповніть її у формі. Інші ваші зміни в безпеці.} other {Сторінка перестала відображатися після додавання елемента ({one}). Натисніть «Відмінити», щоб прибрати його, або заповніть його у формі. Інші ваші зміни в безпеці.}}",
-    "source": "ba0746e1",
-    "draft": true
+    "source": "6ed07844"
   },
   "eb369ngn": {
     "message": "Оновлення наживо призупинено — повторне підключення через {seconds} с",
@@ -4551,9 +4548,8 @@
     "source": "b9dafa28"
   },
   "exnsrt06": {
-    "message": "{bound, select, under {Приблизно менше ніж {amount} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; тривалість визначає модель — плату стягує {provider}} most {Приблизно {amount} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; тривалість визначає модель — плату стягує {provider}} other {Приблизно {amount} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; тривалість визначає модель — плату стягує {provider}}}",
-    "source": "3e77f2db",
-    "draft": true
+    "message": "{bound, select, under {Менше ніж {amount}} most {Приблизно до {amount}} other {Приблизно {amount}}} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; ця модель сама визначає тривалість — плату стягує {provider}",
+    "source": "3e77f2db"
   },
   "experiez": {
     "message": "Закрити",
@@ -4796,9 +4792,8 @@
     "source": "e4c75424"
   },
   "f5qv0jph": {
-    "message": "{count, plural, =1 {У сервісі {provider} він може додати адреси редактора до доменів {domains}.} other {У сервісі {provider} він може додати адреси редактора до доменів {domains}.}}",
-    "source": "f7034de4",
-    "draft": true
+    "message": "{count, plural, =1 {У сервісі {provider} ключ може додати адреси редактора до домену {domains}.} one {У сервісі {provider} ключ може додати адреси редактора до доменів {domains}.} few {У сервісі {provider} ключ може додати адреси редактора до доменів {domains}.} many {У сервісі {provider} ключ може додати адреси редактора до доменів {domains}.} other {У сервісі {provider} ключ може додати адреси редактора до доменів {domains}.}}",
+    "source": "f7034de4"
   },
   "f5szp4q1": {
     "message": "{width} × {height} пікс.",
@@ -5433,9 +5428,8 @@
     "source": "7fcd4d33"
   },
   "fs66wq0u": {
-    "message": "{bound, select, under {Приблизно менше ніж {amount} за це відео{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}} most {Приблизно {amount} за це відео{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}} other {Приблизно {amount} за це відео{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}}}",
-    "source": "16a4801c",
-    "draft": true
+    "message": "{bound, select, under {Менше ніж {amount}} most {Приблизно до {amount}} other {Приблизно {amount}}} за це відео{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}",
+    "source": "16a4801c"
   },
   "fsh4ovsj": {
     "message": "Переміщено до вхідних",
@@ -7217,6 +7211,10 @@
     "message": "Шукати в колекції «{noun}»",
     "source": "ae6d95f0"
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {{amount} за кліп} generation {{amount} за генерацію} other {{amount} за відео}}",
+    "source": "1af3abf6"
+  },
   "hp8bsfvx": {
     "message": "Перегляд готовий",
     "source": "954fcf76"
@@ -8514,9 +8512,8 @@
     "source": "0dae9509"
   },
   "j49mierk": {
-    "message": "Версії в Markdown немає, тому це текст сторінки в тому вигляді, у якому його надсилає сервер, до запуску будь-яких скриптів — {from}.",
-    "source": "78cf8786",
-    "draft": true
+    "message": "Версії в Markdown немає, тому це текст сторінки в тому вигляді, у якому його надсилає сервер, до запуску будь-яких скриптів. Прочитано з: {from}.",
+    "source": "99e9311d"
   },
   "j4aa2e1f": {
     "message": "За документацією {owner}",
@@ -11812,8 +11809,7 @@
   },
   "mkphxhyx": {
     "message": "Посилання в {references, plural, one {# місці} few {# місцях} many {# місцях} other {# місця}} на {pages, plural, one {# сторінці} few {# сторінках} many {# сторінках} other {# сторінки}}{templates, plural, =0 {} one { і в # шаблоні запису} few { і в # шаблонах записів} many { і в # шаблонах записів} other { і в # шаблону запису}} вказуватимуть на {to, select, repository {власні адреси сайту} other {повні адреси файлів}}.",
-    "source": "d6a9882c",
-    "draft": true
+    "source": "b7c78e6d"
   },
   "mkt6o5yv": {
     "message": "Адреса на сайті",
@@ -11990,6 +11986,10 @@
   "mqgnhr2r": {
     "message": "Цей файл більший за 20 МБ. Розділіть його на менші файли.",
     "source": "1fef928b"
+  },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {{amount} за кліп ({detail})} generation {{amount} за генерацію ({detail})} other {{amount} за відео ({detail})}}",
+    "source": "93fd29a6"
   },
   "mqvcroof": {
     "message": "Не вдалося додати переспрямування",
@@ -12358,6 +12358,10 @@
   "n489kdv6": {
     "message": "Змінити сайт",
     "source": "6686195b"
+  },
+  "n4f9mifg": {
+    "message": "За цією адресою немає сторінки, тому ШІ-агент тут нічого не отримає.",
+    "source": "3578f401"
   },
   "n4m6hptl": {
     "message": "Адреса r2.dev — лише для випробування: до запуску сайту підключіть власний домен.",
@@ -13805,8 +13809,7 @@
   },
   "or13vinp": {
     "message": "{kind, select, section {Сторінка перестала відображатися після додавання секції «{added}». Натисніть «Відмінити», щоб прибрати секцію, або заповніть її у формі. Інші ваші зміни в безпеці.} other {Сторінка перестала відображатися після додавання елемента «{added}» ({one}). Натисніть «Відмінити», щоб прибрати його, або заповніть його у формі. Інші ваші зміни в безпеці.}}",
-    "source": "6d63c22c",
-    "draft": true
+    "source": "63ad3c13"
   },
   "or8qj86o": {
     "message": "Переміщено з позиції {from} на {to}",
@@ -16601,9 +16604,8 @@
     "source": "1063de53"
   },
   "rn8f576e": {
-    "message": "{known, select, no {Залишити Інший хостинг} other {Залишити {host}}}",
-    "source": "8292c619",
-    "draft": true
+    "message": "{known, select, no {Залишити хостинг як є} other {Залишити {host}}}",
+    "source": "8292c619"
   },
   "rnag40p6": {
     "message": "Куди надходять заявки",
@@ -16806,9 +16808,8 @@
     "source": "2c029f3c"
   },
   "rvv8lm79": {
-    "message": "{page} (#{position, number})",
-    "source": "2ffddb5d",
-    "draft": true
+    "message": "{page} (позиція {position, number})",
+    "source": "2ffddb5d"
   },
   "rvvcbycd": {
     "message": "Розташування",
@@ -17767,7 +17768,7 @@
     "source": "6501e1ce"
   },
   "sx2fdeq7": {
-    "message": "Приблизно {amount} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; тривалість визначає модель — з ваших кредитів ШІ Galley",
+    "message": "Приблизно {amount} за секунду{depends, select, resolution {, залежно від роздільної здатності} other {}}; ця модель сама визначає тривалість — з ваших кредитів ШІ Galley",
     "source": "e96267d8"
   },
   "sy7yyrtz": {
@@ -19184,8 +19185,7 @@
   },
   "u9ybcf25": {
     "message": "{kind, select, section {Сторінка перестала відображатися після додавання секції «{added}». Натисніть «Відмінити», щоб прибрати секцію, або заповніть її у формі. Інші ваші зміни в безпеці.} other {Сторінка перестала відображатися після додавання елемента «{added}» ({one}). Натисніть «Відмінити», щоб прибрати його, або заповніть його у формі. Інші ваші зміни в безпеці.}}",
-    "source": "1e5ac0b4",
-    "draft": true
+    "source": "dca6aa8d"
   },
   "ua1reglp": {
     "message": "Асистент:",
@@ -21844,9 +21844,8 @@
     "source": "dc273117"
   },
   "x59se245": {
-    "message": "{bound, select, under {Приблизно менше ніж {amount} за {seconds, plural, one {# секунду} few {# секунди} many {# секунд} other {# секунди}}{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}} most {Приблизно {amount} за {seconds, plural, one {# секунду} few {# секунди} many {# секунд} other {# секунди}}{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}} other {Приблизно {amount} за {seconds, plural, one {# секунду} few {# секунди} many {# секунд} other {# секунди}}{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}}}",
-    "source": "dd41d699",
-    "draft": true
+    "message": "{bound, select, under {Менше ніж {amount}} most {Приблизно до {amount}} other {Приблизно {amount}}} за {seconds, plural, one {# секунду} few {# секунди} many {# секунд} other {# секунди}}{depends, select, resolution {, залежно від роздільної здатності} other {}} — плату стягує {provider}",
+    "source": "dd41d699"
   },
   "x5a2i6w1": {
     "message": "Ключ доступу поки не може змінювати Bulk Redirects",
