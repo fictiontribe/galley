@@ -129,9 +129,9 @@ describe("list keys", () => {
 
 describe("edited marks", () => {
   const changes: FieldChange[] = [
-    { field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading", kind: "changed", before: "Old", after: "New" },
-    { field: ["sections", 0, "cta"], label: "CTA", kind: "added", after: { label: "Go" } },
-    { field: ["sections", 2], label: "Sections › 3", kind: "added", after: { type: "faq" } },
+    { field: ["sections", 0, "heading"], label: "Sections › 1 (Hero) › Heading", place: [], kind: "changed", before: "Old", after: "New" },
+    { field: ["sections", 0, "cta"], label: "CTA", place: [], kind: "added", after: { label: "Go" } },
+    { field: ["sections", 2], label: "Sections › 3", place: [], kind: "added", after: { type: "faq" } },
   ];
 
   it("finds changes at and inside a path", () => {
@@ -152,10 +152,10 @@ describe("edited marks", () => {
 describe("edited marks for list items", () => {
   // The logo row dragged below the feature tabs, the metrics' tone switched, an FAQ added, the old CTA removed.
   const changes: FieldChange[] = [
-    { field: ["sections", 2], label: "Sections › 3 (Logo row)", kind: "moved", from: 1, to: 2 },
-    { field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", kind: "changed", before: "inverse", after: "muted" },
-    { field: ["sections", 4], label: "Sections › 5 (FAQ)", kind: "added", after: { type: "faq" } },
-    { field: ["sections", 5], label: "Sections › 6 (Call to action)", kind: "removed", before: { type: "cta", heading: "Go" } },
+    { field: ["sections", 2], label: "Sections › 3 (Logo row)", place: [], kind: "moved", from: 1, to: 2 },
+    { field: ["sections", 3, "tone"], label: "Sections › 4 (Metrics) › Tone", place: [], kind: "changed", before: "inverse", after: "muted" },
+    { field: ["sections", 4], label: "Sections › 5 (FAQ)", place: [], kind: "added", after: { type: "faq" } },
+    { field: ["sections", 5], label: "Sections › 6 (Call to action)", place: [], kind: "removed", before: { type: "cta", heading: "Go" } },
   ];
 
   it("marks a moved section where it is now, and a removed one only on its list", () => {
