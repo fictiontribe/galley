@@ -18,7 +18,7 @@ import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { englishOf, GalleyError, say, type Said } from "@galley/core";
+import { english, englishOf, GalleyError, say, type Said } from "@galley/core";
 import { speak } from "@galley/core/messages";
 import { PRODUCT } from "@galley/core/brand";
 import {
@@ -154,10 +154,14 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       await options.aroundRestore?.after().catch((error: unknown) => log.log(`After the restore, something couldn't be started again: ${error instanceof Error ? error.message : String(error)}`));
     };
 
+    const step = (detail: Said, progress: number) => job.update({ detail: speak(detail), progress });
+
     try {
-      job.update({ detail: "Opening and checking the backup", progress: 0.05 });
+      // i18n: A progress line while a backup of the whole editor is restored: it is opened with its passphrase and checked.
+      step(say({ id: "ejahq3xp", defaultMessage: "Opening and checking the backup" }), 0.05);
       staged = await stageRestore({ home, source: createReadStream(file), passphrase });
-      job.update({ detail: "Stopping the preview and closing the site", progress: 0.6 });
+      // i18n: A progress line while a backup of the whole editor is restored.
+      step(say({ id: "v4z7qdsn", defaultMessage: "Stopping the preview and closing the site" }), 0.6);
       restoring = true;
       options.phase.set("restoring");
       // No new round starts from here; one already bringing versions in finishes first.
@@ -166,7 +170,8 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       stoppedForRestore = true;
       await options.aroundRestore?.before();
       await install.closeSite();
-      job.update({ detail: "Putting the backup in place", progress: 0.75 });
+      // i18n: A progress line while a backup of the whole editor is restored.
+      step(say({ id: "ruv0ad3b", defaultMessage: "Putting the backup in place" }), 0.75);
       const applied = await staged.apply();
       const previousKey = Buffer.from(options.cookieKey);
 
@@ -187,10 +192,14 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       await rm(file, { force: true });
       log.event(`A backup was restored (it was made ${staged.manifest.createdAt}, by version ${staged.manifest.version}). Everyone was signed out.`);
       await startAgain();
-      job.finish("done", {
-        progress: 1,
-        detail: `The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with.${pinNote ? ` ${pinNote}` : ""}`,
-      });
+      const restored = pinNote
+        ? /* i18n: The last line of a restore, when the restored editor's repository settings disagree. {pinNote} is a whole sentence (or a few) saying how. */ say(
+            { id: "woq1fy59", defaultMessage: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with. {pinNote}" },
+            { pinNote: english(pinNote) },
+          )
+        : /* i18n: The last line of a restore of a backup of the whole editor. */ say({ id: "mmirdxmb", defaultMessage: "The backup is back in place. Everyone signs in again, with the accounts and passwords the backup was made with." });
+
+      job.finish("done", { progress: 1, detail: speak(restored) });
     } catch (error) {
       const message = speak(
         error instanceof BackupError || (error instanceof GalleyError && error.code !== "internal")
@@ -321,7 +330,8 @@ export function createInstallOps(options: InstallOpsOptions): InstallOps {
       if (!(await stat(file).then((info) => info.isFile(), () => false))) throw new GalleyError("not-found", say({ id: "g16c21ke", defaultMessage: "That upload isn't here any more. Upload the backup again." }));
       if (restoring || [...grants.keys()].some((id) => jobs.get(id)?.state === "running")) throw new GalleyError("busy", say({ id: "fx6r9pm1", defaultMessage: "A backup is being put back right now. Wait for that to finish." }));
       if ((await install.site()).state === "connecting") throw new GalleyError("busy", say({ id: "i8pdia9n", defaultMessage: "The site is being connected right now. Wait for that to finish, then restore the backup." }));
-      const job = jobs.start("restore", "Putting a backup back");
+      // i18n: The label of the job that restores a backup of the whole editor, in the activity tray.
+      const job = jobs.start("restore", speak(say({ id: "s8t19q1w", defaultMessage: "Putting a backup back" })));
 
       grants.set(job.id, { credentials: new Set(credentials), until: null });
       void runRestore(job, file, input.passphrase);

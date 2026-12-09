@@ -641,11 +641,12 @@ export function createInstall(options: InstallOptions): Install {
     return target;
   }
 
-  async function sendStarter(target: string, url: string, access: RepositoryAccess, starter: NonNullable<SiteConnectRequest["starter"]>, requestedBranch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
+  async function sendStarter(target: string, url: string, access: RepositoryAccess, starter: NonNullable<SiteConnectRequest["starter"]>, requestedBranch: string | undefined, update: (detail: Said, progress?: number) => void): Promise<void> {
     const dir = await starterDir(starter);
     const viaCopy = usesCopy(url);
 
-    update("Checking the repository is empty", 0.05);
+    // i18n: A progress line while a starter (a ready-made site to begin from) is sent to the site's repository on first run.
+    update(say({ id: "kyyqu3v2", defaultMessage: "Checking the repository is empty" }), 0.05);
     let pin: Pin | null = null;
 
     if (viaCopy) {
@@ -663,17 +664,19 @@ export function createInstall(options: InstallOptions): Install {
     }
     const name = starter.name?.trim() || (parseRemoteUrl(url)?.path.split("/").pop() ?? "Site");
 
-    update("Copying the starter", 0.15);
+    // i18n: A starter is a ready-made site to begin from.
+    update(say({ id: "eagov5sw", defaultMessage: "Copying the starter" }), 0.15);
     await scaffoldSite({
       starterDir: dir,
       targetDir: target,
       name,
       ...(starter.look ? { look: starter.look } : {}),
-      onDownload: (size) => update(`Downloading the starter (${size})`, 0.1),
+      // i18n: A starter is a ready-made site to begin from. {size} is its download size, such as 2.4 MB.
+      onDownload: (size) => update(say({ id: "p83vsce3", defaultMessage: "Downloading the starter ({size})" }, { size }), 0.1),
       // The owner who sent it from first run, like every other version a person records; started unattended, the install's own name.
       author: currentAccountAuthor() ?? (await savedAuthor()),
       beforeFirstVersion: async (root) => {
-        update("Installing the site's dependencies", 0.3);
+        update(say({ id: "cl0h0v6b", defaultMessage: "Installing the site's dependencies" }), 0.3);
         try {
           await installStarterDependencies(root, () => undefined);
         } catch (error) {
@@ -686,7 +689,8 @@ export function createInstall(options: InstallOptions): Install {
 
     if (branch !== "main") await runGit(target, ["branch", "-m", "main", branch]);
     await runGit(target, ["remote", "add", "origin", pin?.address ?? url]);
-    update("Sending the first version", 0.8);
+    // i18n: A progress line while a starter (a ready-made site to begin from) is sent to the site's repository: its first recorded version goes up.
+    update(say({ id: "f1rk6gn8", defaultMessage: "Sending the first version" }), 0.8);
     if (!pin) {
       const pushed = await runGit(target, ["push", "-u", "origin", `${branch}:refs/heads/${branch}`], { allowFailure: true, timeoutMs: GIT_NETWORK_TIMEOUT_MS });
 
@@ -710,15 +714,17 @@ export function createInstall(options: InstallOptions): Install {
    * it. The site's steps are tried once more, after emptying its folder, when
    * they fail.
    */
-  async function copySite(target: string, url: string, access: RepositoryAccess, branch: string | undefined, update: (detail: string, progress?: number) => void): Promise<void> {
-    update("Connecting", 0.02);
+  async function copySite(target: string, url: string, access: RepositoryAccess, branch: string | undefined, update: (detail: Said, progress?: number) => void): Promise<void> {
+    // i18n: The first progress line while the site is copied from its repository on first run: reaching the code host.
+    update(say({ id: "ov3yjg2y", defaultMessage: "Connecting" }), 0.02);
     const made = await copy.ensure({ address: pinForm(url), branch: branch ?? null, allowNoRecord: true });
 
     if (made.probe && !made.probe.reachable) throw new GalleyError("git", probeProblem(made.probe, access));
     const pin = made.pin;
     const followed = pin.branch ?? branch ?? "main";
 
-    update("Copying the site", 0.6);
+    // i18n: A progress line while the site is copied from its repository on first run.
+    update(say({ id: "e1o070e1", defaultMessage: "Copying the site" }), 0.6);
     for (let attempt = 0; ; attempt += 1) {
       try {
         const init = await runCommand("git", ["init", "-q", `--initial-branch=${followed}`, `--object-format=${pin.objectFormat}`, target], { cwd: "/", env: gitEnvForSite(), timeoutMs: 60_000 });
@@ -773,8 +779,11 @@ export function createInstall(options: InstallOptions): Install {
     await registerAccess();
     problem = null;
     const target = freshTarget();
-    const job = jobs.start("setup", starter ? "Sending the starter to the repository" : "Copying the site from its repository");
-    const update = (detail: string, progress?: number) => job.update({ detail, ...(progress !== undefined ? { progress } : {}) });
+    const label = starter
+      ? /* i18n: The label of the first-run job that sends a starter (a ready-made site to begin from) to the site's repository. */ say({ id: "tgx0an78", defaultMessage: "Sending the starter to the repository" })
+      : /* i18n: The label of the first-run job that copies the site from its repository. */ say({ id: "sbjuodfm", defaultMessage: "Copying the site from its repository" });
+    const job = jobs.start("setup", speak(label));
+    const update = (detail: Said, progress?: number) => job.update({ detail: speak(detail), ...(progress !== undefined ? { progress } : {}) });
 
     lastJob = job.id;
     const done = (async () => {
@@ -783,10 +792,11 @@ export function createInstall(options: InstallOptions): Install {
         await emptySite(target);
         if (starter) await sendStarter(target, address.url, access, starter, branch, update);
         else if (usesCopy(address.url)) await copySite(target, address.url, access, branch, update);
-        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(detail, progress));
+        // git's progress, in workspace/scaffold.ts's words.
+        else await cloneRepository({ url: address.url, directory: target, ...(branch ? { branch } : {}) }, (detail, progress) => update(english(detail), progress));
         // The whole repository is copied; the site is the folder inside it.
         if (folder) await checkFolderInside(target, folder);
-        update("Opening the site", 0.95);
+        update(say({ id: "flvjh1xy", defaultMessage: "Opening the site" }), 0.95);
         const opened = await registry.admit(folder ? join(target, ...folder.split("/")) : target);
         const current = (await runGit(target, ["symbolic-ref", "-q", "--short", "HEAD"], { allowFailure: true, readOnly: true })).text.trim();
 
@@ -797,7 +807,10 @@ export function createInstall(options: InstallOptions): Install {
           draft.site.branch = current || draft.site.branch;
         });
         await afterConnected().catch((error: unknown) => notice(`The site is connected, but first run couldn't be finished by itself: ${error instanceof GalleyError ? error.message : "an unexpected problem"}.`));
-        job.finish("done", { siteId: opened.id, progress: 1, detail: "The site is connected." });
+        // i18n: The last line of the first-run job, once the site is copied (or the starter sent) and open.
+        const connected = say({ id: "qv2n4huh", defaultMessage: "The site is connected." });
+
+        job.finish("done", { siteId: opened.id, progress: 1, detail: speak(connected) });
       } catch (error) {
         await emptySite(target).catch(() => undefined);
         // git's own words (the download's) are read again for this editor's way in; other refusals are already plain.

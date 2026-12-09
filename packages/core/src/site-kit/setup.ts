@@ -403,9 +403,12 @@ integrations: [galley()],` });
   return { id: "visibility", label: VISIBILITY_LABEL, state: result.state === "done" && !data ? "done" : "ready" };
 }
 
+/** The three kinds of file the set-up writes, in the order it writes them (`order` in runSiteKitSetup). */
+const STAGES = ["kit", "content", "code"] as const;
+
 export interface SetupProgress {
-  /** A step started: its plain label. */
-  step(label: string, progress: number): void;
+  /** A step started: what it does, said where it is shown. */
+  step(label: Said, progress: number): void;
 }
 
 export interface SetupOutcome {
@@ -434,23 +437,26 @@ export async function runSiteKitSetup(site: SiteService, options: PlanOptions & 
   const wanted = (path: string) => !options.only || options.only.includes(before.owners.get(path) ?? "files");
   const paths = [...before.writes.keys()].filter(wanted).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
   const written: string[] = [];
-  const labels = ["Adding the site kit’s files", "Adding a first form and the scripts setup", "Connecting them to the site’s code"];
+  // i18n: The progress line of “Set it up for me” (Forms and Scripts) while it writes files, one stage at a time: the site kit's own files, then a first form and the scripts setup, then the edits to the site's code that connect them.
+  const stageLine = (stage: number) => say({ id: "zbzmaesy", defaultMessage: "{stage, select, kit {Adding the site kit’s files} content {Adding a first form and the scripts setup} other {Connecting them to the site’s code}}" }, { stage: STAGES[stage] ?? "code" });
   let stage = -1;
 
   for (const [index, path] of paths.entries()) {
     if (order(path) !== stage) {
       stage = order(path);
-      options.progress?.step(labels[stage]!, index / Math.max(1, paths.length));
+      options.progress?.step(stageLine(stage), index / Math.max(1, paths.length));
     }
     await site.writeFile(path, before.writes.get(path)!, { origin: "user", mode: "build" });
     written.push(path);
   }
-  options.progress?.step("Reading the site again", 0.9);
+  // i18n: The progress line of “Set it up for me” (Forms and Scripts) once its files are written.
+  options.progress?.step(say({ id: "sgjaig60", defaultMessage: "Reading the site again" }), 0.9);
   await site.refresh();
   let build: SetupOutcome["build"] = null;
 
   if (options.build !== false && written.length > 0 && model.build && model.installed) {
-    options.progress?.step("Checking that the site still builds", 0.95);
+    // i18n: The progress line of “Set it up for me” (Forms and Scripts) while it builds the site to check nothing broke.
+    options.progress?.step(say({ id: "z3woghkm", defaultMessage: "Checking that the site still builds" }), 0.95);
     try {
       const result = await site.build();
 

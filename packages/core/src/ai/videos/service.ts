@@ -200,10 +200,14 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
       const model = request.model ?? (preferred && chosen?.model ? chosen.model : handle.defaultModel);
       const frame = await firstFrame(site, request.firstFramePath);
       const brand = request.brandDirection?.trim().slice(0, 800);
-      const job = jobs.start("video", `Making a video: ${prompt.length > 60 ? `${prompt.slice(0, 59)}…` : prompt}`);
+      // i18n: The label of a video job, in the activity tray. {prompt} is what the person asked for, in their own words, cut short with “…” past 60 characters.
+      const making = say({ id: "g4uzv8ng", defaultMessage: "Making a video: {prompt}" }, { prompt: prompt.length > 60 ? `${prompt.slice(0, 59)}…` : prompt });
+      const job = jobs.start("video", speak(making));
       const controller = new AbortController();
+      // i18n: A video job's first progress line. {label} is the video service's name, such as OpenRouter.
+      const sending = say({ id: "gakomfjk", defaultMessage: "Sending it to {label}…" }, { label: handle.label });
 
-      job.update({ siteId: site.id, detail: `Sending it to ${handle.label}…` });
+      job.update({ siteId: site.id, detail: speak(sending) });
       const work = (async () => {
         try {
           const { jobId } = await handle.call(key, options.fetch, controller.signal, (provider, ctx) =>
@@ -238,14 +242,21 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             if (state.state === "failed") {
               throw Object.assign(new Error(state.message), { providerError: true, name: "ProviderError", kind: state.kind, plain: state.message, detail: state.detail ?? "" });
             }
-            job.update({ detail: state.detail ?? `${handle.label} is making it…`, ...(state.progress !== undefined ? { progress: Math.max(0, Math.min(1, state.progress)) } : {}) });
+            // i18n: A video job's progress line while the service works, when it says nothing itself. {label} is the video service's name, such as OpenRouter.
+            const waiting = say({ id: "zxj7nw8q", defaultMessage: "{label} is making it…" }, { label: handle.label });
+
+            // The service's own progress line, when it gives one, is its text.
+            job.update({ detail: state.detail ?? speak(waiting), ...(state.progress !== undefined ? { progress: Math.max(0, Math.min(1, state.progress)) } : {}) });
             if (now() - started > poll.timeoutMs) {
               // i18n: {label} is the name of a video provider, such as Google Veo.
               throw new GalleyError("ai", say({ id: "h47xvsuv", defaultMessage: "{label} is taking longer than {minutes, plural, one {# minute} other {# minutes}}, so the app stopped waiting. It may still finish there; try again later." }, { label: handle.label, minutes: Math.round(poll.timeoutMs / 60_000) }));
             }
             wait = Math.min(poll.maxMs, Math.round(wait * poll.factor));
           }
-          job.update({ detail: "Downloading it…", progress: 1 });
+          // i18n: A video job's progress line once the video is made, while the app fetches it from the service.
+          const downloading = say({ id: "uqta2hgb", defaultMessage: "Downloading it…" });
+
+          job.update({ detail: speak(downloading), progress: 1 });
           await mkdir(dir, { recursive: true });
           const candidates: VideoCandidate[] = [];
 
@@ -289,10 +300,16 @@ export function createVideoService(options: VideoServiceOptions): GalleyVideoSer
             cost: cost ?? null,
             videos: candidates.length,
           });
-          job.finish("done", { detail: candidates.length === 1 ? "The video is ready." : `${candidates.length} videos are ready.` });
+          // i18n: The last line of a video job, in the activity tray. {count} is how many videos the service made (1 to 4).
+          const ready = say({ id: "xlhodf0v", defaultMessage: "{count, plural, =1 {The video is ready.} other {# videos are ready.}}" }, { count: candidates.length });
+
+          job.finish("done", { detail: speak(ready) });
         } catch (error) {
           if (controller.signal.aborted) {
-            job.finish("error", { detail: "Stopped." });
+            // i18n: The last line of a video job someone stopped, in the activity tray.
+            const stopped = say({ id: "c9bigbd9", defaultMessage: "Stopped." });
+
+            job.finish("error", { detail: speak(stopped) });
             return;
           }
           const failure = plainFailure(handle.label, error);

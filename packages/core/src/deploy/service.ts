@@ -162,6 +162,18 @@ export function configuredDomains(config: DeployConfig | null | undefined): Depl
 }
 
 /** Keeps `domain` synced as primary (`domains[0]`) and drops both when empty. */
+/** The note a deployment carries on the host, shown with it in the history: in the language of whoever put it online. */
+function deploymentLabel(kind: DeployKind, commit: string | null | undefined): string {
+  const short = commit?.slice(0, 7);
+
+  // i18n: The note kept with a preview on the host, shown in the site's list of deployments.
+  if (kind !== "production") return speak(say({ id: "ibmgmduo", defaultMessage: "Preview of unpublished changes" }));
+  // i18n: The note kept with a published version put online, shown in the site's list of deployments. {commit} is the short code of the published version, such as 1a2b3c4.
+  if (short) return speak(say({ id: "wwzlsag9", defaultMessage: "Published version {commit}" }, { commit: short }));
+  // i18n: The note kept with a published version put online, shown in the site's list of deployments.
+  return speak(say({ id: "f6dasn4s", defaultMessage: "Published version" }));
+}
+
 function withDomains(config: DeployConfig, list: DeployDomainConfig[]): DeployConfig {
   const seen = new Set<string>();
   const nextList: DeployDomainConfig[] = [];
@@ -424,7 +436,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
           kind: start.kind,
           commit,
           ...(branch ? { branch } : {}),
-          label: start.label ?? (start.kind === "production" ? `Published version ${commit?.slice(0, 7) ?? ""}`.trim() : "Preview of unpublished changes"),
+          label: start.label ?? deploymentLabel(start.kind, commit),
           onProgress: ({ detail, progress }) =>
             job.update({ detail, ...(progress !== undefined ? { progress: 0.4 + progress * 0.55 } : {}) }, progress === undefined || progress === 0 || progress === 1 ? STEP : {}),
         });
@@ -433,7 +445,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
         byteCount = outcome.bytes ?? 0;
       } else {
         job.update({ detail: speak(start.kind === "production" ? say({ id: "q3t04pqq", defaultMessage: "Building the published version…" }) : say({ id: "x38nsah8", defaultMessage: "Building the site with your changes…" })), progress: 0.05 }, STEP);
-        built = await buildForDeploy(site, start.kind, (detail) => job.update({ detail }, STEP));
+        built = await buildForDeploy(site, start.kind, (detail) => job.update({ detail: speak(detail) }, STEP));
         job.update({ detail: speak(say({ id: "fgupfx3n", defaultMessage: "Checking the files…" })), progress: 0.35 }, STEP);
         const files = await collectFiles(built.dir, target.info.limits, target.name, built.outDir);
 
@@ -454,7 +466,7 @@ export function createDeployService(options: DeployServiceOptions): DeployServic
           kind: start.kind,
           commit: built.commit,
           siteRoot: built.root,
-          label: start.label ?? (start.kind === "production" ? `Published version ${built.commit?.slice(0, 7) ?? ""}`.trim() : "Preview of unpublished changes"),
+          label: start.label ?? deploymentLabel(start.kind, built.commit),
           // The first and last words of an upload are steps; the counts in between may be coalesced.
           onProgress: ({ detail, progress }) =>
             job.update({ detail, ...(progress !== undefined ? { progress: 0.4 + progress * 0.55 } : {}) }, progress === undefined || progress === 0 || progress === 1 ? STEP : {}),
