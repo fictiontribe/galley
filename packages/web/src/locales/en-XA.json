@@ -7215,6 +7215,10 @@
     "message": "[Şḗḗḗȧȧřƈħ {noun}]",
     "source": "ae6d95f0"
   },
+  "hp6za8b1": {
+    "message": "[{kind,select,clip{{amount} ƥḗḗḗř ƈŀīīīƥ} generation{{amount} ƥḗḗř ɠḗḗƞḗḗřȧȧŧīīǿǿƞ} other{{amount} ƥḗḗř ṽīīḓḗḗǿǿ}}]",
+    "source": "1af3abf6"
+  },
   "hp8bsfvx": {
     "message": "[Ƥřḗḗṽīīḗḗẇ řḗḗȧȧḓẏ]",
     "source": "954fcf76"
@@ -11986,6 +11990,10 @@
   "mqgnhr2r": {
     "message": "[Ŧħȧȧȧŧ ƒīīīŀḗḗḗ īīīş ŀȧȧȧřɠḗḗḗř ŧħȧȧȧƞ 20 ḾƁ. Şƥŀīīīŧ īīīŧ īīƞŧǿǿ şḿȧȧŀŀḗḗř ƒīīŀḗḗş.]",
     "source": "1fef928b"
+  },
+  "mqngtxv8": {
+    "message": "[{kind,select,clip{{amount} ƥḗḗḗř ƈŀīīīƥ ({detail})} generation{{amount} ƥḗḗḗř ɠḗḗƞḗḗřȧȧŧīīǿǿƞ ({detail})} other{{amount} ƥḗḗḗř ṽīīḓḗḗǿǿ ({detail})}}]",
+    "source": "93fd29a6"
   },
   "mqvcroof": {
     "message": "[Ƈǿǿǿŭŭŭŀḓƞ’ŧ ȧȧḓḓ řḗḗḓīīřḗḗƈŧ]",

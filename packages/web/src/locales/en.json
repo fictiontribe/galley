@@ -12628,6 +12628,13 @@
       "src/features/content/CollectionScreen.tsx"
     ]
   },
+  "hp6za8b1": {
+    "message": "{kind, select, clip {{amount} per clip} generation {{amount} per generation} other {{amount} per video}}",
+    "description": "A model's price in the video model menu, when the service says what one price buys. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or else video.",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "hp8bsfvx": {
     "message": "Preview ready",
     "description": "Last of three progress steps while making a preview link: the link works.",
@@ -20979,6 +20986,13 @@
       "src/features/redirects/AddManyDialog.tsx"
     ]
   },
+  "mqngtxv8": {
+    "message": "{kind, select, clip {{amount} per clip ({detail})} generation {{amount} per generation ({detail})} other {{amount} per video ({detail})}}",
+    "description": "A model's price in the video model menu, when the service says what one price buys and adds a detail about it. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or else video; {detail} is the service's detail as it sends it, usually a resolution (“720p”).",
+    "files": [
+      "src/lib/format.ts"
+    ]
+  },
   "mqvcroof": {
     "message": "Couldn’t add redirect",
     "description": "Toast title when a redirect couldn't be added on Search & AI's Backlinks tab. The toast's text is the error, from the server.",
@@ -24985,7 +24999,7 @@
   },
   "p98hjtcm": {
     "message": "{amount} ({unit})",
-    "description": "A model's price, in the video model menu and the video generator's cost line, when the service names what one price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per generation”).",
+    "description": "A model's price, in the video model menu and the video generator's cost line, when the service names what one price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {unit} is the service's own name for what it buys, in English as the service sends it (“per sku 720p”).",
     "files": [
       "src/lib/format.ts"
     ]

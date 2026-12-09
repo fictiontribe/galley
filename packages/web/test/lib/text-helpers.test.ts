@@ -111,6 +111,12 @@ describe("prices", () => {
     expect(credits.listPriceInCredits({ low: 3, high: 3, per: "million-output-tokens" })).toMatch(/^1.200 credits за миллион выходных токенов$/);
     expect(format.listPrice(0.1).replace(/\s/g, " ")).toBe("0,10 $");
     expect(format.unitPrice(0.00012).replace(/\s/g, " ")).toBe("0,00012 $");
+    await inLanguage("ru", {
+      "{kind, select, clip {{amount} per clip} generation {{amount} per generation} other {{amount} per video}}": "{kind, select, clip {{amount} за клип} generation {{amount} за генерацию} other {{amount} за видео}}",
+      "{kind, select, clip {{amount} per clip ({detail})} generation {{amount} per generation ({detail})} other {{amount} per video ({detail})}}": "{kind, select, clip {{amount} за клип ({detail})} generation {{amount} за генерацию ({detail})} other {{amount} за видео ({detail})}}",
+    });
+    expect(cost.listPriceInDollars({ low: 0.25, high: 0.25, per: "video", perLabel: "per clip 720p" }).replace(/\s/g, " ")).toBe("0,25 $ за клип (720p)");
+    expect(credits.listPriceInCredits({ low: 0.5, high: 0.5, per: "video", perLabel: "per generation" })).toBe("200 credits за генерацию");
     await inLanguage("ja", { "{low}–{high}": "{low}〜{high}", "{low, number}–{high, plural, one {# credits} other {# credits}}": "{low, number}〜{high, plural, other {# クレジット}}" });
     expect(cost.costLine(model(0.03, 0.08), 5, "OpenRouter")).toContain("$0.15〜$0.40");
     expect(credits.listPriceInCredits({ low: 0.03, high: 0.08, per: "second" })).toBe("12〜32 クレジット per second");

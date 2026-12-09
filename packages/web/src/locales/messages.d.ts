@@ -1808,6 +1808,7 @@ declare global {
       "homrpc62": {};
       "hoq97970": { provider: MessageValue; subject: MessageValue; email: MessageValue };
       "hoszab56": { noun: MessageValue };
+      "hp6za8b1": { kind: string; amount: MessageValue };
       "hp8bsfvx": {};
       "hpaxmtvk": {};
       "hpkoswcm": {};
@@ -3001,6 +3002,7 @@ declare global {
       "mqaueo3k": {};
       "mqdthf2f": {};
       "mqgnhr2r": {};
+      "mqngtxv8": { kind: string; amount: MessageValue; detail: MessageValue };
       "mqvcroof": {};
       "mqvrsjex": {};
       "mrc0w3g4": {};

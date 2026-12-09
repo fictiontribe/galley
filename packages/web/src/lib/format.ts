@@ -264,17 +264,41 @@ export function money(value: number | null): string {
 /** What a model's list price is for, as the message below selects on it. */
 const PER: Record<ModelListPrice["per"], string> = { image: "image", megapixel: "megapixel", request: "request", second: "second", video: "video", "million-output-tokens": "tokens" };
 
+/** A service's own name for what one video price buys, in a shape the app can say: "per clip 720p", "per generation". */
+export const VIDEO_UNIT_NAME = /^per\s+(video|clip|generation)(?:\s+(.+))?$/i;
+
 /**
  * `amount` (a price in dollars, or in credits on a managed plan) for each `per` of a model's list price: "$0.04 per
- * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 (per clip 720p)".
+ * image", "12–32 credits per second"; with the service's own name for the unit when it gives one: "$0.25 per clip
+ * (720p)", or "$0.25 (per sku 720p)" for a name in another shape.
  */
 export function pricePerUnit(amount: string, { per, perLabel }: Pick<ModelListPrice, "per" | "perLabel">): string {
+  const named = perLabel ? VIDEO_UNIT_NAME.exec(perLabel.trim()) : null;
+  if (named) {
+    const kind = named[1]!.toLowerCase();
+    const detail = named[2];
+    if (detail === undefined) {
+      return currentIntl().formatMessage(
+        /* i18n: A model's price in the video model menu, when the service says what one price buys. {amount} is a price in
+           US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one run of the model) or
+           else video. */
+        { id: "hp6za8b1", defaultMessage: "{kind, select, clip {{amount} per clip} generation {{amount} per generation} other {{amount} per video}}" },
+        { amount, kind },
+      );
+    }
+    return currentIntl().formatMessage(
+      /* i18n: A model's price in the video model menu, when the service says what one price buys and adds a detail about it.
+         {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”); {kind} is clip, generation (one
+         run of the model) or else video; {detail} is the service's detail as it sends it, usually a resolution (“720p”). */
+      { id: "mqngtxv8", defaultMessage: "{kind, select, clip {{amount} per clip ({detail})} generation {{amount} per generation ({detail})} other {{amount} per video ({detail})}}" },
+      { amount, kind, detail },
+    );
+  }
   if (perLabel) {
     return currentIntl().formatMessage(
       /* i18n: A model's price, in the video model menu and the video generator's cost line, when the service names what one
          price buys in its own words. {amount} is a price in US dollars or in Galley AI credits (“$0.25”, “100 credits”);
-         {unit} is the service's own name for what it buys, in English as the service sends it (“per clip 720p”, “per
-         generation”). */
+         {unit} is the service's own name for what it buys, in English as the service sends it (“per sku 720p”). */
       { id: "p98hjtcm", defaultMessage: "{amount} ({unit})" },
       { amount, unit: perLabel },
     );

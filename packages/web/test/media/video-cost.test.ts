@@ -32,15 +32,20 @@ describe("video prices", () => {
     expect(listPriceInDollars(at(0.0000015 * 1_000_000, 0.0000015 * 1_000_000, "million-output-tokens"))).toBe("$1.50 per million output tokens");
   });
 
-  it("keeps the service's own name for a price per video, as main's lines showed it", () => {
+  it("says the service's own name for a price per video in the app's words: per clip, per generation, per video", () => {
     const clip: ModelListPrice = { low: 0.25, high: 0.25, per: "video", perLabel: "per clip 720p" };
     const generation: ModelListPrice = { low: 0.5, high: 0.5, per: "video", perLabel: "per generation" };
 
-    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip })).toBe("Wan 3.0 — $0.25 (per clip 720p)");
-    expect(listPriceInDollars(generation)).toBe("$0.50 (per generation)");
-    expect(listPriceInDollars({ low: 0.4, high: 0.4, per: "video", perLabel: "per video" })).toBe("$0.40 (per video)");
-    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip }, 250)).toBe("Wan 3.0 — 100 credits (per clip 720p)");
+    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip })).toBe("Wan 3.0 — $0.25 per clip (720p)");
+    expect(listPriceInDollars(generation)).toBe("$0.50 per generation");
+    expect(listPriceInDollars({ low: 0.4, high: 0.4, per: "video", perLabel: "per video" })).toBe("$0.40 per video");
+    expect(listPriceInDollars({ low: 0.4, high: 0.4, per: "video", perLabel: "per video 1080p" })).toBe("$0.40 per video (1080p)");
+    expect(modelOptionLabel({ label: "Wan 3.0", listPrice: clip }, 250)).toBe("Wan 3.0 — 100 credits per clip (720p)");
     expect(costLine({ id: "w", label: "Wan 3.0", listPrice: clip }, 5, "OpenRouter")).toBe("About $0.25 for this video — charged by OpenRouter");
+  });
+
+  it("keeps the service's own name in brackets when it is in another shape", () => {
+    expect(listPriceInDollars({ low: 0.25, high: 0.25, per: "video", perLabel: "per sku 720p" })).toBe("$0.25 (per sku 720p)");
   });
 
   it("says the cost before starting, and who charges it", () => {
