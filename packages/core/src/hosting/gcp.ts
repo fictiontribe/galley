@@ -60,7 +60,14 @@ import type { ApiResponse } from "./http";
 import { recipeFiles } from "./recipe";
 import { recordComment } from "./tag";
 import type { CostEstimate, EditorAddresses, EditorHost, EditorHostContext, EditorHostGap, HostedEditorRecord, HostedResource, ManualStep, RecipeFile } from "./types";
-import { englishOf, say, type Said } from "../messages/said";
+import { speak } from "../messages/language";
+import { message, say, type Said } from "../messages/said";
+import { ALREADY_GONE, NO_CLOUDFLARE_KEY, NOTE_CHANGED, POINTS_ELSEWHERE, renamed, spokenList, UNKNOWN_KIND } from "./left-alone";
+
+// i18n: Why removing the hosted editor on Google Cloud leaves something alone: the label this app put on it was edited.
+const LABEL_CHANGED = say({ id: "ub20hgil", defaultMessage: "Its label in Google Cloud was changed, so it may belong to something else now." });
+// i18n: Why removing the hosted editor on Google Cloud leaves something alone: the description this app wrote on it was edited.
+const DESCRIPTION_CHANGED = say({ id: "t65w9227", defaultMessage: "Its description in Google Cloud was changed, so it may belong to something else now." });
 
 export { checkGcpKey };
 
@@ -87,9 +94,9 @@ export type GcpSize = "e2-small" | "e2-medium";
  * 2026-11-24) and the editor's own memory limit inside the machine — less
  * than the machine has, so the system and Caddy keep room.
  */
-export const GCP_SIZES: Record<GcpSize, { memory: string; hourly: number; container: string }> = {
-  "e2-small": { memory: "2 GB", hourly: 0.016752855, container: "1536m" },
-  "e2-medium": { memory: "4 GB", hourly: 0.03350571, container: "3g" },
+export const GCP_SIZES: Record<GcpSize, { gigabytes: number; hourly: number; container: string }> = {
+  "e2-small": { gigabytes: 2, hourly: 0.016752855, container: "1536m" },
+  "e2-medium": { gigabytes: 4, hourly: 0.03350571, container: "3g" },
 };
 
 /** Balanced persistent disk, per GiB-hour, Iowa (cloud.google.com/compute/disks-image-pricing, read 2026-11-24). */
@@ -99,6 +106,7 @@ const ADDRESS_HOUR = 0.005;
 const MONTH_HOURS = 730;
 const cents = (value: number) => Math.round(value * 100) / 100;
 
+/** What one install costs a month, in the language of the request asking. */
 export function gcpCost(size: GcpSize): CostEstimate {
   const machine = cents(GCP_SIZES[size].hourly * MONTH_HOURS);
   const disk = cents(DISK_GB_HOUR * MONTH_HOURS * GCP_DISK_GB);
@@ -108,58 +116,32 @@ export function gcpCost(size: GcpSize): CostEstimate {
     monthly: cents(machine + disk + address),
     currency: "USD",
     lines: [
-      { label: `Virtual machine: ${size}, ${GCP_SIZES[size].memory} memory, running all day`, amount: machine },
-      { label: `Disk: ${GCP_DISK_GB} GB (balanced)`, amount: disk },
-      { label: "A fixed address (an external IPv4 address in use)", amount: address },
-      { label: "Its network, subnet and firewall rule", amount: 0 },
-      { label: "HTTPS certificates (Caddy gets them from Let's Encrypt)", amount: 0 },
+      { label: speak(/* i18n: A line of what the hosted editor on Google Cloud costs a month; its price follows. {size} is Google's name for the machine's size (e2-small); {gigabytes} its memory in GB. */ say({ id: "bvaemhjf", defaultMessage: "Virtual machine: {size}, {gigabytes} GB memory, running all day" }, { size, gigabytes: GCP_SIZES[size].gigabytes })), amount: machine },
+      { label: speak(/* i18n: A line of what the hosted editor on Google Cloud costs a month. {gigabytes} is the disk's size in GB; “balanced” is the kind of disk, as Google names it. */ say({ id: "xegm3jb6", defaultMessage: "Disk: {gigabytes} GB (balanced)" }, { gigabytes: GCP_DISK_GB })), amount: disk },
+      { label: speak(/* i18n: A line of what the hosted editor on Google Cloud costs a month: an internet address that stays the same. */ say({ id: "xl3tkzpx", defaultMessage: "A fixed address (an external IPv4 address in use)" })), amount: address },
+      { label: speak(/* i18n: A line of what the hosted editor on Google Cloud costs a month (free). */ say({ id: "dxh6gnih", defaultMessage: "Its network, subnet and firewall rule" })), amount: 0 },
+      { label: speak(/* i18n: A line of what a hosted editor costs a month (free). Caddy is a program; Let's Encrypt is the free service that issues the certificates. */ say({ id: "qq7z09oe", defaultMessage: "HTTPS certificates (Caddy gets them from Let's Encrypt)" })), amount: 0 },
     ],
-    note: [
-      "On-demand prices for Iowa (us-central1); other regions cost a little more or less.",
-      "Worked out at 730 hours a month from Google's hourly prices (the machine, the disk at $0.000136986 per GB an hour, the address at $0.005 an hour): an estimate to check on Google's pricing pages, not a quote.",
-      "Outgoing data and copies made with Back up are charged by size and aren't included.",
-    ].join(" "),
+    // i18n: Under the cost of the hosted editor on Google Cloud. Iowa (us-central1) is a Google Cloud region; {hours} is a number of hours, {diskRate} and {addressRate} prices per hour. Back up is a button on the Online screen.
+    note: speak(
+      say(
+        { id: "btuwjhqv", defaultMessage: "On-demand prices for Iowa (us-central1); other regions cost a little more or less. Worked out at {hours} hours a month from Google's hourly prices (the machine, the disk at {diskRate, number, ::currency/USD .000000000} per GB an hour, the address at {addressRate, number, ::currency/USD .000} an hour): an estimate to check on Google's pricing pages, not a quote. Outgoing data and copies made with Back up are charged by size and aren't included." },
+        { hours: MONTH_HOURS, diskRate: DISK_GB_HOUR, addressRate: ADDRESS_HOUR },
+      ),
+    ),
     source: "https://cloud.google.com/products/compute/pricing/general-purpose",
     checked: "2026-11-24",
   };
 }
 
-/** Plain names for the regions Google's pricing pages name (read 2026-11-24); any other is shown by its id. */
-const REGION_NAMES: Record<string, string> = {
-  "us-central1": "Iowa",
-  "us-east1": "South Carolina",
-  "us-east4": "Northern Virginia",
-  "us-east5": "Columbus",
-  "us-south1": "Dallas",
-  "us-west1": "Oregon",
-  "us-west2": "Los Angeles",
-  "us-west3": "Salt Lake City",
-  "us-west4": "Las Vegas",
-  "northamerica-northeast1": "Montréal",
-  "northamerica-northeast2": "Toronto",
-  "southamerica-east1": "São Paulo",
-  "europe-west1": "Belgium",
-  "europe-west2": "London",
-  "europe-west3": "Frankfurt",
-  "europe-west4": "Netherlands",
-  "europe-west6": "Zurich",
-  "europe-west8": "Milan",
-  "europe-west9": "Paris",
-  "europe-north1": "Finland",
-  "europe-central2": "Warsaw",
-  "europe-southwest1": "Madrid",
-  "asia-east1": "Taiwan",
-  "asia-east2": "Hong Kong",
-  "asia-northeast1": "Tokyo",
-  "asia-northeast3": "Seoul",
-  "asia-south1": "Mumbai",
-  "asia-southeast1": "Singapore",
-  "australia-southeast1": "Sydney",
-  "me-west1": "Tel Aviv",
-  "africa-south1": "Johannesburg",
-};
-
-export const regionName = (id: string) => (REGION_NAMES[id] ? `${REGION_NAMES[id]} (${id})` : id);
+/** Google's regions with a plain name on its pricing pages (read 2026-11-24): a region's id, with "_" for "-" (an ICU select key can't hold a dash). Any other is shown by its id. */
+export function gcpRegionName(region: string): Said {
+  return say(
+    // i18n: A Google Cloud region: the place its computers are, then its code in brackets, in the list of places the hosted editor can run and in sentences such as “A fixed address in {region}”. Use the places' usual names in your language; {region} is the region's code, shown as it is.
+    { id: "dqn0cyry", defaultMessage: "{key, select, us_central1 {Iowa ({region})} us_east1 {South Carolina ({region})} us_east4 {Northern Virginia ({region})} us_east5 {Columbus ({region})} us_south1 {Dallas ({region})} us_west1 {Oregon ({region})} us_west2 {Los Angeles ({region})} us_west3 {Salt Lake City ({region})} us_west4 {Las Vegas ({region})} northamerica_northeast1 {Montréal ({region})} northamerica_northeast2 {Toronto ({region})} southamerica_east1 {São Paulo ({region})} europe_west1 {Belgium ({region})} europe_west2 {London ({region})} europe_west3 {Frankfurt ({region})} europe_west4 {Netherlands ({region})} europe_west6 {Zurich ({region})} europe_west8 {Milan ({region})} europe_west9 {Paris ({region})} europe_north1 {Finland ({region})} europe_central2 {Warsaw ({region})} europe_southwest1 {Madrid ({region})} asia_east1 {Taiwan ({region})} asia_east2 {Hong Kong ({region})} asia_northeast1 {Tokyo ({region})} asia_northeast3 {Seoul ({region})} asia_south1 {Mumbai ({region})} asia_southeast1 {Singapore ({region})} australia_southeast1 {Sydney ({region})} me_west1 {Tel Aviv ({region})} africa_south1 {Johannesburg ({region})} other {{region}}}" },
+    { key: region.replace(/-/g, "_"), region },
+  );
+}
 
 /** The names everything gets, from the install's short name (at most 25 characters, so each fits Google's 63). */
 export function gcpNames(name: string) {
@@ -293,7 +275,7 @@ function zoneOf(region: GcpNamed, regionId: string): string {
   const zones = (region.zones ?? []).map(lastPart).filter((zone) => zone.startsWith(`${regionId}-`)).sort();
 
   // i18n: {region} is a Google Cloud region's name, such as "Iowa (us-central1)".
-  if (!zones[0]) throw new HostingError("host", say({ id: "jm4kuyql", defaultMessage: "Google Cloud didn't list any zone in {region}. Choose another region." }, { region: regionName(regionId) }));
+  if (!zones[0]) throw new HostingError("host", say({ id: "jm4kuyql", defaultMessage: "Google Cloud didn't list any zone in {region}. Choose another region." }, { region: gcpRegionName(regionId) }));
   return zones[0];
 }
 
@@ -308,7 +290,7 @@ async function regionsOf(client: GcpClient): Promise<{ regions: Array<{ id: stri
 
     if (off) return { regions: [], off };
     if (!response.ok) throw gcpFailure(response, "GET", path, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "a1pv2aj7", defaultMessage: "list the regions" }), { project: client.project, email: client.key.client_email });
-    for (const region of response.body?.items ?? []) if (region.name && region.status === "UP") found.push({ id: region.name, name: regionName(region.name) });
+    for (const region of response.body?.items ?? []) if (region.name && region.status === "UP") found.push({ id: region.name, name: speak(gcpRegionName(region.name)) });
     pageToken = response.body?.nextPageToken || undefined;
   } while (pageToken);
   // The priced region first: it's the default.
@@ -317,7 +299,7 @@ async function regionsOf(client: GcpClient): Promise<{ regions: Array<{ id: stri
 }
 
 /** What the key may not do, grouped by the role that would allow it. Null when the check itself couldn't be made. */
-async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: string; does: string[] }> } | { off: string }> {
+async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: string; does: Said[] }> } | { off: string }> {
   const path = `projects/${encodeURIComponent(client.project)}:testIamPermissions`;
   const response = await client.call<{ permissions?: string[] }>("gcp-resource-manager", "POST", path, { json: { permissions: GCP_PERMISSIONS.map((entry) => entry.permission) } });
   const off = disabledApi(response as ApiResponse<GoogleError>, "cloudresourcemanager.googleapis.com", client.project);
@@ -325,7 +307,7 @@ async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: s
   if (off) return { off };
   if (!response.ok) throw gcpFailure(response, "POST", path, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "yukm4py4", defaultMessage: "check what the key may do" }), { project: client.project, email: client.key.client_email });
   const allowed = new Set(response.body?.permissions ?? []);
-  const roles: Array<{ role: string; does: string[] }> = [];
+  const roles: Array<{ role: string; does: Said[] }> = [];
 
   for (const entry of GCP_PERMISSIONS) {
     if (allowed.has(entry.permission)) continue;
@@ -338,10 +320,11 @@ async function missingRoles(client: GcpClient): Promise<{ roles: Array<{ role: s
   return { roles };
 }
 
-function roleGap(client: GcpClient, missing: { role: string; does: string[] }): EditorHostGap {
+function roleGap(client: GcpClient, missing: { role: string; does: Said[] }): EditorHostGap {
   return {
-    what: `The key can't ${missing.does.length > 1 ? `${missing.does.slice(0, -1).join(", ")} or ${missing.does.at(-1)}` : missing.does[0]}: its service account needs the role “${missing.role}”.`,
-    where: englishOf(grantSteps(client.project, client.key.client_email, missing.role)),
+    // i18n: What stops the hosted editor's setup on Google Cloud. {doing} lists what the key can't do, joined with “or” (“make the virtual machine or remove the virtual machine”); {role} is a Google Cloud role's name as its console shows it.
+    what: speak(say({ id: "g3yh4rlp", defaultMessage: "The key can't {doing}: its service account needs the role “{role}”." }, { doing: spokenList(missing.does, "or"), role: missing.role })),
+    where: speak(grantSteps(client.project, client.key.client_email, missing.role)),
     url: iamPage(client.project),
     blocking: true,
   };
@@ -349,8 +332,10 @@ function roleGap(client: GcpClient, missing: { role: string; does: string[] }): 
 
 function computeOffGap(projectId: string, url: string): EditorHostGap {
   return {
-    what: `The Compute Engine API is off in the project “${projectId}”, so nothing can be created there yet.`,
-    where: "Open the page, choose Enable (it can take a minute), then check again. Turning it on may ask for a billing account on the project.",
+    // i18n: What stops the hosted editor's setup on Google Cloud. {project} is the Google Cloud project's id; Compute Engine is Google's product's name.
+    what: speak(say({ id: "hewoo1vz", defaultMessage: "The Compute Engine API is off in the project “{project}”, so nothing can be created there yet." }, { project: projectId })),
+    // i18n: Follows “The Compute Engine API is off…”: the page is Google's, linked beside it. Enable is the button's name on that page.
+    where: speak(say({ id: "gr3btqut", defaultMessage: "Open the page, choose Enable (it can take a minute), then check again. Turning it on may ask for a billing account on the project." })),
     url,
     blocking: true,
   };
@@ -358,19 +343,28 @@ function computeOffGap(projectId: string, url: string): EditorHostGap {
 
 function dnsSteps(addresses: EditorAddresses, ip: string | null): ManualStep[] {
   const names = [addresses.editor, addresses.preview, addresses.live];
+  // Text to copy as it is: a DNS record line, its placeholder in English like the record's own words.
   const target = ip ?? "<the editor's fixed address, shown once it exists>";
 
   return [
     ...names.map((host) => ({
-      title: `Add the DNS name ${host}`,
-      detail: `At the company that holds your domain, add an A record for ${host} with ${ip ? `the editor's fixed address, ${ip}` : "the editor's fixed address (this app shows it once it exists)"}. If the domain is on Cloudflare, set it to “DNS only” (the grey cloud): Caddy on the virtual machine makes the certificate itself.`,
+      // i18n: A step to put the hosted editor on Google Cloud when its DNS names are added by hand: its title. {host} is one of its addresses (cms.example.com).
+      title: speak(say({ id: "fiz2l1ru", defaultMessage: "Add the DNS name {host}" }, { host })),
+      detail: ip
+        ? speak(/* i18n: Under the step “Add the DNS name …”. {host} is the address; {ip} the virtual machine's fixed internet address. A is a kind of DNS record; “DNS only” and “the grey cloud” are Cloudflare's own words on its screens; Caddy is a program. */ say({ id: "cat1sa3l", defaultMessage: "At the company that holds your domain, add an A record for {host} with the editor's fixed address, {ip}. If the domain is on Cloudflare, set it to “DNS only” (the grey cloud): Caddy on the virtual machine makes the certificate itself." }, { host, ip }))
+        : speak(/* i18n: Under the step “Add the DNS name …”, before the fixed address exists. {host} is the address. A is a kind of DNS record; “DNS only” and “the grey cloud” are Cloudflare's own words on its screens; Caddy is a program. */ say({ id: "dt0iewgb", defaultMessage: "At the company that holds your domain, add an A record for {host} with the editor's fixed address (this app shows it once it exists). If the domain is on Cloudflare, set it to “DNS only” (the grey cloud): Caddy on the virtual machine makes the certificate itself." }, { host })),
       copy: `${host}.  A  ${target}`,
     })),
-    { title: "Then choose Check", detail: `Once the three names lead to the virtual machine (usually minutes, sometimes an hour), ${addresses.editor} answers, the site is handed over and you get the first-run link.` },
+    {
+      // i18n: The last step to put the hosted editor on Google Cloud when its DNS names are added by hand: its title. Check is a button on the Online screen.
+      title: speak(say({ id: "vadmsndn", defaultMessage: "Then choose Check" })),
+      // i18n: Under the step “Then choose Check”. {editor} is the hosted editor's address (cms.example.com). “First run” is the name of its one-time setup page.
+      detail: speak(say({ id: "zo1b31nw", defaultMessage: "Once the three names lead to the virtual machine (usually minutes, sometimes an hour), {editor} answers, the site is handed over and you get the first-run link." }, { editor: addresses.editor })),
+    },
   ];
 }
 
-/** The fixed address, as the machine's record says it. */
+/** The fixed address, as the machine's record says it: the number in its detail, which every language's sentence keeps as a value. */
 function addressOf(record: Pick<HostedEditorRecord, "resources">): string | null {
   for (const resource of record.resources) {
     const found = (resource.kind === "address" || resource.kind === "machine") && IPV4.exec(resource.detail ?? "")?.[1];
@@ -410,55 +404,73 @@ async function waitRunning(ctx: EditorHostContext, client: GcpClient, id: string
 
 // ─────────────────────────────────────────────────────────────── the host
 
-export function createGcpHost(): EditorHost {
-  const defaults = gcpCost("e2-small");
+/** Everything the first screen shows of Google Cloud, in the language of the request asking. */
+function gcpInfo(): EditorHost["info"] {
+  return {
+    id: "gcp",
+    name: NAME,
+    // i18n: What the host Google Cloud is, in the list of places the hosted editor can run.
+    summary: speak(say({ id: "r4gakby6", defaultMessage: "Runs the editor on a virtual machine of its own in your Google Cloud project, with its own disk, a network of its own and a fixed address. Everything is created in your project; your domain gives it its three addresses." })),
+    kind: "managed",
+    credentials: [
+      {
+        secret: "gcp",
+        // i18n: The name of the key the hosted editor's setup asks for, for Google Cloud.
+        label: speak(say({ id: "q4vmk1zz", defaultMessage: "Google Cloud key file" })),
+        // i18n: Under the field for the Google Cloud key file. A service account and its JSON key are Google Cloud's own terms.
+        help: speak(say({ id: "c8t80f6y", defaultMessage: "A key file from Google Cloud (a service account's JSON key): paste the whole file. It lets this app create the editor's virtual machine, network and fixed address in the key's project. It's kept on this computer only." })),
+        docsUrl: KEY_DOCS,
+        permissions: [
+          // i18n: One of the steps to make a Google Cloud key file, in order. The words in brackets are Google Cloud console's own menu and button names: keep them as the console shows them.
+          speak(say({ id: "ogqx4o4l", defaultMessage: "Turn on the Compute Engine API in the project (APIs & Services › Library › Compute Engine API › Enable)" })),
+          // i18n: One of the steps to make a Google Cloud key file, in order. The words in brackets are Google Cloud console's own menu and button names.
+          speak(say({ id: "djabhags", defaultMessage: "Create a service account (IAM & Admin › Service accounts › Create service account)" })),
+          // i18n: One of the steps to make a Google Cloud key file, in order. {instance}, {network} and {security} are Google Cloud roles' names as its console shows them.
+          speak(say({ id: "a4zwq6vr", defaultMessage: "Give it the roles “{instance}”, “{network}” and “{security}”" }, { ...GCP_ROLES })),
+          // i18n: The last step to make a Google Cloud key file. The words after the colon are Google Cloud console's own menu and button names.
+          speak(say({ id: "zbo5dzv1", defaultMessage: "Create its key: Keys › Add key › Create new key › JSON" })),
+        ],
+        required: true,
+      },
+      {
+        secret: "cloudflare",
+        // i18n: The name of the optional key the hosted editor's setup asks for, on Fly.io and Google Cloud (an Optional badge follows it).
+        label: speak(say({ id: "j52tl5ii", defaultMessage: "Cloudflare access key" })),
+        // i18n: Under the field for the optional Cloudflare access key, on Fly.io and Google Cloud.
+        help: speak(say({ id: "kgqkut58", defaultMessage: "When your domain is on Cloudflare, this key lets the app add the editor's three DNS names for you. Without it, you add them by hand." })),
+        docsUrl: "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
+        // Cloudflare's own names for the permissions, as its screens show them.
+        permissions: ["Zone › DNS › Edit", "Zone › Zone › Read"],
+        required: false,
+      },
+    ],
+    cost: gcpCost("e2-small"),
+    options: [
+      {
+        key: "size",
+        // i18n: A choice when putting the editor on Google Cloud: how much memory its virtual machine has.
+        label: speak(say({ id: "ugizyma0", defaultMessage: "Memory" })),
+        // i18n: Under the choice “Memory”. The site's preview is the site as it will look, which the editor runs.
+        help: speak(say({ id: "sce78gzg", defaultMessage: "The editor runs the site's own preview, which needs room." })),
+        choices: [
+          { value: "e2-small", label: speak(/* i18n: An answer to “Memory” on Google Cloud, and its note. e2-small is Google's name for the machine's size. */ say({ id: "g5gzxbxq", defaultMessage: "2 GB (e2-small)" })), note: speak(/* i18n: The note under the answer “2 GB (e2-small)”. */ say({ id: "ws2d8wkz", defaultMessage: "Recommended for most sites" })) },
+          { value: "e2-medium", label: speak(/* i18n: An answer to “Memory” on Google Cloud, and its note. e2-medium is Google's name for the machine's size. */ say({ id: "w4vgfeg2", defaultMessage: "4 GB (e2-medium)" })), note: speak(/* i18n: The note under the answer “4 GB (e2-medium)”. The package install is where the site's own code libraries are fetched. */ say({ id: "qt3ubhly", defaultMessage: "For a site whose repository holds much more than the site itself: its preview and package install need the room" })) },
+        ],
+        default: "e2-small",
+      },
+    ],
+    docsUrl: "https://docs.cloud.google.com/compute/docs/instances/create-start-instance",
+  };
+}
 
+export function createGcpHost(): EditorHost {
   return {
     id: "gcp",
     name: NAME,
     apis: { ...GCP_APIS, cloudflare: CLOUDFLARE_API },
-    info: {
-      id: "gcp",
-      name: NAME,
-      summary: "Runs the editor on a virtual machine of its own in your Google Cloud project, with its own disk, a network of its own and a fixed address. Everything is created in your project; your domain gives it its three addresses.",
-      kind: "managed",
-      credentials: [
-        {
-          secret: "gcp",
-          label: "Google Cloud key file",
-          help: "A key file from Google Cloud (a service account's JSON key): paste the whole file. It lets this app create the editor's virtual machine, network and fixed address in the key's project. It's kept on this computer only.",
-          docsUrl: KEY_DOCS,
-          permissions: [
-            "Turn on the Compute Engine API in the project (APIs & Services › Library › Compute Engine API › Enable)",
-            "Create a service account (IAM & Admin › Service accounts › Create service account)",
-            `Give it the roles “${GCP_ROLES.instance}”, “${GCP_ROLES.network}” and “${GCP_ROLES.security}”`,
-            "Create its key: Keys › Add key › Create new key › JSON",
-          ],
-          required: true,
-        },
-        {
-          secret: "cloudflare",
-          label: "Cloudflare access key (optional)",
-          help: "When your domain is on Cloudflare, this key lets the app add the editor's three DNS names for you. Without it, you add them by hand.",
-          docsUrl: "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
-          permissions: ["Zone › DNS › Edit", "Zone › Zone › Read"],
-          required: false,
-        },
-      ],
-      cost: defaults,
-      options: [
-        {
-          key: "size",
-          label: "Memory",
-          help: "The editor runs the site's own preview, which needs room.",
-          choices: [
-            { value: "e2-small", label: "2 GB (e2-small)", note: "Recommended for most sites" },
-            { value: "e2-medium", label: "4 GB (e2-medium)", note: "For a site whose repository holds much more than the site itself: its preview and package install need the room" },
-          ],
-          default: "e2-small",
-        },
-      ],
-      docsUrl: "https://docs.cloud.google.com/compute/docs/instances/create-start-instance",
+    // A getter: said in the language of the request reading it.
+    get info(): EditorHost["info"] {
+      return gcpInfo();
     },
 
     inspect(ctx) {
@@ -469,7 +481,14 @@ export function createGcpHost(): EditorHost {
         let regions: Array<{ id: string; name: string }> = [];
 
         if (!raw) {
-          gaps.push({ what: "There's no key file from Google Cloud (a service account's JSON key) yet.", where: "In the Google Cloud console, open IAM & Admin › Service accounts, create one with the roles listed here, then Keys › Add key › Create new key › JSON.", url: `${CONSOLE}/iam-admin/serviceaccounts`, blocking: true });
+          gaps.push({
+            // i18n: What stops the hosted editor's setup on Google Cloud: no key file yet. A service account and its JSON key are Google Cloud's own terms.
+            what: speak(say({ id: "pp3bb7ih", defaultMessage: "There's no key file from Google Cloud (a service account's JSON key) yet." })),
+            // i18n: How to make the Google Cloud key file. The words joined by › are Google Cloud console's own menu and button names.
+            where: speak(say({ id: "vr95ctgv", defaultMessage: "In the Google Cloud console, open IAM & Admin › Service accounts, create one with the roles listed here, then Keys › Add key › Create new key › JSON." })),
+            url: `${CONSOLE}/iam-admin/serviceaccounts`,
+            blocking: true,
+          });
         } else {
           const client = await gcpClient(ctx, raw);
 
@@ -482,8 +501,10 @@ export function createGcpHost(): EditorHost {
 
           if ("off" in missing) {
             gaps.push({
-              what: `This app couldn't check what the key may do: the Cloud Resource Manager API is off in the project “${client.project}”.`,
-              where: "Turn it on at the page so the app can check before anything is made; otherwise a missing role is said when Google refuses a step.",
+              // i18n: A note on the hosted editor's connect step for Google Cloud. {project} is the Google Cloud project's id; Cloud Resource Manager is Google's product's name.
+              what: speak(say({ id: "ziw7bscj", defaultMessage: "This app couldn't check what the key may do: the Cloud Resource Manager API is off in the project “{project}”." }, { project: client.project })),
+              // i18n: Follows “This app couldn't check what the key may do…”: the page is Google's, linked beside it.
+              where: speak(say({ id: "pc818cy0", defaultMessage: "Turn it on at the page so the app can check before anything is made; otherwise a missing role is said when Google refuses a step." })),
               url: missing.off,
               blocking: false,
             });
@@ -500,7 +521,14 @@ export function createGcpHost(): EditorHost {
             gaps.push(...cloudflare.gaps.map((gap) => ({ ...gap, blocking: false })));
           } catch (error) {
             if (!(error instanceof HostingError) || (error.reason !== "unauthorized" && error.reason !== "permission")) throw error;
-            gaps.push({ what: "Cloudflare didn't accept its key, so the three DNS names will be added by hand.", where: "Paste a new Cloudflare key with Zone › DNS › Edit to have them added for you.", url: "https://dash.cloudflare.com/profile/api-tokens", blocking: false });
+            gaps.push({
+              // i18n: A note on the hosted editor's connect step, when the optional Cloudflare key was refused: the three addresses' DNS names are then added by hand.
+              what: speak(say({ id: "xxn4avlw", defaultMessage: "Cloudflare didn't accept its key, so the three DNS names will be added by hand." })),
+              // i18n: Follows “Cloudflare didn't accept its key…”. “Zone › DNS › Edit” is a permission's name on Cloudflare's screens: keep it as Cloudflare writes it.
+              where: speak(say({ id: "waakwg40", defaultMessage: "Paste a new Cloudflare key with Zone › DNS › Edit to have them added for you." })),
+              url: "https://dash.cloudflare.com/profile/api-tokens",
+              blocking: false,
+            });
           }
         }
         return { accounts, regions, domains, gaps };
@@ -515,58 +543,115 @@ export function createGcpHost(): EditorHost {
         const size = sizeOf(request.options);
         const names = gcpNames(request.name);
         const hosts = [input.addresses.editor, input.addresses.preview, input.addresses.live];
-        const place = regionName(region);
+        const place = gcpRegionName(region);
 
-        if (request.account && request.account !== client.project) problems.push({ message: `The key belongs to the project “${client.project}”, not “${request.account}”.`, fix: "Choose that project, or paste a key from the other one." });
-        if (!request.account) problems.push({ message: "Choose the Google Cloud project the editor goes in." });
+        if (request.account && request.account !== client.project) {
+          problems.push({
+            // i18n: A problem in the plan for the hosted editor on Google Cloud. {project} is the key's project's id; {chosen} the project chosen.
+            message: speak(say({ id: "h9q1lfo2", defaultMessage: "The key belongs to the project “{project}”, not “{chosen}”." }, { project: client.project, chosen: request.account })),
+            // i18n: How to fix “The key belongs to the project …, not ….”
+            fix: speak(say({ id: "mhwuwat8", defaultMessage: "Choose that project, or paste a key from the other one." })),
+          });
+        }
+        if (!request.account) problems.push({ message: speak(/* i18n: A problem in the plan for the hosted editor on Google Cloud: no project was chosen. */ say({ id: "qhtqmzr3", defaultMessage: "Choose the Google Cloud project the editor goes in." })) });
         for (const host of hosts) {
-          if (host === "localhost" || host.endsWith(".localhost")) problems.push({ message: `${host} is a name only this computer knows, so the editor's virtual machine can't get a certificate for it.`, fix: "Use names on a domain that's yours, like cms.example.com." });
+          if (host === "localhost" || host.endsWith(".localhost")) {
+            problems.push({
+              // i18n: A problem in the plan. {host} is one of the hosted editor's addresses, a name such as cms.localhost that only this computer knows.
+              message: speak(say({ id: "fgsvcre1", defaultMessage: "{host} is a name only this computer knows, so the editor's virtual machine can't get a certificate for it." }, { host })),
+              // i18n: How to fix “… is a name only this computer knows…”.
+              fix: speak(say({ id: "w5d3g1w7", defaultMessage: "Use names on a domain that's yours, like cms.example.com." })),
+            });
+          }
         }
         let zone: string | null = null;
         const regionPath = project(client, `regions/${encodeURIComponent(region)}`);
         const regionAnswer = await client.call<GcpNamed>("gcp-compute", "GET", regionPath);
         const off = disabledApi(regionAnswer as ApiResponse<GoogleError>, "compute.googleapis.com", client.project);
 
-        if (off) problems.push({ message: `The Compute Engine API is off in the project “${client.project}”.`, fix: `Turn it on at ${off}, wait a minute, then make the plan again.` });
-        else if (regionAnswer.status === 404 || regionAnswer.status === 400) problems.push({ message: `“${region}” isn't a Google Cloud region.`, fix: "Choose one from the list." });
+        if (off) {
+          problems.push({
+            // i18n: A problem in the plan. {project} is the Google Cloud project's id; Compute Engine is Google's product's name.
+            message: speak(say({ id: "rg70q3qv", defaultMessage: "The Compute Engine API is off in the project “{project}”." }, { project: client.project })),
+            // i18n: How to fix “The Compute Engine API is off…”. {url} is the Google Cloud page where it is turned on.
+            fix: speak(say({ id: "obepiuh4", defaultMessage: "Turn it on at {url}, wait a minute, then make the plan again." }, { url: off })),
+          });
+        } else if (regionAnswer.status === 404 || regionAnswer.status === 400) {
+          problems.push({
+            // i18n: A problem in the plan. {region} is what was sent as a Google Cloud region's code.
+            message: speak(say({ id: "hnkgocaf", defaultMessage: "“{region}” isn't a Google Cloud region." }, { region })),
+            // i18n: How to fix “… isn't a Google Cloud region.”
+            fix: speak(say({ id: "rnnltczn", defaultMessage: "Choose one from the list." })),
+          });
+        }
         else if (!regionAnswer.ok) throw gcpFailure(regionAnswer, "GET", regionPath, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dalu77k6", defaultMessage: "look up the region" }), { project: client.project, email: client.key.client_email });
-        else if (regionAnswer.body?.status !== "UP") problems.push({ message: `Google Cloud says ${place} is down right now.`, fix: "Choose another region." });
+        else if (regionAnswer.body?.status !== "UP") {
+          problems.push({
+            // i18n: A problem in the plan. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”.
+            message: speak(say({ id: "fnv7yyjk", defaultMessage: "Google Cloud says {region} is down right now." }, { region: place })),
+            // i18n: How to fix “Google Cloud says … is down right now.”
+            fix: speak(say({ id: "fxb7mkfc", defaultMessage: "Choose another region." })),
+          });
+        }
         else zone = zoneOf(regionAnswer.body, region);
         // The names are looked up only in a region that can be used: elsewhere there is nothing to compare with.
         if (zone) {
-          const taken: Array<[string, string, string]> = [
-            ["a network", names.network, "global/networks"],
-            ["a subnet", names.subnet, `regions/${region}/subnetworks`],
-            ["a firewall rule", names.firewall, "global/firewalls"],
-            ["a fixed address", names.address, `regions/${region}/addresses`],
-            ["a virtual machine", names.machine, `zones/${zone}/instances`],
-            ["a disk", names.disk, `zones/${zone}/disks`],
+          const taken: Array<[GcpThing | "disk", string, string]> = [
+            ["network", names.network, "global/networks"],
+            ["subnet", names.subnet, `regions/${region}/subnetworks`],
+            ["firewall", names.firewall, "global/firewalls"],
+            ["address", names.address, `regions/${region}/addresses`],
+            ["machine", names.machine, `zones/${zone}/instances`],
+            ["disk", names.disk, `zones/${zone}/disks`],
           ];
 
           for (const [what, name, collection] of taken) {
-            if (await find(client, `${collection}/${encodeURIComponent(name)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "v70msgc6", defaultMessage: "look up the name {name}" }, { name }))) problems.push({ message: `There's already ${what} called “${name}” in the project “${client.project}”.`, fix: "Choose another short name." });
+            if (await find(client, `${collection}/${encodeURIComponent(name)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "v70msgc6", defaultMessage: "look up the name {name}" }, { name }))) {
+              problems.push({
+                // i18n: A problem in the plan. {name} is the name this app would give it; {project} the Google Cloud project's id.
+                message: speak(say({ id: "l2uuz9vc", defaultMessage: "{what, select, network {There's already a network called “{name}” in the project “{project}”.} subnet {There's already a subnet called “{name}” in the project “{project}”.} firewall {There's already a firewall rule called “{name}” in the project “{project}”.} address {There's already a fixed address called “{name}” in the project “{project}”.} machine {There's already a virtual machine called “{name}” in the project “{project}”.} other {There's already a disk called “{name}” in the project “{project}”.}}" }, { what, name, project: client.project })),
+                // i18n: How to fix a name that is already taken in the Google Cloud project: the short name is the one everything created carries (“acme-editor”).
+                fix: speak(say({ id: "pt94gzo3", defaultMessage: "Choose another short name." })),
+              });
+            }
           }
         }
         const dns = await cloudflareDns(ctx, input.addresses);
 
         if (dns) {
           for (const host of hosts) {
-            if ((await recordsNamed(ctx, dns.key, dns.zone.id, host)).length > 0) problems.push({ message: `There's already a DNS record for ${host} on Cloudflare.`, fix: "Choose another address, or delete that record on Cloudflare first." });
+            if ((await recordsNamed(ctx, dns.key, dns.zone.id, host)).length > 0) {
+              problems.push({
+                // i18n: A problem in the plan. {host} is one of the hosted editor's addresses (cms.example.com).
+                message: speak(say({ id: "dnou8iws", defaultMessage: "There's already a DNS record for {host} on Cloudflare." }, { host })),
+                // i18n: How to fix “There's already a DNS record for … on Cloudflare.”
+                fix: speak(say({ id: "o1fy7f3h", defaultMessage: "Choose another address, or delete that record on Cloudflare first." })),
+              });
+            }
           }
         }
         const resources: HostedResource[] = [
-          { kind: "network", id: "", name: names.network, detail: "A network of its own for the editor, apart from anything else in the project" },
-          { kind: "subnet", id: "", name: names.subnet, detail: `Its one subnet (${SUBNET_RANGE}), in ${place}` },
-          { kind: "firewall-rule", id: "", name: names.firewall, detail: "Lets the web in on ports 80 and 443, to the editor's virtual machine only — no other port, no SSH" },
-          { kind: "address", id: "", name: names.address, detail: `A fixed address in ${place}, so the three names keep pointing at the editor` },
+          { kind: "network", id: "", name: names.network, detail: speak(/* i18n: What the plan will create on Google Cloud: the network. */ say({ id: "zs057i50", defaultMessage: "A network of its own for the editor, apart from anything else in the project" })) },
+          { kind: "subnet", id: "", name: names.subnet, detail: speak(/* i18n: What the plan will create on Google Cloud: the subnet. {range} is its address range (10.20.0.0/24); {region} a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "zkfgo69f", defaultMessage: "Its one subnet ({range}), in {region}" }, { range: SUBNET_RANGE, region: place })) },
+          { kind: "firewall-rule", id: "", name: names.firewall, detail: speak(/* i18n: What the plan will create on Google Cloud: the firewall rule. SSH is the remote-login service. */ say({ id: "hh7jnjcq", defaultMessage: "Lets the web in on ports 80 and 443, to the editor's virtual machine only — no other port, no SSH" })) },
+          { kind: "address", id: "", name: names.address, detail: speak(/* i18n: What the plan will create on Google Cloud: the fixed address. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "k2gcoabg", defaultMessage: "A fixed address in {region}, so the three names keep pointing at the editor" }, { region: place })) },
           {
             kind: "machine",
             id: "",
             name: names.machine,
-            detail: `A virtual machine with ${GCP_SIZES[size].memory} of memory (${size}), Ubuntu 24.04, in ${place}; it installs Docker and starts the editor with Caddy for HTTPS by itself`,
+            // i18n: What the plan will create on Google Cloud: the virtual machine. {gigabytes} is its memory in GB; {size} Google's name for its size (e2-small); {region} a region's name, such as “Iowa (us-central1)”. Ubuntu is an operating system; Docker and Caddy are programs.
+            detail: speak(say({ id: "ki4auotn", defaultMessage: "A virtual machine with {gigabytes} GB of memory ({size}), Ubuntu 24.04, in {region}; it installs Docker and starts the editor with Caddy for HTTPS by itself" }, { gigabytes: GCP_SIZES[size].gigabytes, size, region: place })),
           },
-          { kind: "disk", id: "", name: names.disk, detail: `A ${GCP_DISK_GB} GB disk for everything the editor keeps; it goes with the virtual machine` },
-          ...(dns ? hosts.map((host) => ({ kind: "dns-record", id: "", name: host, detail: `${host} → the editor's fixed address (DNS only), on Cloudflare` })) : []),
+          { kind: "disk", id: "", name: names.disk, detail: speak(/* i18n: What the plan will create on Google Cloud: the disk. {gigabytes} is its size in GB. */ say({ id: "t4tq42j8", defaultMessage: "A {gigabytes} GB disk for everything the editor keeps; it goes with the virtual machine" }, { gigabytes: GCP_DISK_GB })) },
+          ...(dns
+            ? hosts.map((host) => ({
+                kind: "dns-record",
+                id: "",
+                name: host,
+                // i18n: What the plan will create on Cloudflare: a DNS name. {host} is one of the hosted editor's addresses. “DNS only” is Cloudflare's own setting.
+                detail: speak(say({ id: "if18wk4x", defaultMessage: "{host} → the editor's fixed address (DNS only), on Cloudflare" }, { host })),
+              }))
+            : []),
         ];
 
         return { resources, cost: gcpCost(size), steps: dns ? [] : dnsSteps(input.addresses, null), files: [], problems };
@@ -582,28 +667,28 @@ export function createGcpHost(): EditorHost {
         const names = gcpNames(request.name);
         const description = recordComment(request.name);
         const labels = { [GCP_LABEL]: request.name };
-        const place = regionName(region);
+        const place = gcpRegionName(region);
         const networkId = `global/networks/${names.network}`;
         const subnetId = `regions/${region}/subnetworks/${names.subnet}`;
 
-        input.onProgress({ detail: "Looking up the region on Google Cloud…", progress: 0.02 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "fluzvaka", defaultMessage: "Looking up the region on Google Cloud…" })), progress: 0.02 });
         const zone = zoneOf(await ok<GcpNamed>(client, "GET", `regions/${encodeURIComponent(region)}`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dalu77k6", defaultMessage: "look up the region" })), region);
 
-        input.onProgress({ detail: "Making the editor's network…", progress: 0.05 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "ho9f07fg", defaultMessage: "Making the editor's network…" })), progress: 0.05 });
         await change(ctx, client, "POST", "global/networks", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "rczwd2rc", defaultMessage: "make the editor's network" }), {
           json: { name: names.network, description, autoCreateSubnetworks: false },
           name: names.network,
           what: "network",
-          onAccepted: () => input.onResource({ kind: "network", id: networkId, name: names.network, detail: "A network of its own" }),
+          onAccepted: () => input.onResource({ kind: "network", id: networkId, name: names.network, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the network. */ say({ id: "el81wael", defaultMessage: "A network of its own" })) }),
         });
-        input.onProgress({ detail: "Making its subnet…", progress: 0.15 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "d0ueew10", defaultMessage: "Making its subnet…" })), progress: 0.15 });
         await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/subnetworks`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "ry3qu5lj", defaultMessage: "make the editor's subnet" }), {
           json: { name: names.subnet, description, network: project(client, networkId), ipCidrRange: SUBNET_RANGE },
           name: names.subnet,
           what: "subnet",
-          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: `${SUBNET_RANGE} in ${region}` }),
+          onAccepted: () => input.onResource({ kind: "subnet", id: subnetId, name: names.subnet, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the subnet. {range} is its address range (10.20.0.0/24); {region} a region's name, such as “Iowa (us-central1)”. */ say({ id: "vmej995r", defaultMessage: "{range} in {region}" }, { range: SUBNET_RANGE, region: place })) }),
         });
-        input.onProgress({ detail: "Opening the web ports to it…", progress: 0.25 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud: the firewall rule is made. */ say({ id: "x0u7mvvv", defaultMessage: "Opening the web ports to it…" })), progress: 0.25 });
         await change(ctx, client, "POST", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "dsyf64cb", defaultMessage: "open the web ports to the editor" }), {
           json: {
             name: names.firewall,
@@ -620,16 +705,16 @@ export function createGcpHost(): EditorHost {
           },
           name: names.firewall,
           what: "firewall",
-          onAccepted: () => input.onResource({ kind: "firewall-rule", id: `global/firewalls/${names.firewall}`, name: names.firewall, detail: "Ports 80 and 443, to the editor only" }),
+          onAccepted: () => input.onResource({ kind: "firewall-rule", id: `global/firewalls/${names.firewall}`, name: names.firewall, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the firewall rule. */ say({ id: "zh4zlig5", defaultMessage: "Ports 80 and 443, to the editor only" })) }),
         });
-        input.onProgress({ detail: "Reserving its fixed address…", progress: 0.35 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "f717i5f0", defaultMessage: "Reserving its fixed address…" })), progress: 0.35 });
         const addressId = `regions/${region}/addresses/${names.address}`;
 
         await change(ctx, client, "POST", `regions/${encodeURIComponent(region)}/addresses`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "tcocp1tk", defaultMessage: "reserve the editor's fixed address" }), {
           json: { name: names.address, description, addressType: "EXTERNAL", networkTier: "PREMIUM", labels },
           name: names.address,
           what: "address",
-          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: `Reserved in ${region}` }),
+          onAccepted: () => input.onResource({ kind: "address", id: addressId, name: names.address, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the fixed address. {region} is a region's name, such as “Iowa (us-central1)”. */ say({ id: "z6s6txxp", defaultMessage: "Reserved in {region}" }, { region: place })) }),
         });
         let reserved = await ok<GcpNamed>(client, "GET", addressId, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "gel6heyk", defaultMessage: "read the editor's fixed address" }));
 
@@ -641,7 +726,7 @@ export function createGcpHost(): EditorHost {
         const ip = reserved.address;
 
         if (!ip || !IPV4.test(ip)) throw new HostingError("host", say({ id: "hinwbj4a", defaultMessage: "Google Cloud didn't say which address it reserved. Remove what was made here and try again." }), "GET address returned no address");
-        input.onProgress({ detail: "Making the virtual machine…", progress: 0.45 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor is put online on Google Cloud. */ say({ id: "ua8zfdie", defaultMessage: "Making the virtual machine…" })), progress: 0.45 });
         const machineId = `zones/${zone}/instances/${names.machine}`;
         const script = gcpStartupScript({ name: request.name, addresses: plan.addresses, image: plan.image, environment: input.environment, size });
 
@@ -668,24 +753,24 @@ export function createGcpHost(): EditorHost {
           name: names.machine,
           what: "machine",
           onAccepted: async () => {
-            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: `${size} in ${zone}, at ${ip}` });
-            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: `${GCP_DISK_GB} GB in ${zone}` });
+            await input.onResource({ kind: "machine", id: machineId, name: names.machine, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the virtual machine. {size} is Google's name for its size (e2-small); {zone} Google's code for where it runs (us-central1-a); {ip} its fixed internet address. Keep {ip}: the app reads the address from this line. */ say({ id: "dt33zmk6", defaultMessage: "{size} in {zone}, at {ip}" }, { size, zone, ip })) });
+            await input.onResource({ kind: "disk", id: `zones/${zone}/disks/${names.disk}`, name: names.disk, detail: speak(/* i18n: What was created on Google Cloud, as the removal lists it later: the disk. {gigabytes} is its size in GB; {zone} Google's code for where it is (us-central1-a). */ say({ id: "gi3drw87", defaultMessage: "{gigabytes} GB in {zone}" }, { gigabytes: GCP_DISK_GB, zone })) });
           },
         });
-        input.onProgress({ detail: `Waiting for the virtual machine to start in ${place}…`, progress: 0.7 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line. {region} is a Google Cloud region's name, such as “Iowa (us-central1)”. */ say({ id: "kjj9qrb6", defaultMessage: "Waiting for the virtual machine to start in {region}…" }, { region: place })), progress: 0.7 });
         await waitRunning(ctx, client, machineId);
         if (plan.resources.some((resource) => resource.kind === "dns-record")) {
           const dns = await cloudflareDns(ctx, plan.addresses);
 
           if (!dns) throw new HostingError("permission", say({ id: "gy7mm9yl", defaultMessage: "The Cloudflare key can no longer add the DNS names. Add them by hand (see the steps), or paste a key with Zone › DNS › Edit and remove and create again." }));
           for (const [index, host] of [plan.addresses.editor, plan.addresses.preview, plan.addresses.live].entries()) {
-            input.onProgress({ detail: `Adding the DNS name ${host} on Cloudflare…`, progress: 0.8 + index * 0.05 });
+            input.onProgress({ detail: speak(/* i18n: A job's progress line. {host} is one of the hosted editor's addresses (cms.example.com). */ say({ id: "xf8gz5xs", defaultMessage: "Adding the DNS name {host} on Cloudflare…" }, { host })), progress: 0.8 + index * 0.05 });
             const record = await createRecord(ctx, dns.key, dns.zone, { type: "A", name: host, content: ip, proxied: false, comment: recordComment(request.name) });
 
-            await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: `${host} → ${ip}, on ${dns.zone.name}` });
+            await input.onResource({ kind: "dns-record", id: recordResourceId(dns.zone.id, record.id), name: host, detail: speak(/* i18n: What was created on Cloudflare, as the removal lists it later. {host} is one of the hosted editor's addresses; {target} the fixed internet address it points to; {zone} the domain (example.com). */ say({ id: "ihm6cq84", defaultMessage: "{host} → {target}, on {zone}" }, { host, target: ip, zone: dns.zone.name })) });
           }
         }
-        input.onProgress({ detail: "Everything is created on Google Cloud. The virtual machine is installing Docker and starting the editor (a few minutes).", progress: 1 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line once everything for the hosted editor exists on Google Cloud. Docker is a program. */ say({ id: "l7bv7sxk", defaultMessage: "Everything is created on Google Cloud. The virtual machine is installing Docker and starting the editor (a few minutes)." })), progress: 1 });
       });
     },
 
@@ -701,7 +786,7 @@ export function createGcpHost(): EditorHost {
         if (!machine) throw new HostingError("not-found", say({ id: "sbeppsxy", defaultMessage: "The editor's virtual machine isn't in this computer's record, so it can't be upgraded from here." }));
         const script = gcpStartupScript({ name: record.name, addresses: record.addresses, image: input.image, ...(record.environment ? { environment: record.environment } : {}), size: sizeOf(record.options) });
 
-        input.onProgress({ detail: `Putting ${input.image} into the virtual machine's startup script…`, progress: 0.1 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor on Google Cloud is upgraded. {image} is the name and version of what it will run (ghcr.io/…:0.5.1). */ say({ id: "mbzica53", defaultMessage: "Putting {image} into the virtual machine's startup script…" }, { image: input.image })), progress: 0.1 });
         for (let attempt = 0; ; attempt += 1) {
           const current = await ok<GcpInstance>(client, "GET", machine.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "hhr1n6w0", defaultMessage: "read the virtual machine" }));
 
@@ -717,9 +802,9 @@ export function createGcpHost(): EditorHost {
           break;
         }
         // Stop, then start: a stop shuts the machine down cleanly; a reset would cut off a publish in progress.
-        input.onProgress({ detail: "Stopping the virtual machine…", progress: 0.3 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor on Google Cloud is upgraded. */ say({ id: "p5mo2n7x", defaultMessage: "Stopping the virtual machine…" })), progress: 0.3 });
         await change(ctx, client, "POST", `${machine.id}/stop`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "x817elf0", defaultMessage: "stop the virtual machine" }));
-        input.onProgress({ detail: "Starting it again with the new version, on the same disk…", progress: 0.6 });
+        input.onProgress({ detail: speak(/* i18n: A job's progress line while the hosted editor on Google Cloud is upgraded. */ say({ id: "b54uf5yp", defaultMessage: "Starting it again with the new version, on the same disk…" })), progress: 0.6 });
         await change(ctx, client, "POST", `${machine.id}/start`, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "d9lmx183", defaultMessage: "start the virtual machine" }));
         await waitRunning(ctx, client, machine.id);
       });
@@ -746,7 +831,8 @@ export function createGcpHost(): EditorHost {
         return {
           kind: "snapshot",
           snapshot: name,
-          message: `Google Cloud copied the editor's disk as the snapshot “${name}”. It stays until you delete it (Compute Engine › Snapshots in the Google Cloud console) and costs a little each month for its size; removing the editor here leaves it. To keep a copy of your own, download a backup from the editor's Install page.`,
+          // i18n: After Back up, for the hosted editor on Google Cloud. {name} is the copy's (snapshot's) name; “Compute Engine › Snapshots” is the Google Cloud console's menu; “Install” is the name of a page in the hosted editor.
+          message: speak(say({ id: "khu1b0cc", defaultMessage: "Google Cloud copied the editor's disk as the snapshot “{name}”. It stays until you delete it (Compute Engine › Snapshots in the Google Cloud console) and costs a little each month for its size; removing the editor here leaves it. To keep a copy of your own, download a backup from the editor's Install page." }, { name })),
         };
       });
     },
@@ -756,15 +842,19 @@ export function createGcpHost(): EditorHost {
         const client = await gcpClient(ctx);
         const resources: HostedResource[] = [];
         const skipped: Array<{ resource: HostedResource; reason: string }> = [];
-        const keep = (resource: HostedResource, reason: string): void => {
-          skipped.push({ resource, reason });
+        /** The kinds left alone on purpose (not merely gone): what holds them stays too. */
+        const kept = new Set<string>();
+        const keep = (resource: HostedResource, reason: Said): void => {
+          skipped.push({ resource, reason: speak(reason) });
+          kept.add(resource.kind);
         };
-        const gone = (resource: HostedResource) => keep(resource, "It's already gone.");
+        const gone = (resource: HostedResource): void => {
+          skipped.push({ resource, reason: speak(ALREADY_GONE) });
+        };
         const name = record.name;
         const description = recordComment(name);
         const ip = addressOf(record);
         const ours = (kind: string) => record.resources.find((resource) => resource.kind === kind);
-        const kept = new Set<string>();
         const leavingMachine = { value: false };
         const machine = ours("machine");
         const subnet = ours("subnet");
@@ -775,56 +865,86 @@ export function createGcpHost(): EditorHost {
             const ids = splitRecordId(resource.id);
             const cfKey = await ctx.secret("cloudflare");
 
-            if (!ids || !cfKey) return keep(resource, "There's no Cloudflare key on this computer to check it with, so it was left alone.");
+            if (!ids || !cfKey) return keep(resource, NO_CLOUDFLARE_KEY);
             const found = await readRecord(ctx, cfKey, ids.zoneId, ids.recordId);
 
             if (!found) return gone(resource);
-            if (found.comment !== recordComment(name)) return keep(resource, "Its note on Cloudflare was changed, so it may belong to something else now.");
-            if (found.name !== resource.name || (ip && found.content !== ip)) return keep(resource, "It points somewhere else now.");
+            if (found.comment !== recordComment(name)) return keep(resource, NOTE_CHANGED);
+            if (found.name !== resource.name || (ip && found.content !== ip)) return keep(resource, POINTS_ELSEWHERE);
             return void resources.push(resource);
           }
           const current = await find<GcpNamed & GcpInstance>(client, resource.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk. */ say({ id: "b25n0ipe", defaultMessage: "read {name}" }, { name: resource.name }));
 
           if (!current) return gone(resource);
-          if (current.name !== resource.name) return keep(resource, `It's called “${current.name ?? ""}” now, so it was changed after it was created.`);
+          if (current.name !== resource.name) return keep(resource, renamed(current.name ?? ""));
           if (resource.kind === "machine") {
-            if (!labelled(current.labels, name)) return keep(resource, "Its label in Google Cloud was changed, so it may belong to something else now.");
+            if (!labelled(current.labels, name)) return keep(resource, LABEL_CHANGED);
             leavingMachine.value = true;
           } else if (resource.kind === "disk") {
-            if (!labelled(current.labels, name)) return keep(resource, "Its label in Google Cloud was changed, so it may belong to something else now.");
+            if (!labelled(current.labels, name)) return keep(resource, LABEL_CHANGED);
             const others = (current.users ?? []).filter((user) => !(machine && leavingMachine.value && user.endsWith(`/${machine.id}`)));
 
-            if (others.length) return keep(resource, machine && others.some((user) => user.endsWith(`/${machine.id}`)) ? "The virtual machine that uses it was left alone, so its disk is too." : "Another virtual machine uses it now.");
+            if (others.length) {
+              return keep(
+                resource,
+                machine && others.some((user) => user.endsWith(`/${machine.id}`))
+                  ? /* i18n: Why removing the hosted editor on Google Cloud leaves its disk alone. */ say({ id: "dsw2sv2m", defaultMessage: "The virtual machine that uses it was left alone, so its disk is too." })
+                  : /* i18n: Why removing the hosted editor on Google Cloud leaves its disk alone. */ say({ id: "ldwznps6", defaultMessage: "Another virtual machine uses it now." })
+              );
+            }
           } else if (resource.kind === "address") {
-            if (!labelled(current.labels, name)) return keep(resource, "Its label in Google Cloud was changed, so it may belong to something else now.");
+            if (!labelled(current.labels, name)) return keep(resource, LABEL_CHANGED);
             const others = (current.users ?? []).filter((user) => !(machine && leavingMachine.value && user.endsWith(`/${machine.id}`)));
 
-            if (others.length) return keep(resource, machine && others.some((user) => user.endsWith(`/${machine.id}`)) ? "The virtual machine that uses it was left alone, so its address is too." : "Something else uses it now.");
+            if (others.length) {
+              return keep(
+                resource,
+                machine && others.some((user) => user.endsWith(`/${machine.id}`))
+                  ? /* i18n: Why removing the hosted editor on Google Cloud leaves its fixed address alone. */ say({ id: "dtv257vc", defaultMessage: "The virtual machine that uses it was left alone, so its address is too." })
+                  : /* i18n: Why removing the hosted editor on Google Cloud leaves its fixed address alone. */ say({ id: "rjui8y9v", defaultMessage: "Something else uses it now." })
+              );
+            }
           } else if (resource.kind === "firewall-rule") {
-            if (kept.has("machine")) return keep(resource, "The virtual machine it lets the web in to was left alone, so this rule is too.");
-            if (current.description !== description) return keep(resource, "Its description in Google Cloud was changed, so it may belong to something else now.");
-            if (network && !current.network?.endsWith(`/${network.id}`)) return keep(resource, "It belongs to another network now.");
+            // i18n: Why removing the hosted editor on Google Cloud leaves its firewall rule alone.
+            if (kept.has("machine")) return keep(resource, say({ id: "d15z4bk2", defaultMessage: "The virtual machine it lets the web in to was left alone, so this rule is too." }));
+            if (current.description !== description) return keep(resource, DESCRIPTION_CHANGED);
+            // i18n: Why removing the hosted editor on Google Cloud leaves its firewall rule alone.
+            if (network && !current.network?.endsWith(`/${network.id}`)) return keep(resource, say({ id: "xysnqjzs", defaultMessage: "It belongs to another network now." }));
           } else if (resource.kind === "subnet") {
-            if (kept.has("machine")) return keep(resource, "The virtual machine in it was left alone, so the subnet is too.");
-            if (current.description !== description) return keep(resource, "Its description in Google Cloud was changed, so it may belong to something else now.");
+            // i18n: Why removing the hosted editor on Google Cloud leaves its subnet alone.
+            if (kept.has("machine")) return keep(resource, say({ id: "gj5resem", defaultMessage: "The virtual machine in it was left alone, so the subnet is too." }));
+            if (current.description !== description) return keep(resource, DESCRIPTION_CHANGED);
             const aggregated = await ok<{ items?: Record<string, { instances?: GcpInstance[] }> }>(client, "GET", "aggregated/instances", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "k7250ek8", defaultMessage: "list the project's virtual machines" }));
             const strangers = Object.values(aggregated.items ?? {})
               .flatMap((scope) => scope.instances ?? [])
               .filter((instance) => (instance.networkInterfaces ?? []).some((nic) => nic.subnetwork?.endsWith(`/${resource.id}`)))
               .filter((instance) => !(leavingMachine.value && instance.name === machine?.name));
 
-            if (strangers.length) return keep(resource, `It now also holds ${strangers.map((instance) => `the virtual machine “${instance.name ?? ""}”`).join(" and ")}, which wasn't created here.`);
+            if (strangers.length) {
+              // i18n: One virtual machine in the hosted editor's subnet that this app didn't create, in a list of them. {name} is its name in Google Cloud.
+              const things = strangers.map((instance) => say({ id: "cu6u3yy4", defaultMessage: "the virtual machine “{name}”" }, { name: instance.name ?? "" }));
+
+              // i18n: Why removing the hosted editor on Google Cloud leaves its subnet alone. {things} lists the virtual machines this app didn't create (“the virtual machine “web-1””); {count} is how many there are.
+              return keep(resource, say({ id: "pvwhakau", defaultMessage: "{count, plural, =1 {It now also holds {things}, which wasn't created here.} other {It now also holds {things}, which weren't created here.}}" }, { count: things.length, things: spokenList(things) }));
+            }
           } else if (resource.kind === "network") {
-            if (current.description !== description) return keep(resource, "Its description in Google Cloud was changed, so it may belong to something else now.");
-            if (kept.has("subnet") || kept.has("firewall-rule") || kept.has("machine")) return keep(resource, "Something in it was left alone, so the network is too: it can only go once everything in it is gone.");
+            if (current.description !== description) return keep(resource, DESCRIPTION_CHANGED);
+            // i18n: Why removing the hosted editor on Google Cloud leaves its network alone.
+            if (kept.has("subnet") || kept.has("firewall-rule") || kept.has("machine")) return keep(resource, say({ id: "b7wry18i", defaultMessage: "Something in it was left alone, so the network is too: it can only go once everything in it is gone." }));
             const ourRule = ours("firewall-rule");
             const foreignSubnets = (current.subnetworks ?? []).filter((url) => !(subnet && url.endsWith(`/${subnet.id}`)));
             const firewalls = await ok<{ items?: Array<{ name?: string; network?: string }> }>(client, "GET", "global/firewalls", /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. */ say({ id: "qvbdbaum", defaultMessage: "list the project's firewall rules" }));
             const foreignRules = (firewalls.items ?? []).filter((rule) => rule.network?.endsWith(`/${resource.id}`) && rule.name !== ourRule?.name);
-            const parts = [...foreignSubnets.map((url) => `a subnet (${lastPart(url)})`), ...foreignRules.map((rule) => `a firewall rule (${rule.name ?? ""})`)];
+            const parts = [
+              ...foreignSubnets.map((url) => /* i18n: One thing in the hosted editor's network that this app didn't create, in a list of them. {name} is its name in Google Cloud. */ say({ id: "v6bhhjpu", defaultMessage: "a subnet ({name})" }, { name: lastPart(url) })),
+              ...foreignRules.map((rule) => /* i18n: One thing in the hosted editor's network that this app didn't create, in a list of them. {name} is its name in Google Cloud. */ say({ id: "ioq1r2mr", defaultMessage: "a firewall rule ({name})" }, { name: rule.name ?? "" })),
+            ];
 
-            if (parts.length) return keep(resource, `It now also holds ${parts.join(" and ")}, which ${parts.length === 1 ? "wasn't" : "weren't"} created here; it can only go once ${parts.length === 1 ? "that is" : "those are"} gone.`);
-          } else return keep(resource, "This app doesn't know how to check it, so it was left alone.");
+            if (parts.length) {
+              // i18n: Why removing the hosted editor on Google Cloud leaves its network alone. {things} lists what this app didn't create (“a subnet (a) and a firewall rule (b)”); {count} is how many there are.
+              return keep(resource, say({ id: "izdqnkol", defaultMessage: "{count, plural, =1 {It now also holds {things}, which wasn't created here; it can only go once that is gone.} other {It now also holds {things}, which weren't created here; it can only go once those are gone.}}" }, { count: parts.length, things: spokenList(parts) }));
+            }
+          } else return keep(resource, UNKNOWN_KIND);
           resources.push(resource);
         };
 
@@ -832,20 +952,17 @@ export function createGcpHost(): EditorHost {
         const order = ["machine", "disk", "address", "dns-record", "firewall-rule", "subnet", "network"];
         const checkOrder = [...record.resources].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 
-        for (const resource of checkOrder) {
-          const before = skipped.length;
-
-          await check(resource);
-          if (skipped.length > before && skipped.at(-1)!.reason !== "It's already gone.") kept.add(resource.kind);
-        }
+        for (const resource of checkOrder) await check(resource);
         const positions = new Map(record.resources.map((resource, index) => [resource, index]));
 
         return {
           resources: resources.sort((a, b) => positions.get(a)! - positions.get(b)!),
           skipped,
           kept: [
-            "Copies of the editor's disk made with Back up (snapshots): they stay in the project until you delete them in Compute Engine › Snapshots",
-            "The Compute Engine API stays on in the project",
+            // i18n: A line under “Kept” when removing the hosted editor on Google Cloud. Back up is a button on the Online screen; “Compute Engine › Snapshots” is the Google Cloud console's menu.
+            speak(say({ id: "fu7l3ux2", defaultMessage: "Copies of the editor's disk made with Back up (snapshots): they stay in the project until you delete them in Compute Engine › Snapshots" })),
+            // i18n: A line under “Kept” when removing the hosted editor on Google Cloud. Compute Engine is Google's product's name.
+            speak(say({ id: "fw1zdf18", defaultMessage: "The Compute Engine API stays on in the project" })),
           ],
         };
       });
@@ -857,24 +974,20 @@ export function createGcpHost(): EditorHost {
         // Newest first, in an order Google accepts: nothing is deleted while something still uses it.
         const order = ["dns-record", "machine", "disk", "address", "firewall-rule", "subnet", "network"];
         const sorted = [...record.resources].reverse().sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
-        const words: Record<string, string> = {
-          machine: "Stopping and deleting the virtual machine (its disk goes with it)…",
-          disk: "Deleting the editor's disk…",
-          address: "Giving back the fixed address…",
-          "firewall-rule": "Closing the web ports (the firewall rule)…",
-          subnet: "Deleting the subnet…",
-          network: "Deleting the network…",
-        };
+        /* i18n: A job's progress line while removing the hosted editor on Google Cloud, one for each kind of thing it
+           deletes: the virtual machine, its disk, the fixed address, the firewall rule, the subnet and the network. */
+        const WORDS = message({ id: "ted5qpkb", defaultMessage: "{kind, select, machine {Stopping and deleting the virtual machine (its disk goes with it)…} disk {Deleting the editor's disk…} address {Giving back the fixed address…} firewall_rule {Closing the web ports (the firewall rule)…} subnet {Deleting the subnet…} other {Deleting the network…}}" });
+        const progressKinds = ["machine", "disk", "address", "firewall-rule", "subnet", "network"];
 
         for (const resource of sorted) {
           if (resource.kind === "dns-record") {
             const ids = splitRecordId(resource.id);
             const cfKey = await ctx.secret("cloudflare");
 
-            input.onProgress({ detail: `Deleting the DNS name ${resource.name} on Cloudflare…` });
+            input.onProgress({ detail: speak(/* i18n: A job's progress line while removing the hosted editor. {host} is one of its addresses (cms.example.com). */ say({ id: "axj1dscl", defaultMessage: "Deleting the DNS name {host} on Cloudflare…" }, { host: resource.name })) });
             if (ids && cfKey) await deleteRecord(ctx, cfKey, ids.zoneId, ids.recordId, resource.name);
-          } else if (words[resource.kind]) {
-            input.onProgress({ detail: words[resource.kind]! });
+          } else if (progressKinds.includes(resource.kind)) {
+            input.onProgress({ detail: speak(say(WORDS, { kind: resource.kind.replace(/-/g, "_") })) });
             await remove(ctx, client, resource.id, /* i18n: A step, after “Google Cloud couldn't”: lower case, in the infinitive. {name} is the name of something made in Google Cloud, such as a network or a disk. */ say({ id: "rgkb7vei", defaultMessage: "delete {name}" }, { name: resource.name }));
           } else continue;
           await input.onRemoved(resource);

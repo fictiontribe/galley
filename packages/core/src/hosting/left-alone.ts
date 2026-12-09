@@ -1,7 +1,7 @@
 /**
- * Why removing leaves a recorded thing alone, in the words every host shares.
- * Each is said where the removal is shown (`speak`); a host's own reasons sit
- * in its file.
+ * Why removing leaves a recorded thing alone, in the words every host shares,
+ * and the list a sentence names things in. Each is said where the removal is
+ * shown (`speak`); a host's own reasons sit in its file.
  */
 import { currentLanguage, speak } from "../messages/language";
 import { say, type Said } from "../messages/said";
@@ -27,7 +27,7 @@ export function renamed(name: string): Said {
   return say({ id: "hia92g1x", defaultMessage: "It's called “{name}” now, so it was changed after it was created." }, { name });
 }
 
-/** What a removal found that this app didn't make, each thing said and the list joined as the language of the work in progress joins one ("a and b", "a, b and c"). */
-export function spokenList(things: Said[]): string {
-  return new Intl.ListFormat(currentLanguage(), { type: "conjunction" }).format(things.map(speak));
+/** Things in a sentence, each said and the list joined as the language of the work in progress joins one: "a and b", "a, b, and c" (or "or"). */
+export function spokenList(things: Said[], joiner: "and" | "or" = "and"): string {
+  return new Intl.ListFormat(currentLanguage(), { type: joiner === "or" ? "disjunction" : "conjunction" }).format(things.map(speak));
 }

@@ -264,28 +264,63 @@ export const GCP_ROLES = {
   security: "Compute Security Admin",
 } as const;
 
+/* What a permission is for, after “The key can't”: lower case, in the infinitive, as the host-step fragments
+   are. One constant each, so permissions for the same thing share one. */
+// i18n: A step, after “The key can't”: lower case, in the infinitive. The editor is the hosted copy of this app.
+const MAKE_NETWORK = say({ id: "w6388bii", defaultMessage: "make the editor's network" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const REMOVE_NETWORK = say({ id: "y1nqmrzo", defaultMessage: "remove the editor's network" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. A fixed address is an internet address that stays the same.
+const RESERVE_ADDRESS = say({ id: "sgd7gidp", defaultMessage: "reserve the editor's fixed address" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const RELEASE_ADDRESS = say({ id: "fphvtqqp", defaultMessage: "give back the editor's fixed address" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. A label is a tag Google Cloud keeps on the address.
+const LABEL_ADDRESS = say({ id: "sxok1kj1", defaultMessage: "label the editor's fixed address" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. The web ports are 80 and 443.
+const OPEN_PORTS = say({ id: "klbhyahs", defaultMessage: "open the web ports to the editor" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const CLOSE_PORTS = say({ id: "b1p2qhbi", defaultMessage: "close the web ports again" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const MAKE_MACHINE = say({ id: "th7kowma", defaultMessage: "make the virtual machine" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const REMOVE_MACHINE = say({ id: "pnl82nai", defaultMessage: "remove the virtual machine" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. Moving to a new version is how the hosted editor is upgraded.
+const MOVE_VERSION = say({ id: "ykmkzdf4", defaultMessage: "move the editor to a new version" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const RESTART_MACHINE = say({ id: "oydjrcpb", defaultMessage: "restart the virtual machine for an upgrade" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const USE_SUBNET = say({ id: "x9er2idq", defaultMessage: "put the virtual machine in its network" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const PUBLIC_ADDRESS = say({ id: "lmx5d9xo", defaultMessage: "give the virtual machine its public address" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive.
+const USE_ADDRESS = say({ id: "nugv9rvy", defaultMessage: "give the virtual machine its fixed address" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. Back up is a button on the Online screen.
+const COPY_DISK = say({ id: "u2s02e7y", defaultMessage: "copy the editor's disk (Back up)" });
+// i18n: A step, after “The key can't”: lower case, in the infinitive. A label is a tag Google Cloud keeps on the copy.
+const LABEL_COPY = say({ id: "wamo1p7i", defaultMessage: "label a copy of the editor's disk" });
+
 /** Every permission create, upgrade, back up and remove use, with the role that has it and what it is for. */
-export const GCP_PERMISSIONS: Array<{ permission: string; role: keyof typeof GCP_ROLES; does: string }> = [
-  { permission: "compute.networks.create", role: "network", does: "make the editor's network" },
-  { permission: "compute.networks.delete", role: "network", does: "remove the editor's network" },
-  { permission: "compute.subnetworks.create", role: "network", does: "make the editor's network" },
-  { permission: "compute.subnetworks.delete", role: "network", does: "remove the editor's network" },
-  { permission: "compute.addresses.create", role: "network", does: "reserve the editor's fixed address" },
-  { permission: "compute.addresses.delete", role: "network", does: "give back the editor's fixed address" },
-  { permission: "compute.addresses.setLabels", role: "network", does: "label the editor's fixed address" },
-  { permission: "compute.firewalls.create", role: "security", does: "open the web ports to the editor" },
-  { permission: "compute.firewalls.delete", role: "security", does: "close the web ports again" },
-  { permission: "compute.instances.create", role: "instance", does: "make the virtual machine" },
-  { permission: "compute.instances.delete", role: "instance", does: "remove the virtual machine" },
-  { permission: "compute.instances.setMetadata", role: "instance", does: "move the editor to a new version" },
-  { permission: "compute.instances.stop", role: "instance", does: "restart the virtual machine for an upgrade" },
-  { permission: "compute.instances.start", role: "instance", does: "restart the virtual machine for an upgrade" },
-  { permission: "compute.subnetworks.use", role: "instance", does: "put the virtual machine in its network" },
-  { permission: "compute.subnetworks.useExternalIp", role: "instance", does: "give the virtual machine its public address" },
-  { permission: "compute.addresses.use", role: "instance", does: "give the virtual machine its fixed address" },
-  { permission: "compute.disks.createSnapshot", role: "instance", does: "copy the editor's disk (Back up)" },
-  { permission: "compute.snapshots.create", role: "instance", does: "copy the editor's disk (Back up)" },
-  { permission: "compute.snapshots.setLabels", role: "instance", does: "label a copy of the editor's disk" },
+export const GCP_PERMISSIONS: Array<{ permission: string; role: keyof typeof GCP_ROLES; does: Said }> = [
+  { permission: "compute.networks.create", role: "network", does: MAKE_NETWORK },
+  { permission: "compute.networks.delete", role: "network", does: REMOVE_NETWORK },
+  { permission: "compute.subnetworks.create", role: "network", does: MAKE_NETWORK },
+  { permission: "compute.subnetworks.delete", role: "network", does: REMOVE_NETWORK },
+  { permission: "compute.addresses.create", role: "network", does: RESERVE_ADDRESS },
+  { permission: "compute.addresses.delete", role: "network", does: RELEASE_ADDRESS },
+  { permission: "compute.addresses.setLabels", role: "network", does: LABEL_ADDRESS },
+  { permission: "compute.firewalls.create", role: "security", does: OPEN_PORTS },
+  { permission: "compute.firewalls.delete", role: "security", does: CLOSE_PORTS },
+  { permission: "compute.instances.create", role: "instance", does: MAKE_MACHINE },
+  { permission: "compute.instances.delete", role: "instance", does: REMOVE_MACHINE },
+  { permission: "compute.instances.setMetadata", role: "instance", does: MOVE_VERSION },
+  { permission: "compute.instances.stop", role: "instance", does: RESTART_MACHINE },
+  { permission: "compute.instances.start", role: "instance", does: RESTART_MACHINE },
+  { permission: "compute.subnetworks.use", role: "instance", does: USE_SUBNET },
+  { permission: "compute.subnetworks.useExternalIp", role: "instance", does: PUBLIC_ADDRESS },
+  { permission: "compute.addresses.use", role: "instance", does: USE_ADDRESS },
+  { permission: "compute.disks.createSnapshot", role: "instance", does: COPY_DISK },
+  { permission: "compute.snapshots.create", role: "instance", does: COPY_DISK },
+  { permission: "compute.snapshots.setLabels", role: "instance", does: LABEL_COPY },
 ];
 
 export function iamPage(project: string): string {

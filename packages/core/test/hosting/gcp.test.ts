@@ -18,6 +18,8 @@ import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { envSecret, normalizeSecret, secretHint, statusFor } from "../../src/ai/secrets";
 import { GCP_LABEL, gcpRecipeFiles, gcpStartupScript } from "../../src/hosting/gcp";
+import { ALREADY_GONE } from "../../src/hosting/left-alone";
+import { setCatalogForTests, withLanguage } from "../../src/messages/language";
 import { parseServiceAccountKey } from "../../src/hosting/gcp-api";
 import { recordPath } from "../../src/hosting/record";
 import { createHostingService, type HostingService } from "../../src/hosting/service";
@@ -410,6 +412,22 @@ describe("hosting the editor on Google Cloud", () => {
     expect(removal.skipped.map(({ resource, reason }) => `${resource.kind}: ${reason}`)).toEqual(["machine: It's already gone.", "disk: It's already gone."]);
     await finished(hosting, await hosting.remove(harness.site, true));
     expect([gcp!.networks.size, gcp!.subnets.size, gcp!.firewalls.size, gcp!.addresses.size]).toEqual([0, 0, 0, 0]);
+  });
+
+  it("lets what held a thing already gone go too, in any language: gone is a fact, not a sentence compared", async () => {
+    const { hosting, harness } = await rig({ gcp: { failOperation: { target: /instances\/acme-editor$/, code: "ZONE_RESOURCE_POOL_EXHAUSTED", message: "The zone does not have enough resources.", status: 503 } } });
+    const plan = await hosting.plan(harness.site, request());
+
+    await finished(hosting, await hosting.create(harness.site, plan.id, true));
+    setCatalogForTests("fr", { [ALREADY_GONE.kind === "message" ? ALREADY_GONE.id! : ""]: "Il n’existe déjà plus." });
+    try {
+      const removal = await withLanguage({ language: "fr", installDefault: null }, () => hosting.removal(harness.site));
+
+      expect(removal.skipped.map(({ resource, reason }) => `${resource.kind}: ${reason}`)).toEqual(["machine: Il n’existe déjà plus.", "disk: Il n’existe déjà plus."]);
+      expect(removal.resources.map((resource) => resource.kind)).toEqual(["network", "subnet", "firewall-rule", "address"]);
+    } finally {
+      setCatalogForTests("fr", null);
+    }
   });
 
   it("leaves alone what was changed or is used by something else, and what holds it", async () => {
